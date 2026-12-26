@@ -20,6 +20,10 @@ serde_json = { version = "1.0.157", features = ["preserve_order"] }
 sha2 = "0.11.3"
 tokio = { version = "1.55.0", features = ["net", "rt", "sync", "time"] }
 
+# Where a panic was is enough; with everything a debugger can use, the build folder is some gigabytes.
+[profile.dev]
+debug = "line-tables-only"
+
 [profile.release]
 codegen-units = 4
 lto = "thin"

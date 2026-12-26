@@ -50,10 +50,16 @@ pub fn read_bytes(root: &str, file: &str) -> io::Result<Option<Vec<u8>>> {
 /// The text of bytes, or nothing when they are not UTF-8 text. A byte order mark stays in it, so that writing the text
 /// back gives the same bytes.
 pub fn text_of(bytes: Vec<u8>) -> Option<String> {
+    text_in(&bytes)?;
+    String::from_utf8(bytes).ok()
+}
+
+/// The same of bytes that stay where they are.
+pub fn text_in(bytes: &[u8]) -> Option<&str> {
     if bytes.contains(&0) {
         return None;
     }
-    String::from_utf8(bytes).ok()
+    str::from_utf8(bytes).ok()
 }
 
 /// The text of a file the program has to understand; nothing when there is none.

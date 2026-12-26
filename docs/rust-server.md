@@ -213,6 +213,79 @@ One pull request, when `--against` finds nothing on both systems, `not_there` is
 
 **The way back** is the last version with the Node server: the settings, the projects' files and the preset have the same form in both, so an older version installed over a newer one goes on where it was. The commit before the swap keeps the tag `server-node`. For the first two releases after the swap a serious fault is answered by giving out that version again under a new number, not by a mend in haste.
 
+## Going on
+
+For whoever takes the port over: where it stands, how to work on it, and what is settled of the next part. It is kept up while the port goes on, and goes with this file. How many parts are done, and the figures for the user: issue #549.
+
+### Where it stands (2026-12-27)
+
+| Part | State |
+|---|---|
+| 1a, 1b | done on both systems; asked again with the stricter check of #574 on Windows: no difference. On macOS that is still to do |
+| 2 | ported. The comparison finds only `src/flow.js` ("Open"). Still to do: the macOS run, and the measuring |
+| 3 | begun: `src/write/diff.rs`, which nothing uses yet. Its lines were the same as Node's for 6,005 made changes |
+| 4, 5 | not begun |
+
+The next steps, in this order:
+
+1. **Bring parts 1 and 2 to `main` as one pull request, then each further part as one of its own** (the user's order of 2026-12-27; it replaces "one long branch"). With it "The rule" changes: `main` may hold a `server-next/` that nothing uses; a release neither ships nor starts it before the swap. In the same change:
+   - `scripts/check/plan.ts` gets a row for `server-next/` and `contracts/`: the three Cargo checks and `server-answers.ts --beside` with the executable just built, under `--changed` only, saying in one sentence when Cargo is missing. The full set before a release leaves them out, since nothing of a release uses them.
+   - `contracts/tools.json` is a second place for what `server/src/operations/` says: a test in `server/tests/` holds it to `tools/list`.
+2. End part 2: measure, on a computer that does nothing else ("Measuring" below). The processor time of 200 readings was 21 s against Node's 19 s: look for the cause then.
+3. Part 3, by the notes below.
+
+Before the swap the watcher has to cost clearly less than Node's: 57 ms against 55 ms of each second, with one listener.
+
+### Working on it
+
+- `export PATH=~/.cargo/bin:$PATH` in Git Bash. `CARGO_TARGET_DIR=<repository>/.build/cargo`, one folder for everything: 1.8 GB after a check and a test, some 3 GB with a release build.
+- Everything asked of the two servers: `node scripts/check/server-answers.ts --beside .build/cargo/release/design-system-server.exe`, some 45 s once it has the PC's turn. The server's tests: in `server/`, `DESIGN_SYSTEM_BESIDE=<the same, as a whole path> npx vitest run --testTimeout 30000 --maxWorkers 2`, some 95 s.
+- **The turn.** The checks of all worktrees of a PC run one after the other, so this one may wait for 25 minutes behind a full set. `DESIGN_SYSTEM_TURN_PORT=47190` runs it at once: for looking into a fault only, never for a result, as it disturbs what is measured beside it.
+- Throwaway comparisons, in `scripts/check/port/` (each says at its top how it is called). They take ports and settings folders of their own:
+
+  | Tool | For |
+  |---|---|
+  | `read-made.ts` | projects changed at random, every reading operation asked of both. What it finds in the two lists of code is right as long as only `skipped` differs, and what follows from it ("Reading scripts") |
+  | `made-files.mjs`, `code-lists.ts`, `both-read.ts` | code put together at random, and both lists of code, use by use; first takes out the scripts only one of the two reads |
+  | `diffs.ts` | made changes of a text, line by line |
+  | `memory.ts`, `cost.ts` | memory and processor time of both, of one large project |
+
+- **Measuring.** Take the PC's turn first (listen at 47189 on 127.0.0.1) so that no check runs beside it, and read the project once before, so that the disk is warm.
+
+### Traps
+
+- `DESIGN_SYSTEM_PORT=0` is not "any port" but 47180, a person's own program. Always give a free port and `DESIGN_SYSTEM_DATA`.
+- `connect_ai` writes the settings of Claude and Codex of whoever runs the server. Ask it of a trial server only with `DESIGN_SYSTEM_HOME` set to a folder of the trial's own.
+- Node 24.15.0 ends by itself now and then on Windows, without a word (0xC0000409, #300; Git Bash shows 127). Run it again and say so.
+- `str` has no UTF-16 length: `code_files::length` counts it. A limit in characters is one of units.
+- A made string in Rust with a colour in it (`"#fff"`) needs `r##"…"##`.
+- The stack: a script nested deep ends the program and not the request. `each_deep` gives its threads 1 GB of reserved stack, and `script.rs` refuses above 10,000 open brackets. A recursive `Drop` is such a depth too.
+- macOS has no 127.0.0.2, so a test holds the bound address and does not ask at another.
+- clippy: also `--target aarch64-apple-darwin`.
+
+### Part 3, what is settled
+
+Files: `src/write/{diff,apply,target,summary,writes}.rs`, `src/project/{edit_css,value_form,record,mirror,uses}.rs`, `src/code/edit_code.rs`, `src/operations/{values,parts,from_code}.rs`.
+
+- **A write waits for the one before it in the same root**, a preview too: a lock per root, held through the plan. The state (entries, held previews, whole diffs, what can be undone) lies behind a mutex that is held for moments only.
+- **Keys of the answers come in the order Node sets them**, not the contract's:
+
+  | Answer | Order |
+  |---|---|
+  | a file of a change | `path, change, binary?, lines, size, uncommitted?, left_out?, left_out_counts?` |
+  | the same told in short | `path, change, binary?, size, uncommitted?, added, removed, diff?` |
+  | a preview | `preview, expires_at, branch, files, also, kept?, notes, from_code?` |
+  | a preview for an agent | `preview, expires_at, branch, also, from_code?, total, files, folders, kept?, notes, left_out` |
+  | an entry of the activity | `id, time, project, operation, subject, source, state, files, from_code?`; for an agent `files`, a number, comes last |
+
+- The short form for agents is chosen by `Source::Agent`: only `mcp/tools.rs` gives it.
+- `Refusal` gets a `reason` (with `invalid_value` only), and `next` lists that depend on the call: `preview_unknown` names `list_activity` or the operation itself, `preview_stale` and `preview_required` the operation itself.
+- `css.rs` has no places yet: a declaration needs where it and its value start and end, and the sheet its `:root` blocks. `values.rs` keeps only the declaration that holds; a write needs them all, and the file's text.
+- `check_map` speaks of the file; for `update_project_map` the same sentences begin with "The map " and are `invalid_input`.
+- The watcher needs Node's `wrote(project, source)`: it looks at once after a write and tells the change with that source. The events `previewed` and `written` hold the whole entry.
+- A length in `summary.ts` and `writes.ts` (8,000 of one diff, 24,000 of all, 2,000 of a note or a line) counts UTF-16 units, and a cut never parts a pair.
+- `GET /api/v1/pages/…` answers `not_there` now. It comes with this part: a wrong `%` stays as it stands, bytes that are no UTF-8 become U+FFFD, 400 for a file that is not there, 404 for a project that is not or an error without a status.
+
 ## Open
 
 | Question | Until it is decided |
