@@ -314,7 +314,6 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
 
   /* ---------- canvas: frames of cells ---------- */
 
-  UI.zoomNotes = zoomNotes;
   const cellHTML = (
     it: Item,
   ) => `<article class="cell" id="${it.id}" data-id="${it.id}" data-topic="${it.topic}" data-kind="${it.kind}" data-system="${it.system || 'ui'}"${it.wide && it.system === 'drawing' ? ' data-wide' : ''}>
@@ -411,7 +410,6 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
       }),
     );
   };
-  UI.usedHere = () => [...used].sort();
   /* what the switch in the bar keeps: the parts in use here, or with a project open the ones it has */
   const inside = new Set<string>();
   const kept = () => (state.project ? inside : used);
@@ -958,7 +956,6 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
     renderBig();
     if (state.sel !== id && byId(id)) select(id);
   };
-  UI.openBig = openBig;
   const stepBig = (d: number) => {
     const ids = bigList().map((i) => i.id),
       i = ids.indexOf(big.id!) + d;
