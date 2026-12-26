@@ -15,6 +15,9 @@ use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel};
 /// How long the watch rests between two looks at the projects.
 const EVERY: Duration = Duration::from_secs(1);
 
+/// Begins a stream of events: after how long, in milliseconds, whoever lost it asks again.
+const AGAIN: &str = "retry: 1000\n\n";
+
 pub struct Program {
     pub projects: ProjectList,
     listeners: Mutex<Listeners>,
@@ -88,6 +91,7 @@ impl Program {
     /// are watched.
     pub fn listen(self: &Arc<Self>) -> UnboundedReceiver<String> {
         let (tell, told) = unbounded_channel();
+        let _ = tell.send(AGAIN.into());
         let mut listeners = alone(&self.listeners);
         listeners.all.push(tell);
         if !listeners.watched {

@@ -5,9 +5,9 @@
 use super::files::{if_there, read_bytes, text_of};
 use crate::js::path;
 use std::collections::BTreeMap;
-use std::fs;
+use std::ffi::OsString;
 use std::io;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::SystemTime;
 
@@ -22,9 +22,12 @@ pub struct Stamp {
 
 /// Nothing when it is not there.
 pub fn stamp_of(at: &Path) -> io::Result<Option<Stamp>> {
-    Ok(if_there(fs::metadata(at))?.map(|there| Stamp {
+    let Some((there, changed)) = if_there(system::look(at))? else {
+        return Ok(None);
+    };
+    Ok(Some(Stamp {
         written: there.modified().ok(),
-        changed: system::changed(at, &there),
+        changed,
         size: there.len(),
     }))
 }
@@ -32,8 +35,8 @@ pub fn stamp_of(at: &Path) -> io::Result<Option<Stamp>> {
 /// Past this many files it begins anew.
 const LARGEST: usize = 20_000;
 
-/// One thing that is worked out of files.
-pub struct Facts<T>(Mutex<BTreeMap<PathBuf, (Stamp, Arc<T>)>>);
+/// One thing that is worked out of files. By their paths as texts: a `Path` is taken apart each time it is compared.
+pub struct Facts<T>(Mutex<BTreeMap<OsString, (Stamp, Arc<T>)>>);
 
 impl<T> Facts<T> {
     pub const fn new() -> Self {
@@ -53,7 +56,7 @@ impl<T> Facts<T> {
             return Ok(None);
         };
         let kept = || self.0.lock().unwrap_or_else(PoisonError::into_inner);
-        if let Some((as_it_was, fact)) = kept().get(&at)
+        if let Some((as_it_was, fact)) = kept().get(at.as_os_str())
             && *as_it_was == stamp
         {
             return Ok(Some(fact.clone()));
@@ -66,7 +69,7 @@ impl<T> Facts<T> {
         if all.len() >= LARGEST {
             all.clear();
         }
-        all.insert(at, (stamp, fact.clone()));
+        all.insert(at.into(), (stamp, fact.clone()));
         Ok(Some(fact))
     }
 }
@@ -75,6 +78,7 @@ impl<T> Facts<T> {
 mod system {
     use std::ffi::c_void;
     use std::fs::{Metadata, OpenOptions};
+    use std::io;
     use std::os::windows::fs::OpenOptionsExt;
     use std::os::windows::io::AsRawHandle;
     use std::path::Path;
@@ -96,39 +100,41 @@ mod system {
         ) -> i32;
     }
 
-    /// The standard library has no word for this time on Windows. 0 when it cannot be told.
-    pub fn changed(at: &Path, _: &Metadata) -> i64 {
+    /// What is told of a file or folder, and when anything of it changed, which the standard library does not say on
+    /// Windows; 0 when it cannot be told. The file is opened once for both: opening is what takes the time.
+    pub fn look(at: &Path) -> io::Result<(Metadata, i64)> {
         const ALSO_FOLDERS: u32 = 0x0200_0000;
         let mut options = OpenOptions::new();
-        let options = options.access_mode(0).custom_flags(ALSO_FOLDERS);
+        let file = options.access_mode(0).custom_flags(ALSO_FOLDERS).open(at)?;
         let mut info = BasicInfo::default();
-        if let Ok(file) = options.open(at) {
-            // SAFETY: the handle is open until the end of the block, and class 0 fills exactly this struct
-            unsafe {
-                let size = size_of::<BasicInfo>() as u32;
-                let to = (&raw mut info).cast();
-                GetFileInformationByHandleEx(file.as_raw_handle(), 0, to, size);
-            }
+        // SAFETY: the handle is open until the end of the function, and class 0 fills exactly this struct
+        unsafe {
+            let size = size_of::<BasicInfo>() as u32;
+            let to = (&raw mut info).cast();
+            GetFileInformationByHandleEx(file.as_raw_handle(), 0, to, size);
         }
-        info.times[3]
+        Ok((file.metadata()?, info.times[3]))
     }
 }
 
 #[cfg(not(windows))]
 mod system {
-    use std::fs::Metadata;
+    use std::fs::{self, Metadata};
+    use std::io;
     use std::os::unix::fs::MetadataExt;
     use std::path::Path;
 
-    pub fn changed(_: &Path, there: &Metadata) -> i64 {
-        there.ctime() * 1_000_000_000 + there.ctime_nsec()
+    pub fn look(at: &Path) -> io::Result<(Metadata, i64)> {
+        let there = fs::metadata(at)?;
+        let changed = there.ctime() * 1_000_000_000 + there.ctime_nsec();
+        Ok((there, changed))
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::fs::File;
+    use std::fs::{self, File};
     use std::time::Duration;
 
     #[test]

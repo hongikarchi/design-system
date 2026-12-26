@@ -14,6 +14,7 @@ use crate::js::text::{compare, sorted_once};
 use serde::Serialize;
 use std::collections::{HashMap, HashSet};
 use std::io;
+use std::sync::Arc;
 
 /// A part's files, before what they use and who uses them is known.
 pub struct PartFiles {
@@ -144,20 +145,19 @@ pub fn part_files(project: &ProjectLayout) -> Result<Vec<PartFiles>, Refusal> {
 }
 
 /// The values a file of a part names with `var(--…)`.
-fn values_in(root: &str, file: &str) -> io::Result<Vec<String>> {
+fn values_in(root: &str, file: &str) -> io::Result<Option<Arc<Vec<String>>>> {
     static VALUES: Facts<Vec<String>> = Facts::new();
     if !is_read(file) {
-        return Ok(Vec::new());
+        return Ok(None);
     }
     let own = |text: &str| refs_of(text).into_iter().map(str::to_owned).collect();
-    let values = VALUES.of(root, file, |text| {
+    VALUES.of(root, file, |text| {
         if ends_in(file, &["css", "scss", "less"]) {
             own(&without_comments(&text))
         } else {
             own(&text)
         }
-    })?;
-    Ok(values.map(|values| values.to_vec()).unwrap_or_default())
+    })
 }
 
 /// Every part of a project, with the values each names and the files that import from it.
@@ -193,16 +193,19 @@ pub fn read_parts(project: &ProjectLayout) -> Result<Vec<Part>, Refusal> {
             }
         }
     }
+    let of_parts: Vec<&String> = parts.iter().flat_map(|part| &part.files).collect();
+    let mut values = each(&of_parts, |file| values_in(root, file)).into_iter();
     let mut all = Vec::new();
     for part in &parts {
-        let values: io::Result<Vec<_>> = each(&part.files, |file| values_in(root, file))
-            .into_iter()
-            .collect();
+        let mut named: Vec<String> = Vec::new();
+        for values in values.by_ref().take(part.files.len()) {
+            named.extend(values?.iter().flat_map(|values| values.iter().cloned()));
+        }
         all.push(Part {
             id: part.id.clone(),
             path: part.path.clone(),
             files: sorted_once(part.files.clone()),
-            values: sorted_once(values?.concat()),
+            values: sorted_once(named),
             used_by: sorted_once(used_by.get(&*part.id).cloned().unwrap_or_default()),
         });
     }
