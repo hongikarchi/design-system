@@ -110,9 +110,17 @@ const NEW: Files = {
   'src/tokens/own.css': ':root {\n  --own: 2px;\n}\n',
   'src/pages/New.tsx':
     "import { Tag } from '@/components/tag/Tag';\nexport const New = () => <Tag />;\n",
-  'src/tokens/tokens.ts':
-    "export const tokens = {\n  color: {\n    text: '#111111',\n  },\n} as const;\n",
 };
+/** The same values for scripts, as different people write them. */
+const MIRROR = 'src/tokens/tokens.ts';
+const MIRRORS = [
+  "{\n  color: {\n    text: '#111111',\n  },\n} as const",
+  "{ color: { ink: '#111111' } }",
+  "{color: {ink: '#111111' /* a note */}, own: '3px'}",
+  "{\n  'color-ink': '#111111' /* a note */, // and more, of it\n  own: 3}",
+  "{\r\n  color: { ink: '#111111', /* a note\r\n  that goes on */\r\n  accent: '#abc' // last\r\n  }\r\n}",
+  '{}',
+];
 const all = (root: string): string[] =>
   (fs.readdirSync(root, { recursive: true, withFileTypes: true }) as fs.Dirent[])
     .filter((one) => one.isFile())
@@ -124,11 +132,12 @@ const all = (root: string): string[] =>
 function change(roots: string[], many: number) {
   for (let k = many; k > 0; k--) {
     const files = all(roots[0]!);
-    const file = rnd() < 0.2 || !files.length ? pick(Object.keys(NEW)) : pick(files);
+    const file = rnd() < 0.2 || !files.length ? pick([...Object.keys(NEW), MIRROR]) : pick(files);
     if (/^design-system\..*json$/.test(file) && rnd() < 0.9) continue;
     const there = path.join(roots[0]!, file);
     let content: string | Buffer | null = NEW[file] ?? '';
-    if (fs.existsSync(there)) {
+    if (file === MIRROR && rnd() < 0.5) content = `export const tokens = ${pick(MIRRORS)};\n`;
+    else if (fs.existsSync(there)) {
       const was = fs.readFileSync(there);
       content = was.includes(0) ? Buffer.concat([was, Buffer.from([upTo(9)])]) : null;
       if (content === null && rnd() < 0.85) content = changed(file, was.toString('utf8'));

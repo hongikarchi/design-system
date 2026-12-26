@@ -75,11 +75,11 @@ pub fn add_declaration(file: &ValueFile, name: &str, value: &str) -> String {
     let written = trim_end(inside);
     let last = block.start + written.len();
     let is_one_line = !trim(inside).is_empty() && !inside.contains('\n');
+    let mut own = file.sheet.declarations.iter();
+    let own = own.rfind(|one| one.at.start >= block.start && one.at.end <= block.end);
     let added = if is_one_line {
         format!(" {declaration}")
     } else {
-        let mut own = file.sheet.declarations.iter();
-        let own = own.rfind(|one| one.at.start >= block.start && one.at.end <= block.end);
         let indent = own.map(|own| &text[line_start(text, own.at.start)..own.at.start]);
         let indent = indent.filter(|line| !line.is_empty() && trim(line).is_empty());
         let tail = if inside[written.len()..].contains('\n') {
@@ -90,14 +90,20 @@ pub fn add_declaration(file: &ValueFile, name: &str, value: &str) -> String {
         format!("{eol}{}{declaration}{tail}", indent.unwrap_or("  "))
     };
     let added = apply_edits(text, vec![Edit::new(last..last, added)]);
-    // the last declaration of a block may stand without its `;`
+    // the last declaration of a block may stand without its `;`, also one whose value ends with a `}`
     let code = blanked(inside);
     let code = trim_end(&code);
-    if trim(code).is_empty() || code.ends_with([';', '{', '}']) {
-        return added;
-    }
     let at = block.start + code.len();
-    apply_edits(&added, vec![Edit::new(at..at, ";")])
+    let is_open = if code.ends_with('}') {
+        own.is_some_and(|own| own.at.end >= at)
+    } else {
+        !code.is_empty() && !code.ends_with([';', '{'])
+    };
+    if is_open {
+        apply_edits(&added, vec![Edit::new(at..at, ";")])
+    } else {
+        added
+    }
 }
 
 /// What to take out to remove a declaration: its whole line when nothing else stands on it but its own comment.
@@ -144,6 +150,11 @@ mod tests {
             ),
             (":root {}", ":root {\n  --b: 2px;\n}"),
             (":root { --a: 1px }", ":root { --a: 1px; --b: 2px; }"),
+            (":root{--a:{x:1}}", ":root{--a:{x:1}; --b: 2px;}"),
+            (
+                ":root {\n  .x { --a: 1px }\n}",
+                ":root {\n  .x { --a: 1px }\n  --b: 2px;\n}",
+            ),
             (
                 ":root {\n\t--a: 1px;\n}\n",
                 ":root {\n\t--a: 1px;\n\t--b: 2px;\n}\n",

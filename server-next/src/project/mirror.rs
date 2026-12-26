@@ -25,6 +25,8 @@ struct Entry {
     key: String,
     /// From the key to after the value; the comma is not in it.
     at: Range<usize>,
+    /// After its comma, which a comment may part from the value; the end of `at` without one.
+    next: usize,
     node: Node,
 }
 
@@ -94,11 +96,20 @@ impl<'a> Reader<'a> {
                 Node::Leaf(value..self.at)
             };
             let at = start..self.at;
-            entries.push(Entry { key, at, node });
             self.space();
-            if !self.passes(',') && !self.text[self.at..].starts_with('}') {
+            let next = if self.passes(',') {
+                self.at
+            } else if self.text[self.at..].starts_with('}') {
+                at.end
+            } else {
                 return None;
-            }
+            };
+            entries.push(Entry {
+                key,
+                at,
+                next,
+                node,
+            });
         }
     }
 }
@@ -230,10 +241,10 @@ pub fn change_mirror(text: &str, changes: &[MirrorChange]) -> Option<(String, Ve
             (Some((keys, _)), None) => vec![remove_keys(&now, &tree, &keys)],
             (None, Some(resolved)) if change.add => {
                 let added = add_keys(&now, &tree, &paths_of(change.name), &literal(resolved));
-                added.unwrap_or_else(|| {
+                if added.is_none() {
                     left.push(change.name.into());
-                    Vec::new()
-                })
+                }
+                added.into_iter().collect()
             }
             _ => continue,
         };
@@ -242,13 +253,10 @@ pub fn change_mirror(text: &str, changes: &[MirrorChange]) -> Option<(String, Ve
     Some((now, left))
 }
 
-/// How far a comma stands behind a value, with the comma.
-fn comma_after(text: &str) -> Option<usize> {
-    static COMMA: LazyLock<Regex> = LazyLock::new(|| pattern(r"^\s*,"));
-    COMMA.find(text).map(|comma| comma.end())
-}
-
-fn add_keys(text: &str, tree: &Branch, paths: &[Vec<String>], value: &str) -> Option<Vec<Edit>> {
+fn add_keys(text: &str, tree: &Branch, paths: &[Vec<String>], value: &str) -> Option<Edit> {
+    // the space and comments up to the end of the line, also past a comment that goes on over several
+    static REST: LazyLock<Regex> =
+        LazyLock::new(|| pattern(r"^(?:[^\S\n]|\/\/[^\n]*|\/\*[\s\S]*?\*\/)*\n?"));
     let eol = line_end(text);
     for keys in paths {
         // the branches of the path that are there
@@ -279,24 +287,19 @@ fn add_keys(text: &str, tree: &Branch, paths: &[Vec<String>], value: &str) -> Op
         }
         let alone = format!("{eol}{nested}{eol}{pad}");
         let Some(last) = branch.entries.last() else {
-            return Some(vec![Edit::new(branch.at.clone(), alone)]);
+            return Some(Edit::new(branch.at.clone(), alone));
         };
         // after the last entry, its comma and what is said of it on the same line
-        let comma = comma_after(&text[last.at.end..branch.at.end]);
-        let from = last.at.end + comma.unwrap_or(0);
-        let mut edits = Vec::new();
-        if comma.is_none() {
-            edits.push(Edit::new(from..from, ","));
-        }
-        let newline = text[from..branch.at.end].find('\n');
-        edits.push(match newline {
-            None => Edit::new(branch.at.end..branch.at.end, alone),
-            Some(newline) => {
-                let at = from + newline + 1;
-                Edit::new(at..at, nested + eol)
-            }
-        });
-        return Some(edits);
+        let from = last.at.end;
+        let end = last.next + REST.find(&text[last.next..]).map_or(0, |rest| rest.end());
+        let comma = if last.next > from { "" } else { "," };
+        let after = &text[from..end];
+        let added = if text[last.next..end].ends_with('\n') {
+            nested + eol
+        } else {
+            alone
+        };
+        return Some(Edit::new(from..end, format!("{comma}{after}{added}")));
     }
     None
 }
@@ -317,12 +320,70 @@ fn remove_keys(text: &str, tree: &Branch, keys: &[&str]) -> Edit {
         }
     }
     let out = out.expect("a leaf has a key");
-    let end = out.at.end + comma_after(&text[out.at.end..]).unwrap_or(0);
+    let end = out.next;
     let from = line_start(text, out.at.start);
     match REST.find(&text[end..]) {
         Some(rest) if trim(&text[from..out.at.start]).is_empty() => {
             Edit::new(from..end + rest.end(), "")
         }
         _ => Edit::new(out.at.start..end, ""),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn changed(object: &str, name: &str, resolved: Option<&str>) -> String {
+        let change = MirrorChange {
+            name,
+            resolved: resolved.map(str::to_owned),
+            add: true,
+        };
+        let text = format!("export const tokens = {object};");
+        let (text, left) = change_mirror(&text, &[change]).unwrap();
+        assert!(left.is_empty(), "{object}");
+        assert!(read_mirror(&text).is_some(), "{text}");
+        assert_eq!(keys_of(&text, name).is_some(), resolved.is_some(), "{text}");
+        let head = "export const tokens = ".len();
+        text[head..text.len() - 1].into()
+    }
+
+    #[test]
+    fn a_value_is_added_however_the_last_one_its_comma_and_comments_stand() {
+        let b = "\n  b: 2,\n";
+        for (object, after) in [
+            ("{a: 1}", format!("{{a: 1,{b}}}")),
+            ("{ a: 1 }", format!("{{ a: 1, {b}}}")),
+            ("{a: 1 /* n */,}", format!("{{a: 1 /* n */,{b}}}")),
+            ("{a: 1 // n, m\n}", "{a: 1, // n, m\n  b: 2,\n}".into()),
+            ("{\n  a: 1}", format!("{{\n  a: 1,{b}}}")),
+            (
+                "{\n  a: 1, /* n\n m */\n}",
+                "{\n  a: 1, /* n\n m */\n  b: 2,\n}".into(),
+            ),
+            (
+                "{\r\n  a: 1 /* 한 */\r\n}",
+                "{\r\n  a: 1, /* 한 */\r\n  b: 2,\r\n}".into(),
+            ),
+            ("{a: {c: 1}}", format!("{{a: {{c: 1}},{b}}}")),
+        ] {
+            assert_eq!(changed(object, "--b", Some("2px")), after);
+        }
+        assert_eq!(
+            changed("{b: {a: 1}}", "--b-c", Some("2px")),
+            "{b: {a: 1,\n    c: 2,\n  }}"
+        );
+    }
+
+    #[test]
+    fn a_value_is_taken_out_with_its_comma_also_behind_a_comment() {
+        for (object, after) in [
+            ("{a: 1 /* n */, b: 2}", "{ b: 2}"),
+            ("{\n  a: 1 /* n */,\n  b: 2,\n}", "{\n  b: 2,\n}"),
+            ("{b: 2, a: 1}", "{b: 2, }"),
+        ] {
+            assert_eq!(changed(object, "--a", None), after);
+        }
     }
 }
