@@ -733,16 +733,17 @@ await ok(
   (await alone.locator('.ui-opt, .ui-comment-box__none').count()) === 0,
   'comment box without names: an @ opens nothing and says nothing',
 );
+await words.press('Escape');
+await ok(
+  async () => !(await alone.isVisible()),
+  'comment box without names: after an @ Escape closes the dialog around it',
+);
+await alone.evaluate((el: any) => el.showModal());
 await words.press('Control+Enter');
 await alone.locator('.ui-comment-box__answers > .ui-button').click();
 await ok(
   (await words.inputValue()) === '@김',
   'comment box without onSend: nothing is sent, and the text stays',
-);
-await words.press('Escape');
-await ok(
-  async () => !(await alone.isVisible()),
-  'comment box without names: after an @ Escape closes the dialog around it',
 );
 await put(
   markup('comment-box'),
