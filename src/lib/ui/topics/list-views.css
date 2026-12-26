@@ -1046,7 +1046,7 @@
 }
 
 /* ===== grouped-list · 그룹 리스트 =====
-   Figma: List views / Grouped list   Header=Sticky|Plain  Row=Button|Plain  Fold=True|False  Count=True|False  Lines=One|Two  Has note=False|True  Has value=False|True  Has trailing=False|True  Has empty=False|True  Ground=Quiet|Page|Recessed  Gap=S|M  Scroll=Own|Page  Has check=False|True  Has date=False|True  Has card=False|True
+   Figma: List views / Grouped list   Header=Sticky|Plain  Row=Button|Plain  Fold=True|False  Count=True|False|Beside  Lines=One|Two  Has note=False|True  Has value=False|True  Has trailing=False|True  Has empty=False|True  Ground=Quiet|Page|Recessed  Gap=S|M  Scroll=Own|Page  Has check=False|True  Has date=False|True  Has card=False|True  Title lines=One|Two  Has action=False|True  Has new window=False|True  Has plain=False|True  Has drop=False|True
    The rows of the list (basics.css) under a quiet head per group: rounded rows a row high with no rules between
    them, the hover and press grounds under the pointer, the current row on the selected ground at the text weight.
    The head is a small label at weight 500 in the quiet ink, with no band behind it; only a sticky head, which stays at
@@ -1076,12 +1076,19 @@
    pressed. It only tells the press: the caller finishes the thing. With Has date=True a quiet date stands at the row's
    right edge, on the title's line, in __date. With Has card=True a row is opened between the others: the row and what
    it holds (__card, anything) are one sheet, with some ground over and under it. A row with a check or a card stands
-   with it in __item, which then has the ground of the row's state. */
+   with it in __item, which then has the ground of the row's state.
+   With Title lines=Two a long title goes on in a second line, and on a phone a row is as high as two lines need. With
+   Count=Beside the count follows the title. With Has action=True a row that is pressed as a whole has a button after
+   it, beside it in __item, so the two are pressed apart; on a phone and under a finger it is a finger high and wide.
+   With Has new window=True a row leaves for a new window and ends with an arrow. With Has plain=True a row among the
+   pressed ones is only read, a div with no ground under the pointer. With Has drop=True a row takes files: it has an
+   edge in the accent while they are over it. */
 .ui-grouped-list {
   width: 100%;
   font-size: var(--type-body);
 }
-.ui-grouped-list h3 {
+.ui-grouped-list h3,
+.ui-grouped-list__group > :is(h2, h4) {
   font-weight: inherit;
 }
 .ui-grouped-list__group + .ui-grouped-list__group {
@@ -1108,14 +1115,16 @@
 :where(.ui-grouped-list[data-ground='page']) .ui-grouped-list__head {
   color: var(--color-ink-2);
 }
-.ui-grouped-list[data-header='sticky'] .ui-grouped-list__group h3 {
+.ui-grouped-list[data-header='sticky'] .ui-grouped-list__group > :is(h2, h3, h4) {
   position: sticky;
   top: 0;
   z-index: 1;
   background: var(--color-ground-2);
   border-radius: var(--radius-s);
 }
-.ui-grouped-list[data-header='sticky'][data-scroll='page'] .ui-grouped-list__group h3 {
+.ui-grouped-list[data-header='sticky'][data-scroll='page']
+  .ui-grouped-list__group
+  > :is(h2, h3, h4) {
   top: calc(-1 * var(--screen-pad-top));
 }
 /* going back with Shift+Tab, what takes the focus stops under what stays above it, not behind: a head under a sticky
@@ -1133,7 +1142,7 @@
 }
 .ui-grouped-list[data-header='sticky']:is([data-ground='page'], [data-ground='recessed'])
   .ui-grouped-list__group
-  h3 {
+  > :is(h2, h3, h4) {
   background: var(--color-ground);
   border-radius: 0; /* no row shows through a corner */
 }
@@ -1161,6 +1170,9 @@ button.ui-grouped-list__head[aria-expanded='false']::before {
   margin-left: auto;
   font-weight: 400;
   font-variant-numeric: tabular-nums;
+}
+.ui-grouped-list[data-count='beside'] .ui-grouped-list__count {
+  margin-left: 0;
 }
 .ui-grouped-list__count > [aria-hidden] {
   user-select: none;
@@ -1233,6 +1245,24 @@ button.ui-grouped-list__head:active {
   white-space: nowrap;
   text-overflow: ellipsis;
 }
+/* the hidden words of a row that leaves stay in the row */
+.ui-grouped-list__title:has(> .ui-vh) {
+  position: relative;
+}
+/* a long title goes on in a second line; the room over and under it is a margin, as a clamped text would show its third
+   line in a padding */
+.ui-grouped-list[data-title-lines='two'] .ui-grouped-list__title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+}
+.ui-grouped-list[data-title-lines='two'] .ui-grouped-list__row > .ui-grouped-list__title {
+  margin-block: var(--space-2);
+}
 .ui-grouped-list__meta {
   flex: none;
   font-size: var(--type-small);
@@ -1280,6 +1310,22 @@ button.ui-grouped-list__head:active {
   white-space: nowrap;
   text-overflow: ellipsis;
 }
+/* a title of two lines goes on there before the meta is cut, which has half the row at most; a narrow row leaves the
+   title some letters a line, and then the meta gives way */
+.ui-grouped-list[data-title-lines='two']
+  .ui-grouped-list__row
+  > .ui-grouped-list__title:has(+ .ui-grouped-list__meta) {
+  flex-shrink: 99999;
+  min-width: clamp(0rem, 40rem - 100%, 6rem);
+}
+.ui-grouped-list[data-title-lines='two'] .ui-grouped-list__row > .ui-grouped-list__meta {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 50%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
 .ui-grouped-list__action {
   flex: none;
   display: inline-flex;
@@ -1301,6 +1347,13 @@ button.ui-grouped-list__head:active {
 .ui-grouped-list__text ~ .ui-grouped-list__date {
   align-self: flex-start;
   padding-top: 0.625rem;
+}
+/* where the text is the title alone, in a row higher than it, the date stands in the middle as the title does */
+.ui-grouped-list[data-title-lines='two']
+  .ui-grouped-list__text:not(:has(> .ui-grouped-list__meta))
+  ~ .ui-grouped-list__date {
+  align-self: center;
+  padding-top: 0;
 }
 .ui-grouped-list__trailing {
   position: relative; /* its hidden words (.ui-vh) stay in the row */
@@ -1329,7 +1382,7 @@ button.ui-grouped-list__head:active {
     .ui-grouped-list__action > span > [data-icon='only']
   )
   .ui-grouped-list__row:not(:has(> .ui-grouped-list__action)) {
-  --_no-action: calc(0.625rem + var(--size-control-s) - var(--space-1));
+  --_no-action: calc(0.625rem + var(--_press, var(--size-control-s)) - var(--space-1));
 }
 .ui-grouped-list__row:not(:has(> .ui-grouped-list__trailing)) {
   padding-right: calc(var(--space-3) + var(--_no-mark, 0rem) + var(--_no-action, 0rem));
@@ -1339,11 +1392,30 @@ button.ui-grouped-list__head:active {
   min-width: var(--_mark);
   margin-left: var(--_no-action, 0rem);
 }
-.ui-grouped-list__row:hover:where(:active) {
+/* where the row is pressed as a whole its button stands after it, so the mark does before it: in every row it ends the
+   words, and the button's room is kept after it */
+.ui-grouped-list:where(:not([data-row='plain']))
+  .ui-grouped-list__row:has(> .ui-grouped-list__trailing) {
+  padding-right: calc(var(--space-3) + var(--_no-action, 0rem));
+}
+.ui-grouped-list:where(:not([data-row='plain']))
+  .ui-grouped-list__row
+  > .ui-grouped-list__trailing {
+  margin-left: 0;
+}
+.ui-grouped-list__item > .ui-grouped-list__row:has(+ .ui-grouped-list__action) {
+  padding-right: calc(0.625rem + var(--_no-mark, 0rem));
+}
+.ui-grouped-list
+  .ui-grouped-list__item
+  > .ui-grouped-list__row:has(+ .ui-grouped-list__action):has(> .ui-grouped-list__trailing) {
+  padding-right: 0.625rem;
+}
+:where(button, a).ui-grouped-list__row:hover:where(:active) {
   background: var(--color-hover);
 }
 @media (hover: hover) {
-  .ui-grouped-list__row:hover {
+  :where(button, a).ui-grouped-list__row:hover {
     background: var(--color-hover);
   }
 }
@@ -1388,16 +1460,25 @@ button.ui-grouped-list__head:active {
 .ui-grouped-list__item > :is(.ui-grouped-list__row:first-child, .ui-grouped-list__card) {
   grid-column: 1 / -1;
 }
+.ui-grouped-list__item:has(> .ui-grouped-list__action) {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+.ui-grouped-list__item > .ui-grouped-list__row:first-child:has(+ .ui-grouped-list__action) {
+  grid-column: 1 / 3;
+}
+.ui-grouped-list__item > .ui-grouped-list__action {
+  margin-right: calc(var(--space-3) - var(--space-1));
+}
 .ui-grouped-list .ui-grouped-list__item > .ui-grouped-list__row {
   background: none;
 }
 .ui-grouped-list:where(:not([data-row='plain']))
-  .ui-grouped-list__item:has(> .ui-grouped-list__row:hover:where(:active)) {
+  .ui-grouped-list__item:has(> :where(button, a).ui-grouped-list__row:hover:where(:active)) {
   background: var(--color-hover);
 }
 @media (hover: hover) {
   .ui-grouped-list:where(:not([data-row='plain']))
-    .ui-grouped-list__item:has(> .ui-grouped-list__row:hover) {
+    .ui-grouped-list__item:has(> :where(button, a).ui-grouped-list__row:hover) {
     background: var(--color-hover);
   }
 }
@@ -1521,6 +1602,33 @@ button.ui-grouped-list__head:active {
   .ui-grouped-list__item > .ui-grouped-list__row {
     min-height: var(--size-hit-touch);
   }
+}
+/* a button beside the row grows to a finger's size, on a phone as well: it touches the row, so an unseen area around it
+   would take the row's presses */
+@media (pointer: coarse), (width < 64rem) {
+  .ui-grouped-list:where(:has(.ui-grouped-list__item > .ui-grouped-list__action)) {
+    --_press: var(--size-hit-touch);
+  }
+  .ui-grouped-list:where(:has(.ui-grouped-list__item > .ui-grouped-list__action))
+    .ui-grouped-list__row {
+    min-height: var(--size-hit-touch);
+  }
+  .ui-grouped-list__item > .ui-grouped-list__action > :is(.ui-button, .ui-kebab),
+  .ui-grouped-list__item > .ui-grouped-list__action > span > :is(.ui-button, .ui-kebab) {
+    min-width: var(--size-hit-touch);
+    min-height: var(--size-hit-touch);
+  }
+}
+@media (width < 64rem) {
+  .ui-grouped-list[data-title-lines='two'] .ui-grouped-list__row {
+    min-height: 3.5rem;
+  }
+}
+/* files over a row that takes them: an edge, which is seen on every ground, over the ground of its state */
+.ui-grouped-list .ui-grouped-list__group .ui-grouped-list__rows > [data-drop='over'] {
+  outline: var(--line-strong) solid var(--color-accent);
+  outline-offset: calc(-1 * var(--line-strong));
+  background: var(--color-accent-subtle);
 }
 /* high contrast draws no grounds: the opened row has an edge there, an outline, which moves nothing. A check says that
    it is done with its circle, not with the button around it, and its ring turns there too */

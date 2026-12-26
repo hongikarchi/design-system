@@ -1271,11 +1271,12 @@
 }
 
 /* ===== answer-button · 답 버튼 =====
-   Figma: Form / Answer button   Recommended=False|True  State=Default|Hover|Pressed|Focus|Disabled|Sending
+   Figma: Form / Answer button   Recommended=False|True  Filled=False|True  State=Default|Hover|Pressed|Focus|Disabled|Sending
    An answer and, under it, what follows. The usual one is a pale ground without an edge; the advised one stands on the
    page's own ground inside a dark edge, and says 추천 at the end of its title's line. The edge is there in both, clear
    in the usual one, so all answers of a group are laid out alike (and it shows where colours are forced). While an
-   answer is being sent the place of 추천 says so. */
+   answer is being sent the place of 추천 says so. An answer that is the only one is the screen's main button: filled as
+   that is, at rest, pointed at and pressed. */
 .ui-answer-group {
   position: relative;
   display: flex;
@@ -1346,6 +1347,31 @@
 .ui-answer-button[data-recommended='true'][data-state='pressed'],
 .ui-answer-button[data-recommended='true'][data-state='default']:active:enabled {
   background: var(--color-press);
+}
+/* the note keeps 4.5:1 on all three grounds of the fill, in both themes; the spinner would be ink on ink */
+.ui-answer-button[data-filled='true'] {
+  --_note: color-mix(in srgb, var(--color-on-cta) 80%, transparent);
+  border-color: transparent;
+  background: var(--color-cta);
+  color: var(--color-on-cta);
+}
+.ui-answer-button[data-filled='true'] .ui-spinner {
+  color: inherit;
+}
+.ui-answer-button[data-filled='true'][data-state='hover'] {
+  --_note: color-mix(in srgb, var(--color-on-cta) 80%, transparent);
+  background: var(--color-cta-hover);
+}
+@media (hover: hover) {
+  .ui-answer-button[data-filled='true'][data-state='default']:hover:enabled {
+    --_note: color-mix(in srgb, var(--color-on-cta) 80%, transparent);
+    background: var(--color-cta-hover);
+  }
+}
+.ui-answer-button[data-filled='true'][data-state='pressed'],
+.ui-answer-button[data-filled='true'][data-state='default']:active:enabled {
+  --_note: color-mix(in srgb, var(--color-on-cta) 80%, transparent);
+  background: color-mix(in srgb, var(--color-cta) 80%, var(--color-surface));
 }
 .ui-answer-button:disabled {
   opacity: 0.5;

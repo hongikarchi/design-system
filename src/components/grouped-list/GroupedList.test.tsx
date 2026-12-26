@@ -94,12 +94,17 @@ const dates: Record<string, string> = {
   p1: '12.28',
   p2: '12.28',
 };
+const long = '배치도: 주차장 입구를 북쪽 길로 옮기고 나무 심는 자리를 넓힌 검토용 도면';
 const card = <p>계단 폭을 1.2m로 넓혔습니다. 기둥 위치는 그대로입니다.</p>;
 /** ground=recessed is drawn with its first row chosen: the small sheet on the grey. */
 const sample = ({
   'has-check': check,
   'has-date': date,
   'has-card': opened,
+  'has-action': beside,
+  'has-new-window': away,
+  'has-plain': still,
+  'has-drop': drop,
   ...p
 }: Record<string, any>) => (
   <GroupedList
@@ -110,7 +115,11 @@ const sample = ({
       rows: (p['has-empty'] === 'true' && g.id === 'yesterday' ? [] : g.rows).map((r, k) => ({
         ...r,
         ...(p.lines === 'two' ? { meta: `${r.meta} · ${who[k % 2]}` } : {}),
-        ...(p.row === 'plain' ? { action: more(String(r.title)) } : {}),
+        ...(p.row === 'plain' || beside === 'true' ? { action: more(String(r.title)) } : {}),
+        ...(p['title-lines'] === 'two' && r.id === 'a001' ? { title: long } : {}),
+        ...(away === 'true' && r.id === 'a001' ? { href: '#', newWindow: true } : {}),
+        ...(still === 'true' && r.id === 'a001' ? { plain: true } : {}),
+        ...(drop === 'true' ? { drop: true } : {}),
         ...(p['has-value'] === 'true' ? { value: values[r.id] } : {}),
         ...(p['has-trailing'] === 'true' && r.id === 'a001' ? { trailing: attached } : {}),
         ...(check === 'true' ? { check: { label: `${r.title} 완료`, done: r.id === 'a001' } } : {}),
@@ -118,6 +127,7 @@ const sample = ({
         ...(opened === 'true' && r.id === 'a101' ? { card } : {}),
       })),
     }))}
+    onFiles={() => {}}
     aria-label="최근 연 도면"
     selected={p.ground === 'recessed' ? 'a101' : undefined}
     {...Object.fromEntries(Object.entries(p).map(([k, x]) => [propName(k), x]))}
@@ -148,6 +158,8 @@ test('every variant matches the registry list inside its demo frame, root and in
     const want = own(v.html)
       .replace(/ data-ui="grouped-list( pick)?"( data-current="true")?/, '')
       .replace(/ data-pick/g, '')
+      // the picture of files over a row: on a screen the list writes it while they are dragged
+      .replace('data-drop="over"', 'data-drop="true"')
       .replace(/<\/div>$/, '');
     const got = idless(renderToStaticMarkup(sample(v.changed)));
     expect(rootOf(got)).toEqual(rootOf(want));
@@ -503,4 +515,84 @@ test('a date stands at the end of the row, before its action and its mark', () =
     '4</span><span class="ui-grouped-list__date">12.18</span><span class="ui-grouped-list__action"><i></i></span><span class="ui-grouped-list__trailing">',
   );
   expect(one([{ id: 'a', title: '배치도', date: '' }])).not.toMatch(/__date|data-has-date/);
+});
+
+/** One group of these rows, as the list draws it. */
+const drawn = (rows: GroupedListRow[], p: Partial<GroupedListProps> = {}) =>
+  renderToStaticMarkup(<GroupedList groups={[{ id: 'g', title: '오늘', rows }]} {...p} />);
+
+test('the button of a pressed row stands beside the row, after its words and its mark, before its card', () => {
+  const html = drawn([
+    {
+      id: 'a',
+      title: '배치도',
+      trailing: attached,
+      action: more('배치도'),
+      card,
+      check: { label: '배치도 완료' },
+    },
+    { id: 'b', title: '정면도' },
+  ]);
+  expect(html).toContain('data-has-action="true"');
+  expect(html).not.toMatch(/<button[^>]*>(?:(?!<\/button>).)*<button/);
+  expect(html).toMatch(
+    /__check".*__trailing">.*<\/span><\/button><span class="ui-grouped-list__action"><button.*<\/span><div class="ui-grouped-list__card"/,
+  );
+  // the row without one has nothing beside it; it is wrapped too, and so stays the same element when its button comes
+  expect(html).toContain(
+    '<div class="ui-grouped-list__item"><button type="button" class="ui-grouped-list__row"><span class="ui-grouped-list__title">정면도</span></button></div>',
+  );
+  expect(drawn([{ id: 'b', title: '정면도' }])).not.toContain('__item');
+});
+
+test('an action that is not there draws no place for one', () => {
+  const rows = (action?: false | '') => [{ id: 'a', title: '배치도', value: '4', action }];
+  for (const none of [false, ''] as const) {
+    expect(drawn(rows(none), { row: 'plain' })).toBe(drawn(rows(), { row: 'plain' }));
+    const html = drawn(rows(none));
+    expect(html).not.toMatch(/__action|data-has-action/);
+    expect(html).toContain('__item'); // one may come
+  }
+});
+
+test('a row for a new window is a link that says so, and a row that is only read is no button', () => {
+  const away = '<span class="ui-vh"> 새 창에서 열림</span></';
+  const row = { id: 'a', title: '배치도', href: '#a', newWindow: true };
+  const link = 'href="#a" target="_blank" rel="noopener"';
+  expect(drawn([row])).toContain(
+    `<a class="ui-grouped-list__row" ${link}><span class="ui-grouped-list__title">배치도${away}span>`,
+  );
+  expect(drawn([row], { row: 'plain' })).toContain(
+    `<a class="ui-grouped-list__title" ${link}>배치도${away}a>`,
+  );
+  // without a place to go to there is nothing to open
+  expect(drawn([{ id: 'a', title: '배치도', newWindow: true }])).not.toContain('새 창');
+  const read = drawn([{ id: 'a', title: '배치도', plain: true, action: more('배치도') }]);
+  expect(read).toContain(
+    '<div class="ui-grouped-list__item"><div class="ui-grouped-list__row"><span class="ui-grouped-list__title">배치도</span></div><span class="ui-grouped-list__action">',
+  );
+});
+
+test('the headings have the level asked for, and a count may stand beside the title', () => {
+  expect(drawn([], { headingLevel: 2 })).toMatch(/<h2><button.*<\/button><\/h2>/);
+  expect(drawn([], { count: 'beside' })).toMatch(/data-count="beside".*__count/);
+});
+
+test('files are taken by the whole row, with what stands beside it', () => {
+  const row = { id: 'a', title: '배치도', drop: true };
+  const onFiles = () => {};
+  expect(drawn([row], { onFiles })).toContain(
+    '<button type="button" class="ui-grouped-list__row" data-drop="true">',
+  );
+  const html = drawn(
+    [
+      { ...row, action: more('배치도') },
+      { id: 'c', title: '종단면도' },
+    ],
+    { onFiles },
+  );
+  expect(html).toContain('<div class="ui-grouped-list__item" data-drop="true"><button');
+  expect(html.match(/data-drop=/g)).toHaveLength(1);
+  // nobody asks for them
+  expect(drawn([row])).not.toMatch(/data-drop|data-has-drop/);
 });
