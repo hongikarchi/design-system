@@ -12,6 +12,7 @@
     "src/components/after-delete": "after-delete",
     "src/components/alert-dialog": "alert-dialog",
     "src/components/all-done": "all-done",
+    "src/components/answer-button": "answer-button",
     "src/components/app-frame": "app-frame",
     "src/components/avatar": "avatar",
     "src/components/back-navigation": "back-navigation",

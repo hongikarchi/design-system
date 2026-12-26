@@ -1507,9 +1507,12 @@
           "keywords": [
             "동그란 얼굴",
             "이름 첫 글자 동그라미",
+            "이름이 적힌 동그라미",
+            "사람마다 다른 옅은 색",
+            "점선 동그라미",
             "사람 표시"
           ],
-          "use": "사람을 작은 원으로 나타낼 때.",
+          "use": "사람을 작은 원으로 나타낼 때. 여럿이 일을 나눠 맡는 화면에서는 부르는 이름 두세 글자를 적는다.",
           "diff": {},
           "figma": {
             "component": "Basics / Avatar",
@@ -1517,7 +1520,9 @@
               "Type": [
                 "Initial",
                 "Icon",
-                "Picture"
+                "Picture",
+                "Name",
+                "Empty"
               ],
               "Size": [
                 "M",
@@ -1530,11 +1535,21 @@
               ],
               "Tone": [
                 "Neutral",
-                "Solid"
+                "Solid",
+                "Tint 1",
+                "Tint 2",
+                "Tint 3",
+                "Tint 4",
+                "Tint 5",
+                "Tint 6"
               ],
               "Faded": [
                 "False",
                 "True"
+              ],
+              "Letters": [
+                "2",
+                "3"
               ]
             }
           },
@@ -1544,7 +1559,9 @@
               "data-type": [
                 "initial",
                 "icon",
-                "picture"
+                "picture",
+                "name",
+                "empty"
               ],
               "data-size": [
                 "m",
@@ -1557,11 +1574,21 @@
               ],
               "data-tone": [
                 "neutral",
-                "solid"
+                "solid",
+                "tint-1",
+                "tint-2",
+                "tint-3",
+                "tint-4",
+                "tint-5",
+                "tint-6"
               ],
               "data-faded": [
                 "false",
                 "true"
+              ],
+              "data-letters": [
+                "2",
+                "3"
               ]
             }
           },
@@ -1570,7 +1597,8 @@
             "size": "m",
             "status": "none",
             "tone": "neutral",
-            "faded": "false"
+            "faded": "false",
+            "letters": "2"
           },
           "parts": {
             "글자": "initial",
@@ -1591,6 +1619,11 @@
             "color/cta",
             "color/on-cta",
             "color/ok",
+            "color/category-1",
+            "color/category-3",
+            "color/category-4",
+            "color/category-5",
+            "color/category-6",
             "type/title",
             "type/body",
             "type/small",
@@ -3159,6 +3192,96 @@
             "radius/m",
             "line/hair",
             "motion/fast"
+          ]
+        },
+        {
+          "id": "answer-button",
+          "ko": "답 버튼",
+          "en": "Answer button",
+          "also": [
+            "선택지 버튼",
+            "답 고르기"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "질문 아래 세로로 쌓인 큰 버튼",
+            "제목 아래 설명이 붙은 버튼",
+            "추천이라고 적힌 답",
+            "누르면 바로 보내는 답"
+          ],
+          "use": "질문 하나에 누르면 바로 답이 되는 버튼을 둘에서 넷까지 세로로 쌓을 때. 굵은 줄에 답을, 아랫줄에 그다음 일어날 일을 적는다.",
+          "diff": {
+            "button": "답과 그다음 일어날 일을 두 줄로 적는다",
+            "radio": "골라 두는 것이 아니라 누르면 바로 보낸다"
+          },
+          "figma": {
+            "component": "Form / Answer button",
+            "properties": {
+              "Recommended": [
+                "False",
+                "True"
+              ],
+              "State": [
+                "Default",
+                "Hover",
+                "Pressed",
+                "Focus",
+                "Disabled",
+                "Sending"
+              ]
+            }
+          },
+          "html": {
+            "class": "ui-answer-button",
+            "attributes": {
+              "data-recommended": [
+                "false",
+                "true"
+              ],
+              "data-state": [
+                "default",
+                "hover",
+                "pressed",
+                "focus",
+                "disabled",
+                "sending"
+              ]
+            }
+          },
+          "defaults": {
+            "recommended": "false",
+            "state": "default"
+          },
+          "parts": {
+            "답": "title",
+            "추천 말": "mark",
+            "일어날 일": "note",
+            "묶음": "group"
+          },
+          "slots": {
+            "children": "title",
+            "props": [
+              "note"
+            ]
+          },
+          "tokens": [
+            "color/surface",
+            "color/hover",
+            "color/press",
+            "color/ink",
+            "color/ink-2",
+            "color/ink-3",
+            "type/body",
+            "type/label",
+            "type/small",
+            "space/2",
+            "space/3",
+            "space/4",
+            "radius/m",
+            "line/strong",
+            "motion/fast",
+            "motion/ease"
           ]
         },
         {

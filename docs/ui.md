@@ -78,7 +78,8 @@ They are a role group of their own beside the one point colour, and the one-acce
 them. Their values and order are VIDE's categorical overlay (its `Design.md` §02, `--ov-cat-1` to
 `-12`), the same in both themes and on pages. A category colour always stands with the category's
 name. A project may re-point them in its own theme file, roles only, with the reason at its head
-(`docs/making-a-page.md`, step 2).
+(`docs/making-a-page.md`, step 2). The six pale grounds of a face (`avatar`, `tone` `tint-1` to `tint-6`) are mixed
+from them into the surface, with the person's short name on them.
 
 ### Chart colours
 

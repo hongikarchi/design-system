@@ -47,6 +47,7 @@ test.each([
   ['behaviours/content/photo-viewer', 'wirePhotoViewer', ['dom']],
   ['behaviours/feedback/banner', 'wireBanner', ['dom']],
   ['behaviours/feedback/popover', 'wirePopover', FLOAT],
+  ['behaviours/form/answer-group', 'wireAnswerGroup', ['dom']],
   ['behaviours/login/biometric-prompt', 'wireBiometricPrompt', ['dom', 'icons']],
   ['behaviours/login/login-form', 'wireLoginForm', ['dom', 'icons', 'login-rules']],
   ['behaviours/login/otp-input', 'wireOtpInput', ['dom']],

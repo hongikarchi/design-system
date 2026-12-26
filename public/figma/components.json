@@ -919,58 +919,121 @@
    ],
    "variants": [
     {
-     "figma": "Type=Initial, Size=M, Status=None, Tone=Neutral, Faded=False",
+     "figma": "Type=Initial, Size=M, Status=None, Tone=Neutral, Faded=False, Letters=2",
      "changed": {},
      "html": "<span class=\"ui-avatar\" data-type=\"initial\" data-size=\"m\" data-status=\"none\">김</span>"
     },
     {
-     "figma": "Type=Icon, Size=M, Status=None, Tone=Neutral, Faded=False",
+     "figma": "Type=Icon, Size=M, Status=None, Tone=Neutral, Faded=False, Letters=2",
      "changed": {
       "type": "icon"
      },
      "html": "<span class=\"ui-avatar\" data-type=\"icon\" data-size=\"m\" data-status=\"none\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2\"/><circle cx=\"12\" cy=\"7\" r=\"4\"/></svg></span>"
     },
     {
-     "figma": "Type=Picture, Size=M, Status=None, Tone=Neutral, Faded=False",
+     "figma": "Type=Picture, Size=M, Status=None, Tone=Neutral, Faded=False, Letters=2",
      "changed": {
       "type": "picture"
      },
      "html": "<span class=\"ui-avatar\" data-type=\"picture\" data-size=\"m\" data-status=\"none\"><img class=\"ui-avatar__picture\" src=\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2280%22%20height%3D%2280%22%3E%3Cpath%20fill%3D%22%23d4d4d8%22%20d%3D%22M0%200h80v80H0z%22%2F%3E%3Cpath%20fill%3D%22%2371717b%22%20d%3D%22M16%2080V42l24-20%2024%2020v38z%22%2F%3E%3Cpath%20fill%3D%22%23e4e4e7%22%20d%3D%22M34%2054h12v26H34z%22%2F%3E%3C%2Fsvg%3E\" alt=\"김설계\" data-ui=\"avatar-picture\"><span hidden>김</span></span>"
     },
     {
-     "figma": "Type=Initial, Size=S, Status=None, Tone=Neutral, Faded=False",
+     "figma": "Type=Name, Size=M, Status=None, Tone=Neutral, Faded=False, Letters=2",
+     "changed": {
+      "type": "name"
+     },
+     "html": "<span class=\"ui-avatar\" data-type=\"name\" data-size=\"m\" data-status=\"none\">도윤</span>"
+    },
+    {
+     "figma": "Type=Empty, Size=M, Status=None, Tone=Neutral, Faded=False, Letters=2",
+     "changed": {
+      "type": "empty"
+     },
+     "html": "<span class=\"ui-avatar\" data-type=\"empty\" data-size=\"m\" data-status=\"none\"><span role=\"img\" aria-label=\"담당자 없음\"></span></span>"
+    },
+    {
+     "figma": "Type=Initial, Size=S, Status=None, Tone=Neutral, Faded=False, Letters=2",
      "changed": {
       "size": "s"
      },
      "html": "<span class=\"ui-avatar\" data-type=\"initial\" data-size=\"s\" data-status=\"none\">김</span>"
     },
     {
-     "figma": "Type=Initial, Size=L, Status=None, Tone=Neutral, Faded=False",
+     "figma": "Type=Initial, Size=L, Status=None, Tone=Neutral, Faded=False, Letters=2",
      "changed": {
       "size": "l"
      },
      "html": "<span class=\"ui-avatar\" data-type=\"initial\" data-size=\"l\" data-status=\"none\">김</span>"
     },
     {
-     "figma": "Type=Initial, Size=M, Status=Online, Tone=Neutral, Faded=False",
+     "figma": "Type=Initial, Size=M, Status=Online, Tone=Neutral, Faded=False, Letters=2",
      "changed": {
       "status": "online"
      },
      "html": "<span class=\"ui-avatar\" data-type=\"initial\" data-size=\"m\" data-status=\"online\">김</span>"
     },
     {
-     "figma": "Type=Initial, Size=M, Status=None, Tone=Solid, Faded=False",
+     "figma": "Type=Initial, Size=M, Status=None, Tone=Solid, Faded=False, Letters=2",
      "changed": {
       "tone": "solid"
      },
      "html": "<span class=\"ui-avatar\" data-type=\"initial\" data-size=\"m\" data-status=\"none\" data-tone=\"solid\">김</span>"
     },
     {
-     "figma": "Type=Initial, Size=M, Status=None, Tone=Neutral, Faded=True",
+     "figma": "Type=Initial, Size=M, Status=None, Tone=Tint 1, Faded=False, Letters=2",
+     "changed": {
+      "tone": "tint-1"
+     },
+     "html": "<span class=\"ui-avatar\" data-type=\"initial\" data-size=\"m\" data-status=\"none\" data-tone=\"tint-1\">김</span>"
+    },
+    {
+     "figma": "Type=Initial, Size=M, Status=None, Tone=Tint 2, Faded=False, Letters=2",
+     "changed": {
+      "tone": "tint-2"
+     },
+     "html": "<span class=\"ui-avatar\" data-type=\"initial\" data-size=\"m\" data-status=\"none\" data-tone=\"tint-2\">김</span>"
+    },
+    {
+     "figma": "Type=Initial, Size=M, Status=None, Tone=Tint 3, Faded=False, Letters=2",
+     "changed": {
+      "tone": "tint-3"
+     },
+     "html": "<span class=\"ui-avatar\" data-type=\"initial\" data-size=\"m\" data-status=\"none\" data-tone=\"tint-3\">김</span>"
+    },
+    {
+     "figma": "Type=Initial, Size=M, Status=None, Tone=Tint 4, Faded=False, Letters=2",
+     "changed": {
+      "tone": "tint-4"
+     },
+     "html": "<span class=\"ui-avatar\" data-type=\"initial\" data-size=\"m\" data-status=\"none\" data-tone=\"tint-4\">김</span>"
+    },
+    {
+     "figma": "Type=Initial, Size=M, Status=None, Tone=Tint 5, Faded=False, Letters=2",
+     "changed": {
+      "tone": "tint-5"
+     },
+     "html": "<span class=\"ui-avatar\" data-type=\"initial\" data-size=\"m\" data-status=\"none\" data-tone=\"tint-5\">김</span>"
+    },
+    {
+     "figma": "Type=Initial, Size=M, Status=None, Tone=Tint 6, Faded=False, Letters=2",
+     "changed": {
+      "tone": "tint-6"
+     },
+     "html": "<span class=\"ui-avatar\" data-type=\"initial\" data-size=\"m\" data-status=\"none\" data-tone=\"tint-6\">김</span>"
+    },
+    {
+     "figma": "Type=Initial, Size=M, Status=None, Tone=Neutral, Faded=True, Letters=2",
      "changed": {
       "faded": "true"
      },
      "html": "<span class=\"ui-avatar\" data-type=\"initial\" data-size=\"m\" data-status=\"none\" data-faded=\"true\">김</span>"
+    },
+    {
+     "figma": "Type=Initial, Size=M, Status=None, Tone=Neutral, Faded=False, Letters=3",
+     "changed": {
+      "letters": "3"
+     },
+     "html": "<span class=\"ui-avatar\" data-type=\"initial\" data-size=\"m\" data-status=\"none\" data-letters=\"3\">빛나라</span>"
     }
    ]
   },
@@ -1580,6 +1643,68 @@
       "disabled": "true"
      },
      "html": "<label class=\"ui-file-upload\" data-state=\"default\" data-disabled=\"true\" data-ui=\"file-upload\"><input type=\"file\" class=\"ui-vh\" multiple disabled><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3v12\"/><path d=\"m17 8-5-5-5 5\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/></svg><span class=\"ui-file-upload__text\">끌어다 놓거나 <u>파일 고르기</u></span><span class=\"ui-file-upload__hint\">PDF, JPG / 20MB까지</span></label>"
+    }
+   ]
+  },
+  {
+   "id": "answer-button",
+   "component": "Form / Answer button",
+   "css": [
+    "src/tokens/ui/tokens.raw.css",
+    "src/tokens/ui/tokens.semantic.css",
+    "src/lib/ui/ui.css",
+    "src/lib/ui/topics/loading.css",
+    "src/lib/ui/topics/loading.samples.css",
+    "src/lib/ui/topics/form.css",
+    "src/lib/ui/topics/form.samples.css"
+   ],
+   "variants": [
+    {
+     "figma": "Recommended=False, State=Default",
+     "changed": {},
+     "html": "<button type=\"button\" class=\"ui-answer-button\" data-recommended=\"false\" data-state=\"default\" data-value=\"south\"><span class=\"ui-answer-button__title\">남쪽에 둔다</span><span class=\"ui-answer-button__note\">배치도와 1층 평면도를 고칩니다.</span></button>"
+    },
+    {
+     "figma": "Recommended=True, State=Default",
+     "changed": {
+      "recommended": "true"
+     },
+     "html": "<button type=\"button\" class=\"ui-answer-button\" data-recommended=\"true\" data-state=\"default\" data-value=\"south\"><span class=\"ui-answer-button__title\">남쪽에 둔다</span><span class=\"ui-answer-button__mark\">추천</span><span class=\"ui-answer-button__note\">배치도와 1층 평면도를 고칩니다.</span></button>"
+    },
+    {
+     "figma": "Recommended=False, State=Hover",
+     "changed": {
+      "state": "hover"
+     },
+     "html": "<button type=\"button\" class=\"ui-answer-button\" data-recommended=\"false\" data-state=\"hover\" data-value=\"south\"><span class=\"ui-answer-button__title\">남쪽에 둔다</span><span class=\"ui-answer-button__note\">배치도와 1층 평면도를 고칩니다.</span></button>"
+    },
+    {
+     "figma": "Recommended=False, State=Pressed",
+     "changed": {
+      "state": "pressed"
+     },
+     "html": "<button type=\"button\" class=\"ui-answer-button\" data-recommended=\"false\" data-state=\"pressed\" data-value=\"south\"><span class=\"ui-answer-button__title\">남쪽에 둔다</span><span class=\"ui-answer-button__note\">배치도와 1층 평면도를 고칩니다.</span></button>"
+    },
+    {
+     "figma": "Recommended=False, State=Focus",
+     "changed": {
+      "state": "focus"
+     },
+     "html": "<button type=\"button\" class=\"ui-answer-button\" data-recommended=\"false\" data-state=\"focus\" data-value=\"south\"><span class=\"ui-answer-button__title\">남쪽에 둔다</span><span class=\"ui-answer-button__note\">배치도와 1층 평면도를 고칩니다.</span></button>"
+    },
+    {
+     "figma": "Recommended=False, State=Disabled",
+     "changed": {
+      "state": "disabled"
+     },
+     "html": "<button type=\"button\" class=\"ui-answer-button\" data-recommended=\"false\" data-state=\"disabled\" data-value=\"south\" disabled><span class=\"ui-answer-button__title\">남쪽에 둔다</span><span class=\"ui-answer-button__note\">배치도와 1층 평면도를 고칩니다.</span></button>"
+    },
+    {
+     "figma": "Recommended=False, State=Sending",
+     "changed": {
+      "state": "sending"
+     },
+     "html": "<button type=\"button\" class=\"ui-answer-button\" data-recommended=\"false\" data-state=\"sending\" data-value=\"south\" aria-busy=\"true\"><span class=\"ui-answer-button__title\">남쪽에 둔다</span><span class=\"ui-answer-button__mark\"><span class=\"ui-spinner\" data-size=\"s\" aria-hidden=\"true\"></span>보내는 중</span><span class=\"ui-answer-button__note\">배치도와 1층 평면도를 고칩니다.</span></button>"
     }
    ]
   },

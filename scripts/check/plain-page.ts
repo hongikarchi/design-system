@@ -79,6 +79,10 @@ const HANDING: Record<string, [wire: string, handed?: string]> = {
   'date/time-picker': ['wireTimePicker'],
   'date/wheel-picker': ['wireWheelPicker'],
   'form/color-picker': ['wireColorPicker'],
+  'form/answer-group': [
+    'wireAnswerGroup',
+    '{ onAnswer: (value, done) => { said.push(value); window.putBack = done; } }',
+  ],
   'content/comment-box': [
     'wireCommentBox',
     "{ names: [{ name: '김설계', note: '설계' }], onSend: (text) => said.push(text) }",
@@ -109,9 +113,13 @@ const ROOT_OF: Record<string, string> = {
   'social-login': '.ui-social-login-group',
   popover: '.ui-popover-anchor',
 };
+/* where the part is a piece of the catalogue's item */
+const ITEM: Record<string, string> = { 'answer-group': 'answer-button' };
 /* where the first specimen is a still one, or lacks what the part works with */
 const LIVE: Record<string, (html: string) => string> = {
   'wheel-picker': (html) => html + '<output data-wheel-out></output>',
+  'answer-group': (html) =>
+    `<div class="ui-answer-group" role="group">${html}${html.replace('"south"', '"keep"')}${html.replace('<button ', '<button disabled ')}<span class="ui-vh" role="status"></span></div>`,
   'markdown-view': () =>
     '<div class="ui-markdown-view"><ul><li><input type="checkbox"> 사진 고르기</li></ul></div>',
   popover: (html) =>
@@ -130,7 +138,7 @@ const REST = Object.keys(HANDING)
   .map((file) => {
     const name = path.basename(file);
     const live = LIVE[name] ?? ((html: string) => html);
-    return `<section class="ui-page" id="${name}" style="width: 320px">${live(markup(name))}</section>`;
+    return `<section class="ui-page" id="${name}" style="width: 320px">${live(markup(ITEM[name] ?? name))}</section>`;
   })
   .join('\n');
 /* sliders of other units and ranges: the input's attributes, what the page wrote beside it, and what is to be seen: the
@@ -576,6 +584,25 @@ await tab.evaluate('comeBack()');
 await ok(
   async () => (await other.getAttribute('data-state')) === 'default',
   'social login: the page puts the button back',
+);
+
+const answers = part('answer-group', '.ui-answer-button');
+await answers.nth(1).click();
+await answers.nth(1).click();
+await ok(
+  (await said()) === 'keep' &&
+    (await answers.nth(1).getAttribute('data-state')) === 'sending' &&
+    (await part('answer-group', '[role="status"]').textContent()) === '보내는 중' &&
+    (await answers.first().isDisabled()),
+  'answer group: the page is told which answer, once, and no other can be pressed meanwhile',
+);
+await tab.evaluate('putBack()');
+await ok(
+  (await answers.nth(1).getAttribute('data-state')) === 'default' &&
+    (await part('answer-group', '.ui-spinner').count()) === 0 &&
+    (await answers.first().isEnabled()) &&
+    (await answers.nth(2).isDisabled()),
+  'answer group: the page puts the answers back, one that was off stays off',
 );
 
 const secret = part('password-field', 'input');

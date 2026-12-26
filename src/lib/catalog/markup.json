@@ -706,6 +706,18 @@
         },
         {
           "changed": {
+            "type": "name"
+          },
+          "html": "<span class=\"ui-avatar\" data-type=\"name\" data-size=\"m\" data-status=\"none\">도윤</span>"
+        },
+        {
+          "changed": {
+            "type": "empty"
+          },
+          "html": "<span class=\"ui-avatar\" data-type=\"empty\" data-size=\"m\" data-status=\"none\"><span role=\"img\" aria-label=\"담당자 없음\"></span></span>"
+        },
+        {
+          "changed": {
             "size": "s"
           },
           "html": "<span class=\"ui-avatar\" data-type=\"initial\" data-size=\"s\" data-status=\"none\">김</span>"
@@ -730,9 +742,51 @@
         },
         {
           "changed": {
+            "tone": "tint-1"
+          },
+          "html": "<span class=\"ui-avatar\" data-type=\"initial\" data-size=\"m\" data-status=\"none\" data-tone=\"tint-1\">김</span>"
+        },
+        {
+          "changed": {
+            "tone": "tint-2"
+          },
+          "html": "<span class=\"ui-avatar\" data-type=\"initial\" data-size=\"m\" data-status=\"none\" data-tone=\"tint-2\">김</span>"
+        },
+        {
+          "changed": {
+            "tone": "tint-3"
+          },
+          "html": "<span class=\"ui-avatar\" data-type=\"initial\" data-size=\"m\" data-status=\"none\" data-tone=\"tint-3\">김</span>"
+        },
+        {
+          "changed": {
+            "tone": "tint-4"
+          },
+          "html": "<span class=\"ui-avatar\" data-type=\"initial\" data-size=\"m\" data-status=\"none\" data-tone=\"tint-4\">김</span>"
+        },
+        {
+          "changed": {
+            "tone": "tint-5"
+          },
+          "html": "<span class=\"ui-avatar\" data-type=\"initial\" data-size=\"m\" data-status=\"none\" data-tone=\"tint-5\">김</span>"
+        },
+        {
+          "changed": {
+            "tone": "tint-6"
+          },
+          "html": "<span class=\"ui-avatar\" data-type=\"initial\" data-size=\"m\" data-status=\"none\" data-tone=\"tint-6\">김</span>"
+        },
+        {
+          "changed": {
             "faded": "true"
           },
           "html": "<span class=\"ui-avatar\" data-type=\"initial\" data-size=\"m\" data-status=\"none\" data-faded=\"true\">김</span>"
+        },
+        {
+          "changed": {
+            "letters": "3"
+          },
+          "html": "<span class=\"ui-avatar\" data-type=\"initial\" data-size=\"m\" data-status=\"none\" data-letters=\"3\">빛나라</span>"
         }
       ]
     },
@@ -1117,6 +1171,51 @@
             "disabled": "true"
           },
           "html": "<label class=\"ui-file-upload\" data-state=\"default\" data-disabled=\"true\" data-ui=\"file-upload\"><input type=\"file\" class=\"ui-vh\" multiple disabled><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3v12\"/><path d=\"m17 8-5-5-5 5\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/></svg><span class=\"ui-file-upload__text\">끌어다 놓거나 <u>파일 고르기</u></span><span class=\"ui-file-upload__hint\">PDF, JPG / 20MB까지</span></label>"
+        }
+      ]
+    },
+    {
+      "id": "answer-button",
+      "variants": [
+        {
+          "changed": {},
+          "html": "<button type=\"button\" class=\"ui-answer-button\" data-recommended=\"false\" data-state=\"default\" data-value=\"south\"><span class=\"ui-answer-button__title\">남쪽에 둔다</span><span class=\"ui-answer-button__note\">배치도와 1층 평면도를 고칩니다.</span></button>"
+        },
+        {
+          "changed": {
+            "recommended": "true"
+          },
+          "html": "<button type=\"button\" class=\"ui-answer-button\" data-recommended=\"true\" data-state=\"default\" data-value=\"south\"><span class=\"ui-answer-button__title\">남쪽에 둔다</span><span class=\"ui-answer-button__mark\">추천</span><span class=\"ui-answer-button__note\">배치도와 1층 평면도를 고칩니다.</span></button>"
+        },
+        {
+          "changed": {
+            "state": "hover"
+          },
+          "html": "<button type=\"button\" class=\"ui-answer-button\" data-recommended=\"false\" data-state=\"hover\" data-value=\"south\"><span class=\"ui-answer-button__title\">남쪽에 둔다</span><span class=\"ui-answer-button__note\">배치도와 1층 평면도를 고칩니다.</span></button>"
+        },
+        {
+          "changed": {
+            "state": "pressed"
+          },
+          "html": "<button type=\"button\" class=\"ui-answer-button\" data-recommended=\"false\" data-state=\"pressed\" data-value=\"south\"><span class=\"ui-answer-button__title\">남쪽에 둔다</span><span class=\"ui-answer-button__note\">배치도와 1층 평면도를 고칩니다.</span></button>"
+        },
+        {
+          "changed": {
+            "state": "focus"
+          },
+          "html": "<button type=\"button\" class=\"ui-answer-button\" data-recommended=\"false\" data-state=\"focus\" data-value=\"south\"><span class=\"ui-answer-button__title\">남쪽에 둔다</span><span class=\"ui-answer-button__note\">배치도와 1층 평면도를 고칩니다.</span></button>"
+        },
+        {
+          "changed": {
+            "state": "disabled"
+          },
+          "html": "<button type=\"button\" class=\"ui-answer-button\" data-recommended=\"false\" data-state=\"disabled\" data-value=\"south\" disabled><span class=\"ui-answer-button__title\">남쪽에 둔다</span><span class=\"ui-answer-button__note\">배치도와 1층 평면도를 고칩니다.</span></button>"
+        },
+        {
+          "changed": {
+            "state": "sending"
+          },
+          "html": "<button type=\"button\" class=\"ui-answer-button\" data-recommended=\"false\" data-state=\"sending\" data-value=\"south\" aria-busy=\"true\"><span class=\"ui-answer-button__title\">남쪽에 둔다</span><span class=\"ui-answer-button__mark\"><span class=\"ui-spinner\" data-size=\"s\" aria-hidden=\"true\"></span>보내는 중</span><span class=\"ui-answer-button__note\">배치도와 1층 평면도를 고칩니다.</span></button>"
         }
       ]
     },

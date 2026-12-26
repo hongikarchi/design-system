@@ -1203,11 +1203,12 @@
 		]
 	];
 	var face = `data:image/svg+xml,${encodeURIComponent("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"80\" height=\"80\"><path fill=\"#d4d4d8\" d=\"M0 0h80v80H0z\"/><path fill=\"#71717b\" d=\"M16 80V42l24-20 24 20v38z\"/><path fill=\"#e4e4e7\" d=\"M34 54h12v26H34z\"/></svg>")}`;
-	var avatar = ({ tone, faded, ...p }) => `<span ${attrs$29("avatar", {
+	var avatar = ({ tone, faded, letters, ...p }, name = "도윤") => `<span ${attrs$29("avatar", {
 		...p,
-		tone: tone === "solid" ? tone : void 0,
-		faded: faded === "true" ? faded : void 0
-	})}>${p.type === "icon" ? icon$31("user") : p.type === "picture" ? `<img class="ui-avatar__picture" src="${face}" alt="김설계" data-ui="avatar-picture"><span hidden>김</span>` : "김"}</span>`;
+		tone: tone === "neutral" ? void 0 : tone,
+		faded: faded === "true" ? faded : void 0,
+		letters: letters === "3" ? letters : void 0
+	})}>${p.type === "empty" ? "<span role=\"img\" aria-label=\"담당자 없음\"></span>" : p.type === "name" ? name : letters === "3" ? "빛나라" : p.type === "icon" ? icon$31("user") : p.type === "picture" ? `<img class="ui-avatar__picture" src="${face}" alt="김설계" data-ui="avatar-picture"><span hidden>김</span>` : "김"}</span>`;
 	var list = (p, rows = p.row === "field" ? listFields : listRows) => {
 		const field = p.row === "field";
 		const plain = p.row === "plain" || field;
@@ -2316,11 +2317,17 @@
 				keywords: [
 					"동그란 얼굴",
 					"이름 첫 글자 동그라미",
+					"이름이 적힌 동그라미",
+					"사람마다 다른 옅은 색",
+					"점선 동그라미",
 					"사람 표시"
 				],
-				use: "사람을 작은 원으로 나타낼 때.",
+				use: "사람을 작은 원으로 나타낼 때. 여럿이 일을 나눠 맡는 화면에서는 부르는 이름 두세 글자를 적는다.",
 				rules: [
 					"진한 바탕은 \"나\"에게만 쓴다.",
+					"옅은 색 여섯 가지는 사람을 빨리 찾게 도울 뿐이다. 누가 어느 색인지는 화면이 정하고, 이름은 늘 함께 적는다.",
+					"회사 밖의 사람은 회색 바탕에 외부라고 적고, 아직 정하지 않은 사람은 빈 점선 동그라미로 둔다.",
+					"두세 명은 겹치지 않게 나란히 둔다(ui-avatar-group의 data-overlap=false).",
 					"흐린 상태는 참여하지 않거나 이제 없는 사람에게 쓰고, 그 뜻을 곁의 글이나 대체 글에 말로 적는다.",
 					"사진 곁에 이름이 있으면 대체 글을 비우고, 사진만 있으면 이름을 대체 글로 적는다. 사진이 열리지 않을 때 보일 첫 글자도 함께 준다."
 				],
@@ -2328,7 +2335,9 @@
 					type: [
 						"initial",
 						"icon",
-						"picture"
+						"picture",
+						"name",
+						"empty"
 					],
 					size: [
 						"m",
@@ -2336,16 +2345,37 @@
 						"l"
 					],
 					status: ["none", "online"],
-					tone: ["neutral", "solid"],
-					faded: ["false", "true"]
+					tone: [
+						"neutral",
+						"solid",
+						"tint-1",
+						"tint-2",
+						"tint-3",
+						"tint-4",
+						"tint-5",
+						"tint-6"
+					],
+					faded: ["false", "true"],
+					letters: ["2", "3"]
 				},
 				labels: {
 					initial: "첫 글자",
 					picture: "사진",
+					name: "부르는 이름",
+					empty: "아직 없음",
 					online: "접속 중",
 					tone: "바탕",
 					solid: "진하게 (나)",
-					faded: "흐린 상태"
+					"tint-1": "파랑",
+					"tint-2": "보라",
+					"tint-3": "청록",
+					"tint-4": "초록",
+					"tint-5": "연두",
+					"tint-6": "노랑",
+					faded: "흐린 상태",
+					letters: "한글 글자 수",
+					"2": "둘까지",
+					"3": "셋"
 				},
 				parts: {
 					글자: "initial",
@@ -2364,6 +2394,11 @@
 					"color/cta",
 					"color/on-cta",
 					"color/ok",
+					"color/category-1",
+					"color/category-3",
+					"color/category-4",
+					"color/category-5",
+					"color/category-6",
 					"type/title",
 					"type/body",
 					"type/small",
@@ -2372,7 +2407,19 @@
 					"line/hair"
 				],
 				render: (p) => avatar(p),
-				stage: () => `<span class="demo-basics-person"><span class="ui-avatar" data-status="online">김</span><span><b>김설계</b><span>건축가</span></span></span><span class="ui-avatar-group"><span class="ui-avatar" data-tone="solid">이</span><span class="ui-avatar">박</span><span class="ui-avatar ui-tabular">+3</span></span>`
+				stage: () => `<div class="demo-basics-stack"><span class="demo-basics-row"><span class="demo-basics-person"><span class="ui-avatar" data-status="online">김</span><span><b>김설계</b><span>건축가</span></span></span><span class="ui-avatar-group"><span class="ui-avatar" data-tone="solid">이</span><span class="ui-avatar">박</span><span class="ui-avatar ui-tabular">+3</span></span></span><span class="demo-basics-row">${[
+					["solid", "나"],
+					["tint-1", "도윤"],
+					["tint-4", "하은"],
+					["neutral", "외부"]
+				].map(([tone, name]) => avatar({
+					type: "name",
+					size: "m",
+					tone
+				}, name)).join("")}${avatar({
+					type: "empty",
+					size: "m"
+				})}</span></div>`
 			},
 			{
 				id: "person",
@@ -3044,6 +3091,31 @@
 		});
 		say();
 	});
+	// src/lib/ui/behaviours/form/answer-group.ts
+	function wireAnswerGroup(el, { onAnswer } = {}) {
+		const status = $$32("[role=\"status\"]", el);
+		on$33(el, "click", (e) => {
+			const b = e.target.closest(".ui-answer-button");
+			if (!b || $$32("[aria-busy=\"true\"]", el)) return;
+			const others = $$$29(".ui-answer-button:not(:disabled)", el).filter((x) => x !== b), mark = $$32(".ui-answer-button__mark", b), busy = document.createElement("span");
+			busy.className = "ui-answer-button__mark";
+			busy.innerHTML = "<span class=\"ui-spinner\" data-size=\"s\" aria-hidden=\"true\"></span>보내는 중";
+			if (mark) mark.replaceWith(busy);
+			else $$32(".ui-answer-button__title", b).after(busy);
+			b.dataset.state = "sending";
+			b.setAttribute("aria-busy", "true");
+			others.forEach((x) => x.disabled = true);
+			if (status) status.textContent = "보내는 중";
+			onAnswer?.(b.dataset.value, () => {
+				if (mark) busy.replaceWith(mark);
+				else busy.remove();
+				b.dataset.state = "default";
+				b.removeAttribute("aria-busy");
+				others.forEach((x) => x.disabled = false);
+				if (status) status.textContent = "";
+			});
+		});
+	}
 	// src/lib/ui/behaviours/form/checkbox.ts
 	function wireCheckbox(el) {
 		const input = $$32("input", el);
@@ -3512,6 +3584,7 @@
 			many: many ? "true" : void 0
 		})} data-ui="select"><span class="ui-label">${many ? "함께 하는 사람" : "종이 크기"}</span><div class="ui-select__box"><button type="button" class="ui-input ui-select__button" aria-haspopup="listbox" aria-expanded="${p.expanded}"${off$1(p)}><span class="ui-select__value">${many ? "김설계, 이구조" : sizes$1[0]}</span>${icon$30("chevron-down")}</button><ul class="ui-float" role="listbox"${many ? " aria-multiselectable=\"true\"" : ""}${p.expanded === "true" ? " data-static" : " hidden"}>${rows}</ul></div></div>`;
 	};
+	var answer = (p, title, note, value) => `<button type="button" ${attrs$28("answer-button", p)} data-value="${value}"${p.state === "sending" ? " aria-busy=\"true\"" : ""}${off$1(p)}><span class="ui-answer-button__title">${title}</span>${p.state === "sending" ? "<span class=\"ui-answer-button__mark\"><span class=\"ui-spinner\" data-size=\"s\" aria-hidden=\"true\"></span>보내는 중</span>" : p.recommended === "true" ? "<span class=\"ui-answer-button__mark\">추천</span>" : ""}${note && `<span class="ui-answer-button__note">${note}</span>`}</button>`;
 	var form = {
 		id: "form",
 		ko: "입력 폼",
@@ -4125,6 +4198,81 @@
 				render: (p) => p.state === "filled" ? `<div ${attrs$28("file-upload", p)}><input type="file" class="ui-vh" hidden multiple${p.disabled === "true" ? " disabled" : ""}><span class="ui-file-upload__file">${icon$30("file")}<span>평면도.pdf</span><i>2.4MB</i><button type="button" aria-label="평면도.pdf 빼기"${p.disabled === "true" ? " disabled" : ""}>${icon$30("close", "s")}</button></span></div>` : `<label ${attrs$28("file-upload", p)} data-ui="file-upload"><input type="file" class="ui-vh" multiple${p.disabled === "true" ? " disabled" : ""}>${icon$30("upload")}<span class="ui-file-upload__text">끌어다 놓거나 <u>파일 고르기</u></span><span class="ui-file-upload__hint">PDF, JPG / 20MB까지</span></label>`
 			},
 			{
+				id: "answer-button",
+				ko: "답 버튼",
+				en: "Answer button",
+				also: ["선택지 버튼", "답 고르기"],
+				keywords: [
+					"질문 아래 세로로 쌓인 큰 버튼",
+					"제목 아래 설명이 붙은 버튼",
+					"추천이라고 적힌 답",
+					"누르면 바로 보내는 답"
+				],
+				use: "질문 하나에 누르면 바로 답이 되는 버튼을 둘에서 넷까지 세로로 쌓을 때. 굵은 줄에 답을, 아랫줄에 그다음 일어날 일을 적는다.",
+				rules: [
+					"추천은 한 묶음에 하나만 둔다.",
+					"하나를 보내는 동안에는 나머지를 누를 수 없다. 보내지 못하면 버튼을 되돌리고 까닭을 말한다.",
+					"묶음(ui-answer-group)의 이름은 질문이다."
+				],
+				diff: {
+					button: "답과 그다음 일어날 일을 두 줄로 적는다",
+					radio: "골라 두는 것이 아니라 누르면 바로 보낸다"
+				},
+				props: {
+					recommended: ["false", "true"],
+					state: [
+						"default",
+						"hover",
+						"pressed",
+						"focus",
+						"disabled",
+						"sending"
+					]
+				},
+				labels: {
+					recommended: "추천",
+					sending: "보내는 중"
+				},
+				parts: {
+					답: "title",
+					"추천 말": "mark",
+					"일어날 일": "note",
+					묶음: "group"
+				},
+				slots: {
+					children: "title",
+					props: ["note"]
+				},
+				needs: ["loading"],
+				tokens: [
+					"color/surface",
+					"color/hover",
+					"color/press",
+					"color/ink",
+					"color/ink-2",
+					"color/ink-3",
+					"type/body",
+					"type/label",
+					"type/small",
+					"space/2",
+					"space/3",
+					"space/4",
+					"radius/m",
+					"line/strong",
+					"motion/fast",
+					"motion/ease"
+				],
+				wide: true,
+				render: (p) => answer(p, "남쪽에 둔다", "배치도와 1층 평면도를 고칩니다.", "south"),
+				stage: () => `<div class="ui-answer-group demo-form-answers" role="group" aria-label="출입구를 어느 쪽에 둘까요?" data-ui="answer-group">${answer({
+					recommended: "true",
+					state: "default"
+				}, "남쪽에 둔다", "1층 평면도를 고칩니다.", "south")}${answer({
+					recommended: "false",
+					state: "default"
+				}, "그대로 둔다", "", "keep")}<span class="ui-vh" role="status"></span></div>`
+			},
+			{
 				id: "color-picker",
 				ko: "색 고르기",
 				en: "Color picker",
@@ -4249,6 +4397,7 @@
 	UI.part("number-field", wireNumberField);
 	UI.part("file-upload", wireFileUpload);
 	UI.part("color-picker", wireColorPicker);
+	UI.part("answer-group", (el) => wireAnswerGroup(el, { onAnswer: (_value, done) => setTimeout(done, 1200) }));
 	UI.part("view-switch", (el) => {
 		on$30(el, "ui-pick", (e) => {
 			$$29(".demo-form-view", el).dataset.view = e.detail.dataset.value;

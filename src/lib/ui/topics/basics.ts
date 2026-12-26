@@ -247,15 +247,22 @@ const tableWide = [
 
 /* avatar: tone and faded are written on the root only when they are not the default. picture: a plain generated sample
    (a gable against the sky), of no person; it stands alone here, so its alternative text is the name. The letter after
-   it is for when it cannot be opened (the part avatar-picture) */
+   it is for when it cannot be opened (the part avatar-picture). name: the short name people call each other by; letters=3
+   is for three Hangul letters. empty: nobody yet, said in words where the face stands alone */
 const face = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><path fill="#d4d4d8" d="M0 0h80v80H0z"/><path fill="#71717b" d="M16 80V42l24-20 24 20v38z"/><path fill="#e4e4e7" d="M34 54h12v26H34z"/></svg>')}`;
-const avatar = ({ tone, faded, ...p }: Props) =>
-  `<span ${attrs('avatar', { ...p, tone: tone === 'solid' ? tone : undefined, faded: faded === 'true' ? faded : undefined })}>${
-    p.type === 'icon'
-      ? icon('user')
-      : p.type === 'picture'
-        ? `<img class="ui-avatar__picture" src="${face}" alt="김설계" data-ui="avatar-picture"><span hidden>김</span>`
-        : '김'
+const avatar = ({ tone, faded, letters, ...p }: Props, name = '도윤') =>
+  `<span ${attrs('avatar', { ...p, tone: tone === 'neutral' ? undefined : tone, faded: faded === 'true' ? faded : undefined, letters: letters === '3' ? letters : undefined })}>${
+    p.type === 'empty'
+      ? '<span role="img" aria-label="담당자 없음"></span>'
+      : p.type === 'name'
+        ? name
+        : letters === '3'
+          ? '빛나라'
+          : p.type === 'icon'
+            ? icon('user')
+            : p.type === 'picture'
+              ? `<img class="ui-avatar__picture" src="${face}" alt="김설계" data-ui="avatar-picture"><span hidden>김</span>`
+              : '김'
   }</span>`;
 
 /* a list of drawings; the second row carries the shown state. row=field: plain rows whose field fills them after its
@@ -1103,27 +1110,49 @@ export const basics: Topic = {
       ko: '아바타',
       en: 'Avatar',
       also: ['프로필 사진', '프로필 이미지'],
-      keywords: ['동그란 얼굴', '이름 첫 글자 동그라미', '사람 표시'],
-      use: '사람을 작은 원으로 나타낼 때.',
+      keywords: [
+        '동그란 얼굴',
+        '이름 첫 글자 동그라미',
+        '이름이 적힌 동그라미',
+        '사람마다 다른 옅은 색',
+        '점선 동그라미',
+        '사람 표시',
+      ],
+      use: '사람을 작은 원으로 나타낼 때. 여럿이 일을 나눠 맡는 화면에서는 부르는 이름 두세 글자를 적는다.',
       rules: [
         '진한 바탕은 "나"에게만 쓴다.',
+        '옅은 색 여섯 가지는 사람을 빨리 찾게 도울 뿐이다. 누가 어느 색인지는 화면이 정하고, 이름은 늘 함께 적는다.',
+        '회사 밖의 사람은 회색 바탕에 외부라고 적고, 아직 정하지 않은 사람은 빈 점선 동그라미로 둔다.',
+        '두세 명은 겹치지 않게 나란히 둔다(ui-avatar-group의 data-overlap=false).',
         '흐린 상태는 참여하지 않거나 이제 없는 사람에게 쓰고, 그 뜻을 곁의 글이나 대체 글에 말로 적는다.',
         '사진 곁에 이름이 있으면 대체 글을 비우고, 사진만 있으면 이름을 대체 글로 적는다. 사진이 열리지 않을 때 보일 첫 글자도 함께 준다.',
       ],
       props: {
-        type: ['initial', 'icon', 'picture'],
+        type: ['initial', 'icon', 'picture', 'name', 'empty'],
         size: ['m', 's', 'l'],
         status: ['none', 'online'],
-        tone: ['neutral', 'solid'],
+        tone: ['neutral', 'solid', 'tint-1', 'tint-2', 'tint-3', 'tint-4', 'tint-5', 'tint-6'],
         faded: ['false', 'true'],
+        letters: ['2', '3'],
       },
       labels: {
         initial: '첫 글자',
         picture: '사진',
+        name: '부르는 이름',
+        empty: '아직 없음',
         online: '접속 중',
         tone: '바탕',
         solid: '진하게 (나)',
+        'tint-1': '파랑',
+        'tint-2': '보라',
+        'tint-3': '청록',
+        'tint-4': '초록',
+        'tint-5': '연두',
+        'tint-6': '노랑',
         faded: '흐린 상태',
+        letters: '한글 글자 수',
+        '2': '둘까지',
+        '3': '셋',
       },
       parts: { 글자: 'initial', 사진: 'picture' },
       slots: { children: 'initial' },
@@ -1139,6 +1168,11 @@ export const basics: Topic = {
         'color/cta',
         'color/on-cta',
         'color/ok',
+        'color/category-1',
+        'color/category-3',
+        'color/category-4',
+        'color/category-5',
+        'color/category-6',
         'type/title',
         'type/body',
         'type/small',
@@ -1148,7 +1182,16 @@ export const basics: Topic = {
       ],
       render: (p) => avatar(p),
       stage: () =>
-        `<span class="demo-basics-person"><span class="ui-avatar" data-status="online">김</span><span><b>김설계</b><span>건축가</span></span></span><span class="ui-avatar-group"><span class="ui-avatar" data-tone="solid">이</span><span class="ui-avatar">박</span><span class="ui-avatar ui-tabular">+3</span></span>`,
+        `<div class="demo-basics-stack"><span class="demo-basics-row"><span class="demo-basics-person"><span class="ui-avatar" data-status="online">김</span><span><b>김설계</b><span>건축가</span></span></span><span class="ui-avatar-group"><span class="ui-avatar" data-tone="solid">이</span><span class="ui-avatar">박</span><span class="ui-avatar ui-tabular">+3</span></span></span><span class="demo-basics-row">${(
+          [
+            ['solid', '나'],
+            ['tint-1', '도윤'],
+            ['tint-4', '하은'],
+            ['neutral', '외부'],
+          ] as [string, string][]
+        )
+          .map(([tone, name]) => avatar({ type: 'name', size: 'm', tone }, name))
+          .join('')}${avatar({ type: 'empty', size: 'm' })}</span></div>`,
     },
     {
       id: 'person',
