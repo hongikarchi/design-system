@@ -1601,9 +1601,8 @@ button.ui-grouped-list__head:active {
     .ui-grouped-list__row {
     min-height: var(--size-hit-touch);
   }
-  .ui-grouped-list__item
-    > :is(.ui-grouped-list__action, .ui-grouped-list__action > span)
-    > :is(.ui-button, .ui-kebab) {
+  .ui-grouped-list__item > .ui-grouped-list__action > :is(.ui-button, .ui-kebab),
+  .ui-grouped-list__item > .ui-grouped-list__action > span > :is(.ui-button, .ui-kebab) {
     min-width: var(--size-hit-touch);
     min-height: var(--size-hit-touch);
   }
