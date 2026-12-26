@@ -170,9 +170,11 @@ const SETUP = `(() => {
 const COUNT = `async ([a, b, boxes, leasts]) => {
   const pixels = async (data) => {
     const image = await createImageBitmap(await (await fetch('data:image/png;base64,' + data)).blob());
-    const c = new OffscreenCanvas(image.width, image.height).getContext('2d');
+    const { width, height } = image;
+    const c = new OffscreenCanvas(width, height).getContext('2d', { willReadFrequently: true });
     c.drawImage(image, 0, 0);
-    return c.getImageData(0, 0, image.width, image.height);
+    image.close(); // hundreds are read: none is left for the browser to clear away
+    return c.getImageData(0, 0, width, height);
   };
   const [p, q] = [await pixels(a), await pixels(b)], { width, height } = p;
   const share = Array.from({ length: 256 }, (_, v) => (v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
@@ -213,7 +215,13 @@ const pages = await Promise.all(
   }),
 );
 const counter = await b.newPage();
-const shot = async (page: Page) => (await page.screenshot({ scale: 'css' })).toString('base64');
+/** One picture at a time: three asked for at once on a busy PC have left one waiting for its 30 s. */
+let last: Promise<unknown> = Promise.resolve();
+const shot = async (page: Page) => {
+  const picture = last.then(() => page.screenshot({ scale: 'css' }));
+  last = picture;
+  return (await picture).toString('base64');
+};
 const count = async (from: string, to: string, boxes: Mark['box'][], leasts: number[]) =>
   (await counter.evaluate(`(${COUNT})(${JSON.stringify([from, to, boxes, leasts])})`)) as number[];
 
