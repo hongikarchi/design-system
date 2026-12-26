@@ -353,7 +353,9 @@ const MEASURE = `(w) => {
   const ownerOf = (e) => (e.matches('input, textarea, select') && !e.closest('.ui-markdown-view') && e.closest('label')) || e;
   const skip = (e) =>
     !!e.closest('[hidden], dialog:not([open]), [inert]') ||
-    !e.checkVisibility({ visibilityProperty: true }) || // what is not seen takes no tap (the field of a search row at rest)
+    !e.checkVisibility() ||
+    // the search row's field at rest, and its filters and button while the field is open: not seen, they take no tap
+    !!e.closest('.ui-search-row[data-expanded="false"] > .ui-search-bar, .ui-search-row[data-expanded="true"] > :not(.ui-search-bar)') ||
     e.matches(':disabled, [aria-disabled="true"]') ||
     [...e.classList].some((k) => k.startsWith('demo-')) ||
     !e.closest('[class^="ui-"], [class*=" ui-"]') ||

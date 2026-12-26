@@ -82,8 +82,10 @@ export function SearchBar({
         onKeyDown={(e) => {
           onKeyDown?.(e);
           const field = e.currentTarget;
-          if (e.key !== 'Escape' || !field.value || e.defaultPrevented || e.nativeEvent.isComposing)
-            return;
+          if (e.key !== 'Escape' || e.defaultPrevented) return;
+          // the composition's own while a syllable is composed; Safari tells it by the code alone
+          if (e.nativeEvent.isComposing || e.keyCode === 229) return e.stopPropagation();
+          if (!field.value || field.readOnly) return;
           e.preventDefault(); // some browsers empty the field themselves, some do not
           e.stopPropagation();
           field.setRangeText('', 0, field.value.length, 'end'); // React overlooks what is set through `value`

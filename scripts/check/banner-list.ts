@@ -83,6 +83,7 @@ import { GroupedList } from './src/components/grouped-list/GroupedList';
 import { Modal } from './src/components/modal/Modal';
 import { Popover, PopoverAnchor } from './src/components/popover/Popover';
 import { Select } from './src/components/select/Select';
+import { SearchBar } from './src/components/search-bar/SearchBar';
 import { SearchRow } from './src/components/search-row/SearchRow';
 import { SortControl } from './src/components/sort-control/SortControl';
 import { SplitPane, SplitView } from './src/components/split-view/SplitView';
@@ -151,31 +152,47 @@ window.around = (part, box, html) => {
   root = createRoot(document.querySelector('#app'));
   flushSync(() => root.render(<Around part={part} box={box} />));
 };
-/* the search row in a dialog, with a field after it and a plane that takes no focus and leaves it where it is */
-function SearchRows({ word, own }) {
+/* the search row in a dialog, with a field after it and a plane that takes no focus and leaves it where it is; more:
+   among its filters a search in a popover, one that stands open, and a menu */
+function SearchRows({ word, how, more }) {
   const [q, setQ] = useState(word);
   window.word = (to) => flushSync(() => setQ(to));
-  const filters = <FilterChips overflow="scroll" selection="multi" options={['평면', '단면', '입면', '배치', '상세']} />;
-  return own ? <SearchRow placeholder="도면 찾기" defaultValue={word}>{filters}</SearchRow>
-    : <SearchRow placeholder="도면 찾기" value={q} onChange={(e) => setQ(e.target.value)} onClear={() => setQ('')}>{filters}</SearchRow>;
+  const chips = <FilterChips overflow="scroll" selection="multi" options={['평면', '단면', '입면', '배치', '상세']} />;
+  const filters = !more ? chips : <><Pop><SearchBar placeholder="사람 찾기" /></Pop><SearchBar placeholder="다른 것" /><SortControl options={['이름', '날짜']} /></>;
+  const clear = () => setQ('');
+  return how === 'React, its own word' ? <SearchRow placeholder="도면 찾기" defaultValue={word}>{filters}</SearchRow>
+    : <SearchRow placeholder="도면 찾기" value={q} onChange={(e) => setQ(e.target.value)} onClear={() => how === 'React, emptied later' ? setTimeout(clear, 50) : clear()}>{filters}</SearchRow>;
 }
 window.typed = (to) => {
-  const input = document.querySelector('#row input');
+  const input = document.querySelector('#row .ui-search-row > .ui-search-bar input');
   input.value = to;
   input.dispatchEvent(new Event('input', { bubbles: true }));
 };
-window.searching = (how, word = '') => {
-  put('<dialog style="width: 300px"><div id="row"></div><input id="next" aria-label="다음"><p id="plane">글</p></dialog>');
+window.searching = (how, word = '', more = false) => {
+  put('<dialog style="width: 300px"><form id="row"></form><input id="next" aria-label="다음"><p id="plane">글</p></dialog>');
   const host = document.querySelector('#row');
-  document.querySelector('#plane').onmousedown = (e) => e.preventDefault();
+  document.querySelector('#plane').onmousedown = host.onsubmit = (e) => e.preventDefault();
   if (how === 'plain page') {
     host.innerHTML = UI.items.get('search-row').render({ expanded: String(!!word) });
+    if (more) host.querySelector('.ui-search-row__filters').innerHTML = plain('search-bar') + plain('sort-control');
     UI.init(host);
   } else {
     root = createRoot(host);
-    flushSync(() => root.render(<SearchRows word={word} own={how !== 'React'} />));
+    flushSync(() => root.render(<SearchRows word={word} how={how} more={more} />));
   }
   document.querySelector('dialog').showModal();
+};
+/* the search row in a menu; and a search bar that is only read */
+window.inMenu = () => {
+  put('');
+  root = createRoot(document.querySelector('#app'));
+  flushSync(() => root.render(<DropdownMenu trigger={<button>더</button>}>{openers['search-row']}</DropdownMenu>));
+};
+window.read = (html) => {
+  put(html ? plain('search-bar').replace('value=""', 'value="평면" readonly') : '');
+  if (html) return UI.init(document.querySelector('#app'));
+  root = createRoot(document.querySelector('#app'));
+  flushSync(() => root.render(<SearchBar readOnly defaultValue="평면" />));
 };
 /* an open popover with one of the others in it, or with a field that keeps Escape, on the page or in a shadow root; or
    one of them on the page, and a dialog */
@@ -235,11 +252,13 @@ window.rooted = (part, box, html) => {
 /* Escape as the browser tells it while a syllable is composed: Chrome's way and Safari's; whether it was left to the browser */
 window.composing = (css) => [{ isComposing: true }, { keyCode: 229 }].map((how) =>
   document.querySelector(css).dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true, composed: true, ...how })));
-/* what listens for keys on the document */
+/* what listens on the document, for keys and for presses */
 window.ears = new Set();
+window.hands = new Set();
+const kept = { keydown: ears, pointerdown: hands };
 const { addEventListener: hear, removeEventListener: unhear } = document;
-document.addEventListener = (type, f, how) => { if (type === 'keydown') ears.add(f); hear.call(document, type, f, how); };
-document.removeEventListener = (type, f, how) => { if (type === 'keydown') ears.delete(f); unhear.call(document, type, f, how); };
+document.addEventListener = (type, f, how) => { kept[type]?.add(f); hear.call(document, type, f, how); };
+document.removeEventListener = (type, f, how) => { kept[type]?.delete(f); unhear.call(document, type, f, how); };
 window.beside = (part) => {
   root?.unmount();
   root = createRoot(document.querySelector('#app'));
@@ -1296,7 +1315,8 @@ for (const [what, want] of Object.entries(stood))
 
 /* search-row: a button at rest, the whole row when pressed (#532) */
 await pg.setViewportSize({ width: 390, height: 844 });
-const field = pg.locator('.ui-search-row input');
+const FIELD = '.ui-search-row > .ui-search-bar input';
+const field = pg.locator(FIELD);
 const glass = pg.locator('.ui-search-row__open');
 const chips = pg.locator('.ui-search-row .ui-chip');
 const isOpen = async (is: boolean) =>
@@ -1325,7 +1345,7 @@ for (const how of ['React', 'React, its own word', 'plain page']) {
   await pg.keyboard.press('Shift+Tab');
   await pg.keyboard.press('Enter');
   await ok(
-    async () => (await isOpen(true)) && (await focused('.ui-search-row input')),
+    async () => (await isOpen(true)) && (await focused(FIELD)),
     `${what} Enter opens it, and the focus is in the field`,
   );
   await settled(pg);
@@ -1353,16 +1373,14 @@ for (const how of ['React', 'React, its own word', 'plain page']) {
   await field.focus();
   await pg.keyboard.press('Backspace');
   await ok(
-    async () => (await isOpen(true)) && (await focused('.ui-search-row input')),
+    async () => (await isOpen(true)) && (await focused(FIELD)),
     `${what} emptied with the keys it stays while one is in it`,
   );
   await pg.keyboard.type('면');
   await pg.keyboard.press('Escape');
   await settled(pg);
   await ok(
-    (await isOpen(true)) &&
-      (await field.inputValue()) === '' &&
-      (await focused('.ui-search-row input')),
+    (await isOpen(true)) && (await field.inputValue()) === '' && (await focused(FIELD)),
     `${what} Escape with a word in it takes the word alone`,
   );
   await pg.keyboard.type('면');
@@ -1403,28 +1421,125 @@ for (const how of ['React', 'React, its own word', 'plain page']) {
     async () => (await isOpen(false)) && !(await focused('.ui-search-row *')),
     `${what} a press beside the empty field closes it, also where the press takes no focus`,
   );
+  await glass.click();
+  await ok(
+    pg.evaluate(`document.querySelector('${FIELD}').parentElement.getAnimations().length > 0`),
+    `${what} pressed, it opens with a movement`,
+  );
   await start('평면');
+  const still = () =>
+    pg.evaluate<boolean>(
+      `!document.querySelector('${FIELD}').parentElement.getAnimations().length`,
+    );
+  const atOnce = await still();
   await ok(
     async () => (await isOpen(true)) && (await field.inputValue()) === '평면',
     `${what} with a word from the start it is open`,
   );
+  await pg.evaluate("document.querySelector('#row').style.display = 'none'");
+  await still();
+  await pg.evaluate("document.querySelector('#row').style.display = ''");
+  await ok(atOnce && (await still()), `${what} and stands there, also shown again: nothing moves`);
+  await pg.evaluate(`composing('${FIELD}')`);
+  await settled(pg);
+  await ok(
+    (await isOpen(true)) && (await field.inputValue()) === '평면',
+    `${what} Escape while a syllable is composed leaves the word`,
+  );
+  /* another search among the filters */
+  await pg.evaluate(`searching('${how}', '', true)`);
+  const others = pg.locator('.ui-search-row__filters .ui-search-bar');
+  if (how !== 'plain page') {
+    await pg.locator('.ui-search-row [aria-haspopup="dialog"]').click();
+    await others.first().locator('input').fill('가');
+    await others.first().locator('.ui-search-bar__clear').click();
+    await settled(pg);
+    await ok(
+      (await focused('.ui-popover input')) && !(await field.isVisible()),
+      `${what} the cross of a filter's own search leaves the focus there`,
+    );
+    await pg.keyboard.press('Escape');
+  }
+  await glass.click();
+  await ok(
+    async () => (await field.isVisible()) && (await focused(FIELD)),
+    `${what} with another search among the filters the button opens its own`,
+  );
 }
+await pg.evaluate("searching('React, emptied later')");
+await glass.click();
+await pg.keyboard.type('면');
+await pg.locator('.ui-search-bar__clear').click();
+await ok(
+  async () => (await isOpen(false)) && (await focused('.ui-search-row__open')),
+  'search-row, React: a word the page takes away a moment after the cross closes it too',
+);
+for (const html of [false, true]) {
+  await pg.evaluate(`read(${html})`);
+  await pg.locator('.ui-search-bar input').press('Escape');
+  await settled(pg);
+  await ok(
+    (await pg.locator('.ui-search-bar input').inputValue()) === '평면',
+    `search-bar${html ? ', plain page' : ''}: Escape leaves what is only read`,
+  );
+}
+for (const [what, empty] of [
+  ['a form that is reset', "document.querySelector('#row').reset()"],
+  ['a value taken away unsaid', `document.querySelector('${FIELD}').value = ''`],
+]) {
+  await pg.evaluate("searching('plain page')");
+  await glass.click();
+  await pg.keyboard.type('면');
+  await pg.locator('#next').focus();
+  await pg.evaluate(empty!);
+  await pg.locator('#plane').click();
+  await ok(
+    () => isOpen(false),
+    `search-row, plain page, ${what}: the next press beside it closes it`,
+  );
+}
+await pg.evaluate("put(''), hands.clear()");
+for (const word of ['', '평면']) {
+  await pg.evaluate(`for (let i = 0; i < 3; i++) searching('plain page', '${word}'), put('')`);
+  await pg.mouse.click(5, 5);
+}
+await ok(
+  async () => (await pg.evaluate('hands.size')) === 0,
+  'search-row, plain page: taken off the page it leaves nothing that listens for presses',
+);
 for (const html of [false, true])
   for (const [box, around] of [
     ['modal', '.ui-modal'],
     ['bottom sheet', '.ui-bottom-sheet'],
     ['popover', '.ui-popover'],
+    ['menu', '.ui-dropdown-menu > .ui-float'],
   ] as const) {
+    if (html && box === 'menu') continue; // a menu's own rows only
     const what = `search-row${html ? ', plain page,' : ''} in a ${box}:`;
     await pg.evaluate(
-      box === 'popover'
-        ? `nested('search-row', ${html})`
-        : `around('search-row', '${box}', ${html})`,
+      box === 'menu'
+        ? 'inMenu()'
+        : box === 'popover'
+          ? `nested('search-row', ${html})`
+          : `around('search-row', '${box}', ${html})`,
     );
-    if (box === 'popover') await pg.locator('[aria-haspopup]').click();
+    if (box === 'popover' || box === 'menu') await pg.locator('[aria-haspopup]').click();
     await settled(pg);
     await glass.click();
-    await ok(focused('.ui-search-row input'), `${what} it is open`);
+    await ok(focused(FIELD), `${what} it is open`);
+    await pg.keyboard.type('면');
+    await pg.evaluate(`composing('${FIELD}')`);
+    await settled(pg);
+    await ok(
+      (await field.inputValue()) === '면' && (await shown(around)) === 1,
+      `${what} Escape while a syllable is composed leaves the word and what is around it`,
+    );
+    await pg.keyboard.press('Escape');
+    await settled(pg);
+    await ok(
+      (await field.isVisible()) && (await field.inputValue()) === '' && (await shown(around)) === 1,
+      `${what} Escape with a word in it takes the word alone`,
+    );
     await pg.keyboard.press('Escape');
     await settled(pg);
     await ok(
@@ -1445,6 +1560,23 @@ for (const [how, set] of [
   await ok(() => isOpen(true), `search-row, ${how}: a word the page sets opens it`);
   await pg.evaluate(`${set}('')`);
   await ok(() => isOpen(false), `search-row, ${how}: one the page takes away closes it`);
+  await chips.nth(1).focus();
+  await pg.evaluate(`${set}('평면')`);
+  await ok(
+    async () => (await isOpen(true)) && (await focused(FIELD)),
+    `search-row, ${how}: a word that comes while a filter has the focus takes it to the field`,
+  );
+  await pg.evaluate(`searching('${how}', '', true)`);
+  await pg.locator('.ui-sort-control__button').click();
+  const menu = pg.locator('.ui-sort-control .ui-float');
+  const wasOpen = await menu.isVisible();
+  await pg.evaluate(`${set}('평면')`);
+  await pg.evaluate(`${set}('')`);
+  await settled(pg);
+  await ok(
+    wasOpen && !(await field.isVisible()) && !(await menu.isVisible()),
+    `search-row, ${how}: a menu of a filter that was open then does not come back`,
+  );
 }
 
 await b.close();

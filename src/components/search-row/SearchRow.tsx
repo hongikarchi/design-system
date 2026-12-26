@@ -8,7 +8,9 @@ import { SearchBar, type SearchBarProps } from '../search-bar/SearchBar';
 
 /** 검색 줄 (Search row): the filters over a list and its search in one row. The search is a button at rest; pressed, the
     field takes the whole row and the filters are not seen. It stays open while it holds a word; the cross, Escape in the
-    empty field, or leaving it empty gives the row back. Registry: `search-row` in src/lib/ui/topics/search.ts.
+    empty field, or leaving it empty gives the row back. At rest the field is not seen and takes no focus: `autoFocus`
+    and `ref.focus()` do not open the row, a `click()` on its button (`.ui-search-row__open`) does. `onKeyDown` hears
+    every key but the Escape that closes the row. Registry: `search-row` in src/lib/ui/topics/search.ts.
     `className` goes to the row, everything else to the SearchBar in it:
     `<SearchRow placeholder="할 일 찾기" value={q} onChange={(e) => setQ(e.target.value)} onClear={() => setQ('')}>
     <FilterChips overflow="scroll" … /></SearchRow>`. */

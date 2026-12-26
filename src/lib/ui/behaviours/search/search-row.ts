@@ -5,33 +5,60 @@ import { $, on, type El } from '../../dom';
 
 /** Returns what ends it. Wired again, it looks at the field anew: for a page that sets the word itself. */
 export function wireSearchRow(el: El): () => void {
-  const button = $('.ui-search-row__open', el),
-    input = $('.ui-search-bar input', el),
+  // the row's own, not those of a filter that has a search in it
+  const button = $(':scope > .ui-search-row__open', el),
+    bar = $(':scope > .ui-search-bar', el),
+    input = $('input', bar),
     ended = new AbortController(),
     { signal } = ended;
   const open = (is: boolean) => {
     el.dataset.expanded = String(is);
+    // listened to while it is open: a row at rest that is taken off the page leaves nothing behind
+    if (is) document.addEventListener('pointerdown', outside, { capture: true, signal });
+    else document.removeEventListener('pointerdown', outside, true);
   };
-  // not :focus, which a window that is left takes away: back in it, the field is still the one typed into
-  const look = () =>
-    open(!!input.value || (input.getRootNode() as Document | ShadowRoot).activeElement === input);
+  const look = () => {
+    // not :focus, which a window that is left takes away: back in it, the field is still the one typed into
+    const at = (input.getRootNode() as Document | ShadowRoot).activeElement;
+    if (el.crossed && !input.value) return back();
+    open(!!input.value || at === input);
+    if (!input.value || !el.contains(at) || bar.contains(at)) return;
+    // the word came while the focus was among the filters, which are not seen now: a menu open there closes as after a
+    // press beside it, and the field takes the focus
+    input.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true }));
+    input.focus();
+  };
+  /** Typed in or left: a cross pressed before is over. */
+  const anew = () => {
+    el.crossed = false;
+    look();
+  };
   const back = () => {
+    el.crossed = false;
     open(false);
     button.focus();
+  };
+  // a press on what takes no focus may leave it in the field; and a form or the page may have emptied it unsaid
+  const outside = (e: any) => {
+    if (!el.isConnected) return document.removeEventListener('pointerdown', outside, true);
+    if (input.value || e.composedPath().includes(el)) return;
+    input.blur();
+    look();
   };
   const press = () => {
     open(true);
     input.focus(); // in the press itself, or a phone shows no keyboard
   };
   on(button, 'click', press, { signal });
-  on(input, 'input', look, { signal });
-  on(input, 'blur', look, { signal });
+  on(input, 'input', anew, { signal });
+  on(input, 'blur', anew, { signal });
   on(
-    el,
+    bar,
     'click',
     (e) => {
-      // once the click is over: a React field is empty only then
-      if (e.target.closest('.ui-search-bar__clear')) setTimeout(() => input.value || back());
+      if (!e.target.closest('.ui-search-bar__clear')) return;
+      el.crossed = true; // kept on the row, which is wired again when a page empties it later than that
+      setTimeout(() => input.value || back()); // once the click is over: a React field is empty only then
     },
     { signal },
   );
@@ -45,15 +72,6 @@ export function wireSearchRow(el: El): () => void {
       back();
     },
     { signal },
-  );
-  // a press on what takes no focus may leave it in the field
-  on(
-    document,
-    'pointerdown',
-    (e) => {
-      if (!input.value && !e.composedPath().includes(el)) input.blur();
-    },
-    { capture: true, signal },
   );
   look();
   return () => ended.abort();

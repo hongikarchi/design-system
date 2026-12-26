@@ -4749,35 +4749,65 @@
 		on$31(input, "input", sync);
 		on$31(clear, "click", wipe);
 		on$31(input, "keydown", (e) => {
-			if (e.key === "Escape" && input.value && !e.defaultPrevented) {
-				e.preventDefault();
-				e.stopPropagation();
-				wipe();
-			}
+			if (e.key !== "Escape" || e.defaultPrevented) return;
+			if (e.isComposing || e.keyCode === 229) return e.stopPropagation();
+			if (!input.value || input.readOnly) return;
+			e.preventDefault();
+			e.stopPropagation();
+			wipe();
 		});
 		sync();
 	}
 	// src/lib/ui/behaviours/search/search-row.ts
 	/** Returns what ends it. Wired again, it looks at the field anew: for a page that sets the word itself. */
 	function wireSearchRow(el) {
-		const button = $$32(".ui-search-row__open", el), input = $$32(".ui-search-bar input", el), ended = new AbortController(), { signal } = ended;
+		const button = $$32(":scope > .ui-search-row__open", el), bar = $$32(":scope > .ui-search-bar", el), input = $$32("input", bar), ended = new AbortController(), { signal } = ended;
 		const open = (is) => {
 			el.dataset.expanded = String(is);
+			if (is) document.addEventListener("pointerdown", outside, {
+				capture: true,
+				signal
+			});
+			else document.removeEventListener("pointerdown", outside, true);
 		};
-		const look = () => open(!!input.value || input.getRootNode().activeElement === input);
+		const look = () => {
+			const at = input.getRootNode().activeElement;
+			if (el.crossed && !input.value) return back();
+			open(!!input.value || at === input);
+			if (!input.value || !el.contains(at) || bar.contains(at)) return;
+			input.dispatchEvent(new PointerEvent("pointerdown", {
+				bubbles: true,
+				composed: true
+			}));
+			input.focus();
+		};
+		/** Typed in or left: a cross pressed before is over. */
+		const anew = () => {
+			el.crossed = false;
+			look();
+		};
 		const back = () => {
+			el.crossed = false;
 			open(false);
 			button.focus();
+		};
+		const outside = (e) => {
+			if (!el.isConnected) return document.removeEventListener("pointerdown", outside, true);
+			if (input.value || e.composedPath().includes(el)) return;
+			input.blur();
+			look();
 		};
 		const press = () => {
 			open(true);
 			input.focus();
 		};
 		on$31(button, "click", press, { signal });
-		on$31(input, "input", look, { signal });
-		on$31(input, "blur", look, { signal });
-		on$31(el, "click", (e) => {
-			if (e.target.closest(".ui-search-bar__clear")) setTimeout(() => input.value || back());
+		on$31(input, "input", anew, { signal });
+		on$31(input, "blur", anew, { signal });
+		on$31(bar, "click", (e) => {
+			if (!e.target.closest(".ui-search-bar__clear")) return;
+			el.crossed = true;
+			setTimeout(() => input.value || back());
 		}, { signal });
 		on$31(el, "keydown", (e) => {
 			if (e.key !== "Escape" || e.target !== input || input.value || e.defaultPrevented) return;
@@ -4785,12 +4815,6 @@
 			e.stopPropagation();
 			back();
 		}, { signal });
-		on$31(document, "pointerdown", (e) => {
-			if (!input.value && !e.composedPath().includes(el)) input.blur();
-		}, {
-			capture: true,
-			signal
-		});
 		look();
 		return () => ended.abort();
 	}
@@ -5390,7 +5414,7 @@
 					"필터 옆 돋보기",
 					"휴대폰에서 필터와 검색을 한 줄에"
 				],
-				use: "목록 위 한 줄에 필터와 검색을 함께 둘 때. 검색은 돋보기 단추로 있다가 누르면 줄을 차지한다.",
+				use: "목록 위 한 줄에 필터와 검색을 함께 둘 때. 검색은 돋보기 단추로 있다가 누르면 줄을 차지한다. 닫힌 줄의 칸은 보이지 않아 초점을 받지 않으므로 React의 autoFocus와 ref.focus()로는 열리지 않는다: 돋보기 단추를 click()으로 누른다. 줄을 닫는 Esc는 React의 onKeyDown에 오지 않는다.",
 				diff: {
 					"search-bar": "평소에는 단추이고, 누르면 칸이 된다",
 					"filter-chips": "검색이 같은 줄에 함께 있다"

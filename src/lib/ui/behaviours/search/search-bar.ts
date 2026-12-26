@@ -16,11 +16,13 @@ export function wireSearchBar(el: El): void {
   on(input, 'input', sync);
   on(clear, 'click', wipe);
   on(input, 'keydown', (e) => {
-    if (e.key === 'Escape' && input.value && !e.defaultPrevented) {
-      e.preventDefault();
-      e.stopPropagation();
-      wipe();
-    }
+    if (e.key !== 'Escape' || e.defaultPrevented) return;
+    // the composition's own while a syllable is composed; Safari tells it by the code alone
+    if (e.isComposing || e.keyCode === 229) return e.stopPropagation();
+    if (!input.value || input.readOnly) return;
+    e.preventDefault();
+    e.stopPropagation();
+    wipe();
   });
   sync();
 }

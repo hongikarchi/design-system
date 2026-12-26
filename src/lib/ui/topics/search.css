@@ -651,15 +651,11 @@
   visibility: hidden;
 }
 .ui-search-row[data-expanded='true'] > .ui-search-bar {
-  animation: ui-search-row-open var(--motion-fast) var(--motion-ease);
+  clip-path: inset(-0.25rem); /* room for the ring of the focus */
+  transition: clip-path var(--motion-fast) var(--motion-ease);
 }
-@keyframes ui-search-row-open {
-  from {
-    clip-path: inset(-0.25rem -0.25rem -0.25rem calc(100% - var(--size-control)));
-  }
-  to {
-    clip-path: inset(-0.25rem); /* room for the ring of the focus */
-  }
+.ui-search-row[data-expanded='false'] > .ui-search-bar {
+  clip-path: inset(-0.25rem -0.25rem -0.25rem calc(100% - var(--size-control)));
 }
 /* under a finger the field, and the cross that closes it, are a finger high */
 @media (pointer: coarse) {
