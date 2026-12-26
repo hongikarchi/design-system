@@ -8,12 +8,13 @@
 //
 //   node scripts/program/build-windows.ts --installer
 //   node scripts/check/windows-update.ts [<folder of the portable zip and the full package>]
-import { execFileSync, spawn, type ChildProcess } from 'node:child_process';
+import { execFile, execFileSync, spawn, type ChildProcess } from 'node:child_process';
 import fs from 'node:fs';
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
+import { promisify } from 'node:util';
 import { ROOT } from './edge.ts';
 import { freePort } from './served.ts';
 import { turn } from './turn.ts';
@@ -99,15 +100,16 @@ function packed(version: string, folder: string): string {
 }
 const newer = packed(NEW, temp);
 
-/** A copy out of the portable zip that has fetched the newer version. */
-function copy(name: string, own: NodeJS.ProcessEnv = {}) {
+/** A copy out of the portable zip that has fetched the newer version. Its files come while the check goes on: a copy that
+    was opened before it would else stand unused, and update itself. */
+async function copy(name: string, own: NodeJS.ProcessEnv = {}) {
   const root = path.join(temp, name);
   fs.mkdirSync(path.join(root, 'packages'), { recursive: true });
   // Windows' own: another tar on the way reads no zip
-  execFileSync(path.join(process.env.SystemRoot!, 'System32', 'tar.exe'), [
+  await promisify(execFile)(path.join(process.env.SystemRoot!, 'System32', 'tar.exe'), [
     ...['-xf', portable, '-C', root],
   ]);
-  fs.copyFileSync(newer, path.join(root, 'packages', path.basename(newer)));
+  await fs.promises.copyFile(newer, path.join(root, 'packages', path.basename(newer)));
   const exe = path.join(root, 'current', 'DesignSystem.exe');
   return {
     root,
@@ -206,7 +208,7 @@ const waits = { VELOPACK_RESTART: 'true' };
 /** How many seconds without a call make a copy unused here, in place of the ten minutes. */
 const QUIET = 6;
 /** Copies that may put the version they fetched in place by themselves (docs/SPEC.md, "Installing and running"). */
-const lone: ReturnType<typeof copy>[] = [];
+const lone: Awaited<ReturnType<typeof copy>>[] = [];
 async function unused(
   name: string,
   desktop: object,
@@ -217,7 +219,7 @@ async function unused(
   fs.mkdirSync(settings);
   const said = path.join(settings, 'desktop.json');
   fs.writeFileSync(said, JSON.stringify({ TrayHintShown: true, ...desktop }));
-  const one = copy(name, {
+  const one = await copy(name, {
     DESIGN_SYSTEM_PORT: String(own),
     DESIGN_SYSTEM_DATA: settings,
     DESIGN_SYSTEM_UPDATES: temp,
@@ -274,11 +276,11 @@ const command = (w: string, what: number): void => {
 async function byItself(): Promise<void> {
   await Promise.all([
     (async () => {
+      const site = slow('worked-site');
       const one = await unused('worked', { Unsaved: false });
       // the same file under another name: what is written over it changes there too, what takes its place does not
       const first = fs.readFileSync(one.said, 'utf8');
       fs.linkSync(one.said, one.said + '.first');
-      const site = slow('worked-site');
       const { change, preview } = await site.changed(one.api);
       let calls = 0;
       for (const end = Date.now() + QUIET * 2500; Date.now() < end; await wait(1000))
@@ -288,6 +290,7 @@ async function byItself(): Promise<void> {
       site.slowBy(QUIET * 2.5);
       const from = Date.now();
       const call = one.api('update_value', { ...change, dry_run: true });
+      await wait(1000); // the write comes second: after it there is nothing to preview, and nothing is slow
       const write = one.api('update_value', { ...change, preview });
       const done = await Promise.all([call, write]);
       const took = Math.round((Date.now() - from) / 1000);
@@ -400,15 +403,16 @@ async function byItself(): Promise<void> {
       ok(one.running().join() === running, `and runs on: ${running}`);
     })(),
     (async () => {
-      const one = await unused('ended', { Unsaved: false });
       const site = slow('ended-site');
+      const one = await unused('ended', { Unsaved: false });
       const { change, preview } = await site.changed(one.api);
       // longer than the 10 seconds the server waits for a call, and than the 15 after which it was once killed
       site.slowBy(20);
-      const calls = [{ dry_run: true }, { preview }].map((how) =>
-        one.api('update_value', { ...change, ...how }).catch(() => {}),
-      );
-      await wait(1000);
+      const calls = [];
+      for (const how of [{ dry_run: true }, { preview }]) {
+        calls.push(one.api('update_value', { ...change, ...how }).catch(() => {}));
+        await wait(1000);
+      }
       one.open(['--quit']);
       await wait(1000);
       one.open();
@@ -490,8 +494,8 @@ function slow(name: string) {
   };
 }
 
-const app = copy('app');
-const alone = copy('alone');
+const app = await copy('app');
+const alone = await copy('alone');
 const longer = await beside('longer', feed);
 const cutOff = await beside('cut-off', `http://127.0.0.1:${(cut.address() as AddressInfo).port}/`);
 try {
