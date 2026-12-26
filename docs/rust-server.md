@@ -15,8 +15,7 @@ The Rust server gives the same answers, writes the same files byte for byte and 
 | what goes to the log | nobody reads it as an answer |
 
 - An answer of Node that is wrong is mended in Node first, in a change of its own on `main`, and the Rust server follows. So the comparison never has to know an exception.
-- A change of behaviour on `main` while the port goes on is made in Node and, when the part it touches is there already, in `server-next/` in the same week. The comparison finds what was forgotten.
-- `main` may hold a `server-next/` that is not finished, and nothing uses it. Before the swap no release ships it or starts it: a release never holds a server that is half in Rust.
+- Until step 2 of the swap a change of what the server does is made in both, in the same change. The comparison finds what was forgotten.
 
 ## Where the exact answers are written
 
@@ -98,8 +97,7 @@ Both ways ask a server at its address, so they do not care what it is written in
 - **`not_there`.** A server that is not finished answers what it does not have yet with status 501 and `{"code":"not_there",…}`, a tool with that text as its error. It may say so of an operation, or of one kind of input. The comparison counts it and prints the count for each operation; it is no fault. Before the swap the count is 0 and the code goes.
 - **A preset and a page.** A server that lies alone is given both by `DESIGN_SYSTEM_PRESET` and `DESIGN_SYSTEM_PAGE`; a packed one finds them beside itself (on macOS in the app's layout).
 - **What no address reaches** is tested in Rust: git missing, a file that goes between reading and writing or is saved while a preview is worked out, a write that fails half way and cannot be put back, a path that would leave the project, a preview whose ten minutes are over, an answer of 500. `older_version`, `page_excluded` and `preset_unreadable` are asked for only by the tests in `server/tests/`. The tables of forms (how a colour, a length, a selector or a script is read) are tested there too, taken over from the tests in `server/tests/` that call the code itself.
-- **Before a merge** `npm run check:all -- --changed` asks for Cargo's own checks and for `--beside` with the server just built, when `server-next/` or `contracts/` changed (`scripts/check/server-next.ts`). A change of `server/` alone does not ask for them, and neither does the full set before a release, since nothing of a release uses that server.
-- **On macOS** the coordinator runs the same at each part's end.
+- **The repository's checks hold them against each other** (`scripts/check/server-next.ts`): Cargo's own checks, the server's tests asked of the Rust server, every answer with the one beside the other, and every answer and written file of each alone. All four are in the full set, and a change of `server/`, `server-next/` or `contracts/` asks for them before a merge. `release.yml` runs the first two on macOS.
 
 ## The parts
 
@@ -143,6 +141,7 @@ Measured on 2026-12-26 with Rust 1.98.1, on Windows. All of them allow use in a 
 | serde (`derive`, `rc`), serde_json (`preserve_order`) | 1.0.230, 1.0.157 | MIT or Apache-2.0 | JSON with its keys in order; `rc` for an entry of the activity, which the list, its events and its preview share |
 | sha2 | 0.11.3 | MIT or Apache-2.0 | the record of a preset's files |
 | oxc_parser, oxc_ast, oxc_ast_visit, oxc_allocator, oxc_span | 0.164.0 | MIT | reading scripts, instead of Babel. The same place for each of 987,815 pieces of code in 2,314 files |
+| hermes-parser (with hermes-ast, -support, -atom-table, -unicode) | 0.1.3 | MIT | reading scripts with types that only Flow has, when oxc has given up. Young and little used, so it is asked of nothing else. swc, the established one, read the same files of 4,537 and makes the executable 2.6 MB larger instead of 0.6 |
 | icu_collator | 2.4.1 | Unicode-3.0 | sorting as `localeCompare(…, 'en')` does; the standard library has none |
 | regex | 1.13.2 | MIT or Apache-2.0 | the 260 or so patterns of the Node server; nine files use one that looks ahead or behind, which this crate cannot: those are written by hand |
 
@@ -173,11 +172,13 @@ What a faithful port gets wrong first. Each of these shows in an answer.
 
 A script that both servers read gives the same values, uses and parts in both: compared on the projects tried and on some 16,000 files made for it, by changing real ones and out of random pieces. Which scripts are read is not quite the same, on purpose. The one that does not read a file names it in `skipped`, so nothing is lost in silence.
 
-| A script | Node (Babel) | Rust (oxc) |
+| A script | Node (Babel) | Rust (oxc, then hermes) |
 |---|---|---|
 | with a mistake | goes on after a missing `;` or a `const` without a value; gives up at a comment without an end or at `??` beside `\|\|` | the other way round |
 | with types only TypeScript has, in a `.js` file | not read | read, by a second reading as `.tsx` when the first fails |
-| with types only Flow has (`{\| \|}`, `?string`, `(x: any)`) | read | not read ("Open"); what Flow shares with TypeScript is read |
+| with types only Flow has (`{\| \|}`, `(x: any)`) | read | read, by a third reading (`code/script/flow.rs`): both servers gave the same values, uses and parts for the 1,059 files of React and React Native that Babel reads only as Flow |
+| with such types and, beside them, `await` or `return` outside a function, or an export under a name in quotes | read | not read: that parser knows none of the three. None of the 1,059 files has one |
+| with Flow's newer forms (`x as T` in a call, `component` after `export`) | not read | read; what `component` declares is not listed as a part |
 | nested very deep | given up at some 1,000 to 5,000 levels, a long chain of operators too | given up above 10,000 brackets open at once, as the parser would run out of the stack and end the program; a chain is read |
 | in UTF-16, with half a pair at its end | not read | read |
 
@@ -236,7 +237,7 @@ For whoever takes the port over: where it stands, how to work on it, and what ho
 
 | Part | State |
 |---|---|
-| 1a, 1b, 2 | done on both systems. The comparison: 110 of 114 the same, and the other four are `src/flow.js` ("Open"). The server's tests with this one beside, and its own, all pass |
+| 1a, 1b, 2 | done on both systems. The comparison: 110 of 114 the same, and the other four were `src/flow.js`, which it did not read then. The server's tests with this one beside, and its own, all pass |
 | 3 | done on both systems. The comparison: 114 of 114 the same without `src/flow.js` |
 | 4 | done on both systems. The comparison: 114 of 114 the same without `src/flow.js`, and 122 of 122 with each server alone on a copy of its own, so that the written files are compared too. Made changes (`made-writes.ts`): 607 steps on Windows and 436 on macOS, no difference |
 | 5 | parts 1 to 4 are on `main` since 2026-12-27; the packing and the swap ("The swap", step 1) are being made on the branch `design-system_rust-swap` |
@@ -277,7 +278,7 @@ Writing the whole preset is the one thing that takes longer.
 ### Working on it
 
 - `export PATH=~/.cargo/bin:$PATH` in Git Bash, when it does not know Cargo. What is built goes into `.build/cargo`, one folder for everything: 1.8 GB after a check and a test, some 3 GB with a release build.
-- Everything asked of the two servers: `node scripts/check/server-next.ts answers`, some 45 s once it is built and has the PC's turn. The server's tests: in `server/`, `DESIGN_SYSTEM_BESIDE=<the executable, as a whole path> npm test`, some 95 s. Not `npx vitest run`: its shorter time limits fail a server that is right.
+- Everything asked of the two servers: `node scripts/check/server-next.ts answers` and `files`, a minute or two each once it is built and has the PC's turn. The server's tests: `node scripts/check/server-next.ts tests`; with the Node server asked too and this one beside, in `server/`, `DESIGN_SYSTEM_BESIDE=<the executable, as a whole path> npm test`, some 95 s. Not `npx vitest run`: its shorter time limits fail a server that is right.
 - **The turn.** The checks of all worktrees of a PC run one after the other, so this one may wait for 25 minutes behind a full set. `DESIGN_SYSTEM_TURN_PORT=47190` runs it at once: for looking into a fault only, never for a result, as it disturbs what is measured beside it.
 - Comparisons that a further part needs again, in `scripts/check/port/` (each says at its top how it is called). They take ports and settings folders of their own, and go with this file:
 
@@ -333,5 +334,4 @@ Files: `src/preset/{presets,history,closure,taking,bring_values,merge_values,loa
 
 | Question | Until it is decided |
 |---|---|
-| Scripts with types that only Flow has: Babel reads them, oxc does not. None of the 2,314 files of the projects tried has them. Proposed: Node stops reading them too, in a change of its own on `main`, and names such a file as not read | the comparison asks for one (`src/flow.js` in `server-odd.ts`), so it stays a difference; `server-next.ts` leaves that file out |
 | An agent's first connection since the start: the Node server counts loading what the tools stand on as a call, so `GET /api/v1/quiet` starts again at 0; this one has nothing to load and counts none, as `docs/SPEC.md` has it ("a connection … none") | the comparison does not see it: it asks `quiet` right after a call, when both say 0 |
