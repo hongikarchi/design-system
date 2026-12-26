@@ -70,7 +70,8 @@ async function hold(title: string, a: Step[], b: Step[]): Promise<void> {
       const found = parting(unordered(step), unordered(twin));
       return found ? [`${step.what}: ${found}`] : [];
     });
-    for (const line of wrong.slice(0, 5)) console.log(`     ${line}`);
+    for (const line of wrong.slice(0, 10)) console.log(`     ${line}`);
+    if (wrong.length > 10) console.log(`     and ${wrong.length - 10} more`);
     await ok(
       !wrong.length && one!.length === other!.length,
       `${title}, ${name}: ${one!.length} the same`,
@@ -201,6 +202,11 @@ try {
     !faults.length,
     'every answer, and what every tool takes, is of the form the contract gives',
   );
+  const late = [...api!, ...mcp!].filter(({ answer }) =>
+    /<(a wrong time|not ten minutes on)|, after an older>/.test(JSON.stringify(answer)),
+  );
+  for (const { name, what } of late.slice(0, 10)) console.log(`     ${name}, ${what}`);
+  await ok(!late.length, 'every time is the right one');
   const shared = (steps: Step[]): Step[] =>
     steps.filter(({ name }) => name === 'the files' || operations.some((one) => one.name === name));
   await hold('API and tools', shared(api!).map(asAgent), shared(mcp!).map(loose));

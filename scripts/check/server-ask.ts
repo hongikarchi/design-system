@@ -6,6 +6,7 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import net from 'node:net';
 import path from 'node:path';
+import { setTimeout } from 'node:timers/promises';
 import { promisify } from 'node:util';
 import {
   API_PATH,
@@ -23,7 +24,7 @@ import {
 import { operations } from '../../server/src/operations/index.ts';
 import { ROOT } from './edge.ts';
 import { LINKS, MADE, ODD, WHOLE, WRONG, type Files } from './server-odd.ts';
-import { say, wire, type Ask } from './server-wire.ts';
+import { hear, say, wire, type Ask } from './server-wire.ts';
 
 const sha = (data: Buffer | string): string => createHash('sha256').update(data).digest('hex');
 /** Not waited for by the other parts, which are asked meanwhile. */
@@ -74,9 +75,13 @@ const freePort = (): Promise<number> =>
     });
   });
 
+/** From when to when the server was asked something, with a moment to spare for two programs' clocks. */
+type Moment = [from: number, to: number];
 interface Server {
   port: number;
   settings: string;
+  /** When each preview was asked for, and when it was asked to be written. */
+  moments: Map<string, Moment[]>;
   /** The first line it prints, or nothing when it ended before. */
   told: string;
   send(
@@ -115,6 +120,7 @@ async function start(server: string, at: string, port: number, withParent = true
   return {
     port,
     settings,
+    moments: new Map(),
     told,
     async send(to, body, headers) {
       const answer = await fetch(`http://127.0.0.1:${port}${to}`, {
@@ -135,8 +141,45 @@ async function start(server: string, at: string, port: number, withParent = true
     },
   };
 }
+const HELD_FOR = 10 * 60 * 1000;
+/** The times of an answer, each as what it says: that a preview is held for ten minutes, that an entry of the activity
+    came to its state when that was asked for (a stale one at any time since: another write made it so), and that a
+    newer one does not come after an older one. */
+function inWords(answer: any, input: any, [from, to]: Moment, moments: Server['moments']): unknown {
+  const id = answer?.preview ?? input.preview;
+  if (id) moments.set(id, [...(moments.get(id) ?? []), [from, to]]);
+  const within = (time: number, all: Moment[]): boolean =>
+    all.some(([a, b]) => a <= time && time <= b);
+  if (answer?.expires_at) {
+    const right = within(Date.parse(answer.expires_at) - HELD_FOR, [[from, to]]);
+    return { ...answer, expires_at: right ? '<ten minutes on>' : '<not ten minutes on>' };
+  }
+  if (!Array.isArray(answer) || !answer[0]?.time) return answer;
+  return answer.map((entry, i) => {
+    const asked = moments.get(entry.id) ?? [[0, to]];
+    const right = within(
+      Date.parse(entry.time),
+      entry.state === 'stale' ? [[asked[0]![0], to]] : asked,
+    );
+    const after = i > 0 && entry.time > answer[i - 1].time;
+    return {
+      ...entry,
+      time: `<${right ? 'the right time' : 'a wrong time'}${after ? ', after an older' : ''}>`,
+    };
+  });
+}
 /** Asks a server for an operation one way in. */
 async function operate(
+  server: Server,
+  way: Way,
+  name: OperationName,
+  input: object,
+): Promise<{ good: boolean; answer: unknown }> {
+  const from = Date.now() - 1000;
+  const { good, answer } = await sent(server, way, name, input);
+  return { good, answer: inWords(answer, input, [from, Date.now() + 1000], server.moments) };
+}
+async function sent(
   { send }: Server,
   way: Way,
   name: OperationName,
@@ -151,7 +194,8 @@ async function operate(
   }
   const params = { name, arguments: input };
   const body = JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params });
-  const { text: event } = await send(MCP_PATH, body);
+  const { status, text: event } = await send(MCP_PATH, body);
+  if (status !== 200) return { good: false, answer: { status, text: event } };
   const { result } = JSON.parse(/^data: (.*)$/m.exec(event)?.[1] ?? event);
   const { text } = result.content[0];
   // input of the wrong form is refused by the MCP kit, in a sentence
@@ -501,6 +545,24 @@ export async function ask(at: string, task: Task): Promise<Asked> {
     await one.on('update_value', { ...size('12px'), dry_run: true }, 'no repository any more');
   };
 
+  /** What the event stream tells of a write, and of a file changed outside the program. */
+  const events = async (): Promise<void> => {
+    const { root, write } = await link('heard', WHOLE);
+    const ours = (await hear(own.port))!;
+    await write('update_value', { changes: [{ name: '--color-ink', value: '#010203' }] });
+    record('the events', 'a write', true, await ours.next(3));
+    const theirs = other && (await hear(other.port));
+    if (theirs) await setTimeout(500); // its first look, which the next is held against
+    put(root, { 'src/tokens/tokens.css': WHOLE['src/tokens/tokens.css']! });
+    record('the events', 'a file changed outside', true, await ours.next(1));
+    if (theirs) {
+      twins[0].push(steps.at(-1)!);
+      twins[1].push(step('the events', steps.at(-1)!.what, true, await theirs.next(1), other!));
+    } else if (other) lacks.set('the events', 1);
+    ours.stop();
+    theirs?.stop();
+  };
+
   /** What is written in odd forms, and what is wrong in one way after another. */
   const odd = async (): Promise<void> => {
     const strange = await link('odd', ODD);
@@ -519,6 +581,7 @@ export async function ask(at: string, task: Task): Promise<Asked> {
         if (WHOLE[file] === undefined) fs.rmSync(path.join(root, file), { force: true });
         else put(root, { [file]: WHOLE[file] });
     }
+    await events();
     await standing();
     const several = path.join(at, 'several');
     put(several, { 'web/index.html': '<p>', 'admin/index.html': '<p>' });
@@ -561,7 +624,9 @@ export async function ask(at: string, task: Task): Promise<Asked> {
   try {
     for (const one of [own, other])
       if (one?.told === '') throw new Error(`a server ended: ${(await one.end()).errors}`);
-    version = ((await operate(own, way, 'list_presets', {})).answer as PresetDetails[])[0]!.version;
+    const presets = await operate(own, way, 'list_presets', {});
+    if (!presets.good) throw new Error(`no presets: ${JSON.stringify(presets.answer)}`);
+    version = (presets.answer as PresetDetails[])[0]!.version;
     const name = from ? 'given' : 'made';
     if (part === 'the forms') {
       record('the start', 'what it prints', true, own.told);

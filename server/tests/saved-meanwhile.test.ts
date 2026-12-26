@@ -3,6 +3,7 @@ import path from 'node:path';
 import { expect, test } from 'vitest';
 import type { OperationName } from '../../contracts/operations.ts';
 import { git, linked, read, WEB, write } from './fixture.ts';
+import { BESIDE, INSTEAD } from './other-server.ts';
 import { FRESH, setUp } from './preset-fixture.ts';
 
 /* A person saves a file while a preview that changes it is worked out: the preview is refused, and what they saved is
@@ -10,7 +11,7 @@ import { FRESH, setUp } from './preset-fixture.ts';
 
 const CSS = 'src/tokens/tokens.css';
 const SHEET = 'src/lib/ui/ui.css';
-const UPDATE = { preset: 'small' };
+const UPDATE = { preset: 'office' };
 const INK = { kind: 'color', value: '#1a1a1a', name: '--color-ink', group: 'color' };
 
 type Project = Pick<ReturnType<typeof linked>, 'root' | 'program' | 'preview' | 'commit'>;
@@ -104,27 +105,31 @@ const cases: Case[] = [
   },
 ];
 
-test.each(cases)('$operation refuses: $saved', async ({ operation, input, saved, make }) => {
-  const { root, program, preview, commit } = await make();
-  const { writes } = program;
-  const run = writes.run.bind(writes);
-  writes.run = (request) =>
-    run({
-      ...request,
-      async plan() {
-        const plan = await request.plan();
-        for (const file of saved) fs.appendFileSync(path.join(root, file), '\n\n');
-        return plan;
-      },
-    });
-  const refused = await preview(operation, input).then(
-    () => null,
-    (error) => error,
-  );
-  expect(refused).toMatchObject({ code: 'preview_stale', next: [operation] });
-  expect(refused.list.sort()).toEqual([...saved].sort());
-  for (const file of saved) expect(read(root, file)).toMatch(/\n\n$/);
-  // asked again, it is worked out from what was saved
-  writes.run = run;
-  await commit(operation, input);
-});
+// only this code can be held up in between
+test.skipIf(INSTEAD || BESIDE).each(cases)(
+  '$operation refuses: $saved',
+  async ({ operation, input, saved, make }) => {
+    const { root, program, preview, commit } = await make();
+    const { writes } = program;
+    const run = writes.run.bind(writes);
+    writes.run = (request) =>
+      run({
+        ...request,
+        async plan() {
+          const plan = await request.plan();
+          for (const file of saved) fs.appendFileSync(path.join(root, file), '\n\n');
+          return plan;
+        },
+      });
+    const refused = await preview(operation, input).then(
+      () => null,
+      (error) => error,
+    );
+    expect(refused).toMatchObject({ code: 'preview_stale', next: [operation] });
+    expect(refused.list.sort()).toEqual([...saved].sort());
+    for (const file of saved) expect(read(root, file)).toMatch(/\n\n$/);
+    // asked again, it is worked out from what was saved
+    writes.run = run;
+    await commit(operation, input);
+  },
+);

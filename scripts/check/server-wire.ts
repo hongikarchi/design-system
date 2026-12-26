@@ -27,11 +27,16 @@ const OF_THE_CONNECTION = new Set([
   'transfer-encoding',
 ]);
 
-/** Sends a request as it is, on a connection of its own. A stream that does not end is read up to its first event. */
-export const say = (port: number, [, method, path, headers, body]: Ask): Promise<Said> =>
+/** Sends a request as it is, on a connection of its own; `<port>` in a header is the server's. A stream that does not
+    end is read up to its first event. */
+const once = (port: number, [, method, path, headers, body]: Ask): Promise<Said> =>
   new Promise((done, failed) => {
+    const own = Object.entries(headers ?? {}).map(([name, value]) => [
+      name,
+      value.replace('<port>', String(port)),
+    ]);
     const asked = http.request(
-      { host: '127.0.0.1', port, path, method, agent: false, headers },
+      { host: '127.0.0.1', port, path, method, agent: false, headers: Object.fromEntries(own) },
       (answer) => {
         let text = '';
         const end = (): void => {
@@ -57,7 +62,51 @@ export const say = (port: number, [, method, path, headers, body]: Ask): Promise
     asked.end(body);
   });
 
+/** Listens to a server's events. `next` waits until so many more were heard, and gives them. */
+export async function hear(
+  port: number,
+): Promise<{ next(count: number): Promise<unknown[]>; stop(): void } | null> {
+  const stop = new AbortController();
+  const stream = await fetch(`http://127.0.0.1:${port}${API_PATH}/events`, { signal: stop.signal });
+  if (stream.status === 501) return null;
+  const heard: unknown[] = [];
+  let told = (): void => undefined;
+  void (async () => {
+    let text = '';
+    for await (const piece of stream.body!.pipeThrough(new TextDecoderStream())) {
+      const lines = (text + piece).split('\n');
+      text = lines.pop()!;
+      for (const line of lines)
+        if (line.startsWith('data: ')) heard.push(JSON.parse(line.slice(6)));
+      told();
+    }
+  })().catch(() => undefined); // stopped
+  return {
+    async next(count) {
+      const late = setTimeout(() => ((count = 0), told()), 15_000);
+      while (heard.length < count) await new Promise<void>((done) => (told = done));
+      clearTimeout(late);
+      return heard.splice(0);
+    },
+    stop: () => stop.abort(),
+  };
+}
+
+/** The same, asked again when the connection broke: a server that refuses a large body before it has read it closes the
+    connection, and what it said is then sometimes lost. */
+export async function say(port: number, ask: Ask): Promise<Said> {
+  for (let left = 5; ; left -= 1)
+    try {
+      return await once(port, ask);
+    } catch (error) {
+      if (!left) return { status: 0, headers: {}, body: String(error) };
+    }
+}
+
 const JSON_ONLY = { 'content-type': 'application/json' };
+/** A body of exactly so many bytes, as JSON. */
+const sized = (bytes: number): string => `{"a":"${'x'.repeat(bytes - 8)}"}`;
+const MB = 1024 * 1024;
 const API: Ask[] = [
   ['an operation', 'POST', '/list_projects', JSON_ONLY, '{}'],
   ['an operation without a body', 'POST', '/list_projects', JSON_ONLY],
@@ -76,7 +125,8 @@ const API: Ask[] = [
   ],
   ['another type', 'POST', '/list_projects', { 'content-type': 'text/plain' }, '{}'],
   ['no type', 'POST', '/list_projects', {}, '{}'],
-  ['more than 1 MB', 'POST', '/list_projects', JSON_ONLY, `{"a":"${'x'.repeat(1024 * 1024)}"}`],
+  ['1 MB', 'POST', '/list_projects', JSON_ONLY, sized(MB)],
+  ['more than 1 MB', 'POST', '/list_projects', JSON_ONLY, sized(MB + 1)],
   [
     'from another page',
     'POST',
@@ -85,21 +135,19 @@ const API: Ask[] = [
     '{}',
   ],
   ['from a page of no name', 'POST', '/list_projects', { ...JSON_ONLY, origin: 'null' }, '{}'],
-  ['by another name', 'POST', '/list_projects', { ...JSON_ONLY, host: 'example.com' }, '{}'],
-  [
-    'from another site',
+  ...['http://127.0.0.1:<port>', 'http://localhost:<port>', 'http://127.0.0.1:1'].map(
+    (origin): Ask => [`from ${origin}`, 'POST', '/list_projects', { ...JSON_ONLY, origin }, '{}'],
+  ),
+  ...['example.com', 'example.com:<port>', '127.0.0.1', '127.0.0.1:1', 'localhost:<port>'].map(
+    (host): Ask => [`as ${host}`, 'POST', '/list_projects', { ...JSON_ONLY, host }, '{}'],
+  ),
+  ...['cross-site', 'same-site', 'same-origin', 'none'].map((site): Ask => [
+    `from ${site}`,
     'POST',
     '/list_projects',
-    { ...JSON_ONLY, 'sec-fetch-site': 'cross-site' },
+    { ...JSON_ONLY, 'sec-fetch-site': site },
     '{}',
-  ],
-  [
-    'from the bar of a browser',
-    'POST',
-    '/list_projects',
-    { ...JSON_ONLY, 'sec-fetch-site': 'none' },
-    '{}',
-  ],
+  ]),
   ['the access', 'GET', '/ai_access?x=1'],
   ['the events', 'GET', '/events'],
   ['the events, posted', 'POST', '/events', JSON_ONLY, '{}'],
@@ -183,6 +231,11 @@ const older: Ask[] = [
   ['asked for plainly', 'GET', MCP_PATH],
   ...['DELETE', 'PUT', 'OPTIONS', 'HEAD'].map((method): Ask => [method, method, MCP_PATH, MCP]),
   post('from another page', PING, { ...MCP, origin: 'https://example.com' }),
+  post('as another', PING, { ...MCP, host: 'example.com:<port>' }),
+  post('from another site', PING, { ...MCP, 'sec-fetch-site': 'cross-site' }),
+  post('4 MB', sized(4 * MB)),
+  post('more than 4 MB', sized(4 * MB + 1)),
+  ...[100, 101].map((many) => post(`${many} at once`, `[${Array(many).fill(PING).join()}]`)),
 ];
 
 const VERSION = '2026-07-28';
