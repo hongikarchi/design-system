@@ -16,7 +16,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { ROOT, SHOTS, SILENT } from './edge.ts';
-import { choose, lines, plan, type Check, type System } from './plan.ts';
+import { choose, lines, NEXT, plan, type Check, type System } from './plan.ts';
 import * as served from './served.ts';
 import { HOLD, turn } from './turn.ts';
 
@@ -151,12 +151,13 @@ function changedFiles(): string[] {
   return names.split('\0').filter(Boolean);
 }
 
-/** The checks of the full plan that cover the changed files; says which, for which file, and which it leaves out. */
+/** The checks that cover the changed files; says which, for which file, and which of the full plan it leaves out. */
 function changed(all: Check[]): Check[] {
   const files = changedFiles();
-  const asked = choose(files, all);
+  const every = [...all, ...NEXT];
+  const asked = choose(files, every);
   console.log(
-    `${files.length} files changed since origin/main; runs ${asked.size} of ${all.length}:`,
+    `${files.length} files changed since origin/main; runs ${asked.size} of ${every.length}:`,
   );
   for (const [name, [first, ...more]] of asked)
     console.log(
@@ -167,14 +168,12 @@ function changed(all: Check[]): Check[] {
     console.log('leaves out, since no changed file asks for them (they run before a release):');
     for (const [name] of left) console.log(`  ${name}`);
   }
-  const full = files.filter(
-    (file) => !left.length && [...asked.values()].every((by) => by.includes(file)),
-  );
+  const full = files.filter((file) => all.every(([name]) => asked.get(name)?.includes(file)));
   if (full.length)
     console.log(
       `the full set, for ${full.join(', ')}: shared by every part, or in no row of COVERS (scripts/check/plan.ts)`,
     );
-  return all.filter(([name]) => asked.has(name));
+  return every.filter(([name]) => asked.has(name));
 }
 
 const { values: a } = parseArgs({

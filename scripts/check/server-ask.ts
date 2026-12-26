@@ -259,13 +259,15 @@ export interface Task {
   from?: string;
   /** A server that is still being made, asked on the same folders whatever writes nothing there. */
   beside?: string;
+  /** A file that the project in odd forms goes without. */
+  without?: string;
   /** An earlier version of the preset: where its files lie, and its commit. */
   older: { folder: string; commit: string };
 }
 
 /** Starts a server, asks it one part one way in, and gives what it said. All it does is in the folder `at`. */
 export async function ask(at: string, task: Task): Promise<Asked> {
-  const { server, way, part, from, beside, older } = task;
+  const { server, way, part, from, beside, without, older } = task;
   fs.mkdirSync(at);
   const own = await start(server, at, await freePort());
   const other = beside ? await start(beside, path.join(at, 'beside'), await freePort()) : null;
@@ -731,7 +733,8 @@ export async function ask(at: string, task: Task): Promise<Asked> {
 
   /** What is written in odd forms, and what is wrong in one way after another. */
   const odd = async (): Promise<void> => {
-    const strange = await link('odd', ODD);
+    const files = Object.entries(ODD).filter(([file]) => file !== without);
+    const strange = await link('odd', Object.fromEntries(files));
     const { code } = await strange.look('as it comes');
     await strange.write('create_values_from_code', { values: chosen(code.values) });
     await strange.look('with values');
