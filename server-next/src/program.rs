@@ -5,6 +5,7 @@ use crate::js::json;
 use crate::preset::presets::{PresetFolder, built_in};
 use crate::project::project_list::ProjectList;
 use crate::watch::Looks;
+use crate::work::Work;
 use crate::write::writes::{Entry, Writes};
 use serde::Serialize;
 use serde_json::json;
@@ -27,6 +28,7 @@ pub struct Program {
     pub projects: ProjectList,
     pub presets: Vec<PresetFolder>,
     pub writes: Writes,
+    pub work: Work,
     listeners: Mutex<Listeners>,
     /// Held for as long as the projects are looked at, so that one linked meanwhile is not taken for an old one.
     looks: Mutex<Looks>,
@@ -73,6 +75,7 @@ impl Program {
             projects: ProjectList::new(folder),
             presets: built_in(),
             writes: Writes::default(),
+            work: Work::default(),
             listeners: Mutex::default(),
             looks: Mutex::default(),
             written: Mutex::default(),

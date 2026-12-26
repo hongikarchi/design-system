@@ -45,10 +45,13 @@ pub fn call(program: &Program, request: &Value) -> Result<Value, Fault> {
 /// The tool's answer as text, and whether it is an error.
 fn run(program: &Program, operation: &'static Operation, arguments: &Value) -> (String, bool) {
     match operation.check(arguments) {
-        Ok(input) => match operation.run(program, Source::Agent, &input) {
-            Ok(answer) => (answer, false),
-            Err(error) => (json::text(&error), true),
-        },
+        Ok(input) => {
+            let _call = program.work.begin();
+            match operation.run(program, Source::Agent, &input) {
+                Ok(answer) => (answer, false),
+                Err(error) => (json::text(&error), true),
+            }
+        }
         Err(problems) => {
             let said = problems.iter().map(|problem| match problem.at() {
                 at if at.is_empty() => problem.message.clone(),

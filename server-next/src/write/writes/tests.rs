@@ -461,3 +461,13 @@ fn a_long_file_is_read_a_page_at_a_time_and_a_long_line_is_cut() {
     let other = trial.program.writes.page("other", &id, A, 0);
     assert_eq!(code(other), "preview_unknown");
 }
+
+#[test]
+fn the_writes_are_over_when_the_last_that_has_begun_is_and_none_begins_after_it() {
+    let writes = Writes::default();
+    let begun = writes.begun.read().unwrap();
+    assert!(!writes.are_over());
+    drop(begun);
+    assert!(writes.are_over());
+    assert!(writes.begun.try_read().is_err());
+}

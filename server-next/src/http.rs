@@ -14,20 +14,23 @@ use axum::extract::{Request, State};
 use axum::http::request::Parts;
 use axum::http::{HeaderMap, Method, StatusCode, header};
 use axum::response::Response;
-use axum::serve::ListenerExt;
+use axum::serve::Listener;
 use futures_core::Stream;
 use serde_json::{Value, json};
-use std::future::poll_fn;
+use std::future::{IntoFuture, pending, poll_fn};
 use std::io;
 use std::path::PathBuf;
 use std::pin::Pin;
 use std::sync::Arc;
 use std::time::Duration;
-use tokio::net::TcpListener;
+use tokio::net::{TcpListener, TcpStream};
+use tokio::sync::{Notify, mpsc};
 
 pub const API_PATH: &str = "/api/v1";
 pub const MCP_PATH: &str = "/mcp";
 const LARGEST_BODY: usize = 1024 * 1024;
+/// How long the end waits for calls that still run. A write is waited for longer: the window ends no server itself.
+const LONGEST_END: Duration = Duration::from_secs(10);
 
 /// What a server answers with.
 pub struct Server {
@@ -40,13 +43,55 @@ pub struct Server {
     pub taken: Option<u16>,
 }
 
-pub async fn serve(listener: std::net::TcpListener, server: Server) -> io::Result<()> {
+/// The connections as another task takes them. When it is over no more come, and those that are open stay so: axum ends
+/// them all with its own listener.
+struct Taken(mpsc::Receiver<TcpStream>);
+
+impl Listener for Taken {
+    type Io = TcpStream;
+    type Addr = ();
+
+    async fn accept(&mut self) -> (TcpStream, ()) {
+        match self.0.recv().await {
+            Some(connection) => (connection, ()),
+            None => pending().await,
+        }
+    }
+
+    fn local_addr(&self) -> io::Result<()> {
+        Ok(())
+    }
+}
+
+/// Answers until `end` is told. Then it takes no new connection, and waits for the calls and the writes that have begun;
+/// what comes in on an open connection meanwhile is answered too.
+pub async fn serve(
+    listener: std::net::TcpListener,
+    server: Server,
+    end: &Notify,
+) -> io::Result<()> {
+    let program = server.program.clone();
     listener.set_nonblocking(true)?;
-    let listener = TcpListener::from_std(listener)?.tap_io(|connection| {
-        let _ = connection.set_nodelay(true);
+    let mut listener = TcpListener::from_std(listener)?;
+    let (sender, taken) = mpsc::channel(1);
+    let taking = tokio::spawn(async move {
+        loop {
+            let (connection, _) = Listener::accept(&mut listener).await;
+            let _ = connection.set_nodelay(true);
+            let _ = sender.send(connection).await;
+        }
     });
     let router = Router::new().fallback(answer).with_state(Arc::new(server));
-    axum::serve(listener, router).await
+    tokio::spawn(axum::serve(Taken(taken), router).into_future());
+    end.notified().await;
+    taking.abort();
+    loop {
+        program.work.settled(LONGEST_END).await;
+        // a write that has begun is finished, however long: it changes all its files or none
+        if program.writes.are_over() {
+            return Ok(());
+        }
+    }
 }
 
 async fn answer(State(server): State<Arc<Server>>, request: Request) -> Response {
@@ -117,6 +162,12 @@ async fn answer_api(server: &Server, at: &str, asked: &Parts, body: &mut Option<
             response.headers_mut().insert(checkout::HEADER, mark);
             return response;
         }
+        // what the program's window asks before it ends the program by itself for a newer version
+        if at == "/quiet" {
+            let Program { work, writes, .. } = &*server.program;
+            let quiet = json!({ "seconds": work.quiet(), "undo": writes.undoable() });
+            return send(StatusCode::OK, json::text(&quiet));
+        }
         if at == "/events" {
             return events(&server.program);
         }
@@ -154,6 +205,7 @@ async fn answer_api(server: &Server, at: &str, asked: &Parts, body: &mut Option<
 /// A project's file as it is now, or as it was before a write of `create_values_from_code`, for the comparison of its
 /// screens (docs/SPEC.md, "API and MCP tools"): only files git tracks under the project's root, and those the write made.
 fn project_file(program: &Program, at: &str) -> Result<Response, Refusal> {
+    let _call = program.work.begin();
     // a project's page may name `100%.png` as it is: a browser sends such a % unescaped
     let mut parts = at.split('/').skip(2).map(uri::unescape);
     let mut next = || parts.next().unwrap_or_default();
@@ -362,34 +414,75 @@ mod tests {
             .into()
     }
 
-    #[test]
-    fn a_request_refused_before_its_body_came_leaves_the_connection_of_use() {
+    /// A server at a free port, in a thread that is over when the server has ended.
+    fn served() -> (Arc<Program>, u16, Arc<Notify>, thread::JoinHandle<()>) {
         let listener = crate::listen(0).unwrap();
         let port = listener.local_addr().unwrap().port();
+        let none = std::env::temp_dir().join("design-system-none");
+        let program = Arc::new(Program::new(&none));
         let server = Server {
-            program: Arc::new(Program::new(
-                &std::env::temp_dir().join("design-system-none"),
-            )),
+            program: program.clone(),
             page: None,
             port,
             taken: None,
         };
-        thread::spawn(move || {
+        let end = Arc::new(Notify::new());
+        let ended = end.clone();
+        let running = thread::spawn(move || {
             let mut runtime = tokio::runtime::Builder::new_current_thread();
             let runtime = runtime.enable_all().build().unwrap();
-            runtime.block_on(serve(listener, server)).unwrap();
+            runtime.block_on(serve(listener, server, &ended)).unwrap();
         });
-        let mut to = TcpStream::connect(("127.0.0.1", port)).unwrap();
-        to.set_read_timeout(Some(Duration::from_secs(20))).unwrap();
+        (program, port, end, running)
+    }
+
+    fn connect(port: u16) -> io::Result<TcpStream> {
+        let to = TcpStream::connect(("127.0.0.1", port))?;
+        to.set_read_timeout(Some(Duration::from_secs(20)))?;
+        Ok(to)
+    }
+
+    fn get(to: &mut TcpStream, port: u16, at: &str) {
+        let asked = format!("GET /api/v1/{at} HTTP/1.1\r\nHost: localhost:{port}\r\n\r\n");
+        to.write_all(asked.as_bytes()).unwrap();
+    }
+
+    #[test]
+    fn a_request_refused_before_its_body_came_leaves_the_connection_of_use() {
+        let (_, port, ..) = served();
+        let mut to = connect(port).unwrap();
         for _ in 0..2 {
             let refused = "POST /api/v1/list_projects HTTP/1.1\r\nHost: elsewhere\r\n\
                 Content-Type: application/json\r\nContent-Length: 2\r\n\r\n";
             to.write_all(refused.as_bytes()).unwrap();
             assert_eq!(answer(&mut to), "HTTP/1.1 403 Forbidden");
             to.write_all(b"{}").unwrap();
-            let asked = format!("GET /api/v1/ai_access HTTP/1.1\r\nHost: localhost:{port}\r\n\r\n");
-            to.write_all(asked.as_bytes()).unwrap();
+            get(&mut to, port, "ai_access");
             assert_eq!(answer(&mut to), "HTTP/1.1 200 OK");
         }
+    }
+
+    #[test]
+    fn the_end_waits_for_the_calls_answers_what_still_comes_in_and_takes_nothing_new() {
+        let (program, port, end, running) = served();
+        let mut stream = connect(port).unwrap();
+        get(&mut stream, port, "events");
+        stream.read_exact(&mut [0; 15]).unwrap();
+        let mut late = connect(port).unwrap();
+        get(&mut late, port, "quiet");
+        assert_eq!(answer(&mut late), "HTTP/1.1 200 OK");
+        let call = program.work.begin();
+        end.notify_one();
+        while connect(port).is_ok() {}
+        let asked = format!(
+            "POST /api/v1/list_projects HTTP/1.1\r\nHost: localhost:{port}\r\n\
+            Content-Type: application/json\r\nContent-Length: 2\r\n\r\n{{}}"
+        );
+        late.write_all(asked.as_bytes()).unwrap();
+        assert_eq!(answer(&mut late), "HTTP/1.1 200 OK");
+        assert!(!running.is_finished());
+        drop(call);
+        // the stream is still open
+        running.join().unwrap();
     }
 }

@@ -15,10 +15,10 @@ use serde::Serialize;
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 use std::collections::{HashMap, HashSet};
-use std::io;
 use std::panic::resume_unwind;
-use std::sync::{Arc, Mutex, PoisonError, RwLock, RwLockWriteGuard};
+use std::sync::{Arc, Mutex, PoisonError, RwLock};
 use std::thread;
+use std::{io, mem};
 
 /// How long a preview is held, in milliseconds.
 const HELD_FOR: u64 = 10 * 60 * 1000;
@@ -369,9 +369,14 @@ pub fn run(
 }
 
 impl Writes {
-    /// Waits for every write that has begun; until what it gives is dropped none begins.
-    pub fn settled(&self) -> RwLockWriteGuard<'_, ()> {
-        self.begun.write().unwrap_or_else(PoisonError::into_inner)
+    /// Whether every write and preview that has begun is done. If so none begins any more: the program ends.
+    pub fn are_over(&self) -> bool {
+        self.begun.try_write().map(mem::forget).is_ok()
+    }
+
+    /// How many writes `undo_write` can still be asked for: ending the program loses them.
+    pub fn undoable(&self) -> usize {
+        alone(&self.known).undoable.len()
     }
 
     /// The previews and writes, newest first.

@@ -20,6 +20,7 @@ mod project;
 mod resources;
 mod stream;
 mod watch;
+mod work;
 mod write;
 
 use errors::log;
@@ -33,6 +34,7 @@ use std::path::PathBuf;
 use std::process::{ExitCode, exit};
 use std::sync::Arc;
 use std::thread;
+use tokio::sync::Notify;
 
 const PORT: u16 = 47180;
 /// How many requests are worked on at once; the others wait. Each takes a thread, and what is in its hands.
@@ -96,11 +98,12 @@ fn start() -> Result<ExitCode, Box<dyn Error>> {
     };
     let own = listener.local_addr()?.port();
     let program = Arc::new(Program::new(&settings_folder()?));
+    let end = Arc::new(Notify::new());
     if with_parent {
-        let program = program.clone();
+        let end = end.clone();
         thread::Builder::new()
             .stack_size(64 * 1024)
-            .spawn(move || end_with_parent(&program))?;
+            .spawn(move || end_with_parent(&end))?;
     }
     let server = Server {
         program,
@@ -116,17 +119,16 @@ fn start() -> Result<ExitCode, Box<dyn Error>> {
         .enable_all()
         .max_blocking_threads(AT_ONCE)
         .build()?
-        .block_on(http::serve(listener, server))?;
-    Ok(ExitCode::SUCCESS)
+        .block_on(http::serve(listener, server, &end))?;
+    // what still runs only reads: nobody waits for it
+    exit(0)
 }
 
-fn end_with_parent(program: &Program) {
+fn end_with_parent(end: &Notify) {
     let mut input = io::stdin().lock();
     let mut read = [0; 64];
     while !matches!(input.read(&mut read), Ok(0) | Err(_)) {}
-    // a write that has begun is finished: it changes all its files or none
-    let _settled = program.writes.settled();
-    exit(0);
+    end.notify_one();
 }
 
 #[cfg(test)]

@@ -46,6 +46,7 @@ impl Operation {
 
     /// Runs it on input from the screen, where nothing is the same as an empty one.
     pub fn ask(&'static self, program: &Program, input: Value) -> Result<String, Refusal> {
+        let _call = program.work.begin();
         let input = if input.is_null() {
             Value::Object(Default::default())
         } else {
