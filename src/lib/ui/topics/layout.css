@@ -1122,10 +1122,17 @@
   color: var(--color-ink-2);
   white-space: nowrap;
 }
-.ui-bento-grid__tile:not(:has(.ui-pic)) b {
-  background: none;
-  color: var(--color-ink-3);
-  font-weight: 400;
+/* The tile is asked whether it holds a picture, and its name takes the answer from it. Asked on the way to the name
+   (`:not(:has(.ui-pic)) b`), WebKit works out the styles of the whole page again for each picture that comes in (#557). */
+.ui-bento-grid__tile:not(:has(.ui-pic)) {
+  --_name-ground: none;
+  --_name-ink: var(--color-ink-3);
+  --_name-weight: 400;
+}
+.ui-bento-grid__tile b:not(.ui-pic ~ *, :has(~ .ui-pic)) {
+  background: var(--_name-ground, var(--color-surface));
+  color: var(--_name-ink, var(--color-ink-2));
+  font-weight: var(--_name-weight, 600);
 }
 .ui-bento-grid__tile > .ui-mono {
   font-size: var(--type-title);
