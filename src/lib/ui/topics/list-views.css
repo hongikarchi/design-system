@@ -1303,9 +1303,13 @@ button.ui-grouped-list__head:active {
 .ui-grouped-list:has(.ui-grouped-list__trailing > :not([data-type='dot'], .ui-vh)) {
   --_mark: var(--size-icon);
 }
+/* each case is written out: with :is() for them WebKit works out the styles of the whole page again for whatever is put
+   into the page (#541) */
 .ui-grouped-list:has(
-    :is(.ui-grouped-list__action, .ui-grouped-list__action > span)
-      > :is(.ui-kebab, [data-icon='only'])
+    .ui-grouped-list__action > .ui-kebab,
+    .ui-grouped-list__action > [data-icon='only'],
+    .ui-grouped-list__action > span > .ui-kebab,
+    .ui-grouped-list__action > span > [data-icon='only']
   )
   .ui-grouped-list__row:not(:has(> .ui-grouped-list__action)) {
   --_no-action: calc(0.625rem + var(--size-control-s) - var(--space-1));
