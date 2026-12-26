@@ -101,6 +101,7 @@
     "src/components/remember-me": "remember-me",
     "src/components/required-mark": "required-mark",
     "src/components/search-bar": "search-bar",
+    "src/components/search-row": "search-row",
     "src/components/segmented-control": "segmented-control",
     "src/components/select": "select",
     "src/components/side-nav": "side-nav",

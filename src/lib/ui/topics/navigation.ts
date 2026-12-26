@@ -1,9 +1,12 @@
 /* Topic: 내비게이션 (Navigation). Registry and behaviour; the look is in navigation.css.
    How a person moves between screens and along a long one. Every sample sits on a piece of
    a phone or of a desktop page and really moves: tabs switch, the drawer slides in, pages turn. */
-import { aboveKeyboard } from '../above-keyboard';
 import { wireTabsRow } from '../tabs-row';
 import { UI, type Topic, type El, type Props } from '../ui';
+import { wireAppFrame } from '../behaviours/navigation/app-frame';
+import { wireInfiniteScroll } from '../behaviours/navigation/infinite-scroll';
+import { wirePagination } from '../behaviours/navigation/pagination';
+import { wireStickyHeader } from '../behaviours/navigation/sticky-header';
 
 const { icon, attrs, pic, $, $$, on } = UI;
 
@@ -1126,26 +1129,9 @@ UI.part('navigation-path', (el) => {
 /* top-tabs with a place: the row scrolls sideways where there is no room for its tabs */
 UI.part('tabs-row', (el) => void wireTabsRow(el));
 
-/* sticky-header: marks itself once the pane it sticks to has been scrolled */
-UI.part('sticky-header', (el) => {
-  let box = el.parentElement;
-  while (box && !/auto|scroll/.test(getComputedStyle(box).overflowY)) box = box.parentElement;
-  if (box)
-    on(box, 'scroll', () => {
-      el.dataset.scrolled = String(box.scrollTop > 0);
-    });
-});
+UI.part('sticky-header', wireStickyHeader);
 
-/* app-frame: it stands over a phone's keyboard. The skip link takes the focus to the frame's screen, and leaves the
-   page's address as it is */
-UI.part('app-frame', (el) => {
-  aboveKeyboard(el);
-  on(el, 'click', (e) => {
-    if (!e.target.closest('.ui-app-frame__skip')) return;
-    e.preventDefault();
-    $('.ui-app-frame__screen', el)?.focus();
-  });
-});
+UI.part('app-frame', wireAppFrame);
 
 /* navigation-frame (sample): a place in the side column, the rail or the tab bar names the top bar */
 UI.part('navigation-frame', (el) =>
@@ -1171,33 +1157,7 @@ UI.part('navigation-add', (el) => {
   });
 });
 
-/* pagination: the steps and the numbers move data-page between 1 and data-total; says "ui-page" */
-UI.part('pagination', (el) => {
-  const total = +el.dataset.total! || 1;
-  const [prev, next] = $$('.ui-pagination__step', el) as [El, El],
-    count = $('.ui-pagination__count b', el);
-  const go = (n: number, tell: boolean) => {
-    n = Math.max(1, Math.min(total, n));
-    el.dataset.page = n as any;
-    $$('.ui-pagination__page', el).forEach((b) =>
-      +b.dataset.page! === n
-        ? b.setAttribute('aria-current', 'page')
-        : b.removeAttribute('aria-current'),
-    );
-    if (count) count.textContent = n as any;
-    const had = document.activeElement as El;
-    prev.disabled = n <= 1;
-    next.disabled = n >= total;
-    if (had && el.contains(had) && had.disabled) (had === prev ? next : prev).focus();
-    if (tell) el.dispatchEvent(new CustomEvent('ui-page', { bubbles: true, detail: n }));
-  };
-  on(el, 'click', (e) => {
-    const b = e.target.closest('button');
-    if (!b || b.disabled) return;
-    go(b.dataset.step ? +el.dataset.page! + +b.dataset.step : +b.dataset.page!, true);
-  });
-  go(+el.dataset.page! || 1, false);
-});
+UI.part('pagination', wirePagination);
 
 /* navigation-pages (sample): two drawings a page */
 UI.part('navigation-pages', (el) => {
@@ -1209,28 +1169,7 @@ UI.part('navigation-pages', (el) => {
   });
 });
 
-/* infinite-scroll: at the end of the pane it turns to "loading" and says "ui-more";
-   whoever listens adds rows and calls detail.done(true when nothing is left) */
-UI.part('infinite-scroll', (el) => {
-  let busy = false;
-  on(el, 'scroll', () => {
-    if (busy || el.dataset.state === 'end' || el.scrollTop + el.clientHeight < el.scrollHeight - 4)
-      return;
-    busy = true;
-    el.dataset.state = 'loading';
-    el.dispatchEvent(
-      new CustomEvent('ui-more', {
-        bubbles: true,
-        detail: {
-          done: (end: boolean) => {
-            busy = false;
-            el.dataset.state = end ? 'end' : 'idle';
-          },
-        },
-      }),
-    );
-  });
-});
+UI.part('infinite-scroll', wireInfiniteScroll);
 
 /* navigation-feed (sample): four more drawings each time, twenty in all; "처음으로" starts over */
 UI.part('navigation-feed', (el) => {
