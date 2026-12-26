@@ -193,6 +193,27 @@ test('a file changed right after its project was linked is told too', async () =
   stop();
 });
 
+test('another folder linked under the id of one just unlinked is no change', async () => {
+  const { call, program } = linked(WEB);
+  const events: ProgramEvent[] = [];
+  const stop = program.listen((event) => events.push(event));
+  const folder = (time: string): string => {
+    const root = path.join(tempFolder(), 'same-name');
+    fs.renameSync(makeProject(WEB), root);
+    const css = 'src/tokens/tokens.css';
+    write(root, { [css]: read(root, css).replace('120ms', time) });
+    return root;
+  };
+  const { id } = await call('create_project', { path: folder('120ms') });
+  const second = folder('200ms');
+  await call('delete_project', { project: id });
+  expect(await call('create_project', { path: second })).toMatchObject({ id });
+  // past the next look, which is at most a second away
+  await new Promise((done) => setTimeout(done, 1500));
+  expect(events.filter((e) => e.kind === 'changed' && e.source === 'outside')).toEqual([]);
+  stop();
+});
+
 test('a change from anywhere is told, with what changed and who did it', async () => {
   const { root, id, program, commit } = linked(WEB);
   const events: ProgramEvent[] = [];

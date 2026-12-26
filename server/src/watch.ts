@@ -123,9 +123,11 @@ export class Watcher {
   }
 
   /** A project was just linked: its state now is what its first change is compared with. The next look can be a second
-      away, and would take a change made until then for the state it always had. */
+      away, and would take a change made until then for the state it always had. One just unlinked is forgotten:
+      another folder can be linked under its id before the next look. */
   linked(id: string): void {
     const project = this.#projects.all().find((one) => one.id === id);
+    if (!project) this.#looks.delete(id);
     if (!project || !this.#listeners || this.#looks.has(id)) return;
     try {
       this.#looks.set(id, look(project.root));
