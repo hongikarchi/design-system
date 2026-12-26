@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { matchRegistry, normalizeMarkup, registryVariants, rootOf } from '../../lib/catalog/markup';
+import { matchRegistry, normalizeMarkup, registryVariants } from '../../lib/catalog/markup';
 import { LayoutBrand } from '../layout-brand/LayoutBrand';
 import { LayoutHeader } from '../layout-header/LayoutHeader';
 import { LayoutNav } from '../layout-nav/LayoutNav';

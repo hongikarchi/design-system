@@ -11,7 +11,7 @@
    UI.lay.page(o)       the html of a page whose content area is o.body: { frame, mode, body, title, lead, show,
                         header: false, furniture: false | { names } }
    UI.lay.stage(html, o)  the html of a stage round it: { crop, pad, win, at, ink, live }; a stage is inert unless live
-   UI.lay.watch(root)   fits every stage under root now and whenever it gets a size, then runs Layout.ready on it
+   UI.lay.watch(...roots)  fits every stage under them now and whenever it gets a size, then runs Layout.ready on it
    UI.lay.refit()       fits every stage again (after a value is edited)
    UI.lay.role(name, frame, mode)  a role's value on a page of that frame and mode, for an item's spec
    setBrandDir(dir)     points the sample furniture's marks at another folder (a page served over http) */
@@ -45,7 +45,7 @@ export interface Lay {
   page(o?: SamplePage): string;
   stage(html: string, o?: StageOptions): string;
   fit(sts: HTMLElement[]): HTMLElement[];
-  watch(root?: ParentNode): void;
+  watch(...roots: ParentNode[]): void;
   refit(): void;
   role(name: string, frame?: Frame, mode?: Mode): string;
   labels: Record<string, string>;
@@ -263,8 +263,8 @@ const ro: ResizeObserver | null =
         settle(sts.filter((st) => st.clientWidth && sizeOf(st) !== fitted.get(st)));
       })
     : null;
-const watch = (root: ParentNode = document): void => {
-  const sts = [...root.querySelectorAll<El>('.layout-stage')];
+const watch = (...roots: ParentNode[]): void => {
+  const sts = roots.flatMap((root) => [...root.querySelectorAll<El>('.layout-stage')]);
   sts.forEach((st) => {
     if (ro && !st.layoutWatched) {
       st.layoutWatched = true;

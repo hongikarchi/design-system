@@ -15,6 +15,9 @@ import { cx, dataProps } from '../../lib/ui/react';
 export interface AnswerButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   /** The one answer that is advised: a dark edge and the word 추천. One in a group at most. */
   recommended?: 'false' | 'true';
+  /** `true`: filled as the screen's main button, for a question with one answer. Not beside another answer, nor beside
+      another main button, and without `recommended`. */
+  filled?: 'false' | 'true';
   /** What follows when it is chosen, in one line (고칠 도면이 없습니다.). */
   note?: ReactNode;
   /** `sending` while the answer is on its way: the button says so, and a press does nothing. `disabled` turns it off.
@@ -26,6 +29,7 @@ export interface AnswerButtonProps extends ButtonHTMLAttributes<HTMLButtonElemen
 
 export function AnswerButton({
   recommended = 'false',
+  filled = 'false',
   note,
   state = 'default',
   disabled,
@@ -40,7 +44,7 @@ export function AnswerButton({
     <button
       type="button"
       className={cx('ui-answer-button', className)}
-      {...dataProps({ recommended, state })}
+      {...dataProps({ recommended, filled: filled === 'true' ? filled : undefined, state })}
       aria-busy={sending || undefined}
       disabled={disabled || state === 'disabled'}
       onClick={(e: MouseEvent<HTMLButtonElement>) => {
@@ -76,6 +80,8 @@ export interface Answer {
   note?: ReactNode;
   /** The one that is advised, one at most. */
   recommended?: boolean;
+  /** Filled as the screen's main button: for the answer that is the only one. */
+  filled?: boolean;
   disabled?: boolean;
 }
 
@@ -92,10 +98,11 @@ export interface AnswerGroupProps extends Omit<HTMLAttributes<HTMLDivElement>, '
 export function AnswerGroup({ answers, sending, onAnswer, className, ...rest }: AnswerGroupProps) {
   return (
     <div className={cx('ui-answer-group', className)} role="group" {...rest}>
-      {answers.map(({ value, title, note, recommended, disabled }) => (
+      {answers.map(({ value, title, note, recommended, filled, disabled }) => (
         <AnswerButton
           key={value}
           recommended={recommended ? 'true' : 'false'}
+          filled={filled ? 'true' : 'false'}
           note={note}
           state={value === sending ? 'sending' : 'default'}
           disabled={disabled || (sending !== undefined && value !== sending)}

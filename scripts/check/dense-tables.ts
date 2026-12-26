@@ -9,7 +9,11 @@
 //     Shift+Tab goes back to comes to rest under them, its ring too; in a banner and a single column, whose own values
 //     go by the same names, they stay and nothing shows through (#483)
 //   grouped list: with a mark, or a button that is an icon (also as what opens a menu), on some rows only, every value
-//     ends on one edge and every mark stands on one; a list with neither keeps no room (#484)
+//     ends on one edge and every mark stands on one; a list with neither keeps no room (#484); also where a button
+//     stands beside rows that are pressed, and on a phone. With titleLines="two" a long title is cut after its second
+//     line, a short one stays one, it keeps some room beside a long meta in a narrow row, and on a phone their rows are
+//     56px high at least; a row that is only read has no ground under the pointer; a count beside its title stands right
+//     after it, whatever level the title has (#548)
 //     with checks, on the page and on the grey ground: every row's title starts on one line, whatever the row leads
 //     with; each row pressed has the press ground, one with a check, chosen or opened too, and pointed at a chosen or an
 //     opened one keeps its own; a done check looks another way at rest, pointed at and pressed; what is ringed on a
@@ -105,8 +109,15 @@ const scenes = {
   notes: ({ wrap }) => <Table headerRow={<><TableHead>도면</TableHead><TableHead plain>의견</TableHead><TableHead>마감</TableHead></>}>
     {[note, 'https://example.com/' + 'a'.repeat(300), '확인했습니다.', ''].map((say, i) => <TableRow key={i}><TableCell header>{'도면 ' + i}</TableCell>
       <TableCell wrap={wrap}>{say}</TableCell><TableCell>12.28</TableCell></TableRow>)}</Table>,
-  ends: ({ end }) => <GroupedList row="plain" groups={[{ id: 'a', title: '오늘', rows: ['1,240', '86', '12,000', '7'].map((value, i) =>
+  ends: ({ end, row }) => <GroupedList row={row} groups={[{ id: 'a', title: '오늘', rows: ['1,240', '86', '12,000', '7'].map((value, i) =>
     ({ id: String(i), title: '도면 ' + i, meta: '10:30', value, ...ends[end][i] })) }]} />,
+  kinds: ({ headingLevel }) => <AppFrame ground="recessed" sheet="none"><style>{'*, *::before { transition: none !important }'}</style>
+    <GroupedList ground="recessed" scroll="page" titleLines="two" count="beside" headingLevel={headingLevel} groups={[{ id: 'a', title: '오늘', rows: [
+      { id: 'long', title: note, value: '12', action: menu }, { id: 'short', title: '도면', 'data-row': 'pressed' },
+      { id: 'away', title: note, href: '#x', newWindow: true }, { id: 'read', title: note, meta: '10:30', plain: true, 'data-row': 'read' }] }]} /></AppFrame>,
+  metas: ({ row }) => <GroupedList row={row} titleLines="two" groups={[{ id: 'a', title: '오늘', rows: [
+    { id: 'a', title: note, meta: note, value: '1,240,000원', action: menu }, { id: 'b', title: note, meta: note, action: menu },
+    { id: 'c', title: note, meta: '10:30', value: '12', action: menu }, { id: 'd', title: '도면', meta: '10:30', value: '12' }] }]} />,
   boxed: ({ ground }) => <>
     <Box heading="도면" ground={ground}><Table pin="first" headerRow={<TableHead>항목</TableHead>}><TableRow><TableCell>도면</TableCell></TableRow></Table></Box>
     <Table headerRow={<TableHead>항목</TableHead>}><TableRow><TableCell>도면</TableCell></TableRow></Table></>,
@@ -273,17 +284,92 @@ for (const plain of [false, true]) {
     pg.evaluate(
       `(() => { const l = at(document.querySelector('.ui-grouped-list')).right; return [...new Set([...document.querySelectorAll('.ui-grouped-list__${part}')].map((e) => Math.round(l - (${side === 'middle'} ? (at(e).left + at(e).right) / 2 : at(e).right))))]; })()`,
     ) as Promise<number[]>;
-  for (const end of ['dots', 'icons', 'buttons', 'menus', 'both']) {
-    await show('ends', { end });
-    const values = await ends('value');
-    const marks = await ends('trailing', 'middle');
+  for (const row of ['plain', 'button']) {
+    const list = `grouped list, ${how}, ${row} rows`;
+    for (const width of [1440, 390]) {
+      await pg.setViewportSize({ width, height: 800 });
+      for (const end of ['dots', 'icons', 'buttons', 'menus', 'both']) {
+        await show('ends', { end, row });
+        const values = await ends('value');
+        const marks = await ends('trailing', 'middle');
+        await ok(
+          values.length === 1 && marks.length < 2,
+          `${list}, ${width}: ${end} on some rows leave the values on one edge (${values}) and the marks on one (${marks})`,
+        );
+      }
+    }
+    await show('ends', { end: 'none', row });
+    await ok((await ends('value')).join() === '12', `${list}: nothing kept for none`);
+  }
+
+  /* titles of up to two lines, a row that is only read, and the group's title */
+  for (const width of [390, 1440]) {
+    await pg.setViewportSize({ width, height: 800 });
+    await show('kinds', { headingLevel: 2 });
+    const tall =
+      (await pg.evaluate(`[...document.querySelectorAll('.ui-grouped-list__row')].map((row) => {
+      const title = row.querySelector('.ui-grouped-list__title');
+      return { lines: Math.round(at(title).height / parseFloat(getComputedStyle(title).lineHeight)), cut: title.scrollHeight > title.clientHeight + 1, high: at(row).height };
+    })`)) as { lines: number; cut: boolean; high: number }[];
     await ok(
-      values.length === 1 && marks.length < 2,
-      `grouped list, ${how}: ${end} on some rows leave the values on one edge (${values}) and the marks on one (${marks})`,
+      tall.map((r) => r.lines + (r.cut ? ' cut' : '')).join() === '2 cut,1,2 cut,2 cut' &&
+        (width > 1000 || tall.every((r) => r.high >= 56)),
+      `grouped list, ${how}, ${width}: a long title is cut after two lines, and how high its row is ${JSON.stringify(tall)}`,
+    );
+    const button = (await pg.evaluate(
+      `(() => { const { width, height } = at(document.querySelector('.ui-grouped-list__action .ui-kebab')); return Math.min(width, height); })()`,
+    )) as number;
+    await ok(
+      width > 1000 || button >= 44,
+      `grouped list, ${how}, ${width}: what opens a menu beside a row is a finger high and wide (${button})`,
     );
   }
-  await show('ends', { end: 'none' });
-  await ok((await ends('value')).join() === '12', `grouped list, ${how}: nothing kept for none`);
+  for (const width of [320, 390, 1440])
+    for (const row of ['button', 'plain']) {
+      await pg.setViewportSize({ width, height: 800 });
+      await show('metas', { row });
+      const rows =
+        (await pg.evaluate(`[...document.querySelectorAll('.ui-grouped-list__row')].map((row) => {
+        const meta = row.querySelector('.ui-grouped-list__meta');
+        return { title: Math.round(at(row.querySelector('.ui-grouped-list__title')).width), cut: meta.scrollWidth > meta.clientWidth, over: row.scrollWidth > row.clientWidth };
+      })`)) as { title: number; cut: boolean; over: boolean }[];
+      await ok(
+        rows.slice(0, 3).every((r) => r.title >= 95) &&
+          rows.map((r) => r.cut).join() === 'true,true,false,false' &&
+          !rows.some((r) => r.over),
+        `grouped list, ${how}, ${width}, ${row}: a title of two lines keeps some room beside a long meta, which is cut, and a time is not ${JSON.stringify(rows)}`,
+      );
+    }
+  await pg.setViewportSize({ width: 1440, height: 800 });
+  await show('kinds', { headingLevel: 2 });
+  /** The ground a row is seen on: that of what it stands in with its button. */
+  const under = async (row: string) => {
+    await pg.locator(`[data-row=${row}]`).hover();
+    return pg.evaluate<string>(
+      `getComputedStyle(document.querySelector('[data-row=${row}]').closest('.ui-grouped-list__item')).backgroundColor`,
+    );
+  };
+  const [read, other] = [await under('read'), await under('pressed')];
+  await ok(
+    read === 'rgba(0, 0, 0, 0)' && other !== read,
+    `grouped list, ${how}: a row that is only read stays as it is under the pointer (${read}, one that is pressed ${other})`,
+  );
+  const titles = new Set<string>();
+  for (const headingLevel of [2, 3, 4]) {
+    await show('kinds', { headingLevel });
+    titles.add(
+      (await pg.evaluate(`(() => {
+        const head = document.querySelector('.ui-grouped-list__group > :is(h2, h3, h4)'), count = head.querySelector('.ui-grouped-list__count'), s = getComputedStyle(head);
+        const text = document.createTreeWalker(head, NodeFilter.SHOW_TEXT).nextNode(), title = document.createRange();
+        title.selectNode(text);
+        return [Math.round(at(count).left - at(title).right), Math.round(at(head).height), s.fontSize, s.fontWeight, s.marginBlock].join(' ');
+      })()`)) as string,
+    );
+  }
+  await ok(
+    titles.size === 1 && parseInt([...titles][0]!) >= 0 && parseInt([...titles][0]!) <= 12,
+    `grouped list, ${how}: a count beside its title, which looks the same at every level (${[...titles]})`,
+  );
 
   /* the rows of a list with checks: what they stand on at rest, pointed at and pressed */
   const colour = `const probe = (at, role) => { const i = at.appendChild(document.createElement('i')); i.style.backgroundColor = 'var(--color-' + role + ')';

@@ -5,7 +5,7 @@
    Source: page 02 (no CSS of its own: the page is drawn in Figma); DESIGN.md:76-90 (marks on drawings), :111 (numbers
    that tie pictures to a map take the outlined mark), :124 (the legend inside a whole-site map, at its lower right), :44.
    Parts: layout-drawing with the drawing system's marks (layout-draw), layout-mark, layout-number, layout-tiles (parts.a3.css), layout-picture. */
-import { Layout, type Picture, type Template } from '../layout/layout';
+import type { Picture, Template } from '../layout/layout';
 
 /** One figure at the map's upper left. */
 interface MapNumber {

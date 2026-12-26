@@ -670,10 +670,12 @@
   border: var(--line-hair) solid var(--color-line);
   border-radius: var(--radius-m);
 }
-.ui-stat-row[data-type='strip']:has(> * > :nth-child(3)) {
+/* the tile is named here, and in the rules like it below: with `> *` in its place WebKit works out the styles of the
+   whole page again for whatever is put into the page (#541). :where() leaves the weight as it is. */
+.ui-stat-row[data-type='strip']:has(> :where(.ui-stat-tile) > :nth-child(3)) {
   --_lines: 3;
 }
-.ui-stat-row[data-type='strip']:has(> * > :nth-child(4)) {
+.ui-stat-row[data-type='strip']:has(> :where(.ui-stat-tile) > :nth-child(4)) {
   --_lines: 4;
 }
 /* a last row that is not full shares its width out, which the columns of a grid cannot: a wrapping row, as the tiles
@@ -682,7 +684,7 @@
     :not([data-columns='2'], [data-columns='3'], [data-columns='4']):has(> :nth-child(7)),
     [data-columns='3']:has(> :nth-child(n + 4):last-child:not(:nth-child(3n))),
     [data-columns='4']:has(> :nth-child(n + 6):last-child:not(:nth-child(4n))),
-    :has(> * > :nth-child(5))
+    :has(> :where(.ui-stat-tile) > :nth-child(5))
   ) {
   --_flow: flex;
   --_down: auto;
@@ -695,7 +697,8 @@
     --_down: auto;
   }
 }
-.ui-stat-row[data-type='strip']:not(:has(> * > :nth-child(3))) .ui-stat-tile__value {
+.ui-stat-row[data-type='strip']:not(:has(> :where(.ui-stat-tile) > :nth-child(3)))
+  .ui-stat-tile__value {
   margin-top: var(--_down, 0);
 }
 .ui-stat-row[data-type='strip'] > * {
