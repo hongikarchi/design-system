@@ -51,7 +51,15 @@ export default function ProjectMap({ open, ask }: ScreenProps) {
       .map((r) => `${r.kind} ${r.from.trim()} ${r.to.trim()}`)
       .sort()
       .join('\n');
-  const changed = text(filled) !== text(rowsOf(map));
+  const mine = text(filled);
+  const now = text(rowsOf(map));
+  const changed = mine !== now;
+  /* the map these rows were made from: rows nobody has changed follow one written elsewhere */
+  const [base, setBase] = useState(now);
+  if (base !== now && (mine === base || !changed)) {
+    setBase(now);
+    if (changed) setRows(rowsOf(map));
+  }
   useUnsaved(changed);
   const put = (id: number, more: Partial<Row>) => {
     setError(undefined);

@@ -77,10 +77,16 @@ function Find({ open, ask, aside }: ScreenProps) {
   const { data } = found;
   const all = data?.values.values ?? [];
   const values = all.filter((v) => shownKinds.includes(v.kind));
-  const ticked = (v: CodeValue) => ticks.get(keyOf(v)) ?? (!v.in_script && v.where.length >= OFTEN);
+  const suggested = (v: CodeValue) => !v.in_script && v.where.length >= OFTEN;
+  const ticked = (v: CodeValue) => ticks.get(keyOf(v)) ?? suggested(v);
   const nameOf = (v: CodeValue) => names.get(keyOf(v)) ?? v.name;
   const choiceOf = (n: CodeValue) => near.get(keyOf(n)) ?? 'stay';
-  const set = <T,>(map: ReadonlyMap<string, T>, key: string, to: T) => new Map(map).set(key, to);
+  /* what is put back to the suggestion is no change */
+  const set = <T,>(map: ReadonlyMap<string, T>, key: string, to: T, suggestion: T) => {
+    const next = new Map(map).set(key, to);
+    if (to === suggestion) next.delete(key);
+    return next;
+  };
   /* the values asked for: the ticked entries, with the near ones merged, and those kept on their own */
   const chosenValues = all.filter(ticked);
   const asked: ValueFromCode[] = chosenValues.flatMap((v) => [
@@ -163,9 +169,9 @@ function Find({ open, ask, aside }: ScreenProps) {
       values={list}
       current={value}
       ticked={ticked}
-      tick={(v) => setTicks((was) => set(was, keyOf(v), !ticked(v)))}
+      tick={(v) => setTicks((was) => set(was, keyOf(v), !ticked(v), suggested(v)))}
       nameOf={nameOf}
-      rename={(v, to) => setNames((was) => set(was, keyOf(v), to))}
+      rename={(v, to) => setNames((was) => set(was, keyOf(v), to, v.name))}
       wrong={wrong}
       setChosen={setChosen}
     />
@@ -308,7 +314,7 @@ function Find({ open, ask, aside }: ScreenProps) {
                             aria-label={`${n.value}을 어떻게 할지`}
                             value={choiceOf(n)}
                             onChange={(to) =>
-                              setNear((was) => set(was, keyOf(n), to as NearChoice))
+                              setNear((was) => set(was, keyOf(n), to as NearChoice, 'stay'))
                             }
                             options={[
                               { value: 'stay', label: '그대로 두기' },

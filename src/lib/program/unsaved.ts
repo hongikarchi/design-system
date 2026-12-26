@@ -2,29 +2,31 @@
    does not update the program by itself meanwhile (docs/SPEC.md, "Installing and running"). */
 import { useEffect } from 'react';
 import { getSession, subscribe } from './session';
-import { inWindow, tellUnsaved } from './shell';
+import { inWindow, tellUnsaved, type Unsaved } from './shell';
 
 /** Where the values changed on the page are kept until they are written: a project's own, or the catalogue's. */
 export const changesKey = (project: string | null): string =>
   'ui-system.overrides' + (project ? '.' + project : '');
-const changed = (project: string | null): boolean =>
+const changed = (project: string): boolean =>
   !['{}', null].includes(localStorage.getItem(changesKey(project)));
 
 /** The screens and dialogs that hold something now. */
 const holding = new Set<symbol>();
 /** The last text typed into a value's field that is no value yet: nothing else keeps it. */
 let unfit: { field: HTMLInputElement; text: string } | null = null;
-let told: boolean | undefined;
+let told: Unsaved | undefined;
 
 /** Tells the window, when it changed. */
 export function sayUnsaved(): void {
   const { projects } = getSession();
   // the changes of a project that is no longer linked wait for nobody: said once it is known which are
   if (!inWindow() || !projects) return;
-  const now =
-    holding.size > 0 ||
-    (!!unfit?.field.isConnected && unfit.field.value === unfit.text) ||
-    [null, ...projects.map((p) => p.id)].some(changed);
+  // values changed with no project open have nowhere to be saved, and stay as they are
+  const now = projects.some((p) => changed(p.id))
+    ? 'changed'
+    : holding.size > 0 || (unfit?.field.isConnected && unfit.field.value === unfit.text)
+      ? 'unsaved'
+      : 'saved';
   if (now !== told) tellUnsaved(now);
   told = now;
 }
