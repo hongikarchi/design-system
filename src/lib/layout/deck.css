@@ -75,9 +75,14 @@
   opacity: 0.6;
   cursor: pointer;
 }
-.layout-viewer__turn:hover,
+.layout-viewer__turn:hover:where(:active),
 .layout-viewer__turn:focus-visible {
   opacity: 1;
+}
+@media (hover: hover) {
+  .layout-viewer__turn:hover {
+    opacity: 1;
+  }
 }
 .layout-viewer:not([data-count]) .layout-viewer__turn,
 .layout-viewer[data-count='1'] .layout-viewer__turn {

@@ -208,6 +208,13 @@
 .ui-text-decoration__done[aria-pressed='true'] .ui-icon {
   color: var(--color-ok);
 }
+/* in high contrast the ring of a chosen thing stands inside it (ui.css): here it would cut the letters */
+@media (forced-colors: active) {
+  .ui-text-decoration__done[aria-pressed='true'] {
+    outline-color: CanvasText !important;
+    outline-offset: 0 !important;
+  }
+}
 .ui-text-decoration__term {
   text-decoration: underline dotted var(--color-ink-3);
   text-underline-offset: 0.25em;
@@ -257,6 +264,13 @@
 }
 .ui-highlight__bit[aria-pressed='true'] {
   background: var(--_pen);
+}
+/* in high contrast the ring of a chosen thing stands inside it (ui.css): here it would cut the letters */
+@media (forced-colors: active) {
+  .ui-highlight__bit[aria-pressed='true'] {
+    outline-color: CanvasText !important;
+    outline-offset: 0 !important;
+  }
 }
 .ui-highlight__hint {
   display: block;
@@ -314,6 +328,13 @@
 @media (hover: hover) {
   .ui-type-hierarchy:hover {
     background: var(--color-hover);
+  }
+}
+/* in high contrast the ring of a chosen thing stands inside it (ui.css): here it would cut the letters */
+@media (forced-colors: active) {
+  .ui-type-hierarchy[aria-pressed='true'] {
+    outline-color: CanvasText !important;
+    outline-offset: 0 !important;
   }
 }
 .ui-type-hierarchy > span {

@@ -299,7 +299,7 @@ function partsOf(css: string): string {
       (_, before: string, list: string, body: string) => {
         if (list.includes('.demo-')) return '';
         const limited = selectors(list).map((one) => {
-          if (/\.ui-|^\s*(from|to)\s*$/.test(one)) return one;
+          if (/\.ui-|&|^\s*(from|to)\s*$/.test(one)) return one; // `&`: the rule around it says what it holds for
           if (/^\s*(html|body)\s*$/.test(one)) return '.ui-page';
           return one.trim().replace(/(?=::)|$/, IN_OURS);
         });

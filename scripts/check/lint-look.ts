@@ -1,20 +1,26 @@
 // Look rules that the screenshot checks do not catch, per topic stylesheet.
 //
-//   node scripts/check/lint-look.ts [topic ...]      (no topic: every topics/*.css)
+//   node scripts/check/lint-look.ts [stylesheet ...]      (no name: every sheet of the systems)
 //
 // Errors: a coloured bar on one side, a border thicker than a hairline in px, all-caps text, letter
 // spacing other than 0 or the tracking role, a gradient, a glow, a second shadow.
-// A stylesheet marked `lint: raw-values-allowed` (design styles) is skipped for these.
-// Errors in every sheet of the UI system, ui.css too: a hover look that stays after a finger's tap (docs/ui.md, "Under
-// a finger").
+// A stylesheet marked `lint: raw-values-allowed` (design styles) is skipped for these, and so are the layout system and
+// its templates, which have sizes of their own.
+// Errors in every sheet, ui.css too: a hover look that stays after a finger's tap (docs/ui.md, "Under a finger").
 // Listed for a person to judge: every use of the accent (allowed only in the places README lists).
 import fs from 'node:fs';
 import path from 'node:path';
 import { ROOT as REPO } from './edge.ts';
 
-const ROOT = path.join(REPO, 'src', 'lib', 'ui', 'topics');
-// the drawing system's topics are linted the same way
-const DRAW = path.join(REPO, 'src', 'lib', 'drawing', 'topics');
+const LIB = path.join(REPO, 'src', 'lib');
+const css = (...dir: string[]) =>
+  fs
+    .readdirSync(path.join(LIB, ...dir))
+    .filter((f) => f.endsWith('.css'))
+    .map((f) => path.join(LIB, ...dir, f));
+/** The sheets that keep all the rules below, and those that keep the one on hover looks. */
+const TOPICS = [...css('ui', 'topics'), ...css('drawing', 'topics')];
+const OTHERS = [path.join(LIB, 'ui', 'ui.css'), ...css('layout'), ...css('templates')];
 
 const RULES: [RegExp, string][] = [
   [
@@ -43,6 +49,8 @@ const RULES: [RegExp, string][] = [
 ];
 
 const stem = (f: string) => path.basename(f, path.extname(f));
+/** A sheet as the errors name it: its folder and its file. */
+const sheet = (f: string) => path.relative(LIB, f).split(path.sep).join('/');
 
 // One declaration of a rule: the rule's selector, the declaration with its white space folded to one
 // space (Prettier spreads a long value over lines), and the line it starts on.
@@ -50,7 +58,7 @@ interface Decl {
   sel: string;
   text: string;
   line: number;
-  media: string; // the at-rules around it
+  media: string; // the at-rules around it, one a line
   ok: boolean; // reviewed by a person
 }
 
@@ -83,7 +91,7 @@ function declarations(text: string): Decl[] {
         media: stack
           .map((f) => f.sel)
           .filter((s) => s.startsWith('@'))
-          .join(' '),
+          .join('\n'),
         ok: false,
       });
     start = to + 1;
@@ -138,6 +146,21 @@ function each(list: string): string[] {
   });
 }
 
+/** The at-rules around a look that only a mouse meets, without what asks for the mouse: there a finger meets the rest.
+    Nothing where none of them asks for one: a list, a `not` and `any-hover` let a finger in. */
+function forFinger(media: string): string | undefined {
+  let mouse = false;
+  const rest = media.split('\n').flatMap((rule) => {
+    const terms = rule.replace('@media ', '').split(' and ');
+    if (/^(?!@media )|,|\b(not|or)\b/.test(rule) || !terms.includes('(hover: hover)'))
+      return [rule];
+    mouse = true;
+    const left = terms.filter((t) => t !== '(hover: hover)' && t !== '(pointer: fine)');
+    return left.length ? [`@media ${left.join(' and ')}`] : [];
+  });
+  return mouse ? rest.join('\n') : undefined;
+}
+
 /** A tapped element keeps `:hover` until the next tap elsewhere, so a hover look stands in `@media (hover: hover)`. For
     a finger that is still down the same look stands outside, as `:hover:where(:active)`, unless the part's own pressed
     look (`:active`) says it. The forms of one look say the same. */
@@ -147,10 +170,10 @@ function hovers(file: string): string[] {
   const inside = '@media (hover: hover)';
   for (const { sel, text, line, media, ok } of declarations(fs.readFileSync(file, 'utf8'))) {
     if (sel.startsWith('@')) continue;
-    if (!ok && sel.search(BARE) >= 0 && !/hover: hover/.test(media))
+    if (!ok && sel.search(BARE) >= 0 && forFinger(media) === undefined)
       errs.set(
         `${media} ${sel}`,
-        `${stem(file)}.css:${line}: a hover look that stays after a tap (outside ${inside} write ${HELD}): ${sel.slice(0, 120)}`,
+        `${sheet(file)}:${line}: a hover look that stays after a tap (outside ${inside} write ${HELD}): ${sel.slice(0, 120)}`,
       );
     for (const s of each(sel)) {
       const look = looks.get(`${media}|${s}`) ?? { said: new Set(), line, ok };
@@ -160,9 +183,13 @@ function hovers(file: string): string[] {
   }
   for (const [key, { said, line, ok }] of looks) {
     const [media, sel] = key.split('|') as [string, string];
-    if (ok || media !== inside || sel.search(BARE) < 0 || /:not\([^)]*:hover/.test(sel)) continue;
-    const outside = (state: string) => looks.get(`|${sel.replace(BARE, state)}`);
-    const where = `${stem(file)}.css:${line}`;
+    const rest = forFinger(media);
+    if (ok || rest === undefined || sel.search(BARE) < 0 || /:not\([^)]*:hover/.test(sel)) continue;
+    const outside = (state: string) => {
+      const held = sel.replace(BARE, state);
+      return looks.get(`${rest}|${held}`) ?? looks.get(`|${held}`);
+    };
+    const where = `${sheet(file)}:${line}`;
     const shown = sel.slice(0, 120);
     if (!outside(HELD) && !outside(':active'))
       errs.set(key, `${where}: no look while the finger is down (${HELD}, or :active): ${shown}`);
@@ -182,7 +209,7 @@ function lint(file: string): [string[], string[]] {
   const accent: string[] = [];
   for (const { sel, text: decl, line, ok } of declarations(text)) {
     if (ok) continue;
-    const where = `${stem(file)}.css:${line}`;
+    const where = `${sheet(file)}:${line}`;
     const shown = `${sel} { ${decl} }`;
     for (const [pat, msg] of RULES) {
       if (pat.test(decl)) {
@@ -200,16 +227,18 @@ function lint(file: string): [string[], string[]] {
   return [errs, accent];
 }
 
-const css = (dir: string) => fs.readdirSync(dir).filter((f) => f.endsWith('.css'));
-const names = process.argv.slice(2).length
-  ? process.argv.slice(2)
-  : ['ui', ...[...css(ROOT), ...css(DRAW)].map(stem).sort()];
+const names = process.argv.slice(2);
+const files = [...OTHERS, ...TOPICS];
 let total = 0;
-for (const name of names) {
-  const own = name === 'ui' ? path.join(ROOT, '..', 'ui.css') : path.join(ROOT, `${name}.css`);
-  const file = fs.existsSync(own) ? own : path.join(DRAW, `${name}.css`);
-  const [errs, accent] = name === 'ui' ? [[], []] : lint(file);
-  if (file === own) errs.push(...hovers(file));
+for (const name of names)
+  if (!files.some((file) => stem(file) === name)) {
+    console.log(`ERROR no stylesheet is called ${name}`);
+    total++;
+  }
+for (const file of files) {
+  if (names.length && !names.includes(stem(file))) continue;
+  const [errs, accent] = OTHERS.includes(file) ? [[], []] : lint(file);
+  errs.push(...hovers(file));
   for (const e of errs) console.log('ERROR', e);
   for (const a of accent) console.log('accent (judge by README list):', a);
   total += errs.length;

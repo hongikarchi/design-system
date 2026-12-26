@@ -70,6 +70,22 @@
   background: var(--color-accent);
   box-shadow: 0 0 0 8px var(--color-accent-muted);
 }
+/* high contrast drops the grounds and the shadows the dots are drawn with */
+@media (forced-colors: active) {
+  .layout-history__tick i {
+    border: 1.5px solid;
+    background: CanvasText;
+  }
+  .layout-history__item[data-state='planned'] .layout-history__tick i {
+    background: Canvas;
+  }
+  .layout-history__item[data-state='current'] .layout-history__tick i {
+    border-color: Highlight;
+    background: Highlight;
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+}
 
 /* ---------- tiles: small pictures in a tight grid, each with the number that ties it to a mark on a map (page 02).
    8 pt between tiles and the mark 4 pt inside the tile's corner: by eye from page 02. ---------- */

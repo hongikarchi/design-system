@@ -434,6 +434,13 @@
   font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
+/* in high contrast the ring of a chosen thing stands inside it (ui.css): here it would cut the number */
+@media (forced-colors: active) {
+  .ui-citations__mark[aria-pressed='true'] {
+    outline-color: CanvasText !important;
+    outline-offset: 0 !important;
+  }
+}
 .ui-citations__chip {
   display: inline-flex;
   align-items: center;
