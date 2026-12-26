@@ -1280,28 +1280,49 @@ const pictured = async (html: string, side = 'right') =>
 const select = (more = '') => `<select class="ui-input" ${more}><option></option></select>`;
 const input = (more = '') => `<input class="ui-input" ${more}>`;
 const pink = 'style="background: #fdd"';
+/** How far two pictures are apart: the largest step of a dot's red, green or blue, of 255. */
+const apart = (one: Buffer, two: Buffer) =>
+  pg.evaluate<number>(`(async (pictures) => {
+    const [a, b] = await Promise.all(pictures.map(async (data) => {
+      const image = await createImageBitmap(await (await fetch('data:image/png;base64,' + data)).blob());
+      const c = new OffscreenCanvas(image.width, image.height).getContext('2d');
+      c.drawImage(image, 0, 0);
+      return c.getImageData(0, 0, image.width, image.height);
+    }));
+    if (a.width !== b.width || a.height !== b.height) return 255;
+    return a.data.reduce((most, v, i) => Math.max(most, Math.abs(v - b.data[i])), 0);
+  })(${JSON.stringify([one, two].map((picture) => picture.toString('base64')))})`);
+/** More than this is a mark. A machine of GitHub's draws the round corner of an unchanged field with a dot or two 1
+    apart from one picture to the next. */
+const NOISE = 8;
 for (const forcedColors of ['none', 'active'] as const) {
   await pg.emulateMedia({ forcedColors });
   const blank = await pictured(input());
-  const seen = {
-    select: !(await pictured(select())).equals(blank),
-    'on a ground of its own': !(await pictured(select(pink))).equals(await pictured(input(pink))),
-    'size 1': !(await pictured(select('size="1"'))).equals(blank),
-    'read-only': !(await pictured(`<div data-state="readonly">${select()}</div>`)).equals(
+  const marks = {
+    select: await apart(await pictured(select()), blank),
+    'on a ground of its own': await apart(
+      await pictured(select(pink)),
+      await pictured(input(pink)),
+    ),
+    'size 1': await apart(await pictured(select('size="1"')), blank),
+    'read-only': await apart(
+      await pictured(`<div data-state="readonly">${select()}</div>`),
       await pictured(input('readonly')),
     ),
-    'right to left': !(await pictured(`<div dir="rtl">${select()}</div>`, 'left')).equals(
+    'right to left': await apart(
+      await pictured(`<div dir="rtl">${select()}</div>`, 'left'),
       await pictured(input(), 'left'),
     ),
-    date: !(await pictured(input('type="date"'))).equals(blank),
-    time: !(await pictured(input('type="time"'))).equals(blank),
-    'no mark: a text field with a list': (
-      await pictured(input('list="l"') + '<datalist id="l"><option>1</option></datalist>')
-    ).equals(blank),
+    date: await apart(await pictured(input('type="date"')), blank),
+    time: await apart(await pictured(input('type="time"')), blank),
   };
+  const list = await apart(
+    await pictured(input('list="l"') + '<datalist id="l"><option>1</option></datalist>'),
+    blank,
+  );
   await ok(
-    Object.values(seen).every(Boolean),
-    `the mark of a browser's own select, date and time field, forced colours ${forcedColors}: ${JSON.stringify(seen)}`,
+    Object.values(marks).every((far) => far > NOISE) && list <= NOISE,
+    `the mark of a browser's own select, date and time field, forced colours ${forcedColors}: ${JSON.stringify(marks)}, none on a text field with a list: ${list}`,
   );
 }
 await pg.emulateMedia({ forcedColors: null });
