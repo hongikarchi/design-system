@@ -14,7 +14,7 @@ Release it the way AccountSwitch does.
 
 - **Packed by GitHub Actions on a version tag.** A tag `v<version>` that matches `package.json` runs a release workflow: a Windows job and a macOS job each run the checks and pack the program; the files go to a GitHub release of that tag. Run by hand, the workflow builds the same files as workflow artifacts without releasing.
 - **Published on this repository's GitHub Releases**, which are public like the repository. Windows gets an installer (installed per user, no administrator rights) and a portable zip; macOS gets a `.dmg` and a zip of the app.
-- **The installed program updates itself** from the latest release: it checks now and then, downloads the new version and applies it when the program is closed.
+- **The installed program updates itself** from the latest release: it checks now and then, downloads the new version and applies it when the program is closed. On Windows also by itself while nobody uses it (2026-12-27, issue #576; `docs/SPEC.md`, "Installing and running").
 - **No paid signing.** Windows files are unsigned; the macOS app is signed ad hoc only (no Apple developer certificate, no notarization). It costs nothing.
 - **A short guide for the first open** goes with the release (in `README.md`, in plain Korean): what warning each system shows and how to allow it once.
 

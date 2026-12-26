@@ -167,6 +167,8 @@ const API: Ask[] = [
     { ...JSON_ONLY, 'sec-fetch-site': site },
     '{}',
   ]),
+  // right after a call, so that the seconds are 0
+  ['how long it has been quiet', 'GET', '/quiet'],
   ['the access', 'GET', '/ai_access?x=1'],
   ['the access, from another site', 'GET', '/ai_access', { 'sec-fetch-site': 'cross-site' }],
   ['the events, as another', 'GET', '/events', { host: 'example.com:<port>' }],

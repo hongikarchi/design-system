@@ -23,6 +23,7 @@ import type { Ask, CatalogControl, ScreenId } from '../lib/catalog/project-view'
 import { setBrandDir } from '../lib/catalog/layout/sample';
 import { getSession, subscribe } from '../lib/program/session';
 import { onOpenSettings } from '../lib/program/shell';
+import { useUnsaved } from '../lib/program/unsaved';
 
 document.documentElement.dataset.theme = 'default';
 document.title = 'UI 시스템';
@@ -41,6 +42,7 @@ export default function Catalog() {
   const [screen, setScreen] = useState<ScreenId | null>(null);
   /* dialogs may open one from another (값 추가, then its preview): the last one asks */
   const [asked, setAsked] = useState<Asked[]>([]);
+  useUnsaved(asked.length > 0);
   const control = useRef<CatalogControl | null>(null);
   const [aside, setAside] = useState<HTMLElement | null>(null);
   const ask = useRef(

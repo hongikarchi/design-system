@@ -42,6 +42,7 @@ They are not copied here: a copy would be wrong after the next change on `main`.
 | `POST /api/v1/<operation>` | 200, or the status of the error's code (`STATUS` in `server/src/http.ts`; 409 when it is not in that table). The body is JSON of at most 1 MB sent as `application/json`; an empty one is `{}` |
 | the same with another method; an operation that does not exist | 405; 404 |
 | `GET /api/v1/ai_access` | `{on, port}`, with the checkout header |
+| `GET /api/v1/quiet` | `{seconds, undo}`, both whole numbers: what they count is in `docs/SPEC.md`, "API and MCP tools"; in code, `server/src/work.ts` |
 | `GET /api/v1/events` | an event stream: `retry: 1000`, then one `data:` line for each event, and `:` every 25 seconds |
 | `GET /api/v1/pages/<project>/<write>/<before or now>/<file>` | the project's file, with its type; an error is 404 when its code has no status |
 | `/mcp` | "The MCP protocol"; a body of at most 4 MiB (413), at most 100 messages in one |
@@ -49,7 +50,7 @@ They are not copied here: a copy would be wrong after the next change on `main`.
 
 - Every JSON answer has `content-type: application/json; charset=utf-8`, `cache-control: no-store` and `x-content-type-options: nosniff`, its keys in the order the Node server gives them.
 - The port is taken by another program: started by the window (`--with-parent`) with a page to show, the server takes any free port, serves the page and says `{on: false, port, why: "port_taken"}`; every operation is then 503 `unreachable`. Otherwise it says so on its error output and ends with 1.
-- `--with-parent`: the server ends when its input closes, after finishing a write that has begun.
+- `--with-parent`: the server ends when its input closes. It takes no new connection then, waits for the calls that have begun and for their answers to leave (at most 10 seconds), finishes a write that has begun however long that takes, and closes what is still open, the event streams too. What still comes in on an open connection meanwhile is answered too, a write whole. The window waits for its end for up to 2 minutes and then ends it by force, so nothing else may hold it up.
 - Its first line of output is `design-system: <address> (agents: <address>/mcp)`. The window reads the address from it.
 
 ### The MCP protocol

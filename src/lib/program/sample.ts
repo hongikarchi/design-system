@@ -74,7 +74,7 @@ export const situations = {
   expired: 'the preview is no longer held',
   failed: 'a write fails',
   agent: 'an agent previews a change a moment after the page opens',
-  outside: 'a value changes outside the program a moment after the page opens',
+  outside: 'a value and the map change outside the program a moment after the page opens',
   'ai-off': 'another program has taken the port',
 } as const;
 export type Situation = keyof typeof situations;
@@ -890,8 +890,10 @@ export const sampleApi: Api = {
       const project = 'office-site';
       if (is('agent') && activity[0])
         listen({ kind: 'previewed', project, source: 'agent', entry: activity[0] });
-      if (is('outside'))
+      if (is('outside')) {
+        heldOf(project).map = { ...noMap(), public: { 'public/logo.svg': 'logo.svg' } };
         listen({ kind: 'changed', project, source: 'outside', names: ['--color-accent', 'card'] });
+      }
     };
     const timer = is('agent') || is('outside') ? setTimeout(later, 1500) : undefined;
     return () => {
