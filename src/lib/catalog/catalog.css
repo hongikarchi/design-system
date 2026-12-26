@@ -714,6 +714,13 @@ div.tree__sys {
 .cell[hidden] {
   display: none;
 }
+/* Out of sight a card is left out of the frame: while one sample moves, WebKit goes through every layer of the page in
+   each of them (#528). A search in the page still finds it. Only out of sight: it would also hold what a sample opens
+   at the edge of the window. Not a drawing's: beside a wide one a column may be as wide as what is in its cards. The
+   page in one picture shows them all. */
+html:not([data-print]) .cell[data-away]:not([data-system='drawing']) {
+  content-visibility: auto;
+}
 .cell__stage {
   flex: 1;
   min-height: 0;

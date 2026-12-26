@@ -62,12 +62,13 @@ interface Moving {
   /** The cards with an endless movement, and those of them where it runs. */
   all: string[];
   runs: string[];
-  /** Those that run and are out of sight. */
+  /** Those that run and are out of sight, and those of them that are in the frame all the same. */
   unseen: string[];
+  drawn: string[];
 }
 const moving = () =>
   page.evaluate<Moving>(`(() => {
-    const said = { all: [], runs: [], unseen: [] };
+    const said = { all: [], runs: [], unseen: [], drawn: [] };
     const seen = document.querySelector('#canvas').getBoundingClientRect();
     for (const a of document.getAnimations()) {
       const c = a.effect?.getTiming().iterations === Infinity && a.effect.target.closest('#sheet .cell');
@@ -76,7 +77,9 @@ const moving = () =>
       said.all.push(c.dataset.id);
       if (a.playState !== 'running') continue;
       said.runs.push(c.dataset.id);
-      if (r.bottom < seen.top || r.top > seen.bottom) said.unseen.push(c.dataset.id);
+      if (r.bottom >= seen.top && r.top <= seen.bottom) continue;
+      said.unseen.push(c.dataset.id);
+      if (c.firstElementChild.checkVisibility({ contentVisibilityAuto: true })) said.drawn.push(c.dataset.id);
     }
     return said;
   })()`);
@@ -92,7 +95,36 @@ await page.fill('#q', '버튼');
 await ok(async () => !(await cell('spinner').isVisible()), 'a search takes the spinner away');
 await page.fill('#q', '');
 await page.locator('#canvas').evaluate((el) => el.scrollTo(0, 0));
-await ok(() => spins(false), 'shown again out of sight, it stands still');
+// Chromium calls a movement in a card it leaves out of the frame running, and does not go on with it
+await ok(async () => {
+  const now = await moving();
+  return now.all.includes('spinner') && !now.drawn.length;
+}, 'shown again out of sight, it stands still or is not drawn');
+
+// ---- a card out of sight is left out of the frame (#528), and takes the place it would have had ----
+const small = await ctx.newPage();
+await small.setViewportSize({ width: 1100, height: 900 }); // one column of cards, where a wide one asks for two
+await small.goto(page.url());
+await drawn(small);
+const left = await small.evaluate<{ out: number; shown: boolean; moved: string[] }>(`(async () => {
+  const cards = [...document.querySelectorAll('#sheet .cell')];
+  const seen = (c) => c.firstElementChild.checkVisibility({ contentVisibilityAuto: true });
+  const place = (c) => [c.offsetLeft, c.offsetTop, c.offsetWidth, c.offsetHeight].join();
+  const out = cards.filter((c) => !seen(c)).length, now = cards.map(place);
+  const all = document.createElement('style');
+  all.textContent = '.cell { content-visibility: visible !important; }';
+  document.head.append(all);
+  const moved = cards.filter((c, i) => place(c) !== now[i]).map((c) => c.id);
+  all.remove();
+  const spinner = document.getElementById('spinner');
+  spinner.scrollIntoView({ block: 'center' });
+  await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+  return { out, moved, shown: seen(spinner) };
+})()`);
+await ok(left.out > 300, `cards out of sight are left out of the frame (${left.out})`);
+await ok(left.shown, 'one scrolled into sight is drawn at once');
+await ok(!left.moved.length, `no card changes its place or size for it ${left.moved.join(' ')}`);
+await small.close();
 
 // ---- reduced motion (#510): ui.css gives every element a transition of 1 ms, and what the page measures right after a
 // change must not be what was there before it ----
