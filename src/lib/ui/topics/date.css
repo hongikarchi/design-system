@@ -695,9 +695,10 @@
    it where there is room.
    Name lines=Two: where names are shown, each runs to a second line before it is cut; a week is as high as its fullest
    day.
-   Ground=Recessed: the month lies on the grey ground of an app frame or a split view, with no box and no line between
-   the days of a week: hairlines part the weeks, and only the chosen day is a white sheet, a small step in from the two
-   lines around it. The head's buttons are ghost ones there. */
+   Ground=Recessed: the month lies on the grey itself, in a frame's screen that is no sheet (Sheet=None) or a split
+   view's pane that is not the sheet, with no box and no line between the days of a week: hairlines part the weeks, and
+   only the chosen day is a white sheet, a small step in from the two lines around it. The head's buttons are ghost ones
+   there. */
 .ui-month-view {
   container-type: inline-size;
   width: 100%;
@@ -785,7 +786,7 @@
   color: var(--color-ink-2);
 }
 .ui-month-view__day[data-today] .ui-month-view__date {
-  background: var(--color-hover);
+  background: var(--_grey-name, var(--color-hover));
   box-shadow: inset 0 0 0 var(--line-hair) var(--color-line-control);
   color: var(--color-ink);
   font-weight: 500;
@@ -822,12 +823,18 @@
   border: 0;
   border-radius: var(--radius-m);
 }
-/* the line between two weeks: each day draws its piece in the middle of the gap over it */
+/* the line between two weeks: each day draws its piece in the middle of the gap over it. The gap is pressed all the
+   same: what is under the line belongs to the day under it, what is over it to the day over it */
 .ui-month-view[data-ground='recessed'] .ui-month-view__day:nth-child(n + 8)::before {
   content: '';
   position: absolute;
-  inset: calc(-0.125rem - var(--line-hair)) 0 auto;
+  inset: calc(-0.125rem - var(--line-hair)) 0 100%;
   border-top: var(--line-hair) solid var(--color-line);
+}
+.ui-month-view[data-ground='recessed'] .ui-month-view__day:nth-last-child(n + 8)::after {
+  content: '';
+  position: absolute;
+  inset: 100% 0 -0.125rem;
 }
 /* in high contrast the roles in a chosen day are the pair of what is chosen, and its line stands out of it */
 @media (forced-colors: active) {
@@ -835,7 +842,12 @@
     border-color: CanvasText;
   }
 }
-/* half a step is not seen on the grey: a day pointed at stands as a list's row does there, its names a step further */
+/* half a step is not seen on the grey: a day pointed at stands as a list's row does there, its names and today's date a
+   step further; they go back as slowly as the day does, or they would be lost on it for that moment */
+.ui-month-view[data-ground='recessed']
+  :is(.ui-month-view__name, .ui-month-view__day[data-today] .ui-month-view__date) {
+  transition: background var(--motion-fast);
+}
 @media (hover: hover) {
   .ui-month-view[data-ground='recessed'] .ui-month-view__day:hover {
     --_grey-name: var(--color-press);

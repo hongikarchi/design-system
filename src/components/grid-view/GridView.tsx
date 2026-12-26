@@ -14,7 +14,8 @@ export interface GridViewProps extends HTMLAttributes<HTMLDivElement> {
   /** What stands on the content's line at both ends of a row. `tile` (the default): the tile, so a picture starts a
       little further in than the words above it. `picture`: the picture and its name; a tile's ground when it is pointed
       at, pressed or selected goes out of the content by 0.375rem (0.25rem at size `s`), so give the grid that much room
-      at its sides, as an AppFrame's screen and a SplitPane do. */
+      at its sides, as an AppFrame's screen and a SplitPane do; at size `s` with menus also 0.375rem, since under a
+      finger a menu is pressed a little outside its tile. */
   edge?: 'tile' | 'picture';
   /** The tiles: GridViewTiles. */
   children?: ReactNode;

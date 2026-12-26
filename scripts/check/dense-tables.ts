@@ -387,17 +387,18 @@ for (const plain of [false, true]) {
       const odd: string[] = [];
       for (const [name, date] of Object.entries(days)) {
         const css = `[data-date$='${date}']`;
-        /** What the day stands on, the least contrast of its words, and whether a name's ground is told from it. */
+        /** What the day stands on, the least contrast of its words, and whether the grounds of its names and of
+            today's date are told from it. */
         const { rest, over, down } = await pressed(css, () =>
           pg.evaluate(`(() => {
             const paint = new OffscreenCanvas(1, 1).getContext('2d', { willReadFrequently: true });
             const on = (c, under) => { for (const s of ['rgb(' + under + ')', c]) { paint.fillStyle = s; paint.fillRect(0, 0, 1, 1); } return [...paint.getImageData(0, 0, 1, 1).data].slice(0, 3); };
             const ground = (e) => e ? on(getComputedStyle(e).backgroundColor, ground(e.parentElement)) : [255, 255, 255];
             const light = (c) => c.map((v) => v / 255).map((v) => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
-            const day = document.querySelector("${css}"), names = day.querySelector('.ui-month-view__name');
+            const day = document.querySelector("${css}"), marks = [...day.querySelectorAll('.ui-month-view__name'), ...(${name === 'today'} ? [day.querySelector('.ui-month-view__date')] : [])].filter((e) => e.checkVisibility());
             const words = [...day.querySelectorAll('*')].filter((e) => e.checkVisibility() && [...e.childNodes].some((n) => n.nodeType === 3));
             const least = Math.min(...words.map((e) => { const [a, b] = [light(on(getComputedStyle(e).color, ground(e))), light(ground(e))].sort((x, y) => x - y); return (b + 0.05) / (a + 0.05); }));
-            return JSON.stringify({ day: ground(day).join(), light: light(ground(day)) + 0.05, least: Math.round(least * 100) / 100, name: !names.checkVisibility() || ground(names).join() !== ground(day).join() });
+            return JSON.stringify({ day: ground(day).join(), light: light(ground(day)) + 0.05, least: Math.round(least * 100) / 100, name: marks.every((e) => ground(e).join() !== ground(day).join()) });
           })()`),
         );
         const [a, b2, c] = [rest, over, down].map((s) => JSON.parse(s as string)) as {

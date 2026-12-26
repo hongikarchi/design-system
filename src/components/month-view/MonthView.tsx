@@ -37,9 +37,10 @@ export interface MonthViewProps extends Omit<HTMLAttributes<HTMLDivElement>, 'on
   /** `auto` follows the width it stands in: names where there is room (from 35rem), signs and numbers where there is
       not. `narrow` is always the second. */
   form?: 'auto' | 'narrow';
-  /** What the month stands on. `page`: a white box of days. `recessed`: the month lies on the grey ground of an AppFrame
-      or a SplitView of the same `ground`, with no box, only lines between the weeks; the chosen day alone is a small
-      white sheet. */
+  /** What the month stands on. `page`: a white box of days. `recessed`: the month lies on the grey itself, with no box,
+      only lines between the weeks; the chosen day alone is a small white sheet. So it stands where nothing else is one:
+      in an AppFrame with `ground="recessed"` and `sheet="none"`, or in the pane of a SplitView with
+      `ground="recessed"` that is not its `sheet`. On a white sheet the chosen day would not be seen. */
   ground?: 'page' | 'recessed';
   /** How many lines a day's name runs to before it is cut, where names are shown. With `two` a week is as high as its
       fullest day. */
@@ -62,7 +63,7 @@ export interface MonthViewProps extends Omit<HTMLAttributes<HTMLDivElement>, 'on
   /** The words of the two counts, in the project's own language. */
   lateWord?: string;
   dueWord?: string;
-  /** What else is pressed in the head, before 오늘 and the steps: a small `Button`. */
+  /** What else is pressed in the head, before 오늘 and the steps: a small `Button`, a ghost one on the grey. */
   action?: ReactNode;
   ref?: Ref<HTMLDivElement>;
 }
