@@ -30,7 +30,9 @@
           "type": "string"
         }
       },
-      "required": ["path"],
+      "required": [
+        "path"
+      ],
       "additionalProperties": false
     },
     "annotations": {
@@ -51,7 +53,9 @@
           "description": "The id of a linked project."
         }
       },
-      "required": ["project"],
+      "required": [
+        "project"
+      ],
       "additionalProperties": false
     },
     "annotations": {
@@ -72,7 +76,9 @@
           "description": "The id of a linked project."
         }
       },
-      "required": ["project"],
+      "required": [
+        "project"
+      ],
       "additionalProperties": false
     },
     "annotations": {
@@ -162,7 +168,10 @@
           "type": "string"
         }
       },
-      "required": ["project", "map"],
+      "required": [
+        "project",
+        "map"
+      ],
       "additionalProperties": false
     },
     "annotations": {
@@ -183,7 +192,9 @@
           "description": "The id of a linked project."
         }
       },
-      "required": ["project"],
+      "required": [
+        "project"
+      ],
       "additionalProperties": false
     },
     "annotations": {
@@ -213,7 +224,14 @@
         },
         "group": {
           "type": "string",
-          "enum": ["color", "type", "space", "radius", "line", "other"],
+          "enum": [
+            "color",
+            "type",
+            "space",
+            "radius",
+            "line",
+            "other"
+          ],
           "description": "The value's group. Its name has the group's word in it."
         },
         "file": {
@@ -229,7 +247,12 @@
           "type": "string"
         }
       },
-      "required": ["project", "name", "value", "group"],
+      "required": [
+        "project",
+        "name",
+        "value",
+        "group"
+      ],
       "additionalProperties": false
     },
     "annotations": {
@@ -268,7 +291,10 @@
                 "type": "string"
               }
             },
-            "required": ["name", "value"],
+            "required": [
+              "name",
+              "value"
+            ],
             "additionalProperties": false
           }
         },
@@ -281,7 +307,10 @@
           "type": "string"
         }
       },
-      "required": ["project", "changes"],
+      "required": [
+        "project",
+        "changes"
+      ],
       "additionalProperties": false
     },
     "annotations": {
@@ -314,7 +343,10 @@
           "type": "string"
         }
       },
-      "required": ["project", "name"],
+      "required": [
+        "project",
+        "name"
+      ],
       "additionalProperties": false
     },
     "annotations": {
@@ -335,7 +367,9 @@
           "description": "The id of a linked project."
         }
       },
-      "required": ["project"],
+      "required": [
+        "project"
+      ],
       "additionalProperties": false
     },
     "annotations": {
@@ -376,7 +410,11 @@
           "type": "string"
         }
       },
-      "required": ["project", "preset", "part"],
+      "required": [
+        "project",
+        "preset",
+        "part"
+      ],
       "additionalProperties": false
     },
     "annotations": {
@@ -409,7 +447,10 @@
           "type": "string"
         }
       },
-      "required": ["project", "part"],
+      "required": [
+        "project",
+        "part"
+      ],
       "additionalProperties": false
     },
     "annotations": {
@@ -430,7 +471,9 @@
           "description": "The id of a linked project."
         }
       },
-      "required": ["project"],
+      "required": [
+        "project"
+      ],
       "additionalProperties": false
     },
     "annotations": {
@@ -458,7 +501,11 @@
             "properties": {
               "kind": {
                 "type": "string",
-                "enum": ["color", "type", "space"],
+                "enum": [
+                  "color",
+                  "type",
+                  "space"
+                ],
                 "description": "The kind of the entry, as list_code_values gives it."
               },
               "value": {
@@ -471,7 +518,14 @@
               },
               "group": {
                 "type": "string",
-                "enum": ["color", "type", "space", "radius", "line", "other"],
+                "enum": [
+                  "color",
+                  "type",
+                  "space",
+                  "radius",
+                  "line",
+                  "other"
+                ],
                 "description": "The value's group."
               },
               "merge": {
@@ -482,7 +536,12 @@
                 }
               }
             },
-            "required": ["kind", "value", "name", "group"],
+            "required": [
+              "kind",
+              "value",
+              "name",
+              "group"
+            ],
             "additionalProperties": false
           }
         },
@@ -506,7 +565,10 @@
           "type": "string"
         }
       },
-      "required": ["project", "values"],
+      "required": [
+        "project",
+        "values"
+      ],
       "additionalProperties": false
     },
     "annotations": {
@@ -539,7 +601,10 @@
           "type": "string"
         }
       },
-      "required": ["project", "write"],
+      "required": [
+        "project",
+        "write"
+      ],
       "additionalProperties": false
     },
     "annotations": {
@@ -560,7 +625,9 @@
           "description": "The id of a linked project."
         }
       },
-      "required": ["project"],
+      "required": [
+        "project"
+      ],
       "additionalProperties": false
     },
     "annotations": {
@@ -596,7 +663,9 @@
           "description": "The id of a preset."
         }
       },
-      "required": ["preset"],
+      "required": [
+        "preset"
+      ],
       "additionalProperties": false
     },
     "annotations": {
@@ -629,7 +698,9 @@
           "type": "string"
         }
       },
-      "required": ["project"],
+      "required": [
+        "project"
+      ],
       "additionalProperties": false
     },
     "annotations": {
@@ -666,7 +737,10 @@
           "type": "string"
         }
       },
-      "required": ["project", "preset"],
+      "required": [
+        "project",
+        "preset"
+      ],
       "additionalProperties": false
     },
     "annotations": {
@@ -687,7 +761,9 @@
           "description": "The id of a linked project."
         }
       },
-      "required": ["project"],
+      "required": [
+        "project"
+      ],
       "additionalProperties": false
     },
     "annotations": {
@@ -731,7 +807,9 @@
           "type": "string"
         }
       },
-      "required": ["project"],
+      "required": [
+        "project"
+      ],
       "additionalProperties": false
     },
     "annotations": {
@@ -786,7 +864,10 @@
           "maximum": 9007199254740991
         }
       },
-      "required": ["project", "preview"],
+      "required": [
+        "project",
+        "preview"
+      ],
       "additionalProperties": false
     },
     "annotations": {

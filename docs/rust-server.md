@@ -15,8 +15,8 @@ The Rust server gives the same answers, writes the same files byte for byte and 
 | what goes to the log | nobody reads it as an answer |
 
 - An answer of Node that is wrong is mended in Node first, in a change of its own on `main`, and the Rust server follows. So the comparison never has to know an exception.
-- A change of behaviour on `main` while the port goes on is made in Node and, when the part it touches is there already, on the long branch in the same week. The comparison finds what was forgotten.
-- Neither `main` nor a release ever holds a server that is half in Rust.
+- A change of behaviour on `main` while the port goes on is made in Node and, when the part it touches is there already, in `server-next/` in the same week. The comparison finds what was forgotten.
+- `main` may hold a `server-next/` that is not finished, and nothing uses it. Before the swap no release ships it or starts it: a release never holds a server that is half in Rust.
 
 ## Where the exact answers are written
 
@@ -97,6 +97,7 @@ Both ways ask a server at its address, so they do not care what it is written in
 - **`not_there`.** A server that is not finished answers what it does not have yet with status 501 and `{"code":"not_there",…}`, a tool with that text as its error. It may say so of an operation, or of one kind of input. The comparison counts it and prints the count for each operation; it is no fault. Before the swap the count is 0 and the code goes.
 - **A preset and a page.** A server that lies alone is given both by `DESIGN_SYSTEM_PRESET` and `DESIGN_SYSTEM_PAGE`; a packed one finds them beside itself (on macOS in the app's layout).
 - **What no address reaches** is tested in Rust: git missing, a file that goes between reading and writing or is saved while a preview is worked out, a write that fails half way and cannot be put back, a path that would leave the project, a preview whose ten minutes are over, an answer of 500. `older_version`, `page_excluded` and `preset_unreadable` are asked for only by the tests in `server/tests/`. The tables of forms (how a colour, a length, a selector or a script is read) are tested there too, taken over from the tests in `server/tests/` that call the code itself.
+- **Before a merge** `npm run check:all -- --changed` asks for Cargo's own checks and for `--beside` with the server just built, when `server-next/` or `contracts/` changed (`scripts/check/server-next.ts`). A change of `server/` alone does not ask for them, and neither does the full set before a release, since nothing of a release uses that server.
 - **On macOS** the coordinator runs the same at each part's end.
 
 ## The parts
@@ -118,7 +119,7 @@ Each part is done when `--beside` and `DESIGN_SYSTEM_BESIDE` find no difference 
 
 ## Where the code lies
 
-- **On the long branch `design-system_rust-server`: `server-next/`**, beside the Node server, which stays the one to compare with and takes what comes from `main`. At the swap `server/` goes and `server-next/` takes its name.
+- **`server-next/`**, beside the Node server, which stays the one that runs and the one to compare with. Each part comes to `main` as a pull request of its own. At the swap `server/` goes and `server-next/` takes its name.
 - Its entry in `structure.json`: `"language": "rust"`, with `"check": ["cargo fmt --check", "cargo clippy --all-targets -- -D warnings", "cargo test"]`. Rust is the code-manager skill's language for core logic that lives long, so the entry needs no `why`.
 - Cargo's usual layout: `Cargo.toml`, `Cargo.lock`, `rust-toolchain.toml`, `src/`. The folders of `src/` are those of the Node server, so that a change there is found here under the same name; and one more, `js/`: what JavaScript does and an answer shows ("What JavaScript does").
 - One crate and one executable. `unsafe` only where the system asks for it.
@@ -127,7 +128,7 @@ Each part is done when `--beside` and `DESIGN_SYSTEM_BESIDE` find no difference 
 
 `contracts/operations.ts` stays the one definition; the screens go on importing it. The code-manager skill lets a part in another language check its own shapes against the contract in a test its checks run: that is `server-forms.ts`, which gives every answer a server gave in the comparison, and every tool's input, to the TypeScript compiler as the type the contract says. A key too many, a missing one or another kind of value is an error there. Nothing is generated.
 
-The tools' names, descriptions and inputs become data on the long branch: `contracts/tools.json`, taken from the Node server's `tools/list`. The Rust server holds it, sends it, and checks an input by it. It uses only what these inputs need (an object with no further keys, text, yes or no, a whole number, a choice, a list, a map of texts), so the check is written by hand, in zod's words. It comes to `main` with the swap: before, it would be a second place.
+The tools' names, descriptions and inputs are data for it: `contracts/tools.json`, what the Node server gives for `tools/list`. The Rust server holds it, sends it, and checks an input by it. It uses only what these inputs need (an object with no further keys, text, yes or no, a whole number, a choice, a list, a map of texts), so the check is written by hand, in zod's words. Until the swap it is a second place for what `server/src/operations/` says, so a test holds the two together (`server/tests/http.test.ts`, which also says how a change there is written into the file).
 
 ### Crates
 
@@ -198,7 +199,7 @@ A script that both servers read gives the same values, uses and parts in both: c
 One pull request, when `--against` finds nothing on both systems, `not_there` is asked for nowhere, and the user has seen the figures:
 
 1. Measured side by side, packed the same way, in one run and in turns, on both systems, against the last Node server: memory at rest, with the catalogue open, after finding values in code, after an update, and at its highest; the time to start and to the first answers; processor time; the size of the program. It is swapped only when it is better and nothing is lost.
-2. `server/` goes, `server-next/` takes its name; `contracts/tools.json` comes; `structure.json`, `AGENTS.md`, ADR-009's and ADR-010's points as ADR-011 says.
+2. `server/` goes, `server-next/` takes its name; its checks join the full set (`NEXT` in `scripts/check/plan.ts`); `structure.json`, `AGENTS.md`, ADR-009's and ADR-010's points as ADR-011 says.
 3. What uses the Node server's code from outside is changed:
 
    | File | Now | Then |
@@ -221,35 +222,30 @@ For whoever takes the port over: where it stands, how to work on it, and what is
 
 | Part | State |
 |---|---|
-| 1a, 1b | done on both systems; asked again with the stricter check of #574 on Windows: no difference. On macOS that is still to do |
-| 2 | ported. The comparison finds only `src/flow.js` ("Open"). Still to do: the macOS run, and the measuring |
-| 3 | begun: `src/write/diff.rs`, which nothing uses yet. Its lines were the same as Node's for 6,005 made changes |
+| 1a, 1b, 2 | done on both systems. The comparison: 110 of 114 the same, and the other four are `src/flow.js` ("Open"). The server's tests with this one beside: 206 passed, 8 skipped. Its own tests: 52, and 4 of part 3's diff |
+| 3 | begun, on the branch `design-system_rust-server`: `server-next/src/write/diff.rs`. Its lines were the same as Node's for 6,005 made changes |
 | 4, 5 | not begun |
 
 The next steps, in this order:
 
-1. **Bring parts 1 and 2 to `main` as one pull request, then each further part as one of its own** (the user's order of 2026-12-27; it replaces "one long branch"). With it "The rule" changes: `main` may hold a `server-next/` that nothing uses; a release neither ships nor starts it before the swap. In the same change:
-   - `scripts/check/plan.ts` gets a row for `server-next/` and `contracts/`: the three Cargo checks and `server-answers.ts --beside` with the executable just built, under `--changed` only, saying in one sentence when Cargo is missing. The full set before a release leaves them out, since nothing of a release uses them.
-   - `contracts/tools.json` is a second place for what `server/src/operations/` says: a test in `server/tests/` holds it to `tools/list`.
-2. End part 2: measure, on a computer that does nothing else ("Measuring" below). The processor time of 200 readings was 21 s against Node's 19 s: look for the cause then.
-3. Part 3, by the notes below.
+1. Part 3, by the notes below, then part 4: each a pull request of its own.
+2. Measure part 2 on Windows, on a computer that does nothing else ("Measuring" below). The processor time of 200 readings was 21 s against Node's 19 s: look for the cause then.
 
 Before the swap the watcher has to cost clearly less than Node's: 57 ms against 55 ms of each second, with one listener.
 
 ### Working on it
 
-- `export PATH=~/.cargo/bin:$PATH` in Git Bash. `CARGO_TARGET_DIR=<repository>/.build/cargo`, one folder for everything: 1.8 GB after a check and a test, some 3 GB with a release build.
-- Everything asked of the two servers: `node scripts/check/server-answers.ts --beside .build/cargo/release/design-system-server.exe`, some 45 s once it has the PC's turn. The server's tests: in `server/`, `DESIGN_SYSTEM_BESIDE=<the same, as a whole path> npx vitest run --testTimeout 30000 --maxWorkers 2`, some 95 s.
+- `export PATH=~/.cargo/bin:$PATH` in Git Bash, when it does not know Cargo. What is built goes into `.build/cargo`, one folder for everything: 1.8 GB after a check and a test, some 3 GB with a release build.
+- Everything asked of the two servers: `node scripts/check/server-next.ts answers`, some 45 s once it is built and has the PC's turn. The server's tests: in `server/`, `DESIGN_SYSTEM_BESIDE=<the executable, as a whole path> npm test`, some 95 s. Not `npx vitest run`: its shorter time limits fail a server that is right.
 - **The turn.** The checks of all worktrees of a PC run one after the other, so this one may wait for 25 minutes behind a full set. `DESIGN_SYSTEM_TURN_PORT=47190` runs it at once: for looking into a fault only, never for a result, as it disturbs what is measured beside it.
-- Throwaway comparisons, in `scripts/check/port/` (each says at its top how it is called). They take ports and settings folders of their own:
+- Comparisons that a further part needs again, in `scripts/check/port/` (each says at its top how it is called). They take ports and settings folders of their own, and go with this file:
 
   | Tool | For |
   |---|---|
-  | `read-made.ts` | projects changed at random, every reading operation asked of both. What it finds in the two lists of code is right as long as only `skipped` differs, and what follows from it ("Reading scripts") |
-  | `made-files.mjs`, `code-lists.ts`, `both-read.ts` | code put together at random, and both lists of code, use by use; first takes out the scripts only one of the two reads |
-  | `diffs.ts` | made changes of a text, line by line |
-  | `memory.ts`, `cost.ts` | memory and processor time of both, of one large project |
+  | `read-made.ts` | projects changed at random, every reading operation asked of both: again whenever a part touches `css.rs`, `values.rs` or `parts.rs`. What it finds in the two lists of code is right as long as only `skipped` differs, and what follows from it ("Reading scripts") |
+  | `memory.ts`, `cost.ts` (Windows) | memory and processor time of both, of one large project |
 
+  Four more that did their work are only on the branch `design-system_rust-server`, in the same folder: `made-files.mjs`, `code-lists.ts` and `both-read.ts` (code put together at random, both lists of code use by use) and `diffs.ts` (made changes of a text, line by line).
 - **Measuring.** Take the PC's turn first (listen at 47189 on 127.0.0.1) so that no check runs beside it, and read the project once before, so that the disk is warm.
 
 ### Traps
@@ -290,4 +286,4 @@ Files: `src/write/{diff,apply,target,summary,writes}.rs`, `src/project/{edit_css
 
 | Question | Until it is decided |
 |---|---|
-| Scripts with types that only Flow has: Babel reads them, oxc does not. None of the 2,314 files of the projects tried has them. Proposed: Node stops reading them too, in a change of its own on `main`, and names such a file as not read | the comparison asks for one (`src/flow.js` in `server-odd.ts`), so it stays a difference |
+| Scripts with types that only Flow has: Babel reads them, oxc does not. None of the 2,314 files of the projects tried has them. Proposed: Node stops reading them too, in a change of its own on `main`, and names such a file as not read | the comparison asks for one (`src/flow.js` in `server-odd.ts`), so it stays a difference; `server-next.ts` leaves that file out |
