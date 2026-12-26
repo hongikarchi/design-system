@@ -13,15 +13,15 @@
    "<input> text") from its item's text, and a React host does the same. */
 import { UI, type Topic, type Props } from '../ui';
 import { wireCommentBox } from '../behaviours/content/comment-box';
+import { wireCommentFold } from '../behaviours/content/comment-fold';
 import { wireFilePath } from '../behaviours/content/file-path';
 import { wireMarkdownView } from '../behaviours/content/markdown-view';
 import { wirePhotoAttachment } from '../behaviours/content/photo-attachment';
 import { wirePhotoViewer } from '../behaviours/content/photo-viewer';
-import { hideLastStop } from '../fold';
 import type { toast } from '../messages';
 import { copiedLabel, copyLabel, splitPath } from './content-path';
 
-const { attrs, icon, pic, esc, $, on } = UI;
+const { attrs, icon, pic, esc, $ } = UI;
 
 /* looked up when a message is made: the catalogue puts its own in place of UI.toast */
 const say: typeof toast = (text, opt) => UI.toast(text, opt);
@@ -129,24 +129,7 @@ const NAMES = [
   { name: '박시공', note: '시공' },
 ];
 
-/* a folded comment opens and closes */
-UI.part('comment-fold', (el) => {
-  const text = $('.ui-comment-item__text', el);
-  let show = () => {};
-  const look = () => {
-    show();
-    show = text.dataset.open === 'true' ? () => {} : hideLastStop(text);
-  };
-  new ResizeObserver(look).observe(text);
-  on($('.ui-comment-item__more', el), 'click', (e) => {
-    const b = e.currentTarget as HTMLElement,
-      open = b.getAttribute('aria-expanded') !== 'true';
-    text.dataset.open = String(open);
-    b.setAttribute('aria-expanded', String(open));
-    b.textContent = open ? '접기' : '펼치기';
-    look();
-  });
-});
+UI.part('comment-fold', wireCommentFold);
 
 UI.part('comment-box', (el) =>
   wireCommentBox(el, { names: NAMES, onSend: () => say('댓글을 남겼습니다') }),

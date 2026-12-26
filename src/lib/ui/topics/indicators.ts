@@ -1,7 +1,8 @@
 /* Topic: 상태 표시 (Indicators). Registry and behaviour; the look is in indicators.css.
    Small marks that say where you are or what state something is in. A state colour always comes
    with a word or a sign; the point colour appears only on the live dot (something is happening now). */
-import { UI, type Topic, type El, type Props } from '../ui';
+import { UI, type Topic, type Props } from '../ui';
+import { wireActiveIndicator } from '../behaviours/indicators/active-indicator';
 import { groupNumber } from '../number-text';
 
 const { icon, attrs, $, $$, on } = UI;
@@ -617,35 +618,7 @@ UI.part('ind-read', (el) => {
   });
 });
 
-/* active-indicator: the bar slides under the picked tab */
-UI.part('active-indicator', (el) => {
-  const list = $$('[role=tab]', el),
-    bar = $('.ui-active-indicator__bar', el);
-  const put = (t: El) => {
-    bar.style.setProperty('--_x', t.offsetLeft + 'px');
-    bar.style.setProperty('--_w', t.offsetWidth + 'px');
-  };
-  const pick = (t: El, focus?: boolean) => {
-    list.forEach((x) => {
-      x.setAttribute('aria-selected', String(x === t));
-      x.tabIndex = x === t ? 0 : -1;
-    });
-    put(t);
-    if (focus) t.focus();
-  };
-  list.forEach((t) => on(t, 'click', () => pick(t)));
-  on(el, 'keydown', (e) => {
-    const i = list.indexOf(document.activeElement as El),
-      k = ({ ArrowRight: 1, ArrowLeft: -1 } as Record<string, number>)[e.key];
-    if (i < 0 || !k) return;
-    e.preventDefault();
-    pick(list[(i + k + list.length) % list.length]!, true);
-  });
-  requestAnimationFrame(() => {
-    el.dataset.ready = '';
-    put($('[aria-selected="true"]', el) || list[0]);
-  });
-});
+UI.part('active-indicator', wireActiveIndicator);
 
 /* ind-sort (sample): a header press sorts by it; a second press turns the order round */
 UI.part('ind-sort', (el) => {
