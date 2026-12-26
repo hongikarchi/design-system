@@ -125,8 +125,10 @@ async function ask(server: string, way: Way, folder: string): Promise<Step[]> {
     for (const root of [JSON.stringify(at).slice(1, -1), at, at.replaceAll('\\', '/')])
       text = text.replaceAll(root, '<folder>');
     if (version) text = text.replaceAll(version, '<version>');
+    // the port only as an address or a port: the same number may be a file's size
     return text
-      .replaceAll(new RegExp(`\\b${port}\\b`, 'g'), '<port>')
+      .replaceAll(new RegExp(`(?<=127\\.0\\.0\\.1:)${port}\\b`, 'g'), '<port>')
+      .replaceAll(new RegExp(`(?<=port\\\\*":)${port}\\b`, 'g'), '0')
       .replace(/\b[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}\b/g, '<id>')
       .replace(/\b\d{4}-\d\d-\d\dT[\d:.]+Z/g, '<time>');
   };
