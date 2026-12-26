@@ -181,7 +181,13 @@ export function startServer(
   let mcp: Promise<NodeMcpRequestHandler> | undefined;
   const answerAgent = async (request: IncomingMessage, response: ServerResponse): Promise<void> => {
     mcp ??= import('./mcp.ts').then(({ mcpHandler }) => mcpHandler(program));
-    const answer = await mcp;
+    let answer: NodeMcpRequestHandler;
+    try {
+      answer = await mcp;
+    } catch (error) {
+      mcp = undefined; // the next call loads it anew
+      return send(response, 500, errorBody(error));
+    }
     await answer(request, response);
   };
   return listen(port, (at, request, response) => {

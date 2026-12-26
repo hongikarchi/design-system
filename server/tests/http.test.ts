@@ -1,6 +1,6 @@
 import { request } from 'node:http';
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
-import { expect, onTestFinished, test } from 'vitest';
+import { expect, onTestFinished, test, vi } from 'vitest';
 import { API_PATH, MCP_PATH } from '../../contracts/operations.ts';
 import { startScreenOnly, startServer } from '../src/http.ts';
 import { operations } from '../src/operations/index.ts';
@@ -54,6 +54,23 @@ test('an operation is a POST of its name', async () => {
     code: 'project_not_found',
     next: ['list_projects'],
   });
+});
+
+test('what the MCP tools stand on is loaded anew when loading it failed', async () => {
+  const { port } = await setUp();
+  const headers = { accept: 'application/json, text/event-stream' };
+  const list = JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' });
+  onTestFinished(() => void vi.doUnmock('../src/mcp.ts'));
+  vi.doMock('../src/mcp.ts', () => {
+    throw new Error('not read');
+  });
+  const failed = await ask(port, MCP_PATH, headers, list);
+  expect(failed.status).toBe(500);
+  expect(JSON.parse(failed.body)).toMatchObject({ code: 'failed' });
+  vi.doUnmock('../src/mcp.ts');
+  const answered = await ask(port, MCP_PATH, headers, list);
+  expect(answered.status).toBe(200);
+  expect(answered.body).toContain('list_projects');
 });
 
 test.each([API_PATH + '/list_projects', MCP_PATH])(
