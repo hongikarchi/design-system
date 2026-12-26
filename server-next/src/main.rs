@@ -17,6 +17,7 @@ mod project;
 mod resources;
 mod stream;
 mod watch;
+mod write;
 
 use errors::log;
 use http::{MCP_PATH, Server};
