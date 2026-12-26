@@ -1191,8 +1191,6 @@ UI.part('navigation-feed', (el) => {
     if (!e.target.closest('.ui-infinite-scroll__again')) return;
     while (list.children.length > first) list.lastElementChild!.remove();
     el.dataset.state = 'idle';
-    el.scrollTop = 0;
-    el.focus();
   });
 });
 
