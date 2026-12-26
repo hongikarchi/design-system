@@ -2,7 +2,8 @@
    A model topic: it shows how an overlay is registered. render(p) draws the overlay in place
    (a <div data-static>), stage() draws a small diagram of it on a screen beside the button
    that opens the real one. */
-import { pressFocus } from '../press-focus';
+import { wireBanner } from '../behaviours/feedback/banner';
+import { wirePopover } from '../behaviours/feedback/popover';
 import { UI, type Topic, type El, type Props } from '../ui';
 
 const { icon, attrs, $, $$, on } = UI;
@@ -513,15 +514,9 @@ export const feedback: Topic = {
   ],
 };
 
-/* banner: the cross hides it; in the sample a link brings it back */
-UI.part('banner', (el) =>
-  on(el, 'click', (e) => {
-    if (e.target.closest('.ui-banner__close')) {
-      el.hidden = true;
-      el.dispatchEvent(new CustomEvent('ui-dismiss', { bubbles: true }));
-    }
-  }),
-);
+UI.part('banner', wireBanner);
+
+/* banner-demo (sample): a link brings the banner back */
 UI.part('banner-demo', (el) => {
   const back = $(':scope > .ui-link', el);
   on(el, 'ui-dismiss', () => {
@@ -583,19 +578,7 @@ UI.part('tooltips', (el) => {
   });
 });
 
-/* popover: a button that opens a .ui-float panel with things to press inside */
-UI.part('popover', (el) => {
-  const b = $('[aria-haspopup]', el),
-    panel = $('.ui-popover', el);
-  const f = UI.float(b, panel, {
-    onOpen: () => {
-      const first = $('input, button', panel);
-      if (first) first.focus();
-    },
-  });
-  on(b, 'click', f.toggle);
-  on(panel, 'click', pressFocus);
-});
+UI.part('popover', wirePopover);
 
 /* copy: copies the value of the field beside it and shows a tick for a moment */
 UI.part('copy', (el) => {

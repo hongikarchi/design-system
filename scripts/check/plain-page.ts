@@ -67,6 +67,72 @@ const WIRED = {
 const FIELDS = `<div class="ui-page" style="width: 320px">${Object.keys(WIRED)
   .map((file) => markup(path.basename(file)))
   .join('\n')}</div>`;
+/* the rest of them, on a page of their own: the file, what it gives, and what this page hands over beside the element */
+const HANDING: Record<string, [wire: string, handed?: string]> = {
+  'date/inline-calendar': ['wireInlineCalendar'],
+  'date/month-view': ['wireMonthView'],
+  'date/month-picker': ['wireMonthPicker'],
+  'date/week-strip': ['wireWeekStrip'],
+  'date/date-picker': ['wireDatePicker'],
+  'date/date-range-picker': ['wireDateRangePicker'],
+  'date/date-field': ['wireDateField'],
+  'date/time-picker': ['wireTimePicker'],
+  'date/wheel-picker': ['wireWheelPicker'],
+  'form/color-picker': ['wireColorPicker'],
+  'content/comment-box': [
+    'wireCommentBox',
+    "{ names: [{ name: '김설계', note: '설계' }], onSend: (text) => said.push(text) }",
+  ],
+  'content/markdown-view': ['wireMarkdownView'],
+  'content/file-path': ['wireFilePath'],
+  'content/photo-attachment': ['wirePhotoAttachment'],
+  'content/photo-viewer': ['wirePhotoViewer'],
+  'feedback/banner': ['wireBanner'],
+  'feedback/popover': ['wirePopover'],
+  'login/login-form': [
+    'wireLoginForm',
+    '{ onLogin: ({ login, password }) => said.push(login, password) }',
+  ],
+  'login/social-login': [
+    'wireSocialLogin',
+    '{ onConnect: (mark, done) => { said.push(mark); window.comeBack = done; } }',
+  ],
+  'login/password-field': ['wirePasswordField'],
+  'login/password-strength': ['wirePasswordStrength'],
+  'login/otp-input': ['wireOtpInput'],
+  'login/remember-me': ['wireRememberMe', "{ notes: { false: '오늘만', true: '한 달 동안' } }"],
+  'login/terms-consent': ['wireTermsConsent'],
+  'login/biometric-prompt': ['wireBiometricPrompt', '{ onScan: (set) => (window.read = set) }'],
+};
+/* where the element is not the one of the part's name */
+const ROOT_OF: Record<string, string> = {
+  'social-login': '.ui-social-login-group',
+  popover: '.ui-popover-anchor',
+};
+/* where the first specimen is a still one, or lacks what the part works with */
+const LIVE: Record<string, (html: string) => string> = {
+  'wheel-picker': (html) => html + '<output data-wheel-out></output>',
+  'markdown-view': () =>
+    '<div class="ui-markdown-view"><ul><li><input type="checkbox"> 사진 고르기</li></ul></div>',
+  popover: (html) =>
+    `<span class="ui-popover-anchor"><button aria-haspopup="dialog">공유</button>${html.replace('data-static', 'hidden')}</span>`,
+  'password-strength': (html) =>
+    html.replace(
+      '<div ',
+      `<div data-for="${/<input[^>]* id="([^"]+)/.exec(markup('password-field'))![1]}" `,
+    ),
+  'biometric-prompt': (html) =>
+    html
+      .replace(/^<div ([^>]*?)data-static role="dialog"/, '<dialog $1')
+      .replace(/<\/div>\s*$/, '</dialog>'),
+};
+const REST = Object.keys(HANDING)
+  .map((file) => {
+    const name = path.basename(file);
+    const live = LIVE[name] ?? ((html: string) => html);
+    return `<section class="ui-page" id="${name}" style="width: 320px">${live(markup(name))}</section>`;
+  })
+  .join('\n');
 /* sliders of other units and ranges: the input's attributes, what the page wrote beside it, and what is to be seen: the
    words and how far the track is filled (#475) */
 const SLIDERS = [
@@ -108,6 +174,16 @@ const js = await build({
       import { wireSelect } from './src/lib/ui/select';
       document.querySelectorAll('.ui-select').forEach(wireSelect);
       wireLayers();
+      const said = (window.said = []);
+      ${Object.entries(HANDING)
+        .map(([file, [wire, handed = '{}']]) => {
+          const name = path.basename(file);
+          return `
+      import { ${wire} } from './src/lib/ui/behaviours/${file}';
+      document.querySelectorAll('${ROOT_OF[name] ?? `.ui-${name}`}').forEach((el) => ${wire}(el, ${handed}));`;
+        })
+        .join('')}
+      Object.assign(window, { ${Object.values(HANDING).map(([wire]) => wire)} });
       ${Object.entries(WIRED)
         .map(
           ([file, wire]) => `
@@ -290,6 +366,424 @@ await ok(
   () => upload.locator('.ui-file-upload__text').isVisible(),
   'file upload: the cross takes it away',
 );
+
+/* the rest of behaviours/ */
+const tab = await browser.newPage();
+tab.on('pageerror', (e) => errors.push(e.message));
+await tab.clock.setFixedTime('2027-01-01T12:00:00'); // not the day the samples call today
+await tab.setContent(html(PARTS + TOPICS.map(topic).join('\n'), REST));
+/* what is copied stays in the page: the clipboard is the PC's */
+await tab.evaluate('document.execCommand = () => !!(window.copied = document.activeElement.value)');
+await tab.addScriptTag({ content: js.outputFiles[0]!.text });
+const part = (name: string, inside = ROOT_OF[name] ?? `.ui-${name}`) =>
+  tab.locator(`#${name}`).locator(inside);
+const holds = (selector: string) => () =>
+  tab.evaluate(`document.activeElement.matches('${selector}')`);
+const said = () => tab.evaluate<string>('said.splice(0).join(" / ")');
+const toast = (text: string) => tab.locator('.ui-toast', { hasText: text }).isVisible();
+
+/* before any press the calendars show the page's own today and events, not the samples' */
+const marked = (name: string) => part(name, '[data-today]').getAttribute('data-date');
+await ok(
+  async () =>
+    (await marked('inline-calendar')) === '2027-01-01' &&
+    (await part('inline-calendar', '[data-dot]').count()) === 0 &&
+    (await part('inline-calendar', '[aria-pressed="true"]').count()) === 1,
+  "inline calendar: from the start it marks the real today, and none of the sample's events",
+);
+await ok(
+  async () =>
+    (await marked('month-view')) === '2027-01-01' &&
+    (await part('month-view', '.ui-month-view__names, .ui-month-view__counts').count()) === 0,
+  "month view: from the start it marks the real today, and holds nothing of the sample's",
+);
+await ok(
+  async () => (await part('week-strip', '[data-today], [data-dot]').count()) === 0,
+  "week strip: from the start the sample's today and events are gone",
+);
+await ok(
+  async () => (await part('month-picker', '[data-now]').count()) === 0,
+  "month picker: from the start the sample's month is not marked",
+);
+
+await part('inline-calendar', '[data-step="1"]').click();
+await ok(
+  async () =>
+    (await part('inline-calendar', '.ui-inline-calendar__title').innerText()) === '2027년 1월' &&
+    (await part('inline-calendar', '[data-today]').getAttribute('data-date')) === '2027-01-01',
+  'inline calendar: the arrow turns the month, and today is the real one',
+);
+await part('inline-calendar', '[data-date="2027-01-15"]').click();
+await ok(
+  async () => (await part('inline-calendar').getAttribute('data-value')) === '2027-01-15',
+  'inline calendar: a press picks a day',
+);
+
+await part('month-view', '[data-now]').click();
+await ok(
+  async () =>
+    (await part('month-view').getAttribute('data-value')) === '2027-01-01' &&
+    (await part('month-view', '.ui-month-view__title').innerText()) === '2027년 1월',
+  'month view: 오늘 goes to the real today',
+);
+
+await part('month-picker', '[data-step="1"]').click();
+await ok(
+  async () => (await part('month-picker', '[data-now]').getAttribute('data-month')) === '2027-01',
+  'month picker: the year turns, and the month marked is the real one',
+);
+await part('month-picker', '[data-month="2027-03"]').click();
+await ok(
+  async () => (await part('month-picker').getAttribute('data-value')) === '2027-03',
+  'month picker: a press picks a month',
+);
+
+for (let i = 0; i < 3; i++) await part('week-strip', '[data-step="7"]').click();
+await part('week-strip', '[data-today]').click();
+await ok(
+  async () => (await part('week-strip').getAttribute('data-value')) === '2027-01-01',
+  'week strip: three weeks on is the real today, and a press picks it',
+);
+
+await part('date-picker', '.ui-date-picker__button').click();
+await part('date-picker', '[data-date="2026-12-20"]').click();
+await ok(
+  async () =>
+    (await part('date-picker', '.ui-date-picker__value').innerText()) === '12월 20일 (일)' &&
+    !(await part('date-picker', '[popover]').isVisible()),
+  'date picker: a day of its month is written on the button, and the panel closes',
+);
+await ok(holds('#date-picker button'), 'date picker: the focus is back on its button');
+
+await part('date-range-picker', '.ui-date-picker__button').click();
+await part('date-range-picker', '[data-date="2026-12-21"]').click();
+await part('date-range-picker', '[data-date="2026-12-23"]').click();
+await ok(
+  async () =>
+    (await part('date-range-picker', '.ui-date-range-picker__value').textContent()) ===
+      '12.21–12.233일' && !(await part('date-range-picker', '[popover]').isVisible()),
+  'date range picker: two presses give the start, the end and the number of days',
+);
+
+await part('date-field', '[data-seg="d"]').press('ArrowUp');
+await ok(
+  async () =>
+    (await part('date-field', '[data-seg="d"]').inputValue()) === '15' &&
+    (await part('date-field', '.ui-date-field__wd').innerText()) === '(화)',
+  'date field: Up adds a day, and the weekday follows',
+);
+
+await part('time-picker', '.ui-time-picker__button').click();
+await ok(holds('#time-picker [data-time="14:30"]'), 'time picker: it opens at the chosen time');
+await tab.keyboard.press('ArrowDown');
+await tab.keyboard.press('Enter');
+await ok(
+  async () =>
+    (await part('time-picker', '.ui-time-picker__value').innerText()) === '15:00' &&
+    !(await part('time-picker', '[popover]').isVisible()),
+  'time picker: Down and Enter choose the next',
+);
+
+await part('wheel-picker', '[data-col="hour"]').press('ArrowDown');
+await ok(
+  async () => /^오후 3:/.test(await part('wheel-picker', '[data-wheel-out]').innerText()),
+  'wheel picker: Down turns the hour, and the time in words follows',
+);
+
+await part('color-picker', '.ui-color-picker__swatch').click();
+await part('color-picker', '[role=option]').last().click();
+await ok(
+  async () =>
+    (await part('color-picker', '.ui-color-picker__value').inputValue()).startsWith('var(--') &&
+    !(await part('color-picker', '.ui-color-picker__panel').isVisible()),
+  'colour picker: a project colour is written by its name, and the panel closes',
+);
+
+const field = part('comment-box', 'textarea');
+await field.pressSequentially('@김');
+await ok(
+  async () => (await part('comment-box', '.ui-opt').innerText()).includes('김설계'),
+  "comment box: an @ opens the page's names",
+);
+await field.press('Enter');
+await field.pressSequentially('확인했습니다');
+await field.press('Control+Enter');
+await ok(
+  (await said()) === '@김설계 확인했습니다' && (await field.inputValue()) === '',
+  'comment box: Ctrl+Enter hands the text to the page and empties the box',
+);
+
+await ok(
+  async () => (await part('markdown-view', 'input').getAttribute('aria-label')) === '사진 고르기',
+  "markdown view: a bare checkbox has its item's text as its name",
+);
+
+await part('file-path', '.ui-button').click();
+await ok(
+  async () =>
+    (await tab.evaluate('copied')) === (await part('file-path').getAttribute('data-path')) &&
+    (await toast('경로를 복사했습니다')),
+  'file path: the button copies the whole path and says so',
+);
+
+await part('photo-attachment', '.ui-button').click();
+await ok(
+  async () =>
+    !(await part('photo-attachment').isVisible()) &&
+    (await toast('사진을 뺐습니다: 남쪽 입면.jpg')),
+  'photo attachment: the cross takes it away and says so',
+);
+
+await part('photo-viewer', '[data-fit-toggle]').click();
+await ok(
+  async () => (await part('photo-viewer').getAttribute('data-fit')) === 'actual',
+  'photo viewer: the fit button shows the actual size',
+);
+
+await part('banner', '.ui-banner__close').click();
+await ok(async () => !(await part('banner').isVisible()), 'banner: the cross hides it');
+
+await part('popover', '[aria-haspopup]').click();
+await ok(holds('#popover .ui-popover *'), 'popover: a press opens it, and the focus is inside');
+await tab.keyboard.press('Escape');
+await ok(
+  async () => !(await part('popover', '.ui-popover').isVisible()),
+  'popover: Escape closes it',
+);
+
+const enter = part('login-form', '.ui-login-form__submit');
+const typed = part('login-form', '.ui-login-form__input');
+await enter.click();
+await ok(
+  async () => (await part('login-form', '.ui-login-form__error:visible').count()) === 2,
+  'login form: sent empty, each field says what is missing',
+);
+await typed.first().fill('name@example.com');
+await typed.last().fill('plan-2026');
+await enter.click();
+await ok(
+  async () => (await said()) === 'name@example.com / plan-2026',
+  'login form: with nothing wrong the page gets what was typed',
+);
+
+const other = part('social-login', '.ui-social-login');
+await other.click();
+await ok(
+  (await said()) === 'a' && (await other.getAttribute('data-state')) === 'connecting',
+  'social login: the page is told which account, and the button waits',
+);
+await tab.evaluate('comeBack()');
+await ok(
+  async () => (await other.getAttribute('data-state')) === 'default',
+  'social login: the page puts the button back',
+);
+
+const secret = part('password-field', 'input');
+await part('password-field', '.ui-password-field__toggle').click();
+await ok(
+  async () => (await secret.getAttribute('type')) === 'text',
+  'password field: the eye shows what was typed',
+);
+const digit = part('password-strength', '[data-rule="digit"]');
+await ok((await digit.getAttribute('data-met')) === 'true', 'password strength: a digit is there');
+await secret.fill('plan');
+await ok(
+  async () => (await digit.getAttribute('data-met')) === 'false',
+  'password strength: it follows the field it is for',
+);
+
+await part('otp-input', 'input').first().focus();
+await tab.keyboard.type('123456');
+await ok(
+  async () =>
+    (await tab.evaluate(
+      `[...document.querySelectorAll('#otp-input input')].map((box) => box.value).join('')`,
+    )) === '123456',
+  'one-time code: typing goes from box to box',
+);
+
+await part('remember-me', '.ui-checkbox').click();
+await ok(
+  async () => (await part('remember-me', '.ui-remember-me__note').innerText()) === '한 달 동안',
+  "remember me: the note under it is the page's own",
+);
+
+await part('terms-consent', '.ui-checkbox').first().click();
+await ok(
+  async () =>
+    (await part('terms-consent').getAttribute('data-ok')) === 'true' &&
+    (await part('terms-consent', 'input:not(:checked)').count()) === 0,
+  'terms: 전체 동의 ticks every row',
+);
+
+const prompt = part('biometric-prompt');
+const state = async () =>
+  `${await prompt.getAttribute('data-state')}: ${await part('biometric-prompt', '.ui-biometric-prompt__text').textContent()}`;
+await tab.evaluate("document.querySelector('#biometric-prompt dialog').showModal()");
+await part('biometric-prompt', '.ui-biometric-prompt__sensor').click();
+await tab.waitForTimeout(1000);
+await ok(
+  (await state()) === 'scanning: 확인하는 중',
+  'biometric prompt: a press on the sensor waits for the page, and claims nothing by itself',
+);
+await tab.evaluate("read('success')");
+await ok((await state()) === 'success: 확인했습니다', 'biometric prompt: it shows what was read');
+await tab.evaluate("document.querySelector('#biometric-prompt dialog').close()");
+await ok(
+  async () => (await prompt.getAttribute('data-state')) === 'waiting',
+  'biometric prompt: closed, it waits again',
+);
+/* a part with nothing but its element, or with less than the page may give: put on the page, looked at, then wired */
+const put = async (html: string, wiring: string) => {
+  await tab.evaluate(`(() => {
+    document.querySelector('#put')?.remove();
+    document.body.insertAdjacentHTML('beforeend', ${JSON.stringify(`<section class="ui-page" id="put">${html}</section>`)});
+    const el = document.querySelector('#put').firstElementChild;
+    ${wiring}
+  })()`);
+  return tab.locator('#put > *');
+};
+const text = (selector: string) => tab.locator(`#put ${selector}`).first().textContent();
+
+for (const [name, wire, title, first, shown] of [
+  ['inline-calendar', 'wireInlineCalendar', '.ui-inline-calendar__title', '2027년 1월', 42],
+  ['month-view', 'wireMonthView', '.ui-month-view__title', '2027년 1월', 42],
+  ['week-strip', 'wireWeekStrip', '[data-date] span', '27', 7],
+  ['month-picker', 'wireMonthPicker', 'b', '2027', 12],
+] as const) {
+  const empty = await put(`<div class="ui-${name}"></div>`, `${wire}(el)`);
+  await ok(
+    async () =>
+      (await empty.locator('[data-date], [data-month]').count()) === shown &&
+      (await text(title)) === first &&
+      (await empty.locator('[data-today], [data-month][data-now]').count()) === 1,
+    `${name}: an empty element is drawn when it is wired, at today`,
+  );
+  const kept = name === 'month-picker' ? '[data-month="2026-05"]' : '[data-date="2026-12-08"]';
+  await put(
+    markup(name),
+    `el.querySelector('${kept}').focus();
+    el.firstElementChild.dataset.old = '';
+    ${wire}(el);
+    el.dataset.drawn = String(!el.querySelector('[data-old]'));`,
+  );
+  await ok(
+    async () =>
+      (await tab.locator('#put > [data-drawn="true"]').count()) === 1 &&
+      (await holds(`#put ${kept}`)()),
+    `${name}: drawn when it is wired, the day that had the focus has it still`,
+  );
+}
+
+await put(
+  '<div class="ui-month-view" data-month="2027-01"></div>',
+  `wireMonthView(el, { days: { '2027-01-05': { late: '<i>2</i>', due: '<i>3</i>' } } })`,
+);
+await ok(
+  async () =>
+    (await tab.locator('#put i').count()) === 0 &&
+    (await text('[data-date="2027-01-05"] [data-kind="late"]'))!.endsWith('<i>2</i>') &&
+    (await text('[data-date="2027-01-05"] [data-kind="due"]'))!.endsWith('<i>3</i>'),
+  'month view: what the page gives as a count is shown as text, never as markup',
+);
+
+/* a page left open past midnight */
+const open = `<div>${['inline-calendar', 'month-view', 'week-strip', 'month-picker'].map((name) => `<div class="ui-${name}"></div>`).join('')}</div>`;
+await tab.clock.setFixedTime('2027-01-31T23:59:00');
+await put(
+  open,
+  'const [grid, view, strip, months] = el.children; wireInlineCalendar(grid); wireMonthView(view); wireWeekStrip(strip); wireMonthPicker(months);',
+);
+await tab.clock.setFixedTime('2027-02-01T00:01:00');
+const late = (name: string, selector: string) => tab.locator(`#put .ui-${name}${selector}`);
+await late('month-view', ' [data-now]').click();
+await ok(
+  async () => (await late('month-view', '').getAttribute('data-value')) === '2027-02-01',
+  'month view: past midnight 오늘 is the new day',
+);
+await late('inline-calendar', ' [data-step="1"]').click();
+await ok(
+  async () =>
+    (await late('inline-calendar', ' [data-today]').getAttribute('data-date')) === '2027-02-01',
+  'inline calendar: past midnight the new day is the marked one',
+);
+await late('week-strip', ' [data-step="7"]').click();
+await late('week-strip', ' [data-step="-7"]').click();
+await ok(
+  async () =>
+    (await late('week-strip', ' [data-today]').getAttribute('data-date')) === '2027-02-01',
+  'week strip: past midnight the new day is the marked one',
+);
+await late('month-picker', ' [data-step="1"]').click();
+await late('month-picker', ' [data-step="-1"]').click();
+await ok(
+  async () => (await late('month-picker', ' [data-now]').getAttribute('data-month')) === '2027-02',
+  'month picker: past the last midnight of a month the new one is marked',
+);
+
+/* the comment box with no names and nobody to send to, in a dialog */
+const alone = await put(
+  `<dialog>${markup('comment-box')}</dialog>`,
+  "wireCommentBox(el.querySelector('.ui-comment-box')); el.showModal();",
+);
+const words = alone.locator('textarea');
+await words.fill('');
+await words.pressSequentially('@김');
+await ok(
+  (await alone.locator('.ui-opt, .ui-comment-box__none').count()) === 0,
+  'comment box without names: an @ opens nothing and says nothing',
+);
+await words.press('Escape');
+await ok(
+  async () => !(await alone.isVisible()),
+  'comment box without names: after an @ Escape closes the dialog around it',
+);
+await alone.evaluate((el: any) => el.showModal());
+await words.press('Control+Enter');
+await alone.locator('.ui-comment-box__answers > .ui-button').click();
+await ok(
+  (await words.inputValue()) === '@김',
+  'comment box without onSend: nothing is sent, and the text stays',
+);
+await put(
+  markup('comment-box'),
+  "wireCommentBox(el, { names: [{ name: '김설계' }] }); el.querySelector('textarea').value = '';",
+);
+await tab.locator('#put textarea').pressSequentially('@김');
+await ok(
+  async () => (await text('.ui-opt')) === '김김설계',
+  'comment box: a name without a note is shown by itself',
+);
+
+/* a result that comes when its dialog is closed, or was opened again */
+const twice = await put(
+  LIVE['biometric-prompt']!(markup('biometric-prompt')),
+  'window.reads = []; wireBiometricPrompt(el, { onScan: (set) => reads.push(set) }); el.showModal();',
+);
+const now = async () =>
+  `${await twice.getAttribute('data-state')}: ${await text('.ui-biometric-prompt__text')}`;
+const waiting = await now();
+const sensor = twice.locator('.ui-biometric-prompt__sensor');
+await sensor.click();
+await tab.evaluate("document.querySelector('#put > dialog').close()");
+await ok(
+  async () => (await twice.getAttribute('data-state')) === 'waiting',
+  'biometric prompt: closed while it reads, it waits again',
+);
+await tab.evaluate("reads[0]('success'); document.querySelector('#put > dialog').showModal()");
+await ok(
+  (await now()) === waiting,
+  'biometric prompt: a result that comes after it closed is not shown at the next opening',
+);
+await sensor.click();
+await tab.evaluate("reads[0]('failed')");
+await ok(
+  (await now()) === 'scanning: 확인하는 중',
+  'biometric prompt: the result of an earlier reading does not end this one',
+);
+await tab.evaluate("reads[1]('success')");
+await ok((await now()) === 'success: 확인했습니다', 'biometric prompt: its own result does');
+
 await ok(!errors.length, `no error in the page: ${errors}`);
 
 await browser.close();
