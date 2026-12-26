@@ -10,8 +10,8 @@
 // of a deck are drawn on the page of a deck opened from disk, which has its own stylesheets. An end of a range looks
 // another way than a day between the ends, and that one than a day outside.
 // What a project puts into a chosen part of ours (THEIRS) reads there as it does in one that is not chosen, in a light
-// and in a dark scheme: in a page that takes our parts (parts.css), in one that is all ours (ui.css), and in a deck; a
-// drawing keeps its own colours there (#511).
+// and in a dark scheme: in a page that takes our parts (parts.css), in one that is all ours (ui.css), in a deck, and in a
+// deck that takes our parts; a drawing keeps its own colours there (#511).
 //   node scripts/check/forced-colors.ts
 import fs from 'node:fs';
 import path from 'node:path';
@@ -39,6 +39,7 @@ const STYLES = `.tag { background: #fff; color: inherit } .grey { color: #6b7280
   .photo { background: linear-gradient(90deg, #0f0 20px, transparent 20px); padding-left: 24px }`;
 const ICON = (ink: string) =>
   `<svg width="20" height="20" viewBox="0 0 20 20" fill="${ink}"><path d="M2 2h10v16H2z"/></svg>`;
+const OUR_ICON = ICON('currentColor').replace('<svg', '<svg class="ui-icon"');
 const THEIRS: [string, string][] = [
   ['a tag with a ground of its own', '<span class="tag" data-look>MMM</span>'],
   ['a grey word', '<span class="grey" data-look>MMM</span>'],
@@ -49,6 +50,8 @@ const THEIRS: [string, string][] = [
   ['a field', '<input class="grey" value="MMM" size="3" data-look>'],
   ['an icon', `<span data-look>${ICON('currentColor')}</span>`],
   ['an icon in a wrapper', `<span class="wrap" data-look>${ICON('currentColor')}</span>`],
+  ['an icon of ours', `<span data-look>${OUR_ICON}</span>`],
+  ['an icon of ours in a wrapper', `<span class="wrap" data-look>${OUR_ICON}</span>`],
   ['a logo', `<span data-look>${ICON('#333')}</span>`],
   [
     'a logo as a picture',
@@ -523,14 +526,12 @@ for (const ground of ['page', 'recessed']) {
 const sheets = (...files: string[]) =>
   files.map((file) => fs.readFileSync(path.join(ROOT, 'src', file), 'utf8')).join('\n');
 const VALUES = ['tokens/ui/tokens.raw.css', 'tokens/ui/tokens.semantic.css'];
+const OF_A_DECK = ['layout', 'parts', 'parts.deck'].map((f) => `lib/layout/${f}.css`);
 const PAGES: [string, string, typeof OURS][] = [
   ['parts.css', sheets(...VALUES, 'lib/ui/parts.css', 'lib/ui/topics/basics.css'), OURS],
   ['ui.css', sheets(...VALUES, 'lib/ui/ui.css', 'lib/ui/topics/basics.css'), OURS],
-  [
-    'a deck',
-    sheets(...VALUES, ...['layout', 'parts', 'parts.deck'].map((f) => `lib/layout/${f}.css`)),
-    DECK,
-  ],
+  ['a deck', sheets(...VALUES, ...OF_A_DECK), DECK],
+  ['a deck with our parts', sheets(...VALUES, 'lib/ui/parts.css', ...OF_A_DECK), DECK],
 ];
 const theirs = await open('about:blank', 'active');
 for (const [sheet, css, ours] of PAGES)

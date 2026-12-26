@@ -46,6 +46,9 @@ button.layout-tabs__item {
     forced-color-adjust: none !important; /* a drawing keeps its own colours (ui.css) */
     color: CanvasText !important;
   }
+  .layout-tabs__item[data-state='on'] .ui-icon {
+    color: CanvasText !important; /* as in a card (parts.css) */
+  }
 }
 /* tabs as boxes of three lines with a sign between them [B] #mxAx: a name, what it is, what it holds; the ones not in
    use are faint */

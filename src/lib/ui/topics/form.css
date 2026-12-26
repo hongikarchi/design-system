@@ -758,7 +758,7 @@
   .ui-slider input {
     --color-cta: CanvasText;
     --color-surface: Canvas;
-    forced-color-adjust: none;
+    forced-color-adjust: none !important; /* in what is chosen, too (ui.css) */
   }
   .ui-slider input:focus-visible,
   .ui-slider[data-state='focus'] input {
@@ -979,6 +979,12 @@
 }
 .ui-file-upload[data-state='dragover'] > .ui-icon {
   background: var(--color-accent-muted);
+}
+/* high contrast leaves a drawing its ground, on which the sign would have the ink of the words beside it */
+@media (forced-colors: active) {
+  .ui-file-upload > .ui-icon {
+    background: none !important;
+  }
 }
 .ui-file-upload:has(input:focus-visible) {
   border-color: var(--color-focus);

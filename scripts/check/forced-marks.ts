@@ -3,8 +3,8 @@
 // icon drawn only by its ground or in a colour of ours goes away, and a marked word is not read. Every sample of the UI
 // items, with each value of its properties, is drawn in an ordinary page and in two with forced colours, one where they
 // are the reverse of our theme each way (light on black in the light theme, black on white in the dark one):
-// - each mark the ordinary look shows (an element with nothing in it, an icon, what stands before or after an element)
-//   is seen there too: by a sixth of its pixels or by its outline, at 3:1;
+// - each mark the ordinary look shows (an element with nothing in it to see, an icon on its ground, what stands before or
+//   after an element) is seen there too: by a sixth of its pixels or by its outline, at 3:1;
 // - every word that is read in the ordinary look is read there, at 3:1;
 // - nothing moves.
 // The marks are drawn in a chosen and in a disabled row as well, and two states of one mark are told apart (PAIRS).
@@ -87,7 +87,7 @@ declare const marks: Marks;
 const SETUP = `(() => {
   const still = document.createElement('style');
   still.textContent = '*, *::before, *::after { transition: none !important; animation: none !important; caret-color: transparent !important }'
-    + '[data-hide=leaf] [data-leaf] { visibility: hidden !important }'
+    + '[data-hide=leaf] :is([data-leaf]:not(svg), svg[data-leaf] > *) { visibility: hidden !important }'
     + '[data-hide=pseudo] *::before, [data-hide=pseudo] *::after { visibility: hidden !important }'
     + '[data-hide=words] * { -webkit-text-fill-color: transparent !important }';
   document.head.append(still);
@@ -124,10 +124,14 @@ const SETUP = `(() => {
       }
       const row = (state, inside) => '<div class="ui-list"><div class="ui-list__row" ' + state + ' style="height:auto;padding:8px">' + inside + '</div></div>';
       for (const state of ['aria-current="true"', 'aria-disabled="true"'])
-        for (const [id, set] of [['status-dot'], ['status-dot', { tone: 'neutral' }], ['live-indicator'], ['live-indicator', { state: 'paused' }], ['badge'], ['badge', { type: 'dot' }], ['progress-bar'], ['progress-ring'], ['gauge'], ['linear-meter'], ['avatar', { status: 'online' }]])
+        for (const [id, set] of [['status-dot'], ['status-dot', { tone: 'neutral' }], ['live-indicator'], ['live-indicator', { state: 'paused' }], ['badge'], ['badge', { type: 'dot' }], ['progress-bar'], ['progress-ring'], ['gauge'], ['linear-meter'], ['avatar', { status: 'online' }], ['slider']])
           add('a row with ' + state + ': ' + id + (set ? ' ' + Object.entries(set).flat().join('=') : ''), row(state, draw(id, set)));
-      for (const state of ['aria-current="true"', 'aria-disabled="true"'])
+      for (const state of ['aria-current="true"', 'aria-disabled="true"']) {
         add('a row with ' + state + ': an icon and a marked word', row(state, UI.icon('check') + ' <mark>말</mark>'));
+        // a chip as dark, and one as light, as the ground of what is chosen
+        for (const colour of ['#37006e', '#1aebff'])
+          add('a row with ' + state + ': a chip of ' + colour, row(state, draw('value-swatch').replace(/--_v:[^"]*/, '--_v:' + colour)));
+      }
       return out;
     },
     draw(samples) {
@@ -144,7 +148,7 @@ const SETUP = `(() => {
         return [...cell.querySelectorAll('*')].filter((e) => !e.parentElement.closest('svg')).map((e) => {
           const r = e.getBoundingClientRect();
           const [x, y, right, bottom] = [Math.max(r.x, c.x), Math.max(r.y, c.y), Math.min(r.right, c.right), Math.min(r.bottom, c.bottom)];
-          const icon = e.localName === 'svg', theirs = !/^ui-(?!pic)/.test(e.closest('[class]')?.getAttribute('class') ?? ''), leaf = icon || (!e.children.length && !e.textContent.trim());
+          const icon = e.localName === 'svg', theirs = !/^ui-(?!pic)/.test(e.closest('[class]')?.getAttribute('class') ?? ''), leaf = icon || [...e.childNodes].every((n) => n.nodeType === 1 ? n.matches('.ui-vh') : !n.data.trim());
           if (leaf) e.setAttribute('data-leaf', '');
           const shown = right - x >= 1 && bottom - y >= 1 && e.checkVisibility({ opacityProperty: true, visibilityProperty: true });
           const own = e.getAttribute('class') ?? '';

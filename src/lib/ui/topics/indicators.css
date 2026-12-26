@@ -648,6 +648,7 @@
   .ui-value-swatch[data-kind='color'] .ui-value-swatch__mark {
     forced-color-adjust: none;
     border-color: CanvasText;
+    box-shadow: 0 0 0 var(--line-hair) Canvas; /* the edge is seen on the ground of what is chosen, too */
   }
   .ui-value-swatch[data-kind='space'] .ui-value-swatch__mark {
     border-top: var(--space-2) solid var(--color-ink);

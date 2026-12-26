@@ -267,6 +267,9 @@ button.layout-card:hover:where(:active),
     forced-color-adjust: none !important; /* a drawing keeps its own colours (ui.css) */
     color: CanvasText !important;
   }
+  .layout-card[data-state='on'] .ui-icon {
+    color: CanvasText !important; /* an icon of the UI parts takes that of its words, but stands on this ground */
+  }
 }
 .layout-card__no {
   font-size: 12px;
