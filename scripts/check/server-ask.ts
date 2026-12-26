@@ -18,6 +18,7 @@ import {
   type PresetDetails,
   type Preview,
   type PreviewPage,
+  type Project,
   type ProjectDetails,
   type Value,
 } from '../../contracts/operations.ts';
@@ -335,8 +336,10 @@ export async function ask(at: string, task: Task): Promise<Asked> {
     }
     return linkFolder(name, root);
   };
-  const linkFolder = async (name: string, root: string) => {
-    const project = (await call<{ id: string }>('create_project', { path: root }, name)).id;
+  const linkFolder = async (name: string, folder: string) => {
+    // a git folder may hold its web project in a folder of its own
+    const linked = await call<Project>('create_project', { path: folder }, name);
+    const { id: project, root = folder } = linked;
     const on = <T>(op: OperationName, input: object = {}, what = name): Promise<T> =>
       call<T>(op, { project, ...input }, what);
     /** Both steps of a write, and a look at the change in between; what the first step says. */
