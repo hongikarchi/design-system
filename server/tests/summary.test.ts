@@ -114,7 +114,7 @@ test('what is too long for a summary is said, and the activity and the write sta
   const long = Object.fromEntries(
     Array.from({ length: 70 }, (_, i) => [`src/components/part-${i}/P.css`, 'a {\n}\n']),
   );
-  const { program, commit, read } = linked({
+  const { commit, read } = linked({
     ...WEB,
     'src/tokens/tokens.css': `:root {\n${'  --x: 1px;\n'.repeat(3)}}\n`,
     ...long,
@@ -132,7 +132,7 @@ test('what is too long for a summary is said, and the activity and the write sta
   expect(forAgent(write, { files: ['a'] })).toEqual({ written: 1, files: ['a'] });
   expect(forAgent(write, { files: Object.keys(long) })).toEqual({ written: 70 });
 
-  const big = program.writes.activity()[0]!.files[0]!;
+  const big = (await read('list_activity'))[0]!.files[0]!;
   const told = summarizePreview({
     preview: 'p',
     expires_at: '',

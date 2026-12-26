@@ -270,7 +270,10 @@ export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
     /^(contracts|server|src\/lib\/program)\/|^scripts\/program-server\.ts$/,
     ['a real folder through the server', 'values from code keep the look'],
   ],
-  [/^(contracts|server)\//, ['every answer of the server, both ways in']],
+  [
+    /^(contracts|server)\/|^scripts\/check\/server-(ask|forms|odd|wire)\.ts$/,
+    ['every answer of the server, both ways in'],
+  ],
 ];
 
 /** The checks whose page is read: each is asked for by the components and stylesheets its page names, and by all that

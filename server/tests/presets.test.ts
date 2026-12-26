@@ -8,7 +8,7 @@ import { BUILT_IN, openPreset } from '../src/preset/presets.ts';
 import { codeOf, git, linked, read, write } from './fixture.ts';
 import { FRESH, SCAFFOLD_CSS, setUp } from './preset-fixture.ts';
 
-const PART = { preset: 'small', part: 'button' };
+const PART = { preset: 'office', part: 'button' };
 
 const sha = (data: Buffer): string => createHash('sha256').update(data).digest('hex');
 const has = (root: string, file: string): boolean => fs.existsSync(path.join(root, file));
@@ -17,9 +17,9 @@ const said = (notes: Note[]): string => notes.map((note) => note.message).join('
 
 test('a preset says what it holds and which part brings each item', async () => {
   const { call, version } = setUp();
-  const small = { id: 'small', name: 'Small', version, values: 8, parts: 4 };
+  const small = { id: 'office', name: BUILT_IN[0]!.name, version, values: 8, parts: 4 };
   expect(await call('list_presets')).toEqual([small]);
-  expect(await call('get_preset', { preset: 'small' })).toEqual({
+  expect(await call('get_preset', { preset: 'office' })).toEqual({
     ...small,
     offers: [
       { id: 'button', path: 'src/components/button', whole: false },
@@ -111,7 +111,7 @@ test('a part comes with what it needs: parts, values to the end, themes, fonts, 
   });
   expect(Object.keys(record.files)).toHaveLength(7);
   expect(await ask('get_project')).toMatchObject({
-    preset: { id: 'small', name: 'Small', version },
+    preset: { id: 'office', name: BUILT_IN[0]!.name, version },
   });
   expect((await ask('list_parts')).map((part) => part.id)).toContain('lib/ui');
 });
@@ -221,7 +221,7 @@ test('the whole preset replaces the placeholders and keeps what the project made
     ...FRESH,
     'src/components/tag/Tag.tsx': own,
   });
-  const { notes } = await commit('create_design_system', { preset: 'small' });
+  const { notes } = await commit('create_design_system', { preset: 'office' });
   for (const file of ['src/tokens/tokens.css', 'src/tokens/ui/dark.css', 'src/lib/ui/ui.css'])
     expect(read(root, file)).toBe(read(presetRoot, file));
   expect(has(root, 'src/components/button/Button.css')).toBe(false);
@@ -229,18 +229,18 @@ test('the whole preset replaces the placeholders and keeps what the project made
   expect(read(root, 'src/components/tag/Tag.tsx')).toBe(own);
   expect(said(notes)).toContain('src/components/tag/Tag.tsx');
   const record = JSON.parse(read(root, 'design-system.json'));
-  expect(record.source).toEqual({ commit: version, preset: 'small' });
+  expect(record.source).toEqual({ commit: version, preset: 'office' });
   expect(record.files).not.toHaveProperty(['src/components/tag/Tag.tsx']);
   expect(await ask('get_project')).toMatchObject({
     design_system: true,
-    preset: { id: 'small' },
+    preset: { id: 'office' },
   });
 });
 
 test('a preset goes into a folder with no layout, and one taken as it stood is marked', async () => {
   const { root, presetRoot, commit } = setUp({ 'README.md': 'a site\n' });
   write(presetRoot, { 'src/lib/ui/cx.ts': 'changed\n' });
-  await commit('create_design_system', { preset: 'small' });
+  await commit('create_design_system', { preset: 'office' });
   expect(read(root, 'src/lib/ui/cx.ts')).toBe('changed\n');
   expect(JSON.parse(read(root, 'design-system.json')).source.uncommitted).toBe(true);
 });
