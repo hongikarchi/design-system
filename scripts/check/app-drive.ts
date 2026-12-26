@@ -109,6 +109,16 @@ await ok(
   usual === reduced && new Set(JSON.parse(usual).colours).size > 10,
   `with reduced motion the columns are as wide and the colours read the same${usual === reduced ? '' : `: ${reduced.slice(0, 120)} for ${usual.slice(0, 120)}`}`,
 );
+// counted, not timed: on a dark page these held every value read after them, 20 seconds in all
+const started = await calm.evaluate<number>(`(() => {
+  document.querySelector('#themes [role=menuitemradio][aria-checked=false]').click();
+  return document.getAnimations().filter((a) => a instanceof CSSTransition).length;
+})()`);
+await ok(
+  (await calm.evaluate('document.documentElement.dataset.theme')) !== (a.theme || 'default') &&
+    started < 100,
+  `with reduced motion another theme starts no transition on every element (${started})`,
+);
 await calm.close();
 // the tree starts fully closed: only the top rows (전체, the systems, 색·글자·간격) show
 await ok(
