@@ -5,17 +5,8 @@ import path from 'node:path';
 import { expect, test } from 'vitest';
 import { withImport } from '../src/preset/load-fonts.ts';
 import { BUILT_IN, openPreset } from '../src/preset/presets.ts';
-import {
-  codeOf,
-  git,
-  linked,
-  makeProject,
-  PLACEHOLDER,
-  read,
-  write,
-  type Files,
-} from './fixture.ts';
-import { FRESH, PRESET, SCAFFOLD_CSS, setUp } from './preset-fixture.ts';
+import { codeOf, git, linked, read, write } from './fixture.ts';
+import { FRESH, SCAFFOLD_CSS, setUp } from './preset-fixture.ts';
 
 const PART = { preset: 'small', part: 'button' };
 

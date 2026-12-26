@@ -4758,6 +4758,14 @@
               "Form": [
                 "Auto",
                 "Narrow"
+              ],
+              "Ground": [
+                "Page",
+                "Recessed"
+              ],
+              "Name lines": [
+                "One",
+                "Two"
               ]
             }
           },
@@ -4767,11 +4775,21 @@
               "data-form": [
                 "auto",
                 "narrow"
+              ],
+              "data-ground": [
+                "page",
+                "recessed"
+              ],
+              "data-name-lines": [
+                "one",
+                "two"
               ]
             }
           },
           "defaults": {
-            "form": "auto"
+            "form": "auto",
+            "ground": "page",
+            "name-lines": "one"
           },
           "parts": {
             "머리": "head",
@@ -4792,6 +4810,7 @@
           },
           "tokens": [
             "color/surface",
+            "color/recessed",
             "color/hover",
             "color/press",
             "color/selected",
@@ -10324,6 +10343,10 @@
               "Menu": [
                 "False",
                 "True"
+              ],
+              "Edge": [
+                "Tile",
+                "Picture"
               ]
             }
           },
@@ -10342,13 +10365,18 @@
               "data-menu": [
                 "false",
                 "true"
+              ],
+              "data-edge": [
+                "tile",
+                "picture"
               ]
             }
           },
           "defaults": {
             "size": "m",
             "state": "default",
-            "menu": "false"
+            "menu": "false",
+            "edge": "tile"
           },
           "parts": {
             "칸": "tile",
