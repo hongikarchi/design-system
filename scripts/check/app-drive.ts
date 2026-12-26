@@ -94,6 +94,44 @@ await page.fill('#q', '');
 await page.locator('#canvas').evaluate((el) => el.scrollTo(0, 0));
 await ok(() => spins(false), 'shown again out of sight, it stands still');
 
+// ---- while a sample moves in sight the cards out of sight are left out of the frame (#528), and at rest none is; no
+// card changes its place for it, nor does the scroll ----
+const small = await ctx.newPage();
+await small.setViewportSize({ width: 1100, height: 900 }); // one column of cards, where a wide one asks for two
+await small.goto(page.url());
+await drawn(small);
+const cards = () =>
+  small.evaluate<{ out: number; places: string; at: number }>(`(() => {
+    const all = [...document.querySelectorAll('#sheet .cell')];
+    return {
+      out: all.filter((c) => !c.firstElementChild.checkVisibility({ contentVisibilityAuto: true })).length,
+      places: all.map((c) => [c.offsetLeft, c.offsetTop, c.offsetWidth, c.offsetHeight].join()).join(' '),
+      at: document.querySelector('#canvas').scrollTop,
+    };
+  })()`);
+const scroll = (to: string) =>
+  small.evaluate<number>(`(() => {
+    const canvas = document.querySelector('#canvas');
+    ${to};
+    return canvas.scrollTop;
+  })()`);
+await small.waitForTimeout(1000); // it is looked at 300 ms after the last change
+const still = await cards();
+await ok(still.out === 0, `at rest no card is left out of the frame (${still.out})`);
+const at = await scroll(`document.getElementById('spinner').scrollIntoView({ block: 'center' })`);
+await ok(
+  async () => (await cards()).out > 300,
+  'while a sample moves in sight the cards out of sight are left out of the frame',
+);
+const moves = await cards();
+await scroll('canvas.scrollTo(0, 0)');
+await ok(async () => (await cards()).out === 0, 'none is any more when it is scrolled away');
+await ok(
+  still.places === moves.places && still.places === (await cards()).places && moves.at === at,
+  'no card changes its place or size at either switch, and the scroll stays',
+);
+await small.close();
+
 // ---- reduced motion (#510): ui.css gives every element a transition of 1 ms, and what the page measures right after a
 // change must not be what was there before it ----
 const measured = (p: typeof page) =>

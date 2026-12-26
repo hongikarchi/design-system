@@ -487,13 +487,31 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
       if (cell?.hasAttribute('data-away')) a.pause();
       else if (cell && a.playState === 'paused') a.play();
     });
+  /* While one moves in sight, in a card or beside them, catalog.css leaves the cards out of sight out of the frame
+     (#528); at rest none, since that keeps WebKit at work by itself. Looked at once a scroll has come to rest, and each
+     second while one moves: a sample that is taken away does not say that its movement ended. */
+  let look: ReturnType<typeof setTimeout> | undefined;
+  const lookSoon = (wait = 300) => {
+    clearTimeout(look);
+    look = setTimeout(() => {
+      const moves = document.getAnimations().some((a) => {
+        const { target } = (a.effect as KeyframeEffect | null) ?? {};
+        const endless = a.effect?.getTiming().iterations === Infinity;
+        return endless && a.playState === 'running' && !target?.closest('.cell[data-away]');
+      });
+      sheet.toggleAttribute('data-moving', moves);
+      if (moves) lookSoon(1000);
+    }, wait);
+  };
   const sight = new IntersectionObserver((cards) => {
     cards.forEach((c) => c.target.toggleAttribute('data-away', !c.isIntersecting));
     rest();
+    lookSoon();
   });
   /* one that starts later: a card shown again by a search, a sample that begins to wait */
-  on(sheet, 'animationstart', (e) => {
+  on(document, 'animationstart', (e) => {
     if ((e.target as El).closest('.cell[data-away]')) rest();
+    else lookSoon();
   });
 
   const hay = new Map<string, string>();
