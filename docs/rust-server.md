@@ -237,6 +237,8 @@ Tried on Windows on 2026-12-27 with both servers packed from the same content, 3
 
 The server of 0.19.0 as it was released does so too, but for one thing: it does not know a preset that is newer than itself and says so (`preset_version_unknown`), as every version does. A new number brings the newer preset with it.
 
+And with the packed programs themselves, on a copy of the released 0.19.0 on Windows: it wrote the preset into a project, took the package with the Rust server from a trial of the release run, and then, as the way back, the Node program under a higher number. Each time the projects and their values were the same, the Rust server updated the project's preset between the two, and Windows' list of apps stayed as it was.
+
 ## Going on
 
 For whoever takes the port over: where it stands, how to work on it, and what holds on of the parts that are written. It is kept up while the port goes on, and goes with this file. How many parts are done, and the figures for the user: issue #549.
@@ -316,6 +318,16 @@ The packed program on Windows on 2026-12-27, the same content with either server
 | preview of an update | 4.6 s (4.3 to 4.9) | 2.6 s (2.6 to 2.7) |
 | watching two projects, processor time of each second | 58 ms (50 to 66) | 38 ms (36 to 39); 53 ms before the listings |
 | processor time of all of it | 8.7 s (8.5 to 9.1) | 3.5 s (3.1 to 3.5) |
+
+The files that are given out, 0.19.0 as it was released beside a trial of the release run on 2026-12-27 (both systems green, 13 minutes):
+
+| File | 0.19.0 (Node) | with the Rust server |
+|---|---|---|
+| Windows: Setup.exe | 67.5 MB | 34.3 MB |
+| Windows: the zip, and the full package an update takes | 59.9 MB | 26.7 MB |
+| Windows: what an installed copy fetches to get from the one before to this one | 6.7 MB | 10.0 MB, this once: the server is a new file |
+| macOS: the zip | 60.5 MB | 24.2 MB |
+| macOS: the image | 68.0 MB | 27.0 MB |
 
 What stays after an update that was written, counted on Windows (the whole preset, then an update from an older version): 25 MB in use, 38 MB of the system's. What is freed goes back to the system in part only.
 
