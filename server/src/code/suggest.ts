@@ -1,5 +1,5 @@
 import type { CodeUse as Use, CodeValue } from '../../../contracts/operations.ts';
-import type { CodeEntry } from './code-values.ts';
+import type { CodeEntry } from './literals.ts';
 
 /* What list_code_values adds to the literals it finds (docs/SPEC.md, "Building a design system back from code"): how
    each is used, its near-identical entries put with it, and a name to keep it under. Nothing is merged here. */

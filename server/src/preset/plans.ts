@@ -12,22 +12,13 @@ import {
   valueFileFor,
   WEB_MIRROR_TEST,
 } from './taking.ts';
-import { createHash } from 'node:crypto';
-import path from 'node:path';
-import {
-  mapKinds,
-  type MapEntries,
-  type MapKind,
-  type Note,
-} from '../../../contracts/operations.ts';
+import type { Note } from '../../../contracts/operations.ts';
 import { refuse } from '../errors.ts';
 import { readCss } from '../project/css.ts';
-import { filesUnder, isUnder, kindOf, readBytes, readJson, readText } from '../project/files.ts';
-import { uncommitted } from '../project/git.ts';
+import { filesUnder, kindOf, readBytes, readText } from '../project/files.ts';
 import {
   MAP_FILE,
   needDesignSystem,
-  RECORD_FILE,
   WEB_MIRROR,
   WEB_PLACES,
   WEB_VALUES,
@@ -35,13 +26,13 @@ import {
 } from '../project/layout.ts';
 import { changeMirror } from '../project/mirror.ts';
 import { partFiles } from '../project/parts.ts';
-import { mapWith, recordWith } from '../project/record.ts';
+import { mapWith } from '../project/record.ts';
 import { readValueFiles, readValues } from '../project/values.ts';
 import type { Change, Plan } from '../write/writes.ts';
 import { bringValues } from './bring-values.ts';
 import { needsOf } from './closure.ts';
-import { isLoaded, names, usesVite, withImport } from './load-fonts.ts';
-import { versionOf, type OpenPreset, type PresetPart, type Sent } from './presets.ts';
+import { names, usesVite, withImport } from './load-fonts.ts';
+import type { OpenPreset, PresetPart } from './presets.ts';
 
 /* What `create_part` and `create_design_system` write (docs/SPEC.md, "Presets"). */
 
