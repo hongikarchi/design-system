@@ -228,7 +228,7 @@ export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
     ],
   ],
   [
-    /^src\/components\/(app-frame|banner|bottom-sheet|button|color-picker|copy-link|date-field|date-range-picker|dropdown-menu|grouped-list|inline-calendar|modal|popover|select|sort-control|split-view|timeline|value-swatch)\//,
+    /^src\/components\/(app-frame|banner|bottom-sheet|button|chip|color-picker|copy-link|date-field|date-range-picker|dropdown-menu|filter-chips|grouped-list|inline-calendar|modal|popover|search-bar|search-row|select|sort-control|split-view|timeline|value-swatch)\//,
     ['split view banners, grouped list by keys'],
   ],
   [
