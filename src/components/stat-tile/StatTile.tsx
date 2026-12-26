@@ -19,6 +19,9 @@ export interface StatTileProps extends HTMLAttributes<HTMLDivElement> {
   frame?: 'box' | 'none';
   /** The figure's name. */
   label?: ReactNode;
+  /** A line icon beside the first line of the name. The name says what the figure is, so the icon is hidden from screen
+      readers (`uiIcon` does that). */
+  icon?: ReactNode;
   /** The unit after the figure (건, 장, %). */
   unit?: ReactNode;
   /** The amount of the change (`+12`), set in tabular figures after the arrow; without it no change is shown. */
@@ -52,6 +55,7 @@ export function StatTile({
   state = 'default',
   frame = 'box',
   label,
+  icon,
   unit,
   deltaContent,
   since,
@@ -66,10 +70,13 @@ export function StatTile({
   return (
     <div
       className={cx('ui-stat-tile', className)}
-      {...dataProps({ delta, tone, size, state, frame })}
+      {...dataProps({ delta, tone, size, state, frame, icon: icon ? 'true' : undefined })}
       {...rest}
     >
-      <span className="ui-stat-tile__label">{label}</span>
+      <span className="ui-stat-tile__label">
+        {icon}
+        {label}
+      </span>
       <span className="ui-stat-tile__value">
         <b className="ui-stat-tile__figure">{empty ? '–' : inGroups(children)}</b>
         {!empty && unit != null && <span className="ui-stat-tile__unit">{unit}</span>}

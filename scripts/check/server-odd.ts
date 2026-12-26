@@ -24,6 +24,12 @@ export const MADE: Files = {
   'src/Card.tsx':
     "import './site.css';\nexport function Card({ style }: { style: object }) {\n  const ink = '#1a2b3c';\n  return <svg fill={ink} style={style}><path stroke=\"#d0664a\" /></svg>;\n}\n",
   'src/broken.tsx': "export const Broken = () => <div style={{ color: '#d0664a' }>;\n",
+  // names whose order is another by letters, by code units and by bytes
+  'src/Zoo.css': '.z { color: #d0664a }\n',
+  'src/\u{1F600}.css': '.z { color: #d0664a }\n',
+  'src/\uFF5E.css': '.z { color: #d0664a }\n',
+  'src/list/Row.tsx': 'export const Row = () => <p />;\n',
+  'src/Table/Row.tsx': 'export const Row = () => <p />;\n',
   'src/latin.css': Buffer.from([0x2e, 0x61, 0x7b, 0x7d, 0xe9, 0x0a]),
   'public/dot.png': Buffer.from([0x89, 0x50, 0x4e, 0x47, 0, 1, 2, 3]),
 };
@@ -185,6 +191,7 @@ export const tokens = {
   'src/components/note/Note.tsx': `export const Note = () => <p style={{ color: 'var(--color-ink)' }} />;\n`,
   'src/pages/Home.tsx': `import { Note } from '../components/note/Note';\nexport const Home = () => <Note />;\n`,
   'src/components/spare/Spare.tsx': 'export const Spare = () => null;\n',
+  'src/components/Tag/Tag.tsx': 'export const Tag = () => null;\n',
   'index.html': '<html><body></body></html>\n',
 };
 
@@ -396,6 +403,50 @@ export const WRONG: readonly Wrong[] = [
     { map: { lib: { src: 'x' } }, dry_run: true },
   ],
   ['an empty map', {}, 'update_project_map', { map: {}, dry_run: true }],
+  ...(
+    [
+      ['that is no JSON', '{\n  "mcpServers": {\n    oops\n  }\n}\n'],
+      ['that is null', 'null'],
+      ['that is a list', '[]'],
+      ['with a byte order mark', '\ufeff{\n  "mcpServers": { "other": {} },\n  "more": 1\n}\n'],
+    ] as const
+  ).map(
+    ([what, text]) =>
+      [
+        `a connection file ${what}`,
+        { '.mcp.json': text },
+        'connect_ai',
+        { dry_run: true },
+      ] as const,
+  ),
+  ...(
+    [
+      ['update_value', value('--color-ink', '#333')],
+      ['delete_value', { name: '--color-spare' }],
+      ['create_value', { name: '--color-new', value: '#333', group: 'color' }],
+    ] as const
+  ).map(
+    ([name, input]) =>
+      [
+        `the line ends of Windows, ${name}`,
+        {
+          [VALUES]: '\ufeff:root {\r\n  --color-ink: #111;\r\n  --color-spare: #222;\r\n}\r\n',
+          'src/tokens/tokens.ts': WHOLE['src/tokens/tokens.ts']!.toString().replaceAll(
+            '\n',
+            '\r\n',
+          ),
+        },
+        name,
+        { ...input, dry_run: true },
+      ] as const,
+  ),
+  [
+    // the length a line is cut to falls between the two units of one
+    'long lines with emoji',
+    { 'src/components/spare/Spare.tsx': `// ${'😀'.repeat(1010)}\n`.repeat(20) },
+    'delete_part',
+    { part: 'spare', dry_run: true },
+  ],
 ];
 
 /** Folders that cannot be linked as asked: what the repository's structure.json says, the folder below it, the part. */

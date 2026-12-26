@@ -1,6 +1,8 @@
 using System;
+using System.IO;
 using System.Threading.Tasks;
 using Velopack;
+using Velopack.Locators;
 using Velopack.Sources;
 
 namespace DesignSystem.Desktop
@@ -53,35 +55,73 @@ namespace DesignSystem.Desktop
             }
         }
 
-        /// <summary>Looks for a newer version now and fetches it; a look under way is not started twice.</summary>
+        /// <summary>
+        /// Looks for a newer version now and fetches it; a look under way is not started twice. While a fetched version
+        /// waits, the state stays "ready" and that version can be put in place, until a newer one is here (issue #576).
+        /// </summary>
         public Task Check()
         {
-            if (manager == null || ready != null) return Task.CompletedTask;
+            if (manager == null) return Task.CompletedTask;
             if (running != null && !running.IsCompleted) return running;
             return running = Run();
         }
 
         private async Task Run()
         {
-            Set("checking");
+            if (ready == null) Set("checking");
             try
             {
                 var newer = await manager.CheckForUpdatesAsync().ConfigureAwait(false);
                 CheckedAt = DateTime.Now;
-                if (newer == null)
+                if (ready != null)
+                {
+                    if (newer == null || newer.TargetFullRelease.Version <= ready.Version) return;
+                    await FetchOver(newer).ConfigureAwait(false);
+                    Available = newer.TargetFullRelease.Version.ToString();
+                }
+                else if (newer == null)
                 {
                     Set("current");
                     return;
                 }
-                Available = newer.TargetFullRelease.Version.ToString();
-                Set("downloading");
-                await manager.DownloadUpdatesAsync(newer).ConfigureAwait(false);
+                else
+                {
+                    Available = newer.TargetFullRelease.Version.ToString();
+                    Set("downloading");
+                    await manager.DownloadUpdatesAsync(newer).ConfigureAwait(false);
+                }
                 ready = newer.TargetFullRelease;
                 Set("ready");
             }
             catch (Exception)
             {
-                Set("error"); // without a connection or a release: asked again on a press or later
+                // without a connection or a release: asked again on a press or later
+                if (ready == null) Set("error");
+            }
+        }
+
+        /// <summary>
+        /// Fetches a newer version while another waits. Velopack empties its folder of packages also when a download
+        /// breaks off: the waiting one is then brought back.
+        /// </summary>
+        private async Task FetchOver(UpdateInfo newer)
+        {
+            string packages = VelopackLocator.Current.PackagesDir;
+            string waiting = Path.Combine(packages, ready.FileName);
+            string kept = Path.Combine(packages, "waiting.kept"); // one name: an end meanwhile leaves one at most
+            File.Copy(waiting, kept, true);
+            try
+            {
+                await manager.DownloadUpdatesAsync(newer).ConfigureAwait(false);
+            }
+            catch (Exception)
+            {
+                File.Copy(kept, waiting, true);
+                throw;
+            }
+            finally
+            {
+                try { File.Delete(kept); } catch (IOException) { /* The next one takes its place. */ }
             }
         }
 

@@ -100,6 +100,7 @@ export function plan(fast: boolean, only: System | undefined): Check[] {
   add('ui', 'typed fields 16px under touch', [...NODE, `${CHECK}/touch-fields.ts`]);
   add('ui', 'looks on a phone', [...NODE, `${CHECK}/touch-look.ts`]);
   add('ui', 'what is chosen in high contrast', [...NODE, `${CHECK}/forced-colors.ts`]);
+  add('ui', 'marks in high contrast', [...NODE, `${CHECK}/forced-marks.ts`]);
   add('ui', 'a page with a look of its own', [...NODE, `${CHECK}/plain-page.ts`]);
   add('ui', 'file upload in a form', [...NODE, `${CHECK}/file-upload.ts`]);
   add('ui', 'asked and sent once', [...NODE, `${CHECK}/asked-once.ts`]);
@@ -146,6 +147,7 @@ const UI = [
   'typed fields 16px under touch',
   'looks on a phone',
   'what is chosen in high contrast',
+  'marks in high contrast',
   'sample theme, every topic',
 ];
 const TEMPLATE = [
@@ -268,7 +270,10 @@ export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
     /^(contracts|server|src\/lib\/program)\/|^scripts\/program-server\.ts$/,
     ['a real folder through the server', 'values from code keep the look'],
   ],
-  [/^(contracts|server)\//, ['every answer of the server, both ways in']],
+  [
+    /^(contracts|server)\/|^scripts\/check\/server-(ask|forms|odd|wire)\.ts$/,
+    ['every answer of the server, both ways in'],
+  ],
 ];
 
 /** The checks whose page is read: each is asked for by the components and stylesheets its page names, and by all that

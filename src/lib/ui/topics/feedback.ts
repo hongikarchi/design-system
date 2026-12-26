@@ -270,6 +270,7 @@ export const feedback: Topic = {
       tokens: [
         'color/surface',
         'color/hover',
+        'color/ink',
         'color/ink-2',
         'color/ink-3',
         'color/cta',
@@ -277,6 +278,7 @@ export const feedback: Topic = {
         'color/danger',
         'type/small',
         'radius/pill',
+        'line/hair',
       ],
       render: (p) => `<span ${attrs('badge', p)}>${p.type === 'count' ? '3' : ''}</span>`,
       stage: () =>
@@ -351,7 +353,7 @@ export const feedback: Topic = {
       en: 'Modal',
       also: ['팝업', '모달 창', '레이어 팝업'],
       keywords: ['화면 가운데 뜨는 창', '뒤가 어두워지는 창', '팝업 창', '닫아야 넘어가는 창'],
-      use: '뒤 화면을 막고 한 가지 일에 붙잡아 둘 때. 큰 것(l)은 바뀐 내용을 담는다.',
+      use: '뒤 화면을 막고 한 가지 일에 붙잡아 둘 때. 큰 것(l)은 바뀐 내용을 담는다. 휴대폰을 눕혀 글을 쓰면 자리가 모자라 머리가 밀려 올라가고, 발에 버튼이 둘보다 적으면 닫기가 있는 머리가 남는다.',
       diff: { popover: '뒤 화면을 막는다', 'alert-dialog': '안에서 일을 한다 (입력, 고르기)' },
       props: { size: ['m', 's', 'l'] },
       parts: { 막: 'scrim', 머리: 'header', 몸: 'body', 발: 'footer', 닫기: 'close' },
@@ -442,6 +444,7 @@ export const feedback: Topic = {
       slots: { children: 'body', props: ['title', 'footer'] },
       tokens: [
         'color/press',
+        'color/ink',
         'color/ink-3',
         'type/title',
         'type/body',

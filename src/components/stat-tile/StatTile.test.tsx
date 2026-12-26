@@ -2,13 +2,15 @@ import type { ReactNode } from 'react';
 import { expect, test } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { matchRegistry, registryVariants } from '../../lib/catalog/markup';
+import { uiIcon } from '../../lib/ui/react';
 import { StatTile, type StatTileProps } from './StatTile';
 
-/** The registry's sample, with the amount it writes for each change. */
+/** The registry's sample, with the amount it writes for each change and the icon it draws. */
 const amounts: Record<string, string> = { up: '+12', down: '−12', flat: '0' };
-const sample = (p: StatTileProps) => (
+const sample = ({ icon, ...p }: StatTileProps) => (
   <StatTile
     label="진행 중인 일"
+    icon={icon === 'true' ? uiIcon('clock') : undefined}
     unit="건"
     deltaContent={amounts[p.delta ?? 'up']}
     since="지난주보다"
@@ -35,6 +37,12 @@ test('a number may break after its commas; one with a space or an element in it 
   expect(figure(['1,234', '원'])).toBe('1,<wbr/>234원');
   expect(figure('1,234 / 5,678')).toBe('1,234 / 5,678');
   expect(figure(<i>1,234</i>)).toBe('<i>1,234</i>');
+});
+
+test('an icon that is left out by a condition is no icon', () => {
+  for (const icon of [undefined, null, false])
+    expect(renderToStaticMarkup(<StatTile label="도면" icon={icon} />)).not.toContain('data-icon');
+  expect(renderToStaticMarkup(<StatTile icon={uiIcon('clock')} />)).toContain('data-icon="true"');
 });
 
 test('without an amount no change is shown', () => {

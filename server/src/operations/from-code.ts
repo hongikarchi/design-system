@@ -290,7 +290,7 @@ export const createValuesFromCode = defineWrite({
         ),
       );
     fromCode.files.sort(
-      (a, b) => b.shifted - a.shifted || b.uses - a.uses || a.path.localeCompare(b.path),
+      (a, b) => b.shifted - a.shifted || b.uses - a.uses || a.path.localeCompare(b.path, 'en'),
     );
     const plan: Plan = { changes, places: [...places, ...codeFiles], notes, fromCode };
     return plan;

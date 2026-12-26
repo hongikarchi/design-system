@@ -33,6 +33,7 @@ test('a topic asks for what looks at the UI parts, and for what mounts its own',
     'typed fields 16px under touch',
     'looks on a phone',
     'what is chosen in high contrast',
+    'marks in high contrast',
     'a page with a look of its own',
     'sample theme, every topic',
   ];
@@ -71,6 +72,7 @@ test('a component asks for the checks whose pages hold it', () => {
 test('the server asks for the checks that start it', () => {
   expect(runs('server/src/watch.ts')).toEqual([check, ...SERVER]);
   expect(runs('server/tests/css.test.ts')).toEqual([check]);
+  expect(runs('scripts/check/server-odd.ts')).toEqual([check, SERVER[2]]); // what that check is made of
 });
 
 test.each([

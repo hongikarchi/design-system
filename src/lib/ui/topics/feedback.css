@@ -322,6 +322,17 @@
 .ui-badge[data-type='dot'][data-tone='neutral'] {
   background: var(--color-ink-3);
 }
+/* high contrast draws no grounds: the pill has an edge, an outline, which moves nothing, and the dot is a border all
+   over */
+@media (forced-colors: active) {
+  .ui-badge {
+    outline: var(--line-hair) solid var(--color-ink);
+    outline-offset: calc(-1 * var(--line-hair));
+  }
+  .ui-badge[data-type='dot'] {
+    border: 0.25rem solid var(--color-ink);
+  }
+}
 /* a badge pinned to the corner of what it counts */
 .ui-badge-anchor {
   position: relative;
@@ -628,6 +639,59 @@ dialog.ui-alert-dialog[open]:where(:not(.is-closing)) {
   bottom: calc(100% - var(--_over) - var(--_seen));
   max-height: calc(var(--_seen) - 2 * var(--space-2));
 }
+/* on a phone held on its side that is less than the title, a field and the answers need: the title gives way. The layer
+   scrolls as a whole, and the answers stay at its foot as long as they (--_answers, from above-keyboard.ts) leave a
+   field's height over them; a field that gets the focus stops there. Where the foot has no button to leave by, the head
+   with the close button (--_head) stays instead of giving way, unless no field fits under it */
+:is(.ui-modal, .ui-bottom-sheet)[data-keyboard] {
+  --_stays: calc((100% - var(--_head) - var(--_answers) - 3.25rem) * 1000);
+  scroll-padding-top: var(--_head);
+}
+.ui-modal[data-keyboard]:not(:has(.ui-float :focus)) {
+  scroll-padding-bottom: clamp(
+    0px,
+    var(--_stays),
+    max(var(--_answers), min(50%, var(--_foot, 0px)))
+  );
+}
+.ui-bottom-sheet[data-keyboard] {
+  scroll-padding-bottom: clamp(0px, var(--_stays), var(--_answers));
+}
+:is(.ui-modal__foot, .ui-bottom-sheet__foot, .ui-drawer__foot):where(
+  :is(.ui-modal, .ui-bottom-sheet)[data-keyboard] *
+) {
+  position: sticky;
+  z-index: 1;
+  bottom: min(0px, var(--_stays));
+}
+:is(.ui-modal__head, .ui-drawer__head):where(
+  :is(.ui-modal, .ui-bottom-sheet)[data-keyboard='head'] *
+) {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+}
+/* both on the layer's own ground, a page's too, also through a <form> or what else stands between; any colour that a
+   page gives them, or one of those, wins */
+:where(
+  :is(.ui-modal, .ui-bottom-sheet)[data-keyboard]
+    :is(
+      .ui-modal__head,
+      .ui-drawer__head,
+      .ui-modal__foot,
+      .ui-bottom-sheet__foot,
+      .ui-drawer__foot,
+      :has(
+        .ui-modal__head,
+        .ui-drawer__head,
+        .ui-modal__foot,
+        .ui-bottom-sheet__foot,
+        .ui-drawer__foot
+      )
+    )
+) {
+  background: inherit;
+}
 .ui-modal__scrim,
 .ui-alert-dialog__scrim,
 .ui-bottom-sheet__scrim {
@@ -742,6 +806,12 @@ dialog.ui-bottom-sheet.is-closing {
   margin: var(--space-3) auto var(--space-1);
   border-radius: var(--radius-pill);
   background: var(--color-press);
+}
+/* high contrast draws no grounds: the handle is a border there */
+@media (forced-colors: active) {
+  .ui-bottom-sheet__handle {
+    border-top: 0.375rem solid var(--color-ink);
+  }
 }
 .ui-bottom-sheet__title {
   padding: var(--space-2) var(--space-2) var(--space-1);
@@ -918,6 +988,12 @@ dialog.ui-coach-tour::backdrop {
   background: var(--color-accent);
   box-shadow: 0 0 0 0 var(--color-accent-muted);
   animation: ui-beacon 1.6s ease-out 3;
+}
+/* high contrast draws no grounds: the dot is a border all over */
+@media (forced-colors: active) {
+  .ui-coach-beacon::after {
+    border: 0.25rem solid var(--color-ink);
+  }
 }
 @keyframes ui-beacon {
   from {

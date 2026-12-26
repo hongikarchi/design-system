@@ -27,10 +27,16 @@ const OF_THE_CONNECTION = new Set([
   'transfer-encoding',
 ]);
 
+/** How long an answer is waited for. A server that gives none, or begins its stream of events in another way, is then
+    told by what it said until then; without an end the whole run would wait, and nobody would learn for what. */
+const LATE = 20_000;
+/** All that is read of a stream that does not end: its first event. */
+const FIRST = /^(retry: \d+|event: .*\ndata: .*subscriptions\/ack.*)\n\n$/;
 /** Sends a request as it is, on a connection of its own; `<port>` in a header is the server's. A stream that does not
     end is read up to its first event. */
-const once = (port: number, [, method, path, headers, body]: Ask): Promise<Said> =>
-  new Promise((done, failed) => {
+const once = (port: number, [, method, path, headers, body]: Ask): Promise<Said> => {
+  let late: NodeJS.Timeout;
+  const said = new Promise<Said>((done, failed) => {
     const own = Object.entries(headers ?? {}).map(([name, value]) => [
       name,
       value.replace('<port>', String(port)),
@@ -39,35 +45,44 @@ const once = (port: number, [, method, path, headers, body]: Ask): Promise<Said>
       { host: '127.0.0.1', port, path, method, agent: false, headers: Object.fromEntries(own) },
       (answer) => {
         let text = '';
-        const end = (): void => {
+        end = () => {
           const kept = Object.entries(answer.headers).filter(
             ([name]) => !OF_THE_CONNECTION.has(name),
           );
           done({
             status: answer.statusCode!,
             headers: Object.fromEntries(kept.sort().map(([name, value]) => [name, String(value)])),
-            body: text,
+            body: text + (answer.complete || FIRST.test(text) ? '' : '<no end>'),
           });
           asked.destroy();
         };
-        answer.setEncoding('utf8');
+        answer.setEncoding('latin1');
         answer.on('data', (piece: string) => {
           text += piece;
-          if (/^(retry: \d+|event: .*\ndata: .*subscriptions\/ack.*)\n\n$/.test(text)) end();
+          if (FIRST.test(text)) end();
         });
-        answer.on('end', end);
+        answer.on('close', end);
       },
     );
+    let end = (): void => {
+      done({ status: 0, headers: {}, body: `no answer in ${LATE / 1000} seconds` });
+      asked.destroy();
+    };
+    late = setTimeout(() => end(), LATE);
     asked.on('error', failed);
     asked.end(body);
   });
+  return said.finally(() => clearTimeout(late));
+};
 
 /** Listens to a server's events. `next` waits until so many more were heard, and gives them. */
 export async function hear(
   port: number,
 ): Promise<{ next(count: number): Promise<unknown[]>; stop(): void } | null> {
   const stop = new AbortController();
+  const late = setTimeout(() => stop.abort(new Error('no stream of events')), LATE);
   const stream = await fetch(`http://127.0.0.1:${port}${API_PATH}/events`, { signal: stop.signal });
+  clearTimeout(late);
   if (stream.status === 501) return null;
   const heard: unknown[] = [];
   let told = (): void => undefined;
@@ -77,7 +92,7 @@ export async function hear(
       const lines = (text + piece).split('\n');
       text = lines.pop()!;
       for (const line of lines)
-        if (line.startsWith('data: ')) heard.push(JSON.parse(line.slice(6)));
+        if (line) heard.push(line.startsWith('data: ') ? JSON.parse(line.slice(6)) : line);
       told();
     }
   })().catch(() => undefined); // stopped
@@ -86,6 +101,8 @@ export async function hear(
       const late = setTimeout(() => ((count = 0), told()), 15_000);
       while (heard.length < count) await new Promise<void>((done) => (told = done));
       clearTimeout(late);
+      // one more than there should be would come now
+      await new Promise((done) => setTimeout(done, 1500));
       return heard.splice(0);
     },
     stop: () => stop.abort(),
@@ -99,7 +116,9 @@ export async function say(port: number, ask: Ask): Promise<Said> {
     try {
       return await once(port, ask);
     } catch (error) {
-      if (!left) return { status: 0, headers: {}, body: String(error) };
+      // only a server that refuses a large body may close before it has read it
+      if (!left || (ask[4]?.length ?? 0) < MB)
+        return { status: 0, headers: {}, body: String(error) };
     }
 }
 
@@ -149,6 +168,8 @@ const API: Ask[] = [
     '{}',
   ]),
   ['the access', 'GET', '/ai_access?x=1'],
+  ['the access, from another site', 'GET', '/ai_access', { 'sec-fetch-site': 'cross-site' }],
+  ['the events, as another', 'GET', '/events', { host: 'example.com:<port>' }],
   ['the events', 'GET', '/events'],
   ['the events, posted', 'POST', '/events', JSON_ONLY, '{}'],
 ].map(([what, method, path, ...rest]) => [what, method, API_PATH + path, ...rest] as Ask);
@@ -156,6 +177,7 @@ const API: Ask[] = [
 /** `asset` is a file of the page that is there. */
 const page = (asset: string): Ask[] => [
   ['the page', 'GET', '/'],
+  ['the page, as another', 'GET', '/', { host: 'example.com:<port>' }],
   ['a screen', 'GET', '/templates?x=1'],
   ['a built file', 'GET', asset],
   ['its head', 'HEAD', asset],
@@ -163,6 +185,7 @@ const page = (asset: string): Ask[] => [
   ['no address', 'GET', '/%'],
   ['above it', 'GET', '/..%5cpackage.json'],
   ['far above it', 'GET', '/%2e%2e/%2e%2e/package.json'],
+  ['beside it, by its drive', 'GET', '/C:/Windows/win.ini'],
   ['posted', 'POST', '/', JSON_ONLY, '{}'],
   ...'css HTML htm ico jpg jpeg js json map mjs pdf png svg txt webmanifest webp woff woff2 gif xyz'
     .split(' ')
@@ -353,3 +376,33 @@ const newer: Ask[] = [
 ];
 
 export const wire = { address: API, page, older, newer };
+
+/** Three requests on one connection, as a browser sends them: what came of each, and whether it was the same one. The
+    second is refused before its body has come. */
+export async function onOneConnection(port: number): Promise<string[]> {
+  const agent = new http.Agent({ keepAlive: true, maxSockets: 1 });
+  const said: string[] = [];
+  for (const body of ['', '{}', ''])
+    said.push(
+      await new Promise((done) => {
+        const asked = http.request(
+          {
+            ...{ host: '127.0.0.1', port, path: '/', agent, signal: AbortSignal.timeout(LATE) },
+            ...(body && { method: 'POST', headers: { 'content-length': body.length } }),
+          },
+          (answer) => {
+            asked.end(body);
+            const same = asked.reusedSocket ? 'on the same' : 'on a new one';
+            answer
+              .resume()
+              .on('close', () => done(`${answer.statusCode} ${answer.complete} ${same}`));
+          },
+        );
+        asked.on('error', (error) => done(String(error)));
+        if (body) asked.flushHeaders();
+        else asked.end();
+      }),
+    );
+  agent.destroy();
+  return said;
+}

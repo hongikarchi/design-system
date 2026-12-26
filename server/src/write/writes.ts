@@ -17,7 +17,7 @@ import { refuse } from '../errors.ts';
 import { isUnder, posix, readMany } from '../project/files.ts';
 import { branchOf, uncommitted } from '../project/git.ts';
 import { applyAll } from './apply.ts';
-import { diffOf } from './diff.ts';
+import { diffOf, startOf } from './diff.ts';
 import { rowOf } from './summary.ts';
 import { targetsOf } from './target.ts';
 
@@ -38,10 +38,11 @@ export const PAGE_FILES = 200;
 export const PAGE_TEXT = 24_000;
 /** A line longer than this (a packed script, a drawing) is cut, with how much of it is gone. */
 const LINE = 2_000;
-const cutLine = (line: DiffLine): DiffLine =>
-  line.text.length > LINE
-    ? { ...line, text: `${line.text.slice(0, LINE)}… (${line.text.length - LINE} more characters)` }
-    : line;
+const cutLine = (line: DiffLine): DiffLine => {
+  if (line.text.length <= LINE) return line;
+  const start = startOf(line.text, LINE);
+  return { ...line, text: `${start}… (${line.text.length - start.length} more characters)` };
+};
 
 /** The files of a change as it is shown at once: of many, the new and deleted ones without their lines, and the changed
     ones with them as long as they are not too many to read (a newer version of a preset changes hundreds of files). */
