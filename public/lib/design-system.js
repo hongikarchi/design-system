@@ -6896,6 +6896,7 @@
 					"radius/s",
 					"radius/pill",
 					"line/hair",
+					"line/strong",
 					"motion/fast"
 				],
 				wide: true,

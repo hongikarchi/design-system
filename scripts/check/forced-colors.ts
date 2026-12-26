@@ -7,9 +7,11 @@
 // The ring of the focus on what is chosen is seen and crosses none of its letters. A chosen day of another month can be
 // read while it is held. In the month, on the page and on the grey ground, a plain day, today, the chosen day and today
 // chosen each look another way, and on the grey the line between two weeks goes on over the chosen day (#531). The parts
-// of a deck are drawn on the page of a deck opened from disk, which has its own stylesheets.
+// of a deck are drawn on the page of a deck opened from disk, which has its own stylesheets. An end of a range looks
+// another way than a day between the ends, and that one than a day outside.
 // What a project puts into a chosen part of ours (THEIRS) reads there as it does in one that is not chosen, in a light
-// and in a dark scheme: in a page that takes our parts (parts.css), in one that is all ours (ui.css), and in a deck.
+// and in a dark scheme: in a page that takes our parts (parts.css), in one that is all ours (ui.css), and in a deck; a
+// drawing keeps its own colours there (#511).
 //   node scripts/check/forced-colors.ts
 import fs from 'node:fs';
 import path from 'node:path';
@@ -74,6 +76,9 @@ const DECK: typeof OURS = [
     '</span></div>',
   ],
 ];
+/** A drawing in colours of its own, over its whole box: it keeps them in a chosen part. */
+const DRAWN =
+  '<span data-look><svg width="24" height="24" viewBox="0 0 24 24"><path fill="#2f5d8a" d="M0 0h24v24H0z"/><path fill="#e8b04a" d="M6 6h12v12H6z"/></svg></span>';
 /** What stays as it is, whether it is marked as chosen or not. */
 const APART: [string, string][] = [
   [
@@ -441,6 +446,41 @@ const standsOut = async (picture: string, boxes: Box[]) =>
     pixels: string;
   }[];
 
+/** The pairs that look the same, of pictures of one thing in its states. */
+const alike = async (kinds: [string, string][]) => {
+  const same: string[] = [];
+  for (const [i, [name, one]] of kinds.entries())
+    for (const [other, two] of kinds.slice(i + 1)) {
+      const args = JSON.stringify([one, two, 800, 600, 1]);
+      const [n] = (await pictures.evaluate(`(${DIFFER})(${args})`)) as number[];
+      if (n! < 12) same.push(`${name} and ${other} (${n} pixels)`);
+    }
+  return same;
+};
+
+/* a day outside a range, one between its ends, and an end */
+await contrast.mouse.move(1, 1);
+await contrast.evaluate(`(() => {
+  const it = UI.items.get('inline-calendar');
+  forced.draw([{ html: (it.render ?? it.stage)(UI.defaults(it)), n: 0, set: {} }], 800, 600);
+})()`);
+const range: [string, string][] = [];
+for (const [name, set] of [
+  ['a day outside', {}],
+  ['a day between', { 'data-in': '' }],
+  ['an end', { 'data-in': '', 'data-edge': 'start', 'aria-pressed': 'true' }],
+] as const) {
+  await contrast
+    .locator('.ui-inline-calendar__day:not([data-today], [data-outside], [aria-pressed="true"])')
+    .first()
+    .evaluate((e, set) => {
+      for (const [k, v] of Object.entries(set)) e.setAttribute(k, v);
+    }, set);
+  range.push([name, (await contrast.screenshot({ scale: 'css' })).toString('base64')]);
+}
+const one_look = await alike(range);
+await c.ok(!one_look.length, `inline-calendar: a range has ends and days between ${one_look}`);
+
 /* one day of the month as each of the four it can be: no two look the same */
 for (const ground of ['page', 'recessed']) {
   await contrast.mouse.move(1, 1);
@@ -465,13 +505,7 @@ for (const ground of ['page', 'recessed']) {
       const name = `${chosen ? 'chosen' : 'plain'}${today ? ', today' : ''}`;
       kinds.push([name, (await contrast.screenshot({ scale: 'css' })).toString('base64')]);
     }
-  const same: string[] = [];
-  for (const [i, [name, one]] of kinds.entries())
-    for (const [other, two] of kinds.slice(i + 1)) {
-      const args = JSON.stringify([one, two, 800, 600, 1]);
-      const [n] = (await pictures.evaluate(`(${DIFFER})(${args})`)) as number[];
-      if (n! < 12) same.push(`${name} and ${other} (${n} pixels)`);
-    }
+  const same = await alike(kinds);
   await c.ok(!same.length, `month-view, ${ground}: no two kinds of day look the same ${same}`);
   if (ground === 'page') continue;
   /* the line over the chosen day and the one over the next day, between them and the week before */
@@ -505,7 +539,11 @@ for (const [sheet, css, ours] of PAGES)
     const inside = ours.flatMap(([part, before, after]) =>
       THEIRS.map(([what, html]) => [`${what} in ${part}`, before + html + after] as const),
     );
-    const boxes = [...inside, ...APART].map(
+    const same = [
+      ...ours.map(([part, before, after]) => [`a drawing in ${part}`, before + DRAWN + after]),
+      ...APART,
+    ];
+    const boxes = [...inside, ...same].map(
       ([, html]) => `<div class="own" style="padding: 8px">${html}</div>`,
     );
     await theirs.setContent(`<!doctype html><meta charset="utf-8"><meta name="color-scheme" content="light dark">
@@ -527,7 +565,7 @@ for (const [sheet, css, ours] of PAGES)
       for (const e of document.querySelectorAll('[data-state]')) e.removeAttribute('data-state');
     })()`);
     const not = await look_at();
-    for (const [i, [what]] of [...inside, ...APART].entries()) {
+    for (const [i, [what]] of [...inside, ...same].entries()) {
       const where = `${sheet}, ${colorScheme}: ${what}`;
       const [now, before] = [chosen[i]!, not[i]!];
       if (i >= inside.length) await c.ok(now.pixels === before.pixels, `${where} stays as it is`);

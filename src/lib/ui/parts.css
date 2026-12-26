@@ -209,7 +209,6 @@ svg:where([class^='ui-'], [class*=' ui-'], [class^='ui-'] *, [class*=' ui-'] *) 
     [data-active='true'],
     [data-state='selected']:not(:has([data-state='selected'])),
     [data-step-state='current'] > *,
-    button[data-in],
     :is(li, i)[data-on],
     [class~='ui-comment-item']:target
   ):where(
@@ -228,6 +227,11 @@ svg:where([class^='ui-'], [class*=' ui-'], [class^='ui-'] *, [class*=' ui-'] *) 
       ) {
       forced-color-adjust: auto !important;
       background-color: Canvas !important;
+      /* the system would paint a drawing in its one ink: it keeps its own colours */
+      &:where(svg) {
+        forced-color-adjust: none !important;
+        color: CanvasText !important;
+      }
     }
     & :where(:not([class], [style], :empty, svg, svg *, select, textarea)) {
       background-color: transparent !important;

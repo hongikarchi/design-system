@@ -186,6 +186,16 @@
 .ui-inline-calendar__day[aria-pressed='true'][data-dot]::after {
   background: var(--color-on-cta);
 }
+/* high contrast draws no grounds: the dot is a border all over, and the days between the two ends of a range stand
+   between two lines, so that the ends, which are chosen days, are told from them */
+@media (forced-colors: active) {
+  .ui-inline-calendar__day[data-dot]::after {
+    border: 0.125rem solid var(--color-ink);
+  }
+  .ui-inline-calendar__day[data-in]:not([aria-pressed='true']) {
+    border-block: var(--line-strong) solid Highlight;
+  }
+}
 
 /* ===== date-picker · 데이트 피커 =====
    Figma: Date and time / Date picker   Expanded=False|True
@@ -677,6 +687,12 @@
   border-radius: var(--radius-pill);
   background: var(--color-ink-3);
 }
+/* high contrast draws no grounds: the dot is a border all over */
+@media (forced-colors: active) {
+  .ui-week-strip__day[data-dot]::after {
+    border: 0.125rem solid var(--color-ink);
+  }
+}
 
 /* ===== month-view · 월 일정 =====
    Figma: Date and time / Month view   Form=Auto|Narrow  Ground=Page|Recessed  Name lines=One|Two
@@ -871,6 +887,12 @@
   border-radius: var(--radius-pill);
   background: var(--color-ink-2);
 }
+/* high contrast draws no grounds: the dot is a border as high as it is */
+@media (forced-colors: active) {
+  .ui-month-view__names {
+    border-top: 0.3125rem solid var(--color-ink);
+  }
+}
 .ui-month-view__name,
 .ui-month-view__more,
 .ui-month-view__word {
@@ -931,6 +953,7 @@
     width: auto;
     height: auto;
     margin: 0;
+    border: 0;
     border-radius: 0;
     background: none;
   }

@@ -703,6 +703,18 @@
   text-decoration-color: var(--color-ink);
   text-underline-offset: 0.25em;
 }
+/* in high contrast the words of a <mark> have the ink of the system's mark, which reads on that mark's ground only; the
+   two without a ground take the page's pair, or in a chosen row that of the row (ui.css) */
+@media (forced-colors: active) {
+  .ui-match-highlight {
+    background: Mark;
+    color: MarkText;
+  }
+  .ui-match-highlight:is([data-type='bold'], [data-type='underline']) {
+    background: var(--chosen-ground, Canvas);
+    color: var(--chosen-ink, CanvasText);
+  }
+}
 
 /* ===== command-palette · 커맨드 팔레트 =====
    Figma: Search / Command palette   State=Default|Filtered|Empty

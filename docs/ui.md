@@ -312,8 +312,8 @@ A disabled one takes the system's grey.
 - The ring of the focus stands inside what is chosen. Where the letters leave no room for it, the part's own block puts
   it outside, in `CanvasText`.
 - The rule holds for our parts only. A project's own control keeps what high contrast gives it, and so does what a
-  project puts into a chosen part of ours with a class or a style of its own, a picture or a field. Plain words in it
-  take the pair. A part of ours that a project gives a ground of its own cannot be told apart, and keeps that ground.
+  project puts into a chosen part of ours with a class or a style of its own, a picture or a field; a drawing (`svg`)
+  keeps its own colours on the page's ground. Plain words in it take the pair. A part of ours that a project gives a ground of its own cannot be told apart, and keeps that ground.
 - A mark with nothing in it (a dot, a bar, a caret) is lost with its ground. Its part draws it there with a border of the
   same size in the ink, and a track or an empty dot with an outline of a hairline inside its own edge. An icon takes the
   colour of what it stands in: a colour it needs there is given to that element. A marked word takes the system's `Mark`

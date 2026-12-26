@@ -28,8 +28,6 @@ const LEFT: Record<string, RegExp> = {
   'the track is as wide as the place it stands in': /^scroll-progress: div\.ui-scroll-progress$/,
   'its colour is what it says, and it keeps it':
     /^(git-graph: i\.ui-git-graph__dot|option-picker: button)/,
-  'not mended yet, waits for #429': /^(autocomplete|command-palette|match-highlight): mark/,
-  'not mended yet, waits for #531': /^inline-calendar: /,
 };
 
 /** Two states of a part whose marks have to be told apart. */
