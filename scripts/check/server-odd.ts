@@ -142,6 +142,7 @@ function text(at, size = 17, colour) { return \`<text x="\${at}" font-size="\${s
 text(1, 15, '#0a0b0c'); text(2, small ? 14 : 18); ctx.font = '600 19px/1 Inter'; ctx.fillStyle = 'rgb(1, 2, 3)';
 `,
   'src/flow.js': `// @flow\ntype Props = {| +a: string |};\nconst f = (x: ?string): string => (x: any);\nexport const s = { color: '#0f0e0d' };\n`,
+  'src/FlowCard.jsx': `// @flow\nimport type { Node } from 'react';\nimport { s } from './flow';\ntype Props = {| +size: ?number |};\nexport const FlowCard = ({ size = 8 }: Props): Node => <p style={{ padding: (12: any), gap: size }}>{s.color}</p>;\n`,
   'src/decorated.ts': `@part({ color: '#fdfdfd' }) class A { @prop() accessor size = 1; #own = 2; }\nexport = A;\n`,
   'src/types.ts': `export type Only = { a: 1 };\nenum E { A = '#a1a1a1' }\nlet x = <const T,>(y: T) => y satisfies unknown;\n`,
   'src/odd.vue': `<template><p style="color: #010203">{{ a }}</p></template>\n<script setup lang="ts">const s = { color: '#040506' };</script>\n<style lang="scss" scoped>.v { color: #070809; // no\n }</style>\n`,
