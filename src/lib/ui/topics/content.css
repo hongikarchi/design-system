@@ -13,6 +13,7 @@
 .ui-markdown-view {
   --_gap: var(--space-4);
   --_box: 1rem;
+  --_text: calc(var(--_box) + var(--space-2)); /* where a task's text starts */
   min-width: 0;
   color: var(--color-ink);
   font-size: var(--type-body);
@@ -106,6 +107,9 @@
 .ui-markdown-view li > :is(ul, ol) {
   margin-top: var(--space-1);
 }
+.ui-markdown-view li {
+  --_air: 0px; /* above and below a task, under a finger */
+}
 .ui-markdown-view li::marker {
   color: var(--color-ink-3);
   font-variant-numeric: tabular-nums;
@@ -138,7 +142,7 @@
     )
   )
   > li {
-  padding-left: calc(var(--_box) + var(--space-2));
+  padding-left: var(--_text);
   list-style: none;
 }
 .ui-markdown-view
@@ -151,18 +155,39 @@
     )
   ) {
   position: relative;
-  padding-left: calc(var(--_box) + var(--space-2));
+  padding-left: var(--_text);
   list-style: none;
 }
 .ui-markdown-view li > label:has(> input[type='checkbox']) {
   cursor: pointer;
+}
+/* Under a finger the box of a task that can be ticked is pressed over --size-hit-touch. Its size stays; the tasks make
+   the room: each holds the area of its own box in its air above and below, and its text starts where the area ends, so
+   no area lies over another, over a link or over the lines around the list. */
+@media (pointer: coarse) {
+  .ui-markdown-view:has(li input[type='checkbox']:enabled) {
+    --_text: calc((var(--_box) + var(--size-hit-touch)) / 2);
+  }
+  .ui-markdown-view li:has(> input:enabled, > :is(label, p) > input:enabled) {
+    --_air: max(0px, calc((var(--size-hit-touch) - 1lh) / 2));
+    margin-top: 0;
+    padding-block: var(--_air);
+  }
+  .ui-markdown-view li > :is(ul, ol) {
+    margin-top: max(var(--space-1), var(--_air));
+  }
+  .ui-markdown-view input[type='checkbox']:enabled::before {
+    content: '';
+    position: absolute;
+    inset: calc((100% - var(--size-hit-touch)) / 2);
+  }
 }
 .ui-markdown-view input[type='checkbox'] {
   appearance: none;
   position: absolute;
   left: 0;
   /* the box on the middle of the first line: 1lh is the line's height, the font and line height inherited */
-  top: calc((1lh - var(--_box)) / 2);
+  top: calc(var(--_air, 0px) + (1lh - var(--_box)) / 2);
   display: grid;
   place-items: center;
   width: var(--_box);

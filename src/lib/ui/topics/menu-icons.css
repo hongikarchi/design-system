@@ -134,7 +134,8 @@
 /* ===== kebab · 케밥 메뉴 =====
    Figma: Menu icons / Kebab   Size=M|S  State=Default|Hover|Pressed|Focus
    Three dots standing; at the end of a row, it opens what can be done with that row. A ghost icon button in the
-   quiet ink, its dots an icon wide. */
+   quiet ink, its dots an icon wide. Under a finger it is pressed over --size-hit-touch (ui.css, "touch"): rows that end
+   with one each are that high there, or the area of a row's kebab takes the edge of the one above it. */
 .ui-kebab {
   color: var(--color-ink-3);
 }
