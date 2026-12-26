@@ -1,4 +1,4 @@
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import { codeOf, git, linked, read, write, type Files } from './fixture.ts';
 
 /* create_values_from_code and undo_write (docs/SPEC.md, "Building a design system back from code", "Writing"). */
@@ -78,6 +78,27 @@ test('the values go in and only the listed files change; a project without a des
   expect(done.from_code!.left.map((one) => one.why).sort()).toEqual(['attribute', 'in_script']);
   expect(done.from_code!.shifts).toEqual([]);
   expect((await ask('get_project')).design_system).toBe(true);
+});
+
+test('the changed files are told in the same order whatever the language of the PC', async () => {
+  // Estonian has z before t
+  const compare = String.prototype.localeCompare;
+  const spy = vi.spyOn(String.prototype, 'localeCompare').mockImplementation(function (
+    this: string,
+    ...[other, locale = 'et', options]
+  ) {
+    return compare.call(this, other, locale, options);
+  });
+  try {
+    const { preview } = linked({
+      't.css': 'a { color: #1a1a1a }\n',
+      'z.css': 'b { color: #1a1a1a }\n',
+    });
+    const { from_code } = await preview('create_values_from_code', { values: [INK] });
+    expect(from_code!.files.map((file) => file.path)).toEqual(['t.css', 'z.css']);
+  } finally {
+    spy.mockRestore();
+  }
 });
 
 test('one-line pages load the new values inside the head without manual changes', async () => {
