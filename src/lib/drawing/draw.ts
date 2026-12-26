@@ -153,7 +153,7 @@ const sheet = (o: SheetOptions = {}, marks: string = ''): string => {
     zoomed = ` width="${f(view[2]! * zz * PX)}" height="${f(view[3]! * zz * PX)}" data-zoom="${zz}"`;
   }
   /* the lines under the marks stay inside the view: a catalogue cell may widen the view to show the mark at its true
-     size (catalog.ts), and then only paper is added round it */
+     size (zoom-notes.ts), and then only paper is added round it */
   const vb = view.map(f).join(' ');
   const under = g.draw();
   const ground = under

@@ -18,7 +18,7 @@ body {
 
 .app {
   --_rail: var(--screen-rail);
-  /* a width the person gave a column (catalog.ts, "the columns' widths"), else its role */
+  /* a width the person gave a column (columns.ts), else its role */
   --_side: var(--_side-w, var(--screen-side));
   --_insp: var(--_insp-w, var(--screen-aside));
   --_bar: 2.5rem;
@@ -714,7 +714,7 @@ div.tree__sys {
 .cell[hidden] {
   display: none;
 }
-/* While a sample moves in sight (data-moving, catalog.ts) a card out of sight is left out of the frame: WebKit goes
+/* While a sample moves in sight (data-moving, card-samples.ts) a card out of sight is left out of the frame: WebKit goes
    through every layer of the page in each of them (#528). A search in the page still finds it. Only out of sight: it
    would also hold what a sample opens at the edge of the window. Not a drawing's: beside a wide one a column may be as
    wide as what is in its cards. The page in one picture shows them all. */

@@ -29,7 +29,8 @@ export const THEMES = [
 export const groupOf = (t: { group?: string }) =>
   GROUPS.find((g) => g.id === (t.group || 'parts')) || GROUPS[0]!;
 
-/** Fills the regions; `values` is how many values the catalogue has. */
+/** Fills the regions and adds the edges of the two columns and the dialog of the large view (`#big`); `values` is how
+    many values the catalogue has. */
 export const buildChrome = (
   { app, rail, side, bar, insp }: Record<'app' | 'rail' | 'side' | 'bar' | 'insp', El>,
   state: { used: boolean; view: string },

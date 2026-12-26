@@ -102,7 +102,7 @@ export const largeView = (
     renderBig();
   };
   /* the keys are the large view's while it stands open, but for those of a field in it */
-  const isOpen = (e: KeyboardEvent & { target: El }) => {
+  const takesKey = (e: KeyboardEvent & { target: El }) => {
     const dlg = byId('big');
     return (
       dlg &&
@@ -144,5 +144,5 @@ export const largeView = (
         location.pathname + location.search + (p.toString() ? '#' + p : ''),
       );
     });
-  return { openBig, press, showFrame, isOpen, key, wire };
+  return { openBig, press, showFrame, takesKey, key, wire };
 };
