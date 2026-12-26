@@ -33,4 +33,4 @@ Status: accepted, 2026-12-14. It carries out ADR-003 (a desktop program, built a
 
 - The program needs git on the PC, and on Windows the WebView2 runtime, which Windows 11 has and Windows 10 gets with Edge.
 - A build needs the whole history of this repository; a shallow checkout is refused.
-- `scripts/check/packed-program.ts` opens the built Windows program and drives it through its window. It is not part of `check:all`: it needs a build of some minutes.
+- `scripts/check/packed-program.ts` opens the built Windows program and drives it through its window. It is not part of `check:all`: it needs a build of some minutes. The same holds of `windows-update.ts` and `mac-update.ts`, which try the update.
