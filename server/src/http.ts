@@ -1,6 +1,7 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import path from 'node:path';
+import querystring from 'node:querystring';
 import type { NodeMcpRequestHandler } from '@modelcontextprotocol/node';
 import { API_PATH, MCP_PATH, type AiAccess, type ErrorCode } from '../../contracts/operations.ts';
 import { CHECKOUT, CHECKOUT_HEADER } from './checkout.ts';
@@ -122,7 +123,9 @@ const TYPES: Record<string, string> = {
 /** A project's file as it is now, or as it was before a write of create_values_from_code, for 화면 비교
     (docs/SPEC.md, "API and MCP tools"): only files git tracks under the project's root, and those the write made. */
 async function sendProjectFile(program: Program, at: string, response: ServerResponse) {
-  const [, , id = '', write = '', when = '', ...rest] = at.split('/').map(decodeURIComponent);
+  // a project's page may name `100%.png` as it is: a browser sends such a % unescaped, and decodeURIComponent throws at it
+  const parts = at.split('/').map((part) => querystring.unescape(part));
+  const [, , id = '', write = '', when = '', ...rest] = parts;
   const file = rest.join('/');
   try {
     const project = await openProject(program.projects, id);

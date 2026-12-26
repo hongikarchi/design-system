@@ -4,7 +4,7 @@ import { expect, onTestFinished, test, vi } from 'vitest';
 import { API_PATH, MCP_PATH } from '../../contracts/operations.ts';
 import { startScreenOnly, startServer } from '../src/http.ts';
 import { operations } from '../src/operations/index.ts';
-import { makeProgram, makeProject, tempFolder, WEB, write } from './fixture.ts';
+import { linked, makeProgram, makeProject, tempFolder, WEB, write } from './fixture.ts';
 
 async function setUp() {
   const { program } = makeProgram();
@@ -154,6 +154,31 @@ test('the screen hears of previews and writes as they happen', async () => {
   while (!text.includes('"kind":"written"')) text += (await reader.read()).value;
   expect(text).toContain('"kind":"previewed"');
   expect(text).toContain('"subject":"--space-8"');
+});
+
+test('a file of a compared page is found as the page asks for it, also with a % it did not escape', async () => {
+  const css = '.sale { color: #d0664a }\n';
+  const files = { 'a.css': css, '100%.txt': 'one', 'img/할인 1+1 100% a.txt': 'two' };
+  const { id, program, commit } = linked(files);
+  const values = [{ kind: 'color', value: '#d0664a', name: '--color-clay', group: 'color' }];
+  const { preview } = await commit('create_values_from_code', { values });
+  const server = await startServer(program, 0);
+  onTestFinished(() => server.close());
+  // fetch leaves such a % as it stands, as a browser does with the address of a picture
+  const get = async (path: string) => {
+    const answer = await fetch(`${server.url}${API_PATH}/pages/${path}`);
+    return { status: answer.status, text: await answer.text() };
+  };
+  const at = `${id}/${preview}`;
+  expect(await get(`${at}/before/a.css`)).toEqual({ status: 200, text: css });
+  for (const name of ['100%.txt', '100%25.txt'])
+    expect(await get(`${at}/now/${name}`)).toEqual({ status: 200, text: 'one' });
+  for (const name of ['할인 1+1 100% a.txt', encodeURIComponent('할인 1+1 100% a.txt')])
+    expect(await get(`${at}/before/img/${name}`)).toEqual({ status: 200, text: 'two' });
+  // what is not there is refused as any other file or project, and the server goes on
+  const none = await get(`${at}/now/%`);
+  expect(none).toMatchObject({ status: 400, text: expect.stringContaining('invalid_input') });
+  expect(await get('%/%/now/a')).toMatchObject({ status: 404 });
 });
 
 test('the page is served beside the API, and nothing outside its folder', async () => {
