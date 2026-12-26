@@ -29,6 +29,7 @@ test('a topic asks for what looks at the UI parts, and for what mounts its own',
     'typed fields 16px under touch',
     'looks on a phone',
     'what is chosen in high contrast',
+    'marks in high contrast',
     'a page with a look of its own',
     'sample theme, every topic',
   ];

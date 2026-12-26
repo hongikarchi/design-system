@@ -319,6 +319,12 @@
   z-index: 1;
   display: flex;
 }
+/* high contrast leaves a picture its colours, but not the icon over it: it needs a ground there */
+@media (forced-colors: active) {
+  .ui-card[data-layout='vertical'] > .ui-card__action > * {
+    background: Canvas;
+  }
+}
 /* in a horizontal card what ends it takes its own width, so the title is cut before it, not under it. A button stays
    in the top corner. An icon alone says that the card opens: it stands beside the words, in the middle of the card's
    height, in the third grey, and a press on it is a press on the card */
@@ -873,6 +879,13 @@
   )
   mark {
   color: inherit;
+}
+/* in high contrast the found word is the system's mark, ground and ink, in a chosen row as well */
+@media (forced-colors: active) {
+  .ui-list mark {
+    background: Mark !important;
+    color: MarkText !important;
+  }
 }
 /* a field in a plain row fills it, or (Row=Field) what its name leaves */
 .ui-list__title:has(+ .ui-list__field) {
@@ -2148,6 +2161,14 @@
   border-radius: 50%;
   background: var(--color-ok);
   box-shadow: 0 0 0 0.125rem var(--color-surface);
+}
+/* high contrast draws no grounds and no shadows: the dot is a border all over, and what parts it from the face is an
+   outline in the page's ground */
+@media (forced-colors: active) {
+  .ui-avatar[data-status='online']::after {
+    border: 0.25rem solid var(--color-ink);
+    outline: 0.125rem solid Canvas;
+  }
 }
 .ui-avatar-group {
   display: inline-flex;

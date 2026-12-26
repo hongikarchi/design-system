@@ -99,6 +99,7 @@ export function plan(fast: boolean, only: System | undefined): Check[] {
   add('ui', 'typed fields 16px under touch', [...NODE, `${CHECK}/touch-fields.ts`]);
   add('ui', 'looks on a phone', [...NODE, `${CHECK}/touch-look.ts`]);
   add('ui', 'what is chosen in high contrast', [...NODE, `${CHECK}/forced-colors.ts`]);
+  add('ui', 'marks in high contrast', [...NODE, `${CHECK}/forced-marks.ts`]);
   add('ui', 'a page with a look of its own', [...NODE, `${CHECK}/plain-page.ts`]);
   add('ui', 'file upload in a form', [...NODE, `${CHECK}/file-upload.ts`]);
   add('ui', 'asked and sent once', [...NODE, `${CHECK}/asked-once.ts`]);
@@ -145,6 +146,7 @@ const UI = [
   'typed fields 16px under touch',
   'looks on a phone',
   'what is chosen in high contrast',
+  'marks in high contrast',
   'sample theme, every topic',
 ];
 const TEMPLATE = [

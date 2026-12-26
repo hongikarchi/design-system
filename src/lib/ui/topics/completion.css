@@ -36,6 +36,13 @@
   fill: var(--color-ok-subtle);
   stroke: var(--color-ok);
 }
+/* high contrast leaves a ring in our green, which is not seen on every ground: it has the colour of the check there */
+@media (forced-colors: active) {
+  .ui-success-check circle {
+    fill: none;
+    stroke: currentColor;
+  }
+}
 .ui-success-check > span {
   color: var(--color-ink);
 }
@@ -187,6 +194,13 @@
   border-radius: var(--radius-pill);
   box-shadow: inset 0 0 0 1.5px var(--color-ink-3);
 }
+/* high contrast draws no shadows: the ring is a border there */
+@media (forced-colors: active) {
+  .ui-saved-indicator__dot {
+    border: 1.5px solid var(--color-ink);
+    box-shadow: none;
+  }
+}
 .ui-saved-indicator[data-state='unsaved'] {
   color: var(--color-ink);
 }
@@ -337,6 +351,16 @@
   border-radius: var(--radius-pill);
   background: var(--color-cta);
   transition: width var(--motion-slow) var(--motion-ease);
+}
+/* high contrast draws no grounds: the track has an edge, what is filled is a border as high as the track */
+@media (forced-colors: active) {
+  .ui-completion-meter__bar {
+    outline: var(--line-hair) solid var(--color-ink);
+    outline-offset: calc(-1 * var(--line-hair));
+  }
+  .ui-completion-meter__bar::before {
+    border-top: 0.25rem solid var(--color-ink);
+  }
 }
 .ui-completion-meter[data-state='all'] .ui-completion-meter__count::after {
   content: ' ✓';

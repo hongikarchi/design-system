@@ -230,6 +230,12 @@
   background: currentColor;
   animation: ui-scroll-cue-nudge 1.2s ease-in-out 3;
 }
+/* high contrast draws no grounds: the wheel is a border there */
+@media (forced-colors: active) {
+  .ui-scroll-cue__mouse::after {
+    border-left: 0.125rem solid;
+  }
+}
 @keyframes ui-scroll-cue-nudge {
   50% {
     transform: translateY(0.1875rem);
