@@ -58,7 +58,7 @@ interface Decl {
   sel: string;
   text: string;
   line: number;
-  media: string; // the at-rules around it
+  media: string; // the at-rules around it, one a line
   ok: boolean; // reviewed by a person
 }
 
@@ -91,7 +91,7 @@ function declarations(text: string): Decl[] {
         media: stack
           .map((f) => f.sel)
           .filter((s) => s.startsWith('@'))
-          .join(' '),
+          .join('\n'),
         ok: false,
       });
     start = to + 1;
@@ -146,6 +146,21 @@ function each(list: string): string[] {
   });
 }
 
+/** The at-rules around a look that only a mouse meets, without what asks for the mouse: there a finger meets the rest.
+    Nothing where none of them asks for one: a list, a `not` and `any-hover` let a finger in. */
+function forFinger(media: string): string | undefined {
+  let mouse = false;
+  const rest = media.split('\n').flatMap((rule) => {
+    const terms = rule.replace('@media ', '').split(' and ');
+    if (/^(?!@media )|,|\b(not|or)\b/.test(rule) || !terms.includes('(hover: hover)'))
+      return [rule];
+    mouse = true;
+    const left = terms.filter((t) => t !== '(hover: hover)' && t !== '(pointer: fine)');
+    return left.length ? [`@media ${left.join(' and ')}`] : [];
+  });
+  return mouse ? rest.join('\n') : undefined;
+}
+
 /** A tapped element keeps `:hover` until the next tap elsewhere, so a hover look stands in `@media (hover: hover)`. For
     a finger that is still down the same look stands outside, as `:hover:where(:active)`, unless the part's own pressed
     look (`:active`) says it. The forms of one look say the same. */
@@ -155,7 +170,7 @@ function hovers(file: string): string[] {
   const inside = '@media (hover: hover)';
   for (const { sel, text, line, media, ok } of declarations(fs.readFileSync(file, 'utf8'))) {
     if (sel.startsWith('@')) continue;
-    if (!ok && sel.search(BARE) >= 0 && !/hover: hover/.test(media))
+    if (!ok && sel.search(BARE) >= 0 && forFinger(media) === undefined)
       errs.set(
         `${media} ${sel}`,
         `${sheet(file)}:${line}: a hover look that stays after a tap (outside ${inside} write ${HELD}): ${sel.slice(0, 120)}`,
@@ -168,8 +183,12 @@ function hovers(file: string): string[] {
   }
   for (const [key, { said, line, ok }] of looks) {
     const [media, sel] = key.split('|') as [string, string];
-    if (ok || media !== inside || sel.search(BARE) < 0 || /:not\([^)]*:hover/.test(sel)) continue;
-    const outside = (state: string) => looks.get(`|${sel.replace(BARE, state)}`);
+    const rest = forFinger(media);
+    if (ok || rest === undefined || sel.search(BARE) < 0 || /:not\([^)]*:hover/.test(sel)) continue;
+    const outside = (state: string) => {
+      const held = sel.replace(BARE, state);
+      return looks.get(`${rest}|${held}`) ?? looks.get(`|${held}`);
+    };
     const where = `${sheet(file)}:${line}`;
     const shown = sel.slice(0, 120);
     if (!outside(HELD) && !outside(':active'))

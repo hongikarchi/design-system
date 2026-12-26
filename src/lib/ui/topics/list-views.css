@@ -540,7 +540,7 @@
     .ui-kanban-board__card:is(:hover, :focus-within, :has([aria-expanded='true']))
     > .ui-kanban-board__action {
     opacity: 1;
-  }
+  } /* look: ok, a finger always sees the corner */
 }
 /* Height=Fill: in a column with height to spare (a split view's body, an app frame's screen) the board takes what the
    others in it leave, and each lane, its ground and where a card is dropped, reaches the foot. A longer board keeps its
