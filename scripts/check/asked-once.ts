@@ -7,8 +7,9 @@
 //   Enter held on 보기 asks once, and on an answer that is refused each time sends once; pressed again it counts again
 //   In a plain page an answer put back twice leaves the next try alone, and a page that throws gets its answers back
 //   node scripts/check/asked-once.ts
-import { call, launch } from './edge.ts';
-import { bundled } from './served.ts';
+import path from 'node:path';
+import { build } from 'esbuild';
+import { ROOT, call, launch } from './edge.ts';
 import { checks } from './wait.ts';
 
 const app = `
@@ -70,7 +71,17 @@ window.show = (way) => {
 };
 `;
 
-const code = await bundled(app);
+const built = await build({
+  stdin: { contents: app, resolveDir: ROOT, loader: 'tsx' },
+  bundle: true,
+  write: false,
+  outdir: ROOT,
+  jsx: 'automatic',
+  external: ['/fonts/*'],
+  define: { 'process.env.NODE_ENV': '"production"' },
+  logLevel: 'error',
+});
+const code = (ext: string) => built.outputFiles.find((f) => path.extname(f.path) === ext)!.text;
 
 const { ok, end } = checks();
 const browser = await launch();

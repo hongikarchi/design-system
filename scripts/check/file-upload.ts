@@ -13,8 +13,8 @@
 //   In a browser that makes no DataTransfer (Safari before 14.1, played here) a chosen file is sent, and nothing breaks
 //   node scripts/check/file-upload.ts
 import path from 'node:path';
+import { build } from 'esbuild';
 import { ROOT, call, launch } from './edge.ts';
-import { bundled } from './served.ts';
 import { checks, until } from './wait.ts';
 
 const app = `
@@ -88,7 +88,17 @@ window.drop = (form, names) => {
 };
 `;
 
-const code = await bundled(app);
+const built = await build({
+  stdin: { contents: app, resolveDir: ROOT, loader: 'tsx' },
+  bundle: true,
+  write: false,
+  outdir: ROOT,
+  jsx: 'automatic',
+  external: ['/fonts/*'],
+  define: { 'process.env.NODE_ENV': '"production"' },
+  logLevel: 'error',
+});
+const code = (ext: string) => built.outputFiles.find((f) => path.extname(f.path) === ext)!.text;
 
 const { ok, end } = checks();
 const browser = await launch();
