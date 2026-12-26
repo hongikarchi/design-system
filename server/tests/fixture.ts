@@ -11,6 +11,7 @@ import type {
   Written,
 } from '../../contracts/operations.ts';
 import { errorBody } from '../src/errors.ts';
+import { startServer } from '../src/http.ts';
 import { operations } from '../src/operations/index.ts';
 import { runOperation } from '../src/operations/registry.ts';
 import { createProgram, type Program } from '../src/program.ts';
@@ -177,6 +178,13 @@ export function link(root: string) {
     ask(name, input) as Promise<Answer<N>>;
   const listen = async (listener: (event: ProgramEvent) => void): Promise<() => void> =>
     INSTEAD ? (await other(INSTEAD)).listen(listener) : program.listen(listener);
+  /** The address of the server the test is of. */
+  const serve = async (): Promise<string> => {
+    if (INSTEAD) return (await other(INSTEAD)).url;
+    const { url, close } = await startServer(program, 0);
+    onTestFinished(close);
+    return url;
+  };
   const read = <N extends OperationName>(name: N): Promise<Answer<N>> =>
     call(name, { project: id });
   const preview = (name: OperationName, input: object): Promise<Preview> =>
@@ -190,5 +198,5 @@ export function link(root: string) {
     const done = (await call(name, { project: id, ...input, preview: shown.preview })) as unknown;
     return { ...shown, written: (done as Written).files };
   };
-  return { root, id, program, clock, call, listen, read, preview, commit };
+  return { root, id, program, clock, call, listen, serve, read, preview, commit };
 }

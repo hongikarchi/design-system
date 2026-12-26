@@ -108,9 +108,9 @@ pub fn kind_of(root: &str, file: &str) -> io::Result<Option<Kind>> {
     Ok(there.and_then(|there| kind(there.file_type())))
 }
 
-/// Whether a path of the PC is a folder.
+/// Whether a path of the PC is a folder. No name is none, not the folder the program runs in.
 pub fn is_folder(at: &str) -> io::Result<bool> {
-    Ok(kind_of(at, "")? == Some(Kind::Folder))
+    Ok(!at.is_empty() && kind_of(at, "")? == Some(Kind::Folder))
 }
 
 fn kind(of: FileType) -> Option<Kind> {

@@ -8,7 +8,7 @@ use super::repository::git_folder;
 use crate::errors::{Refusal, failed, refuse};
 use crate::js::json;
 use regex::Regex;
-use serde::{Deserialize, Serialize};
+use serde::Serialize;
 use serde_json::{Value, json};
 use std::fs;
 use std::io::ErrorKind;
@@ -16,11 +16,24 @@ use std::path::{Path, PathBuf};
 use std::sync::{LazyLock, Mutex, PoisonError};
 
 /// A project as the program remembers it.
-#[derive(Clone, Deserialize, Serialize)]
+#[derive(Serialize)]
 pub struct LinkedProject {
     pub id: String,
     pub name: String,
     pub root: String,
+}
+
+impl LinkedProject {
+    /// What a person took out of the file by hand is empty: a root of no name is a folder that is gone, and the other
+    /// projects go on.
+    fn of(record: &Value) -> Self {
+        let text = |key| record[key].as_str().unwrap_or_default().to_owned();
+        LinkedProject {
+            id: text("id"),
+            name: text("name"),
+            root: text("root"),
+        }
+    }
 }
 
 pub struct ProjectList {
@@ -38,6 +51,11 @@ impl ProjectList {
     }
 
     pub fn all(&self) -> Result<Vec<LinkedProject>, Refusal> {
+        Ok(self.records()?.iter().map(LinkedProject::of).collect())
+    }
+
+    /// The projects as the file has them: what is written again keeps what the program does not know.
+    fn records(&self) -> Result<Vec<Value>, Refusal> {
         let bytes = match fs::read(&self.file) {
             Err(error) if error.kind() == ErrorKind::NotFound => return Ok(Vec::new()),
             read => read?,
@@ -48,7 +66,7 @@ impl ProjectList {
         serde_json::from_value(read["projects"].take()).map_err(failed)
     }
 
-    fn save(&self, projects: &[LinkedProject]) -> Result<(), Refusal> {
+    fn save(&self, projects: &[Value]) -> Result<(), Refusal> {
         if let Some(folder) = self.file.parent() {
             fs::create_dir_all(folder)?;
         }
@@ -77,7 +95,8 @@ impl ProjectList {
         static BETWEEN: LazyLock<Regex> =
             LazyLock::new(|| Regex::new(r"[^\p{L}\p{N}]+").expect("a pattern"));
         let _alone = self.changing.lock().unwrap_or_else(PoisonError::into_inner);
-        let mut projects = self.all()?;
+        let mut records = self.records()?;
+        let projects: Vec<_> = records.iter().map(LinkedProject::of).collect();
         check_not_linked(&projects, &root)?;
         let small = name.to_lowercase();
         let words: Vec<&str> = BETWEEN
@@ -97,17 +116,17 @@ impl ProjectList {
             next += 1;
         }
         let project = LinkedProject { id, name, root };
-        projects.push(project.clone());
-        self.save(&projects)?;
+        records.push(json!(project));
+        self.save(&records)?;
         Ok(project)
     }
 
     pub fn remove(&self, id: &str) -> Result<(), Refusal> {
         let _alone = self.changing.lock().unwrap_or_else(PoisonError::into_inner);
         self.get(id)?;
-        let mut projects = self.all()?;
-        projects.retain(|one| one.id != id);
-        self.save(&projects)
+        let mut records = self.records()?;
+        records.retain(|one| one["id"] != id);
+        self.save(&records)
     }
 
     /// A linked project whose root is there, ready to be read.
@@ -150,4 +169,36 @@ pub fn describe(project: &LinkedProject) -> Result<Value, Refusal> {
             known
         }
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::fixture::Site;
+
+    #[test]
+    fn a_record_without_a_root_is_a_folder_that_is_gone_and_the_others_go_on() {
+        let there = Site::new(&[("a.css", "")]);
+        let settings = there.beside("settings");
+        let good = json!({ "id": "good", "name": "Good", "root": there.root, "note": 1 });
+        let file = json!({ "projects": [{ "id": "bad", "name": "Bad" }, good] });
+        fs::write(settings.join("projects.json"), file.to_string()).unwrap();
+        let list = ProjectList::new(&settings);
+        assert_eq!(list.open("good").ok().unwrap().root, there.root);
+        assert_eq!(list.open("bad").err().unwrap().code, "root_missing");
+        let told: Vec<Value> = list
+            .all()
+            .unwrap()
+            .iter()
+            .map(|one| describe(one).unwrap())
+            .collect();
+        assert_eq!(
+            (&told[0]["missing"], &told[1]["missing"]),
+            (&json!(true), &json!(false))
+        );
+        // it can be taken out, and what the file holds besides stays
+        list.remove("bad").unwrap();
+        let left = fs::read_to_string(settings.join("projects.json")).unwrap();
+        assert_eq!(json::parse(&left).unwrap()["projects"], json!([good]));
+    }
 }

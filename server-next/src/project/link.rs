@@ -98,7 +98,7 @@ pub fn root_of(given: &str, part: Option<&str>) -> Result<(String, String), Refu
 pub fn check_not_linked(projects: &[LinkedProject], root: &str) -> Result<(), Refusal> {
     match projects
         .iter()
-        .find(|project| same_folder(&project.root, root))
+        .find(|project| !project.root.is_empty() && same_folder(&project.root, root))
     {
         None => Ok(()),
         Some(LinkedProject { id, name, .. }) => {

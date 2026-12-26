@@ -7,7 +7,9 @@ import os from 'node:os';
 import path from 'node:path';
 export const ROOT = path.resolve(import.meta.dirname, '../../..');
 export const EXE =
-  process.env.EXE ?? path.join(ROOT, '.build/cargo/release/design-system-server.exe');
+  process.env.EXE ??
+  path.join(ROOT, '.build/cargo/release/design-system-server') +
+    (process.platform === 'win32' ? '.exe' : '');
 const free = () =>
   new Promise<number>((done) => {
     const s = net.createServer().listen(0, '127.0.0.1', () => {
