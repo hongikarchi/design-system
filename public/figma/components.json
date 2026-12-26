@@ -531,37 +531,44 @@
    ],
    "variants": [
     {
-     "figma": "Align=Start, Rules=Hair, Density=Regular, Columns=1",
+     "figma": "Align=Start, Rules=Hair, Density=Regular, Columns=1, Layout=Rows",
      "changed": {},
      "html": "<dl class=\"ui-key-value-list\" data-align=\"start\" data-rules=\"hair\" data-density=\"regular\" data-columns=\"1\"><div class=\"ui-key-value-list__row\"><dt class=\"ui-key-value-list__key\">도면 번호</dt><dd class=\"ui-key-value-list__value ui-mono\">A-101</dd></div><div class=\"ui-key-value-list__row\"><dt class=\"ui-key-value-list__key\">축척</dt><dd class=\"ui-key-value-list__value\">1:200</dd></div><div class=\"ui-key-value-list__row\"><dt class=\"ui-key-value-list__key\">고친 날</dt><dd class=\"ui-key-value-list__value\">2026.12.14</dd></div><div class=\"ui-key-value-list__row\"><dt class=\"ui-key-value-list__key\">검토 의견</dt><dd class=\"ui-key-value-list__value\" data-empty>–</dd></div></dl>"
     },
     {
-     "figma": "Align=End, Rules=Hair, Density=Regular, Columns=1",
+     "figma": "Align=End, Rules=Hair, Density=Regular, Columns=1, Layout=Rows",
      "changed": {
       "align": "end"
      },
      "html": "<dl class=\"ui-key-value-list\" data-align=\"end\" data-rules=\"hair\" data-density=\"regular\" data-columns=\"1\"><div class=\"ui-key-value-list__row\"><dt class=\"ui-key-value-list__key\">도면 번호</dt><dd class=\"ui-key-value-list__value ui-mono\">A-101</dd></div><div class=\"ui-key-value-list__row\"><dt class=\"ui-key-value-list__key\">축척</dt><dd class=\"ui-key-value-list__value\">1:200</dd></div><div class=\"ui-key-value-list__row\"><dt class=\"ui-key-value-list__key\">고친 날</dt><dd class=\"ui-key-value-list__value\">2026.12.14</dd></div><div class=\"ui-key-value-list__row\"><dt class=\"ui-key-value-list__key\">검토 의견</dt><dd class=\"ui-key-value-list__value\" data-empty>–</dd></div></dl>"
     },
     {
-     "figma": "Align=Start, Rules=None, Density=Regular, Columns=1",
+     "figma": "Align=Start, Rules=None, Density=Regular, Columns=1, Layout=Rows",
      "changed": {
       "rules": "none"
      },
      "html": "<dl class=\"ui-key-value-list\" data-align=\"start\" data-rules=\"none\" data-density=\"regular\" data-columns=\"1\"><div class=\"ui-key-value-list__row\"><dt class=\"ui-key-value-list__key\">도면 번호</dt><dd class=\"ui-key-value-list__value ui-mono\">A-101</dd></div><div class=\"ui-key-value-list__row\"><dt class=\"ui-key-value-list__key\">축척</dt><dd class=\"ui-key-value-list__value\">1:200</dd></div><div class=\"ui-key-value-list__row\"><dt class=\"ui-key-value-list__key\">고친 날</dt><dd class=\"ui-key-value-list__value\">2026.12.14</dd></div><div class=\"ui-key-value-list__row\"><dt class=\"ui-key-value-list__key\">검토 의견</dt><dd class=\"ui-key-value-list__value\" data-empty>–</dd></div></dl>"
     },
     {
-     "figma": "Align=Start, Rules=Hair, Density=Compact, Columns=1",
+     "figma": "Align=Start, Rules=Hair, Density=Compact, Columns=1, Layout=Rows",
      "changed": {
       "density": "compact"
      },
      "html": "<dl class=\"ui-key-value-list\" data-align=\"start\" data-rules=\"hair\" data-density=\"compact\" data-columns=\"1\"><div class=\"ui-key-value-list__row\"><dt class=\"ui-key-value-list__key\">도면 번호</dt><dd class=\"ui-key-value-list__value ui-mono\">A-101</dd></div><div class=\"ui-key-value-list__row\"><dt class=\"ui-key-value-list__key\">축척</dt><dd class=\"ui-key-value-list__value\">1:200</dd></div><div class=\"ui-key-value-list__row\"><dt class=\"ui-key-value-list__key\">고친 날</dt><dd class=\"ui-key-value-list__value\">2026.12.14</dd></div><div class=\"ui-key-value-list__row\"><dt class=\"ui-key-value-list__key\">검토 의견</dt><dd class=\"ui-key-value-list__value\" data-empty>–</dd></div></dl>"
     },
     {
-     "figma": "Align=Start, Rules=Hair, Density=Regular, Columns=2",
+     "figma": "Align=Start, Rules=Hair, Density=Regular, Columns=2, Layout=Rows",
      "changed": {
       "columns": "2"
      },
      "html": "<dl class=\"ui-key-value-list\" data-align=\"start\" data-rules=\"hair\" data-density=\"regular\" data-columns=\"2\"><div class=\"ui-key-value-list__row\"><dt class=\"ui-key-value-list__key\">도면 번호</dt><dd class=\"ui-key-value-list__value ui-mono\">A-101</dd></div><div class=\"ui-key-value-list__row\"><dt class=\"ui-key-value-list__key\">축척</dt><dd class=\"ui-key-value-list__value\">1:200</dd></div><div class=\"ui-key-value-list__row\" data-column=\"2\"><dt class=\"ui-key-value-list__key\">고친 날</dt><dd class=\"ui-key-value-list__value\">2026.12.14</dd></div><div class=\"ui-key-value-list__row\" data-column=\"2\"><dt class=\"ui-key-value-list__key\">검토 의견</dt><dd class=\"ui-key-value-list__value\" data-empty>–</dd></div></dl>"
+    },
+    {
+     "figma": "Align=Start, Rules=Hair, Density=Regular, Columns=1, Layout=Strip",
+     "changed": {
+      "layout": "strip"
+     },
+     "html": "<dl class=\"ui-key-value-list\" data-align=\"start\" data-rules=\"hair\" data-density=\"regular\" data-columns=\"1\" data-layout=\"strip\"><div class=\"ui-key-value-list__row\"><dt class=\"ui-key-value-list__key\">도면 번호</dt><dd class=\"ui-key-value-list__value ui-mono\">A-101</dd></div><div class=\"ui-key-value-list__row\"><dt class=\"ui-key-value-list__key\">축척</dt><dd class=\"ui-key-value-list__value\">1:200</dd></div><div class=\"ui-key-value-list__row\"><dt class=\"ui-key-value-list__key\">고친 날</dt><dd class=\"ui-key-value-list__value\">2026.12.14</dd></div><div class=\"ui-key-value-list__row\"><dt class=\"ui-key-value-list__key\">검토 의견</dt><dd class=\"ui-key-value-list__value\" data-empty>–</dd></div></dl>"
     }
    ]
   },
@@ -919,58 +926,121 @@
    ],
    "variants": [
     {
-     "figma": "Type=Initial, Size=M, Status=None, Tone=Neutral, Faded=False",
+     "figma": "Type=Initial, Size=M, Status=None, Tone=Neutral, Faded=False, Letters=2",
      "changed": {},
      "html": "<span class=\"ui-avatar\" data-type=\"initial\" data-size=\"m\" data-status=\"none\">김</span>"
     },
     {
-     "figma": "Type=Icon, Size=M, Status=None, Tone=Neutral, Faded=False",
+     "figma": "Type=Icon, Size=M, Status=None, Tone=Neutral, Faded=False, Letters=2",
      "changed": {
       "type": "icon"
      },
      "html": "<span class=\"ui-avatar\" data-type=\"icon\" data-size=\"m\" data-status=\"none\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2\"/><circle cx=\"12\" cy=\"7\" r=\"4\"/></svg></span>"
     },
     {
-     "figma": "Type=Picture, Size=M, Status=None, Tone=Neutral, Faded=False",
+     "figma": "Type=Picture, Size=M, Status=None, Tone=Neutral, Faded=False, Letters=2",
      "changed": {
       "type": "picture"
      },
      "html": "<span class=\"ui-avatar\" data-type=\"picture\" data-size=\"m\" data-status=\"none\"><img class=\"ui-avatar__picture\" src=\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2280%22%20height%3D%2280%22%3E%3Cpath%20fill%3D%22%23d4d4d8%22%20d%3D%22M0%200h80v80H0z%22%2F%3E%3Cpath%20fill%3D%22%2371717b%22%20d%3D%22M16%2080V42l24-20%2024%2020v38z%22%2F%3E%3Cpath%20fill%3D%22%23e4e4e7%22%20d%3D%22M34%2054h12v26H34z%22%2F%3E%3C%2Fsvg%3E\" alt=\"김설계\" data-ui=\"avatar-picture\"><span hidden>김</span></span>"
     },
     {
-     "figma": "Type=Initial, Size=S, Status=None, Tone=Neutral, Faded=False",
+     "figma": "Type=Name, Size=M, Status=None, Tone=Neutral, Faded=False, Letters=2",
+     "changed": {
+      "type": "name"
+     },
+     "html": "<span class=\"ui-avatar\" data-type=\"name\" data-size=\"m\" data-status=\"none\">도윤</span>"
+    },
+    {
+     "figma": "Type=Empty, Size=M, Status=None, Tone=Neutral, Faded=False, Letters=2",
+     "changed": {
+      "type": "empty"
+     },
+     "html": "<span class=\"ui-avatar\" data-type=\"empty\" data-size=\"m\" data-status=\"none\"><span role=\"img\" aria-label=\"담당자 없음\"></span></span>"
+    },
+    {
+     "figma": "Type=Initial, Size=S, Status=None, Tone=Neutral, Faded=False, Letters=2",
      "changed": {
       "size": "s"
      },
      "html": "<span class=\"ui-avatar\" data-type=\"initial\" data-size=\"s\" data-status=\"none\">김</span>"
     },
     {
-     "figma": "Type=Initial, Size=L, Status=None, Tone=Neutral, Faded=False",
+     "figma": "Type=Initial, Size=L, Status=None, Tone=Neutral, Faded=False, Letters=2",
      "changed": {
       "size": "l"
      },
      "html": "<span class=\"ui-avatar\" data-type=\"initial\" data-size=\"l\" data-status=\"none\">김</span>"
     },
     {
-     "figma": "Type=Initial, Size=M, Status=Online, Tone=Neutral, Faded=False",
+     "figma": "Type=Initial, Size=M, Status=Online, Tone=Neutral, Faded=False, Letters=2",
      "changed": {
       "status": "online"
      },
      "html": "<span class=\"ui-avatar\" data-type=\"initial\" data-size=\"m\" data-status=\"online\">김</span>"
     },
     {
-     "figma": "Type=Initial, Size=M, Status=None, Tone=Solid, Faded=False",
+     "figma": "Type=Initial, Size=M, Status=None, Tone=Solid, Faded=False, Letters=2",
      "changed": {
       "tone": "solid"
      },
      "html": "<span class=\"ui-avatar\" data-type=\"initial\" data-size=\"m\" data-status=\"none\" data-tone=\"solid\">김</span>"
     },
     {
-     "figma": "Type=Initial, Size=M, Status=None, Tone=Neutral, Faded=True",
+     "figma": "Type=Initial, Size=M, Status=None, Tone=Tint 1, Faded=False, Letters=2",
+     "changed": {
+      "tone": "tint-1"
+     },
+     "html": "<span class=\"ui-avatar\" data-type=\"initial\" data-size=\"m\" data-status=\"none\" data-tone=\"tint-1\">김</span>"
+    },
+    {
+     "figma": "Type=Initial, Size=M, Status=None, Tone=Tint 2, Faded=False, Letters=2",
+     "changed": {
+      "tone": "tint-2"
+     },
+     "html": "<span class=\"ui-avatar\" data-type=\"initial\" data-size=\"m\" data-status=\"none\" data-tone=\"tint-2\">김</span>"
+    },
+    {
+     "figma": "Type=Initial, Size=M, Status=None, Tone=Tint 3, Faded=False, Letters=2",
+     "changed": {
+      "tone": "tint-3"
+     },
+     "html": "<span class=\"ui-avatar\" data-type=\"initial\" data-size=\"m\" data-status=\"none\" data-tone=\"tint-3\">김</span>"
+    },
+    {
+     "figma": "Type=Initial, Size=M, Status=None, Tone=Tint 4, Faded=False, Letters=2",
+     "changed": {
+      "tone": "tint-4"
+     },
+     "html": "<span class=\"ui-avatar\" data-type=\"initial\" data-size=\"m\" data-status=\"none\" data-tone=\"tint-4\">김</span>"
+    },
+    {
+     "figma": "Type=Initial, Size=M, Status=None, Tone=Tint 5, Faded=False, Letters=2",
+     "changed": {
+      "tone": "tint-5"
+     },
+     "html": "<span class=\"ui-avatar\" data-type=\"initial\" data-size=\"m\" data-status=\"none\" data-tone=\"tint-5\">김</span>"
+    },
+    {
+     "figma": "Type=Initial, Size=M, Status=None, Tone=Tint 6, Faded=False, Letters=2",
+     "changed": {
+      "tone": "tint-6"
+     },
+     "html": "<span class=\"ui-avatar\" data-type=\"initial\" data-size=\"m\" data-status=\"none\" data-tone=\"tint-6\">김</span>"
+    },
+    {
+     "figma": "Type=Initial, Size=M, Status=None, Tone=Neutral, Faded=True, Letters=2",
      "changed": {
       "faded": "true"
      },
      "html": "<span class=\"ui-avatar\" data-type=\"initial\" data-size=\"m\" data-status=\"none\" data-faded=\"true\">김</span>"
+    },
+    {
+     "figma": "Type=Initial, Size=M, Status=None, Tone=Neutral, Faded=False, Letters=3",
+     "changed": {
+      "letters": "3"
+     },
+     "html": "<span class=\"ui-avatar\" data-type=\"initial\" data-size=\"m\" data-status=\"none\" data-letters=\"3\">빛나라</span>"
     }
    ]
   },
@@ -1010,6 +1080,45 @@
       "layout": "stack"
      },
      "html": "<span class=\"ui-person\" data-size=\"m\" data-role=\"shown\" data-layout=\"stack\"><span class=\"ui-avatar\" data-size=\"m\" aria-hidden=\"true\">김</span><span class=\"ui-person__text\"><span class=\"ui-person__name\">김설계</span><span class=\"ui-person__role\">건축가</span></span></span>"
+    }
+   ]
+  },
+  {
+   "id": "logo",
+   "component": "Basics / Logo",
+   "css": [
+    "src/tokens/ui/tokens.raw.css",
+    "src/tokens/ui/tokens.semantic.css",
+    "src/lib/ui/ui.css",
+    "src/lib/ui/topics/basics.css",
+    "src/lib/ui/topics/basics.samples.css"
+   ],
+   "variants": [
+    {
+     "figma": "Type=Letter, Size=M",
+     "changed": {},
+     "html": "<span class=\"ui-logo\" data-type=\"letter\" data-size=\"m\" aria-hidden=\"true\">한</span>"
+    },
+    {
+     "figma": "Type=Picture, Size=M",
+     "changed": {
+      "type": "picture"
+     },
+     "html": "<span class=\"ui-logo\" data-type=\"picture\" data-size=\"m\" aria-hidden=\"true\"><img class=\"ui-logo__picture\" src=\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2280%22%20height%3D%2280%22%3E%3Cpath%20fill%3D%22%2327272a%22%20d%3D%22M18%2018h18v44H18z%22%2F%3E%3Cpath%20fill%3D%22%2371717b%22%20d%3D%22M44%2036h18v26H44z%22%2F%3E%3C%2Fsvg%3E\" alt=\"\" data-ui=\"avatar-picture\"><span hidden>한</span></span>"
+    },
+    {
+     "figma": "Type=Letter, Size=S",
+     "changed": {
+      "size": "s"
+     },
+     "html": "<span class=\"ui-logo\" data-type=\"letter\" data-size=\"s\" aria-hidden=\"true\">한</span>"
+    },
+    {
+     "figma": "Type=Letter, Size=L",
+     "changed": {
+      "size": "l"
+     },
+     "html": "<span class=\"ui-logo\" data-type=\"letter\" data-size=\"l\" aria-hidden=\"true\">한</span>"
     }
    ]
   },
@@ -1580,6 +1689,68 @@
       "disabled": "true"
      },
      "html": "<label class=\"ui-file-upload\" data-state=\"default\" data-disabled=\"true\" data-ui=\"file-upload\"><input type=\"file\" class=\"ui-vh\" multiple disabled><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3v12\"/><path d=\"m17 8-5-5-5 5\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/></svg><span class=\"ui-file-upload__text\">끌어다 놓거나 <u>파일 고르기</u></span><span class=\"ui-file-upload__hint\">PDF, JPG / 20MB까지</span></label>"
+    }
+   ]
+  },
+  {
+   "id": "answer-button",
+   "component": "Form / Answer button",
+   "css": [
+    "src/tokens/ui/tokens.raw.css",
+    "src/tokens/ui/tokens.semantic.css",
+    "src/lib/ui/ui.css",
+    "src/lib/ui/topics/loading.css",
+    "src/lib/ui/topics/loading.samples.css",
+    "src/lib/ui/topics/form.css",
+    "src/lib/ui/topics/form.samples.css"
+   ],
+   "variants": [
+    {
+     "figma": "Recommended=False, State=Default",
+     "changed": {},
+     "html": "<button type=\"button\" class=\"ui-answer-button\" data-recommended=\"false\" data-state=\"default\" data-value=\"south\"><span class=\"ui-answer-button__title\">남쪽에 둔다</span><span class=\"ui-answer-button__note\">배치도와 1층 평면도를 고칩니다.</span></button>"
+    },
+    {
+     "figma": "Recommended=True, State=Default",
+     "changed": {
+      "recommended": "true"
+     },
+     "html": "<button type=\"button\" class=\"ui-answer-button\" data-recommended=\"true\" data-state=\"default\" data-value=\"south\"><span class=\"ui-answer-button__title\">남쪽에 둔다</span><span class=\"ui-answer-button__mark\">추천</span><span class=\"ui-answer-button__note\">배치도와 1층 평면도를 고칩니다.</span></button>"
+    },
+    {
+     "figma": "Recommended=False, State=Hover",
+     "changed": {
+      "state": "hover"
+     },
+     "html": "<button type=\"button\" class=\"ui-answer-button\" data-recommended=\"false\" data-state=\"hover\" data-value=\"south\"><span class=\"ui-answer-button__title\">남쪽에 둔다</span><span class=\"ui-answer-button__note\">배치도와 1층 평면도를 고칩니다.</span></button>"
+    },
+    {
+     "figma": "Recommended=False, State=Pressed",
+     "changed": {
+      "state": "pressed"
+     },
+     "html": "<button type=\"button\" class=\"ui-answer-button\" data-recommended=\"false\" data-state=\"pressed\" data-value=\"south\"><span class=\"ui-answer-button__title\">남쪽에 둔다</span><span class=\"ui-answer-button__note\">배치도와 1층 평면도를 고칩니다.</span></button>"
+    },
+    {
+     "figma": "Recommended=False, State=Focus",
+     "changed": {
+      "state": "focus"
+     },
+     "html": "<button type=\"button\" class=\"ui-answer-button\" data-recommended=\"false\" data-state=\"focus\" data-value=\"south\"><span class=\"ui-answer-button__title\">남쪽에 둔다</span><span class=\"ui-answer-button__note\">배치도와 1층 평면도를 고칩니다.</span></button>"
+    },
+    {
+     "figma": "Recommended=False, State=Disabled",
+     "changed": {
+      "state": "disabled"
+     },
+     "html": "<button type=\"button\" class=\"ui-answer-button\" data-recommended=\"false\" data-state=\"disabled\" data-value=\"south\" disabled><span class=\"ui-answer-button__title\">남쪽에 둔다</span><span class=\"ui-answer-button__note\">배치도와 1층 평면도를 고칩니다.</span></button>"
+    },
+    {
+     "figma": "Recommended=False, State=Sending",
+     "changed": {
+      "state": "sending"
+     },
+     "html": "<button type=\"button\" class=\"ui-answer-button\" data-recommended=\"false\" data-state=\"sending\" data-value=\"south\" aria-busy=\"true\"><span class=\"ui-answer-button__title\">남쪽에 둔다</span><span class=\"ui-answer-button__mark\"><span class=\"ui-spinner\" data-size=\"s\" aria-hidden=\"true\"></span>보내는 중</span><span class=\"ui-answer-button__note\">배치도와 1층 평면도를 고칩니다.</span></button>"
     }
    ]
   },
@@ -2188,6 +2359,52 @@
       "form": "narrow"
      },
      "html": "<div class=\"ui-month-view\" data-form=\"narrow\" data-ui=\"month-view\" data-month=\"2026-12\" data-value=\"2026-12-14\"><div class=\"ui-month-view__head\"><h2 class=\"ui-month-view__title\" aria-live=\"polite\">2026년 12월</h2><div class=\"ui-month-view__steps\"><button type=\"button\" class=\"ui-button\" data-variant=\"secondary\" data-size=\"s\" data-icon=\"none\" data-state=\"default\" data-now>오늘</button><button type=\"button\" class=\"ui-button\" data-variant=\"secondary\" data-size=\"s\" data-icon=\"only\" data-state=\"default\" aria-label=\"이전 달\" data-step=\"-1\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m15 18-6-6 6-6\"/></svg></button><button type=\"button\" class=\"ui-button\" data-variant=\"secondary\" data-size=\"s\" data-icon=\"only\" data-state=\"default\" aria-label=\"다음 달\" data-step=\"1\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m9 18 6-6-6-6\"/></svg></button></div></div><div class=\"ui-month-view__weekdays\" aria-hidden=\"true\"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div><div class=\"ui-month-view__grid\" role=\"group\" aria-label=\"2026년 12월\"><button type=\"button\" class=\"ui-month-view__day\" data-date=\"2026-11-29\" data-outside aria-pressed=\"false\" tabindex=\"-1\" aria-label=\"11월 29일 (일)\"><span class=\"ui-month-view__date\">29</span></button><button type=\"button\" class=\"ui-month-view__day\" data-date=\"2026-11-30\" data-outside aria-pressed=\"false\" tabindex=\"-1\" aria-label=\"11월 30일 (월)\"><span class=\"ui-month-view__date\">30</span></button><button type=\"button\" class=\"ui-month-view__day\" data-date=\"2026-12-01\" aria-pressed=\"false\" tabindex=\"-1\" aria-label=\"12월 1일 (화)\"><span class=\"ui-month-view__date\">1</span></button><button type=\"button\" class=\"ui-month-view__day\" data-date=\"2026-12-02\" aria-pressed=\"false\" tabindex=\"-1\" aria-label=\"12월 2일 (수)\"><span class=\"ui-month-view__date\">2</span></button><button type=\"button\" class=\"ui-month-view__day\" data-date=\"2026-12-03\" aria-pressed=\"false\" tabindex=\"-1\" aria-label=\"12월 3일 (목), 구조 검토\"><span class=\"ui-month-view__date\">3</span><span class=\"ui-month-view__names\"><span class=\"ui-month-view__name\">구조 검토</span></span></button><button type=\"button\" class=\"ui-month-view__day\" data-date=\"2026-12-04\" aria-pressed=\"false\" tabindex=\"-1\" aria-label=\"12월 4일 (금)\"><span class=\"ui-month-view__date\">4</span></button><button type=\"button\" class=\"ui-month-view__day\" data-date=\"2026-12-05\" aria-pressed=\"false\" tabindex=\"-1\" aria-label=\"12월 5일 (토)\"><span class=\"ui-month-view__date\">5</span></button><button type=\"button\" class=\"ui-month-view__day\" data-date=\"2026-12-06\" aria-pressed=\"false\" tabindex=\"-1\" aria-label=\"12월 6일 (일)\"><span class=\"ui-month-view__date\">6</span></button><button type=\"button\" class=\"ui-month-view__day\" data-date=\"2026-12-07\" aria-pressed=\"false\" tabindex=\"-1\" aria-label=\"12월 7일 (월), 지연 2건\"><span class=\"ui-month-view__date\">7</span><span class=\"ui-month-view__counts\"><span class=\"ui-month-view__count\" data-kind=\"late\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/><path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/></svg><span class=\"ui-month-view__word\">지연</span>2</span></span></button><button type=\"button\" class=\"ui-month-view__day\" data-date=\"2026-12-08\" aria-pressed=\"false\" tabindex=\"-1\" aria-label=\"12월 8일 (화)\"><span class=\"ui-month-view__date\">8</span></button><button type=\"button\" class=\"ui-month-view__day\" data-date=\"2026-12-09\" aria-pressed=\"false\" tabindex=\"-1\" aria-label=\"12월 9일 (수), 지연 1건\"><span class=\"ui-month-view__date\">9</span><span class=\"ui-month-view__counts\"><span class=\"ui-month-view__count\" data-kind=\"late\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/><path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/></svg><span class=\"ui-month-view__word\">지연</span>1</span></span></button><button type=\"button\" class=\"ui-month-view__day\" data-date=\"2026-12-10\" data-today aria-current=\"date\" aria-pressed=\"false\" tabindex=\"-1\" aria-label=\"12월 10일 (목), 오늘, 마감 1건\"><span class=\"ui-month-view__date\">10</span><span class=\"ui-month-view__counts\"><span class=\"ui-month-view__count\" data-kind=\"due\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 6v6l4 2\"/></svg><span class=\"ui-month-view__word\">마감</span>1</span></span></button><button type=\"button\" class=\"ui-month-view__day\" data-date=\"2026-12-11\" aria-pressed=\"false\" tabindex=\"-1\" aria-label=\"12월 11일 (금)\"><span class=\"ui-month-view__date\">11</span></button><button type=\"button\" class=\"ui-month-view__day\" data-date=\"2026-12-12\" aria-pressed=\"false\" tabindex=\"-1\" aria-label=\"12월 12일 (토)\"><span class=\"ui-month-view__date\">12</span></button><button type=\"button\" class=\"ui-month-view__day\" data-date=\"2026-12-13\" aria-pressed=\"false\" tabindex=\"-1\" aria-label=\"12월 13일 (일)\"><span class=\"ui-month-view__date\">13</span></button><button type=\"button\" class=\"ui-month-view__day\" data-date=\"2026-12-14\" aria-pressed=\"true\" tabindex=\"0\" aria-label=\"12월 14일 (월), 설계 회의, 마감 3건\"><span class=\"ui-month-view__date\">14</span><span class=\"ui-month-view__names\"><span class=\"ui-month-view__name\">설계 회의</span></span><span class=\"ui-month-view__counts\"><span class=\"ui-month-view__count\" data-kind=\"due\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 6v6l4 2\"/></svg><span class=\"ui-month-view__word\">마감</span>3</span></span></button><button type=\"button\" class=\"ui-month-view__day\" data-date=\"2026-12-15\" aria-pressed=\"false\" tabindex=\"-1\" aria-label=\"12월 15일 (화)\"><span class=\"ui-month-view__date\">15</span></button><button type=\"button\" class=\"ui-month-view__day\" data-date=\"2026-12-16\" aria-pressed=\"false\" tabindex=\"-1\" aria-label=\"12월 16일 (수), 마감 2건\"><span class=\"ui-month-view__date\">16</span><span class=\"ui-month-view__counts\"><span class=\"ui-month-view__count\" data-kind=\"due\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 6v6l4 2\"/></svg><span class=\"ui-month-view__word\">마감</span>2</span></span></button><button type=\"button\" class=\"ui-month-view__day\" data-date=\"2026-12-17\" aria-pressed=\"false\" tabindex=\"-1\" aria-label=\"12월 17일 (목)\"><span class=\"ui-month-view__date\">17</span></button><button type=\"button\" class=\"ui-month-view__day\" data-date=\"2026-12-18\" aria-pressed=\"false\" tabindex=\"-1\" aria-label=\"12월 18일 (금), 중간 도면 제출과 설명서 묶기, 모형 사진 찍기, 패널 출력, 마감 4건\"><span class=\"ui-month-view__date\">18</span><span class=\"ui-month-view__names\"><span class=\"ui-month-view__name\">중간 도면 제출과 설명서 묶기</span><span class=\"ui-month-view__name\">모형 사진 찍기</span></span><span class=\"ui-month-view__counts\"><span class=\"ui-month-view__more\">+1</span><span class=\"ui-month-view__count\" data-kind=\"due\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 6v6l4 2\"/></svg><span class=\"ui-month-view__word\">마감</span>4</span></span></button><button type=\"button\" class=\"ui-month-view__day\" data-date=\"2026-12-19\" aria-pressed=\"false\" tabindex=\"-1\" aria-label=\"12월 19일 (토)\"><span class=\"ui-month-view__date\">19</span></button><button type=\"button\" class=\"ui-month-view__day\" data-date=\"2026-12-20\" aria-pressed=\"false\" tabindex=\"-1\" aria-label=\"12월 20일 (일)\"><span class=\"ui-month-view__date\">20</span></button><button type=\"button\" class=\"ui-month-view__day\" data-date=\"2026-12-21\" aria-pressed=\"false\" tabindex=\"-1\" aria-label=\"12월 21일 (월)\"><span class=\"ui-month-view__date\">21</span></button><button type=\"button\" class=\"ui-month-view__day\" data-date=\"2026-12-22\" aria-pressed=\"false\" tabindex=\"-1\" aria-label=\"12월 22일 (화), 현장 답사\"><span class=\"ui-month-view__date\">22</span><span class=\"ui-month-view__names\"><span class=\"ui-month-view__name\">현장 답사</span></span></button><button type=\"button\" class=\"ui-month-view__day\" data-date=\"2026-12-23\" aria-pressed=\"false\" tabindex=\"-1\" aria-label=\"12월 23일 (수)\"><span class=\"ui-month-view__date\">23</span></button><button type=\"button\" class=\"ui-month-view__day\" data-date=\"2026-12-24\" aria-pressed=\"false\" tabindex=\"-1\" aria-label=\"12월 24일 (목)\"><span class=\"ui-month-view__date\">24</span></button><button type=\"button\" class=\"ui-month-view__day\" data-date=\"2026-12-25\" aria-pressed=\"false\" tabindex=\"-1\" aria-label=\"12월 25일 (금)\"><span class=\"ui-month-view__date\">25</span></button><button type=\"button\" class=\"ui-month-view__day\" data-date=\"2026-12-26\" aria-pressed=\"false\" tabindex=\"-1\" aria-label=\"12월 26일 (토)\"><span class=\"ui-month-view__date\">26</span></button><button type=\"button\" class=\"ui-month-view__day\" data-date=\"2026-12-27\" aria-pressed=\"false\" tabindex=\"-1\" aria-label=\"12월 27일 (일)\"><span class=\"ui-month-view__date\">27</span></button><button type=\"button\" class=\"ui-month-view__day\" data-date=\"2026-12-28\" aria-pressed=\"false\" tabindex=\"-1\" aria-label=\"12월 28일 (월)\"><span class=\"ui-month-view__date\">28</span></button><button type=\"button\" class=\"ui-month-view__day\" data-date=\"2026-12-29\" aria-pressed=\"false\" tabindex=\"-1\" aria-label=\"12월 29일 (화), 마감 1건\"><span class=\"ui-month-view__date\">29</span><span class=\"ui-month-view__counts\"><span class=\"ui-month-view__count\" data-kind=\"due\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 6v6l4 2\"/></svg><span class=\"ui-month-view__word\">마감</span>1</span></span></button><button type=\"button\" class=\"ui-month-view__day\" data-date=\"2026-12-30\" aria-pressed=\"false\" tabindex=\"-1\" aria-label=\"12월 30일 (수)\"><span class=\"ui-month-view__date\">30</span></button><button type=\"button\" class=\"ui-month-view__day\" data-date=\"2026-12-31\" aria-pressed=\"false\" tabindex=\"-1\" aria-label=\"12월 31일 (목)\"><span class=\"ui-month-view__date\">31</span></button><button type=\"button\" class=\"ui-month-view__day\" data-date=\"2027-01-01\" data-outside aria-pressed=\"false\" tabindex=\"-1\" aria-label=\"1월 1일 (금)\"><span class=\"ui-month-view__date\">1</span></button><button type=\"button\" class=\"ui-month-view__day\" data-date=\"2027-01-02\" data-outside aria-pressed=\"false\" tabindex=\"-1\" aria-label=\"1월 2일 (토)\"><span class=\"ui-month-view__date\">2</span></button></div></div>"
+    }
+   ]
+  },
+  {
+   "id": "due-date",
+   "component": "Date and time / Due date",
+   "css": [
+    "src/tokens/ui/tokens.raw.css",
+    "src/tokens/ui/tokens.semantic.css",
+    "src/lib/ui/ui.css",
+    "src/lib/ui/topics/date.css",
+    "src/lib/ui/topics/date.samples.css"
+   ],
+   "variants": [
+    {
+     "figma": "When=Late, Align=End",
+     "changed": {},
+     "html": "<time class=\"ui-due-date\" data-when=\"late\" data-align=\"end\" datetime=\"2026-12-09\" title=\"12월 9일 (수)\">1일 지연</time>"
+    },
+    {
+     "figma": "When=Today, Align=End",
+     "changed": {
+      "when": "today"
+     },
+     "html": "<time class=\"ui-due-date\" data-when=\"today\" data-align=\"end\" datetime=\"2026-12-10\" title=\"12월 10일 (목)\">오늘</time>"
+    },
+    {
+     "figma": "When=Soon, Align=End",
+     "changed": {
+      "when": "soon"
+     },
+     "html": "<time class=\"ui-due-date\" data-when=\"soon\" data-align=\"end\" datetime=\"2026-12-13\" title=\"12월 13일 (일)\">3일 뒤</time>"
+    },
+    {
+     "figma": "When=Later, Align=End",
+     "changed": {
+      "when": "later"
+     },
+     "html": "<time class=\"ui-due-date\" data-when=\"later\" data-align=\"end\" datetime=\"2026-12-24\" title=\"12월 24일 (목)\">12월 24일</time>"
+    },
+    {
+     "figma": "When=Late, Align=Start",
+     "changed": {
+      "align": "start"
+     },
+     "html": "<time class=\"ui-due-date\" data-when=\"late\" data-align=\"start\" datetime=\"2026-12-09\" title=\"12월 9일 (수)\">1일 지연</time>"
     }
    ]
   },
@@ -7581,6 +7798,54 @@
       "state": "failed"
      },
      "html": "<div class=\"ui-biometric-prompt ui-layer\" data-type=\"fingerprint\" data-state=\"failed\" data-static role=\"dialog\" aria-label=\"지문으로 로그인\"><h2 class=\"ui-biometric-prompt__title\">지문으로 로그인</h2><button type=\"button\" class=\"ui-biometric-prompt__sensor\" aria-label=\"지문 인식해 보기\"><svg class=\"ui-icon ui-biometric-prompt__glyph\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4\"/><path d=\"M14 13.12c0 2.38 0 6.38-1 8.88\"/><path d=\"M17.29 21.02c.12-.6.43-2.3.5-3.02\"/><path d=\"M2 12a10 10 0 0 1 18-6\"/><path d=\"M2 16h.01\"/><path d=\"M21.8 16c.2-2 .131-5.354 0-6\"/><path d=\"M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2\"/><path d=\"M8.65 22c.21-.66.45-1.32.57-2\"/><path d=\"M9 6.8a6 6 0 0 1 9 5.2v2\"/></svg></button><p class=\"ui-biometric-prompt__text\" aria-live=\"polite\">인식하지 못했습니다. 다시 해 주세요</p>\n      <div class=\"ui-biometric-prompt__foot\"><button type=\"button\" class=\"ui-button\" data-variant=\"secondary\">취소</button><button type=\"button\" class=\"ui-button\" data-variant=\"secondary\">비밀번호 사용</button></div></div>"
+    }
+   ]
+  },
+  {
+   "id": "masked-value",
+   "component": "Login / Masked value",
+   "css": [
+    "src/tokens/ui/tokens.raw.css",
+    "src/tokens/ui/tokens.semantic.css",
+    "src/lib/ui/ui.css",
+    "src/lib/ui/topics/basics.css",
+    "src/lib/ui/topics/basics.samples.css",
+    "src/lib/ui/topics/login.css",
+    "src/lib/ui/topics/login.samples.css"
+   ],
+   "variants": [
+    {
+     "figma": "Reveal=True, State=Masked",
+     "changed": {},
+     "html": "<div class=\"ui-masked-value\" data-reveal=\"true\" data-state=\"masked\" data-ui=\"masked-value\"><span class=\"ui-masked-value__name\">출입문 번호</span><span class=\"ui-masked-value__value\"><span class=\"ui-masked-value__dots\" aria-hidden=\"true\">••••••••••</span><span class=\"ui-masked-value__said ui-vh\">가려짐</span><span class=\"ui-masked-value__text\"></span><span class=\"ui-masked-value__left\" aria-hidden=\"true\"></span></span><span class=\"ui-masked-value__tools\"><button type=\"button\" class=\"ui-button\" data-variant=\"ghost\" data-size=\"s\" data-show><span class=\"ui-vh\">출입문 번호 </span><span data-word>보기</span></button><button type=\"button\" class=\"ui-button\" data-variant=\"ghost\" data-size=\"s\" data-copy><span class=\"ui-vh\">출입문 번호 </span><span data-word>복사</span></button></span><span class=\"ui-vh\" role=\"status\"></span></div>"
+    },
+    {
+     "figma": "Reveal=False, State=Masked",
+     "changed": {
+      "reveal": "false"
+     },
+     "html": "<div class=\"ui-masked-value\" data-reveal=\"false\" data-state=\"masked\" data-ui=\"masked-value\"><span class=\"ui-masked-value__name\">출입문 번호</span><span class=\"ui-masked-value__value\"><span class=\"ui-masked-value__dots\" aria-hidden=\"true\">••••••••••</span><span class=\"ui-masked-value__said ui-vh\">가려짐</span><span class=\"ui-masked-value__text\"></span><span class=\"ui-masked-value__left\" aria-hidden=\"true\"></span></span><span class=\"ui-masked-value__tools\"><button type=\"button\" class=\"ui-button\" data-variant=\"ghost\" data-size=\"s\" data-copy><span class=\"ui-vh\">출입문 번호 </span><span data-word>복사</span></button></span><span class=\"ui-vh\" role=\"status\"></span></div>"
+    },
+    {
+     "figma": "Reveal=True, State=Waiting",
+     "changed": {
+      "state": "waiting"
+     },
+     "html": "<div class=\"ui-masked-value\" data-reveal=\"true\" data-state=\"waiting\" data-ui=\"masked-value\"><span class=\"ui-masked-value__name\">출입문 번호</span><span class=\"ui-masked-value__value\"><span class=\"ui-masked-value__dots\" aria-hidden=\"true\">••••••••••</span><span class=\"ui-masked-value__said ui-vh\">가려짐</span><span class=\"ui-masked-value__text\"></span><span class=\"ui-masked-value__left\" aria-hidden=\"true\"></span></span><span class=\"ui-masked-value__tools\"><button type=\"button\" class=\"ui-button\" data-variant=\"ghost\" data-size=\"s\" data-show><span class=\"ui-vh\">출입문 번호 </span><span data-word>보기</span></button><button type=\"button\" class=\"ui-button\" data-variant=\"ghost\" data-size=\"s\" data-copy><span class=\"ui-vh\">출입문 번호 </span><span data-word>복사</span></button></span><span class=\"ui-vh\" role=\"status\"></span></div>"
+    },
+    {
+     "figma": "Reveal=True, State=Shown",
+     "changed": {
+      "state": "shown"
+     },
+     "html": "<div class=\"ui-masked-value\" data-reveal=\"true\" data-state=\"shown\" data-ui=\"masked-value\"><span class=\"ui-masked-value__name\">출입문 번호</span><span class=\"ui-masked-value__value\"><span class=\"ui-masked-value__dots\" aria-hidden=\"true\">••••••••••</span><span class=\"ui-masked-value__said ui-vh\">가려짐</span><span class=\"ui-masked-value__text\">0427</span><span class=\"ui-masked-value__left\" aria-hidden=\"true\">18초 남음</span></span><span class=\"ui-masked-value__tools\"><button type=\"button\" class=\"ui-button\" data-variant=\"ghost\" data-size=\"s\" data-show><span class=\"ui-vh\">출입문 번호 </span><span data-word>가리기</span></button><button type=\"button\" class=\"ui-button\" data-variant=\"ghost\" data-size=\"s\" data-copy><span class=\"ui-vh\">출입문 번호 </span><span data-word>복사</span></button></span><span class=\"ui-vh\" role=\"status\"></span></div>"
+    },
+    {
+     "figma": "Reveal=True, State=Failed",
+     "changed": {
+      "state": "failed"
+     },
+     "html": "<div class=\"ui-masked-value\" data-reveal=\"true\" data-state=\"failed\" data-ui=\"masked-value\"><span class=\"ui-masked-value__name\">출입문 번호</span><span class=\"ui-masked-value__value\"><span class=\"ui-masked-value__dots\" aria-hidden=\"true\">••••••••••</span><span class=\"ui-masked-value__said ui-vh\">가려짐</span><span class=\"ui-masked-value__text\">가져오지 못했습니다</span><span class=\"ui-masked-value__left\" aria-hidden=\"true\"></span></span><span class=\"ui-masked-value__tools\"><button type=\"button\" class=\"ui-button\" data-variant=\"ghost\" data-size=\"s\" data-show><span class=\"ui-vh\">출입문 번호 </span><span data-word>보기</span></button><button type=\"button\" class=\"ui-button\" data-variant=\"ghost\" data-size=\"s\" data-copy><span class=\"ui-vh\">출입문 번호 </span><span data-word>복사</span></button></span><span class=\"ui-vh\" role=\"status\"></span></div>"
     }
    ]
   },

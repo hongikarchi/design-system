@@ -89,6 +89,8 @@ export default function Compare({
       // the values that were merged, as the browser writes them
       const merged = new Set(write.shifts.map((s) => s.from));
       const probe = document.createElement('span');
+      // read right after each change: not during the 1 ms transition reduced motion gives every element (#510)
+      probe.style.setProperty('transition', 'none', 'important');
       document.body.append(probe);
       const forms = new Set<string>();
       for (const from of merged) {

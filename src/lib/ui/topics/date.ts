@@ -22,6 +22,7 @@ import {
   WEEKDAYS as WD,
   type DayEntry,
 } from '../days';
+import { dueWords } from '../due';
 
 const { icon, attrs, $, on } = UI;
 
@@ -451,8 +452,54 @@ export const date: Topic = {
       /* the cell shows a piece: the month in its narrow form, which scrolls inside the cell */
       stage: () => `<div class="demo-date-month">${monthView({ form: 'narrow' })}</div>`,
     },
+    {
+      id: 'due-date',
+      ko: '마감일',
+      en: 'Due date',
+      also: ['기한', '데드라인', '남은 날'],
+      keywords: ['빨간 1일 지연', '오늘 내일 3일 뒤', '줄 끝의 날짜', '늦은 날짜 표시'],
+      use: '할 일의 마감이 얼마나 남았는지 한 줄 글로 알릴 때. 목록에서는 줄의 오른쪽 끝에 맞춘다.',
+      rules: [
+        '늦음만 빨갛다. 색을 보지 못해도 말(지연, 오늘, 내일)과 굵기로 구분된다.',
+        '끝난 일에는 지연을 쓰지 않는다. 끝난 날을 보통 글로 적는다.',
+        '오늘이 며칠인지와 며칠까지가 곧인지는 화면이 정한다. 글은 lib/ui/due.ts의 dueWords가 만든다.',
+      ],
+      diff: { 'status-tag': '상태가 아니라 날짜, 알약 없이 글만' },
+      props: { when: ['late', 'today', 'soon', 'later'], align: ['end', 'start'] },
+      labels: {
+        when: '남은 날',
+        late: '늦음',
+        today: '오늘',
+        soon: '며칠 안',
+        later: '그 뒤',
+        align: '맞춤',
+        end: '오른쪽',
+        start: '왼쪽',
+      },
+      slots: {},
+      tokens: ['color/ink', 'color/ink-3', 'color/danger', 'type/body'],
+      render: (p) => dueDate(p),
+      stage: () =>
+        `<ul class="demo-date-due">${(
+          [
+            ['late', '구조 계산서 받기'],
+            ['today', '1층 평면도 고치기'],
+            ['soon', '창호 목록 정리'],
+            ['later', '조경 도면 검토'],
+          ] as const
+        )
+          .map(([when, work]) => `<li><span>${work}</span>${dueDate({ when, align: 'end' })}</li>`)
+          .join('')}</ul>`,
+    },
   ],
 };
+
+/* due-date: how many days from the samples' today each kind is */
+function dueDate(p: Props) {
+  const days: Record<string, number> = { late: -1, today: 0, soon: 3, later: 14 };
+  const date = addDays(TODAY, days[p.when]!);
+  return `<time ${attrs('due-date', p)} datetime="${date}" title="${long(date)}">${dueWords(date, { today: TODAY }).words}</time>`;
+}
 
 function agenda(s: string) {
   return `<b>${long(s)}</b>${events[s] ? `<span>${icon('clock', 's')}14:00 ${events[s]}</span>` : '<span class="demo-date-none">일정 없음</span>'}`;

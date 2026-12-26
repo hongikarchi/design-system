@@ -1,7 +1,7 @@
-import type { HTMLAttributes, ReactNode } from 'react';
+import type { ComponentPropsWithRef, HTMLAttributes, ReactNode } from 'react';
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/basics.css';
-import { cx, dataProps } from '../../lib/ui/react';
+import { cx, dataProps, uiIcon } from '../../lib/ui/react';
 
 /** One field: its name and its value. */
 export interface KeyValueRow {
@@ -9,7 +9,7 @@ export interface KeyValueRow {
   id?: string;
   /** The field's name. */
   label: ReactNode;
-  /** The value. Left out or empty, it is written as a dash, so a missing field reads as missing. */
+  /** The value: text, a status sign, a face, or a ValueButton where it can be changed. Left out or empty, it is written as a dash, so a missing field reads as missing. */
   value?: ReactNode;
   /** Set the value in mono: for a code or an identifier only (a scale or a date is a figure, in the text face). */
   mono?: boolean;
@@ -26,6 +26,10 @@ export interface KeyValueListProps extends Omit<HTMLAttributes<HTMLDListElement>
   /** `2`: two columns where the list itself is wide enough, read down the first and then down the second; one
       column in the same order where it is narrow. The later half of the fields is the second column's. */
   columns?: '1' | '2';
+  /** `strip`: the few facts of a screen side by side, each value under its small name, with no lines; two beside each
+      other where the strip is narrow. It takes the width of its place: in a box that fits its content (inline-flex,
+      `width: fit-content`) give it a width. `align`, `rules`, `density` and `columns` are the rows' only. */
+  layout?: 'rows' | 'strip';
   /** The fields, top to bottom. */
   items: KeyValueRow[];
 }
@@ -37,6 +41,7 @@ export function KeyValueList({
   rules = 'hair',
   density = 'regular',
   columns = '1',
+  layout = 'rows',
   items,
   className,
   ...rest
@@ -44,7 +49,13 @@ export function KeyValueList({
   return (
     <dl
       className={cx('ui-key-value-list', className)}
-      {...dataProps({ align, rules, density, columns })}
+      {...dataProps({
+        align,
+        rules,
+        density,
+        columns,
+        layout: layout === 'strip' ? layout : undefined,
+      })}
       {...rest}
     >
       {items.map(({ id, label, value, mono }, i) => {
@@ -66,5 +77,28 @@ export function KeyValueList({
         );
       })}
     </dl>
+  );
+}
+
+/** A value of the strip that can be changed: it looks as the others until the pointer or the focus is on it (under a
+    finger its arrow always shows). Give it to a DropdownMenu as its `trigger`. */
+export interface ValueButtonProps extends ComponentPropsWithRef<'button'> {
+  /** The field's name (상태): the button is read as `상태 바꾸기 진행 중`. */
+  name: string;
+}
+
+export function ValueButton({
+  name,
+  children,
+  className,
+  type = 'button',
+  ...rest
+}: ValueButtonProps) {
+  return (
+    <button type={type} className={cx('ui-key-value-list__button', className)} {...rest}>
+      <span className="ui-vh">{`${name} 바꾸기 `}</span>
+      {children}
+      {uiIcon('chevron-down', 's')}
+    </button>
   );
 }

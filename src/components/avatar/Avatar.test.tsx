@@ -11,11 +11,13 @@ test('every variant is the registry markup, the letter, the person icon or the p
   // data-ui="avatar-picture" is the hook of UI.init; that the picture does not open is React state here.
   for (const v of registryVariants('avatar')) {
     const src = /src="([^"]+)"/.exec(v.html)?.[1];
+    const empty = v.changed.type === 'empty';
+    const words = v.changed.type === 'name' ? '도윤' : v.changed.letters === '3' ? '빛나라' : '김';
     expect(
       normalizeMarkup(
         renderToStaticMarkup(
-          <Avatar {...v.changed} src={src} alt={src && '김설계'}>
-            김
+          <Avatar {...v.changed} src={src} alt={src ? '김설계' : empty ? '담당자 없음' : undefined}>
+            {empty ? undefined : words}
           </Avatar>,
         ),
       ),
@@ -42,6 +44,22 @@ test('a picture is nothing to a screen reader beside a name, and its alt where i
   expect(renderToStaticMarkup(<Avatar alt="김설계">김</Avatar>)).toContain(
     '<span role="img" aria-label="김설계">김</span>',
   );
+});
+
+test('a short name of three Hangul letters makes its own room', () => {
+  const html = (name: string) => renderToStaticMarkup(<Avatar type="name">{name}</Avatar>);
+  expect(html('빛나라')).toContain('data-letters="3"');
+  expect(html('도윤')).not.toContain('data-letters');
+  expect(html('Lee')).not.toContain('data-letters');
+  // the first letter alone never asks for it
+  expect(renderToStaticMarkup(<Avatar>빛나라</Avatar>)).not.toContain('data-letters');
+});
+
+test('a group keeps its faces apart when it is told to', () => {
+  const html = (overlap?: 'false') =>
+    renderToStaticMarkup(<AvatarGroup names={['김도윤']} overlap={overlap} />);
+  expect(html('false')).toContain('data-overlap="false"');
+  expect(html()).not.toContain('data-overlap');
 });
 
 test('a group draws the first faces, says how many more, and is named by everyone', () => {

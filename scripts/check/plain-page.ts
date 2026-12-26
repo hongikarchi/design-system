@@ -149,6 +149,10 @@ const HANDING: Record<string, [wire: string, handed?: string]> = {
   'date/time-picker': ['wireTimePicker'],
   'date/wheel-picker': ['wireWheelPicker'],
   'form/color-picker': ['wireColorPicker'],
+  'form/answer-group': [
+    'wireAnswerGroup',
+    '{ onAnswer: (value, done) => { said.push(value); window.putBack = done; } }',
+  ],
   'content/comment-box': [
     'wireCommentBox',
     "{ names: [{ name: '김설계', note: '설계' }], onSend: (text) => said.push(text) }",
@@ -169,6 +173,10 @@ const HANDING: Record<string, [wire: string, handed?: string]> = {
   ],
   'login/password-field': ['wirePasswordField'],
   'login/password-strength': ['wirePasswordStrength'],
+  'login/masked-value': [
+    'wireMaskedValue',
+    '{ seconds: 2, ask: (why) => { said.push(why); return new Promise((give, refuse) => Object.assign(window, { give, refuse })); } }',
+  ],
   'login/otp-input': ['wireOtpInput'],
   'login/remember-me': ['wireRememberMe', "{ notes: { false: '오늘만', true: '한 달 동안' } }"],
   'login/terms-consent': ['wireTermsConsent'],
@@ -196,6 +204,7 @@ const SPECIMEN: Record<string, [id: string, having?: string]> = {
   'comment-fold': ['comment-item', 'ui-comment-item__more'],
   tooltips: ['collaborator-avatars'],
   'coach-tour': ['coach-mark'],
+  'answer-group': ['answer-button'],
 };
 /* the parts inside it or on the same element that are wired on their own, each head comment says which */
 const BESIDE: Record<string, string> = {
@@ -216,6 +225,8 @@ const asDialog = (html: string) =>
     .replace(/<\/div>\s*$/, '</dialog>');
 const LIVE: Record<string, (html: string) => string> = {
   'wheel-picker': (html) => html + '<output data-wheel-out></output>',
+  'answer-group': (html) =>
+    `<div class="ui-answer-group" role="group">${html}${html.replace('"south"', '"keep"')}${html.replace('<button ', '<button disabled ')}<span class="ui-vh" role="status"></span></div>`,
   'markdown-view': () =>
     '<div class="ui-markdown-view"><ul><li><input type="checkbox"> 사진 고르기</li></ul></div>',
   popover: (html) =>
@@ -714,6 +725,77 @@ await ok(
   async () => (await other.getAttribute('data-state')) === 'default',
   'social login: the page puts the button back',
 );
+
+const answers = part('answer-group', '.ui-answer-button');
+await answers.nth(1).click();
+await answers.nth(1).click();
+await ok(
+  (await said()) === 'keep' &&
+    (await answers.nth(1).getAttribute('data-state')) === 'sending' &&
+    (await part('answer-group', '[role="status"]').textContent()) === '보내는 중' &&
+    (await answers.first().isDisabled()),
+  'answer group: the page is told which answer, once, and no other can be pressed meanwhile',
+);
+await tab.evaluate('putBack()');
+await ok(
+  (await answers.nth(1).getAttribute('data-state')) === 'default' &&
+    (await part('answer-group', '.ui-spinner').count()) === 0 &&
+    (await answers.first().isEnabled()) &&
+    (await answers.nth(2).isDisabled()),
+  'answer group: the page puts the answers back, one that was off stays off',
+);
+
+/* the value is in the page only while it is shown: nowhere in its markup before, after, or while it is copied. The clipboard is the
+   page's own here too */
+await tab.evaluate(
+  "Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (text) => { window.kept = text; } } })",
+);
+const row = part('masked-value');
+const inPage = () => tab.evaluate(`document.documentElement.outerHTML.includes('key-4711')`);
+await row.locator('[data-show]').click();
+await ok(
+  (await said()) === 'show' && (await row.getAttribute('data-state')) === 'waiting',
+  'masked value: a press asks the page, and waits',
+);
+await tab.evaluate(`give('key-4711')`);
+await ok(
+  async () =>
+    (await row.locator('.ui-masked-value__text').textContent()) === 'key-4711' &&
+    (await row.locator('.ui-masked-value__left').textContent()) === '2초 남음' &&
+    (await row.locator('[data-show]').innerText()).endsWith('가리기'),
+  'masked value: it is shown with the seconds left',
+);
+await tab.clock.setFixedTime('2027-01-01T12:00:02');
+await ok(
+  async () => (await row.getAttribute('data-state')) === 'masked' && !(await inPage()),
+  'masked value: after its seconds it is out of the page',
+);
+await row.locator('[data-copy]').click();
+await tab.evaluate(
+  `window.seen = false; new MutationObserver(() => { seen ||= document.documentElement.outerHTML.includes('key-4711'); }).observe(document, { subtree: true, childList: true, attributes: true, characterData: true }); give('key-4711')`,
+);
+await ok(
+  async () =>
+    (await said()) === 'copy' &&
+    (await row.locator('[role="status"]').textContent()) === '복사했습니다' &&
+    (await tab.evaluate('kept')) === 'key-4711' &&
+    (await row.getAttribute('data-state')) === 'masked' &&
+    !(await tab.evaluate('seen')),
+  'masked value: copied, it was never in the page',
+);
+await row.locator('[data-show]').click();
+await tab.evaluate(`refuse(new Error('no'))`);
+await ok(
+  async () => (await row.locator('.ui-masked-value__text').textContent()) === '가져오지 못했습니다',
+  'masked value: a refusal is said in words',
+);
+await row.locator('[data-show]').click();
+await tab.evaluate('give(null)');
+await ok(
+  async () => (await row.getAttribute('data-state')) === 'masked',
+  'masked value: given nothing, it stays masked',
+);
+await said();
 
 const secret = part('password-field', 'input');
 await part('password-field', '.ui-password-field__toggle').click();

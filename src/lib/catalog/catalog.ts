@@ -476,6 +476,26 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
       <div class="val" id="values">${sectionsHTML()}</div>
     </section>`;
 
+  /* Out of sight an endless movement stands still: one of them, wherever it is, has the browser go through every layer
+     of this page in every frame (#509). It goes on where it stood when its card comes into sight. A movement that ends
+     by itself is left alone, or a card would come into sight half drawn. All cards in one go: asking a card for its own
+     goes through those of the whole page. */
+  const rest = () =>
+    document.getAnimations().forEach((a) => {
+      if (a.effect?.getTiming().iterations !== Infinity) return;
+      const cell = (a.effect as KeyframeEffect).target?.closest('#sheet .cell');
+      if (cell?.hasAttribute('data-away')) a.pause();
+      else if (cell && a.playState === 'paused') a.play();
+    });
+  const sight = new IntersectionObserver((cards) => {
+    cards.forEach((c) => c.target.toggleAttribute('data-away', !c.isIntersecting));
+    rest();
+  });
+  /* one that starts later: a card shown again by a search, a sample that begins to wait */
+  on(sheet, 'animationstart', (e) => {
+    if ((e.target as El).closest('.cell[data-away]')) rest();
+  });
+
   const hay = new Map<string, string>();
   const buildSheet = () => {
     sheet.innerHTML =
@@ -492,6 +512,7 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
     );
     UI.init(sheet);
     if (UI.lay) UI.lay.watch(sheet);
+    $$('.cell', sheet).forEach((c) => sight.observe(c));
   };
 
   /* the same elements as a dense dictionary */
@@ -1215,7 +1236,10 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
   };
   let overrides = stored();
   const probe = document.createElement('i');
-  probe.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none';
+  /* No transition: with reduced motion ui.css gives every element one of 1 ms, and what is read right after a change
+     would still be what it was before (#510) */
+  probe.style.cssText =
+    'position:absolute;visibility:hidden;pointer-events:none;transition:none!important';
   /* what the values are read from: it wears an open project's, as its samples do */
   probe.className = 'is-worn';
   probe.dataset.roleHost = '';
@@ -1361,7 +1385,14 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
 
   /* which values `clean` was read from: it is read again when the project's are, or the theme */
   let cleanOf: { values: Value[] | null; theme: string } = { values: null, theme: '' };
+  /* With reduced motion a change of the theme or of a value would start the 1 ms transition of ui.css on thousands of
+     elements, and each value read after it goes through them all: the dark page stood still for 20 seconds (#510). So
+     none starts while the values change. */
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const still = document.createElement('style');
+  still.textContent = '*, ::before, ::after { transition-property: none !important; }';
   const applyOverrides = () => {
+    if (calm.matches) document.head.append(still);
     painted.forEach((css) => root.style.removeProperty(css));
     allTokens.forEach((t) => root.style.removeProperty(UI.cssVar(t.path)));
     painted = [];
@@ -1388,6 +1419,7 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
     refresh();
     fitColumns(); /* the columns' roles are values too */
     if (UI.lay) UI.lay.refit();
+    still.remove();
   };
   /* a message a sample gives is the sample's, though it stands at the page's edge with the program's own */
   let inSample = false;
