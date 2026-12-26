@@ -15,6 +15,11 @@
 //     opened one keeps its own; a done check looks another way at rest, pointed at and pressed; what is ringed on a
 //     chosen or an opened row is ringed in the colour it stands on (#519)
 //   the grey ground: a menu, a popover and a dialog opened from it have the page's own grounds (#518)
+//   month view on the grey ground, light and dark, wide and narrow: no box and no line but one between two weeks, which
+//     no day touches; the chosen day is the one white thing; a plain day, today, the chosen one and a day of another
+//     month each show that they are pressed, and their words are read at rest, pointed at and pressed; a name keeps its
+//     ground; with two lines a long name is cut after the second and a short one stays one line high, one long word breaks, and a month with
+//     no room for names stays as it is (#531)
 //   table in a box: the box's line is its only edge, its words start under the box's title, and it stands on the box's
 //     ground, its pinned cells too; out of a box it has its edge (#486)
 //   a pinned name with a --color-surface of its own stands on that, as the 0.15.0 release says; no ground of a part
@@ -42,10 +47,12 @@ import { GroupedList } from './src/components/grouped-list/GroupedList';
 import { Icon } from './src/components/icon/Icon';
 import { Kebab } from './src/components/kebab/Kebab';
 import { Modal } from './src/components/modal/Modal';
+import { MonthView } from './src/components/month-view/MonthView';
 import { Popover, PopoverAnchor } from './src/components/popover/Popover';
 import { SplitView, SplitPane } from './src/components/split-view/SplitView';
 import { StickyHeader } from './src/components/sticky-header/StickyHeader';
 import { Table, TableCell, TableHead, TableRow } from './src/components/table/Table';
+import { wireMonthView } from './src/lib/ui/behaviours/date/month-view';
 import { UI } from './src/lib/ui/ui';
 import './src/lib/ui/topics';
 
@@ -70,10 +77,15 @@ const leads = {
 };
 const floats = <><DropdownMenu state="open" trigger={<Kebab label="더 보기" />}><DropdownMenuItem>이름 바꾸기</DropdownMenuItem></DropdownMenu>
   <PopoverAnchor><Button>공유</Button><Popover open>링크</Popover></PopoverAnchor><Modal open header="이름">내용</Modal></>;
+const work = { '2026-12-02': { names: ['도면을 층별로 나누고 빠진 치수를 적어 협력업체에 다시 보내기 '.repeat(3), '도면', '사진'], late: 1, due: 2 } };
+work['2026-12-03'] = { names: ['https://example.com/' + 'a'.repeat(80)] };
+work['2026-12-10'] = work['2026-12-14'] = work['2027-01-01'] = work['2026-12-02'];
+const month = (p) => <MonthView today="2026-12-10" defaultValue="2026-12-14" days={work} {...p} />;
 const scenes = {
+  month: ({ ground, chosen, ...p }) => <AppFrame ground={ground} sheet="none"><style>{'*, *::before { transition: none !important }'}</style>{month({ ground, defaultValue: chosen, ...p })}</AppFrame>,
   rows: ({ ground, chosen }) => <AppFrame ground={ground} sheet="none"><style>{'*, *::before { transition: none !important }'}</style>
     <GroupedList ground={ground} scroll="page" selected={chosen} groups={[{ id: 'a', title: '오늘', rows: Object.entries(leads).map(([id, lead]) => ({ id, title: '도면', 'data-row': id, ...lead })) }]} /></AppFrame>,
-  floats: ({ place }) => place === 'list' ? <GroupedList ground="recessed" row="plain" groups={[{ id: 'a', title: '오늘', rows: [{ id: 'a', title: '도면', action: floats }] }]} />
+  floats: ({ place }) => place === 'month' ? month({ ground: 'recessed', action: floats }) : place === 'list' ? <GroupedList ground="recessed" row="plain" groups={[{ id: 'a', title: '오늘', rows: [{ id: 'a', title: '도면', action: floats }] }]} />
     : place === 'split view' ? <SplitView ground="recessed" sheet="none" heading="제목" actions={floats} start={<SplitPane side="start">{floats}</SplitPane>} />
     : <AppFrame ground="recessed" sheet="none" side={floats}>{floats}<GroupedList ground="recessed" row="plain" groups={[{ id: 'a', title: '오늘', rows: [{ id: 'a', title: '도면', action: floats }] }]} /></AppFrame>,
   long: ({ scroll, ...p }) => scroll === 'page' ? <AppFrame style={{ height: '100vh' }}><StickyHeader>업무</StickyHeader>{sixty({ scroll, ...p })}</AppFrame>
@@ -103,6 +115,7 @@ window.show = (name, plain, p = {}) => {
   host.innerHTML = renderToStaticMarkup(what).replaceAll('class="ui-table-wrap"', 'class="ui-table-wrap" data-ui="table-scroll"')
     .replaceAll('class="ui-table"', 'class="ui-table" data-ui="table-sort"');
   UI.init(host);
+  for (const e of host.querySelectorAll('.ui-month-view:not(:has(.ui-float))')) wireMonthView(e, { today: '2026-12-10', days: work }); // it draws its inside anew
 };
 window.at = (e) => e.getBoundingClientRect();
 window.words = (e) => { const r = document.createRange(); r.selectNodeContents(e); return at(r); };
@@ -323,7 +336,7 @@ for (const plain of [false, true]) {
   }
 
   /* what floats over the grey ground */
-  for (const place of ['frame', 'split view', 'list']) {
+  for (const place of ['frame', 'split view', 'list', 'month']) {
     await show('floats', { place });
     const other = (await pg.evaluate(`(() => { ${colour}
       const roles = ['ground', 'ground-2', 'hover'], page = roles.map((r) => probe(document.body, r)).join();
@@ -335,6 +348,80 @@ for (const plain of [false, true]) {
       `the grey ground, ${how}, ${place}: what floats has the page's grounds ${JSON.stringify(other)}`,
     );
   }
+
+  /* a month on the grey ground */
+  const days = { plain: '12-02', today: '12-10', chosen: '12-14', outside: '01-01' };
+  for (const theme of ['light', 'dark'])
+    for (const width of [1440, 390]) {
+      await pg.setViewportSize({ width, height: 900 });
+      await pg.evaluate(`document.documentElement.dataset.theme = '${theme}'`);
+      await show('month', { ground: 'recessed', chosen: '2026-12-14' });
+      const where = `month view, ${how}, ${theme} ${width}`;
+      const drawn = (await pg.evaluate(`(() => { ${colour}
+        const days = [...document.querySelectorAll('.ui-month-view__day')], look = (e, part) => getComputedStyle(e, part), clear = 'rgba(0, 0, 0, 0)';
+        const line = (e) => { const s = look(e, '::before'), top = at(e).top + parseFloat(s.top); return { top, bottom: top + parseFloat(s.borderTopWidth) }; };
+        const boxed = [document.querySelector('.ui-month-view__grid'), ...days].filter((e) => ['Top', 'Right', 'Bottom', 'Left'].some((s) => parseFloat(look(e)['border' + s + 'Width'])));
+        return { boxed: boxed.length, lined: days.map((e, i) => look(e, '::before').content !== 'none' ? i : -1).filter((i) => i >= 0).join(),
+          touched: days.slice(7).filter((e, i) => !(at(days[i]).bottom < line(e).top && line(e).bottom < at(e).top)).length,
+          grounds: days.filter((e) => look(e).backgroundColor !== clear).map((e) => e.dataset.date + ' ' + (look(e).backgroundColor === probe(document.body, 'surface'))).join(),
+          white: [...document.querySelectorAll('.ui-month-view__head .ui-button')].filter((e) => look(e).backgroundColor !== clear).length };
+      })()`)) as Record<string, number | string>;
+      await ok(
+        !drawn.boxed &&
+          drawn.lined === Array.from({ length: 28 }, (_, i) => i + 7).join() &&
+          !drawn.touched &&
+          drawn.grounds === '2026-12-14 true' &&
+          !drawn.white,
+        `${where}: lines between the weeks alone, the chosen day the one white thing ${JSON.stringify(drawn)}`,
+      );
+      const odd: string[] = [];
+      for (const [name, date] of Object.entries(days)) {
+        const css = `[data-date$='${date}']`;
+        /** What the day stands on, the least contrast of its words, and whether a name's ground is told from it. */
+        const { rest, over, down } = await pressed(css, () =>
+          pg.evaluate(`(() => {
+            const paint = new OffscreenCanvas(1, 1).getContext('2d', { willReadFrequently: true });
+            const on = (c, under) => { for (const s of ['rgb(' + under + ')', c]) { paint.fillStyle = s; paint.fillRect(0, 0, 1, 1); } return [...paint.getImageData(0, 0, 1, 1).data].slice(0, 3); };
+            const ground = (e) => e ? on(getComputedStyle(e).backgroundColor, ground(e.parentElement)) : [255, 255, 255];
+            const light = (c) => c.map((v) => v / 255).map((v) => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+            const day = document.querySelector("${css}"), names = day.querySelector('.ui-month-view__name');
+            const words = [...day.querySelectorAll('*')].filter((e) => e.checkVisibility() && [...e.childNodes].some((n) => n.nodeType === 3));
+            const least = Math.min(...words.map((e) => { const [a, b] = [light(on(getComputedStyle(e).color, ground(e))), light(ground(e))].sort((x, y) => x - y); return (b + 0.05) / (a + 0.05); }));
+            return JSON.stringify({ day: ground(day).join(), least: Math.round(least * 100) / 100, name: !names.checkVisibility() || ground(names).join() !== ground(day).join() });
+          })()`),
+        );
+        const [a, b2, c] = [rest, over, down].map((s) => JSON.parse(s as string)) as {
+          day: string;
+          least: number;
+          name: boolean;
+        }[];
+        if (c!.day === a!.day || c!.day === b2!.day || (a!.day === b2!.day) !== (name === 'chosen'))
+          odd.push(`${name} stands on ${a!.day}, ${b2!.day}, ${c!.day}`);
+        for (const [when, s] of Object.entries({ rest: a!, over: b2!, down: c! }))
+          if (s.least < 4.5 || !s.name) odd.push(`${name}, ${when}: ${JSON.stringify(s)}`);
+      }
+      await ok(
+        !odd.length,
+        `${where}: each day shows that it is pressed, and is read then ${odd.join('; ')}`,
+      );
+      /** The lines of a long and a short name, whether the long one is cut, the lines of one long word and whether it
+          stays in its cell; where there are no names, how high the day is. */
+      const names = async (p: object) => {
+        await show('month', p);
+        return (await pg.evaluate(`(() => { const day = document.querySelector("[data-date$='12-02']"), [long, short] = day.querySelectorAll('.ui-month-view__name'), word = document.querySelector("[data-date$='12-03'] .ui-month-view__name");
+          const lines = (e) => Math.round(e.clientHeight / parseFloat(getComputedStyle(e).lineHeight));
+          return long.checkVisibility() ? [lines(long), lines(short), long.scrollHeight > long.clientHeight + 9 || long.scrollWidth > long.clientWidth, lines(word), getComputedStyle(word).whiteSpace === 'nowrap' || word.scrollWidth <= word.clientWidth].join() : 'no names, ' + at(day).height; })()`)) as string;
+      };
+      for (const ground of ['page', 'recessed']) {
+        const [one, two] = [await names({ ground }), await names({ ground, nameLines: 'two' })];
+        await ok(
+          width > 390 ? one === '1,1,true,1,true' && two === '2,1,true,2,true' : one === two,
+          `${where}, ${ground}: a name runs to a second line where asked for (${one}; ${two})`,
+        );
+      }
+    }
+  await pg.evaluate(`delete document.documentElement.dataset.theme`);
+  await pg.setViewportSize({ width: 1440, height: 800 });
 
   /* a name's own ground, in a table in a banner in a table in a quiet box */
   await show('grounds');

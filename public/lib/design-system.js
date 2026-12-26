@@ -5996,7 +5996,7 @@
 			today,
 			`${month}-01`
 		].find((s) => s && shown.includes(s));
-		const button = (kind, more, inside) => `<button type="button" class="ui-button" data-variant="secondary" data-size="s" data-icon="${kind}" data-state="default"${more}>${inside}</button>`;
+		const button = (kind, more, inside) => `<button type="button" class="ui-button" data-variant="${o.ground === "recessed" ? "ghost" : "secondary"}" data-size="s" data-icon="${kind}" data-state="default"${more}>${inside}</button>`;
 		const step = (n, glyph, label) => button("only", ` aria-label="${label}" data-step="${n}"`, icon$32(glyph));
 		return `<div class="ui-month-view__head"><h2 class="ui-month-view__title" aria-live="polite">${monthTitle(month)}</h2><div class="ui-month-view__steps">${button("none", " data-now", "오늘")}${step(-1, "chevron-left", "이전 달")}${step(1, "chevron-right", "다음 달")}</div></div><div class="ui-month-view__weekdays" aria-hidden="true">${WEEKDAYS.map((w) => `<span>${w}</span>`).join("")}</div><div class="ui-month-view__grid" role="group" aria-label="${monthTitle(month)}">${shown.map((s) => viewDay(s, stop, o)).join("")}</div>`;
 	};
@@ -6008,7 +6008,8 @@
 				month: el.dataset.month,
 				value: el.dataset.value,
 				today: now(),
-				days
+				days,
+				ground: el.dataset.ground
 			});
 			const day = focus && $$32(`[data-date="${focus}"]`, el);
 			if (!day) return;
@@ -6234,12 +6235,22 @@
 		"2026-12-29": { due: 1 },
 		"2027-01-07": { names: ["모형 반입"] }
 	};
-	var monthView = (p, month = "2026-12", value = "2026-12-14") => `<div ${attrs$26("month-view", p)} data-ui="month-view" data-month="${month}" data-value="${value}">${viewInner({
-		month,
-		value,
-		today: TODAY,
-		days: work
-	})}</div>`;
+	var monthView = ({ ground, "name-lines": lines, ...p }, month = "2026-12", value = "2026-12-14") => {
+		const asked = {
+			ground: ground === "recessed" ? ground : void 0,
+			"name-lines": lines === "two" ? lines : void 0
+		};
+		return `<div ${attrs$26("month-view", {
+			...p,
+			...asked
+		})} data-ui="month-view" data-month="${month}" data-value="${value}">${viewInner({
+			month,
+			value,
+			today: TODAY,
+			days: work,
+			ground
+		})}</div>`;
+	};
 	var dateField = (p, value = "2026-12-14") => {
 		const d = parseDay(value), err = p.state === "error";
 		const [y, m, dd] = err ? [
@@ -6732,17 +6743,31 @@
 					"지연 개수가 보이는 달력"
 				],
 				use: "한 달의 일정 이름과 마감 개수를 날짜 칸에서 읽을 때. 그날의 내용은 옆이나 아래에 따로 둔다.",
-				rules: ["칸에는 이름을 둘까지 적고, 더 있으면 몇 개 더 있는지 적는다. 나머지는 고른 날의 목록에서 보인다.", "자리가 좁으면(휴대폰) 이름은 점이 되고, 지연과 마감은 표지와 수로 남는다."],
+				rules: [
+					"칸에는 이름을 둘까지 적고, 더 있으면 몇 개 더 있는지 적는다. 나머지는 고른 날의 목록에서 보인다.",
+					"자리가 좁으면(휴대폰) 이름은 점이 되고, 지연과 마감은 표지와 수로 남는다.",
+					"회색 바탕의 화면에서는 같은 바탕(ground=recessed)으로 두어, 고른 날 한 칸만 흰 종이로 보인다."
+				],
 				diff: {
 					"inline-calendar": "날짜를 고르는 것이 아니라 일정을 읽는다. 놓인 자리의 폭을 채운다",
 					"week-strip": "한 달을 다 본다"
 				},
 				needs: ["basics"],
-				props: { form: ["auto", "narrow"] },
+				props: {
+					form: ["auto", "narrow"],
+					ground: ["page", "recessed"],
+					"name-lines": ["one", "two"]
+				},
 				labels: {
 					form: "모양",
 					auto: "자리 폭 따라",
-					narrow: "좁은 자리"
+					narrow: "좁은 자리",
+					ground: "바탕",
+					page: "흰 상자",
+					recessed: "회색 바탕 (고른 날은 흰 종이)",
+					"name-lines": "이름 줄 수",
+					one: "한 줄",
+					two: "두 줄까지"
 				},
 				parts: {
 					머리: "head",
@@ -6759,6 +6784,7 @@
 				slots: { props: ["action"] },
 				tokens: [
 					"color/surface",
+					"color/recessed",
 					"color/hover",
 					"color/press",
 					"color/selected",

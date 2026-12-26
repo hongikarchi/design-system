@@ -7,6 +7,11 @@
   overflow: auto;
   scrollbar-width: thin;
 }
+/* the month without a box, on the grey ground it is made for */
+.ui-month-view[data-ui][data-ground='recessed'] {
+  padding: var(--space-3);
+  background: var(--color-recessed);
+}
 /* the phone sample is a small piece of one: its wheel turns in lower rows */
 .demo-phone .ui-wheel-picker {
   --_row: 1.5rem;

@@ -294,6 +294,16 @@ const MEASURE = `(w) => {
     box.innerHTML = html;
     host.append(box);
   }
+  // the month on the grey, in a frame: its days stand apart there, and its head's buttons are bare
+  const months = [...UI.items.values()].find((it) => it.id === 'month-view');
+  for (const form of ['auto', 'narrow']) {
+    const box = document.createElement('section');
+    box.dataset.id = 'month-view';
+    box.dataset.extra = 'on the grey, ' + form;
+    box.style.cssText = 'display:block;padding:1rem';
+    box.innerHTML = inScreen('<b class="ui-sticky-header__title">제목</b>', GREY).replace('height:16rem', 'height:40rem').replace('</main>', months.render({ ...UI.defaults(months), form, ground: 'recessed' }) + '</main>');
+    host.append(box);
+  }
   // the tasks of a markdown text, as renderers write them: bare, in a label, in the paragraph of a loose list
   const link = '<a href="#">자료 폴더</a>';
   const TASKS = {
