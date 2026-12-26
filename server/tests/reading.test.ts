@@ -2,25 +2,23 @@ import { expect, test } from 'vitest';
 import type { Part } from '../../contracts/operations.ts';
 import { readImports } from '../src/project/imports.ts';
 import { detectLayout } from '../src/project/layout.ts';
-import { readParts } from '../src/project/parts.ts';
 import { changedWith, readValueFiles, readValues } from '../src/project/values.ts';
-import { codeOf, git, makeProject, PLACEHOLDER, WEB, write } from './fixture.ts';
+import { codeOf, git, linked, makeProject, PLACEHOLDER, WEB, write } from './fixture.ts';
 
-const valuesOf = (root: string) => readValues(readValueFiles(detectLayout(root)));
 const byId = (parts: Part[]) => Object.fromEntries(parts.map((part) => [part.id, part]));
 
-test('the web template: its values, by group, with references, themes and places', () => {
-  const root = makeProject(WEB);
-  expect(detectLayout(root)).toMatchObject({ layout: 'web', designSystem: true });
-  const values = valuesOf(root);
+test('the web template: its values, by group, with references, themes and places', async () => {
+  const { root, read } = linked(WEB);
+  expect(await read('get_project')).toMatchObject({ layout: 'web', design_system: true });
+  const values = await read('list_values');
   const value = (name: string) => values.find((v) => v.name === name)!;
   expect(values.map((v) => [v.name, v.group])).toEqual([
     ['--color-accent', 'color'],
     ['--color-focus', 'color'],
     ['--color-veil', 'color'],
-    ['--space-8', 'space'],
     ['--type-body-font-family', 'type'],
     ['--type-body-font-size', 'type'],
+    ['--space-8', 'space'],
     ['--size-control', 'space'],
     ['--motion-fast', 'other'],
   ]);
@@ -34,11 +32,12 @@ test('the web template: its values, by group, with references, themes and places
     refs: ['--color-focus'],
     resolved: 'color-mix(in srgb, #d0664a 20%, transparent)',
   });
-  expect(changedWith(values, ['--color-accent'])).toEqual(['--color-focus', '--color-veil']);
+  const all = readValues(readValueFiles(detectLayout(root)));
+  expect(changedWith(all, ['--color-accent'])).toEqual(['--color-focus', '--color-veil']);
 });
 
 test('the web template: its parts, what they use and who uses them', async () => {
-  const root = makeProject({
+  const { read } = linked({
     ...WEB,
     'design-system.json': JSON.stringify({
       files: { 'src/lib/ui/ui.css': {}, 'src/lib/a.ts': {} },
@@ -46,7 +45,7 @@ test('the web template: its parts, what they use and who uses them', async () =>
     'src/lib/ui/ui.css': '.x { gap: var(--space-8) }',
     'src/lib/helper/own.ts': 'export {}',
   });
-  const parts = byId(await readParts(detectLayout(root)));
+  const parts = byId(await read('list_parts'));
   expect(Object.keys(parts)).toEqual(['button', 'card', 'lib/ui']);
   expect(parts.button).toMatchObject({
     path: 'src/components/button',
@@ -66,13 +65,13 @@ test('a use is found however it is written', async () => {
     'src/e.ts': `import { Button } from '~parts/button/Button';`, // a short name only the bundler knows
     'page.html': `<script type="module" src="/src/components/button/Button.tsx"></script>`,
   };
-  const root = makeProject({
+  const { read } = linked({
     ...WEB,
     'src/components/button/index.ts': `export * from './Button';`,
     ...uses,
     'src/none.ts': `import React from 'react'; import './components/other/Button';`,
   });
-  const { button } = byId(await readParts(detectLayout(root)));
+  const { button } = byId(await read('list_parts'));
   expect(button!.used_by).toEqual([...Object.keys(uses), 'src/components/card/Card.tsx'].sort());
 });
 
@@ -86,8 +85,8 @@ test('built addresses use the longest matching tail, with every match in doubt',
     'src/page/theme.css': '@import "/assets/css/base.css#main";',
     'scripts/build.ts': "copy('font.css'); copy('src/lib/tags/base.css');",
   };
-  const root = makeProject(files);
-  const parts = byId(await readParts(detectLayout(root)));
+  const { root, read } = linked(files);
+  const parts = byId(await read('list_parts'));
   expect(parts['lib/cards']!.used_by).toEqual(['src/page/index.html', 'src/page/theme.css']);
   expect(parts['lib/tags']!.used_by).toEqual(['scripts/build.ts', 'src/page/theme.css']);
   expect(parts['lib/icons']!.used_by).toEqual(['scripts/build.ts']);
@@ -97,7 +96,7 @@ test('built addresses use the longest matching tail, with every match in doubt',
 });
 
 test('a mapped project: its own places, one part per destination folder', async () => {
-  const root = makeProject({
+  const { read } = linked({
     'design-system.map.json': JSON.stringify({
       tokens: { styles: '.' },
       components: { 'ui/button.tsx': 'button/Button.tsx', 'css/button.css': 'button/Button.css' },
@@ -112,14 +111,14 @@ test('a mapped project: its own places, one part per destination folder', async 
     'kit/x.ts': '',
     'kit/x.css': '',
   });
-  const project = detectLayout(root);
+  const project = await read('get_project');
   expect(project.layout).toBe('mapped');
-  expect(project.valueFiles).toEqual(['styles/a-theme.css', 'base.css', 'styles/main.css']);
-  expect(valuesOf(root).map((v) => [v.name, v.group, v.value])).toEqual([
+  expect(project.value_files).toEqual(['styles/a-theme.css', 'base.css', 'styles/main.css']);
+  expect((await read('list_values')).map((v) => [v.name, v.group, v.value])).toEqual([
     ['--color-a', 'color', 'red'],
     ['--layout-type-title', 'type', '40px'],
   ]);
-  const parts = byId(await readParts(project));
+  const parts = byId(await read('list_parts'));
   expect(Object.keys(parts)).toEqual(['button', 'lib/nav', 'lib/x']);
   expect(parts.button).toMatchObject({
     files: ['css/button.css', 'ui/button.tsx'],
@@ -128,39 +127,42 @@ test('a mapped project: its own places, one part per destination folder', async 
   expect(parts['lib/x']!.files).toEqual(['kit/x.css', 'kit/x.ts']);
 });
 
-test('placeholders are no design system, and neither is a project without a layout', () => {
-  const web = makeProject({ 'src/tokens/tokens.css': PLACEHOLDER });
-  expect(detectLayout(web)).toMatchObject({ layout: 'web', designSystem: false });
-  const none = makeProject({ 'index.html': '' });
-  expect(detectLayout(none)).toMatchObject({ layout: 'none', designSystem: false });
+test('placeholders are no design system, and neither is a project without a layout', async () => {
+  const web = linked({ 'src/tokens/tokens.css': PLACEHOLDER });
+  expect(await web.read('get_project')).toMatchObject({ layout: 'web', design_system: false });
+  const none = linked({ 'index.html': '' });
+  expect(await none.read('get_project')).toMatchObject({ layout: 'none', design_system: false });
 });
 
 test('a file that cannot be read is named with its line', async () => {
-  const root = makeProject({ ...WEB, 'design-system.map.json': '{\n  "tokens": {\n    oops\n}' });
-  expect(() => detectLayout(root)).toThrow(/^design-system\.map\.json:3 /);
+  const { root, read } = linked({
+    ...WEB,
+    'design-system.map.json': '{\n  "tokens": {\n    oops\n}',
+  });
+  await expect(read('get_project')).rejects.toThrow(/^design-system\.map\.json:3 /);
   for (const map of ['{"tokens": {"../x": "."}}', '{"tokens": {"C:/x": "."}}', '{"others": {}}']) {
     write(root, { 'design-system.map.json': map });
-    expect(await codeOf(() => detectLayout(root))).toBe('unreadable_file');
+    expect(await codeOf(() => read('get_project'))).toBe('unreadable_file');
   }
 });
 
-test('themes keep their selector where a short name would not tell them apart', () => {
-  const root = makeProject({
+test('themes keep their selector where a short name would not tell them apart', async () => {
+  const { read } = linked({
     'src/tokens/tokens.css': `:root { --a: 1; }
       [data-draw='dark'] { --a: 2; } [data-theme='dark'] { --a: 3; } [data-theme='sea'] { --a: 4; } .page { --b: 5; }`,
   });
-  const [a, b] = valuesOf(root);
+  const [a, b] = await read('list_values');
   expect(Object.keys(a!.themes)).toEqual(["[data-draw='dark']", "[data-theme='dark']", 'sea']);
   expect(b).toMatchObject({ name: '--b', value: null, themes: { '.page': { value: '5' } } });
 });
 
 test('a file git ignores uses nothing, and one not yet added does', async () => {
-  const root = makeProject({ ...WEB, '.gitignore': 'out/\n' });
+  const { root, read } = linked({ ...WEB, '.gitignore': 'out/\n' });
   write(root, {
     'out/a.ts': `import '../src/components/card/Card';`,
     'src/new.ts': `import './components/card/Card';`,
   });
   git(root, 'status');
-  const { card } = byId(await readParts(detectLayout(root)));
+  const { card } = byId(await read('list_parts'));
   expect(card!.used_by).toEqual(['src/new.ts', 'src/pages/Home.tsx']);
 });

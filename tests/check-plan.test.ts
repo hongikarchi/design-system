@@ -72,6 +72,7 @@ test('a component asks for the checks whose pages hold it', () => {
 test('the server asks for the checks that start it', () => {
   expect(runs('server/src/watch.ts')).toEqual([check, ...SERVER]);
   expect(runs('server/tests/css.test.ts')).toEqual([check]);
+  expect(runs('scripts/check/server-odd.ts')).toEqual([check, SERVER[2]]); // what that check is made of
 });
 
 test.each([
