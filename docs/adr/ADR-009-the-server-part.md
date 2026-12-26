@@ -1,6 +1,6 @@
 # ADR-009 The server is a part of its own, `server/`
 
-Status: accepted, 2026-12-14. It applies the code-manager skill's rules (`references/structure.md`, "Several parts"; `references/languages.md`) to the process ADR-003 and ADR-004 decided on.
+Status: accepted, 2026-12-14. The server moves to Rust: what that changes here, from the swap on, is ADR-011. It applies the code-manager skill's rules (`references/structure.md`, "Several parts"; `references/languages.md`) to the process ADR-003 and ADR-004 decided on.
 
 ## Context
 

@@ -1,6 +1,6 @@
 # ADR-010 How the program is packed
 
-Status: accepted, 2026-12-14. It carries out ADR-003 (a desktop program, built as AccountSwitch is) and ADR-006 (files on GitHub Releases, no paid signing). The name, the first release and the updates on macOS are the user's decisions of the same day (issue #68).
+Status: accepted, 2026-12-14. From the swap on (ADR-011) the server's executable holds no Node. It carries out ADR-003 (a desktop program, built as AccountSwitch is) and ADR-006 (files on GitHub Releases, no paid signing). The name, the first release and the updates on macOS are the user's decisions of the same day (issue #68).
 
 ## Context
 

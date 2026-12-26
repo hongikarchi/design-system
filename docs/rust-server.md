@@ -8,7 +8,7 @@ The Rust server gives the same answers, writes the same files byte for byte and 
 
 | May differ | Why |
 |---|---|
-| times, and the ids of previews and writes | they are new at every call |
+| the ids of previews and writes, and the times, which have to be the right ones: a preview is held for ten minutes, an entry of the activity has the time it came to its state | they are new at every call |
 | the `x-design-system-checkout` header | it says where the server lies |
 | headers of the connection (`date`, `connection`, `keep-alive`, `content-length` or `transfer-encoding`) | they say nothing of the answer |
 | the order of two entries of `list_activity` written in the same millisecond | it is chance in Node too |
@@ -44,7 +44,7 @@ They are not copied here: a copy would be wrong after the next change on `main`.
 | `GET /api/v1/ai_access` | `{on, port}`, with the checkout header |
 | `GET /api/v1/events` | an event stream: `retry: 1000`, then one `data:` line for each event, and `:` every 25 seconds |
 | `GET /api/v1/pages/<project>/<write>/<before or now>/<file>` | the project's file, with its type; an error is 404 when its code has no status |
-| `/mcp` | "The MCP protocol" |
+| `/mcp` | "The MCP protocol"; a body of at most 4 MiB (413), at most 100 messages in one |
 | any other | the page (`server/src/page.ts`), or 404 when the server has none |
 
 - Every JSON answer has `content-type: application/json; charset=utf-8`, `cache-control: no-store` and `x-content-type-options: nosniff`, its keys in the order the Node server gives them.
@@ -78,14 +78,14 @@ Both ways ask a server at its address, so they do not care what it is written in
 
 | Way | Command | What it holds |
 |---|---|---|
-| Every operation, both ways in | `node scripts/check/server-answers.ts --server <Rust> --against server/src/main.ts` | every answer, every refusal, every file written, the answers of the address and of both forms of the MCP protocol, a second start at a taken port; and each server's answers against the types of `contracts/operations.ts`, by the compiler. `--project` adds a real project |
+| Every operation, both ways in | `node scripts/check/server-answers.ts --server <Rust> --against server/src/main.ts` | every answer, every refusal, every file written, the answers of the address and of both forms of the MCP protocol with their status and headers, the events of a write and of a change made outside, the files of a page comparison, a second start at a taken port; and each server's answers against the types of `contracts/operations.ts`, by the compiler. `--project` adds a real project |
 | The same while a part is missing | `node scripts/check/server-answers.ts --beside <Rust>` | the Node server is asked everything; the other one, on the same folders, whatever writes nothing there |
 | The server's own tests, asked of the other one | in `server/`: `DESIGN_SYSTEM_SERVER=<Rust> npm test` | what the right answer is, for every test that goes through the operations |
 | The same tests, the other one beside | in `server/`: `DESIGN_SYSTEM_BESIDE=<Rust> npm test` | on every folder a test makes, that the other server says the same |
 
 - **`not_there`.** A server that is not finished answers what it does not have yet with status 501 and `{"code":"not_there",…}`, a tool with that text as its error. It may say so of an operation, or of one kind of input. The comparison counts it and prints the count for each operation; it is no fault. Before the swap the count is 0 and the code goes.
 - **A preset and a page.** A server that lies alone is given both by `DESIGN_SYSTEM_PRESET` and `DESIGN_SYSTEM_PAGE`; a packed one finds them beside itself (on macOS in the app's layout).
-- **What no address reaches** is tested in Rust: git missing, a file that goes between reading and writing, a write that fails half way and cannot be put back, a path that would leave the project, the ten minutes a preview is held. The tables of forms (how a colour, a length, a selector or a script is read) are tested there too, taken over from the tests in `server/tests/` that call the code itself.
+- **What no address reaches** is tested in Rust: git missing, a file that goes between reading and writing or is saved while a preview is worked out, a write that fails half way and cannot be put back, a path that would leave the project, a preview whose ten minutes are over, an answer of 500. `older_version`, `page_excluded` and `preset_unreadable` are asked for only by the tests in `server/tests/`. The tables of forms (how a colour, a length, a selector or a script is read) are tested there too, taken over from the tests in `server/tests/` that call the code itself.
 - **On macOS** the coordinator runs the same at each part's end.
 
 ## The parts
@@ -192,4 +192,4 @@ One pull request, when `--against` finds nothing on both systems, `not_there` is
 
 | Question | Until it is decided |
 |---|---|
-| Scripts with Flow's types: Babel reads them, oxc does not. None was found in the projects tried | the part `code` answers them as `skipped`, and the comparison does not ask for one |
+| Scripts with Flow's types: Babel reads them, oxc does not. None of the 2,314 files of the projects tried has them. Proposed: Node stops reading them too, in a change of its own on `main`, and names such a file as not read | the comparison asks for one (`src/flow.js` in `server-odd.ts`), so it stays a difference |
