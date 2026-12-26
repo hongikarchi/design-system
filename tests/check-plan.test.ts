@@ -1,7 +1,5 @@
 /// <reference types="node" />
 import { execFileSync } from 'node:child_process';
-import fs from 'node:fs';
-import path from 'node:path';
 import { expect, test } from 'vitest';
 import { choose, COVERS, plan } from '../scripts/check/plan';
 
@@ -124,31 +122,27 @@ test('every check has a row that asks for it, and every row a file', () => {
   expect(COVERS.filter(([row]) => !tracked.some((file) => row.test(file)))).toEqual([]);
 });
 
-/** The files a text imports from `folder`. */
-const imports = (text: string, folder: string) =>
-  [...text.matchAll(/(?:from|import) '(\.[^']+)'/g)].flatMap(([, to]) => {
-    const file = path.posix.join(folder, to!);
-    return tracked.filter((one) =>
-      [file, `${file}.ts`, `${file}.tsx`, `${file}/index.ts`].includes(one),
-    );
-  });
-/** These files and all they import, however deep. */
-function reach(files: string[]): string[] {
-  const seen = new Set(files); // the loop goes on over what it adds
-  for (const file of seen)
-    for (const one of imports(fs.readFileSync(file, 'utf8'), path.posix.dirname(file)))
-      seen.add(one);
-  return [...seen];
-}
+test('what a part on a page is made of asks for the check of that page', () => {
+  // the five dialogs load it, and each page has one of them
+  expect(runs('src/lib/ui/dialog-tab.ts')).toEqual([
+    check,
+    ...SCREENS,
+    OVERLAYS,
+    BANNERS,
+    DENSE,
+    LISTS,
+  ]);
+  // no page names it: ColorPicker shows it
+  expect(runs('src/components/value-swatch/ValueSwatch.tsx')).toEqual([
+    check,
+    ...SCREENS,
+    BANNERS,
+    LISTS,
+  ]);
+  expect(runs('src/lib/ui/topics/onboarding.css')).toContain(OVERLAYS); // a stylesheet its page names
+});
 
-test.each([
-  [SCREENS, reach(['src/pages/Catalog.tsx'])],
-  [[OVERLAYS], imports(fs.readFileSync('scripts/check/overlays.ts', 'utf8'), '')],
-  [[BANNERS], imports(fs.readFileSync('scripts/check/banner-list.ts', 'utf8'), '')],
-  [[DENSE], imports(fs.readFileSync('scripts/check/dense-tables.ts', 'utf8'), '')],
-  [[LISTS], imports(fs.readFileSync('scripts/check/open-lists.ts', 'utf8'), '')],
-])('%s: the parts it shows, and what they are made of, ask for it', (names, shown) => {
-  const parts = reach(shown.filter((file) => file.startsWith('src/components/')));
-  expect(parts.length).toBeGreaterThan(5);
-  for (const name of names) expect(parts.filter((file) => !runs(file).includes(name))).toEqual([]);
+test.each([...SCREENS, OVERLAYS, BANNERS, DENSE, LISTS])('%s: its page is read', (name) => {
+  const parts = tracked.filter((file) => file.startsWith('src/components/'));
+  expect(parts.filter((file) => runs(file).includes(name)).length).toBeGreaterThan(5);
 });

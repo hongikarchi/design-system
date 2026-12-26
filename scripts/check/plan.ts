@@ -1,5 +1,9 @@
 // The checks of the design system: which ones run-all.ts runs (`plan`), and which of them a changed file asks for
 // (`COVERS`, for `npm run check:all -- --changed`).
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
 const CHECK = 'scripts/check';
 const TPL = CHECK;
 const NODE = [process.execPath];
@@ -154,8 +158,7 @@ const TEMPLATE = [
     repository's root. `none`: only `npm run check`, the release or a person reads it, whatever else matches. A path in
     no row, or in one that says `all`, asks for the full set: what every part stands on (the values, ui.css, ui.ts, the
     catalogue, the screens in src/pages, the runner, the packages) is left out of the table on purpose, and what nobody
-    thought of is too. The lists of parts follow what the program's screens and the checks import;
-    tests/check-plan.test.ts fails when they no longer do. */
+    thought of is too. Which components a check's page shows is not written here: `PAGES` reads it from the page. */
 export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
   [
     /\.md$|\.test\.tsx?$|^(\.github|desktop|docs|examples|tests|server\/tests|public\/figma)\//,
@@ -192,53 +195,24 @@ export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
     ['single-column frame fits the window 1440, 390'],
   ],
   [
-    /^src\/lib\/ui\/(topics\/((content|navigation)\.(css|ts)|(basics|button-states|feedback|form|login|onboarding|search)\.css)|(beside-opener|mention|press-focus|react)\.ts)$/,
+    /^src\/lib\/ui\/topics\/(content|navigation)\.ts$/, // here and below: the plain parts that the check's page draws
     ['overlays: focus, top layer'],
   ],
   [
-    /^src\/lib\/ui\/(topics\/((basics|content|date|feedback|form|layout|list-views|navigation|search|share)\.(css|ts)|(checkout|indicators|web-nav)\.css)|(beside-opener|days|press-focus|react|select|sticky-head|tabs-row|uncut-list)\.ts)$/,
+    /^src\/lib\/ui\/(topics\/(basics|content|date|feedback|form|layout|list-views|navigation|search|share)|select)\.ts$/,
     ['split view banners, grouped list by keys'],
   ],
   [
-    /^src\/lib\/ui\/(topics\/((basics|date|list-views|navigation)\.(css|ts)|(feedback|layout|login|menu-icons|web-nav)\.css)|(above-keyboard|beside-opener|days|dialog-tab|pinned-names|press-focus|react|refused-field|second-press|sticky-head|tabs-row)\.ts)$/,
+    /^src\/lib\/ui\/topics\/(basics|date|list-views|navigation)\.ts$/,
     ['tables and grouped lists on a dense screen'],
   ],
   [
-    /^src\/lib\/ui\/(topics\/((date|feedback|form|menu-icons)\.(css|ts)|(basics|indicators|search|web-nav)\.css)|(above-keyboard|beside-opener|days|dialog-tab|press-focus|react|refused-field|second-press|select|uncut-list)\.ts)$/,
+    /^src\/lib\/ui\/(topics\/(date|feedback|form|menu-icons)|select)\.ts$/,
     ['open lists over a phone keyboard'],
   ],
 
-  // the React components: a browser check sees only those the program's screens or the check itself use
-  [/^src\/components\//, []],
-  [
-    /^src\/components\/(accordion|alert-dialog|badge|banner|box|button|button-loading|checkbox|chip|color-picker|diff-view|divider|error-state|filter-chips|first-use-empty|list|modal|no-filter-results|progress-bar|radio|segmented-control|select|skeleton|switch|table|tag|text-field|top-tabs|value-swatch)\//,
-    ['catalogue presses 1920', 'open project presses'],
-  ],
-  [
-    /^src\/components\/(alert-dialog|app-frame|biometric-prompt|bottom-sheet|button|comment-box|detail-panel|modal|photo-viewer|popover|tooltip)\//,
-    ['overlays: focus, top layer'],
-  ],
-  [
-    /^src\/lib\/ui\/(above-keyboard|dialog-tab|refused-field|second-press)\.ts$/, // the dialogs only
-    [
-      'overlays: focus, top layer',
-      'split view banners, grouped list by keys',
-      'catalogue presses 1920',
-      'open project presses',
-    ],
-  ],
-  [
-    /^src\/components\/(app-frame|banner|bottom-sheet|button|chip|color-picker|copy-link|date-field|date-range-picker|dropdown-menu|filter-chips|grouped-list|inline-calendar|modal|popover|search-bar|search-row|select|sort-control|split-view|timeline|value-swatch)\//,
-    ['split view banners, grouped list by keys'],
-  ],
-  [
-    /^src\/components\/(app-frame|avatar|badge|box|button|dropdown-menu|grid-view|grouped-list|icon|kebab|modal|month-view|popover|split-view|sticky-header|table)\//,
-    ['tables and grouped lists on a dense screen'],
-  ],
-  [
-    /^src\/components\/(bottom-sheet|color-picker|date-range-picker|dropdown-menu|inline-calendar|kebab|popover|select|sort-control|value-swatch)\//,
-    ['open lists over a phone keyboard'],
-  ],
+  // the React components, and what the dialogs share: the pages that show them ask for them (PAGES)
+  [/^src\/(components\/|lib\/ui\/(above-keyboard|dialog-tab|refused-field|second-press)\.ts$)/, []],
   [
     /^src\/(lib\/ui\/(dropped-files|topics\/form)\.ts$|components\/file-upload\/)/,
     ['file upload in a form'],
@@ -295,6 +269,50 @@ export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
   ],
 ];
 
+/** The checks whose page is made of components: each asks for the components and stylesheets its page names, and for
+    all that these import. */
+const PAGES: Record<string, string> = {
+  'catalogue presses 1920': 'src/pages/Catalog.tsx',
+  'open project presses': 'src/pages/Catalog.tsx',
+  'overlays: focus, top layer': `${CHECK}/overlays.ts`,
+  'split view banners, grouped list by keys': `${CHECK}/banner-list.ts`,
+  'tables and grouped lists on a dense screen': `${CHECK}/dense-tables.ts`,
+  'open lists over a phone keyboard': `${CHECK}/open-lists.ts`,
+};
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+/** The files that a file of the repository imports. A check writes its page's imports from the root. */
+function imports(file: string): string[] {
+  const text = fs.readFileSync(path.join(ROOT, file), 'utf8');
+  const folder = file.startsWith(CHECK) ? '' : path.posix.dirname(file);
+  return [...text.matchAll(/(?:from|import) '(\.[^']+)'/g)].flatMap(([, to]) => {
+    const one = path.posix.join(folder, to!);
+    return [one, `${one}.ts`, `${one}.tsx`, `${one}/index.ts`].filter((name) =>
+      fs.statSync(path.join(ROOT, name), { throwIfNoEntry: false })?.isFile(),
+    );
+  });
+}
+/** These files and all they import, however deep. */
+function reach(files: string[]): Set<string> {
+  const seen = new Set(files); // the loop goes on over what it adds
+  for (const file of seen) for (const one of imports(file)) seen.add(one);
+  return seen;
+}
+const shown = new Map<string, Set<string>>();
+/** The components a page shows, the stylesheets a check names beside them, and all they are made of. The plain parts a
+    check's page draws are not in it: it imports every topic for them. */
+function shows(page: string): Set<string> {
+  let files = shown.get(page);
+  if (!files) {
+    files = reach(
+      page.startsWith(CHECK)
+        ? imports(page).filter((file) => !file.endsWith('.ts'))
+        : [...reach([page])].filter((file) => file.startsWith('src/components/')),
+    );
+    shown.set(page, files);
+  }
+  return files;
+}
+
 /** The names of the checks in `all`, the full plan, that a changed file asks for. */
 function asks(file: string, all: Check[]): string[] {
   const every = all.map(([name]) => name);
@@ -311,7 +329,8 @@ function asks(file: string, all: Check[]): string[] {
   );
   if (rows.includes('none')) return always;
   if (!rows.length || rows.includes('all')) return every;
-  const names = [...always, ...rows.flat()];
+  const pages = Object.keys(PAGES).filter((name) => shows(PAGES[name]!).has(file));
+  const names = [...always, ...rows.flat(), ...pages];
   return every.filter((name) => names.includes(name));
 }
 
