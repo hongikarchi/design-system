@@ -43,7 +43,10 @@ export function filesOnRows(
   }
   // a text or a link is not for a row; what stands in one may take the files itself (a file upload in its card)
   const ours = !e.defaultPrevented && e.dataTransfer!.types.includes('Files');
-  const row = ours ? (e.target as Element).closest<HTMLElement>('[data-drop]') : null;
+  const at = e.target as Element | Text; // some browsers name the words the pointer is on
+  const row = ours
+    ? (('closest' in at ? at : at.parentElement)?.closest<HTMLElement>('[data-drop]') ?? null)
+    : null;
   mark(e.type === 'drop' ? null : row);
   if (!ours || !list.querySelector('[data-drop]')) return null;
   e.preventDefault();

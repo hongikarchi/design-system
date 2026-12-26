@@ -40,10 +40,12 @@ export interface GroupedListRow {
       as what opens a menu); name the row in its `aria-label`. In a `button` list it stands beside the row and not inside
       it, a press area and a stop for Tab of its own. One that is an icon alone may be on some rows only, one to a row:
       the others keep its room, so the values line up. A button of words is as wide as its words: with values, end every
-      row with the same one. */
+      row with the same one. Where it comes and goes, as on the current row only, give the other rows `null` or `false`
+      and not nothing: a pressed row then keeps the focus also when the first button of the list comes. */
   action?: ReactNode;
-  /** Files can be dropped on the row: it says so while they are over it, and a drop calls the list's `onFiles`. Offer
-      the same by a press as well (in `action`): not every hand can drag, and a phone has nothing to drag from. */
+  /** Files can be dropped on the row: it says so while they are over it, and a drop calls the list's `onFiles`, without
+      which it takes none. Offer the same by a press as well (in `action`): not every hand can drag, and a phone has
+      nothing to drag from. */
   drop?: boolean;
   /** A mark that is not pressed, last in the row (a `Badge` dot for something new, an icon). Give it words for a screen
       reader: hidden ones (`ui-vh`) beside it, inside the same node. It may be on some rows only: the others keep its
@@ -107,7 +109,8 @@ export interface GroupedListProps extends Omit<HTMLAttributes<HTMLDivElement>, '
       meta is not cut at once and never narrows the title (the title itself stays one line, see `titleLines`). */
   lines?: 'one' | 'two';
   /** `two`: a title that is too long goes on in a second line and is cut only there, and on a phone every row is 3.5rem
-      high, so a row with one line and a row with two stand alike. */
+      high, so a row with one line and a row with two stand alike. In a narrow row it keeps 6rem, and a meta beside it is
+      cut for that: a long meta reads better under it (`lines="two"`). */
   titleLines?: 'one' | 'two';
   /** Whether the groups have notes, written as data-has-note, for pictures (no rule reads it). It is worked out from
       the groups' `note`; a value given here only changes the attribute. */
@@ -199,6 +202,10 @@ export function GroupedList({
     onSelectedChange?.(id);
   };
   const some = (has: (r: GroupedListRow) => unknown) => groups.some((g) => g.rows.some(has));
+  // a row that is pressed is wrapped as soon as one of them has a button beside it, or may get one: it is the same element
+  // with and without, so the focus stays
+  const beside = row !== 'plain' && some((r) => r.action !== undefined);
+  const takesFiles = (r: GroupedListRow) => r.drop && onFiles;
   const Heading = `h${headingLevel}` as const;
   const isEmpty = (g: GroupedListGroup) => g.rows.length === 0 && hasIt(g.empty);
   return (
@@ -237,10 +244,7 @@ export function GroupedList({
         some((r) => r.newWindow),
       )}
       {...only('data-has-plain', row !== 'plain' && some((r) => r.plain))}
-      {...only(
-        'data-has-drop',
-        some((r) => r.drop),
-      )}
+      {...only('data-has-drop', some(takesFiles))}
       {...(titleLines === 'two' && { 'data-title-lines': 'two' })}
       tabIndex={scroll === 'own' ? 0 : undefined}
       role="region"
@@ -300,7 +304,7 @@ export function GroupedList({
                 const still = row === 'plain' || r.plain;
                 const away = href !== undefined && newWindow;
                 const link = away ? { href, target: '_blank', rel: 'noopener' } : { href };
-                const action = r.action != null && (
+                const action = hasIt(r.action) && (
                   <span className="ui-grouped-list__action">{r.action}</span>
                 );
                 const at = id === current ? { 'aria-current': true } : {};
@@ -348,10 +352,10 @@ export function GroupedList({
                   </>
                 );
                 const titleEl = <span className="ui-grouped-list__title">{words}</span>;
-                // wrapped as long as the row can open, so it is the same element open and closed: the focus stays
-                const wrapped = check || card !== undefined || (row !== 'plain' && action);
+                // as long as the row can open, too: it is the same element open and closed
+                const wrapped = check || card !== undefined || beside;
                 // files go to the row and to all that stands with it
-                const takes = drop && {
+                const takes = takesFiles(r) && {
                   'data-drop': 'true',
                   onDrop: (e: DragEvent<HTMLElement>) => {
                     const list = e.currentTarget.closest('.ui-grouped-list')!;

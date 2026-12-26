@@ -1310,9 +1310,17 @@ button.ui-grouped-list__head:active {
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-/* a title of two lines goes on there before the meta is cut, which has half the row at most */
+/* a title of two lines goes on there before the meta is cut, which has half the row at most; a narrow row leaves the
+   title some letters a line, and then the meta gives way */
+.ui-grouped-list[data-title-lines='two']
+  .ui-grouped-list__row
+  > .ui-grouped-list__title:has(+ .ui-grouped-list__meta) {
+  flex-shrink: 99999;
+  min-width: clamp(0rem, 40rem - 100%, 6rem);
+}
 .ui-grouped-list[data-title-lines='two'] .ui-grouped-list__row > .ui-grouped-list__meta {
-  flex: none;
+  flex: 0 1 auto;
+  min-width: 0;
   max-width: 50%;
   overflow: hidden;
   white-space: nowrap;

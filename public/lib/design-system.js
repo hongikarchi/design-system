@@ -3337,7 +3337,8 @@
 			return null;
 		}
 		const ours = !e.defaultPrevented && e.dataTransfer.types.includes("Files");
-		const row = ours ? e.target.closest("[data-drop]") : null;
+		const at = e.target;
+		const row = ours ? ("closest" in at ? at : at.parentElement)?.closest("[data-drop]") ?? null : null;
 		mark(e.type === "drop" ? null : row);
 		if (!ours || !list.querySelector("[data-drop]")) return null;
 		e.preventDefault();

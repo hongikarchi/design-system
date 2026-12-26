@@ -119,13 +119,21 @@ const kinds = <GroupedList fold="false" scroll="page" onSelectedChange={(id) => 
   groups={[{ id: 'g', title: '오늘', rows: [
     { id: 'A', title: 'A', drop: true, action: <button id="more" onClick={() => asked.push('more')}>더</button> },
     { id: 'B', title: 'B', href: '#b', newWindow: true }, { id: 'C', title: 'C', plain: true }, { id: 'D', title: 'D', drop: true }] }]} />;
-/* a file, or a text, dragged on what is named: whether the page takes the event, the rows that say so, what was dropped */
-window.drag = (type, css, to, text) => {
+/* a button on the current row only, none at first */
+function Gains() {
+  const [current, setCurrent] = useState('');
+  return <GroupedList fold="false" scroll="page" selected={current} onSelectedChange={setCurrent} groups={[{ id: 'g', title: '오늘',
+    rows: ['A', 'B'].map((id) => ({ id, title: id, action: id === current && <button>더</button> })) }]} />;
+}
+/* a file, or a text, dragged on what is named, or on its words: whether the page takes the event, the rows that say so,
+   what was dropped */
+window.drag = (type, css, to, text, words) => {
   const dataTransfer = new DataTransfer();
   if (text) dataTransfer.setData('text/plain', text);
   else dataTransfer.items.add(new File(['x'], 'a.pdf'));
   const e = new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer, relatedTarget: to ? document.querySelector(to) : null });
-  document.querySelector(css).dispatchEvent(e);
+  const on = document.querySelector(css);
+  (words ? on.firstChild : on).dispatchEvent(e);
   return [e.defaultPrevented ? 'taken' : 'left', ...[...document.querySelectorAll('[data-drop=over]')].map((r) => 'over ' + r.textContent[0]), ...asked.splice(0)].join(', ');
 };
 const inside = <><p id="text">글</p><input aria-label="이름" /><button id="in">안</button></>;
@@ -141,7 +149,7 @@ const pressed = (html) => ({ popover: <>{html ? <PlainPop /> : <Pop />}<button i
   'popover, in a modal': <Modal open><Pop /></Modal>, 'color-picker, in a modal': <Modal open>{pick}</Modal> });
 const scenes = {
   one: view(<Note />), 'one pane': view(<Note />, 'one'), two: view(<><Note /><Note type="warn" /></>), words: view('알림'),
-  checks: <Checks />, kinds, own: list('own'), page: list('page'), more: list('own', 3),
+  checks: <Checks />, kinds, gains: <Gains />, own: list('own'), page: list('page'), more: list('own', 3),
   timeline: <Timeline row="button" defaultSelected="1" items={['올림', '회의', '착수'].map((content) => ({ time: '12.10', content }))} />,
 };
 const openers = { popover: <Pop />, 'search-row': <SearchRow placeholder="도면 찾기" />, 'color-picker': pick, 'sort-control': <SortControl options={['이름', '날짜']} />,
@@ -495,7 +503,7 @@ for (const html of [false, true]) {
     ['over its button too', ['dragover', '#more'], 'taken, over A'],
     [
       'on to another row, that one',
-      ['dragover', 'button.ui-grouped-list__row[data-drop]'],
+      ['dragover', '.ui-grouped-list__item:last-child .ui-grouped-list__row'],
       'taken, over D',
     ],
     ['over one that takes none, refused', ['dragover', plainRow], 'taken'],
@@ -504,13 +512,33 @@ for (const html of [false, true]) {
     ['dropped on its button, told with the row', ['drop', '#more'], 'taken, A a.pdf'],
     [
       'dropped on a row without one',
-      ['drop', 'button.ui-grouped-list__row[data-drop]'],
+      ['drop', '.ui-grouped-list__item:last-child .ui-grouped-list__row'],
       'taken, D a.pdf',
     ],
     ['a text is not for a row', ['dragover', title, '', 'x'], 'left'],
+    [
+      'over its words, as some browsers name them',
+      ['dragover', title, '', '', true],
+      'taken, over A',
+    ],
   ] as const) {
     const got = await pg.evaluate<string>(`drag(...${JSON.stringify(args)})`);
     await ok(got === says, `grouped-list, ${how}, files: ${what} (${got})`);
+  }
+
+  /* a row that gets a button at its press, and loses it to the next one */
+  if (!html) {
+    await show('gains');
+    for (const [k, id] of ['A', 'B'].entries()) {
+      await pg.locator('.ui-grouped-list__row').nth(k).press('Enter');
+      const has = await pg.evaluate<string>(
+        "[document.activeElement, document.activeElement.nextElementSibling, ...document.querySelectorAll('.ui-grouped-list__action')].map((e) => e?.textContent).join()",
+      );
+      await ok(
+        has === `${id},더,더`,
+        `grouped-list: the focus stays on a row that gets a button (${has})`,
+      );
+    }
   }
 }
 
