@@ -264,6 +264,15 @@ Measured there on the same day, both servers with the same page and preset: an A
 
 Writing the whole preset is the one thing that takes longer.
 
+What stays after an update, counted on Windows in the same steps (the whole preset, then an update from a version some days older): 25 MB in use, 38 MB taken from the system. What is freed goes back to the system in part only.
+
+| What is held | MB | Why |
+|---|---|---|
+| the diffs of every preview and write | 16 | `list_activity` and `get_preview` show them until the program ends (`docs/SPEC.md`, "API and MCP tools"). Each line is a text of its own; the texts alone are 7 MB, so packed by file they would take less than half |
+| an update's files as they were | 4 | `undo_write` puts them back. What the update wrote was held too, another 4 MB: its hash is enough, and is what is held now |
+| what was worked out of each file | 1 to 2 | asked again at every reading; one of a file that changed is replaced |
+| a preview that is not written | 7 for a whole preset | for its ten minutes. It went only when somebody asked for the next thing; now it goes within a minute |
+
 ### Working on it
 
 - `export PATH=~/.cargo/bin:$PATH` in Git Bash, when it does not know Cargo. What is built goes into `.build/cargo`, one folder for everything: 1.8 GB after a check and a test, some 3 GB with a release build.

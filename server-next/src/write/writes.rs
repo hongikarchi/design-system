@@ -205,7 +205,7 @@ struct Whole {
     notes: Vec<Note>,
 }
 
-/// A write that can be undone, with its files as they were and as it wrote them.
+/// A write that can be undone, with its files as they were. Of what it wrote the hash is enough.
 struct Undoable {
     project: String,
     /// Whether its pages can be compared.
@@ -216,7 +216,7 @@ struct Undoable {
 struct Undone {
     path: String,
     before: Option<Vec<u8>>,
-    after: Option<Vec<u8>>,
+    after: Option<Hash>,
 }
 
 #[derive(Default)]
@@ -379,6 +379,11 @@ impl Writes {
         alone(&self.known).undoable.len()
     }
 
+    /// Lets go of what the previews over their time hold.
+    pub fn drop_expired(&self) {
+        alone(&self.known).drop_expired((self.now)());
+    }
+
     /// The previews and writes, newest first.
     pub fn activity(&self, project: Option<&str>) -> Vec<Entry> {
         let mut known = alone(&self.known);
@@ -455,12 +460,11 @@ impl Writes {
     /// since (docs/SPEC.md, "Writing").
     pub fn undo_plan(&self, project: &str, root: &str, id: &str) -> Result<Plan, Refusal> {
         let held = alone(&self.known).undoable_of(project, id)?;
-        let changed = each(&held.files, |file| {
-            Ok((read_bytes(root, &file.path)? != file.after).then(|| file.path.clone()))
-        });
-        let changed: io::Result<Vec<_>> =
-            changed.into_iter().filter_map(Result::transpose).collect();
-        let changed = changed?;
+        let there = each(&held.files, |file| read_bytes(root, &file.path));
+        let there = there.into_iter().collect::<io::Result<Vec<_>>>()?;
+        let files = held.files.iter().zip(&there);
+        let changed = files.filter(|(file, there)| there.as_deref().map(hash) != file.after);
+        let changed: Vec<String> = changed.map(|(file, _)| file.path.clone()).collect();
         if !changed.is_empty() {
             let message = format!(
                 "Not undone: changed since the write: {}.",
@@ -468,13 +472,13 @@ impl Writes {
             );
             return Err(refuse_all("preview_stale", message, changed));
         }
-        let change = |file: &Undone| Change {
+        let change = |(file, there): (&Undone, Option<Vec<u8>>)| Change {
             path: file.path.clone(),
             after: file.before.clone(),
-            read: Some(held_in(&file.after).into()),
+            read: Some(there.unwrap_or_default()),
         };
         Ok(Plan {
-            changes: held.files.iter().map(change).collect(),
+            changes: held.files.iter().zip(there).map(change).collect(),
             places: held.files.iter().map(|file| file.path.clone()).collect(),
             ..Plan::default()
         })
@@ -706,7 +710,7 @@ impl Writes {
                     .map(|(file, before)| Undone {
                         path: file.path.clone(),
                         before,
-                        after: file.after.clone(),
+                        after: file.after.as_deref().map(hash),
                     })
                     .collect(),
             };

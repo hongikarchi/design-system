@@ -186,6 +186,8 @@ fn a_preview_is_held_for_ten_minutes_and_its_diff_stays_in_the_activity() {
     trial.clock.store(START + HELD_FOR - 1, Ordering::Relaxed);
     assert_eq!(trial.state(&id), State::Previewed);
     trial.clock.store(START + HELD_FOR + 5, Ordering::Relaxed);
+    trial.program.writes.drop_expired();
+    assert!(alone(&trial.program.writes.known).held.is_empty());
     let late = trial.commit(&[(A, Some("a"))], &id);
     assert_eq!(code(late), "preview_unknown");
     let entries = trial.program.writes.activity(None);
