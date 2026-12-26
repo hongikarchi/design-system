@@ -3,6 +3,10 @@
    small web page (a header, then the start of the page) and works when pressed. The current menu item
    is drawn like the current tab of the desktop tool: ink, weight 600, a strong ink underline. */
 import { UI, type Topic, type Props } from '../ui';
+import { wireLanguageSwitcher } from '../behaviours/web-nav/language-switcher';
+import { wireMegaMenu } from '../behaviours/web-nav/mega-menu';
+import { wireMobileMenu } from '../behaviours/web-nav/mobile-menu';
+import { wireUtilityNav } from '../behaviours/web-nav/utility-nav';
 
 const { icon, attrs, $, $$, on } = UI;
 
@@ -407,35 +411,14 @@ UI.part('web-nav-title', (el) =>
   }),
 );
 
-/* mega menu: a press (or the pointer resting on it) opens the wide panel; Escape and outside close */
+/* mega menu: a picked page becomes the page title */
 UI.part('mega-menu', (el) => {
-  const b = $('.ui-mega-menu__trigger', el),
-    panel = $('.ui-mega-menu__panel', el);
-  const f = UI.float(b, panel, {
-    onOpen: () => (el.dataset.state = 'open'),
-    onClose: () => (el.dataset.state = 'closed'),
-  });
-  let t: number | undefined;
-  on(b, 'click', f.toggle);
-  on(el, 'pointerenter', (e) => {
-    if (e.pointerType === 'mouse') {
-      clearTimeout(t);
-      t = window.setTimeout(f.open, 150);
-    }
-  });
-  on(el, 'pointerleave', (e) => {
-    if (e.pointerType === 'mouse') {
-      clearTimeout(t);
-      t = window.setTimeout(() => f.close(false), 250);
-    }
-  });
-  on(panel, 'click', (e) => {
+  wireMegaMenu(el);
+  on($('.ui-mega-menu__panel', el), 'click', (e) => {
     const a = e.target.closest('a');
-    if (a) {
-      f.close(true);
+    if (a)
       $('.demo-web-nav-body > b', el.closest('.demo-web-nav-page')!).textContent =
         '작업 · ' + a.textContent;
-    }
   });
 });
 
@@ -447,18 +430,7 @@ UI.part('web-nav-go', (el) =>
   }),
 );
 
-/* utility nav: signing in swaps the account links */
-UI.part('utility-nav', (el) =>
-  on(el, 'click', (e) => {
-    const inn = e.target.closest('[data-login]'),
-      out = e.target.closest('[data-logout]');
-    if (!inn && !out) return;
-    $('[data-when="out"]', el).hidden = !!inn;
-    $('[data-when="in"]', el).hidden = !out ? false : true;
-    el.dataset.signed = inn ? 'in' : 'out';
-    $(inn ? '[data-logout]' : '[data-login]', el).focus();
-  }),
-);
+UI.part('utility-nav', wireUtilityNav);
 
 /* announcement: the cross folds the bar away; the page brings it back */
 UI.part('web-nav-announce', (el) => {
@@ -477,47 +449,24 @@ UI.part('web-nav-announce', (el) => {
   });
 });
 
-/* language: the chosen language rewrites the menu and the button */
-UI.part('language-switcher', (el) =>
+/* language: the chosen language rewrites the menu too, and is the page's */
+UI.part('language-switcher', (el) => {
+  wireLanguageSwitcher(el);
   on(el, 'ui-pick', (e) => {
-    const k = e.detail.dataset.lang,
-      b = $('.ui-language-switcher__button', el),
-      word = $('span', b);
-    word.textContent = el.dataset.label === 'code' ? k.toUpperCase() : e.detail.textContent;
-    b.setAttribute('aria-label', `언어 바꾸기, 지금 ${e.detail.textContent}`);
+    const k = e.detail.dataset.lang;
     const items = $$('.ui-gnb__item', el.closest('.ui-gnb')!);
     items.forEach((a, i) => {
       a.textContent = (said as Record<string, string[]>)[k]![i]!;
     });
     el.closest('.demo-web-nav-page')!.setAttribute('lang', k);
-  }),
-);
-
-/* mobile menu: the menu button opens the full-screen menu and turns into a cross */
-UI.part('mobile-menu', (el) => {
-  const b = $('.demo-web-nav-burger', el),
-    m = $('.ui-mobile-menu', el);
-  const set = (open: boolean) => {
-    m.hidden = !open;
-    m.dataset.state = open ? 'open' : 'closed';
-    b.setAttribute('aria-expanded', String(open));
-    b.setAttribute('aria-label', open ? '메뉴 닫기' : '메뉴 열기');
-    b.innerHTML = icon(open ? 'close' : 'menu');
-    if (open) $('a', m).focus();
-  };
-  on(b, 'click', () => set(m.hidden as boolean));
-  on(m, 'click', (e) => {
-    const a = e.target.closest('a');
-    if (!a) return;
-    $$('a', m).forEach((x) => x.toggleAttribute('aria-current', x === a));
-    $('.demo-web-nav-body > b', el).textContent = a.textContent;
-    set(false);
-    b.focus();
   });
-  on(el, 'keydown', (e) => {
-    if (e.key === 'Escape' && !m.hidden) {
-      set(false);
-      b.focus();
-    }
+});
+
+/* mobile menu: a picked page becomes the page title */
+UI.part('mobile-menu', (el) => {
+  wireMobileMenu(el);
+  on($('.ui-mobile-menu', el), 'click', (e) => {
+    const a = e.target.closest('a');
+    if (a) $('.demo-web-nav-body > b', el).textContent = a.textContent;
   });
 });

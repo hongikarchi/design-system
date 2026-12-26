@@ -3,10 +3,12 @@
    (a <div data-static>), stage() draws a small diagram of it on a screen beside the button
    that opens the real one. */
 import { wireBanner } from '../behaviours/feedback/banner';
+import { wireCoachTour } from '../behaviours/feedback/coach-tour';
 import { wirePopover } from '../behaviours/feedback/popover';
-import { UI, type Topic, type El, type Props } from '../ui';
+import { wireTooltips } from '../behaviours/feedback/tooltips';
+import { UI, type Topic, type Props } from '../ui';
 
-const { icon, attrs, $, $$, on } = UI;
+const { icon, attrs, $, on } = UI;
 const btn = UI.button;
 
 /* a tiny screen with the overlay drawn on it; as a button it opens the real one */
@@ -558,24 +560,7 @@ UI.part('badge-read', (el) => {
   });
 });
 
-/* tooltips: Escape hides an open tooltip; the pinned first one lets go once anything is hovered */
-UI.part('tooltips', (el) => {
-  const unpin = () => $$('[data-show]', el).forEach((t) => t.removeAttribute('data-show'));
-  on(el, 'pointerover', (e) => {
-    if (e.target.closest('.ui-tooltip-anchor')) unpin();
-  });
-  on(el, 'focusin', unpin);
-  on(el, 'keydown', (e) => {
-    if (e.key === 'Escape') {
-      const a = e.target.closest('.ui-tooltip-anchor');
-      if (a) {
-        a.dataset.off = 'true';
-        on(a, 'pointerleave', () => delete a.dataset.off, { once: true });
-        on(a, 'focusout', () => delete a.dataset.off, { once: true });
-      }
-    }
-  });
-});
+UI.part('tooltips', wireTooltips);
 
 UI.part('popover', wirePopover);
 
@@ -596,88 +581,4 @@ UI.part('copy', (el) => {
   });
 });
 
-/* coach-tour: steps come from the hidden <ol>; each <li data-target> names what to point at */
-UI.part('coach-tour', (el) => {
-  const steps = $$('ol > li', el)
-    .map((li) => ({
-      target: li.dataset.target!,
-      title: $('b', li).textContent,
-      text: $('span', li).textContent,
-    }))
-    .filter((s) => $(s.target));
-  let dlg: HTMLDialogElement,
-    hole: El,
-    card: El,
-    i = 0,
-    opener: El;
-  const place = () => {
-    const t = $(steps[i]!.target);
-    if (!t) return;
-    const r = t.getBoundingClientRect(),
-      pad = 6,
-      gap = 12;
-    Object.assign(hole.style, {
-      left: r.left - pad + 'px',
-      top: r.top - pad + 'px',
-      width: r.width + pad * 2 + 'px',
-      height: Math.min(r.height, innerHeight - r.top - pad) + pad * 2 + 'px',
-    });
-    const c = card.getBoundingClientRect();
-    const below = r.bottom + pad + gap + c.height < innerHeight;
-    const beside = !below && r.top - pad - gap - c.height < 0;
-    const x = beside
-      ? r.left > innerWidth / 2
-        ? r.left - pad - gap - c.width
-        : r.right + pad + gap
-      : Math.max(16, Math.min(r.left - pad, innerWidth - c.width - 16));
-    const y = beside
-      ? Math.max(16, r.top)
-      : below
-        ? r.bottom + pad + gap
-        : r.top - pad - gap - c.height;
-    card.style.left = x + 'px';
-    card.style.top = y + 'px';
-    card.dataset.side = below || beside ? 'bottom' : 'top';
-    card.style.setProperty(
-      '--_at',
-      beside ? '-99rem' : Math.max(12, Math.min(r.left + r.width / 2 - x, c.width - 12)) + 'px',
-    );
-  };
-  const show = (n: number) => {
-    i = n;
-    $('.ui-coach-mark__step', card).textContent = `${i + 1} / ${steps.length}`;
-    $('.ui-coach-mark__title', card).textContent = steps[i]!.title;
-    $('.ui-coach-mark__text', card).textContent = steps[i]!.text;
-    $('[data-next]', card).textContent = i === steps.length - 1 ? '마침' : '다음';
-    const t = $(steps[i]!.target);
-    if (t) t.scrollIntoView({ block: 'nearest' });
-    place();
-  };
-  const build = () => {
-    dlg = document.createElement('dialog');
-    dlg.className = 'ui-coach-tour';
-    dlg.innerHTML = `<div class="ui-coach-tour__hole"></div><div class="ui-coach-mark" data-side="bottom"><p class="ui-coach-mark__step"></p><p class="ui-coach-mark__title"></p><p class="ui-coach-mark__text"></p><div class="ui-coach-mark__foot"><button type="button" class="ui-button" data-variant="ghost" data-size="s" data-skip>건너뛰기</button><button type="button" class="ui-button" data-variant="primary" data-size="s" data-next>다음</button></div></div>`;
-    el.append(dlg);
-    hole = $('.ui-coach-tour__hole', dlg);
-    card = $('.ui-coach-mark', dlg);
-    on(dlg, 'click', (e) => {
-      if (e.target.closest('[data-skip]')) dlg.close();
-      else if (e.target.closest('[data-next]')) i < steps.length - 1 ? show(i + 1) : dlg.close();
-    });
-    on(dlg, 'close', () => {
-      removeEventListener('resize', place);
-      removeEventListener('scroll', place, true);
-      if (opener) opener.focus();
-    });
-  };
-  on(el, 'click', (e) => {
-    opener = e.target.closest('[data-coach-start]');
-    if (!opener || !steps.length) return;
-    if (!dlg) build();
-    dlg.showModal();
-    addEventListener('resize', place);
-    addEventListener('scroll', place, true);
-    show(0);
-    $('[data-next]', card).focus();
-  });
-});
+UI.part('coach-tour', wireCoachTour);

@@ -1,5 +1,7 @@
 /* Topic: 입력 폼 (Form). Registry and behaviour; the look is in form.css. A model topic. */
-import { UI, type Topic, type El, type Props } from '../ui';
+import { UI, type Topic, type Props } from '../ui';
+import { wireCharCount } from '../behaviours/form/char-count';
+import { wireCheckAll } from '../behaviours/form/check-all';
 import { wireCheckbox } from '../behaviours/form/checkbox';
 import { wireColorPicker } from '../behaviours/form/color-picker';
 import { wireFileUpload } from '../behaviours/form/file-upload';
@@ -8,7 +10,7 @@ import { wireNumberStepper } from '../behaviours/form/number-stepper';
 import { wireSlider } from '../behaviours/form/slider';
 import { wireSelect } from '../select';
 
-const { icon, attrs, $, $$, on } = UI;
+const { icon, attrs, $, on } = UI;
 const off = (p: Props) => (p.state === 'disabled' ? ' disabled' : '');
 
 const sizes = ['A3 가로', 'A3 세로', 'A1 가로', 'A1 세로', 'A0 가로'];
@@ -573,36 +575,9 @@ UI.part('select', wireSelect);
 
 UI.part('checkbox', wireCheckbox);
 
-/* check-all: the first checkbox stands for the rest */
-UI.part('check-all', (el) => {
-  const [all, ...rest] = $$('input[type=checkbox]', el) as [El, ...El[]];
-  const sync = () => {
-    const n = rest.filter((c) => c.checked).length;
-    all.checked = n === rest.length;
-    all.indeterminate = n > 0 && n < rest.length;
-  };
-  on(all, 'change', () => {
-    rest.forEach((c) => {
-      if (c.getAttribute('aria-disabled') !== 'true') c.checked = all.checked;
-    });
-    sync();
-  });
-  rest.forEach((c) => on(c, 'change', sync));
-  sync();
-});
+UI.part('check-all', wireCheckAll);
 
-/* char-count: counts what is typed against maxlength */
-UI.part('char-count', (el) => {
-  const area = $('textarea', el),
-    out = $('.ui-text-area__count', el),
-    max = +area.getAttribute('maxlength')! || 0;
-  const sync = () => {
-    out.textContent = `${area.value.length} / ${max}`;
-    out.dataset.over = String(max > 0 && area.value.length >= max);
-  };
-  on(area, 'input', sync);
-  sync();
-});
+UI.part('char-count', wireCharCount);
 
 UI.part('slider', wireSlider);
 

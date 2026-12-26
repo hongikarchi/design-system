@@ -22,10 +22,12 @@
      commits  [{ id, parents: [id, ...], message, date, refs?: [name, ...], head?: true }], in topological order
               (git log --topo-order or --date-order: every child above its parents); a parent that
               is not in the list (the history goes on) runs its line to the bottom edge */
-import { UI, type Topic, type El, type Props } from '../ui';
+import { UI, type Topic, type Props } from '../ui';
+import { wireDiffView } from '../behaviours/code/diff-view';
+import { wireGitGraph } from '../behaviours/code/git-graph';
 import { layout, rowMarks, spoken, cat, type Commit, type RowMarks } from '../git-lanes';
 
-const { icon, attrs, esc, $$, on } = UI;
+const { icon, attrs, esc } = UI;
 
 /** One line of a change: added, removed, kept, or a run of kept lines left out (its text says how many). */
 type Line = { kind: 'add' | 'del' | 'same' | 'gap'; old?: number; new?: number; text: string };
@@ -362,50 +364,6 @@ export const code: Topic = {
   ],
 };
 
-/* diff view: a file's head folds and opens its lines */
-UI.part('diff-view', (el) =>
-  on(el, 'click', (e) => {
-    const h = e.target.closest('.ui-diff-view__head');
-    if (!h) return;
-    const open = h.getAttribute('aria-expanded') !== 'true';
-    h.setAttribute('aria-expanded', String(open));
-    h.nextElementSibling.hidden = !open;
-  }),
-);
+UI.part('diff-view', wireDiffView);
 
-/* git graph: one row in the tab order; arrows, Home, End and the page keys move, a press selects */
-UI.part('git-graph', (el: El) => {
-  const rows = () => $$<El>('.ui-git-graph__row', el);
-  const go = (r: El) => {
-    rows().forEach((x) => (x.tabIndex = x === r ? 0 : -1));
-    r.focus();
-  };
-  on(el, 'click', (e) => {
-    const r = e.target.closest('.ui-git-graph__row');
-    if (!r) return;
-    rows().forEach((x) => x.removeAttribute('aria-current'));
-    r.setAttribute('aria-current', 'true');
-    go(r);
-    el.dispatchEvent(new CustomEvent('ui-pick', { bubbles: true, detail: r }));
-  });
-  on(el, 'keydown', (e) => {
-    const r = e.target.closest('.ui-git-graph__row');
-    if (!r) return;
-    const list = rows(),
-      i = list.indexOf(r),
-      page = Math.max(1, Math.floor(el.clientHeight / r.offsetHeight) - 1);
-    const to = (
-      {
-        ArrowDown: i + 1,
-        ArrowUp: i - 1,
-        Home: 0,
-        End: list.length - 1,
-        PageDown: i + page,
-        PageUp: i - page,
-      } as Record<string, number>
-    )[e.key];
-    if (to == null) return;
-    e.preventDefault();
-    go(list[Math.max(0, Math.min(list.length - 1, to))]!);
-  });
-});
+UI.part('git-graph', wireGitGraph);

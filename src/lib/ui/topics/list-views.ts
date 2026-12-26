@@ -3,8 +3,11 @@
    The rows, the table head and the tree are drawn the way the office's desktop tool draws its file
    list, its tables and its layer tree. Every sample is a piece of a screen and works when pressed. */
 import { UI, type Topic, type El, type Props } from '../ui';
-import { wireStickyHead } from '../sticky-head';
-import { treeMove } from '../tree-keys';
+import { wireCarousel } from '../behaviours/list-views/carousel';
+import { wireChecklist } from '../behaviours/list-views/checklist';
+import { wireConsentList } from '../behaviours/list-views/consent-list';
+import { wireGroupedList } from '../behaviours/list-views/grouped-list';
+import { wireTreeView } from '../behaviours/list-views/tree-view';
 
 const { icon, attrs, pic, $, $$, on } = UI;
 
@@ -1006,43 +1009,7 @@ export const listViews: Topic = {
   ],
 };
 
-/* carousel: the arrows turn one card; the dots follow the scroll */
-UI.part('carousel', (el) => {
-  const track = $('.ui-carousel__track', el),
-    cards = $$('.ui-carousel__card', el),
-    dots = $$('.ui-carousel__dots i', el);
-  const at = () => Math.round(track.scrollLeft / (cards[1]!.offsetLeft - cards[0]!.offsetLeft));
-  const sync = () => {
-    const i = Math.min(at(), cards.length - 1);
-    dots.forEach((d, k) => d.toggleAttribute('data-on', k === i));
-    $$('.ui-carousel__step', el).forEach((b) => {
-      b.disabled =
-        b.dataset.step === '-1'
-          ? i === 0
-          : track.scrollLeft + track.clientWidth >= track.scrollWidth - 2;
-    });
-  };
-  on(el, 'click', (e) => {
-    const b = e.target.closest('.ui-carousel__step');
-    if (b)
-      track.scrollBy({
-        left: Number(b.dataset.step) * (cards[1]!.offsetLeft - cards[0]!.offsetLeft),
-        behavior: 'smooth',
-      });
-  });
-  on(track, 'scroll', sync, { passive: true });
-  on(track, 'keydown', (e) => {
-    const k = ({ ArrowRight: 1, ArrowLeft: -1 } as Record<string, number>)[e.key];
-    if (k) {
-      e.preventDefault();
-      track.scrollBy({
-        left: k * (cards[1]!.offsetLeft - cards[0]!.offsetLeft),
-        behavior: 'smooth',
-      });
-    }
-  });
-  requestAnimationFrame(sync);
-});
+UI.part('carousel', wireCarousel);
 
 /* kanban: a press on a card opens it (here a toast says so); Shift with the left or right arrow moves it a lane, as
    does its menu; a card can also be dragged onto a lane. The moved card's control keeps the focus, and the move is
@@ -1125,70 +1092,11 @@ UI.part('kanban', (el) => {
   });
 });
 
-/* tree view: a press on a row with rows under it opens or closes them; a press on a leaf picks it.
-   Arrow keys: right opens, left closes, up and down move between visible rows. */
-UI.part('tree-view', (el) => {
-  // the rows shown: none under a closed branch's hidden group
-  const rows = () => $$('.ui-tree-view__row', el).filter((r) => !r.closest('[hidden]'));
-  /* the row last reached is the tree's one Tab stop */
-  const stop = (r: El) =>
-    $$('.ui-tree-view__row', el).forEach((x) => x.setAttribute('tabindex', x === r ? '0' : '-1'));
-  on(el, 'focusin', (e) => {
-    const r = e.target.closest('.ui-tree-view__row');
-    if (r) stop(r);
-  });
-  on(el, 'click', (e) => {
-    const r = e.target.closest('.ui-tree-view__row');
-    if (!r) return;
-    // the row pressed is the Tab stop, also where a click does not focus (Safari); a closed branch keeps it too
-    stop(r);
-    if (r.hasAttribute('data-leaf')) {
-      $$('.ui-tree-view__row', el).forEach((x) => x.removeAttribute('aria-current'));
-      r.setAttribute('aria-current', 'true');
-      return;
-    }
-    const open = r.getAttribute('aria-expanded') !== 'true';
-    r.setAttribute('aria-expanded', String(open));
-    r.nextElementSibling.hidden = !open;
-  });
-  on(el, 'keydown', (e) => {
-    const r = e.target.closest('.ui-tree-view__row');
-    const move =
-      r &&
-      !e.defaultPrevented &&
-      treeMove(e, r, rows(), (x) => $('.ui-tree-view__name', x)?.textContent ?? '');
-    if (!move) return;
-    e.preventDefault();
-    if (move.toggle) r.click();
-    else move.to?.focus();
-  });
-});
+UI.part('tree-view', wireTreeView);
 
-/* grouped list: the heading closes and opens its group (a head that does not fold is not a button) */
-UI.part('grouped-list', (el) => {
-  if (el.dataset.header === 'sticky') $$('h3', el).forEach(wireStickyHead);
-  on(el, 'click', (e) => {
-    const h = e.target.closest('button.ui-grouped-list__head');
-    if (!h) return;
-    const open = h.getAttribute('aria-expanded') !== 'true';
-    h.setAttribute('aria-expanded', String(open));
-    h.closest('.ui-grouped-list__group').querySelector('.ui-grouped-list__rows').hidden = !open;
-  });
-});
+UI.part('grouped-list', wireGroupedList);
 
-/* checklist: the count and the bar follow the ticks; all ticked says so with a sign */
-UI.part('checklist', (el) =>
-  on(el, 'change', () => {
-    const boxes = $$('input[type=checkbox]', el),
-      n = boxes.filter((b) => b.checked).length;
-    const count = $('[data-count]', el);
-    if (!count) return;
-    count.textContent = `${n}/${boxes.length}`;
-    $('.ui-checklist__bar > i', el).style.width = `${Math.round((n / boxes.length) * 100)}%`;
-    $('.ui-checklist__count', el).hidden = n === boxes.length;
-    $('.ui-checklist__done', el).hidden = n !== boxes.length;
-  }),
-);
+UI.part('checklist', wireChecklist);
 
 /* sample: a new picture lands in whichever column is shortest; after a few the wall starts over */
 UI.part('list-views-masonry', (el) => {
@@ -1232,9 +1140,4 @@ UI.part('list-views-timeline', (el) => {
   });
 });
 
-/* consent list: a required row (aria-disabled) stays ticked whatever is pressed */
-UI.part('consent-list', (el) => {
-  on(el, 'click', (e) => {
-    if (e.target.closest('input[aria-disabled="true"]')) e.preventDefault();
-  });
-});
+UI.part('consent-list', wireConsentList);
