@@ -228,8 +228,14 @@ function lint(file: string): [string[], string[]] {
 }
 
 const names = process.argv.slice(2);
+const files = [...OTHERS, ...TOPICS];
 let total = 0;
-for (const file of [...OTHERS, ...TOPICS]) {
+for (const name of names)
+  if (!files.some((file) => stem(file) === name)) {
+    console.log(`ERROR no stylesheet is called ${name}`);
+    total++;
+  }
+for (const file of files) {
   if (names.length && !names.includes(stem(file))) continue;
   const [errs, accent] = OTHERS.includes(file) ? [[], []] : lint(file);
   errs.push(...hovers(file));

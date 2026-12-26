@@ -32,9 +32,13 @@ button.layout-tabs__item {
 @media (forced-colors: active) {
   .layout-tabs:not([data-kind='box']) > .layout-tabs__item[data-state='on'] {
     forced-color-adjust: none;
-    background: Highlight;
+    background-color: Highlight;
     border-color: Highlight;
-    color: HighlightText;
+    color: color-mix(in srgb, HighlightText, HighlightText);
+  }
+  :where(.layout-tabs__item[data-state='on'] :is(:not(:empty), img):not([class*='layout-'])) {
+    forced-color-adjust: auto !important;
+    background-color: Canvas !important;
   }
 }
 /* tabs as boxes of three lines with a sign between them [B] #mxAx: a name, what it is, what it holds; the ones not in

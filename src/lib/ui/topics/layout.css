@@ -244,6 +244,13 @@
 .ui-spacing-scale__step:focus-visible {
   outline-offset: -2px;
 }
+/* in high contrast the ring of a chosen thing stands inside it (ui.css): here it would cut the number */
+@media (forced-colors: active) {
+  .ui-spacing-scale__step[aria-checked='true'] {
+    outline-color: CanvasText !important;
+    outline-offset: 0 !important;
+  }
+}
 .ui-spacing-scale__val {
   font-size: var(--type-small);
   line-height: 1;

@@ -23,10 +23,13 @@ test('every rule of parts.css names our classes or is limited to them', () => {
     );
     return less === list ? list : outside(less);
   };
-  const lists = rules(read('parts.css')).filter(({ list }) => !/^(from|to)$/.test(list));
+  /* what stands before each brace; a rule inside another (&) reaches no further than that one, which is looked at too */
+  const lists = [...bare(read('parts.css')).matchAll(/([^{};]*)\{/g)]
+    .map(([, list]) => list!.replace(/\s+/g, ' ').trim())
+    .filter((list) => !/^(@|&|(from|to)$)/.test(list));
   expect(lists.length).toBeGreaterThan(40);
   expect(
-    lists.flatMap(({ list }) => outside(list).split(',')).filter((one) => !OURS.test(one)),
+    lists.flatMap((list) => outside(list).split(',')).filter((one) => !OURS.test(one)),
   ).toEqual([]);
 });
 

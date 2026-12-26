@@ -248,15 +248,20 @@ button.layout-card:hover:where(:active),
     border-color: var(--color-ink);
   }
 }
-/* high contrast gives every edge one colour: the card that is on takes the system's chosen pair */
+/* high contrast gives every edge one colour: the card that is on takes the system's chosen pair. What is not a part of
+   ours in it keeps the look high contrast gives it anywhere; the mix is so that it does (ui.css) */
 @media (forced-colors: active) {
   .layout-card[data-state='on'] {
     forced-color-adjust: none;
-    background: Highlight;
-    color: HighlightText;
+    background-color: Highlight;
+    color: color-mix(in srgb, HighlightText, HighlightText);
   }
-  .layout-card[data-state='on'] * {
+  .layout-card[data-state='on'] [class*='layout-'] {
     color: inherit;
+  }
+  :where(.layout-card[data-state='on'] :is(:not(:empty), img):not([class*='layout-'])) {
+    forced-color-adjust: auto !important;
+    background-color: Canvas !important;
   }
 }
 .layout-card__no {

@@ -295,13 +295,20 @@ Windows' high contrast (`forced-colors: active`) puts a few system colours in th
 ground alone says nothing there. What is chosen, on or current takes the system's own pair for it, `Highlight` and
 `HighlightText`, by one rule in `ui.css` ("high contrast") that reads the marks of state (`aria-current`,
 `aria-selected`, `aria-checked`, `aria-pressed`, `data-active`, `data-state="selected"` and the few others listed there).
+A disabled one takes the system's grey.
 
 - A part whose chosen look is one of these marks on the element itself needs nothing more.
 - One that says it otherwise (a dot, a shadow, a mark on another element) has a short block
   `@media (forced-colors: active)` beside its own rules, in system colours or with a border that both states have.
+- The ring of the focus stands inside what is chosen. Where the letters leave no room for it, the part's own block puts
+  it outside, in `CanvasText`.
+- The rule holds for our parts only. A project's own control keeps what high contrast gives it, and so does what a
+  project puts into a chosen part of ours with a class or a style of its own, a picture or a field. Plain words in it
+  take the pair. A part of ours that a project gives a ground of its own cannot be told apart, and keeps that ground.
 - Nothing moves, and nothing outside such a block changes for it: the ordinary look stays as it is.
 
-`forced-colors.ts` compares what is marked with what is not in every sample, and in the parts of a deck.
+`forced-colors.ts` compares what is marked with what is not in every sample, and in the parts of a deck, and reads what a
+project puts into them.
 
 ### Behaviour
 
