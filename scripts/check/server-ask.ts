@@ -274,6 +274,8 @@ export async function ask(at: string, task: Task): Promise<Asked> {
   const lacks = new Map<string, number>();
   /** A preview's id, and the other server's of the same one. */
   const previews = new Map<string, string>();
+  /** The writes that were made, which the other server knows nothing of. */
+  const made = new Set<string>();
   let version = '';
   /** What differs from run to run and says nothing: where the copy and the server lie, times, ids, the preset's commit. */
   const tidy = (text: string, { port }: Server = own): string => {
@@ -307,11 +309,12 @@ export async function ask(at: string, task: Task): Promise<Asked> {
   };
   /** Asks the server beside the same, unless that writes into the folder both look at or tells of what was written. */
   const twin = async (other: Server, name: OperationName, input: object, mine: Step, said: any) => {
-    const { preview } = input as { preview?: string };
+    const { preview, write } = input as { preview?: string; write?: string };
     const { writes } = operations.find((one) => one.name === name)!;
     const written = name === 'undo_write' || name === 'list_activity';
-    if (mine.good && (written || (writes && preview))) return void previews.delete(preview ?? '');
-    if (preview && !previews.has(preview)) return;
+    if (mine.good && (written || (writes && preview))) return void made.add(preview ?? '');
+    if (preview && (made.has(preview) || !previews.has(preview))) return;
+    if (write && made.has(write)) return;
     const theirs = await operate(other, way, name, {
       ...input,
       ...(preview && { preview: previews.get(preview) }),
@@ -329,6 +332,19 @@ export async function ask(at: string, task: Task): Promise<Asked> {
       previews.set(said.preview, (theirs.answer as Preview).preview!);
     twins[0].push(mine);
     twins[1].push(step(name, mine.what, theirs.good, theirs.answer, other));
+  };
+  /** Records what a server does that is no operation, and what the one beside it does then. */
+  const both = async (
+    name: string,
+    what: string,
+    ask: (server: Server) => Promise<unknown>,
+  ): Promise<void> => {
+    const beside = lacks.has(name) ? null : other;
+    const [mine, theirs] = await Promise.all([ask(own), beside && ask(beside)]);
+    record(name, what, true, mine);
+    if (!beside) return;
+    twins[0].push(steps.at(-1)!);
+    twins[1].push(step(name, what, true, theirs, beside));
   };
   /** Asks what is no operation, as it goes over the wire. */
   const overTheWire = async (name: string, asks: Ask[]): Promise<void> => {
@@ -670,19 +686,24 @@ export async function ask(at: string, task: Task): Promise<Asked> {
     await one.on('create_value', { ...space('--space-e'), dry_run: true }, 'no :root');
   };
 
-  /** Whether the server can be reached from another PC, at the address this one has in its network. */
-  const fromOutside = async (): Promise<void> => {
+  /** Whether the server can be reached at another address than its own: the one this PC has in its network, where
+      another PC would ask, and two more that are only this PC's. */
+  const elsewhere = async (): Promise<void> => {
     const address = Object.values(os.networkInterfaces())
       .flat()
       .find((one) => one && !one.internal && one.family === 'IPv4')?.address;
-    if (!address) return;
-    const open = await new Promise<boolean>((done) => {
-      const asked = net.connect({ host: address, port: own.port, timeout: 3000 });
-      asked.on('connect', () => (asked.destroy(), done(true)));
-      asked.on('timeout', () => (asked.destroy(), done(false)));
-      asked.on('error', () => done(false));
-    });
-    record('the address', 'from another PC', true, open ? 'open' : 'closed');
+    const open = (host: string, port: number): Promise<string> =>
+      new Promise((done) => {
+        const asked = net.connect({ host, port, timeout: 3000 });
+        const say = (what: string) => () => (asked.destroy(), done(what));
+        asked.on('connect', say('open')).on('timeout', say('closed')).on('error', say('closed'));
+      });
+    for (const [what, host] of [
+      ['from another PC', address],
+      ['at another address of this PC', '127.0.0.2'],
+      ['at the newer address of this PC', '::1'],
+    ] as const)
+      if (host) await both('the address', what, ({ port }) => open(host, port));
   };
 
   /** What the event stream tells of a write, and of a file changed outside the program. */
@@ -693,17 +714,16 @@ export async function ask(at: string, task: Task): Promise<Asked> {
     await write('update_value', { changes: [{ name: '--color-ink', value: '#010203' }] });
     record('the events', 'a write', true, await ours.next(3));
     const theirs = other && (await hear(other.port));
-    if (theirs) await setTimeout(500); // its first look, which the next is held against
+    // the stream's own first line; by then it has had its first look, which the next is held against
+    if (theirs) await theirs.next(1);
+    else if (other) lacks.set('the events', 1);
+    const next = (server: Server) => (server === own ? ours : theirs!).next(1);
     put(root, { 'src/tokens/tokens.css': WHOLE['src/tokens/tokens.css']! });
-    record('the events', 'a file changed outside', true, await ours.next(1));
+    await both('the events', 'a file changed outside', next);
     put(root, { 'src/components/note/Note.tsx': 'export const Note = () => null;\n' });
-    record('the events', 'a part changed outside', true, await ours.next(1));
+    await both('the events', 'a part changed outside', next);
     await git(root, 'switch', '-q', '-c', 'side');
-    record('the events', 'another branch', true, await ours.next(1));
-    if (theirs) {
-      twins[0].push(steps.at(-1)!);
-      twins[1].push(step('the events', steps.at(-1)!.what, true, await theirs.next(1), other!));
-    } else if (other) lacks.set('the events', 1);
+    await both('the events', 'another branch', next);
     ours.stop();
     theirs?.stop();
   };
@@ -733,18 +753,18 @@ export async function ask(at: string, task: Task): Promise<Asked> {
     await events();
     await standing();
     await unusual();
-    await fromOutside();
-    const both = await link('at once', {
+    await elsewhere();
+    const pair = await link('at once', {
       ...WHOLE,
       '.mcp.json': '{\r\n  "n": 1.0,\r\n  "mcpServers": {}\r\n}\r\n',
     });
-    await both.write('connect_ai', {});
+    await pair.write('connect_ai', {});
     const asked = [];
     for (const [name, value] of [
       ['--color-ink', '#010203'],
       ['--space-m', '20px'],
     ]) {
-      const input = { project: both.project, changes: [{ name, value }] };
+      const input = { project: pair.project, changes: [{ name, value }] };
       const { answer } = await operate(own, way, 'update_value', { ...input, dry_run: true });
       asked.push({ ...input, preview: (answer as Preview).preview });
     }
@@ -815,7 +835,7 @@ export async function ask(at: string, task: Task): Promise<Asked> {
         const asset = /"(\/assets\/[^"]+\.js)"/.exec(text)![1]!;
         await overTheWire('the address', wire.address);
         await overTheWire('the page', wire.page(asset));
-        record('the page', 'twice on one connection', true, await onOneConnection(own.port));
+        await both('the page', 'on one connection', ({ port }) => onOneConnection(port));
         await secondStart(asset);
       } else {
         await overTheWire('the older MCP', wire.older);
@@ -854,6 +874,10 @@ export async function ask(at: string, task: Task): Promise<Asked> {
       const { errors, code } = (await one?.end()) ?? {};
       if (errors) console.error(errors);
       if (one === own) record('the end', part, true, code);
+      else if (one) {
+        twins[0].push(steps.at(-1)!);
+        twins[1].push(step('the end', part, true, code, one));
+      }
     }
   }
   return { steps, beside: twins, lacks };

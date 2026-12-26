@@ -185,6 +185,7 @@ const page = (asset: string): Ask[] => [
   ['no address', 'GET', '/%'],
   ['above it', 'GET', '/..%5cpackage.json'],
   ['far above it', 'GET', '/%2e%2e/%2e%2e/package.json'],
+  ['beside it, by its drive', 'GET', '/C:/Windows/win.ini'],
   ['posted', 'POST', '/', JSON_ONLY, '{}'],
   ...'css HTML htm ico jpg jpeg js json map mjs pdf png svg txt webmanifest webp woff woff2 gif xyz'
     .split(' ')
@@ -376,21 +377,31 @@ const newer: Ask[] = [
 
 export const wire = { address: API, page, older, newer };
 
-/** Two requests on one connection, as a browser sends them: what came of each. */
+/** Three requests on one connection, as a browser sends them: what came of each, and whether it was the same one. The
+    second is refused before its body has come. */
 export async function onOneConnection(port: number): Promise<string[]> {
   const agent = new http.Agent({ keepAlive: true, maxSockets: 1 });
   const said: string[] = [];
-  for (let i = 0; i < 2; i += 1)
+  for (const body of ['', '{}', ''])
     said.push(
-      await new Promise((done) =>
-        http
-          .get(
-            { host: '127.0.0.1', port, path: '/', agent, signal: AbortSignal.timeout(LATE) },
-            (answer) =>
-              answer.resume().on('close', () => done(`${answer.statusCode} ${answer.complete}`)),
-          )
-          .on('error', (error) => done(String(error))),
-      ),
+      await new Promise((done) => {
+        const asked = http.request(
+          {
+            ...{ host: '127.0.0.1', port, path: '/', agent, signal: AbortSignal.timeout(LATE) },
+            ...(body && { method: 'POST', headers: { 'content-length': body.length } }),
+          },
+          (answer) => {
+            asked.end(body);
+            const same = asked.reusedSocket ? 'on the same' : 'on a new one';
+            answer
+              .resume()
+              .on('close', () => done(`${answer.statusCode} ${answer.complete} ${same}`));
+          },
+        );
+        asked.on('error', (error) => done(String(error)));
+        if (body) asked.flushHeaders();
+        else asked.end();
+      }),
     );
   agent.destroy();
   return said;
