@@ -431,6 +431,10 @@
 	var zoomed = (view) => document.documentElement.clientWidth > view.width + 1;
 	var LAYER = ".ui-layer, dialog";
 	var FRAME$1 = ".ui-app-frame";
+	var HEAD = ".ui-modal__head, .ui-drawer__head";
+	var FOOT = ".ui-modal__foot, .ui-bottom-sheet__foot, .ui-drawer__foot";
+	/** The head or the foot of the layer itself, not of a dialog that is written in it. */
+	var partOf = (layer, css, inside = layer) => [...inside.querySelectorAll(css)].find((part) => part.closest(LAYER) === layer);
 	/** A field whose answers stand under it: they are seen together. */
 	var WRITING = ".ui-comment-box";
 	/** Told by the document when the keyboard has moved a layer: what stands beside something in it goes along
@@ -445,12 +449,18 @@
 		const view = window.visualViewport;
 		const frame = box.matches(FRAME$1);
 		if (!view || frame && box.parentElement?.closest(`${FRAME$1}, ${LAYER}`)) return () => {};
-		let was = 0, over = 0;
+		let was = 0, over = 0, watched;
 		const rest = () => {
 			over = 0;
+			watched = void 0;
+			grew?.disconnect();
 			box.removeAttribute("data-keyboard");
-			box.style.removeProperty("--_over");
-			box.style.removeProperty("--_seen");
+			for (const name of [
+				"--_over",
+				"--_seen",
+				"--_head",
+				"--_answers"
+			]) box.style.removeProperty(name);
 		};
 		/** The field typed in, if it is in the layer. A pressed button sends the keyboard away: no more room is kept for it.
 		One in a dialog that is written in the frame is the dialog's. */
@@ -473,9 +483,21 @@
 			else {
 				const own = frame ? box.getBoundingClientRect().top - over : 0;
 				over = Math.max(view.offsetTop - own, 0);
-				box.setAttribute("data-keyboard", "");
+				const [head, foot] = frame ? [] : [partOf(box, HEAD), partOf(box, FOOT)];
+				const ways = foot?.querySelectorAll("button, a.ui-button").length ?? 0;
+				const only = !!head?.querySelector("button") && ways < 2 && view.height - head.offsetHeight >= 52 + 2 * ROOM;
+				box.setAttribute("data-keyboard", only ? "head" : "");
 				box.style.setProperty("--_over", `${over}px`);
 				box.style.setProperty("--_seen", `${view.height - Math.max(own - view.offsetTop, 0)}px`);
+				if (!frame) {
+					box.style.setProperty("--_head", `${only ? head.offsetHeight : 0}px`);
+					box.style.setProperty("--_answers", `${foot?.offsetHeight ?? 0}px`);
+				}
+				if (foot !== watched) {
+					grew?.disconnect();
+					if (foot) grew?.observe(foot);
+					watched = foot;
+				}
 			}
 			if (box.style.cssText === stood) return;
 			for (const t of transitions$1(box)) if (!running.includes(t)) t.finish();
@@ -483,6 +505,24 @@
 			document.dispatchEvent(new Event(MOVED));
 		};
 		const moved = () => box.isConnected ? place() : end();
+		/** The answers lie over what scrolls, and so may the head: the field comes out from under them. `by`: only if that is
+		what the answers have grown by, since a field further down was out of sight before. */
+		const clear = (by = 1e400) => {
+			const field = frame || was < LEAST$1 ? null : typed();
+			if (!field || field.closest("[popover], .ui-float")?.contains(box) === false) return;
+			const [it, room] = [field.getBoundingClientRect(), seenIn(box, field)];
+			const under = it.bottom - room.bottom;
+			if (!(by === 1e400 && room.top - it.top > 1) && (under <= 1 || under > by + 1)) return;
+			show$1(field.closest(WRITING) ?? field, box, true);
+			document.dispatchEvent(new Event(MOVED));
+		};
+		const high = () => parseFloat(box.style.getPropertyValue("--_answers"));
+		const grew = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => {
+			if (!typed()) return;
+			const before = high();
+			place();
+			clear(high() - before);
+		});
 		const grown = () => {
 			const writing = was < LEAST$1 ? null : typed()?.closest(WRITING);
 			if (writing) show$1(writing, box, true);
@@ -490,7 +530,10 @@
 		const back = () => {
 			if (!typed()) return;
 			place();
-			requestAnimationFrame(() => requestAnimationFrame(grown));
+			requestAnimationFrame(() => requestAnimationFrame(() => {
+				grown();
+				clear();
+			}));
 		};
 		const end = () => {
 			view.removeEventListener("resize", moved);
@@ -509,21 +552,28 @@
 	var transitions$1 = (box) => box.getAnimations({ subtree: true }).filter((a) => a instanceof CSSTransition);
 	/** What is left between the field and an edge, in px: its focus band is seen too. */
 	var ROOM = 8;
-	/** Where what is seen of a scroller ends for a field in it: at its own edge, or at the answers of a modal, which stay over
-	what scrolls (feedback.css). */
-	function seenTo(el, field) {
-		const { bottom } = el.getBoundingClientRect();
-		const foot = el.querySelector(".ui-modal__foot");
-		return !foot || foot.contains(field) ? bottom : Math.min(bottom, foot.getBoundingClientRect().top);
+	/** What is seen of a scroller for a field in it: up to its own edges, or as far as the layer's head and answers stay over
+	what scrolls (feedback.css, navigation.css). */
+	function seenIn(el, field) {
+		const { top, bottom } = el.getBoundingClientRect();
+		const layer = field.closest(LAYER);
+		const over = (css) => {
+			const part = layer && partOf(layer, css, el);
+			return part && !part.contains(field) ? part.getBoundingClientRect() : null;
+		};
+		const head = layer?.matches("[data-keyboard=\"head\"]") ? over(HEAD) : null;
+		return {
+			top: Math.max(top, head?.bottom ?? top),
+			bottom: Math.min(bottom, over(FOOT)?.top ?? bottom)
+		};
 	}
 	/** Scrolls what scrolls in the layer until the field is seen, and nothing outside it, as scrollIntoView would. `whole`:
 	not where the field is higher than the room, which would take the line typed in out of sight. */
 	function show$1(field, box, whole = false) {
 		for (let el = field.parentElement; el && box.contains(el); el = el.parentElement) {
-			const [it, room] = [field.getBoundingClientRect(), el.getBoundingClientRect()];
-			const end = seenTo(el, field);
-			const under = Math.max(it.bottom + ROOM - end, 0);
-			if (whole && it.height + 16 > end - room.top) continue;
+			const [it, room] = [field.getBoundingClientRect(), seenIn(el, field)];
+			const under = Math.max(it.bottom + ROOM - room.bottom, 0);
+			if (whole && it.height + ROOM > room.bottom - room.top) continue;
 			el.scrollTop += Math.min(it.top - ROOM - room.top, under);
 		}
 	}
@@ -554,8 +604,7 @@
 	var show = (field, layer) => {
 		const el = scrollerOf(field, layer);
 		if (!el) return;
-		const { top } = el.getBoundingClientRect();
-		const end = seenTo(el, field);
+		const { top, bottom: end } = seenIn(el, field);
 		let place = placeOf(field);
 		if (place.bottom - place.top > end - top - 16) place = field.getBoundingClientRect();
 		const under = Math.max(place.bottom + EDGE$2 - end, 0);
@@ -574,7 +623,11 @@
 			const armed = new AbortController();
 			const { signal } = armed;
 			const from = document.activeElement;
-			const stood = new Map([layer, ...layer.querySelectorAll("*")].filter((el) => el.scrollTop).map((el) => [el, el.scrollTop]));
+			const stood = /* @__PURE__ */ new Map();
+			const note = () => {
+				for (const el of [layer, ...layer.querySelectorAll("*")]) if (el.scrollTop || stood.has(el)) stood.set(el, el.scrollTop);
+			};
+			note();
 			for (const el of stood.keys()) el.style.setProperty("overflow-anchor", "none");
 			let looking = false;
 			const look = () => {
@@ -620,6 +673,7 @@
 				signal,
 				capture: true
 			});
+			document.addEventListener(MOVED, note, { signal });
 			layer.addEventListener("focusin", (e) => e.target !== from && end(), { signal });
 			look();
 		};
@@ -1041,18 +1095,19 @@
 		down: "−12",
 		flat: "0"
 	};
-	var statTile = (p, { label = "진행 중인 일", figure = "128", unit = "건", by = "", since = "지난주보다", time = "12.14 기준" } = {}) => {
+	var statTile = ({ icon: sign, ...p }, { label = "진행 중인 일", figure = "128", unit = "건", by = "", since = "지난주보다", time = "12.14 기준" } = {}) => {
 		const v = {
 			delta: "up",
 			tone: "neutral",
 			size: "m",
 			state: "default",
 			frame: "box",
-			...p
+			...p,
+			icon: sign === "true" ? "true" : void 0
 		};
 		const empty = v.state === "empty";
 		const delta = v.delta !== "none" && !empty ? `<span class="ui-stat-tile__delta">${icon$31(deltaSigns[v.delta])}<b class="ui-tabular">${by || deltaWords[v.delta]}</b> <span class="ui-stat-tile__since">${since}</span></span>` : "";
-		return `<div ${attrs$29("stat-tile", v)}><span class="ui-stat-tile__label">${label}</span><span class="ui-stat-tile__value"><b class="ui-stat-tile__figure">${empty ? "–" : figure}</b>${empty ? "" : `<span class="ui-stat-tile__unit">${unit}</span>`}</span>${delta}<span class="ui-stat-tile__time">${empty ? "아직 센 값 없음" : time}</span></div>`;
+		return `<div ${attrs$29("stat-tile", v)}><span class="ui-stat-tile__label">${sign === "true" ? icon$31(statusSigns.doing) : ""}${label}</span><span class="ui-stat-tile__value"><b class="ui-stat-tile__figure">${empty ? "–" : figure}</b>${empty ? "" : `<span class="ui-stat-tile__unit">${unit}</span>`}</span>${delta}<span class="ui-stat-tile__time">${empty ? "아직 센 값 없음" : time}</span></div>`;
 	};
 	var rowStats = [
 		[{ delta: "up" }, {
@@ -1550,7 +1605,7 @@
 					"현황판 맨 위 숫자 칸",
 					"숫자 요약 상자"
 				],
-				use: "한 화면의 핵심 수치를 크게 보일 때. 여럿을 나란히 둘 때는 숫자 줄(stat-row)에 담는다. 테두리 없는 모양(frame=none)은 숫자 줄의 띠 안이나 이미 테두리가 있는 칸 안에서 쓴다.",
+				use: "한 화면의 핵심 수치를 크게 보일 때. 여럿을 나란히 둘 때는 숫자 줄(stat-row)에 담는다. 테두리 없는 모양(frame=none)은 숫자 줄의 띠 안이나 이미 테두리가 있는 칸 안에서 쓴다. 직접 쓴 페이지는 이름, 숫자, 변화, 기준의 차례로 적는다: 숫자와 단위는 ui-stat-tile__value 안에, 이름 앞 기호는 ui-stat-tile__label 안의 글 앞에 둔다. 띠에서는 글 뒤에 적은 기호도 이름 앞에 놓인다.",
 				diff: {
 					card: "그림 대신 숫자가 주인",
 					gauge: "한도 없이 수와 변화",
@@ -1570,7 +1625,8 @@
 					],
 					size: ["m", "s"],
 					state: ["default", "empty"],
-					frame: ["box", "none"]
+					frame: ["box", "none"],
+					icon: ["false", "true"]
 				},
 				labels: {
 					delta: "변화",
@@ -1582,10 +1638,12 @@
 					danger: "나쁨",
 					frame: "테두리",
 					box: "상자",
-					"frame.none": "없음"
+					"frame.none": "없음",
+					icon: "이름 앞 기호"
 				},
 				parts: {
 					이름: "label",
+					기호: "icon",
 					숫자: "figure",
 					단위: "unit",
 					변화: "delta",
@@ -1596,6 +1654,7 @@
 					children: "figure",
 					props: [
 						"label",
+						"icon",
 						"unit",
 						"delta",
 						"since",
@@ -4178,6 +4237,7 @@
 					"space/3",
 					"radius/s",
 					"radius/pill",
+					"line/hair",
 					"motion/fast"
 				],
 				wide: true,
@@ -6932,6 +6992,7 @@
 					"radius/s",
 					"radius/pill",
 					"line/hair",
+					"line/strong",
 					"motion/fast"
 				],
 				wide: true,
@@ -7592,13 +7653,15 @@
 				tokens: [
 					"color/surface",
 					"color/hover",
+					"color/ink",
 					"color/ink-2",
 					"color/ink-3",
 					"color/cta",
 					"color/on-cta",
 					"color/danger",
 					"type/small",
-					"radius/pill"
+					"radius/pill",
+					"line/hair"
 				],
 				render: (p) => `<span ${attrs$25("badge", p)}>${p.type === "count" ? "3" : ""}</span>`,
 				stage: () => row$4(`<span class="ui-badge-anchor" data-ui="badge-read"><button type="button" class="ui-button" data-icon="only" aria-label="알림 3개">${icon$27("bell")}</button><span class="ui-badge" data-type="count">3</span></span><span style="display:inline-flex;align-items:center;gap:0.375rem">받은 요청<span class="ui-badge" data-type="count" data-tone="neutral">12</span></span><span class="ui-badge-anchor"><span class="ui-avatar">박</span><span class="ui-badge" data-type="dot" data-tone="danger"></span></span>`)
@@ -7694,7 +7757,7 @@
 					"팝업 창",
 					"닫아야 넘어가는 창"
 				],
-				use: "뒤 화면을 막고 한 가지 일에 붙잡아 둘 때. 큰 것(l)은 바뀐 내용을 담는다.",
+				use: "뒤 화면을 막고 한 가지 일에 붙잡아 둘 때. 큰 것(l)은 바뀐 내용을 담는다. 휴대폰을 눕혀 글을 쓰면 자리가 모자라 머리가 밀려 올라가고, 발에 버튼이 둘보다 적으면 닫기가 있는 머리가 남는다.",
 				diff: {
 					popover: "뒤 화면을 막는다",
 					"alert-dialog": "안에서 일을 한다 (입력, 고르기)"
@@ -7816,6 +7879,7 @@
 				},
 				tokens: [
 					"color/press",
+					"color/ink",
 					"color/ink-3",
 					"type/title",
 					"type/body",
@@ -8188,7 +8252,8 @@
 					"color/skeleton",
 					"color/skeleton-sweep",
 					"radius/s",
-					"radius/pill"
+					"radius/pill",
+					"line/hair"
 				],
 				wide: true,
 				render: (p) => `<span ${attrs$24("skeleton", p)} role="status" aria-label="불러오는 중"></span>`,
@@ -8242,6 +8307,7 @@
 					"type/label",
 					"space/2",
 					"radius/pill",
+					"line/hair",
 					"motion/slow",
 					"motion/ease"
 				],
@@ -9001,6 +9067,7 @@
 					none: "멈춤"
 				},
 				tokens: [
+					"color/ink",
 					"color/ink-3",
 					"space/1",
 					"radius/pill",
@@ -9279,6 +9346,7 @@
 				labels: { at: "내린 곳" },
 				parts: { 막대: "bar" },
 				tokens: [
+					"color/ink",
 					"color/line",
 					"color/cta",
 					"motion/fast"
@@ -10755,6 +10823,7 @@
 				},
 				slots: { children: "title" },
 				tokens: [
+					"color/ink",
 					"color/ink-3",
 					"color/cta",
 					"color/ok",
@@ -10762,6 +10831,7 @@
 					"type/small",
 					"space/2",
 					"radius/pill",
+					"line/hair",
 					"motion/slow",
 					"motion/ease"
 				],
@@ -11699,7 +11769,7 @@
 					"화면 옆을 덮는 서랍",
 					"뒤가 어두워지는 옆 판"
 				],
-				use: "메뉴나 필터를 옆에 숨겼다가 꺼낼 때.",
+				use: "메뉴나 필터를 옆에 숨겼다가 꺼낼 때. 휴대폰을 눕혀 글을 쓰면 자리가 모자라 머리가 밀려 올라가고, 발에 버튼이 둘보다 적으면 닫기가 있는 머리가 남는다.",
 				diff: {
 					"bottom-sheet": "아래가 아니라 옆에서 나온다",
 					"mobile-menu": "화면 한쪽만 덮는다",
@@ -14220,6 +14290,7 @@
 					"space/1",
 					"space/2",
 					"radius/pill",
+					"line/hair",
 					"motion/fast",
 					"motion/slow",
 					"motion/ease"
@@ -14810,6 +14881,7 @@
 					"space/4",
 					"radius/s",
 					"radius/pill",
+					"line/hair",
 					"motion/fast"
 				],
 				wide: true,
@@ -20450,6 +20522,7 @@
 					설명: "callout"
 				},
 				tokens: [
+					"color/ink",
 					"color/ink-3",
 					"color/accent",
 					"color/accent-muted",
@@ -20691,6 +20764,24 @@
 	// src/lib/ui/behaviours/login/masked-value.ts
 	/** What ends the wiring a row has now. */
 	var wired = /* @__PURE__ */ new WeakMap();
+	var isOff = (el, b) => el.dataset.disabled === "true" && !(el.dataset.state === "shown" && b.matches("[data-show]"));
+	/** Writes on the buttons which of them are off, from the row's data-disabled and data-state. */
+	function markOff(el) {
+		for (const b of $$$26("[data-show], [data-copy]", el)) if (isOff(el, b)) b.setAttribute("aria-disabled", "true");
+		else b.removeAttribute("aria-disabled");
+	}
+	/** `press` at a click, but where the button is off: that is no press, for what the row stands in either. Enter held presses
+	a button again and again, and each press is a question to the page or to the person: only the first counts. */
+	function wire(el, b, press, signal) {
+		if (!b) return;
+		const click = (e) => {
+			if (!isOff(el, b)) return press(b);
+			e.preventDefault();
+			e.stopPropagation();
+		};
+		on$31(b, "click", click, { signal });
+		on$31(b, "keydown", (e) => e.repeat && e.key === "Enter" && e.preventDefault(), { signal });
+	}
 	/** Returns what ends it: the value is taken out of the page, the clock and the buttons stop, and an answer that is still
 	to come is thrown away. A row that becomes another record's (a panel that goes from one record to the next) is ended,
 	or wired again, which ends the one before: its name may stay the same, and only the page knows whose value it is. */
@@ -20709,6 +20800,7 @@
 			left.textContent = "";
 			status.textContent = said;
 			word(show, state === "shown" ? "가리기" : "보기");
+			markOff(el);
 		};
 		const count = (end) => {
 			const now = Math.ceil((end - Date.now()) / 1e3);
@@ -20748,13 +20840,8 @@
 			}
 		};
 		const { signal } = ended;
-		const wire = (b, why) => {
-			if (!b) return;
-			on$31(b, "click", () => press(b, why), { signal });
-			on$31(b, "keydown", (e) => e.repeat && e.key === "Enter" && e.preventDefault(), { signal });
-		};
-		wire(show, "show");
-		wire(copy, "copy");
+		wire(el, show, (b) => press(b, "show"), signal);
+		wire(el, copy, (b) => press(b, "copy"), signal);
 		const stop = () => {
 			if (signal.aborted) return;
 			ended.abort();
@@ -21009,9 +21096,14 @@
       <div class="ui-biometric-prompt__foot"><button type="button" class="ui-button" data-variant="secondary"${static_ ? "" : " data-close"}>취소</button><button type="button" class="ui-button" data-variant="secondary"${static_ ? "" : " data-close data-say=\"비밀번호 입력으로 바꿉니다\""}>비밀번호 사용</button></div>`;
 	};
 	var masked = (p, name = "출입문 번호") => {
-		const shown = p.state === "shown";
-		const button = (hook, word) => `<button type="button" class="ui-button" data-variant="ghost" data-size="s" data-${hook}><span class="ui-vh">${name} </span><span data-word>${word}</span></button>`;
-		return `<div ${attrs$9("masked-value", p)} data-ui="masked-value"><span class="ui-masked-value__name">${name}</span><span class="ui-masked-value__value"><span class="ui-masked-value__dots" aria-hidden="true">••••••••••</span><span class="ui-masked-value__said ui-vh">가려짐</span><span class="ui-masked-value__text">${shown ? "0427" : p.state === "failed" ? "가져오지 못했습니다" : ""}</span><span class="ui-masked-value__left" aria-hidden="true">${shown ? "18초 남음" : ""}</span></span><span class="ui-masked-value__tools">${p.reveal === "true" ? button("show", shown ? "가리기" : "보기") : ""}${button("copy", "복사")}</span><span class="ui-vh" role="status"></span></div>`;
+		const shown = p.state === "shown", drawn = {
+			...p,
+			copyable: p.copyable === "false" ? "false" : void 0,
+			disabled: p.disabled === "true" ? "true" : void 0,
+			error: p.error === "true" ? "true" : void 0
+		};
+		const button = (hook, word) => `<button type="button" class="ui-button" data-variant="ghost" data-size="s" data-${hook}${p.disabled === "true" && word !== "가리기" ? " aria-disabled=\"true\"" : ""}><span class="ui-vh">${name} </span><span data-word>${word}</span></button>`;
+		return `<div ${attrs$9("masked-value", drawn)} data-ui="masked-value"><span class="ui-masked-value__name">${name}</span><span class="ui-masked-value__value"><span class="ui-masked-value__dots" aria-hidden="true">••••••••••</span><span class="ui-masked-value__said ui-vh">가려짐</span><span class="ui-masked-value__text">${shown ? "0427" : p.state === "failed" ? "가져오지 못했습니다" : ""}</span><span class="ui-masked-value__left" aria-hidden="true">${shown ? "18초 남음" : ""}</span></span><span class="ui-masked-value__tools">${p.reveal === "true" ? button("show", shown ? "가리기" : "보기") : ""}${p.copyable === "false" ? "" : button("copy", "복사")}</span>${p.error === "true" ? "<p class=\"ui-masked-value__error\" role=\"alert\">지문을 확인하지 못했습니다. 다시 눌러 주세요.</p>" : ""}<span class="ui-vh" role="status"></span></div>`;
 	};
 	var login = {
 		id: "login",
@@ -21625,8 +21717,12 @@
 				rules: [
 					"가려져 있을 때 값은 화면의 코드 어디에도 두지 않는다. 부품이 누를 때마다 화면에 묻는다.",
 					"점은 값의 길이와 상관없이 늘 열 개다.",
-					"눈으로 볼 까닭이 없는 값에는 복사만 둔다(reveal=false).",
-					"한 줄이 다른 대상의 값으로 바뀌는 화면에서는 누구의 값인지 알린다(React는 record, HTML은 다시 wireMaskedValue)."
+					"눈으로 볼 까닭이 없는 값에는 복사만 둔다(reveal=false). 복사할 까닭이 없으면 보기만 둔다(copyable=false).",
+					"지문이나 기기 확인을 거쳐야 하면 화면이 열고 가린다(React는 onAsk 없이 value와 onPress, HTML은 wireMaskedValueByPage). 부품은 눌렸다고만 알린다.",
+					"보기 한 번으로 두 줄을 열 때는 화면이 두 줄의 값을 함께 준다. 보기는 첫 줄에만 두어도 된다.",
+					"열지 못했으면 까닭을 그 줄 아래에 적고, 지금 할 수 없으면 버튼을 흐리게 둔다.",
+					"화면이 열고 가리면 복사도 화면이 한다. navigator.clipboard.writeText로 바로 쓰고, 거절되면 복사하지 못했다고 적는다. 숨은 입력 칸을 거치는 copyText는 쓰지 않는다.",
+					"한 줄이 다른 대상의 값으로 바뀌는 화면에서는 누구의 값인지 알린다(React는 onAsk와 함께 record, HTML은 다시 wireMaskedValue나 wireMaskedValueByPage). React에서 화면이 열고 가리면 record는 듣지 않으니, 화면이 먼저 값을 거둔다."
 				],
 				diff: {
 					"password-field": "적어 넣는 칸이 아니라 이미 있는 값",
@@ -21634,15 +21730,21 @@
 				},
 				props: {
 					reveal: ["true", "false"],
+					copyable: ["true", "false"],
 					state: [
 						"masked",
 						"waiting",
 						"shown",
 						"failed"
-					]
+					],
+					disabled: ["false", "true"],
+					error: ["false", "true"]
 				},
 				labels: {
 					reveal: "보기 버튼",
+					copyable: "복사 버튼",
+					disabled: "지금 할 수 없음",
+					error: "열지 못한 까닭",
 					masked: "가려짐",
 					waiting: "묻는 중",
 					shown: "보임",
@@ -21655,6 +21757,7 @@
 					"보이는 값": "text",
 					"남은 초": "left",
 					버튼: "tools",
+					까닭: "error",
 					묶음: "group"
 				},
 				slots: {},
@@ -21665,13 +21768,16 @@
 					"color/ink",
 					"color/ink-2",
 					"color/ink-3",
+					"color/danger",
 					"type/body",
+					"type/label",
 					"type/small",
 					"font/mono",
 					"space/1",
 					"space/2",
 					"space/3",
 					"space/4",
+					"size/control-s",
 					"radius/m"
 				],
 				wide: true,

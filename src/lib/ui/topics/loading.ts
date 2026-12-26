@@ -148,7 +148,7 @@ export const loading: Topic = {
         none: '가만히',
       },
       slots: {},
-      tokens: ['color/skeleton', 'color/skeleton-sweep', 'radius/s', 'radius/pill'],
+      tokens: ['color/skeleton', 'color/skeleton-sweep', 'radius/s', 'radius/pill', 'line/hair'],
       wide: true,
       render: (p) => `<span ${attrs('skeleton', p)} role="status" aria-label="불러오는 중"></span>`,
       stage: () =>
@@ -177,6 +177,7 @@ export const loading: Topic = {
         'type/label',
         'space/2',
         'radius/pill',
+        'line/hair',
         'motion/slow',
         'motion/ease',
       ],

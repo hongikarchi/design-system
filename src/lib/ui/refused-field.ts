@@ -3,7 +3,7 @@
    of the foot, or a form that is sent, the first field that is or turns `aria-invalid` is scrolled into what is seen, with
    its label and its message. The focus stays where it is. Whoever moves first has it: a page that scrolls or moves the
    focus by itself, and a person who goes on, are left alone. No DOM at import. */
-import { seenTo } from './above-keyboard';
+import { MOVED, seenIn } from './above-keyboard';
 
 /** How long an answer from a server is waited for, in ms. */
 const WAIT = 10_000;
@@ -40,8 +40,7 @@ const placeOf = (field: HTMLElement) => {
 const show = (field: HTMLElement, layer: HTMLElement) => {
   const el = scrollerOf(field, layer);
   if (!el) return;
-  const { top } = el.getBoundingClientRect();
-  const end = seenTo(el, field);
+  const { top, bottom: end } = seenIn(el, field);
   let place: { top: number; bottom: number } = placeOf(field);
   if (place.bottom - place.top > end - top - 2 * EDGE) place = field.getBoundingClientRect();
   const under = Math.max(place.bottom + EDGE - end, 0);
@@ -63,11 +62,12 @@ export function showRefused(layer: HTMLElement): () => void {
     const armed = new AbortController();
     const { signal } = armed;
     const from = document.activeElement;
-    const stood = new Map(
-      [layer, ...layer.querySelectorAll<HTMLElement>('*')]
-        .filter((el) => el.scrollTop)
-        .map((el) => [el, el.scrollTop]),
-    );
+    const stood = new Map<HTMLElement, number>();
+    const note = () => {
+      for (const el of [layer, ...layer.querySelectorAll<HTMLElement>('*')])
+        if (el.scrollTop || stood.has(el)) stood.set(el, el.scrollTop);
+    };
+    note();
     // a message that comes in above what is seen would have the browser scroll, as if the page did
     for (const el of stood.keys()) el.style.setProperty('overflow-anchor', 'none');
     let looking = false;
@@ -103,6 +103,8 @@ export function showRefused(layer: HTMLElement): () => void {
     for (const next of ['pointerdown', 'wheel', 'keydown', 'input'])
       layer.addEventListener(next, end, { signal, capture: true });
     layer.addEventListener('scroll', scrolled, { signal, capture: true });
+    // the message in the foot took room, and the field typed in was brought out from under it: no step of the page's
+    document.addEventListener(MOVED, note, { signal });
     // back to where it was, as when a question over the layer closes, is no step
     layer.addEventListener('focusin', (e) => e.target !== from && end(), { signal });
     look();

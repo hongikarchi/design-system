@@ -265,8 +265,13 @@
 .ui-highlight__bit[aria-pressed='true'] {
   background: var(--_pen);
 }
-/* in high contrast the ring of a chosen thing stands inside it (ui.css): here it would cut the letters */
+/* in high contrast the words of a <mark> have the ink of the system's mark, which reads on the ground of the system's
+   mark only: here they stand on the page. The ring of a chosen thing stands inside it (ui.css): it would cut the letters */
 @media (forced-colors: active) {
+  .ui-highlight__bit:not([aria-pressed='true']) {
+    background: Canvas;
+    color: CanvasText;
+  }
   .ui-highlight__bit[aria-pressed='true'] {
     outline-color: CanvasText !important;
     outline-offset: 0 !important;

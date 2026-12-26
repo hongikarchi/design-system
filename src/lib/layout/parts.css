@@ -259,9 +259,16 @@ button.layout-card:hover:where(:active),
   .layout-card[data-state='on'] [class*='layout-'] {
     color: inherit;
   }
-  :where(.layout-card[data-state='on'] :is(:not(:empty), img):not([class*='layout-'])) {
+  :where(.layout-card[data-state='on'] :is(:not(:empty), img):not([class*='layout-'], svg *)) {
     forced-color-adjust: auto !important;
     background-color: Canvas !important;
+  }
+  :where(.layout-card[data-state='on'] svg:not([class*='layout-'])) {
+    forced-color-adjust: none !important; /* a drawing keeps its own colours (ui.css) */
+    color: CanvasText !important;
+  }
+  .layout-card[data-state='on'] .ui-icon {
+    color: CanvasText !important; /* an icon of the UI parts takes that of its words, but stands on this ground */
   }
 }
 .layout-card__no {

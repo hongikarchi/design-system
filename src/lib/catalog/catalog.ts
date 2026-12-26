@@ -8,22 +8,13 @@
    the project has the part, the values are the project's, the right side adds the project's facts and its writes go
    through the change dialog. What it shows of the project is project-view.ts; with none open nothing below differs.
    Nothing here is needed to use a component elsewhere.
+   What can stand alone of it lies in the files beside this one; each says at its head what it does.
    Address parameters, after "?" or "#":
      project=<id>  screen=<from-code | map | figma | activity>  topic=<id>  q=<words>  open=<item id>  theme=<id>  view=list  side=changes  print=1  big=<template item id>[/<frame>]
    A layout item is a real page in a .layout-stage (src/lib/catalog/layout/sample.ts); UI.lay.watch fits every
    stage once it has a size. A page template opens large in the dialog #big, with its frame, grid and slots. */
 
-import {
-  UI,
-  type El,
-  type Item,
-  type Props,
-  type System,
-  type Topic,
-  type TokenGroup,
-} from '../ui/ui';
-import { Layout, type Frame } from '../layout/layout';
-import { treeMove } from '../ui/tree-keys';
+import { UI, type El, type Item, type Props, type Topic } from '../ui/ui';
 import { api, type Value } from '../program/api';
 import {
   follow,
@@ -39,9 +30,12 @@ import {
   valueOf,
   type OpenProject,
 } from '../program/session';
+import { cadHTML } from './cad-view';
+import { cardSamples } from './card-samples';
+import { GROUPS, THEMES, buildChrome, groupOf } from './chrome';
+import { pageColumns } from './columns';
 import {
   cardTag,
-  footHTML,
   headHTML,
   outsideTag,
   overviewHTML,
@@ -59,12 +53,15 @@ import {
   type CatalogHost,
   type ScreenId,
 } from './project-view';
+import { PROPS, VALUES, propKo, valKo } from './property-words';
+import { largeView } from './large-view';
+import { valueReader } from './read-values';
+import { seg, setSeg } from './segments';
+import { pageTree } from './tree';
+import { rangeOf, valueRow, type Token } from './value-row';
+import { wornValues } from './worn-values';
+import { zoomNotes } from './zoom-notes';
 
-type Token = TokenGroup['items'][number];
-interface Group {
-  id: string;
-  ko: string;
-}
 let started = false;
 
 /** Fills the catalogue page's regions (#app, #rail, #side, #bar, #canvas, #sheet, #dict, #insp, which
@@ -106,115 +103,11 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
   };
   if (params.get('print')) root.dataset.print = 'true';
 
-  /* a system shows only the groups it has topics in, in this order (layout: 틀, 부품, 템플릿) */
-  const GROUPS = [
-    { id: 'frame', ko: '틀' },
-    { id: 'parts', ko: '부품' },
-    { id: 'screens', ko: '화면' },
-    { id: 'terms', ko: '용어' },
-    { id: 'templates', ko: '템플릿' },
-  ];
-  /* the themes a person chooses between. A theme is a file under src/tokens/ui/themes/, imported by
-     src/pages/catalog.css; `sample` is one more, for the checks of the re-skin, and is not offered */
-  const THEMES = [
-    { id: 'default', ko: '밝게', glyph: 'sun' },
-    { id: 'dark', ko: '어둡게', glyph: 'moon' },
-  ];
-
-  /* how wide the two columns can be made, in pixels, and what always stays for the cards between them: one whole card
-     and the bar over it */
-  const WIDTHS = { side: { min: 200, max: 480 }, insp: { min: 280, max: 640 } };
-  const MIDDLE = 340;
-
-  /* how a property and its values are said in Korean; an item can add its own in item.labels */
-  const PROPS: Record<string, string> = {
-    state: '상태',
-    type: '종류',
-    variant: '종류',
-    size: '크기',
-    tone: '색조',
-    selected: '선택',
-    checked: '체크',
-    expanded: '펼침',
-    'has-action': '버튼',
-    open: '열림',
-    side: '쪽',
-    align: '정렬',
-    icon: '아이콘',
-    shape: '모양',
-    layout: '배치',
-    density: '촘촘함',
-    orientation: '방향',
-    value: '값',
-    step: '단계',
-    count: '개수',
-    position: '자리',
-    mode: '방식',
-    level: '단계',
-    status: '상태',
-  };
-  const VALUES: Record<string, string> = {
-    default: '기본',
-    hover: '올림',
-    pressed: '누름',
-    focus: '초점',
-    disabled: '끔',
-    selected: '선택',
-    loading: '기다림',
-    error: '오류',
-    success: '성공',
-    warning: '주의',
-    info: '정보',
-    neutral: '보통',
-    danger: '위험',
-    on: '켬',
-    off: '끔',
-    true: '있음',
-    false: '없음',
-    primary: '주',
-    secondary: '보조',
-    ghost: '글자만',
-    s: '작게',
-    m: '보통',
-    l: '크게',
-    open: '열림',
-    closed: '닫힘',
-    checked: '체크',
-    unchecked: '빈 칸',
-    indeterminate: '일부',
-    filled: '채움',
-    empty: '빔',
-    readonly: '읽기 전용',
-    top: '위',
-    bottom: '아래',
-    left: '왼쪽',
-    right: '오른쪽',
-    start: '앞',
-    end: '뒤',
-    center: '가운데',
-    horizontal: '가로',
-    vertical: '세로',
-    icon: '아이콘',
-    text: '글자',
-    current: '지금',
-    done: '끝남',
-    todo: '남음',
-    none: '없음',
-    solid: '채움',
-    outline: '테두리',
-    active: '켜짐',
-    inactive: '꺼짐',
-  };
-  const propKo = (it: Item, k: string): string =>
-    (it.labels && it.labels[k]) || PROPS[k] || UI.figmaWord(k);
   /* drawing items share their property words (draw.ts) */
   if (UI.draw) {
     Object.assign(PROPS, UI.draw.labels);
     Object.assign(VALUES, UI.draw.labels);
   }
-  /* an item's label for one property's value ("row.plain") wins over its label for the value alone */
-  const valKo = (it: Item, v: string, k = ''): string =>
-    (it.labels && (it.labels[`${k}.${v}`] || it.labels[v])) || VALUES[v] || UI.figmaWord(v);
 
   const allTokens = UI.tokenGroups.flatMap((g) => g.items);
   const open = (): OpenProject | null => (state.project ? getSession().open : null);
@@ -250,9 +143,6 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
   const token = (path: string): Token | undefined => shownTokens().find((t) => t.path === path);
   const pathOf = (css: string) => projectTokens.find((t) => UI.cssVar(t.path) === css)?.path;
   const topicOf = (it: Item) => UI.topics.find((t) => t.id === it.topic)!;
-  const groupOf = (t: { group?: string }) =>
-    GROUPS.find((g) => g.id === (t.group || 'parts')) || GROUPS[0]!;
-
   /* ---------- drawing an item ---------- */
 
   /* a drawing item fits its cell whole, and the right panel's preview too at rest; the preview
@@ -292,154 +182,8 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
           ? '<span class="mark" title="사무소 CAD 블록을 따른 기호">CAD 블록</span>'
           : '';
 
-  /* ---------- the chrome ---------- */
-
-  const seg = (id: string, label: string, items: [string, string][], current: string) =>
-    `<div class="ui-segmented-control" data-size="s" role="radiogroup" aria-label="${label}" data-ui="radios" id="${id}">${items
-      .map(
-        ([v, html]) =>
-          `<button type="button" role="radio" data-value="${v}" aria-checked="${v === current}" tabindex="${v === current ? 0 : -1}">${html}</button>`,
-      )
-      .join('')}</div>`;
-  const setSeg = (id: string, v: string) =>
-    $$(`#${id} [role=radio]`).forEach((b) => {
-      const s = b.dataset.value === v;
-      b.setAttribute('aria-checked', String(s));
-      b.tabIndex = s ? 0 : -1;
-    });
-
-  const buildChrome = () => {
-    rail.innerHTML = `<span class="rail__logo" aria-hidden="true">UI</span>
-      <button type="button" class="rail__b" data-pane-go="tree" aria-pressed="true" title="탐색: 주제와 요소">${icon('folder')}<span class="ui-vh">탐색</span></button>
-      <button type="button" class="rail__b" data-pane-go="changes" aria-pressed="false" title="변경: 고친 값">${icon('branch')}<span class="ui-vh">변경</span><b class="count" id="railCount"></b></button>
-      ${screens
-        .filter((x) => x.id !== 'settings')
-        .map(
-          (x) =>
-            `<button type="button" class="rail__b" data-screen-go="${x.id}" aria-pressed="false" title="${x.ko}" hidden>${icon(x.glyph)}<span class="ui-vh">${x.ko}</span></button>`,
-        )
-        .join('')}
-      <span class="rail__gap"></span>
-      <button type="button" class="rail__b" data-screen-go="settings" aria-pressed="false" title="설정">${icon('settings')}<span class="ui-vh">설정</span></button>
-      <span class="themes" id="themes" data-ui="menu" data-part="dropdown-menu"><button type="button" class="rail__b" id="themeBtn" aria-haspopup="menu" aria-expanded="false" title="테마"></button>
-        <div class="ui-float" role="menu" aria-label="테마" data-side="top" hidden>${THEMES.map((t) => `<button type="button" class="ui-opt" role="menuitemradio" aria-checked="false" data-value="${t.id}">${icon(t.glyph)}${t.ko}</button>`).join('')}</div></span>`;
-
-    const topicRow = (t: Topic) => `<div class="tree__node" data-node="${t.id}">
-        <button type="button" class="tree__row" role="treeitem" aria-level="3" aria-expanded="false" tabindex="-1" data-topic="${t.id}">${icon('chevron-right', 's')}${icon('folder')}${icon('folder-open')}<span class="tree__n">${esc(t.ko)}</span><i>${UI.countWords(t.items.length)}</i></button>
-        <div class="tree__kids" role="group" hidden>${t.items.map((it) => `<button type="button" class="tree__row" role="treeitem" aria-level="4" tabindex="-1" data-leaf="${it.id}" title="${esc(it.en)}"><span class="tree__n">${esc(it.ko)}</span></button>`).join('')}</div>
-      </div>`;
-    /* the top level is the systems; the UI system is split into its groups, a system without
-       topics yet says so and where its work is tracked */
-    const systemHTML = (s: System) => {
-      const ts = UI.topics.filter((t) => (t.system || 'ui') === s.id),
-        n = ts.reduce((a, t) => a + t.items.length, 0);
-      if (!n)
-        return `<div class="tree__s" data-system="${s.id}"><div class="tree__sys"><span>${esc(s.ko)}</span><em>준비 중${s.issue ? ` · #${s.issue}` : ''}</em></div></div>`;
-      return `<div class="tree__s" data-system="${s.id}" data-open="false">
-          <button type="button" class="tree__row tree__sys" role="treeitem" aria-level="1" aria-expanded="false" tabindex="-1" data-sys-toggle="${s.id}" data-view="sys:${s.id}">${icon('chevron-right', 's')}<span>${esc(s.ko)}</span><i>${UI.countWords(n)}</i></button>
-          <div class="tree__sin" role="group" hidden>${GROUPS.map((g) => groupHTML(g, ts, s.id)).join('')}</div>
-        </div>`;
-    };
-    /* every branch starts closed; opening a topic, a search or a link opens only the path to it */
-    const groupHTML = (g: Group, ts: Topic[] = UI.topics, sid = 'ui'): string => {
-      const list = ts.filter((t) => groupOf(t) === g);
-      return list.length
-        ? `<div class="tree__g" data-group="${g.id}" data-open="false">
-          <button type="button" class="tree__row tree__head" role="treeitem" aria-level="2" aria-expanded="false" tabindex="-1" data-group-toggle="${g.id}" data-view="grp:${sid}:${g.id}">${icon('chevron-right', 's')}<span class="tree__n">${g.ko}</span><i>${UI.countWords(list.length)}</i></button>
-          <div class="tree__in" role="group">${list.map(topicRow).join('')}</div>
-        </div>`
-        : '';
-    };
-    side.innerHTML = `<div class="pane" data-pane="tree">
-        <div class="pane__head" id="projHead">${headHTML()}</div>
-        <label class="find" data-tour="search" data-part="search-bar">${icon('search')}<input type="search" id="q" placeholder="이름이나 생김새로 찾기" aria-label="이름이나 생김새로 찾기" autocomplete="off"><output id="hits" for="q"></output><kbd>/</kbd></label>
-        <div class="tree" id="tree" data-part="tree-view" role="tree" aria-label="주제" data-tour="tree">
-          <button type="button" class="tree__row tree__row--top" role="treeitem" aria-level="1" tabindex="0" data-topic="all">${icon('grid')}<span class="tree__n">전체</span><i>${UI.countWords(UI.items.size)}</i></button>
-          ${UI.systems.map(systemHTML).join('')}
-          <button type="button" class="tree__row tree__row--top tree__row--last" role="treeitem" aria-level="1" tabindex="-1" data-topic="values">${icon('sliders')}<span class="tree__n">색, 글자, 간격</span><i>${UI.countWords(allTokens.length)}</i></button>
-        </div>
-      </div>
-      <div class="pane" data-pane="changes" hidden>
-        <div class="pane__head"><b>변경</b><span class="ui-mono" id="chCount"></span></div>
-        <div class="changes" id="changes"></div>
-        <div class="pane__foot" id="themeFoot">
-          <label class="ui-label" for="themeName">테마 이름</label>
-          <input class="ui-input" id="themeName" data-part="text-field" value="my-project" spellcheck="false">
-          ${UI.button({ variant: 'primary', label: '테마 파일로 받기', icon: 'start', glyph: 'download' }).replace('<button', '<button data-export="css"')}
-          <div class="pane__pair">${UI.button({ label: '전부 되돌리기', size: 's', variant: 'ghost' }).replace('<button', '<button data-reset')}</div>
-        </div>
-        <div class="pane__foot" id="projFoot" hidden>${footHTML()}</div>
-      </div>`;
-
-    bar.innerHTML = `<button type="button" class="tb" id="sideBtn" aria-pressed="true" title="왼쪽 판">${icon('panel-left')}<span class="ui-vh">왼쪽 판</span></button>
-      <span class="bar__proj" id="barProj"></span>
-      <nav class="crumb" id="crumb" data-part="breadcrumb" aria-label="지금 보는 곳"></nav>
-      <span class="bar__gap"></span>
-      <label class="ui-switch bar__used" title="이 사전 화면이 실제로 쓰는 부품만 보기"><input type="checkbox" role="switch" id="usedSw"${state.used ? ' checked' : ''}><span class="ui-switch__track"></span><span id="usedKo">쓰는 것만</span></label>
-      ${seg(
-        'views',
-        '보기',
-        [
-          ['cells', icon('grid', 's') + '<span class="ui-vh">칸으로 보기</span>'],
-          ['list', icon('list', 's') + '<span class="ui-vh">목록으로 보기</span>'],
-        ],
-        state.view,
-      )}
-      <button type="button" class="tb" id="inspBtn" aria-pressed="true" title="오른쪽 판">${icon('panel-right')}<span class="ui-vh">오른쪽 판</span></button>`;
-
-    app.insertAdjacentHTML(
-      'beforeend',
-      (['side', 'insp'] as const)
-        .map(
-          (w) =>
-            `<span class="ui-split-view__divider edge" data-edge="${w}" role="separator" tabindex="0" aria-orientation="vertical" aria-controls="${w}" aria-label="${w === 'side' ? '왼쪽' : '오른쪽'} 판 너비" aria-valuemin="${WIDTHS[w].min}" aria-valuemax="${WIDTHS[w].max}"></span>`,
-        )
-        .join(''),
-    );
-    insp.innerHTML = `<div class="insp__head"><b>속성</b></div><div class="insp__body" id="props"></div>`;
-    document.body.insertAdjacentHTML(
-      'beforeend',
-      '<dialog class="ui-layer big" id="big" aria-label="크게 보기"></dialog>',
-    );
-  };
-
   /* ---------- canvas: frames of cells ---------- */
 
-  /* A drawing cell shows its part alone on its paper, at its true size (1 mm = 3.7795 px) and centred: the sheet's
-     view is widened to the cell, so only paper is added round it. A view larger than the cell is fitted whole.
-     The preview's note says how large its fitted sheet really is. Both run again when the size changes. */
-  const zoomNotes = (scope: ParentNode = document) => {
-    $$<SVGSVGElement>('.cell[data-system="drawing"] .cell__stage > svg.draw-sheet', scope).forEach(
-      (svg) => {
-        /* with nothing under the part, it is centred on what is drawn; else on the view, which holds the lines under it */
-        const own = svg.dataset.view || svg.getAttribute('viewBox')!,
-          b = svg.querySelector(':scope > svg.draw-ground') ? null : svg.getBBox(),
-          [x, y, w, h] = (
-            b && b.width
-              ? [b.x - 2, b.y - 2, b.width + 4, b.height + 4]
-              : own.split(' ').map(Number)
-          ) as [number, number, number, number],
-          r = svg.getBoundingClientRect(),
-          [cw, ch] = [r.width / 3.7795, r.height / 3.7795];
-        svg.setAttribute(
-          'viewBox',
-          !r.width || w > cw || h > ch
-            ? own
-            : `${x - (cw - w) / 2} ${y - (ch - h) / 2} ${cw} ${ch}`,
-        );
-      },
-    );
-    $$('[data-zoom-note]', scope).forEach((n) => {
-      const svg = n.parentElement!.querySelector<SVGSVGElement>('svg.draw-sheet'),
-        r = svg && svg.getBoundingClientRect(),
-        vb = svg && svg.viewBox.baseVal;
-      if (!r || !r.width || !vb || !vb.width) return;
-      const z = Math.min(r.width / vb.width, r.height / vb.height) / 3.7795;
-      n.textContent = '×' + Math.round(z * 10) / 10;
-      n.title = `화면에서 실제 크기의 ${Math.round(z * 10) / 10}배`;
-    });
-  };
-  UI.zoomNotes = zoomNotes;
   const cellHTML = (
     it: Item,
   ) => `<article class="cell" id="${it.id}" data-id="${it.id}" data-topic="${it.topic}" data-kind="${it.kind}" data-system="${it.system || 'ui'}"${it.wide && it.system === 'drawing' ? ' data-wide' : ''}>
@@ -476,80 +220,7 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
       <div class="val" id="values">${sectionsHTML()}</div>
     </section>`;
 
-  /* Out of sight an endless movement stands still: one of them, wherever it is, has the browser go through every layer
-     of this page in every frame (#509). It goes on where it stood when its card comes into sight. A movement that ends
-     by itself is left alone, or a card would come into sight half drawn. All cards in one go: asking a card for its own
-     goes through those of the whole page. */
-  const rest = () =>
-    document.getAnimations().forEach((a) => {
-      if (a.effect?.getTiming().iterations !== Infinity) return;
-      const cell = (a.effect as KeyframeEffect).target?.closest('#sheet .cell');
-      if (cell?.hasAttribute('data-away')) a.pause();
-      else if (cell && a.playState === 'paused') a.play();
-    });
-  /* While one moves in sight, in a card or beside them, catalog.css leaves the cards out of sight out of the frame
-     (#528); at rest none, since that keeps WebKit at work by itself. Looked at once a scroll has come to rest, and each
-     second while one moves: a sample that is taken away does not say that its movement ended. */
-  let look: ReturnType<typeof setTimeout> | undefined;
-  const lookSoon = (wait = 300) => {
-    clearTimeout(look);
-    look = setTimeout(() => {
-      const moves = document.getAnimations().some((a) => {
-        const { target } = (a.effect as KeyframeEffect | null) ?? {};
-        const endless = a.effect?.getTiming().iterations === Infinity;
-        return endless && a.playState === 'running' && !target?.closest('.cell[data-away]');
-      });
-      sheet.toggleAttribute('data-moving', moves);
-      if (moves) lookSoon(1000);
-    }, wait);
-  };
-  const sight = new IntersectionObserver((cards) => {
-    cards.forEach((c) => c.target.toggleAttribute('data-away', !c.isIntersecting));
-    rest();
-    lookSoon();
-  });
-  /* one that starts later: a card shown again by a search, a sample that begins to wait */
-  on(document, 'animationstart', (e) => {
-    if ((e.target as El).closest('.cell[data-away]')) rest();
-    else lookSoon();
-  });
-
-  /* A card gets its sample when it comes near, one screen ahead: the samples of all cards are most of the page's
-     elements, and so of its memory and of the time it takes to open (#541). The card's own size does not depend on it,
-     but for the frames `due` names. All that come are written first and started then, so the page is laid out once for
-     them. */
-  const fill = (cells: El[]) => {
-    const bare = cells.filter((c) => !$('.cell__stage', c)!.firstChild);
-    bare.forEach((c) => {
-      near.unobserve(c);
-      $('.cell__stage', c)!.innerHTML = stage(UI.items.get(c.dataset.id!)!);
-    });
-    bare.forEach((c) => UI.init(c));
-    UI.lay?.watch(...bare); /* all together (#493) */
-    bare.forEach((c) => zoomNotes(c));
-  };
-  /* Where the page has one column for them, the cards of a frame with a wide drawing are as wide as their samples make
-     them (#535): such a frame is filled whole, or they would change under the reader. */
-  const due = (card: El): El[] => {
-    const frame = card.closest<HTMLElement>('.frame')!;
-    return $('.cell[data-wide]', frame) ? $$('.cell', frame) : [card];
-  };
-  const near = new IntersectionObserver(
-    (cards) => {
-      const come = cards.filter((c) => c.isIntersecting).flatMap((c) => due(c.target as El));
-      fill([...new Set(come)]);
-    },
-    { root: canvas, rootMargin: '100% 0px' },
-  );
-  const fillAll = () => fill($$('.cell[data-id]', sheet));
-  UI.fillAll = fillAll; /* for the checks that go through all cards */
-  /* on paper a sample stands as its movement ends: one drawn just now would be printed at its start, often unseen */
-  on(window, 'beforeprint', () => {
-    fillAll();
-    sheet.getAnimations({ subtree: true }).forEach((a) => {
-      if (a.effect?.getTiming().iterations !== Infinity) a.finish();
-    });
-  });
+  const { sight, near, fillAll } = cardSamples(sheet, canvas, stage);
 
   const hay = new Map<string, string>();
   const buildSheet = () => {
@@ -609,7 +280,6 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
       }),
     );
   };
-  UI.usedHere = () => [...used].sort();
   /* what the switch in the bar keeps: the parts in use here, or with a project open the ones it has */
   const inside = new Set<string>();
   const kept = () => (state.project ? inside : used);
@@ -641,38 +311,42 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
     }
     return [];
   };
-  /* the tree's rows say their place among the siblings shown (a row's group is beside it, not inside it, so a screen
-     reader is not left to count), and one shown row stays the Tab stop when a close, a search or the used-only filter
-     hides the one that was: the current row, else the first */
-  const treePlaces = () => {
-    const tree = byId('tree');
-    if (!tree) return;
-    const rows = $$('button.tree__row', tree);
-    // hidden on its own way up to its list (a filtered row), not merely inside a closed branch
-    const filtered = (r: El, list: El) => {
-      for (let x: El | null = r; x && x !== list; x = x.parentElement) if (x.hidden) return true;
-      return false;
-    };
-    const lists = new Map<El, El[]>();
-    rows.forEach((r) => {
-      const list = (r.parentElement!.closest('[role=group]') ?? tree) as El;
-      if (filtered(r, list)) return;
-      lists.set(list, [...(lists.get(list) ?? []), r]);
-    });
-    lists.forEach((sib) =>
-      sib.forEach((r, i) => {
-        r.setAttribute('aria-setsize', String(sib.length));
-        r.setAttribute('aria-posinset', String(i + 1));
-      }),
-    );
-    const shown = rows.filter((r) => !r.closest('[hidden]'));
-    if (!shown.some((r) => r.tabIndex === 0)) {
-      const to = shown.find((r) => r.hasAttribute('aria-current')) ?? shown[0];
-      rows.forEach((x) => {
-        x.tabIndex = x === to ? 0 : -1;
-      });
-    }
+  /* where the page stands, over the cards */
+  const crumbHTML = (searching: boolean): string => {
+    const t = UI.topics.find((x) => x.id === state.topic);
+    return state.screen || (state.project && !ready())
+      ? state.screen
+        ? `<b>${screens.find((x) => x.id === state.screen)!.ko}</b>`
+        : ''
+      : searching
+        ? `<span>찾기</span><b>${esc(state.q)}</b><i class="ui-mono">${shown}</i>`
+        : state.topic === 'values'
+          ? `<button type="button" data-topic="all">전체</button><b>색, 글자, 간격</b><i class="ui-mono">${shownTokens().length}</i>`
+          : t
+            ? `<button type="button" data-topic="all">전체</button><button type="button" data-topic="sys:${t.system || 'ui'}">${esc(viewName('sys:' + (t.system || 'ui'))[0])}</button><button type="button" data-topic="grp:${t.system || 'ui'}:${groupOf(t).id}">${groupOf(t).ko}</button><b>${esc(t.ko)}</b><i class="ui-mono">${shown}</i>`
+            : state.topic.startsWith('sys:')
+              ? `<button type="button" data-topic="all">전체</button><b>${esc(viewName(state.topic)[0])}</b><i class="ui-mono">${shown}</i>`
+              : state.topic.startsWith('grp:')
+                ? `<button type="button" data-topic="all">전체</button><button type="button" data-topic="sys:${state.topic.split(':')[1]}">${esc(viewName(state.topic)[0])}</button><b>${esc(viewName(state.topic)[1])}</b><i class="ui-mono">${shown}</i>`
+                : `<b>전체</b><i class="ui-mono">${shown}</i>`;
   };
+  /* what the page shows is kept in its address */
+  const keepAddress = () => {
+    const p = new URLSearchParams();
+    if (state.project) p.set('project', state.project);
+    if (state.screen) p.set('screen', state.screen);
+    if (state.topic !== 'all') p.set('topic', state.topic);
+    if (state.q) p.set('q', state.q);
+    if (state.view === 'list') p.set('view', 'list');
+    if (state.used) p.set('used', '1');
+    if (root.dataset.theme && root.dataset.theme !== 'default') p.set('theme', root.dataset.theme);
+    history.replaceState(
+      null,
+      '',
+      location.pathname + location.search + (p.toString() ? '#' + p : ''),
+    );
+  };
+  const { showTree, openPath, wireTreeKeys } = pageTree(side, state, kept);
   const apply = () => {
     const words = state.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
     const searching = words.length > 0;
@@ -732,81 +406,13 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
             : all.length,
         );
     });
-    // a tree row's count is shown as digits and read with its words (UI.countWords)
-    $$('.tree__row[data-topic]', side).forEach((r) => {
-      const t = UI.topics.find((x) => x.id === r.dataset.topic),
-        n = $('i', r);
-      if (t && n)
-        n.innerHTML = UI.countWords(
-          state.used ? t.items.filter((i) => kept().has(i.id)).length : t.items.length,
-        );
-    });
-    // a system row counts the parts of its topics, in use or all
-    $$('.tree__sys[data-sys-toggle]', side).forEach((r) => {
-      const items = UI.topics
-          .filter((t) => (t.system || 'ui') === r.dataset.sysToggle)
-          .flatMap((t) => t.items),
-        n = $('i', r);
-      if (n)
-        n.innerHTML = UI.countWords(
-          state.used ? items.filter((i) => kept().has(i.id)).length : items.length,
-        );
-    });
-    const allN = $('.tree__row[data-topic="all"] > i', side);
-    if (allN) allN.innerHTML = UI.countWords(state.used ? kept().size : UI.items.size);
-    $$('.tree__g', side).forEach((g) => {
-      const n = $('.tree__head > i', g),
-        topicsIn = $$('.tree__node', g);
-      if (n)
-        n.innerHTML = UI.countWords(
-          state.used
-            ? topicsIn.filter((t) => $$('[data-leaf]', t).some((l) => kept().has(l.dataset.leaf!)))
-                .length
-            : topicsIn.length,
-        );
-    });
     byId('none').hidden = !(shown === 0 && state.topic !== 'values');
     sheet.hidden = covered() || state.view === 'list';
     dict.hidden = covered() || state.view !== 'list';
     if (state.view === 'list') buildDict(ids);
 
-    /* the tree follows: the current topic is marked and open, a search leaves only what matches */
-    const keep = new Set(ids);
-    $$('.tree__node', side).forEach((n) => {
-      const row = $('.tree__row', n),
-        kids = $('.tree__kids', n);
-      let any = false;
-      $$('[data-leaf]', n).forEach((l) => {
-        l.hidden =
-          (searching && !keep.has(l.dataset.leaf!)) || (state.used && !kept().has(l.dataset.leaf!));
-        if (!l.hidden) any = true;
-      });
-      n.hidden = (searching || state.used) && !any;
-      const openNow = searching ? any : n.dataset.node === state.topic || n.dataset.open === 'true';
-      kids.hidden = !openNow;
-      row.setAttribute('aria-expanded', String(openNow));
-    });
-    $$('.tree__g', side).forEach((g) => {
-      const any = !!$('.tree__node:not([hidden])', g),
-        openNow = searching ? any : g.dataset.open === 'true';
-      g.hidden = (searching || state.used) && !any;
-      $('.tree__in', g).hidden = !openNow;
-      $('.tree__head', g).setAttribute('aria-expanded', String(openNow));
-    });
-    $$('.tree__s[data-open]', side).forEach((s) => {
-      const any = !!$('.tree__g:not([hidden])', s),
-        openNow = searching ? any : s.dataset.open === 'true';
-      s.hidden = (searching || state.used) && !any;
-      $('.tree__sin', s).hidden = !openNow;
-      $('[data-sys-toggle]', s).setAttribute('aria-expanded', String(openNow));
-    });
-    $$('.tree__row[data-topic], .tree__row[data-view]', side).forEach((r) =>
-      !searching && !state.screen && (r.dataset.topic || r.dataset.view) === state.topic
-        ? r.setAttribute('aria-current', 'true')
-        : r.removeAttribute('aria-current'),
-    );
+    showTree(searching, ids);
     byId('hits').textContent = searching ? `${shown}건` : '';
-    treePlaces();
 
     const t = UI.topics.find((x) => x.id === state.topic);
     byId('sampleNote').hidden =
@@ -823,23 +429,7 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
     /* the switch keeps parts: over a project's values alone it has nothing to do */
     byId('usedSw').closest<HTMLElement>('.bar__used')!.hidden =
       !!state.project && state.topic === 'values' && !searching;
-    byId('crumb').innerHTML =
-      state.screen || (state.project && !ready())
-        ? state.screen
-          ? `<b>${screens.find((x) => x.id === state.screen)!.ko}</b>`
-          : ''
-        : searching
-          ? `<span>찾기</span><b>${esc(state.q)}</b><i class="ui-mono">${shown}</i>`
-          : state.topic === 'values'
-            ? `<button type="button" data-topic="all">전체</button><b>색, 글자, 간격</b><i class="ui-mono">${shownTokens().length}</i>`
-            : t
-              ? `<button type="button" data-topic="all">전체</button><button type="button" data-topic="sys:${t.system || 'ui'}">${esc(viewName('sys:' + (t.system || 'ui'))[0])}</button><button type="button" data-topic="grp:${t.system || 'ui'}:${groupOf(t).id}">${groupOf(t).ko}</button><b>${esc(t.ko)}</b><i class="ui-mono">${shown}</i>`
-              : state.topic.startsWith('sys:')
-                ? `<button type="button" data-topic="all">전체</button><b>${esc(viewName(state.topic)[0])}</b><i class="ui-mono">${shown}</i>`
-                : state.topic.startsWith('grp:')
-                  ? `<button type="button" data-topic="all">전체</button><button type="button" data-topic="sys:${state.topic.split(':')[1]}">${esc(viewName(state.topic)[0])}</button><b>${esc(viewName(state.topic)[1])}</b><i class="ui-mono">${shown}</i>`
-                  : `<b>전체</b><i class="ui-mono">${shown}</i>`;
-
+    byId('crumb').innerHTML = crumbHTML(searching);
     const n = state.project && !ready() ? '' : UI.countWords(shownTokens().length);
     $$('.tree__row[data-topic="values"] > i, [data-frame="values"] .frame__label > i').forEach(
       (x) => {
@@ -847,41 +437,10 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
       },
     );
 
-    const p = new URLSearchParams();
-    if (state.project) p.set('project', state.project);
-    if (state.screen) p.set('screen', state.screen);
-    if (state.topic !== 'all') p.set('topic', state.topic);
-    if (state.q) p.set('q', state.q);
-    if (state.view === 'list') p.set('view', 'list');
-    if (state.used) p.set('used', '1');
-    if (root.dataset.theme && root.dataset.theme !== 'default') p.set('theme', root.dataset.theme);
-    history.replaceState(
-      null,
-      '',
-      location.pathname + location.search + (p.toString() ? '#' + p : ''),
-    );
+    keepAddress();
     requestAnimationFrame(() => zoomNotes(sheet));
   };
   on(window, 'resize', () => zoomNotes(sheet));
-  /* open the system, group and topic that hold a topic (or an element's topic), nothing else */
-  const openPath = (id: string) => {
-    if (/^(sys|grp):/.test(id)) {
-      const [, sid, gid] = id.split(':'),
-        s = $(`.tree__s[data-system="${sid}"]`, side);
-      if (s) s.dataset.open = 'true';
-      const g = gid && s && $(`.tree__g[data-group="${gid}"]`, s);
-      if (g) g.dataset.open = 'true';
-      return;
-    }
-    const it = UI.items.get(id),
-      node = $(`.tree__node[data-node="${it ? it.topic : id}"]`, side);
-    if (!node) return;
-    if (it) node.dataset.open = 'true';
-    const g = node.closest<HTMLElement>('.tree__g'),
-      s = node.closest<HTMLElement>('.tree__s');
-    if (g) g.dataset.open = 'true';
-    if (s) s.dataset.open = 'true';
-  };
   const setTopic = (id: string) => {
     const q = byId('q');
     seen();
@@ -933,50 +492,6 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
       ? `<details class="sec" data-part="accordion"${id ? ` id="${id}"` : ''}${open ? ' open' : ''}><summary><b>${ko}</b>${icon('chevron-down', 's')}</summary><div class="sec__in">${body}</div></details>`
       : '';
 
-  /* a value as one row: its name, a slider to drag, the number to type (the model: a property
-     panel where every row is label | track | value). Colours get a swatch and a code. */
-  const RANGES: [RegExp, number, number, number][] = [
-    [/^draw\/weight/, 0, 1, 0.01],
-    [/^draw\/text/, 0.5, 8, 0.1],
-    [/^draw\/size-(leader-max|bar-m)/, 5, 40, 0.1],
-    [/^draw\/size-deck-k/, 1, 2, 0.05],
-    [/^draw\//, 0, 15, 0.01],
-    [/^type\/tracking/, -1, 1, 0.1],
-    [/^type\//, 9, 32, 1],
-    [/^space\//, 0, 64, 1],
-    [/^size\/icon/, 12, 28, 1],
-    [/^size\/hit/, 24, 56, 1],
-    [/^size\/logo/, 24, 96, 1],
-    [/^size\//, 20, 48, 1],
-    [/^radius\/pill/, 0, 40, 1],
-    [/^radius\//, 0, 24, 1],
-    [/^line\/hair/, 0.5, 2, 0.5],
-    [/^line\//, 0.5, 4, 0.5],
-    [/^motion\//, 0, 600, 10],
-    [/^screen\/rail/, 40, 72, 1],
-    [/^screen\/status/, 20, 40, 1],
-    [/^screen\/phone/, 320, 480, 1],
-    [/^screen\/pc-from/, 600, 1440, 1],
-    [/^screen\/pc/, 1024, 1920, 1],
-    [/^screen\//, 200, 480, 2],
-    [/^layout\/type/, 8, 100, 0.1],
-    [/^layout\/page/, 800, 2400, 1],
-    [/^layout\/lead-w/, 400, 1800, 1],
-    [/^layout\/motion/, 0, 2, 0.05],
-    [/^layout\//, 0, 400, 0.1],
-  ];
-  const rangeOf = (path: string) =>
-    (RANGES.find((r) => r[0].test(path)) || [0, 0, 100, 1]).slice(1) as number[];
-  const valueRow = (t: Token) => {
-    const off = t.edit === false ? ' disabled' : '',
-      name = `<span class="trow__n" title="${esc(t.path)}">${esc(t.ko)}</span>`;
-    if (t.type === 'color')
-      return `<div class="trow" data-path="${t.path}" data-type="color">${name}<input type="color" aria-label="${esc(t.ko)} 색"${off}><input class="trow__v" data-kind="hex" spellcheck="false" aria-label="${esc(t.ko)} 값"${off}></div>`;
-    if (t.type === 'size' || t.type === 'time')
-      return `<div class="trow scrub" data-part="slider" data-path="${t.path}" data-type="${t.type}">${name}<input type="range" aria-label="${esc(t.ko)}"${off}><input class="trow__v" data-kind="num" inputmode="decimal" spellcheck="false" aria-label="${esc(t.ko)} 숫자"${off}><i></i></div>`;
-    return `<div class="trow" data-path="${t.path}" data-type="text">${name}<input class="trow__v" data-kind="text" spellcheck="false" aria-label="${esc(t.ko)}"${off}></div>`;
-  };
-
   /* the figures of a vocabulary item (a motion's distance, time, easing): kept out of the cell,
      shown here. item.spec is a list of [name, value] or a function of the current properties. */
   const spec = (it: Item) => {
@@ -986,80 +501,6 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
       ? `<dl class="spec">${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd class="ui-mono">${esc(v)}</dd>`).join('')}</dl>`
       : '';
   };
-  /* the part's CAD records (src/lib/drawing/cad-records.ts) for the form shown: what it is in the office's DWG */
-  const CAD_OBJECT: Record<string, string> = {
-    block: '블록',
-    dimension: '치수 객체',
-    leader: '지시선 객체 (LEADER)',
-    hatch: '해치',
-  };
-  const CAD_MATERIAL: Record<string, string> = {
-    earth: '흙',
-    concrete: '콘크리트',
-    steel: '철',
-    insulation: '단열재',
-  };
-  const CAD_MISSING: Record<string, string> = {
-    block: '블록 이름',
-    source: '사무소 블록인지',
-    layer: '레이어',
-    attributes: '속성',
-    'attributes.tag': '속성 이름',
-    insert: '놓는 방법',
-  };
-  const cadHTML = (it: Item) =>
-    ((it.cad || []) as any[])
-      .flatMap((r) => (r.sameAs ? UI.items.get(r.sameAs)?.cad || [] : [r]))
-      .filter((r) => Object.entries(r.when || {}).every(([k, v]) => state.p[k] === v))
-      .map((r) => {
-        const rows: [string, string][] = [['종류', CAD_OBJECT[r.object] || r.object]];
-        if (r.block)
-          rows.push([
-            '블록',
-            `${r.block} (${r.source === 'office' ? '사무소 블록' : '우리가 만든 블록'})`,
-          ]);
-        if (r.layer) rows.push(['레이어', r.layer]);
-        if (r.layers)
-          rows.push([
-            '재료별 레이어',
-            Object.entries(r.layers)
-              .map(([k, v]) => `${k} ${v}`)
-              .join(', '),
-          ]);
-        for (const a of r.attributes || [])
-          rows.push([
-            '속성 ' + (a.tag || '(이름 모름)'),
-            a.from.startsWith('value:') ? a.from.slice(6) : (it.parts || {})[a.from] || a.from,
-          ]);
-        if (r.text) rows.push(['글자', `${r.text.style}, ${r.text.layer}, 높이 ${r.text.height}`]);
-        for (const [k, l] of Object.entries<any>(r.lines || {}))
-          rows.push([
-            (it.parts || {})[k] || k,
-            l.layer + (l.linetype ? `, ${l.linetype.replace('{s}', '<축척>')}` : ''),
-          ]);
-        for (const [k, bands] of Object.entries<any>(r.patterns || {}))
-          rows.push([
-            `${CAD_MATERIAL[k] || k} 무늬`,
-            bands
-              .map(
-                (b: any) =>
-                  `${b.min ? (b.max ? `1/${b.min}~1/${b.max}` : `1/${b.min} 이하`) : `1/${b.max} 이상`} ${[...b.hatch.map((h: any) => h.pattern), ...(b.line ? [b.line] : [])].join(' + ') || '테두리만'}`,
-              )
-              .join(', '),
-          ]);
-        if (r.dimstyle) rows.push(['치수 스타일', r.dimstyle.replace('{s}', '<축척>')]);
-        if (r.leader) rows.push(['화살표, 점', `${r.leader.arrow}, ${r.leader.dot}`]);
-        if (r.insert) rows.push(['삽입 축척', String(r.insert.scale)]);
-        if ((r.none || []).length)
-          rows.push([
-            '사무소 파일에 없는 것',
-            r.none.map((m: string) => CAD_MISSING[m] || m).join(', '),
-          ]);
-        if ((r.missing || []).length)
-          rows.push(['받지 못한 값', r.missing.map((m: string) => CAD_MISSING[m] || m).join(', ')]);
-        return `<dl class="spec" data-cad>${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd class="ui-mono">${esc(v)}</dd>`).join('')}</dl>`;
-      })
-      .join('');
   const renderProps = (): void => {
     const box = byId('props'),
       it = state.sel ? UI.items.get(state.sel) : undefined;
@@ -1141,7 +582,7 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
       ${sec('수치', spec(it))}
       ${sec('값', values)}
       ${inProject ? usedByHTML(it) : ''}
-      <div id="cadBox">${sec('CAD', cadHTML(it))}</div>
+      <div id="cadBox">${sec('CAD', cadHTML(it, state.p))}</div>
       ${sec('규칙', (it.rules || []).length ? '<ul class="rules">' + it.rules.map((r: string) => '<li>' + esc(r) + '</li>').join('') + '</ul>' : '', false)}`;
     UI.init(box);
     if (UI.lay) UI.lay.watch(box);
@@ -1160,7 +601,7 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
     const sp = byId('props').querySelector('.spec:not([data-cad])');
     if (sp && typeof it.spec === 'function') sp.outerHTML = spec(it);
     const cb = byId('cadBox');
-    if (cb && it.cad) cb.innerHTML = sec('CAD', cadHTML(it));
+    if (cb && it.cad) cb.innerHTML = sec('CAD', cadHTML(it, state.p));
   };
 
   const select = (id: string | null | undefined) => {
@@ -1202,84 +643,8 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
   };
   UI.goto = goto;
 
-  /* ---------- a page template, large ----------
-     The dialog fills the window but a margin: a bar (name, frame, grid, slots, previous and next template, close)
-     over a live page fitted to the rest. Escape and the backdrop close it (behaviours.ts); G, S, F and the arrows as in the
-     template viewer. The grid and the slot boxes are Layout.overlay (src/lib/layout/overlay.ts). */
-  const big: {
-    id: string | null;
-    frame: string | null;
-    grid: boolean;
-    slots: boolean;
-    [k: string]: any;
-  } = { id: null, frame: null, grid: false, slots: false };
-  const bigPage = () => $('#big .layout-page');
-  const overlay = () => {
-    const pg = bigPage();
-    if (pg && Layout.overlay) Layout.overlay(pg, { grid: big.grid, slots: big.slots });
-  };
-  const bigList = () =>
-    UI.topics
-      .filter((t) => t.system === 'layout')
-      .flatMap((t) => t.items)
-      .filter((i) => i.template);
-  const renderBig = () => {
-    const dlg = byId('big'),
-      it = UI.items.get(big.id!)!,
-      t = Layout.templates[it.template]!,
-      L = UI.lay.labels;
-    const chip = (k: string, ko: string, key: string) =>
-      `<button type="button" class="ui-chip" data-type="filter" data-toggle data-big-show="${k}" aria-pressed="${big[k]}" title="${ko} (${key})">${ko}</button>`;
-    dlg.innerHTML = `<header class="big__bar">
-        <b class="big__name">${esc(it.ko)}</b><span class="big__en ui-mono">${esc(it.en)}</span>
-        ${
-          t.frames.length > 1
-            ? seg(
-                'bigFrame',
-                '틀',
-                t.frames.map((f) => [f, L[f]] as [string, string]),
-                big.frame!,
-              )
-            : `<span class="big__only ui-mono">${L[t.frames[0]!]}</span>`
-        }
-        <span class="big__gap"></span>
-        ${chip('grid', '그리드', 'G')}${chip('slots', '슬롯', 'S')}
-        <span class="bar__sep"></span>
-        <button type="button" class="tb" data-big-step="-1" title="앞 템플릿 (←)">${icon('chevron-left')}<span class="ui-vh">앞 템플릿</span></button>
-        <button type="button" class="tb" data-big-step="1" title="다음 템플릿 (→)">${icon('chevron-right')}<span class="ui-vh">다음 템플릿</span></button>
-        <button type="button" class="tb" data-close title="닫기 (Esc)">${icon('close')}<span class="ui-vh">닫기</span></button>
-      </header>
-      <div class="big__view">${UI.lay.stage(Layout.page(t.id, { frame: big.frame as Frame }), { live: true })}</div>`;
-    UI.init(dlg);
-    UI.lay.watch(dlg);
-    overlay();
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(overlay);
-    const p = new URLSearchParams(location.hash.slice(1));
-    p.set('big', big.id + (big.frame !== t.frames[0] ? '/' + big.frame : ''));
-    history.replaceState(null, '', location.pathname + location.search + '#' + p);
-  };
-  const openBig = (id: string, frame?: string) => {
-    const it = UI.items.get(id),
-      t = it && it.template && Layout.templates[it.template];
-    if (!t) return;
-    big.id = id;
-    big.frame =
-      frame && t.frames.includes(frame as Frame)
-        ? frame
-        : state.sel === id && t.frames.includes(state.p.frame)
-          ? state.p.frame
-          : t.frames[0]!;
-    const dlg = byId('big') as HTMLDialogElement;
-    if (!dlg.open) UI.open(dlg);
-    renderBig();
-    if (state.sel !== id && byId(id)) select(id);
-  };
-  UI.openBig = openBig;
-  const stepBig = (d: number) => {
-    const ids = bigList().map((i) => i.id),
-      i = ids.indexOf(big.id!) + d;
-    if (i >= 0 && i < ids.length) openBig(ids[i]!);
-  };
+  const large = largeView(state, select);
+  const { openBig } = large;
 
   /* ---------- values: read, edit, export ---------- */
 
@@ -1293,81 +658,8 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
     }
   };
   let overrides = stored();
-  const probe = document.createElement('i');
-  /* No transition: with reduced motion ui.css gives every element one of 1 ms, and what is read right after a change
-     would still be what it was before (#510) */
-  probe.style.cssText =
-    'position:absolute;visibility:hidden;pointer-events:none;transition:none!important';
-  /* what the values are read from: it wears an open project's, as its samples do */
-  probe.className = 'is-worn';
-  probe.dataset.roleHost = '';
-  document.body.append(probe);
-  /* and one for the program's own roles */
-  const own = document.createElement('i');
-  own.style.cssText = probe.style.cssText;
-  document.body.append(own);
-
-  const hex2 = (n: number) =>
-    Math.round(Math.max(0, Math.min(255, n)))
-      .toString(16)
-      .padStart(2, '0');
-  /* the value as it comes to, every reference followed: the same text is the same colour, so it is worked out once */
-  const readColor = (path: string): { hex: string; text: string } =>
-    colourOf(rawValue(path) || `var(${UI.cssVar(path)})`);
-  const colours = new Map<string, { hex: string; text: string }>();
-  const colourOf = (css: string): { hex: string; text: string } => {
-    /* a text that reads the place it stands in is asked each time */
-    if (/var\(|current|light-dark|inherit/i.test(css)) return workOut(css);
-    const known = colours.get(css) ?? workOut(css);
-    colours.set(css, known);
-    return known;
-  };
-  const workOut = (css: string): { hex: string; text: string } => {
-    probe.style.color = '';
-    probe.style.color = css;
-    const c = getComputedStyle(probe).color;
-    let m = c.match(/^rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?\)/),
-      r: number,
-      g: number,
-      b: number,
-      a = 1;
-    if (m) {
-      [r, g, b] = [+m[1]!, +m[2]!, +m[3]!];
-      if (m[4] !== undefined) a = +m[4];
-    } else if ((m = c.match(/^color\(srgb ([\d.e-]+) ([\d.e-]+) ([\d.e-]+)(?: \/ ([\d.]+))?\)/))) {
-      [r, g, b] = [+m[1]! * 255, +m[2]! * 255, +m[3]! * 255];
-      if (m[4] !== undefined) a = +m[4];
-    } else return { hex: '#000000', text: c };
-    const hex = '#' + hex2(r) + hex2(g) + hex2(b);
-    return { hex, text: a < 1 ? `${hex} ${Math.round(a * 100)}%` : hex };
-  };
-  const rawValue = (path: string) =>
-    getComputedStyle(probe).getPropertyValue(UI.cssVar(path)).trim();
-  /* a size as { n, unit }: the unit the value was written in, or rem when it is computed */
-  const readSize = (path: string): { n: number; unit: string } => {
-    const raw = rawValue(path),
-      m = raw.match(/^(-?[\d.]+)(rem|px|ms|s)?$/);
-    if (m)
-      return {
-        n: +m[1]!,
-        unit: m[2] || (/^draw\/size-deck-k/.test(path) ? 'x' : /^draw\//.test(path) ? 'mm' : 'rem'),
-      };
-    probe.style.width = `var(${UI.cssVar(path)})`;
-    const px = parseFloat(getComputedStyle(probe).width) || 0;
-    probe.style.width = '';
-    return {
-      n: Math.round((px / parseFloat(getComputedStyle(root).fontSize)) * 1000) / 1000,
-      unit: 'rem',
-    };
-  };
-  const display = (t: Token): string => {
-    if (t.type === 'color') return readColor(t.path).text;
-    if (t.type === 'size' || t.type === 'time') {
-      const s = readSize(t.path);
-      return s.unit === 'rem' ? `${s.n}rem` : `${s.n}${s.unit}`;
-    }
-    return rawValue(t.path);
-  };
+  const { readColor, colourOf, rawValue, readSize, display } = valueReader();
+  const { fitColumns, wireEdges } = pageColumns(app);
   const snapshot = () => Object.fromEntries(shownTokens().map((t) => [t.path, display(t)]));
   /* Where a change made now is kept. With a theme shown that gives the value one of its own, it is that one that is
      changed (`<path>@<theme>`); otherwise the value's `:root` one */
@@ -1386,60 +678,7 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
     root.style.setProperty(css, text);
     painted.push(css);
   };
-  /* An open project's values are worn by what shows the project: the samples of the cards, the preview at the right,
-     the large view, and whatever a sample puts elsewhere on the page. The program around them keeps its own, so that no
-     project can make it unreadable (docs/SPEC.md, "The frame"). */
-  const WORN = ':where(.cell__stage, .insp__view, .big__view, .is-worn)';
-  const worn = document.createElement('style');
-  document.head.append(worn);
-  /* what the catalogue's own stylesheets declare on the root, under a theme: a value that is worked out from another
-     has to be said again where the other one changes */
-  const declared = new Map<string, [string, string][]>();
-  const declaredIn = (id: string): [string, string][] => {
-    const known = declared.get(id);
-    if (known) return known;
-    const found: [string, string][] = [];
-    const wanted = id ? `:root[data-theme="${id}"]` : ':root';
-    for (const sheet of document.styleSheets)
-      for (const rule of sheet.cssRules)
-        if (
-          rule instanceof CSSStyleRule &&
-          rule.selectorText.split(',').some((one) => one.trim() === wanted)
-        )
-          for (const name of rule.style)
-            if (name.startsWith('--')) found.push([name, rule.style.getPropertyValue(name)]);
-    declared.set(id, found);
-    return found;
-  };
-  let changes = 0;
-  const wear = (edits: [string, string][]) => {
-    const { values } = open()!;
-    /* the program's dark switch asks for the project's dark values; a project that has none stays as it is, whole */
-    const id = theme() && values.some((v) => v.themes[theme()]) ? theme() : '';
-    const all = new Map([...declaredIn(''), ...(id ? declaredIn(id) : [])]);
-    for (const v of values) all.set(v.name, v.themes[id]?.value ?? v.value ?? '');
-    for (const [css, text] of edits) all.set(css, text);
-    /* set one by one, so that a text that is no value is left out and cannot reach past its own */
-    const { style } = document.createElement('i');
-    all.forEach((text, css) => style.setProperty(css, text));
-    const text = `${WORN} {
-      ${style.cssText}
-      color-scheme: ${id === 'dark' ? 'dark' : 'light'};
-      color: var(--color-ink);
-      font-family: var(--font-sans);
-      font-size: var(--type-body);
-      letter-spacing: var(--type-tracking);
-    }`;
-    /* dressing anew costs the whole page's styles: not for the same values */
-    if (text === worn.textContent) return;
-    worn.textContent = text;
-    root.dataset.roles = String((changes += 1));
-  };
-  const undress = () => {
-    if (!worn.textContent) return;
-    worn.textContent = '';
-    root.dataset.roles = String((changes += 1));
-  };
+  const { wear, undress } = wornValues(theme);
 
   /* which values `clean` was read from: it is read again when the project's are, or the theme */
   let cleanOf: { values: Value[] | null; theme: string } = { values: null, theme: '' };
@@ -1457,7 +696,7 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
     if (!ready()) undress();
     const of = ready() ? open()!.values : null;
     if (!of || of !== cleanOf.values || theme() !== cleanOf.theme) {
-      if (of) wear([]);
+      if (of) wear(of, []);
       clean = snapshot();
       cleanOf = { values: of, theme: theme() };
     }
@@ -1468,7 +707,7 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
       return shown ? [[UI.cssVar(path), v]] : [];
     });
     if (!state.project) edits.forEach(([css, text]) => paint(css, text));
-    else if (ready()) wear(edits);
+    else if (ready()) wear(open()!.values, edits);
     try {
       localStorage.setItem(key(), JSON.stringify(overrides));
     } catch (e) {
@@ -1992,85 +1231,6 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
     if (narrow.matches) fitPanels();
   }
 
-  /* ---------- the columns' widths ----------
-     A column is as wide as its role (screen/side, screen/aside) until a person drags its edge; that width is kept in
-     this browser, and Home gives the role's back. A window too narrow for both takes from the right one first; the
-     width asked for returns with the room. */
-  type Column = keyof typeof WIDTHS;
-  const WIDTH_KEY = 'ui-system.columns';
-  let asked: Partial<Record<Column, number>> = {};
-  try {
-    const kept = JSON.parse(localStorage.getItem(WIDTH_KEY) || '{}');
-    (['side', 'insp'] as const).forEach((w) => {
-      if (Number.isFinite(kept?.[w])) asked[w] = kept[w];
-    });
-  } catch (e) {
-    asked = {};
-  }
-  const within = (w: Column, v: number) =>
-    Math.round(Math.max(WIDTHS[w].min, Math.min(WIDTHS[w].max, v)));
-  const edges = () => $$('.edge', app);
-  const columnWidths = (): Record<Column, number> => {
-    own.style.width = 'var(--screen-rail)';
-    const rail = parseFloat(getComputedStyle(own).width);
-    const role = (w: Column) => {
-      own.style.width = `var(--screen-${w === 'side' ? 'side' : 'aside'})`;
-      return parseFloat(getComputedStyle(own).width);
-    };
-    const side = asked.side ?? role('side'),
-      insp = asked.insp ?? role('insp');
-    own.style.width = '';
-    const shown = (w: Column) =>
-      !app.classList.contains('no-' + w) && !(w === 'insp' && app.classList.contains('no-aside'));
-    const room = innerWidth - rail - MIDDLE;
-    const over = (shown('side') ? side : 0) + (shown('insp') ? insp : 0) - room;
-    if (over <= 0) return { side, insp };
-    const fromInsp = shown('insp') ? Math.min(over, Math.max(0, insp - WIDTHS.insp.min)) : 0;
-    return {
-      side: shown('side') ? Math.max(WIDTHS.side.min, side - (over - fromInsp)) : side,
-      insp: insp - fromInsp,
-    };
-  };
-  const fitColumns = () => {
-    const now = columnWidths();
-    edges().forEach((d) => {
-      const w = d.dataset.edge as Column;
-      app.style.setProperty(`--_${w}-w`, `${now[w]}px`);
-      d.setAttribute('aria-valuenow', String(Math.round(now[w])));
-    });
-  };
-  const wireEdges = () =>
-    edges().forEach((d) => {
-      const w = d.dataset.edge as Column,
-        way = w === 'side' ? 1 : -1;
-      const set = (v: number) => {
-        asked[w] = within(w, v);
-        fitColumns();
-      };
-      UI.divider(d, {
-        now: () => columnWidths()[w],
-        set,
-        perPixel: () => way,
-        step: 16 * way,
-        home: () => {
-          delete asked[w];
-          fitColumns();
-        },
-        end: () => set(WIDTHS[w].max),
-        done: () => {
-          /* what the window had no room for is not kept */
-          if (asked[w] !== undefined) asked[w] = within(w, columnWidths()[w]);
-          try {
-            localStorage.setItem(WIDTH_KEY, JSON.stringify(asked));
-          } catch (e) {
-            /* private mode */
-          }
-          zoomNotes();
-          UI.lay?.refit();
-        },
-      });
-    });
-
   /* ---------- events ---------- */
 
   on(document, 'click', (e: MouseEvent) => {
@@ -2085,16 +1245,7 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
       return;
     }
     /* the large view: its bar works, a press on its page belongs to the page */
-    if (t.closest<HTMLElement>('#big')) {
-      const sh = t.closest<HTMLElement>('[data-big-show]');
-      if (sh) {
-        big[sh.dataset.bigShow!] = sh.getAttribute('aria-pressed') === 'true';
-        return overlay();
-      }
-      const st = t.closest<HTMLElement>('[data-big-step]');
-      if (st) return stepBig(+st.dataset.bigStep!);
-      return;
-    }
+    if (t.closest<HTMLElement>('#big')) return large.press(t);
     const bg = t.closest<HTMLElement>('[data-big]');
     if (bg) return openBig(bg.dataset.big!);
     /* a press inside a sample belongs to the sample; the page only notes which cell it was in */
@@ -2247,8 +1398,7 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
     } else if (g.id === 'views') setView(v);
     else if (g.id === 'themes') setTheme(v);
     else if (g.id === 'bigFrame') {
-      big.frame = v;
-      renderBig();
+      large.showFrame(v);
     } else if (g.id === 'pvZoom') {
       state.pvZoom = v;
       const it = state.sel ? UI.items.get(state.sel) : undefined,
@@ -2281,47 +1431,7 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
     }
   });
 
-  /* the tree from the keyboard, by the shared keys of a tree (tree-keys.ts): up and down, home and end, right opens or
-     goes in, left closes or goes up (levels: a system 1, its groups 2, their topics 3, a topic's elements 4; the top
-     rows 1), a letter goes to the next row whose name starts with it. Opening and closing is the chevron's: the
-     row's box keeps data-open and apply() draws it; the current topic stays open, so left then goes up instead. */
-  on(side, 'keydown', (e) => {
-    const row = e.target.closest('.tree__row');
-    const tree = byId('tree');
-    if (!row || !tree || !tree.contains(row) || e.defaultPrevented) return;
-    const rows = $$('button.tree__row', tree).filter((r) => !r.closest('[hidden]'));
-    const move = treeMove(e, row, rows, (r) => $('.tree__n, span', r)?.textContent ?? '');
-    if (!move) return;
-    e.preventDefault();
-    const focus = (r: El | undefined) => {
-      if (!r) return;
-      rows.forEach((x) => {
-        x.tabIndex = x === r ? 0 : -1;
-      });
-      r.focus();
-    };
-    if (!move.toggle) return focus(move.to);
-    // the row keyed is the Tab stop, so a close that hides the old one leaves one
-    focus(row);
-    const box = row.closest('.tree__node, .tree__g, .tree__s[data-open]') as El;
-    const was = row.getAttribute('aria-expanded');
-    // while searching every branch with a match is open whatever was saved: keys do not change what was saved
-    if (!state.q) {
-      box.dataset.open = String(was !== 'true');
-      apply();
-    }
-    // a branch apply() keeps open (the current topic, a search) does not close: left goes up to the row above it
-    if (e.key === 'ArrowLeft' && row.getAttribute('aria-expanded') === was) {
-      const lvl = Number(row.getAttribute('aria-level'));
-      const shown = $$('button.tree__row', tree).filter((r) => !r.closest('[hidden]'));
-      focus(
-        shown
-          .slice(0, shown.indexOf(row))
-          .reverse()
-          .find((r) => Number(r.getAttribute('aria-level')) < lvl),
-      );
-    }
-  });
+  wireTreeKeys(apply);
   /* a template opens large with a double press on its page too */
   on(sheet, 'dblclick', (e: MouseEvent) => {
     const tg = e.target as El,
@@ -2330,33 +1440,7 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
   });
   on(document, 'keydown', (e) => {
     if (byId('dialogs').childElementCount) return; /* a dialog over the page has the keys */
-    const dlg = byId('big');
-    if (
-      dlg &&
-      dlg.open &&
-      !dlg.classList.contains('is-closing') &&
-      !e.defaultPrevented &&
-      !e.target.matches('input, textarea, select')
-    ) {
-      const k = e.key.toLowerCase();
-      if (k === 'arrowright' || k === 'arrowleft') {
-        e.preventDefault();
-        return stepBig(k === 'arrowright' ? 1 : -1);
-      }
-      if (k === 'g' || k === 's') {
-        const w = k === 'g' ? 'grid' : 'slots';
-        big[w] = !big[w];
-        const b = $(`#big [data-big-show="${w}"]`);
-        if (b) b.setAttribute('aria-pressed', String(big[w]));
-        return overlay();
-      }
-      if (k === 'f') {
-        const fr = Layout.templates[UI.items.get(big.id!)!.template]!.frames;
-        big.frame = fr[(fr.indexOf(big.frame as Frame) + 1) % fr.length]!;
-        return renderBig();
-      }
-      return;
-    }
+    if (large.takesKey(e)) return large.key(e);
     const typing = (e.target as El).matches('input, textarea, select, [contenteditable]');
     const q = byId('q');
     if (e.key === '/' && !typing) {
@@ -2376,19 +1460,9 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
 
   /* ---------- start ---------- */
 
-  buildChrome();
+  buildChrome({ app, rail, side, bar, insp }, state, allTokens.length);
   wireEdges();
-  on(byId('big'), 'close', () => {
-    big.id = null;
-    byId('big').innerHTML = '';
-    const p = new URLSearchParams(location.hash.slice(1));
-    p.delete('big');
-    history.replaceState(
-      null,
-      '',
-      location.pathname + location.search + (p.toString() ? '#' + p : ''),
-    );
-  });
+  large.wire();
   buildSheet();
   UI.init(app);
   Object.assign(base, snapshot());

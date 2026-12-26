@@ -41,6 +41,9 @@
 // The figures of a strip of stat tiles stand on one line, whatever the lines of their names and what is under them; a
 // long time runs over more lines, and a change and a time in one row leave no room under the next. A long figure goes on
 // after a comma, in as many tiles a row (#494); one that fits its tile lies as it does with no place to break in it.
+// Five tiles stand as many a row as `columns` says, with no hole at the end (#504). An icon before a tile's name stands
+// beside its first line, in a strip and in a tile alone, and a second line starts under the first; one after the name,
+// alone or larger, and from right to left, is whole too, with its room beside the name (#543).
 // A browser's own select, date and time fields with `.ui-input` have a text field's edge, ground and height; a
 // read-only field stays grey. Each has its mark, on another ground, read-only, right to left and in forced colours
 // too; a text field with a list has none, and a select whose page draws the arrow has that one alone.
@@ -1149,6 +1152,107 @@ await ok(
       'one that fits': 'as without a <wbr>',
     }),
   `stat-row, a strip, its figures: ${JSON.stringify(figures)}`,
+);
+
+/* an icon before the name: beside its first line, in its middle, whatever lines the name has; the tile as high as without */
+const beside = await pg.evaluate<string[]>(`(() => {
+  const draw = (type, size, name, icon) => {
+    const box = document.createElement('div');
+    box.innerHTML = UI.items.get('stat-tile').render({ size, icon, delta: 'none', frame: type === 'strip' ? 'none' : 'box' });
+    box.querySelector('.ui-stat-tile__label').lastChild.data = name;
+    put('<div style="width: 7rem">' + (type ? '<div class="ui-stat-row" data-type="' + type + '" data-columns="auto">' + box.innerHTML + '</div>' : box.innerHTML) + '</div>');
+    const label = document.querySelector('.ui-stat-tile__label'), range = document.createRange();
+    range.selectNodeContents(label.lastChild);
+    const line = parseFloat(getComputedStyle(label).lineHeight), { top, right } = at(label);
+    return { label, line, top, right, words: [...range.getClientRects()], high: Math.round(at(label).height / line), icon: label.querySelector('.ui-icon') };
+  };
+  const bad = [];
+  for (const type of ['', 'tiles', 'strip'])
+    for (const size of ['m', 's'])
+      for (const name of ['남은 날', '구조 검토에서 고칠 도면']) {
+        const { label, line, top, right, words, high, icon } = draw(type, size, name, 'true'), sign = at(icon);
+        const lines = type === 'strip' && name.length > 5 ? 2 : 1, left = Math.min(...words.map((r) => r.left));
+        const said = [
+          high !== lines && high + ' lines',
+          Math.abs((sign.top + sign.bottom) / 2 - top - line / 2) > 0.6 && 'the icon is not on the first line',
+          !(sign.width > 8 && left - sign.right > 2 && left - sign.right < 8) && 'the name is not beside it',
+          words.some((r) => r.left - left > 0.5 && r.top > words[0].top + 2) && 'its second line starts elsewhere',
+          high !== draw(type, size, name, 'false').high && lines === 1 && 'higher than without',
+        ].filter(Boolean);
+        if (said.length) bad.push([type || 'alone', size, name].join(' ') + ': ' + said.join(', '));
+      }
+  return bad;
+})()`);
+await ok(
+  !beside.length,
+  `stat-tile, an icon before the name (#543): ${beside.join('; ') || 'beside its first line'}`,
+);
+
+/* the ways a project writes an icon into the name: where it stands, that nothing cuts it, and the room beside it */
+const signs = await pg.evaluate<string[]>(`(() => {
+  const icon = (style = '') => UI.icon('clock').replace('<svg ', '<svg style="' + style + '" ');
+  const ways = {
+    before: icon() + '남은 날',
+    'before, on a line of its own': '\\n  ' + icon() + '\\n  남은 날\\n',
+    'before, 18px': icon('width: 18px; height: 18px') + '남은 날',
+    after: '남은 날 ' + icon(),
+    alone: icon(),
+    'with hidden words': icon() + '<span class="ui-vh">남은 날</span>',
+  };
+  const bad = [];
+  for (const dir of ['ltr', 'rtl'])
+    for (const type of ['', 'tiles', 'strip'])
+      for (const [way, html] of Object.entries(ways)) {
+        const box = document.createElement('div');
+        box.innerHTML = UI.items.get('stat-tile').render({ size: 'm', delta: 'none', frame: type === 'strip' ? 'none' : 'box' });
+        box.querySelector('.ui-stat-tile__label').innerHTML = html;
+        put('<div dir="' + dir + '" style="width: 12rem">' + (type ? '<div class="ui-stat-row" data-type="' + type + '" data-columns="auto">' + box.innerHTML + '</div>' : box.innerHTML) + '</div>');
+        const label = document.querySelector('.ui-stat-tile__label'), sign = at(label.querySelector('svg')), edge = at(label), range = document.createRange();
+        const name = [...label.childNodes].find((e) => e.nodeType === 3 && e.data.trim()), said = [];
+        if (sign.top < edge.top - 0.5 || sign.bottom > edge.bottom + 0.5 || sign.left < edge.left - 0.5 || sign.right > edge.right + 0.5) said.push('cut away');
+        if (name) {
+          range.selectNodeContents(name);
+          const words = range.getBoundingClientRect(), first = way !== 'after' || type === 'strip', left = first === (dir === 'ltr');
+          const room = left ? words.left - sign.right : sign.left - words.right;
+          if (room < (first ? 2 : -0.5) || room > 9) said.push('the name is ' + room.toFixed(1) + 'px from it');
+          if (Math.abs((sign.top + sign.bottom) / 2 - (words.top + words.bottom) / 2) > 3) said.push('not on its line');
+        }
+        if (said.length) bad.push([dir, type || 'alone', way].join(' ') + ': ' + said.join(', '));
+      }
+  return bad;
+})()`);
+await ok(
+  !signs.length,
+  `stat-tile, an icon as projects write it (#543): ${signs.join('; ') || "in the name's line, whole"}`,
+);
+
+const fives = await pg.evaluate<Record<string, string>>(`(() => {
+  const got = {};
+  for (const type of ['strip', 'tiles'])
+    for (const columns of ['auto', '2', '3', '4'])
+      for (const width of [358, 900]) {
+        const tile = UI.items.get('stat-tile').render({ size: 's', delta: 'none', frame: type === 'strip' ? 'none' : 'box' });
+        put('<div style="width: ' + width + 'px"><div class="ui-stat-row" data-type="' + type + '" data-columns="' + columns + '">' + tile.repeat(5) + '</div></div>');
+        const tiles = [...document.querySelectorAll('.ui-stat-tile')].map(at), rows = Object.values(Object.groupBy(tiles, (r) => Math.round(r.top)));
+        const even = rows.every((row) => Math.max(...row.map((r) => r.width)) - Math.min(...row.map((r) => r.width)) < 1.5 && Math.abs(row.at(-1).right - tiles[0].left - width) < 3);
+        got[type + ' ' + columns + ' ' + width] = rows.map((row) => row.length).join('+') + (even ? '' : ', a hole');
+      }
+  return got;
+})()`);
+const wanted = Object.fromEntries(
+  ['strip', 'tiles'].flatMap((type) =>
+    Object.entries({ auto: ['2+2+1', '5'], 2: ['2+2+1'], 3: ['3+2'], 4: ['4+1'] }).flatMap(
+      ([columns, [narrow, wide = narrow]]) => [
+        [`${type} ${columns} 358`, narrow],
+        [`${type} ${columns} 900`, wide],
+      ],
+    ),
+  ),
+);
+const strayed = Object.keys(wanted).filter((row) => fives[row] !== wanted[row]);
+await ok(
+  !strayed.length,
+  `stat-row, five tiles stand as many a row as given (#504): ${strayed.map((row) => `${row} ${fives[row]}`).join('; ') || 'all'}`,
 );
 
 const wells = await pg.evaluate<string[]>(`(() => {
