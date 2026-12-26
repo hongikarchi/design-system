@@ -38,13 +38,6 @@ function tplOk(out: string): boolean {
   );
 }
 
-/** The server in Rust while it is being made (docs/rust-server.md). Nothing of a release uses it, so these are in no full
-    set: only `--changed` runs them, when a file asks for them by name. */
-export const NEXT: Check[] = [
-  ['the server in Rust: its own checks', [...NODE, `${CHECK}/server-next.ts`, 'cargo'], lastOk],
-  ['the server in Rust: the same answers', [...NODE, `${CHECK}/server-next.ts`, 'answers'], lastOk],
-];
-
 const count = (s: string, part: string) => s.split(part).length - 1;
 
 export function plan(fast: boolean, only: System | undefined): Check[] {
@@ -92,9 +85,21 @@ export function plan(fast: boolean, only: System | undefined): Check[] {
       'dark',
     ]);
   add(null, 'open project presses', [...NODE, `${CHECK}/program-drive.ts`]);
+  // first what builds the server, which the others start
+  add(null, "the server's own checks", [...NODE, `${CHECK}/server-next.ts`, 'cargo']);
+  add(null, "the server's tests", [...NODE, `${CHECK}/server-next.ts`, 'tests']);
+  add(null, 'every answer, beside the Node server', [
+    ...NODE,
+    `${CHECK}/server-next.ts`,
+    'answers',
+  ]);
+  add(null, 'every answer and file, against the Node server', [
+    ...NODE,
+    `${CHECK}/server-next.ts`,
+    'files',
+  ]);
   add(null, 'a real folder through the server', [...NODE, `${CHECK}/server-drive.ts`]);
   add(null, 'values from code keep the look', [...NODE, `${CHECK}/from-code-look.ts`]);
-  add(null, 'every answer of the server, both ways in', [...NODE, `${CHECK}/server-answers.ts`]);
   add('ui', 'app frame sticky header 1440, 390', [...NODE, `${CHECK}/frame-sticky.ts`]);
   add('ui', 'single-column frame fits the window 1440, 390', [
     ...NODE,
@@ -171,10 +176,10 @@ const TEMPLATE = [
     thought of is too. Which components a page of `PAGES` shows is not written here: it is read from the page. */
 export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
   [
-    /\.md$|\.test\.tsx?$|^(\.github|desktop|docs|examples|tests|server\/tests|public\/figma)\//,
+    /\.md$|^(?!server\/tests\/).*\.test\.tsx?$|^(\.github|desktop|docs|examples|tests|public\/figma)\//,
     'none',
   ],
-  [/^scripts\/(program\/|(check|count|export|figma|import|sync)-)/, 'none'],
+  [/^scripts\/(program\/(?!rust-server)|(check|count|export|figma|import|sync)-)/, 'none'],
   [
     /^scripts\/check\/(deck-shot|draw-shot|installed-preset|mac-update|mail-words|packed-files|packed-program|port\/[a-z-]+|tpl-sheet|windows-update)\.ts$/,
     'none',
@@ -274,14 +279,19 @@ export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
   ],
   [/^src\/lib\/program\//, ['catalogue presses 1920']],
   [
-    /^(contracts|server|src\/lib\/program)\/|^scripts\/program-server\.ts$/,
-    ['a real folder through the server', 'values from code keep the look'],
+    /^(contracts|server(?!\/tests)|server-next|src\/lib\/program)\/|^scripts\/program(-server|\/rust-server)\.ts$/,
+    ['a real folder through the server'],
+  ],
+  [/^(contracts|server(?!\/tests)|src\/lib\/program)\//, ['values from code keep the look']],
+  [
+    /^(contracts|server(?!\/tests)|server-next)\/|^scripts\/(program\/rust-server|check\/server-(answers|ask|forms|odd|wire))\.ts$/,
+    ['every answer, beside the Node server', 'every answer and file, against the Node server'],
   ],
   [
-    /^(contracts|server)\/|^scripts\/check\/server-(ask|forms|odd|wire)\.ts$/,
-    ['every answer of the server, both ways in'],
+    /^(contracts|server-next)\/|^scripts\/program\/rust-server\.ts$/,
+    ["the server's own checks", "the server's tests"],
   ],
-  [/^(contracts|server-next)\//, NEXT.map(([name]) => name)],
+  [/^server\/tests\//, ["the server's tests"]],
 ];
 
 /** The checks whose page is read: each is asked for by the components and stylesheets its page names, and by all that
@@ -329,7 +339,7 @@ function shows(page: string): Set<string> {
   return files;
 }
 
-/** The names of the checks in `all`, the full plan and `NEXT`, that a changed file asks for. */
+/** The names of the checks in `all`, the full plan, that a changed file asks for. */
 function asks(file: string, all: Check[]): string[] {
   const every = all.map(([name]) => name);
   const always = every.slice(0, 1); // `npm run check`
@@ -344,14 +354,13 @@ function asks(file: string, all: Check[]): string[] {
     ([, names]) => names,
   );
   if (rows.includes('none')) return always;
-  if (!rows.length || rows.includes('all'))
-    return every.filter((name) => !NEXT.some(([one]) => one === name));
+  if (!rows.length || rows.includes('all')) return every;
   const pages = Object.keys(PAGES).filter((name) => shows(PAGES[name]!).has(file));
   const names = [...always, ...rows.flat(), ...pages];
   return every.filter((name) => names.includes(name));
 }
 
-/** The checks of `all`, the full plan and `NEXT`, that cover the changed files: each by name, with the files that ask for it. */
+/** The checks of `all`, the full plan, that cover the changed files: each by name, with the files that ask for it. */
 export function choose(files: string[], all: Check[]): Map<string, string[]> {
   const asked = files.map((file) => ({ file, names: asks(file, all) }));
   return new Map(

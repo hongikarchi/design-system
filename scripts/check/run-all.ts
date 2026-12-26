@@ -16,7 +16,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { ROOT, SHOTS, SILENT } from './edge.ts';
-import { choose, lines, NEXT, plan, type Check, type System } from './plan.ts';
+import { choose, lines, plan, type Check, type System } from './plan.ts';
 import * as served from './served.ts';
 import { HOLD, turn } from './turn.ts';
 
@@ -154,10 +154,9 @@ function changedFiles(): string[] {
 /** The checks that cover the changed files; says which, for which file, and which of the full plan it leaves out. */
 function changed(all: Check[]): Check[] {
   const files = changedFiles();
-  const every = [...all, ...NEXT];
-  const asked = choose(files, every);
+  const asked = choose(files, all);
   console.log(
-    `${files.length} files changed since origin/main; runs ${asked.size} of ${every.length}:`,
+    `${files.length} files changed since origin/main; runs ${asked.size} of ${all.length}:`,
   );
   for (const [name, [first, ...more]] of asked)
     console.log(
@@ -173,7 +172,7 @@ function changed(all: Check[]): Check[] {
     console.log(
       `the full set, for ${full.join(', ')}: shared by every part, or in no row of COVERS (scripts/check/plan.ts)`,
     );
-  return every.filter(([name]) => asked.has(name));
+  return all.filter(([name]) => asked.has(name));
 }
 
 const { values: a } = parseArgs({

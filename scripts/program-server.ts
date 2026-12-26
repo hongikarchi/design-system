@@ -1,21 +1,29 @@
-// Starts the program's server (server/) together with Vite's development server, so that `npm run dev` and
-// open-catalog.cmd bring up the whole program (docs/adr/ADR-009-the-server-part.md). Not in Vite's other modes: `sample`
-// shows the screens on sample content, without a server.
+// Builds the program's server (server-next/) and starts it together with Vite's development server, so that
+// `npm run dev` and open-catalog.cmd bring up the whole program (docs/adr/ADR-009-the-server-part.md). Not in Vite's
+// other modes: `sample` shows the screens on sample content, without a server. DESIGN_SYSTEM_SERVER names a server that
+// is started instead, without building one: an executable, or the main.ts of the one in Node.
 //
 // The port is the program's one fixed port (ADR-004), or DESIGN_SYSTEM_PORT. What holds it is told apart:
 //   this checkout's own server, started by another window: it is shared, and started here when that window closes
 //   anything else: the screen is told (`port_taken`), and the server starts as soon as the port is free
 import { spawn, type ChildProcess } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import net from 'node:net';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import type { Plugin } from 'vite';
 import { API_PATH, PORT, type AiAccess, type ApiErrorBody } from '../contracts/operations.ts';
-import { CHECKOUT, CHECKOUT_HEADER } from '../server/src/checkout.ts';
+import { BUILD, BUILT, ENV, FOLDER, MISSING } from './program/rust-server.ts';
 
 const port = Number(process.env.DESIGN_SYSTEM_PORT) || PORT;
 export const serverUrl = `http://127.0.0.1:${port}`;
-const MAIN = path.resolve(fileURLToPath(import.meta.url), '..', '..', 'server', 'src', 'main.ts');
+const NAMED = process.env.DESIGN_SYSTEM_SERVER;
+const SERVER = path.resolve(NAMED || BUILT);
+const SCRIPT = SERVER.endsWith('.ts');
+/** What the server of this checkout says of itself: the start of the SHA-256 of where it lies (server-next/src/checkout.rs). */
+const CHECKOUT = createHash('sha256')
+  .update((SCRIPT ? path.dirname(SERVER) : SERVER).toLowerCase())
+  .digest('hex')
+  .slice(0, 16);
 
 type Holder = 'us' | 'another' | 'nobody';
 /** Who answers at the port. */
@@ -34,7 +42,7 @@ async function holder(): Promise<Holder> {
     const signal = AbortSignal.timeout(2000);
     const answer = await fetch(`${serverUrl}${API_PATH}/ai_access`, { signal });
     await answer.body?.cancel();
-    return answer.headers.get(CHECKOUT_HEADER) === CHECKOUT ? 'us' : 'another';
+    return answer.headers.get('x-design-system-checkout') === CHECKOUT ? 'us' : 'another';
   } catch {
     return 'another';
   }
@@ -50,6 +58,7 @@ export function programServer(): Plugin {
       let state: 'starting' | 'ready' | NonNullable<AiAccess['why']> = 'starting';
       let said = '';
       let closed = false;
+      let built = !!NAMED;
       const { logger } = vite.config;
       const say = (line: string): void => {
         if (line !== said) logger.warn(line);
@@ -57,8 +66,14 @@ export function programServer(): Plugin {
       };
 
       const start = (): void => {
+        const [command, args] = SCRIPT ? [process.execPath, [SERVER]] : [SERVER, []];
         // its input stays open as long as this process lives: the server ends with it, however it ends
-        const started = spawn(process.execPath, [MAIN, '--with-parent'], {
+        const started = spawn(command, [...args, '--with-parent'], {
+          // its preset is this checkout; a packed one has its own beside it
+          env: {
+            ...process.env,
+            DESIGN_SYSTEM_PRESET: process.env.DESIGN_SYSTEM_PRESET ?? path.resolve(FOLDER, '..'),
+          },
           stdio: ['pipe', 'inherit', 'inherit'],
           windowsHide: true,
         });
@@ -67,6 +82,25 @@ export function programServer(): Plugin {
           if (child === started) child = null;
         };
         started.on('exit', gone).on('error', gone);
+      };
+      /** Once, and a build that fails is not tried again: `child` stays. */
+      const build = (): void => {
+        child = spawn('cargo', BUILD, {
+          cwd: FOLDER,
+          env: ENV,
+          stdio: 'inherit',
+          windowsHide: true,
+        });
+        const failed = (why: string): void => {
+          state = 'not_running';
+          say(`The program's server is off. ${why}, or name a server in DESIGN_SYSTEM_SERVER.`);
+        };
+        child.on('error', () => failed(MISSING));
+        child.on('exit', (code) => {
+          if (code !== 0) return failed('It could not be built: mend what Cargo says above');
+          built = true;
+          child = null;
+        });
       };
       const look = async (): Promise<void> => {
         const who = await holder();
@@ -82,7 +116,8 @@ export function programServer(): Plugin {
           );
         } else if (!child) {
           if (state !== 'starting') state = 'not_running';
-          start();
+          if (built) start();
+          else build();
         }
       };
       let looking = look();
