@@ -1557,6 +1557,7 @@ for (const [how, set] of [
   ['plain page', 'typed'],
 ]) {
   await pg.evaluate(`searching('${how}')`);
+  await pg.locator('#next').focus();
   await pg.evaluate(`${set}('평면')`);
   await ok(() => isOpen(true), `search-row, ${how}: a word the page sets opens it`);
   await pg.evaluate(`${set}('')`);
@@ -1568,15 +1569,21 @@ for (const [how, set] of [
     `search-row, ${how}: a word that comes while a filter has the focus takes it to the field`,
   );
   await pg.evaluate(`searching('${how}', '', true)`);
-  await pg.locator('.ui-sort-control__button').click();
+  const sort = pg.locator('.ui-sort-control__button');
+  await sort.click();
   const menu = pg.locator('.ui-sort-control .ui-float');
   const wasOpen = await menu.isVisible();
   await pg.evaluate(`${set}('평면')`);
+  await ok(
+    async () => wasOpen && (await sort.getAttribute('aria-expanded')) === 'false',
+    `search-row, ${how}: a menu of a filter that was open then closes`,
+  );
+  await pg.locator('#next').focus();
   await pg.evaluate(`${set}('')`);
   await settled(pg);
   await ok(
-    wasOpen && !(await field.isVisible()) && !(await menu.isVisible()),
-    `search-row, ${how}: a menu of a filter that was open then does not come back`,
+    async () => !(await field.isVisible()) && (await sort.isVisible()) && !(await menu.isVisible()),
+    `search-row, ${how}: and does not come back with the filters`,
   );
 }
 
