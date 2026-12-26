@@ -100,17 +100,14 @@ export function defineWrite<N extends OperationName, S extends Shape>(operation:
 }
 
 /** Runs an operation on input from outside: the one way in for the API and for MCP. */
-export async function runOperation(
-  operation: Operation,
-  call: Call,
-  input: unknown,
-): Promise<unknown> {
-  const read = operation.input.safeParse(input ?? {});
-  if (!read.success) {
-    const problems = read.error.issues.map(
-      (issue) => `${issue.path.join('.') || operation.name}: ${issue.message}`,
-    );
-    throw refuse('invalid_input', `The input is not right. ${problems.join('; ')}.`, problems);
-  }
-  return operation.run(call, read.data);
-}
+export const runOperation = (operation: Operation, call: Call, input: unknown): Promise<unknown> =>
+  call.program.work.during(async () => {
+    const read = operation.input.safeParse(input ?? {});
+    if (!read.success) {
+      const problems = read.error.issues.map(
+        (issue) => `${issue.path.join('.') || operation.name}: ${issue.message}`,
+      );
+      throw refuse('invalid_input', `The input is not right. ${problems.join('; ')}.`, problems);
+    }
+    return operation.run(call, read.data);
+  });

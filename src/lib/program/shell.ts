@@ -49,6 +49,8 @@ export interface ShellState {
   available: string | null;
   /** When the last look answered (ISO), on Windows. */
   checkedAt?: string | null;
+  /** When this version put itself in place, without the person (ISO); null when they did it. On Windows. */
+  updatedAt?: string | null;
   autostart: boolean;
 }
 
@@ -76,6 +78,9 @@ export function shellState(listen: (state: ShellState) => void): () => void {
 export const updateNow = () => tell('update-now');
 export const setAutostart = (on: boolean) => tell(on ? 'autostart-on' : 'autostart-off');
 export const openAccountSwitch = () => tell('open-accountswitch');
+/** The window on Windows updates the program by itself, but not while something here is unsaved (unsaved.ts). */
+export const tellUnsaved = (unsaved: boolean) =>
+  shell().chrome?.webview?.postMessage(unsaved ? 'unsaved' : 'saved');
 
 /** The window's tray menu asks for the settings: the page opens that screen. */
 export function onOpenSettings(open: () => void): () => void {

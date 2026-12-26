@@ -21,6 +21,8 @@ namespace DesignSystem.Desktop
         {
             bool quit = Array.IndexOf(args, "--quit") >= 0;
             bool background = Array.IndexOf(args, Startup.Background) >= 0;
+            // the page the program had when it updated itself
+            string page = Array.Find(args, one => one.StartsWith("/", StringComparison.Ordinal));
             using (var one = new Mutex(true, Name, out bool first))
             {
                 // Installing, updating and removing call the program with arguments of their own; it then ends here.
@@ -54,7 +56,7 @@ namespace DesignSystem.Desktop
                 Application.SetCompatibleTextRenderingDefault(false);
                 using (var show = new EventWaitHandle(false, EventResetMode.AutoReset, ShowName))
                 using (var end = new EventWaitHandle(false, EventResetMode.AutoReset, QuitName))
-                using (var form = new ShellForm(background))
+                using (var form = new ShellForm(background, page))
                 {
                     // the window's handle is made here, so that a signal can reach it before it shows
                     _ = form.Handle;

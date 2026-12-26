@@ -207,6 +207,67 @@ test('the page is served beside the API, and nothing outside its folder', async 
   expect(await get('/api/v1/ai_access')).toMatchObject({ status: 200 });
 });
 
+test('it says how long no call has run, and how many writes can be undone', async () => {
+  const { id, program, clock, commit } = linked({ 'a.css': '.sale { color: #d0664a }\n' });
+  const server = await startServer(program, 0);
+  onTestFinished(() => server.close());
+  const quiet = async () => (await fetch(`${server.url}${API_PATH}/quiet`)).json();
+  // a page that listens and an agent that is connected are no work
+  const heard = new AbortController();
+  onTestFinished(() => heard.abort());
+  await fetch(server.url + API_PATH + '/events', { signal: heard.signal });
+  const client = new Client({ name: 'test', version: '0' });
+  await client.connect(new StreamableHTTPClientTransport(new URL(server.url + MCP_PATH)));
+  onTestFinished(() => client.close());
+  clock.now += 700_000;
+  await client.listTools();
+  expect(await quiet()).toEqual({ seconds: 700, undo: 0 });
+  // a call from either side is, also one that is refused, and so is a file of a compared page
+  await client.callTool({ name: 'list_projects', arguments: {} });
+  expect(await quiet()).toEqual({ seconds: 0, undo: 0 });
+  clock.now += 5_000;
+  await ask(server.port, `${API_PATH}/list_parts`, {}, '{}');
+  expect(await quiet()).toEqual({ seconds: 0, undo: 0 });
+  clock.now += 5_000;
+  await fetch(`${server.url}${API_PATH}/pages/${id}/none/now/a.css`);
+  expect(await quiet()).toEqual({ seconds: 0, undo: 0 });
+  // and one that runs, for as long as it runs
+  let end = () => {};
+  const running = program.work.during(() => new Promise<void>((done) => (end = done)));
+  clock.now += 700_000;
+  expect(await quiet()).toEqual({ seconds: 0, undo: 0 });
+  end();
+  await running;
+  clock.now += 60_000;
+  expect(await quiet()).toEqual({ seconds: 60, undo: 0 });
+  const values = [{ kind: 'color', value: '#d0664a', name: '--color-clay', group: 'color' }];
+  await commit('create_values_from_code', { values });
+  expect(await quiet()).toMatchObject({ undo: 1 });
+});
+
+test('a call that has come in is answered when the server ends, and a stream does not hold the end', async () => {
+  const { id, program, clock } = linked(WEB);
+  const server = await startServer(program, 0);
+  await fetch(server.url + API_PATH + '/events');
+  const body = JSON.stringify({
+    ...{ jsonrpc: '2.0', id: 1, method: 'tools/call' },
+    params: { name: 'list_code_values', arguments: { project: id } },
+  });
+  clock.now += 5_000;
+  const calls = [
+    ask(server.port, MCP_PATH, { accept: 'application/json, text/event-stream' }, body),
+    ask(server.port, `${API_PATH}/list_code_values`, {}, JSON.stringify({ project: id })),
+  ];
+  await vi.waitFor(() => expect(program.work.quiet()).toBe(0), { interval: 1 });
+  const from = Date.now();
+  await server.close();
+  expect(Date.now() - from).toBeLessThan(8_000);
+  for (const answer of await Promise.all(calls)) {
+    expect(answer.status).toBe(200);
+    expect(answer.body).toContain('values');
+  }
+});
+
 test('with the port taken the screen alone is served, and says why', async () => {
   const page = tempFolder();
   write(page, { 'index.html': '<p>page</p>' });
@@ -215,5 +276,6 @@ test('with the port taken the screen alone is served, and says why', async () =>
   const access = await fetch(server.url + API_PATH + '/ai_access');
   expect(await access.json()).toEqual({ on: false, port: 47180, why: 'port_taken' });
   expect((await ask(server.port, API_PATH + '/list_projects')).status).toBe(503);
+  expect((await fetch(server.url + API_PATH + '/quiet')).status).toBe(503);
   expect(await (await fetch(server.url + '/')).text()).toBe('<p>page</p>');
 });

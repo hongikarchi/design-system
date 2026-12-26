@@ -1,0 +1,51 @@
+/* unsaved.ts: whether the person has typed or chosen something here that is not saved. The program's window is told, and
+   does not update the program by itself meanwhile (docs/SPEC.md, "Installing and running"). */
+import { useEffect } from 'react';
+import { getSession, subscribe } from './session';
+import { inWindow, tellUnsaved } from './shell';
+
+/** Where the values changed on the page are kept until they are written: a project's own, or the catalogue's. */
+export const changesKey = (project: string | null): string =>
+  'ui-system.overrides' + (project ? '.' + project : '');
+const changed = (project: string | null): boolean =>
+  !['{}', null].includes(localStorage.getItem(changesKey(project)));
+
+/** The screens and dialogs that hold something now. */
+const holding = new Set<symbol>();
+/** The last text typed into a value's field that is no value yet: nothing else keeps it. */
+let unfit: { field: HTMLInputElement; text: string } | null = null;
+let told: boolean | undefined;
+
+/** Tells the window, when it changed. */
+export function sayUnsaved(): void {
+  const { projects } = getSession();
+  // the changes of a project that is no longer linked wait for nobody: said once it is known which are
+  if (!inWindow() || !projects) return;
+  const now =
+    holding.size > 0 ||
+    (!!unfit?.field.isConnected && unfit.field.value === unfit.text) ||
+    [null, ...projects.map((p) => p.id)].some(changed);
+  if (now !== told) tellUnsaved(now);
+  told = now;
+}
+subscribe(sayUnsaved);
+
+/** Text typed into a value's field: `fits` once it is a value, which is kept as a change. */
+export function typed(field: HTMLInputElement, fits: boolean): void {
+  unfit = fits ? null : { field, text: field.value };
+  sayUnsaved();
+}
+
+/** A screen or a dialog holds what the person typed or chose, as long as `on`. */
+export function useUnsaved(on: boolean): void {
+  useEffect(() => {
+    if (!on) return;
+    const mine = Symbol();
+    holding.add(mine);
+    sayUnsaved();
+    return () => {
+      holding.delete(mine);
+      sayUnsaved();
+    };
+  }, [on]);
+}

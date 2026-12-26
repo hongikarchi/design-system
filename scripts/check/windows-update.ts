@@ -1,8 +1,9 @@
 // What a copy of the packed Windows program does with a newer version it has fetched: a second start leaves the running
 // copy and what its server writes alone (issue #538), the newer version is in place once that copy was ended, and a start
 // with no copy running puts it in place at once. While it waits, a still newer one takes its place, and stays out when its
-// download breaks off (issue #576). The newer versions are this one under other numbers. The copies, their settings and
-// their ports are the check's own, so that the person's program is not touched.
+// download breaks off (issue #576). Unused in the tray, a copy puts it in place by itself, and not while its window is open
+// or minimised, a call runs or has just run, or something is unsaved. The newer versions are this one under other numbers.
+// The copies, their settings and their ports are the check's own, so that the person's program is not touched.
 //
 //   node scripts/program/build-windows.ts --installer
 //   node scripts/check/windows-update.ts [<folder of the portable zip and the full package>]
@@ -60,14 +61,17 @@ const env = {
   DESIGN_SYSTEM_PORT: String(port),
   DESIGN_SYSTEM_DATA: path.join(temp, 'settings'),
 };
-const api = async (name: string, input: object): Promise<any> =>
-  (
-    await fetch(`http://127.0.0.1:${port}/api/v1/${name}`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify(input),
-    })
-  ).json();
+const apiAt =
+  (port: number) =>
+  async (name: string, input: object): Promise<any> =>
+    (
+      await fetch(`http://127.0.0.1:${port}/api/v1/${name}`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(input),
+      })
+    ).json();
+const api = apiAt(port);
 const answers = () =>
   api('list_projects', {}).then(
     () => true,
@@ -105,6 +109,7 @@ function copy(name: string, own: NodeJS.ProcessEnv = {}) {
   fs.copyFileSync(newer, path.join(root, 'packages', path.basename(newer)));
   const exe = path.join(root, 'current', 'DesignSystem.exe');
   return {
+    root,
     open: (args: string[] = [], more: NodeJS.ProcessEnv = {}): ChildProcess =>
       spawn(exe, args, { env: { ...env, ...own, ...more }, stdio: 'ignore' }),
     version: (): string => {
@@ -193,14 +198,160 @@ const cut = http.createServer((asked, answer) => {
 });
 await new Promise<void>((done) => cut.listen(0, '127.0.0.1', done));
 
+/** Velopack's own word for a program it has just started again: this start leaves the fetched version waiting, as a
+    program does that fetched it while it ran. */
+const waits = { VELOPACK_RESTART: 'true' };
+
+/** How many seconds without a call make a copy unused here, in place of the ten minutes. */
+const QUIET = 6;
+/** Copies that may put the version they fetched in place by themselves (docs/SPEC.md, "Installing and running"). */
+const lone: ReturnType<typeof copy>[] = [];
+async function unused(name: string, desktop: object, args = ['--background']) {
+  const own = await freePort();
+  const settings = path.join(temp, `${name}-settings`);
+  fs.mkdirSync(settings);
+  const said = path.join(settings, 'desktop.json');
+  fs.writeFileSync(said, JSON.stringify({ TrayHintShown: true, ...desktop }));
+  const one = copy(name, {
+    DESIGN_SYSTEM_PORT: String(own),
+    DESIGN_SYSTEM_DATA: settings,
+    DESIGN_SYSTEM_UPDATES: temp,
+    DESIGN_SYSTEM_QUIET: String(QUIET),
+  });
+  const api = apiAt(own);
+  const started = {
+    ...one,
+    api,
+    /** Seconds since its last call, as its server says; undefined while it does not answer. */
+    quiet: (): Promise<number | undefined> =>
+      fetch(`http://127.0.0.1:${own}/api/v1/quiet`)
+        .then((answer) => answer.json() as Promise<{ seconds: number }>)
+        .then(
+          ({ seconds }) => seconds,
+          () => undefined,
+        ),
+    desktop: () => JSON.parse(fs.readFileSync(said, 'utf8')) as Record<string, unknown>,
+    window: () =>
+      powershell(
+        `(Get-Process DesignSystem | Where-Object Path -like '${one.root}\\*').MainWindowHandle`,
+      ),
+    first: one.open(args, waits),
+  };
+  lone.push(started);
+  return started;
+}
+/** Whether a copy has stayed the older version, over more than twice the time it takes to be unused. */
+async function stays(one: { version(): string }): Promise<boolean> {
+  for (const end = Date.now() + QUIET * 2500; Date.now() < end; await wait(300))
+    if (one.version() !== OLD) return false;
+  return true;
+}
+const command = (w: string, what: number): void => {
+  powershell(`
+    Add-Type -Namespace Win -Name Tell -MemberDefinition '[DllImport("user32.dll")] public static extern bool PostMessage(IntPtr w, int m, IntPtr a, IntPtr b);'
+    [void][Win.Tell]::PostMessage([IntPtr]${w}, 0x0112, [IntPtr]${what}, [IntPtr]::Zero)`);
+};
+
+async function byItself(): Promise<void> {
+  await Promise.all([
+    (async () => {
+      const one = await unused('worked', { Unsaved: false });
+      await until(async () => (await one.quiet()) !== undefined);
+      const { id } = await one.api('create_project', { path: slow });
+      const change = { project: id, changes: [{ name: '--space-1', value: '5px' }] };
+      const { preview } = await one.api('update_value', { ...change, dry_run: true });
+      let calls = 0;
+      for (const end = Date.now() + QUIET * 2500; Date.now() < end; await wait(1000))
+        await one.api('list_projects', {}).then(() => (calls += 1));
+      ok(one.version() === OLD, `called again and again, it stays: ${calls} calls`);
+      // git takes its time over this project now: a call that runs, and a write that waits for its turn behind it
+      execFileSync('git', ['-C', slow, 'config', 'filter.slow.clean', `sleep ${QUIET * 2.5}; cat`]);
+      fs.utimesSync(path.join(slow, 'src', 'tokens', 'tokens.css'), new Date(), new Date());
+      const from = Date.now();
+      const call = one.api('update_value', { ...change, dry_run: true });
+      const write = one.api('update_value', { ...change, preview });
+      const done = await Promise.all([call, write]);
+      const took = Math.round((Date.now() - from) / 1000);
+      ok(
+        took > QUIET && one.version() === OLD && done[1].files?.length,
+        `nor while a call and a write run, here ${took} s: ${JSON.stringify(done[1]).slice(0, 120)}`,
+      );
+      const before = await one.api('list_projects', {});
+      ok(await until(() => one.version() === NEW), `then it updates by itself: ${one.version()}`);
+      ok(
+        (await until(async () => (await one.quiet()) !== undefined)) &&
+          JSON.stringify(await one.api('list_projects', {})) === JSON.stringify(before),
+        'and answers again, with the same projects',
+      );
+      ok(one.window() === '0', 'with no window');
+      const { Tried, UpdatedAt } = one.desktop();
+      ok(Tried === NEW && UpdatedAt, `and says when: ${JSON.stringify(one.desktop())}`);
+    })(),
+    (async () => {
+      const one = await unused('shown', {}, []);
+      await until(() => one.window() !== '0');
+      await until(() => one.desktop().Unsaved === false);
+      const w = one.window();
+      ok(await stays(one), 'with its window open it stays');
+      command(w, 0xf020);
+      ok(await stays(one), 'and minimised');
+      command(w, 0xf060);
+      ok(
+        (await until(() => one.version() === NEW)) &&
+          (await until(async () => (await one.quiet()) !== undefined)) &&
+          one.window() === '0',
+        `closed to the tray it updates, and comes back there: ${one.version()}`,
+      );
+    })(),
+    (async () => {
+      const one = await unused('unsaved', { Unsaved: true });
+      ok(await stays(one), 'with something unsaved on its page it stays');
+    })(),
+    (async () => {
+      const one = await unused('unknown', {});
+      ok(await stays(one), 'and when its page never said');
+    })(),
+    (async () => {
+      const one = await unused('failed', { Unsaved: false });
+      // a file held open keeps the folder from being changed over
+      const held = fs.openSync(path.join(one.root, 'current', 'sq.version'), 'r');
+      ok(await until(() => one.desktop().Tried === NEW), 'an update that cannot be put in place');
+      await until(() => one.first.exitCode !== null);
+      ok(
+        await until(async () => (await one.quiet()) !== undefined, 90000),
+        `leaves the older version running: ${one.version()}`,
+      );
+      fs.closeSync(held);
+      const running = one.running().join();
+      ok(
+        (await stays(one)) && one.running().join() === running && !one.desktop().UpdatedAt,
+        'which does not try again by itself',
+      );
+    })(),
+  ]);
+}
+/** A project that git can be made slow over, once its filter takes its time. */
+const slow = path.join(temp, 'slow');
+fs.mkdirSync(path.join(slow, 'src', 'tokens'), { recursive: true });
+fs.writeFileSync(path.join(slow, 'package.json'), '{ "devDependencies": { "vite": "8" } }\n');
+fs.writeFileSync(path.join(slow, '.gitattributes'), '*.css filter=slow\n');
+fs.writeFileSync(path.join(slow, 'src', 'tokens', 'tokens.css'), ':root {\n  --space-1: 4px;\n}\n');
+for (const args of [
+  ['init', '-q', '-b', 'main'],
+  ['add', '-A'],
+  ['commit', '-q', '-m', 'start'],
+])
+  execFileSync('git', [
+    ...['-c', 'user.name=check', '-c', 'user.email=check@example.com'],
+    ...['-c', 'core.autocrlf=false', '-C', slow, ...args],
+  ]);
+
 const app = copy('app');
 const alone = copy('alone');
 const longer = await beside('longer', feed);
 const cutOff = await beside('cut-off', `http://127.0.0.1:${(cut.address() as AddressInfo).port}/`);
 try {
-  // Velopack's own word for a program it has just started again: this start leaves the fetched version waiting, as a
-  // program does that fetched it while it ran
-  const waits = { VELOPACK_RESTART: 'true' };
+  await byItself();
   const onLonger = longer.open(['--background'], waits);
   const onCutOff = cutOff.open(['--background'], waits);
   const first = app.open(['--background'], waits);
@@ -274,8 +425,8 @@ try {
   ok(false, String(error).slice(0, 600));
 } finally {
   // the settings are one, and so is the copy that runs: either start reaches it
-  const all = [app, alone, longer, cutOff];
-  for (const one of [alone, longer, cutOff]) one.open(['--quit']);
+  const all = [app, alone, longer, cutOff, ...lone];
+  for (const one of [alone, longer, cutOff, ...lone]) one.open(['--quit']);
   const left = () => all.flatMap((one) => one.running());
   if (!(await until(() => !left().length, 30000))) {
     ok(false, `nothing is left running: ${left().join(', ')}`);

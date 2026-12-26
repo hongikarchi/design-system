@@ -18,6 +18,7 @@ import { TopTabs } from '../components/top-tabs/TopTabs';
 import { ValueSwatch } from '../components/value-swatch/ValueSwatch';
 import { api, type CodePart, type CodeValue, type ValueFromCode } from '../lib/program/api';
 import { comparing, compareWrite } from '../lib/program/compare-target';
+import { useUnsaved } from '../lib/program/unsaved';
 import { useLoad } from '../lib/program/use-load';
 import Compare from './Compare';
 import { Failed, ScreenHead, type ScreenProps } from './ProgramScreen';
@@ -70,6 +71,7 @@ function Find({ open, ask, aside }: ScreenProps) {
   const [ticks, setTicks] = useState<ReadonlyMap<string, boolean>>(new Map());
   const [names, setNames] = useState<ReadonlyMap<string, string>>(new Map());
   const [near, setNear] = useState<ReadonlyMap<string, NearChoice>>(new Map());
+  useUnsaved(ticks.size + names.size + near.size > 0);
   const [shownKinds, setShownKinds] = useState(Object.keys(kinds));
   const [chosen, setChosen] = useState<string>();
   const { data } = found;

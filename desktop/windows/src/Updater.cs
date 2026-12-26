@@ -17,6 +17,8 @@ namespace DesignSystem.Desktop
         /// <summary>idle, checking, downloading, current, ready, unavailable (not an installation) or error.</summary>
         public string State { get; private set; } = "idle";
         public string Available { get; private set; }
+        /// <summary>The version in place.</summary>
+        public string Current => manager?.CurrentVersion?.ToString();
         /// <summary>When the last look answered.</summary>
         public DateTime? CheckedAt { get; private set; }
         /// <summary>The state changed. Comes on another thread.</summary>
@@ -141,6 +143,13 @@ namespace DesignSystem.Desktop
         public void ApplyAtEnd()
         {
             if (manager != null && ready != null) manager.WaitExitThenApplyUpdates(ready, silent: true, restart: false);
+        }
+
+        /// <summary>Puts the fetched version in place after this program has ended, and starts it with these arguments.</summary>
+        public void ApplyAtEndAndReturn(params string[] arguments)
+        {
+            manager.WaitExitThenApplyUpdates(ready, silent: true, restart: true, restartArgs: arguments);
+            ready = null; // asked for once
         }
     }
 }

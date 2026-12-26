@@ -8,6 +8,7 @@ import { TextField } from '../components/text-field/TextField';
 import { steps } from '../lib/catalog/project-view';
 import { api, mapKinds, type MapEntries, type MapKind } from '../lib/program/api';
 import { asApiError } from '../lib/program/session';
+import { useUnsaved } from '../lib/program/unsaved';
 import { uiIcon } from '../lib/ui/react';
 import { ScreenHead, type ScreenProps } from './ProgramScreen';
 
@@ -51,6 +52,7 @@ export default function ProjectMap({ open, ask }: ScreenProps) {
       .sort()
       .join('\n');
   const changed = text(filled) !== text(rowsOf(map));
+  useUnsaved(changed);
   const put = (id: number, more: Partial<Row>) => {
     setError(undefined);
     setRows((all) => all.map((r) => (r.id === id ? { ...r, ...more } : r)));

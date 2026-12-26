@@ -55,9 +55,10 @@ namespace DesignSystem.Desktop
             {
                 int code = own.ExitCode;
                 if (ready.TrySetException(new Exception(last ?? "종료 코드 " + code))) return;
-                if (!stopping) Ended?.Invoke(code);
+                if (!stopping && process == own) Ended?.Invoke(code);
             };
             process = own;
+            stopping = false;
             own.Start();
             own.BeginOutputReadLine();
             own.BeginErrorReadLine();

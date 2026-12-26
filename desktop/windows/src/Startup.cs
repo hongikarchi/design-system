@@ -18,6 +18,15 @@ namespace DesignSystem.Desktop
 
         public bool Autostart { get; set; }
         public bool TrayHintShown { get; set; }
+        /// <summary>
+        /// Whether the page holds something the person has not saved (src/lib/program/unsaved.ts), as it said last; null
+        /// before it ever said. Kept, since a program that starts in the tray has no page to ask.
+        /// </summary>
+        public bool? Unsaved { get; set; }
+        /// <summary>The version the program last tried to put in place by itself: it tries each once.</summary>
+        public string Tried { get; set; }
+        /// <summary>When it came back as that version; null when that failed.</summary>
+        public DateTime? UpdatedAt { get; set; }
 
         private static string File_ => Path.Combine(Paths.Data, "desktop.json");
 

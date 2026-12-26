@@ -20,10 +20,19 @@ namespace DesignSystem.Desktop
     {
         private const string Title = "Design System";
         private const int RestartsAtMost = 3;
+        /// <summary>
+        /// How many seconds without a call make the program unused, before it updates itself. A session that works calls
+        /// again within them: of 8,094 pauses between two calls of one turn, measured on issue #576, 51 were longer. And
+        /// a preview is held as long (server/src/write/writes.ts), so none that can still be written is lost.
+        /// DESIGN_SYSTEM_QUIET: another number, for a trial.
+        /// </summary>
+        private static readonly int QuietFor =
+            int.TryParse(Environment.GetEnvironmentVariable("DESIGN_SYSTEM_QUIET"), out int trial) ? trial : 600;
 
         private readonly ServerProcess server = new ServerProcess();
         private readonly Updater updater = new Updater();
         private readonly Timer updates = new Timer { Interval = 60_000 };
+        private readonly Timer unused = new Timer { Interval = Math.Min(60, QuietFor) * 1000 };
         private readonly WebView2 view = new WebView2 { Dock = DockStyle.Fill, Visible = false };
         private readonly Label said = new Label
         {
@@ -40,6 +49,8 @@ namespace DesignSystem.Desktop
         private readonly Startup startup = Startup.Load();
         private Task<string> address;
         private string origin;
+        private string page;
+        private bool updating;
         private int restarts;
         private bool picking;
         private bool quitting;
@@ -48,9 +59,16 @@ namespace DesignSystem.Desktop
         private Icon trayIcon;
         private int trayIconSize;
 
-        public ShellForm(bool background = false)
+        /// <param name="page">The page to open first, from its "/"; given by a program that has updated itself.</param>
+        public ShellForm(bool background = false, string page = null)
         {
             Text = Title;
+            this.page = page ?? "/";
+            if (page != null && startup.Tried != null && updater.Current == startup.Tried)
+            {
+                startup.UpdatedAt = DateTime.UtcNow;
+                Keep();
+            }
             using (var icon = typeof(ShellForm).Assembly.GetManifestResourceStream("app.ico")) Icon = new Icon(icon);
             BackColor = Color.FromArgb(0xfa, 0xfa, 0xf8);
             MinimumSize = new Size(420, 480);
@@ -63,6 +81,7 @@ namespace DesignSystem.Desktop
                 updates.Interval = 6 * 60 * 60_000;
                 _ = updater.Check();
             };
+            unused.Tick += (s, e) => _ = UpdateByItself();
             updater.Changed += () => BeginInvoke(new Action(OnUpdateChanged));
             var menu = new ContextMenuStrip();
             var open = menu.Items.Add(Title + " 열기", null, (s, e) => ComeForward());
@@ -99,6 +118,7 @@ namespace DesignSystem.Desktop
             if (begun) return;
             begun = true;
             updates.Start();
+            unused.Start();
             address = server.Start();
             try
             {
@@ -168,7 +188,8 @@ namespace DesignSystem.Desktop
             origin = address;
             said.Visible = false;
             view.Visible = true;
-            view.CoreWebView2.Navigate(address + "/");
+            view.CoreWebView2.Navigate(address + page);
+            page = "/";
         }
 
         private void Say(string text)
@@ -241,6 +262,11 @@ namespace DesignSystem.Desktop
                 case "open-accountswitch":
                     OpenAccountSwitch();
                     return;
+                case "unsaved":
+                case "saved":
+                    startup.Unsaved = asked == "unsaved";
+                    Keep();
+                    return;
             }
             if (asked != "pick-folder") return;
             // After this message has been handled: a dialog inside the browser's own event would hold the browser up.
@@ -285,6 +311,7 @@ namespace DesignSystem.Desktop
                 ["update"] = updater.State,
                 ["available"] = updater.Available,
                 ["checkedAt"] = updater.CheckedAt?.ToString("o"),
+                ["updatedAt"] = updater.Current == startup.Tried ? startup.UpdatedAt?.ToString("o") : null,
                 ["autostart"] = startup.Autostart,
             };
             view.CoreWebView2.PostWebMessageAsJson(new JavaScriptSerializer().Serialize(state));
@@ -400,6 +427,102 @@ namespace DesignSystem.Desktop
             updater.ApplyNow();
         }
 
+        /// <summary>
+        /// Whether the program may update itself as far as the window knows: a fetched version it has not tried yet, only
+        /// the tray icon shown, nothing unsaved.
+        /// </summary>
+        private bool MayUpdate =>
+            updater.State == "ready" && updater.Available != startup.Tried && startup.Unsaved == false
+            && !Visible && !tray.ContextMenuStrip.Visible && !ended;
+
+        /// <summary>
+        /// Puts a fetched version in place while nobody uses the program, and comes back in the tray (docs/SPEC.md,
+        /// "Installing and running"). The server is asked last, right before it ends; it finishes a call that comes in
+        /// then. A person who opens the window until the program ends keeps it as it is.
+        /// </summary>
+        private async Task UpdateByItself()
+        {
+            if (updating || !MayUpdate) return;
+            updating = true;
+            try
+            {
+                if (!await IsUnused() || !MayUpdate) return;
+                // a window opened from here on waits for the server that comes back
+                var back = new TaskCompletionSource<string>();
+                address = back.Task;
+                await Task.Run((Action)server.Stop);
+                if (ended) return; // 종료 or 지금 업데이트 was pressed meanwhile
+                tray.Visible = false;
+                await Task.Yield(); // a press on the icon that is still on its way comes first
+                if (MayUpdate && EndForUpdate()) return;
+                tray.Visible = true;
+                try
+                {
+                    back.SetResult(await server.Start());
+                }
+                catch (Exception error)
+                {
+                    back.SetException(error);
+                    Say("프로그램의 서버를 다시 켜지 못했습니다.\n" + error.Message);
+                }
+            }
+            finally
+            {
+                updating = false;
+            }
+        }
+
+        /// <summary>Ends for the fetched version, or gives false when that cannot be kept from being tried again, or not begun.</summary>
+        private bool EndForUpdate()
+        {
+            startup.Tried = updater.Available;
+            startup.UpdatedAt = null;
+            string at = IsOwn(view.CoreWebView2?.Source) ? view.CoreWebView2.Source.Substring(origin.Length) : page;
+            if (!Keep()) return false;
+            try
+            {
+                updater.ApplyAtEndAndReturn(Startup.Background, at.Length > 0 ? at : "/");
+            }
+            catch (Exception)
+            {
+                return false; // Velopack says no more than that
+            }
+            End();
+            Application.ExitThread();
+            return true;
+        }
+
+        /// <summary>Whether no call has run for a while, and no write waits for 저장 전으로 되돌리기, which ends with the server.</summary>
+        private async Task<bool> IsUnused()
+        {
+            try
+            {
+                using (var web = new System.Net.WebClient())
+                {
+                    var answer = new JavaScriptSerializer().Deserialize<Dictionary<string, int>>(
+                        await web.DownloadStringTaskAsync(await address + "/api/v1/quiet"));
+                    return answer["seconds"] >= QuietFor && answer["undo"] == 0;
+                }
+            }
+            catch (Exception)
+            {
+                return false; // it cannot say
+            }
+        }
+
+        private bool Keep()
+        {
+            try
+            {
+                startup.Save();
+                return true;
+            }
+            catch (Exception error) when (error is IOException || error is UnauthorizedAccessException)
+            {
+                return false;
+            }
+        }
+
         /// <summary>Ends the program: the window, the server, the tray icon. Started with Windows it has no window shown.</summary>
         public void Quit()
         {
@@ -434,6 +557,7 @@ namespace DesignSystem.Desktop
             ended = true;
             if (Visible) WindowPlace.Keep(this);
             updates.Stop();
+            unused.Stop();
             SystemEvents.UserPreferenceChanged -= OnUserPreferenceChanged;
             tray.Visible = false;
             Hide();
