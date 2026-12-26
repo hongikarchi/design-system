@@ -11000,8 +11000,9 @@
 	}
 	// src/lib/ui/behaviours/navigation/infinite-scroll.ts
 	function wireInfiniteScroll(el) {
-		let busy = false;
-		on$31(el, "scroll", () => {
+		const list = el.firstElementChild ?? el, status = el.lastElementChild ?? el;
+		let busy = false, came = false;
+		const look = () => {
 			if (busy || el.dataset.state === "end" || el.scrollTop + el.clientHeight < el.scrollHeight - 4) return;
 			busy = true;
 			el.dataset.state = "loading";
@@ -11010,42 +11011,92 @@
 				detail: { done: (end) => {
 					busy = false;
 					el.dataset.state = end ? "end" : "idle";
+					again();
 				} }
 			}));
+		};
+		const seen = new IntersectionObserver((told) => {
+			if (told.at(-1).isIntersecting && list.childElementCount) look();
+		});
+		/** Watched anew, it tells whether the end is still seen under the rows that came. */
+		const again = () => {
+			if (busy || !came) return;
+			came = false;
+			seen.disconnect();
+			seen.observe(status);
+		};
+		on$31(el, "scroll", look);
+		seen.observe(status);
+		new MutationObserver(() => {
+			came = true;
+			again();
+		}).observe(list, { childList: true });
+		on$31(el, "click", (e) => {
+			if (!e.target.closest(".ui-infinite-scroll__again")) return;
+			list.firstElementChild?.scrollIntoView({ block: "nearest" });
+			el.focus({ preventScroll: true });
 		});
 	}
 	// src/lib/ui/behaviours/navigation/pagination.ts
 	function wirePagination(el) {
-		const total = +el.dataset.total || 1;
 		const [prev, next] = $$$26(".ui-pagination__step", el), count = $$32(".ui-pagination__count b", el);
-		const go = (n, tell) => {
-			n = Math.max(1, Math.min(total, n));
-			el.dataset.page = n;
-			$$$26(".ui-pagination__page", el).forEach((b) => +b.dataset.page === n ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
-			if (count) count.textContent = n;
-			const had = document.activeElement;
+		const go = (to, tell) => {
+			const total = +el.dataset.total || 1, n = Math.max(1, Math.min(total, to)), had = document.activeElement;
+			if (+el.dataset.page !== n) el.dataset.page = n;
+			$$$26(".ui-pagination__page", el).forEach((b) => {
+				b.hidden = +b.dataset.page > total;
+				if (+b.dataset.page === n) b.setAttribute("aria-current", "page");
+				else b.removeAttribute("aria-current");
+			});
+			if (count) {
+				count.textContent = n;
+				const rest = count.nextSibling;
+				if (rest) rest.textContent = rest.textContent.replace(/\d[\d,]*/, String(total));
+			}
 			prev.disabled = n <= 1;
 			next.disabled = n >= total;
-			if (had && el.contains(had) && had.disabled) (had === prev ? next : prev).focus();
-			if (tell) el.dispatchEvent(new CustomEvent("ui-page", {
+			if (had && el.contains(had) && (had.disabled || had.hidden)) (had === prev ? next : had === next ? prev : $$32("[aria-current]", el))?.focus();
+			if (tell || n < to) el.dispatchEvent(new CustomEvent("ui-page", {
 				bubbles: true,
 				detail: n
 			}));
 		};
+		const look = () => go(+el.dataset.page || 1, false);
 		on$31(el, "click", (e) => {
 			const b = e.target.closest("button");
 			if (!b || b.disabled) return;
 			go(b.dataset.step ? +el.dataset.page + +b.dataset.step : +b.dataset.page, true);
 		});
-		go(+el.dataset.page || 1, false);
+		look();
+		new MutationObserver(look).observe(el, {
+			attributes: true,
+			attributeFilter: ["data-page", "data-total"]
+		});
 	}
 	// src/lib/ui/behaviours/navigation/sticky-header.ts
-	function wireStickyHeader(el) {
-		let box = el.parentElement;
-		while (box && !/auto|scroll/.test(getComputedStyle(box).overflowY)) box = box.parentElement;
-		if (box) on$31(box, "scroll", () => {
-			el.dataset.scrolled = String(box.scrollTop > 0);
+	/** What an element sticks to: the nearest box that scrolls, or the page. */
+	function scroller(el) {
+		const root = document.documentElement;
+		const cuts = (box) => !/visible|clip/.test(getComputedStyle(box).overflowY);
+		for (let box = el.parentElement; box && box !== root; box = box.parentElement) if (cuts(box) && (box !== document.body || cuts(root))) return box;
+		return document.scrollingElement ?? root;
+	}
+	/** Calls `say` with whether something has gone under the element. Returns what ends it. */
+	function whenScrolled(el, say) {
+		const box = scroller(el), ended = new AbortController();
+		const look = () => {
+			if (!el.isConnected) return ended.abort();
+			say(box.scrollTop > 0);
+		};
+		on$31(box === document.scrollingElement ? document : box, "scroll", look, {
+			passive: true,
+			signal: ended.signal
 		});
+		if (box.scrollTop > 0) look();
+		return () => ended.abort();
+	}
+	function wireStickyHeader(el) {
+		whenScrolled(el, (scrolled) => el.dataset.scrolled = String(scrolled));
 	}
 	// src/lib/ui/topics/navigation.ts
 	var { icon: icon$22, attrs: attrs$20, pic: pic$9, $: $$21, $$: $$$18, on: on$20 } = UI;
@@ -12371,8 +12422,6 @@
 			if (!e.target.closest(".ui-infinite-scroll__again")) return;
 			while (list.children.length > first) list.lastElementChild.remove();
 			el.dataset.state = "idle";
-			el.scrollTop = 0;
-			el.focus();
 		});
 	});
 	UI.part("navigation-stack", (el) => {

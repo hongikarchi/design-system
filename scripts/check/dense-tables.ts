@@ -17,6 +17,7 @@
 //   the grey ground: a menu, a popover and a dialog opened from it have the page's own grounds (#518)
 //   table in a box: the box's line is its only edge, its words start under the box's title, and it stands on the box's
 //     ground, its pinned cells too; out of a box it has its edge (#486)
+//   sticky header: on a page that scrolls as a whole it has its line once the page is scrolled (#542)
 //   a pinned name with a --color-surface of its own stands on that, as the 0.15.0 release says; no ground of a part
 //     around reaches a table
 //   node scripts/check/dense-tables.ts
@@ -91,6 +92,7 @@ const scenes = {
     <div className="ui-banner"><Table pin="first" headerRow={<TableHead>항목</TableHead>}><TableRow><TableCell>도면</TableCell></TableRow>
       <TableRow><TableCell header style={{ '--color-surface': 'rgb(1, 2, 3)' }}>사진</TableCell></TableRow></Table></div>
   </TableCell></TableRow></Table></Box>,
+  header: () => <><StickyHeader>업무</StickyHeader><p style={{ height: 3000 }}>긴 글</p></>,
   numbers: ({ sort }) => <Table headerRow={<><TableHead>항목</TableHead><TableHead num sort={sort}>수량 <small>장</small></TableHead><TableHead num plain>면적</TableHead></>}>
     {[['도면', 12, '1,024'], ['사진', 148, '86']].map(([a, b, c]) => <TableRow key={a}><TableCell>{a}</TableCell><TableCell num>{b}</TableCell>
       <TableCell num>{c}</TableCell></TableRow>)}</Table>,
@@ -101,7 +103,8 @@ window.show = (name, plain, p = {}) => {
   const host = document.querySelector('#app'), what = scenes[name](p);
   if (!plain) return flushSync(() => (root = createRoot(host)).render(what));
   host.innerHTML = renderToStaticMarkup(what).replaceAll('class="ui-table-wrap"', 'class="ui-table-wrap" data-ui="table-scroll"')
-    .replaceAll('class="ui-table"', 'class="ui-table" data-ui="table-sort"');
+    .replaceAll('class="ui-table"', 'class="ui-table" data-ui="table-sort"')
+    .replaceAll('class="ui-sticky-header"', '$& data-ui="sticky-header"');
   UI.init(host);
 };
 window.at = (e) => e.getBoundingClientRect();
@@ -348,6 +351,19 @@ for (const plain of [false, true]) {
   await ok(
     own.name === 'rgb(1, 2, 3)' && own.quiet && !own.others.length,
     `table, ${how}: a pinned name stands on the --color-surface set on it, the rest on the surface ${JSON.stringify(own)}`,
+  );
+
+  /* the sticky header on a page that scrolls as a whole */
+  await show('header');
+  const lines = [];
+  for (const to of [0, 40, 0]) {
+    await pg.evaluate(`scrollTo(0, ${to})`);
+    await settled(pg);
+    lines.push(await pg.getAttribute('.ui-sticky-header', 'data-scrolled'));
+  }
+  await ok(
+    String(lines) === 'false,true,false',
+    `sticky header, ${how}: it has its line while the page is scrolled (${lines})`,
   );
 
   /* a table in a box */

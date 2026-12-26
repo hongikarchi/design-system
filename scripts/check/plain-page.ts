@@ -11,7 +11,7 @@ import path from 'node:path';
 import { build } from 'esbuild';
 import type { BrowserContextOptions } from 'playwright';
 import { ROOT, call, launch } from './edge.ts';
-import { checks, settled } from './wait.ts';
+import { checks, settled, until } from './wait.ts';
 
 const read = (file: string) => fs.readFileSync(path.join(ROOT, file), 'utf8');
 const topic = (name: string) => read(`src/lib/ui/topics/${name}`);
@@ -1734,6 +1734,195 @@ await ok(
     (await text('[data-date="2027-01-05"] [data-kind="due"]'))!.endsWith('<i>3</i>'),
   'month view: what the page gives as a count is shown as text, never as markup',
 );
+
+/* the sticky header, by what goes under it: the page, whatever its root and its body say of their overflow, or a pane */
+const scrollBy = (what: string) =>
+  tab.evaluate(
+    `${what}; new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))`,
+  );
+const lined = async () =>
+  (await tab.locator('#put .ui-sticky-header').getAttribute('data-scrolled')) === 'true';
+const TALL = '<p style="height: 3000px">긴 글</p>';
+const HEADER = markup('sticky-header');
+const wireHeader = `wireStickyHeader(el.querySelector('.ui-sticky-header'))`;
+for (const [how, css, box] of [
+  ['the page', '', 'document.scrollingElement'],
+  ['a page whose body is cut', 'body { overflow-x: hidden }', 'document.scrollingElement'],
+  ['a page whose root has a bar', 'html { overflow-y: scroll }', 'document.scrollingElement'],
+  [
+    'a body that scrolls by itself',
+    'html { overflow: hidden } body { height: 400px; overflow-y: auto }',
+    'document.body',
+  ],
+  [
+    'a pane',
+    '#put > div { height: 200px; overflow-y: auto }',
+    `document.querySelector('#put > div')`,
+  ],
+] as const) {
+  await scrollBy('scrollTo(0, 0)');
+  await put(
+    `<div>${HEADER}${TALL}</div>`,
+    `el.append(Object.assign(document.createElement('style'), { textContent: ${JSON.stringify(css)} })); ${wireHeader}`,
+  );
+  const seen = [await lined()];
+  for (const to of [40, 0]) {
+    await scrollBy(`${box}.scrollTop = ${to}`);
+    seen.push(await lined());
+  }
+  await ok(
+    String(seen) === 'false,true,false',
+    `sticky header: ${how} scrolled under it gives it its line, and at the top takes it (${seen})`,
+  );
+}
+await put(`<div><div style="overflow: hidden">${HEADER}</div>${TALL}</div>`, wireHeader);
+await scrollBy('scrollTo(0, 40)');
+await ok(
+  async () => !(await lined()),
+  'sticky header: in a box that goes with the page it has none',
+);
+await put(
+  `<div>${HEADER}${TALL}</div>`,
+  `const add = document.addEventListener;
+  window.ears = [];
+  document.addEventListener = (...of) => (ears.push(of[2].signal), add.apply(document, of));
+  ${wireHeader};
+  delete document.addEventListener;`,
+);
+await ok(lined, 'sticky header: wired on a page that is scrolled already it has its line at once');
+await scrollBy(`document.querySelector('#put').remove(); scrollTo(0, 0)`);
+await ok(
+  await tab.evaluate<boolean>('ears.length === 1 && ears[0].aborted'),
+  'sticky header: taken off the page it leaves nothing that listens',
+);
+
+/* the pages of a list change with what it is narrowed to */
+const paged = () =>
+  tab.evaluate<string>(`(() => {
+    const el = document.querySelector('#put .ui-pagination');
+    const shown = [...el.querySelectorAll('.ui-pagination__page')].filter((b) => b.offsetWidth);
+    const now = el.querySelector('[aria-current]')?.textContent ?? el.querySelector('.ui-pagination__count').textContent;
+    return [shown.length, now, ...[...el.querySelectorAll('[data-step]')].map((b) => b.disabled ? 'off' : 'on')].join();
+  })()`);
+const pages = await put(
+  `<div>${markup('pagination')}</div>`,
+  'wirePagination(el.firstElementChild)',
+);
+const narrow = (to: string) =>
+  tab.evaluate(
+    `void Object.assign(document.querySelector('#put .ui-pagination').dataset, { ${to} })`,
+  );
+const page4 = pages.locator('[data-page="4"]:is(button)');
+await page4.click();
+await told();
+await narrow('total: 2');
+await ok(
+  async () => (await paged()) === '2,2,on,off' && (await holds('#put [aria-current="page"]')()),
+  'pagination: of two pages it shows two, and is at the last with the focus',
+);
+await ok((await told()) === 'ui-page 2', 'pagination: and says the page it had to go to');
+await narrow('total: 5');
+await ok(async () => (await paged()) === '5,2,on,on', 'pagination: of five again it shows five');
+await page4.click();
+await told();
+await narrow('page: 1, total: 2');
+await ok(
+  async () => (await paged()) === '2,1,off,on' && (await told()) === '',
+  'pagination: the page the list was put at is the one it shows, and is not said back',
+);
+await put(
+  `<div>${markup('pagination', 'ui-pagination__count')}</div>`,
+  'wirePagination(el.firstElementChild)',
+);
+await narrow('total: 12');
+await ok(
+  async () => /^0,\d \/ 12,/.test(await paged()),
+  'pagination: without numbers the count says the new total',
+);
+
+/* a list that does not fill its pane has nothing to scroll: it asks by itself, and only while that brings rows */
+const LINE = '<li class="ui-infinite-scroll__row"><span>도면</span></li>';
+const FEED = markup('infinite-scroll', 'ui-infinite-scroll__status');
+const feeds = async (rows: number, answer: string, style = 'height: 200px; max-height: none') =>
+  put(
+    `<div>${FEED.replace('<div ', `<div style="${style}" `).replace(/(<ul[^>]*>).*(<\/ul>)/s, `$1${LINE.repeat(rows)}$2`)}</div>`,
+    `const feed = el.querySelector('.ui-infinite-scroll'), list = feed.querySelector('ul');
+    window.asked = 0;
+    window.row = () => list.insertAdjacentHTML('beforeend', ${JSON.stringify(LINE)});
+    feed.addEventListener('ui-more', ({ detail: { done } }) => { asked++; ${answer} });
+    wireInfiniteScroll(feed);
+    feed.scrollIntoView();`,
+  );
+/** How often it asked, once it asks no more, and whether its rows are more than it shows. */
+const asks = async () => {
+  await tab.waitForTimeout(400);
+  return tab.evaluate<string>(`(() => {
+    const feed = document.querySelector('#put .ui-infinite-scroll');
+    return [asked, feed.dataset.state, feed.scrollHeight > feed.clientHeight].join();
+  })()`);
+};
+for (const [how, answer] of [
+  ['at once', 'row(); done(false)'],
+  ['later', 'setTimeout(() => (row(), done(false)), 20)'],
+  ['after it said so', 'done(false); setTimeout(row, 20)'],
+] as const) {
+  await feeds(1, answer);
+  const got = await asks();
+  await ok(
+    /^[4-6],idle,true$/.test(got),
+    `infinite scroll: a list shorter than its pane, its rows coming ${how}, goes on until it is full (${got})`,
+  );
+}
+await feeds(1, 'row(); done(asked === 2)');
+await ok((await asks()) === '2,end,false', 'infinite scroll: and no further than the last row');
+await feeds(1, 'done(false)');
+await ok(
+  (await asks()) === '1,idle,false',
+  'infinite scroll: an answer without a row is not asked for again by itself',
+);
+const noRows = await feeds(0, 'row(); done(false)');
+const empty = await asks();
+await tab.evaluate('row()');
+await ok(
+  empty === '0,idle,false' && /^[4-6],idle,true$/.test(await asks()),
+  `infinite scroll: an empty list waits for the first rows of the page, and then goes on (${empty})`,
+);
+await feeds(1, 'row(); done(false)', 'height: 200px; max-height: none; display: none');
+const unseen = await asks();
+await noRows.locator('.ui-infinite-scroll').evaluate((el) => {
+  el.style.display = '';
+  el.scrollIntoView();
+});
+await ok(
+  unseen.startsWith('0,') && /^[4-6],idle,true$/.test(await asks()),
+  `infinite scroll: a list that is not seen asks for nothing until it is (${unseen})`,
+);
+await feeds(40, 'row(); done(true)', 'max-height: none');
+const before = await asks();
+await scrollBy(`document.querySelector('#put .ui-infinite-scroll__status').scrollIntoView()`);
+await ok(
+  before === '0,idle,false' && (await asks()) === '1,end,false',
+  `infinite scroll: a list as high as its rows asks when its end is seen on the page (${before})`,
+);
+const again = tab.locator('#put .ui-infinite-scroll__again');
+/** Where the first row is under the edge that would hide it, the feed's own or the window's, and what has the focus. */
+const first = () =>
+  tab.evaluate<string>(`(() => {
+    const feed = document.querySelector('#put .ui-infinite-scroll'), row = feed.querySelector('li').getBoundingClientRect();
+    return Math.round(row.top - Math.max(feed.getBoundingClientRect().top, 0)) + ', ' + (document.activeElement === feed);
+  })()`);
+const atFirst = async () => /^[01], true$/.test(await first());
+await again.click();
+await until(atFirst);
+await ok(
+  atFirst,
+  `infinite scroll: the button at the end of such a list goes back to its first row (${await first()})`,
+);
+await feeds(20, 'done(true)');
+await tab.locator('#put .ui-infinite-scroll').evaluate((el) => (el.scrollTop = el.scrollHeight));
+await again.click();
+await until(atFirst);
+await ok(atFirst, `infinite scroll: and so it does in a pane (${await first()})`);
 
 /* a page left open past midnight */
 const open = `<div>${['inline-calendar', 'month-view', 'week-strip', 'month-picker'].map((name) => `<div class="ui-${name}"></div>`).join('')}</div>`;
