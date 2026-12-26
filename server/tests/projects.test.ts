@@ -178,6 +178,21 @@ test('a part of a mapped project leaves the map too', async () => {
   });
 });
 
+test('a file changed right after its project was linked is told too', async () => {
+  const { call, program } = linked(WEB);
+  const events: ProgramEvent[] = [];
+  const stop = program.listen((event) => events.push(event));
+  // past the first look, so the next one is most of a second away
+  await new Promise((done) => setTimeout(done, 200));
+  const root = makeProject(WEB);
+  const { id } = await call('create_project', { path: root });
+  const css = 'src/tokens/tokens.css';
+  write(root, { [css]: read(root, css).replace('120ms', '200ms') });
+  const outside = { kind: 'changed', project: id, source: 'outside', names: ['--motion-fast'] };
+  await vi.waitFor(() => expect(events).toContainEqual(outside), 8000);
+  stop();
+});
+
 test('a change from anywhere is told, with what changed and who did it', async () => {
   const { root, id, program, commit } = linked(WEB);
   const events: ProgramEvent[] = [];
