@@ -1,0 +1,69 @@
+name: Checks
+
+# The common check set (scripts/check/README.md, "On GitHub"): what `npm run check:all` runs on a PC, on a machine of
+# GitHub's. A push of a batch branch runs the checks that cover what the branch changed; started by hand it runs those or
+# the full set.
+on:
+  push:
+    branches: ['design-system_batch-*', 'design-system_checks-on-github']
+  workflow_dispatch:
+    inputs:
+      set:
+        description: The full set, or the checks of what the branch changed
+        type: choice
+        options: [full, changed]
+
+permissions:
+  contents: read
+
+# a newer push of a branch ends the run of the older one
+concurrency:
+  group: checks-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          # --changed compares with origin/main
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            server/package-lock.json
+      - run: npm ci
+      # the check of a packed deck prepares pictures with the office's media-to-web skill, which uv runs
+      # (scripts/pack/pack.ts): one file, taken at a fixed commit
+      - name: The media-to-web skill
+        shell: bash
+        env:
+          SKILL: https://raw.githubusercontent.com/${{ github.repository_owner }}/AccountSwitch/41c12cccf949b52ec3a462813762b7a9f26e5c06/setup-content/claude/skills/media-to-web/scripts/media_to_web.py
+        run: |
+          pip install --quiet uv==0.13.16
+          curl -fsSLo "$RUNNER_TEMP/media_to_web.py" "$SKILL"
+          echo "MEDIA_TO_WEB=$RUNNER_TEMP/media_to_web.py" >> "$GITHUB_ENV"
+      # the branch of this file itself has the full set: no check covers a workflow
+      - run: npm run check:all -- $SET
+        shell: bash # an empty $SET is no word there
+        env:
+          SET: ${{ (inputs.set || github.ref_name == 'design-system_checks-on-github' && 'full') != 'full' && '--changed' || '' }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: logs
+          path: _check_shots/logs/
+          retention-days: 5
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: pictures
+          path: _check_shots/**/*.png
+          retention-days: 5
+          if-no-files-found: ignore

@@ -1,26 +1,20 @@
 import { useEffect, useRef, useState, type HTMLAttributes, type ReactNode, type Ref } from 'react';
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/navigation.css';
+import { whenScrolled } from '../../lib/ui/behaviours/navigation/sticky-header';
 import { cx, dataProps } from '../../lib/ui/react';
 
-/** 스티키 헤더 (Sticky header): the title and tools that stay at the top of a pane while it scrolls; once the pane has
-    moved under it, a hairline. Registry: `sticky-header` in src/lib/ui/topics/navigation.ts. */
+/** 스티키 헤더 (Sticky header): the title and tools that stay at the top of a pane, or of the page, while it scrolls;
+    once that has moved under it, a hairline. Registry: `sticky-header` in src/lib/ui/topics/navigation.ts. */
 export interface StickyHeaderProps extends HTMLAttributes<HTMLElement> {
-  /** Whether the pane has moved under it. Given, it is fixed (a picture); left out, the header follows the scroll of
-      the nearest pane that scrolls. */
+  /** Whether something has moved under it. Given, it is fixed (a picture); left out, the header follows the scroll of
+      the nearest pane that scrolls, or of the page. */
   scrolled?: 'false' | 'true';
   /** The tools at the end of the row (a search or a menu button). */
   action?: ReactNode;
   /** The title. */
   children?: ReactNode;
   ref?: Ref<HTMLElement>;
-}
-
-/** The nearest ancestor that scrolls vertically. */
-function scrollParent(el: HTMLElement): HTMLElement | null {
-  for (let box = el.parentElement; box; box = box.parentElement)
-    if (/auto|scroll/.test(getComputedStyle(box).overflowY)) return box;
-  return null;
 }
 
 export function StickyHeader({
@@ -34,13 +28,9 @@ export function StickyHeader({
   const own = useRef<HTMLElement | null>(null);
   const [moved, setMoved] = useState(false);
   useEffect(() => {
-    if (scrolled !== undefined || !own.current) return;
-    const box = scrollParent(own.current);
-    if (!box) return;
-    const sync = () => setMoved(box.scrollTop > 0);
-    sync();
-    box.addEventListener('scroll', sync, { passive: true });
-    return () => box.removeEventListener('scroll', sync);
+    if (scrolled !== undefined) return;
+    setMoved(false);
+    return whenScrolled(own.current!, setMoved);
   }, [scrolled]);
   return (
     <header

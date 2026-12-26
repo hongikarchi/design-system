@@ -14,7 +14,7 @@ import { runOperation } from '../../server/src/operations/registry.ts';
 import { createProgram } from '../../server/src/program.ts';
 import { differences, snapshotOf, type Shot } from '../../src/lib/program/compare.ts';
 import { launch } from './edge.ts';
-import { checks } from './wait.ts';
+import { checks, picturesIn } from './wait.ts';
 
 const { ok, end } = checks();
 const temp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'design-system-look-')));
@@ -96,6 +96,7 @@ try {
   // the function is handed to the page as its text; it reads `document` there
   const shotOf = async (file: string): Promise<Shot[]> => {
     await page.goto(pathToFileURL(file).href);
+    await picturesIn(page);
     const root = pathToFileURL(path.dirname(file) + path.sep).href;
     return page.evaluate(
       `(${snapshotOf.toString()})(document, ${JSON.stringify(root)})`,

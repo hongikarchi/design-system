@@ -21,3 +21,9 @@ test('the clear button shows only when something is typed, and the count is a sl
   expect(typed).not.toMatch(/class="ui-search-bar__clear"[^>]*hidden=""/);
   expect(typed).toContain('<output class="ui-search-bar__count">2건</output>');
 });
+
+test('a className is added to the look of the input', () => {
+  expect(renderToStaticMarkup(<SearchBar className="mine" />)).toContain(
+    '<input class="ui-input mine"',
+  );
+});

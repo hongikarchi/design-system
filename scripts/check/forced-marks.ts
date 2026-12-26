@@ -196,7 +196,16 @@ const COUNT = `async ([a, b, boxes, leasts]) => {
   });
 }`;
 
-const b = await launch();
+/** One way of drawing on every machine: that of a PC with a graphics card, which the browser plays in software. Where there
+    is no card it draws thin lines another way: of the arrow in the app frame's sample, 6 px wide at 0.4 of its size, 2 dots
+    of 16 were left at 3:1 on a machine of GitHub's, and 5 of 13 this way. */
+const AS_WITH_A_CARD = [
+  '--ignore-gpu-blocklist',
+  '--enable-gpu-rasterization',
+  '--use-angle=swiftshader',
+  '--enable-unsafe-swiftshader',
+];
+const b = await launch(undefined, AS_WITH_A_CARD);
 const c = checks();
 const url = await served('catalog');
 const LOOKS = [
