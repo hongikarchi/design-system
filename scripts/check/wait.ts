@@ -63,6 +63,18 @@ export const settled = (page: Page): Promise<unknown> =>
     requestAnimationFrame(() => requestAnimationFrame(look));
   })`);
 
+/** The pictures that give an element its size are in: an <img>, and one a style puts in the place of an element's words
+    (`content: url()`), whose size the load event does not wait for. One that never comes is waited for as long as
+    anything else, and is then measured as it is. */
+export const picturesIn = (page: Page): Promise<boolean> =>
+  until(() =>
+    page.evaluate<boolean>(`[...document.body.querySelectorAll('*')].every((e) => {
+      if (e.localName !== 'img' && !getComputedStyle(e).content.startsWith('url(')) return true;
+      const { width, height } = e.getBoundingClientRect();
+      return !e.checkVisibility() || ((e.complete ?? true) && width > 0 && height > 0);
+    })`),
+  );
+
 /** Before a press where the last one closed a dialog or had the next one take its place: a person is not that fast, and
     a press in such haste is held back (src/lib/ui/second-press.ts, HASTE). */
 export const unhurried = (page: Page): Promise<void> => page.waitForTimeout(400);

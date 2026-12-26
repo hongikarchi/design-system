@@ -38,6 +38,16 @@ jobs:
             package-lock.json
             server/package-lock.json
       - run: npm ci
+      # the check of a packed deck prepares pictures with the office's media-to-web skill, which uv runs
+      # (scripts/pack/pack.ts): one file, taken at a fixed commit
+      - name: The media-to-web skill
+        shell: bash
+        env:
+          SKILL: https://raw.githubusercontent.com/${{ github.repository_owner }}/AccountSwitch/41c12cccf949b52ec3a462813762b7a9f26e5c06/setup-content/claude/skills/media-to-web/scripts/media_to_web.py
+        run: |
+          pip install --quiet uv==0.13.16
+          curl -fsSLo "$RUNNER_TEMP/media_to_web.py" "$SKILL"
+          echo "MEDIA_TO_WEB=$RUNNER_TEMP/media_to_web.py" >> "$GITHUB_ENV"
       # the branch of this file itself has the full set: no check covers a workflow
       - run: npm run check:all -- $SET
         shell: bash # an empty $SET is no word there

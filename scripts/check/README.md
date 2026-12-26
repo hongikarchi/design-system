@@ -26,7 +26,7 @@ Which path asks for which checks is one table, `COVERS` in `plan.ts`, beside the
 
 ## On GitHub
 
-`.github/workflows/checks.yml` runs the same set on a Windows machine of GitHub's, so that no PC is held by it. A push of a branch `design-system_batch-*` runs the checks of what the branch changed (`--changed`); a newer push ends the older run. By hand: `gh workflow run checks.yml --ref <branch> -f set=full` (or `set=changed`), once the file is on `main`. `gh run watch` waits for it. The lines of the run are in its log; the full output of each check, and the pictures when one failed, stay with the run for five days.
+`.github/workflows/checks.yml` runs the same set on a Windows machine of GitHub's, so that no PC is held by it. A push of a branch `design-system_batch-*` runs the checks of what the branch changed (`--changed`); a newer push ends the older run. By hand: `gh workflow run checks.yml --ref <branch> -f set=full` (or `set=changed`), once the file is on `main`. `gh run watch` waits for it. For the packed deck the machine gets `uv` and the `media-to-web` skill, at a commit that file fixes. The lines of the run are in its log; the full output of each check, and the pictures when one failed, stay with the run for five days.
 
 ## One run at a time
 
