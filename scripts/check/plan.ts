@@ -269,8 +269,8 @@ export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
   ],
 ];
 
-/** The checks whose page is made of components: each asks for the components and stylesheets its page names, and for
-    all that these import. */
+/** The checks whose page is read: each is asked for by the components and stylesheets its page names, and by all that
+    these import. */
 const PAGES: Record<string, string> = {
   'catalogue presses 1920': 'src/pages/Catalog.tsx',
   'open project presses': 'src/pages/Catalog.tsx',
