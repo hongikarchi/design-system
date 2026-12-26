@@ -3,6 +3,7 @@ import type { ProgramEvent } from '../../contracts/operations.ts';
 import { BUILT_IN, type PresetFolder } from './preset/presets.ts';
 import { ProjectList } from './project/project-list.ts';
 import { Watcher } from './watch.ts';
+import { Work } from './work.ts';
 import { Writes } from './write/writes.ts';
 
 /** What the operations work on: the linked projects, the writes, and whoever listens to what happens. */
@@ -10,6 +11,7 @@ export interface Program {
   projects: ProjectList;
   presets: PresetFolder[];
   writes: Writes;
+  work: Work;
   /** Tells every listener. */
   tell(event: ProgramEvent): void;
   /** Listens; returns what stops it. While somebody listens the linked projects are watched. */
@@ -34,6 +36,7 @@ export function createProgram(
     projects,
     presets,
     writes: new Writes(now, tell),
+    work: new Work(now),
     tell,
     listen(listener) {
       events.on('event', listener);

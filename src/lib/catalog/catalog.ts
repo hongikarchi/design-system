@@ -30,6 +30,7 @@ import {
   valueOf,
   type OpenProject,
 } from '../program/session';
+import { changesKey, sayUnsaved, typed } from '../program/unsaved';
 import { cadHTML } from './cad-view';
 import { cardSamples } from './card-samples';
 import { GROUPS, THEMES, buildChrome, groupOf } from './chrome';
@@ -649,7 +650,7 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
   /* ---------- values: read, edit, export ---------- */
 
   /* the changes made on the page; an open project collects its own, until they are written */
-  const key = () => 'ui-system.overrides' + (state.project ? '.' + state.project : '');
+  const key = () => changesKey(state.project);
   const stored = (): Record<string, string> => {
     try {
       return JSON.parse(localStorage.getItem(key()) || '{}');
@@ -710,6 +711,7 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
     else if (ready()) wear(open()!.values, edits);
     try {
       localStorage.setItem(key(), JSON.stringify(overrides));
+      sayUnsaved();
     } catch (e) {
       /* private mode */
     }
@@ -823,6 +825,7 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
     if (!row) return;
     const t = token(row.dataset.path);
     if (!t) return;
+    typed(e.target, false);
     let v = e.target.value.trim();
     if (t.type === 'color') {
       if (
@@ -842,6 +845,7 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
       delete overrides[slot(t)];
       applyOverrides();
     }
+    typed(e.target, true);
   });
 
   /* ---------- an open project ---------- */

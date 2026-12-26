@@ -12,9 +12,6 @@ namespace DesignSystem.Desktop
     /// </summary>
     internal sealed class ServerProcess
     {
-        /// <summary>Longer than a write takes; the server finishes one that has begun.</summary>
-        private const int StopWithin = 15000;
-
         private Process process;
         private bool stopping;
 
@@ -55,15 +52,20 @@ namespace DesignSystem.Desktop
             {
                 int code = own.ExitCode;
                 if (ready.TrySetException(new Exception(last ?? "종료 코드 " + code))) return;
-                if (!stopping) Ended?.Invoke(code);
+                if (!stopping && process == own) Ended?.Invoke(code);
             };
             process = own;
+            stopping = false;
             own.Start();
             own.BeginOutputReadLine();
             own.BeginErrorReadLine();
             return ready.Task;
         }
 
+        /// <summary>
+        /// Ends the server and waits until it has: a write that has begun is never cut off. It bounds the rest itself
+        /// (server/src/http.ts).
+        /// </summary>
         public void Stop()
         {
             stopping = true;
@@ -71,7 +73,7 @@ namespace DesignSystem.Desktop
             {
                 if (process == null || process.HasExited) return;
                 process.StandardInput.Close();
-                if (!process.WaitForExit(StopWithin)) process.Kill();
+                process.WaitForExit();
             }
             catch (InvalidOperationException)
             {

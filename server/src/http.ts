@@ -29,6 +29,8 @@ const STATUS: Partial<Record<ErrorCode, number>> = {
   failed: 500,
 };
 const LARGEST_BODY = 1024 * 1024;
+/** How long the end waits for calls that still run. A write is waited for longer: the window ends no server itself. */
+const LONGEST_END = 10_000;
 
 const byName = new Map(operations.map((operation) => [operation.name as string, operation]));
 
@@ -83,9 +85,12 @@ async function answerApi(
     response.setHeader(CHECKOUT_HEADER, CHECKOUT);
     return send(response, 200, { on: true, port });
   }
+  // what the program's window asks before it ends the program by itself for a newer version
+  if (request.method === 'GET' && at === '/quiet')
+    return send(response, 200, { seconds: program.work.quiet(), undo: program.writes.undoable });
   if (request.method === 'GET' && at === '/events') return sendEvents(program, response);
   if (request.method === 'GET' && at.startsWith('/pages/'))
-    return sendProjectFile(program, at, response);
+    return program.work.during(() => sendProjectFile(program, at, response));
   const operation = byName.get(at.slice(1));
   if (!operation)
     return send(response, 404, errorBody(refuse('invalid_input', 'No such operation.')));
@@ -170,6 +175,7 @@ function sendEvents(program: Program, response: ServerResponse): void {
 export interface Running {
   url: string;
   port: number;
+  /** Takes nothing new, finishes the calls and the writes that have begun, and closes what is still open. */
   close(): Promise<void>;
 }
 
@@ -183,7 +189,7 @@ export function startServer(
   // loaded at an agent's first call: a person who only uses the screens never needs what the tools stand on
   let mcp: Promise<NodeMcpRequestHandler> | undefined;
   const answerAgent = async (request: IncomingMessage, response: ServerResponse): Promise<void> => {
-    mcp ??= import('./mcp.ts').then(({ mcpHandler }) => mcpHandler(program));
+    mcp ??= program.work.during(async () => (await import('./mcp.ts')).mcpHandler(program));
     let answer: NodeMcpRequestHandler;
     try {
       answer = await mcp;
@@ -193,12 +199,17 @@ export function startServer(
     }
     await answer(request, response);
   };
-  return listen(port, (at, request, response) => {
+  const answer: Answer = (at, request, response) => {
     if (at === MCP_PATH) return void answerAgent(request, response);
     if (at.startsWith(API_PATH + '/'))
       return void answerApi(program, request, response, at.slice(API_PATH.length));
     if (page) return sendPage(page, request, response);
     send(response, 404, errorBody(refuse('invalid_input', 'Nothing is served here.')));
+  };
+  return listen(port, answer, async () => {
+    await program.work.settled(LONGEST_END);
+    // a write that has begun is finished, however long: it changes all its files or none
+    await program.writes.settled();
   });
 }
 
@@ -216,8 +227,9 @@ export const startScreenOnly = (page: string, taken: number): Promise<Running> =
 
 type Answer = (at: string, request: IncomingMessage, response: ServerResponse) => void;
 
-/** Listens on 127.0.0.1 and answers what comes from this server's own page or from no page. */
-function listen(port: number, answer: Answer): Promise<Running> {
+/** Listens on 127.0.0.1 and answers what comes from this server's own page or from no page. The end waits for `finish`
+    before it closes the connections that are still open. */
+function listen(port: number, answer: Answer, finish?: () => Promise<void>): Promise<Running> {
   const server: Server = createServer((request, response) => {
     if (!isOwn(request, (server.address() as AddressInfo).port))
       return send(response, 403, errorBody(refuse('invalid_input', 'Not from this address.')));
@@ -231,11 +243,12 @@ function listen(port: number, answer: Answer): Promise<Running> {
       done({
         url: `http://127.0.0.1:${own}`,
         port: own,
-        close: () =>
-          new Promise((closed) => {
-            server.close(() => closed());
-            server.closeAllConnections();
-          }),
+        close: async () => {
+          const closed = new Promise<void>((done) => server.close(() => done()));
+          await finish?.();
+          server.closeAllConnections();
+          await closed;
+        },
       });
     });
   });

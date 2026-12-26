@@ -9,8 +9,6 @@ struct ServerError: Error {
 /// The program's server (Contents/MacOS/design-system-server), a hidden child process. It ends when its input closes:
 /// on `stop`, and also when this program is killed, since the system then closes what it held.
 final class ServerProcess {
-    /// Longer than a write takes; the server finishes one that has begun.
-    private static let stopWithin: TimeInterval = 15
     private var process: Process?
     private var input: Pipe?
     private var stopping = false
@@ -78,13 +76,13 @@ final class ServerProcess {
         self.input = input
     }
 
+    /// Ends the server and waits until it has: a write that has begun is never cut off. It bounds the rest itself
+    /// (server/src/http.ts).
     func stop() {
         stopping = true
         guard let process, process.isRunning else { return }
         try? input?.fileHandleForWriting.close()
-        let end = Date().addingTimeInterval(Self.stopWithin)
-        while process.isRunning && Date() < end { Thread.sleep(forTimeInterval: 0.05) }
-        if process.isRunning { process.terminate() }
+        while process.isRunning { Thread.sleep(forTimeInterval: 0.05) }
     }
 
     /// The environment for the server. An app opened from Finder looks for programs in the system's folders only; the

@@ -195,6 +195,11 @@ export class Writes {
     };
   }
 
+  /** How many writes `undo_write` can still be asked for: ending the program loses them. */
+  get undoable(): number {
+    return this.#undoable.size;
+  }
+
   /** A reversible write, or a refusal that the program does not hold it. */
   #undoableOf(project: string, id: string) {
     const held = this.#undoable.get(id);
