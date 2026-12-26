@@ -16673,6 +16673,10 @@
                 "False",
                 "True"
               ],
+              "Below": [
+                "False",
+                "True"
+              ],
               "Error": [
                 "False",
                 "True"
@@ -16700,6 +16704,10 @@
                 "false",
                 "true"
               ],
+              "data-below": [
+                "false",
+                "true"
+              ],
               "data-error": [
                 "false",
                 "true"
@@ -16711,6 +16719,7 @@
             "copyable": "true",
             "state": "masked",
             "disabled": "false",
+            "below": "false",
             "error": "false"
           },
           "parts": {
@@ -16720,6 +16729,7 @@
             "보이는 값": "text",
             "남은 초": "left",
             "버튼": "tools",
+            "줄 아래": "below",
             "까닭": "error",
             "묶음": "group"
           },
