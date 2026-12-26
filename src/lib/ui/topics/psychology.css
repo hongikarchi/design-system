@@ -38,8 +38,13 @@
   color: var(--color-ink);
   cursor: pointer;
 }
-.ui-hicks-law__opt:hover {
+.ui-hicks-law__opt:hover:where(:active) {
   background: var(--color-hover);
+}
+@media (hover: hover) {
+  .ui-hicks-law__opt:hover {
+    background: var(--color-hover);
+  }
 }
 .ui-hicks-law__opt[hidden] {
   display: none;
@@ -114,8 +119,13 @@
 .ui-fitts-law[data-armed='true'] .ui-fitts-law__start {
   background: var(--color-press);
 }
-.ui-fitts-law [data-t]:hover {
+.ui-fitts-law [data-t]:hover:where(:active) {
   background: var(--color-hover);
+}
+@media (hover: hover) {
+  .ui-fitts-law [data-t]:hover {
+    background: var(--color-hover);
+  }
 }
 
 /* ===== anchoring · 앵커링 효과 ===== */

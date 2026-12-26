@@ -59,9 +59,15 @@
   width: 0.6875rem;
   height: 0.6875rem;
 }
-.demo-web-hero-devices button:hover,
-.demo-web-hero-devices-out button:hover {
+.demo-web-hero-devices button:hover:where(:active),
+.demo-web-hero-devices-out button:hover:where(:active) {
   background: var(--color-hover);
+}
+@media (hover: hover) {
+  .demo-web-hero-devices button:hover,
+  .demo-web-hero-devices-out button:hover {
+    background: var(--color-hover);
+  }
 }
 .demo-web-hero-devices button[aria-pressed='true'],
 .demo-web-hero-devices-out button[aria-pressed='true'] {
@@ -152,8 +158,13 @@
   font-size: var(--type-small);
   color: var(--color-ink-2);
 }
-.demo-web-hero-tag:hover {
+.demo-web-hero-tag:hover:where(:active) {
   background: var(--color-hover);
+}
+@media (hover: hover) {
+  .demo-web-hero-tag:hover {
+    background: var(--color-hover);
+  }
 }
 .demo-web-hero-end {
   padding: 1.125rem var(--space-3) 0.25rem;

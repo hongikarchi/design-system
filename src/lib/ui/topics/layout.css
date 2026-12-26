@@ -233,8 +233,13 @@
   border-radius: var(--radius-s) var(--radius-s) 0 0;
   transition: background var(--motion-fast);
 }
-.ui-spacing-scale__step:hover {
+.ui-spacing-scale__step:hover:where(:active) {
   background: var(--color-hover);
+}
+@media (hover: hover) {
+  .ui-spacing-scale__step:hover {
+    background: var(--color-hover);
+  }
 }
 .ui-spacing-scale__step:focus-visible {
   outline-offset: -2px;
@@ -355,9 +360,15 @@
   width: 0.6875rem;
   height: 0.6875rem;
 }
-.ui-sidebar-layout__toggle:hover {
+.ui-sidebar-layout__toggle:hover:where(:active) {
   background: var(--color-press);
   color: var(--color-ink);
+}
+@media (hover: hover) {
+  .ui-sidebar-layout__toggle:hover {
+    background: var(--color-press);
+    color: var(--color-ink);
+  }
 }
 .ui-sidebar-layout__toggle[aria-pressed='true'] {
   background: var(--color-selected);
@@ -638,9 +649,14 @@
   left: auto;
   transform: translateX(50%);
 }
-.ui-split-view__divider:hover,
+.ui-split-view__divider:hover:where(:active),
 .ui-split-view__divider[data-drag='true'] {
   background: var(--color-line);
+}
+@media (hover: hover) {
+  .ui-split-view__divider:hover {
+    background: var(--color-line);
+  }
 }
 /* taken with the pointer it needs no ring: what moves says it. The ring comes back with the first key. */
 .ui-split-view__divider:focus-visible {
@@ -650,8 +666,15 @@
 .ui-split-view__divider[data-held='true']:focus-visible {
   outline: 0;
 }
-.ui-split-view__divider[data-held='true']:not(:hover, [data-drag='true']) {
-  background: none;
+@media (hover: hover) {
+  .ui-split-view__divider[data-held='true']:not(:hover, [data-drag='true']) {
+    background: none;
+  }
+}
+@media (hover: none) {
+  .ui-split-view__divider[data-held='true']:not(:active, [data-drag='true']) {
+    background: none;
+  }
 }
 /* under a finger the strip is taken from beside it too; where controls stand close to it, the place that uses it says
    how far (--_grip-start, --_grip-end) */
@@ -943,8 +966,13 @@
 .ui-bento-grid__tile[data-area='d'] {
   grid-area: d;
 }
-.ui-bento-grid__tile:hover {
+.ui-bento-grid__tile:hover:where(:active) {
   background: var(--color-hover);
+}
+@media (hover: hover) {
+  .ui-bento-grid__tile:hover {
+    background: var(--color-hover);
+  }
 }
 .ui-bento-grid__tile > .ui-pic {
   position: absolute;
@@ -1059,8 +1087,13 @@
     width var(--motion-slow) var(--motion-ease),
     border-color var(--motion-fast);
 }
-.ui-breakpoints__frame:hover {
+.ui-breakpoints__frame:hover:where(:active) {
   border-color: var(--color-ink-3);
+}
+@media (hover: hover) {
+  .ui-breakpoints__frame:hover {
+    border-color: var(--color-ink-3);
+  }
 }
 .ui-breakpoints[data-width='tablet'] .ui-breakpoints__frame {
   width: 8.75rem;

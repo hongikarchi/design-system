@@ -306,6 +306,7 @@ function partsOf(css: string): string {
         return `${before}${limited.join(',')}{${body}}`;
       },
     )
+    .replace(/@media[^{}]*\{\s*\}/g, '') // it held nothing but frames of the samples
     .replace(/\0(\d+)\0/g, (_, n: string) => (n === '0' ? PARTS_HEAD : notes[Number(n)]!));
 }
 pending.push([

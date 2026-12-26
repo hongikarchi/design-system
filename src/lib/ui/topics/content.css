@@ -78,8 +78,13 @@
   text-underline-offset: 0.25em;
   border-radius: 0.125rem;
 }
-.ui-markdown-view a:hover {
+.ui-markdown-view a:hover:where(:active) {
   text-decoration-thickness: var(--line-strong);
+}
+@media (hover: hover) {
+  .ui-markdown-view a:hover {
+    text-decoration-thickness: var(--line-strong);
+  }
 }
 .ui-markdown-view a:visited {
   color: var(--color-ink-3);
@@ -182,10 +187,16 @@
   transform: translateY(-1px) rotate(-45deg) scale(0);
   transition: transform var(--motion-fast);
 }
-.ui-markdown-view input[type='checkbox']:enabled:hover,
-.ui-markdown-view label:hover > input[type='checkbox']:enabled,
+.ui-markdown-view input[type='checkbox']:enabled:hover:where(:active),
+.ui-markdown-view label:hover:where(:active) > input[type='checkbox']:enabled,
 .ui-markdown-view input[type='checkbox']:enabled[data-state='hover'] {
   border-color: var(--color-ink-3);
+}
+@media (hover: hover) {
+  .ui-markdown-view input[type='checkbox']:enabled:hover,
+  .ui-markdown-view label:hover > input[type='checkbox']:enabled {
+    border-color: var(--color-ink-3);
+  }
 }
 .ui-markdown-view input[type='checkbox']:is(:focus-visible, [data-state='focus']) {
   border-color: var(--color-focus);
@@ -354,12 +365,24 @@
   opacity: 0;
   transition: opacity var(--motion-fast);
 }
-.ui-comment-item:is(:hover, :focus-within, :has([aria-expanded='true']))
+.ui-comment-item:hover:where(:active)
+  > .ui-comment-item__main
+  > .ui-comment-item__head
+  > .ui-comment-item__tools,
+.ui-comment-item:is(:focus-within, :has([aria-expanded='true']))
   > .ui-comment-item__main
   > .ui-comment-item__head
   > .ui-comment-item__tools,
 .ui-comment-item__tools[data-shown='true'] {
   opacity: 1;
+}
+@media (hover: hover) {
+  .ui-comment-item:hover
+    > .ui-comment-item__main
+    > .ui-comment-item__head
+    > .ui-comment-item__tools {
+    opacity: 1;
+  }
 }
 .ui-comment-item__tools .ui-button {
   min-height: 1.625rem;
@@ -415,8 +438,10 @@
   font-weight: 500;
   transition: background var(--motion-fast);
 }
-.ui-comment-item__more:hover {
-  background: var(--color-hover);
+@media (hover: hover) {
+  .ui-comment-item__more:hover {
+    background: var(--color-hover);
+  }
 }
 .ui-comment-item__more:active {
   background: var(--color-press);
@@ -461,8 +486,13 @@
   border-radius: var(--radius-s);
   transition: border-color var(--motion-fast);
 }
-.ui-comment-item__photo:hover {
+.ui-comment-item__photo:hover:where(:active) {
   border-color: var(--color-ink-3);
+}
+@media (hover: hover) {
+  .ui-comment-item__photo:hover {
+    border-color: var(--color-ink-3);
+  }
 }
 .ui-comment-item__photo .ui-pic {
   display: block;
@@ -482,8 +512,10 @@
   text-decoration: none;
   transition: background var(--motion-fast);
 }
-.ui-comment-item__file:hover {
-  background: var(--color-hover);
+@media (hover: hover) {
+  .ui-comment-item__file:hover {
+    background: var(--color-hover);
+  }
 }
 .ui-comment-item__file:active {
   background: var(--color-press);
@@ -614,8 +646,13 @@
   background: var(--color-surface);
   transition: border-color var(--motion-fast);
 }
-.ui-comment-box:hover {
+.ui-comment-box:hover:where(:active) {
   border-color: var(--color-ink-3);
+}
+@media (hover: hover) {
+  .ui-comment-box:hover {
+    border-color: var(--color-ink-3);
+  }
 }
 .ui-comment-box:has(> textarea:focus-visible) {
   border-color: var(--color-focus);
@@ -860,8 +897,13 @@
   margin: 0 0 0 calc(-1 * var(--space-2));
   color: var(--color-ink-3);
 }
-.ui-photo-attachment > .ui-button:hover {
+.ui-photo-attachment > .ui-button:hover:where(:active) {
   color: var(--color-ink);
+}
+@media (hover: hover) {
+  .ui-photo-attachment > .ui-button:hover {
+    color: var(--color-ink);
+  }
 }
 
 /* ===== photo-viewer · 사진 크게 보기 =====
@@ -926,8 +968,13 @@ dialog.ui-photo-viewer[open]:where(:not(.is-closing)) {
 .ui-photo-viewer__actions .ui-button[data-icon='only'] {
   color: var(--color-ink-3);
 }
-.ui-photo-viewer__actions .ui-button[data-icon='only']:hover {
+.ui-photo-viewer__actions .ui-button[data-icon='only']:hover:where(:active) {
   color: var(--color-ink);
+}
+@media (hover: hover) {
+  .ui-photo-viewer__actions .ui-button[data-icon='only']:hover {
+    color: var(--color-ink);
+  }
 }
 .ui-photo-viewer__stage {
   flex: 1;
@@ -1049,9 +1096,14 @@ dialog.ui-photo-viewer[open]:where(:not(.is-closing)) {
   width: var(--_long);
   height: auto;
 }
-.ui-page-preview:hover .ui-page-preview__page,
+.ui-page-preview:hover:where(:active) .ui-page-preview__page,
 .ui-page-preview[data-state='hover'] .ui-page-preview__page {
   border-color: var(--color-ink-3);
+}
+@media (hover: hover) {
+  .ui-page-preview:hover .ui-page-preview__page {
+    border-color: var(--color-ink-3);
+  }
 }
 .ui-page-preview__page > img,
 .ui-page-preview__page > .ui-pic {

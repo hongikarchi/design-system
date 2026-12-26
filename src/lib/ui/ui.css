@@ -167,9 +167,8 @@ svg {
 }
 
 /* ---------- states ----------
-   A real state and a forced one share a rule, but for a hover look that stands in @media (hover: hover) (docs/ui.md,
-   "Under a finger"): the forced form cannot stand in there with it, so the two are written one after the other with the
-   same declarations.
+   A real state and a forced one share a rule, but for hover: a tapped element keeps :hover, so a hover look stands in
+   @media (hover: hover), and the forced form before it with the same declarations (docs/ui.md, "States").
      :hover          [data-state="hover"]
      :active         [data-state="pressed"]
      :focus-visible  [data-state="focus"]
@@ -425,8 +424,13 @@ svg {
     transparent var(--line-hair) 0.4375rem
   );
 }
-button.demo-mini:hover {
+button.demo-mini:hover:where(:active) {
   border-color: var(--color-ink-3);
+}
+@media (hover: hover) {
+  button.demo-mini:hover {
+    border-color: var(--color-ink-3);
+  }
 }
 .demo-mini i {
   position: absolute;

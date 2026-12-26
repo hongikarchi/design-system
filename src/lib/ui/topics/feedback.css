@@ -116,8 +116,10 @@
   white-space: nowrap;
   transition: background var(--motion-fast);
 }
-.ui-snackbar__action:hover {
-  background: var(--color-cta-hover);
+@media (hover: hover) {
+  .ui-snackbar__action:hover {
+    background: var(--color-cta-hover);
+  }
 }
 .ui-snackbar__action:active {
   background: color-mix(in srgb, var(--color-cta) 80%, var(--color-surface));
@@ -189,9 +191,15 @@
   text-underline-offset: 0.25em;
   white-space: nowrap;
 }
-.ui-banner__action:hover,
-.ui-inline-error__action:hover {
+.ui-banner__action:hover:where(:active),
+.ui-inline-error__action:hover:where(:active) {
   text-decoration-color: currentColor;
+}
+@media (hover: hover) {
+  .ui-banner__action:hover,
+  .ui-inline-error__action:hover {
+    text-decoration-color: currentColor;
+  }
 }
 .ui-banner__action:active,
 .ui-inline-error__action:active {
@@ -212,9 +220,15 @@
   width: 0.875rem;
   height: 0.875rem;
 }
-.ui-banner__close:hover {
+.ui-banner__close:hover:where(:active) {
   background: var(--color-hover);
   color: var(--color-ink);
+}
+@media (hover: hover) {
+  .ui-banner__close:hover {
+    background: var(--color-hover);
+    color: var(--color-ink);
+  }
 }
 .ui-banner__close:active {
   background: var(--color-press);
@@ -399,7 +413,7 @@
 .ui-tooltip-anchor:hover > .ui-tooltip,
 .ui-tooltip-anchor:focus-within > .ui-tooltip,
 .ui-tooltip[data-show='true'] {
-  opacity: 1;
+  opacity: 1; /* look: ok, a tap is how a finger gets to these words, and they stay until the next tap */
 }
 .ui-tooltip-anchor[data-off='true'] > .ui-tooltip {
   opacity: 0;
@@ -520,8 +534,13 @@ dialog.ui-alert-dialog[open]:where(:not(.is-closing)) {
   margin: calc(-1 * var(--space-2)) calc(-1 * var(--space-2)) calc(-1 * var(--space-2)) 0;
   color: var(--color-ink-3);
 }
-.ui-modal__head > .ui-button:hover {
+.ui-modal__head > .ui-button:hover:where(:active) {
   color: var(--color-ink);
+}
+@media (hover: hover) {
+  .ui-modal__head > .ui-button:hover {
+    color: var(--color-ink);
+  }
 }
 .ui-modal__body {
   display: flex;
@@ -551,6 +570,27 @@ dialog.ui-alert-dialog[open]:where(:not(.is-closing)) {
   margin: auto;
   overflow: auto;
   animation: ui-rise var(--motion-slow) var(--motion-ease);
+}
+/* What is too long for the window scrolls with the modal itself (l, below, scrolls its body), and the answers stay in
+   sight at its foot: over what passes under them, under what hangs from a field (issue #488). A field that gets the
+   focus stops above them: by --_foot, the most they are high, since a stylesheet cannot ask it. Not what is in a panel,
+   which lies over them: a menu that opens would move the modal.
+   In a very low window they do not stay, or nothing else would be seen there: (50% - 8rem) * 1000 is a switch, far over
+   0 where half of the modal is higher than two lines of answers, and far under it where it is not. */
+.ui-modal:where(
+  :not([data-static], [data-size='l'][role='dialog'], :has(.ui-float :focus)):has(.ui-modal__foot)
+) {
+  --_foot: 8rem;
+  scroll-padding-bottom: clamp(0px, (50% - 8rem) * 1000, var(--_foot));
+}
+.ui-modal:has(.ui-modal__foot > :nth-child(3)) {
+  --_foot: 11rem; /* three answers, each on a line of its own */
+}
+.ui-modal__foot:where(.ui-modal:not([data-static], [data-size='l'][role='dialog']) *) {
+  position: sticky;
+  z-index: 1; /* no more: a bar in the body whose menu hangs over the foot has 2 */
+  bottom: min(0px, (50% - 8rem) * 1000);
+  background: var(--color-surface);
 }
 /* Keep the actions available throughout a long preview. */
 .ui-modal[data-size='l'][role='dialog']:not([data-static], dialog:not([open])) {
@@ -628,8 +668,10 @@ dialog.ui-alert-dialog[open]:where(:not(.is-closing)) {
   background: var(--color-danger);
   color: var(--color-on-cta);
 }
-.ui-alert-dialog[data-tone='danger'] .ui-button[data-variant='primary']:hover {
-  background: color-mix(in srgb, var(--color-danger) 88%, var(--color-ink));
+@media (hover: hover) {
+  .ui-alert-dialog[data-tone='danger'] .ui-button[data-variant='primary']:hover {
+    background: color-mix(in srgb, var(--color-danger) 88%, var(--color-ink));
+  }
 }
 .ui-alert-dialog[data-tone='danger'] .ui-button[data-variant='primary']:active {
   background: color-mix(in srgb, var(--color-danger) 76%, var(--color-ink));

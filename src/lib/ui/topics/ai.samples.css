@@ -42,9 +42,15 @@
   width: 0.75rem;
   height: 0.75rem;
 }
-.demo-ai-again:hover {
+.demo-ai-again:hover:where(:active) {
   background: var(--color-hover);
   color: var(--color-ink);
+}
+@media (hover: hover) {
+  .demo-ai-again:hover {
+    background: var(--color-hover);
+    color: var(--color-ink);
+  }
 }
 .demo-ai-steps .demo-ai-again {
   position: absolute;

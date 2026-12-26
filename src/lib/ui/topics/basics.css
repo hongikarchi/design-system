@@ -79,28 +79,40 @@
   width: var(--size-control-s);
   padding: 0;
 }
-.ui-button:hover,
 .ui-button[data-state='hover'] {
   background: var(--color-hover);
+}
+@media (hover: hover) {
+  .ui-button:hover {
+    background: var(--color-hover);
+  }
 }
 .ui-button:active,
 .ui-button[data-state='pressed'] {
   background: var(--color-press);
 }
-.ui-button[data-variant='primary']:hover,
 .ui-button[data-variant='primary'][data-state='hover'] {
   background: var(--color-cta-hover);
+}
+@media (hover: hover) {
+  .ui-button[data-variant='primary']:hover {
+    background: var(--color-cta-hover);
+  }
 }
 .ui-button[data-variant='primary']:active,
 .ui-button[data-variant='primary'][data-state='pressed'] {
   background: color-mix(in srgb, var(--color-cta) 80%, var(--color-surface));
 }
-.ui-button:is([data-variant='danger-filled'], .ui-button-loading[data-variant='danger']):hover,
 .ui-button:is(
     [data-variant='danger-filled'],
     .ui-button-loading[data-variant='danger']
   )[data-state='hover'] {
   background: color-mix(in srgb, var(--color-danger) 88%, var(--color-ink));
+}
+@media (hover: hover) {
+  .ui-button:is([data-variant='danger-filled'], .ui-button-loading[data-variant='danger']):hover {
+    background: color-mix(in srgb, var(--color-danger) 88%, var(--color-ink));
+  }
 }
 .ui-button:is([data-variant='danger-filled'], .ui-button-loading[data-variant='danger']):active,
 .ui-button:is(
@@ -121,10 +133,17 @@
   opacity: 0.5;
   cursor: default;
 }
-.ui-button:disabled:hover,
-.ui-button[aria-disabled='true']:hover,
-.ui-button[data-state='disabled']:hover {
+.ui-button:disabled:hover:where(:active),
+.ui-button[aria-disabled='true']:hover:where(:active),
+.ui-button[data-state='disabled']:hover:where(:active) {
   background: var(--color-surface);
+}
+@media (hover: hover) {
+  .ui-button:disabled:hover,
+  .ui-button[aria-disabled='true']:hover,
+  .ui-button[data-state='disabled']:hover {
+    background: var(--color-surface);
+  }
 }
 .ui-button[data-variant='primary']:is(:disabled, [aria-disabled='true'], [data-state='disabled']) {
   background: var(--color-cta);
@@ -168,14 +187,25 @@
   width: 0.875rem;
   height: 0.875rem;
 }
-.ui-link:hover,
+.ui-link:hover:where(:active),
 .ui-link[data-state='hover'] {
   text-decoration-thickness: var(--line-strong);
 }
-.ui-link[data-type='standalone']:hover,
+@media (hover: hover) {
+  .ui-link:hover {
+    text-decoration-thickness: var(--line-strong);
+  }
+}
+.ui-link[data-type='standalone']:hover:where(:active),
 .ui-link[data-type='standalone'][data-state='hover'] {
   text-decoration-line: underline;
   text-decoration-thickness: var(--line-hair);
+}
+@media (hover: hover) {
+  .ui-link[data-type='standalone']:hover {
+    text-decoration-line: underline;
+    text-decoration-thickness: var(--line-hair);
+  }
 }
 .ui-link:visited,
 .ui-link[data-state='visited'] {
@@ -311,9 +341,15 @@
 .ui-card__action > .ui-button {
   color: var(--color-ink-3);
 }
-.ui-card__action > .ui-button:hover {
+.ui-card__action > .ui-button:hover:where(:active) {
   background: var(--color-press);
   color: var(--color-ink);
+}
+@media (hover: hover) {
+  .ui-card__action > .ui-button:hover {
+    background: var(--color-press);
+    color: var(--color-ink);
+  }
 }
 .ui-card__action > .ui-button[aria-pressed='true'] {
   color: var(--color-ink);
@@ -321,9 +357,14 @@
 .ui-card__action > .ui-button[aria-pressed='true'] .ui-icon {
   fill: currentColor;
 }
-.ui-card:hover,
+.ui-card:hover:where(:active),
 .ui-card[data-state='hover'] {
   background: var(--color-hover);
+}
+@media (hover: hover) {
+  .ui-card:hover {
+    background: var(--color-hover);
+  }
 }
 .ui-card:has(.ui-card__title:active) {
   background: var(--color-press);
@@ -899,11 +940,14 @@
   cursor: default;
 }
 .ui-list:is([data-row='plain'], [data-row='field'])
-  .ui-list__row:is(:hover, :active, [data-state='hover']):not(
-    [aria-current],
-    [data-state='selected']
-  ) {
+  .ui-list__row:is(:active, [data-state='hover']):not([aria-current], [data-state='selected']) {
   background: none;
+}
+@media (hover: hover) {
+  .ui-list:is([data-row='plain'], [data-row='field'])
+    .ui-list__row:hover:not([aria-current], [data-state='selected']) {
+    background: none;
+  }
 }
 .ui-list__action {
   flex: none;
@@ -1130,9 +1174,11 @@
 .ui-table th[data-type='num'] > .ui-table__label {
   text-align: right;
 }
-.ui-table th button:hover {
-  background: var(--color-hover);
-  color: var(--color-ink);
+@media (hover: hover) {
+  .ui-table th button:hover {
+    background: var(--color-hover);
+    color: var(--color-ink);
+  }
 }
 .ui-table th button:active {
   background: var(--color-press);
@@ -1152,8 +1198,14 @@
   border-left: 1.5px solid transparent;
   transform: translateY(25%) rotate(45deg);
 } /* look: ok, chevron drawn by two borders */
-.ui-table th button:is(:hover, :focus-visible)::after {
+.ui-table th button:hover:where(:active)::after,
+.ui-table th button:focus-visible::after {
   border-color: var(--color-ink-3) transparent transparent var(--color-ink-3);
+}
+@media (hover: hover) {
+  .ui-table th button:hover::after {
+    border-color: var(--color-ink-3) transparent transparent var(--color-ink-3);
+  }
 }
 .ui-table th[aria-sort='ascending'] button::after {
   border-color: var(--color-ink) transparent transparent var(--color-ink);
@@ -1231,9 +1283,15 @@
   font-weight: inherit;
   text-decoration: none;
 }
-.ui-table tbody th[scope='row'] > :is(a, button):is(:hover, :active) {
+.ui-table tbody th[scope='row'] > :is(a, button):active {
   background: none;
   text-decoration: underline;
+}
+@media (hover: hover) {
+  .ui-table tbody th[scope='row'] > :is(a, button):hover {
+    background: none;
+    text-decoration: underline;
+  }
 }
 .ui-table tbody th[scope='row'] > :is(a, button)::after {
   content: none;
@@ -1275,7 +1333,7 @@
   .ui-table[data-density='compact']
     tbody
     td
-    .ui-button:not(:hover, :active, [data-variant='primary'], [data-variant='danger-filled']) {
+    .ui-button:not(:active, [data-variant='primary'], [data-variant='danger-filled']) {
     background: transparent;
   }
 }
@@ -1483,9 +1541,13 @@
 .ui-accordion details[open] > summary::after {
   transform: translateY(25%) rotate(225deg);
 }
-.ui-accordion summary:hover,
 .ui-accordion summary[data-state='hover'] {
   background: var(--color-hover);
+}
+@media (hover: hover) {
+  .ui-accordion summary:hover {
+    background: var(--color-hover);
+  }
 }
 .ui-accordion summary:active {
   background: var(--color-press);
@@ -1514,6 +1576,7 @@
    and copied). A filter chip may carry a count as well (전체 28): its word is then in __label, its number in __count. */
 .ui-chip,
 .ui-status-count {
+  --_hover: var(--color-hover); /* its own: a table around it sets a fainter one for its rows */
   display: inline-flex;
   align-items: center;
   gap: 0.375rem;
@@ -1536,13 +1599,13 @@
 }
 .ui-chip[data-state='hover'],
 .ui-status-count[data-state='hover'] {
-  background: var(--_hover, var(--color-hover));
+  background: var(--_hover);
   color: var(--color-ink);
 }
 @media (hover: hover) {
   .ui-chip:hover,
   .ui-status-count:hover {
-    background: var(--_hover, var(--color-hover));
+    background: var(--_hover);
     color: var(--color-ink);
   }
 }
@@ -1570,8 +1633,13 @@
   font-weight: 400;
   cursor: default;
 }
-.ui-chip[data-type='input']:hover {
+.ui-chip[data-type='input']:hover:where(:active) {
   background: var(--color-hover);
+}
+@media (hover: hover) {
+  .ui-chip[data-type='input']:hover {
+    background: var(--color-hover);
+  }
 }
 .ui-chip[data-size='s']:not([data-type='input']),
 .ui-status-count[data-size='s'] {
@@ -1597,9 +1665,15 @@
   width: 0.75rem;
   height: 0.75rem;
 }
-.ui-chip__remove:hover {
+.ui-chip__remove:hover:where(:active) {
   background: var(--color-press);
   color: var(--color-ink);
+}
+@media (hover: hover) {
+  .ui-chip__remove:hover {
+    background: var(--color-press);
+    color: var(--color-ink);
+  }
 }
 .ui-chip:disabled,
 .ui-chip[data-state='disabled'],

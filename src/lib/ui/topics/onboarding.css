@@ -99,8 +99,13 @@
   border: var(--line-hair) solid var(--color-line);
   font-weight: 500;
 }
-.ui-walkthrough__skip:hover {
+.ui-walkthrough__skip:hover:where(:active) {
   background: var(--color-hover);
+}
+@media (hover: hover) {
+  .ui-walkthrough__skip:hover {
+    background: var(--color-hover);
+  }
 }
 .ui-walkthrough__foot {
   display: flex;
@@ -398,8 +403,13 @@ dialog.ui-welcome-modal[open]:where(:not(.is-closing)) {
   color: var(--color-ink-3);
   cursor: default;
 }
-[data-step-state='done'] > .ui-setup-checklist__row:hover {
+[data-step-state='done'] > .ui-setup-checklist__row:hover:where(:active) {
   background: none;
+}
+@media (hover: hover) {
+  [data-step-state='done'] > .ui-setup-checklist__row:hover {
+    background: none;
+  }
 }
 [data-step-state='done'] .ui-setup-checklist__mark::before {
   display: none;
@@ -522,8 +532,13 @@ dialog.ui-welcome-modal[open]:where(:not(.is-closing)) {
   border-left: var(--line-hair) solid var(--color-line);
   font-weight: 600;
 }
-.ui-permission-priming__system button:hover {
+.ui-permission-priming__system button:hover:where(:active) {
   background: var(--color-hover);
+}
+@media (hover: hover) {
+  .ui-permission-priming__system button:hover {
+    background: var(--color-hover);
+  }
 }
 .ui-permission-priming__system button:focus-visible {
   outline-offset: -2px;
@@ -690,8 +705,10 @@ dialog.ui-welcome-modal[open]:where(:not(.is-closing)) {
   box-shadow: 0 0 0 0 var(--color-accent-muted);
   animation: ui-hotspot-spread 1.6s ease-out 3;
 }
-.ui-hotspot__dot:hover::before {
-  animation: ui-hotspot-spread 1.6s ease-out 1;
+@media (hover: hover) {
+  .ui-hotspot__dot:hover::before {
+    animation: ui-hotspot-spread 1.6s ease-out 1; /* look: ok, it invites a pointer, not a tap */
+  }
 }
 .ui-hotspot__dot[aria-expanded='true']::before {
   animation: none;

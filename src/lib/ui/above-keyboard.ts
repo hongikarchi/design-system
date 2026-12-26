@@ -116,13 +116,24 @@ const transitions = (box: HTMLElement) =>
 /** What is left between the field and an edge, in px: its focus band is seen too. */
 const ROOM = 8;
 
+/** Where what is seen of a scroller ends for a field in it: at its own edge, or at the answers of a modal, which stay over
+    what scrolls (feedback.css). */
+export function seenTo(el: Element, field: Element): number {
+  const { bottom } = el.getBoundingClientRect();
+  const foot = el.querySelector('.ui-modal__foot');
+  return !foot || foot.contains(field)
+    ? bottom
+    : Math.min(bottom, foot.getBoundingClientRect().top);
+}
+
 /** Scrolls what scrolls in the layer until the field is seen, and nothing outside it, as scrollIntoView would. `whole`:
     not where the field is higher than the room, which would take the line typed in out of sight. */
 function show(field: Element, box: HTMLElement, whole = false) {
   for (let el = field.parentElement; el && box.contains(el); el = el.parentElement) {
     const [it, room] = [field.getBoundingClientRect(), el.getBoundingClientRect()];
-    const under = Math.max(it.bottom + ROOM - room.bottom, 0);
-    if (whole && it.height + 2 * ROOM > room.height) continue;
+    const end = seenTo(el, field);
+    const under = Math.max(it.bottom + ROOM - end, 0);
+    if (whole && it.height + 2 * ROOM > end - room.top) continue;
     // from below its edge up to it, but never so far that the field's own top leaves
     el.scrollTop += Math.min(it.top - ROOM - room.top, under);
   }

@@ -1,7 +1,8 @@
 // How parts look on a phone, in the served catalogue opened with touch. Three things:
-// 1. A tapped item keeps :hover until the next tap elsewhere. In a part where one of several items is chosen, the hover
-//    look can be taken for that mark, so an item that was tapped and is not chosen looks as at rest once the finger is
-//    lifted (#441). The parts do not answer the tap here, so it chooses nothing.
+// 1. A tapped item keeps :hover until the next tap elsewhere, and looks as at rest all the same once the finger is
+//    lifted (#441, #488): the button, the heads, the card, and each part where one of several items is chosen, whose
+//    hover look can be taken for that mark. The parts do not answer the tap here, so it chooses nothing. That no other
+//    part forgets the rule is lint-look.ts's to see.
 // 2. A part that may be a link looks the same as a link and as a button (#442, #460).
 // 3. A date or time field is a grid, since in a block box WebKit draws its text at the top (#446). This browser draws
 //    it in the middle either way, so only the value is held here; and that a project's own class still hides the field.
@@ -10,8 +11,13 @@ import { launch } from './edge.ts';
 import { page as served } from './served.ts';
 import { checks, drawn } from './wait.ts';
 
-/** The parts with a chosen item whose hover look stands in `@media (hover: hover)`: the item's id and what is tapped. */
+/** What is tapped: the item's id, the element, and props other than the defaults. */
 const PARTS: [string, string, Record<string, string>?][] = [
+  ['button', '.ui-button'],
+  ['button', '.ui-button', { variant: 'primary' }],
+  ['card', '.ui-card'],
+  ['table', '.ui-table th button'],
+  ['grouped-list', 'button.ui-grouped-list__head'],
   ['list', '.ui-list__row'],
   ['table', '.ui-table tbody tr'],
   ['table', '.ui-table tbody tr', { pin: 'first' }],
