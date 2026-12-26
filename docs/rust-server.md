@@ -250,7 +250,7 @@ For whoever takes the port over: where it stands, how to work on it, and what ho
 | 1a, 1b, 2 | done on both systems. The comparison: 110 of 114 the same, and the other four were `src/flow.js`, which it did not read then. The server's tests with this one beside, and its own, all pass |
 | 3 | done on both systems. The comparison: 114 of 114 the same without `src/flow.js` |
 | 4 | done on both systems. The comparison: 114 of 114 the same without `src/flow.js`, and 122 of 122 with each server alone on a copy of its own, so that the written files are compared too. Made changes (`made-writes.ts`): 607 steps on Windows and 436 on macOS, no difference |
-| 5 | parts 1 to 4 are on `main` since 2026-12-27; the packing and the swap ("The swap", step 1) are being made on the branch `design-system_rust-swap` |
+| 5 | parts 1 to 4 are on `main` since 2026-12-27; the packing and the swap ("The swap", step 1) are pull request #604, made ready as release 0.20.0 |
 
 The processor time of 200 readings on Windows was 21 s against Node's 19 s. Asked again on 2026-12-27, packed, of this repository, on a PC busy at 90%: it comes from asking for eight at once, each of which reads its files on eight threads that then share the cores. One after the other, as a screen or an agent mostly asks, the same readings cost less than Node's.
 
@@ -300,7 +300,20 @@ Writing the whole preset was the one thing that took longer. Two things were cha
 | the whole preset (739 files): preview | 946 ms | 692 ms | 551 ms |
 | the whole preset: write | 938 ms | 1,018 ms | 629 ms |
 
-On the M1 it has to be measured again.
+Measured again on the M1 on 2026-12-27, of `98cb7569` with the server of 0.19.0 beside it, the middle of three. Everything of it is better than Node's now, the whole preset's write by little:
+
+| What | Node (0.19.0) | Rust (`98cb7569`) |
+|---|---|---|
+| start | 70 ms | 3.5 ms |
+| memory at rest | 29 MB | 1.1 MB |
+| at its highest | 271 MB | 71 MB |
+| finding values in code, the first time | 1,086 ms | 41 ms |
+| preview of an update | 3.29 s | 1.11 s |
+| the whole preset: preview | 355 ms | 151 ms |
+| the whole preset: write | 149 ms | 144 ms; 209 before the two changes |
+| processor time of opening and updating | 4.4 s | 2.1 s |
+
+`files` there: 122 of 122. The server's tests with this one alone: 212 passed, 8 skipped, 1 failed, and that one starts the Node server itself: Node 26 closes a connection nothing has come in on as soon as its server ends. The test sends its first line before that now, and passes with Node 24 and 26.
 
 The packed program on Windows on 2026-12-27, the same content with either server (`--node-server`), three rounds in turns, the middle one and in brackets the least and the most. The projects are this repository and one with the preset of 0.16.0, whose update changes 230 files; one listener. The PC was busy with other work, at 90%.
 
