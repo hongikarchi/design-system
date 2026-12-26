@@ -72,6 +72,8 @@ impl Operation {
             "delete_project" => projects::delete(program, source, text("project")),
             "list_values" => design::list_values(&project()?),
             "list_parts" => design::list_parts(&project()?),
+            "list_code_values" => design::list_code_values(&project()?),
+            "list_code_parts" => design::list_code_parts(&project()?),
             "get_figma_variables" => design::figma(&project()?),
             "get_ai_connection" => ai::get_connection(program),
             name => Err(not_there(name)),

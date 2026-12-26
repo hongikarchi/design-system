@@ -5,6 +5,7 @@ pub use super::repository::git_folder;
 use super::repository::{CheckedOut, checked_out};
 use crate::errors::{Refusal, failed, refuse};
 use crate::js::text::{sorted_once, trim};
+use std::collections::HashSet;
 use std::env;
 use std::io::{self, ErrorKind, Read};
 use std::process::{Command, Stdio};
@@ -85,15 +86,24 @@ pub fn project_files(root: &str) -> Result<Arc<Listing>, Refusal> {
         return Ok(kept);
     }
     let asked = SystemTime::now();
-    let kinds = ["--cached", "--others", "--exclude-standard"];
+    // each file after a letter that says whether git tracks it (`?`: it does not)
+    let kinds = ["-t", "--cached", "--others", "--exclude-standard"];
     // an empty list would say that nothing uses a part, and let it be deleted
     let printed = git(root, &[&["ls-files", "-z"][..], &kinds].concat())?
         .ok_or_else(|| failed(format!("git did not list the files of {root}")))?;
-    let files = printed
-        .split(|&byte| byte == 0)
-        .filter(|file| !file.is_empty());
-    let files = files.map(|file| String::from_utf8_lossy(file).into_owned());
-    let listing = Arc::new(sorted_once(files.collect()));
+    let lines = printed.split(|&byte| byte == 0);
+    let files = lines.filter_map(|line| {
+        let file = String::from_utf8_lossy(line.get(2..)?).into_owned();
+        Some((line[0] != b'?', file))
+    });
+    let (tracked, others): (Vec<_>, Vec<_>) = files.partition(|(tracked, _)| *tracked);
+    let names = |all: Vec<(bool, String)>| all.into_iter().map(|(_, file)| file);
+    let others: HashSet<String> = names(others).collect();
+    let all = names(tracked).chain(others.iter().cloned()).collect();
+    let listing = Arc::new(Listing {
+        all: sorted_once(all),
+        others,
+    });
     let _ = listing::keep(root, &listing, asked); // what cannot be looked at now is asked for again
     Ok(listing)
 }

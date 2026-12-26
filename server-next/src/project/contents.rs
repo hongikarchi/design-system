@@ -51,6 +51,18 @@ impl<T> Facts<T> {
         file: &str,
         work: impl FnOnce(String) -> T,
     ) -> io::Result<Option<Arc<T>>> {
+        self.read(root, file, || {
+            Ok(read_bytes(root, file)?.and_then(text_of).map(work))
+        })
+    }
+
+    /// As `of`, for what reads the file in a way of its own.
+    pub fn read(
+        &self,
+        root: &str,
+        file: &str,
+        work: impl FnOnce() -> io::Result<Option<T>>,
+    ) -> io::Result<Option<Arc<T>>> {
         let at = path::at(root, file);
         let Some(stamp) = stamp_of(&at)? else {
             return Ok(None);
@@ -61,10 +73,9 @@ impl<T> Facts<T> {
         {
             return Ok(Some(fact.clone()));
         }
-        let Some(text) = read_bytes(root, file)?.and_then(text_of) else {
+        let Some(fact) = work()?.map(Arc::new) else {
             return Ok(None);
         };
-        let fact = Arc::new(work(text));
         let mut all = kept();
         if all.len() >= LARGEST {
             all.clear();

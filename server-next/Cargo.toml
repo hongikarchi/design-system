@@ -9,6 +9,11 @@ publish = false
 axum = { version = "0.8.9", default-features = false, features = ["http1", "tokio"] }
 futures-core = { version = "0.3.31", default-features = false }
 icu_collator = "2.4.1"
+oxc_allocator = "0.164.0"
+oxc_ast = "0.164.0"
+oxc_ast_visit = "0.164.0"
+oxc_parser = { version = "0.164.0", default-features = false }
+oxc_span = "0.164.0"
 regex = { version = "1.13.2", default-features = false, features = ["std", "perf", "unicode-gencat"] }
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = { version = "1.0.157", features = ["preserve_order"] }

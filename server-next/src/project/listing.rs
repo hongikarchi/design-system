@@ -14,7 +14,18 @@ use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{Duration, SystemTime};
 
 /// The files git tracks, and those it would.
-pub type Listing = Vec<String>;
+pub struct Listing {
+    pub all: Vec<String>,
+    /// Those of them it does not track.
+    pub others: HashSet<String>,
+}
+
+impl Listing {
+    pub fn tracked(&self) -> impl Iterator<Item = &str> {
+        let all = self.all.iter().filter(|file| !self.others.contains(*file));
+        all.map(String::as_str)
+    }
+}
 
 #[derive(Clone)]
 struct Kept {
@@ -66,7 +77,7 @@ pub fn keep(root: &str, listing: &Arc<Listing>, asked: SystemTime) -> io::Result
     };
     let mut known = HashSet::from([String::new()]);
     let mut folders = vec![String::new()];
-    for file in listing.iter() {
+    for file in &listing.all {
         let mut at = path::folder_of(file);
         while at != "." && !known.contains(at) {
             known.insert(at.into());
@@ -113,6 +124,7 @@ pub fn keep(root: &str, listing: &Arc<Listing>, asked: SystemTime) -> io::Result
     let ignoring = |file: &&String| *file == ".gitignore" || file.ends_with("/.gitignore");
     rests.extend(
         listing
+            .all
             .iter()
             .filter(ignoring)
             .map(|file| path::at(root, file)),

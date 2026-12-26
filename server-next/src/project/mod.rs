@@ -1,9 +1,9 @@
 pub mod color_names;
-mod contents;
+pub mod contents;
 mod css;
 pub mod files;
 pub mod git;
-mod imports;
+pub mod imports;
 pub mod layout;
 pub mod link;
 mod listing;

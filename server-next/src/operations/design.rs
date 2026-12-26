@@ -1,5 +1,7 @@
 //! What a project's design system has: its values, its parts, and its values as Figma takes them.
 
+use crate::code::code_parts::read_code_parts;
+use crate::code::code_values::read_code_values;
 use crate::errors::Refusal;
 use crate::figma::variables::figma_variables;
 use crate::js::json;
@@ -17,6 +19,18 @@ pub fn list_values(project: &LinkedProject) -> Result<String, Refusal> {
 
 pub fn list_parts(project: &LinkedProject) -> Result<String, Refusal> {
     Ok(json::text(&read_parts(&detect_layout(&project.root)?)?))
+}
+
+pub fn list_code_values(project: &LinkedProject) -> Result<String, Refusal> {
+    Ok(json::text(&read_code_values(&detect_layout(
+        &project.root,
+    )?)?))
+}
+
+pub fn list_code_parts(project: &LinkedProject) -> Result<String, Refusal> {
+    Ok(json::text(&read_code_parts(&detect_layout(
+        &project.root,
+    )?)?))
 }
 
 pub fn figma(project: &LinkedProject) -> Result<String, Refusal> {

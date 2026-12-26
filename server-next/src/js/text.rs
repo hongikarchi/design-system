@@ -1,8 +1,9 @@
 //! Texts as JavaScript trims, sorts and compares them.
 
 use super::number::{self, is_space};
-use icu_collator::CollatorBorrowed;
 use icu_collator::options::CollatorOptions;
+use icu_collator::preferences::CollationNumericOrdering;
+use icu_collator::{CollatorBorrowed, CollatorPreferences};
 use serde_json::Value;
 use std::cmp::Ordering;
 use std::sync::LazyLock;
@@ -31,6 +32,17 @@ pub fn compare(a: &str, b: &str) -> Ordering {
             .expect("the rules are part of the program")
     });
     ENGLISH.compare(a, b)
+}
+
+/// `a.localeCompare(b, 'en', { numeric: true })`: `9px` comes before `10px`.
+pub fn compare_numbers(a: &str, b: &str) -> Ordering {
+    static BY_NUMBER: LazyLock<CollatorBorrowed<'static>> = LazyLock::new(|| {
+        let mut wanted = CollatorPreferences::default();
+        wanted.numeric_ordering = Some(CollationNumericOrdering::True);
+        CollatorBorrowed::try_new(wanted, CollatorOptions::default())
+            .expect("the rules are part of the program")
+    });
+    BY_NUMBER.compare(a, b)
 }
 
 /// `String(value)`.

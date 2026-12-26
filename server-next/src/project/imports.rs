@@ -280,7 +280,7 @@ impl<'a> Imports<'a> {
     }
 
     /// The files an address in a file leads to: one, none, or every likely one in doubt.
-    fn find(&self, from: &str, address: &str) -> Vec<&'a str> {
+    pub fn find(&self, from: &str, address: &str) -> Vec<&'a str> {
         static SCHEME: LazyLock<Regex> = LazyLock::new(|| any_case(r"^[a-z][a-z\d+.-]*:"));
         let address = file_named(address);
         if address.is_empty() || address.starts_with("//") || SCHEME.is_match(address) {

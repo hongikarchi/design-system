@@ -173,6 +173,7 @@ pub fn read_parts(project: &ProjectLayout) -> Result<Vec<Part>, Refusal> {
     }
     let listing = project_files(root)?;
     let files: Vec<&str> = listing
+        .all
         .iter()
         .map(String::as_str)
         .filter(|file| is_read(file))

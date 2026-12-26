@@ -188,6 +188,24 @@ const AT_ONCE: usize = 8;
 
 /// Does the same with each of many, several at once, and gives what came of each in their order.
 pub fn each<T: Sync, R: Send>(all: &[T], work: impl Fn(&T) -> R + Sync) -> Vec<R> {
+    let helpers = all.len().saturating_sub(1).min(AT_ONCE - 1);
+    shared(all, helpers, None, work)
+}
+
+/// As `each`, for work that goes as deep as a file nests: on threads with a stack for that. It is reserved only; what
+/// is not used costs nothing.
+pub fn each_deep<T: Sync, R: Send>(all: &[T], work: impl Fn(&T) -> R + Sync) -> Vec<R> {
+    const DEEP: usize = 1024 * 1024 * 1024;
+    shared(all, all.len().min(AT_ONCE), Some(DEEP), work)
+}
+
+/// The thread that asks helps too, unless the work needs a stack of its own.
+fn shared<T: Sync, R: Send>(
+    all: &[T],
+    helpers: usize,
+    stack: Option<usize>,
+    work: impl Fn(&T) -> R + Sync,
+) -> Vec<R> {
     let next = AtomicUsize::new(0);
     let some = || {
         let mut done = Vec::new();
@@ -200,9 +218,16 @@ pub fn each<T: Sync, R: Send>(all: &[T], work: impl Fn(&T) -> R + Sync) -> Vec<R
         }
     };
     let mut done = thread::scope(|scope| {
-        let helpers = all.len().saturating_sub(1).min(AT_ONCE - 1);
-        let helpers: Vec<_> = (0..helpers).map(|_| scope.spawn(some)).collect();
-        let mut done = some();
+        let helper = |_| {
+            let thread = thread::Builder::new();
+            let thread = match stack {
+                Some(size) => thread.stack_size(size),
+                None => thread,
+            };
+            thread.spawn_scoped(scope, some).expect("a thread is there")
+        };
+        let helpers: Vec<_> = (0..helpers).map(helper).collect();
+        let mut done = if stack.is_none() { some() } else { Vec::new() };
         for helper in helpers {
             done.extend(helper.join().unwrap_or_else(|panic| resume_unwind(panic)));
         }

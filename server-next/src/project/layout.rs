@@ -19,6 +19,7 @@ pub const MAP_FILE: &str = "design-system.map.json";
 /// What came from a preset, in code-manager's format.
 pub const RECORD_FILE: &str = "design-system.json";
 pub const WEB_VALUES: &str = "src/tokens/tokens.css";
+pub const WEB_MIRROR: &str = "src/tokens/tokens.ts";
 // where the web template keeps each
 pub const WEB_TOKENS: &str = "src/tokens";
 pub const WEB_COMPONENTS: &str = "src/components";

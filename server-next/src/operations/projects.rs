@@ -55,7 +55,7 @@ pub fn get(program: &Program, id: &str) -> Result<String, Refusal> {
     answer["values"] = Value::Object(Map::from_iter(values));
     let used = parts.iter().filter(|part| !part.used_by.is_empty()).count();
     answer["parts"] = json!({ "total": parts.len(), "used": used });
-    answer["fonts"] = json!(fonts_of(&places, &project_files(&project.root)?));
+    answer["fonts"] = json!(fonts_of(&places, &project_files(&project.root)?.all));
     answer["preset"] = Value::Null;
     answer["map"] = json!(layout.map);
     Ok(json::text(&answer))
