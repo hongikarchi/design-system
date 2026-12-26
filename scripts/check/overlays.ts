@@ -28,7 +28,9 @@
 //   modal: in a low window on a computer the answers stay in sight at every size, and no field that gets the focus is
 //     behind them, by Tab too; in a very low one they leave half of it to the rest. What hangs from the last field of a
 //     short one is cut by nothing but the modal's own edge. Content put into it without a body is laid out as on any
-//     page, and one that is hidden stays hidden (#488)
+//     page, and one that is hidden stays hidden (#488). A long one with fewer than two buttons at its foot keeps the
+//     head with its close button in sight at every size, with no field behind it; with two the head goes as before. A
+//     sticky header in the body stops under that head, one in a pane of its own at the top of the pane (#561)
 //   app-frame, as a component and as plain HTML: while the keyboard is up it is as high as what is seen, so the foot of a
 //     detail panel, and a comment box at the screen's end with its button, also as it grows, stand over the keyboard; a
 //     field of a sheet written in the frame moves the sheet alone. Under a notice it is high from its own place on; one
@@ -408,8 +410,11 @@ const inPages = {
 };
 const unled = {
   'modal without a foot': ['ui-modal', crossed('ui-modal') + bodyOf('ui-modal')],
+  'modal s without a foot, form around all': ['ui-modal', form(crossed('ui-modal') + bodyOf('ui-modal')), 'data-size="s"'],
+  'modal without a foot, a closed dialog in it': ['ui-modal', crossed('ui-modal') + closedIn + bodyOf('ui-modal')],
   'modal l without a foot': ['ui-modal', crossed('ui-modal') + bodyOf('ui-modal'), large],
   'drawer without a foot': ['ui-drawer', crossed('ui-drawer') + bodyOf('ui-drawer')],
+  'sheet without a foot, parts of the drawer': ['ui-bottom-sheet', crossed('ui-drawer') + bodyOf('ui-drawer')],
   'modal, one answer': ['ui-modal', oneAnswer('ui-modal')],
   'modal, one answer, form around all': ['ui-modal', form(oneAnswer('ui-modal'))],
   'modal l, one answer': ['ui-modal', oneAnswer('ui-modal'), large],
@@ -426,6 +431,14 @@ const titled = {
   'modal l, one answer, a long title': ['ui-modal', long(oneAnswer('ui-modal')), large],
   'drawer, one answer, a long title': ['ui-drawer', long(oneAnswer('ui-drawer'))],
 };
+const bar = '<header class="ui-sticky-header"><b class="ui-sticky-header__title">칸</b></header>';
+const barred = (html, more) => ['ui-modal', crossed('ui-modal') + '<div class="ui-modal__body">' + html + inputs + '</div>', more];
+const bars = {
+  'modal, a sticky header in its body': barred(bar),
+  'modal, a sticky header in a pane in its body': barred('<div class="pane" style="flex: none; height: 160px; overflow: auto">' + bar + lines + '</div>'),
+  'modal l, a sticky header in its body': barred(bar, large),
+};
+const twoAnswers = { 'modal, two answers and a close button': ['ui-modal', crossed('ui-modal') + form(inModal(''))] };
 const save = <Button variant="primary" data-save="">저장</Button>;
 const unledScenes = {
   'React modal without a foot': (p) => <Modal header="새 도면" {...p}>{fields}</Modal>,
@@ -453,7 +466,7 @@ window.onSide = [...layers.filter((id) => !/one column|itself/.test(id)), ...Obj
 window.unled = [...Object.keys(unledScenes), ...Object.keys(unled)];
 window.titled = [...Object.keys(titled)];
 Object.assign(others, unledScenes);
-Object.assign(pages, inPages, unled, titled);
+Object.assign(pages, inPages, unled, titled, bars, twoAnswers);
 window.show = (name) => {
   window.gone?.();
   window.saved = false;
@@ -1497,6 +1510,116 @@ for (const [id, size, nth] of [
   );
   await phone.evaluate('gone()');
   await see();
+}
+/* without a keyboard, in a dialog longer than the window: with no button to leave by but the close button, that stays,
+   unless no field fits under a long title */
+for (const [width, height] of [
+  [390, 750],
+  [1280, 520],
+  [1280, 280],
+] as const) {
+  await phone.setViewportSize({ width, height });
+  const low = height === 280;
+  // in the large one and the drawer the body scrolls alone, under a title that nothing moves
+  const long = (await phone.evaluate<string[]>('titled')).filter(
+    (id) => !low || !/ l,|drawer/.test(id),
+  );
+  for (const id of [...(await phone.evaluate<string[]>('unled')), ...long]) {
+    const at = `${id}, ${width} x ${height}`;
+    const stays = !low || !long.includes(id);
+    await phone.evaluate(`show(${JSON.stringify(id)})`);
+    await settled(phone);
+    const hidden = await phone.evaluate<string[]>(`(async () => {
+      const layer = document.querySelector('.ui-layer'), close = layer.querySelector('[aria-label="닫기"]'), all = [...layer.querySelectorAll('input')];
+      const head = close.parentElement, frames = (n) => new Promise((done) => { const next = () => (n-- ? requestAnimationFrame(next) : done()); next(); });
+      const whole = (el) => {
+        const { left, right, top, bottom } = el.getBoundingClientRect();
+        return top >= 0 && bottom <= innerHeight && [top + 2, bottom - 2].every((y) => el.contains(document.elementFromPoint((left + right) / 2, y)));
+      };
+      const there = () => {
+        const { left, right, top, bottom } = close.getBoundingClientRect();
+        return close.contains(document.elementFromPoint((left + right) / 2, (top + bottom) / 2));
+      };
+      const out = [];
+      layer.style.background = 'rgb(1, 2, 3)';
+      for (const el of [layer, ...layer.querySelectorAll('*')]) el.scrollTop = 9999;
+      await frames(2);
+      if (whole(all[0])) out.push('nothing has scrolled');
+      if (there() !== ${stays}) out.push('the close button at the end');
+      if (getComputedStyle(head).position === 'sticky' && getComputedStyle(head).backgroundColor !== 'rgb(1, 2, 3)') out.push('the ground of the head');
+      for (const i of [...all.keys()].reverse()) {
+        all[i].focus();
+        await frames(1);
+        if (!whole(all[i])) out.push('the field ' + i);
+      }
+      if (${stays} && !there()) out.push('the close button at the first field');
+      const save = layer.querySelector('[data-save]');
+      if (save) {
+        all.at(-1).focus();
+        await frames(2);
+        save.addEventListener('click', () => (all[2].ariaInvalid = 'true'), { once: true });
+        save.click();
+        for (let n = 0; n < 90 && !whole(all[2].labels[0]); n++) await frames(1);
+        if (!whole(all[2].labels[0])) out.push('the refused field with its label');
+      }
+      return out;
+    })()`);
+    await ok(
+      !hidden.length,
+      `${at}: scrolled, the field in use is seen, ${stays ? 'and the close button with it' : 'the long title goes'} (#561) ${hidden.join(', ')}`,
+    );
+    await phone.evaluate('gone()');
+  }
+  // with two answers there is a way out at the foot: the room is the body's
+  for (const id of ['React modal, long', 'modal, two answers and a close button']) {
+    await phone.evaluate(`show(${JSON.stringify(id)})`);
+    await settled(phone);
+    await phone.evaluate("document.querySelector('.ui-layer').scrollTop = 9999");
+    await ok(
+      () =>
+        phone.evaluate(
+          "document.querySelector('.ui-modal__head').getBoundingClientRect().bottom <= document.querySelector('.ui-layer').getBoundingClientRect().top",
+        ),
+      `${id}, ${width} x ${height}: with two answers the head goes along with the body`,
+    );
+    await phone.evaluate('gone()');
+  }
+}
+/* a sticky header in the body, on the way down in steps: never over the close button, under the head that stays where the
+   dialog scrolls, and at the top of what scrolls by itself in it, under its padding: a pane, or the body of the large one */
+await phone.setViewportSize({ width: 390, height: 750 });
+for (const [id, pane] of [
+  ['modal, a sticky header in its body', ''],
+  ['modal, a sticky header in a pane in its body', '.pane'],
+  ['modal l, a sticky header in its body', '.ui-modal__body'],
+] as const) {
+  await phone.evaluate(`show(${JSON.stringify(id)})`);
+  await settled(phone);
+  const wrong = await phone.evaluate<string[]>(`(async () => {
+    const layer = document.querySelector('.ui-layer'), pane = layer.querySelector('${pane || 'none'}');
+    const close = layer.querySelector('[aria-label="닫기"]'), bar = layer.querySelector('.ui-sticky-header'), title = bar.firstChild;
+    const seen = (el) => {
+      const { left, right, top, bottom } = el.getBoundingClientRect();
+      return el.contains(document.elementFromPoint((left + right) / 2, (top + bottom) / 2));
+    };
+    const out = new Set(), edge = (el, side) => el.getBoundingClientRect()[side];
+    if (pane) pane.scrollTop = 60;
+    for (let at = 0; at <= 240; at += 12) {
+      layer.scrollTop = at;
+      await new Promise(requestAnimationFrame);
+      if (!seen(close)) out.add('the close button at ' + at);
+      const last = ${pane ? 'at === 0' : 'at === 240'};
+      const under = pane ? edge(pane, 'top') + parseFloat(getComputedStyle(pane).paddingTop) : edge(close.parentElement, 'bottom');
+      if (last && (Math.abs(edge(bar, 'top') - under) > 1 || !seen(title))) out.add('the header, ' + (edge(bar, 'top') - under) + ' px off its place');
+    }
+    if ((pane ?? layer).scrollTop < 60) out.add('nothing has scrolled');
+    return [...out];
+  })()`);
+  await ok(
+    !wrong.length,
+    `${id}: it stops at its place, and the close button is in sight (#561) ${wrong.join(', ')}`,
+  );
+  await phone.evaluate('gone()');
 }
 // a low window on a computer: no keyboard, and the answers are in sight all the same
 /** What has the focus is seen, and all of it above the answers unless it is one of them. */

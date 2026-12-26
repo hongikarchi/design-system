@@ -444,9 +444,9 @@ dialog.ui-drawer[data-keyboard] {
   z-index: 1;
   bottom: min(0px, var(--_stays));
 }
-.ui-drawer__head:where(dialog.ui-drawer[data-keyboard='head'] *) {
+.ui-drawer__head:where(dialog.ui-drawer[data-keyboard] [data-stays]) {
   position: sticky;
-  z-index: 1;
+  z-index: 3; /* over a sticky header in the body, which has 2 */
   top: 0;
 }
 :where(
