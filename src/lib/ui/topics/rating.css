@@ -296,8 +296,10 @@
 .ui-like-button__count > [aria-hidden] {
   user-select: none;
 }
-.ui-like-button:hover {
-  background: var(--color-hover);
+@media (hover: hover) {
+  .ui-like-button:hover {
+    background: var(--color-hover);
+  }
 }
 .ui-like-button[aria-pressed='true'] {
   color: var(--color-ink);
@@ -391,9 +393,15 @@
   width: 1rem;
   height: 1rem;
 }
-.ui-emoji-reactions__pick button:hover {
+.ui-emoji-reactions__pick button:hover:where(:active) {
   background: var(--color-hover);
   color: var(--color-ink);
+}
+@media (hover: hover) {
+  .ui-emoji-reactions__pick button:hover {
+    background: var(--color-hover);
+    color: var(--color-ink);
+  }
 }
 .ui-emoji-reactions__pick button:focus-visible {
   outline-offset: -2px;
@@ -555,8 +563,10 @@
 .ui-review-card__count > [aria-hidden] {
   user-select: none;
 }
-.ui-review-card__help:hover {
-  background: var(--color-hover);
+@media (hover: hover) {
+  .ui-review-card__help:hover {
+    background: var(--color-hover);
+  }
 }
 .ui-review-card__help[aria-pressed='true'] {
   color: var(--color-ink);
@@ -613,9 +623,15 @@
   width: 0.875rem;
   height: 0.875rem;
 }
-.ui-rating-prompt__close:hover {
+.ui-rating-prompt__close:hover:where(:active) {
   background: var(--color-hover);
   color: var(--color-ink);
+}
+@media (hover: hover) {
+  .ui-rating-prompt__close:hover {
+    background: var(--color-hover);
+    color: var(--color-ink);
+  }
 }
 .ui-rating-prompt__title {
   font-size: var(--type-body);

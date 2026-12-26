@@ -87,6 +87,11 @@
   width: 1rem;
   height: 1rem;
 }
-.demo-web-nav-burger:hover {
+.demo-web-nav-burger:hover:where(:active) {
   background: var(--color-hover);
+}
+@media (hover: hover) {
+  .demo-web-nav-burger:hover {
+    background: var(--color-hover);
+  }
 }

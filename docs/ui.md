@@ -218,7 +218,7 @@ How an existing part is redrawn in the look above, or a new one is added. Why an
 | Status and tone      | A status is a sign and a word; the state colour goes on the sign, the words stay in ink. A tinted ground is a property for where a person must act, not the default ([openstatus], [Oxide])                                                                                                                                                                                                                                                                                                                                                                        |
 | Numbers and codes    | Mono (`ui-mono`) only for codes and identifiers. Numbers that are compared are the text face with tabular figures (`ui-tabular`); a column of them and its head end on one right edge ([Vercel], [Primer]). No band, bar or ornament repeats a number shown beside it                                                                                                                                                                                                                                                                                              |
 | Destructive          | A button that starts a deletion is the quiet `danger` form; `danger-filled` only on the button that carries it out in the final confirmation                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| Under a finger       | What is pressed is `--size-hit-touch` high under a coarse pointer and in the phone form of `app-frame`; a field's text is `--type-input-touch` there; the menu on a grid tile too narrow for both leaves the tile its middle; a control a part draws without a `ui-` class is named in the touch block of `ui.css`, or it gets no press area; where the hover look can be taken for the chosen one, it stands in `@media (hover: hover)`, since a tapped item stays hovered, and in `:hover:where(:active)` where the part has no pressed look of its own          |
+| Under a finger       | What is pressed is `--size-hit-touch` high under a coarse pointer and in the phone form of `app-frame`; a field's text is `--type-input-touch` there; the menu on a grid tile too narrow for both leaves the tile its middle; a control a part draws without a `ui-` class is named in the touch block of `ui.css`, or it gets no press area; no hover look stays after a tap: every one is written as "States" below says                                                                                                                                         |
 | Scrolling            | A part that scrolls and can hold visually hidden words (`.ui-vh`) is positioned, so they do not widen the page. In a column that scrolls, its children do not shrink. A row of actions wraps before it is cut                                                                                                                                                                                                                                                                                                                                                      |
 | Cell and words       | The sample fits its cell at the new sizes: show a piece, not the whole. The `use` line is one plain sentence for a person; names of properties belong to the component's comment                                                                                                                                                                                                                                                                                                                                                                                   |
 | Said once            | What the heading, the filter or the column says is not said again on each row, and a fact stands whole in one place of a screen, not in the header and again in a section below it ([Twenty], [openstatus])                                                                                                                                                                                                                                                                                                                                                        |
@@ -266,14 +266,27 @@ standard every other topic is held to: `basics` (plain parts), `form` (controls 
 A forced state shares its rule with the real one, so a specimen and the live component do not drift:
 
 ```css
-.ui-button:hover, .ui-button[data-state="hover"] { ... }
 .ui-button:active, .ui-button[data-state="pressed"] { ... }
 .ui-button:disabled, .ui-button[data-state="disabled"] { ... }
 ```
 
-One exception: a hover look that stands in `@media (hover: hover)` ("Under a finger" above) cannot share, since the
-forced one shows on a phone too. There the two rules stand one after the other with the same declarations, and a change
-to one is made to the other.
+Hover is the exception, in every part. A tapped element keeps `:hover` until the next tap elsewhere, so a plain `:hover`
+look stays on a phone after the finger is gone. A hover look is two rules, one after the other, with the same
+declarations:
+
+```css
+.ui-link:hover:where(:active), .ui-link[data-state="hover"] { ... } /* the finger is still down; a specimen */
+@media (hover: hover) { .ui-link:hover { ... } } /* a pointer */
+```
+
+- `:hover:where(:active)` is left out where the part's own pressed look sets all that the hover look sets (the button).
+- What takes a hover look back (a disabled part, a chosen one) is written the same way, and a look at rest does not lean
+  on `:not(:hover)` outside the query.
+- A `:hover` that is not a look (a tooltip, which a finger reaches by a tap only) says so: `/* look: ok, <reason> */`.
+- Nothing changes for a mouse: `:where()` adds no specificity. A computer with a mouse and a touch screen counts as one
+  that hovers, so there the look stays after a tap.
+
+`lint-look.ts` fails on a hover look that forgets this and on two forms that differ; `touch-look.ts` taps the parts.
 
 Focus is drawn once in `ui.css` for `:focus-visible` and `[data-state="focus"]`.
 

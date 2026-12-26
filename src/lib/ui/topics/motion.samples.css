@@ -247,8 +247,13 @@
   cursor: pointer;
   transition: border-color var(--motion-fast);
 }
-.demo-motion:hover {
+.demo-motion:hover:where(:active) {
   border-color: var(--color-ink-3);
+}
+@media (hover: hover) {
+  .demo-motion:hover {
+    border-color: var(--color-ink-3);
+  }
 }
 .demo-motion__row {
   flex: 1;
@@ -274,8 +279,13 @@
   width: 0.75rem;
   height: 0.75rem;
 }
-.demo-motion:hover .demo-motion__again {
+.demo-motion:hover:where(:active) .demo-motion__again {
   color: var(--color-ink-2);
+}
+@media (hover: hover) {
+  .demo-motion:hover .demo-motion__again {
+    color: var(--color-ink-2);
+  }
 }
 /* the drawn curve: time to the right, progress up, the even speed dashed */
 .demo-motion__plot {

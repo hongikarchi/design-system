@@ -5118,6 +5118,7 @@
             ]
           },
           "tokens": [
+            "color/surface",
             "color/ink",
             "color/ink-3",
             "color/line",

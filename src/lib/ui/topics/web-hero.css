@@ -199,12 +199,17 @@
   height: 1rem;
   animation: ui-scroll-cue-nudge 1.2s ease-in-out 3;
 }
-.ui-scroll-cue:hover {
+.ui-scroll-cue:hover:where(:active) {
   color: var(--color-ink);
 }
-.ui-scroll-cue:hover .ui-icon,
-.ui-scroll-cue:hover .ui-scroll-cue__mouse::after {
-  animation-name: ui-scroll-cue-nudge-again;
+@media (hover: hover) {
+  .ui-scroll-cue:hover {
+    color: var(--color-ink);
+  }
+  .ui-scroll-cue:hover .ui-icon,
+  .ui-scroll-cue:hover .ui-scroll-cue__mouse::after {
+    animation-name: ui-scroll-cue-nudge-again; /* look: ok, it nudges again for a pointer, not for a tap */
+  }
 }
 .ui-scroll-cue__mouse {
   position: relative;

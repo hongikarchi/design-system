@@ -354,6 +354,7 @@ export const feedback: Topic = {
       parts: { 막: 'scrim', 머리: 'header', 몸: 'body', 발: 'footer', 닫기: 'close' },
       slots: { children: 'body', props: ['header', 'footer'] },
       tokens: [
+        'color/surface',
         'color/ink',
         'color/ink-3',
         'color/line',

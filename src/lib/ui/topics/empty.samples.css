@@ -123,9 +123,15 @@
   border-radius: var(--radius-s);
   color: var(--color-ink-3);
 }
-.demo-empty-row button:hover {
+.demo-empty-row button:hover:where(:active) {
   background: var(--color-hover);
   color: var(--color-ink);
+}
+@media (hover: hover) {
+  .demo-empty-row button:hover {
+    background: var(--color-hover);
+    color: var(--color-ink);
+  }
 }
 /* the head of the search sample: a small field that stays while the body changes; caret only, no ring */
 .demo-empty-find {

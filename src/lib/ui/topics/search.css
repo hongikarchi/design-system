@@ -84,9 +84,15 @@
 .ui-search-bar[data-shape='pill'] .ui-search-bar__clear {
   border-radius: var(--radius-pill);
 }
-.ui-search-bar__clear:hover {
+.ui-search-bar__clear:hover:where(:active) {
   background: var(--color-hover);
   color: var(--color-ink);
+}
+@media (hover: hover) {
+  .ui-search-bar__clear:hover {
+    background: var(--color-hover);
+    color: var(--color-ink);
+  }
 }
 .ui-search-bar__clear:active {
   background: var(--color-press);
@@ -174,9 +180,11 @@
     background var(--motion-fast),
     color var(--motion-fast);
 }
-.ui-recent-searches__clear:hover {
-  background: var(--color-hover);
-  color: var(--color-ink);
+@media (hover: hover) {
+  .ui-recent-searches__clear:hover {
+    background: var(--color-hover);
+    color: var(--color-ink);
+  }
 }
 .ui-recent-searches__clear:active {
   background: var(--color-press);
@@ -192,8 +200,13 @@
   border-radius: var(--radius-s);
   transition: background var(--motion-fast);
 }
-.ui-recent-searches__list li:hover {
+.ui-recent-searches__list li:hover:where(:active) {
   background: var(--color-hover);
+}
+@media (hover: hover) {
+  .ui-recent-searches__list li:hover {
+    background: var(--color-hover);
+  }
 }
 .ui-recent-searches__term {
   flex: 1;
@@ -238,9 +251,15 @@
   width: 0.875rem;
   height: 0.875rem;
 }
-.ui-recent-searches__remove:hover {
+.ui-recent-searches__remove:hover:where(:active) {
   background: var(--color-press);
   color: var(--color-ink);
+}
+@media (hover: hover) {
+  .ui-recent-searches__remove:hover {
+    background: var(--color-press);
+    color: var(--color-ink);
+  }
 }
 .ui-recent-searches__none {
   padding: var(--space-4) 0;
@@ -254,8 +273,13 @@
   gap: 0.375rem;
   padding: 0 var(--space-2);
 }
-.ui-recent-searches[data-type='chips'] .ui-recent-searches__list li:hover {
+.ui-recent-searches[data-type='chips'] .ui-recent-searches__list li:hover:where(:active) {
   background: none;
+}
+@media (hover: hover) {
+  .ui-recent-searches[data-type='chips'] .ui-recent-searches__list li:hover {
+    background: none;
+  }
 }
 .ui-recent-searches[data-type='chips'] .ui-recent-searches__term {
   flex: none;
@@ -263,9 +287,15 @@
   padding: 0;
   font-size: inherit;
 }
-.ui-recent-searches[data-type='chips'] .ui-recent-searches__term:hover {
+.ui-recent-searches[data-type='chips'] .ui-recent-searches__term:hover:where(:active) {
   text-decoration: underline;
   text-underline-offset: 0.2em;
+}
+@media (hover: hover) {
+  .ui-recent-searches[data-type='chips'] .ui-recent-searches__term:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
 }
 .ui-recent-searches[data-type='chips'] .ui-recent-searches__term:active {
   background: none;
@@ -332,8 +362,10 @@
   white-space: nowrap;
   transition: background var(--motion-fast);
 }
-.ui-suggested-searches[data-type='ranked'] .ui-suggested-searches__term:hover {
-  background: var(--color-hover);
+@media (hover: hover) {
+  .ui-suggested-searches[data-type='ranked'] .ui-suggested-searches__term:hover {
+    background: var(--color-hover);
+  }
 }
 .ui-suggested-searches[data-type='ranked'] .ui-suggested-searches__term:active {
   background: var(--color-press);
@@ -412,9 +444,11 @@
     background var(--motion-fast),
     color var(--motion-fast);
 }
-.ui-filter-chips__clear:hover {
-  background: var(--color-hover);
-  color: var(--color-ink);
+@media (hover: hover) {
+  .ui-filter-chips__clear:hover {
+    background: var(--color-hover);
+    color: var(--color-ink);
+  }
 }
 .ui-filter-chips__clear:active {
   background: var(--color-press);
@@ -804,9 +838,13 @@ dialog.ui-command-palette[open]:where(:not(.is-closing)) {
 .ui-search-scope__button[aria-expanded='true'] > .ui-icon {
   transform: rotate(180deg);
 }
-.ui-search-scope__button:hover,
 .ui-search-scope__button[aria-expanded='true'] {
   background: var(--color-hover);
+}
+@media (hover: hover) {
+  .ui-search-scope__button:hover {
+    background: var(--color-hover);
+  }
 }
 .ui-search-scope__button:active {
   background: var(--color-press);
