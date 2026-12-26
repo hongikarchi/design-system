@@ -8,7 +8,7 @@ import {
   type OperationName,
 } from '../../../contracts/operations.ts';
 import { refuse } from '../errors.ts';
-import { filesUnder, isUnder, readBytes, readJson } from '../project/files.ts';
+import { filesUnder, isUnder, readBytes, readJson, readMany } from '../project/files.ts';
 import { uncommitted } from '../project/git.ts';
 import { RECORD_FILE, WEB_PLACES, WEB_VALUES, type ProjectLayout } from '../project/layout.ts';
 import { recordWith } from '../project/record.ts';
@@ -48,21 +48,37 @@ export class Taking {
   readonly taken: Sent[] = [];
   /** The project's own files where the preset has others. */
   readonly kept: string[] = [];
+  /** The SHA-256 of each file taken, by where it lies in the preset. */
+  readonly #sums = new Map<string, string>();
 
   constructor(root: string, preset: OpenPreset) {
     this.root = root;
     this.preset = preset;
   }
 
-  put(file: Sent, replace = false): void {
-    const bytes = readBytes(this.preset.layout.root, file.from)!;
-    const there = readBytes(this.root, file.to);
-    if (there && !there.equals(bytes) && !isScaffold(there) && !replace) {
-      this.kept.push(file.to);
-      return;
+  /** `replace` names files of the project that go for the preset's, whatever they hold. */
+  async put(files: Sent[], replace: Set<string> = new Set()): Promise<void> {
+    const [preset, project] = await Promise.all([
+      readMany(
+        this.preset.layout.root,
+        files.map((file) => file.from),
+      ),
+      readMany(
+        this.root,
+        files.map((file) => file.to),
+      ),
+    ]);
+    for (const file of files) {
+      const bytes = preset.get(file.from)!;
+      const there = project.get(file.to);
+      if (there && !there.equals(bytes) && !isScaffold(there) && !replace.has(file.to)) {
+        this.kept.push(file.to);
+        continue;
+      }
+      this.taken.push(file);
+      this.#sums.set(file.from, sha(bytes));
+      if (!there?.equals(bytes)) this.changes.set(file.to, { path: file.to, after: bytes });
     }
-    this.taken.push(file);
-    if (!there?.equals(bytes)) this.changes.set(file.to, { path: file.to, after: bytes });
   }
 
   /** Removes what the web template left to hold a place: its empty `.gitkeep`, and the rest of its button. */
@@ -91,10 +107,7 @@ export class Taking {
       uncommitted: (await uncommitted(root, from)).size > 0,
       map,
       files: Object.fromEntries(
-        this.taken.map((file) => [
-          file.to,
-          { from: file.from, sha256: sha(readBytes(root, file.from)!) },
-        ]),
+        this.taken.map(({ from, to }) => [to, { from, sha256: this.#sums.get(from)! }]),
       ),
     });
     this.changes.set(RECORD_FILE, { path: RECORD_FILE, after: record });

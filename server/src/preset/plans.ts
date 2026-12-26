@@ -14,8 +14,9 @@ import {
 } from './taking.ts';
 import type { Note } from '../../../contracts/operations.ts';
 import { refuse } from '../errors.ts';
+import { contentOf } from '../project/contents.ts';
 import { readCss } from '../project/css.ts';
-import { filesUnder, kindOf, readBytes, readText } from '../project/files.ts';
+import { filesUnder, kindOf, readText } from '../project/files.ts';
 import {
   MAP_FILE,
   needDesignSystem,
@@ -52,7 +53,7 @@ export async function planPart(
   /** The project's files of a part: those it lists, and those lying where the part would land. */
   const filesOf = (part: PresetPart): string[] =>
     [...new Set([...(own.get(part.id) ?? []), ...filesUnder(root, part.path)])].filter(
-      (file) => !file.endsWith('/.gitkeep') && !isScaffold(readBytes(root, file)!),
+      (file) => !file.endsWith('/.gitkeep') && !isScaffold(contentOf(root, file)!),
     );
   const hasPart = (part: PresetPart): boolean => filesOf(part).length > 0;
   if (hasPart(asked))
@@ -64,8 +65,7 @@ export async function planPart(
   const needs = needsOf(preset, [asked], hasPart, (name) => known.has(name));
 
   const taking = new Taking(root, preset);
-  for (const file of [...needs.parts.flatMap((part) => part.files), ...needs.files])
-    taking.put(file);
+  await taking.put([...needs.parts.flatMap((part) => part.files), ...needs.files]);
   taking.clear();
   const notes: Note[] = [];
   const others = needs.parts.slice(1).map((part) => part.id);
@@ -78,8 +78,8 @@ export async function planPart(
     const asTaken: string[] = [];
     const own: string[] = [];
     for (const { from, to } of part.files.filter((file) => needs.read.has(file.from))) {
-      const there = readBytes(root, to);
-      if (there?.equals(readBytes(preset.layout.root, from)!)) continue;
+      const there = contentOf(root, to);
+      if (there?.equals(contentOf(preset.layout.root, from)!)) continue;
       (there && recordedHash(root, to) === sha(there) ? asTaken : own).push(to);
     }
     if (own.length)
@@ -239,10 +239,10 @@ export async function planWhole(project: ProjectLayout, preset: OpenPreset): Pro
         ? [WEB_VALUES]
         : [],
   );
-  for (const file of preset.files) {
-    if (!typed && [WEB_MIRROR, WEB_MIRROR_TEST].includes(file.to)) continue;
-    taking.put(file, placeholders.has(file.to));
-  }
+  await taking.put(
+    preset.files.filter((file) => typed || ![WEB_MIRROR, WEB_MIRROR_TEST].includes(file.to)),
+    placeholders,
+  );
   taking.clear();
   await taking.record(preset.layout.map);
   const unloaded = (await taking.unloadedFonts()).filter(
