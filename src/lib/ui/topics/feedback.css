@@ -630,22 +630,56 @@ dialog.ui-alert-dialog[open]:where(:not(.is-closing)) {
 }
 /* on a phone held on its side that is less than the title, a field and the answers need: the title gives way. The layer
    scrolls as a whole, and the answers stay at its foot as long as they (--_answers, from above-keyboard.ts) leave a
-   field's height over them; a field that gets the focus stops there */
+   field's height over them; a field that gets the focus stops there. Where the foot has no button to leave by, the head
+   with the close button (--_head) stays instead of giving way */
 :is(.ui-modal, .ui-bottom-sheet)[data-keyboard] {
-  --_stays: calc((100% - var(--_answers) - 3.25rem) * 1000);
+  --_stays: calc((100% - var(--_head) - var(--_answers) - 3.25rem) * 1000);
+  scroll-padding-top: var(--_head);
 }
 .ui-modal[data-keyboard]:not(:has(.ui-float :focus)) {
-  scroll-padding-bottom: clamp(0px, var(--_stays), max(var(--_answers), min(50%, var(--_foot))));
+  scroll-padding-bottom: clamp(
+    0px,
+    var(--_stays),
+    max(var(--_answers), min(50%, var(--_foot, 0px)))
+  );
 }
 .ui-bottom-sheet[data-keyboard] {
   scroll-padding-bottom: clamp(0px, var(--_stays), var(--_answers));
 }
-:is(.ui-modal, .ui-bottom-sheet)[data-keyboard]
-  :is(.ui-modal__foot, .ui-bottom-sheet__foot, .ui-drawer__foot) {
+:is(.ui-modal__foot, .ui-bottom-sheet__foot, .ui-drawer__foot):where(
+  :is(.ui-modal, .ui-bottom-sheet)[data-keyboard] *
+) {
   position: sticky;
   z-index: 1;
   bottom: min(0px, var(--_stays));
-  background: var(--color-surface);
+}
+:is(.ui-modal__head, .ui-drawer__head):where(
+  :is(.ui-modal, .ui-bottom-sheet)[data-keyboard='head'] *
+) {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+}
+/* both on the layer's own ground, a page's too, also through a <form> or what else stands between; any colour that a
+   page gives them, or one of those, wins */
+:where(
+  :is(.ui-modal, .ui-bottom-sheet)[data-keyboard]
+    :is(
+      .ui-modal__head,
+      .ui-drawer__head,
+      .ui-modal__foot,
+      .ui-bottom-sheet__foot,
+      .ui-drawer__foot,
+      :has(
+        .ui-modal__head,
+        .ui-drawer__head,
+        .ui-modal__foot,
+        .ui-bottom-sheet__foot,
+        .ui-drawer__foot
+      )
+    )
+) {
+  background: inherit;
 }
 .ui-modal__scrim,
 .ui-alert-dialog__scrim,

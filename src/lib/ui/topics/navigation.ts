@@ -572,7 +572,6 @@ export const navigation: Topic = {
       props: { side: ['left', 'right'] },
       parts: { 막: 'scrim', 머리: 'header', 메뉴: 'nav', 몸: 'body', 발: 'footer', 닫기: 'close' },
       tokens: [
-        'color/surface',
         'color/selected',
         'color/ink',
         'type/title',

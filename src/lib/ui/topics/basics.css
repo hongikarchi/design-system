@@ -498,18 +498,14 @@
 .ui-stat-tile[data-size='s'] .ui-stat-tile__label {
   font-size: var(--type-label);
 }
-/* an icon before the name stands in the middle of its first line, and a second line (in a strip) starts under the name.
-   It is placed, since the box that cuts a name after two lines would give it a line of its own */
-.ui-stat-tile__label:has(> .ui-icon) {
-  position: relative;
-  padding-left: calc(0.875rem + var(--space-1));
-}
+/* an icon stands in the middle of the name's line, where it is written */
 .ui-stat-tile__label > .ui-icon {
-  position: absolute;
-  top: calc((1lh - 0.875rem) / 2);
-  left: 0;
+  display: inline-block;
   width: 0.875rem;
   height: 0.875rem;
+  margin-block: calc((1lh - 0.875rem) / 2);
+  margin-inline-end: var(--space-1);
+  vertical-align: top;
 }
 .ui-stat-tile__value {
   display: flex;
@@ -774,6 +770,20 @@
   -webkit-line-clamp: 2;
   white-space: normal;
   overflow-wrap: anywhere;
+}
+/* that box, which cuts a name after two lines, would give an icon a line of its own: it is placed before the first line,
+   and a second one starts under the name. No larger there than the room that is kept for it */
+.ui-stat-row[data-type='strip'] .ui-stat-tile__label:has(> .ui-icon) {
+  position: relative;
+  min-height: 1lh;
+  padding-inline-start: calc(0.875rem + var(--space-1));
+}
+.ui-stat-row[data-type='strip'] .ui-stat-tile__label > .ui-icon {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  max-width: 0.875rem;
+  max-height: 0.875rem;
 }
 /* where the strip is as wide as what it holds (in a flex item, say), a grid asks for one column only: this line, never
    seen, asks for a row of them, and breaks where there is less room */

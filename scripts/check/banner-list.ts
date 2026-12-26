@@ -42,7 +42,8 @@
 // long time runs over more lines, and a change and a time in one row leave no room under the next. A long figure goes on
 // after a comma, in as many tiles a row (#494); one that fits its tile lies as it does with no place to break in it.
 // Five tiles stand as many a row as `columns` says, with no hole at the end (#504). An icon before a tile's name stands
-// beside its first line, in a strip and in a tile alone, and a second line starts under the first (#543).
+// beside its first line, in a strip and in a tile alone, and a second line starts under the first; one after the name,
+// alone or larger, and from right to left, is whole too, with its room beside the name (#543).
 // A browser's own select, date and time fields with `.ui-input` have a text field's edge, ground and height; a
 // read-only field stays grey. Each has its mark, on another ground, read-only, right to left and in forced colours
 // too; a text field with a list has none, and a select whose page draws the arrow has that one alone.
@@ -1097,6 +1098,44 @@ const beside = await pg.evaluate<string[]>(`(() => {
 await ok(
   !beside.length,
   `stat-tile, an icon before the name (#543): ${beside.join('; ') || 'beside its first line'}`,
+);
+
+/* the ways a project writes an icon into the name: where it stands, that nothing cuts it, and the room beside it */
+const signs = await pg.evaluate<string[]>(`(() => {
+  const icon = (style = '') => UI.icon('clock').replace('<svg ', '<svg style="' + style + '" ');
+  const ways = {
+    before: icon() + '남은 날',
+    'before, on a line of its own': '\\n  ' + icon() + '\\n  남은 날\\n',
+    'before, 18px': icon('width: 18px; height: 18px') + '남은 날',
+    after: '남은 날 ' + icon(),
+    alone: icon(),
+    'with hidden words': icon() + '<span class="ui-vh">남은 날</span>',
+  };
+  const bad = [];
+  for (const dir of ['ltr', 'rtl'])
+    for (const type of ['', 'tiles', 'strip'])
+      for (const [way, html] of Object.entries(ways)) {
+        const box = document.createElement('div');
+        box.innerHTML = UI.items.get('stat-tile').render({ size: 'm', delta: 'none', frame: type === 'strip' ? 'none' : 'box' });
+        box.querySelector('.ui-stat-tile__label').innerHTML = html;
+        put('<div dir="' + dir + '" style="width: 12rem">' + (type ? '<div class="ui-stat-row" data-type="' + type + '" data-columns="auto">' + box.innerHTML + '</div>' : box.innerHTML) + '</div>');
+        const label = document.querySelector('.ui-stat-tile__label'), sign = at(label.querySelector('svg')), edge = at(label), range = document.createRange();
+        const name = [...label.childNodes].find((e) => e.nodeType === 3 && e.data.trim()), said = [];
+        if (sign.top < edge.top - 0.5 || sign.bottom > edge.bottom + 0.5 || sign.left < edge.left - 0.5 || sign.right > edge.right + 0.5) said.push('cut away');
+        if (name) {
+          range.selectNodeContents(name);
+          const words = range.getBoundingClientRect(), first = way !== 'after' || type === 'strip', left = first === (dir === 'ltr');
+          const room = left ? words.left - sign.right : sign.left - words.right;
+          if (room < (first ? 2 : -0.5) || room > 9) said.push('the name is ' + room.toFixed(1) + 'px from it');
+          if (Math.abs((sign.top + sign.bottom) / 2 - (words.top + words.bottom) / 2) > 3) said.push('not on its line');
+        }
+        if (said.length) bad.push([dir, type || 'alone', way].join(' ') + ': ' + said.join(', '));
+      }
+  return bad;
+})()`);
+await ok(
+  !signs.length,
+  `stat-tile, an icon as projects write it (#543): ${signs.join('; ') || "in the name's line, whole"}`,
 );
 
 const fives = await pg.evaluate<Record<string, string>>(`(() => {

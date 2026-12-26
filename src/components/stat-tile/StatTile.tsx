@@ -70,7 +70,7 @@ export function StatTile({
   return (
     <div
       className={cx('ui-stat-tile', className)}
-      {...dataProps({ delta, tone, size, state, frame, icon: icon != null ? 'true' : undefined })}
+      {...dataProps({ delta, tone, size, state, frame, icon: icon ? 'true' : undefined })}
       {...rest}
     >
       <span className="ui-stat-tile__label">

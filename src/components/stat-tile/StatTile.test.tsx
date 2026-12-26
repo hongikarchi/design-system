@@ -39,6 +39,12 @@ test('a number may break after its commas; one with a space or an element in it 
   expect(figure(<i>1,234</i>)).toBe('<i>1,234</i>');
 });
 
+test('an icon that is left out by a condition is no icon', () => {
+  for (const icon of [undefined, null, false])
+    expect(renderToStaticMarkup(<StatTile label="도면" icon={icon} />)).not.toContain('data-icon');
+  expect(renderToStaticMarkup(<StatTile icon={uiIcon('clock')} />)).toContain('data-icon="true"');
+});
+
 test('without an amount no change is shown', () => {
   expect(renderToStaticMarkup(<StatTile label="도면">12</StatTile>)).not.toContain(
     'ui-stat-tile__delta',
