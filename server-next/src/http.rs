@@ -9,6 +9,7 @@ use crate::{checkout, mcp, page, stream};
 use axum::Router;
 use axum::body::{Body, BodyDataStream};
 use axum::extract::{Request, State};
+use axum::http::request::Parts;
 use axum::http::{HeaderMap, Method, StatusCode, header};
 use axum::response::Response;
 use axum::serve::ListenerExt;
@@ -47,25 +48,38 @@ pub async fn serve(listener: std::net::TcpListener, server: Server) -> io::Resul
 }
 
 async fn answer(State(server): State<Arc<Server>>, request: Request) -> Response {
-    if !is_own(request.headers(), server.port) {
+    let (asked, body) = request.into_parts();
+    let mut body = Some(body);
+    let response = answer_from(&server, &asked, &mut body).await;
+    if let Some(unread) = body {
+        // the connection is of use for a second request only when all of the first one was read
+        tokio::spawn(read_body(unread, 0));
+    }
+    response
+}
+
+/// Takes the body out of its place when it is asked for.
+async fn answer_from(server: &Server, asked: &Parts, body: &mut Option<Body>) -> Response {
+    if !is_own(&asked.headers, server.port) {
         return refused(
             StatusCode::FORBIDDEN,
             &refuse("invalid_input", "Not from this address."),
         );
     }
-    let at = request.uri().path().to_owned();
+    let at = asked.uri.path().to_owned();
     let operation = at
         .strip_prefix(API_PATH)
         .filter(|rest| rest.starts_with('/'));
     if server.taken.is_none() && at == MCP_PATH {
-        return mcp::answer(server.program.clone(), request).await;
+        let body = body.take().unwrap_or_default();
+        return mcp::answer(server.program.clone(), asked, body).await;
     }
     if let Some(operation) = operation {
-        return answer_api(&server, operation, request).await;
+        return answer_api(server, operation, asked, body).await;
     }
     match server.page.clone() {
         Some(folder) => {
-            let method = request.method().clone();
+            let method = asked.method.clone();
             let sent = move || page::send(&folder, &method, &at);
             aside(sent)
                 .await
@@ -78,7 +92,7 @@ async fn answer(State(server): State<Arc<Server>>, request: Request) -> Response
     }
 }
 
-async fn answer_api(server: &Server, at: &str, request: Request) -> Response {
+async fn answer_api(server: &Server, at: &str, asked: &Parts, body: &mut Option<Body>) -> Response {
     if let Some(port) = server.taken {
         if at == "/ai_access" {
             return send(
@@ -91,7 +105,7 @@ async fn answer_api(server: &Server, at: &str, request: Request) -> Response {
             &refuse("unreachable", "The program has no port to answer at."),
         );
     }
-    if request.method() == Method::GET {
+    if asked.method == Method::GET {
         if at == "/ai_access" {
             let access = json!({ "on": true, "port": server.port });
             let mut response = send(StatusCode::OK, json::text(&access));
@@ -115,13 +129,13 @@ async fn answer_api(server: &Server, at: &str, request: Request) -> Response {
             &refuse("invalid_input", "No such operation."),
         );
     };
-    if request.method() != Method::POST {
+    if asked.method != Method::POST {
         return refused(
             StatusCode::METHOD_NOT_ALLOWED,
             &refuse("invalid_input", "An operation is called with POST."),
         );
     }
-    match run(&server.program, operation, request).await {
+    match run(&server.program, operation, &asked.headers, body).await {
         Ok(answer) => send(StatusCode::OK, answer),
         Err(error) => refused(status(&error), &error),
     }
@@ -140,10 +154,11 @@ fn events(program: &Arc<Program>) -> Response {
 async fn run(
     program: &Arc<Program>,
     operation: &'static Operation,
-    request: Request,
+    headers: &HeaderMap,
+    body: &mut Option<Body>,
 ) -> Result<String, Refusal> {
     // a page elsewhere can send a plain form here without asking; JSON it cannot
-    let kind = field(request.headers(), "content-type")
+    let kind = field(headers, "content-type")
         .unwrap_or_default()
         .to_ascii_lowercase();
     let json_only = kind.strip_prefix("application/json");
@@ -155,7 +170,7 @@ async fn run(
             "The input is sent as application/json.",
         ));
     }
-    let input = read_input(request.into_body()).await?;
+    let input = read_input(body.take().unwrap_or_default()).await?;
     let program = program.clone();
     aside(move || operation.ask(&program, input)).await?
 }

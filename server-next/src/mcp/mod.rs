@@ -13,7 +13,7 @@ use crate::js::json;
 use crate::program::Program;
 use crate::stream;
 use axum::body::Body;
-use axum::extract::Request;
+use axum::http::request::Parts;
 use axum::http::{Method, StatusCode};
 use axum::response::Response;
 use route::{Form, Headers};
@@ -71,9 +71,8 @@ impl Fault {
     }
 }
 
-pub async fn answer(program: Arc<Program>, request: Request) -> Response {
-    let (head, body) = request.into_parts();
-    let headers = &head.headers;
+pub async fn answer(program: Arc<Program>, asked: &Parts, body: Body) -> Response {
+    let headers = &asked.headers;
     let read = match read_body(body, LARGEST_BODY).await {
         Ok(read) => read,
         Err(_) => {
@@ -88,7 +87,7 @@ pub async fn answer(program: Arc<Program>, request: Request) -> Response {
         );
         return refuse(StatusCode::PAYLOAD_TOO_LARGE, fault, &Value::Null);
     };
-    if head.method != Method::POST {
+    if asked.method != Method::POST {
         let fault = Fault::new(REFUSED, "Method not allowed.");
         let mut response = refuse(StatusCode::METHOD_NOT_ALLOWED, fault, &Value::Null);
         response
@@ -106,17 +105,17 @@ pub async fn answer(program: Arc<Program>, request: Request) -> Response {
         return refuse(StatusCode::UNSUPPORTED_MEDIA_TYPE, fault, &Value::Null);
     }
     let text = String::from_utf8_lossy(&bytes);
-    let Ok(asked) = json::parse(text.strip_prefix('\u{feff}').unwrap_or(&text)) else {
+    let Ok(message) = json::parse(text.strip_prefix('\u{feff}').unwrap_or(&text)) else {
         return older::not_taken(headers).unwrap_or_else(|| {
             let fault = Fault::new(NOT_JSON, "Parse error: Invalid JSON");
             refuse(StatusCode::BAD_REQUEST, fault, &Value::Null)
         });
     };
     let said = Headers::of(headers);
-    match route::form(&said, &asked) {
-        Ok(Form::Older) => older::answer(program, headers, asked).await,
-        Ok(Form::Newer) => newer::answer(program, &said, asked).await,
-        Err(fault) => refuse(StatusCode::BAD_REQUEST, fault, route::id(&asked)),
+    match route::form(&said, &message) {
+        Ok(Form::Older) => older::answer(program, headers, message).await,
+        Ok(Form::Newer) => newer::answer(program, &said, message).await,
+        Err(fault) => refuse(StatusCode::BAD_REQUEST, fault, route::id(&message)),
     }
 }
 

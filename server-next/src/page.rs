@@ -54,6 +54,8 @@ pub fn send(folder: &Path, method: &Method, at: &str) -> Response {
         match part {
             "" | "." => {}
             ".." => drop(parts.pop()),
+            // a drive, or a second content of a file: either would lead out of the folder
+            name if name.contains(':') => return nothing(StatusCode::NOT_FOUND),
             name => parts.push(name),
         }
     }
