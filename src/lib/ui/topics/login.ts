@@ -179,7 +179,7 @@ const masked = (p: Props, name = '출입문 번호') => {
       error: p.error === 'true' ? 'true' : undefined,
     };
   const button = (hook: string, word: string) =>
-    `<button type="button" class="ui-button" data-variant="ghost" data-size="s" data-${hook}${p.disabled === 'true' ? ' disabled' : ''}><span class="ui-vh">${name} </span><span data-word>${word}</span></button>`;
+    `<button type="button" class="ui-button" data-variant="ghost" data-size="s" data-${hook}${p.disabled === 'true' && word !== '가리기' ? ' aria-disabled="true"' : ''}><span class="ui-vh">${name} </span><span data-word>${word}</span></button>`;
   return `<div ${attrs('masked-value', drawn)} data-ui="masked-value"><span class="ui-masked-value__name">${name}</span><span class="ui-masked-value__value"><span class="ui-masked-value__dots" aria-hidden="true">••••••••••</span><span class="ui-masked-value__said ui-vh">가려짐</span><span class="ui-masked-value__text">${shown ? '0427' : p.state === 'failed' ? '가져오지 못했습니다' : ''}</span><span class="ui-masked-value__left" aria-hidden="true">${shown ? '18초 남음' : ''}</span></span><span class="ui-masked-value__tools">${p.reveal === 'true' ? button('show', shown ? '가리기' : '보기') : ''}${p.copyable === 'false' ? '' : button('copy', '복사')}</span>${p.error === 'true' ? '<p class="ui-masked-value__error" role="alert">지문을 확인하지 못했습니다. 다시 눌러 주세요.</p>' : ''}<span class="ui-vh" role="status"></span></div>`;
 };
 
@@ -638,7 +638,8 @@ export const login: Topic = {
         '지문이나 기기 확인을 거쳐야 하면 화면이 열고 가린다(React는 onAsk 없이 value와 onPress, HTML은 wireMaskedValueByPage). 부품은 눌렸다고만 알린다.',
         '보기 한 번으로 두 줄을 열 때는 화면이 두 줄의 값을 함께 준다. 보기는 첫 줄에만 두어도 된다.',
         '열지 못했으면 까닭을 그 줄 아래에 적고, 지금 할 수 없으면 버튼을 흐리게 둔다.',
-        '한 줄이 다른 대상의 값으로 바뀌는 화면에서는 누구의 값인지 알린다(React는 record, HTML은 다시 wireMaskedValue).',
+        '화면이 열고 가리면 복사도 화면이 한다. navigator.clipboard.writeText로 바로 쓰고, 거절되면 복사하지 못했다고 적는다. 숨은 입력 칸을 거치는 copyText는 쓰지 않는다.',
+        '한 줄이 다른 대상의 값으로 바뀌는 화면에서는 누구의 값인지 알린다(React는 onAsk와 함께 record, HTML은 다시 wireMaskedValue나 wireMaskedValueByPage). React에서 화면이 열고 가리면 record는 듣지 않으니, 화면이 먼저 값을 거둔다.',
       ],
       diff: {
         'password-field': '적어 넣는 칸이 아니라 이미 있는 값',

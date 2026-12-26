@@ -42,8 +42,12 @@ test('without onAsk the row shows what the page gives it, and nothing else', () 
   expect(waiting).toContain('data-state="waiting"');
   expect(waiting.match(/aria-busy="true"/g)).toHaveLength(2);
   // what is seen can be hidden, whatever cannot be done now
-  expect(html({ disabled: true }).match(/ disabled=""/g)).toHaveLength(2);
-  expect(html({ disabled: true, value: 'key-4711' }).match(/ disabled=""/g)).toHaveLength(1);
+  expect(html({ disabled: true }).match(/ aria-disabled="true"/g)).toHaveLength(2);
+  expect(html({ disabled: true, value: 'key-4711' }).match(/ aria-disabled="true"/g)).toHaveLength(
+    1,
+  );
+  expect(html({ disabled: true })).not.toContain(' disabled=""'); // the focus stays on the button
+  expect(html({ value: '' })).toContain('data-state="masked"');
   expect(html({ reveal: 'false', copyable: 'false' })).not.toContain('<button');
 });
 

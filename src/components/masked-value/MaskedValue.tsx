@@ -4,12 +4,13 @@ import {
   useState,
   type HTMLAttributes,
   type KeyboardEvent,
+  type MouseEvent,
   type ReactNode,
 } from 'react';
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/basics.css';
 import '../../lib/ui/topics/login.css';
-import { wireMaskedValue } from '../../lib/ui/behaviours/login/masked-value';
+import { markOff, wireMaskedValue } from '../../lib/ui/behaviours/login/masked-value';
 import { cx, dataProps } from '../../lib/ui/react';
 
 /** 가려진 값 (Masked value): a value that is seen only when it is asked for: its name, ten dots, 보기 and 복사.
@@ -22,36 +23,46 @@ import { cx, dataProps } from '../../lib/ui/react';
 export interface MaskedValueProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onCopy'> {
   /** What the value is (출입문 번호). It does not say whose: where one row goes from record to record, give `record`. */
   name: string;
-  /** Whose value it is (the record's id). With another one the row starts anew: what was shown is gone, and what was
-      asked for the record before is thrown away, also when it was to be copied. Needed where the same row can become
-      another record's, as in a panel beside a list; not where every record has a row, or a `key`, of its own. */
+  /** With `onAsk`: whose value it is (the record's id). With another one the row starts anew: what was shown is gone, and
+      what was asked for the record before is thrown away, also when it was to be copied. Needed where the same row can
+      become another record's, as in a panel beside a list; not where every record has a row, or a `key`, of its own.
+      Without `onAsk` it does nothing: there the page takes the `value` back before the row becomes another record's,
+      and throws away what it asked for the record before. */
   record?: string | number;
   /** Gives the value, to show it or to copy it. Null leaves it masked; a refused promise says that it could not be
       had. Left out, the page decides (`value`, `onPress`). */
   onAsk?: (why: 'show' | 'copy') => string | null | Promise<string | null>;
   /** With `onAsk`: how long the value stays, in seconds. */
   seconds?: number;
-  /** Without `onAsk`: the value, while it is to be seen; null or left out, the row is masked and the value is out of the
-      page. A screen reader is told when it comes and when it goes. */
+  /** Without `onAsk`: the value, while it is to be seen; null, empty or left out, the row is masked and the value is out
+      of the page. A screen reader is told when it comes and when it goes. */
   value?: string | null;
   /** Without `onAsk`: the page is on its way to the value: the dots are faint and no button answers but
       가리기. */
   waiting?: boolean;
   /** Without `onAsk`: called when 보기, 가리기 or 복사 is pressed. The part does nothing more: the page gives the
-      `value`, takes it away, or copies it and says so (a toast). */
+      `value`, takes it away, or copies it and says so (a toast). Copy with `navigator.clipboard.writeText(value)`
+      itself, not with `copyText`, which puts the value into a hidden field where the clipboard refuses. Where it does
+      refuse, say so (`error`, or a toast). */
   onPress?: (what: 'show' | 'hide' | 'copy') => void;
   /** `false`: no 보기, for a value that is copied and never seen, or that another row's 보기 opens along. */
   reveal?: 'true' | 'false';
   /** `false`: no 복사. */
   copyable?: 'true' | 'false';
-  /** It cannot be opened or copied now: the buttons are faint and are not pressed. A value that the page shows can still
-      be hidden; one that is shown by `onAsk` goes by itself after its `seconds`. */
+  /** It cannot be opened or copied now: the buttons are faint and a press does nothing. Written as aria-disabled="true",
+      so the focus stays on the one that was pressed. A value that is seen can still be hidden. */
   disabled?: boolean;
-  /** Why it could not be opened, under the row; read out when it comes. */
+  /** Why it could not be opened or copied, under the row; read out when it comes. */
   error?: ReactNode;
   /** What stands after the two buttons: a DropdownMenu with a Kebab. */
   children?: ReactNode;
 }
+
+/** A press on a button that is off: none, for what the row stands in either. */
+const stop = (e: MouseEvent) => {
+  e.preventDefault();
+  e.stopPropagation();
+};
 
 export function MaskedValue({
   name,
@@ -72,7 +83,7 @@ export function MaskedValue({
   const root = useRef<HTMLDivElement>(null);
   const ask = useRef(onAsk);
   const byPage = !onAsk;
-  const open = byPage && value != null;
+  const open = byPage && !!value;
   const busy = byPage && waiting;
   const wrong = error != null && error !== '' && error !== false;
   const [told, setTold] = useState({ open, words: '' });
@@ -91,6 +102,10 @@ export function MaskedValue({
         : wireMaskedValue(root.current!, { ask: (why) => ask.current!(why), seconds }),
     [byPage, record, name, seconds, reveal, copyable],
   );
+  // with onAsk only the row itself says whether 가리기 stands there, which is never off
+  useLayoutEffect(() => {
+    if (!byPage) markOff(root.current!);
+  }, [byPage, disabled]);
   const button = (
     hook: 'data-show' | 'data-copy',
     word: string,
@@ -101,10 +116,11 @@ export function MaskedValue({
       className="ui-button"
       {...dataProps({ variant: 'ghost', size: 's' })}
       {...{ [hook]: '' }}
-      disabled={disabled && what !== 'hide'}
+      aria-disabled={(disabled && what !== 'hide') || undefined}
       {...(byPage && {
         'aria-busy': (busy && what !== 'hide') || undefined,
-        onClick: () => (!busy || what === 'hide') && onPress?.(what),
+        onClick:
+          disabled && what !== 'hide' ? stop : () => (!busy || what === 'hide') && onPress?.(what),
         // Enter held presses a button again and again, and each press may ask for a fingerprint: only the first counts
         onKeyDown: (e: KeyboardEvent) => e.repeat && e.key === 'Enter' && e.preventDefault(),
       })}

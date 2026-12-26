@@ -842,8 +842,9 @@ dialog.ui-biometric-prompt.is-closing {
    value is. The buttons are of one width, whatever they say, so nothing beside them moves when 보기 becomes 가리기; the
    seconds left stand by the value they are about. What is shown takes the place of the dots, in the mono face, where a
    1 is not an l. In a narrow place the value has a line of its own under its name. A row may have either button or
-   none, and is as high without; buttons that cannot be pressed now are faint; why a value could not be opened stands
-   under the row, over its whole width. */
+   none, and is as high without; buttons that cannot be pressed now are faint (aria-disabled="true", and
+   data-disabled="true" on the row), never 가리기; why a value could not be opened stands under the row, over its whole
+   width. */
 .ui-masked-value,
 .ui-masked-value-group {
   border-radius: var(--radius-m);
@@ -921,12 +922,12 @@ dialog.ui-biometric-prompt.is-closing {
   color: var(--color-ink-2);
 }
 @media (hover: hover) {
-  .ui-masked-value__tools > .ui-button:hover:where(:not(:disabled)) {
+  .ui-masked-value__tools > .ui-button:hover:where(:not(:disabled, [aria-disabled='true'])) {
     background: var(--color-press);
     color: var(--color-ink);
   }
 }
-.ui-masked-value__tools > .ui-button:active:where(:not(:disabled)) {
+.ui-masked-value__tools > .ui-button:active:where(:not(:disabled, [aria-disabled='true'])) {
   background: color-mix(in srgb, var(--color-press) 88%, var(--color-ink));
   color: var(--color-ink);
 }
