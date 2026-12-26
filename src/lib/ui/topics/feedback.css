@@ -670,8 +670,12 @@ dialog.ui-alert-dialog[open]:where(:not(.is-closing)) {
 }
 :is(.ui-modal__head, .ui-drawer__head):where(:is(.ui-modal, .ui-bottom-sheet) [data-stays]) {
   position: sticky;
-  z-index: 1;
+  z-index: 3; /* over a sticky header in the body, which has 2 */
   top: 0;
+}
+/* and that header stands right under it, where it is the modal that scrolls: not in l, whose body does, nor in a pane */
+.ui-modal:not([data-size='l']) [data-stays] + .ui-modal__body > .ui-sticky-header {
+  top: var(--_head);
 }
 /* both on the layer's own ground, a page's too, also through a <form> or what else stands between; any colour that a
    page gives them, or one of those, wins */
