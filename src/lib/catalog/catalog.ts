@@ -32,6 +32,8 @@ import {
   type OpenProject,
 } from '../program/session';
 import { cadHTML } from './cad-view';
+import { cardSamples } from './card-samples';
+import { WIDTHS, pageColumns } from './columns';
 import {
   cardTag,
   footHTML,
@@ -53,7 +55,9 @@ import {
   type ScreenId,
 } from './project-view';
 import { PROPS, VALUES, propKo, valKo } from './property-words';
+import { valueReader } from './read-values';
 import { rangeOf, valueRow, type Token } from './value-row';
+import { zoomNotes } from './zoom-notes';
 
 interface Group {
   id: string;
@@ -114,11 +118,6 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
     { id: 'default', ko: '밝게', glyph: 'sun' },
     { id: 'dark', ko: '어둡게', glyph: 'moon' },
   ];
-
-  /* how wide the two columns can be made, in pixels, and what always stays for the cards between them: one whole card
-     and the bar over it */
-  const WIDTHS = { side: { min: 200, max: 480 }, insp: { min: 280, max: 640 } };
-  const MIDDLE = 340;
 
   /* drawing items share their property words (draw.ts) */
   if (UI.draw) {
@@ -315,40 +314,6 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
 
   /* ---------- canvas: frames of cells ---------- */
 
-  /* A drawing cell shows its part alone on its paper, at its true size (1 mm = 3.7795 px) and centred: the sheet's
-     view is widened to the cell, so only paper is added round it. A view larger than the cell is fitted whole.
-     The preview's note says how large its fitted sheet really is. Both run again when the size changes. */
-  const zoomNotes = (scope: ParentNode = document) => {
-    $$<SVGSVGElement>('.cell[data-system="drawing"] .cell__stage > svg.draw-sheet', scope).forEach(
-      (svg) => {
-        /* with nothing under the part, it is centred on what is drawn; else on the view, which holds the lines under it */
-        const own = svg.dataset.view || svg.getAttribute('viewBox')!,
-          b = svg.querySelector(':scope > svg.draw-ground') ? null : svg.getBBox(),
-          [x, y, w, h] = (
-            b && b.width
-              ? [b.x - 2, b.y - 2, b.width + 4, b.height + 4]
-              : own.split(' ').map(Number)
-          ) as [number, number, number, number],
-          r = svg.getBoundingClientRect(),
-          [cw, ch] = [r.width / 3.7795, r.height / 3.7795];
-        svg.setAttribute(
-          'viewBox',
-          !r.width || w > cw || h > ch
-            ? own
-            : `${x - (cw - w) / 2} ${y - (ch - h) / 2} ${cw} ${ch}`,
-        );
-      },
-    );
-    $$('[data-zoom-note]', scope).forEach((n) => {
-      const svg = n.parentElement!.querySelector<SVGSVGElement>('svg.draw-sheet'),
-        r = svg && svg.getBoundingClientRect(),
-        vb = svg && svg.viewBox.baseVal;
-      if (!r || !r.width || !vb || !vb.width) return;
-      const z = Math.min(r.width / vb.width, r.height / vb.height) / 3.7795;
-      n.textContent = '×' + Math.round(z * 10) / 10;
-      n.title = `화면에서 실제 크기의 ${Math.round(z * 10) / 10}배`;
-    });
-  };
   UI.zoomNotes = zoomNotes;
   const cellHTML = (
     it: Item,
@@ -386,80 +351,7 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
       <div class="val" id="values">${sectionsHTML()}</div>
     </section>`;
 
-  /* Out of sight an endless movement stands still: one of them, wherever it is, has the browser go through every layer
-     of this page in every frame (#509). It goes on where it stood when its card comes into sight. A movement that ends
-     by itself is left alone, or a card would come into sight half drawn. All cards in one go: asking a card for its own
-     goes through those of the whole page. */
-  const rest = () =>
-    document.getAnimations().forEach((a) => {
-      if (a.effect?.getTiming().iterations !== Infinity) return;
-      const cell = (a.effect as KeyframeEffect).target?.closest('#sheet .cell');
-      if (cell?.hasAttribute('data-away')) a.pause();
-      else if (cell && a.playState === 'paused') a.play();
-    });
-  /* While one moves in sight, in a card or beside them, catalog.css leaves the cards out of sight out of the frame
-     (#528); at rest none, since that keeps WebKit at work by itself. Looked at once a scroll has come to rest, and each
-     second while one moves: a sample that is taken away does not say that its movement ended. */
-  let look: ReturnType<typeof setTimeout> | undefined;
-  const lookSoon = (wait = 300) => {
-    clearTimeout(look);
-    look = setTimeout(() => {
-      const moves = document.getAnimations().some((a) => {
-        const { target } = (a.effect as KeyframeEffect | null) ?? {};
-        const endless = a.effect?.getTiming().iterations === Infinity;
-        return endless && a.playState === 'running' && !target?.closest('.cell[data-away]');
-      });
-      sheet.toggleAttribute('data-moving', moves);
-      if (moves) lookSoon(1000);
-    }, wait);
-  };
-  const sight = new IntersectionObserver((cards) => {
-    cards.forEach((c) => c.target.toggleAttribute('data-away', !c.isIntersecting));
-    rest();
-    lookSoon();
-  });
-  /* one that starts later: a card shown again by a search, a sample that begins to wait */
-  on(document, 'animationstart', (e) => {
-    if ((e.target as El).closest('.cell[data-away]')) rest();
-    else lookSoon();
-  });
-
-  /* A card gets its sample when it comes near, one screen ahead: the samples of all cards are most of the page's
-     elements, and so of its memory and of the time it takes to open (#541). The card's own size does not depend on it,
-     but for the frames `due` names. All that come are written first and started then, so the page is laid out once for
-     them. */
-  const fill = (cells: El[]) => {
-    const bare = cells.filter((c) => !$('.cell__stage', c)!.firstChild);
-    bare.forEach((c) => {
-      near.unobserve(c);
-      $('.cell__stage', c)!.innerHTML = stage(UI.items.get(c.dataset.id!)!);
-    });
-    bare.forEach((c) => UI.init(c));
-    UI.lay?.watch(...bare); /* all together (#493) */
-    bare.forEach((c) => zoomNotes(c));
-  };
-  /* Where the page has one column for them, the cards of a frame with a wide drawing are as wide as their samples make
-     them (#535): such a frame is filled whole, or they would change under the reader. */
-  const due = (card: El): El[] => {
-    const frame = card.closest<HTMLElement>('.frame')!;
-    return $('.cell[data-wide]', frame) ? $$('.cell', frame) : [card];
-  };
-  const near = new IntersectionObserver(
-    (cards) => {
-      const come = cards.filter((c) => c.isIntersecting).flatMap((c) => due(c.target as El));
-      fill([...new Set(come)]);
-    },
-    { root: canvas, rootMargin: '100% 0px' },
-  );
-  const fillAll = () => fill($$('.cell[data-id]', sheet));
-  UI.fillAll = fillAll; /* for the checks that go through all cards */
-  /* on paper a sample stands as its movement ends: one drawn just now would be printed at its start, often unseen */
-  on(window, 'beforeprint', () => {
-    fillAll();
-    sheet.getAnimations({ subtree: true }).forEach((a) => {
-      if (a.effect?.getTiming().iterations !== Infinity) a.finish();
-    });
-  });
+  const { sight, near, fillAll } = cardSamples(sheet, canvas, stage);
 
   const hay = new Map<string, string>();
   const buildSheet = () => {
@@ -1085,81 +977,8 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
     }
   };
   let overrides = stored();
-  const probe = document.createElement('i');
-  /* No transition: with reduced motion ui.css gives every element one of 1 ms, and what is read right after a change
-     would still be what it was before (#510) */
-  probe.style.cssText =
-    'position:absolute;visibility:hidden;pointer-events:none;transition:none!important';
-  /* what the values are read from: it wears an open project's, as its samples do */
-  probe.className = 'is-worn';
-  probe.dataset.roleHost = '';
-  document.body.append(probe);
-  /* and one for the program's own roles */
-  const own = document.createElement('i');
-  own.style.cssText = probe.style.cssText;
-  document.body.append(own);
-
-  const hex2 = (n: number) =>
-    Math.round(Math.max(0, Math.min(255, n)))
-      .toString(16)
-      .padStart(2, '0');
-  /* the value as it comes to, every reference followed: the same text is the same colour, so it is worked out once */
-  const readColor = (path: string): { hex: string; text: string } =>
-    colourOf(rawValue(path) || `var(${UI.cssVar(path)})`);
-  const colours = new Map<string, { hex: string; text: string }>();
-  const colourOf = (css: string): { hex: string; text: string } => {
-    /* a text that reads the place it stands in is asked each time */
-    if (/var\(|current|light-dark|inherit/i.test(css)) return workOut(css);
-    const known = colours.get(css) ?? workOut(css);
-    colours.set(css, known);
-    return known;
-  };
-  const workOut = (css: string): { hex: string; text: string } => {
-    probe.style.color = '';
-    probe.style.color = css;
-    const c = getComputedStyle(probe).color;
-    let m = c.match(/^rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?\)/),
-      r: number,
-      g: number,
-      b: number,
-      a = 1;
-    if (m) {
-      [r, g, b] = [+m[1]!, +m[2]!, +m[3]!];
-      if (m[4] !== undefined) a = +m[4];
-    } else if ((m = c.match(/^color\(srgb ([\d.e-]+) ([\d.e-]+) ([\d.e-]+)(?: \/ ([\d.]+))?\)/))) {
-      [r, g, b] = [+m[1]! * 255, +m[2]! * 255, +m[3]! * 255];
-      if (m[4] !== undefined) a = +m[4];
-    } else return { hex: '#000000', text: c };
-    const hex = '#' + hex2(r) + hex2(g) + hex2(b);
-    return { hex, text: a < 1 ? `${hex} ${Math.round(a * 100)}%` : hex };
-  };
-  const rawValue = (path: string) =>
-    getComputedStyle(probe).getPropertyValue(UI.cssVar(path)).trim();
-  /* a size as { n, unit }: the unit the value was written in, or rem when it is computed */
-  const readSize = (path: string): { n: number; unit: string } => {
-    const raw = rawValue(path),
-      m = raw.match(/^(-?[\d.]+)(rem|px|ms|s)?$/);
-    if (m)
-      return {
-        n: +m[1]!,
-        unit: m[2] || (/^draw\/size-deck-k/.test(path) ? 'x' : /^draw\//.test(path) ? 'mm' : 'rem'),
-      };
-    probe.style.width = `var(${UI.cssVar(path)})`;
-    const px = parseFloat(getComputedStyle(probe).width) || 0;
-    probe.style.width = '';
-    return {
-      n: Math.round((px / parseFloat(getComputedStyle(root).fontSize)) * 1000) / 1000,
-      unit: 'rem',
-    };
-  };
-  const display = (t: Token): string => {
-    if (t.type === 'color') return readColor(t.path).text;
-    if (t.type === 'size' || t.type === 'time') {
-      const s = readSize(t.path);
-      return s.unit === 'rem' ? `${s.n}rem` : `${s.n}${s.unit}`;
-    }
-    return rawValue(t.path);
-  };
+  const { readColor, colourOf, rawValue, readSize, display } = valueReader();
+  const { fitColumns, wireEdges } = pageColumns(app);
   const snapshot = () => Object.fromEntries(shownTokens().map((t) => [t.path, display(t)]));
   /* Where a change made now is kept. With a theme shown that gives the value one of its own, it is that one that is
      changed (`<path>@<theme>`); otherwise the value's `:root` one */
@@ -1783,85 +1602,6 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
   function closeDrawers() {
     if (narrow.matches) fitPanels();
   }
-
-  /* ---------- the columns' widths ----------
-     A column is as wide as its role (screen/side, screen/aside) until a person drags its edge; that width is kept in
-     this browser, and Home gives the role's back. A window too narrow for both takes from the right one first; the
-     width asked for returns with the room. */
-  type Column = keyof typeof WIDTHS;
-  const WIDTH_KEY = 'ui-system.columns';
-  let asked: Partial<Record<Column, number>> = {};
-  try {
-    const kept = JSON.parse(localStorage.getItem(WIDTH_KEY) || '{}');
-    (['side', 'insp'] as const).forEach((w) => {
-      if (Number.isFinite(kept?.[w])) asked[w] = kept[w];
-    });
-  } catch (e) {
-    asked = {};
-  }
-  const within = (w: Column, v: number) =>
-    Math.round(Math.max(WIDTHS[w].min, Math.min(WIDTHS[w].max, v)));
-  const edges = () => $$('.edge', app);
-  const columnWidths = (): Record<Column, number> => {
-    own.style.width = 'var(--screen-rail)';
-    const rail = parseFloat(getComputedStyle(own).width);
-    const role = (w: Column) => {
-      own.style.width = `var(--screen-${w === 'side' ? 'side' : 'aside'})`;
-      return parseFloat(getComputedStyle(own).width);
-    };
-    const side = asked.side ?? role('side'),
-      insp = asked.insp ?? role('insp');
-    own.style.width = '';
-    const shown = (w: Column) =>
-      !app.classList.contains('no-' + w) && !(w === 'insp' && app.classList.contains('no-aside'));
-    const room = innerWidth - rail - MIDDLE;
-    const over = (shown('side') ? side : 0) + (shown('insp') ? insp : 0) - room;
-    if (over <= 0) return { side, insp };
-    const fromInsp = shown('insp') ? Math.min(over, Math.max(0, insp - WIDTHS.insp.min)) : 0;
-    return {
-      side: shown('side') ? Math.max(WIDTHS.side.min, side - (over - fromInsp)) : side,
-      insp: insp - fromInsp,
-    };
-  };
-  const fitColumns = () => {
-    const now = columnWidths();
-    edges().forEach((d) => {
-      const w = d.dataset.edge as Column;
-      app.style.setProperty(`--_${w}-w`, `${now[w]}px`);
-      d.setAttribute('aria-valuenow', String(Math.round(now[w])));
-    });
-  };
-  const wireEdges = () =>
-    edges().forEach((d) => {
-      const w = d.dataset.edge as Column,
-        way = w === 'side' ? 1 : -1;
-      const set = (v: number) => {
-        asked[w] = within(w, v);
-        fitColumns();
-      };
-      UI.divider(d, {
-        now: () => columnWidths()[w],
-        set,
-        perPixel: () => way,
-        step: 16 * way,
-        home: () => {
-          delete asked[w];
-          fitColumns();
-        },
-        end: () => set(WIDTHS[w].max),
-        done: () => {
-          /* what the window had no room for is not kept */
-          if (asked[w] !== undefined) asked[w] = within(w, columnWidths()[w]);
-          try {
-            localStorage.setItem(WIDTH_KEY, JSON.stringify(asked));
-          } catch (e) {
-            /* private mode */
-          }
-          zoomNotes();
-          UI.lay?.refit();
-        },
-      });
-    });
 
   /* ---------- events ---------- */
 
