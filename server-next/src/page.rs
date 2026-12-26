@@ -84,3 +84,40 @@ pub fn send(folder: &Path, method: &Method, at: &str) -> Response {
     }
     respond(StatusCode::OK, &headers, bytes)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_what_lies_in_the_folder_is_sent() {
+        let folder =
+            std::env::temp_dir().join(format!("design-system-page-{}", std::process::id()));
+        fs::create_dir_all(&folder).unwrap();
+        for file in ["index.html", "a b.txt"] {
+            fs::write(folder.join(file), file).unwrap();
+        }
+        let beside = folder.with_extension("txt");
+        fs::write(&beside, "beside").unwrap();
+        let name = beside.file_name().unwrap().to_string_lossy();
+        let whole = beside.to_string_lossy();
+        for (at, status) in [
+            ("/", 200),
+            ("/projects/x", 200),
+            ("/a%20b.txt", 200),
+            ("/../..%2F..%5C/a%20b.txt", 200),
+            ("/gone.txt", 404),
+            ("/%", 400),
+            ("/a%20b.txt::$DATA", 404),
+            ("/C:/Windows/win.ini", 404),
+            (&format!("/../{name}"), 404),
+            (&format!("/{whole}"), 404),
+            (&format!("/x/../{whole}"), 404),
+        ] {
+            let sent = send(&folder, &Method::GET, at).status();
+            assert_eq!(sent.as_u16(), status, "{at}");
+        }
+        fs::remove_file(beside).unwrap();
+        fs::remove_dir_all(folder).unwrap();
+    }
+}

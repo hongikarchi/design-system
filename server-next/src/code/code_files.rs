@@ -117,3 +117,26 @@ pub fn read_code<'f, T: Send + Sync>(
     skipped.sort_by(|a, b| order(a, b));
     Ok((all, skipped))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_text_is_read_in_whatever_encoding_it_is() {
+        for (bytes, text) in [
+            (&b"a\r\nb"[..], Some("a\r\nb")),
+            ("\u{feff}a: 가".as_bytes(), Some("\u{feff}a: 가")),
+            // the older Korean encoding
+            (b"a: \xb0\xa1;", Some("a: \u{b0}\u{a1};")),
+            (b"\xff\xfea\0\x00\xac", Some("\u{feff}a가")),
+            // half of a pair, and half of a unit
+            (b"\xff\xfe\x3d\xd8a\0b", Some("\u{feff}\u{fffd}a")),
+            (b"a\0b", None),
+            (b"\xfe\xff\0a", None),
+        ] {
+            assert_eq!(loose_text(bytes.to_vec()).as_deref(), text, "{bytes:?}");
+        }
+        assert_eq!(length("a가😀"), 4);
+    }
+}

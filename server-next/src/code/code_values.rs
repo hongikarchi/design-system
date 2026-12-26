@@ -318,3 +318,6 @@ pub fn read_code_entries(layout: &ProjectLayout) -> Result<(Vec<CodeEntry>, Vec<
     });
     Ok((found, skipped))
 }
+
+#[cfg(test)]
+mod tests;

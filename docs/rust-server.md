@@ -52,6 +52,11 @@ They are not copied here: a copy would be wrong after the next change on `main`.
 - `--with-parent`: the server ends when its input closes, after finishing a write that has begun.
 - Its first line of output is `design-system: <address> (agents: <address>/mcp)`. The window reads the address from it.
 
+Where it is not the same, on purpose, and only for what no client sends:
+
+- After a body that is too large the connection is of use for a second request; Node closes it.
+- An address of the page with a `:` in a name (`/a.txt::$DATA`, a second content of a file on Windows) is 404.
+
 ### The MCP protocol
 
 The Node server answers through the official SDK, in both forms of the protocol: the older one, opened with `initialize` (versions `2024-11-05` to `2025-11-25`), as an event stream, and the newer one (`2026-07-28`), in which every request says of itself what it is, as plain JSON. It keeps no sessions. Rust's SDK (rmcp 3.17.0) was asked the same and differs in nearly every answer: another order of keys, another type of answer, other codes and sentences. The Rust server therefore has a front of its own, small because there are only tools: `initialize`, `ping`, `tools/list`, `tools/call`, `server/discover`, `subscriptions/listen`, the notices, and the refusals. ADR-011 says when rmcp is looked at again.
@@ -162,6 +167,18 @@ What a faithful port gets wrong first. Each of these shows in an answer.
 | `decodeURIComponent` throws on a wrong `%`; `querystring.unescape` leaves it as it stands | the page's answer is 400; below `/api/v1/pages/` the name keeps its `%` |
 | Babel goes on after an error, tries `script` and `module`, and reads decorators | oxc's options; which files count as unreadable is compared |
 
+### Reading scripts
+
+A script that both servers read gives the same values, uses and parts in both: compared on the projects tried and on some 16,000 files made for it, by changing real ones and out of random pieces. Which scripts are read is not quite the same, on purpose. The one that does not read a file names it in `skipped`, so nothing is lost in silence.
+
+| A script | Node (Babel) | Rust (oxc) |
+|---|---|---|
+| with a mistake | goes on after a missing `;` or a `const` without a value; gives up at a comment without an end or at `??` beside `\|\|` | the other way round |
+| with types only TypeScript has, in a `.js` file | not read | read, by a second reading as `.tsx` when the first fails |
+| with types only Flow has (`{\| \|}`, `?string`, `(x: any)`) | read | not read ("Open"); what Flow shares with TypeScript is read |
+| nested very deep | given up at some 1,000 to 5,000 levels, a long chain of operators too | given up above 10,000 brackets open at once, as the parser would run out of the stack and end the program; a chain is read |
+| in UTF-16, with half a pair at its end | not read | read |
+
 ## A developer's PC
 
 - **Rust**, through rustup; `rust-toolchain.toml` names the version, and rustup fetches it by itself. On Windows also the C++ build tools of Visual Studio (the linker and the Windows SDK), on macOS Xcode's command line tools, which the window's build needs already.
@@ -200,4 +217,4 @@ One pull request, when `--against` finds nothing on both systems, `not_there` is
 
 | Question | Until it is decided |
 |---|---|
-| Scripts with Flow's types: Babel reads them, oxc does not. None of the 2,314 files of the projects tried has them. Proposed: Node stops reading them too, in a change of its own on `main`, and names such a file as not read | the comparison asks for one (`src/flow.js` in `server-odd.ts`), so it stays a difference |
+| Scripts with types that only Flow has: Babel reads them, oxc does not. None of the 2,314 files of the projects tried has them. Proposed: Node stops reading them too, in a change of its own on `main`, and names such a file as not read | the comparison asks for one (`src/flow.js` in `server-odd.ts`), so it stays a difference |

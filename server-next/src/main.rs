@@ -68,11 +68,15 @@ fn main() -> ExitCode {
     })
 }
 
+/// Nobody on another PC reaches the program.
+fn listen(port: u16) -> io::Result<TcpListener> {
+    TcpListener::bind(("127.0.0.1", port))
+}
+
 fn start() -> Result<ExitCode, Box<dyn Error>> {
     let port = asked_port()?;
     let page = resources::page();
     let with_parent = env::args().any(|one| one == "--with-parent");
-    let listen = |port: u16| TcpListener::bind(("127.0.0.1", port));
     let (listener, taken) = match listen(port) {
         Err(error) if error.kind() == ErrorKind::AddrInUse => {
             log(format!(
@@ -116,4 +120,19 @@ fn end_with_parent() {
     let mut read = [0; 64];
     while !matches!(input.read(&mut read), Ok(0) | Err(_)) {}
     exit(0);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_program_listens_on_this_pc_alone() {
+        let listener = listen(0).unwrap();
+        let port = listener.local_addr().unwrap().port();
+        assert_eq!(
+            listener.local_addr().unwrap().to_string(),
+            format!("127.0.0.1:{port}")
+        );
+    }
 }

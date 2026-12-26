@@ -232,6 +232,9 @@ pub fn read_script<T>(file: &str, text: &str, work: impl FnOnce(Node) -> T) -> O
         preserve_parens: false,
         ..ParseOptions::default()
     };
+    if deepest(text) > DEEPEST {
+        return None;
+    }
     for &kind in kinds {
         let allocator = Allocator::default();
         let read = Parser::new(&allocator, text, kind)
@@ -250,6 +253,27 @@ pub fn read_script<T>(file: &str, text: &str, work: impl FnOnce(Node) -> T) -> O
         }
     }
     None
+}
+
+/// The parser calls itself for each bracket, and the stack ends the program where it ends (`files::each_deep`): a
+/// megabyte of brackets needs more than there is. Babel gives up after some thousand.
+const DEEPEST: usize = 10_000;
+
+/// How many brackets are open at once, at most; those in a text count too.
+fn deepest(text: &str) -> usize {
+    let mut open = 0_usize;
+    let mut most = 0;
+    for byte in text.bytes() {
+        match byte {
+            b'(' | b'[' | b'{' => {
+                open += 1;
+                most = most.max(open);
+            }
+            b')' | b']' | b'}' => open = open.saturating_sub(1),
+            _ => {}
+        }
+    }
+    most
 }
 
 /// Makes the tree while the parser's own is visited.
@@ -424,5 +448,47 @@ impl<'a> Visit<'a> for Tree<'a> {
         if let Some(id) = self.open.pop() {
             self.nodes[id].last = self.nodes.len() as u32 - 1;
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn is_read(file: &str, text: &str) -> bool {
+        read_script(file, text, |_| ()).is_some()
+    }
+
+    #[test]
+    fn a_script_is_read_in_every_form_its_ending_allows() {
+        for (file, text) in [
+            ("a.js", "return <b>{x}</b>"),
+            ("a.js", "import type { A } from 'a'; let a: A = 1;"),
+            ("a.cjs", "await = 1; const x = require('x')"),
+            ("a.JSX", "await import('x'); <A<B> c />"),
+            (
+                "a.ts",
+                "const a = <A>b; @c class D { constructor(private e) {} }",
+            ),
+            ("a.tsx", "const a = <A,>(b: A) => <b />"),
+        ] {
+            assert!(is_read(file, text), "{file}: {text}");
+        }
+        for (file, text) in [
+            ("a.js", "const = 1"),
+            ("a.ts", "const a = <b></b>"),
+            ("a.tsx", "class A { accessor b = 1 }"),
+        ] {
+            assert!(!is_read(file, text), "{file}: {text}");
+        }
+    }
+
+    #[test]
+    fn a_script_with_more_brackets_open_than_the_stack_holds_is_given_up() {
+        let nested = |deep: usize| format!("x={}{}", "[".repeat(deep), "]".repeat(deep));
+        assert_eq!(deepest(&nested(7)), 7);
+        assert_eq!(deepest("([{}])}}}()"), 3);
+        assert!(!is_read("a.js", &nested(DEEPEST + 1)));
+        assert!(is_read("a.js", &"[];".repeat(DEEPEST + 1)));
     }
 }

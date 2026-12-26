@@ -70,3 +70,40 @@ fn closing(text: &str, quote: u8, escaped: bool) -> usize {
     }
     text.len()
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn what_a_data_address_holds_is_taken_out_and_nothing_else() {
+        for (text, left) in [
+            (
+                r#"<img src="data:image/png;base64,iVBOR/+=" alt="a">"#,
+                r#"<img src="data:image/png;base64," alt="a">"#,
+            ),
+            (
+                "a{b:url(data:font/woff2;charset=utf-8;base64,d09G)}\nc{}",
+                "a{b:url(data:font/woff2;charset=utf-8;base64,)}\nc{}",
+            ),
+            (
+                r##"url("data:image/svg+xml;utf8,<svg fill='#fff'/>") red"##,
+                r#"url("data:image/svg+xml;utf8,") red"#,
+            ),
+            (
+                "url(data:image/svg+xml,%3Csvg%20fill=%23fff%3E) red",
+                "url(data:image/svg+xml,) red",
+            ),
+            (
+                r#"x = "<i s=\"data:image/svg+xml,<b/>\" t>"; y"#,
+                r#"x = "<i s=\"data:image/svg+xml,\" t>"; y"#,
+            ),
+            (
+                r#"const a = {data:b,c:1}; "metadata: x, y""#,
+                r#"const a = {data:b,c:1}; "metadata: x, y""#,
+            ),
+        ] {
+            assert_eq!(without_packed(text.into()), left);
+        }
+    }
+}

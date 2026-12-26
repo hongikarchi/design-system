@@ -274,3 +274,77 @@ pub fn respond(status: StatusCode, headers: &[(&str, &str)], body: impl Into<Bod
     }
     response.body(body.into()).expect("the headers are right")
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::io::{Read, Write};
+    use std::net::TcpStream;
+    use std::thread;
+
+    #[test]
+    fn a_fault_of_the_program_is_told_apart_from_one_of_the_caller() {
+        for (code, told) in [
+            ("failed", 500),
+            ("write_failed", 500),
+            ("invalid_input", 400),
+            ("outside_project", 403),
+            ("part_not_found", 404),
+            ("changed_since", 409),
+        ] {
+            assert_eq!(status(&refuse(code, "")).as_u16(), told, "{code}");
+        }
+    }
+
+    /// Reads one answer: its first line.
+    fn answer(from: &mut TcpStream) -> String {
+        let mut read = Vec::new();
+        let length = loop {
+            let mut byte = [0];
+            from.read_exact(&mut byte).unwrap();
+            read.push(byte[0]);
+            if read.ends_with(b"\r\n\r\n") {
+                let head = String::from_utf8_lossy(&read).to_ascii_lowercase();
+                let (_, length) = head.split_once("content-length: ").unwrap();
+                break length.lines().next().unwrap().parse().unwrap();
+            }
+        };
+        from.read_exact(&mut vec![0; length]).unwrap();
+        String::from_utf8_lossy(&read)
+            .lines()
+            .next()
+            .unwrap()
+            .into()
+    }
+
+    #[test]
+    fn a_request_refused_before_its_body_came_leaves_the_connection_of_use() {
+        let listener = crate::listen(0).unwrap();
+        let port = listener.local_addr().unwrap().port();
+        let server = Server {
+            program: Arc::new(Program::new(
+                &std::env::temp_dir().join("design-system-none"),
+            )),
+            page: None,
+            port,
+            taken: None,
+        };
+        thread::spawn(move || {
+            let mut runtime = tokio::runtime::Builder::new_current_thread();
+            let runtime = runtime.enable_all().build().unwrap();
+            runtime.block_on(serve(listener, server)).unwrap();
+        });
+        let mut to = TcpStream::connect(("127.0.0.1", port)).unwrap();
+        to.set_read_timeout(Some(Duration::from_secs(20))).unwrap();
+        for _ in 0..2 {
+            let refused = "POST /api/v1/list_projects HTTP/1.1\r\nHost: elsewhere\r\n\
+                Content-Type: application/json\r\nContent-Length: 2\r\n\r\n";
+            to.write_all(refused.as_bytes()).unwrap();
+            assert_eq!(answer(&mut to), "HTTP/1.1 403 Forbidden");
+            to.write_all(b"{}").unwrap();
+            let asked = format!("GET /api/v1/ai_access HTTP/1.1\r\nHost: localhost:{port}\r\n\r\n");
+            to.write_all(asked.as_bytes()).unwrap();
+            assert_eq!(answer(&mut to), "HTTP/1.1 200 OK");
+        }
+    }
+}
