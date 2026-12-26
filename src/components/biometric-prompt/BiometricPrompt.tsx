@@ -4,14 +4,13 @@ import {
   useId,
   useRef,
   type HTMLAttributes,
-  type KeyboardEvent,
   type ReactElement,
   type ReactNode,
 } from 'react';
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/basics.css';
 import '../../lib/ui/topics/login.css';
-import { keepsKeys, tabGoesRound } from '../../lib/ui/dialog-tab';
+import { dialogKeys, keepsKeys } from '../../lib/ui/dialog-tab';
 import { cx, dataProps, uiIcon } from '../../lib/ui/react';
 import { Button } from '../button/Button';
 
@@ -82,16 +81,6 @@ export function BiometricPrompt({
   const sign = uiIcon(state === 'success' ? 'check' : way.glyph) as ReactElement<{
     className: string;
   }>;
-  const keys = (e: KeyboardEvent<HTMLDivElement>) => {
-    onKeyDown?.(e);
-    if (e.defaultPrevented) return;
-    if (e.key === 'Escape') {
-      e.stopPropagation();
-      onClose?.();
-    } else if (e.key === 'Tab') {
-      tabGoesRound(e.currentTarget, e);
-    }
-  };
   return (
     <>
       <div
@@ -102,7 +91,7 @@ export function BiometricPrompt({
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        onKeyDown={keys}
+        onKeyDown={dialogKeys(onKeyDown, onClose)}
         {...rest}
       >
         <h2 className="ui-biometric-prompt__title" id={titleId}>

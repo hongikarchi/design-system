@@ -5,8 +5,9 @@
 // a word a little bolder is not told from its neighbours. The text of what is marked can be read on its ground, and
 // everything stands where it stands in the ordinary look. What is chosen and disabled is told from what is only chosen.
 // The ring of the focus on what is chosen is seen and crosses none of its letters. A chosen day of another month can be
-// read while it is held. The parts of a deck are drawn on the page of a deck opened from disk, which has its own
-// stylesheets.
+// read while it is held. In the month, on the page and on the grey ground, a plain day, today, the chosen day and today
+// chosen each look another way, and on the grey the line between two weeks goes on over the chosen day (#531). The parts
+// of a deck are drawn on the page of a deck opened from disk, which has its own stylesheets.
 // What a project puts into a chosen part of ours (THEIRS) reads there as it does in one that is not chosen, in a light
 // and in a dark scheme: in a page that takes our parts (parts.css), in one that is all ours (ui.css), and in a deck.
 //   node scripts/check/forced-colors.ts
@@ -439,6 +440,51 @@ const standsOut = async (picture: string, boxes: Box[]) =>
     contrast: number;
     pixels: string;
   }[];
+
+/* one day of the month as each of the four it can be: no two look the same */
+for (const ground of ['page', 'recessed']) {
+  await contrast.mouse.move(1, 1);
+  await contrast.evaluate(`(() => {
+    const it = UI.items.get('month-view');
+    forced.draw([{ html: it.render({ ...UI.defaults(it), ground: '${ground}' }), n: 0, set: {} }], 800, 600);
+  })()`);
+  const kinds: [string, string][] = [];
+  for (const chosen of [false, true])
+    for (const today of [false, true]) {
+      await contrast.locator('.ui-month-view__day[data-date="2026-12-16"]').evaluate(
+        (e, [on, now]) => {
+          for (const day of e.parentElement!.children) {
+            day.setAttribute('aria-pressed', String(on && day === e));
+            day.toggleAttribute('data-today', now && day === e);
+            if (now && day === e) day.setAttribute('aria-current', 'date');
+            else day.removeAttribute('aria-current');
+          }
+        },
+        [chosen, today] as const,
+      );
+      const name = `${chosen ? 'chosen' : 'plain'}${today ? ', today' : ''}`;
+      kinds.push([name, (await contrast.screenshot({ scale: 'css' })).toString('base64')]);
+    }
+  const same: string[] = [];
+  for (const [i, [name, one]] of kinds.entries())
+    for (const [other, two] of kinds.slice(i + 1)) {
+      const args = JSON.stringify([one, two, 800, 600, 1]);
+      const [n] = (await pictures.evaluate(`(${DIFFER})(${args})`)) as number[];
+      if (n! < 12) same.push(`${name} and ${other} (${n} pixels)`);
+    }
+  await c.ok(!same.length, `month-view, ${ground}: no two kinds of day look the same ${same}`);
+  if (ground === 'page') continue;
+  /* the line over the chosen day and the one over the next day, between them and the week before */
+  const over = (await contrast.evaluate(`(() => {
+    const day = document.querySelector('.ui-month-view__day[data-date="2026-12-16"]'), before = document.querySelector('[data-date="2026-12-09"]').getBoundingClientRect();
+    return [day, day.nextElementSibling].map((e) => { const r = e.getBoundingClientRect(); return { x: Math.ceil(r.x) + 2, y: Math.floor(before.bottom), width: Math.floor(r.width) - 4, height: Math.ceil(r.top) - Math.floor(before.bottom) }; });
+  })()`)) as Box[];
+  const lines = await standsOut(kinds.at(-1)![1], over);
+  await c.ok(
+    lines.every((l) => l.contrast >= 3),
+    `month-view, ${ground}: the line between two weeks goes on over the chosen day ${lines.map((l) => l.contrast.toFixed(1))}`,
+  );
+}
 
 const sheets = (...files: string[]) =>
   files.map((file) => fs.readFileSync(path.join(ROOT, 'src', file), 'utf8')).join('\n');

@@ -4,6 +4,8 @@ import { setImmediate } from 'node:timers/promises';
 import { factOf, readAhead } from '../project/contents.ts';
 import { withoutPacked } from './packed.ts';
 
+export const PAGE = /\.html?$/i;
+export const SCRIPT = /\.[cm]?[jt]sx?$/i;
 /** A text longer than this, without the pictures and fonts packed into it, is named and not read (docs/SPEC.md,
     "Errors and limits"). */
 const LARGEST = 1024 * 1024;

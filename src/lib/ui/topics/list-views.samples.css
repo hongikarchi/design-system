@@ -19,6 +19,10 @@
   overflow: auto;
   padding: var(--space-1);
 }
+/* the tiles go out of the content by their own padding here: the frame keeps room for it, as a screen does */
+.demo-list-views-frame[data-pad]:has(> .ui-grid-view[data-edge='picture']) {
+  padding: var(--space-3);
+}
 .demo-list-views-frame > .ui-consent-list {
   padding: 0 var(--space-2);
 }

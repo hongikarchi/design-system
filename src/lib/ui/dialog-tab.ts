@@ -8,6 +8,7 @@
    Safari has three ways of its own here: its Tab passes over buttons and links, a button pressed with the mouse takes
    no focus (the dialog around it does), and with the dialog focused Tab goes on from the place last pressed, which may
    be its end. In the other browsers none of this moves the focus elsewhere than it would go. No DOM at import. */
+import type { KeyboardEventHandler } from 'react';
 import { holdSecondPress } from './second-press';
 
 /** What may take the focus in a dialog; also where the five look for what takes it first. */
@@ -101,6 +102,23 @@ export function keepsKeys(box: HTMLElement): () => void {
     window.removeEventListener('keydown', nowhere, true);
   };
 }
+
+/** The keys of a dialog: the page's own handler first, then Escape closes it and Tab stays in it. */
+export const dialogKeys =
+  (
+    onKeyDown?: KeyboardEventHandler<HTMLDivElement>,
+    onClose?: () => void,
+  ): KeyboardEventHandler<HTMLDivElement> =>
+  (e) => {
+    onKeyDown?.(e);
+    if (e.defaultPrevented) return;
+    if (e.key === 'Escape') {
+      e.stopPropagation();
+      onClose?.();
+    } else if (e.key === 'Tab') {
+      tabGoesRound(e.currentTarget, e);
+    }
+  };
 
 /** On a Tab in a dialog: from the last of its controls to the first and back; between them the browser moves on. */
 export function tabGoesRound(box: HTMLElement, e: { shiftKey: boolean; preventDefault(): void }) {

@@ -6178,7 +6178,7 @@
 			today,
 			`${month}-01`
 		].find((s) => s && shown.includes(s));
-		const button = (kind, more, inside) => `<button type="button" class="ui-button" data-variant="secondary" data-size="s" data-icon="${kind}" data-state="default"${more}>${inside}</button>`;
+		const button = (kind, more, inside) => `<button type="button" class="ui-button" data-variant="${o.ground === "recessed" ? "ghost" : "secondary"}" data-size="s" data-icon="${kind}" data-state="default"${more}>${inside}</button>`;
 		const step = (n, glyph, label) => button("only", ` aria-label="${label}" data-step="${n}"`, icon$32(glyph));
 		return `<div class="ui-month-view__head"><h2 class="ui-month-view__title" aria-live="polite">${monthTitle(month)}</h2><div class="ui-month-view__steps">${button("none", " data-now", "오늘")}${step(-1, "chevron-left", "이전 달")}${step(1, "chevron-right", "다음 달")}</div></div><div class="ui-month-view__weekdays" aria-hidden="true">${WEEKDAYS.map((w) => `<span>${w}</span>`).join("")}</div><div class="ui-month-view__grid" role="group" aria-label="${monthTitle(month)}">${shown.map((s) => viewDay(s, stop, o)).join("")}</div>`;
 	};
@@ -6190,7 +6190,8 @@
 				month: el.dataset.month,
 				value: el.dataset.value,
 				today: now(),
-				days
+				days,
+				ground: el.dataset.ground
 			});
 			const day = focus && $$32(`[data-date="${focus}"]`, el);
 			if (!day) return;
@@ -6416,12 +6417,22 @@
 		"2026-12-29": { due: 1 },
 		"2027-01-07": { names: ["모형 반입"] }
 	};
-	var monthView = (p, month = "2026-12", value = "2026-12-14") => `<div ${attrs$26("month-view", p)} data-ui="month-view" data-month="${month}" data-value="${value}">${viewInner({
-		month,
-		value,
-		today: TODAY,
-		days: work
-	})}</div>`;
+	var monthView = ({ ground, "name-lines": lines, ...p }, month = "2026-12", value = "2026-12-14") => {
+		const asked = {
+			ground: ground === "recessed" ? ground : void 0,
+			"name-lines": lines === "two" ? lines : void 0
+		};
+		return `<div ${attrs$26("month-view", {
+			...p,
+			...asked
+		})} data-ui="month-view" data-month="${month}" data-value="${value}">${viewInner({
+			month,
+			value,
+			today: TODAY,
+			days: work,
+			ground
+		})}</div>`;
+	};
 	var dateField = (p, value = "2026-12-14") => {
 		const d = parseDay(value), err = p.state === "error";
 		const [y, m, dd] = err ? [
@@ -6914,17 +6925,31 @@
 					"지연 개수가 보이는 달력"
 				],
 				use: "한 달의 일정 이름과 마감 개수를 날짜 칸에서 읽을 때. 그날의 내용은 옆이나 아래에 따로 둔다.",
-				rules: ["칸에는 이름을 둘까지 적고, 더 있으면 몇 개 더 있는지 적는다. 나머지는 고른 날의 목록에서 보인다.", "자리가 좁으면(휴대폰) 이름은 점이 되고, 지연과 마감은 표지와 수로 남는다."],
+				rules: [
+					"칸에는 이름을 둘까지 적고, 더 있으면 몇 개 더 있는지 적는다. 나머지는 고른 날의 목록에서 보인다.",
+					"자리가 좁으면(휴대폰) 이름은 점이 되고, 지연과 마감은 표지와 수로 남는다.",
+					"흰 종이가 아닌 회색 화면(sheet=none)이나 회색 칸에서는 같은 바탕(ground=recessed)으로 두어, 고른 날 한 칸만 흰 종이로 보인다."
+				],
 				diff: {
 					"inline-calendar": "날짜를 고르는 것이 아니라 일정을 읽는다. 놓인 자리의 폭을 채운다",
 					"week-strip": "한 달을 다 본다"
 				},
 				needs: ["basics"],
-				props: { form: ["auto", "narrow"] },
+				props: {
+					form: ["auto", "narrow"],
+					ground: ["page", "recessed"],
+					"name-lines": ["one", "two"]
+				},
 				labels: {
 					form: "모양",
 					auto: "자리 폭 따라",
-					narrow: "좁은 자리"
+					narrow: "좁은 자리",
+					ground: "바탕",
+					page: "흰 상자",
+					recessed: "회색 바탕 (고른 날은 흰 종이)",
+					"name-lines": "이름 줄 수",
+					one: "한 줄",
+					two: "두 줄까지"
 				},
 				parts: {
 					머리: "head",
@@ -6941,6 +6966,7 @@
 				slots: { props: ["action"] },
 				tokens: [
 					"color/surface",
+					"color/recessed",
 					"color/hover",
 					"color/press",
 					"color/selected",
@@ -13185,11 +13211,15 @@
 		size: "s",
 		state: "default"
 	})} aria-label="${t} 메뉴" popovertarget="${id}" aria-haspopup="menu" aria-expanded="false">${icon$20("more-vertical")}</button><div class="ui-float demo-mi-pop" id="${id}" popover role="menu" aria-label="${t}" data-align="end"><button type="button" class="ui-opt" role="menuitem">${icon$20("edit")}이름 바꾸기</button><button type="button" class="ui-opt" role="menuitem">${icon$20("download")}내려받기</button></div></span>`;
-	var gridView = ({ menu, ...p }, n = 6) => {
+	var gridView = ({ menu, edge, ...p }, n = 6) => {
 		const more = menu === "true";
+		const asked = {
+			menu: more ? menu : void 0,
+			edge: edge === "picture" ? edge : void 0
+		};
 		return `<div ${attrs$18("grid-view", {
 			...p,
-			menu: more ? menu : void 0
+			...asked
 		})} data-ui="pick" data-current="true">${files.slice(0, n).map((f, i) => {
 			const tile = `<button type="button" class="ui-grid-view__tile" data-pick${forced(i, p)}><span class="ui-grid-view__pic">${pic$8(f[3])}</span><span class="ui-grid-view__name">${f[0]}</span></button>`;
 			return more ? `<div class="ui-grid-view__cell">${tile}${tileMenu(f[0])}</div>` : tile;
@@ -13516,7 +13546,7 @@
 					"그림 아래 이름"
 				],
 				use: "그림으로 알아보는 것을 고를 때.",
-				rules: ["칸마다 할 일이 있으면 그림 오른쪽 위에 메뉴 단추를 얹는다. 칸 단추 안에 넣지 않고 옆에 둔다: 메뉴를 눌러도 칸이 열리지 않는다."],
+				rules: ["칸마다 할 일이 있으면 그림 오른쪽 위에 메뉴 단추를 얹는다. 칸 단추 안에 넣지 않고 옆에 둔다: 메뉴를 눌러도 칸이 열리지 않는다.", "제목 아래에 사진을 놓는 화면에서는 줄을 사진에 맞춘다(edge=picture): 사진의 왼쪽 끝이 제목과 한 선에 선다. 가리킨 칸의 바탕은 그만큼 본문 밖으로 나간다."],
 				diff: {
 					masonry: "칸 높이가 모두 같다",
 					"bento-grid": "칸 크기가 모두 같다",
@@ -13529,12 +13559,16 @@
 						"hover",
 						"selected"
 					],
-					menu: ["false", "true"]
+					menu: ["false", "true"],
+					edge: ["tile", "picture"]
 				},
 				labels: {
 					m: "보통",
 					s: "작게",
-					menu: "칸마다 메뉴"
+					menu: "칸마다 메뉴",
+					edge: "본문 선에 맞추는 것",
+					tile: "칸",
+					picture: "사진"
 				},
 				parts: {
 					칸: "tile",
@@ -24897,7 +24931,6 @@
     <span class="demo-tr__screen" data-screen="b" hidden><b>${icon$6("chevron-left")}평면도</b><span class="demo-tr__pic">${UI.pic("plan")}</span><span class="demo-lines"></span></span>
   </span>`.replace(/\n\s*/g, "");
 	var frame$2 = (id, label) => {
-		specs[id];
 		return `<button type="button" class="demo-tr" data-ui="transition-demo" data-for="${id}" data-at="a" data-demo-motion aria-label="${label}, 화면 바꾸기">${screens(id)}<b class="demo-tr__dir">목록 → 상세</b><span class="demo-tr__again" aria-hidden="true">${icon$6("rotate-ccw")}</span></button>`;
 	};
 	var figures$1 = (id) => {
@@ -26456,7 +26489,7 @@
 		el.append(w);
 		setTimeout(() => w.remove(), 600);
 	}));
-	UI.part("design-styles-glass", (el) => on$2(el, "click", (e) => {
+	UI.part("design-styles-glass", (el) => on$2(el, "click", () => {
 		el.dataset.shift = String(el.dataset.shift !== "true");
 	}));
 	// src/lib/ui/topics/dark-patterns.ts

@@ -1,10 +1,10 @@
-import type { Operation } from '../operations/registry.ts';
 import type {
   ActivityEntry,
   ActivitySummary,
   DiffFile,
   DiffLine,
   FileSummary,
+  OperationName,
   Preview,
   PreviewPage,
   PreviewPageText,
@@ -151,7 +151,10 @@ const pageText = ({ lines, notes, ...page }: PreviewPage): PreviewPageText => ({
 });
 
 /** An operation's answer as an agent gets it: the same, but for the changes in it. */
-export function forAgent({ name, writes }: Operation, answer: unknown): unknown {
+export function forAgent(
+  { name, writes }: { name: OperationName; writes: boolean },
+  answer: unknown,
+): unknown {
   if (name === 'list_activity') return (answer as ActivityEntry[]).map(summarizeEntry);
   if (name === 'get_preview') return pageText(answer as PreviewPage);
   if (!writes) return answer;

@@ -1,8 +1,17 @@
 import type { CodeValue } from '../../../contracts/operations.ts';
 import { projectFiles } from '../project/git.ts';
 import { WEB_MIRROR, type ProjectLayout } from '../project/layout.ts';
-import { readCode } from './code-files.ts';
-import { literalsOf, sizeNames, sizeOfVariable, variablesIn, type Literal } from './literals.ts';
+import { PAGE, readCode, SCRIPT } from './code-files.ts';
+import {
+  literalsOf,
+  sizeNames,
+  sizeOfVariable,
+  variablesIn,
+  type CodeEntry,
+  type CodeUse,
+  type FileLiteral,
+  type Literal,
+} from './literals.ts';
 import { LOOK_ATTRIBUTES, markupOf } from './markup.ts';
 import { pixels, scriptLiterals } from './script-literals.ts';
 import { scriptStyles } from './script-styles.ts';
@@ -13,8 +22,6 @@ import { suggest } from './suggest.ts';
 /* `list_code_values` (docs/SPEC.md, "Building a design system back from code"). */
 
 const SHEET = /\.s?css$/i;
-const PAGE = /\.html?$/i;
-const SCRIPT = /\.[cm]?[jt]sx?$/i;
 /** A script without any of these words declares nothing; parsing it would only take time. */
 const LOOKS =
   /style|font|color|background|border|margin|padding|gap|fill|stroke|#[\da-f]{3}|rgb|hsl/i;
@@ -54,17 +61,6 @@ function stylesIn(file: string, text: string): { styles: Placed[]; whole: boolea
   return { styles, whole };
 }
 
-export interface FileLiteral extends Literal {
-  line: number;
-  /** Found in a script outside every style. */
-  loose: boolean;
-  /** The variable it is the value of, for a size that counts only if type is set in that variable. */
-  variable?: string;
-  /** The property it stands in, in lower case. */
-  property: string;
-  /** Written as an attribute of HTML or SVG (`fill="#fff"`), which takes no `var()`. */
-  attribute: boolean;
-}
 export interface FileLiterals {
   /** In the order they are written. */
   literals: FileLiteral[];
@@ -124,20 +120,6 @@ const literalsOfFile = (file: string, text: string) => {
   const { whole, ...found } = literalsIn(file, text);
   return { found: { ...found, built: isBuilt(file, text) }, whole };
 };
-
-/** One use of a literal, where it is written in the file as git has it. */
-export interface CodeUse extends Omit<FileLiteral, 'variable' | 'key' | 'kind'> {
-  file: string;
-  built: boolean;
-}
-/** An entry of `list_code_values` with each of its uses. */
-export interface CodeEntry {
-  kind: CodeValue['kind'];
-  key: string;
-  value: string;
-  uses: CodeUse[];
-  in_script: boolean;
-}
 
 /** Every literal colour, type size and spacing of a project's code, the most used first within its kind, near ones
     together, each with its use and a suggested name. */
