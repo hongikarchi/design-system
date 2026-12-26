@@ -159,7 +159,7 @@ What a faithful port gets wrong first. Each of these shows in an answer.
 | bytes that are no UTF-8 become U+FFFD; UTF-16 files with a byte order mark are read | the same replacement, one for each bad piece as WHATWG says |
 | `fs.realpathSync.native` | `canonicalize` puts `\\?\` before a Windows path: take it off, and `\\?\UNC\` too |
 | an error of the file system is named `EPERM`, `EBUSY`, `ENOENT`… in a sentence | name the system's numbers so |
-| `decodeURIComponent` throws on a wrong `%` | so does the page's answer (400) |
+| `decodeURIComponent` throws on a wrong `%`; `querystring.unescape` leaves it as it stands | the page's answer is 400; below `/api/v1/pages/` the name keeps its `%` |
 | Babel goes on after an error, tries `script` and `module`, and reads decorators | oxc's options; which files count as unreadable is compared |
 
 ## A developer's PC

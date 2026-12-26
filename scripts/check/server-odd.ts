@@ -32,6 +32,7 @@ export const MADE: Files = {
   'src/Table/Row.tsx': 'export const Row = () => <p />;\n',
   'src/latin.css': Buffer.from([0x2e, 0x61, 0x7b, 0x7d, 0xe9, 0x0a]),
   'public/dot.png': Buffer.from([0x89, 0x50, 0x4e, 0x47, 0, 1, 2, 3]),
+  'public/100%.txt': 'x',
 };
 
 /** Colours, sizes and spacings in every kind of file, and components exported in every way. */

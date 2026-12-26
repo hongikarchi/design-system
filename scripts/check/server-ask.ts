@@ -462,25 +462,26 @@ export async function ask(at: string, task: Task): Promise<Asked> {
               `${API_PATH}/pages/${project}/${taken.preview}/${when}/${file}`,
             ]),
           );
-    // what is not to be had there
+    // what is not to be had there, and names with a % the page did not escape
     if (way === 'api') {
       const unknown = 'not-known-to-git.txt';
       put(root, { [unknown]: 'x' });
-      for (const [what, file, headers] of [
-        ['as another', 'public/dot.png', { host: 'example.com' }],
-        ['what git does not know', unknown],
-        ['above it', '..%2fsettings%2fprojects.json'],
-      ] as [what: string, file: string, headers?: Record<string, string>][])
+      const now = `${project}/${taken.preview}/now`;
+      for (const [what, at, headers] of [
+        ['as another', `${now}/public/dot.png`, { host: 'example.com' }],
+        ['what git does not know', `${now}/${unknown}`],
+        ['above it', `${now}/..%2fsettings%2fprojects.json`],
+        ['a %', `${now}/public/100%.txt`],
+        ['a % as it should be', `${now}/public/100%25.txt`],
+        ['nothing but a %', `${now}/%`],
+        ['bytes that are no UTF-8', `${now}/public/%b0%a1%.txt`],
+        ['a project of a %', '%/%/now/a'],
+      ] as [what: string, at: string, headers?: Record<string, string>][])
         record(
           'the pages of a write',
           what,
           true,
-          await say(own.port, [
-            '',
-            'GET',
-            `${API_PATH}/pages/${project}/${taken.preview}/now/${file}`,
-            headers,
-          ]),
+          await say(own.port, ['', 'GET', `${API_PATH}/pages/${at}`, headers]),
         );
       fs.rmSync(path.join(root, unknown));
     }
