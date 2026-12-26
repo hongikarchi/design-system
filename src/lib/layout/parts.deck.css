@@ -28,6 +28,15 @@ button.layout-tabs__item {
   border-color: var(--color-cta);
   color: var(--color-on-cta);
 }
+/* high contrast drops the fill; a box (below) says it by the others being faint */
+@media (forced-colors: active) {
+  .layout-tabs:not([data-kind='box']) > .layout-tabs__item[data-state='on'] {
+    forced-color-adjust: none;
+    background: Highlight;
+    border-color: Highlight;
+    color: HighlightText;
+  }
+}
 /* tabs as boxes of three lines with a sign between them [B] #mxAx: a name, what it is, what it holds; the ones not in
    use are faint */
 .layout-tabs[data-kind='box'] {

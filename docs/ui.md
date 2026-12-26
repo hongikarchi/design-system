@@ -241,7 +241,7 @@ one yet has its own issue, named there.
 
 **Checks for a redrawn part**, one at a time, the browser ones last: `npm run check`; `node scripts/sync-tokens.ts --check`;
 `npm run build:lib` and `npm run check:lib`; `lint-look.ts`; `check.ts --app --topic sys:ui --size 1920x1080` and with
-`--size 1600x900 --theme dark`; `touch-targets.ts`; `touch-fields.ts`; `touch-look.ts`; `plain-page.ts`; `app-drive.ts`;
+`--size 1600x900 --theme dark`; `touch-targets.ts`; `touch-fields.ts`; `touch-look.ts`; `forced-colors.ts`; `plain-page.ts`; `app-drive.ts`;
 `program-drive.ts`; `frame-sticky.ts` when the frame or a header changed; `single-column-height.ts` when the
 single-column frame changed. A check that expected the old look of the part is edited by the smallest line; one that
 guards a rule is kept, and the part is fixed. Before the merge, the checks of the change run once (`AGENTS.md`, "Rules").
@@ -290,6 +290,18 @@ The layout system's sheets keep the same rule. `lint-look.ts` fails on a hover l
 differ; `touch-look.ts` taps the parts, and what is pressed in a deck.
 
 Focus is drawn once in `ui.css` for `:focus-visible` and `[data-state="focus"]`.
+
+Windows' high contrast (`forced-colors: active`) puts a few system colours in the place of ours and drops shadows, so a
+ground alone says nothing there. What is chosen, on or current takes the system's own pair for it, `Highlight` and
+`HighlightText`, by one rule in `ui.css` ("high contrast") that reads the marks of state (`aria-current`,
+`aria-selected`, `aria-checked`, `aria-pressed`, `data-active`, `data-state="selected"` and the few others listed there).
+
+- A part whose chosen look is one of these marks on the element itself needs nothing more.
+- One that says it otherwise (a dot, a shadow, a mark on another element) has a short block
+  `@media (forced-colors: active)` beside its own rules, in system colours or with a border that both states have.
+- Nothing moves, and nothing outside such a block changes for it: the ordinary look stays as it is.
+
+`forced-colors.ts` compares what is marked with what is not in every sample, and in the parts of a deck.
 
 ### Behaviour
 

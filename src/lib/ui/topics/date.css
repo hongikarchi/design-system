@@ -790,6 +790,15 @@
   box-shadow: none;
   color: var(--color-on-cta);
 }
+/* high contrast drops the ground and the shadow that say today, here and in the calendars above: an edge does */
+@media (forced-colors: active) {
+  .ui-inline-calendar__day[data-today],
+  .ui-month-picker__grid button[data-now],
+  .ui-week-strip__day[data-today] > span,
+  .ui-month-view__day[data-today] .ui-month-view__date {
+    border: var(--line-hair) solid;
+  }
+}
 /* narrow: the names are one dot */
 .ui-month-view__names {
   width: 0.3125rem;

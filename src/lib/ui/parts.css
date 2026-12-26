@@ -173,6 +173,86 @@ svg:where([class^='ui-'], [class*=' ui-'], [class^='ui-'] *, [class*=' ui-'] *) 
   outline-offset: 0;
 }
 
+/* ---------- high contrast ----------
+   Windows' high contrast (forced-colors: active) puts the reader's own few colours in place of ours and drops shadows,
+   so a chosen or current thing told by its ground alone looks like its neighbours. All of them, whatever part they
+   stand in, take the system's pair for a chosen thing, Highlight and HighlightText. Inside, the colour roles are that
+   pair too: the inks and the marks are the text, the grounds are the ground, so a tag, a tick or a button in a chosen
+   row stays readable. The mark of the state is what is asked for here, so a new part needs no rule of its own; what
+   shows its state with a drawn mark (a switch, a dot, today) has a rule beside the part. A breadcrumb's last step and
+   a star say it by their place and their fill. No class of a part is named here, or parts.css would not limit the
+   rule (scripts/sync-tokens.ts). scripts/check/forced-colors.ts looks. */
+@media (forced-colors: active) {
+  :where(
+    [aria-current]:not(
+      [aria-current='false'],
+      [aria-current='date'],
+      [aria-current='step'],
+      [class*='breadcrumb'] *
+    ),
+    [aria-current='step'] [class*='__mark'],
+    [aria-selected='true'],
+    [aria-checked='true']:not([class*='star-rating'] *),
+    [aria-pressed='true'],
+    [data-active='true'],
+    [data-state='selected']:not(:has([data-state='selected'])),
+    [data-step-state='current'] > *,
+    button[data-in],
+    :is(li, i)[data-on],
+    [class~='ui-comment-item']:target
+  ):where([class^='ui-'], [class*=' ui-'], [class^='ui-'] *, [class*=' ui-'] *) {
+    forced-color-adjust: none;
+    background: Highlight !important;
+    color: HighlightText !important;
+    /* the ring stands inside: around the ground it would be HighlightText on a colour that is not known */
+    outline-color: HighlightText !important;
+    outline-offset: -0.25rem !important;
+    --color-ground: Highlight;
+    --color-surface: Highlight;
+    --color-ground-2: Highlight;
+    --color-recessed: Highlight;
+    --color-hover: Highlight;
+    --color-press: Highlight;
+    --color-selected: Highlight;
+    --color-on-cta: Highlight;
+    --color-accent-muted: Highlight;
+    --color-accent-subtle: Highlight;
+    --color-ok-subtle: Highlight;
+    --color-warn-subtle: Highlight;
+    --color-danger-subtle: Highlight;
+    --color-info-subtle: Highlight;
+    --color-ink: HighlightText;
+    --color-ink-2: HighlightText;
+    --color-ink-3: HighlightText;
+    --color-ink-4: HighlightText;
+    --color-line: HighlightText;
+    --color-line-2: HighlightText;
+    --color-line-control: HighlightText;
+    --color-cta: HighlightText;
+    --color-cta-hover: HighlightText;
+    --color-accent: HighlightText;
+    --color-accent-strong: HighlightText;
+    --color-focus: HighlightText;
+    --color-ok: HighlightText;
+    --color-warn: HighlightText;
+    --color-danger: HighlightText;
+    --color-info: HighlightText;
+    --color-na: HighlightText;
+  }
+  /* the dots that say which of a few is shown: the others are rings */
+  [class*='__dots']
+    > i:not([data-on]):where([class^='ui-'], [class*=' ui-'], [class^='ui-'] *, [class*=' ui-'] *),
+  [class*='page-dots']
+    > [role='tab']:not([aria-selected='true']):where(
+      [class^='ui-'],
+      [class*=' ui-'],
+      [class^='ui-'] *,
+      [class*=' ui-'] *
+    ) {
+    border: var(--line-hair) solid;
+  }
+}
+
 /* ---------- floating surface: anything that lifts off the page under its trigger ---------- */
 
 .ui-float {

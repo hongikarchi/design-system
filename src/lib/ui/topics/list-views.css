@@ -696,6 +696,15 @@
 .ui-timeline li[data-latest] .ui-timeline__dot > .ui-icon {
   color: var(--color-ground);
 }
+/* high contrast drops the ground that fills the latest dot; a chosen row has the system's pair already (ui.css) */
+@media (forced-colors: active) {
+  .ui-timeline li[data-latest] .ui-timeline__dot:not([aria-current] *) {
+    background: CanvasText;
+  }
+  .ui-timeline li[data-latest] .ui-timeline__dot:not([aria-current] *) > .ui-icon {
+    color: Canvas;
+  }
+}
 .ui-timeline__text {
   grid-area: 1 / 3;
   padding-top: calc((var(--_first) - var(--_line)) / 2);

@@ -248,6 +248,17 @@ button.layout-card:hover:where(:active),
     border-color: var(--color-ink);
   }
 }
+/* high contrast gives every edge one colour: the card that is on takes the system's chosen pair */
+@media (forced-colors: active) {
+  .layout-card[data-state='on'] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+  .layout-card[data-state='on'] * {
+    color: inherit;
+  }
+}
 .layout-card__no {
   font-size: 12px;
   line-height: 1.5;
