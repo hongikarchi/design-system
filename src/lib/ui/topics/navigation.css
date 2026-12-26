@@ -1216,11 +1216,15 @@ dialog.ui-drawer[data-keyboard] {
   padding: 0.625rem var(--space-4);
   border-top: var(--line-hair) solid var(--color-line);
 }
-/* a place at the foot (settings) stands on the rows' own line */
-.ui-side-nav__foot:has(> .ui-side-nav__group) {
+/* a place at the foot (settings) stands on the rows' own line: with that line, and on the grey ground of a frame. A foot
+   of today's menus keeps what it has */
+:is(.ui-side-nav[data-has-search='true'], .ui-app-frame[data-ground='recessed'] .ui-side-nav)
+  > .ui-side-nav__foot:has(> .ui-side-nav__group) {
   padding: var(--space-2) var(--space-3) var(--space-3);
 }
-.ui-side-nav__foot > .ui-side-nav__group {
+:is(.ui-side-nav[data-has-search='true'], .ui-app-frame[data-ground='recessed'] .ui-side-nav)
+  > .ui-side-nav__foot
+  > .ui-side-nav__group {
   flex: 1 1 auto;
 }
 
