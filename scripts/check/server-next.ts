@@ -11,9 +11,9 @@ import { BUILD, BUILT, ENV, FOLDER, MISSING } from '../program/rust-server.ts';
 import { ROOT } from './edge.ts';
 
 function run(exe: string, args: string[], cwd: string, more: SpawnSyncOptions = {}): void {
-  const { status } = spawnSync(exe, args, { cwd, env: ENV, stdio: 'inherit', ...more });
+  const { status, signal } = spawnSync(exe, args, { cwd, env: ENV, stdio: 'inherit', ...more });
   if (status === 0) return;
-  console.log(`FAIL ${path.basename(exe)} ${args.join(' ')}`);
+  console.log(`FAIL ${path.basename(exe)} ${args.join(' ')}: ended with ${status ?? signal}`);
   process.exit(1);
 }
 const answers = (...args: string[]): void =>
