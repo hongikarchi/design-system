@@ -18,6 +18,12 @@
   background: var(--color-ink);
   opacity: 0;
 }
+/* high contrast draws no grounds but the system's own */
+@media (forced-colors: active) {
+  .ui-typewriter__caret {
+    background: CanvasText;
+  }
+}
 [data-run] .ui-typewriter__caret {
   opacity: 1;
 }

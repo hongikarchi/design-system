@@ -427,6 +427,7 @@ export const onboarding: Topic = {
       labels: { closed: '점만', open: '설명 열림' },
       parts: { 점: 'beacon', 설명: 'callout' },
       tokens: [
+        'color/ink',
         'color/ink-3',
         'color/accent',
         'color/accent-muted',

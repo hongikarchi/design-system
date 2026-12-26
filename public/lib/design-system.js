@@ -4148,6 +4148,7 @@
 					"space/3",
 					"radius/s",
 					"radius/pill",
+					"line/hair",
 					"motion/fast"
 				],
 				wide: true,
@@ -7347,13 +7348,15 @@
 				tokens: [
 					"color/surface",
 					"color/hover",
+					"color/ink",
 					"color/ink-2",
 					"color/ink-3",
 					"color/cta",
 					"color/on-cta",
 					"color/danger",
 					"type/small",
-					"radius/pill"
+					"radius/pill",
+					"line/hair"
 				],
 				render: (p) => `<span ${attrs$25("badge", p)}>${p.type === "count" ? "3" : ""}</span>`,
 				stage: () => row$4(`<span class="ui-badge-anchor" data-ui="badge-read"><button type="button" class="ui-button" data-icon="only" aria-label="알림 3개">${icon$27("bell")}</button><span class="ui-badge" data-type="count">3</span></span><span style="display:inline-flex;align-items:center;gap:0.375rem">받은 요청<span class="ui-badge" data-type="count" data-tone="neutral">12</span></span><span class="ui-badge-anchor"><span class="ui-avatar">박</span><span class="ui-badge" data-type="dot" data-tone="danger"></span></span>`)
@@ -7571,6 +7574,7 @@
 				},
 				tokens: [
 					"color/press",
+					"color/ink",
 					"color/ink-3",
 					"type/title",
 					"type/body",
@@ -7943,7 +7947,8 @@
 					"color/skeleton",
 					"color/skeleton-sweep",
 					"radius/s",
-					"radius/pill"
+					"radius/pill",
+					"line/hair"
 				],
 				wide: true,
 				render: (p) => `<span ${attrs$24("skeleton", p)} role="status" aria-label="불러오는 중"></span>`,
@@ -7997,6 +8002,7 @@
 					"type/label",
 					"space/2",
 					"radius/pill",
+					"line/hair",
 					"motion/slow",
 					"motion/ease"
 				],
@@ -8756,6 +8762,7 @@
 					none: "멈춤"
 				},
 				tokens: [
+					"color/ink",
 					"color/ink-3",
 					"space/1",
 					"radius/pill",
@@ -9034,6 +9041,7 @@
 				labels: { at: "내린 곳" },
 				parts: { 막대: "bar" },
 				tokens: [
+					"color/ink",
 					"color/line",
 					"color/cta",
 					"motion/fast"
@@ -10510,6 +10518,7 @@
 				},
 				slots: { children: "title" },
 				tokens: [
+					"color/ink",
 					"color/ink-3",
 					"color/cta",
 					"color/ok",
@@ -10517,6 +10526,7 @@
 					"type/small",
 					"space/2",
 					"radius/pill",
+					"line/hair",
 					"motion/slow",
 					"motion/ease"
 				],
@@ -13913,6 +13923,7 @@
 					"space/1",
 					"space/2",
 					"radius/pill",
+					"line/hair",
 					"motion/fast",
 					"motion/slow",
 					"motion/ease"
@@ -14503,6 +14514,7 @@
 					"space/4",
 					"radius/s",
 					"radius/pill",
+					"line/hair",
 					"motion/fast"
 				],
 				wide: true,
@@ -20143,6 +20155,7 @@
 					설명: "callout"
 				},
 				tokens: [
+					"color/ink",
 					"color/ink-3",
 					"color/accent",
 					"color/accent-muted",

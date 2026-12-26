@@ -523,6 +523,12 @@
   background: var(--color-ink);
   transform: translateX(var(--_x));
 }
+/* high contrast draws no grounds: the bar is a border there */
+@media (forced-colors: active) {
+  .ui-active-indicator__bar {
+    border-top: var(--line-strong) solid var(--color-ink);
+  }
+}
 .ui-active-indicator[data-ready] .ui-active-indicator__bar {
   transition:
     transform var(--motion-slow) var(--motion-ease),

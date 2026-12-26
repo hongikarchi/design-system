@@ -270,6 +270,7 @@ export const feedback: Topic = {
       tokens: [
         'color/surface',
         'color/hover',
+        'color/ink',
         'color/ink-2',
         'color/ink-3',
         'color/cta',
@@ -277,6 +278,7 @@ export const feedback: Topic = {
         'color/danger',
         'type/small',
         'radius/pill',
+        'line/hair',
       ],
       render: (p) => `<span ${attrs('badge', p)}>${p.type === 'count' ? '3' : ''}</span>`,
       stage: () =>
@@ -442,6 +444,7 @@ export const feedback: Topic = {
       slots: { children: 'body', props: ['title', 'footer'] },
       tokens: [
         'color/press',
+        'color/ink',
         'color/ink-3',
         'type/title',
         'type/body',

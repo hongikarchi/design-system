@@ -820,6 +820,12 @@
   border-radius: var(--radius-pill);
   background: var(--color-accent);
 } /* look: ok, the current step dot */
+/* high contrast draws no grounds: the dot is a border all over */
+@media (forced-colors: active) {
+  .ui-agent-steps__mark > i {
+    border: 0.25rem solid var(--color-ink);
+  }
+}
 .ui-agent-steps__end {
   font-size: var(--type-small);
   color: var(--color-ink-3);

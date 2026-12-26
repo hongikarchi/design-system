@@ -36,6 +36,13 @@
   fill: var(--color-ok-subtle);
   stroke: var(--color-ok);
 }
+/* high contrast leaves a ring in our green, which is not seen on every ground: it has the colour of the check there */
+@media (forced-colors: active) {
+  .ui-success-check circle {
+    fill: none;
+    stroke: currentColor;
+  }
+}
 .ui-success-check > span {
   color: var(--color-ink);
 }

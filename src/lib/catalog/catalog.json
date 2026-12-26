@@ -3040,6 +3040,7 @@
             "space/3",
             "radius/s",
             "radius/pill",
+            "line/hair",
             "motion/fast"
           ]
         },
@@ -5205,13 +5206,15 @@
           "tokens": [
             "color/surface",
             "color/hover",
+            "color/ink",
             "color/ink-2",
             "color/ink-3",
             "color/cta",
             "color/on-cta",
             "color/danger",
             "type/small",
-            "radius/pill"
+            "radius/pill",
+            "line/hair"
           ]
         },
         {
@@ -5535,6 +5538,7 @@
           },
           "tokens": [
             "color/press",
+            "color/ink",
             "color/ink-3",
             "type/title",
             "type/body",
@@ -5764,7 +5768,8 @@
             "color/skeleton",
             "color/skeleton-sweep",
             "radius/s",
-            "radius/pill"
+            "radius/pill",
+            "line/hair"
           ]
         },
         {
@@ -5836,6 +5841,7 @@
             "type/label",
             "space/2",
             "radius/pill",
+            "line/hair",
             "motion/slow",
             "motion/ease"
           ]
@@ -6409,6 +6415,7 @@
           },
           "parts": {},
           "tokens": [
+            "color/ink",
             "color/ink-3",
             "space/1",
             "radius/pill",
@@ -6740,6 +6747,7 @@
             "막대": "bar"
           },
           "tokens": [
+            "color/ink",
             "color/line",
             "color/cta",
             "motion/fast"
@@ -8141,6 +8149,7 @@
             "children": "title"
           },
           "tokens": [
+            "color/ink",
             "color/ink-3",
             "color/cta",
             "color/ok",
@@ -8148,6 +8157,7 @@
             "type/small",
             "space/2",
             "radius/pill",
+            "line/hair",
             "motion/slow",
             "motion/ease"
           ]
@@ -11101,6 +11111,7 @@
             "space/1",
             "space/2",
             "radius/pill",
+            "line/hair",
             "motion/fast",
             "motion/slow",
             "motion/ease"
@@ -11394,6 +11405,7 @@
             "space/4",
             "radius/s",
             "radius/pill",
+            "line/hair",
             "motion/fast"
           ]
         },
@@ -15678,6 +15690,7 @@
             "설명": "callout"
           },
           "tokens": [
+            "color/ink",
             "color/ink-3",
             "color/accent",
             "color/accent-muted",

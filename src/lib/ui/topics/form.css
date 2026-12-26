@@ -752,6 +752,25 @@
   --_band: transparent;
   cursor: not-allowed;
 }
+/* high contrast drops the two colours of the track and the band of the focus: the slider keeps its own drawing, in the
+   system's colours, and the track has an edge */
+@media (forced-colors: active) {
+  .ui-slider input {
+    --color-cta: CanvasText;
+    --color-surface: Canvas;
+    forced-color-adjust: none;
+  }
+  .ui-slider input:focus-visible,
+  .ui-slider[data-state='focus'] input {
+    --_band: Highlight;
+  }
+  .ui-slider input::-webkit-slider-runnable-track {
+    box-shadow: inset 0 0 0 var(--line-hair) CanvasText;
+  }
+  .ui-slider input::-moz-range-track {
+    box-shadow: inset 0 0 0 var(--line-hair) CanvasText;
+  }
+}
 .ui-slider output {
   flex: none;
   min-width: 2.25rem;

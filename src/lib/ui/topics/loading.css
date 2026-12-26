@@ -49,6 +49,12 @@
   background: var(--color-skeleton);
   border-radius: var(--radius-s);
 }
+/* high contrast draws no grounds: the place of what is coming has a quiet edge */
+@media (forced-colors: active) {
+  .ui-skeleton {
+    border: var(--line-hair) solid GrayText;
+  }
+}
 .ui-skeleton[data-shape='block'] {
   height: 3rem;
 }
@@ -155,10 +161,10 @@
     outline-offset: calc(-1 * var(--line-hair));
   }
   .ui-progress-bar progress:indeterminate {
+    --color-cta: CanvasText;
     forced-color-adjust: none;
     outline-color: CanvasText;
     background-color: Canvas;
-    background-image: linear-gradient(CanvasText, CanvasText);
   }
   .ui-progress-bar progress:not(:indeterminate)::-webkit-progress-value {
     border-top: 0.5rem solid var(--color-ink);

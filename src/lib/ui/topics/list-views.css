@@ -695,9 +695,7 @@
 @media (forced-colors: active) {
   .ui-timeline li[data-latest] .ui-timeline__dot:not([aria-current] *) {
     background: CanvasText;
-  }
-  .ui-timeline li[data-latest] .ui-timeline__dot:not([aria-current] *) > .ui-icon {
-    color: Canvas;
+    color: Canvas; /* its icon's (ui.css) */
   }
 }
 .ui-timeline__text {
