@@ -449,9 +449,10 @@
 		const view = window.visualViewport;
 		const frame = box.matches(FRAME$1);
 		if (!view || frame && box.parentElement?.closest(`${FRAME$1}, ${LAYER}`)) return () => {};
-		let was = 0, over = 0;
+		let was = 0, over = 0, watched;
 		const rest = () => {
 			over = 0;
+			watched = void 0;
 			grew?.disconnect();
 			box.removeAttribute("data-keyboard");
 			for (const name of [
@@ -484,7 +485,7 @@
 				over = Math.max(view.offsetTop - own, 0);
 				const [head, foot] = frame ? [] : [partOf(box, HEAD), partOf(box, FOOT)];
 				const ways = foot?.querySelectorAll("button, a.ui-button").length ?? 0;
-				const only = !!head?.querySelector("button") && ways < 2;
+				const only = !!head?.querySelector("button") && ways < 2 && view.height - head.offsetHeight >= 52 + 2 * ROOM;
 				box.setAttribute("data-keyboard", only ? "head" : "");
 				box.style.setProperty("--_over", `${over}px`);
 				box.style.setProperty("--_seen", `${view.height - Math.max(own - view.offsetTop, 0)}px`);
@@ -492,7 +493,11 @@
 					box.style.setProperty("--_head", `${only ? head.offsetHeight : 0}px`);
 					box.style.setProperty("--_answers", `${foot?.offsetHeight ?? 0}px`);
 				}
-				if (rose && foot) grew?.observe(foot);
+				if (foot !== watched) {
+					grew?.disconnect();
+					if (foot) grew?.observe(foot);
+					watched = foot;
+				}
 			}
 			if (box.style.cssText === stood) return;
 			for (const t of transitions$1(box)) if (!running.includes(t)) t.finish();
@@ -500,13 +505,14 @@
 			document.dispatchEvent(new Event(MOVED));
 		};
 		const moved = () => box.isConnected ? place() : end();
-		/** The answers lie over what scrolls: the field comes out from under them. `by`: only if that is what they have grown by,
-		since a field further down was out of sight before. */
+		/** The answers lie over what scrolls, and so may the head: the field comes out from under them. `by`: only if that is
+		what the answers have grown by, since a field further down was out of sight before. */
 		const clear = (by = 1e400) => {
 			const field = frame || was < LEAST$1 ? null : typed();
 			if (!field || field.closest("[popover], .ui-float")?.contains(box) === false) return;
-			const under = field.getBoundingClientRect().bottom - seenIn(box, field).bottom;
-			if (under <= 1 || under > by + 1) return;
+			const [it, room] = [field.getBoundingClientRect(), seenIn(box, field)];
+			const under = it.bottom - room.bottom;
+			if (!(by === 1e400 && room.top - it.top > 1) && (under <= 1 || under > by + 1)) return;
 			show$1(field.closest(WRITING) ?? field, box, true);
 			document.dispatchEvent(new Event(MOVED));
 		};

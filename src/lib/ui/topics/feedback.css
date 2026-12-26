@@ -631,7 +631,7 @@ dialog.ui-alert-dialog[open]:where(:not(.is-closing)) {
 /* on a phone held on its side that is less than the title, a field and the answers need: the title gives way. The layer
    scrolls as a whole, and the answers stay at its foot as long as they (--_answers, from above-keyboard.ts) leave a
    field's height over them; a field that gets the focus stops there. Where the foot has no button to leave by, the head
-   with the close button (--_head) stays instead of giving way */
+   with the close button (--_head) stays instead of giving way, unless no field fits under it */
 :is(.ui-modal, .ui-bottom-sheet)[data-keyboard] {
   --_stays: calc((100% - var(--_head) - var(--_answers) - 3.25rem) * 1000);
   scroll-padding-top: var(--_head);

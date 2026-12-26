@@ -23,7 +23,8 @@
 //     With a form around the body and the foot only the body scrolls (#433), in a large modal too (#445). On a phone on
 //     its side the title gives way, so the field and the foot are seen together there too, also when a message makes the
 //     foot higher and with a closed dialog written before it; with no button in the foot to leave by, or no foot, it is the
-//     close button that stays with the field; a page's own colour on the foot is kept (#545)
+//     close button that stays with the field, unless the title is so long that no field fits under it; a page's own
+//     colour on the foot is kept (#545)
 //   modal: in a low window on a computer the answers stay in sight at every size, and no field that gets the focus is
 //     behind them, by Tab too; in a very low one they leave half of it to the rest. What hangs from the last field of a
 //     short one is cut by nothing but the modal's own edge. Content put into it without a body is laid out as on any
@@ -397,12 +398,13 @@ const saveOnly = buttons.slice(buttons.indexOf('</button>') + 9);
 const closedIn = '<dialog class="ui-layer ui-modal" aria-label="새 층"><footer class="ui-modal__foot">' + buttons.replace(' data-save', '') + '</footer></dialog>';
 const bodyOf = (name) => '<div class="' + name + '__body">' + inputs + '</div>';
 const oneAnswer = (name) => crossed(name) + bodyOf(name) + '<footer class="' + name + '__foot">' + saveOnly + '</footer>';
+const scrolling = (html) => '<form style="overflow: auto; max-height: inherit">' + html + '</form>';
 const inPages = {
   'modal, a closed dialog in it': ['ui-modal', modalHead + closedIn + inModal('')],
   'modal l, a closed dialog in it': ['ui-modal', modalHead + closedIn + inModal(''), large],
   'sheet, a closed dialog in it': ['ui-bottom-sheet', top + closedIn + inSheet('')],
   'drawer, a closed dialog in it': ['ui-drawer', head + closedIn + inDrawer('')],
-  'modal, a form that scrolls': ['ui-modal', '<form style="overflow: auto; max-height: inherit">' + modalHead + inModal('') + '</form>'],
+  'modal, a form that scrolls': ['ui-modal', scrolling(modalHead + inModal(''))],
 };
 const unled = {
   'modal without a foot': ['ui-modal', crossed('ui-modal') + bodyOf('ui-modal')],
@@ -412,6 +414,16 @@ const unled = {
   'modal, one answer, form around all': ['ui-modal', form(oneAnswer('ui-modal'))],
   'modal l, one answer': ['ui-modal', oneAnswer('ui-modal'), large],
   'drawer, one answer': ['ui-drawer', oneAnswer('ui-drawer')],
+  'modal l, one answer, a form that scrolls': ['ui-modal', scrolling(oneAnswer('ui-modal')), large],
+  'drawer, one answer, a form that scrolls': ['ui-drawer', scrolling(oneAnswer('ui-drawer'))],
+};
+// a title of 200 letters
+const long = (html) => html.replace('새 도면', '새 도면을 만들고 '.repeat(20));
+const titled = {
+  'modal s without a foot, a long title': ['ui-modal', long(crossed('ui-modal') + bodyOf('ui-modal')), 'data-size="s"'],
+  'modal, one answer, a long title': ['ui-modal', long(oneAnswer('ui-modal'))],
+  'modal l, one answer, a long title': ['ui-modal', long(oneAnswer('ui-modal')), large],
+  'drawer, one answer, a long title': ['ui-drawer', long(oneAnswer('ui-drawer'))],
 };
 const save = <Button variant="primary" data-save="">저장</Button>;
 const unledScenes = {
@@ -438,8 +450,9 @@ view.held = 0;
 window.layers = [...Object.keys(scenes), ...Object.keys(pages)];
 window.onSide = [...layers.filter((id) => !/one column|itself/.test(id)), ...Object.keys(inPages)];
 window.unled = [...Object.keys(unledScenes), ...Object.keys(unled)];
+window.titled = [...Object.keys(titled)];
 Object.assign(others, unledScenes);
-Object.assign(pages, inPages, unled);
+Object.assign(pages, inPages, unled, titled);
 window.show = (name) => {
   window.gone?.();
   window.saved = false;
@@ -1370,24 +1383,26 @@ for (const id of await side.evaluate<string[]>('onSide')) {
   }
   await side.evaluate('gone()');
 }
-/* with no button in the foot to leave by, or no foot, the close button stays with the field */
-for (const id of await side.evaluate<string[]>('unled')) {
+/* with no button in the foot to leave by, or no foot, the close button stays with the field, also on the way back up; and
+   gives way to it under a title so long that no field has room there */
+for (const id of await side.evaluate<string[]>('[...unled, ...titled]')) {
   await side.evaluate(`show(${JSON.stringify(id)})`);
   await settled(side);
   const hidden = await side.evaluate<string[]>(`(async () => {
     const layer = document.querySelector('.ui-layer'), close = layer.querySelector('[aria-label="닫기"]'), all = [...layer.querySelectorAll('input')];
-    const out = [];
+    const out = [], stays = !${id.includes('long title')};
     for (const height of [181, 152])
       for (const i of [0, all.length >> 1, all.length - 1]) {
         document.activeElement.blur();
         see();
         all[i].focus();
         see({ height });
-        for (const [field, how] of [[all[i], ''], [all.at(i - 1), ', from the one after it']]) {
+        const up = all.slice(Math.max(i - 6, 0), i).reverse();
+        for (const [field, how] of [[all[i], ''], ...(i ? up : [all.at(-1)]).map((field) => [field, ', from the one after it'])]) {
           field.focus();
           await frames(3);
           if (!whole(field)) out.push('the field ' + all.indexOf(field) + ' at ' + height + how);
-          if (!whole(close)) out.push('the close button at ' + height + how);
+          if (stays && !whole(close)) out.push('the close button at ' + height + how);
         }
       }
     see();
@@ -1395,8 +1410,28 @@ for (const id of await side.evaluate<string[]>('unled')) {
   })()`);
   await ok(
     !hidden.length,
-    `${id}: on a phone on its side the field and the close button are seen together (#545) ${hidden.join(', ')}`,
+    `${id}: on a phone on its side the field ${id.includes('long title') ? 'is seen' : 'and the close button are seen together'} (#545) ${hidden.join(', ')}`,
   );
+  await side.evaluate('gone()');
+}
+/* a foot that is written anew while the keyboard is up, and then says why a save is refused */
+for (const id of ['sheet', 'modal', 'drawer']) {
+  await side.evaluate(`show(${JSON.stringify(id)})`);
+  await settled(side);
+  const under = await side.evaluate<boolean>(`(async () => {
+    const all = [...document.querySelectorAll('.ui-layer input')], foot = document.querySelector('.ui-layer [data-save]').parentElement, anew = foot.cloneNode(true);
+    all.at(-1).focus();
+    see({ height: 181 });
+    foot.replaceWith(anew);
+    all.at(-2).focus();
+    await frames(3);
+    anew.prepend(Object.assign(document.createElement('p'), { role: 'alert', textContent: '저장하지 못했습니다', style: 'flex: 1 0 100%' }));
+    await frames(3);
+    const seen = whole(all.at(-2));
+    see();
+    return seen;
+  })()`);
+  await ok(under, `${id}: a foot written anew over the keyboard grows, and hides no field (#545)`);
   await side.evaluate('gone()');
 }
 /* the foot on the layer's own ground, whatever stands between, and a page's own colour on it */

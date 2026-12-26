@@ -6,7 +6,8 @@
    window, behind the keyboard too. So the layer gets `data-keyboard` and private lengths, where what is seen begins
    (--_over), how high it is (--_seen) and how high the layer's answers are (--_answers), and its stylesheet stands it
    there by its edges and its height: `transform` is the opening's, and a page's own where it lets the sheet be dragged.
-   `data-keyboard="head"`: its head stays in sight too, --_head high, where only the close button in it leads out.
+   `data-keyboard="head"`: its head stays in sight too, --_head high, where only the close button in it leads out,
+   unless no field fits under it.
    No DOM at import. */
 
 /** Less than this, in px, is no keyboard: the bar that stays with a hardware one, a scrollbar, rounding. */
@@ -46,9 +47,11 @@ export function aboveKeyboard(box: HTMLElement): () => void {
   // a frame in a frame or in a layer goes along with what it stands in
   if (!view || (frame && box.parentElement?.closest(`${FRAME}, ${LAYER}`))) return () => {};
   let was = 0,
-    over = 0;
+    over = 0,
+    watched: Element | undefined;
   const rest = () => {
     over = 0;
+    watched = undefined;
     grew?.disconnect();
     box.removeAttribute('data-keyboard');
     for (const name of ['--_over', '--_seen', '--_head', '--_answers'])
@@ -80,9 +83,12 @@ export function aboveKeyboard(box: HTMLElement): () => void {
       const own = frame ? box.getBoundingClientRect().top - over : 0;
       over = Math.max(view.offsetTop - own, 0);
       const [head, foot] = frame ? [] : [partOf(box, HEAD), partOf(box, FOOT)];
-      // a foot with two buttons has one to leave by
+      // a foot with two buttons has one to leave by; and a head stays only where a field (3.25rem) has room under it
       const ways = foot?.querySelectorAll('button, a.ui-button').length ?? 0;
-      const only = !!head?.querySelector('button') && ways < 2;
+      const only =
+        !!head?.querySelector('button') &&
+        ways < 2 &&
+        view.height - head.offsetHeight >= 52 + 2 * ROOM;
       box.setAttribute('data-keyboard', only ? 'head' : '');
       box.style.setProperty('--_over', `${over}px`);
       box.style.setProperty('--_seen', `${view.height - Math.max(own - view.offsetTop, 0)}px`);
@@ -90,7 +96,12 @@ export function aboveKeyboard(box: HTMLElement): () => void {
         box.style.setProperty('--_head', `${only ? head!.offsetHeight : 0}px`);
         box.style.setProperty('--_answers', `${foot?.offsetHeight ?? 0}px`);
       }
-      if (rose && foot) grew?.observe(foot);
+      // one that is written anew while the keyboard is up too
+      if (foot !== watched) {
+        grew?.disconnect();
+        if (foot) grew?.observe(foot);
+        watched = foot;
+      }
     }
     if (box.style.cssText === stood) return;
     // it stands there at once, for what is measured next: under reduced motion ui.css gives every element a transition of
@@ -100,14 +111,16 @@ export function aboveKeyboard(box: HTMLElement): () => void {
     document.dispatchEvent(new Event(MOVED));
   };
   const moved = () => (box.isConnected ? place() : end());
-  /** The answers lie over what scrolls: the field comes out from under them. `by`: only if that is what they have grown by,
-      since a field further down was out of sight before. */
+  /** The answers lie over what scrolls, and so may the head: the field comes out from under them. `by`: only if that is
+      what the answers have grown by, since a field further down was out of sight before. */
   const clear = (by = Infinity) => {
     const field = frame || was < LEAST ? null : typed();
     // what hangs from a control lies over the answers, and closes when that is scrolled
     if (!field || field.closest('[popover], .ui-float')?.contains(box) === false) return;
-    const under = field.getBoundingClientRect().bottom - seenIn(box, field).bottom;
-    if (under <= 1 || under > by + 1) return;
+    const [it, room] = [field.getBoundingClientRect(), seenIn(box, field)];
+    const under = it.bottom - room.bottom,
+      behind = by === Infinity && room.top - it.top > 1;
+    if (!behind && (under <= 1 || under > by + 1)) return;
     show(field.closest(WRITING) ?? field, box, true);
     document.dispatchEvent(new Event(MOVED));
   };
