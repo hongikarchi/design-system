@@ -222,7 +222,7 @@ For whoever takes the port over: where it stands, how to work on it, and what is
 
 | Part | State |
 |---|---|
-| 1a, 1b, 2 | done on both systems. The comparison: 110 of 114 the same, and the other four are `src/flow.js` ("Open"). The server's tests with this one beside: 206 passed, 8 skipped. Its own tests: 52, and 4 of part 3's diff |
+| 1a, 1b, 2 | done on both systems. The comparison: 110 of 114 the same, and the other four are `src/flow.js` ("Open"). The server's tests with this one beside, and its own, all pass |
 | 3 | begun, on the branch `design-system_rust-server`: `server-next/src/write/diff.rs`. Its lines were the same as Node's for 6,005 made changes |
 | 4, 5 | not begun |
 
