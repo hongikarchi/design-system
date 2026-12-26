@@ -20,7 +20,11 @@
 //   bottom-sheet, drawer, modal and alert-dialog, as components and as plain HTML: while a phone's keyboard is up they stand in what
 //     is still seen, with their foot and the field typed in; two fingers, a hardware keyboard and a page's own code for
 //     it do not move them, closed they listen to nothing (#432). The keyboard is played: a computer's browser has none.
-//     With a form around the body and the foot only the body scrolls (#433), in a large modal too (#445)
+//     With a form around the body and the foot only the body scrolls (#433), in a large modal too (#445). On a phone on
+//     its side the title gives way, so the field and the foot are seen together there too, also when a message makes the
+//     foot higher and with a closed dialog written before it; with no button in the foot to leave by, or no foot, it is the
+//     close button that stays with the field, unless the title is so long that no field fits under it; a page's own
+//     colour on the foot is kept (#545)
 //   modal: in a low window on a computer the answers stay in sight at every size, and no field that gets the focus is
 //     behind them, by Tab too; in a very low one they leave half of it to the rest. What hangs from the last field of a
 //     short one is cut by nothing but the modal's own edge. Content put into it without a body is laid out as on any
@@ -387,6 +391,46 @@ const framePages = {
   'frame in a frame, a comment box at the end': framePage(framePage(writtenPage(lines), ' inner').replace('<b>탭</b>', '')),
   'frame, a sheet in it': framePage(lines + '<dialog class="ui-layer ui-bottom-sheet">' + top + inSheet('') + '</dialog>'),
 };
+/* what else a layer is written with: a closed dialog before its own foot, a form of the page's own that scrolls round body
+   and foot, a foot with no button to leave by or no foot at all */
+const crossed = (name) => '<header class="' + name + '__head"><h2>새 도면</h2><button type="button" class="ui-button" data-variant="ghost" data-size="s" data-icon="only" aria-label="닫기">×</button></header>';
+const saveOnly = buttons.slice(buttons.indexOf('</button>') + 9);
+const closedIn = '<dialog class="ui-layer ui-modal" aria-label="새 층"><footer class="ui-modal__foot">' + buttons.replace(' data-save', '') + '</footer></dialog>';
+const bodyOf = (name) => '<div class="' + name + '__body">' + inputs + '</div>';
+const oneAnswer = (name) => crossed(name) + bodyOf(name) + '<footer class="' + name + '__foot">' + saveOnly + '</footer>';
+const scrolling = (html) => '<form style="overflow: auto; max-height: inherit">' + html + '</form>';
+const inPages = {
+  'modal, a closed dialog in it': ['ui-modal', modalHead + closedIn + inModal('')],
+  'modal l, a closed dialog in it': ['ui-modal', modalHead + closedIn + inModal(''), large],
+  'sheet, a closed dialog in it': ['ui-bottom-sheet', top + closedIn + inSheet('')],
+  'drawer, a closed dialog in it': ['ui-drawer', head + closedIn + inDrawer('')],
+  'modal, a form that scrolls': ['ui-modal', scrolling(modalHead + inModal(''))],
+};
+const unled = {
+  'modal without a foot': ['ui-modal', crossed('ui-modal') + bodyOf('ui-modal')],
+  'modal l without a foot': ['ui-modal', crossed('ui-modal') + bodyOf('ui-modal'), large],
+  'drawer without a foot': ['ui-drawer', crossed('ui-drawer') + bodyOf('ui-drawer')],
+  'modal, one answer': ['ui-modal', oneAnswer('ui-modal')],
+  'modal, one answer, form around all': ['ui-modal', form(oneAnswer('ui-modal'))],
+  'modal l, one answer': ['ui-modal', oneAnswer('ui-modal'), large],
+  'drawer, one answer': ['ui-drawer', oneAnswer('ui-drawer')],
+  'modal, one answer, a form that scrolls': ['ui-modal', scrolling(oneAnswer('ui-modal'))],
+  'modal l, one answer, a form that scrolls': ['ui-modal', scrolling(oneAnswer('ui-modal')), large],
+  'drawer, one answer, a form that scrolls': ['ui-drawer', scrolling(oneAnswer('ui-drawer'))],
+};
+// a title of 200 letters
+const long = (html) => html.replace('새 도면', '새 도면을 만들고 '.repeat(20));
+const titled = {
+  'modal s without a foot, a long title': ['ui-modal', long(crossed('ui-modal') + bodyOf('ui-modal')), 'data-size="s"'],
+  'modal, one answer, a long title': ['ui-modal', long(oneAnswer('ui-modal'))],
+  'modal l, one answer, a long title': ['ui-modal', long(oneAnswer('ui-modal')), large],
+  'drawer, one answer, a long title': ['ui-drawer', long(oneAnswer('ui-drawer'))],
+};
+const save = <Button variant="primary" data-save="">저장</Button>;
+const unledScenes = {
+  'React modal without a foot': (p) => <Modal header="새 도면" {...p}>{fields}</Modal>,
+  'React modal, one answer': (p) => <Modal header="새 도면" footer={save} {...p}>{fields}</Modal>,
+};
 window.framed = [...Object.keys(others).filter((name) => name.includes('frame')), ...Object.keys(framePages)];
 framePages['a frame that grows with its page'] = framePage(inputs, ' grows');
 framePages['a frame in a drawer'] = '<dialog class="ui-layer ui-drawer" data-side="right">' + framePage(inputs, ' inner') + '</dialog>';
@@ -405,6 +449,11 @@ for (const kind of ['resize', 'scroll']) view.addEventListener(kind, () => {
 });
 view.held = 0;
 window.layers = [...Object.keys(scenes), ...Object.keys(pages)];
+window.onSide = [...layers.filter((id) => !/one column|itself/.test(id)), ...Object.keys(inPages)];
+window.unled = [...Object.keys(unledScenes), ...Object.keys(unled)];
+window.titled = [...Object.keys(titled)];
+Object.assign(others, unledScenes);
+Object.assign(pages, inPages, unled, titled);
 window.show = (name) => {
   window.gone?.();
   window.saved = false;
@@ -1202,9 +1251,12 @@ for (const id of await phone.evaluate<string[]>('layers')) {
   await ok(seen('[data-save]'), `${id}: and its last button${column ? ', scrolled to' : ''}`);
   await see({ ...up, offsetTop: 200 });
   await ok(above(200), `${id}: it goes along when what is seen moves`);
-  await phone.evaluate(
-    "document.querySelectorAll('.ui-layer, .ui-layer *').forEach((e) => (e.scrollTop = 0))",
-  );
+  // by hand, so not in the two frames after the focus, in which the part brings the field out from under the answers
+  await phone.evaluate(`new Promise((done) => {
+    let n = 3;
+    const next = () => (n-- ? requestAnimationFrame(next) : done());
+    next();
+  }).then(() => document.querySelectorAll('.ui-layer, .ui-layer *').forEach((e) => (e.scrollTop = 0)))`);
   await see({ ...up, offsetTop: 310 });
   await ok(above(310), `${id}: and when it moves as far as the keyboard is high`);
   await ok(
@@ -1263,6 +1315,188 @@ for (const id of await phone.evaluate<string[]>('layers')) {
   await phone.evaluate('gone()');
   await see();
   await ok(() => phone.evaluate('!visualViewport.held'), `${id}: taken off the page, neither`);
+}
+/* the same phone on its side, 844 x 390, under a finger: over the keyboard there is less room than the title, a field
+   and the answers need, and it is the title that gives way. 181: under a keyboard of 209; 152: lower still. (An
+   alert dialog asks one question and has no such foot: a field of the page's own in it is looked at in the first alone.) */
+const side = await b.newPage({ viewport: { width: 844, height: 390 }, hasTouch: true });
+side.on('pageerror', (e) => errs.push(e.message));
+await side.setContent('<!doctype html><div id="app"></div>');
+await side.addStyleTag({ content: phoneFile('.css') });
+await side.addScriptTag({ content: phoneFile('.js') });
+await side.evaluate(`{
+  window.whole = (el) => {
+    const { left, right, top, bottom } = el.getBoundingClientRect();
+    return top >= 0 && bottom <= visualViewport.height && [top + 2, bottom - 2].every((y) => el.contains(document.elementFromPoint((left + right) / 2, y)));
+  };
+  window.frames = (n) => new Promise((done) => { const next = () => (n-- ? requestAnimationFrame(next) : done()); next(); });
+}`);
+for (const id of await side.evaluate<string[]>('onSide')) {
+  await side.evaluate(`show(${JSON.stringify(id)})`);
+  await settled(side);
+  const hidden = await side.evaluate<string[]>(`(async () => {
+    const layer = document.querySelector('.ui-layer'), save = layer.querySelector('[data-save]'), all = [...layer.querySelectorAll('input')];
+    const out = [];
+    for (const height of layer.matches('.ui-alert-dialog, [role="alertdialog"]') ? [181] : [181, 152])
+      for (const [i, field] of new Map([0, all.length >> 1, all.length - 1].map((i) => [i, all[i]]))) {
+        document.activeElement.blur();
+        see();
+        field.focus();
+        see({ height });
+        const said = (what) => [[field, 'the field'], [save, 'the button']].filter(([el]) => !whole(el)).forEach(([, name]) => out.push(name + ' ' + what + ' ' + i + ' at ' + height));
+        said('of');
+        all.at(i - 1).focus(); // another one, with the keyboard up
+        await frames(3); // a scroller of the page's own does not know the foot: the part brings the field out of it
+        if (!whole(all.at(i - 1)) || !whole(save)) out.push('one after the other from ' + i + ' at ' + height);
+      }
+    see();
+    return out;
+  })()`);
+  await ok(
+    !hidden.length,
+    `${id}: on a phone on its side the field typed in and the button are seen together (#545) ${hidden.join(', ')}`,
+  );
+  /* a save that is refused, pressed as in Safari, where the focus stays in the field, writes why in the foot */
+  if (!id.includes('alert dialog')) {
+    const under = await side.evaluate<string[]>(`(async () => {
+      const layer = document.querySelector('.ui-layer'), save = layer.querySelector('[data-save]'), all = [...layer.querySelectorAll('input')];
+      const foot = save.parentElement, why = Object.assign(document.createElement('p'), { role: 'alert', textContent: '저장하지 못했습니다', style: 'flex: 1 0 100%' });
+      const out = [];
+      for (const i of new Set([0, all.length >> 1, all.length - 1])) {
+        document.activeElement.blur();
+        see();
+        all[i].focus();
+        see({ height: 181 });
+        await frames(3);
+        foot.prepend(why);
+        await frames(3);
+        if (!whole(all[i])) out.push('the field ' + i);
+        if (!whole(save)) out.push('the button at ' + i);
+        if (layer.style.getPropertyValue('--_answers') !== foot.offsetHeight + 'px') out.push('the height of the foot');
+        why.remove();
+        await frames(3);
+      }
+      if (getComputedStyle(layer).scrollPaddingBottom === 'auto') out.push('where a field stops');
+      see();
+      return out;
+    })()`);
+    await ok(
+      !under.length,
+      `${id}: on a phone on its side the foot grows by a message, and hides nothing (#545) ${under.join(', ')}`,
+    );
+  }
+  await side.evaluate('gone()');
+}
+/* with no button in the foot to leave by, or no foot, the close button stays with the field, also on the way back up; and
+   gives way to it under a title so long that no field has room there */
+for (const id of await side.evaluate<string[]>('[...unled, ...titled]')) {
+  await side.evaluate(`show(${JSON.stringify(id)})`);
+  await settled(side);
+  const hidden = await side.evaluate<string[]>(`(async () => {
+    const layer = document.querySelector('.ui-layer'), close = layer.querySelector('[aria-label="닫기"]'), all = [...layer.querySelectorAll('input')];
+    const out = [], stays = !${id.includes('long title')};
+    for (const height of [181, 152])
+      for (const i of [0, all.length >> 1, all.length - 1]) {
+        document.activeElement.blur();
+        see();
+        all[i].focus();
+        see({ height });
+        const up = all.slice(Math.max(i - 6, 0), i).reverse();
+        for (const [field, how] of [[all[i], ''], ...(i ? up : [all.at(-1)]).map((field) => [field, ', from the one after it'])]) {
+          field.focus();
+          await frames(3);
+          if (!whole(field)) out.push('the field ' + all.indexOf(field) + ' at ' + height + how);
+          if (stays && !whole(close)) out.push('the close button at ' + height + how);
+        }
+      }
+    see();
+    return out;
+  })()`);
+  await ok(
+    !hidden.length,
+    `${id}: on a phone on its side the field ${id.includes('long title') ? 'is seen' : 'and the close button are seen together'} (#545) ${hidden.join(', ')}`,
+  );
+  await side.evaluate('gone()');
+}
+/* a foot that is written anew while the keyboard is up, and then says why a save is refused */
+for (const id of ['sheet', 'modal', 'drawer']) {
+  await side.evaluate(`show(${JSON.stringify(id)})`);
+  await settled(side);
+  const under = await side.evaluate<boolean>(`(async () => {
+    const all = [...document.querySelectorAll('.ui-layer input')], foot = document.querySelector('.ui-layer [data-save]').parentElement, anew = foot.cloneNode(true);
+    all.at(-1).focus();
+    see({ height: 181 });
+    foot.replaceWith(anew);
+    all.at(-2).focus();
+    await frames(3);
+    anew.prepend(Object.assign(document.createElement('p'), { role: 'alert', textContent: '저장하지 못했습니다', style: 'flex: 1 0 100%' }));
+    await frames(3);
+    const seen = whole(all.at(-2));
+    see();
+    return seen;
+  })()`);
+  await ok(under, `${id}: a foot written anew over the keyboard grows, and hides no field (#545)`);
+  await side.evaluate('gone()');
+}
+/* the foot on the layer's own ground, whatever stands between, and a page's own colour on it */
+for (const id of ['sheet, form', 'modal l', 'modal l, form', 'drawer', 'drawer, form']) {
+  await side.evaluate(`show(${JSON.stringify(id)})`);
+  await settled(side);
+  const grounds = await side.evaluate<string>(`(() => {
+    const layer = document.querySelector('.ui-layer'), foot = layer.querySelector('[data-save]').parentElement;
+    const own = document.head.appendChild(Object.assign(document.createElement('style'), { textContent: '.its-layer { background: rgb(1, 2, 3) } .its-foot { background: rgb(4, 5, 6) }' }));
+    const ground = () => getComputedStyle(foot).backgroundColor, got = [];
+    layer.querySelector('input').focus();
+    see({ height: 181 });
+    layer.classList.add('its-layer');
+    got.push(ground());
+    const between = document.createElement('div');
+    foot.replaceWith(between);
+    between.append(foot);
+    got.push(ground());
+    foot.classList.add('its-foot');
+    got.push(ground());
+    own.remove();
+    see();
+    return got.join(' ');
+  })()`);
+  await ok(
+    grounds === 'rgb(1, 2, 3) rgb(1, 2, 3) rgb(4, 5, 6)',
+    `${id}: the foot stands on the layer's ground, and on a page's own (#545) ${grounds}`,
+  );
+  await side.evaluate('gone()');
+}
+await side.close();
+/* a field further up is refused while the foot grows: it is the one that is shown. And without a keyboard, on a computer,
+   a closed dialog in the layer is not taken for its foot */
+for (const [id, size, nth] of [
+  ['React modal, long', [390, 750], 2],
+  ['React sheet, footer', [390, 750], 2],
+  ['modal l', [390, 750], 2],
+  ['drawer', [390, 750], 2],
+  ['modal, a closed dialog in it', [1280, 520], 20],
+] as const) {
+  const typing = size[0] === 390;
+  await phone.setViewportSize({ width: size[0], height: size[1] });
+  await phone.evaluate(`show(${JSON.stringify(id)})`);
+  await settled(phone);
+  await into(typing ? 'last' : 'first');
+  if (typing) await see(up);
+  // by a script, as Safari does it: the focus stays in the field
+  await phone.evaluate(`(() => {
+    const save = document.querySelector('.ui-layer [data-save]'), why = Object.assign(document.createElement('p'), { textContent: '저장하지 못했습니다', style: 'flex: 1 0 100%' });
+    save.addEventListener('click', () => {
+      document.querySelectorAll('.ui-layer input')[${nth}].ariaInvalid = 'true';
+      if (${typing}) save.parentElement.prepend(why);
+    }, { once: true });
+    save.click();
+  })()`);
+  await ok(
+    seen('[aria-invalid]'),
+    `${id}, ${size.join(' x ')}: a save is refused${typing ? ', with a message in the foot too' : ''}: the refused field is seen (#545)`,
+  );
+  await phone.evaluate('gone()');
+  await see();
 }
 // a low window on a computer: no keyboard, and the answers are in sight all the same
 /** What has the focus is seen, and all of it above the answers unless it is one of them. */

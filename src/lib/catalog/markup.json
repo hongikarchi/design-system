@@ -229,6 +229,12 @@
             "frame": "none"
           },
           "html": "<div class=\"ui-stat-tile\" data-delta=\"up\" data-tone=\"neutral\" data-size=\"m\" data-state=\"default\" data-frame=\"none\"><span class=\"ui-stat-tile__label\">진행 중인 일</span><span class=\"ui-stat-tile__value\"><b class=\"ui-stat-tile__figure\">128</b><span class=\"ui-stat-tile__unit\">건</span></span><span class=\"ui-stat-tile__delta\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m5 12 7-7 7 7\"/><path d=\"M12 19V5\"/></svg><b class=\"ui-tabular\">+12</b> <span class=\"ui-stat-tile__since\">지난주보다</span></span><span class=\"ui-stat-tile__time\">12.14 기준</span></div>"
+        },
+        {
+          "changed": {
+            "icon": "true"
+          },
+          "html": "<div class=\"ui-stat-tile\" data-delta=\"up\" data-tone=\"neutral\" data-size=\"m\" data-state=\"default\" data-frame=\"box\" data-icon=\"true\"><span class=\"ui-stat-tile__label\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 6v6l4 2\"/></svg>진행 중인 일</span><span class=\"ui-stat-tile__value\"><b class=\"ui-stat-tile__figure\">128</b><span class=\"ui-stat-tile__unit\">건</span></span><span class=\"ui-stat-tile__delta\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m5 12 7-7 7 7\"/><path d=\"M12 19V5\"/></svg><b class=\"ui-tabular\">+12</b> <span class=\"ui-stat-tile__since\">지난주보다</span></span><span class=\"ui-stat-tile__time\">12.14 기준</span></div>"
         }
       ]
     },

@@ -431,6 +431,10 @@
 	var zoomed = (view) => document.documentElement.clientWidth > view.width + 1;
 	var LAYER = ".ui-layer, dialog";
 	var FRAME$1 = ".ui-app-frame";
+	var HEAD = ".ui-modal__head, .ui-drawer__head";
+	var FOOT = ".ui-modal__foot, .ui-bottom-sheet__foot, .ui-drawer__foot";
+	/** The head or the foot of the layer itself, not of a dialog that is written in it. */
+	var partOf = (layer, css, inside = layer) => [...inside.querySelectorAll(css)].find((part) => part.closest(LAYER) === layer);
 	/** A field whose answers stand under it: they are seen together. */
 	var WRITING = ".ui-comment-box";
 	/** Told by the document when the keyboard has moved a layer: what stands beside something in it goes along
@@ -445,12 +449,18 @@
 		const view = window.visualViewport;
 		const frame = box.matches(FRAME$1);
 		if (!view || frame && box.parentElement?.closest(`${FRAME$1}, ${LAYER}`)) return () => {};
-		let was = 0, over = 0;
+		let was = 0, over = 0, watched;
 		const rest = () => {
 			over = 0;
+			watched = void 0;
+			grew?.disconnect();
 			box.removeAttribute("data-keyboard");
-			box.style.removeProperty("--_over");
-			box.style.removeProperty("--_seen");
+			for (const name of [
+				"--_over",
+				"--_seen",
+				"--_head",
+				"--_answers"
+			]) box.style.removeProperty(name);
 		};
 		/** The field typed in, if it is in the layer. A pressed button sends the keyboard away: no more room is kept for it.
 		One in a dialog that is written in the frame is the dialog's. */
@@ -473,9 +483,21 @@
 			else {
 				const own = frame ? box.getBoundingClientRect().top - over : 0;
 				over = Math.max(view.offsetTop - own, 0);
-				box.setAttribute("data-keyboard", "");
+				const [head, foot] = frame ? [] : [partOf(box, HEAD), partOf(box, FOOT)];
+				const ways = foot?.querySelectorAll("button, a.ui-button").length ?? 0;
+				const only = !!head?.querySelector("button") && ways < 2 && view.height - head.offsetHeight >= 52 + 2 * ROOM;
+				box.setAttribute("data-keyboard", only ? "head" : "");
 				box.style.setProperty("--_over", `${over}px`);
 				box.style.setProperty("--_seen", `${view.height - Math.max(own - view.offsetTop, 0)}px`);
+				if (!frame) {
+					box.style.setProperty("--_head", `${only ? head.offsetHeight : 0}px`);
+					box.style.setProperty("--_answers", `${foot?.offsetHeight ?? 0}px`);
+				}
+				if (foot !== watched) {
+					grew?.disconnect();
+					if (foot) grew?.observe(foot);
+					watched = foot;
+				}
 			}
 			if (box.style.cssText === stood) return;
 			for (const t of transitions$1(box)) if (!running.includes(t)) t.finish();
@@ -483,6 +505,24 @@
 			document.dispatchEvent(new Event(MOVED));
 		};
 		const moved = () => box.isConnected ? place() : end();
+		/** The answers lie over what scrolls, and so may the head: the field comes out from under them. `by`: only if that is
+		what the answers have grown by, since a field further down was out of sight before. */
+		const clear = (by = 1e400) => {
+			const field = frame || was < LEAST$1 ? null : typed();
+			if (!field || field.closest("[popover], .ui-float")?.contains(box) === false) return;
+			const [it, room] = [field.getBoundingClientRect(), seenIn(box, field)];
+			const under = it.bottom - room.bottom;
+			if (!(by === 1e400 && room.top - it.top > 1) && (under <= 1 || under > by + 1)) return;
+			show$1(field.closest(WRITING) ?? field, box, true);
+			document.dispatchEvent(new Event(MOVED));
+		};
+		const high = () => parseFloat(box.style.getPropertyValue("--_answers"));
+		const grew = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => {
+			if (!typed()) return;
+			const before = high();
+			place();
+			clear(high() - before);
+		});
 		const grown = () => {
 			const writing = was < LEAST$1 ? null : typed()?.closest(WRITING);
 			if (writing) show$1(writing, box, true);
@@ -490,7 +530,10 @@
 		const back = () => {
 			if (!typed()) return;
 			place();
-			requestAnimationFrame(() => requestAnimationFrame(grown));
+			requestAnimationFrame(() => requestAnimationFrame(() => {
+				grown();
+				clear();
+			}));
 		};
 		const end = () => {
 			view.removeEventListener("resize", moved);
@@ -509,21 +552,28 @@
 	var transitions$1 = (box) => box.getAnimations({ subtree: true }).filter((a) => a instanceof CSSTransition);
 	/** What is left between the field and an edge, in px: its focus band is seen too. */
 	var ROOM = 8;
-	/** Where what is seen of a scroller ends for a field in it: at its own edge, or at the answers of a modal, which stay over
-	what scrolls (feedback.css). */
-	function seenTo(el, field) {
-		const { bottom } = el.getBoundingClientRect();
-		const foot = el.querySelector(".ui-modal__foot");
-		return !foot || foot.contains(field) ? bottom : Math.min(bottom, foot.getBoundingClientRect().top);
+	/** What is seen of a scroller for a field in it: up to its own edges, or as far as the layer's head and answers stay over
+	what scrolls (feedback.css, navigation.css). */
+	function seenIn(el, field) {
+		const { top, bottom } = el.getBoundingClientRect();
+		const layer = field.closest(LAYER);
+		const over = (css) => {
+			const part = layer && partOf(layer, css, el);
+			return part && !part.contains(field) ? part.getBoundingClientRect() : null;
+		};
+		const head = layer?.matches("[data-keyboard=\"head\"]") ? over(HEAD) : null;
+		return {
+			top: Math.max(top, head?.bottom ?? top),
+			bottom: Math.min(bottom, over(FOOT)?.top ?? bottom)
+		};
 	}
 	/** Scrolls what scrolls in the layer until the field is seen, and nothing outside it, as scrollIntoView would. `whole`:
 	not where the field is higher than the room, which would take the line typed in out of sight. */
 	function show$1(field, box, whole = false) {
 		for (let el = field.parentElement; el && box.contains(el); el = el.parentElement) {
-			const [it, room] = [field.getBoundingClientRect(), el.getBoundingClientRect()];
-			const end = seenTo(el, field);
-			const under = Math.max(it.bottom + ROOM - end, 0);
-			if (whole && it.height + 16 > end - room.top) continue;
+			const [it, room] = [field.getBoundingClientRect(), seenIn(el, field)];
+			const under = Math.max(it.bottom + ROOM - room.bottom, 0);
+			if (whole && it.height + ROOM > room.bottom - room.top) continue;
 			el.scrollTop += Math.min(it.top - ROOM - room.top, under);
 		}
 	}
@@ -554,8 +604,7 @@
 	var show = (field, layer) => {
 		const el = scrollerOf(field, layer);
 		if (!el) return;
-		const { top } = el.getBoundingClientRect();
-		const end = seenTo(el, field);
+		const { top, bottom: end } = seenIn(el, field);
 		let place = placeOf(field);
 		if (place.bottom - place.top > end - top - 16) place = field.getBoundingClientRect();
 		const under = Math.max(place.bottom + EDGE$2 - end, 0);
@@ -574,7 +623,11 @@
 			const armed = new AbortController();
 			const { signal } = armed;
 			const from = document.activeElement;
-			const stood = new Map([layer, ...layer.querySelectorAll("*")].filter((el) => el.scrollTop).map((el) => [el, el.scrollTop]));
+			const stood = /* @__PURE__ */ new Map();
+			const note = () => {
+				for (const el of [layer, ...layer.querySelectorAll("*")]) if (el.scrollTop || stood.has(el)) stood.set(el, el.scrollTop);
+			};
+			note();
 			for (const el of stood.keys()) el.style.setProperty("overflow-anchor", "none");
 			let looking = false;
 			const look = () => {
@@ -620,6 +673,7 @@
 				signal,
 				capture: true
 			});
+			document.addEventListener(MOVED, note, { signal });
 			layer.addEventListener("focusin", (e) => e.target !== from && end(), { signal });
 			look();
 		};
@@ -1041,18 +1095,19 @@
 		down: "−12",
 		flat: "0"
 	};
-	var statTile = (p, { label = "진행 중인 일", figure = "128", unit = "건", by = "", since = "지난주보다", time = "12.14 기준" } = {}) => {
+	var statTile = ({ icon: sign, ...p }, { label = "진행 중인 일", figure = "128", unit = "건", by = "", since = "지난주보다", time = "12.14 기준" } = {}) => {
 		const v = {
 			delta: "up",
 			tone: "neutral",
 			size: "m",
 			state: "default",
 			frame: "box",
-			...p
+			...p,
+			icon: sign === "true" ? "true" : void 0
 		};
 		const empty = v.state === "empty";
 		const delta = v.delta !== "none" && !empty ? `<span class="ui-stat-tile__delta">${icon$31(deltaSigns[v.delta])}<b class="ui-tabular">${by || deltaWords[v.delta]}</b> <span class="ui-stat-tile__since">${since}</span></span>` : "";
-		return `<div ${attrs$29("stat-tile", v)}><span class="ui-stat-tile__label">${label}</span><span class="ui-stat-tile__value"><b class="ui-stat-tile__figure">${empty ? "–" : figure}</b>${empty ? "" : `<span class="ui-stat-tile__unit">${unit}</span>`}</span>${delta}<span class="ui-stat-tile__time">${empty ? "아직 센 값 없음" : time}</span></div>`;
+		return `<div ${attrs$29("stat-tile", v)}><span class="ui-stat-tile__label">${sign === "true" ? icon$31(statusSigns.doing) : ""}${label}</span><span class="ui-stat-tile__value"><b class="ui-stat-tile__figure">${empty ? "–" : figure}</b>${empty ? "" : `<span class="ui-stat-tile__unit">${unit}</span>`}</span>${delta}<span class="ui-stat-tile__time">${empty ? "아직 센 값 없음" : time}</span></div>`;
 	};
 	var rowStats = [
 		[{ delta: "up" }, {
@@ -1550,7 +1605,7 @@
 					"현황판 맨 위 숫자 칸",
 					"숫자 요약 상자"
 				],
-				use: "한 화면의 핵심 수치를 크게 보일 때. 여럿을 나란히 둘 때는 숫자 줄(stat-row)에 담는다. 테두리 없는 모양(frame=none)은 숫자 줄의 띠 안이나 이미 테두리가 있는 칸 안에서 쓴다.",
+				use: "한 화면의 핵심 수치를 크게 보일 때. 여럿을 나란히 둘 때는 숫자 줄(stat-row)에 담는다. 테두리 없는 모양(frame=none)은 숫자 줄의 띠 안이나 이미 테두리가 있는 칸 안에서 쓴다. 직접 쓴 페이지는 이름, 숫자, 변화, 기준의 차례로 적는다: 숫자와 단위는 ui-stat-tile__value 안에, 이름 앞 기호는 ui-stat-tile__label 안의 글 앞에 둔다. 띠에서는 글 뒤에 적은 기호도 이름 앞에 놓인다.",
 				diff: {
 					card: "그림 대신 숫자가 주인",
 					gauge: "한도 없이 수와 변화",
@@ -1570,7 +1625,8 @@
 					],
 					size: ["m", "s"],
 					state: ["default", "empty"],
-					frame: ["box", "none"]
+					frame: ["box", "none"],
+					icon: ["false", "true"]
 				},
 				labels: {
 					delta: "변화",
@@ -1582,10 +1638,12 @@
 					danger: "나쁨",
 					frame: "테두리",
 					box: "상자",
-					"frame.none": "없음"
+					"frame.none": "없음",
+					icon: "이름 앞 기호"
 				},
 				parts: {
 					이름: "label",
+					기호: "icon",
 					숫자: "figure",
 					단위: "unit",
 					변화: "delta",
@@ -1596,6 +1654,7 @@
 					children: "figure",
 					props: [
 						"label",
+						"icon",
 						"unit",
 						"delta",
 						"since",
@@ -7694,7 +7753,7 @@
 					"팝업 창",
 					"닫아야 넘어가는 창"
 				],
-				use: "뒤 화면을 막고 한 가지 일에 붙잡아 둘 때. 큰 것(l)은 바뀐 내용을 담는다.",
+				use: "뒤 화면을 막고 한 가지 일에 붙잡아 둘 때. 큰 것(l)은 바뀐 내용을 담는다. 휴대폰을 눕혀 글을 쓰면 자리가 모자라 머리가 밀려 올라가고, 발에 버튼이 둘보다 적으면 닫기가 있는 머리가 남는다.",
 				diff: {
 					popover: "뒤 화면을 막는다",
 					"alert-dialog": "안에서 일을 한다 (입력, 고르기)"
@@ -11699,7 +11758,7 @@
 					"화면 옆을 덮는 서랍",
 					"뒤가 어두워지는 옆 판"
 				],
-				use: "메뉴나 필터를 옆에 숨겼다가 꺼낼 때.",
+				use: "메뉴나 필터를 옆에 숨겼다가 꺼낼 때. 휴대폰을 눕혀 글을 쓰면 자리가 모자라 머리가 밀려 올라가고, 발에 버튼이 둘보다 적으면 닫기가 있는 머리가 남는다.",
 				diff: {
 					"bottom-sheet": "아래가 아니라 옆에서 나온다",
 					"mobile-menu": "화면 한쪽만 덮는다",

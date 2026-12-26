@@ -247,65 +247,72 @@
    ],
    "variants": [
     {
-     "figma": "Delta=Up, Tone=Neutral, Size=M, State=Default, Frame=Box",
+     "figma": "Delta=Up, Tone=Neutral, Size=M, State=Default, Frame=Box, Icon=False",
      "changed": {},
      "html": "<div class=\"ui-stat-tile\" data-delta=\"up\" data-tone=\"neutral\" data-size=\"m\" data-state=\"default\" data-frame=\"box\"><span class=\"ui-stat-tile__label\">진행 중인 일</span><span class=\"ui-stat-tile__value\"><b class=\"ui-stat-tile__figure\">128</b><span class=\"ui-stat-tile__unit\">건</span></span><span class=\"ui-stat-tile__delta\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m5 12 7-7 7 7\"/><path d=\"M12 19V5\"/></svg><b class=\"ui-tabular\">+12</b> <span class=\"ui-stat-tile__since\">지난주보다</span></span><span class=\"ui-stat-tile__time\">12.14 기준</span></div>"
     },
     {
-     "figma": "Delta=Down, Tone=Neutral, Size=M, State=Default, Frame=Box",
+     "figma": "Delta=Down, Tone=Neutral, Size=M, State=Default, Frame=Box, Icon=False",
      "changed": {
       "delta": "down"
      },
      "html": "<div class=\"ui-stat-tile\" data-delta=\"down\" data-tone=\"neutral\" data-size=\"m\" data-state=\"default\" data-frame=\"box\"><span class=\"ui-stat-tile__label\">진행 중인 일</span><span class=\"ui-stat-tile__value\"><b class=\"ui-stat-tile__figure\">128</b><span class=\"ui-stat-tile__unit\">건</span></span><span class=\"ui-stat-tile__delta\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 5v14\"/><path d=\"m19 12-7 7-7-7\"/></svg><b class=\"ui-tabular\">−12</b> <span class=\"ui-stat-tile__since\">지난주보다</span></span><span class=\"ui-stat-tile__time\">12.14 기준</span></div>"
     },
     {
-     "figma": "Delta=Flat, Tone=Neutral, Size=M, State=Default, Frame=Box",
+     "figma": "Delta=Flat, Tone=Neutral, Size=M, State=Default, Frame=Box, Icon=False",
      "changed": {
       "delta": "flat"
      },
      "html": "<div class=\"ui-stat-tile\" data-delta=\"flat\" data-tone=\"neutral\" data-size=\"m\" data-state=\"default\" data-frame=\"box\"><span class=\"ui-stat-tile__label\">진행 중인 일</span><span class=\"ui-stat-tile__value\"><b class=\"ui-stat-tile__figure\">128</b><span class=\"ui-stat-tile__unit\">건</span></span><span class=\"ui-stat-tile__delta\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14\"/></svg><b class=\"ui-tabular\">0</b> <span class=\"ui-stat-tile__since\">지난주보다</span></span><span class=\"ui-stat-tile__time\">12.14 기준</span></div>"
     },
     {
-     "figma": "Delta=None, Tone=Neutral, Size=M, State=Default, Frame=Box",
+     "figma": "Delta=None, Tone=Neutral, Size=M, State=Default, Frame=Box, Icon=False",
      "changed": {
       "delta": "none"
      },
      "html": "<div class=\"ui-stat-tile\" data-delta=\"none\" data-tone=\"neutral\" data-size=\"m\" data-state=\"default\" data-frame=\"box\"><span class=\"ui-stat-tile__label\">진행 중인 일</span><span class=\"ui-stat-tile__value\"><b class=\"ui-stat-tile__figure\">128</b><span class=\"ui-stat-tile__unit\">건</span></span><span class=\"ui-stat-tile__time\">12.14 기준</span></div>"
     },
     {
-     "figma": "Delta=Up, Tone=Ok, Size=M, State=Default, Frame=Box",
+     "figma": "Delta=Up, Tone=Ok, Size=M, State=Default, Frame=Box, Icon=False",
      "changed": {
       "tone": "ok"
      },
      "html": "<div class=\"ui-stat-tile\" data-delta=\"up\" data-tone=\"ok\" data-size=\"m\" data-state=\"default\" data-frame=\"box\"><span class=\"ui-stat-tile__label\">진행 중인 일</span><span class=\"ui-stat-tile__value\"><b class=\"ui-stat-tile__figure\">128</b><span class=\"ui-stat-tile__unit\">건</span></span><span class=\"ui-stat-tile__delta\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m5 12 7-7 7 7\"/><path d=\"M12 19V5\"/></svg><b class=\"ui-tabular\">+12</b> <span class=\"ui-stat-tile__since\">지난주보다</span></span><span class=\"ui-stat-tile__time\">12.14 기준</span></div>"
     },
     {
-     "figma": "Delta=Up, Tone=Danger, Size=M, State=Default, Frame=Box",
+     "figma": "Delta=Up, Tone=Danger, Size=M, State=Default, Frame=Box, Icon=False",
      "changed": {
       "tone": "danger"
      },
      "html": "<div class=\"ui-stat-tile\" data-delta=\"up\" data-tone=\"danger\" data-size=\"m\" data-state=\"default\" data-frame=\"box\"><span class=\"ui-stat-tile__label\">진행 중인 일</span><span class=\"ui-stat-tile__value\"><b class=\"ui-stat-tile__figure\">128</b><span class=\"ui-stat-tile__unit\">건</span></span><span class=\"ui-stat-tile__delta\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m5 12 7-7 7 7\"/><path d=\"M12 19V5\"/></svg><b class=\"ui-tabular\">+12</b> <span class=\"ui-stat-tile__since\">지난주보다</span></span><span class=\"ui-stat-tile__time\">12.14 기준</span></div>"
     },
     {
-     "figma": "Delta=Up, Tone=Neutral, Size=S, State=Default, Frame=Box",
+     "figma": "Delta=Up, Tone=Neutral, Size=S, State=Default, Frame=Box, Icon=False",
      "changed": {
       "size": "s"
      },
      "html": "<div class=\"ui-stat-tile\" data-delta=\"up\" data-tone=\"neutral\" data-size=\"s\" data-state=\"default\" data-frame=\"box\"><span class=\"ui-stat-tile__label\">진행 중인 일</span><span class=\"ui-stat-tile__value\"><b class=\"ui-stat-tile__figure\">128</b><span class=\"ui-stat-tile__unit\">건</span></span><span class=\"ui-stat-tile__delta\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m5 12 7-7 7 7\"/><path d=\"M12 19V5\"/></svg><b class=\"ui-tabular\">+12</b> <span class=\"ui-stat-tile__since\">지난주보다</span></span><span class=\"ui-stat-tile__time\">12.14 기준</span></div>"
     },
     {
-     "figma": "Delta=Up, Tone=Neutral, Size=M, State=Empty, Frame=Box",
+     "figma": "Delta=Up, Tone=Neutral, Size=M, State=Empty, Frame=Box, Icon=False",
      "changed": {
       "state": "empty"
      },
      "html": "<div class=\"ui-stat-tile\" data-delta=\"up\" data-tone=\"neutral\" data-size=\"m\" data-state=\"empty\" data-frame=\"box\"><span class=\"ui-stat-tile__label\">진행 중인 일</span><span class=\"ui-stat-tile__value\"><b class=\"ui-stat-tile__figure\">–</b></span><span class=\"ui-stat-tile__time\">아직 센 값 없음</span></div>"
     },
     {
-     "figma": "Delta=Up, Tone=Neutral, Size=M, State=Default, Frame=None",
+     "figma": "Delta=Up, Tone=Neutral, Size=M, State=Default, Frame=None, Icon=False",
      "changed": {
       "frame": "none"
      },
      "html": "<div class=\"ui-stat-tile\" data-delta=\"up\" data-tone=\"neutral\" data-size=\"m\" data-state=\"default\" data-frame=\"none\"><span class=\"ui-stat-tile__label\">진행 중인 일</span><span class=\"ui-stat-tile__value\"><b class=\"ui-stat-tile__figure\">128</b><span class=\"ui-stat-tile__unit\">건</span></span><span class=\"ui-stat-tile__delta\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m5 12 7-7 7 7\"/><path d=\"M12 19V5\"/></svg><b class=\"ui-tabular\">+12</b> <span class=\"ui-stat-tile__since\">지난주보다</span></span><span class=\"ui-stat-tile__time\">12.14 기준</span></div>"
+    },
+    {
+     "figma": "Delta=Up, Tone=Neutral, Size=M, State=Default, Frame=Box, Icon=True",
+     "changed": {
+      "icon": "true"
+     },
+     "html": "<div class=\"ui-stat-tile\" data-delta=\"up\" data-tone=\"neutral\" data-size=\"m\" data-state=\"default\" data-frame=\"box\" data-icon=\"true\"><span class=\"ui-stat-tile__label\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 6v6l4 2\"/></svg>진행 중인 일</span><span class=\"ui-stat-tile__value\"><b class=\"ui-stat-tile__figure\">128</b><span class=\"ui-stat-tile__unit\">건</span></span><span class=\"ui-stat-tile__delta\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m5 12 7-7 7 7\"/><path d=\"M12 19V5\"/></svg><b class=\"ui-tabular\">+12</b> <span class=\"ui-stat-tile__since\">지난주보다</span></span><span class=\"ui-stat-tile__time\">12.14 기준</span></div>"
     }
    ]
   },

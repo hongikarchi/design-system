@@ -337,6 +337,11 @@ project puts into them.
   the project's own `position: fixed; inset: 0` keeps that position. A page that scrolls by itself, and a frame that has
   grown higher than the window (`height: auto`), are left to the browser; while its content is shorter than the window,
   such a frame stands in what is still seen as any other. A frame in a frame or in a layer goes along with what it stands in.
+  On a phone on its side the title of a layer gives way: the layer scrolls under its foot (`…__foot`), so that the
+  answers stay in sight with the field typed in where both fit; else the answers give way too. Where the foot has fewer
+  than two buttons, so none to leave by, the head with its close button stays in sight before the answers do, unless its
+  title is so long that no field fits under it. The foot and the head stand there on the layer's own ground; a colour of
+  the page's own on them wins.
   A menu, a date list or a popover open in one of them goes along with the control that opened it (`beside-opener.ts`).
   Escape closes such an open panel first, wherever the focus is in the same layer, the innermost first, and the next one
   what is around it (`press-focus.ts`, `escapeOutside`); a layer that has the focus and does not hold the panel keeps its
