@@ -7,10 +7,10 @@
 //   node scripts/check/windows-update.ts [<folder of the portable zip and the full package>]
 import { execFileSync, spawn, type ChildProcess } from 'node:child_process';
 import fs from 'node:fs';
-import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { ROOT } from './edge.ts';
+import { freePort } from './served.ts';
 import { turn } from './turn.ts';
 
 const built = path.resolve(process.argv[2] ?? path.join(ROOT, 'release/windows/installer'));
@@ -50,12 +50,7 @@ await turn(); // before anything is started
 const temp = fs.realpathSync.native(
   fs.mkdtempSync(path.join(os.tmpdir(), 'design-system-update-')),
 );
-const port = await new Promise<number>((done) => {
-  const s = net.createServer().listen(0, '127.0.0.1', () => {
-    const { port } = s.address() as net.AddressInfo;
-    s.close(() => done(port));
-  });
-});
+const port = await freePort();
 const env = {
   ...process.env,
   DESIGN_SYSTEM_PORT: String(port),

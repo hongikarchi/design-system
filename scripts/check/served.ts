@@ -20,7 +20,8 @@ const VITE = [path.join(ROOT, 'node_modules', 'vite', 'bin', 'vite.js')];
 export const ENV = 'DESIGN_SYSTEM_URL';
 const PATHS = { catalog: '/', templates: '/templates' } as const;
 
-function freePort(): Promise<number> {
+/** A port nothing listens on now. */
+export function freePort(): Promise<number> {
   return new Promise((resolve, reject) => {
     const s = net.createServer();
     s.on('error', reject);

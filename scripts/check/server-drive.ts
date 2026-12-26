@@ -5,22 +5,15 @@
 import { execFileSync, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
-import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { launch, ROOT, SHOTS } from './edge.ts';
+import { freePort } from './served.ts';
 import { turn } from './turn.ts';
 import { checks } from './wait.ts';
 
 const { ok, end } = checks();
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
-const freePort = (): Promise<number> =>
-  new Promise((done) => {
-    const s = net.createServer().listen(0, '127.0.0.1', () => {
-      const { port } = s.address() as net.AddressInfo;
-      s.close(() => done(port));
-    });
-  });
 
 await turn(); // before anything is started, not only before the browser
 
