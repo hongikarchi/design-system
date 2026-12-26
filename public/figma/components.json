@@ -1706,47 +1706,54 @@
    ],
    "variants": [
     {
-     "figma": "Recommended=False, State=Default",
+     "figma": "Recommended=False, Filled=False, State=Default",
      "changed": {},
      "html": "<button type=\"button\" class=\"ui-answer-button\" data-recommended=\"false\" data-state=\"default\" data-value=\"south\"><span class=\"ui-answer-button__title\">남쪽에 둔다</span><span class=\"ui-answer-button__note\">배치도와 1층 평면도를 고칩니다.</span></button>"
     },
     {
-     "figma": "Recommended=True, State=Default",
+     "figma": "Recommended=True, Filled=False, State=Default",
      "changed": {
       "recommended": "true"
      },
      "html": "<button type=\"button\" class=\"ui-answer-button\" data-recommended=\"true\" data-state=\"default\" data-value=\"south\"><span class=\"ui-answer-button__title\">남쪽에 둔다</span><span class=\"ui-answer-button__mark\">추천</span><span class=\"ui-answer-button__note\">배치도와 1층 평면도를 고칩니다.</span></button>"
     },
     {
-     "figma": "Recommended=False, State=Hover",
+     "figma": "Recommended=False, Filled=True, State=Default",
+     "changed": {
+      "filled": "true"
+     },
+     "html": "<button type=\"button\" class=\"ui-answer-button\" data-recommended=\"false\" data-filled=\"true\" data-state=\"default\" data-value=\"south\"><span class=\"ui-answer-button__title\">남쪽에 둔다</span><span class=\"ui-answer-button__note\">배치도와 1층 평면도를 고칩니다.</span></button>"
+    },
+    {
+     "figma": "Recommended=False, Filled=False, State=Hover",
      "changed": {
       "state": "hover"
      },
      "html": "<button type=\"button\" class=\"ui-answer-button\" data-recommended=\"false\" data-state=\"hover\" data-value=\"south\"><span class=\"ui-answer-button__title\">남쪽에 둔다</span><span class=\"ui-answer-button__note\">배치도와 1층 평면도를 고칩니다.</span></button>"
     },
     {
-     "figma": "Recommended=False, State=Pressed",
+     "figma": "Recommended=False, Filled=False, State=Pressed",
      "changed": {
       "state": "pressed"
      },
      "html": "<button type=\"button\" class=\"ui-answer-button\" data-recommended=\"false\" data-state=\"pressed\" data-value=\"south\"><span class=\"ui-answer-button__title\">남쪽에 둔다</span><span class=\"ui-answer-button__note\">배치도와 1층 평면도를 고칩니다.</span></button>"
     },
     {
-     "figma": "Recommended=False, State=Focus",
+     "figma": "Recommended=False, Filled=False, State=Focus",
      "changed": {
       "state": "focus"
      },
      "html": "<button type=\"button\" class=\"ui-answer-button\" data-recommended=\"false\" data-state=\"focus\" data-value=\"south\"><span class=\"ui-answer-button__title\">남쪽에 둔다</span><span class=\"ui-answer-button__note\">배치도와 1층 평면도를 고칩니다.</span></button>"
     },
     {
-     "figma": "Recommended=False, State=Disabled",
+     "figma": "Recommended=False, Filled=False, State=Disabled",
      "changed": {
       "state": "disabled"
      },
      "html": "<button type=\"button\" class=\"ui-answer-button\" data-recommended=\"false\" data-state=\"disabled\" data-value=\"south\" disabled><span class=\"ui-answer-button__title\">남쪽에 둔다</span><span class=\"ui-answer-button__note\">배치도와 1층 평면도를 고칩니다.</span></button>"
     },
     {
-     "figma": "Recommended=False, State=Sending",
+     "figma": "Recommended=False, Filled=False, State=Sending",
      "changed": {
       "state": "sending"
      },

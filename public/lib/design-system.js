@@ -3741,7 +3741,10 @@
 			many: many ? "true" : void 0
 		})} data-ui="select"><span class="ui-label">${many ? "함께 하는 사람" : "종이 크기"}</span><div class="ui-select__box"><button type="button" class="ui-input ui-select__button" aria-haspopup="listbox" aria-expanded="${p.expanded}"${off$1(p)}><span class="ui-select__value">${many ? "김설계, 이구조" : sizes$1[0]}</span>${icon$30("chevron-down")}</button><ul class="ui-float" role="listbox"${many ? " aria-multiselectable=\"true\"" : ""}${p.expanded === "true" ? " data-static" : " hidden"}>${rows}</ul></div></div>`;
 	};
-	var answer = (p, title, note, value) => `<button type="button" ${attrs$28("answer-button", p)} data-value="${value}"${p.state === "sending" ? " aria-busy=\"true\"" : ""}${off$1(p)}><span class="ui-answer-button__title">${title}</span>${p.state === "sending" ? "<span class=\"ui-answer-button__mark\"><span class=\"ui-spinner\" data-size=\"s\" aria-hidden=\"true\"></span>보내는 중</span>" : p.recommended === "true" ? "<span class=\"ui-answer-button__mark\">추천</span>" : ""}${note && `<span class="ui-answer-button__note">${note}</span>`}</button>`;
+	var answer = (p, title, note, value) => `<button type="button" ${attrs$28("answer-button", {
+		...p,
+		filled: p.filled === "true" ? "true" : void 0
+	})} data-value="${value}"${p.state === "sending" ? " aria-busy=\"true\"" : ""}${off$1(p)}><span class="ui-answer-button__title">${title}</span>${p.state === "sending" ? "<span class=\"ui-answer-button__mark\"><span class=\"ui-spinner\" data-size=\"s\" aria-hidden=\"true\"></span>보내는 중</span>" : p.recommended === "true" ? "<span class=\"ui-answer-button__mark\">추천</span>" : ""}${note && `<span class="ui-answer-button__note">${note}</span>`}</button>`;
 	var form = {
 		id: "form",
 		ko: "입력 폼",
@@ -4364,11 +4367,13 @@
 					"질문 아래 세로로 쌓인 큰 버튼",
 					"제목 아래 설명이 붙은 버튼",
 					"추천이라고 적힌 답",
-					"누르면 바로 보내는 답"
+					"누르면 바로 보내는 답",
+					"답이 하나뿐인 카드의 진한 버튼"
 				],
-				use: "질문 하나에 누르면 바로 답이 되는 버튼을 둘에서 넷까지 세로로 쌓을 때. 굵은 줄에 답을, 아랫줄에 그다음 일어날 일을 적는다.",
+				use: "질문 하나에 누르면 바로 답이 되는 버튼을 둘에서 넷까지 세로로 쌓을 때. 굵은 줄에 답을, 아랫줄에 그다음 일어날 일을 적는다. 답이 하나뿐이면 채운 모양으로 하나만 둔다.",
 				rules: [
 					"추천은 한 묶음에 하나만 둔다.",
+					"채운 모양은 답이 하나뿐일 때만 쓴다. 화면의 주 버튼이므로 그 옆에 다른 주 버튼을 두지 않고, 추천도 적지 않는다.",
 					"하나를 보내는 동안에는 나머지를 누를 수 없다. 보내지 못하면 버튼을 되돌리고 까닭을 말한다.",
 					"묶음(ui-answer-group)의 이름은 질문이다."
 				],
@@ -4378,6 +4383,7 @@
 				},
 				props: {
 					recommended: ["false", "true"],
+					filled: ["false", "true"],
 					state: [
 						"default",
 						"hover",
@@ -4389,6 +4395,7 @@
 				},
 				labels: {
 					recommended: "추천",
+					filled: "채움",
 					sending: "보내는 중"
 				},
 				parts: {
@@ -4409,6 +4416,9 @@
 					"color/ink",
 					"color/ink-2",
 					"color/ink-3",
+					"color/cta",
+					"color/cta-hover",
+					"color/on-cta",
 					"type/body",
 					"type/label",
 					"type/small",
