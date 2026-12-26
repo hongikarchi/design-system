@@ -2021,6 +2021,31 @@
    ]
   },
   {
+   "id": "search-row",
+   "component": "Search / Search row",
+   "css": [
+    "src/tokens/ui/tokens.raw.css",
+    "src/tokens/ui/tokens.semantic.css",
+    "src/lib/ui/ui.css",
+    "src/lib/ui/topics/search.css",
+    "src/lib/ui/topics/search.samples.css"
+   ],
+   "variants": [
+    {
+     "figma": "Expanded=False",
+     "changed": {},
+     "html": "<div class=\"ui-search-row\" data-expanded=\"false\" data-ui=\"search-row\"><div class=\"ui-search-row__filters\"><div class=\"ui-filter-chips\" data-selection=\"multi\" data-overflow=\"scroll\" role=\"group\" aria-label=\"도면 종류\" data-ui=\"filter-chips\"><button type=\"button\" class=\"ui-chip\" data-type=\"filter\" data-value=\"평면\" aria-pressed=\"true\">평면</button><button type=\"button\" class=\"ui-chip\" data-type=\"filter\" data-value=\"단면\" aria-pressed=\"false\">단면</button><button type=\"button\" class=\"ui-chip\" data-type=\"filter\" data-value=\"입면\" aria-pressed=\"false\">입면</button><button type=\"button\" class=\"ui-chip\" data-type=\"filter\" data-value=\"배치\" aria-pressed=\"false\">배치</button><button type=\"button\" class=\"ui-chip\" data-type=\"filter\" data-value=\"상세\" aria-pressed=\"false\">상세</button><button type=\"button\" class=\"ui-filter-chips__clear\">지우기</button></div></div><button type=\"button\" class=\"ui-button ui-search-row__open\" data-variant=\"ghost\" data-size=\"m\" data-icon=\"only\" aria-label=\"도면 찾기\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m21 21-4.34-4.34\"/><circle cx=\"11\" cy=\"11\" r=\"8\"/></svg></button><div class=\"ui-search-bar\" data-state=\"default\" data-shape=\"box\" data-ui=\"search-bar\" role=\"search\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m21 21-4.34-4.34\"/><circle cx=\"11\" cy=\"11\" r=\"8\"/></svg><input class=\"ui-input\" type=\"search\" placeholder=\"도면 찾기\" aria-label=\"도면 찾기\" value=\"\" autocomplete=\"off\" spellcheck=\"false\"><output class=\"ui-search-bar__count\"></output><button type=\"button\" class=\"ui-search-bar__clear\" aria-label=\"지우기\" hidden><svg class=\"ui-icon\" data-size=\"s\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/></svg></button></div></div>"
+    },
+    {
+     "figma": "Expanded=True",
+     "changed": {
+      "expanded": "true"
+     },
+     "html": "<div class=\"ui-search-row\" data-expanded=\"true\" data-ui=\"search-row\"><div class=\"ui-search-row__filters\"><div class=\"ui-filter-chips\" data-selection=\"multi\" data-overflow=\"scroll\" role=\"group\" aria-label=\"도면 종류\" data-ui=\"filter-chips\"><button type=\"button\" class=\"ui-chip\" data-type=\"filter\" data-value=\"평면\" aria-pressed=\"true\">평면</button><button type=\"button\" class=\"ui-chip\" data-type=\"filter\" data-value=\"단면\" aria-pressed=\"false\">단면</button><button type=\"button\" class=\"ui-chip\" data-type=\"filter\" data-value=\"입면\" aria-pressed=\"false\">입면</button><button type=\"button\" class=\"ui-chip\" data-type=\"filter\" data-value=\"배치\" aria-pressed=\"false\">배치</button><button type=\"button\" class=\"ui-chip\" data-type=\"filter\" data-value=\"상세\" aria-pressed=\"false\">상세</button><button type=\"button\" class=\"ui-filter-chips__clear\">지우기</button></div></div><button type=\"button\" class=\"ui-button ui-search-row__open\" data-variant=\"ghost\" data-size=\"m\" data-icon=\"only\" aria-label=\"도면 찾기\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m21 21-4.34-4.34\"/><circle cx=\"11\" cy=\"11\" r=\"8\"/></svg></button><div class=\"ui-search-bar\" data-state=\"default\" data-shape=\"box\" data-ui=\"search-bar\" role=\"search\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m21 21-4.34-4.34\"/><circle cx=\"11\" cy=\"11\" r=\"8\"/></svg><input class=\"ui-input\" type=\"search\" placeholder=\"도면 찾기\" aria-label=\"도면 찾기\" value=\"평면\" autocomplete=\"off\" spellcheck=\"false\"><output class=\"ui-search-bar__count\"></output><button type=\"button\" class=\"ui-search-bar__clear\" aria-label=\"지우기\"><svg class=\"ui-icon\" data-size=\"s\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/></svg></button></div></div>"
+    }
+   ]
+  },
+  {
    "id": "match-highlight",
    "component": "Search / Match highlight",
    "css": [
