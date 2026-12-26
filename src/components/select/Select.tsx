@@ -11,7 +11,7 @@ import {
 } from 'react';
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/form.css';
-import { escapeOutside } from '../../lib/ui/press-focus';
+import { closesOutside } from '../../lib/ui/press-focus';
 import { cx, dataProps, uiIcon } from '../../lib/ui/react';
 import { uncutList } from '../../lib/ui/uncut-list';
 
@@ -124,15 +124,7 @@ export function Select({
     if (open !== 'true') return;
     const all = items();
     (all.find((o) => o.getAttribute('aria-selected') === 'true') ?? all[0])?.focus();
-    const outside = (e: PointerEvent) => {
-      if (!e.composedPath().includes(root.current!)) setOpen('false'); // in a shadow root the target is its host
-    };
-    document.addEventListener('pointerdown', outside, true);
-    const endEscape = escapeOutside(list.current!, (back) => setOpen('false', back));
-    return () => {
-      document.removeEventListener('pointerdown', outside, true);
-      endEscape();
-    };
+    return closesOutside(root.current!, list.current!, (back) => setOpen('false', back));
     // setOpen reads the latest props on each render; the effect runs again only when the list opens or closes
   }, [open]);
 
