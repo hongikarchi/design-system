@@ -4757,13 +4757,74 @@
 		on$31(input, "input", sync);
 		on$31(clear, "click", wipe);
 		on$31(input, "keydown", (e) => {
-			if (e.key === "Escape" && input.value && !e.defaultPrevented) {
-				e.preventDefault();
-				e.stopPropagation();
-				wipe();
-			}
+			if (e.key !== "Escape" || e.defaultPrevented) return;
+			if (e.isComposing || e.keyCode === 229) return e.stopPropagation();
+			if (!input.value || input.readOnly) return;
+			e.preventDefault();
+			e.stopPropagation();
+			wipe();
 		});
 		sync();
+	}
+	// src/lib/ui/behaviours/search/search-row.ts
+	/** Returns what ends it. Wired again, it looks at the field anew: for a page that sets the word itself. */
+	function wireSearchRow(el) {
+		const button = $$32(":scope > .ui-search-row__open", el), bar = $$32(":scope > .ui-search-bar", el), input = $$32("input", bar), ended = new AbortController(), { signal } = ended;
+		const open = (is) => {
+			el.dataset.expanded = String(is);
+			if (is) document.addEventListener("pointerdown", outside, {
+				capture: true,
+				signal
+			});
+			else document.removeEventListener("pointerdown", outside, true);
+		};
+		const look = () => {
+			const at = input.getRootNode().activeElement;
+			if (el.crossed && !input.value) return back();
+			open(!!input.value || at === input);
+			if (!input.value || !el.contains(at) || bar.contains(at)) return;
+			input.dispatchEvent(new PointerEvent("pointerdown", {
+				bubbles: true,
+				composed: true
+			}));
+			input.focus();
+		};
+		/** Typed in or left: a cross pressed before is over. */
+		const anew = () => {
+			el.crossed = false;
+			look();
+		};
+		const back = () => {
+			el.crossed = false;
+			open(false);
+			button.focus();
+		};
+		const outside = (e) => {
+			if (!el.isConnected) return document.removeEventListener("pointerdown", outside, true);
+			if (input.value || e.composedPath().includes(el)) return;
+			input.blur();
+			look();
+		};
+		const press = () => {
+			open(true);
+			input.focus();
+		};
+		on$31(button, "click", press, { signal });
+		on$31(input, "input", anew, { signal });
+		on$31(input, "blur", anew, { signal });
+		on$31(bar, "click", (e) => {
+			if (!e.target.closest(".ui-search-bar__clear")) return;
+			el.crossed = true;
+			setTimeout(() => input.value || back());
+		}, { signal });
+		on$31(el, "keydown", (e) => {
+			if (e.key !== "Escape" || e.target !== input || input.value || e.defaultPrevented) return;
+			e.preventDefault();
+			e.stopPropagation();
+			back();
+		}, { signal });
+		look();
+		return () => ended.abort();
 	}
 	// src/lib/ui/behaviours/search/search-scope.ts
 	function wireSearchScope(el, { count } = {}) {
@@ -4966,6 +5027,13 @@
 		"배치",
 		"상세"
 	], picked = ["평면"]) => `<div ${attrs$27("filter-chips", p)} role="group" aria-label="도면 종류" data-ui="filter-chips">${kinds.map((k) => `<button type="button" class="ui-chip" data-type="filter" data-value="${k}" aria-pressed="${picked.includes(k)}">${k}</button>`).join("")}<button type="button" class="ui-filter-chips__clear"${picked.length ? "" : " hidden"}>지우기</button></div>`;
+	var searchRow = (p, kinds, picked) => `<div ${attrs$27("search-row", p)} data-ui="search-row"><div class="ui-search-row__filters">${filterChips({
+		selection: "multi",
+		overflow: "scroll"
+	}, kinds, picked)}</div><button type="button" class="ui-button ui-search-row__open" data-variant="ghost" data-size="m" data-icon="only" aria-label="도면 찾기">${icon$29("search")}</button>${bar$2({
+		value: p.expanded === "true" ? "평면" : "",
+		landmark: true
+	})}</div>`;
 	var statusColumns = (p) => `<div ${attrs$27("filter-chips", p)} role="group" aria-label="상태로 거르기" data-ui="filter-chips"><button type="button" ${attrs$27("chip", {
 		type: "filter",
 		selected: "false",
@@ -5339,6 +5407,45 @@
 				}, { align: "end" })}</div><ul class="demo-search-rows">${rows$2(sorted("recent"), "day")}</ul></div>`
 			},
 			{
+				id: "search-row",
+				ko: "검색 줄",
+				en: "Search row",
+				also: [
+					"펼치는 검색",
+					"접히는 검색",
+					"필터와 검색 줄",
+					"expandable search"
+				],
+				keywords: [
+					"돋보기 단추를 누르면 칸이 됨",
+					"줄 전체를 차지하는 검색",
+					"필터 옆 돋보기",
+					"휴대폰에서 필터와 검색을 한 줄에"
+				],
+				use: "목록 위 한 줄에 필터와 검색을 함께 둘 때. 검색은 돋보기 단추로 있다가 누르면 줄을 차지한다. 닫힌 줄의 칸은 보이지 않아 초점을 받지 않으므로 React의 autoFocus와 ref.focus()로는 열리지 않는다: 돋보기 단추를 click()으로 누른다. 줄을 닫는 Esc는 React의 onKeyDown에 오지 않는다.",
+				diff: {
+					"search-bar": "평소에는 단추이고, 누르면 칸이 된다",
+					"filter-chips": "검색이 같은 줄에 함께 있다"
+				},
+				props: { expanded: ["false", "true"] },
+				parts: {
+					필터: "filters",
+					돋보기: "search-button",
+					검색창: "search-bar"
+				},
+				slots: { children: "filter-chips" },
+				tokens: [
+					"space/2",
+					"size/control",
+					"size/hit-touch",
+					"motion/fast",
+					"motion/ease"
+				],
+				wide: true,
+				render: (p) => searchRow(p),
+				stage: () => `<div class="demo-search-stack" data-ui="search-line">${searchRow({ expanded: "false" }, void 0, [])}<ul class="demo-search-rows">${rows$2(sheets$3)}</ul></div>`
+			},
+			{
 				id: "match-highlight",
 				ko: "검색어 강조",
 				en: "Match highlight",
@@ -5520,6 +5627,7 @@
 		find: findCommands,
 		onRun: (row) => row.dataset.said && UI.toast(row.dataset.said)
 	})));
+	UI.part("search-row", wireSearchRow);
 	UI.part("search-scope", (el) => keep(el, () => wireSearchScope(el, { count: count$1 })));
 	UI.part("search-filter", (el) => {
 		const input = $$28("input", el), list = $$28(".demo-search-rows", el), out = $$28(".ui-search-bar__count", el);
@@ -5568,6 +5676,20 @@
 			const found = e.detail.length ? sheets$3.filter((s) => e.detail.includes(s.kind)) : sheets$3;
 			list.innerHTML = rows$2(found);
 			out.textContent = `${found.length}건`;
+		});
+	});
+	UI.part("search-line", (el) => {
+		const input = $$28("input", el);
+		let kinds = [];
+		const draw = () => {
+			const q = input.value.trim(), found = find(q).filter((s) => !kinds.length || kinds.includes(s.kind));
+			$$28(".demo-search-rows", el).innerHTML = found.length ? rows$2(found) : "<li data-none>맞는 도면이 없습니다</li>";
+			$$28(".ui-search-bar__count", el).textContent = q ? `${found.length}건` : "";
+		};
+		on$27(input, "input", draw);
+		on$27(el, "ui-filter", (e) => {
+			kinds = e.detail;
+			draw();
 		});
 	});
 	UI.part("search-sort", (el) => on$27(el, "ui-sort", (e) => {

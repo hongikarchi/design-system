@@ -111,6 +111,7 @@ test.each([
   ['behaviours/search/filter-chips', 'wireFilterChips', ['dom']],
   ['behaviours/search/recent-searches', 'wireRecentSearches', SAYS],
   ['behaviours/search/search-bar', 'wireSearchBar', ['dom']],
+  ['behaviours/search/search-row', 'wireSearchRow', ['dom']],
   ['behaviours/search/search-scope', 'wireSearchScope', ['dom']],
   ['behaviours/search/sort-control', 'wireSortControl', ['dom']],
   ['behaviours/share/access-level', 'wireAccessLevel', ['dom']],
