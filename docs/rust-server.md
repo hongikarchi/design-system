@@ -333,3 +333,4 @@ Files: `src/preset/{presets,history,closure,taking,bring_values,merge_values,loa
 | Question | Until it is decided |
 |---|---|
 | Scripts with types that only Flow has: Babel reads them, oxc does not. None of the 2,314 files of the projects tried has them. Proposed: Node stops reading them too, in a change of its own on `main`, and names such a file as not read | the comparison asks for one (`src/flow.js` in `server-odd.ts`), so it stays a difference; `server-next.ts` leaves that file out |
+| An agent's first connection since the start: the Node server counts loading what the tools stand on as a call, so `GET /api/v1/quiet` starts again at 0; this one has nothing to load and counts none, as `docs/SPEC.md` has it ("a connection … none") | the comparison does not see it: it asks `quiet` right after a call, when both say 0 |
