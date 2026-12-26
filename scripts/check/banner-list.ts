@@ -116,7 +116,7 @@ window.drag = (type, css, to, text) => {
   const dataTransfer = new DataTransfer();
   if (text) dataTransfer.setData('text/plain', text);
   else dataTransfer.items.add(new File(['x'], 'a.pdf'));
-  const e = new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer, relatedTarget: to && document.querySelector(to) });
+  const e = new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer, relatedTarget: to ? document.querySelector(to) : null });
   document.querySelector(css).dispatchEvent(e);
   return [e.defaultPrevented ? 'taken' : 'left', ...[...document.querySelectorAll('[data-drop=over]')].map((r) => 'over ' + r.textContent[0]), ...asked.splice(0)].join(', ');
 };

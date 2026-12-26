@@ -1310,11 +1310,13 @@ button.ui-grouped-list__head:active {
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-/* a title of two lines goes on there before the meta is cut */
-.ui-grouped-list[data-title-lines='two']
-  .ui-grouped-list__row:has(> .ui-grouped-list__value)
-  > .ui-grouped-list__meta {
+/* a title of two lines goes on there before the meta is cut, which has half the row at most */
+.ui-grouped-list[data-title-lines='two'] .ui-grouped-list__row > .ui-grouped-list__meta {
   flex: none;
+  max-width: 50%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 .ui-grouped-list__action {
   flex: none;

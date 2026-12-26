@@ -309,6 +309,13 @@ for (const plain of [false, true]) {
         (width > 1000 || tall.every((r) => r.high >= 56)),
       `grouped list, ${how}, ${width}: a long title is cut after two lines, and how high its row is ${JSON.stringify(tall)}`,
     );
+    const button = (await pg.evaluate(
+      `(() => { const { width, height } = at(document.querySelector('.ui-grouped-list__action .ui-kebab')); return Math.min(width, height); })()`,
+    )) as number;
+    await ok(
+      width > 1000 || button >= 44,
+      `grouped list, ${how}, ${width}: what opens a menu beside a row is a finger high and wide (${button})`,
+    );
   }
   const under = async (row: string) => {
     await pg.locator(`[data-row=${row}]`).hover();
