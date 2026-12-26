@@ -1,10 +1,11 @@
 //! What an operation is. Its name, what an agent reads of it and what it takes are contracts/tools.json; what it does is
 //! named in `run`. Each is an API route (http.rs) and an MCP tool (mcp/) of the same name.
 
-use super::{ai, design, parts, projects, values};
+use super::{ai, design, from_code, parts, projects, values};
 use crate::errors::{Refusal, not_there, refuse_all};
 use crate::js::json;
 use crate::js::zod::{Problem, Shape};
+use crate::preset::plans::plan_empty;
 use crate::program::{Program, Source};
 use crate::project::layout::{MAP_FILE, detect_layout};
 use crate::write::summary;
@@ -129,6 +130,15 @@ impl Operation {
                 write(&root, text("part"), &|| {
                     parts::deletion(&root, text("part"))
                 })
+            }
+            "create_values_from_code" => {
+                let root = project()?.root;
+                let wanted = from_code::Wanted::of(input);
+                write(&root, &wanted.names(), &|| from_code::plan(&root, &wanted))
+            }
+            "create_design_system" if given("preset").is_none() => {
+                let root = project()?.root;
+                write(&root, "", &|| plan_empty(&detect_layout(&root)?))
             }
             "undo_write" => {
                 let project = project()?;

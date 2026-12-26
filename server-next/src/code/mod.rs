@@ -1,9 +1,10 @@
-mod code_files;
+pub mod code_files;
 pub mod code_parts;
 pub mod code_values;
+pub mod edit_code;
 pub mod literals;
 mod markup;
-mod packed;
+pub mod packed;
 mod script;
 mod script_literals;
 mod script_styles;

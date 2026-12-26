@@ -18,7 +18,7 @@ fn found_by(file: &str, text: &str, some: fn(&FileLiteral) -> bool) -> Vec<Strin
 }
 
 fn is_sure(one: &FileLiteral) -> bool {
-    !one.loose && one.variable.is_none()
+    one.place != Place::Script && one.variable.is_none()
 }
 
 /// What the styles of a text give.
@@ -28,7 +28,7 @@ fn found(file: &str, text: &str) -> Vec<String> {
 
 /// What only a script's own text gives.
 fn loose(text: &str) -> Vec<String> {
-    found_by("a.js", text, |one| one.loose)
+    found_by("a.js", text, |one| one.place == Place::Script)
 }
 
 fn in_css(text: &str) -> Vec<String> {

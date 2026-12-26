@@ -14,6 +14,7 @@ mod js;
 mod mcp;
 mod operations;
 mod page;
+mod preset;
 mod program;
 mod project;
 mod resources;

@@ -22,6 +22,20 @@ pub fn without_packed(text: String) -> String {
     out + &text[kept..]
 }
 
+/// Where a place of `without_packed(text)` lies in `text`.
+pub fn raw_place(text: &str) -> impl Fn(usize) -> usize + use<> {
+    let cuts = packed_cuts(text);
+    move |at| {
+        let mut shift = 0;
+        for cut in &cuts {
+            if cut.start - shift <= at {
+                shift += cut.len();
+            }
+        }
+        at + shift
+    }
+}
+
 /// The spans `without_packed` takes out, in order.
 fn packed_cuts(text: &str) -> Vec<Range<usize>> {
     static HEADER: LazyLock<Regex> =
@@ -104,6 +118,11 @@ mod tests {
             ),
         ] {
             assert_eq!(without_packed(text.into()), left);
+            // what stands behind the address is found again
+            let place = raw_place(text);
+            let last = left.len() - 1;
+            assert_eq!(text[place(last)..], left[last..]);
+            assert_eq!(place(0), 0);
         }
     }
 }

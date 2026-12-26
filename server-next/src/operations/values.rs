@@ -64,16 +64,7 @@ fn plan(
                 read: Some(mirror.into()),
             });
         }
-        if !left.is_empty() {
-            let names = left.join(", ");
-            notes.push(Note {
-                code: "css_only",
-                message: format!(
-                    "No place in {WEB_MIRROR}, so written into the CSS only: {names}."
-                ),
-                list: left,
-            });
-        }
+        notes.extend(css_only(left));
     }
     Ok(Plan {
         changes,
@@ -81,6 +72,42 @@ fn plan(
         notes,
         ..Plan::default()
     })
+}
+
+/// The names the mirror has no place for.
+pub fn css_only(left: Vec<String>) -> Option<Note> {
+    let names = left.join(", ");
+    (!left.is_empty()).then(|| Note {
+        code: "css_only",
+        message: format!("No place in {WEB_MIRROR}, so written into the CSS only: {names}."),
+        list: left,
+    })
+}
+
+/// The value file a new value goes into ("Where a new value goes").
+pub fn value_file_for(
+    layout: &ProjectLayout,
+    asked: Option<&str>,
+    what_goes: &str,
+) -> Result<String, Refusal> {
+    let mut choices = match layout.layout {
+        Layout::Mapped => layout.value_files.clone(),
+        _ => vec![WEB_VALUES.into()],
+    };
+    if choices.is_empty() {
+        let message = "The project's map names no CSS file under `tokens`.";
+        return Err(refuse("no_layout", message));
+    }
+    let place = match asked {
+        Some(asked) => choices.iter().position(|one| one == asked),
+        None => (choices.len() == 1).then_some(0),
+    };
+    if let Some(at) = place {
+        return Ok(choices.swap_remove(at));
+    }
+    let named = choices.join(", ");
+    let message = format!("Say with `file` which value file {what_goes} into: {named}.");
+    Err(refuse_all("file_required", message, choices))
 }
 
 fn no_value(name: &str) -> Refusal {
@@ -100,25 +127,9 @@ pub fn creation(root: &str, input: &Json) -> Result<Plan, Refusal> {
         let message = format!("The project already has {name}.");
         return Err(refuse_all("value_exists", message, vec![name.into()]));
     }
-    let choices = if layout.layout == Layout::Web {
-        vec![WEB_VALUES.into()]
-    } else {
-        layout.value_files.clone()
-    };
-    if choices.is_empty() {
-        let message = "The project's map names no CSS file under `tokens`.";
-        return Err(refuse("no_layout", message));
-    }
-    let only = (choices.len() == 1).then(|| &*choices[0]);
-    let at = given("file").or(only);
-    let file = files.iter().find(|one| Some(&*one.file) == at);
-    let Some(file) = file.filter(|one| choices.contains(&one.file)) else {
-        let message = format!(
-            "Say with `file` which value file it goes into: {}.",
-            choices.join(", ")
-        );
-        return Err(refuse_all("file_required", message, choices));
-    };
+    let file = value_file_for(&layout, given("file"), "it goes")?;
+    let file = files.iter().find(|one| one.file == file);
+    let file = file.expect("it is one of the value files");
     let after = add_declaration(file, name, trim(value));
     let changed = [ValueFile::new(file.file.clone(), after)?];
     let after = read_values(replaced(&files, &changed));

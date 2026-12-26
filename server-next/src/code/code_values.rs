@@ -25,12 +25,21 @@ fn is_sheet(file: &str) -> bool {
     ends_in(file, &["css", "scss"])
 }
 
+/// What a literal stands in.
+#[derive(Clone, Copy, PartialEq)]
+pub enum Place {
+    Style,
+    /// An attribute that takes no `var()`.
+    Attribute,
+    /// A script's own text outside every style.
+    Script,
+}
+
 /// A literal of a file.
 struct FileLiteral {
     literal: Literal,
     line: usize,
-    /// Whether it is only a script's own text outside every style.
-    loose: bool,
+    place: Place,
     /// The variable it is the value of: a size is a type size only when type is set in that variable.
     variable: Option<String>,
     used: Option<CodeUse>,
@@ -56,7 +65,7 @@ struct Reader {
 }
 
 impl Reader {
-    fn take(&mut self, property: &str, value: &str, at: usize, loose: bool) {
+    fn take(&mut self, property: &str, value: &str, at: usize, place: Place) {
         let used = use_of(property);
         let mut add = |mut literal: Literal, variable: Option<&str>| {
             literal.at += at;
@@ -64,14 +73,14 @@ impl Reader {
                 self.of.literals.push(FileLiteral {
                     literal,
                     line: 0,
-                    loose,
+                    place,
                     variable: variable.map(str::to_owned),
                     used,
                 });
             }
         };
         for one in literals_of(property, value) {
-            if !loose || one.kind != Kind::Space {
+            if place != Place::Script || one.kind != Kind::Space {
                 add(one, None);
             }
         }
@@ -97,10 +106,10 @@ impl Reader {
         }
         let read = read_script(file, text, |program| {
             script_styles(program, text, &mut |property, value, at| {
-                self.take(property, value, from + at, false);
+                self.take(property, value, from + at, Place::Style);
             });
             script_literals(program, text, &mut |property, value, at| {
-                self.take(property, value, from + at, true);
+                self.take(property, value, from + at, Place::Script);
             });
         });
         read.is_some()
@@ -114,7 +123,7 @@ impl Reader {
         if is_sheet(file) {
             let scss = ends_in(file, &["scss"]);
             styles_of(text, scss, &mut |property, value, at| {
-                self.take(property, value, at, false);
+                self.take(property, value, at, Place::Style);
             });
             return true;
         }
@@ -125,7 +134,7 @@ impl Reader {
         markup_of(text, |piece, text, from| match piece {
             Piece::Attribute { property, scaled } => {
                 if let Some(value) = pixels(text, scaled) {
-                    self.take(property, &value, from, false);
+                    self.take(property, &value, from, Place::Attribute);
                 }
             }
             Piece::Script { r#type } => {
@@ -134,7 +143,7 @@ impl Reader {
                 }
             }
             Piece::Sheet | Piece::Style => styles_of(text, false, &mut |property, value, at| {
-                self.take(property, value, from + at, false);
+                self.take(property, value, from + at, Place::Style);
             }),
         });
         whole
@@ -187,8 +196,14 @@ fn literals_in(file: &str, text: &str) -> Read<FileLiterals> {
 /// One use of a value.
 pub struct Used {
     pub file: String,
+    /// Where it stands in the file's text without what is packed into it, and what is written there.
+    pub at: usize,
+    pub text: String,
     pub line: usize,
     pub used: Option<CodeUse>,
+    pub place: Place,
+    /// Whether its file is made from others.
+    pub built: bool,
 }
 
 /// A value of a project's code with each of its uses.
@@ -263,7 +278,10 @@ pub fn read_code_entries(layout: &ProjectLayout) -> Result<(Vec<CodeEntry>, Vec<
         for (file, found) in read.iter().filter(|(_, found)| found.built == built) {
             for one in &found.literals {
                 let Literal {
-                    kind, key, text, ..
+                    kind,
+                    key,
+                    text,
+                    at,
                 } = &one.literal;
                 let place = places.get(&(*kind, &**key)).copied();
                 let variable = one.variable.as_deref();
@@ -289,10 +307,14 @@ pub fn read_code_entries(layout: &ProjectLayout) -> Result<(Vec<CodeEntry>, Vec<
                 let Entry { entry, texts } = &mut entries[place];
                 entry.uses.push(Used {
                     file: (*file).into(),
+                    at: *at,
+                    text: text.clone(),
                     line: one.line,
                     used: one.used,
+                    place: one.place,
+                    built,
                 });
-                entry.in_script &= one.loose;
+                entry.in_script &= one.place == Place::Script;
                 match texts.iter_mut().find(|(known, _)| known == text) {
                     Some((_, many)) => *many += 1,
                     None => texts.push((text.clone(), 1)),

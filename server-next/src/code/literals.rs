@@ -24,6 +24,16 @@ pub enum Kind {
     Space,
 }
 
+impl Kind {
+    pub fn name(self) -> &'static str {
+        match self {
+            Kind::Color => "color",
+            Kind::Type => "type",
+            Kind::Space => "space",
+        }
+    }
+}
+
 pub struct Literal {
     pub kind: Kind,
     /// The same for every writing of the same colour or size.
