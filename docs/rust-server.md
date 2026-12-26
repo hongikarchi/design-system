@@ -229,6 +229,14 @@ The tests of `server/tests/` that go through the operations stay as the server's
 
 It holds because both servers keep the settings, the projects' files, the record of the preset and its versions in the same form: what one wrote, the other goes on with. What only lives in the server's memory ends with it, whichever comes after, as with every update: previews that were not written (ten minutes), the list of activity, and what can be undone.
 
+Tried on Windows on 2026-12-27 with both servers packed from the same content, 39 of 39 as said here. The Rust server changed settings, linked two projects (one with a Korean name), wrote the preset into one and values into both. The Node server then opened the same folder:
+
+- It read settings, projects, values, parts and the lists of code all the same, and left `projects.json` as it was.
+- It refused the other one's preview in words (`preview_unknown`), made it again and wrote it, and wrote into the project with the preset.
+- The Rust server read back what it wrote the same.
+
+The server of 0.19.0 as it was released does so too, but for one thing: it does not know a preset that is newer than itself and says so (`preset_version_unknown`), as every version does. A new number brings the newer preset with it.
+
 ## Going on
 
 For whoever takes the port over: where it stands, how to work on it, and what holds on of the parts that are written. It is kept up while the port goes on, and goes with this file. How many parts are done, and the figures for the user: issue #549.
@@ -244,7 +252,7 @@ For whoever takes the port over: where it stands, how to work on it, and what ho
 
 Still to do beside it: measure part 2 on Windows, on a computer that does nothing else ("Measuring" below). The processor time of 200 readings was 21 s against Node's 19 s: look for the cause then. Not done on 2026-12-27: the computer was busy the whole time.
 
-Before the swap the watcher has to cost clearly less than Node's: 57 ms against 55 ms of each second, with one listener.
+The watcher had to cost clearly less than Node's before the swap, and cost the same: on Windows most of a look went into asking each file for its time and size, which its folder's listing says too. Every second look there now takes the folders' word, 0.9 s apart, so that what a listing is behind with (a file that is still open or was written through another hard link, a network drive) shows within the 2 seconds as well. macOS has nothing to gain that way and is as it was.
 
 Asked on macOS on 2026-12-27, of `49dd8d37` (Node 26.15.1, Rust 1.98):
 
@@ -284,6 +292,23 @@ Writing the whole preset was the one thing that took longer. Two things were cha
 | the whole preset: write | 938 ms | 1,018 ms | 629 ms |
 
 On the M1 it has to be measured again.
+
+The packed program on Windows on 2026-12-27, the same content with either server (`--node-server`), three rounds in turns, the middle one and in brackets the least and the most. The projects are this repository and one with the preset of 0.16.0, whose update changes 230 files; one listener. The PC was busy with other work, at 90%.
+
+| What | Node | Rust |
+|---|---|---|
+| the program unpacked | 126.4 MB | 41.2 MB |
+| of it the server | 93.7 MB | 8.6 MB |
+| start | 104 ms (103 to 108) | 27 ms (26 to 556) |
+| memory at rest | 37 MB | 0.9 MB |
+| after finding values and parts in code | 211 MB (208 to 242) | 21 MB (20 to 21) |
+| after the preview of an update | 262 MB (236 to 279) | 34 MB (34 to 35) |
+| after 13 s of rest | 234 MB (227 to 279) | 35 MB (35 to 36) |
+| at its highest | 264 MB (263 to 295) | 58 MB |
+| finding values in code, the first time | 1.5 s (1.4 to 2.2) | 0.17 s (0.16 to 0.18) |
+| preview of an update | 4.6 s (4.3 to 4.9) | 2.6 s (2.6 to 2.7) |
+| watching two projects, processor time of each second | 58 ms (50 to 66) | 38 ms (36 to 39); 53 ms before the listings |
+| processor time of all of it | 8.7 s (8.5 to 9.1) | 3.5 s (3.1 to 3.5) |
 
 ### Working on it
 

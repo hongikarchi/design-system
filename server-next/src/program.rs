@@ -18,8 +18,9 @@ use std::thread;
 use std::time::Duration;
 use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel};
 
-/// How long the watch rests between two looks at the projects.
-const EVERY: Duration = Duration::from_secs(1);
+/// How long the watch rests between two looks at the projects. A change shows within 2 seconds (docs/SPEC.md, "Watching
+/// projects"), and on Windows some are seen only at every second look.
+const EVERY: Duration = Duration::from_millis(if cfg!(windows) { 900 } else { 1000 });
 
 /// Begins a stream of events: after how long, in milliseconds, whoever lost it asks again.
 const AGAIN: &str = "retry: 1000\n\n";
@@ -147,7 +148,8 @@ impl Program {
             // the watch goes on, whatever one look came upon
             let _ = catch_unwind(AssertUnwindSafe(|| {
                 let written = mem::take(&mut *alone(&self.written));
-                alone(&self.looks).look(&self.projects, |project, names| {
+                let after_a_write = !written.is_empty();
+                alone(&self.looks).look(&self.projects, after_a_write, |project, names| {
                     let source = written.get(project).copied();
                     self.tell_change(project, source.unwrap_or(Source::Outside), &names);
                 });
