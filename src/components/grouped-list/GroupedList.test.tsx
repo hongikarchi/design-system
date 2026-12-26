@@ -12,7 +12,13 @@ import '../../lib/ui/icons';
 import { uiIcon } from '../../lib/ui/react';
 import { Button } from '../button/Button';
 import { Tag } from '../tag/Tag';
-import { GroupedList, type GroupedListGroup } from './GroupedList';
+import {
+  GroupedList,
+  groupedListCheck,
+  type GroupedListGroup,
+  type GroupedListProps,
+  type GroupedListRow,
+} from './GroupedList';
 
 // the registry's own stage, for the combinations its single-prop variants do not hold; behaviours are not wired here
 UI.part ??= () => {};
@@ -79,7 +85,23 @@ const attached = (
   </>
 );
 const nothing = '이날 연 도면이 없습니다';
-const sample = (p: Record<string, any>) => (
+/** The registry's dates (has-date=true) and what its opened row holds (has-card=true). */
+const dates: Record<string, string> = {
+  a101: '12.18',
+  a001: '12.18',
+  s1: '12.20',
+  e1: '12.22',
+  p1: '12.28',
+  p2: '12.28',
+};
+const card = <p>계단 폭을 1.2m로 넓혔습니다. 기둥 위치는 그대로입니다.</p>;
+/** ground=recessed is drawn with its first row chosen: the small sheet on the grey. */
+const sample = ({
+  'has-check': check,
+  'has-date': date,
+  'has-card': opened,
+  ...p
+}: Record<string, any>) => (
   <GroupedList
     groups={groups.map((g) => ({
       ...g,
@@ -91,14 +113,19 @@ const sample = (p: Record<string, any>) => (
         ...(p.row === 'plain' ? { action: more(String(r.title)) } : {}),
         ...(p['has-value'] === 'true' ? { value: values[r.id] } : {}),
         ...(p['has-trailing'] === 'true' && r.id === 'a001' ? { trailing: attached } : {}),
+        ...(check === 'true' ? { check: { label: `${r.title} 완료`, done: r.id === 'a001' } } : {}),
+        ...(date === 'true' ? { date: dates[r.id] } : {}),
+        ...(opened === 'true' && r.id === 'a101' ? { card } : {}),
       })),
     }))}
     aria-label="최근 연 도면"
+    selected={p.ground === 'recessed' ? 'a101' : undefined}
     {...Object.fromEntries(Object.entries(p).map(([k, x]) => [propName(k), x]))}
   />
 );
-/** a note's id, which the registry and React each make their own way, written as ID */
-const idless = (html: string) => html.replace(/(id|aria-describedby)="[^"]+"/g, '$1="ID"');
+/** the id of a note or a card, which the registry and React each make their own way, written as ID */
+const idless = (html: string) =>
+  html.replace(/(id|aria-describedby|aria-controls)="[^"]+"/g, '$1="ID"');
 /** The registry's grouped list inside its demo frame, from its own root on. */
 const own = (html: string) => html.slice(html.indexOf('<div class="ui-grouped-list"'));
 
@@ -413,4 +440,67 @@ test('the list is a stop for Tab while it is what scrolls, and none where the pa
     renderToStaticMarkup(<GroupedList groups={groups} scroll={scroll} aria-label="도면" />);
   expect(html()).toMatch(/^<div [^>]*tabindex="0"/);
   expect(html('page')).not.toContain('tabindex');
+});
+
+/** One group of rows, as the tests of what a row leads with and holds draw it. */
+const one = (rows: GroupedListRow[], p: Partial<GroupedListProps> = {}) =>
+  renderToStaticMarkup(<GroupedList groups={[{ id: 'g', title: '오늘', rows }]} {...p} />);
+
+test('a check is a button of its own beside the row, with a name, a done state and a waiting state', () => {
+  const html = one([
+    { id: 'a', title: '1층 평면도', check: { label: '1층 평면도 완료' } },
+    { id: 'b', title: '배치도', check: { label: '배치도 완료', done: true } },
+    { id: 'c', title: '정면도', check: { label: '정면도 완료', waiting: true } },
+    { id: 'd', title: '종단면도' },
+  ]);
+  expect(html).toContain('data-has-check="true"');
+  const check = (more: string) =>
+    new RegExp(
+      `<div class="ui-grouped-list__item"><button type="button" class="ui-grouped-list__check" ${more}><svg.*?</svg></button><button type="button" class="ui-grouped-list__row">`,
+    );
+  expect(html).toMatch(check('aria-pressed="false" aria-label="1층 평면도 완료"'));
+  expect(html).toMatch(check('aria-pressed="true" aria-label="배치도 완료"'));
+  expect(html).toMatch(
+    check('aria-pressed="false" aria-label="정면도 완료" aria-busy="true" aria-disabled="true"'),
+  );
+  // no button in another, and a row without a check stands alone
+  expect(html).not.toMatch(/<button[^>]*>(?:(?!<\/button>).)*<button/);
+  expect(html.match(/__item"/g)).toHaveLength(3);
+});
+
+test('a press on a check asks for the other state; while it waits it asks for nothing', () => {
+  const asked: [string, boolean][] = [];
+  const press = (check: GroupedListRow['check']) =>
+    groupedListCheck('a', check!, (id, done) => asked.push([id, done])).props.onClick();
+  press({ label: '배치도 완료' });
+  press({ label: '배치도 완료', done: true });
+  press({ label: '배치도 완료', waiting: true });
+  expect(asked).toEqual([
+    ['a', true],
+    ['a', false],
+  ]);
+});
+
+test('a row with a card says whether it is open, and holds it beside its button, not in it', () => {
+  const html = (held: GroupedListRow['card']) => one([{ id: 'a', title: '배치도', card: held }]);
+  const id = / aria-expanded="true" aria-controls="([^"]+)"/.exec(html('글'))?.[1];
+  expect(html('글')).toContain(
+    `</span></button><div class="ui-grouped-list__card" id="${id}">글</div></div>`,
+  );
+  expect(html(null)).toMatch(
+    /<div class="ui-grouped-list__item"><button type="button" class="ui-grouped-list__row" aria-expanded="false"><span/,
+  );
+  expect(html(null)).not.toMatch(/__card|aria-controls|data-has-card/);
+  expect(one([{ id: 'a', title: '배치도' }])).not.toMatch(/__item|data-has-(?:check|date|card)/);
+});
+
+test('a date stands at the end of the row, before its action and its mark', () => {
+  expect(
+    one([{ id: 'a', title: '배치도', value: '4', date: '12.18', action: <i />, trailing: <b /> }], {
+      row: 'plain',
+    }),
+  ).toContain(
+    '4</span><span class="ui-grouped-list__date">12.18</span><span class="ui-grouped-list__action"><i></i></span><span class="ui-grouped-list__trailing">',
+  );
+  expect(one([{ id: 'a', title: '배치도', date: '' }])).not.toMatch(/__date|data-has-date/);
 });

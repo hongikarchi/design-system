@@ -1,14 +1,32 @@
 import { expect, test } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { matchRegistry, normalizeMarkup, registryVariants } from '../../lib/catalog/markup';
+import {
+  matchRegistry,
+  normalizeMarkup,
+  propName,
+  registryVariants,
+} from '../../lib/catalog/markup';
 import { uiIcon } from '../../lib/ui/react';
+import { Badge } from '../badge/Badge';
 import { Button } from '../button/Button';
 import { Person } from '../person/Person';
 import { SideNav, SideNavGroup, SideNavItem, sideNavRow, type SideNavProps } from './SideNav';
 
 const code = (c: string) => <span className="ui-mono">{c}</span>;
+const bell = (
+  <>
+    <Button
+      variant="ghost"
+      size="s"
+      icon="only"
+      iconContent={uiIcon('bell')}
+      aria-label="알림 3개"
+    />
+    <Badge>3</Badge>
+  </>
+);
 /** The registry's sample: four places, three projects, the person at the foot. */
-const sample = (p: SideNavProps) => (
+const sample = ({ hasSearch, ...p }: SideNavProps & { hasSearch?: string }) => (
   <SideNav
     mark={uiIcon('layers')}
     name="작업판"
@@ -18,6 +36,7 @@ const sample = (p: SideNavProps) => (
         김설계
       </Person>
     }
+    {...(hasSearch === 'true' ? { search: '검색', bell } : {})}
     {...p}
   >
     <SideNavGroup aria-label="주 메뉴">
@@ -76,6 +95,10 @@ const sample = (p: SideNavProps) => (
   </SideNav>
 );
 
+/** The registry's keys (has-search) as the sample's own (hasSearch). */
+const named = (p: Record<string, string>) =>
+  Object.fromEntries(Object.entries(p).map(([k, v]) => [propName(k), v]));
+
 /** Both sides without what differs by design: the registry's hooks for UI.init's pick (in React the current row is
     the caller's state), and the generated ids. */
 const plain = (html: string) =>
@@ -93,7 +116,7 @@ test('the root matches the registry for the defaults and every single-prop varia
 
 test('with the sample filled in, every variant is the registry markup', () => {
   for (const v of registryVariants('side-nav'))
-    expect(plain(renderToStaticMarkup(sample(v.changed as SideNavProps)))).toBe(plain(v.html));
+    expect(plain(renderToStaticMarkup(sample(named(v.changed))))).toBe(plain(v.html));
 });
 
 test('a place is a link and current as a page; a thing of a labelled group is a button, current as true', () => {
@@ -112,6 +135,18 @@ test('a row that cannot be used says so, stays focusable and ignores a press', (
   let stopped = 0;
   row.props.onClick({ preventDefault: () => stopped++, stopPropagation: () => stopped++ });
   expect([pressed, stopped]).toEqual([0, 2]);
+});
+
+test('the search and the bell stand on one line over the places, each only when given', () => {
+  const top = (p: SideNavProps) =>
+    /<div class="ui-side-nav__top">.*?<\/div>/.exec(renderToStaticMarkup(<SideNav {...p} />))?.[0];
+  expect(top({})).toBeUndefined();
+  expect(top({ search: '검색' })).toMatch(
+    /^<div class="ui-side-nav__top"><button type="button" class="ui-side-nav__item ui-side-nav__search"><svg.*<\/svg><span class="ui-side-nav__title">검색<\/span><\/button><\/div>$/,
+  );
+  expect(top({ bell: '종' })).toBe(
+    '<div class="ui-side-nav__top"><span class="ui-side-nav__bell">종</span></div>',
+  );
 });
 
 test('a head or a foot not given is not drawn', () => {

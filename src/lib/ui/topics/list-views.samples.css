@@ -36,6 +36,9 @@
 .demo-list-views-frame:has(> .ui-grouped-list[data-ground='page']) {
   background: var(--color-ground);
 }
+.demo-list-views-frame:has(> .ui-grouped-list[data-ground='recessed']) {
+  background: var(--color-recessed);
+}
 .demo-list-views-frame:has(> .ui-grouped-list[data-scroll='page']) {
   overflow: auto;
   scrollbar-width: thin;

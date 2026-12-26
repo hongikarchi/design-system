@@ -285,6 +285,17 @@ const groupMarks: Record<string, string> = {
 };
 /* the line of a group with no rows (has-empty=true) */
 const groupEmpty: Record<string, string> = { 어제: '이날 연 도면이 없습니다' };
+/* the day at each row's right edge (has-date=true) */
+const groupDates: Record<string, string> = {
+  '1층 평면도': '12.18',
+  배치도: '12.18',
+  종단면도: '12.20',
+  정면도: '12.22',
+  '현장 사진': '12.28',
+  '모형 사진': '12.28',
+};
+/* what the opened row holds (has-card=true) */
+const groupCard = '<p>계단 폭을 1.2m로 넓혔습니다. 기둥 위치는 그대로입니다.</p>';
 /* row=button: each row is a button (it opens the thing; a row the caller gives a place to is an <a> instead, drawn by
    the React component). row=plain: the row is a div, and what is pressed is the button part in __action at its end,
    so no button sits inside another. fold names what the head can do (expanded is the state of one group): with
@@ -298,7 +309,14 @@ const groupEmpty: Record<string, string> = { 어제: '이날 연 도면이 없�
    row. has-empty: a group with no rows says so in one line. scroll=own: the list scrolls in the height its page gives
    it, so it is a stop for Tab (not every browser lets the keyboard into a scroller whose rows are not pressed);
    scroll=page: what it stands in scrolls, and it is no stop. The data-has-* and data-fold are for pictures: what is
-   drawn decides them, and no rule reads them. */
+   drawn decides them, and no rule reads them. ground=recessed is drawn with its first row chosen, the small sheet.
+   has-check: a round check before each row, a button of its own beside the row's; both stand in __item. It says ui-check
+   with { done } and changes nothing itself: the page writes aria-busy and aria-disabled while it waits, and
+   aria-pressed when it is done, as the second row is drawn. A page that takes the finished row out of the list moves the
+   focus, to the check of the next row or to the list, or it falls to the top of the page. has-date: a quiet date at the right edge. has-card: the
+   first row is opened, with what it holds under it; its button folds the card. A row that is closed says
+   aria-expanded="false", with the card hidden beside it or, where the page brings it, none. These three are written only when true,
+   so a list drawn before them keeps its markup. */
 const groupedList = (
   p: Props,
   data = groups,
@@ -318,7 +336,12 @@ const groupedList = (
   const values = opt.values || (p['has-value'] === 'true' ? groupValues : {});
   const marks = p['has-trailing'] === 'true' ? groupMarks : {};
   const empty = p['has-empty'] === 'true' ? groupEmpty : {};
+  const [check, date, card] = ['has-check', 'has-date', 'has-card'].map((k) => p[k] === 'true');
+  const first = data[0]?.[1][0]?.[0];
   const row = (t: string, m: string, k: number) => {
+    const at = p.ground === 'recessed' && t === first ? ' aria-current="true"' : '';
+    const held = card && t === first ? UI.uid('grouped-card') : '';
+    const opens = held ? ` aria-expanded="true" aria-controls="${held}"` : '';
     const meta = `<span class="ui-grouped-list__meta">${two ? `${m} · ${who[k % who.length]}` : m}</span>`;
     const text = two
       ? `<span class="ui-grouped-list__text"><span class="ui-grouped-list__title">${t}</span>${meta}</span>`
@@ -327,9 +350,13 @@ const groupedList = (
       ? `<span class="ui-grouped-list__value ui-tabular">${values[t]}</span>`
       : '';
     const mark = marks[t] ? `<span class="ui-grouped-list__trailing">${marks[t]}</span>` : '';
-    return plain
-      ? `<div class="ui-grouped-list__row">${text}${value}<span class="ui-grouped-list__action">${opt.action ? opt.action(t) : UI.button({ variant: 'ghost', size: 's', icon: 'only', glyph: 'more-vertical', label: `${t} 더 보기` })}</span>${mark}</div>`
-      : `<button type="button" class="ui-grouped-list__row" data-pick>${text}${value}${mark}</button>`;
+    const day = date ? `<span class="ui-grouped-list__date">${groupDates[t]}</span>` : '';
+    const drawn = plain
+      ? `<div class="ui-grouped-list__row"${at}>${text}${value}${day}<span class="ui-grouped-list__action">${opt.action ? opt.action(t) : UI.button({ variant: 'ghost', size: 's', icon: 'only', glyph: 'more-vertical', label: `${t} 더 보기` })}</span>${mark}</div>`
+      : `<button type="button" class="ui-grouped-list__row" data-pick${at}${opens}>${text}${value}${day}${mark}</button>`;
+    return check || held
+      ? `<div class="ui-grouped-list__item">${check ? `<button type="button" class="ui-grouped-list__check" aria-pressed="${t === '배치도'}" aria-label="${t} 완료">${icon('check')}</button>` : ''}${drawn}${held ? `<div class="ui-grouped-list__card" id="${held}">${groupCard}</div>` : ''}</div>`
+      : drawn;
   };
   const head = (h: string, n: number, note: string) => {
     const count =
@@ -339,12 +366,13 @@ const groupedList = (
       ? `<button type="button" class="ui-grouped-list__head" aria-expanded="true"${note ? ` aria-describedby="${note}"` : ''}>${inner}</button>`
       : `<span class="ui-grouped-list__head">${inner}</span>`;
   };
-  const drawn = {
+  const drawn: Props = {
     ...p,
     fold: fold ? 'true' : 'false',
     'has-note': data.some(([h]) => notes[h]) ? 'true' : 'false',
     'has-value': data.some(([, rows]) => rows.some(([t]) => values[t])) ? 'true' : 'false',
   };
+  for (const k of ['has-check', 'has-date', 'has-card']) if (p[k] !== 'true') delete drawn[k];
   const own = p.scroll !== 'page';
   return `<div ${attrs('grouped-list', drawn)} data-ui="grouped-list${plain ? '' : ' pick'}"${plain ? '' : ' data-current="true"'}${own ? ' tabindex="0"' : ''} role="region" aria-label="최근 연 도면">${data
     .map(([h, all]) => {
@@ -786,6 +814,9 @@ export const listViews: Topic = {
         '아이콘 단추와 표시는 일부 줄에만 있어도 모든 줄이 그 자리를 비워 두어 값의 끝이 맞는다. 글자 단추는 폭이 글자마다 달라, 값이 있는 목록에서는 줄마다 같은 단추로 끝낸다.',
         '새 내용이 있다는 점처럼 누르지 않는 표시는 줄의 맨 끝에 둔다.',
         '줄이 없는 묶음을 남겨 둘 때는 비어 있다는 한 줄을 적는다.',
+        '줄에서 곧바로 끝낼 일이면 줄 앞에 동그란 체크를 둔다. 줄과 따로 눌리는 단추이고, 부품은 눌렸다고 알리기만 한다: 끝내는 동안은 기다림, 끝나면 끝남으로 바꾸는 것은 화면이 한다.',
+        '줄 앞의 얼굴은 작은 크기로 둔다: 체크와 크기가 같아 제목이 한 줄로 선다.',
+        '휴대폰에서 줄 하나를 줄 사이에 펼칠 때는 한 번에 하나만 펼친다.',
         '목록이 놓인 화면이 스크롤되면 스크롤을 화면으로 둔다: Tab이 목록 전체에 멈추지 않는다. 목록이 스스로 스크롤되면 그대로 둔다: 키보드로 스크롤할 자리가 있어야 한다.',
       ],
       diff: { 'list-view': '묶음 머리로 나뉜다', 'tree-view': '한 층만 묶는다' },
@@ -799,9 +830,12 @@ export const listViews: Topic = {
         'has-value': ['false', 'true'],
         'has-trailing': ['false', 'true'],
         'has-empty': ['false', 'true'],
-        ground: ['quiet', 'page'],
+        ground: ['quiet', 'page', 'recessed'],
         gap: ['s', 'm'],
         scroll: ['own', 'page'],
+        'has-check': ['false', 'true'],
+        'has-date': ['false', 'true'],
+        'has-card': ['false', 'true'],
       },
       needs: ['basics'],
       labels: {
@@ -825,6 +859,10 @@ export const listViews: Topic = {
         ground: '머리 바탕',
         quiet: '옅은 띠',
         'ground.page': '화면 바탕',
+        recessed: '회색 바탕 (고른 줄은 흰 종이)',
+        'has-check': '줄 앞 체크',
+        'has-date': '오른쪽 끝 날짜',
+        'has-card': '펼친 줄',
         gap: '묶음 사이',
         scroll: '스크롤',
         own: '목록',
@@ -841,6 +879,10 @@ export const listViews: Topic = {
         값: 'value',
         동작: 'action',
         '끝 표시': 'trailing',
+        '줄과 체크': 'item',
+        체크: 'check',
+        날짜: 'date',
+        '펼친 내용': 'card',
         '빈 묶음 안내': 'empty',
       },
       /* slots: none; the groups come from a data prop, each with its title (which may hold a tag), note, the line it shows with
@@ -848,13 +890,17 @@ export const listViews: Topic = {
       slots: {},
       tokens: [
         'color/ground',
+        'color/surface',
         'color/ground-2',
+        'color/recessed',
         'color/hover',
         'color/press',
         'color/selected',
         'color/ink',
         'color/ink-2',
         'color/ink-3',
+        'color/line',
+        'color/line-control',
         'type/body',
         'type/small',
         'space/1',
@@ -863,14 +909,19 @@ export const listViews: Topic = {
         'space/4',
         'size/control-s',
         'size/row',
+        'size/hit-touch',
         'size/icon',
         'radius/s',
+        'radius/m',
+        'radius/pill',
+        'line/hair',
         'motion/fast',
         'screen/pad',
         'screen/pad-top',
       ],
       wide: true,
-      render: (p) => `<div class="demo-list-views-frame">${groupedList(p)}</div>`,
+      render: (p) =>
+        `<div class="demo-list-views-frame"${p['has-check'] === 'true' ? ' data-ui="list-views-check"' : ''}>${groupedList(p)}</div>`,
       /* the cell: a head that does not fold, with a tag and a note; two-line plain rows ending with a value and a text
          button */
       stage: () =>
@@ -1095,6 +1146,21 @@ UI.part('kanban', (el) => {
 UI.part('tree-view', wireTreeView);
 
 UI.part('grouped-list', wireGroupedList);
+
+/* sample: a thing that takes a moment to finish */
+UI.part('list-views-check', (el) =>
+  on(el, 'ui-check', (e) => {
+    const check = e.target;
+    const { done } = e.detail;
+    check.setAttribute('aria-busy', 'true');
+    check.setAttribute('aria-disabled', 'true');
+    setTimeout(() => {
+      check.removeAttribute('aria-busy');
+      check.removeAttribute('aria-disabled');
+      check.setAttribute('aria-pressed', String(done));
+    }, 700);
+  }),
+);
 
 UI.part('checklist', wireChecklist);
 

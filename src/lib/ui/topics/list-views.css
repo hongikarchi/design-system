@@ -205,21 +205,16 @@
   outline-color: var(--color-focus);
   box-shadow: 0 0 0 0.3125rem var(--color-surface);
 }
-/* it stands alone on the tile, so under a finger it takes a reach, which ui.css's touch block leaves a kebab out of: out
-   to the tile's corner, and down and to the left, over the tile, what --size-hit-touch still misses. That only on a
-   tile whose half holds a finger and 0.5rem more: on a narrower one the middle of the picture has to open the tile */
+/* under a finger its area (ui.css, "touch") is not centred on it: it goes out to the tile's corner, and down and to the
+   left, over the tile, only by what --size-hit-touch still misses. That only on a tile whose half holds a finger and
+   0.5rem more: on a narrower one the middle of the picture has to open the tile */
 @media (pointer: coarse) {
   .ui-grid-view__cell {
     container-type: inline-size;
     contain-intrinsic-inline-size: 6.5rem; /* its content gives it no width now, where the place asks for one */
   }
-  .ui-grid-view__menu .ui-kebab {
-    position: relative;
-  }
   .ui-grid-view__menu .ui-kebab::after {
     --_in: 0px;
-    content: '';
-    position: absolute;
     inset: -0.625rem -0.625rem var(--_in) var(--_in);
   }
   @container (width >= 6.5rem) {
@@ -1034,7 +1029,7 @@
 }
 
 /* ===== grouped-list · 그룹 리스트 =====
-   Figma: List views / Grouped list   Header=Sticky|Plain  Row=Button|Plain  Fold=True|False  Count=True|False  Lines=One|Two  Has note=False|True  Has value=False|True  Has trailing=False|True  Has empty=False|True  Ground=Quiet|Page  Gap=S|M  Scroll=Own|Page
+   Figma: List views / Grouped list   Header=Sticky|Plain  Row=Button|Plain  Fold=True|False  Count=True|False  Lines=One|Two  Has note=False|True  Has value=False|True  Has trailing=False|True  Has empty=False|True  Ground=Quiet|Page|Recessed  Gap=S|M  Scroll=Own|Page  Has check=False|True  Has date=False|True  Has card=False|True
    The rows of the list (basics.css) under a quiet head per group: rounded rows a row high with no rules between
    them, the hover and press grounds under the pointer, the current row on the selected ground at the text weight.
    The head is a small label at weight 500 in the quiet ink, with no band behind it; only a sticky head, which stays at
@@ -1054,7 +1049,17 @@
    Ground=Page: the head is in the second grey and a sticky one stands on the page's ground, so it is no band. Gap=M:
    the groups stand as far apart as the parts of a screen. Scroll=Own: the list is the box that scrolls, so it is a stop
    for Tab, the way to scroll it from the keyboard whatever its rows hold. Scroll=Page: what the list stands in scrolls;
-   the list is no stop, and a sticky head stays at that box's top edge, over its padding (--screen-pad-top). */
+   the list is no stop, and a sticky head stays at that box's top edge, over its padding (--screen-pad-top).
+   Ground=Recessed: the list lies on a grey ground (an app frame's or a split view's of the same name). The row that is
+   chosen is a small white sheet on it, and a sticky head is the grey.
+   A row leads with an icon, or a face (an avatar of size s). With Has check=True it leads with a round check as large
+   as the face, in __check: a button of its own beside the row's button, never inside it, as wide as the row's words
+   stand in, so the two press areas meet and do not overlap. Done (aria-pressed) it is a tick on a quiet ground, no
+   louder than a face, since what is finished asks for nothing; waiting (aria-busy) its ring turns and it is not
+   pressed. It only tells the press: the caller finishes the thing. With Has date=True a quiet date stands at the row's
+   right edge, on the title's line, in __date. With Has card=True a row is opened between the others: the row and what
+   it holds (__card, anything) are one sheet, with some ground over and under it. A row with a check or a card stands
+   with it in __item, which then has the ground of the row's state. */
 .ui-grouped-list {
   width: 100%;
   font-size: var(--type-body);
@@ -1109,7 +1114,9 @@
     var(--_sticky-head, var(--size-control-s)) + var(--screen-pad) - var(--screen-pad-top)
   );
 }
-.ui-grouped-list[data-header='sticky'][data-ground='page'] .ui-grouped-list__group h3 {
+.ui-grouped-list[data-header='sticky']:is([data-ground='page'], [data-ground='recessed'])
+  .ui-grouped-list__group
+  h3 {
   background: var(--color-ground);
   border-radius: 0; /* no row shows through a corner */
 }
@@ -1265,6 +1272,19 @@ button.ui-grouped-list__head:active {
     -1 * var(--space-1)
   ); /* an icon button's own room stands in for part of the row's padding */
 }
+/* the date at the right edge, quiet, on the line of the title whatever stands under that */
+.ui-grouped-list__date {
+  flex: none;
+  margin-left: auto;
+  font-size: var(--type-small);
+  font-variant-numeric: tabular-nums;
+  line-height: calc(var(--type-body) * 1.4);
+  color: var(--color-ink-3);
+}
+.ui-grouped-list__text ~ .ui-grouped-list__date {
+  align-self: flex-start;
+  padding-top: 0.625rem;
+}
 .ui-grouped-list__trailing {
   position: relative; /* its hidden words (.ui-vh) stay in the row */
   flex: none;
@@ -1310,7 +1330,7 @@ button.ui-grouped-list__head:active {
   background: var(--color-press);
 }
 /* on the press ground the third grey falls under 4.5:1 in the dark theme; the second keeps the meta readable */
-:is(button, a).ui-grouped-list__row:active .ui-grouped-list__meta {
+:is(button, a).ui-grouped-list__row:active :is(.ui-grouped-list__meta, .ui-grouped-list__date) {
   color: var(--color-ink-2);
 }
 .ui-grouped-list[data-row='plain'] .ui-grouped-list__row:not([aria-current]):hover:where(:active) {
@@ -1323,6 +1343,181 @@ button.ui-grouped-list__head:active {
 }
 .ui-grouped-list__row[aria-current] {
   background: var(--color-selected);
+}
+/* on the grey ground: what stands on it reads the ground roles as the grey, and a hover ground that is seen on it, as in
+   the app frame. The groups write them, not the list: what floats takes the values around it (ui.css) */
+.ui-grouped-list[data-ground='recessed'] > .ui-grouped-list__group {
+  --color-ground: var(--color-recessed);
+  --color-ground-2: var(--color-recessed);
+  --color-hover: color-mix(in srgb, var(--color-press) 50%, var(--color-recessed));
+}
+:where(.ui-grouped-list[data-ground='recessed']) .ui-grouped-list__row[aria-current] {
+  --color-ground: var(--color-surface);
+  background: var(--color-surface);
+}
+/* a row with a check or a card: the two press areas side by side, the card under both. The ground of the row's state is
+   the whole item's: over the pointed at one the chosen or the opened, over all of them the pressed. So what is said of
+   the list stands in :where(), or it would outweigh the press */
+.ui-grouped-list__item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  border-radius: var(--radius-s);
+  transition: background var(--motion-fast);
+}
+.ui-grouped-list__item > :is(.ui-grouped-list__row:first-child, .ui-grouped-list__card) {
+  grid-column: 1 / -1;
+}
+.ui-grouped-list .ui-grouped-list__item > .ui-grouped-list__row {
+  background: none;
+}
+.ui-grouped-list:where(:not([data-row='plain']))
+  .ui-grouped-list__item:has(> .ui-grouped-list__row:hover:where(:active)) {
+  background: var(--color-hover);
+}
+@media (hover: hover) {
+  .ui-grouped-list:where(:not([data-row='plain']))
+    .ui-grouped-list__item:has(> .ui-grouped-list__row:hover) {
+    background: var(--color-hover);
+  }
+}
+.ui-grouped-list .ui-grouped-list__item:has(> :is(button, a).ui-grouped-list__row:active) {
+  background: var(--color-press);
+}
+.ui-grouped-list .ui-grouped-list__item:has(> .ui-grouped-list__row[aria-current]) {
+  background: var(--color-selected);
+}
+.ui-grouped-list:where([data-ground='recessed'])
+  .ui-grouped-list__item:has(
+    > :is(.ui-grouped-list__row[aria-current], .ui-grouped-list__card:not([hidden]))
+  ) {
+  --color-ground: var(--color-surface);
+  background: var(--color-surface);
+}
+/* the check: its button is as wide as the room before the row's words, its circle as large as a face of size s */
+.ui-grouped-list__check {
+  display: grid;
+  place-items: center;
+  padding: 0 0.625rem 0 var(--space-3);
+  border-radius: var(--radius-s);
+}
+.ui-grouped-list__check::before {
+  content: '';
+  grid-area: 1 / 1;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 1.5px solid var(--color-line-control);
+  border-radius: var(--radius-pill);
+  transition:
+    background var(--motion-fast),
+    border-color var(--motion-fast);
+}
+.ui-grouped-list__check > .ui-icon {
+  grid-area: 1 / 1;
+  width: 0.875rem;
+  height: 0.875rem;
+  color: var(--color-ink-2);
+  opacity: 0;
+}
+.ui-grouped-list__check[aria-pressed='true']::before {
+  border-color: transparent;
+  background: var(--color-press);
+}
+.ui-grouped-list__check[aria-pressed='true'] > .ui-icon {
+  opacity: 1;
+}
+.ui-grouped-list__check:hover:where(:active)::before {
+  border-color: var(--color-ink);
+}
+.ui-grouped-list__check:hover:where(:active) > .ui-icon {
+  opacity: 1;
+}
+@media (hover: hover) {
+  .ui-grouped-list__check:hover::before {
+    border-color: var(--color-ink);
+  }
+  .ui-grouped-list__check:hover > .ui-icon {
+    opacity: 1;
+  }
+}
+/* pressed, it fills as when it is done; a done one empties */
+.ui-grouped-list__check:active::before {
+  background: var(--color-press);
+}
+.ui-grouped-list__check[aria-pressed='true']:active::before {
+  background: var(--color-ground);
+}
+.ui-grouped-list__check[aria-busy='true'] {
+  cursor: progress;
+}
+.ui-grouped-list__check[aria-busy='true']::before {
+  border-color: var(--color-ink-3);
+  border-top-color: transparent;
+  background: none;
+  animation: ui-spin 0.7s linear infinite;
+}
+.ui-grouped-list__check[aria-busy='true'] > .ui-icon {
+  opacity: 0;
+}
+.ui-grouped-list__check:focus-visible {
+  outline-offset: -0.1875rem;
+}
+/* the words of every row stand on one line, whatever the row leads with: an icon has the room of the round check */
+.ui-grouped-list:has(.ui-grouped-list__check) .ui-grouped-list__row > .ui-icon:first-child {
+  margin-inline: 0.25rem;
+}
+.ui-grouped-list:has(.ui-grouped-list__check)
+  .ui-grouped-list__row:has(> :is(.ui-grouped-list__text, .ui-grouped-list__title):first-child) {
+  padding-left: calc(var(--space-3) + 1.5rem + 0.625rem);
+}
+.ui-grouped-list:has(.ui-grouped-list__check)
+  .ui-grouped-list__item
+  > .ui-grouped-list__check
+  + .ui-grouped-list__row {
+  padding-left: 0;
+}
+/* the opened row: one sheet with what it holds, the ground seen over and under it. On a white page a hairline is its
+   edge */
+.ui-grouped-list__item:has(> .ui-grouped-list__card:not([hidden])) {
+  margin-block: var(--space-2);
+  border-radius: var(--radius-m);
+}
+.ui-grouped-list:where(:not([data-ground='recessed']))
+  .ui-grouped-list__item:has(> .ui-grouped-list__card:not([hidden])) {
+  --color-ground: var(--color-surface);
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 var(--line-hair) var(--color-line);
+}
+.ui-grouped-list__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-1) var(--space-3) var(--space-3);
+}
+/* under a finger both press areas are a finger high */
+@media (pointer: coarse) {
+  .ui-grouped-list[data-ground='recessed'] .ui-grouped-list__row,
+  .ui-grouped-list__item > .ui-grouped-list__row {
+    min-height: var(--size-hit-touch);
+  }
+}
+/* high contrast draws no grounds: the opened row has an edge there, an outline, which moves nothing. A check says that
+   it is done with its circle, not with the button around it, and its ring turns there too */
+@media (forced-colors: active) {
+  .ui-grouped-list__check[aria-pressed='true'] {
+    background: none !important;
+    outline-color: CanvasText !important;
+  }
+  .ui-grouped-list__check[aria-busy='true']::before {
+    forced-color-adjust: none;
+    border-color: CanvasText;
+    border-top-color: transparent;
+    background: none;
+  }
+  .ui-grouped-list__item:has(> .ui-grouped-list__card:not([hidden])) {
+    outline: var(--line-hair) solid var(--color-line);
+    outline-offset: calc(-1 * var(--line-hair));
+  }
 }
 
 /* ===== checklist · 체크리스트 =====

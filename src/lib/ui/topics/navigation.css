@@ -36,7 +36,7 @@
   justify-content: center;
   gap: 0.1875rem;
   border-radius: var(--radius-s);
-  color: var(--color-ink-3);
+  color: var(--_grey-quiet, var(--color-ink-3));
   font-size: var(--type-small);
   font-weight: 500;
   line-height: 1.2;
@@ -916,7 +916,7 @@ dialog.ui-drawer[data-keyboard] {
 }
 /* under a finger it is a finger wide as well (ui.css, "touch"). Two places cut the area, and it takes on the other side
    what is cut: a sticky header's title at the start; and the screen's top edge over its own header, where the gap under
-   the header is. Once something has scrolled there, and in a full-bleed screen, which has no gap, it takes nothing from
+   the header is (a kebab in that header too). Once something has scrolled there, and in a full-bleed screen, which has no gap, it takes nothing from
    what lies under the header and stays 41.5px high */
 @media (pointer: coarse) {
   .ui-back-navigation::after {
@@ -929,7 +929,7 @@ dialog.ui-drawer[data-keyboard] {
   .ui-app-frame:not([data-full-bleed='true'])
     > .ui-app-frame__screen
     > .ui-sticky-header:first-child:not([data-scrolled='true'])
-    .ui-back-navigation::after {
+    :is(.ui-back-navigation, .ui-kebab)::after {
     bottom: calc(100% - var(--size-hit-touch));
   }
 }
@@ -955,6 +955,7 @@ dialog.ui-drawer[data-keyboard] {
 
 /* ===== side-nav · 옆 메뉴 =====
    Figma: Navigation / Side navigation   Lines=One|Two  State=Default|Hover|Pressed|Focus|Disabled (of the second place)
+          Has search=False|True
    The labelled side column of an application, on the ground of the column it stands in. The head (a mark on the
    action ground, the product's name at weight 600, a quiet line under it) and the foot (the person, over a
    hairline) stay; the groups between them scroll.
@@ -965,6 +966,8 @@ dialog.ui-drawer[data-keyboard] {
    meta: Lines=One sets it after the title on the same line; Lines=Two sets it under the title, which is then weight
    500 as an item's title is, and the count keeps to the title's line.
    Under a finger a row is a finger high, since rows touch and cannot borrow room from each other.
+   Has search=True: a line that stays over the places, under the head if there is one: the search as a row of the menu
+   is drawn, its icon and its words on no box, and at the line's end a bell, whose count stands on the icon's corner.
    In an app frame's side column it fills the column, which then keeps no padding or scroll of its own. */
 .ui-side-nav {
   display: flex;
@@ -1030,6 +1033,39 @@ dialog.ui-drawer[data-keyboard] {
   overscroll-behavior: contain;
   scrollbar-width: thin;
   scrollbar-color: var(--color-line) transparent;
+}
+/* the search and the bell, on the rows' own line */
+.ui-side-nav__top {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-3) 0;
+}
+.ui-side-nav__head + .ui-side-nav__top {
+  padding-top: 0;
+}
+.ui-side-nav__search {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.ui-side-nav__bell {
+  position: relative;
+  flex: none;
+  margin-left: auto;
+  display: inline-flex;
+}
+/* on the corner of the icon, not of the button, whose edge is not seen; the press goes to the button */
+.ui-side-nav__bell > .ui-badge {
+  position: absolute;
+  top: calc(50% - 1rem);
+  left: 50%;
+  box-shadow: 0 0 0 0.125rem var(--color-ground-2);
+  pointer-events: none;
+}
+.ui-side-nav__bell > .ui-badge[data-type='dot'] {
+  top: calc(50% - 0.75rem);
+  left: calc(50% + 0.25rem);
 }
 /* the way back, and a field over a group's rows: both stand on the rows' own line */
 .ui-side-nav__back {
@@ -1179,6 +1215,17 @@ dialog.ui-drawer[data-keyboard] {
   min-width: 0;
   padding: 0.625rem var(--space-4);
   border-top: var(--line-hair) solid var(--color-line);
+}
+/* a place at the foot (settings) stands on the rows' own line: with that line, and on the grey ground of a frame. A foot
+   of today's menus keeps what it has */
+:is(.ui-side-nav[data-has-search='true'], .ui-app-frame[data-ground='recessed'] .ui-side-nav)
+  > .ui-side-nav__foot:has(> .ui-side-nav__group) {
+  padding: var(--space-2) var(--space-3) var(--space-3);
+}
+:is(.ui-side-nav[data-has-search='true'], .ui-app-frame[data-ground='recessed'] .ui-side-nav)
+  > .ui-side-nav__foot
+  > .ui-side-nav__group {
+  flex: 1 1 auto;
 }
 
 /* ===== page-header · 화면 머리 =====
@@ -1588,7 +1635,7 @@ dialog.ui-drawer[data-keyboard] {
 
 /* ===== app-frame · 앱 틀 =====
    Figma: Navigation / App frame   Form=Pc|Phone|Auto  Aside=None|Right  Rail=False|True  Full bleed=False|True
-          Skip link=False|True
+          Skip link=False|True  Ground=Page|Recessed  Sheet=Screen|None
    The window of a program or a web screen, in two forms.
    PC: the icon rail (a tab bar at the left, `rail`), the side column the full height on the quiet ground, the top bar
    over the screen, the aside at the right; hairlines between them. A column that is not there takes no room.
@@ -1607,7 +1654,16 @@ dialog.ui-drawer[data-keyboard] {
    low for what stands above it, it keeps a height that can be used and the screen scrolls to it.
    Skip link=True: a link is the first thing in the frame, so the first thing the keys reach, and is not seen until
    they do. Focused, it stands at the window's top left corner over everything, drawn as a primary button; pressed,
-   it moves the focus to the screen, past the rail, the side column and the top bar. */
+   it moves the focus to the screen, past the rail, the side column and the top bar.
+   Ground=Recessed: the window is one grey ground with no line on it, and only what is open is a sheet: the surface, with
+   round corners and a small gap to the window's edges, no line and no shadow. The sheet is the screen; where the screen
+   holds a split view on the same ground, one pane of that is the sheet and the rest of it lies on the grey. The phone
+   form has room for one of the two: with a sheet the whole window is the sheet's colour, without corners or gap; with
+   Sheet=None (a list screen, nothing open) it is the grey. The tab bar at the bottom has no ground behind the current
+   place then: its ink says it.
+   What stands on the grey reads the ground roles as the grey, and a hover ground that is seen on it. They are written
+   on the grey areas and not on the frame, so the sheet beside them has nothing to undo; a sheet is the page's ground
+   for what it holds. */
 .ui-app-frame {
   /* the inner margin of the screen and the top bar: 24 on a PC, 16 in the phone form (the user, 2026-12-15, issue #285) */
   --_frame-inset: var(--space-5);
@@ -1889,6 +1945,167 @@ dialog.ui-drawer[data-keyboard] {
   }
 }
 
+/* the grey ground */
+.ui-app-frame[data-ground='recessed'] {
+  --_grey: var(--color-recessed);
+  --_grey-gap: var(--space-2);
+  --_grey-corner: var(--radius-l);
+  background: var(--_grey);
+}
+.ui-app-frame[data-ground='recessed']
+  > :is(
+    .ui-app-frame__rail,
+    .ui-app-frame__side,
+    .ui-app-frame__top,
+    .ui-app-frame__aside,
+    .ui-app-frame__tab-bar
+  ),
+.ui-app-frame[data-ground='recessed'][data-sheet='none']
+  > .ui-app-frame__screen:not(:has(> .ui-split-view[data-ground='recessed'])) {
+  --color-ground: var(--_grey);
+  --color-ground-2: var(--_grey);
+  --color-hover: color-mix(in srgb, var(--color-press) 50%, var(--color-recessed));
+  border: 0;
+  background: none;
+}
+/* the gap over the sheet, and beside it at the left: none where a bar or a column stands there. A split view in the
+   screen reads both for the pane that is its sheet */
+.ui-app-frame[data-ground='recessed'] > .ui-app-frame__screen {
+  --_grey-top: var(--_grey-gap);
+  --_grey-left: var(--_grey-gap);
+}
+.ui-app-frame[data-ground='recessed']:has(> .ui-app-frame__top) > .ui-app-frame__screen {
+  --_grey-top: 0px;
+}
+.ui-app-frame[data-ground='recessed']:has(> :is(.ui-app-frame__rail, .ui-app-frame__side))
+  > .ui-app-frame__screen {
+  --_grey-left: 0px;
+}
+.ui-app-frame[data-ground='recessed']:not([data-sheet='none'])
+  > .ui-app-frame__screen:not(:has(> .ui-split-view[data-ground='recessed'])) {
+  --color-ground: var(--color-surface);
+  margin: var(--_grey-top) var(--_grey-gap) var(--_grey-gap) var(--_grey-left);
+  border-radius: var(--_grey-corner);
+  background: var(--color-surface);
+}
+/* the rows of a list on the grey screen, their words under the screen's title: a chosen one is a small sheet a step out
+   of them */
+.ui-app-frame__screen > .ui-grouped-list[data-ground='recessed'] {
+  width: auto;
+  margin-inline: calc(-1 * var(--space-3));
+}
+/* the bars and the menu in it: no line, no ground of their own; the ring of a badge is the grey it lies on */
+.ui-app-frame[data-ground='recessed']
+  > :is(.ui-app-frame__rail, .ui-app-frame__tab-bar)
+  > .ui-tab-bar {
+  border: 0;
+  background: none;
+}
+.ui-app-frame[data-ground='recessed']
+  > .ui-app-frame__tab-bar
+  .ui-tab-bar__item[aria-current]:not(:active) {
+  background: none;
+}
+/* with no ground behind it the current place is told by its ink alone: the others step back for it */
+.ui-app-frame[data-ground='recessed'] > .ui-app-frame__tab-bar {
+  --_grey-quiet: var(--color-ink-quiet);
+}
+.ui-app-frame[data-ground='recessed'] > .ui-app-frame__side .ui-side-nav__foot {
+  border-top: 0;
+}
+.ui-app-frame[data-ground='recessed'] :is(.ui-tab-bar__badge, .ui-badge-anchor > .ui-badge) {
+  box-shadow: 0 0 0 0.125rem var(--color-ground);
+}
+/* the count of a bell in a bar stands on the icon's corner, as in the side menu */
+.ui-app-frame[data-ground='recessed']
+  .ui-badge-anchor
+  > .ui-button[data-variant='ghost'][data-icon='only']
+  + .ui-badge {
+  top: calc(50% - 1rem);
+  right: auto;
+  left: 50%;
+  pointer-events: none;
+}
+.ui-app-frame[data-ground='recessed']
+  .ui-badge-anchor
+  > .ui-button[data-variant='ghost'][data-icon='only']
+  + .ui-badge[data-type='dot'] {
+  top: calc(50% - 0.75rem);
+  left: calc(50% + 0.25rem);
+}
+/* the top bar has no line for its tabs' underline to lie on: it stands under the words */
+.ui-app-frame[data-ground='recessed']
+  > .ui-app-frame__top
+  .ui-top-tabs[data-type='underline']
+  [role='tab'] {
+  position: relative;
+  box-shadow: none;
+}
+.ui-app-frame[data-ground='recessed']
+  > .ui-app-frame__top
+  .ui-top-tabs[data-type='underline']
+  [role='tab']:is(:active, [aria-selected='true'])::before {
+  content: '';
+  position: absolute;
+  inset: calc(50% + 0.75rem) 0 auto;
+  height: var(--line-strong);
+  background: var(--color-ink-3);
+}
+.ui-app-frame[data-ground='recessed']
+  > .ui-app-frame__top
+  .ui-top-tabs[data-type='underline']
+  [role='tab'][aria-selected='true']::before {
+  background: var(--color-ink);
+}
+/* the phone form, forced and auto: no gap, no corners; the window is the sheet where one is shown */
+.ui-app-frame[data-ground='recessed'][data-form='phone'] {
+  --_grey-gap: 0px;
+  --_grey-corner: 0px;
+}
+.ui-app-frame[data-ground='recessed'][data-form='phone']:not(
+    [data-sheet='none'],
+    :has(> .ui-app-frame__screen > .ui-split-view[data-ground='recessed'])
+  ),
+.ui-app-frame[data-ground='recessed'][data-form='phone']:has(
+    > .ui-app-frame__screen
+      > .ui-split-view[data-ground='recessed']:is(
+        [data-show='end']:not([data-sheet], [data-panes='one']),
+        [data-show='start'][data-sheet='start'],
+        [data-panes='one']:not([data-sheet='none'])
+      )
+  ) {
+  --_grey: var(--color-surface);
+}
+@media (width < 64rem) {
+  .ui-app-frame[data-ground='recessed'][data-form='auto'] {
+    --_grey-gap: 0px;
+    --_grey-corner: 0px;
+  }
+  .ui-app-frame[data-ground='recessed'][data-form='auto']:not(
+      [data-sheet='none'],
+      :has(> .ui-app-frame__screen > .ui-split-view[data-ground='recessed'])
+    ),
+  .ui-app-frame[data-ground='recessed'][data-form='auto']:has(
+      > .ui-app-frame__screen
+        > .ui-split-view[data-ground='recessed']:is(
+          [data-show='end']:not([data-sheet], [data-panes='one']),
+          [data-show='start'][data-sheet='start'],
+          [data-panes='one']:not([data-sheet='none'])
+        )
+    ) {
+    --_grey: var(--color-surface);
+  }
+}
+/* high contrast draws no grounds: the sheet has an edge there, an outline, which moves nothing and gives way to that of
+   the focus */
+@media (forced-colors: active) {
+  .ui-app-frame[data-ground='recessed']:not([data-sheet='none'])
+    > .ui-app-frame__screen:not(:focus-visible, :has(> .ui-split-view[data-ground='recessed'])) {
+    outline: var(--line-hair) solid var(--color-line);
+    outline-offset: calc(-1 * var(--line-hair));
+  }
+}
+
 /* while a phone's keyboard is up (above-keyboard.ts) the frame is as high as what is seen: a pinned foot and the
    screen's end stand over the keyboard, the tab bar stays behind it. Where next to nothing is left, on a phone held on
    its side, a field stays in sight and the screen scrolls as a whole. Where a project has it fill a column or a row, or
@@ -1920,6 +2137,10 @@ dialog.ui-drawer[data-keyboard] {
   border: var(--line-hair) solid var(--color-line);
   border-radius: var(--radius-s);
   font-size: var(--type-small);
+}
+.ui-app-frame[data-static][data-ground='recessed']:not([data-form='phone']) {
+  --_grey-gap: var(--space-1);
+  --_grey-corner: var(--radius-s);
 }
 .ui-app-frame[data-static][data-form='phone'] {
   width: calc(var(--screen-phone) * var(--_k));

@@ -431,7 +431,7 @@
 
 /* ===== split-view · 스플릿 뷰 =====
    Figma: Layout / Split view   Panes=Two|One  Narrow=Start|End|None  Resizable=False|True  Form=Auto|Pc|Phone
-   Show=Start|End  Bar=Default|Page  Tabs place=Below|Beside
+   Show=Start|End  Bar=Default|Page  Tabs place=Below|Beside  Ground=Page|Recessed  Sheet=End|Start|None
    Two panes side by side on one ground with a hairline between them, each scrolling on its own, and one bar over both:
    the name at weight 600, the tabs standing on the bar's own hairline, the buttons at its end. The narrow pane is as
    wide as it was asked to be and gives way first, down to its least; the other takes the rest. A pane's head and foot
@@ -447,7 +447,10 @@
    --screen-pc-from, written as 64rem, as the app frame does.
    Tabs place=Beside: the tabs stay on the name's line in every form. Where there is no room for both, the name is cut
    with an ellipsis and the tabs scroll sideways, with the table's cue (data-scrolls) at an edge with more behind it.
-   Only where buttons leave no room for a cut name and a tab or two does the phone's bar still wrap: the buttons go. */
+   Only where buttons leave no room for a cut name and a tab or two does the phone's bar still wrap: the buttons go.
+   Ground=Recessed, as the app frame's: the bar and the panes lie on one grey ground with no line, and the pane that
+   Sheet names (the one pane, where there is one) is a sheet: the surface, with round corners and a small gap to the
+   edges. On a phone the sheet is the whole view, its bar with it, without corners or gap; the other pane is the grey. */
 .ui-split-view {
   /* the frame's inner margin: 24 on a PC, 16 in the phone form */
   --_pad: var(--space-5);
@@ -590,17 +593,6 @@
 /* its button adds nothing to the head's height: two heads side by side keep one hairline, with a menu or without */
 .ui-split-view__menu > * {
   margin-block: calc(-1 * var(--space-1));
-}
-/* a lone kebab touches nothing here, so under a finger it takes the reach ui.css leaves it out of */
-@media (pointer: coarse) {
-  .ui-split-view__menu .ui-kebab {
-    position: relative;
-  }
-  .ui-split-view__menu .ui-kebab::after {
-    content: '';
-    position: absolute;
-    inset: min(0px, calc((100% - var(--size-hit-touch)) / 2));
-  }
 }
 .ui-split-view__body {
   /* words only a screen reader gets (.ui-vh) stay inside what scrolls */
@@ -864,6 +856,130 @@
     grid-template-areas: 'bar' 'banner' 'start';
   }
 }
+/* the grey ground, after the forms: what stands on it reads the ground roles as the grey, as in the app frame. Its
+   private names start with --_grey, there too: whatever is put in it inherits them, and another part's name would
+   change that part (tests/grey-ground.test.ts) */
+.ui-split-view[data-ground='recessed'] {
+  --_grey: var(--color-recessed);
+  --_grey-gap: var(--space-2);
+  --_grey-corner: var(--radius-l);
+  background: var(--_grey);
+}
+.ui-split-view[data-ground='recessed']:has(> :is(.ui-split-view__bar, .ui-split-view__banner)) {
+  --_grey-top: 0px;
+}
+.ui-split-view[data-ground='recessed']
+  > :is(
+    .ui-split-view__bar,
+    .ui-split-view__banner,
+    .ui-split-view__pane,
+    .ui-split-view__divider
+  ) {
+  --color-ground: var(--_grey);
+  --color-ground-2: var(--_grey);
+  --color-hover: color-mix(in srgb, var(--color-press) 50%, var(--color-recessed));
+}
+.ui-split-view[data-ground='recessed']
+  > :is(.ui-split-view__bar, .ui-split-view__banner, .ui-split-view__pane) {
+  border: 0;
+}
+/* the sheet: the pane named, or the one pane. Its roles are the ones outside the grey again */
+.ui-split-view[data-ground='recessed']:not([data-sheet], [data-panes='one']) > [data-side='end'],
+.ui-split-view[data-ground='recessed'][data-sheet='start'] > [data-side='start'],
+.ui-split-view[data-ground='recessed'][data-panes='one']:not([data-sheet='none'])
+  > [data-side='start'] {
+  --color-ground: var(--color-surface);
+  --color-ground-2: inherit;
+  --color-hover: inherit;
+  margin: var(--_grey-top, var(--_grey-gap)) var(--_grey-gap) var(--_grey-gap)
+    var(--_grey-left, var(--_grey-gap));
+  overflow: hidden; /* what it holds is cut to its corners */
+  border-radius: var(--_grey-corner);
+  background: var(--color-surface);
+}
+/* no gap to the other pane */
+.ui-split-view[data-ground='recessed']:not([data-panes='one']) > [data-side='end'] {
+  margin-left: 0;
+}
+.ui-split-view[data-ground='recessed']:not([data-panes='one']) > [data-side='start'] {
+  margin-right: 0;
+}
+/* a pane on the grey has no line under its head or over its foot; the sheet keeps its own */
+.ui-split-view[data-ground='recessed']:not([data-sheet], [data-panes='one'])
+  > [data-side='start']
+  > :is(.ui-split-view__head, .ui-split-view__foot),
+.ui-split-view[data-ground='recessed'][data-sheet='start']
+  > [data-side='end']
+  > :is(.ui-split-view__head, .ui-split-view__foot),
+.ui-split-view[data-ground='recessed'][data-sheet='none']
+  > .ui-split-view__pane
+  > :is(.ui-split-view__head, .ui-split-view__foot) {
+  border: 0;
+}
+/* the bar has no line for its tabs' underline to lie on: it stands under the words, as in the frame's top bar */
+.ui-split-view[data-ground='recessed']
+  > .ui-split-view__bar
+  .ui-top-tabs[data-type='underline']
+  [role='tab'] {
+  position: relative;
+  box-shadow: none;
+}
+.ui-split-view[data-ground='recessed']
+  > .ui-split-view__bar
+  .ui-top-tabs[data-type='underline']
+  [role='tab']:is(:active, [aria-selected='true'])::before {
+  content: '';
+  position: absolute;
+  inset: calc(50% + 0.75rem) 0 auto;
+  height: var(--line-strong);
+  background: var(--color-ink-3);
+}
+.ui-split-view[data-ground='recessed']
+  > .ui-split-view__bar
+  .ui-top-tabs[data-type='underline']
+  [role='tab'][aria-selected='true']::before {
+  background: var(--color-ink);
+}
+/* the rows of a list on the grey, their words under the head's: a chosen one is a small sheet a step out of them */
+.ui-split-view__body > .ui-grouped-list[data-ground='recessed'] {
+  width: auto;
+  margin-inline: calc(-1 * var(--space-3));
+}
+/* the phone form, forced and auto: one pane, no gap and no corners; all of it is the sheet's colour where that is shown */
+.ui-split-view[data-ground='recessed'][data-form='phone'] {
+  --_grey-gap: 0px;
+  --_grey-corner: 0px;
+}
+.ui-split-view[data-ground='recessed'][data-form='phone']:is(
+    [data-show='end']:not([data-sheet], [data-panes='one']),
+    [data-show='start'][data-sheet='start'],
+    [data-panes='one']:not([data-sheet='none'])
+  ) {
+  --_grey: var(--color-surface);
+}
+@media (width < 64rem) {
+  .ui-split-view[data-ground='recessed'][data-form='auto'] {
+    --_grey-gap: 0px;
+    --_grey-corner: 0px;
+  }
+  .ui-split-view[data-ground='recessed'][data-form='auto']:is(
+      [data-show='end']:not([data-sheet], [data-panes='one']),
+      [data-show='start'][data-sheet='start'],
+      [data-panes='one']:not([data-sheet='none'])
+    ) {
+    --_grey: var(--color-surface);
+  }
+}
+/* high contrast draws no grounds: the sheet has an edge there, an outline, which moves nothing */
+@media (forced-colors: active) {
+  .ui-split-view[data-ground='recessed']:not([data-sheet], [data-panes='one']) > [data-side='end'],
+  .ui-split-view[data-ground='recessed'][data-sheet='start'] > [data-side='start'],
+  .ui-split-view[data-ground='recessed'][data-panes='one']:not([data-sheet='none'])
+    > [data-side='start'] {
+    outline: var(--line-hair) solid var(--color-line);
+    outline-offset: calc(-1 * var(--line-hair));
+  }
+}
 /* alone in the frame's screen: edge to edge, and the screen holds still, so only the panes scroll */
 .ui-app-frame__screen:has(> .ui-split-view) {
   --_frame-pad: 0px;
@@ -879,6 +995,10 @@
   height: 6.5rem;
   border: var(--line-hair) solid var(--color-line);
   border-radius: var(--radius-s);
+}
+.ui-split-view[data-static][data-ground='recessed']:not([data-form='phone']) {
+  --_grey-gap: var(--space-1);
+  --_grey-corner: var(--radius-s);
 }
 .ui-split-view[data-static] :is(.ui-split-view__bar, .ui-split-view__head) {
   min-height: 1.75rem;

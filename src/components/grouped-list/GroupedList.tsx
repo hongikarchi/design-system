@@ -1,15 +1,26 @@
 import { useId, useState, type HTMLAttributes, type ReactNode } from 'react';
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/list-views.css';
-import { uiCountWords, cx, dataProps } from '../../lib/ui/react';
+import { uiCountWords, cx, dataProps, uiIcon } from '../../lib/ui/react';
 import { wireStickyHead } from '../../lib/ui/sticky-head';
 
 /** One row: its key, its title and its meta (a time, a date, quiet in tabular figures; with `lines="two"` under the title). */
 export interface GroupedListRow {
   id: string;
   title: ReactNode;
-  /** The icon the row leads with. */
+  /** What the row leads with: an icon, or a face (an Avatar of size `s`, as large as the round check). */
   icon?: ReactNode;
+  /** A round check before the row, a button of its own beside the row's: for a thing that is finished from the list.
+      `label` is its name for a screen reader (1층 평면도 완료), the same whether it is done or not; `done` fills it with a
+      tick; while `waiting` its ring turns and it is not pressed. It changes nothing itself: a press calls the list's
+      `onCheck`. */
+  check?: { label: string; done?: boolean; waiting?: boolean };
+  /** A date at the row's right edge, quiet, on the title's line. */
+  date?: ReactNode;
+  /** What the row holds when it is open: anything, drawn under the row as one sheet with it, between the other rows. The
+      row is open while this is given; `null` says that it opens and is closed now, and a row without it does not open.
+      Keep one row open at a time. */
+  card?: ReactNode;
   meta?: ReactNode;
   /** The value at the row's end, after the title and its meta (an amount, a size): right-aligned in tabular figures
       (ui-tabular), so the values of stacked rows line up. Kept out of the meta, which is for a time or a note. An empty
@@ -56,6 +67,9 @@ export interface GroupedListGroup {
     (as in the registry) */
 const hasIt = (v: ReactNode) => v != null && v !== '' && v !== false;
 
+/** a sample property that is written only when the rows have it */
+const only = (name: string, on: boolean) => (on ? { [name]: 'true' } : {});
+
 /** only the data-* of a loosely typed object */
 const dataOf = (o: object) =>
   Object.fromEntries(Object.entries(o).filter(([k]) => k.startsWith('data-')));
@@ -92,8 +106,9 @@ export interface GroupedListProps extends Omit<HTMLAttributes<HTMLDivElement>, '
       from the groups; a value given here only changes the attribute. */
   hasEmpty?: 'false' | 'true';
   /** What the headings stand on. `quiet`: a quiet band where they stay in view, in the third grey. `page`: the page's
-      own ground, in the second grey, so a heading that stays is no band. */
-  ground?: 'quiet' | 'page';
+      own ground, in the second grey, so a heading that stays is no band. `recessed`: the list lies on the grey ground of
+      an AppFrame or a SplitView of the same `ground`; the current row is then a small white sheet on it. */
+  ground?: 'quiet' | 'page' | 'recessed';
   /** How far apart the groups stand: `m`, as the parts of a screen do. */
   gap?: 's' | 'm';
   /** What scrolls. `own`: the list, in the height the caller gives it; it is a stop for Tab, without which not every
@@ -113,6 +128,11 @@ export interface GroupedListProps extends Omit<HTMLAttributes<HTMLDivElement>, '
   /** Called with the id of the row pressed. A `plain` row is not pressed (its action and its title link are the
       caller's), so it calls nothing and the current row moves only with `selected`. */
   onSelectedChange?: (id: string) => void;
+  /** Called when a row's `check` is pressed, with the row's id and what is asked for: `true` to finish it, `false` to
+      take that back. The caller does it and gives the new `done` (and `waiting` until then). Where the finished row then
+      leaves the list, the caller moves the focus, to the check of the next row or to the list: the pressed check is gone
+      with its row, and the focus would fall to the top of the page. */
+  onCheck?: (id: string, done: boolean) => void;
 }
 
 export function GroupedList({
@@ -133,6 +153,7 @@ export function GroupedList({
   selected,
   defaultSelected,
   onSelectedChange,
+  onCheck,
   className,
   ...rest
 }: GroupedListProps) {
@@ -152,6 +173,8 @@ export function GroupedList({
     if (selected === undefined) setOwn(id);
     onSelectedChange?.(id);
   };
+  const some = (key: 'check' | 'date' | 'card') =>
+    groups.some((g) => g.rows.some((r) => (key === 'check' ? r.check : hasIt(r[key]))));
   const isEmpty = (g: GroupedListGroup) => g.rows.length === 0 && hasIt(g.empty);
   return (
     <div
@@ -171,6 +194,9 @@ export function GroupedList({
         gap,
         scroll,
       })}
+      {...only('data-has-check', some('check'))}
+      {...only('data-has-date', some('date'))}
+      {...only('data-has-card', some('card'))}
       tabIndex={scroll === 'own' ? 0 : undefined}
       role="region"
       {...rest}
@@ -213,18 +239,34 @@ export function GroupedList({
             )}
             <div className="ui-grouped-list__rows" hidden={!open}>
               {isEmpty(g) && <p className="ui-grouped-list__empty">{g.empty}</p>}
-              {g.rows.map(({ id, title, icon, meta, value, href, action, trailing, ...more }) => {
+              {g.rows.map((r) => {
+                const { id, title, icon, meta, value, href, action, trailing } = r;
+                const { check, date, card, ...more } = r;
                 // only the row's data-* go on it; any other key of a loosely typed row is left
                 const data = dataOf(more);
                 const at = id === current ? { 'aria-current': true } : {};
+                const held = hasIt(card);
+                const cardId = `${base}-${id}-card`;
+                const opens =
+                  card !== undefined
+                    ? { 'aria-expanded': held, 'aria-controls': held ? cardId : undefined }
+                    : {};
                 const metaEl = meta !== undefined && (
                   <span className="ui-grouped-list__meta">{meta}</span>
                 );
-                const valueEl = hasIt(value) && (
-                  <span className="ui-grouped-list__value ui-tabular">{value}</span>
-                );
-                const markEl = hasIt(trailing) && (
-                  <span className="ui-grouped-list__trailing">{trailing}</span>
+                const ends = (
+                  <>
+                    {hasIt(value) && (
+                      <span className="ui-grouped-list__value ui-tabular">{value}</span>
+                    )}
+                    {hasIt(date) && <span className="ui-grouped-list__date">{date}</span>}
+                    {row === 'plain' && action != null && (
+                      <span className="ui-grouped-list__action">{action}</span>
+                    )}
+                    {hasIt(trailing) && (
+                      <span className="ui-grouped-list__trailing">{trailing}</span>
+                    )}
+                  </>
                 );
                 // with two lines the meta goes under the title, inside the text
                 const text = (titleEl: ReactNode) =>
@@ -239,8 +281,9 @@ export function GroupedList({
                       {metaEl}
                     </>
                   );
-                if (row === 'plain')
-                  return (
+                const titleEl = <span className="ui-grouped-list__title">{title}</span>;
+                const drawn =
+                  row === 'plain' ? (
                     <div key={id} className="ui-grouped-list__row" {...data} {...at}>
                       {icon}
                       {text(
@@ -249,46 +292,53 @@ export function GroupedList({
                             {title}
                           </a>
                         ) : (
-                          <span className="ui-grouped-list__title">{title}</span>
+                          titleEl
                         ),
                       )}
-                      {valueEl}
-                      {action != null && <span className="ui-grouped-list__action">{action}</span>}
-                      {markEl}
+                      {ends}
                     </div>
+                  ) : href !== undefined ? (
+                    <a
+                      key={id}
+                      className="ui-grouped-list__row"
+                      href={href}
+                      {...data}
+                      {...at}
+                      {...opens}
+                      onClick={() => pick(id)}
+                    >
+                      {icon}
+                      {text(titleEl)}
+                      {ends}
+                    </a>
+                  ) : (
+                    <button
+                      key={id}
+                      type="button"
+                      className="ui-grouped-list__row"
+                      {...data}
+                      {...at}
+                      {...opens}
+                      onClick={() => pick(id)}
+                    >
+                      {icon}
+                      {text(titleEl)}
+                      {ends}
+                    </button>
                   );
-                const inner = (
-                  <>
-                    {icon}
-                    {text(<span className="ui-grouped-list__title">{title}</span>)}
-                  </>
-                );
-                return href !== undefined ? (
-                  <a
-                    key={id}
-                    className="ui-grouped-list__row"
-                    href={href}
-                    {...data}
-                    {...at}
-                    onClick={() => pick(id)}
-                  >
-                    {inner}
-                    {valueEl}
-                    {markEl}
-                  </a>
+                // wrapped as long as the row can open, so it is the same element open and closed: the focus stays
+                return check || card !== undefined ? (
+                  <div key={id} className="ui-grouped-list__item">
+                    {check && groupedListCheck(id, check, onCheck)}
+                    {drawn}
+                    {held && (
+                      <div className="ui-grouped-list__card" id={cardId}>
+                        {card}
+                      </div>
+                    )}
+                  </div>
                 ) : (
-                  <button
-                    key={id}
-                    type="button"
-                    className="ui-grouped-list__row"
-                    {...data}
-                    {...at}
-                    onClick={() => pick(id)}
-                  >
-                    {inner}
-                    {valueEl}
-                    {markEl}
-                  </button>
+                  drawn
                 );
               })}
               {g.more != null && <div className="ui-grouped-list__more">{g.more}</div>}
@@ -297,5 +347,28 @@ export function GroupedList({
         );
       })}
     </div>
+  );
+}
+
+/** @internal A row's check, apart from GroupedList so a test can press it without a DOM. */
+export function groupedListCheck(
+  id: string,
+  { label, done = false, waiting = false }: NonNullable<GroupedListRow['check']>,
+  onCheck?: GroupedListProps['onCheck'],
+) {
+  return (
+    <button
+      type="button"
+      className="ui-grouped-list__check"
+      aria-pressed={done}
+      aria-label={label}
+      aria-busy={waiting || undefined}
+      aria-disabled={waiting || undefined}
+      onClick={() => {
+        if (!waiting) onCheck?.(id, !done);
+      }}
+    >
+      {uiIcon('check')}
+    </button>
   );
 }

@@ -44,6 +44,7 @@ export const ui: TokenGroup[] = [
       { path: 'color/ink-2', type: 'color', ko: '둘째 글자' },
       { path: 'color/ink-3', type: 'color', ko: '라벨, 주석' },
       { path: 'color/ink-4', type: 'color', ko: '꺼진 것만' },
+      { path: 'color/ink-quiet', type: 'color', ko: '지금 자리 옆의 조용한 글자', edit: false },
       { path: 'color/line', type: 'color', ko: '테두리, 나누는 선' },
       { path: 'color/line-2', type: 'color', ko: '가장 옅은 선' },
       { path: 'color/line-control', type: 'color', ko: '입력 칸과 체크 칸의 테두리' },

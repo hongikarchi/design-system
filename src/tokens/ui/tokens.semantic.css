@@ -20,6 +20,9 @@
   --color-ink-2: var(--raw-light-text-2);
   --color-ink-3: var(--raw-light-text-3);
   --color-ink-4: var(--raw-light-text-4); /* disabled marks only, never running text */
+  /* what stands beside a current one that its ink alone tells apart, on the recessed ground: at least 3:1 from
+     --color-ink and 4.5:1 on that ground. --color-ink-3 does both on light; on dark it steps back (dark.css) */
+  --color-ink-quiet: var(--color-ink-3);
   /* color: lines */
   --color-line: var(--raw-light-border);
   --color-line-2: var(--raw-light-border-subtle);

@@ -9,11 +9,12 @@ import {
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/basics.css';
 import '../../lib/ui/topics/navigation.css';
-import { cx, dataProps, uiCountWords } from '../../lib/ui/react';
+import { cx, dataProps, uiCountWords, uiIcon } from '../../lib/ui/react';
 
 /** 옆 메뉴 (Side navigation): the labelled side column of an application. A head (the product's mark, name and a line
-    under it), then SideNavGroups of SideNavItems, and a foot (the person, a Person with `layout="stack"`). The head
-    and the foot stay; the groups scroll. Registry: `side-nav` in src/lib/ui/topics/navigation.ts.
+    under it), a line with the search and a bell, then SideNavGroups of SideNavItems, and a foot (the person, a Person
+    with `layout="stack"`, or a SideNavGroup with the settings). What is over the groups and the foot stay; the groups
+    scroll. Registry: `side-nav` in src/lib/ui/topics/navigation.ts.
     It is not a `<nav>` itself: in an AppFrame's `side` it stands in the frame's nav; anywhere else put it in one. */
 export interface SideNavProps extends HTMLAttributes<HTMLDivElement> {
   /** Where a row's `meta` stands: `one` after the title on the same line, `two` under it. */
@@ -26,9 +27,16 @@ export interface SideNavProps extends HTMLAttributes<HTMLDivElement> {
   name?: ReactNode;
   /** One quiet line under the name (the office). */
   note?: ReactNode;
+  /** The words of the search ('검색'). Given, a row with a magnifier and these words stands over the groups, on no box; a
+      press calls `onSearch`, which opens the page's search. */
+  search?: ReactNode;
+  onSearch?: () => void;
+  /** At the end of that line: a bell, an icon-only ghost Button of size `s` with its name and count in `aria-label`, and
+      after it a Badge with the count (or a dot), in no other element. */
+  bell?: ReactNode;
   /** The way back, over the groups and staying while they scroll: a BackNavigation of type `arrow-label`. */
   back?: ReactNode;
-  /** What stays at the foot: the person. */
+  /** What stays at the foot: the person, or a SideNavGroup (with an `aria-label`) that holds the settings. */
   foot?: ReactNode;
   /** The groups: SideNavGroups. */
   children?: ReactNode;
@@ -40,14 +48,23 @@ export function SideNav({
   mark,
   name,
   note,
+  search,
+  onSearch,
+  bell,
   back,
   foot,
   children,
   className,
   ...rest
 }: SideNavProps) {
+  const top = search != null || bell != null;
   return (
-    <div className={cx('ui-side-nav', className)} {...dataProps({ lines, state })} {...rest}>
+    <div
+      className={cx('ui-side-nav', className)}
+      {...dataProps({ lines, state })}
+      {...(top ? { 'data-has-search': 'true' } : {})}
+      {...rest}
+    >
       {(mark != null || name != null || note != null) && (
         <div className="ui-side-nav__head">
           {mark != null && <span className="ui-side-nav__mark">{mark}</span>}
@@ -55,6 +72,21 @@ export function SideNav({
             {name != null && <b className="ui-side-nav__name">{name}</b>}
             {note != null && <span className="ui-side-nav__note">{note}</span>}
           </span>
+        </div>
+      )}
+      {top && (
+        <div className="ui-side-nav__top">
+          {search != null && (
+            <button
+              type="button"
+              className="ui-side-nav__item ui-side-nav__search"
+              onClick={() => onSearch?.()}
+            >
+              {uiIcon('search')}
+              <span className="ui-side-nav__title">{search}</span>
+            </button>
+          )}
+          {bell != null && <span className="ui-side-nav__bell">{bell}</span>}
         </div>
       )}
       {back != null && <div className="ui-side-nav__back">{back}</div>}
