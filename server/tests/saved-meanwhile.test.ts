@@ -77,6 +77,26 @@ const cases: Case[] = [
     },
   },
   {
+    operation: 'delete_part',
+    input: { part: 'x' },
+    saved: ['design-system.json', 'design-system.map.json'],
+    make: () =>
+      linked({
+        'design-system.map.json': JSON.stringify({
+          tokens: { 'a.css': 'a.css' },
+          components: { 'ui/x': 'x' },
+        }),
+        'design-system.json': JSON.stringify({
+          version: 1,
+          source: { commit: 'abc' },
+          map: { components: { x: 'x' } },
+          files: { 'ui/x/x.ts': { from: 'x/x.ts', sha256: '0' } },
+        }),
+        'a.css': ':root { --a: 1px }',
+        'ui/x/x.ts': '',
+      }),
+  },
+  {
     operation: 'connect_ai',
     input: {},
     saved: ['.mcp.json', '.codex/config.toml'],
