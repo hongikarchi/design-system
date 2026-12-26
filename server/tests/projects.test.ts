@@ -179,9 +179,9 @@ test('a part of a mapped project leaves the map too', async () => {
 });
 
 test('a file changed right after its project was linked is told too', async () => {
-  const { call, program } = linked(WEB);
+  const { call, listen } = linked(WEB);
   const events: ProgramEvent[] = [];
-  const stop = program.listen((event) => events.push(event));
+  const stop = await listen((event) => events.push(event));
   // past the first look, so the next one is most of a second away
   await new Promise((done) => setTimeout(done, 200));
   const root = makeProject(WEB);
@@ -194,9 +194,9 @@ test('a file changed right after its project was linked is told too', async () =
 });
 
 test('another folder linked under the id of one just unlinked is no change', async () => {
-  const { call, program } = linked(WEB);
+  const { call, listen } = linked(WEB);
   const events: ProgramEvent[] = [];
-  const stop = program.listen((event) => events.push(event));
+  const stop = await listen((event) => events.push(event));
   const folder = (time: string): string => {
     const root = path.join(tempFolder(), 'same-name');
     fs.renameSync(makeProject(WEB), root);
