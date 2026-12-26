@@ -14,9 +14,8 @@
 //     in a card on the page its list is seen whole past the card's edge (#494)
 //   A person's scroll and a new window size close what they always closed, with and without a keyboard before
 //   node scripts/check/open-lists.ts
-import path from 'node:path';
-import { build } from 'esbuild';
-import { ROOT, launch } from './edge.ts';
+import { launch } from './edge.ts';
+import { bundled } from './served.ts';
 import { checks, settled } from './wait.ts';
 
 /* a sheet on a phone, with a part that floats after so many of its six fields. The page gets a visualViewport whose
@@ -145,17 +144,7 @@ window.seen = () => {
 };
 `;
 
-const built = await build({
-  stdin: { contents: app, resolveDir: ROOT, loader: 'tsx' },
-  bundle: true,
-  write: false,
-  outdir: ROOT,
-  jsx: 'automatic',
-  external: ['/fonts/*'],
-  define: { 'process.env.NODE_ENV': '"production"' },
-  logLevel: 'error',
-});
-const file = (ext: string) => built.outputFiles.find((f) => path.extname(f.path) === ext)!.text;
+const file = await bundled(app);
 
 const { ok, end } = checks();
 const b = await launch();

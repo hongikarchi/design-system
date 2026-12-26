@@ -8,10 +8,13 @@
 //   import { page } from './served.ts';
 //   await page('catalog', '?topic=form')      ->  http://127.0.0.1:<port>/?topic=form
 //   await page('templates', '#cover/wide')    ->  http://127.0.0.1:<port>/templates#cover/wide
+//
+// A check that puts its own page together from parts needs no server: `bundled` gives it the script and the style.
 import { spawn, type ChildProcess } from 'node:child_process';
 import { once } from 'node:events';
 import net from 'node:net';
 import path from 'node:path';
+import * as esbuild from 'esbuild';
 import { ROOT } from './edge.ts';
 import { turn } from './turn.ts';
 
@@ -86,4 +89,20 @@ async function baseUrl(): Promise<string> {
 /** The address of a served page ("catalog" or "templates"), with its query and hash. */
 export async function page(name: keyof typeof PATHS, rest = ''): Promise<string> {
   return (await baseUrl()) + PATHS[name] + rest;
+}
+
+/** A page's own script (tsx, its imports from the repository's root) with all it imports: `('.js')` gives the script,
+    `('.css')` the style. */
+export async function bundled(contents: string): Promise<(ext: string) => string> {
+  const built = await esbuild.build({
+    stdin: { contents, resolveDir: ROOT, loader: 'tsx' },
+    bundle: true,
+    write: false,
+    outdir: ROOT,
+    jsx: 'automatic',
+    external: ['/fonts/*'],
+    define: { 'process.env.NODE_ENV': '"production"' },
+    logLevel: 'error',
+  });
+  return (ext) => built.outputFiles.find((f) => path.extname(f.path) === ext)!.text;
 }
