@@ -3,7 +3,7 @@
    Source: [B] #title, #counts, #counts strong, #legend, #legend span::before, and their places on a wide window
    (#counts left 96, bottom 100; #legend right 96, bottom 84). The larger figure of screens 25 and 26 is #mxNum strong.
    Parts: the frame's title, layout-number, layout-legend. The drawing is content: the template keeps its place only. */
-import { Layout, type Template } from '../layout/layout';
+import type { Template } from '../layout/layout';
 
 /** One figure of a sheet of figures. */
 interface Figure {

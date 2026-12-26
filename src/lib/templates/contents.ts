@@ -3,7 +3,7 @@
    page numbers). The page gives one of them; "index" takes the place of "parts".
    Source: [B] .fg, .fg small (the first screen of the flow), .pcap; #deck .tocp .toc, .k, b, .n b (the index of works).
    Parts: layout-chapters, layout-toc, layout-footline. No title: the step bar says where one is. */
-import { Layout, type Template } from '../layout/layout';
+import type { Template } from '../layout/layout';
 
 /** A group of the index: a kind and its [name, page] items. */
 interface IndexGroup {

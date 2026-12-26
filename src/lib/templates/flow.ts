@@ -5,7 +5,7 @@
    The deck's script places the lines and scales the sheet to the window; here the columns are a grid, the threads are
    drawn once the page is built, and the sheet is made smaller only when it does not fit.
    Parts: layout-threads, layout-footline. No title: the line under the page is the page's sentence. */
-import { Layout, type Template } from '../layout/layout';
+import type { Template } from '../layout/layout';
 
 interface LineGroup {
   label?: string;

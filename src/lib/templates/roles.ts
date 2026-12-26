@@ -5,7 +5,7 @@
    Source: [A] perform_pages.py:534-563 (TEAM_CSS) and :609-634 (ORG_CSS), pages 3 and 4 of the second A3 document;
    [B] #deck .gcols, .gcol, .dfc and .ocs, .oc (deck.css 751-757, 790-797).
    Parts: layout-lines, layout-facts, type roles. */
-import { Layout, type Template } from '../layout/layout';
+import type { Template } from '../layout/layout';
 
 interface Line {
   name: string;

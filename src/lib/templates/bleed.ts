@@ -3,7 +3,7 @@
    in the frame's place, a key drawing and three numbered lines in the left three columns.
    [B] #hero, #heroCap (deck.css 667): a small line, the title and one line at the lower left, on a shade.
    Parts: layout-bleed, layout-picture, layout-drawing with the drawing system's marks (layout-draw), layout-mark, layout-kicker. */
-import { Layout, type Template } from '../layout/layout';
+import type { Template } from '../layout/layout';
 
 /** A numbered place of the key drawing. */
 interface BleedMark {

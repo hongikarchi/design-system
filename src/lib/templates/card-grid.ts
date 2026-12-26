@@ -4,7 +4,7 @@
    Source: [B] #mxH, #mxAx (span, b, small, em, i), #mxTip.side (.mk, b, .mv, .mp), .scard (.no, b). The cells of
    screen 11 are drawn by script, so the grid's measures are read from that screen.
    Parts: the frame's title, layout-tabs (boxes), layout-card, layout-figure. */
-import { Layout, type Picture, type Template } from '../layout/layout';
+import type { Picture, Template } from '../layout/layout';
 
 /** An axis of the sorting, shown as a tab. */
 interface Tab {
