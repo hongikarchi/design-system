@@ -5,14 +5,13 @@ import {
   useRef,
   type ButtonHTMLAttributes,
   type HTMLAttributes,
-  type KeyboardEvent,
   type ReactNode,
   type Ref,
 } from 'react';
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/feedback.css';
 import { aboveKeyboard } from '../../lib/ui/above-keyboard';
-import { FOCUSABLE, keepsKeys, tabGoesRound } from '../../lib/ui/dialog-tab';
+import { dialogKeys, FOCUSABLE, keepsKeys } from '../../lib/ui/dialog-tab';
 import { cx, dataProps, uiIcon } from '../../lib/ui/react';
 import { showRefused } from '../../lib/ui/refused-field';
 
@@ -85,16 +84,6 @@ export function BottomSheet({
     };
   }, [open]);
   if (!open) return null;
-  const keys = (e: KeyboardEvent<HTMLDivElement>) => {
-    onKeyDown?.(e);
-    if (e.defaultPrevented) return;
-    if (e.key === 'Escape') {
-      e.stopPropagation();
-      onClose?.();
-    } else if (e.key === 'Tab') {
-      tabGoesRound(e.currentTarget, e);
-    }
-  };
   const popover = topLayer ? 'manual' : undefined;
   const text = typeof children === 'string' || typeof children === 'number';
   return (
@@ -113,7 +102,7 @@ export function BottomSheet({
         aria-labelledby={title !== undefined ? titleId : undefined}
         tabIndex={-1}
         popover={popover}
-        onKeyDown={keys}
+        onKeyDown={dialogKeys(onKeyDown, onClose)}
         {...rest}
       >
         <span className="ui-bottom-sheet__handle"></span>
