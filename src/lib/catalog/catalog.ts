@@ -476,6 +476,27 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
       <div class="val" id="values">${sectionsHTML()}</div>
     </section>`;
 
+  /* Out of sight an endless movement stands still: one of them, wherever it is, has the browser go through every layer
+     of this page in every frame (#509). It goes on where it stood when its card comes into sight. A movement that ends
+     by itself is left alone, or a card would come into sight half drawn. */
+  const rest = (cell: Element) =>
+    cell.getAnimations({ subtree: true }).forEach((a) => {
+      if (a.effect?.getTiming().iterations !== Infinity) return;
+      if (cell.hasAttribute('data-away')) a.pause();
+      else if (a.playState === 'paused') a.play();
+    });
+  const sight = new IntersectionObserver((cards) =>
+    cards.forEach((c) => {
+      c.target.toggleAttribute('data-away', !c.isIntersecting);
+      rest(c.target);
+    }),
+  );
+  /* one that starts later: a card shown again by a search, a sample that begins to wait */
+  on(sheet, 'animationstart', (e) => {
+    const cell = (e.target as El).closest('.cell[data-away]');
+    if (cell) rest(cell);
+  });
+
   const hay = new Map<string, string>();
   const buildSheet = () => {
     sheet.innerHTML =
@@ -492,6 +513,7 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
     );
     UI.init(sheet);
     if (UI.lay) UI.lay.watch(sheet);
+    $$('.cell', sheet).forEach((c) => sight.observe(c));
   };
 
   /* the same elements as a dense dictionary */
@@ -1215,7 +1237,10 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
   };
   let overrides = stored();
   const probe = document.createElement('i');
-  probe.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none';
+  /* No transition: with reduced motion ui.css gives every element one of 1 ms, and what is read right after a change
+     would still be what it was before (#510) */
+  probe.style.cssText =
+    'position:absolute;visibility:hidden;pointer-events:none;transition:none!important';
   /* what the values are read from: it wears an open project's, as its samples do */
   probe.className = 'is-worn';
   probe.dataset.roleHost = '';

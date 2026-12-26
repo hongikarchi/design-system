@@ -57,6 +57,59 @@ await ok(
   fittings > 0 && fittings <= 20,
   `the layout pages are fitted all together, not one by one (${fittings} times for all of them)`,
 );
+// ---- at rest only what is in sight moves (#509): one endless movement, wherever it is, keeps the whole page at work ----
+interface Moving {
+  /** The cards with an endless movement, and those of them where it runs. */
+  all: string[];
+  runs: string[];
+  /** Those that run and are out of sight. */
+  unseen: string[];
+}
+const moving = () =>
+  page.evaluate<Moving>(`(() => {
+    const said = { all: [], runs: [], unseen: [] };
+    const seen = document.querySelector('#canvas').getBoundingClientRect();
+    for (const a of document.getAnimations()) {
+      const c = a.effect?.getTiming().iterations === Infinity && a.effect.target.closest('#sheet .cell');
+      if (!c) continue;
+      const r = c.getBoundingClientRect();
+      said.all.push(c.dataset.id);
+      if (a.playState !== 'running') continue;
+      said.runs.push(c.dataset.id);
+      if (r.bottom < seen.top || r.top > seen.bottom) said.unseen.push(c.dataset.id);
+    }
+    return said;
+  })()`);
+/** The spinner's card and no card out of sight: it is there, and moves or stands still as asked. */
+const spins = async (runs: boolean) => {
+  const now = await moving();
+  return now.all.includes('spinner') && now.runs.includes('spinner') === runs && !now.unseen.length;
+};
+await ok(() => spins(false), 'at rest no sample out of sight moves');
+await stage('spinner').evaluate((el) => el.scrollIntoView({ block: 'center' }));
+await ok(() => spins(true), 'a sample scrolled into sight moves, and those out of sight do not');
+await page.fill('#q', '버튼');
+await ok(async () => !(await cell('spinner').isVisible()), 'a search takes the spinner away');
+await page.fill('#q', '');
+await page.locator('#canvas').evaluate((el) => el.scrollTo(0, 0));
+await ok(() => spins(false), 'shown again out of sight, it stands still');
+
+// ---- reduced motion (#510): ui.css gives every element a transition of 1 ms, and what the page measures right after a
+// change must not be what was there before it ----
+const measured = (p: typeof page) =>
+  p.evaluate<string>(`JSON.stringify({
+    columns: ['side', 'insp'].map((id) => Math.round(document.getElementById(id).getBoundingClientRect().width)),
+    colours: [...document.querySelectorAll('#values .trow[data-type="color"] .trow__v')].map((x) => x.value),
+  })`);
+const calm = await b.newPage({ viewport: { width: w, height: h }, reducedMotion: 'reduce' });
+await calm.goto(page.url());
+await drawn(calm);
+const [usual, reduced] = [await measured(page), await measured(calm)];
+await ok(
+  usual === reduced && new Set(JSON.parse(usual).colours).size > 10,
+  `with reduced motion the columns are as wide and the colours read the same${usual === reduced ? '' : `: ${reduced.slice(0, 120)} for ${usual.slice(0, 120)}`}`,
+);
+await calm.close();
 // the tree starts fully closed: only the top rows (전체, the systems, 색·글자·간격) show
 await ok(
   async () =>
