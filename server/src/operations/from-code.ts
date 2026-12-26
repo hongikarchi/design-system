@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import * as z from 'zod';
 import { groups, type FromCode, type Note } from '../../../contracts/operations.ts';
 import { PAGE, SCRIPT } from '../code/code-files.ts';
 import { readCodeEntries } from '../code/code-values.ts';

@@ -6,7 +6,7 @@ import { readText } from '../project/files.ts';
 import { topFolder } from '../project/git.ts';
 import { openProject } from '../project/project-list.ts';
 import type { Change } from '../write/writes.ts';
-import { z } from 'zod';
+import * as z from 'zod';
 import { defineOperation, project, type Operation } from './registry.ts';
 
 /* The AI tools on this PC and the program (docs/SPEC.md, "설정"). Registering a tool is AccountSwitch's; what a project

@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import * as z from 'zod';
 import type { Note } from '../../../contracts/operations.ts';
 import { refuse } from '../errors.ts';
 import { projectFiles } from '../project/git.ts';
