@@ -216,21 +216,21 @@ One pull request, when `--against` finds nothing on both systems, `not_there` is
 
 ## Going on
 
-For whoever takes the port over: where it stands, how to work on it, and what is settled of the next part. It is kept up while the port goes on, and goes with this file. How many parts are done, and the figures for the user: issue #549.
+For whoever takes the port over: where it stands, how to work on it, and what holds on of the parts that are written. It is kept up while the port goes on, and goes with this file. How many parts are done, and the figures for the user: issue #549.
 
 ### Where it stands (2026-12-27)
 
-| Part      | State                                                                                                                                                                                                                                                                    |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 1a, 1b, 2 | done on both systems. The comparison: 110 of 114 the same, and the other four are `src/flow.js` ("Open"). The server's tests with this one beside, and its own, all pass                                                                                                 |
-| 3         | written, on the branch `design-system_rust-writing`; done on Windows. The comparison: 114 of 114 the same without `src/flow.js`. The server's tests with this one beside (the seven files that touch this part): 125 of 125; its own: 79 of 79. macOS is still to be run |
-| 4         | begun, on the branch `design-system_rust-preset`, which stands on part 3's                                                                                                                                                                                               |
-| 5         | not begun                                                                                                                                                                                                                                                                |
+| Part      | State                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1a, 1b, 2 | done on both systems. The comparison: 110 of 114 the same, and the other four are `src/flow.js` ("Open"). The server's tests with this one beside, and its own, all pass                                                                                                                                                                                                                                                                                                                                                            |
+| 3         | written, on the branch `design-system_rust-writing`; done on Windows. The comparison: 114 of 114 the same without `src/flow.js`. The server's tests with this one beside (the seven files that touch this part): 125 of 125; its own: 79 of 79. macOS is still to be run                                                                                                                                                                                                                                                            |
+| 4         | written, on the branch `design-system_rust-preset`, which stands on part 3's; done on Windows. The comparison: 114 of 114 the same without `src/flow.js`, and 122 of 122 with each server alone on a copy of its own, so that the written files are compared too. Made changes (`made-writes.ts`, seeds 21 to 24, 607 steps, 55 updates written): no difference. The server's tests of presets, updates, summaries and projects: 52 of 52, both with this one beside and with it alone; its own: 86 of 86. macOS is still to be run |
+| 5         | not begun; every operation of the contract is there now                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 
 The next steps, in this order:
 
 1. Part 3 on macOS, then its pull request.
-2. Part 4, by the notes below: a pull request of its own.
+2. Part 4 on macOS, then a pull request of its own.
 3. `GET /api/v1/quiet`, once it is on `main` for the Node server (#589).
 4. Measure part 2 on Windows, on a computer that does nothing else ("Measuring" below). The processor time of 200 readings was 21 s against Node's 19 s: look for the cause then. Not done on 2026-12-27: the computer was busy the whole time.
 
@@ -246,6 +246,7 @@ Before the swap the watcher has to cost clearly less than Node's: 57 ms against 
   | Tool                             | For                                                                                                                                                                                                                                                                   |
   | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
   | `read-made.ts`                   | projects changed at random, every reading operation asked of both: again whenever a part touches `css.rs`, `values.rs` or `parts.rs`. What it finds in the two lists of code is right as long as only `skipped` differs, and what follows from it ("Reading scripts") |
+  | `made-writes.ts`                 | small projects and a preset changed at random, one copy for each server: each operation that writes into a project is previewed, read and written, then the files of both copies are compared. Again whenever a part touches `write/` or `preset/`                    |
   | `memory.ts`, `cost.ts` (Windows) | memory and processor time of both, of one large project                                                                                                                                                                                                               |
 
   Four more that did their work are only on the branch `design-system_rust-server`, in the same folder: `made-files.mjs`, `code-lists.ts` and `both-read.ts` (code put together at random, both lists of code use by use) and `diffs.ts` (made changes of a text, line by line).
@@ -280,9 +281,9 @@ Before the swap the watcher has to cost clearly less than Node's: 57 ms against 
 - **To compare the files that are written**, a server is asked alone: in `server/`, `DESIGN_SYSTEM_SERVER=<Rust> npm test -- values ai projects from-code`. With `DESIGN_SYSTEM_BESIDE` only the first step of a write is asked of it.
 - `serde_json`'s `remove` puts the last entry in the place of the one that goes: `shift_remove` keeps the order.
 
-### Part 4, what is settled
+### Part 4, what holds on
 
-Files: `src/preset/{presets,history,closure,taking,bring_values,merge_values,load_fonts,plans,update}.rs`, `src/operations/presets.rs`; and what they need of `project/` (`git`, `repository`, `record`, `imports`) and of `resources.rs`.
+Files: `src/preset/{presets,history,closure,taking,bring_values,merge_values,load_fonts,plans,behind,update}.rs`, `src/operations/presets.rs`; and what they need of `project/` (`git`, `repository`, `record`, `imports`) and of `resources.rs`.
 
 - **The order of the refusals**: the project's layout, then `preset_not_found`, then the plan's own.
 - `imports.rs` has a sure way beside the other: what a part needs is followed only where nothing is in doubt. Its facts are kept apart.
