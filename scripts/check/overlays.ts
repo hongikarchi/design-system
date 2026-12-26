@@ -1220,11 +1220,15 @@ for (const id of await phone.evaluate<string[]>('layers')) {
       ),
     `${id}: closed, it is not seen and nothing listens any more`,
   );
-  await phone.evaluate(`show(${JSON.stringify(id)})`);
-  await into('first');
-  await see(up);
+  // in one call: the opening is over in 0.24 s, and a busy PC may take that long between one call and the next
   await ok(
-    () => phone.evaluate("document.querySelector('.ui-layer').getAnimations().length === 1"),
+    await phone.evaluate(`(() => {
+      show(${JSON.stringify(id)});
+      const layer = document.querySelector('.ui-layer');
+      layer.querySelector('input').focus();
+      see(${JSON.stringify(up)});
+      return layer.matches('[data-keyboard]') && layer.getAnimations().length === 1;
+    })()`),
     `${id}: a keyboard that comes while it opens leaves the opening alone`,
   );
   await settled(phone);
