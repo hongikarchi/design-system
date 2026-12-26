@@ -356,6 +356,35 @@ fn a_write_changes_all_its_files_or_none() {
     }
 }
 
+/// Windows has no folder that lets no file in without rights of its own kind.
+#[cfg(unix)]
+#[test]
+fn a_new_content_that_cannot_be_laid_down_takes_the_others_with_it() {
+    use std::os::unix::fs::PermissionsExt;
+    let trial = Trial::new(&[(A, "a"), ("src/components/shut/s.css", "s")]);
+    let shut = trial.site.at("src/components/shut");
+    let files: Files = &[
+        (A, Some("a2")),
+        ("src/components/new/N.css", Some("n")),
+        ("src/components/shut/s.css", Some("s2")),
+        ("src/components/new/O.css", Some("o")),
+    ];
+    let id = trial.preview(files).unwrap().preview;
+    fs::set_permissions(&shut, fs::Permissions::from_mode(0o555)).unwrap();
+    let refused = trial.commit(files, &id).unwrap_err();
+    fs::set_permissions(&shut, fs::Permissions::from_mode(0o755)).unwrap();
+    assert_eq!(
+        refused.message,
+        "Writing failed (EACCES); nothing was changed."
+    );
+    assert!(!trial.site.at("src/components/new").exists());
+    assert_eq!(
+        trial.site.git(&["status", "--porcelain"]),
+        "",
+        "nothing is left beside them"
+    );
+}
+
 #[test]
 fn a_file_is_deleted_with_the_folders_it_leaves_empty() {
     let trial = Trial::new(&[

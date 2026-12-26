@@ -4,6 +4,7 @@ use crate::errors::{Refusal, refuse_all};
 use crate::js::path;
 use crate::project::files::{if_there, is_under, stays_inside};
 use crate::project::layout::{MAP_FILE, RECORD_FILE};
+use std::collections::HashMap;
 use std::fs;
 
 /// Where a path really leads: the links on the way followed, of a file that is not there yet those of the folders that
@@ -27,6 +28,25 @@ fn real_path(whole: &str) -> Option<String> {
     }
 }
 
+/// Where folders really lead, as found for the files of one change: many lie in the same.
+#[derive(Default)]
+struct Folders(HashMap<String, Option<String>>);
+
+impl Folders {
+    /// As `real_path`, of a file.
+    fn real_path_of(&mut self, whole: &str) -> Option<String> {
+        let there = if_there(fs::symlink_metadata(path::at(whole, ""))).ok()?;
+        if there.is_some_and(|held| held.file_type().is_symlink()) {
+            return real_path(whole);
+        }
+        let folder = path::resolve(whole, "..");
+        let name = path::relative(&folder, whole);
+        let known = self.0.entry(folder);
+        let real = known.or_insert_with_key(|folder| real_path(folder));
+        Some(path::resolve(real.as_deref()?, &name))
+    }
+}
+
 /// The files on disk that a change of `files` writes. Refuses a path that leaves the project's root, by `..`, by a
 /// drive or by a link, one in git's own folder, and one outside the places the project's layout names. Asked at the
 /// preview and again right before the write.
@@ -36,9 +56,10 @@ pub fn targets_of<'a>(
     files: impl Iterator<Item = &'a str>,
 ) -> Result<Vec<String>, Refusal> {
     let real_root = real_path(root);
+    let mut folders = Folders::default();
     files
         .map(|file| {
-            target_of(root, real_root.as_deref(), places, file).map_err(|why| {
+            target_of(root, real_root.as_deref(), &mut folders, places, file).map_err(|why| {
                 let message = format!("{file} is not written: {why}.");
                 refuse_all("outside_project", message, vec![file.into()])
             })
@@ -49,6 +70,7 @@ pub fn targets_of<'a>(
 fn target_of(
     root: &str,
     real_root: Option<&str>,
+    folders: &mut Folders,
     places: &[String],
     file: &str,
 ) -> Result<String, &'static str> {
@@ -60,7 +82,7 @@ fn target_of(
     if name != MAP_FILE && name != RECORD_FILE && !is_named {
         return Err("it is not one of the places the project's layout names");
     }
-    let real = real_path(&path::resolve(root, &name));
+    let real = folders.real_path_of(&path::resolve(root, &name));
     let (Some(real_root), Some(real)) = (real_root, real) else {
         return Err("a link on its way leads nowhere");
     };

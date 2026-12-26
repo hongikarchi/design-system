@@ -2,6 +2,8 @@
 
 use crate::errors::{Refusal, refuse_all};
 use crate::js::{path, random};
+use crate::project::files::each;
+use std::collections::HashSet;
 use std::fs::{self, OpenOptions};
 use std::io::{self, ErrorKind, Write};
 use std::path::{Path, PathBuf};
@@ -129,26 +131,39 @@ pub fn apply_all(files: &[FileWrite]) -> Result<(), Refusal> {
     Ok(())
 }
 
+/// Lays the new content of a file beside it.
+fn lay(file: &FileWrite, temp: &Path) -> io::Result<()> {
+    let mut open = OpenOptions::new();
+    let mut laid = open.write(true).create_new(true).open(temp)?;
+    laid.write_all(file.after.unwrap_or_default())?;
+    if file.before.is_some() {
+        let held = fs::metadata(path::at(file.target, ""))?;
+        fs::set_permissions(temp, held.permissions())?;
+    }
+    Ok(())
+}
+
 fn apply(files: &[FileWrite], progress: &mut Progress) -> io::Result<()> {
+    let mut folders = HashSet::new();
     for file in files {
-        let target = path::at(file.target, "");
-        let Some(after) = file.after else {
+        if file.after.is_none() {
             progress.staged.push(None);
             continue;
-        };
-        let folder = target.parent().unwrap_or(&target);
-        progress.made.splice(..0, make_folder(folder)?);
-        let temp = folder.join(format!(".{}.tmp", random::hex()));
-        progress.staged.push(Some(temp.clone()));
-        let mut open = OpenOptions::new();
-        open.write(true)
-            .create_new(true)
-            .open(&temp)?
-            .write_all(after)?;
-        if file.before.is_some() {
-            fs::set_permissions(&temp, fs::metadata(&target)?.permissions())?;
         }
+        let target = path::at(file.target, "");
+        let folder = target.parent().unwrap_or(&target);
+        if folders.insert(folder.to_owned()) {
+            progress.made.splice(..0, make_folder(folder)?);
+        }
+        let temp = folder.join(format!(".{}.tmp", random::hex()));
+        progress.staged.push(Some(temp));
     }
+    let staged: Vec<_> = files.iter().zip(&progress.staged).collect();
+    let laid = each(&staged, |(file, temp)| match temp {
+        Some(temp) => lay(file, temp),
+        None => Ok(()),
+    });
+    laid.into_iter().collect::<io::Result<()>>()?;
     for (file, temp) in files.iter().zip(&progress.staged) {
         let target = path::at(file.target, "");
         patiently(|| match temp {

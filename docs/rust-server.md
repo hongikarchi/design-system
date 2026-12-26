@@ -273,7 +273,17 @@ Measured there on the same day, both servers with the same page and preset: an A
 | the whole preset (741 files): preview | 0.40 s | 0.20 s |
 | the whole preset: write | 0.17 s | 0.21 s |
 
-Writing the whole preset is the one thing that takes longer.
+Writing the whole preset was the one thing that took longer. Two things were changed for it on 2026-12-27, and it is still all of the files or none:
+
+- The new contents are laid down beside their files several at once. They take their places one after the other as before, and only when all of them stand there.
+- Where a folder really lies is asked once for all of its files, at the preview and again right before the write. It was a quarter of the write.
+
+| Windows, the three in turns, the middle of four (the PC was busy with other work, at 90%) | Node | Rust before | Rust now |
+|---|---|---|---|
+| the whole preset (739 files): preview | 946 ms | 692 ms | 551 ms |
+| the whole preset: write | 938 ms | 1,018 ms | 629 ms |
+
+On the M1 it has to be measured again.
 
 ### Working on it
 
