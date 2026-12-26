@@ -543,7 +543,13 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
   );
   const fillAll = () => fill($$('.cell[data-id]', sheet));
   UI.fillAll = fillAll; /* for the checks that go through all cards */
-  on(window, 'beforeprint', fillAll);
+  /* on paper a sample stands as its movement ends: one drawn just now would be printed at its start, often unseen */
+  on(window, 'beforeprint', () => {
+    fillAll();
+    sheet.getAnimations({ subtree: true }).forEach((a) => {
+      if (a.effect?.getTiming().iterations !== Infinity) a.finish();
+    });
+  });
 
   const hay = new Map<string, string>();
   const buildSheet = () => {

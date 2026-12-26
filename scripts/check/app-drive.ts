@@ -174,8 +174,23 @@ await ok(async () => {
   return now.all.length > 0 && !now.seen.length;
 }, 'so have the cards a search brings together');
 await lazy.fill('#q', '');
-await lazy.evaluate("dispatchEvent(new Event('beforeprint'))");
+await lazy.emulateMedia({ media: 'print' });
+const unseen = await lazy.evaluate<string[]>(`(() => {
+  dispatchEvent(new Event('beforeprint'));
+  const sheet = document.getElementById('sheet');
+  const begun = sheet
+    .getAnimations({ subtree: true })
+    .filter((a) => a.effect.getTiming().iterations !== Infinity && a.playState !== 'finished')
+    .map((a) => a.effect.target);
+  const later = [...sheet.querySelectorAll('.ui-scroll-reveal__item')].filter((x) => getComputedStyle(x).opacity !== '1');
+  return [...new Set([...begun, ...later].map((x) => x.closest('.cell').dataset.id))];
+})()`);
+await lazy.emulateMedia({ media: null });
 await ok(async () => !(await bare()).all.length, 'for print every card has its sample');
+await ok(
+  !unseen.length,
+  `and each stands on paper as its movement ends${unseen.length ? `: not ${unseen.join(', ')}` : ''}`,
+);
 await ok(
   async () => (await bare()).places.join() === first.places.join(),
   'no card changes its place or size when the samples come',
