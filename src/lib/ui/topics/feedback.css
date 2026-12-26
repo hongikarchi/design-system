@@ -641,11 +641,9 @@ dialog.ui-alert-dialog[open]:where(:not(.is-closing)) {
 }
 /* on a phone held on its side that is less than the title, a field and the answers need: the title gives way. The layer
    scrolls as a whole, and the answers stay at its foot as long as they (--_answers, from above-keyboard.ts) leave a
-   field's height over them; a field that gets the focus stops there. Where the foot has no button to leave by, the head
-   with the close button (--_head) stays instead of giving way, unless no field fits under it */
+   field's height over them; a field that gets the focus stops there */
 :is(.ui-modal, .ui-bottom-sheet)[data-keyboard] {
   --_stays: calc((100% - var(--_head) - var(--_answers) - 3.25rem) * 1000);
-  scroll-padding-top: var(--_head);
 }
 .ui-modal[data-keyboard]:not(:has(.ui-float :focus)) {
   scroll-padding-bottom: clamp(
@@ -664,16 +662,25 @@ dialog.ui-alert-dialog[open]:where(:not(.is-closing)) {
   z-index: 1;
   bottom: min(0px, var(--_stays));
 }
-:is(.ui-modal__head, .ui-drawer__head):where(
-  :is(.ui-modal, .ui-bottom-sheet)[data-keyboard='head'] *
-) {
+/* where the foot has no button to leave by, the head with the close button (--_head, from the same file) stays instead of
+   giving way, without a keyboard too (issue #561), unless no field fits under it */
+:is(.ui-modal, .ui-bottom-sheet)[data-stays]:not(:has(.ui-float :focus)),
+:is(.ui-modal, .ui-bottom-sheet):not(:has(.ui-float :focus)) [data-stays] {
+  scroll-padding-top: var(--_head);
+}
+:is(.ui-modal__head, .ui-drawer__head):where(:is(.ui-modal, .ui-bottom-sheet) [data-stays]) {
   position: sticky;
-  z-index: 1;
+  z-index: 3; /* over a sticky header in the body, which has 2 */
   top: 0;
+}
+/* and that header stands right under it, where it is the modal that scrolls: not in l, whose body does, nor in a pane */
+.ui-modal:not([data-size='l']) [data-stays] + .ui-modal__body > .ui-sticky-header {
+  top: var(--_head);
 }
 /* both on the layer's own ground, a page's too, also through a <form> or what else stands between; any colour that a
    page gives them, or one of those, wins */
 :where(
+  :is(.ui-modal, .ui-bottom-sheet) [data-stays],
   :is(.ui-modal, .ui-bottom-sheet)[data-keyboard]
     :is(
       .ui-modal__head,

@@ -347,7 +347,8 @@ and a disabled row, and tells the states of a mark apart; what may be lost has i
   answers stay in sight with the field typed in where both fit; else the answers give way too. Where the foot has fewer
   than two buttons, so none to leave by, the head with its close button stays in sight before the answers do, unless its
   title is so long that no field fits under it. The foot and the head stand there on the layer's own ground; a colour of
-  the page's own on them wins.
+  the page's own on them wins. With such a foot, or none, the head stays without a keyboard too, however long the body of
+  the modal or the sheet is, and a sticky header put into the modal's body stops right under it.
   A menu, a date list or a popover open in one of them goes along with the control that opened it (`beside-opener.ts`).
   Escape closes such an open panel first, wherever the focus is in the same layer, the innermost first, and the next one
   what is around it (`press-focus.ts`, `escapeOutside`); a layer that has the focus and does not hold the panel keeps its
