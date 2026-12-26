@@ -3921,6 +3921,66 @@
           ]
         },
         {
+          "id": "search-row",
+          "ko": "검색 줄",
+          "en": "Search row",
+          "also": [
+            "펼치는 검색",
+            "접히는 검색",
+            "필터와 검색 줄",
+            "expandable search"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "돋보기 단추를 누르면 칸이 됨",
+            "줄 전체를 차지하는 검색",
+            "필터 옆 돋보기",
+            "휴대폰에서 필터와 검색을 한 줄에"
+          ],
+          "use": "목록 위 한 줄에 필터와 검색을 함께 둘 때. 검색은 돋보기 단추로 있다가 누르면 줄을 차지한다.",
+          "diff": {
+            "search-bar": "평소에는 단추이고, 누르면 칸이 된다",
+            "filter-chips": "검색이 같은 줄에 함께 있다"
+          },
+          "figma": {
+            "component": "Search / Search row",
+            "properties": {
+              "Expanded": [
+                "False",
+                "True"
+              ]
+            }
+          },
+          "html": {
+            "class": "ui-search-row",
+            "attributes": {
+              "data-expanded": [
+                "false",
+                "true"
+              ]
+            }
+          },
+          "defaults": {
+            "expanded": "false"
+          },
+          "parts": {
+            "필터": "filters",
+            "돋보기": "search-button",
+            "검색창": "search-bar"
+          },
+          "slots": {
+            "children": "filter-chips"
+          },
+          "tokens": [
+            "space/2",
+            "size/control",
+            "size/hit-touch",
+            "motion/fast",
+            "motion/ease"
+          ]
+        },
+        {
           "id": "match-highlight",
           "ko": "검색어 강조",
           "en": "Match highlight",

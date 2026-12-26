@@ -8,6 +8,7 @@ import { wireFilterChips } from '../behaviours/search/filter-chips';
 import { markMatches } from '../behaviours/search/match';
 import { wireRecentSearches } from '../behaviours/search/recent-searches';
 import { wireSearchBar } from '../behaviours/search/search-bar';
+import { wireSearchRow } from '../behaviours/search/search-row';
 import { wireSearchScope } from '../behaviours/search/search-scope';
 import { wireSortControl } from '../behaviours/search/sort-control';
 
@@ -118,6 +119,10 @@ const filterChips = (
   picked = ['평면'],
 ) =>
   `<div ${attrs('filter-chips', p)} role="group" aria-label="도면 종류" data-ui="filter-chips">${kinds.map((k) => `<button type="button" class="ui-chip" data-type="filter" data-value="${k}" aria-pressed="${picked.includes(k)}">${k}</button>`).join('')}<button type="button" class="ui-filter-chips__clear"${picked.length ? '' : ' hidden'}>지우기</button></div>`;
+
+/* the filters and the search in one row; the search is a button until it is pressed */
+const searchRow = (p: Props, kinds?: string[], picked?: string[]) =>
+  `<div ${attrs('search-row', p)} data-ui="search-row"><div class="ui-search-row__filters">${filterChips({ selection: 'multi', overflow: 'scroll' }, kinds, picked)}</div><button type="button" class="ui-button ui-search-row__open" data-variant="ghost" data-size="m" data-icon="only" aria-label="도면 찾기">${icon('search')}</button>${bar({ value: p.expanded === 'true' ? '평면' : '', landmark: true })}</div>`;
 
 /* overflow columns: status counts, and before them a chip that carries a number of its own, all in the small size.
    Where the place is narrow each is a tile: the sign and the number over the name (search.css) */
@@ -404,6 +409,31 @@ export const search: Topic = {
         `<div class="demo-search-stack" data-ui="search-sort"><div class="demo-search-bar"><span class="ui-label">도면 6장</span>${sortControl({ expanded: 'false', size: 's' }, { align: 'end' })}</div><ul class="demo-search-rows">${rows(sorted('recent'), 'day')}</ul></div>`,
     },
     {
+      id: 'search-row',
+      ko: '검색 줄',
+      en: 'Search row',
+      also: ['펼치는 검색', '접히는 검색', '필터와 검색 줄', 'expandable search'],
+      keywords: [
+        '돋보기 단추를 누르면 칸이 됨',
+        '줄 전체를 차지하는 검색',
+        '필터 옆 돋보기',
+        '휴대폰에서 필터와 검색을 한 줄에',
+      ],
+      use: '목록 위 한 줄에 필터와 검색을 함께 둘 때. 검색은 돋보기 단추로 있다가 누르면 줄을 차지한다.',
+      diff: {
+        'search-bar': '평소에는 단추이고, 누르면 칸이 된다',
+        'filter-chips': '검색이 같은 줄에 함께 있다',
+      },
+      props: { expanded: ['false', 'true'] },
+      parts: { 필터: 'filters', 돋보기: 'search-button', 검색창: 'search-bar' },
+      slots: { children: 'filter-chips' },
+      tokens: ['space/2', 'size/control', 'size/hit-touch', 'motion/fast', 'motion/ease'],
+      wide: true,
+      render: (p) => searchRow(p),
+      stage: () =>
+        `<div class="demo-search-stack" data-ui="search-line">${searchRow({ expanded: 'false' }, undefined, [])}<ul class="demo-search-rows">${rows(sheets)}</ul></div>`,
+    },
+    {
       id: 'match-highlight',
       ko: '검색어 강조',
       en: 'Match highlight',
@@ -565,6 +595,8 @@ UI.part('command-palette', (el) =>
   ),
 );
 
+UI.part('search-row', wireSearchRow);
+
 UI.part('search-scope', (el) => keep(el, () => wireSearchScope(el, { count })));
 
 /* ---------- sample-only parts ---------- */
@@ -630,6 +662,25 @@ UI.part('search-facets', (el) => {
     const found = e.detail.length ? sheets.filter((s) => e.detail.includes(s.kind)) : sheets;
     list.innerHTML = rows(found);
     out.textContent = `${found.length}건`;
+  });
+});
+
+/* search-line: the rows follow the chips and the word together */
+UI.part('search-line', (el) => {
+  const input = $('input', el);
+  let kinds: string[] = [];
+  const draw = () => {
+    const q = input.value.trim(),
+      found = find(q).filter((s) => !kinds.length || kinds.includes(s.kind));
+    $('.demo-search-rows', el).innerHTML = found.length
+      ? rows(found)
+      : '<li data-none>맞는 도면이 없습니다</li>';
+    $('.ui-search-bar__count', el).textContent = q ? `${found.length}건` : '';
+  };
+  on(input, 'input', draw);
+  on(el, 'ui-filter', (e) => {
+    kinds = e.detail;
+    draw();
   });
 });
 

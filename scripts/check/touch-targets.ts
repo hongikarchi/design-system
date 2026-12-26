@@ -9,9 +9,9 @@
 // nothing, and what the menu takes of its own tile is no steal; its own area is a finger both ways where half the tile
 // holds that and 8px more, and on every tile the middle of the picture, and 8px from there to the menu or as far as its
 // button leaves, opens the tile, #407), the rows of a grouped list with a round check before each, over one another
-// (#519), and a tab row that stays and one in a bar (what scrolls in it is itself as high as a finger: it cuts the
-// tabs' reach). The back button, which its own sample holds hidden, stands alone, between two
-// buttons and in the header of a phone's screen, where the screen's top edge cuts its area: there the whole area is
+// (#519), the search row while its field is open (#532), and a tab row that stays and one in a bar (what scrolls in it
+// is itself as high as a finger: it cuts the tabs' reach). The back button, which its own sample holds hidden, stands
+// alone, between two buttons and in the header of a phone's screen, where the screen's top edge cuts its area: there the whole area is
 // measured, both ways (#400). So is that of every kebab of its own sample, between two buttons and at the end of a
 // screen's header, and that of a task's box in a markdown text, in each form a renderer writes and both densities, with
 // what may stand against it: a link before the list, as a task's first word, in its second line and after a nested list
@@ -229,6 +229,14 @@ const MEASURE = `(w) => {
       box.innerHTML = lists.render({ ...UI.defaults(lists), scroll: 'page', header: 'plain', fold: 'false', ground, lines, 'has-check': 'true', 'has-date': 'true', 'has-card': 'true' });
       host.append(box);
     }
+  // the search row while its field is open: its sample stands at rest
+  const search = document.createElement('section');
+  search.dataset.id = 'search-row';
+  search.dataset.extra = 'open';
+  search.style.cssText = 'display:block;padding:1rem';
+  search.innerHTML = [...UI.items.values()].find((it) => it.id === 'search-row').render({ expanded: 'true' });
+  search.querySelector('.ui-search-bar__clear').hidden = false;
+  host.append(search);
   // a tab row in the places that clip it: it is as high as a finger itself
   const tabs = [...UI.items.values()].find((it) => it.id === 'top-tabs');
   for (const place of ['sticky', 'bar']) {
@@ -345,7 +353,7 @@ const MEASURE = `(w) => {
   const ownerOf = (e) => (e.matches('input, textarea, select') && !e.closest('.ui-markdown-view') && e.closest('label')) || e;
   const skip = (e) =>
     !!e.closest('[hidden], dialog:not([open]), [inert]') ||
-    !e.checkVisibility() ||
+    !e.checkVisibility({ visibilityProperty: true }) || // what is not seen takes no tap (the field of a search row at rest)
     e.matches(':disabled, [aria-disabled="true"]') ||
     [...e.classList].some((k) => k.startsWith('demo-')) ||
     !e.closest('[class^="ui-"], [class*=" ui-"]') ||

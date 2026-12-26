@@ -27,6 +27,9 @@
 //   number-field: with no script, the digits stop before a unit of several letters that is given 1em a letter (#431)
 //   inline-error: the button stands a gap after the words, and under them where the line is too narrow; under a finger
 //     it takes no press from the field above it (#437)
+//   search-row: opened, searched and closed with the keys alone, in a <dialog> that stays; what is not seen is no stop for
+//     Tab; the cross and Escape in the empty field give the focus back to the button, leaving it empty does not; a word
+//     keeps it open, and one the page sets or takes opens or closes it (#532)
 //   card: a chosen one that has a picture draws its whole edge over the picture (#424)
 // A key-value list in a box draws only the lines between its rows; outside a box, or with words over it, its outer
 // lines stay. In a box of rows its words start where a list's do.
@@ -73,11 +76,13 @@ import { ColorPicker } from './src/components/color-picker/ColorPicker';
 import { CopyLink } from './src/components/copy-link/CopyLink';
 import { DateField } from './src/components/date-field/DateField';
 import { DateRangePicker } from './src/components/date-range-picker/DateRangePicker';
+import { FilterChips } from './src/components/filter-chips/FilterChips';
 import { DropdownMenu, DropdownMenuItem } from './src/components/dropdown-menu/DropdownMenu';
 import { GroupedList } from './src/components/grouped-list/GroupedList';
 import { Modal } from './src/components/modal/Modal';
 import { Popover, PopoverAnchor } from './src/components/popover/Popover';
 import { Select } from './src/components/select/Select';
+import { SearchRow } from './src/components/search-row/SearchRow';
 import { SortControl } from './src/components/sort-control/SortControl';
 import { SplitPane, SplitView } from './src/components/split-view/SplitView';
 import { Timeline } from './src/components/timeline/Timeline';
@@ -144,6 +149,27 @@ window.around = (part, box, html) => {
   root?.unmount();
   root = createRoot(document.querySelector('#app'));
   flushSync(() => root.render(<Around part={part} box={box} />));
+};
+/* the search row in a dialog, with a field after it and a plane that takes no focus and leaves it where it is */
+function SearchRows({ word, own }) {
+  const [q, setQ] = useState(word);
+  window.word = (to) => flushSync(() => setQ(to));
+  const filters = <FilterChips overflow="scroll" selection="multi" options={['평면', '단면', '입면', '배치', '상세']} />;
+  return own ? <SearchRow placeholder="도면 찾기" defaultValue={word}>{filters}</SearchRow>
+    : <SearchRow placeholder="도면 찾기" value={q} onChange={(e) => setQ(e.target.value)} onClear={() => setQ('')}>{filters}</SearchRow>;
+}
+window.searching = (how, word = '') => {
+  put('<dialog style="width: 300px"><div id="row"></div><input id="next" aria-label="다음"><p id="plane">글</p></dialog>');
+  const host = document.querySelector('#row');
+  document.querySelector('#plane').onmousedown = (e) => e.preventDefault();
+  if (how === 'plain page') {
+    host.innerHTML = UI.items.get('search-row').render({ expanded: String(!!word) });
+    UI.init(host);
+  } else {
+    root = createRoot(host);
+    flushSync(() => root.render(<SearchRows word={word} own={how !== 'React'} />));
+  }
+  document.querySelector('dialog').showModal();
 };
 /* an open popover with one of the others in it, or with a field that keeps Escape, on the page or in a shadow root; or
    one of them on the page, and a dialog */
@@ -1261,6 +1287,105 @@ const stood = {
 };
 for (const [what, want] of Object.entries(stood))
   await ok(tiles[what] === want, `filter-chips, overflow=columns, ${what}: ${tiles[what]}`);
+
+/* search-row: a button at rest, the whole row when pressed (#532) */
+await pg.setViewportSize({ width: 390, height: 844 });
+const field = pg.locator('.ui-search-row input');
+const glass = pg.locator('.ui-search-row__open');
+const chips = pg.locator('.ui-search-row .ui-chip');
+const isOpen = async (is: boolean) =>
+  (await field.isVisible()) === is &&
+  (await glass.isVisible()) !== is &&
+  (await chips.first().isVisible()) !== is;
+const lies = () =>
+  pg.evaluate<string>(`(() => {
+    const row = document.querySelector('.ui-search-row').getBoundingClientRect();
+    return [row.top, row.height, document.querySelector('#next').getBoundingClientRect().top].join();
+  })()`);
+for (const how of ['React', 'React, its own word', 'plain page']) {
+  const what = `search-row, ${how}:`;
+  const start = (word = '') => pg.evaluate(`searching('${how}', '${word}')`);
+  await start();
+  await ok(
+    () => isOpen(false),
+    `${what} at rest the filters and the button are seen, not the field`,
+  );
+  const rest = await lies();
+  await chips.last().focus();
+  while (await focused('.ui-search-row__filters *')) await pg.keyboard.press('Tab');
+  await ok(focused('.ui-search-row__open'), `${what} after the filters Tab comes to the button`);
+  await pg.keyboard.press('Tab');
+  await ok(focused('#next'), `${what} and then leaves the row, past the field that is not seen`);
+  await pg.keyboard.press('Shift+Tab');
+  await pg.keyboard.press('Enter');
+  await ok(
+    async () => (await isOpen(true)) && (await focused('.ui-search-row input')),
+    `${what} Enter opens it, and the focus is in the field`,
+  );
+  await settled(pg);
+  await ok(
+    (await lies()) === rest &&
+      (await pg.evaluate<boolean>(`(() => {
+        const [row, field] = ['.ui-search-row', '.ui-search-row input'].map((css) => document.querySelector(css).getBoundingClientRect());
+        return field.left === row.left && field.right === row.right;
+      })()`)),
+    `${what} the field has the whole row, and nothing under it moved`,
+  );
+  await pg.keyboard.press('Tab');
+  await ok(
+    async () => (await isOpen(false)) && (await focused('#next')),
+    `${what} Tab out of the empty field closes it and goes on`,
+  );
+  await glass.click();
+  await pg.keyboard.type('면');
+  await pg.locator('#plane').click();
+  await pg.locator('#next').click();
+  await ok(
+    async () => (await isOpen(true)) && (await field.inputValue()) === '면',
+    `${what} left with a word in it, it stays open`,
+  );
+  await field.focus();
+  await pg.keyboard.press('Backspace');
+  await ok(
+    async () => (await isOpen(true)) && (await focused('.ui-search-row input')),
+    `${what} emptied with the keys it stays while one is in it`,
+  );
+  await pg.keyboard.press('Escape');
+  await ok(
+    async () => (await isOpen(false)) && (await focused('.ui-search-row__open')),
+    `${what} Escape in the empty field closes it, and the focus is on the button`,
+  );
+  await ok((await shown('dialog')) === 1, `${what} the dialog around it stays`);
+  await pg.keyboard.press('Enter');
+  await pg.keyboard.type('면');
+  await pg.keyboard.press('Tab');
+  await ok(focused('.ui-search-bar__clear'), `${what} from the word Tab comes to the cross`);
+  await pg.keyboard.press('Enter');
+  await ok(
+    async () =>
+      (await isOpen(false)) &&
+      (await focused('.ui-search-row__open')) &&
+      (await field.inputValue()) === '',
+    `${what} the cross empties and closes it, and the focus is on the button`,
+  );
+  await glass.click();
+  await ok(() => isOpen(true), `${what} a press opens it`);
+  await pg.locator('#plane').click();
+  await ok(
+    async () => (await isOpen(false)) && !(await focused('.ui-search-row *')),
+    `${what} a press beside the empty field closes it, also where the press takes no focus`,
+  );
+  await start('평면');
+  await ok(
+    async () => (await isOpen(true)) && (await field.inputValue()) === '평면',
+    `${what} with a word from the start it is open`,
+  );
+}
+await pg.evaluate("searching('React')");
+await pg.evaluate("word('평면')");
+await ok(() => isOpen(true), 'search-row, React: a word the page sets opens it');
+await pg.evaluate("word('')");
+await ok(() => isOpen(false), 'search-row, React: one the page takes away closes it');
 
 await b.close();
 if (errs.length) console.log(`errors: ${JSON.stringify(errs)}`);

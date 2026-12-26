@@ -149,6 +149,7 @@ const HANDING: Record<string, [wire: string, handed?: string]> = {
       onRun: (row) => said.push(row.dataset.said, !row.isConnected && !document.querySelector('dialog[open]') ? '닫힌 뒤' : '닫히기 전') }`,
   ],
   'search/search-scope': ['wireSearchScope'],
+  'search/search-row': ['wireSearchRow'],
   'navigation/sticky-header': ['wireStickyHeader'],
   'navigation/app-frame': ['wireAppFrame'],
   'navigation/pagination': ['wirePagination'],
@@ -239,6 +240,7 @@ const BESIDE: Record<string, string> = {
   /* after the list, as its head comment says */
   autocomplete: "queueMicrotask(() => wireSearchBar(el.querySelector('.ui-search-bar')));",
   'sort-control': 'wireMenu(el);',
+  'search-row': "wireSearchBar(el.querySelector('.ui-search-bar'));",
   'search-scope':
     "wireMenu(el.querySelector('.ui-search-scope__menu')); wireSearchBar(el.querySelector('.ui-search-bar'));",
 };
@@ -1618,6 +1620,28 @@ await ok(
     (await part('search-scope', 'input').getAttribute('placeholder')) === '사진에서 찾기' &&
     (await told()).includes('ui-scope "사진"'),
   'search scope: the picked place is on the button and in the field, and the page is told',
+);
+
+const filterRow = part('search-row');
+const inRow = filterRow.locator('input');
+await filterRow.locator('.ui-search-row__open').click();
+await ok(
+  async () =>
+    (await inRow.isVisible()) &&
+    (await holds('#search-row input')()) &&
+    !(await filterRow.locator('.ui-chip').first().isVisible()),
+  'search row: a press on the button gives the row to the field, with the focus in it',
+);
+await tab.keyboard.type('면');
+await inRow.press('Escape');
+await ok(
+  async () => (await inRow.isVisible()) && (await inRow.inputValue()) === '',
+  'search row: Escape clears the word first, and the field stays',
+);
+await inRow.press('Escape');
+await ok(
+  async () => !(await inRow.isVisible()) && (await holds('#search-row .ui-search-row__open')()),
+  'search row: Escape in the empty field gives the row back, and the focus to the button',
 );
 
 await part('sticky-header').evaluate((el) => (el.parentElement!.scrollTop = 2));
