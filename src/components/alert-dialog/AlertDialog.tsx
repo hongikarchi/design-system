@@ -1,15 +1,8 @@
-import {
-  useEffect,
-  useId,
-  useRef,
-  type HTMLAttributes,
-  type KeyboardEvent,
-  type ReactNode,
-} from 'react';
+import { useEffect, useId, useRef, type HTMLAttributes, type ReactNode } from 'react';
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/feedback.css';
 import { aboveKeyboard } from '../../lib/ui/above-keyboard';
-import { FOCUSABLE, keepsKeys, tabGoesRound } from '../../lib/ui/dialog-tab';
+import { dialogKeys, FOCUSABLE, keepsKeys } from '../../lib/ui/dialog-tab';
 import { cx, dataProps } from '../../lib/ui/react';
 
 /** 다이얼로그 (Alert dialog): asks one short question and waits for the answer. Registry: `alert-dialog` in
@@ -59,16 +52,6 @@ export function AlertDialog({
     };
   }, [open]);
   if (!open) return null;
-  const keys = (e: KeyboardEvent<HTMLDivElement>) => {
-    onKeyDown?.(e);
-    if (e.defaultPrevented) return;
-    if (e.key === 'Escape') {
-      e.stopPropagation();
-      onClose?.();
-    } else if (e.key === 'Tab') {
-      tabGoesRound(e.currentTarget, e);
-    }
-  };
   return (
     <>
       <div
@@ -80,7 +63,7 @@ export function AlertDialog({
         aria-labelledby={title ? titleId : undefined}
         aria-describedby={children ? textId : undefined}
         tabIndex={-1}
-        onKeyDown={keys}
+        onKeyDown={dialogKeys(onKeyDown, onClose)}
         {...rest}
       >
         <h2 id={titleId}>{title}</h2>
