@@ -43,7 +43,7 @@
 import path from 'node:path';
 import { build } from 'esbuild';
 import { ROOT, launch } from './edge.ts';
-import { checks, settled, until } from './wait.ts';
+import { checks, settled, until, unhurried } from './wait.ts';
 
 const app = `
 import { useState } from 'react';
@@ -1309,7 +1309,10 @@ for (const [id, css] of [
 ] as const) {
   await phone.evaluate(`show(${JSON.stringify(id)})`);
   await settled(phone);
-  if (!id.startsWith('React')) await phone.locator('.ui-modal [aria-haspopup]').click();
+  if (!id.startsWith('React')) {
+    await unhurried(phone); // the last one's press was at the same place
+    await phone.locator('.ui-modal [aria-haspopup]').click();
+  }
   await ok(uncut(css), `${id}: it is cut by nothing but the modal's edge`);
   await ok(
     () => phone.evaluate("!document.querySelector('.ui-modal').scrollTop"),
