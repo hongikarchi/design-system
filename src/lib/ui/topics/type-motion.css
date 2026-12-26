@@ -152,6 +152,13 @@
     transform: scaleX(0);
   }
 }
+/* in high contrast the words stand on the system's mark from the start: its ink reads on no other ground */
+@media (forced-colors: active) {
+  .ui-highlight-sweep__pen {
+    background: Mark;
+    color: MarkText;
+  }
+}
 
 /* ===== mask-reveal · 마스크 리빌 =====
    Each line sits in a box that hides what is below it; the line slides up into its box. */

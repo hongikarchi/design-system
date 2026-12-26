@@ -147,6 +147,26 @@
 .ui-progress-bar progress:indeterminate::-moz-progress-bar {
   background: transparent;
 }
+/* high contrast draws no grounds: the track has an edge, and what is filled is a border as high as the bar. The piece
+   that runs is a ground, so that bar takes the system's colours itself */
+@media (forced-colors: active) {
+  .ui-progress-bar progress {
+    outline: var(--line-hair) solid var(--color-ink);
+    outline-offset: calc(-1 * var(--line-hair));
+  }
+  .ui-progress-bar progress:indeterminate {
+    forced-color-adjust: none;
+    outline-color: CanvasText;
+    background-color: Canvas;
+    background-image: linear-gradient(CanvasText, CanvasText);
+  }
+  .ui-progress-bar progress:not(:indeterminate)::-webkit-progress-value {
+    border-top: 0.5rem solid var(--color-ink);
+  }
+  .ui-progress-bar progress:not(:indeterminate)::-moz-progress-bar {
+    border-top: 0.5rem solid var(--color-ink);
+  }
+}
 @keyframes ui-progress-bar-run {
   from {
     background-position: -54% 0;
@@ -215,6 +235,14 @@
 }
 .ui-progress-ring[data-state='done'] .ui-progress-ring__fill {
   stroke-dasharray: 100 100;
+}
+/* high contrast: a faint tint is not seen on every ground, so the track is a hairline in the ring's own colour */
+@media (forced-colors: active) {
+  .ui-progress-ring circle.ui-progress-ring__track {
+    stroke: currentColor;
+    stroke-width: 1px !important;
+    vector-effect: non-scaling-stroke;
+  }
 }
 
 /* ===== step-indicator · 스텝 인디케이터 =====

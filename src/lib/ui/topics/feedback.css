@@ -322,6 +322,17 @@
 .ui-badge[data-type='dot'][data-tone='neutral'] {
   background: var(--color-ink-3);
 }
+/* high contrast draws no grounds: the pill has an edge, an outline, which moves nothing, and the dot is a border all
+   over */
+@media (forced-colors: active) {
+  .ui-badge {
+    outline: var(--line-hair) solid var(--color-ink);
+    outline-offset: calc(-1 * var(--line-hair));
+  }
+  .ui-badge[data-type='dot'] {
+    border: 0.25rem solid var(--color-ink);
+  }
+}
 /* a badge pinned to the corner of what it counts */
 .ui-badge-anchor {
   position: relative;

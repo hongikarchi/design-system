@@ -158,6 +158,13 @@ svg {
   fill: currentColor;
   stroke: none;
 }
+/* in high contrast a colour of its own is the only one of ours that stays, dark on the reader's dark ground: there an
+   icon has the colour of the words it stands with, whatever the system gives them */
+@media (forced-colors: active) {
+  .ui-icon {
+    color: inherit !important;
+  }
+}
 
 /* picture: UI.pic("site" | "plan" | "section") draws a small line drawing to stand for a picture */
 .ui-pic {

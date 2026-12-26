@@ -847,6 +847,13 @@
   mark {
   color: inherit;
 }
+/* in high contrast the found word is the system's mark, ground and ink, in a chosen row as well */
+@media (forced-colors: active) {
+  .ui-list mark {
+    background: Mark !important;
+    color: MarkText !important;
+  }
+}
 /* a field in a plain row fills it, or (Row=Field) what its name leaves */
 .ui-list__title:has(+ .ui-list__field) {
   flex: 0 0 min(30%, 12rem);
