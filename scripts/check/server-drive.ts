@@ -149,9 +149,12 @@ try {
   await p.locator('#projHead', { hasText: 'trial-site' }).waitFor();
   await p.getByRole('heading', { name: '개요' }).waitFor();
   await shot('overview');
-  const overview = await p.locator('#insp').innerText();
   await ok(
-    overview.includes(root) && overview.includes('web 틀') && overview.includes(CSS),
+    /* the value file comes with the details, which are read after the overview is there */
+    async () => {
+      const overview = await p.locator('#insp').innerText();
+      return overview.includes(root) && overview.includes('web 틀') && overview.includes(CSS);
+    },
     'linked: the overview says the folder, the layout and the value file',
   );
   await ok(
