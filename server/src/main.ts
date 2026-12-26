@@ -38,9 +38,7 @@ async function main(): Promise<void> {
   }
   const { url, close } = started;
   if (withParent)
-    process.stdin
-      .on('close', () => void close().finally(() => process.exit()))
-      .resume();
+    process.stdin.on('close', () => void close().finally(() => process.exit())).resume();
   console.log(`design-system: ${url} (agents: http://127.0.0.1:${port}${MCP_PATH})`);
 }
 main().catch((error: unknown) => {
