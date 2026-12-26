@@ -250,7 +250,14 @@ For whoever takes the port over: where it stands, how to work on it, and what ho
 | 4 | done on both systems. The comparison: 114 of 114 the same without `src/flow.js`, and 122 of 122 with each server alone on a copy of its own, so that the written files are compared too. Made changes (`made-writes.ts`): 607 steps on Windows and 436 on macOS, no difference |
 | 5 | parts 1 to 4 are on `main` since 2026-12-27; the packing and the swap ("The swap", step 1) are being made on the branch `design-system_rust-swap` |
 
-Still to do beside it: measure part 2 on Windows, on a computer that does nothing else ("Measuring" below). The processor time of 200 readings was 21 s against Node's 19 s: look for the cause then. Not done on 2026-12-27: the computer was busy the whole time.
+The processor time of 200 readings on Windows was 21 s against Node's 19 s. Asked again on 2026-12-27, packed, of this repository, on a PC busy at 90%: it comes from asking for eight at once, each of which reads its files on eight threads that then share the cores. One after the other, as a screen or an agent mostly asks, the same readings cost less than Node's.
+
+| Readings (`get_project`, `list_values`, `list_parts`, `get_figma_variables`) | Node | Rust |
+|---|---|---|
+| 200, eight at once, twice in turns | 13.1 to 13.7 s; processor 14.0 to 14.3 s | 2.3 to 2.4 s; processor 15.5 to 15.9 s |
+| 100, one after the other, once | 8.7 s; processor 6.4 s | 4.6 s; processor 5.3 s |
+
+Times of a PC that does nothing else are not measured on Windows ("Measuring" below).
 
 The watcher had to cost clearly less than Node's before the swap, and cost the same: on Windows most of a look went into asking each file for its time and size, which its folder's listing says too. Every second look there now takes the folders' word, 0.9 s apart, so that what a listing is behind with (a file that is still open or was written through another hard link, a network drive) shows within the 2 seconds as well. macOS has nothing to gain that way and is as it was.
 
