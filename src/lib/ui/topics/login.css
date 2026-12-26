@@ -435,6 +435,19 @@
 .ui-password-strength[data-level='strong'] .ui-password-strength__bars i {
   background: var(--_tone);
 }
+/* high contrast draws no grounds: each bar has an edge, those that are reached are a border as high as the bar */
+@media (forced-colors: active) {
+  .ui-password-strength__bars i {
+    outline: var(--line-hair) solid var(--color-ink);
+    outline-offset: calc(-1 * var(--line-hair));
+  }
+  .ui-password-strength[data-level='weak'] .ui-password-strength__bars i:nth-child(-n + 1),
+  .ui-password-strength[data-level='fair'] .ui-password-strength__bars i:nth-child(-n + 2),
+  .ui-password-strength[data-level='good'] .ui-password-strength__bars i:nth-child(-n + 3),
+  .ui-password-strength[data-level='strong'] .ui-password-strength__bars i {
+    border-top: 0.25rem solid var(--color-ink);
+  }
+}
 .ui-password-strength__word {
   flex: none;
   min-width: 2.25rem;

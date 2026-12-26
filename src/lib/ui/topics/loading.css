@@ -449,6 +449,12 @@
 .ui-top-loading-bar[data-tone='ink'] .ui-top-loading-bar__fill {
   background: var(--color-ink);
 }
+/* high contrast draws no grounds: the bar is a border there */
+@media (forced-colors: active) {
+  .ui-top-loading-bar__fill {
+    border-top: 0.125rem solid var(--color-ink);
+  }
+}
 .ui-top-loading-bar[data-state='loading'] {
   opacity: 1;
   transition-delay: 0s;

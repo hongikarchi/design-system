@@ -80,6 +80,7 @@
   }
   .ui-status-dot[data-tone='neutral'] > i {
     border-width: 1.5px;
+    box-shadow: none;
   }
 }
 
@@ -97,6 +98,12 @@
   height: 0.375rem;
   border-radius: var(--radius-pill);
   background: var(--color-ink-3);
+}
+/* high contrast draws no grounds: a dot is a border all over */
+@media (forced-colors: active) {
+  .ui-typing-indicator > i {
+    border: 0.1875rem solid var(--color-ink);
+  }
 }
 .ui-typing-indicator[data-motion='bounce'] > i {
   animation: ui-typing-indicator-hop 0.9s var(--motion-ease) 3;
@@ -157,6 +164,7 @@
   }
   .ui-live-indicator[data-state='paused'] > i {
     border-width: 1.5px;
+    box-shadow: none;
   }
 }
 @keyframes ui-live-indicator-breathe {
@@ -346,6 +354,19 @@
 .ui-linear-meter[data-bound='target'][data-state='over'] .ui-linear-meter__note .ui-icon {
   color: var(--color-ok);
 }
+/* high contrast draws no grounds: the track has an edge, what is filled is a border as high as the track */
+@media (forced-colors: active) {
+  .ui-linear-meter__track {
+    outline: var(--line-hair) solid var(--color-ink);
+    outline-offset: calc(-1 * var(--line-hair));
+  }
+  .ui-linear-meter__fill {
+    border-top: 0.375rem solid var(--color-ink);
+  }
+  .ui-linear-meter__limit {
+    border-left: var(--line-strong) solid var(--color-ink);
+  }
+}
 
 /* ===== meter-list · 측정기 목록 =====
    Figma: Indicators / Meter list   Density=Regular|Compact
@@ -449,6 +470,12 @@
   height: 100%;
   background: var(--color-cta);
   transition: width var(--motion-fast) linear;
+}
+/* high contrast draws no grounds: the bar is a border there */
+@media (forced-colors: active) {
+  .ui-scroll-progress::before {
+    border-top: 0.125rem solid var(--color-ink);
+  }
 }
 
 /* ===== active-indicator · 현재 위치 표시 =====
@@ -609,6 +636,19 @@
 }
 .ui-value-swatch[data-kind='space'][data-size='s'] .ui-value-swatch__mark {
   height: var(--space-1);
+}
+/* high contrast draws no grounds: a colour is what is shown, so its chip keeps it, and the bar of a length is a border */
+@media (forced-colors: active) {
+  .ui-value-swatch[data-kind='color'] .ui-value-swatch__mark {
+    forced-color-adjust: none;
+    border-color: CanvasText;
+  }
+  .ui-value-swatch[data-kind='space'] .ui-value-swatch__mark {
+    border-top: var(--space-2) solid var(--color-ink);
+  }
+  .ui-value-swatch[data-kind='space'][data-size='s'] .ui-value-swatch__mark {
+    border-top-width: var(--space-1);
+  }
 }
 /* radius: the top-left corner of a box, turned at the radius */
 .ui-value-swatch[data-kind='radius'] .ui-value-swatch__mark {

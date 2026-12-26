@@ -210,6 +210,12 @@
   background: var(--color-ink);
   transition: width var(--motion-slow);
 }
+/* high contrast draws no grounds: the bar is a border there */
+@media (forced-colors: active) {
+  .ui-decoy-effect__plan i {
+    border-top: 0.25rem solid var(--color-ink);
+  }
+}
 .ui-decoy-effect[data-v='off'] .ui-decoy-effect__plan i {
   width: calc(var(--_share) * 100%);
 }
@@ -333,6 +339,12 @@
 .ui-loss-aversion[data-v='loss'] .ui-loss-aversion__meter i {
   width: 90%;
   background: var(--color-ink);
+}
+/* high contrast draws no grounds: the bar is a border there */
+@media (forced-colors: active) {
+  .ui-loss-aversion__meter i {
+    border-top: 0.375rem solid var(--color-ink);
+  }
 }
 .ui-loss-aversion__x::after {
   content: '1×';

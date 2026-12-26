@@ -341,6 +341,12 @@
   border-radius: var(--radius-pill);
   background: var(--_c);
 }
+/* the colour says which line it is: high contrast leaves the lines theirs, and so the dot */
+@media (forced-colors: active) {
+  .ui-git-graph__dot {
+    forced-color-adjust: none;
+  }
+}
 .ui-git-graph__text {
   min-width: 0;
   overflow: hidden;
