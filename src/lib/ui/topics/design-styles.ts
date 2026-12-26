@@ -191,7 +191,7 @@ UI.part('design-styles-press', (el) =>
 
 /* glass: any press in the frame moves the shapes behind the glass, so the blur shows */
 UI.part('design-styles-glass', (el) =>
-  on(el, 'click', (e) => {
+  on(el, 'click', () => {
     el.dataset.shift = String(el.dataset.shift !== 'true');
   }),
 );

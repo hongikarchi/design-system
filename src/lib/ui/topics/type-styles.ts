@@ -44,7 +44,6 @@ const roles = [
   ['label', 'A-101 · 1:200', 400],
   ['small', '12월 10일 수정', 400],
 ];
-const lengths = { short: '4.5rem', fit: '9rem', long: '100%' };
 
 export const typeStyles: Topic = {
   id: 'type-styles',

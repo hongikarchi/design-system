@@ -106,8 +106,10 @@ export interface GroupedListProps extends Omit<HTMLAttributes<HTMLDivElement>, '
       from the groups; a value given here only changes the attribute. */
   hasEmpty?: 'false' | 'true';
   /** What the headings stand on. `quiet`: a quiet band where they stay in view, in the third grey. `page`: the page's
-      own ground, in the second grey, so a heading that stays is no band. `recessed`: the list lies on the grey ground of
-      an AppFrame or a SplitView of the same `ground`; the current row is then a small white sheet on it. */
+      own ground, in the second grey, so a heading that stays is no band. `recessed`: the list lies on the grey itself,
+      and the current row is a small white sheet on it. So it stands where nothing else is one: in an AppFrame with
+      `ground="recessed"` and `sheet="none"`, or in the pane of a SplitView with `ground="recessed"` that is not its
+      `sheet`. On a white sheet the current row would not be seen. */
   ground?: 'quiet' | 'page' | 'recessed';
   /** How far apart the groups stand: `m`, as the parts of a screen do. */
   gap?: 's' | 'm';

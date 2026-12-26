@@ -4,8 +4,9 @@ import fs from 'node:fs';
 import { expect, test } from 'vitest';
 
 // A private name (`--_x`) is inherited by everything a project puts into the part that writes it. The frame, the split
-// view and the list on the grey ground (ground="recessed") hold any part, so a name they write is no other part's: with
-// `--_lid`, by which ui.css shuts the press area of an inline link, they cut the area of every button in them.
+// view, the list and the month on the grey ground (ground="recessed") hold any part, so a name they write starts with
+// `--_grey` and is no other part's: with `--_lid`, by which ui.css shuts the press area of an inline link, they cut the
+// area of every button in them.
 
 const dir = 'src/lib/ui/';
 const files = [
@@ -30,6 +31,7 @@ const written = files.flatMap((f) =>
 test('what the grey ground writes for itself no other part goes by', () => {
   const grey = new Set(written.filter((r) => r.grey).flatMap((r) => r.names));
   expect(grey.size).toBeGreaterThan(5);
+  expect([...grey].filter((n) => !n.startsWith('--_grey'))).toEqual([]);
   expect(
     written.filter((r) => !r.grey && r.names.some((n) => grey.has(n))).map((r) => r.where),
   ).toEqual([]);

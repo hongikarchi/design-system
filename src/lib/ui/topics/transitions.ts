@@ -248,7 +248,6 @@ const screens = (id: string) =>
     <span class="demo-tr__screen" data-screen="b" hidden><b>${icon('chevron-left')}평면도</b><span class="demo-tr__pic">${UI.pic('plan')}</span><span class="demo-lines"></span></span>
   </span>`.replace(/\n\s*/g, '');
 const frame = (id: string, label: string) => {
-  const s = specs[id];
   return `<button type="button" class="demo-tr" data-ui="transition-demo" data-for="${id}" data-at="a" data-demo-motion aria-label="${label}, 화면 바꾸기">${screens(id)}<b class="demo-tr__dir">목록 → 상세</b><span class="demo-tr__again" aria-hidden="true">${icon('rotate-ccw')}</span></button>`;
 };
 

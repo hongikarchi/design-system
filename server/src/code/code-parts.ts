@@ -4,7 +4,7 @@ import { projectFiles } from '../project/git.ts';
 import { readAddresses } from '../project/imports.ts';
 import type { ProjectLayout } from '../project/layout.ts';
 import { readParts } from '../project/parts.ts';
-import { readCode } from './code-files.ts';
+import { readCode, SCRIPT } from './code-files.ts';
 import { nameOf, parseScript, unwrapped, walk, type Node } from './script.ts';
 
 /* `list_code_parts` (docs/SPEC.md, "Building a design system back from code"): which components a project's code
@@ -23,7 +23,6 @@ interface ScriptFile {
   passes: (Taken & { as: string })[];
 }
 
-const SCRIPT = /\.[cm]?[jt]sx?$/i;
 const WITH_JSX = /\.[jt]sx$/i;
 
 export async function readCodeParts(
