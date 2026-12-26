@@ -27,9 +27,10 @@
 //   number-field: with no script, the digits stop before a unit of several letters that is given 1em a letter (#431)
 //   inline-error: the button stands a gap after the words, and under them where the line is too narrow; under a finger
 //     it takes no press from the field above it (#437)
-//   search-row: opened, searched and closed with the keys alone, in a <dialog> that stays; what is not seen is no stop for
-//     Tab; the cross and Escape in the empty field give the focus back to the button, leaving it empty does not; a word
-//     keeps it open, and one the page sets or takes opens or closes it (#532)
+//   search-row: opened, searched and closed with the keys alone; in a <dialog>, a modal, a bottom sheet and a popover
+//     Escape closes the row and leaves what is around it; what is not seen is no stop for Tab; the cross and Escape in
+//     the empty field give the focus back to the button, leaving it empty does not; a word keeps it open, and one the
+//     page sets or takes opens or closes it (#532)
 //   card: a chosen one that has a picture draws its whole edge over the picture (#424)
 // A key-value list in a box draws only the lines between its rows; outside a box, or with words over it, its outer
 // lines stay. In a box of rows its words start where a list's do.
@@ -125,7 +126,7 @@ const scenes = {
   checks: <Checks />, own: list('own'), page: list('page'), more: list('own', 3),
   timeline: <Timeline row="button" defaultSelected="1" items={['올림', '회의', '착수'].map((content) => ({ time: '12.10', content }))} />,
 };
-const openers = { popover: <Pop />, 'color-picker': pick, 'sort-control': <SortControl options={['이름', '날짜']} />,
+const openers = { popover: <Pop />, 'search-row': <SearchRow placeholder="도면 찾기" />, 'color-picker': pick, 'sort-control': <SortControl options={['이름', '날짜']} />,
   select: <Select label="단계" options={['계획', '실시']} />, 'date-range-picker': <DateRangePicker label="기간" today="2026-12-10" />,
   'dropdown-menu': <DropdownMenu trigger={<button>더</button>}><DropdownMenuItem>복사</DropdownMenuItem></DropdownMenu> };
 function Around({ box, part }) {
@@ -158,6 +159,11 @@ function SearchRows({ word, own }) {
   return own ? <SearchRow placeholder="도면 찾기" defaultValue={word}>{filters}</SearchRow>
     : <SearchRow placeholder="도면 찾기" value={q} onChange={(e) => setQ(e.target.value)} onClear={() => setQ('')}>{filters}</SearchRow>;
 }
+window.typed = (to) => {
+  const input = document.querySelector('#row input');
+  input.value = to;
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+};
 window.searching = (how, word = '') => {
   put('<dialog style="width: 300px"><div id="row"></div><input id="next" aria-label="다음"><p id="plane">글</p></dialog>');
   const host = document.querySelector('#row');
@@ -1327,7 +1333,7 @@ for (const how of ['React', 'React, its own word', 'plain page']) {
     (await lies()) === rest &&
       (await pg.evaluate<boolean>(`(() => {
         const [row, field] = ['.ui-search-row', '.ui-search-row input'].map((css) => document.querySelector(css).getBoundingClientRect());
-        return field.left === row.left && field.right === row.right;
+        return ['left', 'right', 'top', 'bottom'].every((side) => field[side] === row[side]);
       })()`)),
     `${what} the field has the whole row, and nothing under it moved`,
   );
@@ -1350,6 +1356,15 @@ for (const how of ['React', 'React, its own word', 'plain page']) {
     async () => (await isOpen(true)) && (await focused('.ui-search-row input')),
     `${what} emptied with the keys it stays while one is in it`,
   );
+  await pg.keyboard.type('면');
+  await pg.keyboard.press('Escape');
+  await settled(pg);
+  await ok(
+    (await isOpen(true)) &&
+      (await field.inputValue()) === '' &&
+      (await focused('.ui-search-row input')),
+    `${what} Escape with a word in it takes the word alone`,
+  );
   await pg.keyboard.press('Escape');
   await ok(
     async () => (await isOpen(false)) && (await focused('.ui-search-row__open')),
@@ -1370,6 +1385,9 @@ for (const how of ['React', 'React, its own word', 'plain page']) {
   );
   await glass.click();
   await ok(() => isOpen(true), `${what} a press opens it`);
+  await field.click();
+  await settled(pg);
+  await ok(await isOpen(true), `${what} and one in the empty field leaves it open`);
   await pg.locator('#plane').click();
   await ok(
     async () => (await isOpen(false)) && !(await focused('.ui-search-row *')),
@@ -1381,11 +1399,43 @@ for (const how of ['React', 'React, its own word', 'plain page']) {
     `${what} with a word from the start it is open`,
   );
 }
-await pg.evaluate("searching('React')");
-await pg.evaluate("word('평면')");
-await ok(() => isOpen(true), 'search-row, React: a word the page sets opens it');
-await pg.evaluate("word('')");
-await ok(() => isOpen(false), 'search-row, React: one the page takes away closes it');
+for (const html of [false, true])
+  for (const [box, around] of [
+    ['modal', '.ui-modal'],
+    ['bottom sheet', '.ui-bottom-sheet'],
+    ['popover', '.ui-popover'],
+  ] as const) {
+    const what = `search-row${html ? ', plain page,' : ''} in a ${box}:`;
+    await pg.evaluate(
+      box === 'popover'
+        ? `nested('search-row', ${html})`
+        : `around('search-row', '${box}', ${html})`,
+    );
+    if (box === 'popover') await pg.locator('[aria-haspopup]').click();
+    await settled(pg);
+    await glass.click();
+    await ok(focused('.ui-search-row input'), `${what} it is open`);
+    await pg.keyboard.press('Escape');
+    await settled(pg);
+    await ok(
+      !(await field.isVisible()) &&
+        (await focused('.ui-search-row__open')) &&
+        (await shown(around)) === 1,
+      `${what} Escape closes the row alone, and the focus is on the button`,
+    );
+    await pg.keyboard.press('Escape');
+    await ok(async () => (await shown(around)) === 0, `${what} the next one what is around it`);
+  }
+for (const [how, set] of [
+  ['React', 'word'],
+  ['plain page', 'typed'],
+]) {
+  await pg.evaluate(`searching('${how}')`);
+  await pg.evaluate(`${set}('평면')`);
+  await ok(() => isOpen(true), `search-row, ${how}: a word the page sets opens it`);
+  await pg.evaluate(`${set}('')`);
+  await ok(() => isOpen(false), `search-row, ${how}: one the page takes away closes it`);
+}
 
 await b.close();
 if (errs.length) console.log(`errors: ${JSON.stringify(errs)}`);
