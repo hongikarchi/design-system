@@ -414,6 +414,7 @@ const unled = {
   'modal, one answer, form around all': ['ui-modal', form(oneAnswer('ui-modal'))],
   'modal l, one answer': ['ui-modal', oneAnswer('ui-modal'), large],
   'drawer, one answer': ['ui-drawer', oneAnswer('ui-drawer')],
+  'modal, one answer, a form that scrolls': ['ui-modal', scrolling(oneAnswer('ui-modal'))],
   'modal l, one answer, a form that scrolls': ['ui-modal', scrolling(oneAnswer('ui-modal')), large],
   'drawer, one answer, a form that scrolls': ['ui-drawer', scrolling(oneAnswer('ui-drawer'))],
 };
@@ -1250,9 +1251,12 @@ for (const id of await phone.evaluate<string[]>('layers')) {
   await ok(seen('[data-save]'), `${id}: and its last button${column ? ', scrolled to' : ''}`);
   await see({ ...up, offsetTop: 200 });
   await ok(above(200), `${id}: it goes along when what is seen moves`);
-  await phone.evaluate(
-    "document.querySelectorAll('.ui-layer, .ui-layer *').forEach((e) => (e.scrollTop = 0))",
-  );
+  // by hand, so not in the two frames after the focus, in which the part brings the field out from under the answers
+  await phone.evaluate(`new Promise((done) => {
+    let n = 3;
+    const next = () => (n-- ? requestAnimationFrame(next) : done());
+    next();
+  }).then(() => document.querySelectorAll('.ui-layer, .ui-layer *').forEach((e) => (e.scrollTop = 0)))`);
   await see({ ...up, offsetTop: 310 });
   await ok(above(310), `${id}: and when it moves as far as the keyboard is high`);
   await ok(
