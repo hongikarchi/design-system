@@ -252,7 +252,8 @@ const PIXELS = `const pixels = async (data) => {
   };`;
 
 /* there too: how many pixels the ring of a focus has (what comes with it), and how many of them a letter has as well
-   (what goes away with the letters). The first two are pictures of a sheet, the others of a box on it, with the focus */
+   (what goes away with the letters). The first two are pictures of a sheet, the others of a box on it with the focus
+   and without its letters, since a letter in the colour of the ring would hide what crosses it */
 const CROSSED = `async ([rest, bare, focused]) => {
   ${PIXELS}
   const [a, b] = [await pixels(rest), await pixels(bare)];
@@ -260,12 +261,12 @@ const CROSSED = `async ([rest, bare, focused]) => {
   return Promise.all(focused.map(async (one) => {
     if (!one) return null;
     const { x, y, width, height } = one.box;
-    const [with_it, without, no_letters] = [await pixels(one.picture), a, b].map((c, i) => c.getImageData(i ? x : 0, i ? y : 0, width, height).data);
+    const [with_it, letters, without] = [await pixels(one.picture), a, b].map((c, i) => c.getImageData(i ? x : 0, i ? y : 0, width, height).data);
     let ring = 0, both = 0;
     for (let i = 0; i < without.length; i += 4)
       if (differs(without, with_it, i)) {
         ring++;
-        if (differs(without, no_letters, i)) both++;
+        if (differs(without, letters, i)) both++;
       }
     return [ring, both];
   }));
@@ -333,13 +334,13 @@ async function ringsOf(page: Page, n: number, rest: string): Promise<(number[] |
     (await page.screenshot({ scale: 'css', ...(clip && { clip }) })).toString('base64');
   await page.evaluate(() => forced.letters(false));
   const bare = await shot();
-  await page.evaluate(() => forced.letters(true));
   const focused: ({ box: Box; picture: string } | null)[] = [];
   for (let i = 0; i < n; i++) {
     const box = await page.evaluate((at) => forced.focus(at), i);
     focused.push(box && { box, picture: await shot(box) });
   }
   await page.evaluate(() => forced.blur());
+  await page.evaluate(() => forced.letters(true));
   const args = JSON.stringify([rest, bare, focused]);
   return (await pictures.evaluate(`(${CROSSED})(${args})`)) as (number[] | null)[];
 }
