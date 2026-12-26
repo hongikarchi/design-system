@@ -9,7 +9,7 @@ import {
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/form.css';
 import '../../lib/ui/topics/search.css';
-import { dataProps, uiIcon } from '../../lib/ui/react';
+import { cx, dataProps, uiIcon } from '../../lib/ui/react';
 
 /** 검색창 (Search bar): a name typed to find it in a list. Registry: `search-bar` in src/lib/ui/topics/search.ts.
     The root wraps the input: `className`, `ref`, handlers, `aria-*`, `value` and `placeholder` go to the input. */
@@ -48,6 +48,7 @@ export function SearchBar({
   disabled,
   ref,
   'aria-label': ariaLabel,
+  className,
   ...rest
 }: SearchBarProps) {
   const [own, setOwn] = useState(defaultValue);
@@ -67,7 +68,7 @@ export function SearchBar({
           if (typeof ref === 'function') ref(el);
           else if (ref) ref.current = el;
         }}
-        className="ui-input"
+        className={cx('ui-input', className)}
         type="search"
         placeholder={placeholder}
         aria-label={ariaLabel ?? placeholder}

@@ -73,6 +73,7 @@ export default function Settings({ ask }: { ask(what: Ask): Promise<boolean> }) 
       업데이트 확인
     </Button>
   );
+  const updated = shell?.updatedAt ? ` · ${when(shell.updatedAt)}에 스스로 업데이트했습니다` : '';
   const checked = shell?.checkedAt ? ` · ${when(shell.checkedAt)}에 확인` : '';
   const update: Record<ShellState['update'], [string, ReactNode?]> = {
     idle: ['아직 새 버전을 보지 않았습니다', check],
@@ -80,7 +81,7 @@ export default function Settings({ ask }: { ask(what: Ask): Promise<boolean> }) 
     downloading: [`새 버전 ${shell?.available ?? ''}을 받는 중입니다`],
     current: [`최신 버전입니다${checked}`, check],
     ready: [
-      `새 버전 ${shell?.available ?? ''}을 받아 두었습니다. 프로그램을 종료하면 바뀝니다. 지금 바꾸려면 누르세요`,
+      `새 버전 ${shell?.available ?? ''}을 받아 두었습니다. 창을 닫고 쓰지 않는 동안이나 종료할 때 바뀝니다. 지금 바꾸려면 누르세요`,
       <Button variant="primary" size="s" onClick={updateNow}>
         지금 업데이트
       </Button>,
@@ -146,7 +147,7 @@ export default function Settings({ ask }: { ask(what: Ask): Promise<boolean> }) 
             <>
               <Box heading="버전과 업데이트">
                 <List row="plain" lines="two">
-                  <Row title="지금 버전" line={shell.version} />
+                  <Row title="지금 버전" line={shell.version + updated} />
                   <Row
                     title="업데이트"
                     line={update[shell.update][0]}

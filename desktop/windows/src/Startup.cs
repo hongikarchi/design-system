@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Text;
 using System.Web.Script.Serialization;
 using Microsoft.Win32;
 
@@ -18,6 +19,15 @@ namespace DesignSystem.Desktop
 
         public bool Autostart { get; set; }
         public bool TrayHintShown { get; set; }
+        /// <summary>
+        /// Whether values the person changed wait on the page to be saved (src/lib/program/unsaved.ts), as it said last;
+        /// null before it ever said. Kept, since they are still there after a start, and one in the tray has no page to ask.
+        /// </summary>
+        public bool? Unsaved { get; set; }
+        /// <summary>The version the program last tried to put in place by itself: it tries each once.</summary>
+        public string Tried { get; set; }
+        /// <summary>When it came back as that version; null when that failed.</summary>
+        public DateTime? UpdatedAt { get; set; }
 
         private static string File_ => Path.Combine(Paths.Data, "desktop.json");
 
@@ -43,7 +53,16 @@ namespace DesignSystem.Desktop
         public void Save()
         {
             Directory.CreateDirectory(Paths.Data);
-            File.WriteAllText(File_, new JavaScriptSerializer().Serialize(this));
+            // whole or not at all: a program ended in the middle would else come back with the defaults
+            string next = File_ + ".next";
+            using (var file = new FileStream(next, FileMode.Create))
+            {
+                var text = Encoding.UTF8.GetBytes(new JavaScriptSerializer().Serialize(this));
+                file.Write(text, 0, text.Length);
+                file.Flush(true);
+            }
+            if (File.Exists(File_)) File.Replace(next, File_, null);
+            else File.Move(next, File_);
         }
 
         /// <summary>Writes the Run entry as the setting says, for the program as it is started now.</summary>

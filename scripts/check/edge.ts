@@ -14,17 +14,17 @@ const START = 60_000;
 export const SILENT = 'browser: no answer';
 
 /** A browser, once it is this run's turn on the PC (turn.ts). One that does not answer is started once more. */
-export async function launch(longest = START): Promise<Browser> {
+export async function launch(longest = START, args: string[] = []): Promise<Browser> {
   await turn();
   const late = `${SILENT} within ${longest / 1000} s`;
   try {
-    return slowed(await start(longest));
+    return slowed(await start(longest, args));
   } catch (e) {
     if (!(e instanceof errors.TimeoutError)) throw e;
     console.log(`${late} (${e.message.split('\n')[0]}); starting it a second time`);
   }
   try {
-    return slowed(await start(longest));
+    return slowed(await start(longest, args));
   } catch (e) {
     if (!(e instanceof errors.TimeoutError)) throw e;
     throw new Error(`${late} at the second start either; nothing was checked`, { cause: e });
@@ -33,9 +33,9 @@ export async function launch(longest = START): Promise<Browser> {
 
 /** A browser that has shown a page. Playwright limits only the start of the browser: the first page of one that stands
     still after it would be waited for without end. */
-async function start(longest: number): Promise<Browser> {
+async function start(longest: number, args: string[]): Promise<Browser> {
   const until = Date.now() + longest;
-  const browser = await installed(longest);
+  const browser = await installed(longest, args);
   let timer: NodeJS.Timeout | undefined;
   const late = new Promise<never>((_, fail) => {
     const stop = () => fail(new errors.TimeoutError('it started, but showed no page'));
@@ -52,13 +52,13 @@ async function start(longest: number): Promise<Browser> {
   }
 }
 
-async function installed(timeout: number): Promise<Browser> {
+async function installed(timeout: number, args: string[]): Promise<Browser> {
   try {
-    return await chromium.launch({ channel: 'msedge', timeout });
+    return await chromium.launch({ channel: 'msedge', timeout, args });
   } catch (edgeError) {
     if (edgeError instanceof errors.TimeoutError) throw edgeError; // it is there, and silent
     try {
-      return await chromium.launch({ channel: 'chrome', timeout });
+      return await chromium.launch({ channel: 'chrome', timeout, args });
     } catch (e) {
       throw e instanceof errors.TimeoutError ? e : edgeError;
     }

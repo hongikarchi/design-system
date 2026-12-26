@@ -13,7 +13,7 @@ const logs: string[] = [];
 let shut = async () => {};
 /** The catalogue in a window of its own, with nothing kept from another. The one before it is closed: four hundred
     live samples in each would slow every next one. */
-async function open(width: number, height: number, hash = ''): Promise<Page> {
+async function open(width: number, height: number, hash = '', init = ''): Promise<Page> {
   await shut();
   const phone = width < 600;
   const ctx = await b.newContext({
@@ -22,6 +22,7 @@ async function open(width: number, height: number, hash = ''): Promise<Page> {
     isMobile: phone,
   });
   shut = () => ctx.close();
+  await ctx.addInitScript(init);
   const p = await ctx.newPage();
   p.on('console', (m) => {
     if (m.type() === 'error') logs.push(m.text());
@@ -961,6 +962,68 @@ await ok(
   () => kept("at(document.querySelector('main > .ui-sticky-header')).bottom"),
   '1440: 사이트맵 fits, its heads stay under the name of the table',
 );
+
+// ---- what the program's window on Windows hears of unsaved work: it does not update by itself meanwhile ----
+// the sample's change from outside comes when the check says so
+page = await open(
+  1600,
+  900,
+  '?sample=outside#topic=values',
+  `window.heard = [];
+  window.chrome = { ...window.chrome, webview: {
+    postMessage: (m) => /^(changed|unsaved|saved)$/.test(m) && window.heard.push(m),
+    addEventListener() {}, removeEventListener() {},
+  } };
+  const wait = window.setTimeout;
+  window.setTimeout = (act, ms, ...more) =>
+    ms === 1500 ? ((window.outside = act), 0) : wait(act, ms, ...more);`,
+);
+const hears = (what: string, when: string) =>
+  ok(async () => (await page.evaluate('heard.at(-1)')) === what, `${when}: ${what}`);
+await value('color/accent').fill('#c4553a');
+await hears('saved', 'a value changed with no project, which has nowhere to be saved');
+await choose(page, 'office-site');
+await hears('saved', 'a project opened');
+await page.click('.tree__row[data-topic="values"]');
+await value('color/accent').fill('#c4');
+await hears('unsaved', 'text in a field that is no value yet');
+await value('color/accent').fill('#c4553a');
+await page.reload();
+await drawn(page);
+await hears('changed', 'a changed value, after the page was opened anew');
+await page.click('.rail__b[data-pane-go="changes"]');
+await page.click('[data-reset]:visible');
+await hears('saved', 'the changes taken back');
+await page.click('.rail__b[data-pane-go="tree"]');
+await page.click('#projMenu [aria-haspopup]');
+await page.click('#projMenu [data-ask="link"]');
+await hears('unsaved', 'an open dialog');
+await page.keyboard.press('Escape');
+await hears('saved', 'and closed');
+await rail('from-code');
+await page.getByLabel('#2e7d32 고르기').check();
+await hears('unsaved', 'a value ticked in 코드에서 찾기');
+await page.getByLabel('#2e7d32 고르기').press('Space');
+await hears('saved', 'and the tick taken back');
+await page.getByLabel('#2e7d32 고르기').check();
+await rail('map');
+await hears('saved', 'and the screen left');
+await page.getByRole('button', { name: '시스템 줄 추가' }).click();
+await page.getByLabel('시스템: 프로젝트의 경로').fill('src/lib/ui');
+await hears('unsaved', 'a row begun in 디자인 파일 위치');
+await page.evaluate('outside()');
+await ok(
+  async () =>
+    (await page.getByLabel('시스템: 프로젝트의 경로').last().inputValue()) === 'src/lib/ui',
+  'which stays when the map is written elsewhere',
+);
+await page.getByRole('button', { name: 'src/lib/ui 지우기' }).click();
+await ok(
+  async () =>
+    (await page.getByLabel('공개 파일: 프로젝트의 경로').inputValue()) === 'public/logo.svg',
+  'taken out, the rows are those of the map as it is now',
+);
+await hears('saved', 'and nothing is unsaved');
 
 await b.close();
 logs.forEach((l) => console.log('console: ' + l));
