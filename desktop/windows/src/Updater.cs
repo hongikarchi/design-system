@@ -17,6 +17,8 @@ namespace DesignSystem.Desktop
         /// <summary>idle, checking, downloading, current, ready, unavailable (not an installation) or error.</summary>
         public string State { get; private set; } = "idle";
         public string Available { get; private set; }
+        /// <summary>The version in place.</summary>
+        public string Current => manager?.CurrentVersion?.ToString();
         /// <summary>When the last look answered.</summary>
         public DateTime? CheckedAt { get; private set; }
         /// <summary>The state changed. Comes on another thread.</summary>
@@ -137,10 +139,37 @@ namespace DesignSystem.Desktop
             if (manager != null && ready != null) manager.ApplyUpdatesAndRestart(ready);
         }
 
-        /// <summary>Puts a fetched version in place after this program has ended, without starting it again.</summary>
-        public void ApplyAtEnd()
+        /// <summary>Puts a fetched version in place after this program has ended, and starts it with these arguments.</summary>
+        public void ApplyAtEnd(params string[] arguments)
         {
-            if (manager != null && ready != null) manager.WaitExitThenApplyUpdates(ready, silent: true, restart: false);
+            if (manager == null || ready == null) return;
+            manager.WaitExitThenApplyUpdates(ready, silent: true, restart: true, restartArgs: arguments);
+            ready = null; // asked for once
+            Returns = true;
+        }
+
+        /// <summary>The program starts again after its end, as the fetched version.</summary>
+        public bool Returns { get; private set; }
+
+        /// <summary>
+        /// Whether Velopack puts a version in place now. It holds this file for as long, kills what runs from the
+        /// program's folder, and starts the program afterwards. (A running copy holds it too while it fetches one.)
+        /// </summary>
+        public static bool PutsInPlace
+        {
+            get
+            {
+                string held = Path.Combine(Paths.Root, "..", "packages", ".velopack_lock");
+                if (!File.Exists(held)) return false;
+                try
+                {
+                    using (File.Open(held, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete)) return false;
+                }
+                catch (Exception error) when (error is IOException || error is UnauthorizedAccessException)
+                {
+                    return true;
+                }
+            }
         }
     }
 }
