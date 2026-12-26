@@ -1,12 +1,13 @@
 /// <reference types="node" />
 import { execFileSync } from 'node:child_process';
 import { expect, test } from 'vitest';
-import { choose, COVERS, plan } from '../scripts/check/plan';
+import { choose, COVERS, NEXT, plan } from '../scripts/check/plan';
 
 // scripts/check/plan.ts: which checks `npm run check:all -- --changed` runs for which files.
 
 const all = plan(false, undefined);
 const every = all.map(([name]) => name);
+const next = NEXT.map(([name]) => name);
 const check = every[0]!; // npm run check
 const SCREENS = ['catalogue presses 1920', 'open project presses'];
 const OVERLAYS = 'overlays: focus, top layer';
@@ -19,7 +20,7 @@ const SERVER = [
   'every answer of the server, both ways in',
 ];
 const tracked = execFileSync('git', ['ls-files', '-z'], { encoding: 'utf8' }).split('\0');
-const runs = (...files: string[]) => [...choose(files, all).keys()];
+const runs = (...files: string[]) => [...choose(files, [...all, ...NEXT]).keys()];
 
 test('a topic asks for what looks at the UI parts, and for what mounts its own', () => {
   const look = [
@@ -75,11 +76,18 @@ test('the server asks for the checks that start it', () => {
   expect(runs('scripts/check/server-odd.ts')).toEqual([check, SERVER[2]]); // what that check is made of
 });
 
+test('the server in Rust, and the contract, ask for its checks, and no full set has them', () => {
+  expect(runs('server-next/src/main.rs')).toEqual([check, ...next]);
+  expect(runs('contracts/tools.json')).toEqual(expect.arrayContaining([...SERVER, ...next]));
+  expect(runs('scripts/check/plan.ts', 'server-next/src/main.rs')).toEqual([...every, ...next]);
+});
+
 test.each([
   'desktop/mac/Package.swift',
   'docs/ui.md',
   'AGENTS.md',
   'scripts/program/notices.ts',
+  'scripts/check/port/memory.ts',
   '.github/workflows/release.yml',
 ])('%s asks for npm run check alone', (file) => expect(runs(file)).toEqual([check]));
 
@@ -124,7 +132,7 @@ test('every check has a row that asks for it, and every row a file', () => {
   const named = new Set(COVERS.flatMap(([, names]) => (Array.isArray(names) ? names : [])));
   // the presses again in the dark: their script and what asks for the full set
   expect(every.filter((name) => !named.has(name))).toEqual([check, 'catalogue presses 1600 dark']);
-  expect([...named].filter((name) => !every.includes(name))).toEqual([]);
+  expect([...named].filter((name) => !every.includes(name))).toEqual(next);
   expect(COVERS.filter(([row]) => !tracked.some((file) => row.test(file)))).toEqual([]);
 });
 

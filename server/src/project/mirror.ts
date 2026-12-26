@@ -21,10 +21,14 @@ interface Entry {
   /** From the key to after the value; the comma is not in it. */
   start: number;
   end: number;
+  /** After its comma, which a comment may part from the value; `end` without one. */
+  next: number;
   node: Leaf | Branch;
 }
 
 const SPACE = /(?:\s|\/\/[^\n]*|\/\*[\s\S]*?\*\/)*/y;
+/** The space and comments up to the end of the line, also past a comment that goes on over several. */
+const REST = /(?:[^\S\n]|\/\/[^\n]*|\/\*[\s\S]*?\*\/)*\n?/y;
 const KEY = /([A-Za-z_$][\w$]*|\d+)|'((?:\\.|[^'\\\n])*)'|"((?:\\.|[^"\\\n])*)"/y;
 const VALUE = /-?(?:\d+\.?\d*|\.\d+)|'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|`[^`$\\]*`/y;
 
@@ -63,9 +67,10 @@ function readBranch(text: string, at: number): { branch: Branch; end: number } |
       if (!take(VALUE)) return null;
       node = { kind: 'leaf', start: from, end: at };
     }
-    branch.entries.push({ key: (key[1] ?? key[2] ?? key[3])!, start, end: at, node });
+    const entry = { key: (key[1] ?? key[2] ?? key[3])!, start, end: at, next: at, node };
+    branch.entries.push(entry);
     take(SPACE);
-    if (text[at] === ',') at += 1;
+    if (text[at] === ',') entry.next = at += 1;
     else if (text[at] !== '}') return null;
   }
 }
@@ -147,14 +152,14 @@ export function changeMirror(
     else if (found) now = applyEdits(now, [removeKeys(now, tree, found.keys)]);
     else if (resolved !== null && add) {
       const edit = addKeys(now, tree, pathsOf(name), literal(resolved));
-      if (edit) now = applyEdits(now, edit);
+      if (edit) now = applyEdits(now, [edit]);
       else left.push(name);
     }
   }
   return { text: now, left };
 }
 
-function addKeys(text: string, tree: Branch, paths: string[][], value: string): Edit[] | null {
+function addKeys(text: string, tree: Branch, paths: string[][], value: string): Edit | null {
   const eol = text.includes('\r\n') ? '\r\n' : '\n';
   for (const keys of paths) {
     let branch = tree;
@@ -176,20 +181,16 @@ function addKeys(text: string, tree: Branch, paths: string[][], value: string): 
         ? `${at}${keyText(key)}: ${value},`
         : `${at}${keyText(key)}: {${eol}${inner}${eol}${at}},`;
     }, '');
+    const alone = `${eol}${nested}${eol}${pad.slice(2)}`;
     const last = branch.entries.at(-1);
-    if (!last)
-      return [
-        { start: branch.start, end: branch.end, text: `${eol}${nested}${eol}${pad.slice(2)}` },
-      ];
+    if (!last) return { start: branch.start, end: branch.end, text: alone };
     // after the last entry, its comma and what is said of it on the same line
-    const after = /^\s*,/.exec(text.slice(last.end, branch.end));
-    const comma: Edit[] = after ? [] : [{ start: last.end, end: last.end, text: ',' }];
-    const from = last.end + (after?.[0].length ?? 0);
-    const newline = text.indexOf('\n', from);
-    const inLine = newline < 0 || newline > branch.end;
-    const at = inLine ? branch.end : newline + 1;
-    const added = inLine ? `${eol}${nested}${eol}${pad.slice(2)}` : nested + eol;
-    return [...comma, { start: at, end: at, text: added }];
+    REST.lastIndex = last.next;
+    const [rest] = REST.exec(text)!;
+    const end = last.next + rest.length;
+    const comma = last.next > last.end ? '' : ',';
+    const added = rest.endsWith('\n') ? nested + eol : alone;
+    return { start: last.end, end, text: comma + text.slice(last.end, end) + added };
   }
   return null;
 }
@@ -203,8 +204,7 @@ function removeKeys(text: string, tree: Branch, keys: string[]): Edit {
     if (!out || branch.entries.length > 1) out = entry;
     if (entry.node.kind === 'branch') branch = entry.node;
   }
-  const comma = /^\s*,/.exec(text.slice(out!.end));
-  const end = out!.end + (comma?.[0].length ?? 0);
+  const end = out!.next;
   const from = text.lastIndexOf('\n', out!.start - 1) + 1;
   const rest = /^[ \t]*(\/\/[^\n]*)?\r?\n/.exec(text.slice(end));
   return text.slice(from, out!.start).trim() === '' && rest
