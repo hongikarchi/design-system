@@ -4601,6 +4601,10 @@
 			if (o) pick(o);
 		});
 		rows();
+		if (!find) new MutationObserver(() => point(opts()[at]?.dataset.active === "true" ? at : -2)).observe(list, {
+			childList: true,
+			subtree: true
+		});
 	}
 	// src/lib/ui/behaviours/search/command-palette.ts
 	/** The rows of the list as markup, with what was typed in bold; `id` is the list's own. */
@@ -4667,6 +4671,10 @@
 			}
 		});
 		rows();
+		if (!find) new MutationObserver(() => point(opts()[at]?.dataset.active === "true" ? at : 0)).observe(list, {
+			childList: true,
+			subtree: true
+		});
 	}
 	// src/lib/ui/behaviours/search/filter-chips.ts
 	function wireFilterChips(el) {
@@ -5604,9 +5612,9 @@
 	};
 	UI.part("search-bar", wireSearchBar);
 	var keep = (el, wire) => {
-		const own = $$$23("[role=listbox], .ui-search-scope__tabs i", el).map((x) => [x, x.innerHTML]);
+		const own = $$$23("[role=listbox], .ui-search-scope__tabs i", el).map((x) => [x, [...x.childNodes]]);
 		wire();
-		own.forEach(([x, was]) => x.innerHTML = was);
+		own.forEach(([x, was]) => x.replaceChildren(...was));
 	};
 	UI.part("autocomplete", (el) => keep(el, () => wireAutocomplete(el, {
 		find: suggestions$1,

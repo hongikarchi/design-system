@@ -567,10 +567,10 @@ UI.part('search-bar', wireSearchBar);
 /* the rows and the numbers in the HTML stay until something is typed */
 const keep = (el: El, wire: () => void) => {
   const own = $$('[role=listbox], .ui-search-scope__tabs i', el).map(
-    (x) => [x, x.innerHTML] as const,
+    (x) => [x, [...x.childNodes]] as const,
   );
   wire();
-  own.forEach(([x, was]) => (x.innerHTML = was));
+  own.forEach(([x, was]) => x.replaceChildren(...was));
 };
 
 UI.part('autocomplete', (el) =>

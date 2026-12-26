@@ -2013,6 +2013,43 @@ await ok(
   async () => (await lone.inputValue()) === '새로',
   'autocomplete without find: a row the page wrote is picked',
 );
+/* rows that come late: the marked one goes with the old ones */
+const pointed = () =>
+  tab.evaluate<string>(`(() => {
+    const now = [...document.querySelectorAll('#put .ui-opt')].filter((x) => x.dataset.active === 'true');
+    return now.map((x) => x.textContent).join() + '|' + (document.querySelector('#put input').getAttribute('aria-activedescendant') === (now[0]?.id ?? null));
+  })()`);
+const come = (tag: string, ...names: string[]) =>
+  tab.evaluate(
+    `document.querySelector('#put [role=listbox]').innerHTML = ${JSON.stringify(names)}.map((name, i) => '<${tag} class="ui-opt" role="option" id="late-' + i + '" data-value="' + name + '">' + name + '</${tag}>').join('')`,
+  );
+await put(markup('autocomplete'), 'wireAutocomplete(el)');
+for (const names of [['하나'], ['하나', '둘', '셋']]) {
+  await lone.fill('');
+  await come('li', '가', '나', '다');
+  await lone.fill('ㅅ');
+  await lone.press('ArrowDown');
+  await lone.press('ArrowDown');
+  const before = await pointed();
+  await come('li', ...names);
+  await lone.press('Enter');
+  await ok(
+    before === '나|true' && (await lone.inputValue()) === 'ㅅ' && (await pointed()) === '|true',
+    `autocomplete without find: ${names.length} rows come late, none is marked and Enter picks none (${before}, ${await pointed()})`,
+  );
+}
+await lone.press('ArrowDown');
+await ok(
+  (await pointed()) === '하나|true',
+  'autocomplete without find: the arrow begins at the first',
+);
+await tab.evaluate(
+  'document.querySelector(\'#put [role=listbox]\').insertAdjacentHTML(\'beforeend\', \'<li class="ui-opt" role="option" data-value="넷">넷</li>\')',
+);
+await ok(
+  (await pointed()) === '하나|true',
+  'autocomplete without find: more rows under a marked one leave it marked',
+);
 await put(
   asDialog(markup('command-palette')),
   "wireCommandPalette(el); el.showModal(); el.querySelector('input').focus();",
@@ -2024,6 +2061,28 @@ await ok(
 );
 await lone.press('Enter');
 await ok(async () => !(await lone.isVisible()), 'command palette without onRun: Enter closes it');
+await put(
+  asDialog(markup('command-palette')),
+  `wireCommandPalette(el, { onRun: (row) => (window.ran = row.textContent) }); el.showModal();
+  el.querySelector('input').addEventListener('input', () => (el.querySelector('[role=listbox]').innerHTML = ${JSON.stringify(rowOf('새 일'))}));`,
+);
+await lone.press('ArrowDown');
+await lone.fill('ㅅ');
+await ok(
+  (await pointed()) === '새 일|true',
+  `command palette without find: of the rows the page writes the first is marked (${await pointed()})`,
+);
+await come('div', '하나', '둘');
+await ok(
+  (await pointed()) === '하나|true',
+  `command palette without find: so it is when they come late (${await pointed()})`,
+);
+await lone.press('ArrowDown');
+await lone.press('Enter');
+await ok(
+  async () => (await tab.evaluate('window.ran')) === '둘',
+  'command palette without find: Enter runs the marked one',
+);
 const numbers = async () => String(await tab.locator('#put [role=radio] i').allTextContents());
 const tabsOf = (handed: string) =>
   put(
@@ -2075,6 +2134,9 @@ await own.setContent(
     )}${markup('search-scope', 'ui-search-scope__tabs').replace('<i>13</i>', '<i>99</i>')}</div>`,
   ),
 );
+await own.evaluate(
+  `window.nodes = ['.ui-autocomplete .ui-opt', '.ui-command-palette .ui-opt', '.ui-search-scope__tabs i'].map((css) => document.querySelector(css).firstChild)`,
+);
 await own.addScriptTag({ content: registry.outputFiles[0]!.text });
 const couponHelp = own.locator('.ui-coupon-field .ui-help');
 const lines = [await couponHelp.textContent()];
@@ -2100,6 +2162,10 @@ await ok(
     (await own.locator('.ui-command-palette .ui-opt').allTextContents()).join() === '우리 일' &&
     (await own.locator('.ui-search-scope__tabs i').first().textContent()) === '99',
   'search parts in the registry: the rows and the numbers of the page stay until something is typed',
+);
+await ok(
+  await own.evaluate<boolean>('nodes.every((x) => x.isConnected)'),
+  'search parts in the registry: they are the very ones, with the listeners the page gave them',
 );
 
 await ok(!errors.length, `no error in the page: ${errors}`);

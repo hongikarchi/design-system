@@ -28,7 +28,7 @@ export function wireAutocomplete(
     none = '맞는 것이 없습니다',
   }: {
     /** What the list shows for the words in the field, from the start in place of the rows of the HTML. Left out, the
-        rows stay as they are, for a page that writes them itself when the field says input. */
+        rows stay as they are, for a page that writes them itself, when the field says input or later. */
     find?: (q: string) => Suggestion[];
     /** The line in place of the rows when nothing is found. */
     none?: string;
@@ -105,4 +105,10 @@ export function wireAutocomplete(
     if (o) pick(o);
   });
   rows();
+  // rows the page writes, now or once they have come: a marked one that is gone is marked no more
+  if (!find)
+    new MutationObserver(() => point(opts()[at]?.dataset.active === 'true' ? at : -2)).observe(
+      list,
+      { childList: true, subtree: true },
+    );
 }
