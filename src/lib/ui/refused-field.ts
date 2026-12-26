@@ -3,6 +3,7 @@
    of the foot, or a form that is sent, the first field that is or turns `aria-invalid` is scrolled into what is seen, with
    its label and its message. The focus stays where it is. Whoever moves first has it: a page that scrolls or moves the
    focus by itself, and a person who goes on, are left alone. No DOM at import. */
+import { seenTo } from './above-keyboard';
 
 /** How long an answer from a server is waited for, in ms. */
 const WAIT = 10_000;
@@ -39,12 +40,13 @@ const placeOf = (field: HTMLElement) => {
 const show = (field: HTMLElement, layer: HTMLElement) => {
   const el = scrollerOf(field, layer);
   if (!el) return;
-  const room = el.getBoundingClientRect();
+  const { top } = el.getBoundingClientRect();
+  const end = seenTo(el, field);
   let place: { top: number; bottom: number } = placeOf(field);
-  if (place.bottom - place.top > room.height - 2 * EDGE) place = field.getBoundingClientRect();
-  const under = Math.max(place.bottom + EDGE - room.bottom, 0);
+  if (place.bottom - place.top > end - top - 2 * EDGE) place = field.getBoundingClientRect();
+  const under = Math.max(place.bottom + EDGE - end, 0);
   el.scrollBy({
-    top: Math.min(place.top - EDGE - room.top, under),
+    top: Math.min(place.top - EDGE - top, under),
     behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
   });
 };

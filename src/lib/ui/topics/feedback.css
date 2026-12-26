@@ -517,14 +517,6 @@ dialog.ui-alert-dialog[open]:where(:not(.is-closing)) {
   box-shadow: none;
   animation: none;
 }
-/* the answers stay in sight: what is too long for the window scrolls in the body, at every size (issue #488) */
-.ui-modal:where(:not([data-static], [hidden], dialog:not([open]))) {
-  display: flex;
-  flex-direction: column;
-}
-.ui-modal > * {
-  flex: none;
-}
 .ui-modal__head {
   display: flex;
   align-items: flex-start;
@@ -551,18 +543,10 @@ dialog.ui-alert-dialog[open]:where(:not(.is-closing)) {
   }
 }
 .ui-modal__body {
-  position: relative; /* words only a screen reader gets (.ui-vh) stay inside what scrolls, and do not widen the page */
-  flex: 0 1 auto;
-  min-width: 0; /* a <fieldset> is no narrower than its content by itself */
-  min-height: var(--_least-high, 0);
-  overflow: auto;
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
   padding: var(--space-4) var(--space-5) var(--space-5);
-}
-.ui-modal__body > * {
-  flex-shrink: 0;
 }
 .ui-modal__body > p {
   color: var(--color-ink-3);
@@ -573,13 +557,6 @@ dialog.ui-alert-dialog[open]:where(:not(.is-closing)) {
   justify-content: flex-end;
   gap: var(--space-2);
   padding: 0 var(--space-5) var(--space-5);
-}
-/* part of the air between the two is the foot's, so a field cut at the body's edge does not touch the answers */
-:where(.ui-modal__body) + .ui-modal__foot {
-  padding-top: var(--space-3);
-}
-.ui-modal__body:where(:not([data-size='l'][role='dialog'] *):has(+ .ui-modal__foot)) {
-  padding-bottom: calc(var(--space-5) - var(--space-3));
 }
 
 /* a modal or alert dialog drawn by a React component: a <div> in place, fixed to the middle of the window
@@ -594,20 +571,54 @@ dialog.ui-alert-dialog[open]:where(:not(.is-closing)) {
   overflow: auto;
   animation: ui-rise var(--motion-slow) var(--motion-ease);
 }
-/* a <form> around the body and the foot, or around the head too: only the body scrolls, as without it. A grid, so that
-   a <fieldset> as the body scrolls too (as in the bottom sheet, below) */
-.ui-modal > form:has(> .ui-modal__body) {
-  flex: 0 1 auto;
+/* What is too long for the window scrolls with the modal itself (l, below, scrolls its body), and the answers stay in
+   sight at its foot: over what passes under them, under what hangs from a field (issue #488). A field that gets the
+   focus stops above them: by --_foot, the most they are high, since a stylesheet cannot ask it. Not what is in a panel,
+   which lies over them: a menu that opens would move the modal.
+   In a very low window they do not stay, or nothing else would be seen there: (50% - 8rem) * 1000 is a switch, far over
+   0 where half of the modal is higher than two lines of answers, and far under it where it is not. */
+.ui-modal:where(
+  :not([data-static], [data-size='l'][role='dialog'], :has(.ui-float :focus)):has(.ui-modal__foot)
+) {
+  --_foot: 8rem;
+  scroll-padding-bottom: clamp(0px, (50% - 8rem) * 1000, var(--_foot));
+}
+.ui-modal:has(.ui-modal__foot > :nth-child(3)) {
+  --_foot: 11rem; /* three answers, each on a line of its own */
+}
+.ui-modal__foot:where(.ui-modal:not([data-static], [data-size='l'][role='dialog']) *) {
+  position: sticky;
+  z-index: 1; /* no more: a bar in the body whose menu hangs over the foot has 2 */
+  bottom: min(0px, (50% - 8rem) * 1000);
+  background: var(--color-surface);
+}
+/* Keep the actions available throughout a long preview. */
+.ui-modal[data-size='l'][role='dialog']:not([data-static], dialog:not([open])) {
+  display: grid;
+  grid-template-rows: auto minmax(var(--_least-high, 0px), 1fr) auto;
+}
+/* a <form> around the body and the foot, or around the head too: only the body scrolls, as without it */
+.ui-modal[data-size='l'][role='dialog'] > form:has(> .ui-modal__body) {
+  grid-row: span 2;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   min-height: 0;
 }
-/* l made higher by the page that uses it: its foot stays at the end */
-.ui-modal[data-size='l'] > :is(.ui-modal__body, form) {
-  flex-grow: 1;
+.ui-modal[data-size='l'][role='dialog'] > form > .ui-modal__body {
+  min-height: var(--_least-high, 0);
 }
-.ui-modal[data-size='l'][role='dialog'] > .ui-modal__foot,
-.ui-modal[data-size='l'][role='dialog'] > form > .ui-modal__foot {
+:is(.ui-modal[data-size='l'][role='dialog'], .ui-modal[data-size='l'][role='dialog'] > form)
+  > .ui-modal__body {
+  overflow: auto;
+}
+:is(.ui-modal[data-size='l'][role='dialog'], .ui-modal[data-size='l'][role='dialog'] > form)
+  > .ui-modal__body
+  > * {
+  flex-shrink: 0;
+}
+:is(.ui-modal[data-size='l'][role='dialog'], .ui-modal[data-size='l'][role='dialog'] > form)
+  > .ui-modal__foot {
+  padding-top: var(--space-3);
   border-top: var(--line-hair) solid var(--color-line);
 }
 /* while a phone's keyboard is up (above-keyboard.ts) it stands in the middle of what is seen */
