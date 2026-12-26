@@ -242,6 +242,11 @@ svg {
         forced-color-adjust: none !important;
         color: CanvasText !important;
       }
+      /* an icon of ours in there stands on that ground itself: that of an inline element does not reach under it */
+      & .ui-icon {
+        background-color: Canvas !important;
+        color: CanvasText !important;
+      }
     }
     & :where(:not([class], [style], :empty, svg, svg *, select, textarea)) {
       background-color: transparent !important;

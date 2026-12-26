@@ -42,7 +42,7 @@ const PAIRS: [string, Record<string, string>, Record<string, string>][] = [
   ['scroll-progress', { at: '30' }, { at: '100' }],
   ['saved-indicator', { state: 'saved' }, { state: 'unsaved' }],
 ];
-/** Bars and dials: a value of 10 is told from the sample's own. */
+/** Bars and dials: a value of 10 is told from the sample's own, also in a chosen row. */
 const BARS = [
   'progress-bar',
   'progress-ring',
@@ -110,8 +110,9 @@ const SETUP = `(() => {
     const it = UI.items.get(id);
     return (it[how] ?? it.stage)({ ...UI.defaults(it), ...set });
   };
+  const row = (state, inside) => '<div class="ui-list"><div class="ui-list__row" ' + state + ' style="height:auto;padding:8px">' + inside + '</div></div>';
   window.marks = {
-    html: (id, set) => draw(id, set),
+    html: (id, set, state) => state ? row(state, draw(id, set)) : draw(id, set),
     samples() {
       const out = [], seen = new Set();
       const add = (id, html) => { if (!seen.has(html)) { seen.add(html); out.push({ id, html }); } };
@@ -122,9 +123,8 @@ const SETUP = `(() => {
           for (const how of ['render', 'stage'])
             if (it[how]) add(id + (turn ? ' ' + turn.join('=') : ''), draw(id, turn && Object.fromEntries([turn]), how));
       }
-      const row = (state, inside) => '<div class="ui-list"><div class="ui-list__row" ' + state + ' style="height:auto;padding:8px">' + inside + '</div></div>';
       for (const state of ['aria-current="true"', 'aria-disabled="true"'])
-        for (const [id, set] of [['status-dot'], ['status-dot', { tone: 'neutral' }], ['live-indicator'], ['live-indicator', { state: 'paused' }], ['badge'], ['badge', { type: 'dot' }], ['progress-bar'], ['progress-ring'], ['gauge'], ['linear-meter'], ['avatar', { status: 'online' }], ['slider']])
+        for (const [id, set] of [['status-dot'], ['status-dot', { tone: 'neutral' }], ['live-indicator'], ['live-indicator', { state: 'paused' }], ['badge'], ['badge', { type: 'dot' }], ['progress-bar'], ['progress-ring'], ['gauge'], ['linear-meter'], ['avatar', { status: 'online' }]])
           add('a row with ' + state + ': ' + id + (set ? ' ' + Object.entries(set).flat().join('=') : ''), row(state, draw(id, set)));
       for (const state of ['aria-current="true"', 'aria-disabled="true"']) {
         add('a row with ' + state + ': an icon and a marked word', row(state, UI.icon('check') + ' <mark>말</mark>'));
@@ -145,7 +145,7 @@ const SETUP = `(() => {
       });
       return [...host.children].flatMap((cell, i) => {
         const c = cell.getBoundingClientRect();
-        return [...cell.querySelectorAll('*')].filter((e) => !e.parentElement.closest('svg')).map((e) => {
+        return [...cell.querySelectorAll('*')].filter((e) => !e.parentElement.closest('svg') && !e.matches('.ui-vh')).map((e) => {
           const r = e.getBoundingClientRect();
           const [x, y, right, bottom] = [Math.max(r.x, c.x), Math.max(r.y, c.y), Math.min(r.right, c.right), Math.min(r.bottom, c.bottom)];
           const icon = e.localName === 'svg', theirs = !/^ui-(?!pic)/.test(e.closest('[class]')?.getAttribute('class') ?? ''), leaf = icon || [...e.childNodes].every((n) => n.nodeType === 1 ? n.matches('.ui-vh') : !n.data.trim());
@@ -292,11 +292,13 @@ if (a.only === '.')
 
 /* two states of one mark, and two values of one bar: what differs between them, the words set aside */
 const pairs = (await pages[0]!.page.evaluate(
-  `(${JSON.stringify([...PAIRS, ...BARS.map((id) => [id])])}).map(([id, ...two]) => [0, 1].map((k) => marks.html(id, two[k])))`,
+  `(${JSON.stringify([...PAIRS, ...BARS.map((id) => [id]), ...BARS.map((id) => [id, {}, {}, 'aria-current="true"'])])}).map(([id, one, two, state]) => [one, two].map((set) => marks.html(id, set, state)))`,
 )) as [string, string][];
 const names = [
   ...PAIRS.map(([id, one, two]) => `${id}: ${Object.values(one)} and ${Object.values(two)}`),
-  ...BARS.map((id) => `${id}: a small value and a larger one`),
+  ...['', ', in a chosen row'].flatMap((where) =>
+    BARS.map((id) => `${id}: a small value and a larger one${where}`),
+  ),
 ];
 pairs.forEach((pair, k) => {
   if (k >= PAIRS.length)

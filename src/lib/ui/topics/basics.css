@@ -319,6 +319,12 @@
   z-index: 1;
   display: flex;
 }
+/* high contrast leaves a picture its colours, but not the icon over it: it needs a ground there */
+@media (forced-colors: active) {
+  .ui-card[data-layout='vertical'] > .ui-card__action > * {
+    background: Canvas;
+  }
+}
 /* in a horizontal card what ends it takes its own width, so the title is cut before it, not under it. A button stays
    in the top corner. An icon alone says that the card opens: it stands beside the words, in the middle of the card's
    height, in the third grey, and a press on it is a press on the card */
