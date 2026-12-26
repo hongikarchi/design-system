@@ -322,10 +322,13 @@
   row-gap: 0.125rem;
   min-width: 0;
 }
-.ui-completion-meter:has(> b) b {
+/* said without `:has(> b)` before a space, which has WebKit go through the whole page for each b that comes in (#557);
+   `:is(b)` keeps the weight the rule had */
+.ui-completion-meter > b:is(b) {
   flex: 1 1 auto;
 }
-.ui-completion-meter:has(> b) .ui-completion-meter__bar {
+.ui-completion-meter > b ~ .ui-completion-meter__bar,
+.ui-completion-meter > .ui-completion-meter__bar:has(~ b) {
   flex: 0 1 4.5rem;
   min-width: 1rem;
 }
