@@ -168,19 +168,22 @@ const bioInner = (p: Props, static_: boolean) => {
       <div class="ui-biometric-prompt__foot"><button type="button" class="ui-button" data-variant="secondary"${static_ ? '' : ' data-close'}>취소</button><button type="button" class="ui-button" data-variant="secondary"${static_ ? '' : ' data-close data-say="비밀번호 입력으로 바꿉니다"'}>비밀번호 사용</button></div>`;
 };
 
-/* masked-value: a row; what is shown is the behaviour's to write, and here the picture of it. data-copyable, data-disabled
-   and data-error are written only when they are not the default */
+/* masked-value: a row; what is shown is the behaviour's to write, and here the picture of it. data-copyable, data-disabled,
+   data-below and data-error are written only when they are not the default. The hidden words in the two buttons are what
+   a screen reader calls the value: where two rows have the same name, a page writes more there (관리자 비밀번호); a row
+   without buttons has them in its name. __below is the page's own, between the buttons and why it did not open */
 const masked = (p: Props, name = '출입문 번호') => {
   const shown = p.state === 'shown',
     drawn = {
       ...p,
       copyable: p.copyable === 'false' ? 'false' : undefined,
       disabled: p.disabled === 'true' ? 'true' : undefined,
+      below: p.below === 'true' ? 'true' : undefined,
       error: p.error === 'true' ? 'true' : undefined,
     };
   const button = (hook: string, word: string) =>
     `<button type="button" class="ui-button" data-variant="ghost" data-size="s" data-${hook}${p.disabled === 'true' && word !== '가리기' ? ' aria-disabled="true"' : ''}><span class="ui-vh">${name} </span><span data-word>${word}</span></button>`;
-  return `<div ${attrs('masked-value', drawn)} data-ui="masked-value"><span class="ui-masked-value__name">${name}</span><span class="ui-masked-value__value"><span class="ui-masked-value__dots" aria-hidden="true">••••••••••</span><span class="ui-masked-value__said ui-vh">가려짐</span><span class="ui-masked-value__text">${shown ? '0427' : p.state === 'failed' ? '가져오지 못했습니다' : ''}</span><span class="ui-masked-value__left" aria-hidden="true">${shown ? '18초 남음' : ''}</span></span><span class="ui-masked-value__tools">${p.reveal === 'true' ? button('show', shown ? '가리기' : '보기') : ''}${p.copyable === 'false' ? '' : button('copy', '복사')}</span>${p.error === 'true' ? '<p class="ui-masked-value__error" role="alert">지문을 확인하지 못했습니다. 다시 눌러 주세요.</p>' : ''}<span class="ui-vh" role="status"></span></div>`;
+  return `<div ${attrs('masked-value', drawn)} data-ui="masked-value"><span class="ui-masked-value__name">${name}</span><span class="ui-masked-value__value"><span class="ui-masked-value__dots" aria-hidden="true">••••••••••</span><span class="ui-masked-value__said ui-vh">가려짐</span><span class="ui-masked-value__text">${shown ? '0427' : p.state === 'failed' ? '가져오지 못했습니다' : ''}</span><span class="ui-masked-value__left" aria-hidden="true">${shown ? '18초 남음' : ''}</span></span><span class="ui-masked-value__tools">${p.reveal === 'true' ? button('show', shown ? '가리기' : '보기') : ''}${p.copyable === 'false' ? '' : button('copy', '복사')}</span>${p.below === 'true' ? '<div class="ui-masked-value__below">어제 바뀐 번호입니다</div>' : ''}${p.error === 'true' ? '<p class="ui-masked-value__error" role="alert">지문을 확인하지 못했습니다. 다시 눌러 주세요.</p>' : ''}<span class="ui-vh" role="status"></span></div>`;
 };
 
 export const login: Topic = {
@@ -638,6 +641,8 @@ export const login: Topic = {
         '지문이나 기기 확인을 거쳐야 하면 화면이 열고 가린다(React는 onAsk 없이 value와 onPress, HTML은 wireMaskedValueByPage). 부품은 눌렸다고만 알린다.',
         '보기 한 번으로 두 줄을 열 때는 화면이 두 줄의 값을 함께 준다. 보기는 첫 줄에만 두어도 된다.',
         '열지 못했으면 까닭을 그 줄 아래에 적고, 지금 할 수 없으면 버튼을 흐리게 둔다.',
+        '이름이 같은 줄이 한 화면에 둘이면 읽어 주는 이름을 다르게 준다(React는 label, HTML은 버튼 안의 ui-vh 글): 관리자 비밀번호 보기, 손님 비밀번호 보기.',
+        '화면이 세는 남은 시간이나 열기 전에 적어 넣는 칸은 줄 아래에 둔다(React는 below, HTML은 ui-masked-value__below). 그 자리는 바뀌어도 소리 내어 읽히지 않으니 aria-live를 붙이지 않는다. 칸에는 제 이름을 준다. 가려진 값을 그 안에 또 넣지 않는다: 안쪽 줄은 듣지 않는다.',
         '화면이 열고 가리면 복사도 화면이 한다. navigator.clipboard.writeText로 바로 쓰고, 거절되면 복사하지 못했다고 적는다. 숨은 입력 칸을 거치는 copyText는 쓰지 않는다.',
         '한 줄이 다른 대상의 값으로 바뀌는 화면에서는 누구의 값인지 알린다(React는 onAsk와 함께 record, HTML은 다시 wireMaskedValue나 wireMaskedValueByPage). React에서 화면이 열고 가리면 record는 듣지 않으니, 화면이 먼저 값을 거둔다.',
       ],
@@ -650,12 +655,14 @@ export const login: Topic = {
         copyable: ['true', 'false'],
         state: ['masked', 'waiting', 'shown', 'failed'],
         disabled: ['false', 'true'],
+        below: ['false', 'true'],
         error: ['false', 'true'],
       },
       labels: {
         reveal: '보기 버튼',
         copyable: '복사 버튼',
         disabled: '지금 할 수 없음',
+        below: '줄 아래의 글이나 칸',
         error: '열지 못한 까닭',
         masked: '가려짐',
         waiting: '묻는 중',
@@ -669,6 +676,7 @@ export const login: Topic = {
         '보이는 값': 'text',
         '남은 초': 'left',
         버튼: 'tools',
+        '줄 아래': 'below',
         까닭: 'error',
         묶음: 'group',
       },
