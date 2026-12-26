@@ -81,6 +81,8 @@ namespace DesignSystem.Desktop
             WindowPlace.Restore(this);
             Controls.Add(view);
             Controls.Add(said);
+            VisibleChanged += (s, e) => Rest();
+            SizeChanged += (s, e) => Rest();
             server.Ended += code => BeginInvoke(new Action(() => OnServerEnded(code)));
             updates.Tick += (s, e) =>
             {
@@ -294,6 +296,19 @@ namespace DesignSystem.Desktop
                 var answer = new Dictionary<string, object> { ["type"] = "folder", ["folder"] = folder };
                 view.CoreWebView2.PostWebMessageAsJson(new JavaScriptSerializer().Serialize(answer));
             }));
+        }
+
+        /// <summary>
+        /// The page gives memory back while nobody sees it, in the tray or minimised (issue #576). Its scripts and its
+        /// event stream run on, so that it is up to date when the window comes back; a suspended page
+        /// (TrySuspendAsync) would not be.
+        /// </summary>
+        private void Rest()
+        {
+            if (view.CoreWebView2 == null) return;
+            view.CoreWebView2.MemoryUsageTargetLevel = Visible && WindowState != FormWindowState.Minimized
+                ? CoreWebView2MemoryUsageTargetLevel.Normal
+                : CoreWebView2MemoryUsageTargetLevel.Low;
         }
 
         public void ComeForward()
@@ -583,7 +598,11 @@ namespace DesignSystem.Desktop
             // the cross keeps the program, so that agents can still reach it
             e.Cancel = true;
             WindowPlace.Keep(this);
+            bool page = view.Visible;
             Hide();
+            // Windows Forms does not tell a control that the window around it was hidden, and the page would be drawn on
+            // in the tray; shown inside a hidden window it is told so
+            if (page) view.Visible = true;
             if (startup.TrayHintShown) return;
             startup.TrayHintShown = true;
             try { startup.Save(); } catch (IOException) { /* Told again next time. */ }
