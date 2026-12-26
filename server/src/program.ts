@@ -28,6 +28,7 @@ export function createProgram(
   const watcher = new Watcher(projects, tell);
   events.on('event', (event: ProgramEvent) => {
     if (event.kind === 'written') watcher.wrote(event.project, event.source);
+    if (event.kind === 'changed') watcher.linked(event.project);
   });
   return {
     projects,

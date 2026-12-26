@@ -3400,6 +3400,33 @@
 		if (!files.length) return null;
 		return files.length === data.files.length ? data.files : fileList(files);
 	}
+	/** Files dragged over a list some rows of which take them (`data-drop`), given each `dragover`, `dragleave` and `drop`
+	in it. The row under the files says `data-drop="over"`. Anywhere else on the list the drop is refused, or the browser
+	would open the file in the place of the page. What was dropped on a row is returned with it. */
+	function filesOnRows(e, list) {
+		const mark = (row) => {
+			const was = list.querySelector("[data-drop=\"over\"]");
+			if (was === row) return;
+			if (was) was.dataset.drop = "true";
+			if (row) row.dataset.drop = "over";
+		};
+		if (e.type === "dragleave") {
+			if (!list.contains(e.relatedTarget)) mark(null);
+			return null;
+		}
+		const ours = !e.defaultPrevented && e.dataTransfer.types.includes("Files");
+		const at = e.target;
+		const row = ours ? ("closest" in at ? at : at.parentElement)?.closest("[data-drop]") ?? null : null;
+		mark(e.type === "drop" ? null : row);
+		if (!ours || !list.querySelector("[data-drop]")) return null;
+		e.preventDefault();
+		if (!row) e.dataTransfer.dropEffect = "none";
+		const files = e.type === "drop" && row ? droppedFiles(e.dataTransfer, true) : null;
+		return files && {
+			row,
+			files: [...files]
+		};
+	}
 	// src/lib/ui/behaviours/form/file-upload.ts
 	function wireFileUpload(el) {
 		const off = () => el.dataset.disabled === "true";
@@ -3793,7 +3820,10 @@
 			many: many ? "true" : void 0
 		})} data-ui="select"><span class="ui-label">${many ? "함께 하는 사람" : "종이 크기"}</span><div class="ui-select__box"><button type="button" class="ui-input ui-select__button" aria-haspopup="listbox" aria-expanded="${p.expanded}"${off$1(p)}><span class="ui-select__value">${many ? "김설계, 이구조" : sizes$1[0]}</span>${icon$30("chevron-down")}</button><ul class="ui-float" role="listbox"${many ? " aria-multiselectable=\"true\"" : ""}${p.expanded === "true" ? " data-static" : " hidden"}>${rows}</ul></div></div>`;
 	};
-	var answer = (p, title, note, value) => `<button type="button" ${attrs$28("answer-button", p)} data-value="${value}"${p.state === "sending" ? " aria-busy=\"true\"" : ""}${off$1(p)}><span class="ui-answer-button__title">${title}</span>${p.state === "sending" ? "<span class=\"ui-answer-button__mark\"><span class=\"ui-spinner\" data-size=\"s\" aria-hidden=\"true\"></span>보내는 중</span>" : p.recommended === "true" ? "<span class=\"ui-answer-button__mark\">추천</span>" : ""}${note && `<span class="ui-answer-button__note">${note}</span>`}</button>`;
+	var answer = (p, title, note, value) => `<button type="button" ${attrs$28("answer-button", {
+		...p,
+		filled: p.filled === "true" ? "true" : void 0
+	})} data-value="${value}"${p.state === "sending" ? " aria-busy=\"true\"" : ""}${off$1(p)}><span class="ui-answer-button__title">${title}</span>${p.state === "sending" ? "<span class=\"ui-answer-button__mark\"><span class=\"ui-spinner\" data-size=\"s\" aria-hidden=\"true\"></span>보내는 중</span>" : p.recommended === "true" ? "<span class=\"ui-answer-button__mark\">추천</span>" : ""}${note && `<span class="ui-answer-button__note">${note}</span>`}</button>`;
 	var form = {
 		id: "form",
 		ko: "입력 폼",
@@ -4416,11 +4446,13 @@
 					"질문 아래 세로로 쌓인 큰 버튼",
 					"제목 아래 설명이 붙은 버튼",
 					"추천이라고 적힌 답",
-					"누르면 바로 보내는 답"
+					"누르면 바로 보내는 답",
+					"답이 하나뿐인 카드의 진한 버튼"
 				],
-				use: "질문 하나에 누르면 바로 답이 되는 버튼을 둘에서 넷까지 세로로 쌓을 때. 굵은 줄에 답을, 아랫줄에 그다음 일어날 일을 적는다.",
+				use: "질문 하나에 누르면 바로 답이 되는 버튼을 둘에서 넷까지 세로로 쌓을 때. 굵은 줄에 답을, 아랫줄에 그다음 일어날 일을 적는다. 답이 하나뿐이면 채운 모양으로 하나만 둔다.",
 				rules: [
 					"추천은 한 묶음에 하나만 둔다.",
+					"채운 모양은 답이 하나뿐일 때만 쓴다. 화면의 주 버튼이므로 그 옆에 다른 주 버튼을 두지 않고, 추천도 적지 않는다.",
 					"하나를 보내는 동안에는 나머지를 누를 수 없다. 보내지 못하면 버튼을 되돌리고 까닭을 말한다.",
 					"묶음(ui-answer-group)의 이름은 질문이다."
 				],
@@ -4430,6 +4462,7 @@
 				},
 				props: {
 					recommended: ["false", "true"],
+					filled: ["false", "true"],
 					state: [
 						"default",
 						"hover",
@@ -4441,6 +4474,7 @@
 				},
 				labels: {
 					recommended: "추천",
+					filled: "채움",
 					sending: "보내는 중"
 				},
 				parts: {
@@ -4461,6 +4495,9 @@
 					"color/ink",
 					"color/ink-2",
 					"color/ink-3",
+					"color/cta",
+					"color/cta-hover",
+					"color/on-cta",
 					"type/body",
 					"type/label",
 					"type/small",
@@ -13064,7 +13101,7 @@
 	}
 	// src/lib/ui/behaviours/list-views/grouped-list.ts
 	function wireGroupedList(el) {
-		if (el.dataset.header === "sticky") $$$26("h3", el).forEach(wireStickyHead);
+		if (el.dataset.header === "sticky") $$$26(".ui-grouped-list__group > :is(h2, h3, h4)", el).forEach(wireStickyHead);
 		on$31(el, "click", (e) => {
 			const check = e.target.closest(".ui-grouped-list__check");
 			if (check) {
@@ -13090,6 +13127,19 @@
 			const open = h.getAttribute("aria-expanded") !== "true";
 			h.setAttribute("aria-expanded", String(open));
 			h.closest(".ui-grouped-list__group").querySelector(".ui-grouped-list__rows").hidden = !open;
+		});
+		for (const type of [
+			"dragover",
+			"dragleave",
+			"drop"
+		]) on$31(el, type, (e) => {
+			const got = filesOnRows(e, el);
+			if (!got) return;
+			const { row, files } = got;
+			row.dispatchEvent(new CustomEvent("ui-files", {
+				bubbles: true,
+				detail: { files }
+			}));
 		});
 	}
 	// src/lib/ui/tree-keys.ts
@@ -13416,7 +13466,17 @@
 		"현장 사진": "12.28",
 		"모형 사진": "12.28"
 	};
+	var groupLong = { 배치도: "배치도: 주차장 입구를 북쪽 길로 옮기고 나무 심는 자리를 넓힌 검토용 도면" };
 	var groupCard = "<p>계단 폭을 1.2m로 넓혔습니다. 기둥 위치는 그대로입니다.</p>";
+	var groupLate = [
+		"check",
+		"date",
+		"card",
+		"action",
+		"new-window",
+		"plain",
+		"drop"
+	].map((k) => `has-${k}`);
 	var groupedList = (p, data = groups, opt = {}) => {
 		const plain = p.row === "plain";
 		const two = p.lines === "two";
@@ -13426,29 +13486,31 @@
 		const values = opt.values || (p["has-value"] === "true" ? groupValues : {});
 		const marks = p["has-trailing"] === "true" ? groupMarks : {};
 		const empty = p["has-empty"] === "true" ? groupEmpty : {};
-		const [check, date, card] = [
-			"has-check",
-			"has-date",
-			"has-card"
-		].map((k) => p[k] === "true");
+		const [check, date, card, beside, away, still, drop] = groupLate.map((k) => p[k] === "true");
 		const first = data[0]?.[1][0]?.[0];
 		const row = (t, m, k) => {
 			const at = p.ground === "recessed" && t === first ? " aria-current=\"true\"" : "";
 			const held = card && t === first ? UI.uid("grouped-card") : "";
 			const opens = held ? ` aria-expanded="true" aria-controls="${held}"` : "";
 			const meta = `<span class="ui-grouped-list__meta">${two ? `${m} · ${who[k % who.length]}` : m}</span>`;
-			const text = two ? `<span class="ui-grouped-list__text"><span class="ui-grouped-list__title">${t}</span>${meta}</span>` : `<span class="ui-grouped-list__title">${t}</span>${meta}`;
+			const leaves = away && t === "배치도";
+			const name = `${p["title-lines"] === "two" && groupLong[t] || t}${leaves ? "<span class=\"ui-vh\"> 새 창에서 열림</span>" : ""}`;
+			const text = two ? `<span class="ui-grouped-list__text"><span class="ui-grouped-list__title">${name}</span>${meta}</span>` : `<span class="ui-grouped-list__title">${name}</span>${meta}`;
 			const value = values[t] ? `<span class="ui-grouped-list__value ui-tabular">${values[t]}</span>` : "";
-			const mark = marks[t] ? `<span class="ui-grouped-list__trailing">${marks[t]}</span>` : "";
+			const mark = marks[t] || leaves ? `<span class="ui-grouped-list__trailing">${marks[t] || ""}${leaves ? icon$20("arrow-up-right") : ""}</span>` : "";
 			const day = date ? `<span class="ui-grouped-list__date">${groupDates[t]}</span>` : "";
-			const drawn = plain ? `<div class="ui-grouped-list__row"${at}>${text}${value}${day}<span class="ui-grouped-list__action">${opt.action ? opt.action(t) : UI.button({
+			const action = `<span class="ui-grouped-list__action">${opt.action ? opt.action(t) : UI.button({
 				variant: "ghost",
 				size: "s",
 				icon: "only",
 				glyph: "more-vertical",
 				label: `${t} 더 보기`
-			})}</span>${mark}</div>` : `<button type="button" class="ui-grouped-list__row" data-pick${at}${opens}>${text}${value}${day}${mark}</button>`;
-			return check || held ? `<div class="ui-grouped-list__item">${check ? `<button type="button" class="ui-grouped-list__check" aria-pressed="${t === "배치도"}" aria-label="${t} 완료">${icon$20("check")}</button>` : ""}${drawn}${held ? `<div class="ui-grouped-list__card" id="${held}">${groupCard}</div>` : ""}</div>` : drawn;
+			})}</span>`;
+			const item = check || held || beside;
+			const takes = drop ? ` data-drop="${t === "배치도" ? "over" : "true"}"` : "";
+			const root = item ? "" : takes;
+			const drawn = plain ? `<div class="ui-grouped-list__row"${at}>${text}${value}${day}${action}${mark}</div>` : still && t === "배치도" ? `<div class="ui-grouped-list__row"${at}${root}>${text}${value}${day}${mark}</div>` : leaves ? `<a class="ui-grouped-list__row" href="#" target="_blank" rel="noopener"${at}${root}>${text}${value}${day}${mark}</a>` : `<button type="button" class="ui-grouped-list__row" data-pick${at}${opens}${root}>${text}${value}${day}${mark}</button>`;
+			return item ? `<div class="ui-grouped-list__item"${takes}>${check ? `<button type="button" class="ui-grouped-list__check" aria-pressed="${t === "배치도"}" aria-label="${t} 완료">${icon$20("check")}</button>` : ""}${drawn}${beside ? action : ""}${held ? `<div class="ui-grouped-list__card" id="${held}">${groupCard}</div>` : ""}</div>` : drawn;
 		};
 		const head = (h, n, note) => {
 			const count = p.count === "false" ? "" : `<span class="ui-grouped-list__count">${UI.countWords(n)}</span>`;
@@ -13461,11 +13523,8 @@
 			"has-note": data.some(([h]) => notes[h]) ? "true" : "false",
 			"has-value": data.some(([, rows]) => rows.some(([t]) => values[t])) ? "true" : "false"
 		};
-		for (const k of [
-			"has-check",
-			"has-date",
-			"has-card"
-		]) if (p[k] !== "true") delete drawn[k];
+		for (const k of groupLate) if (p[k] !== "true") delete drawn[k];
+		if (p["title-lines"] !== "two") delete drawn["title-lines"];
 		const own = p.scroll !== "page";
 		return `<div ${attrs$18("grouped-list", drawn)} data-ui="grouped-list${plain ? "" : " pick"}"${plain ? "" : " data-current=\"true\""}${own ? " tabindex=\"0\"" : ""} role="region" aria-label="최근 연 도면">${data.map(([h, all]) => {
 			const rows = empty[h] ? [] : all;
@@ -14018,9 +14077,13 @@
 				],
 				use: "긴 목록을 날짜나 종류로 묶어 보일 때. 묶음마다 머리 아래에 짧은 설명을 둘 수 있다.",
 				rules: [
-					"줄 끝에 따로 누를 단추가 있으면 줄 자체는 누르지 않는 줄로 하고, 그 단추는 작은 아이콘 단추나 글자 단추로 둔다.",
+					"줄 끝에 따로 누를 단추는 작은 아이콘 단추나 글자 단추로 둔다. 누르는 줄에서는 줄 안이 아니라 줄 옆에 놓여, 줄과 단추가 따로 눌린다.",
 					"접을 까닭이 없는 묶음의 머리는 접지 않는 제목으로 둔다.",
 					"제목이나 곁글이 길거나 폭이 좁으면 곁글을 제목 아래 둘째 줄로 내린다.",
+					"휴대폰에서 비슷한 이름을 구별해야 하면 제목을 두 줄까지 보인다.",
+					"다른 창으로 나가는 줄은 새 창 줄로 둔다: 끝에 화살표가 붙고 새 창에서 열린다고 읽힌다.",
+					"누르는 줄 사이에 누를 것이 없는 줄이 있으면 읽기만 하는 줄로 둔다: 눌릴 것처럼 보이지 않는다.",
+					"파일을 끌어다 놓는 줄에는 같은 일을 눌러서 하는 길도 둔다: 끌지 못하는 사람이 있고, 휴대폰에는 끌 것이 없다.",
 					"금액이나 크기처럼 줄마다 견줄 값은 곁글에 섞지 않고 줄 끝 값으로 둔다: 오른쪽 맞춤에 숫자 폭이 같다.",
 					"아이콘 단추와 표시는 일부 줄에만 있어도 모든 줄이 그 자리를 비워 두어 값의 끝이 맞는다. 글자 단추는 폭이 글자마다 달라, 값이 있는 목록에서는 줄마다 같은 단추로 끝낸다.",
 					"새 내용이 있다는 점처럼 누르지 않는 표시는 줄의 맨 끝에 둔다.",
@@ -14038,7 +14101,11 @@
 					header: ["sticky", "plain"],
 					row: ["button", "plain"],
 					fold: ["true", "false"],
-					count: ["true", "false"],
+					count: [
+						"true",
+						"false",
+						"beside"
+					],
 					lines: ["one", "two"],
 					"has-note": ["false", "true"],
 					"has-value": ["false", "true"],
@@ -14053,7 +14120,12 @@
 					scroll: ["own", "page"],
 					"has-check": ["false", "true"],
 					"has-date": ["false", "true"],
-					"has-card": ["false", "true"]
+					"has-card": ["false", "true"],
+					"title-lines": ["one", "two"],
+					"has-action": ["false", "true"],
+					"has-new-window": ["false", "true"],
+					"has-plain": ["false", "true"],
+					"has-drop": ["false", "true"]
 				},
 				needs: ["basics"],
 				labels: {
@@ -14067,7 +14139,15 @@
 					"fold.true": "접음",
 					"fold.false": "접지 않음",
 					count: "머리의 수",
+					beside: "제목 바로 옆",
 					lines: "곁글 자리",
+					"title-lines": "긴 제목",
+					"title-lines.one": "한 줄",
+					"title-lines.two": "두 줄까지",
+					"has-action": "누르는 줄 옆 단추",
+					"has-new-window": "새 창으로 나가는 줄",
+					"has-plain": "읽기만 하는 줄",
+					"has-drop": "파일을 놓는 줄",
 					one: "제목 옆",
 					two: "제목 아래",
 					"has-note": "묶음 설명",
@@ -14117,6 +14197,8 @@
 					"color/ink-3",
 					"color/line",
 					"color/line-control",
+					"color/accent",
+					"color/accent-subtle",
 					"type/body",
 					"type/small",
 					"space/1",
@@ -14131,6 +14213,7 @@
 					"radius/m",
 					"radius/pill",
 					"line/hair",
+					"line/strong",
 					"motion/fast",
 					"screen/pad",
 					"screen/pad-top"

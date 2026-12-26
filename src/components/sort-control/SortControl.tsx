@@ -9,7 +9,7 @@ import {
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/basics.css';
 import '../../lib/ui/topics/search.css';
-import { escapeOutside } from '../../lib/ui/press-focus';
+import { closesOutside } from '../../lib/ui/press-focus';
 import { cx, dataProps, uiIcon } from '../../lib/ui/react';
 
 /** One order: a value, and what is shown for it (the value itself when left out). */
@@ -88,15 +88,7 @@ export function SortControl({
     if (open !== 'true') return;
     const all = items();
     (all.find((o) => o.getAttribute('aria-checked') === 'true') ?? all[0])?.focus();
-    const outside = (e: PointerEvent) => {
-      if (!e.composedPath().includes(root.current!)) setOpen('false'); // in a shadow root the target is its host
-    };
-    document.addEventListener('pointerdown', outside, true);
-    const endEscape = escapeOutside(menu.current!, (back) => setOpen('false', back));
-    return () => {
-      document.removeEventListener('pointerdown', outside, true);
-      endEscape();
-    };
+    return closesOutside(root.current!, menu.current!, (back) => setOpen('false', back));
     // setOpen reads the latest props on each render; the effect runs again only when the menu opens or closes
   }, [open]);
 

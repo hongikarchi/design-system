@@ -3,12 +3,15 @@
    with `ui-check` (`detail.done` is what is asked for) and changes nothing itself: the page finishes the thing, writes
    aria-busy and aria-disabled while that takes, and aria-pressed when it is done. Where the finished row then leaves the
    list, the page gives the focus a place, the check of the next row or the list: left alone it falls to the top of the
-   page. A row that opens (aria-expanded) shows and hides the card beside it; without one it is the page's to open */
+   page. A row that opens (aria-expanded) shows and hides the card beside it; without one it is the page's to open. A row
+   that takes files (data-drop) says with `ui-files` which were dropped on it (`detail.files`) */
 import { $$, on, type El } from '../../dom';
+import { filesOnRows } from '../../dropped-files';
 import { wireStickyHead } from '../../sticky-head';
 
 export function wireGroupedList(el: El): void {
-  if (el.dataset.header === 'sticky') $$('h3', el).forEach(wireStickyHead);
+  if (el.dataset.header === 'sticky')
+    $$('.ui-grouped-list__group > :is(h2, h3, h4)', el).forEach(wireStickyHead);
   on(el, 'click', (e) => {
     const check = e.target.closest('.ui-grouped-list__check');
     if (check) {
@@ -32,4 +35,11 @@ export function wireGroupedList(el: El): void {
     h.setAttribute('aria-expanded', String(open));
     h.closest('.ui-grouped-list__group').querySelector('.ui-grouped-list__rows').hidden = !open;
   });
+  for (const type of ['dragover', 'dragleave', 'drop'])
+    on(el, type, (e) => {
+      const got = filesOnRows(e, el);
+      if (!got) return;
+      const { row, files } = got;
+      row.dispatchEvent(new CustomEvent('ui-files', { bubbles: true, detail: { files } }));
+    });
 }
