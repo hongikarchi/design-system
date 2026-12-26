@@ -9111,6 +9111,7 @@
             "color/press",
             "color/ink",
             "color/ink-3",
+            "color/ink-quiet",
             "color/line",
             "color/cta",
             "color/on-cta",
@@ -27406,6 +27407,15 @@
       "system": "shared",
       "ko": "꺼진 것만",
       "derived": false
+    },
+    {
+      "path": "color/ink-quiet",
+      "css": "--color-ink-quiet",
+      "type": "color",
+      "group": "color",
+      "system": "shared",
+      "ko": "지금 자리 옆의 조용한 글자",
+      "derived": true
     },
     {
       "path": "color/line",

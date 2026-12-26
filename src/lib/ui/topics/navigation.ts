@@ -975,6 +975,7 @@ export const navigation: Topic = {
         'color/press',
         'color/ink',
         'color/ink-3',
+        'color/ink-quiet',
         'color/line',
         'color/cta',
         'color/on-cta',

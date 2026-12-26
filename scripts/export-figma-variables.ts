@@ -8,7 +8,8 @@
 //
 // Modes: "default" (tokens.semantic.css), one per themes/<name>.css, and the document look of pages (document,
 // document-dark, document-wide-dark from src/tokens/layout/themes/document.css). Values are resolved here,
-// without a browser: var() chains, and color-mix(in srgb, X n%, transparent) as X at n% alpha.
+// without a browser: var() chains, color-mix(in srgb, X n%, transparent) as X at n% alpha, and the mix of two opaque
+// colours.
 // What Figma variables cannot hold the same way is written as the skill expects or listed:
 //   - lengths in px as bare numbers ("13"), times with their unit ("120ms")
 //   - a font role as its first family name only (a variable holds one family)
@@ -102,6 +103,13 @@ function resolve(value: string, scope: Decls, seen: Set<string> = new Set()): st
   });
   const mix = value.match(/^color-mix\(in srgb,\s*(#[0-9a-f]{6,8})\s+([\d.]+)%,\s*transparent\)$/i);
   if (mix) return withAlpha(mix[1]!, +mix[2]! / 100);
+  const two = value.match(
+    /^color-mix\(in srgb,\s*#([0-9a-f]{6})\s+([\d.]+)%,\s*#([0-9a-f]{6})\)$/i,
+  );
+  if (two) {
+    const [a, b] = [two[1]!, two[3]!].map((c) => c.match(/../g)!.map((v) => parseInt(v, 16)));
+    return '#' + a!.map((v, i) => hex(b![i]! + ((v - b![i]!) * +two[2]!) / 100)).join('');
+  }
   const rgba = value.match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*([\d.]+)\s*)?\)$/i);
   if (rgba)
     return withAlpha(

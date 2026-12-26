@@ -1,4 +1,4 @@
-// How parts look on a phone, in the served catalogue and a deck, both opened with touch. Three things:
+// How parts look on a phone, in the served catalogue and a deck, both opened with touch. Four things:
 // 1. A tapped item keeps :hover until the next tap elsewhere, and looks as at rest all the same once the finger is
 //    lifted (#441, #488): the button, the heads, the card, and each part where one of several items is chosen, whose
 //    hover look can be taken for that mark; and what is pressed in a deck, opened from disk (#502). The parts do not
@@ -6,6 +6,8 @@
 // 2. A part that may be a link looks the same as a link and as a button (#442, #460).
 // 3. A date or time field is a grid, since in a block box WebKit draws its text at the top (#446). This browser draws
 //    it in the middle either way, so only the value is held here; and that a project's own class still hides the field.
+// 4. In the bottom bar of a grey app frame the current place is told by its ink alone: in both themes it differs from the
+//    quiet ones by 3:1, and those keep 4.5:1 on what the bar stands on, the grey or an opened sheet.
 //   node scripts/check/touch-look.ts
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -164,6 +166,26 @@ const SETUP = `(() => {
       b.replaceWith(a);
       return changed(button, look(a, seen)).filter((k) => !/^(appearance|background-position|cursor)$/.test(k));
     },
+    bar(theme, sheet) {
+      const root = document.documentElement;
+      const was = root.dataset.theme;
+      root.dataset.theme = theme;
+      const it = UI.items.get('app-frame');
+      host.innerHTML = it.render({ ...UI.defaults(it), form: 'phone', ground: 'recessed', sheet });
+      const draw = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+      const light = (colour) => {
+        draw.fillStyle = colour;
+        draw.fillRect(0, 0, 1, 1);
+        const [r, g, b] = [...draw.getImageData(0, 0, 1, 1).data].map((v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      };
+      const apart = (x, y) => Math.floor(((Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05)) * 100) / 100;
+      const bar = '.ui-app-frame__tab-bar .ui-tab-bar__item';
+      const [current, quiet] = [bar + '[aria-current]', bar + ':not([aria-current])'].map((q) => light(getComputedStyle(host.querySelector(q)).color));
+      const under = light(getComputedStyle(host.querySelector('.ui-app-frame')).backgroundColor);
+      root.dataset.theme = was ?? '';
+      return [apart(current, quiet), apart(quiet, under)];
+    },
     dates: () => ['date', 'time', 'datetime-local', 'month', 'week', 'text'].map((type) => {
       host.innerHTML = ['', ' project-hides'].map((c) => '<input class="ui-input' + c + '" type="' + type + '">').join('');
       return [type, ...[...host.children].map((e) => getComputedStyle(e).display)].join(' ');
@@ -196,6 +218,7 @@ interface Look {
   lifted(): boolean;
   changed(): string[];
   asLink(id: string, what: string): string[];
+  bar(theme: string, sheet: string): [number, number];
   dates(): string[];
 }
 declare const touchLook: Look;
@@ -246,6 +269,17 @@ for (const [id, what] of LINKS) {
   const other = await page.evaluate(([i, w]) => touchLook.asLink(i, w), [id, what] as const);
   await c.ok(!other.length, `${id}: a link looks as the button${but(other)}`);
 }
+for (const theme of ['default', 'dark'])
+  for (const sheet of ['none', 'screen']) {
+    const [current, under] = await page.evaluate(([t, s]) => touchLook.bar(t, s), [
+      theme,
+      sheet,
+    ] as const);
+    await c.ok(
+      current >= 3 && under >= 4.5,
+      `the bottom bar ${sheet === 'none' ? 'on the grey' : 'with an open sheet'}, ${theme}: the current place ${current} from a quiet one, that ${under} from what it stands on`,
+    );
+  }
 const dates = (await page.evaluate(() => touchLook.dates())).join(', ');
 await c.ok(
   dates ===

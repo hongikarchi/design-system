@@ -36,7 +36,7 @@
   justify-content: center;
   gap: 0.1875rem;
   border-radius: var(--radius-s);
-  color: var(--color-ink-3);
+  color: var(--_quiet, var(--color-ink-3));
   font-size: var(--type-small);
   font-weight: 500;
   line-height: 1.2;
@@ -2005,6 +2005,10 @@ dialog.ui-drawer[data-keyboard] {
   > .ui-app-frame__tab-bar
   .ui-tab-bar__item[aria-current]:not(:active) {
   background: none;
+}
+/* with no ground behind it the current place is told by its ink alone: the others step back for it */
+.ui-app-frame[data-ground='recessed'] > .ui-app-frame__tab-bar {
+  --_quiet: var(--color-ink-quiet);
 }
 .ui-app-frame[data-ground='recessed'] > .ui-app-frame__side .ui-side-nav__foot {
   border-top: 0;
