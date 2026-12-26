@@ -121,16 +121,6 @@ const agentSteps = (p: Props, states?: string[]) => {
   return `<div ${attrs('agent-steps', p)}><header><b>면적 표 만들기</b><span class="ui-tabular" data-count>${doneN}/${STEPS.length}</span>${p.state === 'running' ? UI.tag('info', '하는 중') : stateTag(p.state)}</header><ol>${STEPS.map((t, i) => stepRow(t, st[i]!, st[i] === 'done' ? `${(0.6 + i * 0.3).toFixed(1)}초` : '')).join('')}</ol></div>`;
 };
 
-const shared = [
-  'color/surface',
-  'color/line',
-  'color/ink',
-  'color/ink-2',
-  'color/ink-3',
-  'radius/m',
-  'line/hair',
-];
-
 export const ai: Topic = {
   id: 'ai',
   ko: 'AI 화면',

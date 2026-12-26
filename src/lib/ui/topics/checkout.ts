@@ -1,7 +1,7 @@
 /* Topic: 구매와 결제 (Checkout). Registry and behaviour; the look is in checkout.css.
    The goods are neutral office things (a print, a board, a book) and every price is canned.
    Icons defined here, prefixed so that they cannot collide: checkout-bank, checkout-phone, checkout-ticket. */
-import { UI, type Topic, type El, type Props } from '../ui';
+import { UI, type Topic, type El } from '../ui';
 import { wireAddToCart } from '../behaviours/checkout/add-to-cart';
 import { wireCartItem } from '../behaviours/checkout/cart-item';
 import { setStep, stepStatus, wireCheckoutSteps } from '../behaviours/checkout/checkout-steps';
