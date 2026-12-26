@@ -66,10 +66,10 @@ const scenes = {
   boxed: ({ ground }) => <>
     <Box heading="도면" ground={ground}><Table pin="first" headerRow={<TableHead>항목</TableHead>}><TableRow><TableCell>도면</TableCell></TableRow></Table></Box>
     <Table headerRow={<TableHead>항목</TableHead>}><TableRow><TableCell>도면</TableCell></TableRow></Table></>,
-  grounds: () => <div className="ui-banner"><Box ground="quiet"><Table headerRow={<TableHead>항목</TableHead>}><TableRow><TableCell>
-    <Table pin="first" headerRow={<TableHead>항목</TableHead>}><TableRow><TableCell>도면</TableCell></TableRow>
-      <TableRow><TableCell header style={{ '--color-surface': 'rgb(1, 2, 3)' }}>사진</TableCell></TableRow></Table>
-  </TableCell></TableRow></Table></Box></div>,
+  grounds: () => <Box ground="quiet"><Table headerRow={<TableHead>항목</TableHead>}><TableRow><TableCell>
+    <div className="ui-banner"><Table pin="first" headerRow={<TableHead>항목</TableHead>}><TableRow><TableCell>도면</TableCell></TableRow>
+      <TableRow><TableCell header style={{ '--color-surface': 'rgb(1, 2, 3)' }}>사진</TableCell></TableRow></Table></div>
+  </TableCell></TableRow></Table></Box>,
   numbers: ({ sort }) => <Table headerRow={<><TableHead>항목</TableHead><TableHead num sort={sort}>수량 <small>장</small></TableHead><TableHead num plain>면적</TableHead></>}>
     {[['도면', 12, '1,024'], ['사진', 148, '86']].map(([a, b, c]) => <TableRow key={a}><TableCell>{a}</TableCell><TableCell num>{b}</TableCell>
       <TableCell num>{c}</TableCell></TableRow>)}</Table>,
@@ -238,7 +238,7 @@ for (const plain of [false, true]) {
   await show('ends', { end: 'none' });
   await ok((await ends('value')).join() === '12', `grouped list, ${how}: nothing kept for none`);
 
-  /* a name's own ground, in a table in a table in a quiet box in a banner */
+  /* a name's own ground, in a table in a banner in a table in a quiet box */
   await show('grounds');
   const own = (await pg.evaluate(`(() => {
     const ground = (e) => getComputedStyle(e).backgroundColor, [outer, inner] = document.querySelectorAll('.ui-table-wrap');
