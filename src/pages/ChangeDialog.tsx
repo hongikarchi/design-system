@@ -200,7 +200,7 @@ export default function ChangeDialog({
                 ? '저장 전 파일이 남아 있지 않아 되돌릴 수 없습니다.'
                 : error.message
             : error.code === 'preview_stale'
-              ? '미리 본 뒤 파일이 바뀌었습니다. 다시 미리 본 뒤 저장하세요.'
+              ? '그사이 파일이 바뀌었습니다. 다시 미리 본 뒤 저장하세요.'
               : error.code === 'preview_unknown'
                 ? '미리보기 시간이 지났습니다. 다시 미리 본 뒤 10분 안에 저장하세요.'
                 : `${error.message} 아무것도 저장하지 않았습니다.`}

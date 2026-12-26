@@ -103,7 +103,7 @@ export async function planPart(
   if (needs.values.length) {
     if (!file) throw needValueFile(project, 'create_part');
     const brought = bringValues(file, preset.layout.root, needs.values);
-    taking.changes.set(file.file, { path: file.file, after: brought.text });
+    taking.changes.set(file.file, { path: file.file, after: brought.text, read: file.text });
     if (brought.left.length)
       notes.push(
         note(
@@ -131,7 +131,7 @@ export async function planPart(
               .map(({ name, resolved }) => ({ name, resolved, add: true })),
           );
     if (next) {
-      taking.changes.set(WEB_MIRROR, { path: WEB_MIRROR, after: next.text });
+      taking.changes.set(WEB_MIRROR, { path: WEB_MIRROR, after: next.text, read: mirror });
       if (next.left.length)
         notes.push(
           note(
@@ -146,7 +146,7 @@ export async function planPart(
   if (file && fonts.length && usesVite(root)) {
     const text = (taking.changes.get(file.file)?.after as string | undefined) ?? file.text;
     const after = fonts.reduce(withImport, text);
-    taking.changes.set(file.file, { path: file.file, after });
+    taking.changes.set(file.file, { path: file.file, after, read: file.text });
   } else notes.push(...linkFonts(fonts));
   const different = needs.known
     .filter((value) => known.get(value.name)!.resolved !== value.resolved)
@@ -167,7 +167,8 @@ export async function planPart(
   if (project.layout === 'mapped') {
     // the parts land where the web template has them, so that they find each other, and the map names them there
     places.push(...Object.values(WEB_PLACES));
-    taking.changes.set(MAP_FILE, { path: MAP_FILE, after: mapWith(root, landed(entries)) });
+    const read = readText(root, MAP_FILE);
+    taking.changes.set(MAP_FILE, { path: MAP_FILE, after: mapWith(root, landed(entries)), read });
   }
   return {
     changes: [...taking.changes.values()],
@@ -208,11 +209,12 @@ const toDo = (root: string, name: string): Note[] =>
 export function planEmpty(project: ProjectLayout): Plan {
   needNoDesignSystem(project);
   const { root } = project;
-  const changes: Change[] = [{ path: WEB_VALUES, after: EMPTY_VALUES }];
+  const values = readText(root, WEB_VALUES);
+  const changes: Change[] = [{ path: WEB_VALUES, after: EMPTY_VALUES, read: values }];
   const mirror = readText(root, WEB_MIRROR);
   const ours = mirror === null || mirror.startsWith('// Design system: not set');
   if (ours && kindOf(root, 'tsconfig.json') === 'file')
-    changes.push({ path: WEB_MIRROR, after: EMPTY_MIRROR });
+    changes.push({ path: WEB_MIRROR, after: EMPTY_MIRROR, read: mirror });
   const notes = toDo(root, 'say there that the project has its own');
   if (project.layout === 'web')
     notes.unshift(

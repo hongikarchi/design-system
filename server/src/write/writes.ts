@@ -70,6 +70,9 @@ function brief(files: DiffFile[]): DiffFile[] {
 export interface Change {
   path: string;
   after: string | Buffer | null;
+  /** What the file held when the change was worked out from it, null when there was none. What a person saves while the
+      preview is made would otherwise be shown as taken out, and written over. */
+  read?: string | Buffer | null;
 }
 /** What an operation wants to write. */
 export interface Plan {
@@ -106,6 +109,9 @@ interface Held {
 }
 
 const pathOf = ({ path }: { path: string }): string => path;
+/** Whether a file still holds what was read of it. An empty one and none are the same: neither has a line to lose. */
+const holds = (now: Buffer | null, read: string | Buffer | null): boolean =>
+  (now ?? Buffer.alloc(0)).equals(Buffer.from(read ?? ''));
 const hash = (data: Buffer | string): string => createHash('sha256').update(data).digest('hex');
 /** The same input gives the same text, whatever the order of its keys. */
 const canonical = (value: unknown): string =>
@@ -219,7 +225,7 @@ export class Writes {
         changed,
       );
     return {
-      changes: held.files.map(({ path, before }) => ({ path, after: before })),
+      changes: held.files.map(({ path, before, after }) => ({ path, after: before, read: after })),
       places: held.files.map(({ path }) => path),
     };
   }
@@ -289,19 +295,28 @@ export class Writes {
     const { root } = request.project;
     const plan = await request.plan();
     const files: Held['files'] = [];
+    const changed: string[] = [];
     const whole: DiffFile[] = [];
     const targets = targetsOf(root, plan.places, plan.changes.map(pathOf));
     const stays = plan.kept ?? [];
     const there = await readMany(root, [...plan.changes, ...stays].map(pathOf));
-    for (const [i, { path, after }] of plan.changes.entries()) {
+    for (const [i, { path, after, read }] of plan.changes.entries()) {
       const target = targets[i]!;
       const before = there.get(path) ?? null;
       const bytes = typeof after === 'string' ? Buffer.from(after, 'utf8') : after;
       if (before && bytes ? before.equals(bytes) : before === bytes) continue; // nothing changes
+      if (read !== undefined && !holds(before, read)) changed.push(path);
       if (files.some((file) => file.target === target)) throw new Error(`${path} is changed twice`);
       files.push({ path, target, before: before && hash(before), after: bytes });
       whole.push({ ...diffOf(path, before, bytes), size: (bytes ?? before)!.length });
     }
+    if (changed.length)
+      throw refuse(
+        'preview_stale',
+        `No preview was made: changed while it was worked out: ${changed.join(', ')}.`,
+        changed,
+        [request.operation],
+      );
     const [branch, open] = await Promise.all([
       branchOf(root),
       uncommitted(
