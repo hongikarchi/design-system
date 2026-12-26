@@ -26,6 +26,7 @@ test.each([
   ['a line end inside a text', '{\n  "a": "b\n",\n  "c": 1\n}\n', 2],
   ['a second object', '{\n}\n{\n}\n', 3],
   ['an end too early', '{\n  "a": {\n    "b": 1\n  }', 4],
+  ['the same behind a line end, the empty line counted', '{\n  "a": 1\n', 3],
 ])('a JSON file that does not parse is told with its line: %s', (_, text, line) => {
   const root = tempFolder();
   write(root, { 'a.json': text });
