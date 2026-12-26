@@ -455,7 +455,7 @@ Every error is returned as a code, a sentence that says what happened, and the o
 | `has_design_system` | `create_design_system` is given a project that has a design system ("Layouts") | `create_part` |
 | `preview_required` | a write came without a `preview` id | the same operation with `dry_run` |
 | `preview_unknown` | the `preview` id is not held, or was made for other input | the same operation with `dry_run` |
-| `preview_stale` | a file of the diff changed after the preview (the message names the files), or another branch was checked out | the same operation with `dry_run` |
+| `preview_stale` | a file of the diff changed after the preview, or while it was worked out, so that none is made (the message names the files); or another branch was checked out | the same operation with `dry_run` |
 | `outside_project` | a write would leave the project's root, by `..` or by a link, or the places its layout names; the message names the path | |
 | `write_failed` | the system refused to write a file; what was already written is put back, and the message names a file that could not be | |
 | `invalid_input` | the input is not what the operation takes; the message names the fields | |

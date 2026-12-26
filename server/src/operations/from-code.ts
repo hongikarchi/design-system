@@ -85,17 +85,22 @@ export const createValuesFromCode = defineWrite({
     const notes: Note[] = [];
     let places = layout.places;
     let files: ValueFile[];
-    let mirror = readText(root, WEB_MIRROR);
+    const mirrorRead = readText(root, WEB_MIRROR);
+    let mirror = mirrorRead;
     let valueFile: string;
+    let valuesRead: Change['read'];
     if (layout.designSystem) {
       files = readValueFiles(layout);
       valueFile = valueFileOf(layout, input.file);
+      valuesRead = files.find((file) => file.file === valueFile)!.text;
     } else {
       // the design system comes in the same change, as create_design_system without a preset gives it
       const empty = planEmpty(layout);
       places = Object.values(WEB_PLACES);
       valueFile = WEB_VALUES;
-      const text = empty.changes.find((one) => one.path === WEB_VALUES)!.after as string;
+      const values = empty.changes.find((one) => one.path === WEB_VALUES)!;
+      const text = values.after as string;
+      valuesRead = values.read;
       files = [{ file: WEB_VALUES, text, sheet: readCss(text, WEB_VALUES) }];
       const made = empty.changes.find((one) => one.path === WEB_MIRROR);
       if (made) mirror = made.after as string;
@@ -121,10 +126,11 @@ export const createValuesFromCode = defineWrite({
       checkForm(made.name, made.group, one.value, made.resolved!, null);
       mirrored.push({ name: made.name, resolved: made.resolved, add: true });
     }
-    changes.push({ path: valueFile, after: files.find((file) => file.file === valueFile)!.text });
+    const { text: values } = files.find((file) => file.file === valueFile)!;
+    changes.push({ path: valueFile, after: values, read: valuesRead });
     if (mirror !== null) {
       const next = changeMirror(mirror, mirrored);
-      if (next) changes.push({ path: WEB_MIRROR, after: next.text });
+      if (next) changes.push({ path: WEB_MIRROR, after: next.text, read: mirrorRead });
       if (next?.left.length)
         notes.push(
           note(
@@ -218,7 +224,7 @@ export const createValuesFromCode = defineWrite({
       let text = raw;
       for (const one of placed.sort((a, b) => b.at - a.at))
         text = text.slice(0, one.at) + one.text + text.slice(one.at + one.length);
-      changes.push({ path: file, after: text });
+      changes.push({ path: file, after: text, read: raw });
       codeFiles.push(file);
       fromCode.files.push({
         path: file,
@@ -255,7 +261,7 @@ export const createValuesFromCode = defineWrite({
       linked += 1;
       if (after === text) continue;
       if (before === undefined) {
-        changes.push({ path: page, after });
+        changes.push({ path: page, after, read: text });
         codeFiles.push(page);
         fromCode.files.push({ path: page, uses: 0, shifted: 0 });
       } else changes.find((one) => one.path === page)!.after = after;

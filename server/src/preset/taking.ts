@@ -70,14 +70,15 @@ export class Taking {
     ]);
     for (const file of files) {
       const bytes = preset.get(file.from)!;
-      const there = project.get(file.to);
+      const there = project.get(file.to) ?? null;
       if (there && !there.equals(bytes) && !isScaffold(there) && !replace.has(file.to)) {
         this.kept.push(file.to);
         continue;
       }
       this.taken.push(file);
       this.#sums.set(file.from, sha(bytes));
-      if (!there?.equals(bytes)) this.changes.set(file.to, { path: file.to, after: bytes });
+      if (!there?.equals(bytes))
+        this.changes.set(file.to, { path: file.to, after: bytes, read: there });
     }
   }
 
@@ -89,18 +90,25 @@ export class Taking {
         folders.add(at);
     for (const folder of folders)
       if (readBytes(this.root, `${folder}/.gitkeep`)?.length === 0)
-        this.changes.set(`${folder}/.gitkeep`, { path: `${folder}/.gitkeep`, after: null });
+        this.changes.set(`${folder}/.gitkeep`, {
+          path: `${folder}/.gitkeep`,
+          after: null,
+          read: '',
+        });
     const button = `${WEB_PLACES.components}/button`;
     if (!folders.has(button)) return;
-    for (const file of filesUnder(this.root, button))
-      if (!this.changes.has(file) && isScaffold(readBytes(this.root, file)!))
-        this.changes.set(file, { path: file, after: null });
+    for (const file of filesUnder(this.root, button)) {
+      const there = readBytes(this.root, file)!;
+      if (!this.changes.has(file) && isScaffold(there))
+        this.changes.set(file, { path: file, after: null, read: there });
+    }
   }
 
   /** Writes down what was taken. `map` holds the entries of the preset's map that brought it. */
   async record(map: Partial<MapEntries>): Promise<void> {
     const { root } = this.preset.layout;
     const from = this.taken.map((file) => file.from);
+    const read = readBytes(this.root, RECORD_FILE);
     const record = recordWith(this.root, {
       preset: this.preset.folder.id,
       commit: await versionOf(this.preset.folder),
@@ -110,7 +118,7 @@ export class Taking {
         this.taken.map(({ from, to }) => [to, { from, sha256: this.#sums.get(from)! }]),
       ),
     });
-    this.changes.set(RECORD_FILE, { path: RECORD_FILE, after: record });
+    this.changes.set(RECORD_FILE, { path: RECORD_FILE, after: record, read });
   }
 
   keptNote(): Note[] {

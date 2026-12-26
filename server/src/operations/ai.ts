@@ -63,6 +63,7 @@ export function connectionChanges(top: string): Change[] {
     changes.push({
       path: CLAUDE,
       after: JSON.stringify(file, null, 2).replaceAll('\n', eol) + eol,
+      read: json,
     });
   }
   const toml = readText(top, CODEX);
@@ -72,6 +73,7 @@ export function connectionChanges(top: string): Change[] {
     changes.push({
       path: CODEX,
       after: `${before}[mcp_servers.${NAME}]${eol}url = "${URL}"${eol}`,
+      read: toml,
     });
   }
   return changes;

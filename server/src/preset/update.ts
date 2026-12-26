@@ -151,6 +151,8 @@ export async function planUpdate(
 ): Promise<Plan> {
   needDesignSystem(project);
   const { root } = project;
+  const recordRead = readBytes(root, RECORD_FILE);
+  const mapRead = readBytes(root, MAP_FILE);
   const record = readRecord(root);
   if (!record)
     throw refuse(
@@ -647,8 +649,16 @@ export async function planUpdate(
       if (text !== jsonText(ownMap)) real.push({ path: MAP_FILE, after: text });
     }
   }
+  /** What the files held when the change was worked out from them. */
+  const read = new Map<string, Change['read']>([
+    ...texts,
+    [WEB_MIRROR, mirror],
+    ...onDisk,
+    [RECORD_FILE, recordRead],
+    [MAP_FILE, mapRead],
+  ]);
   return {
-    changes: real,
+    changes: real.map((change) => ({ ...change, read: read.get(change.path) })),
     places,
     notes,
     kept,
