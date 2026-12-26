@@ -664,8 +664,8 @@ dialog.ui-alert-dialog[open]:where(:not(.is-closing)) {
 }
 /* where the foot has no button to leave by, the head with the close button (--_head, from the same file) stays instead of
    giving way, without a keyboard too (issue #561), unless no field fits under it */
-:is(.ui-modal, .ui-bottom-sheet):has([data-stays]):not(:has(.ui-float :focus)),
-:is(.ui-modal, .ui-bottom-sheet):not(:has(.ui-float :focus)) :has([data-stays]) {
+:is(.ui-modal, .ui-bottom-sheet)[data-stays]:not(:has(.ui-float :focus)),
+:is(.ui-modal, .ui-bottom-sheet):not(:has(.ui-float :focus)) [data-stays] {
   scroll-padding-top: var(--_head);
 }
 :is(.ui-modal__head, .ui-drawer__head):where(:is(.ui-modal, .ui-bottom-sheet) [data-stays]) {
@@ -676,7 +676,7 @@ dialog.ui-alert-dialog[open]:where(:not(.is-closing)) {
 /* both on the layer's own ground, a page's too, also through a <form> or what else stands between; any colour that a
    page gives them, or one of those, wins */
 :where(
-  :is(.ui-modal, .ui-bottom-sheet) :is([data-stays], :has([data-stays])),
+  :is(.ui-modal, .ui-bottom-sheet) [data-stays],
   :is(.ui-modal, .ui-bottom-sheet)[data-keyboard]
     :is(
       .ui-modal__head,

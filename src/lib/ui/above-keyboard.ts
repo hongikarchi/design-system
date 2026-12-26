@@ -6,8 +6,9 @@
    window, behind the keyboard too. So the layer gets `data-keyboard` and private lengths, where what is seen begins
    (--_over), how high it is (--_seen) and how high the layer's answers are (--_answers), and its stylesheet stands it
    there by its edges and its height: `transform` is the opening's, and a page's own where it lets the sheet be dragged.
-   `data-stays` on its head: that stays in sight too, --_head high, where only the close button in it leads out, unless
-   no field fits under it. That holds without a keyboard as well, however long the layer is.
+   `data-stays` on its head, and on all that this stands in up to the layer itself: the head stays in sight too, --_head
+   high, where only the close button in it leads out, unless no field fits under it. That holds without a keyboard as
+   well, however long the layer is.
    No DOM at import. */
 
 /** Less than this, in px, is no keyboard: the bar that stays with a hardware one, a scrollbar, rounding. */
@@ -25,7 +26,7 @@ const LAYER = '.ui-layer, dialog';
 const FRAME = '.ui-app-frame';
 const HEAD = '.ui-modal__head, .ui-drawer__head';
 const FOOT = '.ui-modal__foot, .ui-bottom-sheet__foot, .ui-drawer__foot';
-const STAYS = '[data-stays]';
+const STAYS = ':is(.ui-modal__head, .ui-drawer__head)[data-stays]';
 /** The head or the foot of the layer itself, not of a dialog that is written in it. */
 const partOf = (layer: Element, css: string, inside = layer) =>
   [...inside.querySelectorAll<HTMLElement>(css)].find((part) => part.closest(LAYER) === layer);
@@ -55,9 +56,15 @@ export function aboveKeyboard(box: HTMLElement): () => void {
     watched = undefined;
     grew?.disconnect();
     box.removeAttribute('data-keyboard');
-    partOf(box, STAYS)?.removeAttribute('data-stays');
+    mark(partOf(box, STAYS), false);
     for (const name of ['--_over', '--_seen', '--_head', '--_answers'])
       box.style.removeProperty(name);
+  };
+  /** Each one is marked, for the stylesheet: a :has() that looks for the head from every element makes each change on a
+      page of many parts slow. */
+  const mark = (head: Element | undefined, stays: boolean) => {
+    for (let el = head; el && box.contains(el); el = el.parentElement ?? undefined)
+      el.toggleAttribute('data-stays', stays);
   };
   /** The field typed in, if it is in the layer. A pressed button sends the keyboard away: no more room is kept for it.
       One in a dialog that is written in the frame is the dialog's. */
@@ -74,7 +81,7 @@ export function aboveKeyboard(box: HTMLElement): () => void {
     const high = head?.querySelector('button') && ways < 2 ? head.offsetHeight : 0;
     const room = seen ?? box.clientHeight - (foot?.offsetHeight ?? 0);
     const stays = high > 0 && room - high >= 52 + 2 * ROOM;
-    head?.toggleAttribute('data-stays', stays);
+    mark(head, stays);
     // with a keyboard also 0: a frame around the layer has a length of that name
     if (stays || seen) box.style.setProperty('--_head', `${stays ? high : 0}px`);
     else box.style.removeProperty('--_head');

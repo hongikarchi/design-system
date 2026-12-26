@@ -433,7 +433,7 @@
 	var FRAME$1 = ".ui-app-frame";
 	var HEAD = ".ui-modal__head, .ui-drawer__head";
 	var FOOT = ".ui-modal__foot, .ui-bottom-sheet__foot, .ui-drawer__foot";
-	var STAYS = "[data-stays]";
+	var STAYS = ":is(.ui-modal__head, .ui-drawer__head)[data-stays]";
 	/** The head or the foot of the layer itself, not of a dialog that is written in it. */
 	var partOf = (layer, css, inside = layer) => [...inside.querySelectorAll(css)].find((part) => part.closest(LAYER) === layer);
 	/** A field whose answers stand under it: they are seen together. */
@@ -456,13 +456,18 @@
 			watched = void 0;
 			grew?.disconnect();
 			box.removeAttribute("data-keyboard");
-			partOf(box, STAYS)?.removeAttribute("data-stays");
+			mark(partOf(box, STAYS), false);
 			for (const name of [
 				"--_over",
 				"--_seen",
 				"--_head",
 				"--_answers"
 			]) box.style.removeProperty(name);
+		};
+		/** Each one is marked, for the stylesheet: a :has() that looks for the head from every element makes each change on a
+		page of many parts slow. */
+		const mark = (head, stays) => {
+			for (let el = head; el && box.contains(el); el = el.parentElement ?? void 0) el.toggleAttribute("data-stays", stays);
 		};
 		/** The field typed in, if it is in the layer. A pressed button sends the keyboard away: no more room is kept for it.
 		One in a dialog that is written in the frame is the dialog's. */
@@ -479,7 +484,7 @@
 			const high = head?.querySelector("button") && ways < 2 ? head.offsetHeight : 0;
 			const room = seen ?? box.clientHeight - (foot?.offsetHeight ?? 0);
 			const stays = high > 0 && room - high >= 52 + 2 * ROOM;
-			head?.toggleAttribute("data-stays", stays);
+			mark(head, stays);
 			if (stays || seen) box.style.setProperty("--_head", `${stays ? high : 0}px`);
 			else box.style.removeProperty("--_head");
 		};
