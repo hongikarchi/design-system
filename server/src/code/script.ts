@@ -1,4 +1,4 @@
-import { parse, type ParserOptions } from '@babel/parser';
+import type { ParserOptions } from '@babel/parser';
 
 /* JavaScript and TypeScript files as syntax trees, read loosely: no package of the project is needed, and a tree is
    walked by its shape alone. */
@@ -12,8 +12,15 @@ export interface Node {
 
 type Plugins = NonNullable<ParserOptions['plugins']>;
 
+let parse: typeof import('@babel/parser').parse | undefined;
+/** Loads the parser, before the first `parseScript`: it takes some 7 MB of memory, and most of the time nobody reads code. */
+export async function loadParser(): Promise<void> {
+  ({ parse } = await import('@babel/parser'));
+}
+
 /** The tree of a script, or null when no reading of it parses. */
 export function parseScript(file: string, text: string): Node | null {
+  if (!parse) throw new Error('loadParser comes before parseScript');
   const tries: Plugins[] = /\.[cm]?ts$/i.test(file)
     ? [['typescript']]
     : /\.tsx$/i.test(file)
@@ -37,12 +44,19 @@ export function parseScript(file: string, text: string): Node | null {
 const isNode = (value: unknown): value is Node =>
   !!value && typeof value === 'object' && typeof (value as Node).type === 'string';
 
+const NOT_CHILDREN = new Set([
+  ...['loc', 'extra', 'errors'],
+  ...['comments', 'leadingComments', 'innerComments', 'trailingComments'],
+]);
+/** Asked of every node of a project's code, some million times: no list is made that is thrown away at once. */
 export function childrenOf(node: Node): Node[] {
   const children: Node[] = [];
-  for (const [key, value] of Object.entries(node)) {
-    if (/^(loc|extra|errors|\w*comments)$/i.test(key)) continue;
-    if (Array.isArray(value)) children.push(...value.filter(isNode));
-    else if (isNode(value)) children.push(value);
+  for (const key in node) {
+    const value = node[key];
+    if (!value || typeof value !== 'object' || NOT_CHILDREN.has(key)) continue;
+    if (Array.isArray(value)) {
+      for (const one of value) if (isNode(one)) children.push(one);
+    } else if (isNode(value)) children.push(value);
   }
   return children;
 }
@@ -53,7 +67,8 @@ export function walk(root: Node, visit: (node: Node) => void): void {
   const left = [root];
   for (let node = left.pop(); node; node = left.pop()) {
     visit(node);
-    left.push(...childrenOf(node).reverse());
+    const next = childrenOf(node);
+    for (let i = next.length - 1; i >= 0; i -= 1) left.push(next[i]!);
   }
 }
 

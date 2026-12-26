@@ -319,6 +319,12 @@
   z-index: 1;
   display: flex;
 }
+/* high contrast leaves a picture its colours, but not the icon over it: it needs a ground there */
+@media (forced-colors: active) {
+  .ui-card[data-layout='vertical'] > .ui-card__action > * {
+    background: Canvas;
+  }
+}
 /* in a horizontal card what ends it takes its own width, so the title is cut before it, not under it. A button stays
    in the top corner. An icon alone says that the card opens: it stands beside the words, in the middle of the card's
    height, in the third grey, and a press on it is a press on the card */
@@ -498,6 +504,15 @@
 .ui-stat-tile[data-size='s'] .ui-stat-tile__label {
   font-size: var(--type-label);
 }
+/* an icon stands in the middle of the name's line, where it is written */
+.ui-stat-tile__label > .ui-icon {
+  display: inline-block;
+  width: 0.875rem;
+  height: 0.875rem;
+  margin-block: calc((1lh - 0.875rem) / 2);
+  margin-inline-end: var(--space-1);
+  vertical-align: top;
+}
 .ui-stat-tile__value {
   display: flex;
   align-items: baseline;
@@ -622,7 +637,8 @@
   --_n: 3;
   --_narrow: var(--_share);
 }
-.ui-stat-row:has(> :nth-child(5):last-child) {
+/* :where(), so that a number (below) wins over a count of five, as it does over four and six */
+.ui-stat-row:where(:has(> :nth-child(5):last-child)) {
   --_n: 5;
 }
 .ui-stat-row:has(> :nth-child(6)) {
@@ -683,7 +699,7 @@
 .ui-stat-row[data-type='strip']:is(
     :not([data-columns='2'], [data-columns='3'], [data-columns='4']):has(> :nth-child(7)),
     [data-columns='3']:has(> :nth-child(n + 4):last-child:not(:nth-child(3n))),
-    [data-columns='4']:has(> :nth-child(n + 6):last-child:not(:nth-child(4n))),
+    [data-columns='4']:has(> :nth-child(n + 5):last-child:not(:nth-child(4n))),
     :has(> :where(.ui-stat-tile) > :nth-child(5))
   ) {
   --_flow: flex;
@@ -763,6 +779,20 @@
   -webkit-line-clamp: 2;
   white-space: normal;
   overflow-wrap: anywhere;
+}
+/* that box, which cuts a name after two lines, would give an icon a line of its own: it is placed before the first line,
+   and a second one starts under the name. No larger there than the room that is kept for it */
+.ui-stat-row[data-type='strip'] .ui-stat-tile__label:has(> .ui-icon) {
+  position: relative;
+  min-height: 1lh;
+  padding-inline-start: calc(0.875rem + var(--space-1));
+}
+.ui-stat-row[data-type='strip'] .ui-stat-tile__label > .ui-icon {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  max-width: 0.875rem;
+  max-height: 0.875rem;
 }
 /* where the strip is as wide as what it holds (in a flex item, say), a grid asks for one column only: this line, never
    seen, asks for a row of them, and breaks where there is less room */
@@ -849,6 +879,13 @@
   )
   mark {
   color: inherit;
+}
+/* in high contrast the found word is the system's mark, ground and ink, in a chosen row as well */
+@media (forced-colors: active) {
+  .ui-list mark {
+    background: Mark !important;
+    color: MarkText !important;
+  }
 }
 /* a field in a plain row fills it, or (Row=Field) what its name leaves */
 .ui-list__title:has(+ .ui-list__field) {
@@ -2124,6 +2161,14 @@
   border-radius: 50%;
   background: var(--color-ok);
   box-shadow: 0 0 0 0.125rem var(--color-surface);
+}
+/* high contrast draws no grounds and no shadows: the dot is a border all over, and what parts it from the face is an
+   outline in the page's ground */
+@media (forced-colors: active) {
+  .ui-avatar[data-status='online']::after {
+    border: 0.25rem solid var(--color-ink);
+    outline: 0.125rem solid Canvas;
+  }
 }
 .ui-avatar-group {
   display: inline-flex;

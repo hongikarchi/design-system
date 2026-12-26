@@ -7,10 +7,10 @@
 import { execFileSync, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
-import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { ROOT } from './edge.ts';
+import { freePort } from './served.ts';
 
 const [given, took = 'v0.1.0'] = process.argv.slice(2);
 const exe = path.resolve(given ?? '');
@@ -39,12 +39,7 @@ const git = (folder: string, ...args: string[]): string =>
     },
   ).trim();
 
-const port = await new Promise<number>((done) => {
-  const s = net.createServer().listen(0, '127.0.0.1', () => {
-    const { port } = s.address() as net.AddressInfo;
-    s.close(() => done(port));
-  });
-});
+const port = await freePort();
 const server = spawn(exe, ['--with-parent'], {
   env: {
     ...process.env,

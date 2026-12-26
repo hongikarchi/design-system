@@ -6,7 +6,7 @@ import { readText } from '../project/files.ts';
 import { topFolder } from '../project/git.ts';
 import { openProject } from '../project/project-list.ts';
 import type { Change } from '../write/writes.ts';
-import { z } from 'zod';
+import * as z from 'zod';
 import { defineOperation, project, type Operation } from './registry.ts';
 
 /* The AI tools on this PC and the program (docs/SPEC.md, "설정"). Registering a tool is AccountSwitch's; what a project
@@ -63,6 +63,7 @@ export function connectionChanges(top: string): Change[] {
     changes.push({
       path: CLAUDE,
       after: JSON.stringify(file, null, 2).replaceAll('\n', eol) + eol,
+      read: json,
     });
   }
   const toml = readText(top, CODEX);
@@ -72,6 +73,7 @@ export function connectionChanges(top: string): Change[] {
     changes.push({
       path: CODEX,
       after: `${before}[mcp_servers.${NAME}]${eol}url = "${URL}"${eol}`,
+      read: toml,
     });
   }
   return changes;

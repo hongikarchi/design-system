@@ -186,6 +186,16 @@
   background: var(--color-ink-2);
   border-radius: var(--radius-pill);
 }
+/* high contrast draws no grounds: the track has an edge, what is filled is a border as high as the track */
+@media (forced-colors: active) {
+  .ui-rating-distribution__bar {
+    outline: var(--line-hair) solid var(--color-ink);
+    outline-offset: calc(-1 * var(--line-hair));
+  }
+  .ui-rating-distribution__bar > i {
+    border-top: 0.375rem solid var(--color-ink);
+  }
+}
 .ui-rating-distribution__c {
   font-size: var(--type-small);
   color: var(--color-ink-3);

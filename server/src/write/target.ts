@@ -23,15 +23,18 @@ function realPath(at: string): string | null {
   }
 }
 
-/** The file on disk that a change of `file` writes. Refuses a path that leaves the project's root, by `..`, by a drive
+/** The files on disk that a change of `files` writes. Refuses a path that leaves the project's root, by `..`, by a drive
     or by a link, one in git's own folder, and one outside the places the project's layout names. Asked at the
     preview and again right before the write. */
-export function targetOf(root: string, places: string[], file: string): string {
+export function targetsOf(root: string, places: string[], files: string[]): string[] {
+  const realRoot = realPath(root);
+  return files.map((file) => targetOf(root, realRoot, places, file));
+}
+function targetOf(root: string, realRoot: string | null, places: string[], file: string): string {
   if (!staysInside(file)) throw outside(file, "it is not a path inside the project's root");
   const name = path.posix.normalize(posix(file));
   if (name !== MAP_FILE && name !== RECORD_FILE && !places.some((place) => isUnder(name, place)))
     throw outside(file, "it is not one of the places the project's layout names");
-  const realRoot = realPath(root);
   const real = realPath(path.join(root, name));
   if (!realRoot || !real) throw outside(file, 'a link on its way leads nowhere');
   // path.relative compares as the system does: without case on Windows

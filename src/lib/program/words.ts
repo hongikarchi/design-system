@@ -44,7 +44,7 @@ const said: Record<Exclude<ErrorCode, 'invalid_value'>, string> = {
   not_from_preset: '프리셋에서 가져온 것이 없는 프로젝트입니다.',
   preview_required: '먼저 미리보기를 만들어야 합니다.',
   preview_unknown: '미리보기가 지났습니다.',
-  preview_stale: '미리 본 뒤 파일이나 브랜치가 바뀌었습니다.',
+  preview_stale: '그사이 파일이나 브랜치가 바뀌었습니다.',
   outside_project: '프로젝트 폴더 밖이거나 디자인 시스템의 자리가 아니라서 저장하지 않았습니다.',
   write_failed: '파일을 저장하지 못했습니다. 다른 프로그램이 파일을 잡고 있는지 확인하세요.',
   invalid_input: '입력을 읽을 수 없습니다.',

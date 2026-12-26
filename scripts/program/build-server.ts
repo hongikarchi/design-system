@@ -54,6 +54,9 @@ async function buildServer(): Promise<void> {
       output: blob,
       disableExperimentalSEAWarning: true,
       useCodeCache: false,
+      // the space for new objects stays small: work on a large project then takes a quarter less memory in the same time.
+      // --optimize-for-size would take still less, and made the preview of an update a third slower.
+      execArgv: ['--max-semi-space-size=4'],
     }),
   );
   run(process.execPath, ['--experimental-sea-config', config]);
