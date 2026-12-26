@@ -6,7 +6,8 @@ use std::sync::LazyLock;
 /// What each stands for, as `rrggbb`.
 pub static NAMED_COLORS: LazyLock<HashMap<&str, &str>> = LazyLock::new(|| {
     let words: Vec<&str> = NAMES.split(' ').collect();
-    words.chunks_exact(2).map(|pair| (pair[0], pair[1])).collect()
+    let pairs = words.as_chunks().0.iter();
+    pairs.map(|&[name, hex]| (name, hex)).collect()
 });
 
 const NAMES: &str = "\

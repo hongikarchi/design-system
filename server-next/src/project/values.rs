@@ -80,7 +80,9 @@ pub fn read_value_files(project: &ProjectLayout) -> Result<Vec<ValueFile>, Refus
 pub fn refs_of(text: &str) -> Vec<&str> {
     static REF: LazyLock<Regex> = LazyLock::new(|| pattern(r"var\(\s*(--[^\s,)]+)"));
     let mut seen = HashSet::new();
-    let refs = REF.captures_iter(text).map(|found| found.extract::<1>().1[0]);
+    let refs = REF
+        .captures_iter(text)
+        .map(|found| found.extract::<1>().1[0]);
     refs.filter(|name| seen.insert(*name)).collect()
 }
 
@@ -103,9 +105,7 @@ fn is_color(value: &str) -> bool {
     static HEX: LazyLock<Regex> =
         LazyLock::new(|| any_case(r"^#([\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$"));
     static FUNCTION: LazyLock<Regex> = LazyLock::new(|| {
-        any_case(
-            r"^(rgba?|hsla?|hwb|lab|lch|oklab|oklch|color|color-mix|light-dark|device-cmyk)\(",
-        )
+        any_case(r"^(rgba?|hsla?|hwb|lab|lch|oklab|oklch|color|color-mix|light-dark|device-cmyk)\(")
     });
     let name = value.to_lowercase();
     HEX.is_match(value)
@@ -122,9 +122,7 @@ fn is_length(value: &str) -> bool {
     static NOT_LENGTH: LazyLock<Regex> =
         LazyLock::new(|| any_case(r"(ms|s|deg|grad|rad|turn|hz|khz|dpi|dpcm|dppx|fr)$"));
     static MATH: LazyLock<Regex> = LazyLock::new(|| any_case(r"^(calc|min|max|clamp)\("));
-    value == "0"
-        || (LENGTH.is_match(value) && !NOT_LENGTH.is_match(value))
-        || MATH.is_match(value)
+    value == "0" || (LENGTH.is_match(value) && !NOT_LENGTH.is_match(value)) || MATH.is_match(value)
 }
 
 /// The group of a value: what its name says, else the form of what it comes to.
@@ -173,7 +171,11 @@ fn resolve<'a>(
             Some((name, fallback)) => (trim(name), Some(trim(fallback))),
             None => (trim(inside), None),
         };
-        let to = if through.contains(&name) { None } else { declared(name) };
+        let to = if through.contains(&name) {
+            None
+        } else {
+            declared(name)
+        };
         if let Some(to) = to {
             out += &resolve(to, declared, &[through, &[name]].concat());
         } else if let Some(fallback) = fallback {
@@ -194,7 +196,9 @@ fn short_name(selector: &str) -> Option<&str> {
     });
     let names = split_selectors(selector).into_iter().map(|one| {
         let named = THEME.captures(one)?;
-        (1..4).find_map(|at| named.get(at)).map(|name| name.as_str())
+        (1..4)
+            .find_map(|at| named.get(at))
+            .map(|name| name.as_str())
     });
     let mut names = names;
     let first = names.next()??;
@@ -204,14 +208,18 @@ fn short_name(selector: &str) -> Option<&str> {
 /// The name of every theme, by its selector: the short one, or the selector itself when there is no short one or two
 /// selectors would share it.
 fn theme_names<'a>(selectors: impl Iterator<Item = &'a str>) -> HashMap<&'a str, &'a str> {
-    let short: HashMap<&str, Option<&str>> =
-        selectors.map(|selector| (selector, short_name(selector))).collect();
+    let short: HashMap<&str, Option<&str>> = selectors
+        .map(|selector| (selector, short_name(selector)))
+        .collect();
     let mut many: HashMap<&str, usize> = HashMap::new();
     for name in short.values().flatten() {
         *many.entry(name).or_default() += 1;
     }
     let name = |(&selector, name): (&&'a str, &Option<&'a str>)| {
-        (selector, name.filter(|name| many[name] == 1).unwrap_or(selector))
+        (
+            selector,
+            name.filter(|name| many[name] == 1).unwrap_or(selector),
+        )
     };
     short.iter().map(name).collect()
 }
@@ -228,8 +236,10 @@ pub fn read_values(files: &[ValueFile]) -> Vec<Value<'_>> {
         themes: Vec<(&'a str, Found<'a>)>,
     }
     let found = || {
-        let of_file = |file: &ValueFile| file.sheet.declarations.iter();
-        files.iter().flat_map(move |file| of_file(file).map(|one| (&*file.file, one)))
+        let all = files
+            .iter()
+            .map(|file| (&*file.file, &file.sheet.declarations));
+        all.flat_map(|(file, declarations)| declarations.iter().map(move |one| (file, one)))
     };
     let themes = found().filter(|(_, one)| !one.is_root);
     let names = theme_names(themes.map(|(_, one)| &*one.selector));
@@ -251,14 +261,15 @@ pub fn read_values(files: &[ValueFile]) -> Vec<Value<'_>> {
         }
     }
     let at_root = |name: &str| Some(&*by_name.get(name)?.root?.1.value);
-    let value = |name: &&'_ str| {
+    let value = |name| {
         let places = &by_name[name];
         let mut themes = Object::default();
         for (theme, (file, one)) in &places.themes {
             let in_theme = |name: &str| {
                 let places = by_name.get(name)?;
                 let own = places.themes.iter().find(|(name, _)| name == theme);
-                own.map(|(_, (_, one))| &*one.value).or_else(|| at_root(name))
+                own.map(|(_, (_, one))| &*one.value)
+                    .or_else(|| at_root(name))
             };
             let declared = Declared {
                 value: &one.value,
@@ -268,21 +279,28 @@ pub fn read_values(files: &[ValueFile]) -> Vec<Value<'_>> {
             };
             themes.set((*theme).into(), declared);
         }
-        let resolved = places.root.map(|(_, one)| resolve(&one.value, &at_root, &[name]));
+        let resolved = places
+            .root
+            .map(|(_, one)| resolve(&one.value, &at_root, &[name]));
         let first = themes.iter().next().map(|(_, first)| first);
         let comes_to = resolved.as_ref().or(first.map(|first| &first.resolved));
         let at = places.root.map(|(file, one)| (file, one.line));
-        let (file, line) = at.or(first.map(|first| (first.file, first.line))).unwrap_or_default();
+        let (file, line) = at
+            .or(first.map(|first| (first.file, first.line)))
+            .unwrap_or_default();
         Value {
             name,
             group: group_of(name, comes_to.map_or("", String::as_str)),
             value: places.root.map(|(_, one)| &*one.value),
-            refs: places.root.map(|(_, one)| refs_of(&one.value)).unwrap_or_default(),
+            refs: places
+                .root
+                .map(|(_, one)| refs_of(&one.value))
+                .unwrap_or_default(),
             resolved,
             file,
             line,
             themes,
         }
     };
-    order.iter().map(value).collect()
+    order.into_iter().map(value).collect()
 }

@@ -1,4 +1,4 @@
-mod color_names;
+pub mod color_names;
 mod contents;
 mod css;
 pub mod files;

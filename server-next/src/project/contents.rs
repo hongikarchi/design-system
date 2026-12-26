@@ -133,7 +133,8 @@ mod tests {
 
     #[test]
     fn a_file_whose_old_time_was_put_back_is_read_again() {
-        let folder = std::env::temp_dir().join(format!("design-system-facts-{}", std::process::id()));
+        let folder =
+            std::env::temp_dir().join(format!("design-system-facts-{}", std::process::id()));
         fs::create_dir_all(&folder).unwrap();
         let root = folder.to_string_lossy().into_owned();
         let facts = Facts::new();

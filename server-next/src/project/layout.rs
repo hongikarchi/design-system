@@ -131,8 +131,10 @@ pub fn file_named(address: &str) -> &str {
 fn with_imports(root: &str, entries: &[String]) -> Result<Vec<String>, Refusal> {
     // a file that another one imports takes its place from that import, so the files nobody imports lead
     let first = Visits::of(root, entries.iter())?;
-    let roots: Vec<&String> =
-        entries.iter().filter(|file| !first.imported.contains(*file)).collect();
+    let roots: Vec<&String> = entries
+        .iter()
+        .filter(|file| !first.imported.contains(*file))
+        .collect();
     if roots.is_empty() || roots.len() == entries.len() {
         return Ok(first.order);
     }
@@ -179,7 +181,10 @@ impl Visits {
                 }
             } else if to.starts_with('.') {
                 let place = format!("{file}:{}", import.line);
-                return Err(unreadable(place, format!("imports {to}, which is not there.")));
+                return Err(unreadable(
+                    place,
+                    format!("imports {to}, which is not there."),
+                ));
             }
         }
         self.order.push(file.into());
@@ -214,7 +219,12 @@ pub fn detect_layout(root: &str) -> Result<ProjectLayout, Refusal> {
         return Ok(known(Layout::None, false, None, Vec::new()));
     };
     let value_files = with_imports(root, &[WEB_VALUES.into()])?;
-    Ok(known(Layout::Web, !NOT_SET.is_match(&css), None, value_files))
+    Ok(known(
+        Layout::Web,
+        !NOT_SET.is_match(&css),
+        None,
+        value_files,
+    ))
 }
 
 /// The folders of `src/lib/` that the record says were brought from a preset.
@@ -227,5 +237,7 @@ pub fn brought_lib(root: &str) -> Result<Vec<String>, Refusal> {
         let parts: Vec<&str> = file.split('/').collect();
         (is_under(file, WEB_LIB) && parts.len() > 3).then(|| parts[..3].join("/"))
     };
-    Ok(text::sorted_once(files.keys().filter_map(of_folder).collect()))
+    Ok(text::sorted_once(
+        files.keys().filter_map(of_folder).collect(),
+    ))
 }

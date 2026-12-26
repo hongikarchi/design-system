@@ -1,10 +1,11 @@
 //! What an operation is. Its name, what an agent reads of it and what it takes are contracts/tools.json; what it does is
 //! named in `run`. Each is an API route (http.rs) and an MCP tool (mcp/) of the same name.
 
+use super::{ai, design, projects};
 use crate::errors::{Refusal, not_there, refuse_all};
 use crate::js::json;
 use crate::js::zod::{Problem, Shape};
-use crate::program::Program;
+use crate::program::{Program, Source};
 use serde_json::Value;
 use std::sync::LazyLock;
 
@@ -37,7 +38,7 @@ impl Operation {
         self.input.check(input)
     }
 
-    /// Runs it on input from the API, where nothing is the same as an empty one.
+    /// Runs it on input from the screen, where nothing is the same as an empty one.
     pub fn ask(&self, program: &Program, input: Value) -> Result<String, Refusal> {
         let input = if input.is_null() {
             Value::Object(Default::default())
@@ -56,24 +57,23 @@ impl Operation {
             let message = format!("The input is not right. {}.", said.join("; "));
             refuse_all("invalid_input", message, said)
         })?;
-        self.run(program, &checked)
+        self.run(program, Source::Screen, &checked)
     }
 
     /// Runs it on input of the right form. The answer is JSON.
-    pub fn run(&self, program: &Program, input: &Value) -> Result<String, Refusal> {
+    pub fn run(&self, program: &Program, source: Source, input: &Value) -> Result<String, Refusal> {
+        let given = |key: &str| input[key].as_str();
+        let text = |key: &str| given(key).unwrap_or_default();
+        let project = || program.projects.open(text("project"));
         match self.name.as_str() {
-            "list_projects" => {
-                if !program.projects.all()?.is_empty() {
-                    return Err(not_there("what is known of a project"));
-                }
-                Ok("[]".into())
-            }
-            "delete_project" => {
-                program
-                    .projects
-                    .remove(input["project"].as_str().unwrap_or_default())?;
-                Ok("null".into())
-            }
+            "list_projects" => projects::list(program),
+            "create_project" => projects::create(program, source, text("path"), given("part")),
+            "get_project" => projects::get(program, text("project")),
+            "delete_project" => projects::delete(program, source, text("project")),
+            "list_values" => design::list_values(&project()?),
+            "list_parts" => design::list_parts(&project()?),
+            "get_figma_variables" => design::figma(&project()?),
+            "get_ai_connection" => ai::get_connection(program),
             name => Err(not_there(name)),
         }
     }

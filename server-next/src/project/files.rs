@@ -24,7 +24,9 @@ fn says_none(error: &io::Error) -> bool {
     } else {
         &[2, 20] // ENOENT, ENOTDIR
     };
-    error.raw_os_error().is_some_and(|code| none.contains(&code))
+    error
+        .raw_os_error()
+        .is_some_and(|code| none.contains(&code))
 }
 
 /// Nothing for what is not there; any other error stays one.
@@ -81,7 +83,11 @@ pub fn read_json(root: &str, file: &str) -> Result<Option<Map<String, Value>>, R
 
 /// The line of a place in a text, counted from 1.
 pub fn line_of(text: &str, at: usize) -> usize {
-    text.as_bytes()[..at].iter().filter(|&&byte| byte == b'\n').count() + 1
+    text.as_bytes()[..at]
+        .iter()
+        .filter(|&&byte| byte == b'\n')
+        .count()
+        + 1
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -114,7 +120,9 @@ pub fn is_read(file: &str) -> bool {
     let ending = file.rsplit_once('.').map_or("", |(_, ending)| ending);
     let ending = ending.to_ascii_lowercase();
     match ending.as_str() {
-        "css" | "scss" | "sass" | "less" | "vue" | "svelte" | "htm" | "html" | "mdx" | "svg" => true,
+        "css" | "scss" | "sass" | "less" | "vue" | "svelte" | "htm" | "html" | "mdx" | "svg" => {
+            true
+        }
         script => matches!(
             script.strip_prefix(['c', 'm']).unwrap_or(script),
             "js" | "ts" | "jsx" | "tsx"
@@ -170,7 +178,8 @@ pub fn below<'a>(folder: &str, file: &'a str) -> &'a str {
     if folder == "." {
         return file;
     }
-    file.strip_prefix(folder).map_or(file, |rest| rest.trim_start_matches('/'))
+    file.strip_prefix(folder)
+        .map_or(file, |rest| rest.trim_start_matches('/'))
 }
 
 /// How many files one request has open at once. One after the other, a virus scan makes each wait for the one before; a
@@ -212,17 +221,29 @@ mod tests {
         for inside in ["a", "a/b", ".", "a/...", "..a"] {
             assert!(stays_inside(inside), "{inside}");
         }
-        for outside in ["", "/a", "\\a", "C:/a", "a/../b", "a\\..", "..", "a\0", "a:b"] {
+        for outside in [
+            "", "/a", "\\a", "C:/a", "a/../b", "a\\..", "..", "a\0", "a:b",
+        ] {
             assert!(!stays_inside(outside), "{outside}");
         }
     }
 
     #[test]
     fn what_can_name_a_value_is_told_by_its_ending() {
-        for read in ["a.css", "a.CTS", "a.mjs", "a.jsx", "a.b.svelte", "a.htm", ".svg"] {
+        for read in [
+            "a.css",
+            "a.CTS",
+            "a.mjs",
+            "a.jsx",
+            "a.b.svelte",
+            "a.htm",
+            ".svg",
+        ] {
             assert!(is_read(read), "{read}");
         }
-        for not in ["a.json", "a.md", "css", "a.css/b", "a.ccss", "a.c", "a.csts"] {
+        for not in [
+            "a.json", "a.md", "css", "a.css/b", "a.ccss", "a.c", "a.csts",
+        ] {
             assert!(!is_read(not), "{not}");
         }
     }
@@ -230,6 +251,9 @@ mod tests {
     #[test]
     fn what_is_done_at_once_comes_in_order() {
         let all: Vec<usize> = (0..1000).collect();
-        assert_eq!(each(&all, |one| one * 2), all.iter().map(|one| one * 2).collect::<Vec<_>>());
+        assert_eq!(
+            each(&all, |one| one * 2),
+            all.iter().map(|one| one * 2).collect::<Vec<_>>()
+        );
     }
 }

@@ -4,7 +4,7 @@ use super::shapes::CALL;
 use super::{Fault, WRONG_PARAMS};
 use crate::js::{json, zod};
 use crate::operations::registry::{Operation, TOOLS, operation};
-use crate::program::Program;
+use crate::program::{Program, Source};
 use serde_json::{Value, json};
 
 pub fn capabilities() -> Value {
@@ -45,7 +45,7 @@ pub fn call(program: &Program, request: &Value) -> Result<Value, Fault> {
 /// The tool's answer as text, and whether it is an error.
 fn run(program: &Program, operation: &Operation, arguments: &Value) -> (String, bool) {
     match operation.check(arguments) {
-        Ok(input) => match operation.run(program, &input) {
+        Ok(input) => match operation.run(program, Source::Agent, &input) {
             Ok(answer) => (answer, false),
             Err(error) => (json::text(&error), true),
         },

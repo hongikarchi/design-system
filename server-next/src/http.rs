@@ -5,7 +5,7 @@ use crate::errors::{Refusal, failed, not_there, refuse};
 use crate::js::json;
 use crate::operations::registry::{Operation, operation};
 use crate::program::Program;
-use crate::{checkout, mcp, page};
+use crate::{checkout, mcp, page, stream};
 use axum::Router;
 use axum::body::{Body, BodyDataStream};
 use axum::extract::{Request, State};
@@ -19,6 +19,7 @@ use std::io;
 use std::path::PathBuf;
 use std::pin::Pin;
 use std::sync::Arc;
+use std::time::Duration;
 use tokio::net::TcpListener;
 
 pub const API_PATH: &str = "/api/v1";
@@ -100,7 +101,10 @@ async fn answer_api(server: &Server, at: &str, request: Request) -> Response {
             response.headers_mut().insert(checkout::HEADER, mark);
             return response;
         }
-        if at == "/events" || at.starts_with("/pages/") {
+        if at == "/events" {
+            return events(&server.program);
+        }
+        if at.starts_with("/pages/") {
             let error = not_there(at);
             return refused(status(&error), &error);
         }
@@ -121,6 +125,16 @@ async fn answer_api(server: &Server, at: &str, request: Request) -> Response {
         Ok(answer) => send(StatusCode::OK, answer),
         Err(error) => refused(status(&error), &error),
     }
+}
+
+/// The event stream: each event as one `data:` line of JSON, and a line now and then that keeps the connection.
+fn events(program: &Arc<Program>) -> Response {
+    let first = stream::told(program.listen(), ":\n\n", Duration::from_secs(25));
+    respond(
+        StatusCode::OK,
+        &as_it_is_now("text/event-stream; charset=utf-8"),
+        first,
+    )
 }
 
 async fn run(
@@ -206,9 +220,12 @@ fn is_own(headers: &HeaderMap, port: u16) -> bool {
 
 fn status(error: &Refusal) -> StatusCode {
     match error.code {
-        "project_not_found" => StatusCode::NOT_FOUND,
-        "invalid_input" => StatusCode::BAD_REQUEST,
-        "failed" => StatusCode::INTERNAL_SERVER_ERROR,
+        "project_not_found" | "value_not_found" | "part_not_found" | "preset_not_found" => {
+            StatusCode::NOT_FOUND
+        }
+        "invalid_input" | "invalid_value" => StatusCode::BAD_REQUEST,
+        "outside_project" => StatusCode::FORBIDDEN,
+        "write_failed" | "failed" => StatusCode::INTERNAL_SERVER_ERROR,
         "not_there" => StatusCode::NOT_IMPLEMENTED,
         _ => StatusCode::CONFLICT,
     }
@@ -221,16 +238,18 @@ fn refused(status: StatusCode, error: &Refusal) -> Response {
 fn send(status: StatusCode, json: String) -> Response {
     respond(
         status,
-        &[
-            (
-                header::CONTENT_TYPE.as_str(),
-                "application/json; charset=utf-8",
-            ),
-            (header::CACHE_CONTROL.as_str(), "no-store"),
-            (header::X_CONTENT_TYPE_OPTIONS.as_str(), "nosniff"),
-        ],
+        &as_it_is_now("application/json; charset=utf-8"),
         json,
     )
+}
+
+/// The headers of an answer that nobody may keep.
+fn as_it_is_now(kind: &str) -> [(&str, &str); 3] {
+    [
+        (header::CONTENT_TYPE.as_str(), kind),
+        (header::CACHE_CONTROL.as_str(), "no-store"),
+        (header::X_CONTENT_TYPE_OPTIONS.as_str(), "nosniff"),
+    ]
 }
 
 pub fn respond(status: StatusCode, headers: &[(&str, &str)], body: impl Into<Body>) -> Response {

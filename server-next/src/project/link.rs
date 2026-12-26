@@ -23,11 +23,17 @@ fn tidy(folder: &str) -> String {
 /// The web parts a repository's structure.json names, as folders from its top.
 fn web_parts(top: &str) -> Result<Vec<String>, Refusal> {
     let read = read_json(top, "structure.json")?.unwrap_or_default();
-    let parts = read.get("parts").and_then(Value::as_array).into_iter().flatten();
-    let parts = parts.filter(|part| part["template"] == "web").map(|part| match &part["root"] {
-        Value::Null => ".".into(),
-        root => tidy(&written(root)),
-    });
+    let parts = read
+        .get("parts")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten();
+    let parts = parts
+        .filter(|part| part["template"] == "web")
+        .map(|part| match &part["root"] {
+            Value::Null => ".".into(),
+            root => tidy(&written(root)),
+        });
     Ok(parts.filter(|folder| stays_inside(folder)).collect())
 }
 
@@ -90,7 +96,10 @@ pub fn root_of(given: &str, part: Option<&str>) -> Result<(String, String), Refu
 
 /// Refuses a root that is linked already.
 pub fn check_not_linked(projects: &[LinkedProject], root: &str) -> Result<(), Refusal> {
-    match projects.iter().find(|project| same_folder(&project.root, root)) {
+    match projects
+        .iter()
+        .find(|project| same_folder(&project.root, root))
+    {
         None => Ok(()),
         Some(LinkedProject { id, name, .. }) => {
             let message = format!("This folder is linked already, as {name}.");
@@ -120,7 +129,10 @@ pub fn fonts_of(places: &[&str], files: &[String]) -> Vec<Font> {
         if fonts.iter().all(|font| font.path != at) {
             let name = name_of(&at);
             let is_file = ends_in(name, &ENDINGS);
-            let bare = name.rsplit_once('.').filter(|_| is_file).map_or(name, |(bare, _)| bare);
+            let bare = name
+                .rsplit_once('.')
+                .filter(|_| is_file)
+                .map_or(name, |(bare, _)| bare);
             fonts.push(Font {
                 name: bare.into(),
                 path: at,

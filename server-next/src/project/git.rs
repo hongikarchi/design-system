@@ -1,6 +1,7 @@
 //! Git is only read here: the program does not create branches, commit or push (docs/SPEC.md, "Writing").
 
 use super::listing::{self, Listing};
+pub use super::repository::git_folder;
 use super::repository::{CheckedOut, checked_out};
 use crate::errors::{Refusal, failed, refuse};
 use crate::js::text::{sorted_once, trim};
@@ -88,7 +89,9 @@ pub fn project_files(root: &str) -> Result<Arc<Listing>, Refusal> {
     // an empty list would say that nothing uses a part, and let it be deleted
     let printed = git(root, &[&["ls-files", "-z"][..], &kinds].concat())?
         .ok_or_else(|| failed(format!("git did not list the files of {root}")))?;
-    let files = printed.split(|&byte| byte == 0).filter(|file| !file.is_empty());
+    let files = printed
+        .split(|&byte| byte == 0)
+        .filter(|file| !file.is_empty());
     let files = files.map(|file| String::from_utf8_lossy(file).into_owned());
     let listing = Arc::new(sorted_once(files.collect()));
     let _ = listing::keep(root, &listing, asked); // what cannot be looked at now is asked for again

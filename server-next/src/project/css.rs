@@ -47,7 +47,9 @@ fn one_line(text: &str) -> String {
     let mut line = String::with_capacity(text.len());
     let mut rest = trim(text);
     while let Some(at) = rest.find(is_space) {
-        let end = rest[at..].find(|c| !is_space(c)).map_or(rest.len(), |many| at + many);
+        let end = rest[at..]
+            .find(|c| !is_space(c))
+            .map_or(rest.len(), |many| at + many);
         line += &rest[..at];
         line += if rest[at..end].contains(['\r', '\n']) {
             " "
@@ -66,7 +68,10 @@ pub fn without_comments(text: &str) -> String {
     while let Some(at) = rest.find(['"', '\'', '/']) {
         out += &rest[..at];
         rest = &rest[at..];
-        let comment = rest.starts_with("/*").then(|| rest[2..].find("*/")).flatten();
+        let comment = rest
+            .starts_with("/*")
+            .then(|| rest[2..].find("*/"))
+            .flatten();
         // a string that is not closed on its line is none
         let end = match comment {
             Some(end) => {
@@ -101,7 +106,10 @@ fn string_end(bytes: &[u8], start: usize) -> Option<usize> {
 pub fn split_selectors(list: &str) -> Vec<&str> {
     static SELECTOR: LazyLock<Regex> =
         LazyLock::new(|| pattern(r#"(?:\([^)]*\)|\[[^\]]*\]|"[^"]*"|'[^']*'|[^,])+"#));
-    SELECTOR.find_iter(list).map(|one| trim(one.as_str())).collect()
+    SELECTOR
+        .find_iter(list)
+        .map(|one| trim(one.as_str()))
+        .collect()
 }
 
 /// Whether what stands before a bracket is the start of a custom property, whose value may hold `{}`.
@@ -240,7 +248,9 @@ impl Reader<'_> {
         let address = self.bytes[start] == b'('
             && named.len() >= 3
             && named[named.len() - 3..].eq_ignore_ascii_case(b"url")
-            && !self.text[start + 1..].trim_start_matches(is_space).starts_with(['"', '\'']);
+            && !self.text[start + 1..]
+                .trim_start_matches(is_space)
+                .starts_with(['"', '\'']);
         let mut closers: Vec<u8> = closer(self.bytes[start]).into_iter().collect();
         let mut at = start + 1;
         while let Some(&last) = closers.last() {
@@ -272,9 +282,8 @@ impl Reader<'_> {
         static IMPORT: LazyLock<Regex> = LazyLock::new(|| {
             any_case(r#"^@import\s+(?:url\(\s*)?(?:"([^"]+)"|'([^']+)'|([^'")\s;]+))"#)
         });
-        static NAMED: LazyLock<Regex> = LazyLock::new(|| {
-            pattern(r"^(--(?:[\w-]|[^\x00-\x7f]|\\.)+)(?:\s|\/\*[\s\S]*?\*\/)*:")
-        });
+        static NAMED: LazyLock<Regex> =
+            LazyLock::new(|| pattern(r"^(--(?:[\w-]|[^\x00-\x7f]|\\.)+)(?:\s|\/\*[\s\S]*?\*\/)*:"));
         let mut start = from;
         loop {
             start = to - self.text[start..to].trim_start_matches(is_space).len();

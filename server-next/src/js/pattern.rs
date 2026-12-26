@@ -5,7 +5,8 @@ use regex::{Regex, RegexBuilder};
 use std::iter::Peekable;
 use std::str::Chars;
 
-const SPACE: &str = r"\t-\r \x{a0}\x{1680}\x{2000}-\x{200a}\x{2028}\x{2029}\x{202f}\x{205f}\x{3000}\x{feff}";
+const SPACE: &str =
+    r"\t-\r \x{a0}\x{1680}\x{2000}-\x{200a}\x{2028}\x{2029}\x{202f}\x{205f}\x{3000}\x{feff}";
 const WORD: &str = "0-9A-Za-z_";
 /// What one pattern may keep in mind to be fast, for each thread that uses it at the same time.
 const KEPT: usize = 256 * 1024;
@@ -194,7 +195,11 @@ mod tests {
         let read = any_case(r"^s[a-f\d]k$");
         assert!(["sak", "SFK", "s0K"].iter().all(|text| read.is_match(text)));
         // JavaScript does not take these two for an s and a k
-        assert!(["\u{17f}ak", "sa\u{212a}", "sgk"].iter().all(|text| !read.is_match(text)));
+        assert!(
+            ["\u{17f}ak", "sa\u{212a}", "sgk"]
+                .iter()
+                .all(|text| !read.is_match(text))
+        );
         assert!(any_case("^[_-b]$").is_match("A"));
         assert!(!any_case("^[_-b]$").is_match("C"));
     }

@@ -97,7 +97,9 @@ pub fn is_whole(path: &str) -> bool {
 pub fn relative(from: &str, to: &str) -> String {
     let (from, to) = (resolve("", from), resolve("", to));
     let parts = |path: &str| -> Vec<String> {
-        let parts = path.split(system::SEPARATOR).filter(|part| !part.is_empty());
+        let parts = path
+            .split(system::SEPARATOR)
+            .filter(|part| !part.is_empty());
         parts.map(str::to_owned).collect()
     };
     let (from, to_parts) = (parts(&from), parts(&to));
@@ -243,7 +245,10 @@ mod tests {
         assert_eq!(join(".", "a.css"), "a.css");
         assert_eq!(join("src/tokens", "../a.css"), "src/a.css");
         assert_eq!(join("", ""), ".");
-        assert_eq!([folder_of("a/b"), folder_of("a"), folder_of("/a")], ["a", ".", "/"]);
+        assert_eq!(
+            [folder_of("a/b"), folder_of("a"), folder_of("/a")],
+            ["a", ".", "/"]
+        );
     }
 
     #[test]

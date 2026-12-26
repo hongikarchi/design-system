@@ -48,7 +48,9 @@ pub fn kept(root: &str) -> Option<Arc<Listing>> {
     let all = KEPT.lock().unwrap_or_else(PoisonError::into_inner);
     let one = all.iter().find(|one| one.root == root)?.clone();
     drop(all);
-    let same = each(&one.rests, |(at, stamp)| stamp_of(at).is_ok_and(|now| now == *stamp));
+    let same = each(&one.rests, |(at, stamp)| {
+        stamp_of(at).is_ok_and(|now| now == *stamp)
+    });
     if same.contains(&false) {
         return None;
     }
@@ -95,7 +97,10 @@ pub fn keep(root: &str, listing: &Arc<Listing>, asked: SystemTime) -> io::Result
             }
         }
     }
-    let mut rests: Vec<PathBuf> = folders.iter().map(|folder| path::at(root, folder)).collect();
+    let mut rests: Vec<PathBuf> = folders
+        .iter()
+        .map(|folder| path::at(root, folder))
+        .collect();
     for folder in &rests {
         let there = if_there(fs::metadata(folder))?;
         let changed = there.and_then(|there| there.modified().ok());
@@ -106,7 +111,12 @@ pub fn keep(root: &str, listing: &Arc<Listing>, asked: SystemTime) -> io::Result
     rests.push(path::at(&git, "index"));
     rests.push(path::at(&git, "info/exclude"));
     let ignoring = |file: &&String| *file == ".gitignore" || file.ends_with("/.gitignore");
-    rests.extend(listing.iter().filter(ignoring).map(|file| path::at(root, file)));
+    rests.extend(
+        listing
+            .iter()
+            .filter(ignoring)
+            .map(|file| path::at(root, file)),
+    );
     let mut at = path::resolve("", root);
     loop {
         rests.push(path::at(&at, ".gitignore"));

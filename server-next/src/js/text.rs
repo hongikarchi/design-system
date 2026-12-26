@@ -41,7 +41,13 @@ pub fn written(value: &Value) -> String {
         Value::Number(number) => number::text(number.as_f64().unwrap_or(f64::NAN)),
         Value::String(text) => text.clone(),
         Value::Array(all) => {
-            let one = |one: &Value| if one.is_null() { String::new() } else { written(one) };
+            let one = |one: &Value| {
+                if one.is_null() {
+                    String::new()
+                } else {
+                    written(one)
+                }
+            };
             all.iter().map(one).collect::<Vec<_>>().join(",")
         }
         Value::Object(_) => "[object Object]".into(),
@@ -60,8 +66,13 @@ mod tests {
 
     #[test]
     fn a_list_is_sorted_as_javascript_sorts_it() {
-        let all = ["b", "a", "B", "é", "\u{ff5e}", "😀", "a-b", "a/b", "lib/a", "한"];
+        let all = [
+            "b", "a", "B", "é", "\u{ff5e}", "😀", "a-b", "a/b", "lib/a", "한",
+        ];
         assert_eq!(sorted(&all, order), "B a a-b a/b b lib/a é 한 😀 \u{ff5e}");
-        assert_eq!(sorted(&all, compare), "\u{ff5e} 😀 a a-b a/b b B é lib/a 한");
+        assert_eq!(
+            sorted(&all, compare),
+            "\u{ff5e} 😀 a a-b a/b b B é lib/a 한"
+        );
     }
 }

@@ -4,7 +4,9 @@
 //! this prints.
 
 mod checkout;
+mod code;
 mod errors;
+mod figma;
 mod http;
 mod js;
 mod mcp;
@@ -14,6 +16,7 @@ mod program;
 mod project;
 mod resources;
 mod stream;
+mod watch;
 
 use errors::log;
 use http::{MCP_PATH, Server};
@@ -28,6 +31,8 @@ use std::sync::Arc;
 use std::thread;
 
 const PORT: u16 = 47180;
+/// How many requests are worked on at once; the others wait. Each takes a thread, and what is in its hands.
+const AT_ONCE: usize = 16;
 
 /// Where the program keeps its own settings on this PC.
 fn settings_folder() -> io::Result<PathBuf> {
@@ -100,6 +105,7 @@ fn start() -> Result<ExitCode, Box<dyn Error>> {
     )?;
     tokio::runtime::Builder::new_current_thread()
         .enable_all()
+        .max_blocking_threads(AT_ONCE)
         .build()?
         .block_on(http::serve(listener, server))?;
     Ok(ExitCode::SUCCESS)

@@ -47,17 +47,18 @@ fn mapped_parts(
     before: &str,
 ) -> Result<Vec<PartFiles>, Refusal> {
     let mut parts: Vec<(String, PartFiles)> = Vec::new();
-    let mut add = |folder: &str, at: &str, files: Vec<String>| {
-        match parts.iter_mut().find(|(one, _)| one == folder) {
-            Some((_, part)) => part.files.extend(files),
-            None => {
-                let part = PartFiles {
-                    id: format!("{before}{folder}"),
-                    path: at.into(),
-                    files,
-                };
-                parts.push((folder.into(), part));
-            }
+    let mut add = |folder: &str, at: &str, files: Vec<String>| match parts
+        .iter_mut()
+        .find(|(one, _)| one == folder)
+    {
+        Some((_, part)) => part.files.extend(files),
+        None => {
+            let part = PartFiles {
+                id: format!("{before}{folder}"),
+                path: at.into(),
+                files,
+            };
+            parts.push((folder.into(), part));
         }
     };
     for (from, to) in entries.iter() {
@@ -143,7 +144,7 @@ pub fn part_files(project: &ProjectLayout) -> Result<Vec<PartFiles>, Refusal> {
 }
 
 /// The values a file of a part names with `var(--…)`.
-fn values_in(root: &str, file: &String) -> io::Result<Vec<String>> {
+fn values_in(root: &str, file: &str) -> io::Result<Vec<String>> {
     static VALUES: Facts<Vec<String>> = Facts::new();
     if !is_read(file) {
         return Ok(Vec::new());
@@ -171,9 +172,16 @@ pub fn read_parts(project: &ProjectLayout) -> Result<Vec<Part>, Refusal> {
         owner.extend(part.files.iter().map(|file| (&**file, &*part.id)));
     }
     let listing = project_files(root)?;
-    let files: Vec<&str> = listing.iter().map(String::as_str).filter(|file| is_read(file)).collect();
+    let files: Vec<&str> = listing
+        .iter()
+        .map(String::as_str)
+        .filter(|file| is_read(file))
+        .collect();
     let listed: HashSet<&str> = files.iter().copied().collect();
-    let of_parts = parts.iter().flat_map(|part| &part.files).map(String::as_str);
+    let of_parts = parts
+        .iter()
+        .flat_map(|part| &part.files)
+        .map(String::as_str);
     let mut known = files.clone();
     known.extend(of_parts.filter(|file| !listed.contains(file)));
     let imports = Imports::new(root, known)?;
@@ -187,8 +195,9 @@ pub fn read_parts(project: &ProjectLayout) -> Result<Vec<Part>, Refusal> {
     }
     let mut all = Vec::new();
     for part in &parts {
-        let values: io::Result<Vec<_>> =
-            each(&part.files, |file| values_in(root, file)).into_iter().collect();
+        let values: io::Result<Vec<_>> = each(&part.files, |file| values_in(root, file))
+            .into_iter()
+            .collect();
         all.push(Part {
             id: part.id.clone(),
             path: part.path.clone(),

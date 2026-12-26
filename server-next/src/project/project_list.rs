@@ -66,7 +66,10 @@ impl ProjectList {
             let message = format!("No project with the id \"{id}\" is linked.");
             refuse("project_not_found", message)
         };
-        self.all()?.into_iter().find(|one| one.id == id).ok_or_else(not_found)
+        self.all()?
+            .into_iter()
+            .find(|one| one.id == id)
+            .ok_or_else(not_found)
     }
 
     /// Links a root that is not linked yet. Its id is made from the name and never of another project's.
@@ -77,8 +80,15 @@ impl ProjectList {
         let mut projects = self.all()?;
         check_not_linked(&projects, &root)?;
         let small = name.to_lowercase();
-        let words: Vec<&str> = BETWEEN.split(&small).filter(|word| !word.is_empty()).collect();
-        let slug = if words.is_empty() { "project".into() } else { words.join("-") };
+        let words: Vec<&str> = BETWEEN
+            .split(&small)
+            .filter(|word| !word.is_empty())
+            .collect();
+        let slug = if words.is_empty() {
+            "project".into()
+        } else {
+            words.join("-")
+        };
         let taken = |id: &str| projects.iter().any(|one| one.id == id);
         let mut id = slug.clone();
         let mut next = 2;

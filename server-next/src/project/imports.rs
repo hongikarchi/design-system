@@ -75,7 +75,10 @@ fn addresses(file: &str, text: &str) -> Vec<String> {
     let mut seen = HashSet::new();
     let found = patterns.flat_map(|one| one.captures_iter(text));
     let found = found.map(|found| found.extract::<1>().1[0]);
-    found.filter(|address| seen.insert(*address)).map(str::to_owned).collect()
+    found
+        .filter(|address| seen.insert(*address))
+        .map(str::to_owned)
+        .collect()
 }
 
 fn globs(text: &str) -> Vec<String> {
@@ -83,7 +86,9 @@ fn globs(text: &str) -> Vec<String> {
         pattern(r#"import\.meta\.glob(?:<[^(]*>)?\(\s*(\[[^\]]*\]|['"`][^'"`]+['"`])"#)
     });
     static ONE: LazyLock<Regex> = LazyLock::new(|| pattern(r#"['"`]([^'"`]+)['"`]"#));
-    let all = GLOB.captures_iter(text).map(|found| found.extract::<1>().1[0]);
+    let all = GLOB
+        .captures_iter(text)
+        .map(|found| found.extract::<1>().1[0]);
     let all = all.flat_map(|list| ONE.captures_iter(list));
     all.map(|one| one[1].to_owned()).collect()
 }
@@ -121,10 +126,15 @@ fn read_loose(root: &str, file: &str) -> io::Result<Value> {
     static COMMENT: LazyLock<Regex> =
         LazyLock::new(|| pattern(r#"("(?:\\.|[^"\\])*")|\/\/[^\n]*|\/\*[\s\S]*?\*\/"#));
     static COMMA: LazyLock<Regex> = LazyLock::new(|| pattern(r#""(?:\\.|[^"\\])*"|,\s*([}\]])"#));
-    let text = read_bytes(root, file)?.and_then(text_of).unwrap_or_default();
+    let text = read_bytes(root, file)?
+        .and_then(text_of)
+        .unwrap_or_default();
     let bare = COMMENT.replace_all(&text, "$1");
     let bare = COMMA.replace_all(&bare, |found: &regex::Captures| {
-        found.get(1).map_or(&found[0], |bracket| bracket.as_str()).to_owned()
+        found
+            .get(1)
+            .map_or(&found[0], |bracket| bracket.as_str())
+            .to_owned()
     });
     Ok(json::parse(&bare).unwrap_or_default())
 }
@@ -139,7 +149,10 @@ struct Alias {
 fn aliases(root: &str, file: &str) -> io::Result<Vec<Alias>> {
     let read = read_loose(root, file)?;
     let options = &read["compilerOptions"];
-    let base = options["baseUrl"].as_str().unwrap_or(".").replace('\\', "/");
+    let base = options["baseUrl"]
+        .as_str()
+        .unwrap_or(".")
+        .replace('\\', "/");
     let without_star = |path: &str| path.strip_suffix('*').unwrap_or(path).to_owned();
     let alias = |(name, to): (&String, &Value)| Alias {
         name: without_star(name),
@@ -152,7 +165,12 @@ fn aliases(root: &str, file: &str) -> io::Result<Vec<Alias>> {
             .map(|one| join(&base, &without_star(one)))
             .collect(),
     };
-    Ok(options["paths"].as_object().into_iter().flatten().map(alias).collect())
+    Ok(options["paths"]
+        .as_object()
+        .into_iter()
+        .flatten()
+        .map(alias)
+        .collect())
 }
 
 /// A path and every shorter end of it: `a/b/c.ts`, `b/c.ts`, `c.ts`.
@@ -179,13 +197,25 @@ impl<'a> Imports<'a> {
             LazyLock::new(|| pattern(r"^(tsconfig[\w.-]*|jsconfig)\.json$"));
         let mut files: HashSet<&str> = project_files.iter().copied().collect();
         let always = ["tsconfig.json", "jsconfig.json"];
-        let always: Vec<&str> = always.into_iter().filter(|file| files.insert(file)).collect();
+        let always: Vec<&str> = always
+            .into_iter()
+            .filter(|file| files.insert(file))
+            .collect();
         let mut named = Vec::new();
-        for file in project_files.iter().chain(&always).filter(|file| CONFIG.is_match(file)) {
+        for file in project_files
+            .iter()
+            .chain(&always)
+            .filter(|file| CONFIG.is_match(file))
+        {
             named.extend(aliases(root, file)?);
         }
         let manifest = read_loose(root, "package.json")?;
-        let kinds = ["dependencies", "devDependencies", "peerDependencies", "optionalDependencies"];
+        let kinds = [
+            "dependencies",
+            "devDependencies",
+            "peerDependencies",
+            "optionalDependencies",
+        ];
         let packages = kinds.iter().filter_map(|kind| manifest[kind].as_object());
         Ok(Imports {
             root,
@@ -199,7 +229,10 @@ impl<'a> Imports<'a> {
 
     fn is_package(&self, address: &str) -> bool {
         let parts = if address.starts_with('@') { 2 } else { 1 };
-        let end = address.match_indices('/').nth(parts - 1).map_or(address.len(), |(at, _)| at);
+        let end = address
+            .match_indices('/')
+            .nth(parts - 1)
+            .map_or(address.len(), |(at, _)| at);
         self.packages.contains(&address[..end])
     }
 
@@ -240,7 +273,9 @@ impl<'a> Imports<'a> {
             return Vec::new();
         }
         let address = address.replace('\\', "/");
-        let found = ends(&address).map(|end| self.ending(end)).find(|files| !files.is_empty());
+        let found = ends(&address)
+            .map(|end| self.ending(end))
+            .find(|files| !files.is_empty());
         found.unwrap_or_default().to_vec()
     }
 
@@ -258,7 +293,9 @@ impl<'a> Imports<'a> {
             return self.built(address);
         }
         if let Some(from_top) = address.strip_prefix('/') {
-            let served = self.at(from_top).or_else(|| self.at(&format!("public{address}")));
+            let served = self
+                .at(from_top)
+                .or_else(|| self.at(&format!("public{address}")));
             return served.map_or_else(|| self.built(address), |served| vec![served]);
         }
         for Alias { name, star, to } in &self.aliases {
@@ -307,7 +344,11 @@ impl<'a> Imports<'a> {
                 found.push(file);
             }
         };
-        named.addresses.iter().flat_map(|one| self.find(file, one)).for_each(&mut add);
+        named
+            .addresses
+            .iter()
+            .flat_map(|one| self.find(file, one))
+            .for_each(&mut add);
         for glob in named.globs.iter().filter(|glob| !glob.starts_with('!')) {
             let from = match glob.strip_prefix('/') {
                 Some(from_top) => from_top.into(),
@@ -315,7 +356,10 @@ impl<'a> Imports<'a> {
                 None => join(folder_of(file), &format!("**/{glob}")),
             };
             if let Some(matcher) = matcher(&from) {
-                let matches = self.project_files.iter().filter(|file| matcher.is_match(file));
+                let matches = self
+                    .project_files
+                    .iter()
+                    .filter(|file| matcher.is_match(file));
                 matches.copied().for_each(&mut add);
             }
         }
