@@ -36,16 +36,6 @@
   fill: var(--_f, var(--draw-ground));
   stroke: none;
 }
-.draw-poche {
-  fill: var(--draw-line-cut);
-  stroke: none;
-}
-.draw-edge {
-  fill: none;
-  stroke: var(--draw-site-edge);
-  stroke-width: calc(var(--draw-dash-site-w) * 1px);
-  stroke-dasharray: calc(var(--draw-dash-site-on) * 1px) calc(var(--draw-dash-site-off) * 1px);
-}
 
 /* what a sample mark points at (UI.draw.sheet's ground): a few quiet lines, no fills or patterns (issue #318) */
 .draw-sheet > svg.draw-ground :is(.draw-ln, .draw-build-ln) {

@@ -2,7 +2,7 @@
    Everything stands in the left four columns, on fixed lines, so that the pages do not move when they turn.
    Source: DESIGN.md:50-62 (the frame of the building pages), :22 (full-picture pages), :57 (the summary table).
    Parts: layout-bleed, title, lead, layout-text, layout-facts, layout-drawing with the drawing system's marks (layout-draw), layout-figure. */
-import { Layout, type Template, type Picture } from '../layout/layout';
+import type { Template, Picture } from '../layout/layout';
 
 export const building = {
   id: 'building',

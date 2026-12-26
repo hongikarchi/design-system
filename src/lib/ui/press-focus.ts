@@ -55,3 +55,21 @@ export function escapeOutside(panel: HTMLElement, close: (back: boolean) => void
   document.addEventListener('keydown', escape, true);
   return end;
 }
+
+/** Once per opened panel: a press outside `root` (the panel and what opened it) closes it, and so does Escape, as
+    `escapeOutside` says. Returns what ends both. */
+export function closesOutside(
+  root: HTMLElement,
+  panel: HTMLElement,
+  close: (back: boolean) => void,
+) {
+  const outside = (e: PointerEvent) => {
+    if (!e.composedPath().includes(root)) close(false); // in a shadow root the target is its host
+  };
+  document.addEventListener('pointerdown', outside, true);
+  const endEscape = escapeOutside(panel, close);
+  return () => {
+    document.removeEventListener('pointerdown', outside, true);
+    endEscape();
+  };
+}
