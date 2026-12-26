@@ -1506,6 +1506,12 @@ await ok(
   'autocomplete: an arrow and Enter put a row into the field and close the list',
 );
 await ok((await told()) === 'ui-pick "김<i>가람"', 'autocomplete: the page is told which');
+await naming.fill('');
+await naming.press('ArrowUp');
+await ok(
+  async () => (await part('autocomplete', '[aria-selected="true"]').textContent()) === '이나래',
+  'autocomplete: with none chosen, the arrow up goes to the last',
+);
 await naming.fill('없');
 await ok(
   async () => String(await suggested.allTextContents()) === '그런 사람이 없습니다',
@@ -1614,10 +1620,10 @@ await ok(
   'search scope: the picked place is on the button and in the field, and the page is told',
 );
 
-await part('sticky-header').evaluate((el) => (el.parentElement!.scrollTop = 40));
+await part('sticky-header').evaluate((el) => (el.parentElement!.scrollTop = 2));
 await ok(
   async () => (await part('sticky-header').getAttribute('data-scrolled')) === 'true',
-  'sticky header: it marks itself once its pane is scrolled',
+  'sticky header: it marks itself as soon as its pane is scrolled',
 );
 
 const address = tab.url();
@@ -1953,6 +1959,13 @@ await ok(
     (await holds('#put .ui-mobile-menu a')()) &&
     (await header.locator('.ui-language-switcher__button').textContent()) === '한국어',
   'mobile menu: a language button before the menu button stays as it is',
+);
+
+await put(markup('search-bar').replace('value=""', 'value="면" disabled'), 'wireSearchBar(el)');
+await ok(
+  (await tab.locator('#put input').inputValue()) === '면' &&
+    !(await tab.locator('#put .ui-search-bar__clear').isVisible()),
+  'search bar: a disabled one offers no cross for the word in it',
 );
 
 /* the search parts of a page that writes their rows itself */
