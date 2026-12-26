@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { matchRegistry, registryVariants } from '../../lib/catalog/markup';
-import { KeyValueList, type KeyValueRow } from './KeyValueList';
+import { KeyValueList, ValueButton, type KeyValueRow } from './KeyValueList';
 import basicsCss from '../../lib/ui/topics/basics.css?raw';
 
 /** The registry's fields, the last one left empty. */
@@ -24,6 +24,12 @@ test('the rows are the registry rows; an empty value is a dash', () => {
         'data-empty',
       ),
     ).toBe(v.html);
+});
+
+test('a value that can be changed is a button that says of what', () => {
+  const html = renderToStaticMarkup(<ValueButton name="상태">진행 중</ValueButton>);
+  expect(html).toContain('<button type="button" class="ui-key-value-list__button"');
+  expect(html).toContain('<span class="ui-vh">상태 바꾸기 </span>진행 중<');
 });
 
 test('with two columns the later half of the rows is marked as the second column’s', () => {

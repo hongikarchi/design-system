@@ -97,6 +97,7 @@ export function plan(fast: boolean, only: System | undefined): Check[] {
   add('ui', 'what is chosen in high contrast', [...NODE, `${CHECK}/forced-colors.ts`]);
   add('ui', 'a page with a look of its own', [...NODE, `${CHECK}/plain-page.ts`]);
   add('ui', 'file upload in a form', [...NODE, `${CHECK}/file-upload.ts`]);
+  add('ui', 'asked and sent once', [...NODE, `${CHECK}/asked-once.ts`]);
   add('drawing', 'drawing marks per property', [...NODE, `${CHECK}/draw-props-probe.ts`]);
   add('drawing', 'drawing preview fits', [...NODE, `${CHECK}/pv-fit-probe.ts`]);
   add(
@@ -175,7 +176,7 @@ export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
     ['a page with a look of its own'],
   ],
   [
-    /^src\/lib\/ui\/(beside-opener|copy|days|fold|git-lanes|login-rules|mention|number-text|pinned-names|press-focus|react|select|sticky-head|tabs-row|tree-keys|uncut-list)\.ts$/,
+    /^src\/lib\/ui\/(beside-opener|copy|days|due|fold|git-lanes|login-rules|mention|number-text|pinned-names|press-focus|react|select|sticky-head|tabs-row|tree-keys|uncut-list)\.ts$/,
     [...UI, 'open project presses'],
   ],
   [
@@ -241,6 +242,10 @@ export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
   [
     /^src\/(lib\/ui\/(dropped-files|topics\/form)\.ts$|components\/file-upload\/)/,
     ['file upload in a form'],
+  ],
+  [
+    /^src\/(lib\/ui\/topics\/(form|login)\.(css|ts)$|components\/(answer-button|masked-value)\/)/,
+    ['asked and sent once'],
   ],
 
   // the drawing system; the templates show drawings

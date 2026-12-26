@@ -37,3 +37,8 @@
     radial-gradient(circle at 70% 65%, var(--color-ink-3) 0 0.1875rem, transparent 0.2rem),
     repeating-linear-gradient(135deg, var(--color-line) 0 1px, transparent 1px 0.5rem);
 }
+/* two answers fill a cell to its edges: drawn a little smaller, and still a finger high */
+.demo-form-answers {
+  width: 100%;
+  zoom: 0.93;
+}

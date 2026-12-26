@@ -897,3 +897,29 @@
     display: none;
   }
 }
+
+/* ===== due-date · 마감일 =====
+   Figma: Date / Due date   When=Late|Today|Soon|Later  Align=End|Start
+   One short line of text, no pill. The words say which of the four it is and the weight sets the two that ask for
+   something now apart from the two that do not; the red of a late one only adds to them. On the right edge of a list the
+   figures are of one width, so the days stand under each other. */
+.ui-due-date {
+  display: block;
+  color: var(--color-ink);
+  font-size: var(--type-body);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+  white-space: nowrap;
+}
+.ui-due-date[data-align='start'] {
+  text-align: start;
+}
+.ui-due-date:is([data-when='late'], [data-when='today']) {
+  font-weight: 600;
+}
+.ui-due-date[data-when='late'] {
+  color: var(--color-danger);
+}
+.ui-due-date[data-when='later'] {
+  color: var(--color-ink-3);
+}

@@ -1,5 +1,6 @@
 /* Topic: 입력 폼 (Form). Registry and behaviour; the look is in form.css. A model topic. */
 import { UI, type Topic, type Props } from '../ui';
+import { wireAnswerGroup } from '../behaviours/form/answer-group';
 import { wireCharCount } from '../behaviours/form/char-count';
 import { wireCheckAll } from '../behaviours/form/check-all';
 import { wireCheckbox } from '../behaviours/form/checkbox';
@@ -54,6 +55,16 @@ const select = (p: Props) => {
     : options(sizes, sizes[0]);
   return `<div ${attrs('select', { expanded: p.expanded, state: p.state, many: many ? 'true' : undefined })} data-ui="select"><span class="ui-label">${many ? '함께 하는 사람' : '종이 크기'}</span><div class="ui-select__box"><button type="button" class="ui-input ui-select__button" aria-haspopup="listbox" aria-expanded="${p.expanded}"${off(p)}><span class="ui-select__value">${many ? '김설계, 이구조' : sizes[0]}</span>${icon('chevron-down')}</button><ul class="ui-float" role="listbox"${many ? ' aria-multiselectable="true"' : ''}${p.expanded === 'true' ? ' data-static' : ' hidden'}>${rows}</ul></div></div>`;
 };
+
+/* answer-button: an answer and what follows it; several stand in the group of one question. An empty note is none */
+const answer = (p: Props, title: string, note: string, value: string) =>
+  `<button type="button" ${attrs('answer-button', p)} data-value="${value}"${p.state === 'sending' ? ' aria-busy="true"' : ''}${off(p)}><span class="ui-answer-button__title">${title}</span>${
+    p.state === 'sending'
+      ? '<span class="ui-answer-button__mark"><span class="ui-spinner" data-size="s" aria-hidden="true"></span>보내는 중</span>'
+      : p.recommended === 'true'
+        ? '<span class="ui-answer-button__mark">추천</span>'
+        : ''
+  }${note && `<span class="ui-answer-button__note">${note}</span>`}</button>`;
 
 export const form: Topic = {
   id: 'form',
@@ -490,6 +501,58 @@ export const form: Topic = {
           : `<label ${attrs('file-upload', p)} data-ui="file-upload"><input type="file" class="ui-vh" multiple${p.disabled === 'true' ? ' disabled' : ''}>${icon('upload')}<span class="ui-file-upload__text">끌어다 놓거나 <u>파일 고르기</u></span><span class="ui-file-upload__hint">PDF, JPG / 20MB까지</span></label>`,
     },
     {
+      id: 'answer-button',
+      ko: '답 버튼',
+      en: 'Answer button',
+      also: ['선택지 버튼', '답 고르기'],
+      keywords: [
+        '질문 아래 세로로 쌓인 큰 버튼',
+        '제목 아래 설명이 붙은 버튼',
+        '추천이라고 적힌 답',
+        '누르면 바로 보내는 답',
+      ],
+      use: '질문 하나에 누르면 바로 답이 되는 버튼을 둘에서 넷까지 세로로 쌓을 때. 굵은 줄에 답을, 아랫줄에 그다음 일어날 일을 적는다.',
+      rules: [
+        '추천은 한 묶음에 하나만 둔다.',
+        '하나를 보내는 동안에는 나머지를 누를 수 없다. 보내지 못하면 버튼을 되돌리고 까닭을 말한다.',
+        '묶음(ui-answer-group)의 이름은 질문이다.',
+      ],
+      diff: {
+        button: '답과 그다음 일어날 일을 두 줄로 적는다',
+        radio: '골라 두는 것이 아니라 누르면 바로 보낸다',
+      },
+      props: {
+        recommended: ['false', 'true'],
+        state: ['default', 'hover', 'pressed', 'focus', 'disabled', 'sending'],
+      },
+      labels: { recommended: '추천', sending: '보내는 중' },
+      parts: { 답: 'title', '추천 말': 'mark', '일어날 일': 'note', 묶음: 'group' },
+      slots: { children: 'title', props: ['note'] },
+      needs: ['loading'],
+      tokens: [
+        'color/surface',
+        'color/hover',
+        'color/press',
+        'color/ink',
+        'color/ink-2',
+        'color/ink-3',
+        'type/body',
+        'type/label',
+        'type/small',
+        'space/2',
+        'space/3',
+        'space/4',
+        'radius/m',
+        'line/strong',
+        'motion/fast',
+        'motion/ease',
+      ],
+      wide: true,
+      render: (p) => answer(p, '남쪽에 둔다', '배치도와 1층 평면도를 고칩니다.', 'south'),
+      stage: () =>
+        `<div class="ui-answer-group demo-form-answers" role="group" aria-label="출입구를 어느 쪽에 둘까요?" data-ui="answer-group">${answer({ recommended: 'true', state: 'default' }, '남쪽에 둔다', '', 'south')}${answer({ recommended: 'false', state: 'default' }, '그대로 둔다', '', 'keep')}<span class="ui-vh" role="status"></span></div>`,
+    },
+    {
       id: 'color-picker',
       ko: '색 고르기',
       en: 'Color picker',
@@ -589,6 +652,11 @@ UI.part('number-field', wireNumberField);
 UI.part('file-upload', wireFileUpload);
 
 UI.part('color-picker', wireColorPicker);
+
+/* answer-group: in the sample the answer has arrived after a moment, and the buttons come back */
+UI.part('answer-group', (el) =>
+  wireAnswerGroup(el, { onAnswer: (_value, done) => setTimeout(done, 1200) }),
+);
 
 /* view-switch (sample only): the segmented control changes how the strip below is drawn */
 UI.part('view-switch', (el) => {

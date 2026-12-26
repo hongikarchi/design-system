@@ -915,9 +915,10 @@
             "왼쪽 이름 오른쪽 값",
             "한 가지의 정보를 줄마다",
             "값이 한 줄로 맞춰진 목록",
-            "빈 값은 줄표"
+            "빈 값은 줄표",
+            "작은 이름 아래 굵은 값이 옆으로"
           ],
-          "use": "한 가지의 여러 필드를 이름과 값으로 보일 때. 필드가 많고 자리가 넓으면 두 단으로(columns=2): 첫 단을 위에서 아래로 읽고 다음 단으로 넘어가며, 목록이 좁아지면 같은 순서의 한 단이 된다. 서로 이어지는 필드(사람끼리, 사실끼리)를 순서대로 두면 한 단에 모인다.",
+          "use": "한 가지의 여러 필드를 이름과 값으로 보일 때. 필드가 많고 자리가 넓으면 두 단으로(columns=2): 첫 단을 위에서 아래로 읽고 다음 단으로 넘어가며, 목록이 좁아지면 같은 순서의 한 단이 된다. 서로 이어지는 필드(사람끼리, 사실끼리)를 순서대로 두면 한 단에 모인다. 화면 제목 아래 서너 가지는 이름 아래 값이 오게 옆으로 늘어놓는다(layout=strip).",
           "diff": {
             "table": "여러 가지가 아니라 한 가지의 필드",
             "list": "누르는 줄이 아니라 읽는 값",
@@ -941,6 +942,10 @@
               "Columns": [
                 "1",
                 "2"
+              ],
+              "Layout": [
+                "Rows",
+                "Strip"
               ]
             }
           },
@@ -962,6 +967,10 @@
               "data-columns": [
                 "1",
                 "2"
+              ],
+              "data-layout": [
+                "rows",
+                "strip"
               ]
             }
           },
@@ -969,23 +978,32 @@
             "align": "start",
             "rules": "hair",
             "density": "regular",
-            "columns": "1"
+            "columns": "1",
+            "layout": "rows"
           },
           "parts": {
             "줄": "row",
             "이름": "key",
-            "값": "value"
+            "값": "value",
+            "바꾸는 값": "button"
           },
           "slots": {},
           "tokens": [
+            "color/hover",
+            "color/press",
             "color/ink",
             "color/ink-3",
             "color/line",
             "type/body",
+            "type/small",
+            "space/2",
             "space/3",
             "space/4",
             "size/control-s",
-            "line/hair"
+            "radius/s",
+            "line/hair",
+            "motion/fast",
+            "motion/ease"
           ]
         },
         {
@@ -1507,9 +1525,12 @@
           "keywords": [
             "동그란 얼굴",
             "이름 첫 글자 동그라미",
+            "이름이 적힌 동그라미",
+            "사람마다 다른 옅은 색",
+            "점선 동그라미",
             "사람 표시"
           ],
-          "use": "사람을 작은 원으로 나타낼 때.",
+          "use": "사람을 작은 원으로 나타낼 때. 여럿이 일을 나눠 맡는 화면에서는 부르는 이름 두세 글자를 적는다.",
           "diff": {},
           "figma": {
             "component": "Basics / Avatar",
@@ -1517,7 +1538,9 @@
               "Type": [
                 "Initial",
                 "Icon",
-                "Picture"
+                "Picture",
+                "Name",
+                "Empty"
               ],
               "Size": [
                 "M",
@@ -1530,11 +1553,21 @@
               ],
               "Tone": [
                 "Neutral",
-                "Solid"
+                "Solid",
+                "Tint 1",
+                "Tint 2",
+                "Tint 3",
+                "Tint 4",
+                "Tint 5",
+                "Tint 6"
               ],
               "Faded": [
                 "False",
                 "True"
+              ],
+              "Letters": [
+                "2",
+                "3"
               ]
             }
           },
@@ -1544,7 +1577,9 @@
               "data-type": [
                 "initial",
                 "icon",
-                "picture"
+                "picture",
+                "name",
+                "empty"
               ],
               "data-size": [
                 "m",
@@ -1557,11 +1592,21 @@
               ],
               "data-tone": [
                 "neutral",
-                "solid"
+                "solid",
+                "tint-1",
+                "tint-2",
+                "tint-3",
+                "tint-4",
+                "tint-5",
+                "tint-6"
               ],
               "data-faded": [
                 "false",
                 "true"
+              ],
+              "data-letters": [
+                "2",
+                "3"
               ]
             }
           },
@@ -1570,7 +1615,8 @@
             "size": "m",
             "status": "none",
             "tone": "neutral",
-            "faded": "false"
+            "faded": "false",
+            "letters": "2"
           },
           "parts": {
             "글자": "initial",
@@ -1591,6 +1637,11 @@
             "color/cta",
             "color/on-cta",
             "color/ok",
+            "color/category-1",
+            "color/category-3",
+            "color/category-4",
+            "color/category-5",
+            "color/category-6",
             "type/title",
             "type/body",
             "type/small",
@@ -1685,6 +1736,76 @@
             "space/1",
             "space/2",
             "space/3"
+          ]
+        },
+        {
+          "id": "logo",
+          "ko": "로고",
+          "en": "Logo",
+          "also": [
+            "회사 표시",
+            "브랜드 마크",
+            "파비콘"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "모서리가 둥근 작은 네모 그림",
+            "이름 첫 글자가 적힌 네모",
+            "회사 이름 옆 그림"
+          ],
+          "use": "회사나 프로젝트를 작은 네모로 나타낼 때. 옆 메뉴의 아이콘 자리, 이름 옆, 화면 제목 옆에 크기만 바꿔 쓴다.",
+          "diff": {
+            "avatar": "사람이 아니라 회사나 프로젝트",
+            "logo-strip": "줄지어 보이는 것이 아니라 하나"
+          },
+          "figma": {
+            "component": "Basics / Logo",
+            "properties": {
+              "Type": [
+                "Letter",
+                "Picture"
+              ],
+              "Size": [
+                "M",
+                "S",
+                "L"
+              ]
+            }
+          },
+          "html": {
+            "class": "ui-logo",
+            "attributes": {
+              "data-type": [
+                "letter",
+                "picture"
+              ],
+              "data-size": [
+                "m",
+                "s",
+                "l"
+              ]
+            }
+          },
+          "defaults": {
+            "type": "letter",
+            "size": "m"
+          },
+          "parts": {
+            "그림": "picture"
+          },
+          "slots": {},
+          "tokens": [
+            "color/surface",
+            "color/hover",
+            "color/ink-2",
+            "color/line",
+            "type/title",
+            "type/label",
+            "type/small",
+            "radius/s",
+            "radius/m",
+            "line/hair"
           ]
         },
         {
@@ -3163,6 +3284,96 @@
           ]
         },
         {
+          "id": "answer-button",
+          "ko": "답 버튼",
+          "en": "Answer button",
+          "also": [
+            "선택지 버튼",
+            "답 고르기"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "질문 아래 세로로 쌓인 큰 버튼",
+            "제목 아래 설명이 붙은 버튼",
+            "추천이라고 적힌 답",
+            "누르면 바로 보내는 답"
+          ],
+          "use": "질문 하나에 누르면 바로 답이 되는 버튼을 둘에서 넷까지 세로로 쌓을 때. 굵은 줄에 답을, 아랫줄에 그다음 일어날 일을 적는다.",
+          "diff": {
+            "button": "답과 그다음 일어날 일을 두 줄로 적는다",
+            "radio": "골라 두는 것이 아니라 누르면 바로 보낸다"
+          },
+          "figma": {
+            "component": "Form / Answer button",
+            "properties": {
+              "Recommended": [
+                "False",
+                "True"
+              ],
+              "State": [
+                "Default",
+                "Hover",
+                "Pressed",
+                "Focus",
+                "Disabled",
+                "Sending"
+              ]
+            }
+          },
+          "html": {
+            "class": "ui-answer-button",
+            "attributes": {
+              "data-recommended": [
+                "false",
+                "true"
+              ],
+              "data-state": [
+                "default",
+                "hover",
+                "pressed",
+                "focus",
+                "disabled",
+                "sending"
+              ]
+            }
+          },
+          "defaults": {
+            "recommended": "false",
+            "state": "default"
+          },
+          "parts": {
+            "답": "title",
+            "추천 말": "mark",
+            "일어날 일": "note",
+            "묶음": "group"
+          },
+          "slots": {
+            "children": "title",
+            "props": [
+              "note"
+            ]
+          },
+          "tokens": [
+            "color/surface",
+            "color/hover",
+            "color/press",
+            "color/ink",
+            "color/ink-2",
+            "color/ink-3",
+            "type/body",
+            "type/label",
+            "type/small",
+            "space/2",
+            "space/3",
+            "space/4",
+            "radius/m",
+            "line/strong",
+            "motion/fast",
+            "motion/ease"
+          ]
+        },
+        {
           "id": "color-picker",
           "ko": "색 고르기",
           "en": "Color picker",
@@ -4531,6 +4742,70 @@
             "radius/pill",
             "line/hair",
             "motion/fast"
+          ]
+        },
+        {
+          "id": "due-date",
+          "ko": "마감일",
+          "en": "Due date",
+          "also": [
+            "기한",
+            "데드라인",
+            "남은 날"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "빨간 1일 지연",
+            "오늘 내일 3일 뒤",
+            "줄 끝의 날짜",
+            "늦은 날짜 표시"
+          ],
+          "use": "할 일의 마감이 얼마나 남았는지 한 줄 글로 알릴 때. 목록에서는 줄의 오른쪽 끝에 맞춘다.",
+          "diff": {
+            "status-tag": "상태가 아니라 날짜, 알약 없이 글만"
+          },
+          "figma": {
+            "component": "Date and time / Due date",
+            "properties": {
+              "When": [
+                "Late",
+                "Today",
+                "Soon",
+                "Later"
+              ],
+              "Align": [
+                "End",
+                "Start"
+              ]
+            }
+          },
+          "html": {
+            "class": "ui-due-date",
+            "attributes": {
+              "data-when": [
+                "late",
+                "today",
+                "soon",
+                "later"
+              ],
+              "data-align": [
+                "end",
+                "start"
+              ]
+            }
+          },
+          "defaults": {
+            "when": "late",
+            "align": "end"
+          },
+          "parts": {},
+          "slots": {},
+          "tokens": [
+            "color/ink",
+            "color/ink-3",
+            "color/danger",
+            "type/body"
           ]
         }
       ]
@@ -16070,6 +16345,88 @@
             "motion/fast",
             "motion/slow",
             "motion/ease"
+          ]
+        },
+        {
+          "id": "masked-value",
+          "ko": "가려진 값",
+          "en": "Masked value",
+          "also": [
+            "비밀 값",
+            "숨긴 값",
+            "시크릿"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "점으로 가린 글",
+            "보기와 복사가 있는 줄",
+            "몇 초 뒤 다시 가려지는 값",
+            "출입문 번호"
+          ],
+          "use": "늘 보여 둘 수 없는 값을 물을 때만 보일 때. 보기를 누르면 몇 초 동안 보이고 다시 가려진다. 여러 줄은 한 바탕에 담는다(ui-masked-value-group).",
+          "diff": {
+            "password-field": "적어 넣는 칸이 아니라 이미 있는 값",
+            "copy-link": "누르기 전에는 값을 보이지 않는다"
+          },
+          "figma": {
+            "component": "Login / Masked value",
+            "properties": {
+              "Reveal": [
+                "True",
+                "False"
+              ],
+              "State": [
+                "Masked",
+                "Waiting",
+                "Shown",
+                "Failed"
+              ]
+            }
+          },
+          "html": {
+            "class": "ui-masked-value",
+            "attributes": {
+              "data-reveal": [
+                "true",
+                "false"
+              ],
+              "data-state": [
+                "masked",
+                "waiting",
+                "shown",
+                "failed"
+              ]
+            }
+          },
+          "defaults": {
+            "reveal": "true",
+            "state": "masked"
+          },
+          "parts": {
+            "이름": "name",
+            "값": "value",
+            "점": "dots",
+            "보이는 값": "text",
+            "남은 초": "left",
+            "버튼": "tools",
+            "묶음": "group"
+          },
+          "slots": {},
+          "tokens": [
+            "color/hover",
+            "color/press",
+            "color/ink",
+            "color/ink-2",
+            "color/ink-3",
+            "type/body",
+            "type/small",
+            "font/mono",
+            "space/1",
+            "space/2",
+            "space/3",
+            "space/4",
+            "radius/m"
           ]
         }
       ]

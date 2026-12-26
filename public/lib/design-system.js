@@ -1149,8 +1149,20 @@
 		rules: "hair",
 		density: "regular",
 		columns: "1",
-		...p
+		...p,
+		layout: p.layout === "strip" ? p.layout : void 0
 	})}>${rows.map(([k, v, mono], i) => `<div class="ui-key-value-list__row"${p.columns === "2" && i >= Math.ceil(rows.length / 2) ? " data-column=\"2\"" : ""}><dt class="ui-key-value-list__key">${k}</dt><dd class="ui-key-value-list__value${mono && v ? " ui-mono" : ""}"${v ? "" : " data-empty"}>${v || "–"}</dd></div>`).join("")}</dl>`;
+	var strip$1 = (count = 3) => {
+		return keyValueList({ layout: "strip" }, [
+			["상태", `<button type="button" class="ui-key-value-list__button"><span class="ui-vh">상태 바꾸기 </span>진행 중${icon$31("chevron-down", "s")}</button>`],
+			["담당자", `${avatar({
+				type: "name",
+				size: "s",
+				tone: "tint-1"
+			})}김도윤`],
+			["마감일", "12월 18일"]
+		].slice(0, count));
+	};
 	var listRows = [
 		["배치도", "A-001"],
 		["1층 평면도", "A-101"],
@@ -1207,11 +1219,14 @@
 		]
 	];
 	var face = `data:image/svg+xml,${encodeURIComponent("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"80\" height=\"80\"><path fill=\"#d4d4d8\" d=\"M0 0h80v80H0z\"/><path fill=\"#71717b\" d=\"M16 80V42l24-20 24 20v38z\"/><path fill=\"#e4e4e7\" d=\"M34 54h12v26H34z\"/></svg>")}`;
-	var avatar = ({ tone, faded, ...p }) => `<span ${attrs$29("avatar", {
+	var avatar = ({ tone, faded, letters, ...p }, name = "도윤") => `<span ${attrs$29("avatar", {
 		...p,
-		tone: tone === "solid" ? tone : void 0,
-		faded: faded === "true" ? faded : void 0
-	})}>${p.type === "icon" ? icon$31("user") : p.type === "picture" ? `<img class="ui-avatar__picture" src="${face}" alt="김설계" data-ui="avatar-picture"><span hidden>김</span>` : "김"}</span>`;
+		tone: tone === "neutral" ? void 0 : tone,
+		faded: faded === "true" ? faded : void 0,
+		letters: letters === "3" ? letters : void 0
+	})}>${p.type === "empty" ? "<span role=\"img\" aria-label=\"담당자 없음\"></span>" : p.type === "name" ? name : letters === "3" ? "빛나라" : p.type === "icon" ? icon$31("user") : p.type === "picture" ? `<img class="ui-avatar__picture" src="${face}" alt="김설계" data-ui="avatar-picture"><span hidden>김</span>` : "김"}</span>`;
+	var mark$1 = `data:image/svg+xml,${encodeURIComponent("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"80\" height=\"80\"><path fill=\"#27272a\" d=\"M18 18h18v44H18z\"/><path fill=\"#71717b\" d=\"M44 36h18v26H44z\"/></svg>")}`;
+	var logo$1 = (p, name = "한빛 설계") => `<span ${attrs$29("logo", p)} aria-hidden="true">${p.type === "picture" ? `<img class="ui-logo__picture" src="${mark$1}" alt="" data-ui="avatar-picture"><span hidden>${name[0]}</span>` : name[0]}</span>`;
 	var list = (p, rows = p.row === "field" ? listFields : listRows) => {
 		const field = p.row === "field";
 		const plain = p.row === "plain" || field;
@@ -1885,9 +1900,11 @@
 					"왼쪽 이름 오른쪽 값",
 					"한 가지의 정보를 줄마다",
 					"값이 한 줄로 맞춰진 목록",
-					"빈 값은 줄표"
+					"빈 값은 줄표",
+					"작은 이름 아래 굵은 값이 옆으로"
 				],
-				use: "한 가지의 여러 필드를 이름과 값으로 보일 때. 필드가 많고 자리가 넓으면 두 단으로(columns=2): 첫 단을 위에서 아래로 읽고 다음 단으로 넘어가며, 목록이 좁아지면 같은 순서의 한 단이 된다. 서로 이어지는 필드(사람끼리, 사실끼리)를 순서대로 두면 한 단에 모인다.",
+				use: "한 가지의 여러 필드를 이름과 값으로 보일 때. 필드가 많고 자리가 넓으면 두 단으로(columns=2): 첫 단을 위에서 아래로 읽고 다음 단으로 넘어가며, 목록이 좁아지면 같은 순서의 한 단이 된다. 서로 이어지는 필드(사람끼리, 사실끼리)를 순서대로 두면 한 단에 모인다. 화면 제목 아래 서너 가지는 이름 아래 값이 오게 옆으로 늘어놓는다(layout=strip).",
+				rules: ["옆으로 늘어놓을 때는 상자나 선을 긋지 않고 사이를 넓게 둔다. 네 가지를 넘으면 줄마다 하나씩 보인다.", "바꿀 수 있는 값은 버튼(ui-key-value-list__button)으로 둔다. 올리거나 초점이 가면 드러난다."],
 				diff: {
 					table: "여러 가지가 아니라 한 가지의 필드",
 					list: "누르는 줄이 아니라 읽는 값",
@@ -1897,9 +1914,13 @@
 					align: ["start", "end"],
 					rules: ["hair", "none"],
 					density: ["regular", "compact"],
-					columns: ["1", "2"]
+					columns: ["1", "2"],
+					layout: ["rows", "strip"]
 				},
 				labels: {
+					layout: "놓임",
+					rows: "줄마다 하나",
+					strip: "옆으로 나란히",
 					rules: "구분선",
 					hair: "가는 선",
 					regular: "보통",
@@ -1911,25 +1932,29 @@
 				parts: {
 					줄: "row",
 					이름: "key",
-					값: "value"
+					값: "value",
+					"바꾸는 값": "button"
 				},
 				slots: {},
 				tokens: [
+					"color/hover",
+					"color/press",
 					"color/ink",
 					"color/ink-3",
 					"color/line",
 					"type/body",
+					"type/small",
+					"space/2",
 					"space/3",
 					"space/4",
 					"size/control-s",
-					"line/hair"
+					"radius/s",
+					"line/hair",
+					"motion/fast",
+					"motion/ease"
 				],
 				render: (p) => keyValueList(p),
-				stage: (p) => keyValueList(p, [
-					kvRows[0],
-					kvRows[1],
-					kvRows[3]
-				])
+				stage: () => `<div class="demo-basics-stack">${strip$1(2)}${keyValueList({}, [kvRows[0]])}</div>`
 			},
 			{
 				id: "accordion",
@@ -2320,11 +2345,17 @@
 				keywords: [
 					"동그란 얼굴",
 					"이름 첫 글자 동그라미",
+					"이름이 적힌 동그라미",
+					"사람마다 다른 옅은 색",
+					"점선 동그라미",
 					"사람 표시"
 				],
-				use: "사람을 작은 원으로 나타낼 때.",
+				use: "사람을 작은 원으로 나타낼 때. 여럿이 일을 나눠 맡는 화면에서는 부르는 이름 두세 글자를 적는다.",
 				rules: [
 					"진한 바탕은 \"나\"에게만 쓴다.",
+					"옅은 색 여섯 가지는 사람을 빨리 찾게 도울 뿐이다. 누가 어느 색인지는 화면이 정하고, 이름은 늘 함께 적는다.",
+					"회사 밖의 사람은 회색 바탕에 외부라고 적고, 아직 정하지 않은 사람은 빈 점선 동그라미로 둔다.",
+					"두세 명은 겹치지 않게 나란히 둔다(ui-avatar-group의 data-overlap=false).",
 					"흐린 상태는 참여하지 않거나 이제 없는 사람에게 쓰고, 그 뜻을 곁의 글이나 대체 글에 말로 적는다.",
 					"사진 곁에 이름이 있으면 대체 글을 비우고, 사진만 있으면 이름을 대체 글로 적는다. 사진이 열리지 않을 때 보일 첫 글자도 함께 준다."
 				],
@@ -2332,7 +2363,9 @@
 					type: [
 						"initial",
 						"icon",
-						"picture"
+						"picture",
+						"name",
+						"empty"
 					],
 					size: [
 						"m",
@@ -2340,16 +2373,37 @@
 						"l"
 					],
 					status: ["none", "online"],
-					tone: ["neutral", "solid"],
-					faded: ["false", "true"]
+					tone: [
+						"neutral",
+						"solid",
+						"tint-1",
+						"tint-2",
+						"tint-3",
+						"tint-4",
+						"tint-5",
+						"tint-6"
+					],
+					faded: ["false", "true"],
+					letters: ["2", "3"]
 				},
 				labels: {
 					initial: "첫 글자",
 					picture: "사진",
+					name: "부르는 이름",
+					empty: "아직 없음",
 					online: "접속 중",
 					tone: "바탕",
 					solid: "진하게 (나)",
-					faded: "흐린 상태"
+					"tint-1": "파랑",
+					"tint-2": "보라",
+					"tint-3": "청록",
+					"tint-4": "초록",
+					"tint-5": "연두",
+					"tint-6": "노랑",
+					faded: "흐린 상태",
+					letters: "한글 글자 수",
+					"2": "둘까지",
+					"3": "셋"
 				},
 				parts: {
 					글자: "initial",
@@ -2368,6 +2422,11 @@
 					"color/cta",
 					"color/on-cta",
 					"color/ok",
+					"color/category-1",
+					"color/category-3",
+					"color/category-4",
+					"color/category-5",
+					"color/category-6",
 					"type/title",
 					"type/body",
 					"type/small",
@@ -2376,7 +2435,19 @@
 					"line/hair"
 				],
 				render: (p) => avatar(p),
-				stage: () => `<span class="demo-basics-person"><span class="ui-avatar" data-status="online">김</span><span><b>김설계</b><span>건축가</span></span></span><span class="ui-avatar-group"><span class="ui-avatar" data-tone="solid">이</span><span class="ui-avatar">박</span><span class="ui-avatar ui-tabular">+3</span></span>`
+				stage: () => `<div class="demo-basics-stack"><span class="demo-basics-row"><span class="demo-basics-person"><span class="ui-avatar" data-status="online">김</span><span><b>김설계</b><span>건축가</span></span></span><span class="ui-avatar-group"><span class="ui-avatar" data-tone="solid">이</span><span class="ui-avatar">박</span><span class="ui-avatar ui-tabular">+3</span></span></span><span class="demo-basics-row">${[
+					["solid", "나"],
+					["tint-1", "도윤"],
+					["tint-4", "하은"],
+					["neutral", "외부"]
+				].map(([tone, name]) => avatar({
+					type: "name",
+					size: "m",
+					tone
+				}, name)).join("")}${avatar({
+					type: "empty",
+					size: "m"
+				})}</span></div>`
 			},
 			{
 				id: "person",
@@ -2436,6 +2507,74 @@
 				],
 				render: (p) => person(p),
 				stage: () => `<div class="demo-basics-stack">${person({ layout: "stack" })}<span class="ui-person-group">${person({ role: "hidden" }, people$1[1])}${person({ role: "hidden" }, people$1[2])}</span></div>`
+			},
+			{
+				id: "logo",
+				ko: "로고",
+				en: "Logo",
+				also: [
+					"회사 표시",
+					"브랜드 마크",
+					"파비콘"
+				],
+				keywords: [
+					"모서리가 둥근 작은 네모 그림",
+					"이름 첫 글자가 적힌 네모",
+					"회사 이름 옆 그림"
+				],
+				use: "회사나 프로젝트를 작은 네모로 나타낼 때. 옆 메뉴의 아이콘 자리, 이름 옆, 화면 제목 옆에 크기만 바꿔 쓴다.",
+				rules: ["사람은 동그라미(avatar), 회사와 프로젝트는 네모다.", "이름이 곁에 있으면 화면 읽기 프로그램이 건너뛰게 두고, 로고만 있으면 이름을 대체 글로 적는다."],
+				diff: {
+					avatar: "사람이 아니라 회사나 프로젝트",
+					"logo-strip": "줄지어 보이는 것이 아니라 하나"
+				},
+				props: {
+					type: ["letter", "picture"],
+					size: [
+						"m",
+						"s",
+						"l"
+					]
+				},
+				labels: {
+					letter: "첫 글자",
+					picture: "그림"
+				},
+				parts: { 그림: "picture" },
+				slots: {},
+				tokens: [
+					"color/surface",
+					"color/hover",
+					"color/ink-2",
+					"color/line",
+					"type/title",
+					"type/label",
+					"type/small",
+					"radius/s",
+					"radius/m",
+					"line/hair"
+				],
+				render: (p) => logo$1(p),
+				stage: () => `<div class="demo-basics-stack">${[
+					[
+						"l",
+						"picture",
+						"한빛 설계"
+					],
+					[
+						"m",
+						"letter",
+						"나루 구조"
+					],
+					[
+						"s",
+						"letter",
+						"온뜰 조경"
+					]
+				].map(([size, type, name]) => `<span class="demo-basics-row" style="justify-content:flex-start">${logo$1({
+					size,
+					type
+				}, name)}${name}</span>`).join("")}</div>`
 			},
 			{
 				id: "divider",
@@ -3048,6 +3187,39 @@
 		});
 		say();
 	});
+	// src/lib/ui/behaviours/form/answer-group.ts
+	function wireAnswerGroup(el, { onAnswer } = {}) {
+		const status = $$32("[role=\"status\"]", el);
+		on$31(el, "keydown", (e) => e.repeat && e.key === "Enter" && e.target.closest(".ui-answer-button") && e.preventDefault());
+		on$31(el, "click", (e) => {
+			const b = e.target.closest(".ui-answer-button");
+			if (!b || $$32("[aria-busy=\"true\"]", el)) return;
+			const others = $$$26(".ui-answer-button:not(:disabled)", el).filter((x) => x !== b), mark = $$32(".ui-answer-button__mark", b), busy = document.createElement("span");
+			busy.className = "ui-answer-button__mark";
+			busy.innerHTML = "<span class=\"ui-spinner\" data-size=\"s\" aria-hidden=\"true\"></span>보내는 중";
+			if (mark) mark.replaceWith(busy);
+			else $$32(".ui-answer-button__title", b).after(busy);
+			b.dataset.state = "sending";
+			b.setAttribute("aria-busy", "true");
+			others.forEach((x) => x.disabled = true);
+			if (status) status.textContent = "보내는 중";
+			const done = () => {
+				if (!busy.parentNode) return;
+				if (mark) busy.replaceWith(mark);
+				else busy.remove();
+				b.dataset.state = "default";
+				b.removeAttribute("aria-busy");
+				others.forEach((x) => x.disabled = false);
+				if (status) status.textContent = "";
+			};
+			try {
+				onAnswer?.(b.dataset.value, done);
+			} catch (error) {
+				done();
+				throw error;
+			}
+		});
+	}
 	// src/lib/ui/behaviours/form/char-count.ts
 	function wireCharCount(el) {
 		const area = $$32("textarea", el), out = $$32(".ui-text-area__count", el), max = +area.getAttribute("maxlength") || 0;
@@ -3543,6 +3715,7 @@
 			many: many ? "true" : void 0
 		})} data-ui="select"><span class="ui-label">${many ? "함께 하는 사람" : "종이 크기"}</span><div class="ui-select__box"><button type="button" class="ui-input ui-select__button" aria-haspopup="listbox" aria-expanded="${p.expanded}"${off$1(p)}><span class="ui-select__value">${many ? "김설계, 이구조" : sizes$1[0]}</span>${icon$30("chevron-down")}</button><ul class="ui-float" role="listbox"${many ? " aria-multiselectable=\"true\"" : ""}${p.expanded === "true" ? " data-static" : " hidden"}>${rows}</ul></div></div>`;
 	};
+	var answer = (p, title, note, value) => `<button type="button" ${attrs$28("answer-button", p)} data-value="${value}"${p.state === "sending" ? " aria-busy=\"true\"" : ""}${off$1(p)}><span class="ui-answer-button__title">${title}</span>${p.state === "sending" ? "<span class=\"ui-answer-button__mark\"><span class=\"ui-spinner\" data-size=\"s\" aria-hidden=\"true\"></span>보내는 중</span>" : p.recommended === "true" ? "<span class=\"ui-answer-button__mark\">추천</span>" : ""}${note && `<span class="ui-answer-button__note">${note}</span>`}</button>`;
 	var form = {
 		id: "form",
 		ko: "입력 폼",
@@ -4157,6 +4330,81 @@
 				render: (p) => p.state === "filled" ? `<div ${attrs$28("file-upload", p)}><input type="file" class="ui-vh" hidden multiple${p.disabled === "true" ? " disabled" : ""}><span class="ui-file-upload__file">${icon$30("file")}<span>평면도.pdf</span><i>2.4MB</i><button type="button" aria-label="평면도.pdf 빼기"${p.disabled === "true" ? " disabled" : ""}>${icon$30("close", "s")}</button></span></div>` : `<label ${attrs$28("file-upload", p)} data-ui="file-upload"><input type="file" class="ui-vh" multiple${p.disabled === "true" ? " disabled" : ""}>${icon$30("upload")}<span class="ui-file-upload__text">끌어다 놓거나 <u>파일 고르기</u></span><span class="ui-file-upload__hint">PDF, JPG / 20MB까지</span></label>`
 			},
 			{
+				id: "answer-button",
+				ko: "답 버튼",
+				en: "Answer button",
+				also: ["선택지 버튼", "답 고르기"],
+				keywords: [
+					"질문 아래 세로로 쌓인 큰 버튼",
+					"제목 아래 설명이 붙은 버튼",
+					"추천이라고 적힌 답",
+					"누르면 바로 보내는 답"
+				],
+				use: "질문 하나에 누르면 바로 답이 되는 버튼을 둘에서 넷까지 세로로 쌓을 때. 굵은 줄에 답을, 아랫줄에 그다음 일어날 일을 적는다.",
+				rules: [
+					"추천은 한 묶음에 하나만 둔다.",
+					"하나를 보내는 동안에는 나머지를 누를 수 없다. 보내지 못하면 버튼을 되돌리고 까닭을 말한다.",
+					"묶음(ui-answer-group)의 이름은 질문이다."
+				],
+				diff: {
+					button: "답과 그다음 일어날 일을 두 줄로 적는다",
+					radio: "골라 두는 것이 아니라 누르면 바로 보낸다"
+				},
+				props: {
+					recommended: ["false", "true"],
+					state: [
+						"default",
+						"hover",
+						"pressed",
+						"focus",
+						"disabled",
+						"sending"
+					]
+				},
+				labels: {
+					recommended: "추천",
+					sending: "보내는 중"
+				},
+				parts: {
+					답: "title",
+					"추천 말": "mark",
+					"일어날 일": "note",
+					묶음: "group"
+				},
+				slots: {
+					children: "title",
+					props: ["note"]
+				},
+				needs: ["loading"],
+				tokens: [
+					"color/surface",
+					"color/hover",
+					"color/press",
+					"color/ink",
+					"color/ink-2",
+					"color/ink-3",
+					"type/body",
+					"type/label",
+					"type/small",
+					"space/2",
+					"space/3",
+					"space/4",
+					"radius/m",
+					"line/strong",
+					"motion/fast",
+					"motion/ease"
+				],
+				wide: true,
+				render: (p) => answer(p, "남쪽에 둔다", "배치도와 1층 평면도를 고칩니다.", "south"),
+				stage: () => `<div class="ui-answer-group demo-form-answers" role="group" aria-label="출입구를 어느 쪽에 둘까요?" data-ui="answer-group">${answer({
+					recommended: "true",
+					state: "default"
+				}, "남쪽에 둔다", "", "south")}${answer({
+					recommended: "false",
+					state: "default"
+				}, "그대로 둔다", "", "keep")}<span class="ui-vh" role="status"></span></div>`
+			},
+			{
 				id: "color-picker",
 				ko: "색 고르기",
 				en: "Color picker",
@@ -4258,6 +4506,7 @@
 	UI.part("number-field", wireNumberField);
 	UI.part("file-upload", wireFileUpload);
 	UI.part("color-picker", wireColorPicker);
+	UI.part("answer-group", (el) => wireAnswerGroup(el, { onAnswer: (_value, done) => setTimeout(done, 1200) }));
 	UI.part("view-switch", (el) => {
 		on$28(el, "ui-pick", (e) => {
 			$$29(".demo-form-view", el).dataset.view = e.detail.dataset.value;
@@ -5915,6 +6164,38 @@
 			requestAnimationFrame(() => jump($$32("[aria-selected=\"true\"]", c), false));
 		});
 	}
+	// src/lib/ui/due.ts
+	/** Whether it is a day, `YYYY-MM-DD`, that a calendar has. */
+	var isDay = (s) => iso(parseDay(s)) === s;
+	/** 1일 지연, 오늘, 내일, 3일 뒤; past the days that are soon, the date itself (1월 12일), with its year where the day
+	alone would be read as another year's. A day is expected, not a time: `2026-12-25T23:00:00Z` is the 26th for a
+	reader in Seoul, and only the page knows where it is read. What is no day is given back as it is, `later`, so that
+	nothing wrong is said of it. */
+	var dueWords = (date, { today, soon = 3 }) => {
+		if (!isDay(date) || !isDay(today)) return {
+			when: "later",
+			words: date
+		};
+		const due = parseDay(date), now = parseDay(today);
+		const days = Math.round((due.getTime() - now.getTime()) / 864e5);
+		if (days < 0) return {
+			when: "late",
+			words: `${-days}일 지연`
+		};
+		if (days === 0) return {
+			when: "today",
+			words: "오늘"
+		};
+		if (days <= soon) return {
+			when: "soon",
+			words: days === 1 ? "내일" : `${days}일 뒤`
+		};
+		const words = `${due.getMonth() + 1}월 ${due.getDate()}일`;
+		return {
+			when: "later",
+			words: days > 330 ? `${due.getFullYear()}년 ${words}` : words
+		};
+	};
 	// src/lib/ui/topics/date.ts
 	var { icon: icon$28, attrs: attrs$26, $: $$27, on: on$26 } = UI;
 	var TODAY = "2026-12-10";
@@ -6503,9 +6784,77 @@
 				wide: true,
 				render: (p) => monthView(p),
 				stage: () => `<div class="demo-date-month">${monthView({ form: "narrow" })}</div>`
+			},
+			{
+				id: "due-date",
+				ko: "마감일",
+				en: "Due date",
+				also: [
+					"기한",
+					"데드라인",
+					"남은 날"
+				],
+				keywords: [
+					"빨간 1일 지연",
+					"오늘 내일 3일 뒤",
+					"줄 끝의 날짜",
+					"늦은 날짜 표시"
+				],
+				use: "할 일의 마감이 얼마나 남았는지 한 줄 글로 알릴 때. 목록에서는 줄의 오른쪽 끝에 맞춘다.",
+				rules: [
+					"늦음만 빨갛다. 색을 보지 못해도 말(지연, 오늘, 내일)과 굵기로 구분된다.",
+					"끝난 일에는 지연을 쓰지 않는다. 끝난 날을 보통 글로 적는다.",
+					"오늘이 며칠인지와 며칠까지가 곧인지는 화면이 정한다. 글은 lib/ui/due.ts의 dueWords가 만든다."
+				],
+				diff: { "status-tag": "상태가 아니라 날짜, 알약 없이 글만" },
+				props: {
+					when: [
+						"late",
+						"today",
+						"soon",
+						"later"
+					],
+					align: ["end", "start"]
+				},
+				labels: {
+					when: "남은 날",
+					late: "늦음",
+					today: "오늘",
+					soon: "며칠 안",
+					later: "그 뒤",
+					align: "맞춤",
+					end: "오른쪽",
+					start: "왼쪽"
+				},
+				slots: {},
+				tokens: [
+					"color/ink",
+					"color/ink-3",
+					"color/danger",
+					"type/body"
+				],
+				render: (p) => dueDate(p),
+				stage: () => `<ul class="demo-date-due">${[
+					["late", "구조 계산서 받기"],
+					["today", "1층 평면도 고치기"],
+					["soon", "창호 목록 정리"],
+					["later", "조경 도면 검토"]
+				].map(([when, work]) => `<li><span>${work}</span>${dueDate({
+					when,
+					align: "end"
+				})}</li>`).join("")}</ul>`
 			}
 		]
 	};
+	function dueDate(p) {
+		const date = addDays(TODAY, {
+			late: -1,
+			today: 0,
+			soon: 3,
+			later: 14
+		}[p.when]);
+		return `<time ${attrs$26("due-date", p)} datetime="${date}" title="${longDay(date)}">${dueWords(date, { today: TODAY }).words}</time>`;
+	}
 	function agenda(s) {
 		return `<b>${longDay(s)}</b>${events$1[s] ? `<span>${icon$28("clock", "s")}14:00 ${events$1[s]}</span>` : "<span class=\"demo-date-none\">일정 없음</span>"}`;
 	}
@@ -19901,6 +20250,84 @@
 			}
 		});
 	}
+	// src/lib/ui/behaviours/login/masked-value.ts
+	/** What ends the wiring a row has now. */
+	var wired = /* @__PURE__ */ new WeakMap();
+	/** Returns what ends it: the value is taken out of the page, the clock and the buttons stop, and an answer that is still
+	to come is thrown away. A row that becomes another record's (a panel that goes from one record to the next) is ended,
+	or wired again, which ends the one before: its name may stay the same, and only the page knows whose value it is. */
+	function wireMaskedValue(el, { ask, seconds = 20 }) {
+		wired.get(el)?.();
+		const show = $$32("[data-show]", el), copy = $$32("[data-copy]", el), text = $$32(".ui-masked-value__text", el), left = $$32(".ui-masked-value__left", el), status = $$32("[role=\"status\"]", el), ended = new AbortController();
+		let clock, copied;
+		const gone = () => ended.signal.aborted || !text.isConnected;
+		const word = (b, words) => {
+			if (b) $$32("[data-word]", b).textContent = words;
+		};
+		const set = (state, words, said) => {
+			clearTimeout(clock);
+			el.dataset.state = state;
+			text.textContent = words;
+			left.textContent = "";
+			status.textContent = said;
+			word(show, state === "shown" ? "가리기" : "보기");
+		};
+		const count = (end) => {
+			const now = Math.ceil((end - Date.now()) / 1e3);
+			if (now <= 0) return set("masked", "", "다시 가려졌습니다");
+			left.textContent = `${now}초 남음`;
+			clock = setTimeout(() => count(end), end - Date.now() - (now - 1) * 1e3);
+		};
+		const press = async (b, why) => {
+			if (why === "show" && el.dataset.state === "shown") return set("masked", "", "가려졌습니다");
+			if ($$32("[aria-busy=\"true\"]", el)) return;
+			const was = el.dataset.state === "shown";
+			b.setAttribute("aria-busy", "true");
+			if (!was) set("waiting", "", "");
+			try {
+				const value = await ask(why);
+				if (gone()) return;
+				if (value === null) {
+					if (el.dataset.state === "waiting") set("masked", "", "");
+				} else if (why === "show") {
+					set("shown", value, `값이 보입니다. ${seconds}초 뒤 다시 가려집니다`);
+					count(Date.now() + seconds * 1e3);
+				} else {
+					await navigator.clipboard.writeText(value);
+					if (gone()) return;
+					if (el.dataset.state === "waiting") set("masked", "", "");
+					status.textContent = "복사했습니다";
+					word(copy, "복사됨");
+					clearTimeout(copied);
+					copied = setTimeout(() => word(copy, "복사"), 1600);
+				}
+			} catch {
+				if (gone()) return;
+				const failed = why === "show" ? "가져오지 못했습니다" : "복사하지 못했습니다";
+				set("failed", failed, failed);
+			} finally {
+				if (!ended.signal.aborted) b.removeAttribute("aria-busy");
+			}
+		};
+		const { signal } = ended;
+		const wire = (b, why) => {
+			if (!b) return;
+			on$31(b, "click", () => press(b, why), { signal });
+			on$31(b, "keydown", (e) => e.repeat && e.key === "Enter" && e.preventDefault(), { signal });
+		};
+		wire(show, "show");
+		wire(copy, "copy");
+		const stop = () => {
+			if (signal.aborted) return;
+			ended.abort();
+			clearTimeout(copied);
+			word(copy, "복사");
+			for (const b of [show, copy]) b?.removeAttribute("aria-busy");
+			set("masked", "", "");
+		};
+		wired.set(el, stop);
+		return stop;
+	}
 	// src/lib/ui/behaviours/login/otp-input.ts
 	function wireOtpInput(el) {
 		const boxes = $$$26(".ui-otp-input__box", el);
@@ -20142,6 +20569,11 @@
 		const t = BIO[p.type];
 		return `<h2 class="ui-biometric-prompt__title">${t.title}</h2><button type="button" class="ui-biometric-prompt__sensor" aria-label="${t.press}">${glyph(p.state === "success" ? "check" : t.glyph)}</button><p class="ui-biometric-prompt__text" aria-live="polite">${BIO_SAYS[p.state] || t.wait}</p>
       <div class="ui-biometric-prompt__foot"><button type="button" class="ui-button" data-variant="secondary"${static_ ? "" : " data-close"}>취소</button><button type="button" class="ui-button" data-variant="secondary"${static_ ? "" : " data-close data-say=\"비밀번호 입력으로 바꿉니다\""}>비밀번호 사용</button></div>`;
+	};
+	var masked = (p, name = "출입문 번호") => {
+		const shown = p.state === "shown";
+		const button = (hook, word) => `<button type="button" class="ui-button" data-variant="ghost" data-size="s" data-${hook}><span class="ui-vh">${name} </span><span data-word>${word}</span></button>`;
+		return `<div ${attrs$9("masked-value", p)} data-ui="masked-value"><span class="ui-masked-value__name">${name}</span><span class="ui-masked-value__value"><span class="ui-masked-value__dots" aria-hidden="true">••••••••••</span><span class="ui-masked-value__said ui-vh">가려짐</span><span class="ui-masked-value__text">${shown ? "0427" : p.state === "failed" ? "가져오지 못했습니다" : ""}</span><span class="ui-masked-value__left" aria-hidden="true">${shown ? "18초 남음" : ""}</span></span><span class="ui-masked-value__tools">${p.reveal === "true" ? button("show", shown ? "가리기" : "보기") : ""}${button("copy", "복사")}</span><span class="ui-vh" role="status"></span></div>`;
 	};
 	var login = {
 		id: "login",
@@ -20735,6 +21167,81 @@
 					}, false)}</dialog>`;
 					return `<div class="demo-login-row"><button type="button" class="demo-mini" aria-label="지문 인증 창 열기" data-open="#${f}"><i data-is="scrim"></i><i data-is="panel" class="demo-login-bio-panel"></i><i data-is="accent" class="demo-login-bio-dot"></i><i class="demo-login-bio-line"></i></button><button type="button" class="ui-button" data-icon="only" aria-label="지문으로 로그인" data-open="#${f}">${icon$11("fingerprint")}</button><button type="button" class="ui-button" data-icon="only" aria-label="얼굴로 로그인" data-open="#${c}">${icon$11("scan-face")}</button>${dialog(f, "fingerprint")}${dialog(c, "face")}</div>`;
 				}
+			},
+			{
+				id: "masked-value",
+				ko: "가려진 값",
+				en: "Masked value",
+				also: [
+					"비밀 값",
+					"숨긴 값",
+					"시크릿"
+				],
+				keywords: [
+					"점으로 가린 글",
+					"보기와 복사가 있는 줄",
+					"몇 초 뒤 다시 가려지는 값",
+					"출입문 번호"
+				],
+				use: "늘 보여 둘 수 없는 값을 물을 때만 보일 때. 보기를 누르면 몇 초 동안 보이고 다시 가려진다. 여러 줄은 한 바탕에 담는다(ui-masked-value-group).",
+				rules: [
+					"가려져 있을 때 값은 화면의 코드 어디에도 두지 않는다. 부품이 누를 때마다 화면에 묻는다.",
+					"점은 값의 길이와 상관없이 늘 열 개다.",
+					"눈으로 볼 까닭이 없는 값에는 복사만 둔다(reveal=false).",
+					"한 줄이 다른 대상의 값으로 바뀌는 화면에서는 누구의 값인지 알린다(React는 record, HTML은 다시 wireMaskedValue)."
+				],
+				diff: {
+					"password-field": "적어 넣는 칸이 아니라 이미 있는 값",
+					"copy-link": "누르기 전에는 값을 보이지 않는다"
+				},
+				props: {
+					reveal: ["true", "false"],
+					state: [
+						"masked",
+						"waiting",
+						"shown",
+						"failed"
+					]
+				},
+				labels: {
+					reveal: "보기 버튼",
+					masked: "가려짐",
+					waiting: "묻는 중",
+					shown: "보임",
+					failed: "못 가져옴"
+				},
+				parts: {
+					이름: "name",
+					값: "value",
+					점: "dots",
+					"보이는 값": "text",
+					"남은 초": "left",
+					버튼: "tools",
+					묶음: "group"
+				},
+				slots: {},
+				needs: ["basics"],
+				tokens: [
+					"color/hover",
+					"color/press",
+					"color/ink",
+					"color/ink-2",
+					"color/ink-3",
+					"type/body",
+					"type/small",
+					"font/mono",
+					"space/1",
+					"space/2",
+					"space/3",
+					"space/4",
+					"radius/m"
+				],
+				wide: true,
+				render: (p) => masked(p),
+				stage: () => masked({
+					reveal: "true",
+					state: "masked"
+				})
 			}
 		]
 	};
@@ -20743,6 +21250,9 @@
 		done();
 		UI.toast(`${mark.toUpperCase()} 계정으로 로그인했습니다`, { type: "success" });
 	}, 900) }));
+	UI.part("masked-value", (el) => {
+		wireMaskedValue(el, { ask: () => new Promise((give) => setTimeout(give, 300, "0427")) });
+	});
 	UI.part("password-field", wirePasswordField);
 	UI.part("password-strength", wirePasswordStrength);
 	UI.part("otp-input", wireOtpInput);

@@ -835,3 +835,102 @@ dialog.ui-biometric-prompt.is-closing {
     transform: translateX(-0.125rem);
   }
 }
+
+/* ===== masked-value · 가려진 값 =====
+   Figma: Login / Masked value   Reveal=True|False  State=Masked|Waiting|Shown|Failed
+   Rows on one quiet ground: the name, ten dots, 보기 and 복사. The dots are always ten, so they do not tell how long the
+   value is. The buttons are of one width, whatever they say, so nothing beside them moves when 보기 becomes 가리기; the
+   seconds left stand by the value they are about. What is shown takes the place of the dots, in the mono face, where a
+   1 is not an l. In a narrow place the value has a line of its own under its name. */
+.ui-masked-value,
+.ui-masked-value-group {
+  border-radius: var(--radius-m);
+  background: var(--color-hover);
+}
+.ui-masked-value-group {
+  padding: var(--space-1) 0;
+}
+.ui-masked-value-group > .ui-masked-value {
+  border-radius: 0;
+  background: transparent;
+}
+.ui-masked-value {
+  position: relative; /* the words only a screen reader gets stay in it */
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 30%) minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  font-size: var(--type-body);
+  line-height: 1.5;
+}
+.ui-masked-value__name {
+  color: var(--color-ink);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.ui-masked-value__value {
+  min-width: 0;
+  color: var(--color-ink-2);
+}
+.ui-masked-value__text {
+  overflow-wrap: anywhere;
+}
+.ui-masked-value[data-state='shown'] .ui-masked-value__text {
+  color: var(--color-ink);
+  font-family: var(--font-mono);
+}
+/* no space stands between it and the value: a double click on the value would take its number along */
+.ui-masked-value__left {
+  user-select: none;
+}
+.ui-masked-value__left:not(:empty) {
+  margin-inline-start: var(--space-3);
+  color: var(--color-ink-3);
+  font-size: var(--type-small);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.ui-masked-value:is([data-state='shown'], [data-state='failed'])
+  :is(.ui-masked-value__dots, .ui-masked-value__said) {
+  display: none;
+}
+.ui-masked-value[data-state='waiting'] .ui-masked-value__dots {
+  opacity: 0.5;
+}
+.ui-masked-value__tools {
+  display: flex;
+  align-items: center;
+}
+.ui-masked-value__tools > .ui-button {
+  min-width: 4rem;
+  color: var(--color-ink-2);
+}
+@media (hover: hover) {
+  .ui-masked-value__tools > .ui-button:hover {
+    background: var(--color-press);
+    color: var(--color-ink);
+  }
+}
+.ui-masked-value__tools > .ui-button:active {
+  background: color-mix(in srgb, var(--color-press) 88%, var(--color-ink));
+  color: var(--color-ink);
+}
+@container (max-width: 28rem) {
+  .ui-masked-value__name {
+    grid-column: 1 / span 2;
+  }
+  .ui-masked-value__tools {
+    grid-column: 3;
+  }
+  .ui-masked-value__tools > .ui-button {
+    min-width: 3.5rem;
+  }
+  .ui-masked-value__value {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    padding-inline-end: var(--space-2);
+  }
+}
