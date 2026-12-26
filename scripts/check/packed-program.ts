@@ -301,7 +301,15 @@ try {
   await page.evaluate(`chrome.webview.postMessage('autostart-off')`);
   ok(await until(() => !run()), 'and off takes it away');
 
-  // closed as by the window's cross: it stays in the tray, and agents still reach it
+  // closed as by the window's cross, with something typed that is not saved: it stays in the tray, agents still reach
+  // it, and the page is told that nobody sees it (issue #576)
+  await page.click('.tree__row[data-topic="values"]');
+  await page.click('#projMenu [aria-haspopup]');
+  await page.click('#projMenu [data-ask="link"]');
+  await page.locator('#dialogs input').fill('아직 연결하지 않은 폴더');
+  await page.evaluate(
+    `window.told = []; document.addEventListener('visibilitychange', () => told.push(document.visibilityState))`,
+  );
   await browser.close();
   powershell(`
     Add-Type -Namespace Win -Name Close -MemberDefinition '[DllImport("user32.dll")] public static extern bool PostMessage(IntPtr w, int m, IntPtr a, IntPtr b);'
@@ -325,6 +333,35 @@ try {
     }, 20000),
     'closing the window keeps the program, and agents reach it',
   );
+  const agent = async (input: object) =>
+    (
+      await fetch(`http://127.0.0.1:${port}/api/v1/update_value`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          project: 'trial-site',
+          changes: [{ name: '--color-accent', value: '#225577' }],
+          ...input,
+        }),
+      })
+    ).json() as Promise<{ preview: string }>;
+  const { preview } = await agent({ dry_run: true });
+  await agent({ preview });
+  ok(fs.readFileSync(CSS, 'utf8').includes('#225577'), 'an agent writes a value meanwhile');
+  open();
+  ({ browser, page } = await attach());
+  const told = (await page.evaluate('told.join()')) as string;
+  ok(told === 'hidden,visible', `the page rested in the tray, and is back: ${told}`);
+  ok(
+    (await page.locator('#dialogs input').inputValue()) === '아직 연결하지 않은 폴더',
+    'with what was typed',
+  );
+  const accent = page.locator('#values .trow[data-path="color/accent"] .trow__v');
+  ok(
+    await until(async () => (await accent.inputValue()) === '#225577', 5000),
+    `and that value: ${await accent.inputValue()}`,
+  );
+  await browser.close();
   open('--quit');
   ok(await until(() => program.exitCode !== null, 20000), "its tray menu's 종료 ends it");
   ok(
