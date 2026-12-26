@@ -5,7 +5,9 @@
    button only tells the page that it was pressed.
    A row with data-disabled="true" is off: its buttons are faint and answer nothing, but 가리기 does. They say so with
    aria-disabled, not disabled, so the focus stays on the one that was pressed: after a change of data-disabled, markOff
-   writes that. */
+   writes that.
+   What a page puts under a row (.ui-masked-value__below: the seconds left, a field) is the page's own: nothing here reads
+   it or writes into it. No masked value goes in there: its own buttons would count as the page's. */
 import { $, $$, on, type El } from '../../dom';
 
 export interface MaskedValueOptions {
@@ -33,11 +35,24 @@ export interface MaskedValueNow {
 /** What ends the wiring a row has now. */
 const wired = new WeakMap<El, () => void>();
 
+/** Not what the page put under the row. */
+const OWN = ':not(.ui-masked-value__below *)';
+const SHOW = `[data-show]${OWN}`,
+  COPY = `[data-copy]${OWN}`,
+  STATUS = `[role="status"]${OWN}`;
+
+/** Says that the value came or went, by the name the buttons call it, which may be more than the row shows (관리자
+    비밀번호). */
+function sayer(el: El): (words: string) => string {
+  const name = $(`:is(${SHOW}, ${COPY}) > .ui-vh`, el) ?? $('.ui-masked-value__name', el);
+  return (words) => `${name.textContent!.trim()} 값이 ${words}`;
+}
+
 const isOff = (el: El, b: El) =>
   el.dataset.disabled === 'true' && !(el.dataset.state === 'shown' && b.matches('[data-show]'));
 /** Writes on the buttons which of them are off, from the row's data-disabled and data-state. */
 export function markOff(el: El): void {
-  for (const b of $$('[data-show], [data-copy]', el))
+  for (const b of $$(`${SHOW}, ${COPY}`, el))
     if (isOff(el, b)) b.setAttribute('aria-disabled', 'true');
     else b.removeAttribute('aria-disabled');
 }
@@ -59,11 +74,12 @@ function wire(el: El, b: El | null, press: (b: El) => void, signal: AbortSignal)
     or wired again, which ends the one before: its name may stay the same, and only the page knows whose value it is. */
 export function wireMaskedValue(el: El, { ask, seconds = 20 }: MaskedValueOptions): () => void {
   wired.get(el)?.();
-  const show: El | null = $('[data-show]', el),
-    copy: El | null = $('[data-copy]', el),
+  const show: El | null = $(SHOW, el),
+    copy: El | null = $(COPY, el),
     text = $('.ui-masked-value__text', el),
     left = $('.ui-masked-value__left', el),
-    status = $('[role="status"]', el),
+    status = $(STATUS, el),
+    say = sayer(el),
     ended = new AbortController();
   let clock: ReturnType<typeof setTimeout> | undefined,
     copied: ReturnType<typeof setTimeout> | undefined;
@@ -83,13 +99,14 @@ export function wireMaskedValue(el: El, { ask, seconds = 20 }: MaskedValueOption
   };
   const count = (end: number) => {
     const now = Math.ceil((end - Date.now()) / 1000);
-    if (now <= 0) return set('masked', '', '다시 가려졌습니다');
+    if (now <= 0) return set('masked', '', say('다시 가려졌습니다'));
     left.textContent = `${now}초 남음`;
     clock = setTimeout(() => count(end), end - Date.now() - (now - 1) * 1000);
   };
   const press = async (b: El, why: 'show' | 'copy') => {
-    if (why === 'show' && el.dataset.state === 'shown') return set('masked', '', '가려졌습니다');
-    if ($('[aria-busy="true"]', el)) return;
+    if (why === 'show' && el.dataset.state === 'shown')
+      return set('masked', '', say('가려졌습니다'));
+    if ($(`[aria-busy="true"]${OWN}`, el)) return;
     const was = el.dataset.state === 'shown';
     b.setAttribute('aria-busy', 'true');
     if (!was) set('waiting', '', '');
@@ -99,7 +116,7 @@ export function wireMaskedValue(el: El, { ask, seconds = 20 }: MaskedValueOption
       if (value === null) {
         if (el.dataset.state === 'waiting') set('masked', '', '');
       } else if (why === 'show') {
-        set('shown', value, `값이 보입니다. ${seconds}초 뒤 다시 가려집니다`);
+        set('shown', value, say(`보입니다. ${seconds}초 뒤 다시 가려집니다`));
         count(Date.now() + seconds * 1000);
       } else {
         await navigator.clipboard.writeText(value);
@@ -145,11 +162,11 @@ export function wireMaskedValueByPage(
   { onPress }: { onPress?: (what: 'show' | 'hide' | 'copy') => void } = {},
 ): (now: MaskedValueNow) => void {
   wired.get(el)?.();
-  const show: El | null = $('[data-show]', el),
-    copy: El | null = $('[data-copy]', el),
+  const show: El | null = $(SHOW, el),
+    copy: El | null = $(COPY, el),
     text = $('.ui-masked-value__text', el),
-    status = $('[role="status"]', el),
-    name = $('.ui-masked-value__name', el).textContent,
+    status = $(STATUS, el),
+    say = sayer(el),
     ended = new AbortController(),
     { signal } = ended;
   const seen = () => el.dataset.state === 'shown';
@@ -165,7 +182,7 @@ export function wireMaskedValueByPage(
     mark('disabled', !!disabled);
     mark('error', !!error);
     text.textContent = is ? value : '';
-    if (was !== is) status.textContent = `${name} 값이 ${is ? '보입니다' : '가려졌습니다'}`;
+    if (was !== is) status.textContent = say(is ? '보입니다' : '가려졌습니다');
     if (show) $('[data-word]', show).textContent = is ? '가리기' : '보기';
     for (const b of [show, copy])
       if (waiting && !(is && b === show)) b?.setAttribute('aria-busy', 'true');
