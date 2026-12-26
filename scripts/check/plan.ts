@@ -94,6 +94,7 @@ export function plan(fast: boolean, only: System | undefined): Check[] {
   add('ui', 'open lists over a phone keyboard', [...NODE, `${CHECK}/open-lists.ts`]);
   add('ui', 'typed fields 16px under touch', [...NODE, `${CHECK}/touch-fields.ts`]);
   add('ui', 'looks on a phone', [...NODE, `${CHECK}/touch-look.ts`]);
+  add('ui', 'what is chosen in high contrast', [...NODE, `${CHECK}/forced-colors.ts`]);
   add('ui', 'a page with a look of its own', [...NODE, `${CHECK}/plain-page.ts`]);
   add('ui', 'file upload in a form', [...NODE, `${CHECK}/file-upload.ts`]);
   add('drawing', 'drawing marks per property', [...NODE, `${CHECK}/draw-props-probe.ts`]);
@@ -138,6 +139,7 @@ const UI = [
   'catalogue presses 1920',
   'typed fields 16px under touch',
   'looks on a phone',
+  'what is chosen in high contrast',
   'sample theme, every topic',
 ];
 const TEMPLATE = [
@@ -262,8 +264,11 @@ export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
   [
     /^src\/lib\/(layout|templates|catalog\/layout)\//,
     [
+      'look rules',
       'cells layout 1920',
       'cells layout 1600 dark',
+      'looks on a phone',
+      'what is chosen in high contrast',
       'template viewer presses',
       'packed deck opens alone',
       'catalogue presses 1920',

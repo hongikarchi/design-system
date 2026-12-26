@@ -244,6 +244,13 @@
 .ui-spacing-scale__step:focus-visible {
   outline-offset: -2px;
 }
+/* in high contrast the ring of a chosen thing stands inside it (ui.css): here it would cut the number */
+@media (forced-colors: active) {
+  .ui-spacing-scale__step[aria-checked='true'] {
+    outline-color: CanvasText !important;
+    outline-offset: 0 !important;
+  }
+}
 .ui-spacing-scale__val {
   font-size: var(--type-small);
   line-height: 1;
@@ -269,6 +276,12 @@
 .ui-spacing-scale__step[aria-checked='true'] i {
   background: var(--color-ink-2);
   box-shadow: none;
+}
+/* high contrast drops the ground and the shadow the squares are drawn with */
+@media (forced-colors: active) {
+  .ui-spacing-scale__step i {
+    border: var(--line-hair) solid;
+  }
 }
 .ui-spacing-scale__step[aria-checked='true'] .ui-spacing-scale__val,
 .ui-spacing-scale__step[aria-checked='true'] .ui-spacing-scale__n {

@@ -69,9 +69,15 @@
 .layout-lane-graph__phase[data-go] {
   cursor: pointer;
 }
-.layout-lane-graph__phase[data-go]:hover .layout-lane-graph__phase-name {
+.layout-lane-graph__phase[data-go]:hover:where(:active) .layout-lane-graph__phase-name {
   fill: var(--color-ink);
   text-decoration: underline;
+}
+@media (hover: hover) {
+  .layout-lane-graph__phase[data-go]:hover .layout-lane-graph__phase-name {
+    fill: var(--color-ink);
+    text-decoration: underline;
+  }
 }
 
 /* lanes */

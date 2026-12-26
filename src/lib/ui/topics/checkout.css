@@ -261,6 +261,12 @@
 .ui-option-picker[data-type='color'] [role='radio'][aria-disabled='true']::before {
   opacity: 0.35;
 }
+/* a swatch is its colour, in high contrast too */
+@media (forced-colors: active) {
+  .ui-option-picker[data-type='color'] [role='radio'] {
+    forced-color-adjust: none;
+  }
+}
 .ui-option-picker[data-type='color'] [role='radio'][aria-disabled='true']::after {
   content: '';
   position: absolute;
@@ -817,6 +823,12 @@
 }
 .ui-payment-method input:checked + .ui-payment-method__dot::after {
   transform: scale(1);
+}
+/* high contrast drops the grounds: the dot is drawn by its edge */
+@media (forced-colors: active) {
+  .ui-payment-method__dot::after {
+    border: 0.25rem solid var(--color-cta);
+  }
 }
 .ui-payment-method:has(input:focus-visible),
 .ui-payment-method[data-state='focus'] {

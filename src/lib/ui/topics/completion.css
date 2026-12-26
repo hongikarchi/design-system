@@ -263,6 +263,12 @@
   color: var(--color-ink-3);
   text-decoration-color: currentColor;
 }
+/* high contrast paints the line that is transparent until the thing is done */
+@media (forced-colors: active) {
+  .ui-strikethrough-done:not([data-done='true']) .ui-strikethrough-done__text {
+    text-decoration-line: none;
+  }
+}
 /* on the press ground the third grey falls under 4.5:1 in the dark theme */
 .ui-strikethrough-done:active :is(.ui-strikethrough-done__meta, .ui-strikethrough-done__text) {
   color: var(--color-ink-2);

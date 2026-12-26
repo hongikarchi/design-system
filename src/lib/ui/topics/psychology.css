@@ -284,6 +284,13 @@
 .ui-default-effect[data-v='off'] .ui-default-effect__dots i[data-b] {
   background: var(--color-ink);
 }
+/* high contrast drops the grounds; the dots have their edge from ui.css */
+@media (forced-colors: active) {
+  .ui-default-effect[data-v='on'] .ui-default-effect__dots i[data-a],
+  .ui-default-effect[data-v='off'] .ui-default-effect__dots i[data-b] {
+    background: CanvasText;
+  }
+}
 
 /* ===== loss-aversion · 손실 회피 ===== */
 .ui-loss-aversion {

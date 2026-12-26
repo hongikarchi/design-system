@@ -118,6 +118,12 @@
     inset 0 2px 4px rgba(0, 0, 0, 0.45),
     0 1px 0 rgba(255, 255, 255, 0.3);
 }
+/* high contrast paints a chosen button in the system's colours (ui.css): no gradient over them */
+@media (forced-colors: active) {
+  .ui-skeuomorphism__btn[aria-pressed='true'] {
+    background-image: none;
+  }
+}
 .ui-skeuomorphism__btn[aria-pressed='true'] .ui-icon {
   color: #f2b705;
   filter: drop-shadow(0 0 3px #ffd84d);
@@ -301,6 +307,13 @@
 .ui-minimalism__btn[aria-pressed='true'] {
   color: #9a9a9a;
   border-bottom-color: #9a9a9a;
+}
+/* in high contrast the ring of a chosen thing stands inside it (ui.css): here it would cut the letters */
+@media (forced-colors: active) {
+  .ui-minimalism__btn[aria-pressed='true'] {
+    outline-color: CanvasText !important;
+    outline-offset: 0 !important;
+  }
 }
 
 /* ===== bento-style · 벤토 스타일 =====

@@ -180,11 +180,35 @@
   color: var(--color-ink);
   font-weight: var(--layout-weight-strong);
 }
-.layout-steps__item:hover span {
+.layout-steps__item:hover:where(:active) span {
   color: var(--color-ink);
 }
-.layout-steps__item:hover i {
+.layout-steps__item:hover:where(:active) i {
   border-color: var(--color-accent);
+}
+@media (hover: hover) {
+  .layout-steps__item:hover span {
+    color: var(--color-ink);
+  }
+  .layout-steps__item:hover i {
+    border-color: var(--color-accent);
+  }
+}
+/* high contrast drops the grounds and the ring's shadow: a page seen is a filled dot, the current one takes the system's
+   chosen colour with a ring of it */
+@media (forced-colors: active) {
+  .layout-steps__item[data-state='done'] i {
+    background: CanvasText;
+  }
+  .layout-steps__item[data-state='current'] i {
+    background: Highlight;
+    border-color: Highlight;
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+  .layout-steps__group[data-state='current'] .layout-steps__name {
+    border-color: Highlight;
+  }
 }
 /* a long document names only the current page (the A3 document's 32 pages), [A] DESIGN.md:71 */
 .layout-steps[data-names='current'] .layout-steps__item {
@@ -267,8 +291,13 @@
   color: var(--color-ink);
   border: var(--line-hair) solid var(--color-line);
 }
-.layout-nav[data-dir='back']:hover {
+.layout-nav[data-dir='back']:hover:where(:active) {
   border-color: var(--color-ink);
+}
+@media (hover: hover) {
+  .layout-nav[data-dir='back']:hover {
+    border-color: var(--color-ink);
+  }
 }
 .layout-nav[data-dir='next'] {
   right: var(--layout-nav-x);
