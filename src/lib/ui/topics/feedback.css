@@ -573,10 +573,13 @@ dialog.ui-alert-dialog[open]:where(:not(.is-closing)) {
 }
 /* What is too long for the window scrolls with the modal itself (l, below, scrolls its body), and the answers stay in
    sight at its foot: over what passes under them, under what hangs from a field (issue #488). A field that gets the
-   focus stops above them: by --_foot, the most they are high, since a stylesheet cannot ask it.
+   focus stops above them: by --_foot, the most they are high, since a stylesheet cannot ask it. Not what is in a panel,
+   which lies over them: a menu that opens would move the modal.
    In a very low window they do not stay, or nothing else would be seen there: (50% - 8rem) * 1000 is a switch, far over
    0 where half of the modal is higher than two lines of answers, and far under it where it is not. */
-.ui-modal:where(:not([data-static], [data-size='l'][role='dialog']):has(.ui-modal__foot)) {
+.ui-modal:where(
+  :not([data-static], [data-size='l'][role='dialog'], :has(.ui-float :focus)):has(.ui-modal__foot)
+) {
   --_foot: 8rem;
   scroll-padding-bottom: clamp(0px, (50% - 8rem) * 1000, var(--_foot));
 }
