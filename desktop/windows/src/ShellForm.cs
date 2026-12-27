@@ -202,6 +202,7 @@ namespace DesignSystem.Desktop
         private void Show(string address)
         {
             origin = address;
+            if (view.CoreWebView2 == null) return; // never opened: the first opening goes there
             said.Visible = false;
             view.Visible = true;
             view.CoreWebView2.Navigate(address + page);
@@ -227,7 +228,8 @@ namespace DesignSystem.Desktop
             Say("프로그램의 서버가 멈춰 다시 켜고 있습니다…");
             try
             {
-                Show(await server.Start());
+                address = server.Start();
+                Show(await address);
             }
             catch (Exception error)
             {
@@ -405,24 +407,24 @@ namespace DesignSystem.Desktop
             trayIconSize = size;
         }
 
+        /// <summary>Asks the server itself: a program that started in the tray has no page yet.</summary>
         private async Task ReadAiAccess()
         {
-            if (origin == null) return;
             try
             {
                 using (var web = new System.Net.WebClient())
                 {
                     web.Encoding = System.Text.Encoding.UTF8;
                     var answer = new JavaScriptSerializer().Deserialize<Dictionary<string, object>>(
-                        await web.DownloadStringTaskAsync(origin + "/api/v1/ai_access"));
+                        await web.DownloadStringTaskAsync(await address + "/api/v1/ai_access"));
                     bool on = answer.TryGetValue("on", out var was) && was is bool yes && yes;
                     answer.TryGetValue("port", out var port);
                     aiItem.Text = on ? "AI 연결 켜짐 · " + port : "AI 연결 꺼짐: 다른 프로그램이 " + port + " 포트를 씁니다";
                 }
             }
-            catch (System.Net.WebException)
+            catch (Exception)
             {
-                aiItem.Text = "AI 연결 꺼짐";
+                aiItem.Text = "AI 연결 꺼짐"; // it does not answer, or did not start
             }
         }
 

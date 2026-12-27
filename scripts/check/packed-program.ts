@@ -1,6 +1,7 @@
 // Opens the packed Windows program as a person does and drives its window: the page, a project linked through the
 // system's folder dialog, a value written, a second start, 설정's start with Windows, a window closed into the tray, a
-// taken port, an end that leaves nothing running, also when the window is killed, and a window that starts minimised.
+// taken port, an end that leaves nothing running, also when the window is killed, a window that starts minimised, and
+// the menu of a program that started in the tray.
 // Ports and settings are the check's own, so that the person's program is not touched.
 //
 //   node scripts/program/build-windows.ts
@@ -427,6 +428,40 @@ try {
   ok(
     levels.join() === 'Low,Low,Normal',
     `started minimised its page rests, and once more, until the window opens: ${levels.join()}`,
+  );
+
+  // started in the tray, with Windows or after an update of its own: its menu says how the AI connection stands, though
+  // the window was never opened. The menu's words come escaped, since a console may not have their letters.
+  const words = decodeURIComponent(
+    powershell(`
+    $env:DESIGN_SYSTEM_DATA = '${path.join(temp, 'tray')}'
+    $env:DESIGN_SYSTEM_PORT = '${port}'
+    [AppDomain]::CurrentDomain.SetData('APPBASE', '${path.dirname(exe)}\\')
+    Add-Type -AssemblyName System.Windows.Forms
+    $type = [Reflection.Assembly]::LoadFrom('${exe}').GetType('DesignSystem.Desktop.ShellForm')
+    $inside = [Reflection.BindingFlags]'Instance, NonPublic'
+    $window = [Activator]::CreateInstance($type, [object[]]@($true, $null))
+    [void]$window.Handle
+    $menu = $type.GetField('tray', $inside).GetValue($window).ContextMenuStrip
+    $item = $type.GetField('aiItem', $inside).GetValue($window)
+    $first = $item.Text
+    $began = Get-Date
+    $look = New-Object Windows.Forms.Timer
+    $look.add_Tick({
+      if (-not $menu.Visible) { $menu.Show(0, 0) }
+      if ($item.Text -eq $first -and ((Get-Date) - $began).TotalSeconds -lt 20) { return }
+      $look.Stop()
+      Write-Host ([Uri]::EscapeDataString($item.Text))
+      $menu.Close()
+      $window.Quit()
+    })
+    $look.Start()
+    [Windows.Forms.Application]::Run()
+  `),
+  );
+  ok(
+    words === `AI 연결 켜짐 · ${port}`,
+    `started in the tray and never opened, its menu knows the AI connection: ${words}`,
   );
 } catch (error) {
   ok(false, String(error).slice(0, 600));
