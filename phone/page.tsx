@@ -136,7 +136,7 @@ w.measure = () => {
   const list = [...document.querySelectorAll('#part .ui-float, body > .ui-float')].find((e) => e.checkVisibility());
   const [o, l] = [box(opener), box(list)];
   return {
-    inner: innerHeight, client: document.documentElement.clientHeight, width: innerWidth, view: round(view.height), over: round(view.offsetTop), scale: round(view.scale), page: round(scrollY),
+    inner: innerHeight, client: document.documentElement.clientHeight, width: innerWidth, view: round(view.height), over: round(view.offsetTop), fixed: round(document.querySelector('#probe')!.getBoundingClientRect().top), scale: round(view.scale), page: round(scrollY),
     keyboard: !!layer?.hasAttribute('data-keyboard'), focus: a?.getAttribute('data-field') ?? (a?.hasAttribute('data-inner') ? 'inner' : a?.tagName.toLowerCase()),
     lengths: layer ? ['--_over', '--_seen'].map((name) => (layer as HTMLElement).style.getPropertyValue(name)).join(' ') : '',
     layer: box(layer), title: box(pick('.ui-bottom-sheet__title, .ui-drawer__head, .ui-modal__head, .ui-app-frame__top')),
@@ -158,6 +158,8 @@ w.settle = async () => {
   return w.measure();
 };
 w.log = [];
+const probe = document.body.appendChild(Object.assign(document.createElement('i'), { id: 'probe' }));
+probe.style.cssText = 'position: fixed; top: 0; left: 0; width: 1px; height: 1px; pointer-events: none';
 const note = (e: Event) => {
   const t = e.target as any, p = e as PointerEvent;
   w.log.push([Math.round(performance.now()), e.type, t === view ? `${round(view.height)}+${round(view.offsetTop)}` : `${t.tagName?.toLowerCase()}${t.dataset?.field ?? ''}`, ...(p.clientX !== undefined ? [round(p.clientX), round(p.clientY - moved())] : [])]);

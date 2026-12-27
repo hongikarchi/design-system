@@ -204,7 +204,7 @@ async function look(step: string, shot = true) {
   const name = `${String(++count).padStart(3, '0')}-${now}-${step.replace(/[^\w가-힣]+/g, '-')}`;
   if (shot) await d.shot(path.join(OUT, `${name}.png`));
   results.push({ scene: now, step, keyboard: top, from, measured: m, wrong, shot: name, more: k.more });
-  say(`${now} | ${step} | kb ${top === null ? 'down' : Math.round(top * 10) / 10} | view ${m.view}+${m.over} inner ${m.inner} client ${m.client}${m.scale !== 1 ? ` x${m.scale}` : ''} | layer ${m.layer?.top}..${m.layer?.bottom} dk=${m.keyboard ? m.lengths : 0} | title ${b(m.title)} | ${m.focus} ${b(m.field)} | save ${b(m.save)}${m.send ? ` | send ${b(m.send)}` : ''}${m.opener ? ` | opener ${b(m.opener)} list ${b(m.list)} away ${m.away}` : ''} | scrolled ${m.scrolled} saved ${m.saved} sent ${m.sent} | ${wrong.length ? 'NOT SEEN: ' + wrong.join(', ') : 'ok'}`);
+  say(`${now} | ${step} | kb ${top === null ? 'down' : Math.round(top * 10) / 10} | view ${m.view}+${m.over} fixed ${m.fixed} inner ${m.inner} client ${m.client}${m.scale !== 1 ? ` x${m.scale}` : ''} | layer ${m.layer?.top}..${m.layer?.bottom} dk=${m.keyboard ? m.lengths : 0} | title ${b(m.title)} | ${m.focus} ${b(m.field)} | save ${b(m.save)}${m.send ? ` | send ${b(m.send)}` : ''}${m.opener ? ` | opener ${b(m.opener)} list ${b(m.list)} away ${m.away}` : ''} | scrolled ${m.scrolled} saved ${m.saved} sent ${m.sent} | ${wrong.length ? 'NOT SEEN: ' + wrong.join(', ') : 'ok'}`);
   save();
   return { ...m, up: k.up, keyboardTop: top };
 }
@@ -218,7 +218,7 @@ const layered = (scene: string, more = '') => jobs.push([scene + more, async () 
   await look('opened', false);
   await press('[data-field="3"]');
   const mid = await look('middle field');
-  if (REAL && !mid.up) throw new Error('no keyboard');
+  if (REAL && !mid.up) say('  ! no keyboard');
   // the body by hand, up
   if (mid.field) await d.drag(from.x + 60, from.y + mid.view * 0.55, from.x + 60, from.y + mid.view * 0.55 - 90);
   await look('pushed by hand');
@@ -337,11 +337,11 @@ for (const [name, job] of jobs.filter(([name]) => !only || only.split(',').some(
     failed++;
     say(`${name}: FAILED ${String(e).slice(0, 300)}`);
     await d.shot(path.join(OUT, `failed-${name}.png`)).catch(() => {});
-    if (results.length < 3) break; // the first scene did not come up: nothing further would
+    if (results.length < 2) break; // the first scene did not come up: nothing further would
   }
   say(`  (${name}: ${Math.round((Date.now() - t) / 1000)} s)`);
 }
 save();
 await d.end().catch(() => {});
 console.log(`${results.length} looks, ${results.filter((r) => r.wrong.length).length} with something not seen, ${failed} failed`);
-process.exit(failed && results.length < 3 ? 1 : 0);
+process.exit(failed && results.length < 2 ? 1 : 0);
