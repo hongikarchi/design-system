@@ -343,7 +343,7 @@ UI.part('mi-pop', (el) => {
     function moved(e: Event) {
       if (!panel!.isConnected)
         return stop(); /* the sample was drawn again while its menu was open */
-      if (e.type === 'scroll' && beside?.stays()) return;
+      if (beside?.stays(e)) return;
       const t = e.target;
       if (e.type === 'resize' || t === document || (t instanceof Node && t.contains(b)))
         panel!.hidePopover();

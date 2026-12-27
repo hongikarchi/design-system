@@ -82,9 +82,11 @@ export function DropdownMenu({
       if (root.current && !e.composedPath().includes(root.current)) set('closed'); // in a shadow root the target is its host
     };
     const scrolled = (e: Event) => {
-      if (!beside.current?.stays()) away(e);
+      if (!beside.current?.stays(e)) away(e);
     };
-    const moved = () => set('closed');
+    const moved = (e: Event) => {
+      if (!beside.current?.stays(e)) set('closed');
+    };
     const endEscape = escapeOutside(panel.current!, (back) => set('closed', back));
     document.addEventListener('pointerdown', away);
     if (custom) {

@@ -16,7 +16,7 @@ const SAYS = ['dom', 'icons', 'messages', 'over-tab-bar'];
 const LAYER = ['above-keyboard', 'dom', 'layer', 'refused-field', 'second-press'];
 
 test.each([
-  ['select', 'wireSelect', [...FLOAT, 'uncut-list']],
+  ['select', 'wireSelect', [...FLOAT, 'above-keyboard', 'uncut-list']],
   ['menu', 'wireMenu', FLOAT],
   ['tabs', 'wireTabs', ['dom']],
   ['radios', 'wireRadios', ['dom']],
