@@ -162,6 +162,7 @@ async function visitTo(scene: string, more = '') {
   await Promise.race([arrived, wait(45_000).then(() => { throw new Error(`the page did not open: ${scene}`); })]);
   here = null;
   await wait(700);
+  for (let i = 0; more.includes('side') && i < 5 && (await page('innerWidth < innerHeight')); i++) { say('  (turned once more)'); await d.turn(false); await d.turn(true); }
   const { w, h } = await d.size();
   for (let tries = 0; ; tries++) {
     await d.tap(Math.round(w / 2), Math.round(h / 2));
