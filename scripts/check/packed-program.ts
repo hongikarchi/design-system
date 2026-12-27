@@ -1,7 +1,7 @@
 // Opens the packed Windows program as a person does and drives its window: the page, a project linked through the
 // system's folder dialog, a value written, a second start, 설정's start with Windows, a window closed into the tray, a
 // taken port, an end that leaves nothing running, also when the window is killed, a window that starts minimised, and
-// the menu of a program that started in the tray.
+// one whose browser ends in the tray and comes back, and the menu of a program that started in the tray.
 // Ports and settings are the check's own, so that the person's program is not touched.
 //
 //   node scripts/program/build-windows.ts
@@ -81,6 +81,8 @@ git('commit', '-q', '-m', 'start');
 await turn(); // before anything is started
 const port = await freePort();
 const debug = await freePort();
+/** Seconds after which a window closed into the tray ends the browser that draws its page: 30 minutes for a person. */
+const DRAWN_FOR = 4;
 /** Without Node, npm or anything of this repository on the way programs are looked for. */
 const env: NodeJS.ProcessEnv = {
   ...process.env,
@@ -90,6 +92,7 @@ const env: NodeJS.ProcessEnv = {
     .join(';'),
   DESIGN_SYSTEM_PORT: String(port),
   DESIGN_SYSTEM_DATA: data,
+  DESIGN_SYSTEM_ENGINE_OFF: String(DRAWN_FOR),
   WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${debug}`,
 };
 // CI runs as an administrator, where WebView2 takes its arguments from the machine's policy and not from the environment.
@@ -110,6 +113,7 @@ const running = (): string[] =>
   )
     .split(/\r?\n/)
     .filter(Boolean);
+const draws = (): boolean => running().includes('msedgewebview2.exe');
 async function attach(): Promise<{ browser: Browser; page: Page }> {
   let browser: Browser | undefined;
   await until(async () => {
@@ -123,6 +127,13 @@ async function attach(): Promise<{ browser: Browser; page: Page }> {
   await page.waitForSelector('#projHead *', { timeout: 30000 });
   return { browser, page };
 }
+/** The window's cross. */
+const cross = () =>
+  powershell(`
+    Add-Type -Namespace Win -Name Close -MemberDefinition '[DllImport("user32.dll")] public static extern bool PostMessage(IntPtr w, int m, IntPtr a, IntPtr b);'
+    $w = (Get-Process -Id ${program.pid}).MainWindowHandle
+    [void][Win.Close]::PostMessage($w, 0x0112, [IntPtr]0xF060, [IntPtr]::Zero)
+  `);
 /** The whole screen of the CI machine when something failed: a window that never came has no page to take a picture of. */
 function screen(): void {
   if (!process.env.GITHUB_ACTIONS) return;
@@ -314,11 +325,8 @@ try {
     `window.told = []; document.addEventListener('visibilitychange', () => told.push(document.visibilityState))`,
   );
   await browser.close();
-  powershell(`
-    Add-Type -Namespace Win -Name Close -MemberDefinition '[DllImport("user32.dll")] public static extern bool PostMessage(IntPtr w, int m, IntPtr a, IntPtr b);'
-    $w = (Get-Process -Id ${program.pid}).MainWindowHandle
-    [void][Win.Close]::PostMessage($w, 0x0112, [IntPtr]0xF060, [IntPtr]::Zero)
-  `);
+  cross();
+  const closed = Date.now();
   ok(
     await until(async () => {
       if (
@@ -351,6 +359,9 @@ try {
   const { preview } = await agent({ dry_run: true });
   await agent({ preview });
   ok(fs.readFileSync(CSS, 'utf8').includes('#225577'), 'an agent writes a value meanwhile');
+  // asked every DRAWN_FOR seconds: three times by then
+  await wait(Math.max(0, closed + DRAWN_FOR * 4000 - Date.now()));
+  ok(draws(), 'with something unsaved its page stays, however long it is closed');
   open();
   ({ browser, page } = await attach());
   const told = (await page.evaluate('told.join()')) as string;
@@ -359,10 +370,34 @@ try {
     (await page.locator('#dialogs input').inputValue()) === '아직 연결하지 않은 폴더',
     'with what was typed',
   );
-  const accent = page.locator('#values .trow[data-path="color/accent"] .trow__v');
+  const accent = () => page.locator('#values .trow[data-path="color/accent"] .trow__v');
   ok(
-    await until(async () => (await accent.inputValue()) === '#225577', 5000),
-    `and that value: ${await accent.inputValue()}`,
+    await until(async () => (await accent().inputValue()) === '#225577', 5000),
+    `and that value: ${await accent().inputValue()}`,
+  );
+
+  // closed again, with nothing unsaved: what draws the page ends, and the page is there when the window opens again
+  // (issue #612)
+  await page.keyboard.press('Escape');
+  await page.locator('#dialogs > *').waitFor({ state: 'detached' });
+  const place = page.url();
+  await browser.close();
+  cross();
+  ok(
+    await until(() => !draws()),
+    'closed with nothing unsaved, what draws the page ends: ' + running().join(', '),
+  );
+  ok(
+    (await fetch(`http://127.0.0.1:${port}/api/v1/quiet`)).ok && program.exitCode === null,
+    'and the program and its server run on',
+  );
+  open();
+  ({ browser, page } = await attach());
+  ok(page.url() === place, `opened again it is at the same place: ${page.url()}`);
+  ok(
+    (await page.evaluate('typeof told')) === 'undefined' &&
+      (await until(async () => (await accent().inputValue()) === '#225577', 5000)),
+    'with its page read anew',
   );
   await browser.close();
   open('--quit');
@@ -462,6 +497,51 @@ try {
   ok(
     words === `AI 연결 켜짐 · ${port}`,
     `started in the tray and never opened, its menu knows the AI connection: ${words}`,
+  );
+
+  // its browser is ended and the window opened in the same moment, five times, and it is quit with the browser ended.
+  // Made here for that moment: nobody is that quick from outside.
+  const again = powershell(`
+    $env:DESIGN_SYSTEM_DATA = '${path.join(temp, 'again')}'
+    $env:DESIGN_SYSTEM_PORT = '${port}'
+    $env:DESIGN_SYSTEM_ENGINE_OFF = '1'
+    [AppDomain]::CurrentDomain.SetData('APPBASE', '${path.dirname(exe)}\\')
+    Add-Type -AssemblyName System.Windows.Forms
+    $type = [Reflection.Assembly]::LoadFrom('${exe}').GetType('DesignSystem.Desktop.ShellForm')
+    $window = [Activator]::CreateInstance($type, [object[]]@($false, $null))
+    function Read-Field($name) { $type.GetField($name, [Reflection.BindingFlags]'Instance, NonPublic').GetValue($window) }
+    $times = 0
+    $closed = $false
+    $began = Get-Date
+    $look = New-Object Windows.Forms.Timer
+    $look.Interval = 20
+    $look.add_Tick({
+      if (((Get-Date) - $script:began).TotalSeconds -gt 30) { Write-Host "stuck: $((Read-Field 'said').Text)"; $look.Stop(); $window.Quit(); return }
+      if (-not $script:closed) {
+        if (-not ((Read-Field 'there') -and (Read-Field 'told')) -or (Read-Field 'said').Visible) { return }
+        Write-Host 'there'
+        $window.Close()
+        $script:closed = $true
+        return
+      }
+      if ((Read-Field 'view').CoreWebView2 -ne $null) { return }
+      $script:times++
+      if ($script:times -eq 5) { $look.Stop(); $window.Quit(); return }
+      $window.ComeForward()
+      Write-Host (Read-Field 'said').Visible
+      $script:closed = $false
+      $script:began = Get-Date
+    })
+    $look.Start()
+    [Windows.Forms.Application]::Run($window)
+  `).split(/\s+/);
+  ok(
+    again.join() === 'there,True,there,True,there,True,there,True,there',
+    `opened as its browser ends, it says that it opens, and its page comes: ${again.join()}`,
+  );
+  ok(
+    await until(() => !running().length, 20000),
+    'quit with its browser ended, it leaves nothing running: ' + running().join(', '),
   );
 } catch (error) {
   ok(false, String(error).slice(0, 600));
