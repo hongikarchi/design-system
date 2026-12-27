@@ -621,6 +621,7 @@ dialog.ui-alert-dialog[open]:where(:not(.is-closing)) {
 :is(.ui-modal[data-size='l'][role='dialog'], .ui-modal[data-size='l'][role='dialog'] > form)
   > .ui-modal__body {
   overflow: auto;
+  scroll-padding-top: var(--_space, var(--space-4)); /* under the title (data-over, below) */
 }
 :is(.ui-modal[data-size='l'][role='dialog'], .ui-modal[data-size='l'][role='dialog'] > form)
   > .ui-modal__body
@@ -644,6 +645,12 @@ dialog.ui-alert-dialog[open]:where(:not(.is-closing)) {
    field's height over them; a field that gets the focus stops there */
 :is(.ui-modal, .ui-bottom-sheet)[data-keyboard] {
   --_stays: calc((100% - var(--_head) - var(--_answers) - 3.25rem) * 1000);
+  /* the space under the head (data-over, below) gives way before anything else: what a field's height leaves of it */
+  --_space: clamp(
+    0px,
+    var(--_seen) - 2 * var(--space-2) - var(--_head) - var(--_answers) - 3.25rem,
+    var(--space-4)
+  );
 }
 .ui-modal[data-keyboard]:not(:has(.ui-float :focus)) {
   scroll-padding-bottom: clamp(
@@ -666,21 +673,44 @@ dialog.ui-alert-dialog[open]:where(:not(.is-closing)) {
    giving way, without a keyboard too (issue #561), unless no field fits under it */
 :is(.ui-modal, .ui-bottom-sheet)[data-stays]:not(:has(.ui-float :focus)),
 :is(.ui-modal, .ui-bottom-sheet):not(:has(.ui-float :focus)) [data-stays] {
-  scroll-padding-top: var(--_head);
+  scroll-padding-top: calc(var(--_head) + var(--_space, var(--space-4))); /* data-over, below */
 }
 :is(.ui-modal__head, .ui-drawer__head):where(:is(.ui-modal, .ui-bottom-sheet) [data-stays]) {
   position: sticky;
   z-index: 3; /* over a sticky header in the body, which has 2 */
   top: 0;
 }
-/* and that header stands right under it, where it is the modal that scrolls: not in l, whose body does, nor in a pane */
+/* and that header stands under it, where it is the modal that scrolls: not in l, whose body does, nor in a pane */
 .ui-modal:not([data-size='l']) [data-stays] + .ui-modal__body > .ui-sticky-header {
   top: var(--_head);
+}
+.ui-modal:not([data-size='l']) [data-over] + .ui-modal__body > .ui-sticky-header {
+  top: calc(var(--_head) + var(--_space, var(--space-4)));
+}
+/* The space under a title is the body's own, and would go up with it. Once something has gone under the title
+   (data-over, from the same file) a piece of the ground as high as that space hangs from it, so what passes ends where
+   the body began, not at the letters (issue #608). In l and in a sheet with a foot too, where the body scrolls by itself,
+   beside its scroll bar (--_bar). */
+:where(:is(.ui-modal__head, .ui-bottom-sheet__title)[data-over]) {
+  position: relative; /* where it does not stay by being sticky */
+  z-index: 3;
+}
+:is(.ui-modal__head, .ui-bottom-sheet__title)[data-over]::after {
+  content: '';
+  position: absolute;
+  z-index: -1; /* over the body with the title, and under the close button, which hangs into the space */
+  inset: 100% var(--_bar, 0px) auto 0;
+  height: var(--_space, var(--space-4));
+  background: inherit;
+}
+/* with the title's own space as much as the drawer's head has: the body begins closer to the title than a modal's */
+.ui-bottom-sheet__title[data-over]::after {
+  height: min(var(--_space, var(--space-2)), var(--space-2));
 }
 /* both on the layer's own ground, a page's too, also through a <form> or what else stands between; any colour that a
    page gives them, or one of those, wins */
 :where(
-  :is(.ui-modal, .ui-bottom-sheet) [data-stays],
+  :is(.ui-modal, .ui-bottom-sheet) :is([data-stays], [data-over]),
   :is(.ui-modal, .ui-bottom-sheet)[data-keyboard]
     :is(
       .ui-modal__head,
@@ -870,6 +900,8 @@ dialog.ui-bottom-sheet.is-closing {
   min-width: 0; /* a <fieldset> is no narrower than its content by itself */
   min-height: var(--_least-high, 0); /* not --_least: a split view hands that down, a width */
   overflow: auto;
+  /* under the title (data-over, above) */
+  scroll-padding-top: min(var(--_space, var(--space-2)), var(--space-2));
 }
 /* the focus band of a first field without a label is not cut at the top */
 .ui-bottom-sheet__text:has(~ .ui-bottom-sheet__foot) {
