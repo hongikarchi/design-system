@@ -166,6 +166,10 @@ const note = (e: Event) => {
 };
 for (const kind of ['pointerdown', 'click', 'focusin', 'focusout', 'touchstart']) document.addEventListener(kind, note, true);
 for (const kind of ['resize', 'scroll']) view.addEventListener(kind, note);
+window.addEventListener('resize', () => w.log.push([Math.round(performance.now()), 'WINDOW resize', innerHeight]));
+document.addEventListener('scroll', (e) => { const t = e.target as Element; if (t === (document as any)) w.log.push([Math.round(performance.now()), 'PAGE scroll', round(scrollY)]); }, true);
+const hide = HTMLElement.prototype.hidePopover;
+HTMLElement.prototype.hidePopover = function () { w.log.push([Math.round(performance.now()), 'HIDE', window.event?.type, new Error().stack?.split('\n').slice(1, 5).map((l) => l.trim().split('@')[0]!.slice(0, 40)).join('<')]); return hide.call(this); };
 window.addEventListener('error', (e) => w.log.push([0, 'error', e.message]));
 
 (async () => {

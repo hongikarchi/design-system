@@ -245,8 +245,7 @@ const holding = (scene: string) => jobs.push([scene, async () => {
   if (scene.endsWith('popover')) {
     await press('[data-inner]');
     m = await look('field in it');
-    await d.type('abc');
-    await look('typed');
+    if (m.up || !REAL) { await d.type('abc'); await look('typed'); }
   }
   if (m.up) { say(`  hidden by: ${await d.hide()}`); await look('keyboard gone, list open'); }
   await trace();
@@ -257,7 +256,8 @@ const framedJob = (scene: string) => jobs.push([scene, async () => {
   await look('before', false);
   const field = scene.endsWith('comment') ? '.ui-comment-box textarea' : '[data-field="0"]';
   await press(field);
-  await look('field taken');
+  const taken = await look('field taken');
+  if (REAL && !taken.up) return void say('  ! no keyboard');
   await d.type('one');
   await look('typed');
   if (scene.endsWith('comment')) { for (const t of ['\n2', '\n3', '\n4']) if (kind === 'android') { sh('adb', 'shell', 'input', 'keyevent', '66'); await d.type(t.trim()); } else await d.type(t); await look('four lines'); }
@@ -284,6 +284,7 @@ const onSide = (scene: string) => jobs.push(['side-' + scene, async () => {
   } finally { await d.turn(false); }
 }]);
 
+jobs.push(['fields', async () => { await visitTo('html-fields'); await look('date and time'); }]);
 layered('html-sheet');
 layered('react-sheet');
 for (const s of ['react-sheet-menu', 'html-sheet-menu', 'react-sheet-popover', 'html-sheet-popover', 'react-sheet-dates', 'html-sheet-date', 'html-sheet-time', 'react-sheet-select']) holding(s);
@@ -293,7 +294,6 @@ layered('html-drawer');
 layered('html-modal');
 layered('html-modal-l');
 layered('react-modal');
-jobs.push(['fields', async () => { await visitTo('html-fields'); await look('date and time'); }]);
 jobs.push(['long', async () => {
   await visitTo('html-sheet', '&long=1');
   const { w, h } = await d.size();
