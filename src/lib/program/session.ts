@@ -13,6 +13,7 @@ import {
   type ProgramEvent,
   type Value,
 } from './api';
+import { whenUndoEnds } from './undo-ends';
 
 export interface OpenProject {
   project: Project;
@@ -36,7 +37,8 @@ export interface Session {
   problem: { projects?: ApiError; preset?: ApiError };
 }
 
-/** The most recent preset update seen in this window, by project. Earlier writes remain in 활동. */
+/** The most recent preset update seen in this window, by project, while it can be undone. Earlier writes remain in
+    활동. */
 export const presetUpdates = new Map<string, string>();
 
 let session: Session = { projects: null, preset: null, open: null, ai: null, problem: {} };
@@ -150,7 +152,14 @@ export const follow = (notice: (event: ProgramEvent) => void) =>
   api.events(
     (e) => {
       if (e.kind === 'written') {
-        if (e.entry.operation === 'update_design_system') presetUpdates.set(e.project, e.entry.id);
+        if (e.entry.operation === 'update_design_system') {
+          presetUpdates.set(e.project, e.entry.id);
+          whenUndoEnds(e.entry.time, () => {
+            if (presetUpdates.get(e.project) !== e.entry.id) return;
+            presetUpdates.delete(e.project);
+            if (session.open?.project.id === e.project) set({ open: { ...session.open } });
+          });
+        }
         if (e.entry.operation === 'undo_write' && presetUpdates.get(e.project) === e.entry.subject)
           presetUpdates.delete(e.project);
       }

@@ -2,7 +2,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { expect, test } from 'vitest';
 import { z } from 'zod';
-import type { Preview, ProgramEvent, Written } from '../../contracts/operations.ts';
+import {
+  UNDO_FOR,
+  type OperationName,
+  type Preview,
+  type ProgramEvent,
+  type Written,
+} from '../../contracts/operations.ts';
+import { undoWrite } from '../src/operations/from-code.ts';
 import { defineWrite, runOperation } from '../src/operations/registry.ts';
 import { HELD_FOR } from '../src/write/writes.ts';
 import {
@@ -18,16 +25,18 @@ import {
 } from './fixture.ts';
 
 /** A write that puts given texts into given files: what an operation is, at its smallest. */
-const put = defineWrite({
-  name: 'create_value',
-  description: 'Writes files.',
-  input: { files: z.record(z.string(), z.string().nullable()) },
-  subject: (input) => Object.keys(input.files).join(', '),
-  plan: (project, { files }) => ({
-    changes: Object.entries(files).map(([file, after]) => ({ path: file, after })),
-    places: project.layout().places,
-  }),
-});
+const putAs = (name: OperationName) =>
+  defineWrite({
+    name,
+    description: 'Writes files.',
+    input: { files: z.record(z.string(), z.string().nullable()) },
+    subject: (input) => Object.keys(input.files).join(', '),
+    plan: (project, { files }) => ({
+      changes: Object.entries(files).map(([file, after]) => ({ path: file, after })),
+      places: project.layout().places,
+    }),
+  });
+const put = putAs('create_value');
 
 function setUp(files = WEB) {
   const root = makeProject(files);
@@ -97,6 +106,32 @@ test('a preview is held for 10 minutes; its diff stays in the activity', async (
     state: 'expired',
     files: [{ path: A }],
   });
+});
+
+test('a write is undone for a day; then its files as they were are let go', async () => {
+  const { root, id, program, clock } = setUp({ ...WEB, [A]: 'old' });
+  const { writes } = program;
+  const save = async (operation: Parameters<typeof runOperation>[0], input: object) => {
+    const run = (step: object) =>
+      runOperation(operation, { program, source: 'screen' }, { project: id, ...input, ...step });
+    const { preview } = (await run({ dry_run: true })) as Preview;
+    await run({ preview });
+    return preview;
+  };
+  const change = () => save(putAs('create_values_from_code'), { files: { [A]: 'new' } });
+  let last = await change();
+  clock.now += UNDO_FOR - 1;
+  expect(writes.undoable).toBe(1);
+  expect(writes.before(id, last, A)?.toString()).toBe('old');
+  await save(undoWrite, { write: last });
+  expect(read(root, A)).toBe('old');
+
+  last = await change();
+  clock.now += UNDO_FOR;
+  expect(await codeOf(() => save(undoWrite, { write: last }))).toBe('preview_unknown');
+  expect(await codeOf(async () => writes.before(id, last, A))).toBe('preview_unknown');
+  expect(writes.undoable).toBe(0);
+  expect(read(root, A)).toBe('new');
 });
 
 test('a file that changed after the preview is never overwritten', async () => {

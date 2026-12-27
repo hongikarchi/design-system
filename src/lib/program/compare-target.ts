@@ -5,6 +5,8 @@ export interface CompareTarget {
   project: string;
   /** The id of the written entry. */
   id: string;
+  /** When it was written: it is compared while it can be undone. */
+  time: string;
   /** The files it wrote. */
   files: string[];
   /** The values merged, each with the value it became. */

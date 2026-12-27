@@ -9,6 +9,9 @@ export const PORT = 47180;
 export const API_PATH = '/api/v1';
 export const MCP_PATH = '/mcp';
 
+/** How long after a reversible write `undo_write` can be asked for, in milliseconds. */
+export const UNDO_FOR = 24 * 60 * 60 * 1000;
+
 export const groups = ['color', 'type', 'space', 'radius', 'line', 'other'] as const;
 export type Group = (typeof groups)[number];
 

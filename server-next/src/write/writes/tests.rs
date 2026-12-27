@@ -17,6 +17,7 @@ struct Trial {
     site: Site,
     program: Arc<Program>,
     clock: Arc<AtomicU64>,
+    operation: &'static str,
 }
 
 impl Trial {
@@ -30,6 +31,7 @@ impl Trial {
             site,
             program: Arc::new(program),
             clock,
+            operation: "create_value",
         }
     }
 
@@ -42,7 +44,7 @@ impl Trial {
             input[key] = value.clone();
         }
         let request = Request {
-            operation: "create_value",
+            operation: self.operation,
             project: "site",
             root: &self.site.root,
             input: &input,
@@ -200,6 +202,39 @@ fn a_preview_is_held_for_ten_minutes_and_its_diff_stays_in_the_activity() {
         page.lines.last().unwrap().text.as_ref(),
         "\\ No newline at end of file"
     );
+}
+
+#[test]
+fn a_write_is_undone_for_a_day_and_then_its_files_as_they_were_are_let_go() {
+    let mut trial = Trial::new(&[(A, "old")]);
+    trial.operation = "create_values_from_code";
+    let writes = &trial.program.writes;
+    let change = |to: &str| {
+        let files: Files = &[(A, Some(to))];
+        let id = trial.preview(files).unwrap().preview;
+        trial.commit(files, &id).unwrap();
+        id
+    };
+    let undo = |id: &str| writes.undo_plan("site", &trial.site.root, id);
+    let id = change("new");
+    trial.clock.store(START + UNDO_FOR - 1, Ordering::Relaxed);
+    assert_eq!(writes.undoable(), 1);
+    assert_eq!(undo(&id).unwrap().changes[0].after, Some("old".into()));
+    assert_eq!(
+        writes.before("site", &id, A).unwrap(),
+        Some(Some("old".into()))
+    );
+    trial.clock.store(START + UNDO_FOR, Ordering::Relaxed);
+    assert_eq!(code(undo(&id)), "preview_unknown");
+    assert_eq!(code(writes.before("site", &id, A)), "preview_unknown");
+    assert_eq!(writes.undoable(), 0);
+
+    // and by itself, when nobody asks for anything
+    change("newer");
+    trial.clock.store(START + 2 * UNDO_FOR, Ordering::Relaxed);
+    assert_eq!(alone(&writes.known).undoable.len(), 1);
+    writes.drop_expired();
+    assert!(alone(&writes.known).undoable.is_empty());
 }
 
 #[test]

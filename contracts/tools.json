@@ -579,7 +579,7 @@
   },
   {
     "name": "undo_write",
-    "description": "Writes back the files of a write of create_values_from_code or update_design_system as they were before it. Refused when any of them changed since (preview_stale). Call list_activity first for the id of the write. Call list_projects first for the id of `project`. Takes two calls: undo_write with `dry_run: true` gives the change and a `preview` id and writes nothing; show the change, and say what `left_out` says is missing from it (get_preview reads that), then call it again with the same input and that `preview` to write exactly that diff.",
+    "description": "Writes back the files of a write of create_values_from_code or update_design_system as they were before it, for a day after that write. Refused when any of them changed since (preview_stale). Call list_activity first for the id of the write. Call list_projects first for the id of `project`. Takes two calls: undo_write with `dry_run: true` gives the change and a `preview` id and writes nothing; show the change, and say what `left_out` says is missing from it (get_preview reads that), then call it again with the same input and that `preview` to write exactly that diff.",
     "inputSchema": {
       "type": "object",
       "$schema": "https://json-schema.org/draft/2020-12/schema",

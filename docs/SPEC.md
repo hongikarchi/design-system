@@ -124,7 +124,7 @@ Where the values, parts and fonts are depends on how the project is laid out. Th
 - Writes to one project run one at a time, whether they come from the screen or an agent; a write that comes while another is running waits for it.
 - The program writes into the folder on the branch that is checked out. It does not create branches, commit, push or open pull requests: the person or the agent does that, in the way chosen for that change (ADR-003). Whether the program should do it itself: issue #55.
 - Uncommitted changes in the project do not stop a write; the preview says which of the files to be written have them.
-- Use git to undo a write, with two exceptions decided by the user: `create_values_from_code` (2026-12-15, #321) and `update_design_system` (2026-12-16, #345). Until the program closes, 저장 전으로 되돌리기 calls `undo_write` through the change dialog. It restores changed and deleted files, including the preset record, and removes files the write added. Any difference since the write, including a recreated or missing file, makes the undo stale.
+- Use git to undo a write, with two exceptions decided by the user: `create_values_from_code` (2026-12-15, #321) and `update_design_system` (2026-12-16, #345). For 24 hours after the write, or until the program closes, whichever comes first (2026-12-27, #613), 저장 전으로 되돌리기 calls `undo_write` through the change dialog. After that the files as they were are let go, `undo_write` is refused as for a write the program does not hold, and a screen that is open takes the button back by itself; a preview of the undo made before the end is held for its 10 minutes as any other. It restores changed and deleted files, including the preset record, and removes files the write added. Any difference since the write, including a recreated or missing file, makes the undo stale.
 
 ## Building a design system back from code
 
@@ -187,7 +187,7 @@ The program's screen and its MCP server use the same API, served on this PC only
 | `create_design_system` | gives a project with no design system the web template's places, filled with a whole preset (`preset`) or empty without one | value files, parts, fonts, `design-system.json` |
 | `list_code_values` | the literal values in a project's code, near ones together, each with its use and a suggested name ("Building a design system back from code") | no |
 | `create_values_from_code` | puts chosen values in and changes the code to use them (`values`, `leave_out`, and `file` where "Where a new value goes" asks for it); gives a project with no design system one in the same change | value files, `tokens.ts`, the code files of the change |
-| `undo_write` | writes back the files of a write of `create_values_from_code` or `update_design_system` as they were before it (`write`) | the files of that write |
+| `undo_write` | writes back the files of a write of `create_values_from_code` or `update_design_system` as they were before it (`write`), for 24 hours after it | the files of that write |
 | `list_code_parts` | the components in a project's code outside its parts | no |
 | `get_figma_variables` | a project's values as Figma variables ("Figma") | no |
 | `get_ai_connection` | whether Claude Code and Codex are on this PC with the program's skill, and which linked projects name the program in their own files ("설정") | no |
@@ -347,7 +347,7 @@ The systems, groups and topics of the tree, shown as cards.
 
 ### 화면 비교 (Compare)
 
-Opens after a write of `create_values_from_code`, and from that write's entry in 활동, as long as the program holds the write.
+Opens after a write of `create_values_from_code`, and from that write's entry in 활동, as long as the write can be undone ("Writing"). When that ends while it is open, 코드에서 찾기 is shown.
 
 - **Leads:** one sentence: whether anything differs other than what was chosen to shift.
 - **How:** each HTML page git tracks that the write changed, or that loads a file it changed, is opened twice in the screen, as it was before the write and as it is now (`/api/v1/pages`), at the window's width, and the computed style of each element is compared with its counterpart's, a picture in it by its path in the project. A page differs where an element's style or box differs; a difference at a use that was merged is expected and named as such, any other is not. Pages whose look comes from a build (no HTML page of the change) are not compared, and the screen says so.
@@ -380,7 +380,7 @@ Not a screen of its own (ADR-008): its items are the cards of 부품, its name a
 
 - **Leads:** a table of every preview and write since the program started (`list_activity`), of every linked project, newest first: time, operation, what it was asked to change, where it came from (the screen, or an agent), project and its state (previewed, written, expired, stale, refused).
 - **On a phone** an entry is three lines: what was done and its state, what it changed, then the project, where it came from and the time.
-- **On press:** an entry shows its diff in the right column, with a sentence on what its state means. A saved preset update offers 저장 전으로 되돌리기 here while held. The activity spans all projects during this run. A stale preview is 다시 미리보기 필요 and a completed save is 저장됨. An agent's preview is shown here as it is made; the person does not confirm an agent's write on the screen ("Writing").
+- **On press:** an entry shows its diff in the right column, with a sentence on what its state means. A saved preset update offers 저장 전으로 되돌리기 here while it can be undone ("Writing"). The activity spans all projects during this run. A stale preview is 다시 미리보기 필요 and a completed save is 저장됨. An agent's preview is shown here as it is made; the person does not confirm an agent's write on the screen ("Writing").
 - **Empty:** nothing previewed or written since the program started.
 - **Left out:** anything from before the program started; the history of a project's files is in git.
 
@@ -475,7 +475,7 @@ Every error is returned as a code, a sentence that says what happened, and the o
 - **On Windows the program updates itself while nobody uses it** (the user's decision, issue #576): a fetched version is put in place without a press, and the program comes back in the tray, with no window and no notice; the window then opens on the page it had, and the activity list starts anew, as at any start. It looks once a minute and does so only when all of this holds:
   - Its window is hidden, so that only the tray icon shows. A minimised window is an open one.
   - No call has run for 10 minutes (`GET /api/v1/quiet`). Being connected does not count, since sessions stay connected for days. A session that works calls again sooner: of 8,094 pauses between two calls of one turn, 51 were longer. A preview is held as long, so none that can still be written is lost.
-  - No write waits for 저장 전으로 되돌리기, which the end of the program would take away.
+  - No write waits for 저장 전으로 되돌리기, which the end of the program would take away. A write waits for 24 hours at most ("Writing").
   - The page holds nothing unsaved: a changed value of a project, text in a value's field, a choice in 코드에서 찾기, a row in 디자인 파일 위치, an open dialog. What was put back as it was is none, and neither is a value changed with no project open: it has nowhere to be saved, and stays through an update. The page tells the window. While the list of projects cannot be read, the changed values of any project count. Changed values are still there when the program starts again, so the window keeps that word in `desktop.json`, for a program that starts in the tray and has no page; the rest ends with the page. Without any word it does not update.
   - The server is asked last, right before it ends; a call that comes in then is answered first. Once it has ended the window is looked at again: opened by then, it keeps the program as it is, and the server comes back. The server comes back too when anything goes wrong after its end, and is started again once a minute until it runs. When another program has taken its port meanwhile, a page that is open moves to the new address.
   - It has not tried this version before. One that could not be put in place leaves the older one running, and waits for a press or for 종료.

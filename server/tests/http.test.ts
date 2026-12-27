@@ -3,7 +3,7 @@ import { request } from 'node:http';
 import { connect } from 'node:net';
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
 import { expect, onTestFinished, test, vi } from 'vitest';
-import { API_PATH, MCP_PATH } from '../../contracts/operations.ts';
+import { API_PATH, MCP_PATH, UNDO_FOR } from '../../contracts/operations.ts';
 import { startScreenOnly, startServer } from '../src/http.ts';
 import { operations } from '../src/operations/index.ts';
 import { linked, makeProgram, makeProject, tempFolder, WEB, write } from './fixture.ts';
@@ -265,6 +265,8 @@ test('it says how long no call has run, and how many writes can be undone', asyn
   const { preview } = await create({ dry_run: true });
   await create({ preview });
   expect(await quiet()).toMatchObject({ undo: 1 });
+  clock.now += UNDO_FOR;
+  expect(await quiet()).toMatchObject({ undo: 0 });
 });
 
 test('a call that has come in is answered when the server ends, and a stream does not hold the end', async () => {
