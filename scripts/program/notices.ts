@@ -52,10 +52,22 @@ function packagesOf(part: string): Notice[] {
   return [...found.values()];
 }
 
+/** A licence from the net. It is asked for again when the server is busy or the connection breaks: one 503 stopped a
+    release. */
 export async function fetched(name: string, address: string): Promise<Notice> {
-  const answer = await fetch(address);
-  if (!answer.ok) throw new Error(`no licence at ${address}: ${answer.status}`);
-  return { name, text: await answer.text() };
+  let said = '';
+  for (const pause of [0, 2_000, 5_000, 15_000]) {
+    await new Promise((done) => setTimeout(done, pause));
+    try {
+      const answer = await fetch(address);
+      if (answer.ok) return { name, text: await answer.text() };
+      said = String(answer.status);
+      if (answer.status < 500 && answer.status !== 429) break;
+    } catch (error) {
+      said = String((error as Error).cause ?? error);
+    }
+  }
+  throw new Error(`no licence at ${address}: ${said}`);
 }
 
 interface Metadata {
