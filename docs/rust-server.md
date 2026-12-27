@@ -362,6 +362,7 @@ What stays after an update that was written, counted on Windows (the whole prese
   |---|---|
   | `read-made.ts` | projects changed at random, every reading operation asked of both: again whenever a part touches `css.rs`, `values.rs` or `parts.rs`. What it finds in the two lists of code is right as long as only `skipped` differs, and what follows from it ("Reading scripts") |
   | `made-writes.ts` | small projects and a preset changed at random, one copy for each server: each operation that writes into a project is previewed, read and written, then the files of both copies are compared. Again whenever a part touches `write/` or `preset/` |
+  | `read-own.ts` | real repositories, copied and then read by both: which scripts each reads, and whether the same comes out. Kinds and counts only. Again whenever a part touches `script.rs`, `flow.rs`, `packed.rs` or `code_files.rs`, or a parser is brought up to date |
   | `memory.ts`, `cost.ts` (Windows) | memory and processor time of both, of one large project |
 
   Four more that did their work are only on the branch `design-system_rust-server`, in the same folder: `made-files.mjs`, `code-lists.ts` and `both-read.ts` (code put together at random, both lists of code use by use) and `diffs.ts` (made changes of a text, line by line).
