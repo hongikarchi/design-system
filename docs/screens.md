@@ -103,7 +103,7 @@ turned down the first one drawn, so its coloured plates, category colours and ti
    | How is the whole split?   | segmented bar          |
    | How many single things?   | squares, one each      |
    | How did it go day by day? | small bars             |
-   | By when?                  | pill with a clock      |
+   | By when?                  | the date ("Dates")     |
 
    The shape must add what the number does not say (a share, an order, a course). One that only repeats it stays out
    (ADR-007).
@@ -135,6 +135,27 @@ One plain word per state and place, the same on every screen.
 
 A task is named by a noun phrase (카드 결제 오픈), and has one name and one date wherever it stands.
 
+## Dates
+
+Every date on a screen has one form (the user, 2026-12-28), so that dates line up in lists, tables, schedules and on chart axes.
+
+| What              | Form               |
+| ----------------- | ------------------ |
+| A day             | `2026.12.30`       |
+| A day with a time | `2026.12.30 06:30` |
+| A month           | `2026.12`          |
+
+- Four digits for the year, two for month and day, no spaces between them. Nothing stands in a date's place: not 오늘, 내일,
+  12월 30일 or 3일 뒤.
+- Today and late are told by the state colour. A sign may stand beside the date, another wording may not; a screen reader
+  hears the word (`.ui-vh`).
+- Tabular figures, one column width, right-aligned at the end of the row. Measured with Pretendard, a day needs 66px at 12,
+  and its column 80px at 13 with the head.
+- A row without a date leaves the place empty. A tag before the name has one fixed width, so tag, name and date each line up.
+- On a narrow chart an axis date that would be cut is left out, not shortened.
+- One place writes the form and the parts use it. Today's parts still write other forms: `src/lib/ui/due.ts` and `days.ts`
+  (issue #625).
+
 ## Check list
 
 Each line is passed or failed at 1440×900 with real content.
@@ -162,6 +183,7 @@ Each line is passed or failed at 1440×900 with real content.
 | 19  | States told only by a sentence where a form of the table fits                        | 0                                                          |
 | 20  | Hues that mean two things                                                            | 0                                                          |
 | 21  | Blocks side by side, not counting small cards of one anatomy                         | ≤ 3                                                        |
+| 22  | Dates in another form than "Dates", or not on one right edge in their column         | 0                                                          |
 
 ## Values that should change
 
