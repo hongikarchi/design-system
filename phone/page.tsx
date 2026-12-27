@@ -104,12 +104,15 @@ w.start = () => {
 
 /* what is measured: everything against what is seen (the visual viewport), so 0 is its top edge */
 const view = window.visualViewport!;
+/* where a rect of the page stands on the glass: an iPhone gives them from the edge of what is seen, however far that is
+   moved (each press checks it); Chrome from the edge of the whole window */
+const moved = () => (/iPhone/.test(navigator.userAgent) ? 0 : view.offsetTop);
 const round = (x: number) => Math.round(x * 10) / 10;
 const box = (el: Element | null | undefined) => {
   if (!el || !el.checkVisibility()) return null;
   const r = el.getBoundingClientRect();
   const hit = (y: number) => { const at = document.elementFromPoint(r.left + r.width / 2, y); return !!at && (el.contains(at) || at.contains(el) && at.matches('label')); };
-  const [top, bottom] = [r.top - view.offsetTop, r.bottom - view.offsetTop];
+  const [top, bottom] = [r.top - moved(), r.bottom - moved()];
   const inside = top >= -0.5 && bottom <= view.height + 0.5;
   return { top: round(top), bottom: round(bottom), left: round(r.left), right: round(r.right), seen: inside && [r.top + 3, (r.top + r.bottom) / 2, r.bottom - 3].every(hit) };
 };
@@ -122,13 +125,13 @@ w.measure = () => {
   const opener = document.querySelector('#part [aria-haspopup]');
   const list = [...document.querySelectorAll('#part .ui-float, body > .ui-float')].find((e) => e.checkVisibility());
   const [o, l] = [box(opener), box(list)];
-  const body = layer?.querySelector('.ui-bottom-sheet__body, .ui-drawer__body, .ui-modal__body, .ui-detail-panel__body, .ui-app-frame__screen');
   return {
     inner: innerHeight, client: document.documentElement.clientHeight, width: innerWidth, view: round(view.height), over: round(view.offsetTop), scale: round(view.scale), page: round(scrollY),
     keyboard: !!layer?.hasAttribute('data-keyboard'), focus: a?.getAttribute('data-field') ?? (a?.hasAttribute('data-inner') ? 'inner' : a?.tagName.toLowerCase()),
+    lengths: layer ? ['--_over', '--_seen'].map((name) => (layer as HTMLElement).style.getPropertyValue(name)).join(' ') : '',
     layer: box(layer), title: box(pick('.ui-bottom-sheet__title, .ui-drawer__head, .ui-modal__head, .ui-app-frame__top')),
     field: box(typed), save: box(pick('[data-save]')), send: box(pick('.ui-comment-box__answers button, .ui-detail-panel__write button, .ui-detail-panel__foot [data-size=s]')),
-    scrolled: body ? Math.round(body.scrollTop + layer!.scrollTop) : null, saved: w.saved, sent: w.sent,
+    scrolled: layer ? Math.round([layer, ...layer.querySelectorAll('*')].reduce((sum, e) => sum + e.scrollTop, 0)) : null, saved: w.saved, sent: w.sent,
     ...(o ? { opener: o, list: l, away: l && round(Math.max(l.top - o.bottom, o.top - l.bottom)) } : {}),
   };
 };
@@ -147,7 +150,7 @@ w.settle = async () => {
 w.log = [];
 const note = (e: Event) => {
   const t = e.target as any, p = e as PointerEvent;
-  w.log.push([Math.round(performance.now()), e.type, t === view ? `${round(view.height)}+${round(view.offsetTop)}` : `${t.tagName?.toLowerCase()}${t.dataset?.field ?? ''}`, ...(p.clientX !== undefined ? [round(p.clientX), round(p.clientY - view.offsetTop)] : [])]);
+  w.log.push([Math.round(performance.now()), e.type, t === view ? `${round(view.height)}+${round(view.offsetTop)}` : `${t.tagName?.toLowerCase()}${t.dataset?.field ?? ''}`, ...(p.clientX !== undefined ? [round(p.clientX), round(p.clientY - moved())] : [])]);
 };
 for (const kind of ['pointerdown', 'click', 'focusin', 'focusout', 'touchstart']) document.addEventListener(kind, note, true);
 for (const kind of ['resize', 'scroll']) view.addEventListener(kind, note);

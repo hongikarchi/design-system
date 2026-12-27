@@ -35,8 +35,8 @@ const TYPES: Record<string, string> = { '.css': 'text/css', '.js': 'text/javascr
 http.createServer((q, r) => {
   const u = new URL(q.url!, 'http://x');
   if (u.pathname === '/next') {
-    if (u.searchParams.get('n') !== String(visit)) return void setTimeout(() => r.writeHead(204).end(), 1000);
-    here?.();
+    if (u.searchParams.get('n') !== String(visit) && !(asking && u.searchParams.get('n') === String(visit - 1))) return void setTimeout(() => r.writeHead(204).end(), 1000);
+    if (u.searchParams.get('n') === String(visit)) here?.();
     hanging?.writeHead(204).end();
     hanging = r;
     const mine = r;
@@ -83,12 +83,12 @@ function ios(): Device {
     fs.renameSync(`${to}.new`, to);
     const back = `${io}/did-${n++}.json`;
     for (let i = 0; i < 2000; i++) { if (fs.existsSync(back)) return JSON.parse(fs.readFileSync(back, 'utf8')); await wait(30); }
-    throw new Error(`the simulator did not answer: ${what}`);
+    say(`the simulator did not answer: ${what}`); save(); process.exit(1);
   };
   return {
     open: async (url) => { sh('xcrun', 'simctl', 'openurl', udid, url); await ask('activate'); },
     tap: (x, y) => ask('tap', { x, y }), drag: (x, y, x2, y2) => ask('drag', { x, y, x2, y2 }), type: (text) => ask('type', { text }),
-    keyboard: async () => { const k = await ask('keyboard'); const tops = k.up ? [k.frame.y, ...k.bars.filter((b: any) => b.w > 200 && Math.abs(b.y + b.h - k.frame.y) < 30).map((b: any) => b.y)] : []; return { up: k.up && k.frame.y < k.screen.h - 80, top: Math.min(...tops), more: k }; },
+    keyboard: async () => { const k = await ask('keyboard'); const tops = k.up ? [k.frame.y, ...k.bars.filter((b: any) => b.w > 200 && b.y > k.frame.y - 130 && b.y < k.frame.y).map((b: any) => b.y)] : []; return { up: k.up && k.frame.y < k.screen.h - 80, top: Math.min(...tops), more: k }; },
     hide: async () => { const h = await ask('hide'); if (h.tree) { fs.writeFileSync(path.join(OUT, 'tree.txt'), h.tree); return 'no button'; } return h.by; },
     turn: (side) => ask('rotate', { side }), size: async () => { const k = await ask('keyboard'); return { w: k.screen.w, h: k.screen.h }; },
     still: async (on) => { sh('xcrun', 'simctl', 'spawn', udid, 'defaults', 'write', 'com.apple.Accessibility', 'ReduceMotionEnabled', '-bool', String(on)); sh('xcrun', 'simctl', 'terminate', udid, 'com.apple.mobilesafari'); await wait(500); },
@@ -139,7 +139,7 @@ const REAL = kind !== 'desk';
 
 /* the steps */
 let from = { x: 0, y: 0 }; // where what is seen of the page begins on the screen
-let now = '', count = 0;
+let now = '', count = 0, opened = false;
 const results: any[] = [];
 const lines: string[] = [];
 const say = (s: string) => { lines.push(s); console.log(s); };
@@ -150,7 +150,10 @@ async function visitTo(scene: string, more = '') {
   now = scene + more.replace(/[&=]/g, '-');
   const arrived = new Promise<void>((r) => { here = r; });
   visit++;
-  await d.open(`http://localhost:${PORT}/?s=${scene}&n=${visit}${more}`);
+  const url = `/?s=${scene}&n=${visit}${more}`;
+  if (opened) { asking = { id: ++asks, js: `void (location.href = ${JSON.stringify(url)})` }; give(); }
+  else await d.open(`http://localhost:${PORT}${url}`);
+  opened = true;
   await Promise.race([arrived, wait(45_000).then(() => { throw new Error(`the page did not open: ${scene}`); })]);
   here = null;
   await wait(700);
@@ -194,11 +197,11 @@ async function look(step: string, shot = true) {
   const name = `${String(++count).padStart(3, '0')}-${now}-${step.replace(/[^\w가-힣]+/g, '-')}`;
   if (shot) await d.shot(path.join(OUT, `${name}.png`));
   results.push({ scene: now, step, keyboard: top, from, measured: m, wrong, shot: name, more: k.more });
-  say(`${now} | ${step} | kb ${top === null ? 'down' : Math.round(top * 10) / 10} | view ${m.view}+${m.over} inner ${m.inner} client ${m.client}${m.scale !== 1 ? ` x${m.scale}` : ''} | layer ${m.layer?.top}..${m.layer?.bottom} dk=${m.keyboard ? 1 : 0} | title ${b(m.title)} | ${m.focus} ${b(m.field)} | save ${b(m.save)}${m.send ? ` | send ${b(m.send)}` : ''}${m.opener ? ` | opener ${b(m.opener)} list ${b(m.list)} away ${m.away}` : ''} | scrolled ${m.scrolled} saved ${m.saved} sent ${m.sent} | ${wrong.length ? 'NOT SEEN: ' + wrong.join(', ') : 'ok'}`);
+  say(`${now} | ${step} | kb ${top === null ? 'down' : Math.round(top * 10) / 10} | view ${m.view}+${m.over} inner ${m.inner} client ${m.client}${m.scale !== 1 ? ` x${m.scale}` : ''} | layer ${m.layer?.top}..${m.layer?.bottom} dk=${m.keyboard ? m.lengths : 0} | title ${b(m.title)} | ${m.focus} ${b(m.field)} | save ${b(m.save)}${m.send ? ` | send ${b(m.send)}` : ''}${m.opener ? ` | opener ${b(m.opener)} list ${b(m.list)} away ${m.away}` : ''} | scrolled ${m.scrolled} saved ${m.saved} sent ${m.sent} | ${wrong.length ? 'NOT SEEN: ' + wrong.join(', ') : 'ok'}`);
   save();
   return { ...m, up: k.up, keyboardTop: top };
 }
-const trace = async () => { const log = await page<any[][]>('log'); say('  trace ' + log.slice(-24).map((l) => l.slice(0, 3).join(' ')).join(' · ')); };
+const trace = async () => { const log = await page<any[][]>('log'); say('  trace ' + log.slice(-24).map((l) => l.join(' ')).join(' · ')); };
 
 type Job = [string, () => Promise<void>];
 const jobs: Job[] = [];
@@ -306,6 +309,7 @@ if (d.pinch) jobs.push(['pinch', async () => {
 }]);
 jobs.push(['still', async () => {
   await d.still(true);
+  opened = false;
   try {
     for (const s of ['html-sheet', 'react-sheet']) {
       await visitTo(s, '&still=1');
