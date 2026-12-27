@@ -5,6 +5,8 @@
 //   The field in use comes into view with the keyboard (#453). This and the lists also with reduced motion, where ui.css
 //     gives every element a transition of 1 ms and what is measured at once may be the old place
 //   Opened over the keyboard, a list that has the room is seen whole, also where an iPhone has moved the page up
+//   So it is where the phone tells the keyboard in its own way: Chrome on Android with a resize of a window that is as
+//     large as before, an iPhone with rects that count from the edge of what is seen (seen in both, issue #447)
 //   A field in a popover is typed in and nothing jumps, also when a line is added under it
 //   A day is chosen after the sheet was scrolled by hand, and by a press that holds while the keyboard goes; a press that
 //     ends in no click holds the list no longer
@@ -56,7 +58,18 @@ window.see = (now) => {
   Object.assign(view, { width: innerWidth, height: high, offsetTop: 0, scale: 1 }, now);
   if (view.height !== height) view.dispatchEvent(new Event('resize'));
   if (view.offsetTop !== offsetTop) view.dispatchEvent(new Event('scroll'));
+  // as Chrome on Android tells it, the window as large as before
+  if (view.height !== height) window.dispatchEvent(new Event('resize'));
 };
+/* an iPhone whose page the keyboard has moved up counts rects from the edge of what is seen, what is fixed from the window's */
+window.glass = false;
+const { getBoundingClientRect } = Element.prototype, { elementFromPoint } = Document.prototype;
+const pan = () => (glass ? view.offsetTop : 0);
+Element.prototype.getBoundingClientRect = function () {
+  const { x, y, width, height } = getBoundingClientRect.call(this);
+  return new DOMRect(x, y - pan(), width, height);
+};
+Document.prototype.elementFromPoint = function (x, y) { return elementFromPoint.call(this, x, y + pan()); };
 
 const words = ['이름 바꾸기', '옮기기', '지우기'];
 const menu = words.map((t) => <DropdownMenuItem key={t}>{t}</DropdownMenuItem>);
@@ -134,7 +147,7 @@ window.list = () => {
   const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
   const ends = [r.top + 3, r.bottom - 3].map((y) => document.elementFromPoint(r.left + r.width / 2, y));
   return { away: Math.max(r.top - opener.bottom, opener.top - r.bottom), pressed: panel.contains(hit), top: r.top, bottom: r.bottom,
-    whole: ends.every((e) => panel.contains(e)) && r.top >= view.offsetTop && r.bottom <= view.offsetTop + view.height, lifted: panel.matches(':popover-open'),
+    whole: ends.every((e) => panel.contains(e)) && r.top >= view.offsetTop - pan() && r.bottom <= view.offsetTop - pan() + view.height, lifted: panel.matches(':popover-open'),
     sheet: document.querySelector('.ui-layer')?.getBoundingClientRect().top };
 };
 /* the field typed in stands whole over the sheet's button */
@@ -368,6 +381,28 @@ for (const [name, html] of [
     await page.evaluate('gone()');
     await see();
   });
+
+/* the same on an iPhone as it counts (issue #447): a list opened there stands beside its opener, and goes along */
+for (const html of [false, true])
+  for (const name of names[Number(html)]!)
+    jobs.push(async ({ page, list, beside, see, show, field, open }) => {
+      const what = `${name}, ${html ? 'plain page' : 'React'}, rects counted from what is seen`;
+      await page.evaluate('void (glass = true)');
+      await show(name, html, 6);
+      await field(5);
+      await see({ ...up, offsetTop: 200 });
+      await open();
+      await ok(beside, `${what}: opened with the page moved up, beside its opener`);
+      const now = await list();
+      // one that hangs in its opener's box may lie under the edge of what scrolls
+      await ok(now && (now.pressed || !now.lifted), `${what}: and a press reaches it`);
+      await see({ ...up, offsetTop: 150 });
+      await ok(beside, `${what}: the page moves, it goes along`);
+      await see();
+      await ok(beside, `${what}: the keyboard gone, it is still there`);
+      await page.evaluate('gone()');
+      await page.evaluate('void (glass = false)');
+    });
 
 /* a day is chosen where it is pressed: its list does not leave between the press and the release */
 for (const [name, html] of [

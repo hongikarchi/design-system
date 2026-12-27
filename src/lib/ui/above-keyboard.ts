@@ -21,6 +21,19 @@ const LEAST = 100;
 export const windowHeight = () =>
   Math.max(window.innerHeight, document.documentElement.clientHeight);
 
+/** Where `position: fixed; top: 0` stands in the numbers of getBoundingClientRect(). 0, but on an iPhone whose page the
+    keyboard has moved up they count from the edge of what is seen, and what is fixed from the window's: -visualViewport.
+    offsetTop there (Safari 26.5, issue #447). Looked at, since not every Safari does so. */
+export function fixedTop(): number {
+  if (!window.visualViewport?.offsetTop) return 0;
+  const probe = document.createElement('i');
+  probe.style.cssText = 'position: fixed; top: 0; visibility: hidden';
+  document.documentElement.append(probe);
+  const { top } = probe.getBoundingClientRect();
+  probe.remove();
+  return top;
+}
+
 /** Zoomed in with two fingers: what is seen is a piece that moves about, and says nothing of a keyboard. */
 const zoomed = (view: VisualViewport) => document.documentElement.clientWidth > view.width + 1;
 
@@ -123,7 +136,7 @@ export function aboveKeyboard(box: HTMLElement): () => void {
       still();
     } else {
       // a frame may stand under something: it is moved, and is high, from its own place on
-      const own = frame ? box.getBoundingClientRect().top - over : 0;
+      const own = frame ? box.getBoundingClientRect().top - fixedTop() - over : 0;
       over = Math.max(view.offsetTop - own, 0);
       const foot = frame ? undefined : partOf(box, FOOT);
       box.setAttribute('data-keyboard', '');

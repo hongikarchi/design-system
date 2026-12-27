@@ -126,7 +126,10 @@ export function DateRangePicker({
       return;
     }
     if (!el.matches(':popover-open')) el.showPopover();
-    const { place, end } = besideOpener(button.current!, el);
+    const { place, stays, end } = besideOpener(button.current!, el);
+    const resized = (e: Event) => {
+      if (!stays(e)) place();
+    };
     /* opened by a person: the start, or today, takes the focus */
     if (focusOnOpen.current)
       (
@@ -135,9 +138,9 @@ export function DateRangePicker({
         el.querySelector<HTMLElement>('.ui-inline-calendar__day')
       )?.focus({ preventScroll: true });
     focusOnOpen.current = false;
-    addEventListener('resize', place);
+    addEventListener('resize', resized);
     return () => {
-      removeEventListener('resize', place);
+      removeEventListener('resize', resized);
       end();
     };
   }, [open, opened]);

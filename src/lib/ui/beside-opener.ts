@@ -3,14 +3,15 @@
    an open panel is placed again. For nothing else: a person's scroll parts the two or closes the panel, and a press or
    the focus leaves it where it is. A panel that is not in the top layer (UI.float, Select, ColorPicker) hangs in its
    opener's box and needs none of this. No DOM at import. */
-import { MOVED, keyboardUp, windowHeight } from './above-keyboard';
+import { MOVED, fixedTop, keyboardUp, windowHeight } from './above-keyboard';
 
 export interface Beside {
   /** Places the panel again, as when its content has changed size. */
   place(): void;
-  /** Whether a scroll now told is the keyboard's doing: the panel is beside its opener, so it stays open. Always false
-      where no keyboard has moved it. */
-  stays(): boolean;
+  /** Whether a scroll or a resize now told is the keyboard's doing: the panel is beside its opener, so it stays open. A
+      scroll is so only where a keyboard has moved it; a resize where the window is as large as it was, as Chrome on
+      Android tells one for its keyboard. */
+  stays(e: Event): boolean;
   end(): void;
 }
 
@@ -21,17 +22,25 @@ export function besideOpener(
   panel: HTMLElement,
   { gap = 4, side }: { gap?: number; side?: 'bottom' | 'top' } = {},
 ): Beside {
+  const size = () => `${innerWidth} ${windowHeight()}`;
+  let placed = size(); // the window, when the panel was placed
+  /** The opener, as what is fixed counts. */
+  const where = () => {
+    const { x, y, width, height } = opener.getBoundingClientRect();
+    return new DOMRect(x, y - fixedTop(), width, height);
+  };
   let at: DOMRect | undefined; // the opener, when the panel was placed
   let onTop = false;
   let followed = false;
   const still = () => {
-    const now = opener.getBoundingClientRect();
+    const now = where();
     return (['top', 'right', 'bottom', 'left'] as const).every((edge) => now[edge] === at?.[edge]);
   };
   const place = () => {
+    placed = size();
     const up = keyboardUp(),
       typedIn = up && still(); // a line more under the field in it: the panel keeps its side
-    const b = (at = opener.getBoundingClientRect()),
+    const b = (at = where()),
       r = panel.getBoundingClientRect();
     const below = b.bottom + gap,
       above = b.top - gap - r.height;
@@ -61,7 +70,7 @@ export function besideOpener(
   let pressed = false,
     late = false; // the keyboard moved the opener under a press, and the panel has not gone along yet
   const look = () => {
-    const { top, bottom } = opener.getBoundingClientRect();
+    const { top, bottom } = where();
     // an opener that is gone or scrolled out of the window leaves the panel where it is, in the window
     if (bottom <= 0 || top >= windowHeight() || still()) return;
     if (pressed) late = true;
@@ -107,5 +116,9 @@ export function besideOpener(
   document.addEventListener('pointerup', lift, { signal, capture: true });
   document.addEventListener('pointercancel', lift, { signal, capture: true });
   place();
-  return { place, stays: () => followed && (late || still()), end };
+  return {
+    place,
+    stays: (e) => (e.type === 'resize' ? size() === placed : followed && (late || still())),
+    end,
+  };
 }
