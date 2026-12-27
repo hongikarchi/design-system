@@ -84,8 +84,9 @@ jobs:
           adb shell dumpsys package com.android.chrome | grep -m1 versionName
           adb shell dumpsys package com.google.android.inputmethod.latin | grep -m1 versionName || true
           adb reverse tcp:4870 tcp:4870
+          adb shell pm grant com.android.chrome android.permission.POST_NOTIFICATIONS || true
           adb shell am set-debug-app --persistent com.android.chrome
-          adb shell "echo '_ --disable-fre --no-first-run --no-default-browser-check --disable-notifications' > /data/local/tmp/chrome-command-line"
+          adb shell "echo '_ --disable-fre --no-first-run --no-default-browser-check --disable-features=Translate' > /data/local/tmp/chrome-command-line"
       - name: Press and look
         run: node phone/drive.ts android "$(echo "$MESSAGE" | sed -n 's/.*\[only:\([^]]*\)\].*/\1/p')"
       - if: always()

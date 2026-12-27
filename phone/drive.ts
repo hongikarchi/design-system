@@ -20,7 +20,7 @@ const built = await build({
   external: ['/fonts/*'], define: { 'process.env.NODE_ENV': '"production"' }, logLevel: 'error',
 });
 const file = (ext: string) => built.outputFiles.find((f) => path.extname(f.path) === ext)!.text;
-const html = `<!doctype html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>parts</title>
+const html = `<!doctype html><html lang="ko" translate="no"><head><meta charset="UTF-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>parts</title>
 <link rel="stylesheet" href="/fonts/fonts.css"><link rel="stylesheet" href="/page.css"></head><body>
 <div id="app"></div><div id="aim" style="position:fixed;inset:0;background:#eee;z-index:9"></div><script src="/page.js"></script></body></html>`;
 
