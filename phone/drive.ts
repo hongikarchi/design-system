@@ -153,6 +153,11 @@ async function visitTo(scene: string, more = '') {
   const url = `/?s=${scene}&n=${visit}${more}`;
   if (opened) { asking = { id: ++asks, js: `void (location.href = ${JSON.stringify(url)})` }; give(); }
   else await d.open(`http://localhost:${PORT}${url}`);
+  if (opened && !(await Promise.race([arrived.then(() => true), wait(8000).then(() => false)]))) {
+    say('  (the page is opened from outside)');
+    asking = null;
+    await d.open(`http://localhost:${PORT}${url}`);
+  }
   opened = true;
   await Promise.race([arrived, wait(45_000).then(() => { throw new Error(`the page did not open: ${scene}`); })]);
   here = null;
@@ -208,7 +213,7 @@ async function look(step: string, shot = true) {
   save();
   return { ...m, up: k.up, keyboardTop: top };
 }
-const trace = async () => { const log = await page<any[][]>('log'); say('  trace ' + log.slice(-24).map((l) => l.join(' ')).join(' · ')); };
+const trace = async () => { const log = await page<any[][]>('log'); say('  trace ' + log.slice(-40).map((l) => l.join(' ')).join(' · ')); };
 
 type Job = [string, () => Promise<void>];
 const jobs: Job[] = [];

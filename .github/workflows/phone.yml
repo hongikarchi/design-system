@@ -49,7 +49,14 @@ jobs:
     if: contains(github.event.head_commit.message, '[android]')
     runs-on: ubuntu-latest
     timeout-minutes: 25
-    concurrency: { group: phone-android, cancel-in-progress: true }
+    concurrency: { group: "phone-android-${{ matrix.part }}", cancel-in-progress: true }
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { part: lists, scenes: "react-sheet-,html-sheet-" }
+          - { part: frames, scenes: "fields,html-panel,react-panel,html-comment,react-comment,long,still" }
+          - { part: layers, scenes: "side-,html-drawer,html-modal,react-modal" }
     env:
       MESSAGE: ${{ github.event.head_commit.message }}
       IMAGE: system-images;android-36;google_apis_playstore;x86_64
@@ -88,8 +95,8 @@ jobs:
           adb shell am set-debug-app --persistent com.android.chrome
           adb shell "echo '_ --disable-fre --no-first-run --no-default-browser-check --disable-features=Translate' > /data/local/tmp/chrome-command-line"
       - name: Press and look
-        env: { LONGEST: 1080 }
-        run: node phone/drive.ts android "$(echo "$MESSAGE" | sed -n 's/.*\[only:\([^]]*\)\].*/\1/p')"
+        env: { LONGEST: 840 }
+        run: node phone/drive.ts android '${{ matrix.scenes }}'
       - if: always()
         uses: actions/upload-artifact@v4
-        with: { name: android, path: _check_phone, retention-days: 14 }
+        with: { name: "android-${{ matrix.part }}", path: _check_phone, retention-days: 14 }
