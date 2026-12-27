@@ -295,7 +295,6 @@ layered('html-sheet');
 layered('react-sheet');
 for (const s of ['react-sheet-menu', 'html-sheet-menu', 'react-sheet-popover', 'html-sheet-popover', 'react-sheet-dates', 'html-sheet-date', 'html-sheet-time', 'react-sheet-select']) holding(s);
 for (const s of ['html-panel', 'react-panel', 'html-comment', 'react-comment']) framedJob(s);
-for (const s of ['html-sheet', 'html-drawer', 'html-modal', 'react-sheet', 'react-modal', 'html-modal-l']) onSide(s);
 layered('html-drawer');
 layered('html-modal');
 layered('html-modal-l');
@@ -335,8 +334,10 @@ jobs.push(['still', async () => {
   } finally { await d.still(false); }
 }]);
 
+for (const s of ['html-sheet', 'html-drawer', 'html-modal', 'react-sheet', 'react-modal', 'html-modal-l']) onSide(s);
+
 let failed = 0;
-for (const [name, job] of jobs.filter(([name]) => !only || only.split(',').some((o) => name.startsWith(o)))) {
+for (const [name, job] of jobs.filter(([name]) => !only || only.split(',').some((o) => o.endsWith('!') ? name === o.slice(0, -1) : name.startsWith(o)))) {
   if (Date.now() - began > Number(process.env.LONGEST ?? 540) * 1000) { say(`${name}: no time left`); continue; }
   const t = Date.now();
   try { await job(); } catch (e) {

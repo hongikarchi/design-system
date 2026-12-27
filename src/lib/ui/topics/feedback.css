@@ -638,7 +638,8 @@ dialog.ui-alert-dialog[open]:where(:not(.is-closing)) {
   --_least-high: 4.5rem; /* as the sheet's body, below */
   top: var(--_over);
   bottom: calc(100% - var(--_over) - var(--_seen));
-  max-height: calc(var(--_seen) - 2 * var(--space-2));
+  /* the space around it gives way to a field's height: an iPhone on its side leaves 50px (issue #545) */
+  max-height: max(var(--_seen) - 2 * var(--space-2), min(var(--_seen), 3.25rem));
 }
 /* on a phone held on its side that is less than the title, a field and the answers need: the title gives way. The layer
    scrolls as a whole, and the answers stay at its foot as long as they (--_answers, from above-keyboard.ts) leave a
@@ -928,7 +929,7 @@ dialog.ui-bottom-sheet.is-closing {
 .ui-bottom-sheet[data-keyboard] {
   --_least-high: 4.5rem;
   bottom: calc(100% - var(--_over) - var(--_seen));
-  max-height: calc(var(--_seen) - 2 * var(--space-2));
+  max-height: max(var(--_seen) - 2 * var(--space-2), min(var(--_seen), 3.25rem));
 }
 
 /* ===== coach-mark · 코치마크 =====
