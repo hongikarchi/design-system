@@ -285,8 +285,8 @@ const onSide = (scene: string) => jobs.push(['side-' + scene, async () => {
     await press('[data-save]');
     const s = await look('save pressed');
     if (s.saved !== 1) say(`  ! saved ${s.saved} times`);
-    if (m.up) await trace();
-    void o;
+    await trace();
+    void [m, o];
   } finally { await d.turn(false); }
 }]);
 

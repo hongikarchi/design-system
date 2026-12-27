@@ -123,7 +123,7 @@ w.bring = (css: string) => {
   for (let up = el.parentElement; up; up = up.parentElement) {
     if (!/auto|scroll/.test(getComputedStyle(up).overflowY) || up.scrollHeight <= up.clientHeight) continue;
     const [it, room] = [el.getBoundingClientRect(), up.getBoundingClientRect()];
-    up.scrollTop += (it.top + it.bottom) / 2 - (room.top + room.bottom) / 2 + 20;
+    up.scrollTop += (it.top + it.bottom) / 2 - (room.top + room.bottom) / 2 + (room.height > 120 ? 20 : -4);
     break;
   }
 };
