@@ -38,6 +38,8 @@
 //     field of a sheet written in the frame moves the sheet alone. Under a notice it is high from its own place on; one
 //     that grows with its page is left to the page's scroll, and one in a frame or in a layer to what it stands in; the
 //     caller's ref still gets the element (#445). drawer: no higher than a phone's bars leave (#445)
+//   toast, snackbar, as components and as plain HTML: over the tab bar of an app-frame and the foot a panel pins there, also
+//     when the bar goes for a keyboard or a wide window and comes back; without one they stand as on any page (#572)
 //   bottom-sheet, drawer and modal: after a save that is refused, at once or a moment later, the first refused field is
 //     seen with its label and its message, with the keyboard up too; a page that scrolls or moves the focus by itself,
 //     and a person who has gone on, are not moved a second time (#458)
@@ -251,6 +253,8 @@ import { CommentBox } from './src/components/comment-box/CommentBox';
 import { DetailPanel } from './src/components/detail-panel/DetailPanel';
 import { Modal } from './src/components/modal/Modal';
 import { Popover, PopoverAnchor } from './src/components/popover/Popover';
+import { Snackbar } from './src/components/snackbar/Snackbar';
+import { Toast } from './src/components/toast/Toast';
 import { UI } from './src/lib/ui/ui';
 import './src/lib/ui/behaviours';
 import './src/lib/ui/topics/content';
@@ -487,6 +491,24 @@ window.show = (name) => {
   window.shut = () => UI.close(dialog);
   window.gone = () => (host.innerHTML = '');
   if (dialog) UI.open(dialog);
+};
+/* a message over the page; React's ones are drawn beside it */
+const messages = {
+  'UI.toast': () => UI.toast('저장했습니다', { duration: 60000 }),
+  'UI.snackbar': () => UI.snackbar('지웠습니다', { action: '되돌리기', duration: 60000 }),
+  Toast: <Toast>저장했습니다</Toast>,
+  Snackbar: <div className="ui-snackbar-region"><Snackbar action="되돌리기">지웠습니다</Snackbar></div>,
+};
+window.messages = Object.keys(messages);
+window.say = (name) => {
+  if (typeof messages[name] === 'function') {
+    const el = messages[name]();
+    window.said = () => el.remove();
+    return;
+  }
+  const beside = createRoot(document.body.appendChild(document.createElement('div')));
+  flushSync(() => beside.render(messages[name]));
+  window.said = () => beside.unmount();
 };`;
 
 /* a page under each layer, which tells in `reached` what a press gets to there: the tabs at its foot under the foot of a
@@ -1864,6 +1886,47 @@ for (const id of await phone.evaluate<string[]>('framed')) {
     () => phone.evaluate('!visualViewport.held'),
     `${id}: taken off the page, nothing listens`,
   );
+}
+/* a message at the window's bottom: 38 px over the tab bar, or over the foot that a panel pins there; without a tab bar, and
+   while it is away, 38 px over the window's end */
+for (const id of [
+  'frame, a comment box at the end',
+  'React frame, a comment box at the end',
+  'frame, a panel with a writing line',
+  'React frame, a panel with a writing line',
+  'React AppFrame, given a ref',
+]) {
+  await phone.evaluate(`show(${JSON.stringify(id)})`);
+  const over = id.includes('panel') ? '.ui-detail-panel__foot' : '.ui-app-frame__tab-bar';
+  const bar = !id.includes('given');
+  for (const message of await phone.evaluate<string[]>('messages')) {
+    await phone.evaluate(`say('${message}')`);
+    await settled(phone);
+    const stands = (css?: string) => () =>
+      phone.evaluate<boolean>(`(() => {
+        const end = ${css ? `document.querySelector('${css}').getBoundingClientRect().top` : 'document.documentElement.clientHeight'};
+        return Math.abs(end - document.querySelector('.ui-toast, .ui-snackbar').getBoundingClientRect().bottom - 38) < 1;
+      })()`);
+    const at = `${id}: ${message}`;
+    if (!bar) {
+      await ok(stands(), `${at} stands where it does on any page (#572)`);
+      await phone.evaluate('said()');
+      continue;
+    }
+    await ok(stands(over), `${at} stands over what is at the foot (#572)`);
+    await phone.evaluate("document.querySelector('.ui-app-frame :is(input, textarea)').focus()");
+    await see(up);
+    await ok(stands(), `${at}: the keyboard up, there is no tab bar to stand over`);
+    await see();
+    await ok(stands(over), `${at}: the keyboard gone, it is over it again`);
+    await phone.evaluate("document.querySelector('.ui-app-frame').dataset.form = 'auto'");
+    await phone.setViewportSize({ width: 1440, height: 750 });
+    await ok(stands(), `${at}: in a wide window, which has none, too`);
+    await phone.setViewportSize({ width: 390, height: 750 });
+    await ok(stands(over), `${at}: and back`);
+    await phone.evaluate('said()');
+  }
+  await phone.evaluate('gone()');
 }
 for (const [id, what, still] of [
   [

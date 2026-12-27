@@ -12,7 +12,7 @@ import { expect, test } from 'vitest';
 const FLOAT = ['dom', 'float', 'press-focus'];
 const DATE_POP = ['above-keyboard', 'behaviours/date/date-pop', 'beside-opener'];
 const CALENDAR = ['behaviours/date/first-draw', 'days', 'dom', 'icons'];
-const SAYS = ['dom', 'icons', 'messages'];
+const SAYS = ['dom', 'icons', 'messages', 'over-tab-bar'];
 const LAYER = ['above-keyboard', 'dom', 'layer', 'refused-field', 'second-press'];
 
 test.each([
@@ -22,7 +22,7 @@ test.each([
   ['radios', 'wireRadios', ['dom']],
   ['pick', 'wirePick', ['dom']],
   ['layer', 'wireLayers', ['above-keyboard', 'dom', 'refused-field', 'second-press']],
-  ['messages', 'toast', ['dom', 'icons']],
+  ['messages', 'toast', ['dom', 'icons', 'over-tab-bar']],
   ['behaviours/form/checkbox', 'wireCheckbox', ['dom']],
   ['behaviours/form/slider', 'wireSlider', ['dom']],
   ['behaviours/form/number-stepper', 'wireNumberStepper', ['dom']],
@@ -39,13 +39,9 @@ test.each([
   ['behaviours/date/week-strip', 'wireWeekStrip', CALENDAR],
   ['behaviours/date/wheel-picker', 'wireWheelPicker', ['dom']],
   ['behaviours/content/comment-box', 'wireCommentBox', ['dom', 'mention']],
-  [
-    'behaviours/content/file-path',
-    'wireFilePath',
-    ['copy', 'dom', 'icons', 'messages', 'topics/content-path'],
-  ],
+  ['behaviours/content/file-path', 'wireFilePath', ['copy', ...SAYS, 'topics/content-path']],
   ['behaviours/content/markdown-view', 'wireMarkdownView', ['dom']],
-  ['behaviours/content/photo-attachment', 'wirePhotoAttachment', ['dom', 'icons', 'messages']],
+  ['behaviours/content/photo-attachment', 'wirePhotoAttachment', SAYS],
   ['behaviours/content/photo-viewer', 'wirePhotoViewer', ['dom']],
   ['behaviours/feedback/banner', 'wireBanner', ['dom']],
   ['behaviours/feedback/popover', 'wirePopover', FLOAT],
@@ -124,7 +120,11 @@ test.each([
   ['behaviours/share/copy-link', 'wireCopyLink', ['copy', ...SAYS]],
   ['behaviours/share/embed-code', 'wireEmbedCode', ['copy', ...SAYS]],
   ['behaviours/share/invite-field', 'wireInviteField', ['dom', 'icons']],
-  ['behaviours/share/share-sheet', 'wireShareSheet', ['copy', 'icons', 'messages', ...LAYER]],
+  [
+    'behaviours/share/share-sheet',
+    'wireShareSheet',
+    ['copy', 'icons', 'messages', 'over-tab-bar', ...LAYER],
+  ],
   ['behaviours/web-nav/language-switcher', 'wireLanguageSwitcher', ['dom']],
   ['behaviours/web-nav/mega-menu', 'wireMegaMenu', FLOAT],
   ['behaviours/web-nav/mobile-menu', 'wireMobileMenu', ['dom', 'icons']],

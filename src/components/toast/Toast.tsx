@@ -1,14 +1,22 @@
-import { useEffect, useRef, useState, type HTMLAttributes, type ReactNode } from 'react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type HTMLAttributes,
+  type ReactNode,
+} from 'react';
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/feedback.css';
+import { overTabBar } from '../../lib/ui/over-tab-bar';
 import { cx, dataProps, uiIcon } from '../../lib/ui/react';
 
 const signs: Record<string, string> = { success: 'check', danger: 'alert' };
 
 /** 토스트 (Toast): one message that tells a result for a moment. Registry: `toast` in
     src/lib/ui/topics/feedback.ts. Shown while the caller renders it; feedback.css places it at the bottom
-    middle of the window. With `onClose`, it leaves by itself after `duration` ms (2400, as UI.toast) and then
-    calls `onClose`, so the caller stops rendering it; without `onClose` it stays. */
+    middle of the window, over the tab bar of an AppFrame. With `onClose`, it leaves by itself after `duration` ms
+    (2400, as UI.toast) and then calls `onClose`, so the caller stops rendering it; without `onClose` it stays. */
 export interface ToastProps extends HTMLAttributes<HTMLDivElement> {
   type?: 'neutral' | 'success' | 'danger';
   /** The message. */
@@ -38,6 +46,12 @@ export function Toast({
       clearTimeout(done);
     };
   }, [timed, duration]);
+  const words = useRef<HTMLSpanElement>(null);
+  // the toast is found by its words: a `ref` in `rest` is the caller's
+  useLayoutEffect(() => {
+    const toast = words.current!.parentElement!;
+    return overTabBar(toast.closest<HTMLElement>('.ui-toast-region') ?? toast);
+  }, []);
   return (
     <div
       className={cx('ui-toast', leaving && 'is-leaving', className)}
@@ -46,7 +60,7 @@ export function Toast({
       {...rest}
     >
       {signs[type] && uiIcon(signs[type])}
-      <span>{children}</span>
+      <span ref={words}>{children}</span>
     </div>
   );
 }

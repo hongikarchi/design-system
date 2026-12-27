@@ -498,7 +498,8 @@ all('.ui-date-picker').forEach((el) => wireDatePicker(el));
 - The value names on `:root` (`--color-ink`, `--space-4` ...) and classes that begin with `ui-` are ours: a page that has
   such names already (jQuery UI's classes) renames them first.
 - A toast and a snackbar are put at the end of `body`, or in the open dialog, so outside the box they take the page's
-  typeface.
+  typeface. They stand at the window's bottom, above the tab bar of an `app-frame` and the foot a detail panel pins
+  over it (`over-tab-bar.ts`, issue #572); a bar of the page's own at that place is not known to them.
 
 What a project must not fork: the browser build and any file of `src/lib/ui/` (`ui.ts`, `ui.css`, the
 topics), and the role names of `tokens.semantic.css`. Renaming a role or an id breaks the link to
