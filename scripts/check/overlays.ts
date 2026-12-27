@@ -266,6 +266,13 @@ Object.defineProperty(window, 'visualViewport', { value: view });
 // as an iPhone has it where the page does not scroll: moving what is seen takes from innerHeight, and is told as a scroll
 const high = innerHeight;
 Object.defineProperty(window, 'innerHeight', { get: () => high - view.offsetTop });
+// and rects count from the edge of what is seen there, while what is fixed counts from the window's (issue #445)
+window.glass = false;
+const { getBoundingClientRect } = Element.prototype;
+Element.prototype.getBoundingClientRect = function () {
+  const { x, y, width, height } = getBoundingClientRect.call(this);
+  return new DOMRect(x, y - (glass ? view.offsetTop : 0), width, height);
+};
 window.see = (now) => {
   const { height, offsetTop } = view;
   Object.assign(view, { width: innerWidth, height: high, offsetTop: 0, scale: 1 }, now);
@@ -1779,6 +1786,29 @@ await ok(
       .some((r) => r.selectorText === 'dialog.ui-drawer' && r.style.height === '100dvh')`),
   "drawer: no higher than what a phone's bars leave (#445)",
 );
+
+/* the same frame on an iPhone, which counts rects from the edge of what is seen: it was put as far under that as the page
+   had moved, and nothing of it was seen */
+for (const id of (await phone.evaluate<string[]>('framed')).filter((id) => !id.includes('sheet'))) {
+  await phone.evaluate(`show(${JSON.stringify(id)})`);
+  await settled(phone);
+  const top = () =>
+    phone.evaluate<number>("document.querySelector('.ui-app-frame').getBoundingClientRect().top");
+  const own = await top();
+  await phone.evaluate(
+    "void (glass = true, document.querySelector('.ui-app-frame input').focus())",
+  );
+  for (const offsetTop of [330, 200, 0]) {
+    await see({ ...up, offsetTop });
+    await ok(
+      async () => (await top()) === Math.max(own - offsetTop, 0),
+      `${id}: rects counted from what is seen, moved by ${offsetTop}, the frame stands there (#445)`,
+    );
+  }
+  await phone.evaluate('void (glass = false)');
+  await phone.evaluate('gone()');
+  await see();
+}
 
 /* the app frame: what stands at its foot, over the keyboard (#445) */
 for (const id of await phone.evaluate<string[]>('framed')) {

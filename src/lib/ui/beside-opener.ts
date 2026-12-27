@@ -9,7 +9,7 @@ export interface Beside {
   /** Places the panel again, as when its content has changed size. */
   place(): void;
   /** Whether a scroll or a resize now told is the keyboard's doing: the panel is beside its opener, so it stays open. A
-      scroll is so only where a keyboard has moved it; a resize where the window is as large as it was, as Chrome on
+      scroll is so only where a keyboard has moved it, or moves the page back as it goes on an iPhone; a resize where the window is as large as it was, as Chrome on
       Android tells one for its keyboard. */
   stays(e: Event): boolean;
   end(): void;
@@ -118,7 +118,10 @@ export function besideOpener(
   place();
   return {
     place,
-    stays: (e) => (e.type === 'resize' ? size() === placed : followed && (late || still())),
+    stays: (e) =>
+      e.type === 'resize'
+        ? size() === placed
+        : (followed || (e.target === document && keyboardUp())) && (late || still()),
     end,
   };
 }

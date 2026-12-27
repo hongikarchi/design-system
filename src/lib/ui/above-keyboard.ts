@@ -25,7 +25,8 @@ export const windowHeight = () =>
     keyboard has moved up they count from the edge of what is seen, and what is fixed from the window's: -visualViewport.
     offsetTop there (Safari 26.5, issue #447). Looked at, since not every Safari does so. */
 export function fixedTop(): number {
-  if (!window.visualViewport?.offsetTop) return 0;
+  // the page moves back before the keyboard is told to be gone
+  if (!window.visualViewport?.offsetTop && !keyboardUp()) return 0;
   const probe = document.createElement('i');
   probe.style.cssText = 'position: fixed; top: 0; visibility: hidden';
   document.documentElement.append(probe);

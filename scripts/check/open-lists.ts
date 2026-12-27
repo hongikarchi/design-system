@@ -56,6 +56,13 @@ Object.defineProperty(window, 'innerHeight', { get: () => high - view.offsetTop 
 window.see = (now) => {
   const { height, offsetTop } = view;
   Object.assign(view, { width: innerWidth, height: high, offsetTop: 0, scale: 1 }, now);
+  // an iPhone moves the page, and moves it back before the keyboard is told to be gone
+  if (glass && view.offsetTop !== offsetTop) {
+    const to = view.height;
+    Object.assign(view, { height });
+    document.dispatchEvent(new Event('scroll'));
+    Object.assign(view, { height: to });
+  }
   if (view.height !== height) view.dispatchEvent(new Event('resize'));
   if (view.offsetTop !== offsetTop) view.dispatchEvent(new Event('scroll'));
   // as Chrome on Android tells it, the window as large as before
