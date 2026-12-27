@@ -167,6 +167,7 @@ namespace DesignSystem.Desktop
             {
                 throw new Exception("이 PC에 Microsoft Edge WebView2가 없습니다. Microsoft의 WebView2 런타임을 설치한 뒤 다시 여세요.");
             }
+            Rest(); // the window may have been put away already, before there was a page to tell
             var core = view.CoreWebView2;
             core.Settings.IsStatusBarEnabled = false;
             core.Settings.AreDevToolsEnabled = Environment.GetEnvironmentVariable("DESIGN_SYSTEM_DEVTOOLS") == "1";
