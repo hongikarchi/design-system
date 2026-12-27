@@ -35,6 +35,8 @@ jobs:
           tail -3 npm.log
           xcrun simctl bootstatus "$UDID" -b | tail -1
           xcrun simctl spawn "$UDID" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true
+          xcrun simctl launch "$UDID" com.apple.mobilesafari || true
+          sleep 8
       - name: Press and look
         run: |
           mkdir -p /tmp/phone-io _check_phone

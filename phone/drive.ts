@@ -86,7 +86,10 @@ function ios(): Device {
     say(`the simulator did not answer: ${what}`); save(); process.exit(1);
   };
   return {
-    open: async (url) => { sh('xcrun', 'simctl', 'openurl', udid, url); await ask('activate'); },
+    open: async (url) => {
+      for (let i = 0; ; i++) try { sh('xcrun', 'simctl', 'openurl', udid, url); break; } catch (e) { if (i === 2) throw e; await wait(3000); }
+      await ask('activate');
+    },
     tap: (x, y) => ask('tap', { x, y }), drag: (x, y, x2, y2) => ask('drag', { x, y, x2, y2 }), type: (text) => ask('type', { text }),
     keyboard: async () => { const k = await ask('keyboard'); const tops = k.up ? [k.frame.y, ...k.bars.filter((b: any) => b.w > 200 && b.y > k.frame.y - 130 && b.y < k.frame.y).map((b: any) => b.y)] : []; return { up: k.up && k.frame.y < k.screen.h - 80, top: Math.min(...tops), more: k }; },
     hide: async () => { const h = await ask('hide'); if (h.tree) { fs.writeFileSync(path.join(OUT, 'tree.txt'), h.tree); return 'no button'; } return h.by; },
