@@ -1,5 +1,13 @@
+/// <reference types="node" />
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { fetched } from '../scripts/program/notices.ts';
+
+// scripts/program/notices.ts, by its address: what it imports itself is named as Node wants it, not as the page does
+const NOTICES = pathToFileURL(path.resolve('scripts/program/notices.ts')).href;
+const { fetched } = (await import(NOTICES)) as {
+  fetched: (name: string, address: string) => Promise<{ text: string }>;
+};
 
 beforeEach(() => void vi.useFakeTimers());
 afterEach(() => {
