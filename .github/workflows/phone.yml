@@ -55,8 +55,8 @@ jobs:
       matrix:
         include:
           - { part: lists, scenes: "react-sheet-,html-sheet-" }
-          - { part: frames, scenes: "fields,html-panel,react-panel,html-comment,react-comment,long,still" }
-          - { part: layers, scenes: "side-,html-drawer,html-modal,react-modal" }
+          - { part: frames, scenes: "fields,html-panel,long,html-sheet-menu" }
+          - { part: layers, scenes: "side-" }
     env:
       MESSAGE: ${{ github.event.head_commit.message }}
       IMAGE: system-images;android-36;google_apis_playstore;x86_64

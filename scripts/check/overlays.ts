@@ -1378,6 +1378,24 @@ for (const id of await side.evaluate<string[]>('onSide')) {
     !hidden.length,
     `${id}: on a phone on its side the field typed in and the button are seen together (#545) ${hidden.join(', ')}`,
   );
+  /* a real iPhone leaves less (Safari 26.5: 50 of 326, its own bars above and a bar on the keyboard): the field alone */
+  const cut = await side.evaluate<number[]>(`(async () => {
+    const all = [...document.querySelectorAll('.ui-layer input')], out = [];
+    for (const i of new Set([0, all.length >> 1, all.length - 1])) {
+      document.activeElement.blur();
+      see();
+      all[i].focus();
+      see({ height: 50 });
+      await frames(1);
+      if (!whole(all[i])) out.push(i);
+    }
+    see();
+    return out;
+  })()`);
+  await ok(
+    !cut.length,
+    `${id}: on an iPhone on its side the field is seen whole (#545) ${cut.join(', ')}`,
+  );
   /* a save that is refused, pressed as in Safari, where the focus stays in the field, writes why in the foot */
   if (!id.includes('alert dialog')) {
     const under = await side.evaluate<string[]>(`(async () => {

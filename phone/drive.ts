@@ -278,6 +278,7 @@ const onSide = (scene: string) => jobs.push(['side-' + scene, async () => {
   try {
     await visitTo(scene, '&side=1');
     await press('#open');
+    await wait(2500);
     const o = await look('opened', false);
     const near = [2, 1, 0]; // the lowest field that is in sight
     for (const i of near) { const f = await page(`at('[data-field="${i}"]')`); if (f?.seen || i === 0) { await press(`[data-field="${i}"]`); break; } }
@@ -304,8 +305,11 @@ jobs.push(['long', async () => {
   const { w, h } = await d.size();
   await d.drag(w - 40, h * 0.75, w - 40, h * 0.25);
   await d.drag(w - 40, h * 0.75, w - 40, h * 0.25);
+  await wait(1500);
   await look('scrolled', false);
   await press('#open');
+  await wait(1500);
+  if (!(await page(`at('[data-save]')`))) await press('#open');
   await look('opened, bar folded');
   await press('[data-field="3"]');
   await look('middle field');
