@@ -117,6 +117,16 @@ const box = (el: Element | null | undefined) => {
   return { top: round(top), bottom: round(bottom), left: round(r.left), right: round(r.right), seen: inside && [r.top + 3, (r.top + r.bottom) / 2, r.bottom - 3].every(hit) };
 };
 const pick = (css: string) => { const top = [...document.querySelectorAll('dialog[open], .ui-layer')].filter((e) => e.checkVisibility()).at(-1) ?? document; return top.querySelector(css) ?? document.querySelector(css); };
+/* a person pushes the body until the thing is in sight; here it is done at once */
+w.bring = (css: string) => {
+  const el = pick(css)!;
+  for (let up = el.parentElement; up; up = up.parentElement) {
+    if (!/auto|scroll/.test(getComputedStyle(up).overflowY) || up.scrollHeight <= up.clientHeight) continue;
+    const [it, room] = [el.getBoundingClientRect(), up.getBoundingClientRect()];
+    up.scrollTop += (it.top + it.bottom) / 2 - (room.top + room.bottom) / 2 + 20;
+    break;
+  }
+};
 w.at = (css: string) => box(pick(css));
 w.measure = () => {
   const a = document.activeElement;
@@ -138,11 +148,11 @@ w.measure = () => {
 /* waits until nothing has moved for half a second */
 w.settle = async () => {
   let was = '', since = performance.now();
-  const until = since + 5000;
+  const until = since + 8000;
   while (performance.now() < until) {
     const now = JSON.stringify(w.measure());
     if (now !== was) [was, since] = [now, performance.now()];
-    else if (performance.now() - since > 500) break;
+    else if (performance.now() - since > (/Android/.test(navigator.userAgent) ? 1000 : 500)) break;
     await new Promise((r) => setTimeout(r, 50));
   }
   return w.measure();

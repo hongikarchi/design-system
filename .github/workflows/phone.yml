@@ -48,7 +48,7 @@ jobs:
   android:
     if: contains(github.event.head_commit.message, '[android]')
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     concurrency: { group: phone-android, cancel-in-progress: true }
     env:
       MESSAGE: ${{ github.event.head_commit.message }}
@@ -88,6 +88,7 @@ jobs:
           adb shell am set-debug-app --persistent com.android.chrome
           adb shell "echo '_ --disable-fre --no-first-run --no-default-browser-check --disable-features=Translate' > /data/local/tmp/chrome-command-line"
       - name: Press and look
+        env: { LONGEST: 1080 }
         run: node phone/drive.ts android "$(echo "$MESSAGE" | sed -n 's/.*\[only:\([^]]*\)\].*/\1/p')"
       - if: always()
         uses: actions/upload-artifact@v4

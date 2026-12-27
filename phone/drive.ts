@@ -171,7 +171,13 @@ async function visitTo(scene: string, more = '') {
 }
 /** A press on the middle of an element; says where it landed. */
 async function press(css: string) {
-  const it = await page(`at(${JSON.stringify(css)})`);
+  let it = await page(`at(${JSON.stringify(css)})`);
+  if (it && !it.seen) {
+    await page(`bring(${JSON.stringify(css)})`);
+    await wait(500);
+    it = await page(`at(${JSON.stringify(css)})`);
+    say(`  (${css} was not in sight: the body was pushed)`);
+  }
   if (!it) { say(`  ! ${css} is not there`); return false; }
   const [x, y] = [(it.left + it.right) / 2, (it.top + it.bottom) / 2];
   await page('void (log.push([0, "mark"]))');
@@ -185,8 +191,9 @@ async function press(css: string) {
 }
 /** What stands where, against the keyboard on the phone's own screen. */
 async function look(step: string, shot = true) {
-  const m = await page('settle()');
-  const k = await d.keyboard();
+  let m = await page('settle()'), k = await d.keyboard();
+  // the keyboard is still on its way
+  for (let i = 0; REAL && i < 4 && k.up !== m.client - m.view * m.scale > 100; i++) { await wait(700); m = await page('settle()'); k = await d.keyboard(); }
   const top = k.up ? k.top - from.y : null; // the keyboard's top edge, from the top of what is seen
   const over = (x: any) => !x || top === null || x.bottom <= top + 1;
   const wrong = [];
