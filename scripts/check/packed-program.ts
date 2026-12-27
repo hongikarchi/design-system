@@ -393,33 +393,40 @@ try {
   );
 
   // minimised before its page is there, as a shortcut may start it: the browser is told to use little memory all the
-  // same, and what it needs once the window is open (issue #576). Only the window knows what it told, so it is made and
-  // asked here, without its program around it.
+  // same, and what it needs once the window is open (issue #576). What it told is undone here by hand, to see that it is
+  // told a second time while the window is away, and no more once it is open. Only the window knows what it told, so it
+  // is made and asked here, without its program around it.
   const levels = powershell(`
     $env:DESIGN_SYSTEM_DATA = '${path.join(temp, 'minimised')}'
     $env:DESIGN_SYSTEM_PORT = '${port}'
+    $env:DESIGN_SYSTEM_REST_AGAIN = '3'
     [AppDomain]::CurrentDomain.SetData('APPBASE', '${path.dirname(exe)}\\')
     Add-Type -AssemblyName System.Windows.Forms
     $type = [Reflection.Assembly]::LoadFrom('${exe}').GetType('DesignSystem.Desktop.ShellForm')
     $window = [Activator]::CreateInstance($type, [object[]]@($false, $null))
     $view = $type.GetField('view', [Reflection.BindingFlags]'Instance, NonPublic').GetValue($window)
     $window.WindowState = 'Minimized'
+    $step = 0
     $began = Get-Date
     $look = New-Object Windows.Forms.Timer
     $look.add_Tick({
-      if ($view.CoreWebView2.MemoryUsageTargetLevel -ne 'Low' -and ((Get-Date) - $began).TotalSeconds -lt 20) { return }
-      $look.Stop()
-      Write-Host $view.CoreWebView2.MemoryUsageTargetLevel
-      $window.ComeForward()
-      Write-Host $view.CoreWebView2.MemoryUsageTargetLevel
-      $window.Quit()
+      $level = $view.CoreWebView2.MemoryUsageTargetLevel
+      $passed = ((Get-Date) - $script:began).TotalSeconds
+      if ($script:step -lt 2 -and $level -ne 'Low' -and $passed -lt 20) { return }
+      if ($script:step -eq 2 -and $passed -lt 5) { return }
+      Write-Host $level
+      if ($script:step -eq 0) { $view.CoreWebView2.MemoryUsageTargetLevel = 'Normal' }
+      if ($script:step -eq 1) { $window.ComeForward() }
+      if ($script:step -eq 2) { $look.Stop(); $window.Quit() }
+      $script:step++
+      $script:began = Get-Date
     })
     $look.Start()
     [Windows.Forms.Application]::Run($window)
   `).split(/\s+/);
   ok(
-    levels.join() === 'Low,Normal',
-    `started minimised its page rests, until the window opens: ${levels.join()}`,
+    levels.join() === 'Low,Low,Normal',
+    `started minimised its page rests, and once more, until the window opens: ${levels.join()}`,
   );
 } catch (error) {
   ok(false, String(error).slice(0, 600));

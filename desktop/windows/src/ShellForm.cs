@@ -37,6 +37,8 @@ namespace DesignSystem.Desktop
         public bool Returns => updater.Returns;
         private readonly Timer updates = new Timer { Interval = 60_000 };
         private readonly Timer unused = new Timer { Interval = Math.Min(60, QuietFor) * 1000 };
+        /// <summary>DESIGN_SYSTEM_REST_AGAIN: seconds until a page put away rests a second time, for a trial.</summary>
+        private readonly Timer restAgain = new Timer { Interval = Trial("DESIGN_SYSTEM_REST_AGAIN", 270) * 1000 };
         private readonly WebView2 view = new WebView2 { Dock = DockStyle.Fill, Visible = false };
         private readonly Label said = new Label
         {
@@ -83,6 +85,7 @@ namespace DesignSystem.Desktop
             Controls.Add(said);
             VisibleChanged += (s, e) => Rest();
             SizeChanged += (s, e) => Rest();
+            restAgain.Tick += (s, e) => RestAgain();
             server.Ended += code => BeginInvoke(new Action(() => OnServerEnded(code)));
             updates.Tick += (s, e) =>
             {
@@ -302,14 +305,25 @@ namespace DesignSystem.Desktop
         /// <summary>
         /// The page gives memory back while nobody sees it, in the tray or minimised (issue #576). Its scripts and its
         /// event stream run on, so that it is up to date when the window comes back; a suspended page
-        /// (TrySuspendAsync) would not be.
+        /// (TrySuspendAsync) would not be. One to four minutes after a page is hidden the browser tidies its scripts'
+        /// memory once, and what it goes over for that comes back; so the page is told a second time after that.
         /// </summary>
         private void Rest()
         {
             if (view.CoreWebView2 == null) return;
-            view.CoreWebView2.MemoryUsageTargetLevel = Visible && WindowState != FormWindowState.Minimized
+            bool seen = Visible && WindowState != FormWindowState.Minimized;
+            view.CoreWebView2.MemoryUsageTargetLevel = seen
                 ? CoreWebView2MemoryUsageTargetLevel.Normal
                 : CoreWebView2MemoryUsageTargetLevel.Low;
+            restAgain.Stop();
+            if (!seen) restAgain.Start();
+        }
+
+        private void RestAgain()
+        {
+            restAgain.Stop();
+            view.CoreWebView2.MemoryUsageTargetLevel = CoreWebView2MemoryUsageTargetLevel.Normal; // Low on Low does nothing
+            view.CoreWebView2.MemoryUsageTargetLevel = CoreWebView2MemoryUsageTargetLevel.Low;
         }
 
         public void ComeForward()
@@ -621,6 +635,7 @@ namespace DesignSystem.Desktop
             SystemEvents.UserPreferenceChanged -= OnUserPreferenceChanged;
             tray.Visible = false;
             Hide();
+            restAgain.Stop();
             view.Dispose();
             server.Stop();
         }
