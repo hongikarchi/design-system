@@ -40,8 +40,8 @@ recognition, so their contrast is approximate; the shares of area are read by ey
   ([KRDS]). In our own comparison -0.01 and -0.02em at 12 to 14 made Hangul muddy in both fonts.
 - **One line height per size.** Labels and titles 1.33–1.5, prose 1.55–1.6. KRDS asks for at least 1.5 for public
   services with 17px text; that is a reading page, not a dense screen.
-- **Three weights**: 400 for text, 500 for names, labels and controls, 600 for titles and figures. Size and grey make the
-  order first, weight last.
+- **Three weights**: 400 for text, 500 for names, labels and controls, 600 for titles and figures. Nothing is heavier than 600. Size
+  and grey make the order first, weight last.
 - **Tabular figures only where numbers stand under each other.** A single large figure is proportional.
 - Break lines between words (`keep-all`, set in `ui.css`).
 
@@ -59,15 +59,15 @@ recognition, so their contrast is approximate; the shares of area are read by ey
    (`app-frame` with `data-ground="recessed"`). What floats is the only thing with a shadow.
 5. **A line between rows, a ground around a group, a space between sections.** A box with an outline is for a thing that can
    be picked up, opened or moved. No box in a box; no table in a box that holds only the table ([Polaris]).
-6. **Navigation steps back.** Other places in `--color-ink-3`, only the current one in ink on a ground ([Linear]).
+6. **Navigation steps back.** Other places in `--color-ink-3`, only the current one in ink on a ground ([Linear]). Every place has its name beside its
+   icon; a column of icons alone is not used.
 7. **Three text greys**: `--color-ink` for names and values, `--color-ink-2` for running text and quiet text on a pressed
    ground, `--color-ink-3` for what explains. `--color-ink-4` only for what is disabled. Grey is never thinned to make room.
-8. **Colour says something**: a state, "now", what a person must do, or which category a thing is of. One filled button per screen. A chart of one series
+8. **Colour says something**: a state, "now", or what a person must do. One filled button per screen. A chart of one series
    is grey with the current mark in the point colour. The other colour comes from the pictures.
 9. **Real pictures before icons.** A row about a person, a company, a product or a project carries its face, logo or picture
    (24 in a one-line row, 32 to 40 in a two-line row). Without one: the initial in `avatar`. An icon stands for a kind of
-   thing or an action, never for one particular thing; it stands on a coloured plate only where the colour is that of its
-   category.
+   thing or an action, never for one particular thing, and has no coloured plate behind it.
 10. **Spacing has four steps by nearness**: 4 inside a pair of texts, 12 between a picture and its text, at most 16 between a title
     and its content, 24 to 32 between sections and columns. The space around a group is larger than any space inside it.
 11. **Density**: dense inside a section, open between them. A one-line row 40 (compact 32), a two-line row with a picture 52
@@ -82,15 +82,16 @@ recognition, so their contrast is approximate; the shares of area are read by ey
 
 ## An overview made of cards
 
-For a screen that shows several fields of work at once (the user, 2026-12-28: graphics rather than text only, an icon and a
-point of colour per card, sections in a clear order). The rules above hold here too; where one differs, it is said.
+For a screen that shows several fields of work at once (the user, 2026-12-28: graphics rather than text only, sections in a clear
+order). The rules above hold here too; where one differs, it is said. The style of such a screen is not chosen yet: the user
+turned down the first one drawn, so its coloured plates, category colours and tinted feet are not rules.
 
 1. **The lead is dark.** One block, first at the top left, is the darkest of the screen and the largest of its row: what the
    person must do now. Detail grows downward: now, then the fields, then dates and lists ([Carbon]).
 2. **Four levels of text**: screen title 24, section title 16 with a line icon, card title 15, label 12 or 13 in grey. A
    section title stands outside its cards.
-3. **Every card has one anatomy**: an icon plate with the name and the date, one large number, one small graphic, and a
-   tinted foot for who is working on what. A part that has nothing to say keeps its place empty.
+3. **Every card has one anatomy**: the name and the date, one large number, one small graphic, and
+   who is working on what. A part that has nothing to say keeps its place empty.
 4. **The number is large and dark, its label small and grey.** A label that the format or an icon already explains is left
    out ([Refactoring UI]).
 5. **A state is a shape, not a sentence.** The form follows the question:
@@ -107,15 +108,32 @@ point of colour per card, sections in a clear order). The rules above hold here 
    The shape must add what the number does not say (a share, an order, a course). One that only repeats it stays out
    (ADR-007).
 
-6. **Hue is the category, darkness is the state.** A field keeps its hue on every screen (`--color-category-*`), never
-   without its icon or name; the darkest step is what waits for the person, the palest what has not begun. Totals over all
-   fields are grey. The point colour is only for what is due today or tomorrow, the done colour only for what is done. The hues are
-   run through the colour-blindness check of the `dataviz` skill.
+6. **The category is told by its name, the state by grey.** Fields do not get a strong colour each. The darkest step is what
+   waits for the person, the palest what has not begun. The point colour is only for what is due today or tomorrow, the done
+   colour only for what is done.
 7. **Space makes the sections**: 12 to 16 between cards, 24 before a section title, 16 inside a card; no line where the space
    is enough.
 8. **At most three blocks side by side** in a row ([Oracle]). Only small cards of the same anatomy may be four or five.
 9. **Detail opens at the thing**: full name, dates and counts come on hover, on focus, and on a press where there is no
    pointer. Nothing a person must act on is only there.
+
+## Words
+
+One plain word per state and place, the same on every screen.
+
+| Not          | But           |
+| ------------ | ------------- |
+| 내 차례      | 할 일         |
+| 만드는 중    | 진행 중       |
+| 확인 기다림  | 검토 중       |
+| 시작 전      | 예정          |
+| 열린 업무    | 남은 업무     |
+| 이번 주 반영 | 최근 7일 완료 |
+| 현황         | 개요          |
+| 내 허락      | 승인          |
+| 찾기         | 검색          |
+
+A task is named by a noun phrase (카드 결제 오픈), and has one name and one date wherever it stands.
 
 ## Check list
 
@@ -130,7 +148,7 @@ Each line is passed or failed at 1440×900 with real content.
 | 5   | Text greys, not counting disabled and state colours                                  | ≤ 3                                                        |
 | 6   | Text sizes, not counting the title and figures                                       | ≤ 4, none under 12                                         |
 | 7   | Screen title ÷ body                                                                  | ≥ 1.7                                                      |
-| 8   | Weights                                                                              | ≤ 3                                                        |
+| 8   | Weights, none above 600                                                              | ≤ 3                                                        |
 | 9   | Letter spacing under 20px                                                            | 0                                                          |
 | 10  | Outlined boxes around something that cannot be picked up or opened                   | 0                                                          |
 | 11  | Filled buttons                                                                       | ≤ 1                                                        |
@@ -142,7 +160,7 @@ Each line is passed or failed at 1440×900 with real content.
 | 17  | Overview made of cards: blocks as dark as the lead                                   | 0                                                          |
 | 18  | Overview made of cards: cards of one row whose parts stand in another order          | 0                                                          |
 | 19  | States told only by a sentence where a form of the table fits                        | 0                                                          |
-| 20  | Hues that mean two things, or a category with two hues                               | 0                                                          |
+| 20  | Hues that mean two things                                                            | 0                                                          |
 | 21  | Blocks side by side, not counting small cards of one anatomy                         | ≤ 3                                                        |
 
 ## Values that should change
