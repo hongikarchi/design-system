@@ -290,7 +290,7 @@ const onSide = (scene: string) => jobs.push(['side-' + scene, async () => {
   } finally { await d.turn(false); }
 }]);
 
-jobs.push(['fields', async () => { await visitTo('html-fields'); await look('date and time'); }]);
+jobs.push(['fields', async () => { await visitTo('html-fields'); await look('date and time'); say('  sizes ' + (await page(`[...document.querySelectorAll('.ui-input')].map((e) => { const r = e.getBoundingClientRect(), c = getComputedStyle(e); return [e.type, e.style.appearance, r.width + 'x' + r.height, c.boxSizing, c.appearance].join(' '); }).join(' | ')`))); }]);
 layered('html-sheet');
 layered('react-sheet');
 for (const s of ['react-sheet-menu', 'html-sheet-menu', 'react-sheet-popover', 'html-sheet-popover', 'react-sheet-dates', 'html-sheet-date', 'html-sheet-time', 'react-sheet-select']) holding(s);
