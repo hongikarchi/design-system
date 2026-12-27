@@ -48,7 +48,8 @@ recognition, so their contrast is approximate; the shares of area are read by ey
 ## Composition
 
 1. **One question, one large thing.** Write the question the screen answers. What answers it is the large thing: on a work
-   screen (a schedule, a board, a list) at least 40% of the window, on an overview at least 25%. It is at least 1.3 times the
+   screen (a schedule, a board, a list) at least 40% of the window, on an overview at least 25% (an overview made of cards
+   leads by darkness instead: below). It is at least 1.3 times the
    next block, and stands first, at the top left. Carbon says the same without numbers ([Carbon]).
 2. **Its figure stands on it, not in a tile.** The current value is above its chart ([Stripe]). Up to three further figures
    stand beside it without boxes. A row of four equal tiles is only for four numbers of equal weight.
@@ -61,11 +62,12 @@ recognition, so their contrast is approximate; the shares of area are read by ey
 6. **Navigation steps back.** Other places in `--color-ink-3`, only the current one in ink on a ground ([Linear]).
 7. **Three text greys**: `--color-ink` for names and values, `--color-ink-2` for running text and quiet text on a pressed
    ground, `--color-ink-3` for what explains. `--color-ink-4` only for what is disabled. Grey is never thinned to make room.
-8. **Colour says something**: a state, "now", or what a person must do. One filled button per screen. A chart of one series
+8. **Colour says something**: a state, "now", what a person must do, or which category a thing is of. One filled button per screen. A chart of one series
    is grey with the current mark in the point colour. The other colour comes from the pictures.
 9. **Real pictures before icons.** A row about a person, a company, a product or a project carries its face, logo or picture
    (24 in a one-line row, 32 to 40 in a two-line row). Without one: the initial in `avatar`. An icon stands for a kind of
-   thing or an action, never for one particular thing, and has no coloured plate.
+   thing or an action, never for one particular thing; it stands on a coloured plate only where the colour is that of its
+   category.
 10. **Spacing has four steps by nearness**: 4 inside a pair of texts, 12 between a picture and its text, at most 16 between a title
     and its content, 24 to 32 between sections and columns. The space around a group is larger than any space inside it.
 11. **Density**: dense inside a section, open between them. A one-line row 40 (compact 32), a two-line row with a picture 52
@@ -78,6 +80,43 @@ recognition, so their contrast is approximate; the shares of area are read by ey
     - An item stands once: what is lifted to the top leaves its list.
     - A fact has one sign: not a colour, a tag and a face for the same thing. For words, see "Said once" in `docs/ui.md`.
 
+## An overview made of cards
+
+For a screen that shows several fields of work at once (the user, 2026-12-28: graphics rather than text only, an icon and a
+point of colour per card, sections in a clear order). The rules above hold here too; where one differs, it is said.
+
+1. **The lead is dark.** One block, first at the top left, is the darkest of the screen and the largest of its row: what the
+   person must do now. Detail grows downward: now, then the fields, then dates and lists ([Carbon]).
+2. **Four levels of text**: screen title 24, section title 16 with a line icon, card title 15, label 12 or 13 in grey. A
+   section title stands outside its cards.
+3. **Every card has one anatomy**: an icon plate with the name and the date, one large number, one small graphic, and a
+   tinted foot for who is working on what. A part that has nothing to say keeps its place empty.
+4. **The number is large and dark, its label small and grey.** A label that the format or an icon already explains is left
+   out ([Refactoring UI]).
+5. **A state is a shape, not a sentence.** The form follows the question:
+
+   | Question                  | Form                   |
+   | ------------------------- | ---------------------- |
+   | Which step is it at?      | steps joined by a line |
+   | How many of how many?     | ring                   |
+   | How is the whole split?   | segmented bar          |
+   | How many single things?   | squares, one each      |
+   | How did it go day by day? | small bars             |
+   | By when?                  | pill with a clock      |
+
+   The shape must add what the number does not say (a share, an order, a course). One that only repeats it stays out
+   (ADR-007).
+
+6. **Hue is the category, darkness is the state.** A field keeps its hue on every screen (`--color-category-*`), never
+   without its icon or name; the darkest step is what waits for the person, the palest what has not begun. Totals over all
+   fields are grey. The point colour is only for what is due today or tomorrow, the done colour only for what is done. The hues are
+   run through the colour-blindness check of the `dataviz` skill.
+7. **Space makes the sections**: 12 to 16 between cards, 24 before a section title, 16 inside a card; no line where the space
+   is enough.
+8. **At most three blocks side by side** in a row ([Oracle]). Only small cards of the same anatomy may be four or five.
+9. **Detail opens at the thing**: full name, dates and counts come on hover, on focus, and on a press where there is no
+   pointer. Nothing a person must act on is only there.
+
 ## Check list
 
 Each line is passed or failed at 1440×900 with real content.
@@ -85,8 +124,8 @@ Each line is passed or failed at 1440×900 with real content.
 | #   | Test                                                                                 | Pass                                                       |
 | --- | ------------------------------------------------------------------------------------ | ---------------------------------------------------------- |
 | 1   | Squint, or blur the picture by 8px: is one block first?                              | one, and it answers the screen's question                  |
-| 2   | Area of the largest block                                                            | ≥ 40% of the window on a work screen, ≥ 25% on an overview |
-| 3   | Largest block ÷ second                                                               | ≥ 1.3                                                      |
+| 2   | Area of the largest block (not on an overview made of cards)                         | ≥ 40% of the window on a work screen, ≥ 25% on an overview |
+| 3   | Largest block ÷ second (not on an overview made of cards)                            | ≥ 1.3                                                      |
 | 4   | Text under 4.5:1, not counting disabled                                              | 0                                                          |
 | 5   | Text greys, not counting disabled and state colours                                  | ≤ 3                                                        |
 | 6   | Text sizes, not counting the title and figures                                       | ≤ 4, none under 12                                         |
@@ -100,6 +139,11 @@ Each line is passed or failed at 1440×900 with real content.
 | 14  | Space around a group ÷ largest space inside it                                       | > 1                                                        |
 | 15  | Functions with a second place or a second way on the screen, by the table of rule 12 | 0                                                          |
 | 16  | Items that stand twice, and facts told by more than one sign                         | 0                                                          |
+| 17  | Overview made of cards: blocks as dark as the lead                                   | 0                                                          |
+| 18  | Overview made of cards: cards of one row whose parts stand in another order          | 0                                                          |
+| 19  | States told only by a sentence where a form of the table fits                        | 0                                                          |
+| 20  | Hues that mean two things, or a category with two hues                               | 0                                                          |
+| 21  | Blocks side by side, not counting small cards of one anatomy                         | ≤ 3                                                        |
 
 ## Values that should change
 
@@ -129,7 +173,9 @@ use. The good screens do not all keep 4.5:1; test 4 is the promise of `docs/ui.m
 [KRDS]: https://www.krds.go.kr/html/site/style/style_03.html
 [Linear]: https://linear.app/now/behind-the-latest-design-refresh
 [Montage]: https://montage.wanted.co.kr/docs/foundations/base-material/typography
+[Oracle]: https://docs.oracle.com/en/cloud/saas/freeform/freef/dashboard_layout_guidance.html
 [Polaris]: https://github.com/Shopify/polaris
+[Refactoring UI]: https://refactoringui.com/previews/labels-are-a-last-resort/
 [SEED]: https://seed-design.io/docs/foundation/typography/overview
 [Stripe]: https://docs.stripe.com/stripe-apps/patterns/chart-layout
 [TDS]: https://tossmini-docs.toss.im/tds-mobile/foundation/typography/
