@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type HTMLAttributes,
@@ -8,14 +9,14 @@ import {
 } from 'react';
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/feedback.css';
+import { overTabBar } from '../../lib/ui/over-tab-bar';
 import { cx, dataProps } from '../../lib/ui/react';
 
 /** 스낵바 (Snackbar): a short message with one answer, such as 되돌리기. Registry: `snackbar` in
     src/lib/ui/topics/feedback.ts. Shown while the caller renders it, inside a `div.ui-snackbar-region` that
-    feedback.css places at the bottom left of the window. With `onClose`, it leaves by itself after `duration` ms (5000, as
-    UI.snackbar)
-    and then calls `onClose`, so the caller stops rendering it; pressing the action calls `onAction` and closes it
-    at once. Without `onClose` it stays. */
+    feedback.css places at the bottom left of the window, over the tab bar of an AppFrame. With `onClose`, it leaves
+    by itself after `duration` ms (5000, as UI.snackbar) and then calls `onClose`, so the
+    caller stops rendering it; pressing the action calls `onAction` and closes it at once. Without `onClose` it stays. */
 export interface SnackbarProps extends HTMLAttributes<HTMLDivElement> {
   /** Whether it carries the action button. `true` by default, as the catalogue; a message with no answer gives
       `false`. */
@@ -52,6 +53,11 @@ export function Snackbar({
       clearTimeout(done);
     };
   }, [timed, duration]);
+  const words = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const region = words.current!.closest<HTMLElement>('.ui-snackbar-region');
+    return region ? overTabBar(region) : undefined;
+  }, []);
   return (
     <div
       className={cx('ui-snackbar', leaving && 'is-leaving', className)}
@@ -59,7 +65,7 @@ export function Snackbar({
       role="status"
       {...rest}
     >
-      <span>{children}</span>
+      <span ref={words}>{children}</span>
       {hasAction === 'true' && (
         <button
           type="button"

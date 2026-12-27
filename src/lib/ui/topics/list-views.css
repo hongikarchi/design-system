@@ -1594,10 +1594,13 @@ button.ui-grouped-list__head:active {
   min-width: 0;
   padding: var(--space-1) var(--space-3) var(--space-3);
 }
-/* under a finger both press areas are a finger high */
+/* under a finger both press areas are a finger high; so are a title that folds its group, and a button in a row, which
+   leaves the rows over and under it their own (ui.css, "touch"; issue #573) */
 @media (pointer: coarse) {
   .ui-grouped-list[data-ground='recessed'] .ui-grouped-list__row,
-  .ui-grouped-list__item > .ui-grouped-list__row {
+  .ui-grouped-list__row:has(> .ui-grouped-list__action),
+  .ui-grouped-list__item > .ui-grouped-list__row,
+  button.ui-grouped-list__head {
     min-height: var(--size-hit-touch);
   }
 }

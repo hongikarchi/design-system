@@ -227,7 +227,10 @@ export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
   ],
 
   // the React components, and what the dialogs share: the pages that show them ask for them (PAGES)
-  [/^src\/(components\/|lib\/ui\/(above-keyboard|dialog-tab|refused-field|second-press)\.ts$)/, []],
+  [
+    /^src\/(components\/|lib\/ui\/(above-keyboard|dialog-tab|over-tab-bar|refused-field|second-press)\.ts$)/,
+    [],
+  ],
   [
     /^src\/(lib\/ui\/(dropped-files|topics\/form)\.ts$|components\/file-upload\/)/,
     ['file upload in a form'],

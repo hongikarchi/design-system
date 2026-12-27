@@ -2,6 +2,10 @@
    reader. No DOM at import. */
 import { $, $$, esc, on, type El } from './dom';
 import { icon } from './icons';
+import { overTabBar } from './over-tab-bar';
+
+/** What ends the watch on a tab bar, for each kind of message. */
+const over = new Map<string, () => void>();
 
 const region = (kind: string): El => {
   let r: El | null = $(`.ui-${kind}-region`);
@@ -18,6 +22,8 @@ const region = (kind: string): El => {
     .filter((d) => !d.classList.contains('is-closing'))
     .pop();
   (top || document.body).append(r);
+  over.get(kind)?.();
+  over.set(kind, overTabBar(r));
   return r;
 };
 const leave = (el: HTMLElement) => {
