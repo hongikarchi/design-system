@@ -85,6 +85,12 @@ export type Unsaved = 'changed' | 'unsaved' | 'saved';
     here is unsaved (unsaved.ts). */
 export const tellUnsaved = (now: Unsaved) => shell().chrome?.webview?.postMessage(now);
 
+/** The window on Windows covers its page until something is drawn: the second frame comes when the first is on screen. */
+export const tellDrawn = () =>
+  requestAnimationFrame(() =>
+    requestAnimationFrame(() => shell().chrome?.webview?.postMessage('drawn')),
+  );
+
 /** The window's tray menu asks for the settings: the page opens that screen. */
 export function onOpenSettings(open: () => void): () => void {
   const windows = shell().chrome?.webview;

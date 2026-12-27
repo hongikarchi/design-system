@@ -34,6 +34,8 @@ namespace DesignSystem.Desktop
         /// #612); the next opening starts it again. DESIGN_SYSTEM_ENGINE_OFF: another number, for a trial.
         /// </summary>
         private static readonly int DrawnFor = Trial("DESIGN_SYSTEM_ENGINE_OFF", 1800);
+        /// <summary>A browser that does not answer, or does not end, for so many milliseconds hangs.</summary>
+        private const int HangsAfter = 3000;
         private static int Trial(string name, int usual) =>
             int.TryParse(Environment.GetEnvironmentVariable(name), out int trial) ? trial : usual;
 
@@ -44,8 +46,9 @@ namespace DesignSystem.Desktop
         private readonly Timer unused = new Timer { Interval = Math.Min(60, Math.Min(QuietFor, DrawnFor)) * 1000 };
         /// <summary>DESIGN_SYSTEM_REST_AGAIN: seconds until a page put away rests a second time, for a trial.</summary>
         private readonly Timer restAgain = new Timer { Interval = Trial("DESIGN_SYSTEM_REST_AGAIN", 270) * 1000 };
-        private WebView2 view = NewView();
-        private static WebView2 NewView() => new WebView2 { Dock = DockStyle.Fill, Visible = false };
+        /// <summary>The ground of the window, and of a page that is not drawn yet.</summary>
+        private static readonly Color Ground = Color.FromArgb(0xfa, 0xfa, 0xf8);
+        private WebView2 view = NewView(1);
         private readonly Label said = new Label
         {
             Dock = DockStyle.Fill,
@@ -55,6 +58,9 @@ namespace DesignSystem.Desktop
             Text = Opening,
         };
         private const string Opening = Title + "을 여는 중입니다…";
+        /// <summary>The page is under what is said. One that never says that it is drawn is shown all the same.</summary>
+        private bool covered;
+        private readonly Timer undrawn = new Timer { Interval = 3000 };
         private readonly NotifyIcon tray = new NotifyIcon { Text = Title };
         private readonly ToolStripMenuItem updateItem = new ToolStripMenuItem();
         private readonly ToolStripMenuItem autostartItem = new ToolStripMenuItem("Windows 시작 시 실행");
@@ -74,9 +80,8 @@ namespace DesignSystem.Desktop
         private bool opening;
         /// <summary>Since when the window is closed into the tray.</summary>
         private DateTime? closedAt;
-        /// <summary>The browser started last, held so that it is heard when it is gone, and that.</summary>
-        private CoreWebView2Environment engine;
-        private Task engineGone = Task.CompletedTask;
+        /// <summary>The browser that was ended last is gone.</summary>
+        private Task browserGone = Task.CompletedTask;
         private bool quitting;
         private bool begun;
         private bool settingsAsked;
@@ -94,7 +99,7 @@ namespace DesignSystem.Desktop
                 Keep();
             }
             using (var icon = typeof(ShellForm).Assembly.GetManifestResourceStream("app.ico")) Icon = new Icon(icon);
-            BackColor = Color.FromArgb(0xfa, 0xfa, 0xf8);
+            BackColor = Ground;
             MinimumSize = new Size(420, 480);
             WindowPlace.Restore(this);
             Controls.Add(said); // before the page: it covers it until the page is drawn
@@ -102,17 +107,14 @@ namespace DesignSystem.Desktop
             VisibleChanged += (s, e) => Rest();
             SizeChanged += (s, e) => Rest();
             restAgain.Tick += (s, e) => RestAgain();
+            undrawn.Tick += (s, e) => Uncover();
             server.Ended += code => BeginInvoke(new Action(() => OnServerEnded(code)));
             updates.Tick += (s, e) =>
             {
                 updates.Interval = 6 * 60 * 60_000;
                 _ = updater.Check();
             };
-            unused.Tick += (s, e) =>
-            {
-                EndEngine();
-                _ = UpdateByItself();
-            };
+            unused.Tick += (s, e) => _ = WhileUnused();
             updater.Changed += () => BeginInvoke(new Action(OnUpdateChanged));
             var menu = new ContextMenuStrip();
             var open = menu.Items.Add(Title + " 열기", null, (s, e) => ComeForward());
@@ -192,16 +194,12 @@ namespace DesignSystem.Desktop
 
         private async Task OpenBrowser()
         {
-            var gone = new TaskCompletionSource<bool>();
             try
             {
-                // one that is still ending has the folder; it takes a moment, and one that hangs is not waited for
-                await Task.WhenAny(engineGone, Task.Delay(5000));
+                await browserGone; // one that is still ending has the folder
                 // Beside the settings and not in the installation, which an update replaces.
-                engine = await CoreWebView2Environment.CreateAsync(null, Path.Combine(Paths.Data, "webview"));
-                engine.BrowserProcessExited += (s, e) => gone.TrySetResult(true);
-                await view.EnsureCoreWebView2Async(engine);
-                engineGone = gone.Task;
+                var environment = await CoreWebView2Environment.CreateAsync(null, Path.Combine(Paths.Data, "webview"));
+                await view.EnsureCoreWebView2Async(environment);
             }
             catch (WebView2RuntimeNotFoundException)
             {
@@ -228,11 +226,8 @@ namespace DesignSystem.Desktop
             core.NavigationCompleted += (s, e) =>
             {
                 there = true;
-                if (said.Visible)
-                {
-                    said.Visible = false;
-                    if (ContainsFocus) view.Focus();
-                }
+                if (e.IsSuccess) undrawn.Start();
+                else Uncover();
                 if (!settingsAsked) return;
                 settingsAsked = false;
                 PostSettings();
@@ -252,30 +247,114 @@ namespace DesignSystem.Desktop
             page = "/";
         }
 
-        /// <summary>
-        /// Ends the browser of a window that was closed into the tray a while ago, and with it most of the program's
-        /// memory (issue #612). The server runs on, for the agents. Not while the page holds something unsaved, nor when
-        /// it has not said that it holds nothing; asked again every minute.
-        /// </summary>
-        private void EndEngine()
+        /// <summary>The control the browser draws in, at the zoom the person had.</summary>
+        private static WebView2 NewView(double zoom)
         {
-            if (closedAt == null || (DateTime.UtcNow - closedAt.Value).TotalSeconds < DrawnFor) return;
-            if (!there || !told || startup.Unsaved != false || holding || opening || updating || ended) return;
+            var view = new WebView2 { Dock = DockStyle.Fill, Visible = false, DefaultBackgroundColor = Ground, ZoomFactor = zoom };
+            // To the browser that zoom is now the usual one, and Ctrl+0 goes back to it. The browser waits for this
+            // handler, so it is told afterwards.
+            view.KeyDown += (s, e) =>
+            {
+                if (e.Modifiers != Keys.Control || (e.KeyCode != Keys.D0 && e.KeyCode != Keys.NumPad0)) return;
+                e.Handled = true;
+                view.BeginInvoke(new Action(() => view.ZoomFactor = 1));
+            };
+            return view;
+        }
+
+        private async Task WhileUnused()
+        {
+            await UpdateByItself();
+            await EndUnseen();
+        }
+
+        /// <summary>
+        /// Whether what draws the page may end: the window was closed into the tray a while ago, and the page holds
+        /// nothing unsaved. One that has not said so may hold something.
+        /// </summary>
+        private bool MayEndUnseen =>
+            closedAt != null && (DateTime.UtcNow - closedAt.Value).TotalSeconds >= DrawnFor
+            && there && told && startup.Unsaved == false && !holding && !opening && !updating && !ended;
+
+        /// <summary>
+        /// Ends the browser of a window nobody has seen for a while, and with it most of the program's memory (issue
+        /// #612). The server runs on, for the agents. Asked again every minute.
+        /// </summary>
+        private async Task EndUnseen()
+        {
+            if (MayEndUnseen && await Answers() && MayEndUnseen) EndBrowser();
+        }
+
+        /// <summary>Whether the page answers. A browser that hangs does not, and the window would hang with it as it ends it.</summary>
+        private async Task<bool> Answers()
+        {
+            try
+            {
+                var answer = view.CoreWebView2.ExecuteScriptAsync("1");
+                return await Task.WhenAny(answer, Task.Delay(HangsAfter)) == answer && await answer == "1";
+            }
+            catch (Exception error) when (error is System.Runtime.InteropServices.COMException || error is InvalidOperationException)
+            {
+                return false;
+            }
+        }
+
+        private void EndBrowser()
+        {
             page = PageNow;
+            double zoom = view.ZoomFactor;
+            browserGone = Gone(Process.GetProcessById((int)view.CoreWebView2.BrowserProcessId));
             there = told = false;
             restAgain.Stop();
-            Say(Opening); // what the window shows when it is opened again, until the page is there
-            view.Dispose();
-            view = NewView();
+            Say(Opening); // what the window shows when it is opened again, until the page is drawn
+            try
+            {
+                view.Dispose();
+            }
+            catch (Exception error) when (error is System.Runtime.InteropServices.COMException || error is InvalidOperationException)
+            {
+                Controls.Remove(view); // it hung, and was killed meanwhile
+            }
+            view = NewView(zoom);
             Controls.Add(view);
         }
+
+        /// <summary>Waits until the browser that is being ended is gone. One that hangs is killed: the window waits for it.</summary>
+        private static Task Gone(Process browser) => Task.Run(() =>
+        {
+            using (browser)
+            {
+                if (browser.WaitForExit(HangsAfter)) return;
+                try
+                {
+                    browser.Kill();
+                    browser.WaitForExit(HangsAfter);
+                }
+                catch (Exception error) when (error is InvalidOperationException || error is System.ComponentModel.Win32Exception)
+                {
+                    /* It went by itself. */
+                }
+            }
+        });
 
         private void Say(string text)
         {
             if (IsDisposed) return;
+            undrawn.Stop();
+            covered = true;
             said.Text = text;
             said.Visible = true;
             view.Visible = false;
+        }
+
+        /// <summary>The page is drawn: what was said over it goes.</summary>
+        private void Uncover()
+        {
+            undrawn.Stop();
+            if (!covered) return; // the person may be typing in it already
+            covered = false;
+            said.Visible = false;
+            if (ContainsFocus) view.Focus();
         }
 
         private async void OnServerEnded(int code)
@@ -342,6 +421,9 @@ namespace DesignSystem.Desktop
                     return;
                 case "open-accountswitch":
                     OpenAccountSwitch();
+                    return;
+                case "drawn":
+                    Uncover();
                     return;
                 case "changed":
                 case "unsaved":
@@ -704,6 +786,7 @@ namespace DesignSystem.Desktop
             tray.Visible = false;
             Hide();
             restAgain.Stop();
+            undrawn.Stop();
             view.Dispose();
             server.Stop();
         }
