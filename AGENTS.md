@@ -7,6 +7,7 @@ design-system is the office's design system: three systems that share one value 
 | What it promises, to whom, and what it does not do | `docs/PRD.md` |
 | How it behaves | `docs/SPEC.md` |
 | How it looks | `docs/DESIGN.md` |
+| How a product screen is composed, and Korean type on it (proposed) | `docs/screens.md` |
 | Order, milestones, how to verify | `docs/PLAN.md`; the move to the code-manager web template: `docs/restructure-plan.md` |
 | Why a decision was made | `docs/adr/` |
 | Which common skills the project uses, and their values | `SKILLS.md` |

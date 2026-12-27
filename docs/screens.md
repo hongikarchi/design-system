@@ -1,0 +1,126 @@
+# Composing a screen
+
+`docs/ui.md` holds the values and the parts. This page says how a good product screen is made from them, and how Korean
+text is set on it. It is for work screens and overviews at PC width (issue #623); pages and decks follow `docs/layout.md`.
+
+Status: **proposed**. The rules can be followed with today's parts. The values in "Values that should change" are not in
+the theme until the user has seen the before and after.
+
+## Where the numbers come from
+
+Measured on 2026-12-28 at a window of 1440: eight app screens the user pinned as good, Toss Securities, Wanted's job list, Linear's
+home page with its app picture, and one draft of our own that the user called clumsy ("the draft"). Pictures were read by text
+recognition, so their contrast is approximate; the shares of area are read by eye on a 10% grid. No picture is kept here.
+
+| What                                         | The good screens                                                        | The draft                          |
+| -------------------------------------------- | ----------------------------------------------------------------------- | ---------------------------------- |
+| Faint texts (light grey, one method for all) | 1–20% on the pins                                                       | 44%                                |
+| Texts under 4.5:1, read from the page itself | Toss Securities 14%                                                     | 43%                                |
+| Largest element, share of the window         | work screens 41, 47, 50, 62, 68, 70%; a mixed overview 19%              | three equal tables                 |
+| Title to body size                           | 1.5–2.1 on the four pins with a page title                              | –                                  |
+| Text sizes, not counting title and figures   | 3–5, most from 11 to 16                                                 | 92% of the texts between 11 and 13 |
+| Rows with a face, logo or product picture    | nearly every row on four pins and Toss Securities, initials on one more | none                               |
+| Rows                                         | 33–44 for one line, 52–57 for two lines with a picture                  | –                                  |
+
+## Korean type
+
+| Size | Line height  | Letter spacing | For                                  |
+| ---- | ------------ | -------------- | ------------------------------------ |
+| 12   | 16           | 0              | time, unit, axis: what can be missed |
+| 13   | 18           | 0              | second line of a row, label          |
+| 14   | 20; prose 22 | 0              | the text of a screen                 |
+| 16   | 24           | 0              | section title                        |
+| 18   | 26           | 0              | name of an opened thing              |
+| 20   | 28           | -0.012em       | a second figure                      |
+| 24   | 32           | -0.02em        | screen title                         |
+| 40   | 48           | -0.022em       | the one figure of an overview        |
+
+- **Spacing goes to 0 up to 18 and closes from 20 up.** Montage closes from 18 and opens below 17
+  ([Montage]); Toss and SEED set none below their titles ([TDS], [SEED]); KRDS opens its largest headings instead
+  ([KRDS]). In our own comparison -0.01 and -0.02em at 12 to 14 made Hangul muddy in both fonts.
+- **One line height per size.** Labels and titles 1.33–1.5, prose 1.55–1.6. KRDS asks for at least 1.5 for public
+  services with 17px text; that is a reading page, not a dense screen.
+- **Three weights**: 400 for text, 500 for names, labels and controls, 600 for titles and figures. Size and grey make the
+  order first, weight last.
+- **Tabular figures only where numbers stand under each other.** A single large figure is proportional.
+- Break lines between words (`keep-all`, set in `ui.css`).
+
+## Composition
+
+1. **One question, one large thing.** Write the question the screen answers. What answers it is the large thing: on a work
+   screen (a schedule, a board, a list) at least 40% of the window, on an overview at least 25%. It is at least 1.3 times the
+   next block, and stands first, at the top left. Carbon says the same without numbers ([Carbon]).
+2. **Its figure stands on it, not in a tile.** The current value is above its chart ([Stripe]). Up to three further figures
+   stand beside it without boxes. A row of four equal tiles is only for four numbers of equal weight.
+3. **Unequal columns.** 2/3 and 1/3, the large thing in the wide one, what must be done today in the narrow one. A grid of
+   equal boxes says nothing leads.
+4. **Three layers, by ground**: shell `--color-recessed`, sheet `--color-surface`, inner panel `--color-ground-2`
+   (`app-frame` with `data-ground="recessed"`). What floats is the only thing with a shadow.
+5. **A line between rows, a ground around a group, a space between sections.** A box with an outline is for a thing that can
+   be picked up, opened or moved. No box in a box; no table in a box that holds only the table ([Polaris]).
+6. **Navigation steps back.** Other places in `--color-ink-3`, only the current one in ink on a ground ([Linear]).
+7. **Three text greys**: `--color-ink` for names and values, `--color-ink-2` for running text and quiet text on a pressed
+   ground, `--color-ink-3` for what explains. `--color-ink-4` only for what is disabled. Grey is never thinned to make room.
+8. **Colour says something**: a state, "now", or what a person must do. One filled button per screen. A chart of one series
+   is grey with the current mark in the point colour. The other colour comes from the pictures.
+9. **Real pictures before icons.** A row about a person, a company, a product or a project carries its face, logo or picture
+   (24 in a one-line row, 32 to 40 in a two-line row). Without one: the initial in `avatar`. An icon stands for a kind of
+   thing or an action, never for one particular thing, and has no coloured plate.
+10. **Spacing has four steps by nearness**: 4 inside a pair of texts, 12 between a picture and its text, at most 16 between a title
+    and its content, 24 to 32 between sections and columns. The space around a group is larger than any space inside it.
+11. **Density**: dense inside a section, open between them. A one-line row 40 (compact 32), a two-line row with a picture 52
+    to 56, a table on its own 40.
+
+## Check list
+
+Each line is passed or failed at 1440×900 with real content.
+
+| #   | Test                                                                        | Pass                                                       |
+| --- | --------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| 1   | Squint, or blur the picture by 8px: is one block first?                     | one, and it answers the screen's question                  |
+| 2   | Area of the largest block                                                   | ≥ 40% of the window on a work screen, ≥ 25% on an overview |
+| 3   | Largest block ÷ second                                                      | ≥ 1.3                                                      |
+| 4   | Text under 4.5:1, not counting disabled                                     | 0                                                          |
+| 5   | Text greys, not counting disabled and state colours                         | ≤ 3                                                        |
+| 6   | Text sizes, not counting the title and figures                              | ≤ 4, none under 12                                         |
+| 7   | Screen title ÷ body                                                         | ≥ 1.7                                                      |
+| 8   | Weights                                                                     | ≤ 3                                                        |
+| 9   | Letter spacing under 20px                                                   | 0                                                          |
+| 10  | Outlined boxes around something that cannot be picked up or opened          | 0                                                          |
+| 11  | Filled buttons                                                              | ≤ 1                                                        |
+| 12  | Rows about a person, company, product or project without picture or initial | 0                                                          |
+| 13  | Coloured marks for which nobody can say what they mean                      | 0                                                          |
+| 14  | Space around a group ÷ largest space inside it                              | > 1                                                        |
+
+## Values that should change
+
+| Value                         | Now                                                    | Proposed                                       | Why                                                     |
+| ----------------------------- | ------------------------------------------------------ | ---------------------------------------------- | ------------------------------------------------------- |
+| Line height                   | no role; parts write 1 to 1.6 by hand, over ten values | a role per size, as in the table above         | one rhythm across parts                                 |
+| Letter spacing                | 0 at every size                                        | 0 to 18, -0.012em at 20, -0.02em at 24         | large Hangul looks loose                                |
+| Screen title `--type-display` | 20                                                     | 24                                             | 1.4 times the body is too little to lead                |
+| `--raw-light-text-2`          | `#52525c`                                              | `#3f3f46`                                      | hardly told from `#65656f`; three greys should be three |
+| Large figure                  | 24                                                     | a role of 40 for the one figure of an overview | nothing leads today                                     |
+| Ground of an app screen       | white, side bar `#fafafa` with a line                  | recessed shell, white sheet, no line           | layers by ground                                        |
+| Font                          | Inter with Noto Sans KR                                | Pretendard (OFL)                               | below                                                   |
+
+**Font.** Pretendard is the better one for Korean screens, and the change is the user's to make. Hangul is set 6% tighter
+(0.864 against 0.920em) and the same line is 5% shorter, so it needs no correction at small sizes. Hangul, Latin and
+figures come from one design, where today Inter's figures stand beside Noto's Hangul. Montage uses it, SEED on Windows, KRDS its
+public service version. The gain is smaller than that of composition: with the present font the "after" screen is already the
+better one.
+
+## What the sources leave out
+
+No source found fixes how many figures an overview may have, how large its largest part is, or when a row needs a
+picture. Rules 1, 2 and 9 and tests 2, 3 and 12 are therefore ours, from the measurements above, and may be corrected by
+use. The good screens do not all keep 4.5:1; test 4 is the promise of `docs/ui.md`, not a finding.
+
+[Carbon]: https://carbondesignsystem.com/data-visualization/dashboards/
+[KRDS]: https://www.krds.go.kr/html/site/style/style_03.html
+[Linear]: https://linear.app/now/behind-the-latest-design-refresh
+[Montage]: https://montage.wanted.co.kr/docs/foundations/base-material/typography
+[Polaris]: https://github.com/Shopify/polaris
+[SEED]: https://seed-design.io/docs/foundation/typography/overview
+[Stripe]: https://docs.stripe.com/stripe-apps/patterns/chart-layout
+[TDS]: https://tossmini-docs.toss.im/tds-mobile/foundation/typography/
