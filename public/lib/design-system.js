@@ -434,6 +434,9 @@
 	var HEAD = ".ui-modal__head, .ui-drawer__head";
 	var FOOT = ".ui-modal__foot, .ui-bottom-sheet__foot, .ui-drawer__foot";
 	var STAYS = ":is(.ui-modal__head, .ui-drawer__head)[data-stays]";
+	/** A title with next to no space of its own under it, and what may scroll by itself there. The drawer's head has some. */
+	var TITLE = ".ui-modal__head, .ui-bottom-sheet__title";
+	var BODY = ".ui-modal__body, .ui-bottom-sheet__body, .ui-bottom-sheet__text";
 	/** The head or the foot of the layer itself, not of a dialog that is written in it. */
 	var partOf = (layer, css, inside = layer) => [...inside.querySelectorAll(css)].find((part) => part.closest(LAYER) === layer);
 	/** A field whose answers stand under it: they are seen together. */
@@ -456,18 +459,19 @@
 			watched = void 0;
 			grew?.disconnect();
 			box.removeAttribute("data-keyboard");
-			mark(partOf(box, STAYS), false);
+			mark(partOf(box, STAYS), "data-stays", false);
 			for (const name of [
 				"--_over",
 				"--_seen",
 				"--_head",
-				"--_answers"
+				"--_answers",
+				"--_bar"
 			]) box.style.removeProperty(name);
 		};
 		/** Each one is marked, for the stylesheet: a :has() that looks for the head from every element makes each change on a
 		page of many parts slow. */
-		const mark = (head, stays) => {
-			for (let el = head; el && box.contains(el); el = el.parentElement ?? void 0) el.toggleAttribute("data-stays", stays);
+		const mark = (head, name, on) => {
+			for (let el = head; el && box.contains(el); el = el.parentElement ?? void 0) el.toggleAttribute(name, on);
 		};
 		/** The field typed in, if it is in the layer. A pressed button sends the keyboard away: no more room is kept for it.
 		One in a dialog that is written in the frame is the dialog's. */
@@ -484,13 +488,22 @@
 			const high = head?.querySelector("button") && ways < 2 ? head.offsetHeight : 0;
 			const room = seen ?? box.clientHeight - (foot?.offsetHeight ?? 0);
 			const stays = high > 0 && room - high >= 52 + 2 * ROOM;
-			mark(head, stays);
+			mark(head, "data-stays", stays);
 			if (stays || seen) box.style.setProperty("--_head", `${stays ? high : 0}px`);
 			else box.style.removeProperty("--_head");
 		};
 		/** Without a keyboard. Looked at again as something in it scrolls: by then what came in later is there. */
 		const still = () => {
 			if (!frame && was < LEAST$1) lead();
+		};
+		/** The layer has scrolled under a head that stays, or its body under the title. */
+		const passed = ({ target }) => {
+			still();
+			const el = target, title = partOf(box, TITLE);
+			if (!title || !(el.contains(title) ? title.matches(STAYS) : el === partOf(box, BODY))) return;
+			mark(title, "data-over", el.scrollTop > 0);
+			const bar = el.contains(title) ? 0 : el.offsetWidth - el.clientWidth;
+			box.style.setProperty("--_bar", `${bar}px`);
 		};
 		const place = () => {
 			const field = typed();
@@ -563,22 +576,23 @@
 			view.removeEventListener("scroll", moved);
 			box.removeEventListener("focusin", back);
 			box.removeEventListener("input", grown);
-			box.removeEventListener("scroll", still, true);
+			box.removeEventListener("scroll", passed, true);
+			mark(partOf(box, TITLE), "data-over", false);
 			rest();
 		};
 		view.addEventListener("resize", moved);
 		view.addEventListener("scroll", moved);
 		box.addEventListener("focusin", back);
 		box.addEventListener("input", grown);
-		box.addEventListener("scroll", still, true);
+		box.addEventListener("scroll", passed, true);
 		place();
 		return end;
 	}
 	var transitions$1 = (box) => box.getAnimations({ subtree: true }).filter((a) => a instanceof CSSTransition);
 	/** What is left between the field and an edge, in px: its focus band is seen too. */
 	var ROOM = 8;
-	/** What is seen of a scroller for a field in it: up to its own edges, or as far as the layer's head and answers stay over
-	what scrolls (feedback.css, navigation.css). */
+	/** What is seen of a scroller for a field in it: up to its own edges, or as far as the layer's head, with the space under
+	it (its scroll-padding), and answers stay over what scrolls (feedback.css, navigation.css). */
 	function seenIn(el, field) {
 		const { top, bottom } = el.getBoundingClientRect();
 		const layer = field.closest(LAYER);
@@ -587,7 +601,7 @@
 			return part && !part.contains(field) ? part.getBoundingClientRect() : null;
 		};
 		return {
-			top: Math.max(top, over(STAYS)?.bottom ?? top),
+			top: Math.max(top + (parseFloat(getComputedStyle(el).scrollPaddingTop) || 0), over(STAYS)?.bottom ?? top),
 			bottom: Math.min(bottom, over(FOOT)?.top ?? bottom)
 		};
 	}

@@ -9,6 +9,8 @@
    `data-stays` on its head, and on all that this stands in up to the layer itself: the head stays in sight too, --_head
    high, where only the close button in it leads out, unless no field fits under it. That holds without a keyboard as
    well, however long the layer is.
+   `data-over` in the same way on a title that stands still while something has gone under it: the stylesheet then keeps
+   the space under it clear, beside the body's scroll bar (--_bar wide). At the top nothing is marked (issue #608).
    No DOM at import. */
 
 /** Less than this, in px, is no keyboard: the bar that stays with a hardware one, a scrollbar, rounding. */
@@ -27,6 +29,9 @@ const FRAME = '.ui-app-frame';
 const HEAD = '.ui-modal__head, .ui-drawer__head';
 const FOOT = '.ui-modal__foot, .ui-bottom-sheet__foot, .ui-drawer__foot';
 const STAYS = ':is(.ui-modal__head, .ui-drawer__head)[data-stays]';
+/** A title with next to no space of its own under it, and what may scroll by itself there. The drawer's head has some. */
+const TITLE = '.ui-modal__head, .ui-bottom-sheet__title';
+const BODY = '.ui-modal__body, .ui-bottom-sheet__body, .ui-bottom-sheet__text';
 /** The head or the foot of the layer itself, not of a dialog that is written in it. */
 const partOf = (layer: Element, css: string, inside = layer) =>
   [...inside.querySelectorAll<HTMLElement>(css)].find((part) => part.closest(LAYER) === layer);
@@ -56,15 +61,15 @@ export function aboveKeyboard(box: HTMLElement): () => void {
     watched = undefined;
     grew?.disconnect();
     box.removeAttribute('data-keyboard');
-    mark(partOf(box, STAYS), false);
-    for (const name of ['--_over', '--_seen', '--_head', '--_answers'])
+    mark(partOf(box, STAYS), 'data-stays', false);
+    for (const name of ['--_over', '--_seen', '--_head', '--_answers', '--_bar'])
       box.style.removeProperty(name);
   };
   /** Each one is marked, for the stylesheet: a :has() that looks for the head from every element makes each change on a
       page of many parts slow. */
-  const mark = (head: Element | undefined, stays: boolean) => {
+  const mark = (head: Element | undefined, name: string, on: boolean) => {
     for (let el = head; el && box.contains(el); el = el.parentElement ?? undefined)
-      el.toggleAttribute('data-stays', stays);
+      el.toggleAttribute(name, on);
   };
   /** The field typed in, if it is in the layer. A pressed button sends the keyboard away: no more room is kept for it.
       One in a dialog that is written in the frame is the dialog's. */
@@ -81,7 +86,7 @@ export function aboveKeyboard(box: HTMLElement): () => void {
     const high = head?.querySelector('button') && ways < 2 ? head.offsetHeight : 0;
     const room = seen ?? box.clientHeight - (foot?.offsetHeight ?? 0);
     const stays = high > 0 && room - high >= 52 + 2 * ROOM;
-    mark(head, stays);
+    mark(head, 'data-stays', stays);
     // with a keyboard also 0: a frame around the layer has a length of that name
     if (stays || seen) box.style.setProperty('--_head', `${stays ? high : 0}px`);
     else box.style.removeProperty('--_head');
@@ -89,6 +94,16 @@ export function aboveKeyboard(box: HTMLElement): () => void {
   /** Without a keyboard. Looked at again as something in it scrolls: by then what came in later is there. */
   const still = () => {
     if (!frame && was < LEAST) lead();
+  };
+  /** The layer has scrolled under a head that stays, or its body under the title. */
+  const passed = ({ target }: Event) => {
+    still();
+    const el = target as HTMLElement,
+      title = partOf(box, TITLE);
+    if (!title || !(el.contains(title) ? title.matches(STAYS) : el === partOf(box, BODY))) return;
+    mark(title, 'data-over', el.scrollTop > 0);
+    const bar = el.contains(title) ? 0 : el.offsetWidth - el.clientWidth;
+    box.style.setProperty('--_bar', `${bar}px`);
   };
   const place = () => {
     const field = typed();
@@ -180,14 +195,15 @@ export function aboveKeyboard(box: HTMLElement): () => void {
     view.removeEventListener('scroll', moved);
     box.removeEventListener('focusin', back);
     box.removeEventListener('input', grown);
-    box.removeEventListener('scroll', still, true);
+    box.removeEventListener('scroll', passed, true);
+    mark(partOf(box, TITLE), 'data-over', false);
     rest();
   };
   view.addEventListener('resize', moved);
   view.addEventListener('scroll', moved);
   box.addEventListener('focusin', back);
   box.addEventListener('input', grown);
-  box.addEventListener('scroll', still, true);
+  box.addEventListener('scroll', passed, true);
   place();
   return end;
 }
@@ -198,8 +214,8 @@ const transitions = (box: HTMLElement) =>
 /** What is left between the field and an edge, in px: its focus band is seen too. */
 const ROOM = 8;
 
-/** What is seen of a scroller for a field in it: up to its own edges, or as far as the layer's head and answers stay over
-    what scrolls (feedback.css, navigation.css). */
+/** What is seen of a scroller for a field in it: up to its own edges, or as far as the layer's head, with the space under
+    it (its scroll-padding), and answers stay over what scrolls (feedback.css, navigation.css). */
 export function seenIn(el: Element, field: Element): { top: number; bottom: number } {
   const { top, bottom } = el.getBoundingClientRect();
   const layer = field.closest(LAYER);
@@ -208,7 +224,10 @@ export function seenIn(el: Element, field: Element): { top: number; bottom: numb
     return part && !part.contains(field) ? part.getBoundingClientRect() : null;
   };
   return {
-    top: Math.max(top, over(STAYS)?.bottom ?? top),
+    top: Math.max(
+      top + (parseFloat(getComputedStyle(el).scrollPaddingTop) || 0),
+      over(STAYS)?.bottom ?? top,
+    ),
     bottom: Math.min(bottom, over(FOOT)?.top ?? bottom),
   };
 }

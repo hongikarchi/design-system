@@ -31,6 +31,8 @@
 //     page, and one that is hidden stays hidden (#488). A long one with fewer than two buttons at its foot keeps the
 //     head with its close button in sight at every size, with no field behind it; with two the head goes as before. A
 //     sticky header in the body stops under that head, one in a pane of its own at the top of the pane (#561)
+//   modal, bottom-sheet: under a title that stays, what passes ends as far below its words as the body began; at the top
+//     nothing is marked or drawn, before a scroll and after it (#608)
 //   app-frame, as a component and as plain HTML: while the keyboard is up it is as high as what is seen, so the foot of a
 //     detail panel, and a comment box at the screen's end with its button, also as it grows, stand over the keyboard; a
 //     field of a sheet written in the frame moves the sheet alone. Under a notice it is high from its own place on; one
@@ -1585,8 +1587,8 @@ for (const [width, height] of [
     await phone.evaluate('gone()');
   }
 }
-/* a sticky header in the body, on the way down in steps: never over the close button, under the head that stays where the
-   dialog scrolls, and at the top of what scrolls by itself in it, under its padding: a pane, or the body of the large one */
+/* a sticky header in the body, on the way down in steps: never over the close button, under the head that stays, and the
+   space kept there, where the dialog scrolls, and at the top of what scrolls by itself in it, under its padding: a pane, or the body of the large one */
 await phone.setViewportSize({ width: 390, height: 750 });
 for (const [id, pane] of [
   ['modal, a sticky header in its body', ''],
@@ -1609,7 +1611,7 @@ for (const [id, pane] of [
       await new Promise(requestAnimationFrame);
       if (!seen(close)) out.add('the close button at ' + at);
       const last = ${pane ? 'at === 0' : 'at === 240'};
-      const under = pane ? edge(pane, 'top') + parseFloat(getComputedStyle(pane).paddingTop) : edge(close.parentElement, 'bottom');
+      const under = pane ? edge(pane, 'top') + parseFloat(getComputedStyle(pane).paddingTop) : edge(close.parentElement, 'bottom') + 16;
       if (last && (Math.abs(edge(bar, 'top') - under) > 1 || !seen(title))) out.add('the header, ' + (edge(bar, 'top') - under) + ' px off its place');
     }
     if ((pane ?? layer).scrollTop < 60) out.add('nothing has scrolled');
@@ -1618,6 +1620,56 @@ for (const [id, pane] of [
   await ok(
     !wrong.length,
     `${id}: it stops at its place, and the close button is in sight (#561) ${wrong.join(', ')}`,
+  );
+  await phone.evaluate('gone()');
+}
+/* under a title that stays, on the way down in steps: nothing of the body is seen in the space there, on the ground of the
+   layer; at the top, before and after, the title is as it is written */
+for (const [id, space] of [
+  ['modal without a foot', 16],
+  ['modal s without a foot, form around all', 16],
+  ['modal, one answer, a form that scrolls', 16],
+  ['React modal, one answer', 16],
+  ['modal l', 16],
+  ['modal l, form around all', 16],
+  ['React modal l, long', 16],
+  ['sheet', 12],
+  ['sheet, form', 12],
+  ['React sheet, footer', 12],
+  ['React sheet, footer, actions', 12],
+] as const) {
+  await phone.evaluate(`show(${JSON.stringify(id)})`);
+  await settled(phone);
+  const wrong = await phone.evaluate<string[]>(`(async () => {
+    const layer = document.querySelector('.ui-layer'), title = layer.querySelector('.ui-modal__head, .ui-bottom-sheet__title');
+    const field = layer.querySelector('input'), out = new Set();
+    const box = [layer, ...layer.querySelectorAll('*')].find((el) => el.scrollHeight > el.clientHeight + 240 && /auto|scroll/.test(getComputedStyle(el).overflowY));
+    const to = async (at) => {
+      box.scrollTop = at;
+      for (let i = 0; i < 2; i++) await new Promise(requestAnimationFrame);
+    };
+    const asWritten = () => !layer.matches('[data-over]') && !layer.querySelector('[data-over]') && getComputedStyle(title, '::after').content === 'none';
+    layer.style.background = 'rgb(1, 2, 3)';
+    document.activeElement.blur();
+    await to(0);
+    if (!asWritten()) out.add('marked before a scroll');
+    const { left, width } = field.getBoundingClientRect(), line = title.querySelector('h2') ?? title;
+    const from = line.getBoundingClientRect().bottom - parseFloat(getComputedStyle(line).paddingBottom);
+    for (let at = 40; at <= 240; at += 8) {
+      await to(at);
+      if (box.scrollTop !== at) out.add('nothing has scrolled');
+      for (let y = 1; y < ${space}; y += 2)
+        for (const x of [left + 2, left + width / 2, left + width - 2])
+          if (!title.contains(document.elementFromPoint(x, from + y))) out.add(y + ' px under the title');
+      if (getComputedStyle(title, '::after').backgroundColor !== 'rgb(1, 2, 3)') out.add('the ground');
+    }
+    await to(0);
+    if (!asWritten()) out.add('still marked at the top');
+    return [...out];
+  })()`);
+  await ok(
+    !wrong.length,
+    `${id}: scrolled, the ${space} px under the title stay clear, and at the top it is as written (#608) ${wrong.join(', ')}`,
   );
   await phone.evaluate('gone()');
 }
