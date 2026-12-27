@@ -1,6 +1,7 @@
 // Opens the packed Windows program as a person does and drives its window: the page, a project linked through the
 // system's folder dialog, a value written, a second start, 설정's start with Windows, a window closed into the tray, a
-// taken port, an end that leaves nothing running, also when the window is killed. Ports and settings are the check's own, so that the person's program is not touched.
+// taken port, an end that leaves nothing running, also when the window is killed, and a window that starts minimised.
+// Ports and settings are the check's own, so that the person's program is not touched.
 //
 //   node scripts/program/build-windows.ts
 //   node scripts/check/packed-program.ts [<DesignSystem.exe>] [--shots]
@@ -389,6 +390,36 @@ try {
   ok(
     await until(() => !running().length, 20000),
     'killed, it takes its server with it: ' + running().join(', '),
+  );
+
+  // minimised before its page is there, as a shortcut may start it: the browser is told to use little memory all the
+  // same, and what it needs once the window is open (issue #576). Only the window knows what it told, so it is made and
+  // asked here, without its program around it.
+  const levels = powershell(`
+    $env:DESIGN_SYSTEM_DATA = '${path.join(temp, 'minimised')}'
+    $env:DESIGN_SYSTEM_PORT = '${port}'
+    [AppDomain]::CurrentDomain.SetData('APPBASE', '${path.dirname(exe)}\\')
+    Add-Type -AssemblyName System.Windows.Forms
+    $type = [Reflection.Assembly]::LoadFrom('${exe}').GetType('DesignSystem.Desktop.ShellForm')
+    $window = [Activator]::CreateInstance($type, [object[]]@($false, $null))
+    $view = $type.GetField('view', [Reflection.BindingFlags]'Instance, NonPublic').GetValue($window)
+    $window.WindowState = 'Minimized'
+    $began = Get-Date
+    $look = New-Object Windows.Forms.Timer
+    $look.add_Tick({
+      if ($view.CoreWebView2.MemoryUsageTargetLevel -ne 'Low' -and ((Get-Date) - $began).TotalSeconds -lt 20) { return }
+      $look.Stop()
+      Write-Host $view.CoreWebView2.MemoryUsageTargetLevel
+      $window.ComeForward()
+      Write-Host $view.CoreWebView2.MemoryUsageTargetLevel
+      $window.Quit()
+    })
+    $look.Start()
+    [Windows.Forms.Application]::Run($window)
+  `).split(/\s+/);
+  ok(
+    levels.join() === 'Low,Normal',
+    `started minimised its page rests, until the window opens: ${levels.join()}`,
   );
 } catch (error) {
   ok(false, String(error).slice(0, 600));
