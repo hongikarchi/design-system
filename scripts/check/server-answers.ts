@@ -214,6 +214,15 @@ try {
   );
   for (const { name, what } of late.slice(0, 10)) console.log(`     ${name}, ${what}`);
   await ok(!late.length, 'every time is the right one');
+  const one = [
+    { good: true, state: 'written', in_file: true },
+    { good: false, state: 'stale', in_file: false },
+  ];
+  const pairs = [...api!, ...mcp!].filter(({ name }) => name === 'two at once');
+  await ok(
+    pairs.length === 2 && pairs.every(({ answer }) => !parting(answer, one)),
+    `of two writes of one file sent at once, one is written: ${pairs.map(({ answer }) => JSON.stringify(answer)).join()}`,
+  );
   const shared = (steps: Step[]): Step[] =>
     steps.filter(({ name }) => name === 'the files' || operations.some((one) => one.name === name));
   await hold('API and tools', shared(api!).map(asAgent), shared(mcp!).map(loose));
