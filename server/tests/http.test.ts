@@ -222,7 +222,7 @@ test('the page is served beside the API, and nothing outside its folder', async 
 });
 
 test('it says how long no call has run, and how many writes can be undone', async () => {
-  const { id, program, clock, commit } = linked({ 'a.css': '.sale { color: #d0664a }\n' });
+  const { id, program, clock } = linked({ 'a.css': '.sale { color: #d0664a }\n' });
   const server = await startServer(program, 0);
   onTestFinished(() => server.close());
   const quiet = async () => (await fetch(`${server.url}${API_PATH}/quiet`)).json();
@@ -255,7 +255,15 @@ test('it says how long no call has run, and how many writes can be undone', asyn
   clock.now += 60_000;
   expect(await quiet()).toEqual({ seconds: 60, undo: 0 });
   const values = [{ kind: 'color', value: '#d0664a', name: '--color-clay', group: 'color' }];
-  await commit('create_values_from_code', { values });
+  // asked of this server too: `commit` may ask another one (other-server.ts)
+  const create = async (step: object) => {
+    const body = JSON.stringify({ project: id, values, ...step });
+    return JSON.parse(
+      (await ask(server.port, `${API_PATH}/create_values_from_code`, {}, body)).body,
+    );
+  };
+  const { preview } = await create({ dry_run: true });
+  await create({ preview });
   expect(await quiet()).toMatchObject({ undo: 1 });
 });
 
@@ -287,13 +295,15 @@ test('a call that comes in on an open connection while the server ends is answer
   const server = await startServer(program, 0);
   const late = connect(server.port, '127.0.0.1');
   await once(late, 'connect');
+  // Node 26 closes a connection nothing has come in on as soon as the server ends: its first line is there before
+  late.write(`POST ${API_PATH}/list_code_values HTTP/1.1\r\n`);
   await ask(server.port, `${API_PATH}/list_projects`); // connected after it, so the server has both
   let finish!: () => void;
   const running = program.work.during(() => new Promise<void>((done) => (finish = done)));
   const ended = server.close();
   const body = JSON.stringify({ project: id });
   late.write(
-    `POST ${API_PATH}/list_code_values HTTP/1.1\r\nHost: 127.0.0.1:${server.port}\r\n` +
+    `Host: 127.0.0.1:${server.port}\r\n` +
       `Content-Type: application/json\r\nContent-Length: ${body.length}\r\n\r\n${body}`,
   );
   const [answer] = (await once(late, 'data')) as [Buffer];

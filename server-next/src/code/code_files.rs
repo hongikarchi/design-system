@@ -54,11 +54,11 @@ fn loose_text(bytes: Vec<u8>) -> Option<String> {
     if bytes.contains(&0) {
         return None;
     }
-    let as_it_is = |bytes: &[u8]| bytes.iter().map(|&byte| byte as char).collect();
+    let marked = bytes.starts_with(b"\xef\xbb\xbf");
     Some(match String::from_utf8(bytes) {
-        Ok(text) if !text.contains(char::REPLACEMENT_CHARACTER) => text,
-        Ok(text) => as_it_is(text.as_bytes()),
-        Err(error) => as_it_is(error.as_bytes()),
+        Ok(text) => text,
+        Err(error) if marked => String::from_utf8_lossy(error.as_bytes()).into_owned(),
+        Err(error) => error.as_bytes().iter().map(|&byte| byte as char).collect(),
     })
 }
 
@@ -129,6 +129,9 @@ mod tests {
             ("\u{feff}a: 가".as_bytes(), Some("\u{feff}a: 가")),
             // the older Korean encoding
             (b"a: \xb0\xa1;", Some("a: \u{b0}\u{a1};")),
+            // what is UTF-8, or says so, is no older encoding, whatever is broken in it
+            ("가\u{fffd}".as_bytes(), Some("가\u{fffd}")),
+            (b"\xef\xbb\xbfa\xb0;", Some("\u{feff}a\u{fffd};")),
             (b"\xff\xfea\0\x00\xac", Some("\u{feff}a가")),
             // half of a pair, and half of a unit
             (b"\xff\xfe\x3d\xd8a\0b", Some("\u{feff}\u{fffd}a")),

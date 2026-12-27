@@ -1,6 +1,6 @@
 # ADR-011 The server in Rust
 
-Status: that the whole server moves, and in which order, is the user's decision of 2026-12-26 (issue #549). How it is done is written here before the port. It takes effect with the swap: until then ADR-009 and ADR-010 hold as they are.
+Status: that the whole server moves, and in which order, is the user's decision of 2026-12-26 (issue #549). How it is done is written here before the port. It is in effect since step 1 of the swap (`docs/rust-server.md`, "The swap"): the program runs the Rust server. `server/` in Node stays beside it until step 2.
 
 ## Context
 
@@ -35,7 +35,7 @@ The rest of both holds: a part of its own in `server/`, one registry that makes 
 - **Only finding values in code, in Rust**: nothing at rest, and slower from the second time on, since nothing is kept.
 - **rmcp, the protocol's own SDK for Rust** (3.17.0): it differs from the Node server in nearly every answer, down to the type of the body, and brings what a server with tools only never uses. It is looked at again when the protocol gets a version that Claude or Codex needs and ours does not speak, or when the server is to offer more than tools.
 - **Go or C#**: smaller than Node at rest, larger than Rust; a third reason would be needed to go off the skill's table.
-- **swc for reading scripts**: it reads Flow's types, which oxc does not. oxc gave the same place as Babel for each of 987,815 pieces of code in 2,314 files.
+- **swc for reading scripts**: it reads Flow's types, which oxc does not. oxc gave the same place as Babel for each of 987,815 pieces of code in 2,314 files, and is the smaller. The few scripts with types that only Flow has are read by hermes-parser after it; swc would have done that too, for four times the size.
 - **Types made from the contract by a generator**: one more tool, for some forty shapes that the compiler already holds.
 
 ## Consequences

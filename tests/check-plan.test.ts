@@ -1,26 +1,27 @@
 /// <reference types="node" />
 import { execFileSync } from 'node:child_process';
 import { expect, test } from 'vitest';
-import { choose, COVERS, NEXT, plan } from '../scripts/check/plan';
+import { choose, COVERS, plan } from '../scripts/check/plan';
 
 // scripts/check/plan.ts: which checks `npm run check:all -- --changed` runs for which files.
 
 const all = plan(false, undefined);
 const every = all.map(([name]) => name);
-const next = NEXT.map(([name]) => name);
 const check = every[0]!; // npm run check
 const SCREENS = ['catalogue presses 1920', 'open project presses'];
 const OVERLAYS = 'overlays: focus, top layer';
 const BANNERS = 'split view banners, grouped list by keys';
 const DENSE = 'tables and grouped lists on a dense screen';
 const LISTS = 'open lists over a phone keyboard';
-const SERVER = [
-  'a real folder through the server',
-  'values from code keep the look',
-  'every answer of the server, both ways in',
+const BUILT = ["the server's own checks", "the server's tests"];
+const HELD = [
+  'every answer, beside the Node server',
+  'every answer and file, against the Node server',
 ];
+const DRIVEN = 'a real folder through the server';
+const LOOK = 'values from code keep the look';
 const tracked = execFileSync('git', ['ls-files', '-z'], { encoding: 'utf8' }).split('\0');
-const runs = (...files: string[]) => [...choose(files, [...all, ...NEXT]).keys()];
+const runs = (...files: string[]) => [...choose(files, all).keys()];
 
 test('a topic asks for what looks at the UI parts, and for what mounts its own', () => {
   const look = [
@@ -71,15 +72,14 @@ test('a component asks for the checks whose pages hold it', () => {
 });
 
 test('the server asks for the checks that start it', () => {
-  expect(runs('server/src/watch.ts')).toEqual([check, ...SERVER]);
-  expect(runs('server/tests/css.test.ts')).toEqual([check]);
-  expect(runs('scripts/check/server-odd.ts')).toEqual([check, SERVER[2]]); // what that check is made of
-});
-
-test('the server in Rust, and the contract, ask for its checks, and no full set has them', () => {
-  expect(runs('server-next/src/main.rs')).toEqual([check, ...next]);
-  expect(runs('contracts/tools.json')).toEqual(expect.arrayContaining([...SERVER, ...next]));
-  expect(runs('scripts/check/plan.ts', 'server-next/src/main.rs')).toEqual([...every, ...next]);
+  for (const file of ['server-next/src/main.rs', 'scripts/program/rust-server.ts'])
+    expect(runs(file)).toEqual([check, ...BUILT, ...HELD, DRIVEN]);
+  expect(runs('server/src/watch.ts')).toEqual([check, ...HELD, DRIVEN, LOOK]);
+  expect(runs('server/tests/css.test.ts')).toEqual([check, BUILT[1]]);
+  expect(runs('contracts/tools.json')).toEqual(
+    expect.arrayContaining([...BUILT, ...HELD, DRIVEN, LOOK]),
+  );
+  expect(runs('scripts/check/server-odd.ts')).toEqual([check, ...HELD]); // what those checks are made of
 });
 
 test.each([
@@ -116,7 +116,7 @@ test.each([
 
 test('several files ask for what each of them does, in the order of the plan', () => {
   const files = ['server/src/watch.ts', 'src/components/tooltip/Tooltip.tsx', 'docs/ui.md'];
-  expect(runs(...files)).toEqual([check, ...SERVER, OVERLAYS]);
+  expect(runs(...files)).toEqual([check, ...HELD, DRIVEN, LOOK, OVERLAYS]);
   expect(choose(files, all).get(OVERLAYS)).toEqual(['src/components/tooltip/Tooltip.tsx']);
   expect(runs()).toEqual([check]);
 });
@@ -132,7 +132,7 @@ test('every check has a row that asks for it, and every row a file', () => {
   const named = new Set(COVERS.flatMap(([, names]) => (Array.isArray(names) ? names : [])));
   // the presses again in the dark: their script and what asks for the full set
   expect(every.filter((name) => !named.has(name))).toEqual([check, 'catalogue presses 1600 dark']);
-  expect([...named].filter((name) => !every.includes(name))).toEqual(next);
+  expect([...named].filter((name) => !every.includes(name))).toEqual([]);
   expect(COVERS.filter(([row]) => !tracked.some((file) => row.test(file)))).toEqual([]);
 });
 

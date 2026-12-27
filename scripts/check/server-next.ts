@@ -1,33 +1,31 @@
-// The server in Rust while it is being made (docs/rust-server.md). Nothing of a release uses it, so only a change of it or
-// of the contract asks for this (`npm run check:all -- --changed`, plan.ts).
+// The server the program runs, in Rust, and the one in Node it is held against for as long as that is there
+// (docs/rust-server.md, "The swap").
 //   node scripts/check/server-next.ts cargo     its own checks, as structure.json names them
-//   node scripts/check/server-next.ts answers   builds it as it is given out, and holds it beside the Node server
-import { spawnSync } from 'node:child_process';
+//   node scripts/check/server-next.ts tests     what the tests of server/ ask, asked of it as it is given out
+//   node scripts/check/server-next.ts answers   every answer, on the folders the Node server works on
+//   node scripts/check/server-next.ts files     every answer and every file written, each server on a copy of its own
+import { spawnSync, type SpawnSyncOptions } from 'node:child_process';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
+import { BUILD, BUILT, ENV, FOLDER, MISSING } from '../program/rust-server.ts';
 import { ROOT } from './edge.ts';
 
-const FOLDER = path.join(ROOT, 'server-next');
-/** A script that only one of the two servers reads: docs/rust-server.md, "Open". */
-const ONLY_NODE_READS = 'src/flow.js';
-
-// rustup's own folder: a program that was started before Rust was installed does not know it yet
-process.env.PATH += path.delimiter + path.join(os.homedir(), '.cargo', 'bin');
-function run(exe: string, args: string[], cwd: string): void {
-  const { status } = spawnSync(exe, args, { cwd, stdio: 'inherit' });
+function run(exe: string, args: string[], cwd: string, more: SpawnSyncOptions = {}): void {
+  const { status, signal } = spawnSync(exe, args, { cwd, env: ENV, stdio: 'inherit', ...more });
   if (status === 0) return;
-  console.log(`FAIL ${path.basename(exe)} ${args.join(' ')}`);
+  console.log(`FAIL ${path.basename(exe)} ${args.join(' ')}: ended with ${status ?? signal}`);
   process.exit(1);
 }
+const answers = (...args: string[]): void =>
+  run(process.execPath, [path.join(import.meta.dirname, 'server-answers.ts'), ...args], ROOT);
 
-if (spawnSync('cargo', ['--version'], { cwd: FOLDER }).status !== 0) {
-  console.log(
-    'FAIL Cargo is missing: install Rust with rustup (docs/rust-server.md, "A developer\'s PC")',
-  );
+const [way] = process.argv.slice(2);
+if (spawnSync('cargo', ['--version'], { cwd: FOLDER, env: ENV }).status !== 0) {
+  console.log(`FAIL ${MISSING}`);
   process.exit(1);
 }
-if (process.argv[2] === 'cargo') {
+if (way !== 'cargo') run('cargo', BUILD, FOLDER);
+if (way === 'cargo') {
   const { parts } = JSON.parse(fs.readFileSync(path.join(ROOT, 'structure.json'), 'utf8')) as {
     parts: { root: string; check: string[] }[];
   };
@@ -36,11 +34,10 @@ if (process.argv[2] === 'cargo') {
     run(exe!, args, FOLDER);
   }
   console.log('OK');
-} else {
-  run('cargo', ['build', '--release'], FOLDER);
-  const target = path.resolve(FOLDER, process.env.CARGO_TARGET_DIR ?? '../.build/cargo');
-  const built = path.join(target, 'release', 'design-system-server');
-  const answers = path.join(import.meta.dirname, 'server-answers.ts');
-  const beside = process.platform === 'win32' ? `${built}.exe` : built;
-  run(process.execPath, [answers, '--beside', beside, '--without', ONLY_NODE_READS], ROOT);
-}
+} else if (way === 'tests') {
+  // npm is npm.cmd on Windows, which only a shell starts
+  const env = { ...ENV, DESIGN_SYSTEM_SERVER: BUILT };
+  run('npm test', [], path.join(ROOT, 'server'), { env, shell: true });
+  console.log('OK');
+} else if (way === 'answers') answers('--beside', BUILT);
+else answers('--server', BUILT, '--against', path.join(ROOT, 'server', 'src', 'main.ts'));

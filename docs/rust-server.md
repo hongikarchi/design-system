@@ -15,8 +15,7 @@ The Rust server gives the same answers, writes the same files byte for byte and 
 | what goes to the log | nobody reads it as an answer |
 
 - An answer of Node that is wrong is mended in Node first, in a change of its own on `main`, and the Rust server follows. So the comparison never has to know an exception.
-- A change of behaviour on `main` while the port goes on is made in Node and, when the part it touches is there already, in `server-next/` in the same week. The comparison finds what was forgotten.
-- `main` may hold a `server-next/` that is not finished, and nothing uses it. Before the swap no release ships it or starts it: a release never holds a server that is half in Rust.
+- Until step 2 of the swap a change of what the server does is made in both, in the same change. The comparison finds what was forgotten.
 
 ## Where the exact answers are written
 
@@ -98,8 +97,7 @@ Both ways ask a server at its address, so they do not care what it is written in
 - **`not_there`.** A server that is not finished answers what it does not have yet with status 501 and `{"code":"not_there",…}`, a tool with that text as its error. It may say so of an operation, or of one kind of input. The comparison counts it and prints the count for each operation; it is no fault. Before the swap the count is 0 and the code goes.
 - **A preset and a page.** A server that lies alone is given both by `DESIGN_SYSTEM_PRESET` and `DESIGN_SYSTEM_PAGE`; a packed one finds them beside itself (on macOS in the app's layout).
 - **What no address reaches** is tested in Rust: git missing, a file that goes between reading and writing or is saved while a preview is worked out, a write that fails half way and cannot be put back, a path that would leave the project, a preview whose ten minutes are over, an answer of 500. `older_version`, `page_excluded` and `preset_unreadable` are asked for only by the tests in `server/tests/`. The tables of forms (how a colour, a length, a selector or a script is read) are tested there too, taken over from the tests in `server/tests/` that call the code itself.
-- **Before a merge** `npm run check:all -- --changed` asks for Cargo's own checks and for `--beside` with the server just built, when `server-next/` or `contracts/` changed (`scripts/check/server-next.ts`). A change of `server/` alone does not ask for them, and neither does the full set before a release, since nothing of a release uses that server.
-- **On macOS** the coordinator runs the same at each part's end.
+- **The repository's checks hold them against each other** (`scripts/check/server-next.ts`): Cargo's own checks, the server's tests asked of the Rust server, every answer with the one beside the other, and every answer and written file of each alone. All four are in the full set, and a change of `server/`, `server-next/` or `contracts/` asks for them before a merge. `release.yml` runs the first two on macOS.
 
 ## The parts
 
@@ -143,6 +141,7 @@ Measured on 2026-12-26 with Rust 1.98.1, on Windows. All of them allow use in a 
 | serde (`derive`, `rc`), serde_json (`preserve_order`) | 1.0.230, 1.0.157 | MIT or Apache-2.0 | JSON with its keys in order; `rc` for an entry of the activity, which the list, its events and its preview share |
 | sha2 | 0.11.3 | MIT or Apache-2.0 | the record of a preset's files |
 | oxc_parser, oxc_ast, oxc_ast_visit, oxc_allocator, oxc_span | 0.164.0 | MIT | reading scripts, instead of Babel. The same place for each of 987,815 pieces of code in 2,314 files |
+| hermes-parser (with hermes-ast, -support, -atom-table, -unicode) | 0.1.3 | MIT | reading scripts with types that only Flow has, when oxc has given up. Young and little used, so it is asked of nothing else. swc, the established one, read the same files of 4,537 and makes the executable 2.6 MB larger instead of 0.6 |
 | icu_collator | 2.4.1 | Unicode-3.0 | sorting as `localeCompare(…, 'en')` does; the standard library has none |
 | regex | 1.13.2 | MIT or Apache-2.0 | the 260 or so patterns of the Node server; nine files use one that looks ahead or behind, which this crate cannot: those are written by hand |
 
@@ -173,11 +172,13 @@ What a faithful port gets wrong first. Each of these shows in an answer.
 
 A script that both servers read gives the same values, uses and parts in both: compared on the projects tried and on some 16,000 files made for it, by changing real ones and out of random pieces. Which scripts are read is not quite the same, on purpose. The one that does not read a file names it in `skipped`, so nothing is lost in silence.
 
-| A script | Node (Babel) | Rust (oxc) |
+| A script | Node (Babel) | Rust (oxc, then hermes) |
 |---|---|---|
 | with a mistake | goes on after a missing `;` or a `const` without a value; gives up at a comment without an end or at `??` beside `\|\|` | the other way round |
 | with types only TypeScript has, in a `.js` file | not read | read, by a second reading as `.tsx` when the first fails |
-| with types only Flow has (`{\| \|}`, `?string`, `(x: any)`) | read | not read ("Open"); what Flow shares with TypeScript is read |
+| with types only Flow has (`{\| \|}`, `(x: any)`) | read | read, by a third reading (`code/script/flow.rs`): both servers gave the same values, uses and parts for the 1,059 files of React and React Native that Babel reads only as Flow |
+| with such types and, beside them, `await` or `return` outside a function, or an export under a name in quotes | read | not read: that parser knows none of the three. None of the 1,059 files has one |
+| with Flow's newer forms (`x as T` in a call, `component` after `export`) | not read | read; what `component` declares is not listed as a part |
 | nested very deep | given up at some 1,000 to 5,000 levels, a long chain of operators too | given up above 10,000 brackets open at once, as the parser would run out of the stack and end the program; a chain is read |
 | in UTF-16, with half a pair at its end | not read | read |
 
@@ -189,31 +190,54 @@ A script that both servers read gives the same values, uses and parts in both: c
 
 ## Building and packing
 
-- `scripts/program/build-server.ts` runs `cargo build --release` and copies the executable into `release/program/`, in the place of the packing of Node (esbuild, the single executable, postject, taking off Node's signature). Its page and its preset stay as they are. The names do not change, so `desktop/`, the installers and the updates do not either.
+- `scripts/program/build-server.ts` runs `cargo build --release` and copies the executable into `release/program/`, in the place of the packing of Node. Its page and its preset stay as they are. The names do not change, so `desktop/`, the installers and the updates do not either. With `--node-server` it packs the Node server as before ("The way back").
 - **A Rust executable names the folders it was built in**, 412 times in the first trial: the account's name is in them. `--remap-path-prefix` for Cargo's folder and the repository takes them out (checked: none left); `packed-files.ts` goes on looking.
 - macOS: for Apple's processors, as now; signed for the machine itself (`codesign --sign -`), as now.
 - `THIRD-PARTY-NOTICES.txt`: the crates and their licences as `cargo metadata` lists them, in the place of Node and `server/`'s packages. The licence is read from the crate's own folder; one without a licence file stops the build, as today.
-- `release.yml` keeps Node for the scripts, adds the toolchain and a cache of Cargo's folder.
+- `release.yml` keeps Node for the scripts. Both of GitHub's machines have rustup, which fetches the version `rust-toolchain.toml` names.
 
 ## The swap
 
-One pull request, when `--against` finds nothing on both systems, `not_there` is asked for nowhere, and the user has seen the figures:
+In two steps, so that both servers can be held against each other, and the Node server packed again, for as long as the new one is young.
 
-1. Measured side by side, packed the same way, in one run and in turns, on both systems, against the last Node server: memory at rest, with the catalogue open, after finding values in code, after an update, and at its highest; the time to start and to the first answers; processor time; the size of the program. It is swapped only when it is better and nothing is lost.
-2. `server/` goes, `server-next/` takes its name; its checks join the full set (`NEXT` in `scripts/check/plan.ts`); `structure.json`, `AGENTS.md`, ADR-009's and ADR-010's points as ADR-011 says.
-3. What uses the Node server's code from outside is changed:
+**Step 1, one pull request: the program runs the Rust server.** Merged when the comparisons find nothing on both systems, `not_there` is asked for nowhere, no script is left out of them, and the user has seen the figures.
 
-   | File | Now | Then |
-   |---|---|---|
-   | `scripts/program-server.ts` | starts `main.ts`, imports the checkout's mark | builds and starts the executable, works the mark out from its path |
-   | `scripts/check/server-answers.ts`, `server-ask.ts` | the list of operations, the shorter form for agents | `contracts/tools.json`; what the two ways in share is told from the answers |
-   | `scripts/check/from-code-look.ts` | runs the operations in its own process | asks a server |
-   | `scripts/count-code-values.ts` | reads values and the layout itself | asks `list_code_values` |
-   | `package.json` | installs, starts and checks `server/` with npm | the same names, with Cargo |
+1. Both programs are packed with it ("Building and packing"), and `npm run dev` builds and starts it ("A developer's PC").
+2. The checks of the two servers join the full set, and what the program runs is what the server's tests are asked of (`scripts/check/server-next.ts`): Cargo's own checks; every answer with the other one beside; the answers and the written files of each alone; and `server/tests/` with the Rust server. A change of either server asks for them.
+3. Measured side by side, packed the same way, in turns, on both systems, against the program with the Node server: the size of the files; the time to start; memory at rest, after finding values in code, after an update, and at its highest; processor time. It is swapped only when it is better and nothing is lost.
 
-4. The tests of `server/tests/` that go through the operations stay as the server's acceptance tests: they move to `tests/server/` and are asked of the built executable. The packages only they need move to the root's `package.json`. Those that call Node's code go; Rust's own have taken their place.
+**Step 2, two releases later, a pull request of its own: `server/` goes** and `server-next/` takes its name, with `structure.json`, `AGENTS.md`, and ADR-009's and ADR-010's points as ADR-011 says. Until then a change of what the server does is made in both, as the rule has it, and the comparison finds what was forgotten. What uses the Node server's code from outside is changed then:
 
-**The way back** is the last version with the Node server: the settings, the projects' files and the preset have the same form in both, so an older version installed over a newer one goes on where it was. The commit before the swap keeps the tag `server-node`. For the first two releases after the swap a serious fault is answered by giving out that version again under a new number, not by a mend in haste.
+| File | Now | Then |
+|---|---|---|
+| `scripts/check/server-answers.ts`, `server-ask.ts` | the list of operations, the shorter form for agents | `contracts/tools.json`; what the two ways in share is told from the answers |
+| `scripts/check/from-code-look.ts` | runs the operations in its own process | asks a server |
+| `scripts/count-code-values.ts` | reads values and the layout itself | asks `list_code_values` |
+| `package.json` | installs, starts and checks `server/` with npm | the same names, with Cargo |
+
+The tests of `server/tests/` that go through the operations stay as the server's acceptance tests: they move to `tests/server/` and are asked of the built executable. The packages only they need move to the root's `package.json`. Those that call Node's code go; Rust's own have taken their place.
+
+### The way back
+
+**A new number of the program with the Node server in it.** `--node-server` at the two build lines of `release.yml` packs it as every release until 0.19 was; nothing else changes, and what the screens got meanwhile stays. It is there until step 2. A serious fault is answered that way, and not by a mend in haste.
+
+| Way | What it costs |
+|---|---|
+| a new number with the Node server (chosen) | the installed files nothing; from the word to the installed copies one release run and the ten idle minutes in which a copy updates itself |
+| both servers in the program, and a setting that chooses | the whole Node server again in every installation and every download, some 90 MB unpacked, for something that should never be used; and a setting to explain |
+| the person installs the version before | nothing, but it does not last: an installed copy updates itself to the newest version by itself |
+
+It holds because both servers keep the settings, the projects' files, the record of the preset and its versions in the same form: what one wrote, the other goes on with. What only lives in the server's memory ends with it, whichever comes after, as with every update: previews that were not written (ten minutes), the list of activity, and what can be undone.
+
+Tried on Windows on 2026-12-27 with both servers packed from the same content, 39 of 39 as said here. The Rust server changed settings, linked two projects (one with a Korean name), wrote the preset into one and values into both. The Node server then opened the same folder:
+
+- It read settings, projects, values, parts and the lists of code all the same, and left `projects.json` as it was.
+- It refused the other one's preview in words (`preview_unknown`), made it again and wrote it, and wrote into the project with the preset.
+- The Rust server read back what it wrote the same.
+
+The server of 0.19.0 as it was released does so too, but for one thing: it does not know a preset that is newer than itself and says so (`preset_version_unknown`), as every version does. A new number brings the newer preset with it.
+
+And with the packed programs themselves, on a copy of the released 0.19.0 on Windows: it wrote the preset into a project, took the package with the Rust server from a trial of the release run, and then, as the way back, the Node program under a higher number. Each time the projects and their values were the same, the Rust server updated the project's preset between the two, and Windows' list of apps stayed as it was.
 
 ## Going on
 
@@ -223,17 +247,21 @@ For whoever takes the port over: where it stands, how to work on it, and what ho
 
 | Part | State |
 |---|---|
-| 1a, 1b, 2 | done on both systems. The comparison: 110 of 114 the same, and the other four are `src/flow.js` ("Open"). The server's tests with this one beside, and its own, all pass |
-| 3 | written, on the branch `design-system_rust-writing`; done on both systems. The comparison: 114 of 114 the same without `src/flow.js` |
-| 4 | written, on the branch `design-system_rust-preset`, which stands on part 3's; done on both systems. The comparison: 114 of 114 the same without `src/flow.js`, and 122 of 122 with each server alone on a copy of its own, so that the written files are compared too. Made changes (`made-writes.ts`): 607 steps on Windows and 436 on macOS, no difference |
-| 5 | not begun; every operation of the contract is there now |
+| 1a, 1b, 2 | done on both systems. The comparison: 110 of 114 the same, and the other four were `src/flow.js`, which it did not read then. The server's tests with this one beside, and its own, all pass |
+| 3 | done on both systems. The comparison: 114 of 114 the same without `src/flow.js` |
+| 4 | done on both systems. The comparison: 114 of 114 the same without `src/flow.js`, and 122 of 122 with each server alone on a copy of its own, so that the written files are compared too. Made changes (`made-writes.ts`): 607 steps on Windows and 436 on macOS, no difference |
+| 5 | parts 1 to 4 are on `main` since 2026-12-27; the packing and the swap ("The swap", step 1) are pull request #604, made ready as release 0.20.0 |
 
-The next steps, in this order:
+The processor time of 200 readings on Windows was 21 s against Node's 19 s. Asked again on 2026-12-27, packed, of this repository, on a PC busy at 90%: it comes from asking for eight at once, each of which reads its files on eight threads that then share the cores. One after the other, as a screen or an agent mostly asks, the same readings cost less than Node's.
 
-1. The pull requests of parts 3 and 4, part 4's after part 3's. Both go to `main` together with #589 or after it: it brings `GET /api/v1/quiet` to the Node server, which this one has already.
-2. Measure part 2 on Windows, on a computer that does nothing else ("Measuring" below). The processor time of 200 readings was 21 s against Node's 19 s: look for the cause then. Not done on 2026-12-27: the computer was busy the whole time.
+| Readings (`get_project`, `list_values`, `list_parts`, `get_figma_variables`) | Node | Rust |
+|---|---|---|
+| 200, eight at once, twice in turns | 13.1 to 13.7 s; processor 14.0 to 14.3 s | 2.3 to 2.4 s; processor 15.5 to 15.9 s |
+| 100, one after the other, once | 8.7 s; processor 6.4 s | 4.6 s; processor 5.3 s |
 
-Before the swap the watcher has to cost clearly less than Node's: 57 ms against 55 ms of each second, with one listener.
+Times of a PC that does nothing else are not measured on Windows ("Measuring" below).
+
+The watcher had to cost clearly less than Node's before the swap, and cost the same: on Windows most of a look went into asking each file for its time and size, which its folder's listing says too. Every second look there now takes the folders' word, 0.9 s apart, so that what a listing is behind with (a file that is still open or was written through another hard link, a network drive) shows within the 2 seconds as well. macOS has nothing to gain that way and is as it was.
 
 Asked on macOS on 2026-12-27, of `49dd8d37` (Node 26.15.1, Rust 1.98):
 
@@ -262,12 +290,71 @@ Measured there on the same day, both servers with the same page and preset: an A
 | the whole preset (741 files): preview | 0.40 s | 0.20 s |
 | the whole preset: write | 0.17 s | 0.21 s |
 
-Writing the whole preset is the one thing that takes longer.
+Writing the whole preset was the one thing that took longer. Two things were changed for it on 2026-12-27, and it is still all of the files or none:
+
+- The new contents are laid down beside their files several at once. They take their places one after the other as before, and only when all of them stand there.
+- Where a folder really lies is asked once for all of its files, at the preview and again right before the write. It was a quarter of the write.
+
+| Windows, the three in turns, the middle of four (the PC was busy with other work, at 90%) | Node | Rust before | Rust now |
+|---|---|---|---|
+| the whole preset (739 files): preview | 946 ms | 692 ms | 551 ms |
+| the whole preset: write | 938 ms | 1,018 ms | 629 ms |
+
+Measured again on the M1 on 2026-12-27, of `98cb7569` with the server of 0.19.0 beside it, the middle of three. Everything of it is better than Node's now, the whole preset's write by little:
+
+| What | Node (0.19.0) | Rust (`98cb7569`) |
+|---|---|---|
+| start | 70 ms | 3.5 ms |
+| memory at rest | 29 MB | 1.1 MB |
+| at its highest | 271 MB | 71 MB |
+| finding values in code, the first time | 1,086 ms | 41 ms |
+| preview of an update | 3.29 s | 1.11 s |
+| the whole preset: preview | 355 ms | 151 ms |
+| the whole preset: write | 149 ms | 144 ms; 209 before the two changes |
+| processor time of opening and updating | 4.4 s | 2.1 s |
+
+`files` there: 122 of 122. The server's tests with this one alone: 212 passed, 8 skipped, 1 failed, and that one starts the Node server itself: Node 26 closes a connection nothing has come in on as soon as its server ends. The test sends its first line before that now, and passes with Node 24 and 26.
+
+The packed program on Windows on 2026-12-27, the same content with either server (`--node-server`), three rounds in turns, the middle one and in brackets the least and the most. The projects are this repository and one with the preset of 0.16.0, whose update changes 230 files; one listener. The PC was busy with other work, at 90%.
+
+| What | Node | Rust |
+|---|---|---|
+| the program unpacked | 126.4 MB | 41.2 MB |
+| of it the server | 93.7 MB | 8.6 MB |
+| start | 104 ms (103 to 108) | 27 ms (26 to 556) |
+| memory at rest | 37 MB | 0.9 MB |
+| after finding values and parts in code | 211 MB (208 to 242) | 21 MB (20 to 21) |
+| after the preview of an update | 262 MB (236 to 279) | 34 MB (34 to 35) |
+| after 13 s of rest | 234 MB (227 to 279) | 35 MB (35 to 36) |
+| at its highest | 264 MB (263 to 295) | 58 MB |
+| finding values in code, the first time | 1.5 s (1.4 to 2.2) | 0.17 s (0.16 to 0.18) |
+| preview of an update | 4.6 s (4.3 to 4.9) | 2.6 s (2.6 to 2.7) |
+| watching two projects, processor time of each second | 58 ms (50 to 66) | 38 ms (36 to 39); 53 ms before the listings |
+| processor time of all of it | 8.7 s (8.5 to 9.1) | 3.5 s (3.1 to 3.5) |
+
+The files that are given out, 0.19.0 as it was released beside a trial of the release run on 2026-12-27 (both systems green, 13 minutes):
+
+| File | 0.19.0 (Node) | with the Rust server |
+|---|---|---|
+| Windows: Setup.exe | 67.5 MB | 34.3 MB |
+| Windows: the zip, and the full package an update takes | 59.9 MB | 26.7 MB |
+| Windows: what an installed copy fetches to get from the one before to this one | 6.7 MB | 10.0 MB, this once: the server is a new file |
+| macOS: the zip | 60.5 MB | 24.2 MB |
+| macOS: the image | 68.0 MB | 27.0 MB |
+
+What stays after an update that was written, counted on Windows (the whole preset, then an update from an older version): 25 MB in use, 38 MB of the system's. What is freed goes back to the system in part only.
+
+| What is held | MB | Why |
+|---|---|---|
+| the diffs of every preview and write | 16 | `list_activity` and `get_preview` show them until the program ends (`docs/SPEC.md`, "API and MCP tools"). Each line is a text of its own; the texts alone are 7 MB, so packed by file they would take less than half |
+| an update's files as they were | 4 | `undo_write` puts them back. What the update wrote was held too, and now its hash is, which is enough: the whole program holds 38.0 MB (37.2 to 39.3) then instead of 41.9 (41.3 to 42.5), four rounds in turns |
+| what was worked out of each file | 1 to 2 | asked again at every reading; one of a file that changed is replaced |
+| a preview that is not written | 7 for a whole preset | for its ten minutes. It went only when somebody asked for the next thing; now it goes within a minute |
 
 ### Working on it
 
 - `export PATH=~/.cargo/bin:$PATH` in Git Bash, when it does not know Cargo. What is built goes into `.build/cargo`, one folder for everything: 1.8 GB after a check and a test, some 3 GB with a release build.
-- Everything asked of the two servers: `node scripts/check/server-next.ts answers`, some 45 s once it is built and has the PC's turn. The server's tests: in `server/`, `DESIGN_SYSTEM_BESIDE=<the executable, as a whole path> npm test`, some 95 s. Not `npx vitest run`: its shorter time limits fail a server that is right.
+- Everything asked of the two servers: `node scripts/check/server-next.ts answers` and `files`, a minute or two each once it is built and has the PC's turn. The server's tests: `node scripts/check/server-next.ts tests`; with the Node server asked too and this one beside, in `server/`, `DESIGN_SYSTEM_BESIDE=<the executable, as a whole path> npm test`, some 95 s. Not `npx vitest run`: its shorter time limits fail a server that is right.
 - **The turn.** The checks of all worktrees of a PC run one after the other, so this one may wait for 25 minutes behind a full set. `DESIGN_SYSTEM_TURN_PORT=47190` runs it at once: for looking into a fault only, never for a result, as it disturbs what is measured beside it.
 - Comparisons that a further part needs again, in `scripts/check/port/` (each says at its top how it is called). They take ports and settings folders of their own, and go with this file:
 
@@ -275,6 +362,7 @@ Writing the whole preset is the one thing that takes longer.
   |---|---|
   | `read-made.ts` | projects changed at random, every reading operation asked of both: again whenever a part touches `css.rs`, `values.rs` or `parts.rs`. What it finds in the two lists of code is right as long as only `skipped` differs, and what follows from it ("Reading scripts") |
   | `made-writes.ts` | small projects and a preset changed at random, one copy for each server: each operation that writes into a project is previewed, read and written, then the files of both copies are compared. Again whenever a part touches `write/` or `preset/` |
+  | `read-own.ts` | real repositories, copied and then read by both: which scripts each reads, and whether the same comes out. Kinds and counts only. Again whenever a part touches `script.rs`, `flow.rs`, `packed.rs` or `code_files.rs`, or a parser is brought up to date |
   | `memory.ts`, `cost.ts` (Windows) | memory and processor time of both, of one large project |
 
   Four more that did their work are only on the branch `design-system_rust-server`, in the same folder: `made-files.mjs`, `code-lists.ts` and `both-read.ts` (code put together at random, both lists of code use by use) and `diffs.ts` (made changes of a text, line by line).
@@ -323,4 +411,4 @@ Files: `src/preset/{presets,history,closure,taking,bring_values,merge_values,loa
 
 | Question | Until it is decided |
 |---|---|
-| Scripts with types that only Flow has: Babel reads them, oxc does not. None of the 2,314 files of the projects tried has them. Proposed: Node stops reading them too, in a change of its own on `main`, and names such a file as not read | the comparison asks for one (`src/flow.js` in `server-odd.ts`), so it stays a difference; `server-next.ts` leaves that file out |
+| An agent's first connection since the start: the Node server counts loading what the tools stand on as a call, so `GET /api/v1/quiet` starts again at 0; this one has nothing to load and counts none, as `docs/SPEC.md` has it ("a connection … none") | the comparison does not see it: it asks `quiet` right after a call, when both say 0 |

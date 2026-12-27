@@ -1,0 +1,89 @@
+// Packs the server in Node (server/) as one executable that needs no Node on the PC (Node's single executable
+// application), as every release until 0.19 was: the way back from the one in Rust, for as long as server/ is there
+// (docs/rust-server.md, "The swap"). The runtime packed is the one that runs this script.
+import fs from 'node:fs';
+import path from 'node:path';
+import { build } from 'esbuild';
+import { fresh, ROOT, run } from './build-server.ts';
+
+/** What Node looks for in itself to find a packed script. */
+const FUSE = 'NODE_SEA_FUSE_fce680ab2cc467b6e072b8b5df1996b2';
+
+/** Node itself with the server inside, at `target`. */
+export async function buildNodeServer(target: string): Promise<void> {
+  if (!fs.readFileSync(process.execPath).includes(FUSE))
+    throw new Error(
+      'The program is packed with an official Node (nodejs.org): this one, such as Homebrew installs, keeps Node in a library beside it and cannot hold a script.',
+    );
+  const WORK = path.join(ROOT, '.build', 'server');
+  fresh(WORK);
+  const main = path.join(WORK, 'main.cjs');
+  await build({
+    entryPoints: [path.join(ROOT, 'server', 'src', 'main.ts')],
+    outfile: main,
+    bundle: true,
+    platform: 'node',
+    format: 'cjs',
+    target: 'node22',
+    legalComments: 'none',
+    // the folder of a packed module means nothing: resources.ts asks first whether it is packed
+    logOverride: { 'empty-import-meta': 'silent' },
+  });
+  const blob = path.join(WORK, 'server.blob');
+  const config = path.join(WORK, 'sea.json');
+  // the space for new objects stays small: work on a large project then takes a quarter less memory in the same time.
+  // --optimize-for-size would take still less, and made the preview of an update a third slower.
+  const small = '--max-semi-space-size=4';
+  fs.writeFileSync(
+    config,
+    JSON.stringify({
+      // from the repository: the place is kept in the program
+      main: path.relative(ROOT, main),
+      output: blob,
+      disableExperimentalSEAWarning: true,
+      useCodeCache: false,
+      execArgv: [small],
+    }),
+  );
+  run(process.execPath, ['--experimental-sea-config', config]);
+  if (!fs.readFileSync(blob).includes(small))
+    console.warn(
+      `Node ${process.versions.node} leaves ${small} out: the packed server will take more memory. A newer Node keeps it.`,
+    );
+  fs.copyFileSync(process.execPath, target);
+  fs.chmodSync(target, 0o755);
+  // Node's own signature no longer fits once the script is inside: it is taken off first
+  if (process.platform === 'darwin') run('codesign', ['--remove-signature', target]);
+  else {
+    const tool = signtool();
+    if (tool) run(tool, ['remove', '/s', target]);
+    else if (process.env.CI) throw new Error('signtool.exe (Windows SDK) is not here');
+    else
+      console.warn("signtool.exe is not here: the executable keeps Node's signature, now invalid");
+  }
+  run(process.execPath, [
+    path.join(ROOT, 'node_modules', 'postject', 'dist', 'cli.js'),
+    target,
+    'NODE_SEA_BLOB',
+    blob,
+    '--sentinel-fuse',
+    FUSE,
+    ...(process.platform === 'darwin' ? ['--macho-segment-name', 'NODE_SEA'] : []),
+  ]);
+  // Apple silicon runs nothing unsigned: for this machine only, without a developer's name
+  if (process.platform === 'darwin') run('codesign', ['--sign', '-', '--force', target]);
+}
+
+/** The newest signtool.exe of the Windows SDK, or the one SIGNTOOL names. */
+function signtool(): string | undefined {
+  const kits = path.join(process.env['ProgramFiles(x86)'] ?? '', 'Windows Kits', '10', 'bin');
+  const versions = fs.existsSync(kits)
+    ? fs.readdirSync(kits).filter((name) => /^10\.\d+\.\d+\.\d+$/.test(name))
+    : [];
+  return [
+    process.env.SIGNTOOL,
+    ...versions
+      .sort((a, b) => b.localeCompare(a, 'en', { numeric: true }))
+      .map((name) => path.join(kits, name, 'x64', 'signtool.exe')),
+  ].find((file) => file && fs.existsSync(file));
+}

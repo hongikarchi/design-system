@@ -3,7 +3,7 @@
 use crate::errors::{Refusal, unreadable};
 use crate::js::{json, path, text};
 use serde_json::{Map, Value};
-use std::fs::{self, FileType};
+use std::fs::{self, DirEntry, FileType};
 use std::io;
 use std::panic::resume_unwind;
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -147,13 +147,20 @@ const LEFT_OUT: [&str; 3] = [".git", "node_modules", "dist"];
 pub fn files_under(root: &str, folder: &str) -> io::Result<Vec<String>> {
     let mut files = Vec::new();
     if kind_of(root, folder)? == Some(Kind::Folder) {
-        walk(root, folder, &mut files)?;
+        walk(root, folder, &mut |file, _| {
+            files.push(file);
+            Ok(())
+        })?;
     }
     files.sort_by(|a, b| text::order(a, b));
     Ok(files)
 }
 
-fn walk(root: &str, at: &str, files: &mut Vec<String>) -> io::Result<()> {
+/// Gives every file under a folder that is there, in the order the disk has them, with its entry in its folder.
+pub fn walk<F>(root: &str, at: &str, take: &mut F) -> io::Result<()>
+where
+    F: FnMut(String, &DirEntry) -> io::Result<()>,
+{
     for entry in fs::read_dir(path::at(root, at))? {
         let entry = entry?;
         let name = entry.file_name().to_string_lossy().into_owned();
@@ -162,9 +169,9 @@ fn walk(root: &str, at: &str, files: &mut Vec<String>) -> io::Result<()> {
         }
         let file = path::join(at, &name);
         match kind(entry.file_type()?) {
-            Some(Kind::Folder) => walk(root, &file, files)?,
-            Some(Kind::File) => files.push(file),
-            None if kind_of(root, &file)? == Some(Kind::File) => files.push(file),
+            Some(Kind::Folder) => walk(root, &file, take)?,
+            Some(Kind::File) => take(file, &entry)?,
+            None if kind_of(root, &file)? == Some(Kind::File) => take(file, &entry)?,
             None => {}
         }
     }

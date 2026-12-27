@@ -1,10 +1,16 @@
 /* Pictures and fonts packed into a page or a stylesheet as `data:` addresses: megabytes that say nothing about its
-   colours and sizes, or, in an SVG, a picture's own. */
+   colours and sizes, or, in an SVG, a picture's own.
+
+   A script has to stay one without them. So an address ends before anything that may end the string it stands in: taking
+   out too little leaves a bit of a picture, too much leaves a script nobody can read. */
 
 const HEADER = /data:(?:[\w.+-]+\/[\w.+-]+)?(?:;[\w.+-]+(?:=[\w.+-]+)?)*,/iy;
 const BASE64 = /[\w+/=%-]*/y;
-/** An address without quotes ends where one in `url()` or in an attribute does. */
-const BARE = /[^\s"'`()<>]*/y;
+/** An address without quotes ends where one in `url()` or in an attribute does, and where a template's code begins. */
+const BARE = /(?:[^\s"'`()<>\\$]+|\\[^\s"'`()<>]|\$(?!\{))*/y;
+/** The value of an attribute, in quotes, inside a picture, whose signs may be written as `%20`. After a script's string
+    comes none of what a value starts with. */
+const VALUE = /(["'])(?:(?:[\w#%-]|\.\d)[^"'`\\$\r\n]*)?\1(?=[ \t\r\n/>?%])/y;
 
 /** The text without what its `data:` addresses hold. The addresses stay, empty, and so does every line. */
 export function withoutPacked(text: string): string {
@@ -36,11 +42,11 @@ function packedCuts(text: string): [from: number, end: number][] {
     const header = HEADER.exec(text)?.[0];
     if (!header) continue;
     const from = m.index + header.length;
-    const quote = text[m.index - 1] ?? '';
+    const before = text[m.index - 1] ?? '';
     let end = from;
     if (/;base64,$/i.test(header)) end = after(BASE64, text, from);
-    else if (/["'`]/.test(quote)) end = closing(text, from, quote, text[m.index - 2] === '\\');
-    else if (/[(=]/.test(quote)) end = after(BARE, text, from);
+    else if (/["'`]/.test(before)) end = closing(text, from, before, text[m.index - 2] === '\\');
+    else if (/[(=]/.test(before)) end = after(BARE, text, from);
     if (end > from) cuts.push([from, end]);
     find.lastIndex = end;
   }
@@ -52,15 +58,24 @@ function after(pattern: RegExp, text: string, from: number): number {
   return from + (pattern.exec(text)?.[0].length ?? 0);
 }
 
-/** Where the quote that opened an address closes it, or its line ends. `escaped`: it stands as `\"` in a script's text. */
+/** Where an address in quotes ends: where its quote closes it, its line ends, or something else ends it before: a
+    template, its code, or a string that the quote stands in (`'<img src="data:…,' + svg + '">'`), which any other quote
+    may be that is not one of a picture's attributes. `escaped`: the quote stands as `\"` in a script's text. */
 function closing(text: string, from: number, quote: string, escaped: boolean): number {
   for (let i = from; i < text.length; i += 1) {
     const c = text[i]!;
-    if (c === '\n' || c === '\r') return i;
-    if (c === '\\') {
-      if (escaped && text[i + 1] === quote) return i;
+    if (c === '\n' || c === '\r' || c === quote || c === '`') return i;
+    if (c === '$' && text[i + 1] === '{') return i;
+    if (c === '"' || c === "'") {
+      VALUE.lastIndex = i;
+      const value = /=$|%3d$/i.test(text.slice(i - 3, i)) && VALUE.exec(text)?.[0];
+      if (!value) return i;
+      i += value.length - 1;
+    } else if (c === '\\') {
       i += 1;
-    } else if (c === quote) return i;
+      // a string that goes on in the next line does so by this one
+      if ((escaped && text[i] === quote) || text[i] === '\n' || text[i] === '\r') return i - 1;
+    }
   }
   return text.length;
 }

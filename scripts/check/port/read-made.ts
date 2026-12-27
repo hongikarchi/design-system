@@ -4,10 +4,8 @@ import fs from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
-import { MADE, ODD as ALL, WHOLE as MIRROR } from '../server-odd.ts';
+import { MADE, ODD, WHOLE as MIRROR } from '../server-odd.ts';
 import { start } from './pair.ts';
-// the one known difference (docs/rust-server.md, "Open") would hide every other one
-const { 'src/flow.js': _flow, ...ODD } = ALL;
 let seed = Number(process.argv[2] ?? 1);
 const many = Number(process.argv[3] ?? 500);
 const large = process.argv.slice(4);

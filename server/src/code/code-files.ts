@@ -1,3 +1,4 @@
+import { isUtf8 } from 'node:buffer';
 import fs from 'node:fs';
 import path from 'node:path';
 import { setImmediate } from 'node:timers/promises';
@@ -18,8 +19,8 @@ const LARGEST_FILE = 32 * LARGEST;
 function looseText(bytes: Buffer): string | null {
   if (bytes[0] === 0xff && bytes[1] === 0xfe) return bytes.toString('utf16le');
   if (bytes.includes(0)) return null;
-  const text = bytes.toString('utf8');
-  return text.includes('�') ? bytes.toString('latin1') : text;
+  const marked = bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf;
+  return bytes.toString(marked || isUtf8(bytes) ? 'utf8' : 'latin1');
 }
 
 /** Works something out of each file's text, without what is packed into it, and gives it to `take`; `whole: false` says

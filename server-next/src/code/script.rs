@@ -1,6 +1,8 @@
 //! JavaScript and TypeScript files as trees, read loosely: no package of the project is needed, and a tree is walked by
 //! its shape alone. The shape is the one Babel gives, so that what is asked of it is the same as in the Node server.
 
+mod flow;
+
 use oxc_allocator::Allocator;
 use oxc_ast::AstKind;
 use oxc_ast::ast::{BinaryOperator, FunctionType, PropertyKey, UnaryOperator};
@@ -221,11 +223,12 @@ impl<'t> Node<'t> {
 pub fn read_script<T>(file: &str, text: &str, work: impl FnOnce(Node) -> T) -> Option<T> {
     let ending = file.rsplit_once('.').map_or("", |(_, ending)| ending);
     let typed = SourceType::tsx().with_unambiguous(true);
-    let kinds: &[SourceType] = match &*ending.to_ascii_lowercase() {
-        "ts" | "cts" | "mts" => &[SourceType::ts().with_unambiguous(true)],
-        "tsx" => &[typed],
-        // The types of Flow look like those of TypeScript in most files.
-        _ => &[SourceType::unambiguous().with_jsx(true), typed],
+    let plain = SourceType::unambiguous().with_jsx(true);
+    let (kinds, flow): (&[SourceType], _) = match &*ending.to_ascii_lowercase() {
+        "ts" | "cts" | "mts" => (&[SourceType::ts().with_unambiguous(true)], false),
+        "tsx" => (&[typed], false),
+        // The types of Flow look like those of TypeScript in most files; only the others need its own parser.
+        _ => (&[plain, typed], true),
     };
     let options = ParseOptions {
         allow_return_outside_function: true,
@@ -251,6 +254,9 @@ pub fn read_script<T>(file: &str, text: &str, work: impl FnOnce(Node) -> T) -> O
                 id: 0,
             }));
         }
+    }
+    if flow {
+        return flow::read_flow(text, work);
     }
     None
 }
@@ -464,6 +470,11 @@ mod tests {
         for (file, text) in [
             ("a.js", "return <b>{x}</b>"),
             ("a.js", "import type { A } from 'a'; let a: A = 1;"),
+            (
+                "a.js",
+                "type A = {| +a: ?string |}; const f = (x: ?A): any => (x: any);",
+            ),
+            ("a.jsx", "component A(b: ?C) { <b /> }"),
             ("a.cjs", "await = 1; const x = require('x')"),
             ("a.JSX", "await import('x'); <A<B> c />"),
             (
@@ -476,6 +487,8 @@ mod tests {
         }
         for (file, text) in [
             ("a.js", "const = 1"),
+            ("a.js", "let a: {||}; await a;"),
+            ("a.ts", "let a: {||};"),
             ("a.ts", "const a = <b></b>"),
             ("a.tsx", "class A { accessor b = 1 }"),
         ] {
