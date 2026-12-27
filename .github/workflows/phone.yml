@@ -1,0 +1,92 @@
+# Throwaway, never merged: the parts in a phone's own browser with its own keyboard (issues #432, #445, #447, #545).
+# A commit message says what runs: [ios], [android], and [only:<scenes>].
+name: phone
+on:
+  push:
+    branches: [design-system_phone-keyboard]
+permissions:
+  contents: read
+concurrency:
+  group: phone-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  ios:
+    if: contains(github.event.head_commit.message, '[ios]')
+    runs-on: macos-latest
+    timeout-minutes: 15
+    env:
+      MESSAGE: ${{ github.event.head_commit.message }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start the simulator
+        run: |
+          xcodebuild -version; sw_vers -productVersion
+          xcrun simctl list devices available | grep -E "^--|iPhone" | tail -30
+          UDID=$(xcrun simctl list devices available -j | jq -r '[.devices | to_entries | sort_by(.key | capture("iOS-(?<a>[0-9]+)-(?<b>[0-9]+)") // {a:"0",b:"0"} | [(.a|tonumber), (.b|tonumber)]) | reverse | .[].value[] | select(.name | test("^iPhone (16e|17e|17|16|15)$"))][0].udid')
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl list devices -j | jq -r --arg u "$UDID" '.devices | to_entries[] | .key as $k | .value[] | select(.udid == $u) | $k + " " + .name'
+          defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
+          defaults write com.apple.iphonesimulator DevicePreferences -dict "$UDID" '<dict><key>ConnectHardwareKeyboard</key><false/></dict>'
+          xcrun simctl boot "$UDID"
+          open -a Simulator --args -CurrentDeviceUDID "$UDID"
+      - name: Build what presses, and the page's tools
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund > npm.log 2>&1 &
+          xcodebuild build-for-testing -quiet -project phone/ios/Taps.xcodeproj -scheme Taps -destination "id=$UDID" -derivedDataPath /tmp/dd
+          wait
+          tail -3 npm.log
+          xcrun simctl bootstatus "$UDID" -b | tail -1
+          xcrun simctl spawn "$UDID" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true
+      - name: Press and look
+        run: |
+          mkdir -p /tmp/phone-io _check_phone
+          xcodebuild test-without-building -project phone/ios/Taps.xcodeproj -scheme Taps -destination "id=$UDID" -derivedDataPath /tmp/dd > _check_phone/xcodebuild.log 2>&1 &
+          for i in $(seq 120); do [ -f /tmp/phone-io/ready.json ] && break; sleep 1; done
+          [ -f /tmp/phone-io/ready.json ] || { tail -40 _check_phone/xcodebuild.log; exit 1; }
+          node phone/drive.ts ios "$(echo "$MESSAGE" | sed -n 's/.*\[only:\([^]]*\)\].*/\1/p')"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: iphone, path: _check_phone, retention-days: 14 }
+  android:
+    if: contains(github.event.head_commit.message, '[android]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      MESSAGE: ${{ github.event.head_commit.message }}
+      IMAGE: system-images;android-36;google_apis_playstore;x86_64
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch the phone's image and the page's tools
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+          npm ci --ignore-scripts --no-audit --no-fund > npm.log 2>&1 &
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+          echo "PATH=$PATH" >> "$GITHUB_ENV"
+          yes | sdkmanager --licenses > /dev/null 2>&1 || true
+          sdkmanager "$IMAGE" emulator platform-tools | grep -v "%" | tail -5
+          wait
+          tail -3 npm.log
+      - name: Start the emulator
+        run: |
+          echo no | avdmanager create avd -n phone -k "$IMAGE" -d pixel_7 --force
+          CONFIG=$(find ~ -path '*phone.avd/config.ini' 2>/dev/null | head -1)
+          sed -i 's/^hw.keyboard *=.*//' "$CONFIG"; echo "hw.keyboard=no" >> "$CONFIG"
+          mkdir -p _check_phone
+          nohup emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 4 > _check_phone/emulator.log 2>&1 &
+          timeout 60 adb wait-for-device
+          timeout 300 adb shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 1; done'
+          adb shell wm size; adb shell wm density 443; adb shell wm density
+          adb shell getprop ro.build.version.release
+          adb shell settings put secure show_ime_with_hard_keyboard 1
+          adb shell settings put global hide_error_dialogs 1
+          adb shell dumpsys package com.android.chrome | grep -m1 versionName
+          adb shell dumpsys package com.google.android.inputmethod.latin | grep -m1 versionName || true
+          adb reverse tcp:4870 tcp:4870
+          adb shell am set-debug-app --persistent com.android.chrome
+          adb shell "echo '_ --disable-fre --no-first-run --no-default-browser-check --disable-notifications' > /data/local/tmp/chrome-command-line"
+      - name: Press and look
+        run: node phone/drive.ts android "$(echo "$MESSAGE" | sed -n 's/.*\[only:\([^]]*\)\].*/\1/p')"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: android, path: _check_phone, retention-days: 14 }
