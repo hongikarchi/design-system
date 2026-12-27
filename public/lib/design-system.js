@@ -427,6 +427,18 @@
 	/** The window's height, behind the keyboard too: on an iPhone innerHeight loses what the page is moved up by, where the
 	page itself does not scroll. */
 	var windowHeight = () => Math.max(window.innerHeight, document.documentElement.clientHeight);
+	/** Where `position: fixed; top: 0` stands in the numbers of getBoundingClientRect(). 0, but on an iPhone whose page the
+	keyboard has moved up they count from the edge of what is seen, and what is fixed from the window's: -visualViewport.
+	offsetTop there (Safari 26.5, issue #447). Looked at, since not every Safari does so. */
+	function fixedTop() {
+		if (!window.visualViewport?.offsetTop && !keyboardUp()) return 0;
+		const probe = document.createElement("i");
+		probe.style.cssText = "position: fixed; top: 0; visibility: hidden";
+		document.documentElement.append(probe);
+		const { top } = probe.getBoundingClientRect();
+		probe.remove();
+		return top;
+	}
 	/** Zoomed in with two fingers: what is seen is a piece that moves about, and says nothing of a keyboard. */
 	var zoomed = (view) => document.documentElement.clientWidth > view.width + 1;
 	var LAYER = ".ui-layer, dialog";
@@ -519,7 +531,7 @@
 				rest();
 				still();
 			} else {
-				const own = frame ? box.getBoundingClientRect().top - over : 0;
+				const own = frame ? box.getBoundingClientRect().top - fixedTop() - over : 0;
 				over = Math.max(view.offsetTop - own, 0);
 				const foot = frame ? void 0 : partOf(box, FOOT$1);
 				box.setAttribute("data-keyboard", "");
@@ -3738,12 +3750,14 @@
 		const follow = () => {
 			if (!list.isConnected) return;
 			frame = requestAnimationFrame(follow);
-			const { left, top, bottom, width } = box.getBoundingClientRect();
-			if (!button.contains(document.elementFromPoint(left + width / 2, (top + bottom) / 2))) return lower();
+			const seenAt = box.getBoundingClientRect();
+			const { left, width } = seenAt;
+			if (!button.contains(document.elementFromPoint(left + width / 2, seenAt.top + seenAt.height / 2))) return lower();
 			if (!list.matches(":popover-open")) {
 				list.popover = "manual";
 				list.showPopover();
 			}
+			const top = seenAt.top - fixedTop(), bottom = top + seenAt.height;
 			const view = window.visualViewport;
 			const seen = view?.scale === 1 ? view : {
 				offsetTop: 0,
@@ -6043,11 +6057,18 @@
 	/** Once per opened panel, when it is shown: under its opener, or over it where there is no room, lined up with its start
 	edge, or its end edge with data-align="end". `side`: the side it keeps where neither has the room. */
 	function besideOpener(opener, panel, { gap = 4, side } = {}) {
+		const size = () => `${innerWidth} ${windowHeight()}`;
+		let placed = size();
+		/** The opener, as what is fixed counts. */
+		const where = () => {
+			const { x, y, width, height } = opener.getBoundingClientRect();
+			return new DOMRect(x, y - fixedTop(), width, height);
+		};
 		let at;
 		let onTop = false;
-		let followed = false;
+		let followed = keyboardUp();
 		const still = () => {
-			const now = opener.getBoundingClientRect();
+			const now = where();
 			return [
 				"top",
 				"right",
@@ -6056,8 +6077,9 @@
 			].every((edge) => now[edge] === at?.[edge]);
 		};
 		const place = () => {
+			placed = size();
 			const up = keyboardUp(), typedIn = up && still();
-			const b = at = opener.getBoundingClientRect(), r = panel.getBoundingClientRect();
+			const b = at = where(), r = panel.getBoundingClientRect();
 			const below = b.bottom + gap, above = b.top - gap - r.height;
 			let fitsBelow = below + r.height <= (up ? windowHeight() : innerHeight) - 8, fitsAbove = above >= 8;
 			if (up && fitsBelow && fitsAbove) {
@@ -6079,7 +6101,7 @@
 		let frame = 0;
 		let pressed = false, late = false;
 		const look = () => {
-			const { top, bottom } = opener.getBoundingClientRect();
+			const { top, bottom } = where();
 			if (bottom <= 0 || top >= windowHeight() || still()) return;
 			if (pressed) late = true;
 			else place();
@@ -6129,7 +6151,7 @@
 		place();
 		return {
 			place,
-			stays: () => followed && (late || still()),
+			stays: (e) => e.type === "resize" ? size() === placed : (followed || keyboardUp()) && (late || still()),
 			end
 		};
 	}
@@ -6147,8 +6169,8 @@
 				if (onOpen) onOpen(panel);
 			}
 		});
-		addEventListener("resize", () => {
-			if (panel.matches(":popover-open")) beside?.place();
+		addEventListener("resize", (e) => {
+			if (panel.matches(":popover-open") && !beside?.stays(e)) beside?.place();
 		});
 		return {
 			button,
@@ -13081,7 +13103,7 @@
 			};
 			function moved(e) {
 				if (!panel.isConnected) return stop();
-				if (e.type === "scroll" && beside?.stays()) return;
+				if (beside?.stays(e)) return;
 				const t = e.target;
 				if (e.type === "resize" || t === document || t instanceof Node && t.contains(b)) panel.hidePopover();
 			}

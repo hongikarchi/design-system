@@ -17,8 +17,8 @@ export const datePop = (el: El, onOpen: (panel: HTMLElement) => void) => {
       if (onOpen) onOpen(panel);
     }
   });
-  addEventListener('resize', () => {
-    if (panel.matches(':popover-open')) beside?.place();
+  addEventListener('resize', (e) => {
+    if (panel.matches(':popover-open') && !beside?.stays(e)) beside?.place();
   });
   return {
     button,
