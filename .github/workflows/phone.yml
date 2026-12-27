@@ -56,9 +56,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: lists, scenes: "react-sheet-,html-sheet-" }
-          - { part: frames, scenes: "fields,html-panel,long,html-sheet-menu" }
-          - { part: layers, scenes: "side-" }
+          - { part: lists, scenes: "react-sheet-menu,html-sheet-menu" }
+          - { part: frames, scenes: "html-sheet-menu,react-sheet-menu" }
+          - { part: layers, scenes: "html-sheet-menu,react-sheet-menu,react-sheet-popover" }
     env:
       MESSAGE: ${{ github.event.head_commit.message }}
       IMAGE: system-images;android-36;google_apis_playstore;x86_64

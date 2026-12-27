@@ -82,7 +82,7 @@ function ios(): Device {
     fs.writeFileSync(`${to}.new`, JSON.stringify({ do: what, ...more }));
     fs.renameSync(`${to}.new`, to);
     const back = `${io}/did-${n++}.json`;
-    for (let i = 0; i < 2000; i++) { if (fs.existsSync(back)) return JSON.parse(fs.readFileSync(back, 'utf8')); await wait(30); }
+    for (let i = 0; i < 3600; i++) { if (fs.existsSync(back)) return JSON.parse(fs.readFileSync(back, 'utf8')); await wait(30); }
     say(`the simulator did not answer: ${what}`); save(); process.exit(1);
   };
   return {

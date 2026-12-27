@@ -411,6 +411,28 @@ for (const html of [false, true])
       await page.evaluate('void (glass = false)');
     });
 
+/* the field is left first, so the sheet is back in its place when a list opens over a keyboard that is still going: the
+   scroll of the sheet that grew is told only then, on a slow phone after the keyboard too */
+for (const html of [false, true])
+  for (const name of names[Number(html)]!)
+    jobs.push(async ({ page, beside, see, show, field, open }) => {
+      const what = `${name}, ${html ? 'plain page' : 'React'}, opened as the keyboard goes`;
+      await show(name, html, 6);
+      await field(5);
+      await see(up);
+      await page.evaluate('document.activeElement.blur()');
+      await see({ height: 468 });
+      await open();
+      await ok(beside, `${what}: beside its opener`);
+      await see();
+      await page.evaluate(
+        "void document.querySelector('#part').dispatchEvent(new Event('scroll'))",
+      );
+      await settled(page);
+      await ok(beside, `${what}: a scroll told late leaves it there (#447)`);
+      await page.evaluate('gone()');
+    });
+
 /* a day is chosen where it is pressed: its list does not leave between the press and the release */
 for (const [name, html] of [
   ['date', true],
