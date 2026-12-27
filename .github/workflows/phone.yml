@@ -74,8 +74,9 @@ jobs:
           sed -i 's/^hw.keyboard *=.*//' "$CONFIG"; echo "hw.keyboard=no" >> "$CONFIG"
           mkdir -p _check_phone
           nohup emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 4 > _check_phone/emulator.log 2>&1 &
-          timeout 60 adb wait-for-device
-          timeout 300 adb shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 1; done'
+          timeout 90 adb wait-for-device
+          for i in $(seq 240); do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 1; done
+          sleep 5; adb wait-for-device; adb devices
           adb shell wm size; adb shell wm density 443; adb shell wm density
           adb shell getprop ro.build.version.release
           adb shell settings put secure show_ime_with_hard_keyboard 1
