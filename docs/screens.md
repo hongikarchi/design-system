@@ -70,27 +70,36 @@ recognition, so their contrast is approximate; the shares of area are read by ey
     and its content, 24 to 32 between sections and columns. The space around a group is larger than any space inside it.
 11. **Density**: dense inside a section, open between them. A one-line row 40 (compact 32), a two-line row with a picture 52
     to 56, a table on its own 40.
+12. **A function has one place on a screen, and one way to it** (the user, 2026-12-28). Before drawing, write a table
+    "function: its one place"; two rows with the same function are a fault.
+    - One switcher for one thing: not a rail of logos and a dropdown beside the title.
+    - A menu does not list what the page already shows: not the fields as menu entries and as columns, not a bell and an
+      inbox, not "see all" above and below one list.
+    - An item stands once: what is lifted to the top leaves its list.
+    - A fact has one sign: not a colour, a tag and a face for the same thing. For words, see "Said once" in `docs/ui.md`.
 
 ## Check list
 
 Each line is passed or failed at 1440×900 with real content.
 
-| #   | Test                                                                        | Pass                                                       |
-| --- | --------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| 1   | Squint, or blur the picture by 8px: is one block first?                     | one, and it answers the screen's question                  |
-| 2   | Area of the largest block                                                   | ≥ 40% of the window on a work screen, ≥ 25% on an overview |
-| 3   | Largest block ÷ second                                                      | ≥ 1.3                                                      |
-| 4   | Text under 4.5:1, not counting disabled                                     | 0                                                          |
-| 5   | Text greys, not counting disabled and state colours                         | ≤ 3                                                        |
-| 6   | Text sizes, not counting the title and figures                              | ≤ 4, none under 12                                         |
-| 7   | Screen title ÷ body                                                         | ≥ 1.7                                                      |
-| 8   | Weights                                                                     | ≤ 3                                                        |
-| 9   | Letter spacing under 20px                                                   | 0                                                          |
-| 10  | Outlined boxes around something that cannot be picked up or opened          | 0                                                          |
-| 11  | Filled buttons                                                              | ≤ 1                                                        |
-| 12  | Rows about a person, company, product or project without picture or initial | 0                                                          |
-| 13  | Coloured marks for which nobody can say what they mean                      | 0                                                          |
-| 14  | Space around a group ÷ largest space inside it                              | > 1                                                        |
+| #   | Test                                                                                 | Pass                                                       |
+| --- | ------------------------------------------------------------------------------------ | ---------------------------------------------------------- |
+| 1   | Squint, or blur the picture by 8px: is one block first?                              | one, and it answers the screen's question                  |
+| 2   | Area of the largest block                                                            | ≥ 40% of the window on a work screen, ≥ 25% on an overview |
+| 3   | Largest block ÷ second                                                               | ≥ 1.3                                                      |
+| 4   | Text under 4.5:1, not counting disabled                                              | 0                                                          |
+| 5   | Text greys, not counting disabled and state colours                                  | ≤ 3                                                        |
+| 6   | Text sizes, not counting the title and figures                                       | ≤ 4, none under 12                                         |
+| 7   | Screen title ÷ body                                                                  | ≥ 1.7                                                      |
+| 8   | Weights                                                                              | ≤ 3                                                        |
+| 9   | Letter spacing under 20px                                                            | 0                                                          |
+| 10  | Outlined boxes around something that cannot be picked up or opened                   | 0                                                          |
+| 11  | Filled buttons                                                                       | ≤ 1                                                        |
+| 12  | Rows about a person, company, product or project without picture or initial          | 0                                                          |
+| 13  | Coloured marks for which nobody can say what they mean                               | 0                                                          |
+| 14  | Space around a group ÷ largest space inside it                                       | > 1                                                        |
+| 15  | Functions with a second place or a second way on the screen, by the table of rule 12 | 0                                                          |
+| 16  | Items that stand twice, and facts told by more than one sign                         | 0                                                          |
 
 ## Values that should change
 
