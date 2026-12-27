@@ -10,7 +10,8 @@
 // holds that and 8px more, and on every tile the middle of the picture, and 8px from there to the menu or as far as its
 // button leaves, opens the tile, #407; on the content's line it does not scroll the place it stands in sideways, with
 // the room at the sides that GridView names), the month on the grey ground (between two weeks too a press is a day's),
-// the rows of a grouped list with a round check before each, over one another (#519), the search row while its field is
+// the rows of a grouped list with a round check before each, over one another (#519), its titles that fold and the
+// buttons in rows that are not pressed (#573), the search row while its field is
 // open (#532), and a tab row that stays and one in a bar (what scrolls in it is itself as high as a finger: it cuts the
 // tabs' reach). The back button, which its own sample holds hidden, stands alone, between two buttons and in the header
 // of a phone's screen, where the screen's top edge cuts its area: there the whole area is
@@ -67,7 +68,6 @@ const WAITING: Record<string, 'touching' | 'field' | 'covered'> = {
   'app-frame|button.ui-opt': 'touching',
   'kanban-board|button.ui-kanban-board__open': 'touching',
   'kanban-board|button.ui-kebab': 'touching',
-  'grouped-list|button.ui-button': 'touching',
   'checklist|label.ui-checkbox': 'touching',
   'consent-list|label.ui-checkbox': 'touching',
   'rating-distribution|button.ui-rating-distribution__row': 'touching',
@@ -241,6 +241,16 @@ const MEASURE = `(w) => {
       box.innerHTML = lists.render({ ...UI.defaults(lists), scroll: 'page', header: 'plain', fold: 'false', ground, lines, 'title-lines': title, 'has-action': 'true', 'has-new-window': 'true', 'has-check': String(title === 'one') });
       host.append(box);
     }
+  // titles that fold their groups, in place and where they stay in view, over rows that are not pressed but for the
+  // button in them: each a finger high, over one another too
+  for (const header of ['plain', 'sticky']) {
+    const box = document.createElement('section');
+    box.dataset.id = 'grouped-list';
+    box.dataset.extra = 'titles that fold, ' + header;
+    box.style.cssText = 'display:block;padding:1rem';
+    box.innerHTML = lists.render({ ...UI.defaults(lists), row: 'plain', scroll: 'page', fold: 'true', header });
+    host.append(box);
+  }
   // the search row while its field is open: its sample stands at rest
   const search = document.createElement('section');
   search.dataset.id = 'search-row';

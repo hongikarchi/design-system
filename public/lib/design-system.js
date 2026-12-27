@@ -432,7 +432,7 @@
 	var LAYER = ".ui-layer, dialog";
 	var FRAME$1 = ".ui-app-frame";
 	var HEAD = ".ui-modal__head, .ui-drawer__head";
-	var FOOT = ".ui-modal__foot, .ui-bottom-sheet__foot, .ui-drawer__foot";
+	var FOOT$1 = ".ui-modal__foot, .ui-bottom-sheet__foot, .ui-drawer__foot";
 	var STAYS = ":is(.ui-modal__head, .ui-drawer__head)[data-stays]";
 	/** A title with next to no space of its own under it, and what may scroll by itself there. The drawer's head has some. */
 	var TITLE = ".ui-modal__head, .ui-bottom-sheet__title";
@@ -483,7 +483,7 @@
 		/** The head stays where nothing else leads out (a foot with two buttons has one to leave by), as long as a field
 		(3.25rem) has room under it. `seen`: how high the keyboard leaves the layer; there the answers give way first. */
 		const lead = (seen) => {
-			const [head, foot] = [partOf(box, HEAD), partOf(box, FOOT)];
+			const [head, foot] = [partOf(box, HEAD), partOf(box, FOOT$1)];
 			const ways = foot?.querySelectorAll("button, a.ui-button").length ?? 0;
 			const high = head?.querySelector("button") && ways < 2 ? head.offsetHeight : 0;
 			const room = seen ?? box.clientHeight - (foot?.offsetHeight ?? 0);
@@ -521,7 +521,7 @@
 			} else {
 				const own = frame ? box.getBoundingClientRect().top - over : 0;
 				over = Math.max(view.offsetTop - own, 0);
-				const foot = frame ? void 0 : partOf(box, FOOT);
+				const foot = frame ? void 0 : partOf(box, FOOT$1);
 				box.setAttribute("data-keyboard", "");
 				box.style.setProperty("--_over", `${over}px`);
 				box.style.setProperty("--_seen", `${view.height - Math.max(own - view.offsetTop, 0)}px`);
@@ -602,7 +602,7 @@
 		};
 		return {
 			top: Math.max(top + (parseFloat(getComputedStyle(el).scrollPaddingTop) || 0), over(STAYS)?.bottom ?? top),
-			bottom: Math.min(bottom, over(FOOT)?.top ?? bottom)
+			bottom: Math.min(bottom, over(FOOT$1)?.top ?? bottom)
 		};
 	}
 	/** Scrolls what scrolls in the layer until the field is seen, and nothing outside it, as scrollIntoView would. `whole`:
@@ -851,7 +851,28 @@
 			}));
 		});
 	}
+	// src/lib/ui/over-tab-bar.ts
+	var BAR = ".ui-app-frame:not([data-static]) > .ui-app-frame__tab-bar:not(:empty)";
+	var FOOT = ".ui-app-frame__screen > .ui-detail-panel[data-foot=\"pinned\"] > .ui-detail-panel__foot";
+	/** `el` is what feedback.css places. It goes on while the message shows: the bar gives way to a keyboard and comes back,
+	or the window gets wider. Returns what ends it. */
+	function overTabBar(el) {
+		const bars = [...document.querySelectorAll(BAR)];
+		const place = () => {
+			const bar = bars.find((b) => b.offsetHeight);
+			const foot = bar?.parentElement.querySelector(FOOT);
+			if (bar) el.style.setProperty("--_under", `${bar.offsetHeight + (foot?.offsetHeight ?? 0)}px`);
+			else el.style.removeProperty("--_under");
+		};
+		place();
+		if (!bars.length) return () => {};
+		const watch = new ResizeObserver(place);
+		bars.forEach((bar) => watch.observe(bar));
+		return () => watch.disconnect();
+	}
 	// src/lib/ui/messages.ts
+	/** What ends the watch on a tab bar, for each kind of message. */
+	var over = /* @__PURE__ */ new Map();
 	var region = (kind) => {
 		let r = $$32(`.ui-${kind}-region`);
 		if (!r) {
@@ -862,6 +883,8 @@
 			document.body.append(r);
 		}
 		($$$26("dialog[open]").filter((d) => !d.classList.contains("is-closing")).pop() || document.body).append(r);
+		over.get(kind)?.();
+		over.set(kind, overTabBar(r));
 		return r;
 	};
 	var leave = (el) => {

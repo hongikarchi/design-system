@@ -12,6 +12,7 @@ import { promisify } from 'node:util';
 import {
   API_PATH,
   MCP_PATH,
+  type ActivityEntry,
   type ApiErrorBody,
   type CodePart,
   type CodeValue,
@@ -300,10 +301,20 @@ export async function ask(at: string, task: Task): Promise<Asked> {
   });
   const record = (name: string, what: string, good: boolean, answer: unknown): void =>
     void steps.push(step(name, what, good, answer));
+  /** The previews of two writes sent at once, when the second came first (`odd`): the activity is written down with the
+      states of the two changed about, as if the first had. */
+  let turned: string[] = [];
+  const asSent = (entries: ActivityEntry[]): ActivityEntry[] =>
+    entries.map((entry) =>
+      turned.includes(entry.id)
+        ? { ...entry, state: entry.state === 'written' ? 'stale' : 'written' }
+        : entry,
+    );
   /** Asks for an operation and records the answer. `what` tells one asking from another. */
   const call = async <T>(name: OperationName, input: object, what = ''): Promise<T> => {
     const { good, answer } = await operate(own, way, name, input);
-    record(name, what, good, answer);
+    const inTurn = good && name === 'list_activity' ? asSent(answer as ActivityEntry[]) : answer;
+    record(name, what, good, inTurn);
     if (other) await twin(other, name, input, steps.at(-1)!, answer);
     return answer as T;
   };
@@ -761,17 +772,32 @@ export async function ask(at: string, task: Task): Promise<Asked> {
       '.mcp.json': '{\r\n  "n": 1.0,\r\n  "mcpServers": {}\r\n}\r\n',
     });
     await pair.write('connect_ai', {});
+    const { project } = pair;
     const asked = [];
     for (const [name, value] of [
       ['--color-ink', '#010203'],
       ['--space-m', '20px'],
     ]) {
-      const input = { project: pair.project, changes: [{ name, value }] };
+      const input = { project, changes: [{ name, value }] };
       const { answer } = await operate(own, way, 'update_value', { ...input, dry_run: true });
-      asked.push({ ...input, preview: (answer as Preview).preview });
+      asked.push({ ...input, preview: (answer as Preview).preview, line: `${name}: ${value};` });
     }
-    const came = await Promise.all(asked.map((input) => operate(own, way, 'update_value', input)));
-    record('two at once', 'of one file', true, came.map(({ good }) => good).sort());
+    const came = await Promise.all(
+      asked.map(({ line: _, ...input }) => operate(own, way, 'update_value', input)),
+    );
+    // either may come first; of each, whether it was written is told by its answer, by the activity and by the file
+    const { answer } = await operate(own, way, 'list_activity', { project });
+    const css = fs.readFileSync(path.join(pair.root, 'src/tokens/tokens.css'), 'utf8');
+    const ends = asked.map(({ preview, line }, i) => ({
+      good: came[i]!.good,
+      state: (answer as ActivityEntry[]).find(({ id }) => id === preview)?.state,
+      in_file: css.includes(line),
+    }));
+    if (ends[1]!.good && !ends[0]!.good) {
+      turned = asked.map(({ preview }) => preview);
+      ends.reverse();
+    }
+    record('two at once', 'of one file', true, ends);
     const several = path.join(at, 'several');
     put(several, { 'web/index.html': '<p>', 'admin/index.html': '<p>' });
     await call('create_project', { path: several }, 'no repository');
