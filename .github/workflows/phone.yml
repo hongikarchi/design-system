@@ -6,14 +6,12 @@ on:
     branches: [design-system_phone-keyboard]
 permissions:
   contents: read
-concurrency:
-  group: phone-${{ github.ref }}
-  cancel-in-progress: true
 jobs:
   ios:
     if: contains(github.event.head_commit.message, '[ios]')
     runs-on: macos-latest
     timeout-minutes: 15
+    concurrency: { group: phone-ios, cancel-in-progress: true }
     env:
       MESSAGE: ${{ github.event.head_commit.message }}
     steps:
@@ -51,6 +49,7 @@ jobs:
     if: contains(github.event.head_commit.message, '[android]')
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    concurrency: { group: phone-android, cancel-in-progress: true }
     env:
       MESSAGE: ${{ github.event.head_commit.message }}
       IMAGE: system-images;android-36;google_apis_playstore;x86_64
@@ -69,8 +68,9 @@ jobs:
           tail -3 npm.log
       - name: Start the emulator
         run: |
+          export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"
           echo no | avdmanager create avd -n phone -k "$IMAGE" -d pixel_7 --force
-          CONFIG=$(find ~ -path '*phone.avd/config.ini' 2>/dev/null | head -1)
+          CONFIG="$ANDROID_AVD_HOME/phone.avd/config.ini"
           sed -i 's/^hw.keyboard *=.*//' "$CONFIG"; echo "hw.keyboard=no" >> "$CONFIG"
           mkdir -p _check_phone
           nohup emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 4 > _check_phone/emulator.log 2>&1 &
