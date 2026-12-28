@@ -99,7 +99,7 @@ test('neobrutalism: the words on its grounds and its filled faces', () => {
   expect(low).toEqual([]);
 });
 
-test('neobrutalism: no letter is heavier than 640', () => {
+test('neobrutalism: no letter is heavier than 605', () => {
   for (const w of ['body', 'control', 'title', 'display'])
     expect(Number(of('neobrutalism', `--weight-${w}`))).toBeLessThanOrEqual(605);
 });
