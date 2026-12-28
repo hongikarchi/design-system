@@ -670,7 +670,7 @@
             "가는 선으로 나뉜 숫자 띠",
             "좁으면 두 칸씩"
           ],
-          "use": "큰 숫자 칸 여럿을 한 줄에 나란히 둘 때. 자리가 넉넉하면 한 줄, 좁으면 두 칸씩 놓이고 셋은 셋 그대로다. 화면 머리의 숫자는 따로 선 칸(tiles), 연 것 하나에 딸린 숫자는 테두리 하나에 가는 선으로 나뉜 띠(strip)로. 띠에서 칸보다 긴 숫자는 쉼표 뒤에서 줄이 바뀐다. 직접 쓴 페이지는 숫자의 쉼표 뒤마다 <wbr>를 넣는다.",
+          "use": "큰 숫자 칸 여럿을 한 줄에 나란히 둘 때. 자리가 넉넉하면 한 줄, 좁으면 두 칸씩 놓이고 셋은 셋 그대로다. 좁은 상자에서도 넷을 한 줄에 두려면 한 줄에 넷(columns=4)으로 정한다. 화면 머리의 숫자는 따로 선 칸(tiles), 연 것 하나에 딸린 숫자는 테두리 하나에 가는 선으로 나뉜 띠(strip)로. 띠에서 칸보다 긴 숫자는 쉼표 뒤에서 줄이 바뀐다. 직접 쓴 페이지는 숫자의 쉼표 뒤마다 <wbr>를 넣는다.",
           "diff": {
             "stat-tile": "칸 하나가 아니라 여러 칸의 자리",
             "key-value-list": "필드가 아니라 견주는 숫자",
@@ -3586,6 +3586,7 @@
             "radius/m",
             "line/edge",
             "line/strong",
+            "shadow/control",
             "motion/fast",
             "motion/ease"
           ]
@@ -4288,7 +4289,9 @@
               "State": [
                 "Default",
                 "Filtered",
-                "Empty"
+                "Empty",
+                "Searching",
+                "Same name"
               ]
             }
           },
@@ -4302,7 +4305,9 @@
               "data-state": [
                 "default",
                 "filtered",
-                "empty"
+                "empty",
+                "searching",
+                "same-name"
               ]
             }
           },
@@ -4317,6 +4322,7 @@
             "단축키": "shortcut",
             "둘째 줄": "note",
             "줄 끝": "end",
+            "찾는 중, 찾지 못함": "status",
             "발": "footer-hint"
           },
           "tokens": [
@@ -4593,6 +4599,10 @@
               "Expanded": [
                 "False",
                 "True"
+              ],
+              "Dates": [
+                "Words",
+                "Numbers"
               ]
             }
           },
@@ -4602,11 +4612,16 @@
               "data-expanded": [
                 "false",
                 "true"
+              ],
+              "data-dates": [
+                "words",
+                "numbers"
               ]
             }
           },
           "defaults": {
-            "expanded": "false"
+            "expanded": "false",
+            "dates": "words"
           },
           "parts": {
             "라벨": "label",
@@ -4923,6 +4938,10 @@
               "Dots": [
                 "True",
                 "False"
+              ],
+              "Dates": [
+                "Words",
+                "Numbers"
               ]
             }
           },
@@ -4932,11 +4951,16 @@
               "data-dots": [
                 "true",
                 "false"
+              ],
+              "data-dates": [
+                "words",
+                "numbers"
               ]
             }
           },
           "defaults": {
-            "dots": "true"
+            "dots": "true",
+            "dates": "words"
           },
           "parts": {
             "머리": "header",
@@ -5963,6 +5987,10 @@
               "Type": [
                 "Actions",
                 "Content"
+              ],
+              "Closable": [
+                "False",
+                "True"
               ]
             }
           },
@@ -5972,14 +6000,20 @@
               "data-type": [
                 "actions",
                 "content"
+              ],
+              "data-closable": [
+                "false",
+                "true"
               ]
             }
           },
           "defaults": {
-            "type": "actions"
+            "type": "actions",
+            "closable": "false"
           },
           "parts": {
             "손잡이": "handle",
+            "머리": "head",
             "제목": "title",
             "몸": "body",
             "발": "foot",
@@ -6004,6 +6038,7 @@
             "space/1",
             "space/2",
             "space/3",
+            "space/6",
             "size/hit-touch",
             "radius/m",
             "radius/pill",
@@ -7005,6 +7040,7 @@
             "color/ink",
             "color/ink-2",
             "color/ink-3",
+            "color/line",
             "color/cta",
             "color/danger",
             "type/display",
@@ -7014,6 +7050,7 @@
             "weight/control",
             "weight/display",
             "space/1",
+            "line/mark",
             "motion/fast",
             "motion/slow",
             "motion/ease"
@@ -7278,6 +7315,23 @@
               "Size": [
                 "M",
                 "L"
+              ],
+              "Height": [
+                "Own",
+                "Fill"
+              ],
+              "Forecast": [
+                "False",
+                "True"
+              ],
+              "Target": [
+                "False",
+                "True"
+              ],
+              "Span": [
+                "Year",
+                "Long",
+                "Days"
               ]
             }
           },
@@ -7287,11 +7341,32 @@
               "data-size": [
                 "m",
                 "l"
+              ],
+              "data-height": [
+                "own",
+                "fill"
+              ],
+              "data-forecast": [
+                "false",
+                "true"
+              ],
+              "data-target": [
+                "false",
+                "true"
+              ],
+              "data-span": [
+                "year",
+                "long",
+                "days"
               ]
             }
           },
           "defaults": {
-            "size": "m"
+            "size": "m",
+            "height": "own",
+            "forecast": "false",
+            "target": "false",
+            "span": "year"
           },
           "parts": {
             "값 축": "axis",
@@ -7299,19 +7374,25 @@
             "선": "line",
             "점": "dot",
             "이번 달 값": "end",
-            "달 이름": "months"
+            "목표 선": "target",
+            "달 이름": "months",
+            "해 이름": "periods"
           },
           "slots": {},
           "tokens": [
+            "color/surface",
             "color/ink",
+            "color/ink-2",
             "color/ink-3",
             "type/body",
             "type/small",
+            "weight/control",
             "weight/title",
             "space/2",
             "space/3",
             "radius/pill",
-            "line/hair"
+            "line/hair",
+            "line/mark"
           ]
         },
         {
@@ -7341,6 +7422,28 @@
               "Below zero": [
                 "False",
                 "True"
+              ],
+              "Height": [
+                "Own",
+                "Fill"
+              ],
+              "Series": [
+                "1",
+                "2",
+                "3"
+              ],
+              "Axis": [
+                "False",
+                "True"
+              ],
+              "Span": [
+                "Year",
+                "Long",
+                "Days"
+              ],
+              "Unknown": [
+                "False",
+                "True"
               ]
             }
           },
@@ -7350,24 +7453,60 @@
               "data-below-zero": [
                 "false",
                 "true"
+              ],
+              "data-height": [
+                "own",
+                "fill"
+              ],
+              "data-series": [
+                "1",
+                "2",
+                "3"
+              ],
+              "data-axis": [
+                "false",
+                "true"
+              ],
+              "data-span": [
+                "year",
+                "long",
+                "days"
+              ],
+              "data-unknown": [
+                "false",
+                "true"
               ]
             }
           },
           "defaults": {
-            "below-zero": "false"
+            "below-zero": "false",
+            "height": "own",
+            "series": "1",
+            "axis": "false",
+            "span": "year",
+            "unknown": "false"
           },
           "parts": {
             "기둥": "column",
+            "여러 기둥의 하나": "part",
+            "이름과 색": "legend",
+            "색 표시": "swatch",
+            "값 축": "axis",
+            "눈금선": "rules",
             "0 선": "plot",
-            "달 이름": "months"
+            "달 이름": "months",
+            "해 이름": "periods"
           },
           "slots": {},
           "tokens": [
+            "color/surface",
             "color/bar",
             "color/ink",
             "color/ink-3",
             "type/small",
+            "space/1",
             "space/2",
+            "space/3",
             "radius/meter",
             "line/hair",
             "line/mark"
@@ -7416,6 +7555,14 @@
                 "10",
                 "11",
                 "12"
+              ],
+              "Below zero": [
+                "False",
+                "True"
+              ],
+              "Height": [
+                "Own",
+                "Fill"
               ]
             }
           },
@@ -7440,12 +7587,22 @@
                 "10",
                 "11",
                 "12"
+              ],
+              "data-below-zero": [
+                "false",
+                "true"
+              ],
+              "data-height": [
+                "own",
+                "fill"
               ]
             }
           },
           "defaults": {
             "before": "true",
-            "category": "none"
+            "category": "none",
+            "below-zero": "false",
+            "height": "own"
           },
           "parts": {
             "이름": "name",
@@ -7497,6 +7654,18 @@
               "Targets": [
                 "True",
                 "False"
+              ],
+              "Height": [
+                "Own",
+                "Fill"
+              ],
+              "Many": [
+                "False",
+                "True"
+              ],
+              "Unknown": [
+                "False",
+                "True"
               ]
             }
           },
@@ -7506,11 +7675,26 @@
               "data-targets": [
                 "true",
                 "false"
+              ],
+              "data-height": [
+                "own",
+                "fill"
+              ],
+              "data-many": [
+                "false",
+                "true"
+              ],
+              "data-unknown": [
+                "false",
+                "true"
               ]
             }
           },
           "defaults": {
-            "targets": "true"
+            "targets": "true",
+            "height": "own",
+            "many": "false",
+            "unknown": "false"
           },
           "parts": {
             "막대": "bar",
@@ -7529,7 +7713,6 @@
             "color/ink-3",
             "color/line",
             "color/line-control",
-            "color/warn",
             "color/sequential-2",
             "color/sequential-3",
             "color/sequential-4",
@@ -9244,6 +9427,7 @@
             "color/ink",
             "color/ink-3",
             "color/line",
+            "color/line-filled",
             "type/small",
             "weight/control",
             "space/1",
@@ -9253,6 +9437,8 @@
             "size/icon",
             "radius/s",
             "line/hair",
+            "line/edge",
+            "shadow/control",
             "motion/fast",
             "screen/rail"
           ]
@@ -9308,6 +9494,11 @@
                 "None",
                 "Closed",
                 "Open"
+              ],
+              "Switch open": [
+                "None",
+                "False",
+                "True"
               ]
             }
           },
@@ -9337,6 +9528,11 @@
                 "none",
                 "closed",
                 "open"
+              ],
+              "data-switch-open": [
+                "none",
+                "false",
+                "true"
               ]
             }
           },
@@ -9345,7 +9541,8 @@
             "state": "default",
             "has-search": "false",
             "look": "plain",
-            "choices": "none"
+            "choices": "none",
+            "switch-open": "none"
           },
           "parts": {
             "머리": "head",
@@ -10225,6 +10422,10 @@
               "Sheet": [
                 "Screen",
                 "None"
+              ],
+              "Top bar in": [
+                "Both",
+                "Phone"
               ]
             }
           },
@@ -10260,6 +10461,10 @@
               "data-sheet": [
                 "screen",
                 "none"
+              ],
+              "data-top-bar-in": [
+                "both",
+                "phone"
               ]
             }
           },
@@ -10270,7 +10475,8 @@
             "full-bleed": "false",
             "skip-link": "false",
             "ground": "page",
-            "sheet": "screen"
+            "sheet": "screen",
+            "top-bar-in": "both"
           },
           "parts": {
             "아이콘 줄": "rail",
@@ -11616,7 +11822,8 @@
             "상자들이 화살표로 이어짐",
             "왼쪽부터 먼저 할 일",
             "앞 작업을 기다리는 일",
-            "누르면 이어진 것만 진하게"
+            "누르면 이어진 것만 진하게",
+            "서로를 기다리는 일"
           ],
           "use": "무엇을 먼저 끝내야 무엇을 할 수 있는지 볼 때. 지금 시작할 수 있는 일은 분류 색으로, 앞 일을 기다리는 일은 흰 바탕으로 선다.",
           "diff": {
@@ -11630,6 +11837,14 @@
               "Selected": [
                 "None",
                 "One"
+              ],
+              "Waits": [
+                "Counted",
+                "Given"
+              ],
+              "Circles": [
+                "False",
+                "True"
               ]
             }
           },
@@ -11639,11 +11854,21 @@
               "data-selected": [
                 "none",
                 "one"
+              ],
+              "data-waits": [
+                "counted",
+                "given"
+              ],
+              "data-circles": [
+                "false",
+                "true"
               ]
             }
           },
           "defaults": {
-            "selected": "none"
+            "selected": "none",
+            "waits": "counted",
+            "circles": "false"
           },
           "parts": {
             "일": "node",
@@ -11690,7 +11915,7 @@
             "언제 무엇을 했나",
             "연혁 표"
           ],
-          "use": "일어난 일을 시간 순으로 보일 때. 일의 종류가 여럿이면 점 자리에 아이콘을 두고, 일을 눌러 자세히 볼 수 있으면 누르는 줄로 쓴다. 하루 일정처럼 가장 최근인 일이 없는 목록에서는 data-latest를 빼서(React에서는 latest={false}) 어느 점도 채우지 않는다.",
+          "use": "일어난 일을 시간 순으로 보일 때. 일의 종류가 여럿이면 점 자리에 아이콘을 두고, 일을 눌러 자세히 볼 수 있으면 누르는 줄로 쓴다. 하루 일정처럼 가장 최근인 일이 없는 목록에서는 data-latest를 빼서(React에서는 latest={false}) 어느 점도 채우지 않는다. 일 아래에 펼치는 내용은 그 일의 글이나 누르는 줄 바로 뒤에 ui-timeline__detail로 둔다(React에서는 detail). 점을 잇는 선이 그 옆으로 이어진다.",
           "diff": {
             "step-indicator": "앞으로 할 단계가 아니라 지난 일",
             "list-view": "시간이 줄을 잇는다"
@@ -12052,6 +12277,14 @@
               "Has drop": [
                 "False",
                 "True"
+              ],
+              "Has untitled": [
+                "False",
+                "True"
+              ],
+              "Density": [
+                "Regular",
+                "Compact"
               ]
             }
           },
@@ -12139,6 +12372,14 @@
               "data-has-drop": [
                 "false",
                 "true"
+              ],
+              "data-has-untitled": [
+                "false",
+                "true"
+              ],
+              "data-density": [
+                "regular",
+                "compact"
               ]
             }
           },
@@ -12162,7 +12403,9 @@
             "has-action": "false",
             "has-new-window": "false",
             "has-plain": "false",
-            "has-drop": "false"
+            "has-drop": "false",
+            "has-untitled": "false",
+            "density": "regular"
           },
           "parts": {
             "묶음 머리": "section-header",
@@ -12197,10 +12440,12 @@
             "color/line-control",
             "color/accent",
             "color/accent-subtle",
+            "type/title",
             "type/body",
             "type/small",
             "weight/body",
             "weight/control",
+            "weight/title",
             "space/1",
             "space/2",
             "space/3",
@@ -14619,6 +14864,7 @@
             "color/ink",
             "color/ink-2",
             "color/ink-3",
+            "color/line",
             "color/category-1",
             "color/category-2",
             "color/category-3",
@@ -14638,6 +14884,7 @@
             "space/2",
             "radius/s",
             "radius/pill",
+            "line/mark",
             "line/strong",
             "motion/fast"
           ]

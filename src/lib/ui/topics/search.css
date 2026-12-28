@@ -620,7 +620,7 @@
    Figma: Search / Search row   Expanded=False|True
    The filters, and at the end the search as a ghost button. Open, the field lies over the whole row. All stand in one
    row of the grid and one or the other is seen, so the row keeps its height, what is under it stays where it is, and
-   the keys do not reach what is not seen. The filters give way: chips with overflow scroll stay on one line at any
+   the keys do not reach what is not seen. The button shows its name in a tooltip at its left. The filters give way: chips with overflow scroll stay on one line at any
    width. The field opens from the button's place. */
 .ui-search-row {
   display: grid;
@@ -640,7 +640,7 @@
   gap: var(--space-2);
   min-width: 0;
 }
-.ui-search-row__open {
+.ui-search-row > :is(.ui-search-row__open, .ui-tooltip-anchor) {
   grid-column: 2;
 }
 .ui-search-row > .ui-search-bar {
@@ -849,6 +849,23 @@ dialog.ui-command-palette[open]:where(:not(.is-closing)) {
   padding: var(--space-5) var(--space-3);
   color: var(--color-ink-3);
   text-align: center;
+}
+/* the end of a group that is not all here: still looked for, or not to be had */
+.ui-command-palette__status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--size-control);
+  padding: 0 var(--space-2);
+  font-size: var(--type-label);
+  color: var(--color-ink-2);
+}
+.ui-command-palette__status > .ui-icon {
+  flex: none;
+  color: var(--color-ink-3);
+}
+.ui-command-palette[data-size='l'] .ui-command-palette__status {
+  padding: 0 1.25rem;
 }
 .ui-command-palette__foot {
   flex: none;

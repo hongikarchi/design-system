@@ -1,4 +1,9 @@
 // Drive the catalogue page itself and the samples of the three model topics.
+// Presses through the catalogue: tree and views, search, the right panel, values, every interactive sample, the
+// large template view; that layout pages are fitted together (#493), and wait for a font (#490); that no sample
+// out of sight moves (#509); that cards are left out of the frame only while one moves (#528); that reduced motion
+// changes neither the columns nor the colours read (#510); that a card far out of sight has no sample until it
+// comes near (#541); that a screen reader is given each group of a tree inside its own row (#217).
 //   node scripts/check/app-drive.ts [--size 1920x1080] [--theme dark]
 import fs from 'node:fs';
 import path from 'node:path';
@@ -256,6 +261,29 @@ await ok(
   async () => await page.locator('.tree__row[data-topic="values"]').isVisible(),
   'the values row is a top row',
 );
+/* what a screen reader is given: each group shown inside the branch it belongs to, a level deeper */
+const cdp = await page.context().newCDPSession(page);
+const groupsOf = async (css: string) => {
+  const { root } = await cdp.send('DOM.getDocument');
+  const { nodeId } = await cdp.send('DOM.querySelector', { nodeId: root.nodeId, selector: css });
+  const { nodes } = await cdp.send('Accessibility.queryAXTree', { nodeId, role: 'group' });
+  const all = new Map(
+    (await cdp.send('Accessibility.getFullAXTree')).nodes.map((n) => [n.nodeId, n]),
+  );
+  const inside = nodes.filter((n) => {
+    let up = all.get(all.get(n.nodeId)?.parentId ?? '');
+    while (up?.ignored) up = all.get(up.parentId ?? '');
+    return up?.role?.value === 'treeitem';
+  });
+  return [nodes.filter((n) => !n.ignored).length, inside.length];
+};
+const eachInside = async (css: string) => {
+  const [groups, inside] = await groupsOf(css);
+  await ok(
+    groups! > 0 && inside === groups,
+    `${css}: a screen reader finds each group inside its own row (${inside} of ${groups})`,
+  );
+};
 // the catalogue's tree: levels a system 1, a group 2, a topic 3, an element 4; the shared keys of a tree
 await ok(
   async () =>
@@ -362,6 +390,7 @@ await ok(
     (await page.locator('.tree__row[data-topic="all"]').getAttribute('aria-posinset')) === '1',
   'the catalogue tree: each row says its place among its siblings',
 );
+await eachInside('#tree');
 await page.click('.tree__row[data-leaf="switch"]');
 await settled(page);
 await ok(
@@ -938,6 +967,7 @@ await ok(
     (await tv.locator('[role=treeitem][aria-level="2"]').count()) > 0,
   'tree view: a named tree of treeitems with their levels, one Tab stop',
 );
+await eachInside('[data-ui="tree-view"]');
 await tv.locator('.ui-tree-view__row[tabindex="0"]').focus();
 const tvKeys: [string, string, string][] = [];
 const tvSteps: [string, string][] = [

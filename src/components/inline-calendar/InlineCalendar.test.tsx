@@ -27,6 +27,15 @@ test('every variant is the registry month: head, weekdays, days with today, the 
     );
 });
 
+test('in numbers the month and the days are written and read in figures, in the component and in the HTML', () => {
+  const plain = registryVariants('inline-calendar').find((v) => v.changed.dates)!.html;
+  for (const html of [renderToStaticMarkup(sample({ dates: 'numbers' })), plain]) {
+    expect(html).toContain('__title">2026.12</b>');
+    expect(html).toContain('aria-label="2026.12.03, 구조 검토"><span>03</span>');
+    expect(html).not.toMatch(/\d월/);
+  }
+});
+
 test('the month shown follows the chosen day unless given', () => {
   expect(renderToStaticMarkup(<InlineCalendar defaultValue="2027-02-03" />)).toContain(
     'aria-label="2027년 2월"',

@@ -38,6 +38,9 @@ export interface SideNavProps extends HTMLAttributes<HTMLDivElement> {
   /** Given, the head is a button that opens the list of what can be switched to (projects). The page opens the list
       itself, unless it gives `choices`. */
   onSwitch?: (e: MouseEvent<HTMLButtonElement>) => void;
+  /** Whether the list the page opens with `onSwitch` is open: the head says so to a screen reader. With `choices` it is
+      said already. */
+  switchOpen?: boolean;
   /** What can be switched to: the head is a button that opens this list under itself, with the keys of a menu. */
   choices?: SideNavChoice[];
   /** The id of the current one, which has the tick. */
@@ -74,6 +77,7 @@ export function SideNav({
   state = 'default',
   look = 'plain',
   onSwitch,
+  switchOpen,
   choices,
   choice,
   onChoose,
@@ -102,7 +106,13 @@ export function SideNav({
     </>
   );
   const switcher = (
-    <button type="button" className="ui-side-nav__head" aria-haspopup="true" onClick={onSwitch}>
+    <button
+      type="button"
+      className="ui-side-nav__head"
+      aria-haspopup="true"
+      aria-expanded={switchOpen}
+      onClick={onSwitch}
+    >
       {head}
       <span className="ui-side-nav__more">{uiIcon('chevrons-up-down')}</span>
     </button>

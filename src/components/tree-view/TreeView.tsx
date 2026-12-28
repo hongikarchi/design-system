@@ -1,5 +1,6 @@
 import {
   type ButtonHTMLAttributes,
+  useId,
   useRef,
   useState,
   type CSSProperties,
@@ -29,7 +30,8 @@ export interface TreeNode {
   expanded?: boolean;
   /** The icon the row leads with; a folder for a branch and a file for a leaf when left out. */
   icon?: ReactNode;
-  /** More attributes for the row's button (data-*, aria-*), such as where a press leads. */
+  /** More attributes for the row's button (data-*, aria-*), such as where a press leads; `disabled` for a row that may
+      not be opened, which looks off and is passed over by the keys. */
   rowProps?: ButtonHTMLAttributes<HTMLButtonElement> & Record<`data-${string}`, string | undefined>;
 }
 
@@ -62,7 +64,7 @@ const openOf = (
 ) => open[key] ?? n.expanded ?? expanded === 'true';
 
 /** The key of the row that is the tree's one Tab stop: the row last reached while it is still shown, else the shown
-    current row, else the first row. Rows under a closed branch are not shown.
+    current row, else the first row. Rows under a closed branch are not shown, and a row that is off is none of them.
     @internal exported for tests */
 export function tabStop(
   items: TreeNode[],
@@ -74,7 +76,7 @@ export function tabStop(
   const walk = (list: TreeNode[], at: string) =>
     list.forEach((n, i) => {
       const key = keyOf(n, at, i);
-      shown.push([key, n]);
+      if (!n.rowProps?.disabled) shown.push([key, n]);
       if (n.children?.length && openOf(n, key, open, expanded)) walk(n.children, key);
     });
   walk(items, '');
@@ -111,12 +113,15 @@ export function TreeView({
   const toggles = useRef(new Map<Element, () => void>());
   const marked = state !== 'default' ? stateRow(items) : undefined;
   const stop = tabStop(items, open, expanded, last);
+  const base = useId();
+  let groups = 0; // counted in this render: a branch's row owns the group after it (aria-owns)
 
   const rows = (list: TreeNode[], depth: number, at: string, path: TreeNode[]): ReactNode =>
     list.map((n, i) => {
       const key = keyOf(n, at, i);
       const branch = !!n.children?.length;
       const isOpen = openOf(n, key, open, expanded);
+      const group = branch ? `${base}-g${groups++}` : undefined;
       const toggle = () => {
         setOpen((o) => ({ ...o, [key]: !isOpen }));
         // closing a branch can hide the row last reached; the branch takes the Tab stop
@@ -134,7 +139,7 @@ export function TreeView({
             aria-posinset={i + 1}
             tabIndex={key === stop ? 0 : -1}
             style={{ ...n.rowProps?.style, '--_depth': depth } as CSSProperties}
-            {...(branch ? { 'aria-expanded': isOpen } : { 'data-leaf': '' })}
+            {...(branch ? { 'aria-expanded': isOpen, 'aria-owns': group } : { 'data-leaf': '' })}
             {...(n.selected ? { 'aria-current': 'true' as const } : {})}
             {...(n === marked ? { 'data-state': state } : {})}
             ref={(el) => {
@@ -163,7 +168,7 @@ export function TreeView({
             )}
           </button>
           {branch && (
-            <ul role="group" hidden={!isOpen}>
+            <ul role="group" id={group} hidden={!isOpen}>
               {rows(n.children!, depth + 1, key, [...path, n])}
             </ul>
           )}
@@ -178,7 +183,7 @@ export function TreeView({
     const r = (e.target as HTMLElement).closest<HTMLButtonElement>('.ui-tree-view__row');
     if (!r || e.defaultPrevented) return;
     const shown = [
-      ...e.currentTarget.querySelectorAll<HTMLButtonElement>('.ui-tree-view__row'),
+      ...e.currentTarget.querySelectorAll<HTMLButtonElement>('.ui-tree-view__row:not(:disabled)'),
     ].filter((x) => !x.closest('[hidden]'));
     const move = treeMove(
       e,

@@ -9,16 +9,7 @@ import { wireConsentList } from '../behaviours/list-views/consent-list';
 import { wireDependencyMap } from '../behaviours/list-views/dependency-map';
 import { wireGroupedList } from '../behaviours/list-views/grouped-list';
 import { wireTreeView } from '../behaviours/list-views/tree-view';
-import {
-  after,
-  before,
-  chainOf,
-  corner,
-  linePath,
-  mapPlaces,
-  mapSize,
-  type DependencyLink,
-} from '../dependency';
+import { after, before, chainOf, corner, mapOf, type DependencyLink } from '../dependency';
 import { numberDay } from '../days';
 
 const { icon, attrs, pic, $, $$, on } = UI;
@@ -213,25 +204,27 @@ const mapLinks: DependencyLink[] = [
   { from: 'd', to: 'f' },
 ];
 const dependencyMap = (p: Props) => {
-  const places = mapPlaces(
+  const circles = p.circles === 'true';
+  const { places, lines, rings, side, w, h } = mapOf(
     mapNodes.map((n) => n[0]),
-    mapLinks,
+    circles ? [...mapLinks, { from: 'f', to: 'd' }] : mapLinks,
+    { circles },
   );
-  const size = mapSize(places.values());
   const chosen = p.selected === 'one' ? 'd' : undefined;
-  const chain = chosen ? chainOf(mapLinks, chosen) : undefined;
+  const chain = chosen ? chainOf(lines, chosen) : undefined;
   const look = (on: boolean) => (chain ? ` data-chain="${on ? 'in' : 'out'}"` : '');
-  return `<div ${attrs('dependency-map', {})} data-ui="dependency-map"><div class="ui-dependency-map__field" style="width:${size.w / 16}rem;height:${size.h / 16}rem"><svg class="ui-dependency-map__lines" viewBox="0 0 ${size.w} ${size.h}" aria-hidden="true">${mapLinks
-    .map((l) => {
-      const { line, arrow } = linePath(places.get(l.from)!, places.get(l.to)!);
-      return `<g data-from="${l.from}" data-to="${l.to}"${look(!!chain?.has(l.from) && chain.has(l.to))}><path class="ui-dependency-map__line" d="${line}"/><path class="ui-dependency-map__arrow" d="${arrow}"/></g>`;
-    })
+  return `<div ${attrs('dependency-map', {})} data-ui="dependency-map"><div class="ui-dependency-map__field" style="width:${w / 16}rem;height:${h / 16}rem"><svg class="ui-dependency-map__lines" viewBox="${-side} 0 ${w} ${h}" aria-hidden="true">${lines
+    .map(
+      (l) =>
+        `<g data-from="${l.from}" data-to="${l.to}"${l.circle ? ' data-circle=""' : ''}${look(!!chain?.has(l.from) && chain.has(l.to))}><path class="ui-dependency-map__line" d="${l.line}"/><path class="ui-dependency-map__arrow" d="${l.arrow}"/></g>`,
+    )
     .join('')}</svg>${mapNodes
     .map(([id, title, category, status]) => {
       const c = corner(places.get(id)!),
-        waits = before(mapLinks, id).length,
-        next = after(mapLinks, id).length;
-      return `<button type="button" class="ui-dependency-map__node" data-id="${id}" data-category="${category}"${waits ? '' : ' data-ready=""'}${look(!!chain?.has(id))} aria-pressed="${id === chosen}" style="left:${c.x / 16}rem;top:${c.y / 16}rem"><span class="ui-dependency-map__head">${UI.statusTag(status, '', 'sign', 'pie')}${taskTag(category)}${waits ? `<span class="ui-dependency-map__waits">${icon('hourglass')}앞 작업 ${waits}건</span>` : next ? `<span class="ui-dependency-map__waits">뒤 작업 ${next}건</span>` : ''}</span><span class="ui-dependency-map__title">${title}</span></button>`;
+        waits = p.waits === 'given' && id === 'b' ? 1 : before(lines, id).length,
+        next = after(lines, id).length,
+        ring = mapNodes.filter((n) => rings.get(id)!.includes(n[0])).map((n) => n[1]);
+      return `<button type="button" class="ui-dependency-map__node" data-id="${id}" data-category="${category}"${waits ? '' : ' data-ready=""'}${look(!!chain?.has(id))} aria-pressed="${id === chosen}" tabindex="${id === (chosen ?? mapNodes[0]![0]) ? 0 : -1}" style="left:${(c.x + side) / 16}rem;top:${c.y / 16}rem"><span class="ui-dependency-map__head">${UI.statusTag(status, '', 'sign', 'pie')}${taskTag(category)}${waits && ring.length ? `<span class="ui-dependency-map__waits">${icon('refresh')}서로 기다림<span class="ui-vh">: ${ring.join(', ')}. 앞 작업 ${waits}건. </span></span>` : waits ? `<span class="ui-dependency-map__waits">${icon('hourglass')}앞 작업 ${waits}건</span>` : next ? `<span class="ui-dependency-map__waits">뒤 작업 ${next}건</span>` : ''}</span><span class="ui-dependency-map__title">${title}</span></button>`;
     })
     .join('')}</div></div>`;
 };
@@ -297,7 +290,8 @@ const changeEntry = (
    One row is the tree's Tab stop (tabindex 0, the first at the start); the arrow keys move among the rows, and a
    letter goes to the next row whose name starts with it. A tree is named (aria-label). It navigates rather than
    selects: the picked leaf is aria-current. Each row says its place among its siblings (aria-posinset of
-   aria-setsize), since its group is a sibling of the row, not inside it, and a screen reader is not left to count. */
+   aria-setsize), so a screen reader is not left to count, and the behaviour makes the group after a row the row's own
+   (aria-owns). */
 const node = (
   name: string,
   depth: number,
@@ -424,9 +418,16 @@ const groupLong: Record<string, string> = {
 /* what the opened row holds (has-card=true) */
 const groupCard = '<p>계단 폭을 1.2m로 넓혔습니다. 기둥 위치는 그대로입니다.</p>';
 /* what came after the others: written on the root only when it is on */
-const groupLate = ['check', 'date', 'card', 'action', 'new-window', 'plain', 'drop'].map(
-  (k) => `has-${k}`,
-);
+const groupLate = [
+  'check',
+  'date',
+  'card',
+  'action',
+  'new-window',
+  'plain',
+  'drop',
+  'untitled',
+].map((k) => `has-${k}`);
 /* row=button: each row is a button (it opens the thing; a row the caller gives a place to is an <a> instead, drawn by
    the React component). row=plain: the row is a div, and what is pressed is the button part in __action at its end,
    so no button sits inside another. fold names what the head can do (expanded is the state of one group): with
@@ -454,7 +455,9 @@ const groupLate = ['check', 'date', 'card', 'action', 'new-window', 'plain', 'dr
    __trailing and hidden words in its title; without data-pick, since the list stays as it is. has-plain: a row that is
    only read among those that are pressed, a div. has-drop: rows that take files, data-drop="true" on the __item, or on
    the row where there is none; the list writes "over" while files are over it and says ui-files with { files }.
-   These from has-check on, and title-lines, are written only when they are not the first value, so a list drawn before
+   has-untitled: a group with no title is its rows alone, with no heading element at all; the list then has its name from
+   aria-label. density=compact: lower rows, a finger high under a finger.
+   These from has-check on, title-lines and density, are written only when they are not the first value, so a list drawn before
    them keeps its markup. */
 const groupedList = (
   p: Props,
@@ -475,7 +478,10 @@ const groupedList = (
   const values = opt.values || (p['has-value'] === 'true' ? groupValues : {});
   const marks = p['has-trailing'] === 'true' ? groupMarks : {};
   const empty = p['has-empty'] === 'true' ? groupEmpty : {};
-  const [check, date, card, beside, away, still, drop] = groupLate.map((k) => p[k] === 'true');
+  const [check, date, card, beside, away, still, drop, untitled] = groupLate.map(
+    (k) => p[k] === 'true',
+  );
+  if (untitled) data = [['', data.flatMap(([, rows]) => rows)]];
   const first = data[0]?.[1][0]?.[0];
   const row = (t: string, m: string, k: number) => {
     const at = p.ground === 'recessed' && t === first ? ' aria-current="true"' : '';
@@ -526,12 +532,13 @@ const groupedList = (
   };
   for (const k of groupLate) if (p[k] !== 'true') delete drawn[k];
   if (p['title-lines'] !== 'two') delete drawn['title-lines'];
+  if (p.density !== 'compact') delete drawn.density;
   const own = p.scroll !== 'page';
   return `<div ${attrs('grouped-list', drawn)} data-ui="grouped-list${plain ? '' : ' pick'}"${plain ? '' : ' data-current="true"'}${own ? ' tabindex="0"' : ''} role="region" aria-label="최근 연 도면">${data
     .map(([h, all]) => {
       const rows = empty[h] ? [] : all;
       const note = notes[h] ? UI.uid('grouped-note') : '';
-      return `<section class="ui-grouped-list__group"><h3>${head(h, rows.length, note)}</h3>${note ? `<p class="ui-grouped-list__note" id="${note}">${notes[h]}</p>` : ''}<div class="ui-grouped-list__rows">${empty[h] ? `<p class="ui-grouped-list__empty">${empty[h]}</p>` : rows.map(([t, m], k) => row(t, m, k)).join('')}</div></section>`;
+      return `<section class="ui-grouped-list__group">${h ? `<h3>${head(h, rows.length, note)}</h3>` : ''}${note ? `<p class="ui-grouped-list__note" id="${note}">${notes[h]}</p>` : ''}<div class="ui-grouped-list__rows">${empty[h] ? `<p class="ui-grouped-list__empty">${empty[h]}</p>` : rows.map(([t, m], k) => row(t, m, k)).join('')}</div></section>`;
     })
     .join('')}</div>`;
 };
@@ -889,6 +896,7 @@ export const listViews: Topic = {
         '왼쪽부터 먼저 할 일',
         '앞 작업을 기다리는 일',
         '누르면 이어진 것만 진하게',
+        '서로를 기다리는 일',
       ],
       use: '무엇을 먼저 끝내야 무엇을 할 수 있는지 볼 때. 지금 시작할 수 있는 일은 분류 색으로, 앞 일을 기다리는 일은 흰 바탕으로 선다.',
       diff: {
@@ -896,8 +904,22 @@ export const listViews: Topic = {
         'git-graph': '갈라지고 합쳐진 기록이 아니라 할 차례',
         'schedule-bars': '날짜가 아니라 차례',
       },
-      props: { selected: ['none', 'one'] },
-      labels: { selected: '고른 일', none: '없음', one: '하나, 이어진 것만 진하게' },
+      props: {
+        selected: ['none', 'one'],
+        waits: ['counted', 'given'],
+        circles: ['false', 'true'],
+      },
+      labels: {
+        selected: '고른 일',
+        none: '없음',
+        one: '하나, 이어진 것만 진하게',
+        waits: '앞 일의 수',
+        counted: '선을 세어서',
+        given: '화면이 정함: 앞 일이 숨은 평면 확정',
+        circles: '서로를 기다리는 일',
+        'circles.false': '그리지 않음',
+        'circles.true': '끊어진 선과 글로 알림',
+      },
       parts: {
         일: 'node',
         머리: 'head',
@@ -942,7 +964,7 @@ export const listViews: Topic = {
         '언제 무엇을 했나',
         '연혁 표',
       ],
-      use: '일어난 일을 시간 순으로 보일 때. 일의 종류가 여럿이면 점 자리에 아이콘을 두고, 일을 눌러 자세히 볼 수 있으면 누르는 줄로 쓴다. 하루 일정처럼 가장 최근인 일이 없는 목록에서는 data-latest를 빼서(React에서는 latest={false}) 어느 점도 채우지 않는다.',
+      use: '일어난 일을 시간 순으로 보일 때. 일의 종류가 여럿이면 점 자리에 아이콘을 두고, 일을 눌러 자세히 볼 수 있으면 누르는 줄로 쓴다. 하루 일정처럼 가장 최근인 일이 없는 목록에서는 data-latest를 빼서(React에서는 latest={false}) 어느 점도 채우지 않는다. 일 아래에 펼치는 내용은 그 일의 글이나 누르는 줄 바로 뒤에 ui-timeline__detail로 둔다(React에서는 detail). 점을 잇는 선이 그 옆으로 이어진다.',
       diff: {
         'step-indicator': '앞으로 할 단계가 아니라 지난 일',
         'list-view': '시간이 줄을 잇는다',
@@ -1100,11 +1122,14 @@ export const listViews: Topic = {
          a head that does not fold fold=false, the meta under the title lines=two, the note has-note, the value at
          the row's end has-value, the mark after it has-trailing, the line of an empty group has-empty, what scrolls
          scroll, the longer title title-lines, the button beside a pressed row has-action, the row that leaves
-         has-new-window, the row that is only read has-plain, the row that takes files has-drop */
+         has-new-window, the row that is only read has-plain, the row that takes files has-drop, the group with no
+         heading has-untitled, the lower rows density */
       use: '긴 목록을 날짜나 종류로 묶어 보일 때. 묶음마다 머리 아래에 짧은 설명을 둘 수 있다.',
       rules: [
         '줄 끝에 따로 누를 단추는 작은 아이콘 단추나 글자 단추로 둔다. 누르는 줄에서는 줄 안이 아니라 줄 옆에 놓여, 줄과 단추가 따로 눌린다.',
         '접을 까닭이 없는 묶음의 머리는 접지 않는 제목으로 둔다.',
+        '화면 제목 아래 목록이 하나뿐이면 묶음 제목 없이 줄만 둔다.',
+        '훑어보는 긴 목록은 줄을 촘촘히 둔다: 손가락으로 누르는 기기에서는 누를 만큼 높아진다.',
         '제목이나 곁글이 길거나 폭이 좁으면 곁글을 제목 아래 둘째 줄로 내린다.',
         '휴대폰에서 비슷한 이름을 구별해야 하면 제목을 두 줄까지 보인다.',
         '다른 창으로 나가는 줄은 새 창 줄로 둔다: 끝에 화살표가 붙고 새 창에서 열린다고 읽힌다.',
@@ -1141,6 +1166,8 @@ export const listViews: Topic = {
         'has-new-window': ['false', 'true'],
         'has-plain': ['false', 'true'],
         'has-drop': ['false', 'true'],
+        'has-untitled': ['false', 'true'],
+        density: ['regular', 'compact'],
       },
       needs: ['basics'],
       labels: {
@@ -1163,6 +1190,10 @@ export const listViews: Topic = {
         'has-new-window': '새 창으로 나가는 줄',
         'has-plain': '읽기만 하는 줄',
         'has-drop': '파일을 놓는 줄',
+        'has-untitled': '제목 없는 묶음',
+        density: '줄 높이',
+        regular: '보통',
+        compact: '촘촘히',
         one: '제목 옆',
         two: '제목 아래',
         'has-note': '묶음 설명',
@@ -1216,10 +1247,12 @@ export const listViews: Topic = {
         'color/line-control',
         'color/accent',
         'color/accent-subtle',
+        'type/title',
         'type/body',
         'type/small',
         'weight/body',
         'weight/control',
+        'weight/title',
         'space/1',
         'space/2',
         'space/3',

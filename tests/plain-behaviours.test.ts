@@ -17,7 +17,7 @@ const LAYER = ['above-keyboard', 'dom', 'layer', 'refused-field', 'second-press'
 
 test.each([
   ['select', 'wireSelect', [...FLOAT, 'above-keyboard', 'uncut-list']],
-  ['menu', 'wireMenu', FLOAT],
+  ['menu', 'wireMenu', [...FLOAT, 'menu-start']],
   ['tabs', 'wireTabs', ['dom']],
   ['radios', 'wireRadios', ['dom']],
   ['pick', 'wirePick', ['dom']],
@@ -30,7 +30,7 @@ test.each([
   ['behaviours/form/number-field', 'wireNumberField', ['dom', 'icons', 'number-text']],
   ['behaviours/form/file-upload', 'wireFileUpload', ['dom', 'dropped-files', 'icons']],
   ['behaviours/form/color-picker', 'wireColorPicker', [...FLOAT, 'hsv']],
-  ['behaviours/date/date-field', 'wireDateField', ['days', 'dom', 'icons']],
+  ['behaviours/date/date-field', 'wireDateField', ['days', 'dom', 'icons', 'press-keeps']],
   ['behaviours/date/date-picker', 'wireDatePicker', [...DATE_POP, 'days', 'dom']],
   ['behaviours/date/date-range-picker', 'wireDateRangePicker', [...DATE_POP, 'days', 'dom']],
   ['behaviours/date/inline-calendar', 'wireInlineCalendar', CALENDAR],
@@ -97,7 +97,11 @@ test.each([
   ['behaviours/onboarding/setup-checklist', 'wireSetupChecklist', ['dom']],
   ['behaviours/onboarding/template-picker', 'wireTemplatePicker', ['dom']],
   ['behaviours/onboarding/walkthrough', 'wireWalkthrough', ['dom']],
-  ['behaviours/rating/emoji-reactions', 'wireEmojiReactions', [...FLOAT, 'count-words', 'icons']],
+  [
+    'behaviours/rating/emoji-reactions',
+    'wireEmojiReactions',
+    [...FLOAT, 'count-words', 'icons', 'menu-start'],
+  ],
   ['behaviours/rating/like-button', 'wireLikeButton', ['count-words', 'dom']],
   ['behaviours/rating/nps-scale', 'wireNpsScale', ['dom']],
   ['behaviours/rating/rating-distribution', 'wireRatingDistribution', ['dom']],
@@ -119,7 +123,7 @@ test.each([
   ['behaviours/search/sort-control', 'wireSortControl', ['dom']],
   ['behaviours/share/access-level', 'wireAccessLevel', ['dom']],
   ['behaviours/share/collaborator-avatars', 'wireCollaboratorAvatars', FLOAT],
-  ['behaviours/share/copy-link', 'wireCopyLink', ['copy', ...SAYS]],
+  ['behaviours/share/copy-link', 'wireCopyLink', ['copy', 'press-keeps', ...SAYS]],
   ['behaviours/share/embed-code', 'wireEmbedCode', ['copy', ...SAYS]],
   ['behaviours/share/invite-field', 'wireInviteField', ['dom', 'icons']],
   [
@@ -144,6 +148,29 @@ test.each([
   const url = pathToFileURL(`src/lib/ui/${name}.ts`).href;
   const module = (await import(/* @vite-ignore */ url)) as Record<string, unknown>;
   expect(module[given]).toBeTypeOf('function');
+});
+
+test('the rows of the command palette carry their id, and a group that is not all here says so', async () => {
+  const { commandRows } = await import('../src/lib/ui/behaviours/search/command-palette');
+  const row = (id: string | undefined, group: string) => ({
+    id,
+    group,
+    label: '평면도',
+    glyph: 'file',
+    keys: '',
+    said: '',
+  });
+  const html = commandRows([row('n', '북'), row('s', '남')], '', 'list', [
+    { group: '북', status: 'searching' },
+    { group: '메일', status: 'failed', text: '<b>없음</b>' },
+  ]);
+  expect([...html.matchAll(/data-id="(\w+)"/g)].map((m) => m[1])).toEqual(['n', 's']);
+  expect(html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ')).toBe(
+    ' 북 평면도 찾는 중 남 평면도 메일 &lt;b&gt;없음&lt;/b&gt; ',
+  );
+  // as before without them
+  expect(commandRows([row(undefined, '북')], '', 'list')).not.toMatch(/data-id|__status/);
+  expect(commandRows([], '', 'list')).toContain('맞는 명령이 없습니다');
 });
 
 test('above-keyboard.ts and icons.ts import nothing: a project takes them alone', () => {

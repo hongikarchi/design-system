@@ -5,6 +5,7 @@
 //   Both are used by press and by keys with the files of their behaviour alone: wireSelect and wireLayers, no UI, no React
 //   So are the parts of behaviours/, each by the one thing its file is for
 //   A coupon field, a mobile menu and the search parts on a page with the registry keep what that page wrote itself
+//   The slider follows the reset of its form too
 //   node scripts/check/plain-page.ts
 import fs from 'node:fs';
 import path from 'node:path';
@@ -1313,6 +1314,17 @@ await ok(
   (await faces.last().locator('.ui-emoji-reactions__count').textContent()) === ' 2개2',
   'emoji reactions: a press adds yours',
 );
+for (const [key, face] of [
+  ['ArrowDown', 'smile'],
+  ['ArrowUp', 'sparkle'],
+] as const) {
+  await part('emoji-reactions', '[data-add]').press(key);
+  await ok(
+    holds(`#emoji-reactions [data-g="${face}"]`),
+    `emoji reactions: ${key} on the plus opens the faces at the ${key === 'ArrowUp' ? 'last' : 'first'} one`,
+  );
+  await tab.keyboard.press('Escape');
+}
 await part('emoji-reactions', '[data-add]').click();
 await ok(holds('#emoji-reactions [data-g="smile"]'), 'emoji reactions: the plus opens more faces');
 await tab.keyboard.press('ArrowDown');
@@ -2074,6 +2086,30 @@ await ok(
   'month picker: past the last midnight of a month the new one is marked',
 );
 
+/* a range written in figures */
+await put(
+  markup('date-range-picker', 'data-dates="numbers"'),
+  "wireInlineCalendar(el.querySelector('.ui-inline-calendar')); wireDateRangePicker(el);",
+);
+const figures = (selector: string) => tab.locator(`#put .ui-date-range-picker ${selector}`);
+await figures('.ui-date-picker__button').click();
+await figures('[data-step="1"]').click();
+await figures('[data-date="2027-01-04"]').click();
+await ok(
+  async () =>
+    (await figures('.ui-inline-calendar__title').textContent()) === '2027.01' &&
+    (await figures('[data-date="2027-01-04"]').textContent()) === '04' &&
+    (await figures('.ui-date-range-picker__note').textContent()) ===
+      '2027.01.04 부터, 끝날을 고르세요',
+  'date range picker in numbers: its month and its start are written in figures',
+);
+await figures('[data-date="2027-01-06"]').click();
+await ok(
+  async () =>
+    (await figures('.ui-date-range-picker__value').textContent()) === '2027.01.04–2027.01.063일',
+  'date range picker in numbers: both days are written whole',
+);
+
 /* the comment box with no names and nobody to send to, in a dialog */
 const alone = await put(
   `<dialog>${markup('comment-box')}</dialog>`,
@@ -2692,6 +2728,34 @@ await gives(
   leaf.click();
   return told.join() === 'ui-pick ' + leaf.textContent.trim();`,
   'true',
+);
+await gives(
+  "tree view: markup without aria-owns has each branch own the group after it, also one added later; the page's own ids stay",
+  markup('tree-view').replace('<ul role="group"', '<ul id="mine" role="group"'),
+  `wireTreeView(el);
+  const owned = () => [...el.querySelectorAll('.ui-tree-view__row[aria-expanded]')].map((r) => r.getAttribute('aria-owns') === r.nextElementSibling.id && r.nextElementSibling.id !== '');
+  const branch = of('.ui-tree-view__row[aria-expanded]'), leaf = of('.ui-tree-view__row[data-leaf]');
+  const first = [branch.getAttribute('aria-owns'), owned().every(Boolean), leaf.hasAttribute('aria-owns')];
+  const more = branch.parentElement.cloneNode(true);
+  more.querySelectorAll('*').forEach((e) => { e.removeAttribute('aria-owns'); e.removeAttribute('id'); });
+  el.append(more);
+  branch.focus();
+  const ids = [...el.querySelectorAll('[role=group]')].map((g) => g.id);
+  return [...first, owned().every(Boolean), new Set(ids).size === ids.length].join();`,
+  'mine,true,false,true,true',
+);
+await gives(
+  'tree view: a letter and an arrow typed into a field in a row stay in the field',
+  markup('tree-view'),
+  `wireTreeView(el);
+  const row = document.createElement('div');
+  row.className = 'ui-tree-view__row'; row.innerHTML = '<span class="ui-tree-view__name"></span><input>';
+  el.append(row);
+  const field = row.querySelector('input');
+  field.focus();
+  const left = ['ㄷ', 'Home'].map((key) => field.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })));
+  return [...left, document.activeElement === field].join();`,
+  'true,true,true',
 );
 await gives(
   'share sheet: the pressed target is told to the page',

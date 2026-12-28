@@ -15,6 +15,8 @@ export interface TimelineEntry {
   icon?: ReactNode;
   /** Who did it, as a short mark (an initial) in a round chip after the content; shown on the vertical line only. */
   who?: ReactNode;
+  /** What is opened under the entry, in the text's column; the line runs on beside it. On the vertical line only. */
+  detail?: ReactNode;
 }
 
 /** 타임라인 (Timeline): what happened, on one line in time, the latest dot filled. Registry: `timeline` in
@@ -103,6 +105,7 @@ export function Timeline({
             ) : (
               inner
             )}
+            {!across && e.detail != null && <div className="ui-timeline__detail">{e.detail}</div>}
           </li>
         );
       })}

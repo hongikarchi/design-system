@@ -27,7 +27,7 @@ const alertInner = (
 ) => `<h2>${p.tone === 'danger' ? '도면 3장을 지울까요?' : '바뀐 내용을 저장할까요?'}</h2><p>${p.tone === 'danger' ? '지우면 되돌릴 수 없습니다.' : '저장하지 않으면 사라집니다.'}</p>
     <div class="ui-alert-dialog__foot"><button type="button" class="ui-button"${static_ ? '' : ' data-close'}>취소</button><button type="button" class="ui-button" data-variant="${p.tone === 'danger' ? 'danger-filled' : 'primary'}"${static_ ? '' : ` data-close data-toast="${p.tone === 'danger' ? '도면 3장을 지웠습니다' : '저장했습니다'}"`}>${p.tone === 'danger' ? '지우기' : '저장'}</button></div>`;
 const sheetInner = (p: Props, static_: boolean) =>
-  `<span class="ui-bottom-sheet__handle"></span><p class="ui-bottom-sheet__title">${p.type === 'content' ? '공유 범위' : '공유'}</p>${
+  `<span class="ui-bottom-sheet__handle"></span>${p.closable === 'true' ? '<header class="ui-bottom-sheet__head">' : ''}<p class="ui-bottom-sheet__title">${p.type === 'content' ? '공유 범위' : '공유'}</p>${p.closable === 'true' ? `<button type="button" class="ui-button" data-variant="ghost" data-size="s" data-icon="only" aria-label="닫기"${static_ ? '' : ' data-close'}>${icon('close')}</button></header>` : ''}${
     p.type === 'content'
       ? `<p class="ui-bottom-sheet__text">링크를 아는 사람은 누구나 볼 수 있습니다.</p>`
       : (
@@ -445,9 +445,22 @@ export const feedback: Topic = {
       ],
       use: '모바일에서 아래에서 올라오는 판.',
       diff: { drawer: '옆이 아니라 아래에서 올라온다', modal: '화면 아래에 붙는다' },
-      props: { type: ['actions', 'content'] },
-      labels: { actions: '할 일 목록', content: '내용' },
-      parts: { 손잡이: 'handle', 제목: 'title', 몸: 'body', 발: 'foot', 막: 'scrim' },
+      props: { type: ['actions', 'content'], closable: ['false', 'true'] },
+      labels: {
+        actions: '할 일 목록',
+        content: '내용',
+        closable: '닫기 버튼',
+        false: '없음',
+        true: '있음',
+      },
+      parts: {
+        손잡이: 'handle',
+        머리: 'head',
+        제목: 'title',
+        몸: 'body',
+        발: 'foot',
+        막: 'scrim',
+      },
       slots: { children: 'body', props: ['title', 'footer'] },
       tokens: [
         'color/press',
@@ -461,6 +474,7 @@ export const feedback: Topic = {
         'space/1',
         'space/2',
         'space/3',
+        'space/6',
         'size/hit-touch',
         'radius/m',
         'radius/pill',
@@ -469,7 +483,7 @@ export const feedback: Topic = {
         'motion/ease',
       ],
       render: (p) =>
-        `<div ${attrs('bottom-sheet', p, 'ui-layer')} data-static role="dialog" aria-label="공유">${sheetInner(p, true)}</div>`,
+        `<div ${attrs('bottom-sheet', { type: p.type! }, 'ui-layer')}${p.closable === 'true' ? ' data-closable="true"' : ''} data-static role="dialog" aria-label="공유">${sheetInner(p, true)}</div>`,
       stage: (p) => {
         const id = UI.uid('sheet');
         return row(

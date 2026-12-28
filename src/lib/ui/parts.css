@@ -580,6 +580,7 @@ svg:where([class^='ui-'], [class*=' ui-'], [class^='ui-'] *, [class*=' ui-'] *) 
 .ui-opt[data-tone='danger'] > .ui-icon {
   color: var(--color-danger);
 }
+.ui-opt:disabled,
 .ui-opt[aria-disabled='true'],
 .ui-opt[data-state='disabled'] {
   color: var(--color-ink-4);
@@ -611,8 +612,13 @@ svg:where([class^='ui-'], [class*=' ui-'], [class^='ui-'] *, [class*=' ui-'] *) 
   border: var(--line-edge) solid var(--color-line);
   border-radius: var(--radius-l);
   box-shadow: var(--shadow-float);
-  max-width: calc(100vw - 2 * var(--space-6));
-  max-height: calc(100vh - 2 * var(--space-6));
+  /* in the middle of the window, clear of a phone's clock, camera and home bar (the safe areas) on every side */
+  max-width: calc(
+    100vw - 2 * max(var(--space-6), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px))
+  );
+  max-height: calc(
+    100vh - 2 * max(var(--space-6), env(safe-area-inset-top, 0px), env(safe-area-inset-bottom, 0px))
+  );
   /* written in a frame's screen it is still no part of what scrolls there */
   --screen-pad: 0px;
   --screen-pad-top: 0px;
@@ -724,6 +730,7 @@ svg:where([class^='ui-'], [class*=' ui-'], [class^='ui-'] *, [class*=' ui-'] *) 
         :disabled,
         [aria-disabled='true'],
         .ui-card__title,
+        .ui-schedule-bars__title,
         .ui-product-card__name,
         .ui-checkout-steps__step,
         :is(p, .ui-text, .ui-markdown-view) a[href],
@@ -853,6 +860,7 @@ svg:where([class^='ui-'], [class*=' ui-'], [class^='ui-'] *, [class*=' ui-'] *) 
         :disabled,
         [aria-disabled='true'],
         .ui-card__title,
+        .ui-schedule-bars__title,
         .ui-product-card__name,
         .ui-checkout-steps__step,
         :is(p, .ui-text, .ui-markdown-view) a[href],

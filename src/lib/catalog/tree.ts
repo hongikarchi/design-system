@@ -1,7 +1,7 @@
 /* tree.ts: the tree at the left: which rows are shown and open, how many parts each says, and its keys. chrome.ts writes
    its rows; catalog.ts answers the presses on them and writes the count of the values' row. */
 import { UI, type El } from '../ui/ui';
-import { treeMove } from '../ui/tree-keys';
+import { ownGroup, treeMove } from '../ui/tree-keys';
 
 const { $, $$, on } = UI;
 const byId = (id: string) => document.getElementById(id) as El;
@@ -12,13 +12,14 @@ export const pageTree = (
   state: { topic: string; q: string; used: boolean; screen: string | null },
   kept: () => Set<string>,
 ) => {
-  /* the tree's rows say their place among the siblings shown (a row's group is beside it, not inside it, so a screen
-     reader is not left to count), and one shown row stays the Tab stop when a close, a search or the used-only filter
+  /* the tree's rows say their place among the siblings shown (a row's group is beside it and is made its own, and a
+     screen reader is not left to count), and one shown row stays the Tab stop when a close, a search or the used-only filter
      hides the one that was: the current row, else the first */
   const treePlaces = () => {
     const tree = byId('tree');
     if (!tree) return;
     const rows = $$('button.tree__row', tree);
+    rows.forEach(ownGroup);
     // hidden on its own way up to its list (a filtered row), not merely inside a closed branch
     const filtered = (r: El, list: El) => {
       for (let x: El | null = r; x && x !== list; x = x.parentElement) if (x.hidden) return true;

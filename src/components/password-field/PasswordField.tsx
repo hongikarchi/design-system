@@ -61,7 +61,10 @@ export function PasswordField({
     if (e.getModifierState) setCaps(e.getModifierState('CapsLock'));
   };
   return (
-    <div className="ui-password-field" {...dataProps({ visible: String(shown), state })}>
+    <div
+      className="ui-password-field"
+      {...dataProps({ visible: String(shown), state: off ? 'disabled' : state })}
+    >
       {label !== undefined && (
         <label className="ui-label" htmlFor={inputId}>
           {label}

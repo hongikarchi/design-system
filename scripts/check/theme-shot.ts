@@ -1,4 +1,6 @@
 // Look at topics under a theme and report what did not follow it.
+// Without a topic named, the page that holds every topic is opened once and read once at the start and once after
+// the samples have played; no picture is taken (the user's decision, 2026-12-14, issue #254).
 //
 //   node scripts/check/theme-shot.ts sample [topic ...]
 //   node scripts/check/theme-shot.ts dark [topic ...]

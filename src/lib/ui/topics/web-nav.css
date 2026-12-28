@@ -204,6 +204,7 @@
   background: var(--color-cta);
   color: var(--color-on-cta);
   border-color: var(--color-cta);
+  --color-focus: var(--color-on-cta); /* the ring of what is in it lies on the action ground */
 }
 .ui-announcement-bar__text {
   white-space: nowrap;

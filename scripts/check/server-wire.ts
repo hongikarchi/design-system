@@ -92,7 +92,9 @@ export async function hear(
       const lines = (text + piece).split('\n');
       text = lines.pop()!;
       for (const line of lines)
-        if (line) heard.push(line.startsWith('data: ') ? JSON.parse(line.slice(6)) : line);
+        // the line that keeps the connection comes by the clock, not by what happened
+        if (line && line !== ':')
+          heard.push(line.startsWith('data: ') ? JSON.parse(line.slice(6)) : line);
       told();
     }
   })().catch(() => undefined); // stopped

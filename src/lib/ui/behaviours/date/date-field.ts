@@ -2,6 +2,7 @@
 import { pad, WEEKDAYS as WD } from '../../days';
 import { $, $$, on, type El } from '../../dom';
 import { icon } from '../../icons';
+import { pressKeeps } from '../../press-keeps';
 
 export function wireDateField(el: El): void {
   const [y, m, d] = $$('input', el) as [El, El, El],
@@ -72,33 +73,18 @@ export function wireDateField(el: El): void {
       }
       check();
     });
-    let pressed = false,
-      keep = false,
-      mouse = false;
+    const press = pressKeeps(true);
     on(inp, 'focus', () => {
       inp.select();
       /* a dialog that opens on it: Safari puts the caret at the start after this */
       queueMicrotask(() => inp.selectionEnd || inp.select());
     });
-    /* the press that brings the focus keeps all of the box selected; so does the first one on a box that had it already:
-       a tap, as in Chrome, and a mouse while all of it is selected. The next places the caret */
-    on(inp, 'pointerdown', (e) => {
-      const all = inp.selectionEnd - inp.selectionStart === inp.value.length;
-      keep = !inp.matches(':focus') || (!pressed && (e.pointerType === 'touch' || all));
-      pressed = true;
-      mouse = e.pointerType === 'mouse';
-    });
-    /* a mouse that moves as it presses would select a part or drag the text away, and the end of a press puts the caret
-       where it was: Safari's after a finger, every browser's where a press before had put one */
-    on(inp, 'mousedown', (e) => {
-      if (!keep || !mouse) return;
-      e.preventDefault();
-      inp.focus({ preventScroll: true });
-    });
-    on(inp, 'mouseup', (e) => keep && e.preventDefault());
+    on(inp, 'pointerdown', press.pointerDown);
+    on(inp, 'mousedown', press.mouseDown);
+    on(inp, 'mouseup', press.mouseUp);
     on(inp, 'dragstart', (e) => e.preventDefault()); // digits dragged into the next box: a wrong date
-    on(inp, 'blur', () => {
-      pressed = false;
+    on(inp, 'blur', (e) => {
+      press.blur(e);
       if (inp.dataset.seg !== 'y' && inp.value.length === 1) {
         inp.value = pad(inp.value);
         check();

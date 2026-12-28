@@ -1,8 +1,10 @@
-/* emoji-reactions.ts: a press adds or takes back yours; the plus opens a few more faces */
+/* emoji-reactions.ts: a press adds or takes back yours; the plus opens a few more faces, also with the down and up
+   arrows, as every menu's button does (menu.ts) */
 import { countMoved, countWords } from '../../count-words';
 import { $, esc, on, type El } from '../../dom';
 import { float, rove } from '../../float';
 import { icon } from '../../icons';
+import { menuStart } from '../../menu-start';
 
 /** One reaction's chip: its sign, its word, its count, and whether one of them is yours. Its name is the hidden word and
     the count's words (좋아요 4개); an aria-label would hide the count's words. */
@@ -12,7 +14,8 @@ export const reaction = (g: string, t: string, n: number, mine: boolean) =>
 export function wireEmojiReactions(el: El): void {
   const add = $('[data-add]', el),
     pick = $('.ui-emoji-reactions__pick', el);
-  const f = float(add, pick, { onOpen: () => $('[role=menuitem]', pick).focus() });
+  let last = false; // opened by the Up arrow
+  const f = float(add, pick, { onOpen: () => menuStart(pick, last)?.focus() });
   // a chip that reaches zero leaves; keyboard focus goes on to the next chip, or to the plus
   const drop = (chip: El) => {
     if (chip.contains(document.activeElement))
@@ -36,6 +39,13 @@ export function wireEmojiReactions(el: El): void {
     if (n.textContent === '0') drop(chip);
   };
   on(add, 'click', f.toggle);
+  on(add, 'keydown', (e) => {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    e.preventDefault();
+    last = e.key === 'ArrowUp';
+    f.open();
+    last = false;
+  });
   on(pick, 'keydown', (e) => rove(pick, '[role=menuitem]', e));
   on(el, 'click', (e) => {
     const chip = e.target.closest('.ui-emoji-reactions__chip:not([data-add])');

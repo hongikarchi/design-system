@@ -1,6 +1,7 @@
 /* tree-keys.ts: the keys of a tree (the WAI-ARIA tree pattern), shared by the registry's tree-view part and the React
    TreeView, and by the catalogue's own tree. Each row is a treeitem with its aria-level, and a branch says
-   aria-expanded; the rows given are the ones shown, in order. No DOM at import. */
+   aria-expanded; the rows given are the ones shown, in order. A branch's group follows its row, and ownGroup makes it
+   the row's own for a screen reader. No DOM at import. */
 
 /** What a key does to a tree: the row to move to, or `toggle` to open or close the row the key was pressed on. */
 export interface TreeMove {
@@ -15,7 +16,8 @@ const INITIALS = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
 
 /** Whether a name starts with a typed letter: the same letter in any case, or a Hangul syllable the consonant begins. */
 export function startsWith(name: string, letter: string): boolean {
-  const first = name.trim()[0];
+  // a file's name from macOS comes with its syllables taken apart (NFD)
+  const first = name.normalize('NFC').trim()[0];
   if (!first) return false;
   if (first.toLowerCase() === letter.toLowerCase()) return true;
   const code = first.charCodeAt(0) - 0xac00;
@@ -31,6 +33,27 @@ export interface TreeKey {
   altKey?: boolean;
   ctrlKey?: boolean;
   metaKey?: boolean;
+  /** Where the key was pressed: one typed into a field in the row (its name being changed) is the field's. */
+  target?: EventTarget | null;
+}
+
+/* what is typed into; a tick or a choice in a row is not, so the tree's keys go on there */
+const FIELD =
+  'input:not([type=checkbox], [type=radio]), textarea, select, [contenteditable]:not([contenteditable=false])';
+
+let groups = 0;
+/** Says that the group after a branch's row is the row's own (`aria-owns`), so a screen reader finds its rows inside
+    the branch and not beside it. A group without an id is given one; a row that says it already is left as it is. */
+export function ownGroup(row: HTMLElement): void {
+  const group = row.nextElementSibling;
+  if (group?.getAttribute('role') !== 'group' || row.hasAttribute('aria-owns')) return;
+  if (!group.id) {
+    let id;
+    do id = `tree-group-${++groups}`;
+    while (row.ownerDocument.getElementById(id));
+    group.id = id;
+  }
+  row.setAttribute('aria-owns', group.id);
 }
 
 /* the initial consonant each letter key gives on the standard Korean (2-set) keyboard, and with Shift. On a focused
@@ -61,7 +84,7 @@ const KOREAN_SHIFT: Record<string, string> = {
 };
 
 /** What `key` does on `row` among the rows shown: null when it is not a key of the tree (a key held with Alt, Ctrl or
-    Cmd is the browser's, such as Alt+Left for Back); an empty move when it is one
+    Cmd is the browser's, such as Alt+Left for Back, and one typed into a field in the row is the field's); an empty move when it is one
     with nothing to do (the first row and ArrowUp), so the page does not scroll. Down and Up move one row; Home and End
     go to the first and last; Right opens a closed branch or moves into an open one; Left closes an open branch or moves
     to the row above it in the tree. With `nameOf`, a letter goes to the next shown row whose name starts with it, from
@@ -69,12 +92,13 @@ const KOREAN_SHIFT: Record<string, string> = {
     typed as "ㄷ" or, with its `code`, as the E key it sits on);
     no such row is an empty move. Space is not a letter: it presses the row. */
 export function treeMove(
-  { key, code, shiftKey, altKey, ctrlKey, metaKey }: TreeKey,
+  { key, code, shiftKey, altKey, ctrlKey, metaKey, target }: TreeKey,
   row: HTMLElement,
   shown: HTMLElement[],
   nameOf?: (row: HTMLElement) => string,
 ): TreeMove | null {
-  if (altKey || ctrlKey || metaKey) return null;
+  if (altKey || ctrlKey || metaKey || (target as Element | null | undefined)?.matches(FIELD))
+    return null;
   const i = shown.indexOf(row);
   if (nameOf && [...key].length === 1 && key.trim()) {
     const after = [...shown.slice(i + 1), ...shown.slice(0, i + 1)];

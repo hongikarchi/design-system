@@ -1,4 +1,6 @@
 // Look rules that the screenshot checks do not catch, per topic stylesheet.
+// In every sheet too, those of the layout system and the templates: a hover look whose forms differ (docs/ui.md,
+// "States").
 //
 //   node scripts/check/lint-look.ts [stylesheet ...]      (no name: every sheet of the systems)
 //

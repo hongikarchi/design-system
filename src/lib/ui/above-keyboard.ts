@@ -40,11 +40,11 @@ const zoomed = (view: VisualViewport) => document.documentElement.clientWidth > 
 
 const LAYER = '.ui-layer, dialog';
 const FRAME = '.ui-app-frame';
-const HEAD = '.ui-modal__head, .ui-drawer__head';
+const HEAD = '.ui-modal__head, .ui-bottom-sheet__head, .ui-drawer__head';
 const FOOT = '.ui-modal__foot, .ui-bottom-sheet__foot, .ui-drawer__foot';
-const STAYS = ':is(.ui-modal__head, .ui-drawer__head)[data-stays]';
+const STAYS = ':is(.ui-modal__head, .ui-bottom-sheet__head, .ui-drawer__head)[data-stays]';
 /** A title with next to no space of its own under it, and what may scroll by itself there. The drawer's head has some. */
-const TITLE = '.ui-modal__head, .ui-bottom-sheet__title';
+const TITLE = '.ui-modal__head, .ui-bottom-sheet__head, .ui-bottom-sheet__title';
 const BODY = '.ui-modal__body, .ui-bottom-sheet__body, .ui-bottom-sheet__text';
 /** The head or the foot of the layer itself, not of a dialog that is written in it. */
 const partOf = (layer: Element, css: string, inside = layer) =>
@@ -93,12 +93,16 @@ export function aboveKeyboard(box: HTMLElement): () => void {
     return box.contains(field) && field !== box && !field.matches('a, button') ? field : null;
   };
   /** The head stays where nothing else leads out (a foot with two buttons has one to leave by), as long as a field
-      (3.25rem) has room under it. `seen`: how high the keyboard leaves the layer; there the answers give way first. */
+      (3.25rem) has room under it. `seen`: how high the keyboard leaves the layer; there the answers give way first, and
+      a phone's clock takes from it, by the layer's limit or the drawer's own space at its top. */
   const lead = (seen?: number) => {
     const [head, foot] = [partOf(box, HEAD), partOf(box, FOOT)];
     const ways = foot?.querySelectorAll('button, a.ui-button').length ?? 0;
     const high = head?.querySelector('button') && ways < 2 ? head.offsetHeight : 0;
-    const room = seen ?? box.clientHeight - (foot?.offsetHeight ?? 0);
+    const { maxHeight, paddingTop } = getComputedStyle(box);
+    const room = seen
+      ? Math.min(seen, parseFloat(maxHeight) + 2 * ROOM || seen - parseFloat(paddingTop))
+      : box.clientHeight - (foot?.offsetHeight ?? 0);
     const stays = high > 0 && room - high >= 52 + 2 * ROOM;
     mark(head, 'data-stays', stays);
     // with a keyboard also 0: a frame around the layer has a length of that name

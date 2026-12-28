@@ -83,10 +83,39 @@ test('columns of several charts stand on one scale, and hang from zero below it'
 });
 
 test('the longest of bar and mark is the full width', () => {
-  expect(rankFigure([{ value: 50, before: 100 }, { value: 25 }])).toEqual([
-    { width: 50, before: 100 },
-    { width: 25, before: undefined },
-  ]);
+  expect(rankFigure([{ value: 50, before: 100 }, { value: 25 }])).toEqual({
+    zero: 0,
+    runs: [
+      { from: 0, width: 50, before: 100 },
+      { from: 0, width: 25, before: undefined },
+    ],
+  });
+});
+
+test('a bar below zero runs to the left of it, on the scale of all the lists', () => {
+  const rows = [{ value: 60, before: -20 }, { value: -40 }];
+  expect(rankFigure(rows)).toEqual({
+    zero: 40,
+    runs: [
+      { from: 40, width: 60, before: 20 },
+      { from: 0, width: 40, before: undefined },
+    ],
+  });
+  const scale = sharedScale(rows, [{ value: 160 }]);
+  expect(scale).toEqual({ min: -40, max: 160 });
+  expect(rankFigure(rows, scale).runs[0]).toEqual({ from: 20, width: 30, before: 10 });
+});
+
+test('a forecast goes on from the current month, and a target widens the scale', () => {
+  const points = months(10, 20, 30, 40).map((p, i) => ({ ...p, forecast: i > 1 }));
+  const { path, end, marks, forecast, target, lines } = lineFigure(points, '원', 90);
+  expect(marks.map((m) => m.now)).toEqual([false, true, false, false]);
+  expect([path, forecast!.path].map((d) => d.match(/[ML]/g)!.join(''))).toEqual(['ML', 'MLL']);
+  expect([end!.words, end!.side, forecast!.end.words]).toEqual(['20', 'below', '40']);
+  expect(marks[3]!.words).toBe('2026.04 예상 40원');
+  expect(target).toMatchObject({ words: '목표 90', full: '목표 90원' });
+  expect(lines[0]!.y).toBe(100);
+  expect(target!.y).toBeGreaterThanOrEqual(0);
 });
 
 test('shares, and the steps from strong to pale, white and grey', () => {
@@ -100,5 +129,68 @@ test('shares, and the steps from strong to pale, white and grey', () => {
     '1% 미만',
     '1% 미만',
   ]);
-  expect(parts.map((p) => p.tone)).toEqual(['1', '2', '3', '4', '5', '6', '6']);
+  expect(parts.map((p) => p.tone)).toEqual(['1', '2', '3', '4', '5', '6', '7']);
+});
+
+test('a part that is not known has no share, and the others share what is known', () => {
+  const parts = splitFigure([{ value: 3 }, { value: null }, { value: 1 }]);
+  expect(parts.map((p) => [p.share, p.words, p.tone])).toEqual([
+    [75, '75%', '1'],
+    [0, '', 'none'],
+    [25, '25%', '3'],
+  ]);
+  expect(splitFigure(Array(14).fill({ value: 1 })).at(-1)!.tone).toBe('12');
+});
+
+test('past twelve months the years stand under the names, with days the months', () => {
+  const run = (n: number, from: number) =>
+    Array.from({ length: n }, (_, i) => ({
+      month: `${2025 + Math.floor((from + i) / 12)}-${String(((from + i) % 12) + 1).padStart(2, '0')}`,
+      value: 1,
+    }));
+  const words = (points: MonthFigure[]) => columnFigure(points).periods.map((p) => p.words);
+  expect(words(run(12, 6))).toEqual([]);
+  expect(words(run(18, 6))).toEqual(['2025', '2026']);
+  expect(words(run(24, 11))).toEqual(['2026', '2027']); // 2025 has one month here, no room for its name
+  const days = ['2026-11-28', '2026-11-29', '2026-11-30', '2026-12-01'].map((month) => ({
+    month,
+    value: 1,
+  }));
+  expect(words(days)).toEqual(['11월', '12월']);
+  const { marks, periods } = lineFigure(days, '원');
+  expect(marks[3]).toMatchObject({ name: '1', suffix: '일', words: '2026.12.01 1원' });
+  expect(periods.map((p) => p.x)).toEqual([0, 100]);
+});
+
+test('several series are one mark a month, and a month one of them lacks is there all the same', () => {
+  const { marks, zero } = columnFigure(
+    [
+      { name: '묘목', points: months(10, 20) },
+      { name: '흙', points: months(5, null, -10) },
+    ],
+    {},
+    '원',
+  );
+  expect(marks.map((m) => m.words)).toEqual([
+    '2026.01 묘목 10원, 흙 5원',
+    '2026.02 묘목 20원, 흙 없음',
+    '2026.03 묘목 없음, 흙 −10원',
+  ]);
+  expect(marks.map((m) => m.now)).toEqual([false, false, true]);
+  expect(marks[2]!.columns!.map((c) => [c.empty, c.below])).toEqual([
+    [true, false],
+    [false, true],
+  ]);
+  expect(marks[1]!.columns![0]).toMatchObject({ top: 0, height: zero });
+});
+
+test('a value axis widens the scale to its lines, and a month that is not known says why', () => {
+  const points = [
+    { month: '2026-01', value: 230 },
+    { month: '2026-02', value: null, reason: '분실' },
+  ];
+  const { lines, marks } = columnFigure(points, { axis: true }, '원');
+  expect(lines.map((l) => l.words)).toEqual(['0', '100', '200', '300']);
+  expect(marks[0]!.height).toBeCloseTo((230 / 300) * 100);
+  expect(marks[1]).toMatchObject({ unknown: true, words: '2026.02 모름: 분실' });
 });

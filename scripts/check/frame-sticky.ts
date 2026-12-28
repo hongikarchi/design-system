@@ -9,6 +9,7 @@
 // the head that already stays there. So does a tab row that stays (top-tabs, place=sticky), and such a row right under
 // it. And a full-bleed screen: it holds still, and what is last in it, whatever floats
 // after it, reaches the screen's edges and scrolls; on a window too low for what stands above it, the screen scrolls.
+// First in the side column or the aside, the header lies on that column's edges before and after scrolling.
 //   node scripts/check/frame-sticky.ts
 import path from 'node:path';
 import { SHOTS, launch } from './edge.ts';

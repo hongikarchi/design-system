@@ -5,6 +5,8 @@ import { fullAmount, moveMark, rankFigure } from '../../lib/ui/figures';
 import { cx, dataProps, type Category } from '../../lib/ui/react';
 import { Tooltip } from '../tooltip/Tooltip';
 
+export { sharedScale } from '../../lib/ui/figures';
+
 /** One row: a thing and its amount. */
 export interface RankRow {
   /** Kept across renders; the index when left out. */
@@ -18,7 +20,8 @@ export interface RankRow {
 }
 
 /** 순위 막대 (Rank bars): things by size, a row each: the name, a bar, the amount. The longest of all bars and marks fills
-    the width. The rows are drawn in the order given: give them by size, the rest (기타) last. What the marks are is
+    the width; an amount below zero runs to the left of a line at zero. Lists side by side are compared on one scale:
+    `const scale = sharedScale(a, b)`, then `<RankBars rows={a} {...scale} />`. The rows are drawn in the order given: give them by size, the rest (기타) last. What the marks are is
     said once, by a `RankBarsLegend` in the head of the panel; each says its amount on hover, on focus and on a tap.
     Registry: `rank-bars` in src/lib/ui/topics/indicators.ts. */
 export interface RankBarsProps extends Omit<HTMLAttributes<HTMLUListElement>, 'children'> {
@@ -29,6 +32,11 @@ export interface RankBarsProps extends Omit<HTMLAttributes<HTMLUListElement>, 'c
   category?: Category;
   /** What `before` is, as the legend says it (지난달). */
   beforeLabel?: string;
+  /** The scale it shares with others; left out, its own amounts and zero. */
+  min?: number;
+  max?: number;
+  /** `fill` takes the height of the place it stands in, a row an even part of it, down to what can be read. */
+  height?: 'own' | 'fill';
 }
 
 export function RankBars({
@@ -36,16 +44,25 @@ export function RankBars({
   unit = '',
   category,
   beforeLabel = '지난달',
+  min,
+  max,
+  height,
   className,
+  style,
   onKeyDown,
   ...rest
 }: RankBarsProps) {
-  const runs = rankFigure(rows);
+  const { zero, runs } = rankFigure(rows, { min, max });
   const first = rows.findIndex((r) => r.before !== undefined);
   return (
     <ul
       className={cx('ui-rank-bars', className)}
-      {...dataProps({ category: category == null ? undefined : String(category) })}
+      {...dataProps({
+        category: category == null ? undefined : String(category),
+        height: height === 'fill' ? height : undefined,
+        below: zero > 0 ? 'true' : undefined,
+      })}
+      style={zero > 0 ? ({ '--_zero': zero, ...style } as CSSProperties) : style}
       onKeyDown={(e) => {
         onKeyDown?.(e);
         moveMark(e);
@@ -53,7 +70,7 @@ export function RankBars({
       {...rest}
     >
       {rows.map((r, i) => {
-        const { width, before } = runs[i]!;
+        const { from, width, before } = runs[i]!;
         const words =
           r.before === undefined ? '' : `${r.label} ${beforeLabel} ${fullAmount(r.before, unit)}`;
         return (
@@ -67,7 +84,12 @@ export function RankBars({
             </span>
             <span className="ui-rank-bars__track">
               {width > 0 && (
-                <i className="ui-rank-bars__bar" style={{ '--_run': width } as CSSProperties} />
+                <i
+                  className="ui-rank-bars__bar"
+                  style={
+                    { '--_run': width, ...(from > 0 ? { '--_from': from } : {}) } as CSSProperties
+                  }
+                />
               )}
               {before !== undefined && (
                 <span

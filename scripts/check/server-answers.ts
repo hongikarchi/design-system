@@ -3,6 +3,11 @@
 // files, all of it in the forms contracts/operations.ts gives. With another server named, each way in is also held
 // against that one's, word for word and byte for byte, and so is what its address says to a request as it goes over the
 // wire (server-wire.ts). How a server in another language is made by it: docs/rust-server.md.
+// The projects are a common one, one whose code and values are written in odd forms, and one with one thing wrong
+// at a time (server-odd.ts). They refuse in the same words; the form of every answer and of every tool's input is
+// held by the compiler (server-forms.ts). What an answer may differ in is replaced first (server-ask.ts, `tidy`:
+// the folder, the port, ids, the preset's commit; a time by whether it is the right one). A server that gives no
+// answer, or goes on after the program that started it, fails the run by name (`LATE`).
 //   node scripts/check/server-answers.ts [--server <a server>] [--against <another>] [--beside <one not finished>]
 //     [--project <git folder>] [--older <version>] [--record <folder>]
 // A server is an executable or its main.ts; without --server it is this tree's. Two servers have to bring the same preset

@@ -10,9 +10,14 @@ const every = all.map(([name]) => name);
 const check = every[0]!; // npm run check
 const SCREENS = ['catalogue presses 1920', 'open project presses'];
 const OVERLAYS = 'overlays: focus, top layer';
+const KEYBOARD = 'overlays: a phone keyboard, low windows';
+const TOUCH = 'overlays: a finger, a mouse, on the way out';
 const BANNERS = 'split view banners, grouped list by keys';
 const DENSE = 'tables and grouped lists on a dense screen';
 const PANELS = 'the window as panels, and a look with edges';
+const WIDE = 'the look with edges, phone to wide';
+const FOUND = 'what is found and what waits, by keys';
+const CHARTS = 'charts in the place they are given';
 const LANES = 'a board of lanes, radios by keys';
 const LISTS = 'open lists over a phone keyboard';
 const BUILT = ["the server's own checks", "the server's tests"];
@@ -34,7 +39,8 @@ test('a topic asks for what looks at the UI parts, and for what mounts its own',
     'touch targets 390',
     'touch targets 320',
     'catalogue presses 1920',
-    'every part in the look with edges',
+    'every part, its rings and its edges',
+    WIDE,
     'typed fields 16px under touch',
     'looks on a phone',
     'what is chosen in high contrast',
@@ -48,9 +54,11 @@ test('a topic asks for what looks at the UI parts, and for what mounts its own',
       ...look,
       'open project presses',
       'app frame sticky header 1440, 390',
-      OVERLAYS,
+      KEYBOARD,
+      TOUCH,
       BANNERS,
       DENSE,
+      FOUND,
       PANELS,
       LANES,
     ]),
@@ -70,9 +78,13 @@ test('a component asks for the checks whose pages hold it', () => {
     check,
     ...SCREENS,
     OVERLAYS,
+    KEYBOARD,
+    TOUCH,
     BANNERS,
     DENSE,
     PANELS,
+    WIDE,
+    LISTS,
   ]);
   expect(runs('src/components/button/Button.test.tsx')).toEqual([check]);
 });
@@ -122,7 +134,7 @@ test.each([
 
 test('several files ask for what each of them does, in the order of the plan', () => {
   const files = ['server/src/watch.ts', 'src/components/tooltip/Tooltip.tsx', 'docs/ui.md'];
-  expect(runs(...files)).toEqual([check, ...HELD, DRIVEN, LOOK, OVERLAYS]);
+  expect(runs(...files)).toEqual([check, ...HELD, DRIVEN, LOOK, OVERLAYS, BANNERS, CHARTS]);
   expect(choose(files, all).get(OVERLAYS)).toEqual(['src/components/tooltip/Tooltip.tsx']);
   expect(runs()).toEqual([check]);
 });
@@ -148,8 +160,11 @@ test('what a part on a page is made of asks for the check of that page', () => {
     check,
     ...SCREENS,
     OVERLAYS,
+    KEYBOARD,
+    TOUCH,
     BANNERS,
     DENSE,
+    WIDE,
     LISTS,
   ]);
   // no page names it: ColorPicker shows it
@@ -159,13 +174,13 @@ test('what a part on a page is made of asks for the check of that page', () => {
     BANNERS,
     LISTS,
   ]);
-  expect(runs('src/lib/ui/topics/onboarding.css')).toContain(OVERLAYS); // a stylesheet its page names
+  expect(runs('src/lib/ui/topics/onboarding.css')).toContain(TOUCH); // a stylesheet its page names
 });
 
 // together they tell the pages apart: a page that cannot be read, or another one in its place, fails here
 test.each([
-  ['text-field/TextField.tsx', SCREENS],
-  ['tooltip/Tooltip.tsx', [OVERLAYS]],
+  ['text-field/TextField.tsx', [...SCREENS, WIDE]],
+  ['tooltip/Tooltip.tsx', [OVERLAYS, BANNERS, CHARTS]],
   ['date-field/DateField.tsx', [BANNERS]],
   ['avatar/Avatar.tsx', [DENSE]],
   ['sort-control/SortControl.tsx', [BANNERS, LISTS]],

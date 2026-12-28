@@ -5,11 +5,12 @@
 //     phone, over the cards and under the screen's own header; without it nothing is written and the head goes with its lane
 //   files dropped on a lane are left to the page, and a dragged card is still the board's
 //   arrows=move: the arrows of a radio go round its group and choose nothing, Space chooses; without it they choose
+// The heads are looked at at 1200 and 390; what takes the focus is not behind them, and at rest nothing stands
+// elsewhere.
 //
 // node scripts/check/lanes-radios.ts        (about 20 s)
-import path from 'node:path';
-import { build } from 'esbuild';
-import { ROOT, launch } from './edge.ts';
+import { launch } from './edge.ts';
+import { bundled } from './bundled.ts';
 import { checks, settled } from './wait.ts';
 
 const app = `
@@ -65,17 +66,7 @@ window.card = (t) => [...document.querySelectorAll('.ui-kanban-board__card')].fi
 window.where = (t) => [...document.querySelectorAll('.ui-kanban-board__lane')].findIndex((l) => l.contains(card(t)));
 `;
 
-const built = await build({
-  stdin: { contents: app, resolveDir: ROOT, loader: 'tsx' },
-  bundle: true,
-  write: false,
-  outdir: ROOT,
-  jsx: 'automatic',
-  external: ['/fonts/*'],
-  define: { 'process.env.NODE_ENV': '"production"' },
-  logLevel: 'error',
-});
-const file = (ext: string) => built.outputFiles.find((f) => path.extname(f.path) === ext)!.text;
+const file = await bundled(app);
 
 const { ok, end } = checks();
 const b = await launch();
@@ -94,7 +85,7 @@ for (const plain of [false, true]) {
     await settled(pg);
   };
   const cards = plain ? ['배치 수정', '모형 사진'] : ['카드 0-0', '카드 0-1'];
-  const [stays, goes] = cards as [string, string];
+  const goes = cards[1]!;
 
   /* a card that stays */
   await show('board');

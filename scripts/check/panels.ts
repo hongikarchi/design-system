@@ -13,12 +13,14 @@
 //   status-tag look="text": as heavy and as large as the row it stands in
 //   schedule-bars: no mark of the axis on another, at any width; a name without room for it is still read
 //   --font-mono: Hangul in it is drawn by the text face, Latin and digits by the mono face, each digit as wide
+// The panes are measured at 1440 and 390, the axis of the schedule bars at widths of 180 to 1400, where a date
+// that is over has a sign and a word. All in the default look, dark and `neobrutalism`.
 //
 // node scripts/check/panels.ts        (about 25 s)
 import fs from 'node:fs';
 import path from 'node:path';
-import { build } from 'esbuild';
 import { ROOT, launch } from './edge.ts';
+import { bundled } from './bundled.ts';
 import { checks, settled } from './wait.ts';
 
 const app = `
@@ -86,17 +88,7 @@ window.cut = (e, out) => { const r = at(e); let most = -Infinity;
   return most; };
 `;
 
-const built = await build({
-  stdin: { contents: app, resolveDir: ROOT, loader: 'tsx' },
-  bundle: true,
-  write: false,
-  outdir: ROOT,
-  jsx: 'automatic',
-  external: ['/fonts/*'],
-  define: { 'process.env.NODE_ENV': '"production"' },
-  logLevel: 'error',
-});
-const file = (ext: string) => built.outputFiles.find((f) => path.extname(f.path) === ext)!.text;
+const file = await bundled(app);
 
 const { ok, end } = checks();
 const b = await launch(undefined, [], ['--hide-scrollbars']); // they take their room, as on Windows

@@ -1,7 +1,7 @@
 // What a control opens beside itself, in a bottom sheet on a phone, each as the React component and as the plain page has
 // it: popover, menu, date lists, select, sort control, colour picker.
 //   When the phone's keyboard goes or comes and the sheet moves with it, the list stays open beside its opener (#447). The
-//     keyboard is played, as in overlays.ts: a computer's browser has none
+//     keyboard is played, as in overlays-keyboard.ts: a computer's browser has none
 //   The field in use comes into view with the keyboard (#453). This and the lists also with reduced motion, where ui.css
 //     gives every element a transition of 1 ms and what is measured at once may be the old place
 //   Opened over the keyboard, a list that has the room is seen whole, also where an iPhone has moved the page up
@@ -14,15 +14,17 @@
 //   select: in a sheet with one field its list is seen whole, over the foot and with the keyboard up too, goes along with
 //     the sheet, and an option in it is chosen; in a sheet with the room for it, it hangs in its field's box (#457);
 //     in a card on the page its list is seen whole past the card's edge (#494)
+//   A menu opened by keys, a row's and a bar's, of one choice, of several ticks and of plain actions: Enter, Space and
+//     Down open it at the choice, else at the first row, Up at the choice, else at the last; Enter twice changes
+//     nothing (#661)
 //   A person's scroll and a new window size close what they always closed, with and without a keyboard before
 //   node scripts/check/open-lists.ts
-import path from 'node:path';
-import { build } from 'esbuild';
-import { ROOT, launch } from './edge.ts';
+import { launch } from './edge.ts';
+import { bundled } from './bundled.ts';
+import { KEYBOARD } from './phone-keyboard.ts';
 import { checks, settled, unhurried } from './wait.ts';
 
-/* a sheet on a phone, with a part that floats after so many of its six fields. The page gets a visualViewport whose
-   numbers and events the check gives, and innerHeight follows the pan as on an iPhone */
+/* a sheet on a phone, with a part that floats after so many of its six fields. The keyboard is played */
 const app = `
 import { useState } from 'react';
 import { flushSync } from 'react-dom';
@@ -40,7 +42,7 @@ import { UI } from './src/lib/ui/ui';
 import './src/lib/ui/topics';
 import './src/lib/ui/topics/menu-icons.css';
 
-const view = Object.assign(new EventTarget(), { width: innerWidth, height: innerHeight, offsetTop: 0, scale: 1 });
+${KEYBOARD}
 const held = { resize: new Set(), scroll: new Set() };
 for (const [name, by] of [['addEventListener', 'add'], ['removeEventListener', 'delete']])
   view[name] = (kind, fn) => { held[kind][by](fn); EventTarget.prototype[name].call(view, kind, fn); };
@@ -50,9 +52,6 @@ document.addEventListener = (kind, fn, how) => {
   hear.call(document, kind, fn, how);
 };
 window.listens = () => held.resize.size + held.scroll.size + told.size;
-Object.defineProperty(window, 'visualViewport', { value: view });
-const high = innerHeight;
-Object.defineProperty(window, 'innerHeight', { get: () => high - view.offsetTop });
 window.see = (now) => {
   const { height, offsetTop } = view;
   Object.assign(view, { width: innerWidth, height: high, offsetTop: 0, scale: 1 }, now);
@@ -68,14 +67,7 @@ window.see = (now) => {
   // as Chrome on Android tells it, the window as large as before
   if (view.height !== height) window.dispatchEvent(new Event('resize'));
 };
-/* an iPhone whose page the keyboard has moved up counts rects from the edge of what is seen, what is fixed from the window's */
-window.glass = false;
-const { getBoundingClientRect } = Element.prototype, { elementFromPoint } = Document.prototype;
-const pan = () => (glass ? view.offsetTop : 0);
-Element.prototype.getBoundingClientRect = function () {
-  const { x, y, width, height } = getBoundingClientRect.call(this);
-  return new DOMRect(x, y - pan(), width, height);
-};
+const { elementFromPoint } = Document.prototype;
 Document.prototype.elementFromPoint = function (x, y) { return elementFromPoint.call(this, x, y + pan()); };
 
 const words = ['이름 바꾸기', '옮기기', '지우기'];
@@ -111,6 +103,41 @@ plain['long select'] = '<div class="ui-select" data-ui="select"><span class="ui-
   '<button type="button" class="ui-input ui-select__button" aria-haspopup="listbox" aria-expanded="false"><span class="ui-select__value">종류 1</span></button>' +
   '<ul class="ui-float" role="listbox" hidden>' + kinds.map((t, i) => '<li class="ui-opt" role="option" tabindex="-1" aria-selected="' + !i + '">' + t + '</li>').join('') + '</ul></div></div>';
 const six = [0, 1, 2, 3, 4, 5];
+/* menus by keys: of one choice (the third row, or none), of ticks (the second and the third), of actions */
+const rows = { chosen: ['menuitemradio', 2], 'none chosen': ['menuitemradio'], ticks: ['menuitemcheckbox', 1, 2], actions: ['menuitem'] };
+const reactRows = (kind) => {
+  const [role, ...on] = rows[kind];
+  return words.map((t, i) => <DropdownMenuItem key={t} checked={role === 'menuitemcheckbox' ? on.includes(i) : undefined}
+    {...(role === 'menuitemradio' ? { role, 'aria-checked': on.includes(i) } : {})}>{t}</DropdownMenuItem>);
+};
+const htmlRows = (kind) => {
+  const [role, ...on] = rows[kind];
+  return words.map((t, i) => '<button type="button" class="ui-opt" role="' + role + '"' + (role === 'menuitem' ? '' : ' aria-checked="' + on.includes(i) + '"') + '>' + t + '</button>').join('');
+};
+const menus = {
+  'row menu': [(kind) => <DropdownMenu trigger={<Kebab size="s" />}>{reactRows(kind)}</DropdownMenu>,
+    (kind) => '<span data-ui="mi-pop"><button type="button" class="ui-kebab" popovertarget="row" aria-haspopup="menu">더</button><div class="ui-float demo-mi-pop" id="row" popover role="menu">' + htmlRows(kind) + '</div></span>'],
+  'bar menu': [(kind) => <DropdownMenu trigger="자료">{reactRows(kind)}</DropdownMenu>,
+    (kind) => '<span class="ui-dropdown-menu" data-ui="menu"><button type="button" class="ui-gnb__item" aria-haspopup="menu" aria-expanded="false">자료</button><span class="ui-float" role="menu" hidden>' + htmlRows(kind) + '</span></span>'],
+  'sort control': [(kind) => <SortControl options={words} value={kind === 'chosen' ? words[2] : '없는 순서'} />],
+};
+window.menus = Object.entries(menus).flatMap(([name, both]) => both.flatMap((_, html) =>
+  Object.keys(rows).slice(0, name === 'sort control' ? 2 : 4).map((kind) => [name, !!html, kind])));
+window.menu = (name, html, kind) => {
+  gone();
+  const host = document.querySelector('#app'), draw = menus[name][Number(html)];
+  if (!html) {
+    root = createRoot(host);
+    return flushSync(() => root.render(<div id="part">{draw(kind)}</div>));
+  }
+  host.innerHTML = '<div id="part">' + draw(kind) + '</div>';
+  UI.init(host);
+};
+/* the row the focus is on, and the rows that are on */
+window.stands = () => {
+  const all = [...document.querySelectorAll('#part [role^=menuitem]')];
+  return { at: all.indexOf(document.activeElement), on: all.flatMap((e, i) => (e.ariaChecked === 'true' ? [i] : [])).join() };
+};
 let root;
 window.gone = () => {
   root?.unmount(); root = null; document.querySelector('#app').innerHTML = '';
@@ -165,17 +192,7 @@ window.seen = () => {
 };
 `;
 
-const built = await build({
-  stdin: { contents: app, resolveDir: ROOT, loader: 'tsx' },
-  bundle: true,
-  write: false,
-  outdir: ROOT,
-  jsx: 'automatic',
-  external: ['/fonts/*'],
-  define: { 'process.env.NODE_ENV': '"production"' },
-  logLevel: 'error',
-});
-const file = (ext: string) => built.outputFiles.find((f) => path.extname(f.path) === ext)!.text;
+const file = await bundled(app);
 
 const { ok, end } = checks();
 const b = await launch();
@@ -584,6 +601,34 @@ for (const [name, html] of [
         await ok(async () => was && !(await list()), `${what}: a ${by} closes it`);
         await page.setViewportSize({ width: 390, height: 750 });
       });
+
+/* a menu opened by keys stands at the choice (#661) */
+for (const [name, html, kind] of await first.page.evaluate<[string, boolean, string][]>('menus'))
+  jobs.push(async ({ page, list }) => {
+    const what = `${name}, ${html ? 'plain page' : 'React'}, ${kind}`;
+    const stands = () => page.evaluate<{ at: number; on: string }>('stands()');
+    const opener = page.locator('#part [aria-haspopup]');
+    for (const key of ['Enter', 'Space', 'ArrowDown', 'ArrowUp']) {
+      await page.evaluate(`menu('${name}', ${html}, '${kind}')`);
+      await opener.press(key);
+      await settled(page);
+      const row = kind === 'chosen' || key === 'ArrowUp' ? 2 : 0;
+      await ok(
+        async () => !!(await list()) && (await stands()).at === row,
+        `${what}: ${key} opens it at the ${kind === 'chosen' ? 'choice' : row ? 'last row' : 'first row'} (#661)`,
+      );
+    }
+    if (kind === 'chosen') {
+      const { on } = await stands();
+      await page.keyboard.press('Enter');
+      await settled(page);
+      await ok(
+        async () => !(await list()) && (await stands()).on === on,
+        `${what}: and Enter there closes it with the same choice (#661)`,
+      );
+    }
+    await page.evaluate('gone()');
+  });
 
 /* four phones at a time: each waits for its own frames most of the time */
 const work = async (on: Phone) => {

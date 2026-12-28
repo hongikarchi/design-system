@@ -7,11 +7,50 @@ const months = (values: number[]) =>
   values.map((n, i) => ({ month: `2026-${String(i + 1).padStart(2, '0')}`, value: n * 1e4 }));
 const spent = months([182, 164, 210, 195, 240, 176, 158, 221, 203, 187, 214, 171]);
 const left = months([46, 71, -18, 22, -64, 58, 83, -31, 12, 47, 9, 66]);
-const sample = ({ belowZero, 'below-zero': below = belowZero }: Record<string, any>) => (
+const at = (year: number, month: number, day?: number) =>
+  [year, month, day].flatMap((n) => (n ? [String(n).padStart(2, '0')] : [])).join('-');
+const long = [
+  97, 105, 88, 112, 120, 143, 131, 118, 126, 109, 135, 148, 122, 98, 117, 129, 140, 126,
+];
+const days = [12, 9, 14, 0, 7, 18, 16, 11, 13, 8, 0, 15, 19, 10];
+const spans: Record<string, { month: string; value: number }[]> = {
+  long: long.map((n, i) => ({
+    month: at(i < 6 ? 2025 : 2026, ((i + 6) % 12) + 1),
+    value: n * 1e4,
+  })),
+  days: days.map((n, i) => ({
+    month: i < 5 ? at(2026, 11, 26 + i) : at(2026, 12, i - 4),
+    value: n * 1e4,
+  })),
+};
+const saved = months([752, 801, 836, 829, 878, 922]);
+const series = [
+  { name: '묘목', points: spent.slice(6) },
+  {
+    name: '흙과 거름',
+    points: saved.map((m, i) => ({ month: spent[i + 6]!.month, value: m.value / 8 })),
+  },
+  { name: '울타리', points: left.slice(6).map((m) => ({ ...m, value: Math.abs(m.value) })) },
+];
+const gaps = spent.map((m, i) =>
+  i === 2 || i === 3 ? { ...m, value: null, reason: '영수증을 잃어버림' } : m,
+);
+const sample = ({
+  belowZero,
+  'below-zero': below = belowZero,
+  series: many,
+  axis,
+  span,
+  unknown,
+  ...p
+}: Record<string, any>) => (
   <ColumnChart
+    axis={axis === 'true'}
+    series={many > 1 ? series.slice(0, Number(many)) : undefined}
     label={below === 'true' ? '달마다 남은 돈' : '달마다 쓴 돈'}
     unit="원"
-    points={below === 'true' ? left : spent}
+    points={spans[span] ?? (unknown === 'true' ? gaps : below === 'true' ? left : spent)}
+    {...p}
   />
 );
 

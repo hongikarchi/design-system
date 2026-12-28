@@ -11,11 +11,22 @@ const parts: SplitPart[] = [
   { label: '길', value: 300000, target: 5 },
   { label: '남겨 둔 돈', value: 100000, target: 5 },
 ];
-const sample = ({ targets }: Record<string, any>) => (
+const names = ['나무', '꽃', '텃밭', '연못', '길', '울타리', '의자', '등', '새집'];
+const nine = [380, 210, 140, 90, 60, 45, 35, 25, 15].map((n, i) => ({
+  label: names[i]!,
+  value: n * 1e4,
+  target: [35, 20, 15, 10, 5, 5, 5, 3, 2][i]!,
+}));
+const sample = ({ targets, many, unknown, ...p }: Record<string, any>) => (
   <SplitBar
     label="정원 예산"
     unit="원"
-    parts={targets === 'false' ? parts.map(({ label, value }) => ({ label, value })) : parts}
+    parts={(many === 'true' ? nine : parts).map((part, i) => ({
+      ...part,
+      ...(targets === 'false' && { target: undefined }),
+      ...(unknown === 'true' && i === 2 && { value: null }),
+    }))}
+    {...p}
   />
 );
 

@@ -19,21 +19,25 @@ const ids = (links: DependencyLink[], id: string, way: 'from' | 'to'): string[] 
 export const before = (links: DependencyLink[], id: string): string[] => ids(links, id, 'to');
 export const after = (links: DependencyLink[], id: string): string[] => ids(links, id, 'from');
 
+/** A thing and all that is reached from it one way, however far. */
+const far = (links: DependencyLink[], id: string, step: typeof before): Set<string> => {
+  const seen = new Set([id]);
+  const next = [id];
+  while (next.length)
+    for (const n of step(links, next.pop()!))
+      if (!seen.has(n)) {
+        seen.add(n);
+        next.push(n);
+      }
+  return seen;
+};
 /** A thing, all it waits for and all that waits for it, however far. */
-export const chainOf = (links: DependencyLink[], id: string): Set<string> => {
-  const out = new Set([id]);
-  for (const step of [before, after]) {
-    const seen = new Set([id]);
-    const next = [id];
-    while (next.length)
-      for (const n of step(links, next.pop()!))
-        if (!seen.has(n)) {
-          seen.add(n);
-          out.add(n);
-          next.push(n);
-        }
-  }
-  return out;
+export const chainOf = (links: DependencyLink[], id: string): Set<string> =>
+  new Set([...far(links, id, before), ...far(links, id, after)]);
+/** The things that wait on this one while it waits on them, itself left out: none where no circle passes it. */
+export const circleOf = (links: DependencyLink[], id: string): string[] => {
+  const next = far(links, id, after);
+  return [...far(links, id, before)].filter((n) => n !== id && next.has(n));
 };
 
 /** The place of every thing. A link to a thing that is not there, or one that closes a circle, is left out. */
@@ -41,8 +45,7 @@ export const mapPlaces = (all: string[], given: DependencyLink[]): Map<string, M
   const known = new Set(all);
   const links: DependencyLink[] = [];
   for (const l of given)
-    if (known.has(l.from) && known.has(l.to) && !(l.from === l.to) && !reaches(links, l.to, l.from))
-      links.push(l);
+    if (known.has(l.from) && known.has(l.to) && !far(links, l.to, after).has(l.from)) links.push(l);
   /* the column: one past the furthest thing it waits for; what waits for nothing stands right before what waits for it */
   const col = new Map<string, number>();
   const depth = (id: string): number => {
@@ -117,9 +120,6 @@ const rowsOf = (group: string[], links: DependencyLink[], col: Map<string, numbe
   return new Map([...rows].map(([id, r]) => [id, r - top]));
 };
 
-const reaches = (links: DependencyLink[], from: string, to: string): boolean =>
-  from === to || after(links, from).some((n) => reaches(links, n, to));
-
 /** Where a place's top left corner is, in the drawing's unit. */
 export const corner = (p: MapPlace) => ({ x: p.col * (MAP.w + MAP.x), y: p.row * (MAP.h + MAP.y) });
 /** The size of the whole drawing. */
@@ -133,6 +133,79 @@ export const mapSize = (places: Iterable<MapPlace>) => {
   }
   return { w, h };
 };
+/** A line of the map. */
+export interface MapLine extends DependencyLink {
+  /** Its two ends wait on each other. */
+  circle: boolean;
+  line: string;
+  arrow: string;
+}
+/** The room at both sides for the lines that run back. */
+const SIDE = 24;
+
+/** The whole drawing: the places, the lines, the size and the room left of the first column. A line runs to the right
+    only; with `circles` those that run back are drawn too. */
+export const mapOf = (
+  all: string[],
+  links: DependencyLink[],
+  { own = new Map<string, MapPlace>(), circles = false } = {},
+) => {
+  const places = new Map([...mapPlaces(all, links), ...own]);
+  const known = links.filter((l) => l.from !== l.to && places.has(l.from) && places.has(l.to));
+  const back = (l: DependencyLink) => places.get(l.from)!.col >= places.get(l.to)!.col;
+  const drawn = circles ? known : known.filter((l) => !back(l));
+  const side = drawn.some(back) ? SIDE : 0;
+  const { w, h } = mapSize(places.values());
+  const rings = new Map(all.map((id) => [id, circleOf(drawn, id)]));
+  const lines = drawn.map((l): MapLine => ({
+    ...l,
+    circle: rings.get(l.from)!.includes(l.to),
+    ...(back(l) ? backPath : linePath)(places.get(l.from)!, places.get(l.to)!),
+  }));
+  return { places, lines, rings, side, w: w + 2 * side, h };
+};
+
+/** Where an arrow key goes from a thing: up and down in its column, left and right to the nearest row of the next
+    column. None there, or another key: undefined. */
+export const mapStep = (
+  places: Map<string, MapPlace>,
+  id: string,
+  key: string,
+): string | undefined => {
+  const here = places.get(id);
+  if (!here) return;
+  const way = key === 'ArrowRight' || key === 'ArrowDown' ? 1 : -1;
+  const across = key === 'ArrowRight' || key === 'ArrowLeft';
+  if (!across && key !== 'ArrowDown' && key !== 'ArrowUp') return;
+  const far = ({ col, row }: MapPlace) =>
+    across
+      ? [(col - here.col) * way, Math.abs(row - here.row)]
+      : [(row - here.row) * way, Math.abs(col - here.col)];
+  let best: string | undefined,
+    [near, off] = [Infinity, Infinity];
+  for (const [n, place] of places) {
+    const [a, b] = far(place) as [number, number];
+    if (a <= 0 || (!across && b)) continue;
+    if (a < near || (a === near && b < off)) [best, near, off] = [n, a, b];
+  }
+  return best;
+};
+
+const arrowAt = (x: number, y: number) => `M${x - 8} ${y - 4}L${x - 1} ${y}L${x - 8} ${y + 4}Z`;
+/** A line that runs back: out at the right, through the gap between two rows, and in at the left as every other. */
+const backPath = (a: MapPlace, b: MapPlace): { line: string; arrow: string } => {
+  const p = corner(a),
+    q = corner(b);
+  const m = 26,
+    x = p.x + MAP.w,
+    y1 = p.y + MAP.h / 2,
+    y2 = q.y + MAP.h / 2,
+    y = y1 + (y2 >= y1 ? 1 : -1) * (MAP.h + MAP.y) * 0.5;
+  return {
+    line: `M${x} ${y1}C${x + m} ${y1} ${x + m} ${y} ${x} ${y}H${q.x}C${q.x - m} ${y} ${q.x - m} ${y2} ${q.x - 7} ${y2}`,
+    arrow: arrowAt(q.x, y2),
+  };
+};
 /** The line between two things and the point of its arrow. One that passes a column runs in the gap between its rows. */
 export const linePath = (a: MapPlace, b: MapPlace): { line: string; arrow: string } => {
   const p = corner(a),
@@ -141,7 +214,7 @@ export const linePath = (a: MapPlace, b: MapPlace): { line: string; arrow: strin
     y1 = p.y + MAP.h / 2,
     x2 = q.x,
     y2 = q.y + MAP.h / 2;
-  const arrow = `M${x2 - 8} ${y2 - 4}L${x2 - 1} ${y2}L${x2 - 8} ${y2 + 4}Z`;
+  const arrow = arrowAt(x2, y2);
   if (b.col - a.col === 1) {
     const m = (x2 - x1) / 2;
     return { line: `M${x1} ${y1}C${x1 + m} ${y1} ${x2 - m - 6} ${y2} ${x2 - 7} ${y2}`, arrow };

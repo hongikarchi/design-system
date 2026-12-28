@@ -40,6 +40,16 @@ test('the first tab is current unless one is chosen, and the panel is labelled b
   expect(chosen).toMatch(/role="tabpanel" id="[^"]+-p" aria-labelledby="[^"]+-t1">속</);
 });
 
+test('Tab enters the row at a tab that is on', () => {
+  const off = [{ ...tabs[0]!, tabProps: { disabled: true } }, tabs[1]!];
+  expect(renderToStaticMarkup(<TopTabs tabs={off} />)).toMatch(
+    /aria-selected="true" tabindex="0">단면</,
+  );
+  expect(renderToStaticMarkup(<TopTabs tabs={off} selected="plan" />)).toMatch(
+    /aria-selected="false" tabindex="0">단면</,
+  );
+});
+
 test('a tab may say how many, or that something is new; without a panel nothing is controlled', () => {
   const html = renderToStaticMarkup(
     <TopTabs
