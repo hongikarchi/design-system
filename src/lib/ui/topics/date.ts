@@ -635,7 +635,7 @@ export const date: Topic = {
       wide: true,
       render: (p) => scheduleBars(p),
       stage: () =>
-        `<section class="ui-box" data-content="text" data-ground="surface"><div class="ui-box__content">${scheduleBars({ events: 'true' })}</div></section>`,
+        `<div class="demo-date-month"><section class="ui-box" data-content="text" data-ground="surface"><div class="ui-box__content">${scheduleBars({ events: 'true' })}</div></section></div>`,
     },
     {
       id: 'due-date',

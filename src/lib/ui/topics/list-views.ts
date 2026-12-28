@@ -183,9 +183,9 @@ const taskCard = (p: Props, t: Task = tasks[0]!) => {
 const taskBoard = () =>
   `<div ${attrs('kanban-board', { state: 'default', look: 'framed', count: 'true', action: 'shown', height: 'content' })}><div class="ui-kanban-board__lanes">${(
     [
-      ['todo', [2]],
       ['doing', [0]],
       ['waiting', [1]],
+      ['todo', [2]],
     ] as const
   )
     .map(
@@ -870,7 +870,7 @@ export const listViews: Topic = {
         'line/mark',
       ],
       render: (p) => taskCard(p),
-      stage: () => taskBoard(),
+      stage: () => `<div class="demo-list-views-frame" data-scroll>${taskBoard()}</div>`,
     },
     {
       id: 'dependency-map',
@@ -921,6 +921,7 @@ export const listViews: Topic = {
       ],
       wide: true,
       render: (p) => dependencyMap(p),
+      stage: (p) => `<div class="demo-list-views-frame" data-scroll>${dependencyMap(p)}</div>`,
     },
     {
       id: 'timeline',

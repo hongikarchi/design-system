@@ -7583,7 +7583,7 @@
 				],
 				wide: true,
 				render: (p) => scheduleBars(p),
-				stage: () => `<section class="ui-box" data-content="text" data-ground="surface"><div class="ui-box__content">${scheduleBars({ events: "true" })}</div></section>`
+				stage: () => `<div class="demo-date-month"><section class="ui-box" data-content="text" data-ground="surface"><div class="ui-box__content">${scheduleBars({ events: "true" })}</div></section></div>`
 			},
 			{
 				id: "due-date",
@@ -14282,9 +14282,9 @@
 		action: "shown",
 		height: "content"
 	})}><div class="ui-kanban-board__lanes">${[
-		["todo", [2]],
 		["doing", [0]],
-		["waiting", [1]]
+		["waiting", [1]],
+		["todo", [2]]
 	].map(([status, list]) => `<section class="ui-kanban-board__lane" data-status="${status}"><h3 class="ui-kanban-board__head">${UI.statusTag(status, "", "quiet", "pie")}<span class="ui-kanban-board__count">${list.length}</span></h3><div class="ui-kanban-board__cards">${list.map((n) => `<div class="ui-kanban-board__card"><button type="button" class="ui-kanban-board__open" aria-label="${tasks[n].title}">${taskCard({}, tasks[n])}</button></div>`).join("")}</div></section>`).join("")}</div></div>`;
 	var mapNodes = [
 		[
@@ -14975,7 +14975,7 @@
 					"line/mark"
 				],
 				render: (p) => taskCard(p),
-				stage: () => taskBoard()
+				stage: () => `<div class="demo-list-views-frame" data-scroll>${taskBoard()}</div>`
 			},
 			{
 				id: "dependency-map",
@@ -15032,7 +15032,8 @@
 					"motion/fast"
 				],
 				wide: true,
-				render: (p) => dependencyMap(p)
+				render: (p) => dependencyMap(p),
+				stage: (p) => `<div class="demo-list-views-frame" data-scroll>${dependencyMap(p)}</div>`
 			},
 			{
 				id: "timeline",
