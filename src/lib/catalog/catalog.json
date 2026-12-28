@@ -4598,6 +4598,10 @@
               "Expanded": [
                 "False",
                 "True"
+              ],
+              "Dates": [
+                "Words",
+                "Numbers"
               ]
             }
           },
@@ -4607,11 +4611,16 @@
               "data-expanded": [
                 "false",
                 "true"
+              ],
+              "data-dates": [
+                "words",
+                "numbers"
               ]
             }
           },
           "defaults": {
-            "expanded": "false"
+            "expanded": "false",
+            "dates": "words"
           },
           "parts": {
             "라벨": "label",
@@ -4928,6 +4937,10 @@
               "Dots": [
                 "True",
                 "False"
+              ],
+              "Dates": [
+                "Words",
+                "Numbers"
               ]
             }
           },
@@ -4937,11 +4950,16 @@
               "data-dots": [
                 "true",
                 "false"
+              ],
+              "data-dates": [
+                "words",
+                "numbers"
               ]
             }
           },
           "defaults": {
-            "dots": "true"
+            "dots": "true",
+            "dates": "words"
           },
           "parts": {
             "머리": "header",
