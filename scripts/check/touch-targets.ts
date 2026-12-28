@@ -239,6 +239,7 @@ const MEASURE = `(w) => {
     ['app-frame', 'rows of a menu', '<div>' + ['개요', '값', '부품'].map((t) => '<button type="button" class="ui-opt" role="menuitem">' + t + '</button>').join('') + '</div>'],
     ['chip', 'on several lines', '<div style="display:flex;flex-wrap:wrap;gap:var(--space-2);width:11rem">' + chips + '</div>'],
     ['checkbox', 'one over another, narrow', '<div style="display:grid;width:9rem">' + ticks + '</div>'],
+    ['table', 'a tick before each row', '<div class="ui-table-wrap"><table class="ui-table" data-density="compact"><tbody>' + ['가', '나', '다'].map((t) => '<tr><td><label class="ui-checkbox"><input type="checkbox" aria-label="고르기"><span class="ui-checkbox__box"></span></label></td><td>' + t + '</td></tr>').join('') + '</tbody></table></div>'],
     ['link', 'alone', '<div>' + '<a class="ui-link" data-type="standalone" href="#">도면 보기</a>' + '</div>'],
     ['accordion', 'controls in it', '<div class="ui-accordion"><details open><summary>조건</summary><div class="ui-accordion__panel"><div style="display:grid;gap:var(--space-2)">' +
       '<select class="ui-input" aria-label="층"><option>1층</option></select><input class="ui-input" aria-label="이름">' + ticks + beside('적용') + '<a class="ui-link" data-type="standalone" href="#">자세히</a></div></div></details></div>'],

@@ -1556,6 +1556,11 @@
     width: var(--size-hit-touch);
     height: var(--size-hit-touch);
   }
+  /* a tick without words is pressed over its cell's padding: the box stays where it is, and the column as wide */
+  .ui-table .ui-checkbox:has(> .ui-checkbox__box:last-child) {
+    justify-content: center;
+    margin-inline: calc((1rem - var(--size-hit-touch)) / 2);
+  }
   /* what stands alone in its cell, a link or the name that opens the row, keeps the size of its words and is pressed
      over the row's height */
   .ui-table

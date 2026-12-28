@@ -8663,6 +8663,8 @@
 					"space/3",
 					"space/4",
 					"space/5",
+					"size/control",
+					"size/control-s",
 					"radius/m",
 					"line/hair",
 					"motion/slow",
