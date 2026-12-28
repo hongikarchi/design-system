@@ -5039,19 +5039,37 @@
 		});
 	}
 	// src/lib/ui/behaviours/search/command-palette.ts
-	/** The rows of the list as markup, with what was typed in bold; `id` is the list's own. */
-	function commandRows(found, q, id) {
+	/** The rows of the list as markup, with what was typed in bold; `id` is the list's own. A group in `waiting` ends with a
+	line that says so, also when nothing of it was found. */
+	function commandRows(found, q, id, waiting = []) {
+		const headOf = (name) => `<p class="ui-command-palette__group" role="presentation">${esc$11(name)}</p>`;
+		const lineOf = (name) => waiting.filter((w) => w.group === name).map(({ status, text = status === "failed" ? "찾지 못했습니다" : "찾는 중" }) => `<p class="ui-command-palette__status" role="presentation" data-status="${status}">${icon$32(status === "failed" ? "alert" : "loader")}${esc$11(text)}</p>`).join("");
+		const empty = [...new Set(waiting.map((w) => w.group))].filter((name) => !found.some((c) => c.group === name)).map((name) => headOf(name) + lineOf(name)).join("");
+		if (!found.length && empty) return empty;
 		if (!found.length) return `<p class="ui-command-palette__none">맞는 명령이 없습니다</p>`;
 		let group = "";
 		return found.map((c, n) => {
-			const head = c.group !== group ? `<p class="ui-command-palette__group" role="presentation">${esc$11(c.group)}</p>` : "";
+			const head = c.group !== group ? headOf(c.group) : "";
 			group = c.group;
-			return head + `<div class="ui-opt" role="option" id="${id}-${n}" aria-selected="${n === 0}" data-active="${n === 0}" data-said="${esc$11(c.said)}">${icon$32(c.glyph)}<span>${markMatches(c.label, q, "bold")}</span>${c.keys ? `<kbd>${esc$11(c.keys)}</kbd>` : ""}</div>`;
-		}).join("");
+			return head + `<div class="ui-opt" role="option" id="${id}-${n}" aria-selected="${n === 0}" data-active="${n === 0}" data-said="${esc$11(c.said)}"${c.id === void 0 ? "" : ` data-id="${esc$11(c.id)}"`}>${icon$32(c.glyph)}<span>${markMatches(c.label, q, "bold")}</span>${c.keys ? `<kbd>${esc$11(c.keys)}</kbd>` : ""}</div>` + (found[n + 1]?.group === c.group ? "" : lineOf(c.group));
+		}).join("") + empty;
 	}
 	function wireCommandPalette(el, { find, onRun } = {}) {
 		const input = $$32("input", el), list = $$32("[role=listbox]", el), dlg = el.matches("dialog") ? el : null;
-		let at = 0, ran;
+		let at = 0, held, ran;
+		const said = $$32("[role=status]", el) ?? document.createElement("p");
+		if (!said.isConnected || !el.contains(said)) {
+			said.className = "ui-vh";
+			said.setAttribute("role", "status");
+			el.append(said);
+		}
+		const say = () => {
+			let group = "";
+			const lines = [];
+			for (const x of $$$26(".ui-command-palette__group, .ui-command-palette__status", list)) if (x.matches(".ui-command-palette__group")) group = x.closest("[role=group]")?.getAttribute("aria-label") ?? x.textContent;
+			else lines.push(`${group}: ${x.textContent}`);
+			if (said.textContent !== lines.join(", ")) said.textContent = lines.join(", ");
+		};
 		const opts = () => $$$26("[role=option]", list);
 		const point = (i) => {
 			const o = opts();
@@ -5068,6 +5086,7 @@
 			if (find) list.innerHTML = commandRows(find(input.value), input.value, list.id);
 		};
 		const draw = () => {
+			held = void 0;
 			if (!find) return point(0);
 			rows();
 			at = 0;
@@ -5086,6 +5105,7 @@
 			if (e.key === "ArrowDown" || e.key === "ArrowUp") {
 				e.preventDefault();
 				point(at + (e.key === "ArrowDown" ? 1 : -1));
+				held = opts()[at]?.dataset.id;
 			} else if (e.key === "Enter") {
 				e.preventDefault();
 				run(opts()[at]);
@@ -5103,7 +5123,15 @@
 			}
 		});
 		rows();
-		if (!find) new MutationObserver(() => point(opts()[at]?.dataset.active === "true" ? at : 0)).observe(list, {
+		say();
+		if (!find) new MutationObserver(() => {
+			const o = opts();
+			const same = held === void 0 || o[at]?.dataset.id === held;
+			const kept = same ? -1 : o.findIndex((x) => x.dataset.id === held);
+			if (kept >= 0) point(kept);
+			else point(o[at]?.dataset.active === "true" || held !== void 0 && same ? at : 0);
+			say();
+		}).observe(list, {
 			childList: true,
 			subtree: true
 		});
@@ -5420,6 +5448,14 @@
 			said: "휴지통을 엽니다"
 		}
 	];
+	var sameNames = [["north", "증축 설계"], ["south", "주택 신축"]].map(([id, group]) => ({
+		id,
+		group,
+		label: "1층 평면도",
+		glyph: "file-text",
+		keys: "",
+		said: `${group}의 1층 평면도를 엽니다`
+	}));
 	var has = (text, q) => text.toLowerCase().includes(q.trim().toLowerCase());
 	var find = (q) => sheets$3.filter((s) => has(s.name + " " + s.code, q));
 	var typed = (input) => input.dispatchEvent(new Event("input", { bubbles: true }));
@@ -5495,13 +5531,29 @@
 		return group("작업", [row(0, lead("doing", "1", "설계"), "1층 창호 도면", "창호 상세를 도면에 옮기기", "2026.12.18"), row(1, lead("ask", "5", "시공"), "창호 견적 비교", "세 곳 가운데 하나 고르기", "2026.12.22")]) + group("자료", [row(2, icon$29("file-text"), "창호 일람표", "", "PDF")]);
 	};
 	var findCommands = (q) => commands.filter((c) => has(c.label + " " + c.group, q));
+	var findSame = (q) => sameNames.filter((c) => has(c.label + " " + c.group, q));
+	var slowRows = (q, id, come) => commandRows([...findCommands(q), ...come && has("도면 목록 자료", q) ? [{
+		id: "list",
+		group: "자료",
+		label: "도면 목록",
+		glyph: "file-text",
+		keys: "",
+		said: "도면 목록을 엽니다"
+	}] : []], q, id, [...come ? [] : [{
+		group: "자료",
+		status: "searching"
+	}], {
+		group: "메일",
+		status: "failed"
+	}]);
 	var palette = ({ size, ...p }, dialogId) => {
-		const id = UI.uid("cmd"), q = p.state === "filtered" ? "도면" : p.state === "empty" ? "인쇄" : "";
-		const inner = `<div class="ui-command-palette__field">${icon$29("search")}<input type="text" role="combobox" aria-expanded="true" aria-controls="${id}" aria-autocomplete="list" aria-label="명령 찾기" placeholder="할 일 찾기" value="${q}" autocomplete="off" spellcheck="false"><kbd>Esc</kbd></div><div class="ui-command-palette__list" id="${id}" role="listbox" aria-label="명령">${commandRows(findCommands(q), q, id)}</div><div class="ui-command-palette__foot"><span><kbd>↑</kbd><kbd>↓</kbd>이동</span><span><kbd>Enter</kbd>실행</span></div>`;
+		const id = UI.uid("cmd"), q = p.state === "filtered" || p.state === "searching" ? "도면" : p.state === "empty" ? "인쇄" : p.state === "same-name" ? "평면" : "";
+		const found = p.state === "searching" ? slowRows(q, id, false) : commandRows((p.state === "same-name" ? findSame : findCommands)(q), q, id);
+		const inner = `<div class="ui-command-palette__field">${icon$29("search")}<input type="text" role="combobox" aria-expanded="true" aria-controls="${id}" aria-autocomplete="list" aria-label="명령 찾기" placeholder="할 일 찾기" value="${q}" autocomplete="off" spellcheck="false"><kbd>Esc</kbd></div><div class="ui-command-palette__list" id="${id}" role="listbox" aria-label="명령">${found}</div><div class="ui-command-palette__foot"><span><kbd>↑</kbd><kbd>↓</kbd>이동</span><span><kbd>Enter</kbd>실행</span></div><p class="ui-vh" role="status">${p.state === "searching" ? "자료: 찾는 중, 메일: 찾지 못했습니다" : ""}</p>`;
 		if (size === "l") return `<div ${attrs$27("command-palette", {
 			...p,
 			size
-		}, "ui-layer")} data-static role="dialog" aria-label="찾기" data-ui="command-palette"><div class="ui-command-palette__field">${icon$29("search")}<input type="text" role="combobox" aria-expanded="true" aria-controls="${id}" aria-autocomplete="list" aria-label="찾기" placeholder="작업, 자료" value="창호" autocomplete="off" spellcheck="false"><kbd>Esc</kbd></div><div class="ui-command-palette__list" id="${id}" role="listbox" aria-label="찾은 것">${foundLarge(id, "창호")}</div></div>`;
+		}, "ui-layer")} data-static role="dialog" aria-label="찾기" data-ui="command-palette"><div class="ui-command-palette__field">${icon$29("search")}<input type="text" role="combobox" aria-expanded="true" aria-controls="${id}" aria-autocomplete="list" aria-label="찾기" placeholder="작업, 자료" value="창호" autocomplete="off" spellcheck="false"><kbd>Esc</kbd></div><div class="ui-command-palette__list" id="${id}" role="listbox" aria-label="찾은 것">${foundLarge(id, "창호")}</div><p class="ui-vh" role="status"></p></div>`;
 		return dialogId ? `<dialog class="ui-layer ui-command-palette" id="${dialogId}" aria-label="명령 찾기" data-ui="command-palette">${inner}</dialog>` : `<div ${attrs$27("command-palette", p, "ui-layer")} data-static role="dialog" aria-label="명령 찾기" data-ui="command-palette">${inner}</div>`;
 	};
 	var count$1 = (scope, q) => (scope === "전체" ? Object.values(places$1).flat() : places$1[scope]).filter((t) => has(t, q)).length;
@@ -5959,10 +6011,14 @@
 					state: [
 						"default",
 						"filtered",
-						"empty"
+						"empty",
+						"searching",
+						"same-name"
 					]
 				},
 				labels: {
+					searching: "한 묶음은 찾는 중, 한 묶음은 찾지 못함",
+					"same-name": "이름이 같은 둘, 번호로 고름",
 					size: "크기",
 					m: "명령 찾기",
 					l: "전체에서 찾기, 두 줄짜리 줄",
@@ -5976,6 +6032,7 @@
 					단축키: "shortcut",
 					"둘째 줄": "note",
 					"줄 끝": "end",
+					"찾는 중, 찾지 못함": "status",
 					발: "footer-hint"
 				},
 				tokens: [
@@ -6088,10 +6145,22 @@
 	UI.part("recent-searches", (el) => wireRecentSearches(el, { say: (text, opt) => UI.snackbar(text, opt) }));
 	UI.part("filter-chips", wireFilterChips);
 	UI.part("sort-control", wireSortControl);
-	UI.part("command-palette", (el) => keep(el, () => wireCommandPalette(el, {
-		find: findCommands,
-		onRun: (row) => row.dataset.said && UI.toast(row.dataset.said)
-	})));
+	var ranCommand = (row) => row.dataset.said && UI.toast(row.dataset.said);
+	UI.part("command-palette", (el) => {
+		if (el.dataset.state !== "searching") return keep(el, () => wireCommandPalette(el, {
+			find: el.dataset.state === "same-name" ? findSame : findCommands,
+			onRun: ranCommand
+		}));
+		const input = $$28("input", el), list = $$28("[role=listbox]", el);
+		let rest;
+		const write = (come) => list.innerHTML = slowRows(input.value, list.id, come);
+		on$27(input, "input", () => {
+			write(false);
+			clearTimeout(rest);
+			rest = setTimeout(write, 1500, true);
+		});
+		wireCommandPalette(el, { onRun: ranCommand });
+	});
 	UI.part("search-row", wireSearchRow);
 	UI.part("search-scope", (el) => keep(el, () => wireSearchScope(el, { count: count$1 })));
 	UI.part("search-filter", (el) => {
@@ -12831,7 +12900,7 @@
 		["folder", "자료실"]
 	];
 	var sideNav = (p, { places = sidePlaces.length, things = sideThings.length, ends = true } = {}) => {
-		const { "has-search": hasSearch, look, choices = "none", ...v } = {
+		const { "has-search": hasSearch, look, choices = "none", "switch-open": switchOpen = "none", ...v } = {
 			lines: "one",
 			state: "default",
 			...p
@@ -12839,8 +12908,8 @@
 		const search = hasSearch === "true";
 		const framed = look === "framed";
 		const head = `<span class="ui-side-nav__mark">${icon$22("layers")}</span><span class="ui-side-nav__names"><b class="ui-side-nav__name">작업판</b><span class="ui-side-nav__note">설계 사무소</span></span>`;
-		const switches = framed || choices !== "none";
-		const button = `<button type="button" class="ui-side-nav__head" ${choices === "none" ? "aria-haspopup=\"true\"" : `aria-haspopup="menu" aria-expanded="${choices === "open"}"`}>${head}<span class="ui-side-nav__more">${icon$22("chevrons-up-down")}</span></button>`;
+		const switches = framed || choices !== "none" || switchOpen !== "none";
+		const button = `<button type="button" class="ui-side-nav__head" ${choices === "none" ? `aria-haspopup="true"${switchOpen === "none" ? "" : ` aria-expanded="${switchOpen}" data-ui="side-nav-switch"`}` : `aria-haspopup="menu" aria-expanded="${choices === "open"}"`}>${head}<span class="ui-side-nav__more">${icon$22("chevrons-up-down")}</span></button>`;
 		const chooser = choices === "none" ? button : `<span class="ui-dropdown-menu ui-side-nav__switch" data-state="${choices}" data-ui="menu">${button}<span class="ui-float" role="menu" aria-label="프로젝트"${choices === "open" ? "" : " hidden"}>${sideChoices.map(([g, t], i) => `<button type="button" class="ui-opt" role="menuitemradio" tabindex="-1" aria-checked="${i === 0}">${icon$22(g)}<span class="ui-side-nav__title">${t}</span></button>`).join("")}</span></span>`;
 		const label = UI.uid("side-nav");
 		const shown = v.state !== "default" ? ` data-state="${v.state}"` : "";
@@ -13056,9 +13125,18 @@
 						"none",
 						"closed",
 						"open"
+					],
+					"switch-open": [
+						"none",
+						"false",
+						"true"
 					]
 				},
 				labels: {
+					"switch-open": "화면이 스스로 여는 목록",
+					"switch-open.none": "없음",
+					"switch-open.false": "닫힘을 읽어 줌",
+					"switch-open.true": "열림을 읽어 줌",
 					choices: "머리에서 고르는 목록",
 					"choices.none": "없음",
 					closed: "닫힘",
@@ -13987,6 +14065,11 @@
 	});
 	UI.part("tabs-row", (el) => void wireTabsRow(el));
 	UI.part("sticky-header", wireStickyHeader);
+	UI.part("side-nav-switch", (el) => on$20(el, "click", () => {
+		const open = el.getAttribute("aria-expanded") !== "true";
+		el.setAttribute("aria-expanded", String(open));
+		UI.toast(open ? "화면이 목록을 열었습니다" : "화면이 목록을 닫았습니다");
+	}));
 	UI.part("app-frame", wireAppFrame);
 	UI.part("navigation-frame", (el) => on$20(el, "click", (e) => {
 		const b = e.target.closest(".ui-opt, .ui-tab-bar__item");
@@ -14616,19 +14699,22 @@
 	var ids = (links, id, way) => links.filter((l) => l[way] === id).map((l) => l[way === "from" ? "to" : "from"]);
 	var before = (links, id) => ids(links, id, "to");
 	var after = (links, id) => ids(links, id, "from");
-	/** A thing, all it waits for and all that waits for it, however far. */
-	var chainOf = (links, id) => {
-		const out = /* @__PURE__ */ new Set([id]);
-		for (const step of [before, after]) {
-			const seen = /* @__PURE__ */ new Set([id]);
-			const next = [id];
-			while (next.length) for (const n of step(links, next.pop())) if (!seen.has(n)) {
-				seen.add(n);
-				out.add(n);
-				next.push(n);
-			}
+	/** A thing and all that is reached from it one way, however far. */
+	var far = (links, id, step) => {
+		const seen = /* @__PURE__ */ new Set([id]);
+		const next = [id];
+		while (next.length) for (const n of step(links, next.pop())) if (!seen.has(n)) {
+			seen.add(n);
+			next.push(n);
 		}
-		return out;
+		return seen;
+	};
+	/** A thing, all it waits for and all that waits for it, however far. */
+	var chainOf = (links, id) => /* @__PURE__ */ new Set([...far(links, id, before), ...far(links, id, after)]);
+	/** The things that wait on this one while it waits on them, itself left out: none where no circle passes it. */
+	var circleOf = (links, id) => {
+		const next = far(links, id, after);
+		return [...far(links, id, before)].filter((n) => n !== id && next.has(n));
 	};
 	/** The place of every thing. A link to a thing that is not there, or one that closes a circle, is left out. */
 	var mapPlaces = (all, given) => {
@@ -14716,11 +14802,67 @@
 			h
 		};
 	};
+	/** The room at both sides for the lines that run back. */
+	var SIDE = 24;
+	/** The whole drawing: the places, the lines, the size and the room left of the first column. A line runs to the right
+	only; with `circles` those that run back are drawn too. */
+	var mapOf = (all, links, { own = /* @__PURE__ */ new Map(), circles = false } = {}) => {
+		const places = new Map([...mapPlaces(all, links), ...own]);
+		const known = links.filter((l) => l.from !== l.to && places.has(l.from) && places.has(l.to));
+		const back = (l) => places.get(l.from).col >= places.get(l.to).col;
+		const drawn = circles ? known : known.filter((l) => !back(l));
+		const side = drawn.some(back) ? SIDE : 0;
+		const { w, h } = mapSize(places.values());
+		const rings = new Map(all.map((id) => [id, circleOf(drawn, id)]));
+		return {
+			places,
+			lines: drawn.map((l) => ({
+				...l,
+				circle: rings.get(l.from).includes(l.to),
+				...(back(l) ? backPath : linePath)(places.get(l.from), places.get(l.to))
+			})),
+			rings,
+			side,
+			w: w + 2 * side,
+			h
+		};
+	};
+	/** Where an arrow key goes from a thing: up and down in its column, left and right to the nearest row of the next
+	column. None there, or another key: undefined. */
+	var mapStep = (places, id, key) => {
+		const here = places.get(id);
+		if (!here) return;
+		const way = key === "ArrowRight" || key === "ArrowDown" ? 1 : -1;
+		const across = key === "ArrowRight" || key === "ArrowLeft";
+		if (!across && key !== "ArrowDown" && key !== "ArrowUp") return;
+		const far = ({ col, row }) => across ? [(col - here.col) * way, Math.abs(row - here.row)] : [(row - here.row) * way, Math.abs(col - here.col)];
+		let best, [near, off] = [1e400, 1e400];
+		for (const [n, place] of places) {
+			const [a, b] = far(place);
+			if (a <= 0 || !across && b) continue;
+			if (a < near || a === near && b < off) [best, near, off] = [
+				n,
+				a,
+				b
+			];
+		}
+		return best;
+	};
+	var arrowAt = (x, y) => `M${x - 8} ${y - 4}L${x - 1} ${y}L${x - 8} ${y + 4}Z`;
+	/** A line that runs back: out at the right, through the gap between two rows, and in at the left as every other. */
+	var backPath = (a, b) => {
+		const p = corner$1(a), q = corner$1(b);
+		const m = 26, x = p.x + MAP.w, y1 = p.y + MAP.h / 2, y2 = q.y + MAP.h / 2, y = y1 + (y2 >= y1 ? 1 : -1) * (MAP.h + MAP.y) * .5;
+		return {
+			line: `M${x} ${y1}C${x + m} ${y1} ${x + m} ${y} ${x} ${y}H${q.x}C${q.x - m} ${y} ${q.x - m} ${y2} ${q.x - 7} ${y2}`,
+			arrow: arrowAt(q.x, y2)
+		};
+	};
 	/** The line between two things and the point of its arrow. One that passes a column runs in the gap between its rows. */
 	var linePath = (a, b) => {
 		const p = corner$1(a), q = corner$1(b);
 		const x1 = p.x + MAP.w, y1 = p.y + MAP.h / 2, x2 = q.x, y2 = q.y + MAP.h / 2;
-		const arrow = `M${x2 - 8} ${y2 - 4}L${x2 - 1} ${y2}L${x2 - 8} ${y2 + 4}Z`;
+		const arrow = arrowAt(x2, y2);
 		if (b.col - a.col === 1) {
 			const m = (x2 - x1) / 2;
 			return {
@@ -14752,9 +14894,28 @@
 			if (chain) x.dataset.chain = on ? "in" : "out";
 			else delete x.dataset.chain;
 		};
+		const enter = (node) => nodes.forEach((n) => n.tabIndex = n === node ? 0 : -1);
+		const nodeOf = (e) => e.target.closest(".ui-dependency-map__node");
+		enter(nodes.find((n) => n.getAttribute("aria-pressed") === "true") ?? nodes[0]);
+		on$31(el, "focusin", (e) => {
+			const node = nodeOf(e);
+			if (node) enter(node);
+		});
+		on$31(el, "keydown", (e) => {
+			const node = nodeOf(e);
+			if (!node || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+			const to = mapStep(new Map(nodes.map((n) => [n.dataset.id, {
+				col: n.offsetLeft,
+				row: n.offsetTop
+			}])), node.dataset.id, e.key);
+			if (to === void 0) return;
+			e.preventDefault();
+			nodes.find((n) => n.dataset.id === to).focus();
+		});
 		on$31(el, "click", (e) => {
-			const node = e.target.closest(".ui-dependency-map__node");
+			const node = nodeOf(e);
 			if (!node) return;
+			enter(node);
 			const chosen = node.getAttribute("aria-pressed") !== "true";
 			const chain = chainOf(links, node.dataset.id);
 			for (const n of nodes) {
@@ -15141,17 +15302,17 @@
 		}
 	];
 	var dependencyMap = (p) => {
-		const places = mapPlaces(mapNodes.map((n) => n[0]), mapLinks);
-		const size = mapSize(places.values());
+		const circles = p.circles === "true";
+		const { places, lines, rings, side, w, h } = mapOf(mapNodes.map((n) => n[0]), circles ? [...mapLinks, {
+			from: "f",
+			to: "d"
+		}] : mapLinks, { circles });
 		const chosen = p.selected === "one" ? "d" : void 0;
-		const chain = chosen ? chainOf(mapLinks, chosen) : void 0;
+		const chain = chosen ? chainOf(lines, chosen) : void 0;
 		const look = (on) => chain ? ` data-chain="${on ? "in" : "out"}"` : "";
-		return `<div ${attrs$18("dependency-map", {})} data-ui="dependency-map"><div class="ui-dependency-map__field" style="width:${size.w / 16}rem;height:${size.h / 16}rem"><svg class="ui-dependency-map__lines" viewBox="0 0 ${size.w} ${size.h}" aria-hidden="true">${mapLinks.map((l) => {
-			const { line, arrow } = linePath(places.get(l.from), places.get(l.to));
-			return `<g data-from="${l.from}" data-to="${l.to}"${look(!!chain?.has(l.from) && chain.has(l.to))}><path class="ui-dependency-map__line" d="${line}"/><path class="ui-dependency-map__arrow" d="${arrow}"/></g>`;
-		}).join("")}</svg>${mapNodes.map(([id, title, category, status]) => {
-			const c = corner$1(places.get(id)), waits = before(mapLinks, id).length, next = after(mapLinks, id).length;
-			return `<button type="button" class="ui-dependency-map__node" data-id="${id}" data-category="${category}"${waits ? "" : " data-ready=\"\""}${look(!!chain?.has(id))} aria-pressed="${id === chosen}" style="left:${c.x / 16}rem;top:${c.y / 16}rem"><span class="ui-dependency-map__head">${UI.statusTag(status, "", "sign", "pie")}${taskTag(category)}${waits ? `<span class="ui-dependency-map__waits">${icon$20("hourglass")}앞 작업 ${waits}건</span>` : next ? `<span class="ui-dependency-map__waits">뒤 작업 ${next}건</span>` : ""}</span><span class="ui-dependency-map__title">${title}</span></button>`;
+		return `<div ${attrs$18("dependency-map", {})} data-ui="dependency-map"><div class="ui-dependency-map__field" style="width:${w / 16}rem;height:${h / 16}rem"><svg class="ui-dependency-map__lines" viewBox="${-side} 0 ${w} ${h}" aria-hidden="true">${lines.map((l) => `<g data-from="${l.from}" data-to="${l.to}"${l.circle ? " data-circle=\"\"" : ""}${look(!!chain?.has(l.from) && chain.has(l.to))}><path class="ui-dependency-map__line" d="${l.line}"/><path class="ui-dependency-map__arrow" d="${l.arrow}"/></g>`).join("")}</svg>${mapNodes.map(([id, title, category, status]) => {
+			const c = corner$1(places.get(id)), waits = p.waits === "given" && id === "b" ? 1 : before(lines, id).length, next = after(lines, id).length, ring = mapNodes.filter((n) => rings.get(id).includes(n[0])).map((n) => n[1]);
+			return `<button type="button" class="ui-dependency-map__node" data-id="${id}" data-category="${category}"${waits ? "" : " data-ready=\"\""}${look(!!chain?.has(id))} aria-pressed="${id === chosen}" tabindex="${id === (chosen ?? mapNodes[0][0]) ? 0 : -1}" style="left:${(c.x + side) / 16}rem;top:${c.y / 16}rem"><span class="ui-dependency-map__head">${UI.statusTag(status, "", "sign", "pie")}${taskTag(category)}${waits && ring.length ? `<span class="ui-dependency-map__waits">${icon$20("refresh")}서로 기다림<span class="ui-vh">: ${ring.join(", ")}. 앞 작업 ${waits}건. </span></span>` : waits ? `<span class="ui-dependency-map__waits">${icon$20("hourglass")}앞 작업 ${waits}건</span>` : next ? `<span class="ui-dependency-map__waits">뒤 작업 ${next}건</span>` : ""}</span><span class="ui-dependency-map__title">${title}</span></button>`;
 		}).join("")}</div></div>`;
 	};
 	var events = [
@@ -15790,7 +15951,8 @@
 					"상자들이 화살표로 이어짐",
 					"왼쪽부터 먼저 할 일",
 					"앞 작업을 기다리는 일",
-					"누르면 이어진 것만 진하게"
+					"누르면 이어진 것만 진하게",
+					"서로를 기다리는 일"
 				],
 				use: "무엇을 먼저 끝내야 무엇을 할 수 있는지 볼 때. 지금 시작할 수 있는 일은 분류 색으로, 앞 일을 기다리는 일은 흰 바탕으로 선다.",
 				diff: {
@@ -15798,11 +15960,21 @@
 					"git-graph": "갈라지고 합쳐진 기록이 아니라 할 차례",
 					"schedule-bars": "날짜가 아니라 차례"
 				},
-				props: { selected: ["none", "one"] },
+				props: {
+					selected: ["none", "one"],
+					waits: ["counted", "given"],
+					circles: ["false", "true"]
+				},
 				labels: {
 					selected: "고른 일",
 					none: "없음",
-					one: "하나, 이어진 것만 진하게"
+					one: "하나, 이어진 것만 진하게",
+					waits: "앞 일의 수",
+					counted: "선을 세어서",
+					given: "화면이 정함: 앞 일이 숨은 평면 확정",
+					circles: "서로를 기다리는 일",
+					"circles.false": "그리지 않음",
+					"circles.true": "끊어진 선과 글로 알림"
 				},
 				parts: {
 					일: "node",

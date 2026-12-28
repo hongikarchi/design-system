@@ -62,6 +62,19 @@ const commands = [
   { group: '이동', label: '휴지통 보기', glyph: 'trash', keys: '', said: '휴지통을 엽니다' },
 ];
 
+/* two of the same name, one in each project: only the id tells which is run */
+const sameNames = [
+  ['north', '증축 설계'],
+  ['south', '주택 신축'],
+].map(([id, group]) => ({
+  id: id!,
+  group: group!,
+  label: '1층 평면도',
+  glyph: 'file-text',
+  keys: '',
+  said: `${group}의 1층 평면도를 엽니다`,
+}));
+
 const has = (text: string, q: string) => text.toLowerCase().includes(q.trim().toLowerCase());
 const find = (q: string) => sheets.filter((s) => has(s.name + ' ' + s.code, q));
 const typed = (input: El) => input.dispatchEvent(new Event('input', { bubbles: true }));
@@ -177,12 +190,49 @@ const foundLarge = (id: string, q: string) => {
   );
 };
 const findCommands = (q: string) => commands.filter((c) => has(c.label + ' ' + c.group, q));
+const findSame = (q: string) => sameNames.filter((c) => has(c.label + ' ' + c.group, q));
+/* what the program has itself is there at once; the files come later, and the mail is not to be had */
+const slowRows = (q: string, id: string, come: boolean) =>
+  commandRows(
+    [
+      ...findCommands(q),
+      ...(come && has('도면 목록 자료', q)
+        ? [
+            {
+              id: 'list',
+              group: '자료',
+              label: '도면 목록',
+              glyph: 'file-text',
+              keys: '',
+              said: '도면 목록을 엽니다',
+            },
+          ]
+        : []),
+    ],
+    q,
+    id,
+    [
+      ...(come ? [] : [{ group: '자료', status: 'searching' as const }]),
+      { group: '메일', status: 'failed' },
+    ],
+  );
 const palette = ({ size, ...p }: Props, dialogId?: string) => {
   const id = UI.uid('cmd'),
-    q = p.state === 'filtered' ? '도면' : p.state === 'empty' ? '인쇄' : '';
-  const inner = `<div class="ui-command-palette__field">${icon('search')}<input type="text" role="combobox" aria-expanded="true" aria-controls="${id}" aria-autocomplete="list" aria-label="명령 찾기" placeholder="할 일 찾기" value="${q}" autocomplete="off" spellcheck="false"><kbd>Esc</kbd></div><div class="ui-command-palette__list" id="${id}" role="listbox" aria-label="명령">${commandRows(findCommands(q), q, id)}</div><div class="ui-command-palette__foot"><span><kbd>↑</kbd><kbd>↓</kbd>이동</span><span><kbd>Enter</kbd>실행</span></div>`;
+    q =
+      p.state === 'filtered' || p.state === 'searching'
+        ? '도면'
+        : p.state === 'empty'
+          ? '인쇄'
+          : p.state === 'same-name'
+            ? '평면'
+            : '';
+  const found =
+    p.state === 'searching'
+      ? slowRows(q, id, false)
+      : commandRows((p.state === 'same-name' ? findSame : findCommands)(q), q, id);
+  const inner = `<div class="ui-command-palette__field">${icon('search')}<input type="text" role="combobox" aria-expanded="true" aria-controls="${id}" aria-autocomplete="list" aria-label="명령 찾기" placeholder="할 일 찾기" value="${q}" autocomplete="off" spellcheck="false"><kbd>Esc</kbd></div><div class="ui-command-palette__list" id="${id}" role="listbox" aria-label="명령">${found}</div><div class="ui-command-palette__foot"><span><kbd>↑</kbd><kbd>↓</kbd>이동</span><span><kbd>Enter</kbd>실행</span></div><p class="ui-vh" role="status">${p.state === 'searching' ? '자료: 찾는 중, 메일: 찾지 못했습니다' : ''}</p>`;
   if (size === 'l')
-    return `<div ${attrs('command-palette', { ...p, size }, 'ui-layer')} data-static role="dialog" aria-label="찾기" data-ui="command-palette"><div class="ui-command-palette__field">${icon('search')}<input type="text" role="combobox" aria-expanded="true" aria-controls="${id}" aria-autocomplete="list" aria-label="찾기" placeholder="작업, 자료" value="창호" autocomplete="off" spellcheck="false"><kbd>Esc</kbd></div><div class="ui-command-palette__list" id="${id}" role="listbox" aria-label="찾은 것">${foundLarge(id, '창호')}</div></div>`;
+    return `<div ${attrs('command-palette', { ...p, size }, 'ui-layer')} data-static role="dialog" aria-label="찾기" data-ui="command-palette"><div class="ui-command-palette__field">${icon('search')}<input type="text" role="combobox" aria-expanded="true" aria-controls="${id}" aria-autocomplete="list" aria-label="찾기" placeholder="작업, 자료" value="창호" autocomplete="off" spellcheck="false"><kbd>Esc</kbd></div><div class="ui-command-palette__list" id="${id}" role="listbox" aria-label="찾은 것">${foundLarge(id, '창호')}</div><p class="ui-vh" role="status"></p></div>`;
   return dialogId
     ? `<dialog class="ui-layer ui-command-palette" id="${dialogId}" aria-label="명령 찾기" data-ui="command-palette">${inner}</dialog>`
     : `<div ${attrs('command-palette', p, 'ui-layer')} data-static role="dialog" aria-label="명령 찾기" data-ui="command-palette">${inner}</div>`;
@@ -497,8 +547,13 @@ export const search: Topic = {
         modal: '찾는 칸과 명령 목록만 있다',
         autocomplete: '화면 가운데 창으로 뜬다',
       },
-      props: { size: ['m', 'l'], state: ['default', 'filtered', 'empty'] },
+      props: {
+        size: ['m', 'l'],
+        state: ['default', 'filtered', 'empty', 'searching', 'same-name'],
+      },
       labels: {
+        searching: '한 묶음은 찾는 중, 한 묶음은 찾지 못함',
+        'same-name': '이름이 같은 둘, 번호로 고름',
         size: '크기',
         m: '명령 찾기',
         l: '전체에서 찾기, 두 줄짜리 줄',
@@ -512,6 +567,7 @@ export const search: Topic = {
         단축키: 'shortcut',
         '둘째 줄': 'note',
         '줄 끝': 'end',
+        '찾는 중, 찾지 못함': 'status',
         발: 'footer-hint',
       },
       tokens: [
@@ -629,14 +685,27 @@ UI.part('filter-chips', wireFilterChips);
 UI.part('sort-control', wireSortControl);
 
 /* a command says what it did */
-UI.part('command-palette', (el) =>
-  keep(el, () =>
-    wireCommandPalette(el, {
-      find: findCommands,
-      onRun: (row) => row.dataset.said && UI.toast(row.dataset.said),
-    }),
-  ),
-);
+const ranCommand = (row: El) => row.dataset.said && UI.toast(row.dataset.said);
+UI.part('command-palette', (el) => {
+  if (el.dataset.state !== 'searching')
+    return keep(el, () =>
+      wireCommandPalette(el, {
+        find: el.dataset.state === 'same-name' ? findSame : findCommands,
+        onRun: ranCommand,
+      }),
+    );
+  /* a page that asks elsewhere: it writes the rows itself, and again when the rest has come */
+  const input = $('input', el),
+    list = $('[role=listbox]', el);
+  let rest: ReturnType<typeof setTimeout>;
+  const write = (come: boolean) => (list.innerHTML = slowRows(input.value, list.id, come));
+  on(input, 'input', () => {
+    write(false);
+    clearTimeout(rest);
+    rest = setTimeout(write, 1500, true);
+  });
+  wireCommandPalette(el, { onRun: ranCommand });
+});
 
 UI.part('search-row', wireSearchRow);
 

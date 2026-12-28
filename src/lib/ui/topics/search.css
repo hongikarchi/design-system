@@ -850,6 +850,23 @@ dialog.ui-command-palette[open]:where(:not(.is-closing)) {
   color: var(--color-ink-3);
   text-align: center;
 }
+/* the end of a group that is not all here: still looked for, or not to be had */
+.ui-command-palette__status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--size-control);
+  padding: 0 var(--space-2);
+  font-size: var(--type-label);
+  color: var(--color-ink-2);
+}
+.ui-command-palette__status > .ui-icon {
+  flex: none;
+  color: var(--color-ink-3);
+}
+.ui-command-palette[data-size='l'] .ui-command-palette__status {
+  padding: 0 1.25rem;
+}
 .ui-command-palette__foot {
   flex: none;
   display: flex;

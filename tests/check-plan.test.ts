@@ -13,6 +13,7 @@ const OVERLAYS = 'overlays: focus, top layer';
 const BANNERS = 'split view banners, grouped list by keys';
 const DENSE = 'tables and grouped lists on a dense screen';
 const PANELS = 'the window as panels, and a look with edges';
+const FOUND = 'what is found and what waits, by keys';
 const LANES = 'a board of lanes, radios by keys';
 const LISTS = 'open lists over a phone keyboard';
 const BUILT = ["the server's own checks", "the server's tests"];
@@ -51,6 +52,7 @@ test('a topic asks for what looks at the UI parts, and for what mounts its own',
       OVERLAYS,
       BANNERS,
       DENSE,
+      FOUND,
       PANELS,
       LANES,
     ]),

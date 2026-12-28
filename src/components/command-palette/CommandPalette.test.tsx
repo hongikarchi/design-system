@@ -99,3 +99,30 @@ test('every place the words match is marked, whatever the case', () => {
   expect(html.match(/<mark /g)).toHaveLength(2);
   expect(html).toContain('>PDF</mark>를 ');
 });
+
+test('a kind still looked for and one not to be had say so, with rows and without', () => {
+  const text = (groups: CommandGroup[], size: 'm' | 'l' = 'l') => {
+    const html = renderToStaticMarkup(<CommandPalette size={size} groups={groups} />);
+    const list = /role="listbox".*?(?=<p class="ui-vh" role="status">)/.exec(html)![0];
+    const words = (s: string) =>
+      s
+        .replace(/^[^<]*>|<[^>]*>/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    return [words(list), words(html.slice(html.indexOf('role="status">')))];
+  };
+  const items = [{ id: 'a', label: '도면' }];
+  expect(
+    text([
+      { label: '작업', items, status: 'searching' },
+      { label: '메일', items: [], status: 'failed', statusText: '메일은 지금 찾을 수 없습니다' },
+      { label: '자료', items: [] },
+    ]),
+  ).toEqual([
+    '작업 도면 찾는 중 메일 메일은 지금 찾을 수 없습니다',
+    '작업: 찾는 중, 메일: 메일은 지금 찾을 수 없습니다',
+  ]);
+  // with all in, as before: the count is back, and an empty list says that nothing was found
+  expect(text([{ label: '작업', items }])).toEqual(['작업 1개 1 도면', '']);
+  expect(text([{ label: '작업', items: [] }])[0]).toBe('찾은 것이 없습니다');
+});
