@@ -85,6 +85,7 @@
     'JetBrains Mono Variable', ui-monospace, Consolas, 'Pretendard Variable',
     'Noto Sans KR Variable', 'Apple SD Gothic Neo', 'Malgun Gothic', monospace;
   --type-body: 13.5px;
+  --type-label: 12px; /* as --type-small: 13 beside 13.5 reads as a slip, and larger cuts names that fitted */
   --type-headline: 32px;
   --type-figure: 34px;
   --type-tracking: -0.01em;

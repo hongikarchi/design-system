@@ -34,6 +34,31 @@ test('each role is named once, in its own system', () => {
   expect([paths(ui).length, paths(drawing).length, paths(layout).length]).toEqual([154, 125, 72]);
 });
 
+// A step of half a pixel reads as a slip, not as a step (issue #667).
+test('in every theme the sizes of body, label and small are equal or a pixel or more apart, none under 12', () => {
+  const sizes = (css: string) =>
+    Object.fromEntries(
+      [...css.matchAll(/--type-(body|label|small):\s*([\d.]+)px/g)].map((m) => [
+        m[1]!,
+        Number(m[2]),
+      ]),
+    );
+  const base = { body: 14, label: 13, small: 12 };
+  const raw = files['./ui/tokens.raw.css']!;
+  for (const [step, px] of [
+    ['xs', 12],
+    ['sm', 13],
+    ['md', 14],
+  ])
+    expect(raw).toContain(`--raw-fs-${step}: ${px}px`);
+  for (const theme of ['dark', 'neobrutalism', 'sample']) {
+    const { body, label, small } = { ...base, ...sizes(files[`./ui/themes/${theme}.css`]!) };
+    expect(small, theme).toBeGreaterThanOrEqual(12);
+    for (const gap of [body - label, label - small])
+      expect(gap === 0 || gap >= 1, `${theme}: ${body}, ${label}, ${small}`).toBe(true);
+  }
+});
+
 // The chart roles are repeated on document pages (layout/themes/document.css), so a page keeps its light or dark
 // steps under any UI theme; the copies must match the UI's light roles and its dark theme.
 test('document pages repeat the chart roles of the light and dark themes', () => {

@@ -1313,6 +1313,17 @@ await ok(
   (await faces.last().locator('.ui-emoji-reactions__count').textContent()) === ' 2개2',
   'emoji reactions: a press adds yours',
 );
+for (const [key, face] of [
+  ['ArrowDown', 'smile'],
+  ['ArrowUp', 'sparkle'],
+] as const) {
+  await part('emoji-reactions', '[data-add]').press(key);
+  await ok(
+    holds(`#emoji-reactions [data-g="${face}"]`),
+    `emoji reactions: ${key} on the plus opens the faces at the ${key === 'ArrowUp' ? 'last' : 'first'} one`,
+  );
+  await tab.keyboard.press('Escape');
+}
 await part('emoji-reactions', '[data-add]').click();
 await ok(holds('#emoji-reactions [data-g="smile"]'), 'emoji reactions: the plus opens more faces');
 await tab.keyboard.press('ArrowDown');
