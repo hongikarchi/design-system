@@ -1962,7 +1962,7 @@ button.ui-grouped-list__head:active {
   .ui-task-card__bar {
     border: var(--line-hair) solid;
   }
-  .ui-task-card__bar::before {
+  .ui-task-card__bar[data-done]::before {
     background: CanvasText;
   }
 }
@@ -2043,15 +2043,15 @@ button.ui-grouped-list__head:active {
 .ui-dependency-map__node[data-ready][data-category] .ui-status-tag {
   --_c: var(--color-ink);
 }
-.ui-dependency-map__node:active {
+.ui-dependency-map__node:is(:active, [data-category]:active) {
   background: var(--color-press);
 }
 .ui-dependency-map__node[data-chain='out'] {
   opacity: 0.35;
 }
 .ui-dependency-map__node[aria-pressed='true'] {
-  outline: 0.1875rem solid var(--color-cta);
-  outline-offset: 0;
+  outline-offset: 0.1875rem;
+  box-shadow: 0 0 0 0.1875rem var(--color-cta);
 }
 .ui-dependency-map__head {
   display: flex;
@@ -2091,5 +2091,16 @@ button.ui-grouped-list__head:active {
   }
   .ui-dependency-map__arrow {
     fill: CanvasText;
+  }
+  /* few colours, and none of them pale: what is out of the chain is dotted */
+  .ui-dependency-map
+    :is(.ui-dependency-map__node, .ui-dependency-map__lines > g)[data-chain='out'] {
+    opacity: 1;
+  }
+  .ui-dependency-map__node[data-chain='out'] {
+    border-style: dotted;
+  }
+  .ui-dependency-map__lines > [data-chain='out'] > .ui-dependency-map__line {
+    stroke-dasharray: 2 4;
   }
 }
