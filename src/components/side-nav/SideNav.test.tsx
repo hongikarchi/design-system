@@ -31,12 +31,19 @@ const choices = [
   { id: 'garden', label: '정원 돌보기', icon: uiIcon('calendar') },
   { id: 'files', label: '자료실', icon: uiIcon('folder') },
 ];
-type Sample = Omit<SideNavProps, 'choices' | 'switchOpen'> & {
+type Sample = Omit<SideNavProps, 'choices' | 'switchOpen' | 'switchPopup'> & {
   hasSearch?: string;
   choices?: string;
   switchOpen?: string;
+  switchPopup?: string;
 };
-const sample = ({ hasSearch, choices: list = 'none', switchOpen = 'none', ...p }: Sample) => (
+const sample = ({
+  hasSearch,
+  choices: list = 'none',
+  switchOpen = 'none',
+  switchPopup = 'none',
+  ...p
+}: Sample) => (
   <SideNav
     mark={uiIcon('layers')}
     name="작업판"
@@ -48,6 +55,9 @@ const sample = ({ hasSearch, choices: list = 'none', switchOpen = 'none', ...p }
     }
     {...(p.look === 'framed' ? { onSwitch: () => {} } : {})}
     {...(switchOpen === 'none' ? {} : { onSwitch: () => {}, switchOpen: switchOpen === 'true' })}
+    {...(switchPopup === 'none'
+      ? {}
+      : { onSwitch: () => {}, switchPopup: switchPopup as SideNavProps['switchPopup'] })}
     {...(list === 'none' ? {} : { choices, choice: 'board' })}
     {...(hasSearch === 'true' ? { search: '검색', bell } : {})}
     {...p}
@@ -181,6 +191,17 @@ test('the head says whether the list the page opens is open, once the page says 
   expect(head()).not.toContain('aria-expanded');
   expect(head(false)).toContain('aria-expanded="false"');
   expect(head(true)).toContain('aria-expanded="true"');
+});
+
+test('the head says what the page opens only when the page says it, and never a menu by itself', () => {
+  const head = (p: SideNavProps) =>
+    /<button[^>]*>/.exec(
+      renderToStaticMarkup(<SideNav name="작업판" onSwitch={() => {}} {...p} />),
+    )![0];
+  expect(head({})).not.toContain('aria-haspopup');
+  expect(head({ switchOpen: false })).not.toContain('aria-haspopup');
+  expect(head({ switchPopup: 'dialog' })).toContain('aria-haspopup="dialog"');
+  expect(head({ choices })).toContain('aria-haspopup="menu"');
 });
 
 test('a head or a foot not given is not drawn', () => {

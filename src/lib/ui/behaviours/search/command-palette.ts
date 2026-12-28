@@ -25,6 +25,8 @@ export interface CommandStatus {
   status: 'searching' | 'failed';
   /** The words of its line; by default 찾는 중 and 찾지 못했습니다. */
   text?: string;
+  /** The line of one that could not be found is a row that ends in 다시 시도: wireCommandPalette's onRetry is told. */
+  retry?: boolean;
 }
 
 /** The rows of the list as markup, with what was typed in bold; `id` is the list's own. A group in `waiting` ends with a
@@ -35,14 +37,16 @@ export function commandRows(
   id: string,
   waiting: CommandStatus[] = [],
 ): string {
+  let retries = 0;
   const headOf = (name: string) =>
     `<p class="ui-command-palette__group" role="presentation">${esc(name)}</p>`;
   const lineOf = (name: string) =>
     waiting
       .filter((w) => w.group === name)
-      .map(
-        ({ status, text = status === 'failed' ? '찾지 못했습니다' : '찾는 중' }) =>
-          `<p class="ui-command-palette__status" role="presentation" data-status="${status}">${icon(status === 'failed' ? 'alert' : 'loader')}${esc(text)}</p>`,
+      .map(({ status, text = status === 'failed' ? '찾지 못했습니다' : '찾는 중', retry }) =>
+        retry && status === 'failed'
+          ? `<div class="ui-opt ui-command-palette__status" role="option" id="${id}-retry-${retries}" aria-label="${esc(`${name}: ${text}, 다시 시도`)}" aria-selected="${!found.length && !retries}" data-active="${!found.length && !retries++}" data-status="failed" data-retry="">${icon('alert')}<span>${esc(text)}</span><span class="ui-command-palette__end">다시 시도</span></div>`
+          : `<p class="ui-command-palette__status" role="presentation" data-status="${status}">${icon(status === 'failed' ? 'alert' : 'loader')}${esc(text)}</p>`,
       )
       .join('');
   const empty = [...new Set(waiting.map((w) => w.group))]
@@ -71,6 +75,7 @@ export function wireCommandPalette(
   {
     find,
     onRun,
+    onRetry,
   }: {
     /** The commands for the words in the field, from the start in place of the rows of the HTML. Left out, the rows stay
         as they are, for a page that writes them itself, when the field says input or later: one that asks elsewhere
@@ -79,13 +84,17 @@ export function wireCommandPalette(
     /** Called with the row that was run: the page does what it stands for, by its data-id or its
         data-said. Left out, nothing follows. */
     onRun?: (row: El) => void;
+    /** Called with the name of the group to look for again, from its line written with `retry`. The palette stays open:
+        the page writes the rows with the group as searching, and again when it is done. */
+    onRetry?: (group: string) => void;
   } = {},
 ): void {
   const input = $('input', el),
     list = $('[role=listbox]', el),
     dlg = el.matches('dialog') ? el : null;
   let at = 0,
-    held: string | undefined, // the id of the row the arrows marked
+    none = false, // no row is marked: a group is looked for again
+    held: string | undefined, // the row the arrows marked, or the line that was taken to look again
     ran: El | undefined;
   /* what the list says of a group is said to a screen reader too, from a place of its own: a list holds rows only */
   const said = $('[role=status]', el) ?? document.createElement('p');
@@ -94,18 +103,33 @@ export function wireCommandPalette(
     said.setAttribute('role', 'status');
     el.append(said);
   }
+  /** The name of the group a row or a line stands in. */
+  const groupOf = (x: Element): string => {
+    const named = x.closest('[role=group]')?.getAttribute('aria-label');
+    if (named) return named;
+    let head: Element | null = x;
+    while (head && !head.matches('.ui-command-palette__group')) head = head.previousElementSibling;
+    return head?.textContent ?? '';
+  };
+  const isRetry = (x: El) => 'retry' in x.dataset;
   const say = () => {
-    let group = '';
-    const lines: string[] = [];
-    for (const x of $$('.ui-command-palette__group, .ui-command-palette__status', list))
-      if (x.matches('.ui-command-palette__group'))
-        group = x.closest('[role=group]')?.getAttribute('aria-label') ?? x.textContent!;
-      else lines.push(`${group}: ${x.textContent}`);
+    const lines = $$('.ui-command-palette__status', list).map(
+      (x) => `${groupOf(x)}: ${(isRetry(x) ? $('span', x) : x).textContent}`,
+    );
     if (said.textContent !== lines.join(', ')) said.textContent = lines.join(', ');
   };
   const opts = () => $$('[role=option]', list);
+  const keyOf = (x?: El) =>
+    x && (isRetry(x) ? `retry ${groupOf(x)}` : x.dataset.id && `item ${x.dataset.id}`);
+  /** The one marked at first: the first thing found, else the first line that can be taken. */
+  const first = () =>
+    Math.max(
+      opts().findIndex((x) => !isRetry(x)),
+      0,
+    );
   const point = (i: number) => {
     const o = opts();
+    none = false;
     if (!o.length) return input.removeAttribute('aria-activedescendant');
     at = (i + o.length) % o.length;
     o.forEach((x, n) => {
@@ -115,22 +139,34 @@ export function wireCommandPalette(
     input.setAttribute('aria-activedescendant', o[at]!.id);
     o[at]!.scrollIntoView({ block: 'nearest' });
   };
+  const unmark = () => {
+    none = true;
+    for (const x of opts()) {
+      x.setAttribute('aria-selected', 'false');
+      x.dataset.active = 'false';
+    }
+    input.removeAttribute('aria-activedescendant');
+  };
   const rows = () => {
     if (find) list.innerHTML = commandRows(find(input.value), input.value, list.id);
   };
   const draw = () => {
     held = undefined;
-    if (!find) return point(0);
+    if (!find) return point(first());
     rows();
     at = 0;
-    const first = opts()[0];
-    first
-      ? input.setAttribute('aria-activedescendant', first.id)
+    const top = opts()[0];
+    top
+      ? input.setAttribute('aria-activedescendant', top.id)
       : input.removeAttribute('aria-activedescendant');
   };
   const run = (o: El | undefined) => {
     if (!o) return;
-    if (dlg) {
+    if (isRetry(o)) {
+      point(opts().indexOf(o));
+      held = keyOf(o);
+      onRetry?.(groupOf(o));
+    } else if (dlg) {
       ran = o;
       closeLayer(dlg as unknown as HTMLDialogElement);
     } else onRun?.(o);
@@ -139,11 +175,12 @@ export function wireCommandPalette(
   on(el, 'keydown', (e) => {
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault();
-      point(at + (e.key === 'ArrowDown' ? 1 : -1));
-      held = opts()[at]?.dataset.id;
+      // with nothing marked, from where the mark was: the row that stands there now is the next one down
+      point(e.key === 'ArrowUp' ? at - 1 : none ? at : at + 1);
+      held = keyOf(opts()[at]);
     } else if (e.key === 'Enter') {
       e.preventDefault();
-      run(opts()[at]);
+      if (!none) run(opts()[at]);
     }
   });
   on(list, 'pointerdown', (e) => e.preventDefault());
@@ -164,10 +201,18 @@ export function wireCommandPalette(
   if (!find)
     new MutationObserver(() => {
       const o = opts();
-      const same = held === undefined || o[at]?.dataset.id === held;
-      const kept = same ? -1 : o.findIndex((x) => x.dataset.id === held);
+      const same = held === undefined || keyOf(o[at]) === held;
+      const kept = same ? -1 : o.findIndex((x) => keyOf(x) === held);
+      const again = !same && held!.startsWith('retry ') ? held!.slice(6) : undefined;
       if (kept >= 0) point(kept);
-      else point(o[at]?.dataset.active === 'true' || (held !== undefined && same) ? at : 0);
+      else if (again === undefined)
+        point(o[at]?.dataset.active === 'true' || (held !== undefined && same) ? at : first());
+      // looked for again: nothing is marked till it is done, so a second Enter runs nothing else; then its first row
+      else if ($$('[data-status=searching]', list).some((x) => groupOf(x) === again)) unmark();
+      else {
+        const found = o.findIndex((x) => groupOf(x) === again);
+        point(found < 0 ? first() : found);
+      }
       say();
     }).observe(list, { childList: true, subtree: true });
 }
