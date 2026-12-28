@@ -1043,6 +1043,17 @@
 .ui-month-view__day[data-rest]:not([data-today], [aria-pressed='true']) .ui-month-view__date {
   color: var(--color-rest);
 }
+/* with dates="numbers" a Sunday and a day off of another month are as faint as its other days (#625) */
+.ui-month-view[data-dates='numbers']
+  .ui-month-view__day[data-outside]:not([data-today], [aria-pressed='true'])
+  :is(.ui-month-view__date, .ui-month-view__rest) {
+  color: var(--color-ink-3);
+}
+.ui-month-view[data-dates='numbers']
+  .ui-month-view__day[data-outside]:active:not([data-today], [aria-pressed='true'])
+  :is(.ui-month-view__date, .ui-month-view__rest) {
+  color: var(--color-ink-2);
+}
 
 /* ===== due-date · 마감일 =====
    Figma: Date / Due date   When=Late|Today|Soon|Later  Align=End|Start
