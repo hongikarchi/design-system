@@ -39,7 +39,11 @@ test.each([
   ['behaviours/date/time-picker', 'wireTimePicker', [...DATE_POP, ...FLOAT]],
   ['behaviours/date/week-strip', 'wireWeekStrip', CALENDAR],
   ['behaviours/date/wheel-picker', 'wireWheelPicker', ['dom']],
-  ['behaviours/content/comment-box', 'wireCommentBox', ['dom', 'mention']],
+  [
+    'behaviours/content/comment-box',
+    'wireCommentBox',
+    ['above-keyboard', 'dom', 'mention', 'uncut-list'],
+  ],
   ['behaviours/content/file-path', 'wireFilePath', ['copy', ...SAYS, 'topics/content-path']],
   ['behaviours/content/markdown-view', 'wireMarkdownView', ['dom']],
   ['behaviours/content/photo-attachment', 'wirePhotoAttachment', SAYS],

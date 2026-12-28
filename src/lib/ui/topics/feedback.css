@@ -249,6 +249,7 @@
   font-size: var(--type-body);
   line-height: 1.4;
   color: var(--color-danger);
+  overflow-wrap: anywhere; /* a file's name breaks in its place */
 }
 .ui-inline-error .ui-icon {
   flex: none;
@@ -281,9 +282,11 @@
 .ui-inline-error__action {
   color: var(--color-ink);
 }
-/* its press area under a finger (ui.css, "touch") ends where the field above it does, a field's gap away */
+/* its press area under a finger (ui.css, "touch") ends where the field above it does, a field's gap away; what it lacks
+   there it takes below */
 .ui-inline-error__action::after {
   top: calc(-1 * var(--space-2));
+  bottom: min(0px, calc(100% + var(--space-2) - var(--size-hit-touch)));
 }
 
 /* ===== badge · 뱃지 =====

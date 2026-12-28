@@ -318,8 +318,15 @@
   border-top: var(--line-hair) solid var(--color-line);
 }
 
-/* table: the hairlines and the quiet head of the table part: no band, the head at weight 500 in the quiet ink */
+/* table: the hairlines and the quiet head of the table part: no band, the head at weight 500 in the quiet ink.
+   A word in it stays whole; a table that is then wider than the text scrolls by itself */
 .ui-markdown-view table {
+  position: relative; /* words only a screen reader gets stay inside what scrolls */
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-wrap: break-word;
   border-collapse: collapse;
   font-variant-numeric: tabular-nums;
 }

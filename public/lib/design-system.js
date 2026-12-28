@@ -4039,6 +4039,24 @@
 			lower();
 		};
 	}
+	/** Where the list that opens from `field`, against the edge of `box`, has room in whatever scrolls or cuts around it:
+	under the box, or over it when little is left under the field and there is more above; and how high it may be, two
+	names at least. */
+	function roomFor(field, box) {
+		let start = 0, end = window.innerHeight;
+		for (let p = box.parentElement; p; p = p.parentElement) if (getComputedStyle(p).overflowY !== "visible") {
+			const { top, bottom } = p.getBoundingClientRect();
+			start = Math.max(start, top);
+			end = Math.min(end, bottom);
+		}
+		const at = box.getBoundingClientRect();
+		const over = at.top - start, under = end - at.bottom;
+		const above = end - field.getBoundingClientRect().bottom < 220 && over > under;
+		return {
+			above,
+			height: Math.max((above ? over : under) - 16, 96)
+		};
+	}
 	// src/lib/ui/select.ts
 	function wireSelect(el) {
 		const btn = $$31(".ui-select__button", el), list = $$31("[role=listbox]", el), val = $$31(".ui-select__value", el);
@@ -8522,7 +8540,8 @@
 					"color/danger",
 					"type/body",
 					"space/1",
-					"space/2"
+					"space/2",
+					"size/hit-touch"
 				],
 				render: (p) => {
 					const act = p["has-action"] === "true";
@@ -13493,7 +13512,7 @@
 		"상세도"
 	][i % 4]}</span><span>A-${101 + i}</span></li>`;
 	var feed = (p) => `<div ${attrs$20("infinite-scroll", p)}${p.state === "idle" ? " data-ui=\"infinite-scroll navigation-feed\"" : ""} tabindex="0" role="region" aria-label="도면 목록"><ul class="ui-infinite-scroll__list">${range(0, p.state === "idle" ? 6 : 2).map(feedRow).join("")}</ul><p class="ui-infinite-scroll__status" role="status"><span data-when="idle">${icon$22("arrow-down", "s")}내리면 더 불러옵니다</span><span data-when="loading"><i class="ui-infinite-scroll__spin"></i>불러오는 중</span><span data-when="end">20장을 모두 불러왔습니다<button type="button" class="ui-infinite-scroll__again">처음으로</button></span></p></div>`;
-	var back = (p, more = "") => `<button type="button" ${attrs$20("back-navigation", p)} aria-label="${p.type === "close" ? "닫기" : p.type === "arrow-label" ? "도면으로 돌아가기" : "뒤로"}"${more}>${icon$22(p.type === "close" ? "close" : p.type === "arrow-label" ? "chevron-left" : "arrow-left")}${p.type === "arrow-label" ? "도면" : ""}</button>`;
+	var back = (p, more = "") => `<button type="button" ${attrs$20("back-navigation", p)} aria-label="${p.type === "close" ? "닫기" : p.type === "arrow-label" ? "도면으로 돌아가기" : "뒤로"}"${more}>${icon$22(p.type === "close" ? "close" : p.type === "arrow-label" ? "chevron-left" : "arrow-left")}${p.type === "arrow-label" ? "<span class=\"ui-back-navigation__name\">도면</span>" : ""}</button>`;
 	var framePlaces = [
 		"개요",
 		"값",
@@ -19266,6 +19285,18 @@
 			draw();
 			none.remove();
 		};
+		/** Both boxes open where there is room, and are no higher than it. */
+		const place = () => {
+			const { above, height } = roomFor(field, el);
+			for (const box of [list, none]) {
+				if (above) box.dataset.side = "top";
+				else delete box.dataset.side;
+				box.style.maxHeight = `min(12.5rem, ${height}px)`;
+			}
+		};
+		new ResizeObserver(() => {
+			if (list.isConnected || none.isConnected) place();
+		}).observe(el);
 		const attached = () => el.dataset.attached === "true";
 		const blocked = () => !!$$31(".ui-comment-box__reason", el);
 		const look = () => {
@@ -19301,6 +19332,7 @@
 		});
 		on$31(field, "input", () => {
 			const typed = askedName(field.value, field.selectionStart);
+			if (typed !== null && !list.isConnected && !none.isConnected) place();
 			found = typed === null ? [] : matching(names, typed);
 			at = 0;
 			draw();

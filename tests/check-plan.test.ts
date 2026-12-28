@@ -21,6 +21,7 @@ const FOUND = 'what is found and what waits, by keys';
 const CHARTS = 'charts in the place they are given';
 const LANES = 'a board of lanes, radios by keys';
 const LISTS = 'open lists over a phone keyboard';
+const LONG = 'long words, low windows, unseen words';
 const BUILT = ["the server's own checks", "the server's tests"];
 const HELD = [
   'every answer, beside the Node server',
@@ -63,6 +64,7 @@ test('a topic asks for what looks at the UI parts, and for what mounts its own',
       PANELS,
       PLACES,
       LANES,
+      LONG,
     ]),
   );
 });
@@ -88,6 +90,7 @@ test('a component asks for the checks whose pages hold it', () => {
     PLACES,
     WIDE,
     LISTS,
+    LONG,
   ]);
   expect(runs('src/components/button/Button.test.tsx')).toEqual([check]);
 });
