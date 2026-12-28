@@ -175,7 +175,7 @@ for (const plain of [false, true]) {
             `${what}: at rest the heads and cards stand where they did`,
           );
           /* scrolled as a person does, with the wheel over the first lane's cards */
-          await pg.mouse.move(width / 2, 400);
+          await pg.mouse.move(width / 2, 300);
           await pg.mouse.wheel(0, 900);
           await settled(pg);
           await pg.waitForTimeout(150);
