@@ -9704,7 +9704,7 @@
 		return `<ul ${attrs$23("rank-bars", { category: category === "none" ? void 0 : category })} data-ui="rank-bars">${shown.map((r, i) => {
 			const run = runs[i];
 			const mark = r.before === void 0 ? "" : markOf("ui-rank-bars__before", `${r.label} 지난달 ${fullAmount(r.before, "원")}`, i === 0, `--_x:${run.before}`);
-			return `<li><span class="ui-rank-bars__name" title="${r.label}">${r.label}</span><span class="ui-rank-bars__track"><i class="ui-rank-bars__bar" style="--_run:${run.width}"></i>${mark}</span><b class="ui-rank-bars__amount">${fullAmount(r.value, "원")}</b></li>`;
+			return `<li class="ui-rank-bars__row"><span class="ui-rank-bars__name" title="${r.label}">${r.label}</span><span class="ui-rank-bars__track">${run.width > 0 ? `<i class="ui-rank-bars__bar" style="--_run:${run.width}"></i>` : ""}${mark}</span><b class="ui-rank-bars__amount">${fullAmount(r.value, "원")}</b></li>`;
 		}).join("")}</ul>`;
 	};
 	var splitParts = [

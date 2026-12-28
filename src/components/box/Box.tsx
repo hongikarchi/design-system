@@ -8,7 +8,7 @@ import { cx, dataProps, type Category } from '../../lib/ui/react';
     named by its heading; without one give `aria-label` where it needs a name. */
 export interface BoxProps extends Omit<HTMLAttributes<HTMLElement>, 'content'> {
   /** `rows` holds a `List` (a hairline is drawn between its rows) or a `Table` (which draws no edge of its own here);
-      `text` holds words, with the card's margin. */
+      `text` holds words or a chart, with the card's margin. */
   content?: 'rows' | 'text';
   /** `quiet` stands back from the page on the quiet ground. */
   ground?: 'surface' | 'quiet';

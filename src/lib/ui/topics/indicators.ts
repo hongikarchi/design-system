@@ -170,7 +170,7 @@ const rankBars = (p: Props, rows = rankRows) => {
               i === 0,
               `--_x:${run.before}`,
             );
-      return `<li><span class="ui-rank-bars__name" title="${r.label}">${r.label}</span><span class="ui-rank-bars__track"><i class="ui-rank-bars__bar" style="--_run:${run.width}"></i>${mark}</span><b class="ui-rank-bars__amount">${fullAmount(r.value, '원')}</b></li>`;
+      return `<li class="ui-rank-bars__row"><span class="ui-rank-bars__name" title="${r.label}">${r.label}</span><span class="ui-rank-bars__track">${run.width > 0 ? `<i class="ui-rank-bars__bar" style="--_run:${run.width}"></i>` : ''}${mark}</span><b class="ui-rank-bars__amount">${fullAmount(r.value, '원')}</b></li>`;
     })
     .join('')}</ul>`;
 };

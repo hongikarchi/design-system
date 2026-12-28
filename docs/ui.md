@@ -367,7 +367,7 @@ and a disabled row, and tells the states of a mark apart; what may be lost has i
   whole, a `meter-list`, one row per part: `value` the share, `max={100}`, `unit="%"`, `note` the amount (left out, the row
   says 한도 100%). Not for counts that a filter, a tab or a tile already shows.
 - Which figure answers which question is `docs/screens.md`, "Figures". What the figure parts have in common:
-  - They have no edge and no ground: put them in a `box`, on a `category` face where the panel has a colour. They are as
+  - They have no edge and no ground: put them in a `box` with `content="text"`, on a `category` face where the panel has a colour. They are as
     wide as their place and leave out every other month where it is narrow.
   - A month is `{ month: '2026-12', value }`, `null` where there is no figure yet; the last month with one is the current
     one. Amounts are full in what a mark says and short (922만, 1.2억) on an axis (`src/lib/ui/figures.ts`).

@@ -59,13 +59,16 @@ export function RankBars({
         return (
           <li
             key={r.id ?? String(i)}
+            className="ui-rank-bars__row"
             {...dataProps({ category: r.category == null ? undefined : String(r.category) })}
           >
             <span className="ui-rank-bars__name" title={r.label}>
               {r.label}
             </span>
             <span className="ui-rank-bars__track">
-              <i className="ui-rank-bars__bar" style={{ '--_run': width } as CSSProperties} />
+              {width > 0 && (
+                <i className="ui-rank-bars__bar" style={{ '--_run': width } as CSSProperties} />
+              )}
               {before !== undefined && (
                 <span
                   className="ui-rank-bars__before ui-tooltip-anchor"

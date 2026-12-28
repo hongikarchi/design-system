@@ -38,9 +38,22 @@ test("a row's own category, and what the marks are called", () => {
       ]}
     />,
   );
-  expect(html).toContain('<li data-category="3">');
+  // the hue is given to parts by their class (ui.css, "Categories")
+  expect(html).toContain('<li class="ui-rank-bars__row" data-category="3">');
   expect(html).toContain('aria-label="물 지난해 20" tabindex="0"');
   expect(renderToStaticMarkup(<RankBarsLegend>지난해</RankBarsLegend>)).toBe(
     '<span class="ui-rank-bars__legend"><i aria-hidden="true"></i>지난해</span>',
   );
+});
+
+test('an amount of nothing has no bar', () => {
+  const html = renderToStaticMarkup(
+    <RankBars
+      rows={[
+        { label: '흙', value: 10 },
+        { label: '물', value: 0, before: 5 },
+      ]}
+    />,
+  );
+  expect(html.match(/ui-rank-bars__bar"/g)).toHaveLength(1);
 });

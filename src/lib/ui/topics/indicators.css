@@ -763,14 +763,14 @@
   width: 100%;
   font-size: var(--type-label);
 }
-.ui-rank-bars > li {
+.ui-rank-bars__row {
   display: grid;
   grid-column: 1 / -1;
   grid-template-columns: subgrid;
   align-items: center;
   min-height: 2.1875rem;
 }
-.ui-rank-bars > li + li {
+.ui-rank-bars__row + .ui-rank-bars__row {
   border-top: var(--line-hair) solid color-mix(in srgb, var(--color-ink) 22%, transparent);
 }
 .ui-rank-bars__name {
@@ -792,11 +792,8 @@
   background: var(--color-sequential-3);
 }
 .ui-rank-bars[data-category] .ui-rank-bars__bar,
-.ui-rank-bars > li[data-category] .ui-rank-bars__bar {
+.ui-rank-bars__row[data-category] .ui-rank-bars__bar {
   background: var(--_cat);
-}
-.ui-rank-bars__bar[style='--_run:0'] {
-  border-width: 0;
 }
 .ui-rank-bars__before,
 .ui-rank-bars__legend > i {
