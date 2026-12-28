@@ -20,6 +20,8 @@
   --color-on-day: var(--color-on-cta);
   --color-badge: var(--color-cta); /* a count in a pill, and the dot */
   --color-on-badge: var(--color-on-cta);
+  --color-news: var(--color-accent); /* the dot of something new on a tab */
+  --color-tag-accent: var(--color-accent-strong); /* the sign of a tag that waits for the reader */
   --color-today: var(--color-hover); /* today in a calendar and on a time axis */
   --color-highlight: var(
     --color-accent-subtle

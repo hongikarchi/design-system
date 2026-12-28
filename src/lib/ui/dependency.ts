@@ -1,5 +1,6 @@
 /* dependency.ts: where the things of a dependency map stand and how the lines between them run (the part
-   `dependency-map`). A thing stands right of all it waits for; what hangs together stands together. No DOM. */
+   `dependency-map`). A thing stands right of all it waits for; what hangs together stands together, and
+   what no line reaches stands under it all. No DOM. */
 
 /** `from` is done before `to`. */
 export interface DependencyLink {
@@ -75,7 +76,7 @@ export const mapPlaces = (all: string[], given: DependencyLink[]): Map<string, M
   }
   const columns = Math.max(0, ...all.map((id) => col.get(id)! + 1));
   /* the biggest first, each where it first fits */
-  for (const group of groups.sort((a, b) => b.length - a.length)) {
+  for (const group of groups.filter((g) => g.length > 1).sort((a, b) => b.length - a.length)) {
     const own = rowsOf(group, links, col);
     const first = Math.min(...group.map((id) => col.get(id)!));
     const wide = Math.max(...group.map((id) => col.get(id)!)) - first + 1;
@@ -92,6 +93,15 @@ export const mapPlaces = (all: string[], given: DependencyLink[]): Map<string, M
     for (const id of group)
       places.set(id, { col: col.get(id)! - first + c, row: r + own.get(id)! });
   }
+  /* what no line reaches waits for nothing and is waited for by nothing: under the rest, from the left, and out of the
+     last column, where it would look like the last to be done */
+  const under = Math.max(-1, ...[...places.values()].map((p) => p.row)) + 1;
+  groups
+    .filter((g) => g.length === 1)
+    .forEach(([id], i) => {
+      const across = Math.max(1, columns - 1);
+      places.set(id!, { col: i % across, row: under + Math.floor(i / across) });
+    });
   return places;
 };
 

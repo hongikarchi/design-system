@@ -113,6 +113,7 @@ export function plan(fast: boolean, only: System | undefined): Check[] {
   add('ui', 'what is found and what waits, by keys', [...NODE, `${CHECK}/found-and-waiting.ts`]);
   add('ui', 'charts in the place they are given', [...NODE, `${CHECK}/figures.ts`]);
   add('ui', 'the window as panels, and a look with edges', [...NODE, `${CHECK}/panels.ts`]);
+  add('ui', 'the parts where they stand', [...NODE, `${CHECK}/in-place.ts`]);
   add('ui', 'every part, its rings and its edges', [...NODE, `${CHECK}/edges-look.ts`]);
   add('ui', 'the look with edges, phone to wide', [...NODE, `${CHECK}/phone-wide.ts`]);
   add('ui', 'a board of lanes, radios by keys', [...NODE, `${CHECK}/lanes-radios.ts`]);
@@ -177,6 +178,7 @@ export const SECONDS: Record<string, number> = {
   'tables and grouped lists on a dense screen': 28,
   'charts in the place they are given': 5,
   'the window as panels, and a look with edges': 25,
+  'the parts where they stand': 10,
   'every part, its rings and its edges': 14,
   'the look with edges, phone to wide': 15,
   'a board of lanes, radios by keys': 26,
@@ -307,6 +309,10 @@ export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
     ['the window as panels, and a look with edges'],
   ],
   [
+    /^src\/lib\/ui\/topics\/(basics|date|feedback|indicators|layout|list-views|login|navigation)\.css$/,
+    ['the parts where they stand'],
+  ],
+  [
     /^src\/lib\/ui\/(topics\/(form|list-views)|radio-keys)\.ts$/,
     ['a board of lanes, radios by keys'],
   ],
@@ -399,6 +405,7 @@ const PAGES: Record<string, string> = {
   'what is found and what waits, by keys': `${CHECK}/found-and-waiting.ts`,
   'charts in the place they are given': `${CHECK}/figures.ts`,
   'the window as panels, and a look with edges': `${CHECK}/panels.ts`,
+  'the parts where they stand': `${CHECK}/in-place.ts`,
   'the look with edges, phone to wide': `${CHECK}/phone-wide.ts`,
   'a board of lanes, radios by keys': `${CHECK}/lanes-radios.ts`,
   'open lists over a phone keyboard': `${CHECK}/open-lists.ts`,

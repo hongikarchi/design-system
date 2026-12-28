@@ -1,6 +1,6 @@
 /* Theme "neobrutalism" (네오 브루탈리즘): a flat grey page, white panels with a black edge and a hard shadow that is not
    blurred. The user picked it for the office's work board on 2026-12-28 (issue #626), with two rules: the letters are
-   not heavy (nothing over 640), and the ground has no colour. Colour stands only where it says something: the main
+   not heavy (nothing over 605), and the ground has no colour. Colour stands only where it says something: the main
    button and the current place (violet), what is chosen, today and the newest (yellow), a category, a state.
    Light only: it has no dark counterpart. Text on every face is #111, 7:1 or more; tests/theme-contrast.test.ts
    measures it. In Figma this is the variable mode "neobrutalism". */
@@ -24,6 +24,8 @@
   --color-on-day: #ffffff;
   --color-badge: #111111;
   --color-on-badge: #ffffff;
+  --color-news: #111111;
+  --color-tag-accent: #111111;
   --color-today: #ffd93b;
   --color-highlight: #ffd93b;
   --color-pen: #ffd93b;
@@ -95,7 +97,7 @@
   --weight-body: 450;
   --weight-control: 530;
   --weight-title: 605;
-  --weight-display: 640;
+  --weight-display: 605;
 
   --radius-s: 7px;
   --radius-m: 9px;
@@ -324,4 +326,57 @@
     drop-shadow(0 var(--line-mark) var(--color-line))
     drop-shadow(0 calc(-1 * var(--line-mark)) var(--color-line));
   clip-path: inset(0);
+}
+
+/* the pale orange under a tag that waits for the reader goes with its sign's orange */
+:root[data-theme='neobrutalism'] .ui-tag[data-tone='accent'],
+:root[data-mode='neobrutalism'] .ui-tag[data-tone='accent'] {
+  --color-accent-muted: var(--color-hover);
+}
+
+/* a lane and the month draw no edge inside a panel, which has one: the lane keeps the strip of its head, the month its
+   lines */
+:root[data-theme='neobrutalism']
+  .ui-split-view[data-ground='panels']
+  > .ui-split-view__pane
+  .ui-kanban-board[data-look='framed']
+  .ui-kanban-board__lane,
+:root[data-mode='neobrutalism']
+  .ui-split-view[data-ground='panels']
+  > .ui-split-view__pane
+  .ui-kanban-board[data-look='framed']
+  .ui-kanban-board__lane {
+  border: 0;
+}
+:root[data-theme='neobrutalism']
+  .ui-split-view[data-ground='panels']
+  > .ui-split-view__pane
+  .ui-month-view:not([data-ground='recessed'])
+  .ui-month-view__grid,
+:root[data-mode='neobrutalism']
+  .ui-split-view[data-ground='panels']
+  > .ui-split-view__pane
+  .ui-month-view:not([data-ground='recessed'])
+  .ui-month-view__grid {
+  border-width: var(--line-hair) 0 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* masked values are one quiet list with a line between two rows, not a box each */
+:root[data-theme='neobrutalism'] .ui-masked-value:not([data-look='line']),
+:root[data-mode='neobrutalism'] .ui-masked-value:not([data-look='line']) {
+  padding-inline: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+:root[data-theme='neobrutalism'] .ui-masked-value-group,
+:root[data-mode='neobrutalism'] .ui-masked-value-group {
+  background: none;
+  box-shadow: none;
+}
+:root[data-theme='neobrutalism'] .ui-masked-value + .ui-masked-value:not([data-look='line']),
+:root[data-mode='neobrutalism'] .ui-masked-value + .ui-masked-value:not([data-look='line']) {
+  border-top: var(--line-hair) solid var(--color-line);
 }

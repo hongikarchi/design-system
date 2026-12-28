@@ -15,6 +15,7 @@ const TOUCH = 'overlays: a finger, a mouse, on the way out';
 const BANNERS = 'split view banners, grouped list by keys';
 const DENSE = 'tables and grouped lists on a dense screen';
 const PANELS = 'the window as panels, and a look with edges';
+const PLACES = 'the parts where they stand';
 const WIDE = 'the look with edges, phone to wide';
 const FOUND = 'what is found and what waits, by keys';
 const CHARTS = 'charts in the place they are given';
@@ -60,6 +61,7 @@ test('a topic asks for what looks at the UI parts, and for what mounts its own',
       DENSE,
       FOUND,
       PANELS,
+      PLACES,
       LANES,
     ]),
   );
@@ -83,6 +85,7 @@ test('a component asks for the checks whose pages hold it', () => {
     BANNERS,
     DENSE,
     PANELS,
+    PLACES,
     WIDE,
     LISTS,
   ]);
@@ -134,7 +137,7 @@ test.each([
 
 test('several files ask for what each of them does, in the order of the plan', () => {
   const files = ['server/src/watch.ts', 'src/components/tooltip/Tooltip.tsx', 'docs/ui.md'];
-  expect(runs(...files)).toEqual([check, ...HELD, DRIVEN, LOOK, OVERLAYS, BANNERS, CHARTS]);
+  expect(runs(...files)).toEqual([check, ...HELD, DRIVEN, LOOK, OVERLAYS, BANNERS, CHARTS, PLACES]);
   expect(choose(files, all).get(OVERLAYS)).toEqual(['src/components/tooltip/Tooltip.tsx']);
   expect(runs()).toEqual([check]);
 });
@@ -180,9 +183,9 @@ test('what a part on a page is made of asks for the check of that page', () => {
 // together they tell the pages apart: a page that cannot be read, or another one in its place, fails here
 test.each([
   ['text-field/TextField.tsx', [...SCREENS, WIDE]],
-  ['tooltip/Tooltip.tsx', [OVERLAYS, BANNERS, CHARTS]],
+  ['tooltip/Tooltip.tsx', [OVERLAYS, BANNERS, CHARTS, PLACES]],
   ['date-field/DateField.tsx', [BANNERS]],
-  ['avatar/Avatar.tsx', [DENSE]],
+  ['avatar/Avatar.tsx', [DENSE, PLACES]],
   ['sort-control/SortControl.tsx', [BANNERS, LISTS]],
   ['kebab/Kebab.tsx', [DENSE, LISTS]],
 ])('%s asks for the pages that show it, and no other', (part, pages) =>

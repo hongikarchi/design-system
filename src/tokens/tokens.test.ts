@@ -31,7 +31,7 @@ test('each role is named once, in its own system', () => {
   expect(new Set(all).size).toBe(all.length);
   expect(paths(drawing).every((p) => p.startsWith('draw/'))).toBe(true);
   expect(paths(layout).every((p) => p.startsWith('layout/'))).toBe(true);
-  expect([paths(ui).length, paths(drawing).length, paths(layout).length]).toEqual([156, 125, 72]);
+  expect([paths(ui).length, paths(drawing).length, paths(layout).length]).toEqual([158, 125, 72]);
 });
 
 // A step of half a pixel reads as a slip, not as a step (issue #667).

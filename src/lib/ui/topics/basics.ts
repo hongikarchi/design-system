@@ -832,6 +832,7 @@ export const basics: Topic = {
         pin: ['none', 'first'],
         'name-width': ['fixed', 'longest'],
         scroll: ['own', 'page'],
+        frame: ['box', 'none'],
       },
       labels: {
         regular: '보통',
@@ -845,6 +846,9 @@ export const basics: Topic = {
         scroll: '아래로 스크롤',
         own: '표 틀',
         page: '화면',
+        frame: '테두리',
+        box: '있음',
+        'frame.none': '없음 (흰 종이나 판 위)',
       },
       parts: {
         머리줄: 'header-row',
@@ -1109,11 +1113,11 @@ export const basics: Topic = {
       slots: { children: 'label' },
       tokens: [
         'color/hover',
+        'color/tag-accent',
         'color/ink',
         'color/ink-3',
         'color/line',
         'color/line-filled',
-        'color/accent-strong',
         'color/accent-muted',
         'color/ok',
         'color/warn',

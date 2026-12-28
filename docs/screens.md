@@ -43,7 +43,7 @@ recognition, so their contrast is approximate; the shares of area are read by ey
 - **One line height per size.** Labels and titles 1.33–1.5, prose 1.55–1.6. KRDS asks for at least 1.5 for public
   services with 17px text; that is a reading page, not a dense screen.
 - **Three weights**: 400 for text, 500 for names, labels and controls, 600 for titles and figures. Nothing is heavier than 600
-  (640 in `neobrutalism`, whose steps are 450, 530, 605 and 640: the user found heavier letters tiring). Size and grey make the
+  (605 in `neobrutalism`, whose steps are 450, 530 and 605: the user found heavier letters tiring). Size and grey make the
   order first, weight last.
 - **Tabular figures only where numbers stand under each other.** A single large figure is proportional.
 - Break lines between words (`keep-all`, set in `ui.css`).
@@ -199,7 +199,7 @@ Each line is passed or failed at 1440×900 with real content.
 | 5   | Text greys, not counting disabled and state colours                                  | ≤ 3                                                        |
 | 6   | Text sizes, not counting the title and figures                                       | ≤ 4, none under 12                                         |
 | 7   | Screen title ÷ body                                                                  | ≥ 1.7                                                      |
-| 8   | Weights, none above 600 (`neobrutalism`: 640)                                        | ≤ 3                                                        |
+| 8   | Weights, none above 600 (`neobrutalism`: 605)                                        | ≤ 3                                                        |
 | 9   | Letter spacing under 20px                                                            | 0                                                          |
 | 10  | Outlined boxes around something that cannot be picked up or opened                   | 0                                                          |
 | 11  | Filled buttons                                                                       | ≤ 1                                                        |

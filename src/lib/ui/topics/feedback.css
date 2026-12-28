@@ -367,7 +367,7 @@
   color: var(--color-on-cta);
   border-radius: var(--radius-s);
   /* the whole type, so nothing of the spot it stands in (a bold card, a code) shows in it */
-  font: 400 var(--type-small) / 1.35 var(--font-sans);
+  font: var(--weight-body) var(--type-small) / 1.35 var(--font-sans);
   letter-spacing: var(--type-tracking);
   white-space: nowrap;
   opacity: 0;
@@ -812,7 +812,7 @@ dialog.ui-alert-dialog[open]:where(:not(.is-closing)) {
   border-bottom: 0;
   border-radius: var(--radius-m) var(--radius-m) 0 0;
   /* the page's own type (ui.css, body), whatever the spot it is written in has: a bold card, a row kept to one line */
-  font: 400 var(--type-body) / 1.5 var(--font-sans);
+  font: var(--weight-body) var(--type-body) / 1.5 var(--font-sans);
   letter-spacing: var(--type-tracking);
   text-align: start;
   white-space: normal;
