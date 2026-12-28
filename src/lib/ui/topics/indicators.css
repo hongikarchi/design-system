@@ -15,7 +15,7 @@
   width: 0.5rem;
   height: 0.5rem;
   border-radius: var(--radius-pill);
-  background: var(--color-line-control);
+  background-color: var(--color-line-control);
   transition:
     width var(--motion-slow) var(--motion-ease),
     background var(--motion-fast);
@@ -26,18 +26,37 @@
   inset: -0.5rem -0.25rem;
 } /* a bigger target than the dot */
 .ui-page-dots [role='tab']:hover:where(:active) {
-  background: var(--color-ink-2);
+  background-color: var(--color-ink-2);
 }
 @media (hover: hover) {
   .ui-page-dots [role='tab']:hover {
-    background: var(--color-ink-2);
+    background-color: var(--color-ink-2);
   }
 }
 .ui-page-dots [role='tab'][aria-selected='true'] {
-  background: var(--color-ink);
+  background-color: var(--color-ink);
 }
 .ui-page-dots[data-style='bar'] [role='tab'][aria-selected='true'] {
   width: 1.5rem;
+}
+/* under a finger what is pressed is a finger's size, the dot in its middle */
+@media (pointer: coarse) {
+  .ui-page-dots {
+    flex-wrap: wrap;
+    gap: 0;
+  }
+  .ui-page-dots [role='tab'] {
+    width: var(--size-hit-touch);
+    height: var(--size-hit-touch);
+    padding: calc((var(--size-hit-touch) - 0.5rem) / 2);
+    background-clip: content-box;
+  }
+  .ui-page-dots [role='tab']::before {
+    content: none;
+  }
+  .ui-page-dots[data-style='bar'] [role='tab'][aria-selected='true'] {
+    width: calc(var(--size-hit-touch) + 1rem);
+  }
 }
 
 /* ===== status-dot · 상태 점 =====

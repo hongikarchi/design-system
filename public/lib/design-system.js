@@ -426,13 +426,19 @@
 		return api;
 	}
 	/** The arrow keys, Home and End move the focus among the panel's matches. */
-	function rove(panel, selector, e) {
+	function rove(panel, selector, e, row = false) {
 		const list = $$$23(selector, panel).filter((i) => !i.hidden && i.getAttribute("aria-disabled") !== "true" && !i.disabled);
 		if (!list.length) return;
 		const i = list.indexOf(focused(panel));
+		const on = list[(i + 1) % list.length];
+		const back = list[(i - 1 + list.length) % list.length];
 		const next = {
-			ArrowDown: list[(i + 1) % list.length],
-			ArrowUp: list[(i - 1 + list.length) % list.length],
+			ArrowDown: on,
+			ArrowUp: back,
+			...row && !e.altKey && !e.ctrlKey && !e.metaKey && {
+				ArrowRight: on,
+				ArrowLeft: back
+			},
 			Home: list[0],
 			End: list[list.length - 1]
 		}[e.key];
@@ -1521,6 +1527,7 @@
 					"space/4",
 					"size/control",
 					"size/control-s",
+					"size/hit-touch",
 					"radius/s",
 					"line/edge",
 					"shadow/control",
@@ -1580,6 +1587,7 @@
 					"color/ink-3",
 					"weight/control",
 					"space/1",
+					"size/hit-touch",
 					"line/hair",
 					"line/strong"
 				],
@@ -2041,6 +2049,7 @@
 					"space/3",
 					"size/control-s",
 					"size/row",
+					"size/hit-touch",
 					"radius/s",
 					"line/mark",
 					"motion/fast"
@@ -4183,6 +4192,7 @@
 					"space/2",
 					"space/3",
 					"size/control",
+					"size/hit-touch",
 					"size/icon",
 					"radius/s",
 					"line/edge",
@@ -4233,6 +4243,7 @@
 					"space/2",
 					"space/3",
 					"size/control",
+					"size/hit-touch",
 					"size/icon",
 					"radius/s",
 					"line/edge",
@@ -4296,6 +4307,7 @@
 					"space/2",
 					"space/3",
 					"size/control",
+					"size/hit-touch",
 					"size/icon",
 					"radius/s",
 					"line/edge",
@@ -4352,6 +4364,7 @@
 					"color/on-cta",
 					"color/focus",
 					"space/2",
+					"size/hit-touch",
 					"radius/s",
 					"line/edge",
 					"motion/fast"
@@ -4405,6 +4418,7 @@
 					"color/focus",
 					"space/1",
 					"space/2",
+					"size/hit-touch",
 					"radius/pill",
 					"line/edge",
 					"motion/fast"
@@ -4568,6 +4582,7 @@
 					"type/label",
 					"weight/control",
 					"space/3",
+					"size/hit-touch",
 					"radius/s",
 					"radius/pill",
 					"line/hair",
@@ -4679,6 +4694,7 @@
 					"space/2",
 					"space/3",
 					"size/control",
+					"size/hit-touch",
 					"size/icon",
 					"radius/s",
 					"line/edge",
@@ -5674,6 +5690,7 @@
 					"color/ink-3",
 					"color/ink-4",
 					"type/small",
+					"size/hit-touch",
 					"radius/s",
 					"radius/pill",
 					"motion/fast"
@@ -7226,10 +7243,11 @@
 		"2026-12-29": { due: 1 },
 		"2027-01-07": { names: ["모형 반입"] }
 	};
-	var monthView = ({ ground, "name-lines": lines, dates, ...p }, month = "2026-12", value = "2026-12-14") => {
+	var monthView = ({ ground, "name-lines": lines, height, dates, ...p }, month = "2026-12", value = "2026-12-14") => {
 		const asked = {
 			ground: ground === "recessed" ? ground : void 0,
 			"name-lines": lines === "two" ? lines : void 0,
+			height: height === "fill" ? height : void 0,
 			dates: dates === "numbers" ? dates : void 0
 		};
 		return `<div ${attrs$26("month-view", {
@@ -7727,6 +7745,7 @@
 					"color/on-cta",
 					"type/small",
 					"weight/control",
+					"size/hit-touch",
 					"radius/s",
 					"radius/pill",
 					"line/hair",
@@ -7789,6 +7808,7 @@
 					"space/1",
 					"space/2",
 					"size/control-s",
+					"size/hit-touch",
 					"radius/s",
 					"radius/pill",
 					"line/hair",
@@ -7838,6 +7858,7 @@
 					form: ["auto", "narrow"],
 					ground: ["page", "recessed"],
 					"name-lines": ["one", "two"],
+					height: ["content", "fill"],
 					dates: ["words", "numbers"]
 				},
 				labels: {
@@ -7850,6 +7871,9 @@
 					"name-lines": "이름 줄 수",
 					one: "한 줄",
 					two: "두 줄까지",
+					height: "높이",
+					content: "내용만큼",
+					fill: "남은 자리를 채움",
 					dates: "날짜 쓰기",
 					words: "2026년 12월",
 					numbers: "2026.12, 쉬는 날은 붉게"
@@ -8697,6 +8721,8 @@
 					"space/3",
 					"space/4",
 					"space/5",
+					"size/control",
+					"size/control-s",
 					"radius/m",
 					"line/hair",
 					"motion/slow",
@@ -10626,6 +10652,7 @@
 					"color/ink-2",
 					"color/line-control",
 					"space/2",
+					"size/hit-touch",
 					"radius/pill",
 					"motion/fast",
 					"motion/slow",
@@ -14110,6 +14137,7 @@
 					"space/2",
 					"space/3",
 					"size/row",
+					"size/hit-touch",
 					"line/hair",
 					"motion/fast"
 				],
@@ -14193,7 +14221,8 @@
 					"space/2",
 					"space/4",
 					"space/5",
-					"size/control-s"
+					"size/control-s",
+					"size/hit-touch"
 				],
 				wide: true,
 				render: (p) => pageHeader(p),
@@ -16514,6 +16543,7 @@
 					"space/2",
 					"space/3",
 					"size/control-s",
+					"size/hit-touch",
 					"radius/s",
 					"radius/m",
 					"radius/l",
@@ -17201,6 +17231,7 @@
 					"weight/title",
 					"space/1",
 					"size/control-s",
+					"size/hit-touch",
 					"line/hair"
 				],
 				wide: true,
@@ -17396,7 +17427,7 @@
 			f.open();
 			last = false;
 		});
-		on$31(pick, "keydown", (e) => rove(pick, "[role=menuitem]", e));
+		on$31(pick, "keydown", (e) => rove(pick, "[role=menuitem]", e, true));
 		on$31(el, "click", (e) => {
 			const chip = e.target.closest(".ui-emoji-reactions__chip:not([data-add])");
 			if (chip) return flip(chip);
@@ -17755,6 +17786,7 @@
 					"space/1",
 					"space/2",
 					"space/4",
+					"size/hit-touch",
 					"radius/s",
 					"radius/pill",
 					"line/hair",
@@ -18389,11 +18421,12 @@
 	var sheetInner = (p, live) => `<span class="ui-bottom-sheet__handle"></span>
     <div class="ui-share-sheet__head"><span class="ui-share-sheet__pic">${pic$7("plan")}</span><span class="ui-share-sheet__what"><b>1층 평면도</b><span>A-101 / PDF 2.4MB</span></span>${live ? `<button type="button" class="ui-button" data-variant="ghost" data-size="s" data-icon="only" aria-label="닫기" data-close>${icon$18("close")}</button>` : ""}</div>
     <ul class="ui-share-sheet__targets">${targets.map(([g, t, said]) => p.layout === "list" ? `<li><button type="button" class="ui-opt ui-share-sheet__target" data-target="${g}" data-said="${said}">${icon$18(g)}${t}</button></li>` : `<li><button type="button" class="ui-share-sheet__target" data-target="${g}" data-said="${said}"><span class="ui-share-sheet__glyph">${icon$18(g)}</span><span>${t}</span></button></li>`).join("")}</ul>`;
-	var copyLink = (p = {}, code = "a1b2") => {
+	var copyLink = ({ variant, ...p } = {}, code = "a1b2") => {
 		const v = {
 			type: "field",
 			state: "default",
-			...p
+			...p,
+			variant: p.type === "button" && variant === "ghost" ? variant : void 0
 		}, done = v.state === "copied";
 		return v.type === "button" ? `<button type="button" ${attrs$16("copy-link", v, "ui-button")} data-ui="copy-link" data-link="${link(code)}">${icon$18(done ? "check" : "link")}<span class="ui-copy-link__label">${done ? "복사됨" : "링크 복사"}</span></button>` : `<div ${attrs$16("copy-link", v)} data-ui="copy-link" data-link="${link(code)}"><input class="ui-copy-link__url" readonly value="${shown(code)}" aria-label="공유 링크"><button type="button" class="ui-copy-link__button">${icon$18(done ? "check" : "copy")}<span class="ui-copy-link__label">${done ? "복사됨" : "복사"}</span></button></div>`;
 	};
@@ -18700,6 +18733,7 @@
 				},
 				props: {
 					type: ["field", "button"],
+					variant: ["secondary", "ghost"],
 					state: [
 						"default",
 						"hover",
@@ -18710,6 +18744,9 @@
 				labels: {
 					field: "주소와 함께",
 					button: "단추만",
+					variant: "단추만일 때의 모양",
+					secondary: "테두리",
+					ghost: "글자만",
 					copied: "복사됨"
 				},
 				parts: {
@@ -18732,6 +18769,7 @@
 					"space/2",
 					"space/3",
 					"size/control",
+					"size/hit-touch",
 					"radius/s",
 					"line/edge",
 					"motion/fast"
@@ -18837,7 +18875,9 @@
 					"space/1",
 					"space/2",
 					"size/control",
+					"size/hit-touch",
 					"radius/s",
+					"line/hair",
 					"line/edge",
 					"motion/fast"
 				],
@@ -20075,6 +20115,7 @@
 					"space/2",
 					"space/3",
 					"size/control-s",
+					"size/hit-touch",
 					"radius/s",
 					"radius/m",
 					"line/edge"
@@ -21812,6 +21853,7 @@
 					"weight/control",
 					"space/2",
 					"space/3",
+					"size/hit-touch",
 					"line/hair",
 					"line/strong",
 					"motion/fast"
@@ -23530,6 +23572,7 @@
 					"type/label",
 					"weight/title",
 					"space/3",
+					"size/hit-touch",
 					"radius/pill"
 				],
 				wide: true,
@@ -24193,6 +24236,7 @@
 					"space/3",
 					"space/4",
 					"size/control",
+					"size/hit-touch",
 					"radius/s",
 					"line/strong"
 				],
@@ -24388,6 +24432,7 @@
 					"space/1",
 					"space/2",
 					"size/control",
+					"size/hit-touch",
 					"radius/s",
 					"motion/fast"
 				],
@@ -24546,7 +24591,11 @@
 					곁글: "note"
 				},
 				slots: { props: ["note"] },
-				tokens: ["type/label", "space/2"],
+				tokens: [
+					"type/label",
+					"space/2",
+					"space/3"
+				],
 				render: (p) => remember(p),
 				stage: () => `<div class="demo-login-stack" data-gap="2" data-ui="login-remember"><input class="ui-input demo-login-pw" type="password" value="plan-2026" aria-label="비밀번호" autocomplete="off"><div class="demo-login-split">${remember({
 					checked: "false",
@@ -24576,7 +24625,9 @@
 					"color/ink-2",
 					"color/line-control",
 					"type/label",
-					"weight/body"
+					"weight/body",
+					"space/3",
+					"size/hit-touch"
 				],
 				render: (p) => `<a href="#" ${attrs$9("forgot-password-link", p, "ui-link")}>비밀번호를 잊으셨나요?</a>`,
 				stage: () => {
@@ -25533,6 +25584,7 @@
 					"type/input-touch",
 					"weight/control",
 					"size/control",
+					"size/hit-touch",
 					"radius/s",
 					"line/hair",
 					"line/edge",
@@ -25591,6 +25643,7 @@
 					"space/1",
 					"space/2",
 					"size/control-s",
+					"size/hit-touch",
 					"radius/s",
 					"line/hair",
 					"line/edge",
@@ -25760,6 +25813,7 @@
 					"type/small",
 					"weight/control",
 					"space/1",
+					"size/hit-touch",
 					"radius/s",
 					"radius/pill",
 					"line/hair",

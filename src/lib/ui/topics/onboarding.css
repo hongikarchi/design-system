@@ -752,3 +752,22 @@ dialog.ui-welcome-modal[open]:where(:not(.is-closing)) {
   font-size: var(--type-label);
   color: var(--color-ink-3);
 }
+/* under a finger a finger's size round the same dot */
+@media (pointer: coarse) {
+  .ui-hotspot {
+    top: -1.3125rem;
+    right: -1.3125rem;
+    pointer-events: none; /* past the round of the dot's room the control under it is pressed */
+  }
+  .ui-hotspot > * {
+    pointer-events: auto;
+  }
+  .ui-hotspot__dot {
+    width: var(--size-hit-touch);
+    height: var(--size-hit-touch);
+  }
+  .ui-hotspot__card {
+    top: calc(100% - 0.75rem);
+    left: -2.125rem;
+  }
+}

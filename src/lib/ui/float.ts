@@ -59,16 +59,25 @@ export function float(
 }
 
 /** The arrow keys, Home and End move the focus among the panel's matches. */
-export function rove(panel: ParentNode, selector: string, e: KeyboardEvent): void {
+export function rove(
+  panel: ParentNode,
+  selector: string,
+  e: KeyboardEvent,
+  /** The choices lie in a row: Left and Right move too. */
+  row = false,
+): void {
   const list = $$(selector, panel).filter(
     (i) => !i.hidden && i.getAttribute('aria-disabled') !== 'true' && !i.disabled,
   );
   if (!list.length) return;
   const i = list.indexOf(focused(panel)!);
+  const on = list[(i + 1) % list.length];
+  const back = list[(i - 1 + list.length) % list.length];
   const next = (
     {
-      ArrowDown: list[(i + 1) % list.length],
-      ArrowUp: list[(i - 1 + list.length) % list.length],
+      ArrowDown: on,
+      ArrowUp: back,
+      ...(row && !e.altKey && !e.ctrlKey && !e.metaKey && { ArrowRight: on, ArrowLeft: back }),
       Home: list[0],
       End: list[list.length - 1],
     } as Record<string, El | undefined>

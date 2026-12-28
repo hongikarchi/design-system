@@ -117,6 +117,13 @@
   top: var(--size-control-s);
   height: 1rem;
 }
+/* its steps, too, under a finger: drawn as large as with a mouse */
+@media (pointer: coarse) {
+  .demo-date-cal .ui-inline-calendar__step {
+    width: var(--size-control-s);
+    height: var(--size-control-s);
+  }
+}
 .demo-date-cal .demo-date-agenda {
   flex: 1;
   flex-direction: column;

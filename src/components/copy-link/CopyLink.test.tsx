@@ -25,3 +25,11 @@ test('className and handlers go to the root; the field shows the address without
   expect(html).toMatch(/^<div class="ui-copy-link wide"[^>]*data-link="http:\/\/a.kr\/x"/);
   expect(html).toContain('value="a.kr/x"');
 });
+
+test('the button alone can be a ghost, and says nothing of it otherwise', () => {
+  const root = (p: object) =>
+    /^<[^>]*>/.exec(renderToStaticMarkup(<CopyLink url={url} {...p} />))![0];
+  expect(root({ type: 'button', variant: 'ghost' })).toContain('data-variant="ghost"');
+  expect(root({ type: 'button' })).not.toContain('data-variant');
+  expect(root({ variant: 'ghost' })).not.toContain('variant');
+});

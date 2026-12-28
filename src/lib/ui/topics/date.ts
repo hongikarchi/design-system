@@ -58,13 +58,14 @@ const work: Record<string, DayEntry> = {
 };
 /* data-ground and data-name-lines are written only when asked for */
 const monthView = (
-  { ground, 'name-lines': lines, dates, ...p }: Props,
+  { ground, 'name-lines': lines, height, dates, ...p }: Props,
   month = '2026-12',
   value = '2026-12-14',
 ) => {
   const asked = {
     ground: ground === 'recessed' ? ground : undefined,
     'name-lines': lines === 'two' ? lines : undefined,
+    height: height === 'fill' ? height : undefined,
     dates: dates === 'numbers' ? dates : undefined,
   };
   return `<div ${attrs('month-view', { ...p, ...asked })} data-ui="month-view" data-month="${month}" data-value="${value}">${viewInner({ month, value, today: TODAY, days: work, ground, dates })}</div>`;
@@ -441,6 +442,7 @@ export const date: Topic = {
         'color/on-cta',
         'type/small',
         'weight/control',
+        'size/hit-touch',
         'radius/s',
         'radius/pill',
         'line/hair',
@@ -481,6 +483,7 @@ export const date: Topic = {
         'space/1',
         'space/2',
         'size/control-s',
+        'size/hit-touch',
         'radius/s',
         'radius/pill',
         'line/hair',
@@ -524,6 +527,7 @@ export const date: Topic = {
         form: ['auto', 'narrow'],
         ground: ['page', 'recessed'],
         'name-lines': ['one', 'two'],
+        height: ['content', 'fill'],
         dates: ['words', 'numbers'],
       },
       labels: {
@@ -536,6 +540,9 @@ export const date: Topic = {
         'name-lines': '이름 줄 수',
         one: '한 줄',
         two: '두 줄까지',
+        height: '높이',
+        content: '내용만큼',
+        fill: '남은 자리를 채움',
         dates: '날짜 쓰기',
         words: '2026년 12월',
         numbers: '2026.12, 쉬는 날은 붉게',

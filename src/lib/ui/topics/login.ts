@@ -245,6 +245,7 @@ export const login: Topic = {
         'space/3',
         'space/4',
         'size/control',
+        'size/hit-touch',
         'radius/s',
         'line/strong',
       ],
@@ -381,6 +382,7 @@ export const login: Topic = {
         'space/1',
         'space/2',
         'size/control',
+        'size/hit-touch',
         'radius/s',
         'motion/fast',
       ],
@@ -489,7 +491,7 @@ export const login: Topic = {
       labels: { false: '유지 안 함', true: '유지' },
       parts: { 체크: 'checkbox', 곁글: 'note' },
       slots: { props: ['note'] },
-      tokens: ['type/label', 'space/2'],
+      tokens: ['type/label', 'space/2', 'space/3'],
       render: (p) => remember(p),
       stage: () =>
         `<div class="demo-login-stack" data-gap="2" data-ui="login-remember"><input class="ui-input demo-login-pw" type="password" value="plan-2026" aria-label="비밀번호" autocomplete="off"><div class="demo-login-split">${remember({ checked: 'false', state: 'default' })}<button type="button" class="ui-button" data-variant="primary">로그인</button></div></div>`,
@@ -508,7 +510,15 @@ export const login: Topic = {
       use: '비밀번호를 잊은 사람을 재설정으로 보낼 때.',
       diff: { link: '재설정 흐름으로 들어간다' },
       props: { state: ['default', 'hover', 'focus'] },
-      tokens: ['color/ink', 'color/ink-2', 'color/line-control', 'type/label', 'weight/body'],
+      tokens: [
+        'color/ink',
+        'color/ink-2',
+        'color/line-control',
+        'type/label',
+        'weight/body',
+        'space/3',
+        'size/hit-touch',
+      ],
       render: (p) =>
         `<a href="#" ${attrs('forgot-password-link', p, 'ui-link')}>비밀번호를 잊으셨나요?</a>`,
       stage: () => {

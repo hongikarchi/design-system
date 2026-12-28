@@ -47,8 +47,14 @@ const sheetInner = (p: Props, live: boolean) => `<span class="ui-bottom-sheet__h
 
 /* ---------- copy link ---------- */
 
-const copyLink = (p: Props = {}, code = 'a1b2') => {
-  const v = { type: 'field', state: 'default', ...p },
+/* data-variant is written only on the button alone, and only when asked for */
+const copyLink = ({ variant, ...p }: Props = {}, code = 'a1b2') => {
+  const v = {
+      type: 'field',
+      state: 'default',
+      ...p,
+      variant: p.type === 'button' && variant === 'ghost' ? variant : undefined,
+    },
     done = v.state === 'copied';
   return v.type === 'button'
     ? `<button type="button" ${attrs('copy-link', v, 'ui-button')} data-ui="copy-link" data-link="${link(code)}">${icon(done ? 'check' : 'link')}<span class="ui-copy-link__label">${done ? '복사됨' : '링크 복사'}</span></button>`
@@ -325,8 +331,19 @@ export const share: Topic = {
       ],
       use: '주소를 한 번에 복사하게 할 때.',
       diff: { 'embed-code': '주소 한 줄만 복사한다', 'share-button': '고를 것 없이 바로 복사한다' },
-      props: { type: ['field', 'button'], state: ['default', 'hover', 'focus', 'copied'] },
-      labels: { field: '주소와 함께', button: '단추만', copied: '복사됨' },
+      props: {
+        type: ['field', 'button'],
+        variant: ['secondary', 'ghost'],
+        state: ['default', 'hover', 'focus', 'copied'],
+      },
+      labels: {
+        field: '주소와 함께',
+        button: '단추만',
+        variant: '단추만일 때의 모양',
+        secondary: '테두리',
+        ghost: '글자만',
+        copied: '복사됨',
+      },
       parts: { 주소: 'url', '복사 단추': 'copy-button' },
       /* slots: none; the address is a data prop */
       slots: {},
@@ -345,6 +362,7 @@ export const share: Topic = {
         'space/2',
         'space/3',
         'size/control',
+        'size/hit-touch',
         'radius/s',
         'line/edge',
         'motion/fast',
@@ -435,7 +453,9 @@ export const share: Topic = {
         'space/1',
         'space/2',
         'size/control',
+        'size/hit-touch',
         'radius/s',
+        'line/hair',
         'line/edge',
         'motion/fast',
       ],

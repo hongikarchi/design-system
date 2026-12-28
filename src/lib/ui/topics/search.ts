@@ -310,6 +310,7 @@ export const search: Topic = {
         'color/ink-3',
         'color/ink-4',
         'type/small',
+        'size/hit-touch',
         'radius/s',
         'radius/pill',
         'motion/fast',

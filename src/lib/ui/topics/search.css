@@ -97,6 +97,22 @@
 .ui-search-bar__clear:active {
   background: var(--color-press);
 }
+@media (pointer: coarse) {
+  .ui-search-bar > .ui-input {
+    padding-right: var(--size-hit-touch);
+  }
+  .ui-search-bar:has(.ui-search-bar__count:not(:empty)) > .ui-input {
+    padding-right: 5.125rem;
+  }
+  .ui-search-bar__count {
+    right: var(--size-hit-touch);
+  }
+  .ui-search-bar__clear {
+    right: 0;
+    width: var(--size-hit-touch);
+    height: var(--size-hit-touch);
+  }
+}
 .ui-search-bar__clear:focus-visible {
   outline-offset: -0.125rem;
 }
@@ -657,25 +673,10 @@
 .ui-search-row[data-expanded='false'] > .ui-search-bar {
   clip-path: inset(-0.25rem -0.25rem -0.25rem calc(100% - var(--size-control)));
 }
-/* under a finger the field, and the cross that closes it, are a finger high */
+/* under a finger the row is as high as its field */
 @media (pointer: coarse) {
   .ui-search-row {
     min-height: var(--size-hit-touch);
-  }
-  .ui-search-row > .ui-search-bar > .ui-input {
-    height: var(--size-hit-touch);
-    padding-right: var(--size-hit-touch);
-  }
-  .ui-search-row > .ui-search-bar:has(.ui-search-bar__count:not(:empty)) > .ui-input {
-    padding-right: 5.125rem;
-  }
-  .ui-search-row > .ui-search-bar > .ui-search-bar__count {
-    right: var(--size-hit-touch);
-  }
-  .ui-search-row > .ui-search-bar > .ui-search-bar__clear {
-    right: 0;
-    width: var(--size-hit-touch);
-    height: var(--size-hit-touch);
   }
 }
 
@@ -1048,4 +1049,9 @@ dialog.ui-command-palette[open]:where(:not(.is-closing)) {
   font-weight: var(--weight-body);
   font-variant-numeric: tabular-nums;
   color: var(--color-ink-3);
+}
+@media (pointer: coarse) {
+  .ui-search-scope__button {
+    height: var(--size-hit-touch);
+  }
 }

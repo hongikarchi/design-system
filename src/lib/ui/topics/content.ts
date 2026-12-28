@@ -589,6 +589,7 @@ export const content: Topic = {
         'space/2',
         'space/3',
         'size/control-s',
+        'size/hit-touch',
         'radius/s',
         'radius/m',
         'line/edge',
