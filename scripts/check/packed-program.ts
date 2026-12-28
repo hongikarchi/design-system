@@ -1,7 +1,7 @@
 // Opens the packed Windows program as a person does and drives its window: the page, a project linked through the
 // system's folder dialog, a value written, a second start, 설정's start with Windows, a window closed into the tray, a
 // taken port, an end that leaves nothing running, also when the window is killed, a window that starts minimised, and
-// the menu of a program that started in the tray.
+// one whose browser ends in the tray and comes back, and the menu of a program that started in the tray.
 // Ports and settings are the check's own, so that the person's program is not touched.
 //
 //   node scripts/program/build-windows.ts
@@ -37,10 +37,11 @@ const until = async (what: () => unknown, ms = 30000): Promise<boolean> => {
     if (await what()) return true;
   return false;
 };
-const powershell = (script: string): string =>
+const powershell = (script: string, timeout?: number): string =>
   execFileSync('powershell', ['-NoProfile', '-NonInteractive', '-Command', script], {
     encoding: 'utf8',
     windowsHide: true,
+    timeout,
   }).trim();
 /* Windows' list of what starts with it: the check takes away only the entries it made, whatever stood there before
    (a person's own program, another trial) is left as it was (issue #324) */
@@ -81,6 +82,8 @@ git('commit', '-q', '-m', 'start');
 await turn(); // before anything is started
 const port = await freePort();
 const debug = await freePort();
+/** Seconds after which a window closed into the tray ends the browser that draws its page: 30 minutes for a person. */
+const DRAWN_FOR = 4;
 /** Without Node, npm or anything of this repository on the way programs are looked for. */
 const env: NodeJS.ProcessEnv = {
   ...process.env,
@@ -90,6 +93,7 @@ const env: NodeJS.ProcessEnv = {
     .join(';'),
   DESIGN_SYSTEM_PORT: String(port),
   DESIGN_SYSTEM_DATA: data,
+  DESIGN_SYSTEM_ENGINE_OFF: String(DRAWN_FOR),
   WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${debug}`,
 };
 // CI runs as an administrator, where WebView2 takes its arguments from the machine's policy and not from the environment.
@@ -110,6 +114,7 @@ const running = (): string[] =>
   )
     .split(/\r?\n/)
     .filter(Boolean);
+const draws = (): boolean => running().includes('msedgewebview2.exe');
 async function attach(): Promise<{ browser: Browser; page: Page }> {
   let browser: Browser | undefined;
   await until(async () => {
@@ -123,6 +128,13 @@ async function attach(): Promise<{ browser: Browser; page: Page }> {
   await page.waitForSelector('#projHead *', { timeout: 30000 });
   return { browser, page };
 }
+/** The window's cross. */
+const cross = () =>
+  powershell(`
+    Add-Type -Namespace Win -Name Close -MemberDefinition '[DllImport("user32.dll")] public static extern bool PostMessage(IntPtr w, int m, IntPtr a, IntPtr b);'
+    $w = (Get-Process -Id ${program.pid}).MainWindowHandle
+    [void][Win.Close]::PostMessage($w, 0x0112, [IntPtr]0xF060, [IntPtr]::Zero)
+  `);
 /** The whole screen of the CI machine when something failed: a window that never came has no page to take a picture of. */
 function screen(): void {
   if (!process.env.GITHUB_ACTIONS) return;
@@ -314,11 +326,8 @@ try {
     `window.told = []; document.addEventListener('visibilitychange', () => told.push(document.visibilityState))`,
   );
   await browser.close();
-  powershell(`
-    Add-Type -Namespace Win -Name Close -MemberDefinition '[DllImport("user32.dll")] public static extern bool PostMessage(IntPtr w, int m, IntPtr a, IntPtr b);'
-    $w = (Get-Process -Id ${program.pid}).MainWindowHandle
-    [void][Win.Close]::PostMessage($w, 0x0112, [IntPtr]0xF060, [IntPtr]::Zero)
-  `);
+  cross();
+  const closed = Date.now();
   ok(
     await until(async () => {
       if (
@@ -351,6 +360,9 @@ try {
   const { preview } = await agent({ dry_run: true });
   await agent({ preview });
   ok(fs.readFileSync(CSS, 'utf8').includes('#225577'), 'an agent writes a value meanwhile');
+  // asked every DRAWN_FOR seconds: three times by then
+  await wait(Math.max(0, closed + DRAWN_FOR * 4000 - Date.now()));
+  ok(draws(), 'with something unsaved its page stays, however long it is closed');
   open();
   ({ browser, page } = await attach());
   const told = (await page.evaluate('told.join()')) as string;
@@ -359,10 +371,34 @@ try {
     (await page.locator('#dialogs input').inputValue()) === '아직 연결하지 않은 폴더',
     'with what was typed',
   );
-  const accent = page.locator('#values .trow[data-path="color/accent"] .trow__v');
+  const accent = () => page.locator('#values .trow[data-path="color/accent"] .trow__v');
   ok(
-    await until(async () => (await accent.inputValue()) === '#225577', 5000),
-    `and that value: ${await accent.inputValue()}`,
+    await until(async () => (await accent().inputValue()) === '#225577', 5000),
+    `and that value: ${await accent().inputValue()}`,
+  );
+
+  // closed again, with nothing unsaved: what draws the page ends, and the page is there when the window opens again
+  // (issue #612)
+  await page.keyboard.press('Escape');
+  await page.locator('#dialogs > *').waitFor({ state: 'detached' });
+  const place = page.url();
+  await browser.close();
+  cross();
+  ok(
+    await until(() => !draws()),
+    'closed with nothing unsaved, what draws the page ends: ' + running().join(', '),
+  );
+  ok(
+    (await fetch(`http://127.0.0.1:${port}/api/v1/quiet`)).ok && program.exitCode === null,
+    'and the program and its server run on',
+  );
+  open();
+  ({ browser, page } = await attach());
+  ok(page.url() === place, `opened again it is at the same place: ${page.url()}`);
+  ok(
+    (await page.evaluate('typeof told')) === 'undefined' &&
+      (await until(async () => (await accent().inputValue()) === '#225577', 5000)),
+    'with its page read anew',
   );
   await browser.close();
   open('--quit');
@@ -462,6 +498,121 @@ try {
   ok(
     words === `AI 연결 켜짐 · ${port}`,
     `started in the tray and never opened, its menu knows the AI connection: ${words}`,
+  );
+
+  /** A window made and driven here, for moments nobody is quick enough for from outside: `tick` runs every 20 ms, with
+      `$phase`, which begins as 'opening', and `$since`, the seconds it has lasted. Gives the words it wrote. */
+  const driven = (name: string, before: string, tick: string): string =>
+    powershell(
+      `
+    $env:DESIGN_SYSTEM_DATA = '${path.join(temp, name)}'
+    $env:DESIGN_SYSTEM_PORT = '${port}'
+    $env:DESIGN_SYSTEM_ENGINE_OFF = '1'
+    [AppDomain]::CurrentDomain.SetData('APPBASE', '${path.dirname(exe)}\\')
+    Add-Type -AssemblyName System.Windows.Forms
+    $type = [Reflection.Assembly]::LoadFrom('${exe}').GetType('DesignSystem.Desktop.ShellForm')
+    $inside = [Reflection.BindingFlags]'Instance, NonPublic'
+    $window = [Activator]::CreateInstance($type, [object[]]@($false, $null))
+    function Read-Field($name) { $type.GetField($name, $inside).GetValue($window) }
+    function Test-Open { (Read-Field 'there') -and (Read-Field 'told') -and -not (Read-Field 'covered') }
+    function Set-Phase($next) { $script:phase = $next; $script:began = Get-Date }
+    Set-Phase 'opening'
+    ${before}
+    $look = New-Object Windows.Forms.Timer
+    $look.Interval = 20
+    $look.add_Tick({
+      $since = ((Get-Date) - $script:began).TotalSeconds
+      if ($since -gt 30) { Write-Host "stuck, $phase, $((Read-Field 'said').Text)"; $look.Stop(); $window.Quit(); return }
+      ${tick}
+    })
+    $look.Start()
+    [Windows.Forms.Application]::Run($window)
+  `,
+      120_000,
+    )
+      .split(/\s+/)
+      .join();
+
+  // its browser is ended and the window opened in the same moment, five times, once closed again before its page is
+  // there; and it is quit with the browser ended. What is said over the page goes when something is drawn under it, and
+  // the page stays as large as it was.
+  const again = driven(
+    'again',
+    `
+    $times = 0
+    $drawn = 'performance.timeOrigin + (performance.getEntriesByName("first-contentful-paint")[0] || { startTime: NaN }).startTime'`,
+    `
+      if ($phase -eq 'opening' -and (Test-Open)) {
+        $script:open = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()
+        $script:asked = (Read-Field 'view').CoreWebView2.ExecuteScriptAsync($drawn)
+        Set-Phase 'asked'
+      } elseif ($phase -eq 'asked' -and $asked.IsCompleted) {
+        if ($asked.Result -eq 'null') { $script:asked = (Read-Field 'view').CoreWebView2.ExecuteScriptAsync($drawn); return }
+        $early = [double]$asked.Result - $open
+        Write-Host $(if ($early -lt 50) { 'drawn' } else { "empty:$early" })
+        if ($times -eq 0) { (Read-Field 'view').ZoomFactor = 1.25 }
+        if ($times -eq 4) { Write-Host (Read-Field 'view').ZoomFactor }
+        $window.Close()
+        Set-Phase 'closed'
+      } elseif ($phase -eq 'closed' -and (Read-Field 'view').CoreWebView2 -eq $null) {
+        $script:times++
+        if ($times -eq 5) { $look.Stop(); $window.Quit(); return }
+        $window.ComeForward()
+        Write-Host (Read-Field 'said').Visible
+        if ($times -eq 3) { $window.Close(); Set-Phase 'shut' } else { Set-Phase 'opening' }
+      } elseif ($phase -eq 'shut' -and (Read-Field 'there')) {
+        $window.ComeForward()
+        Set-Phase 'opening'
+      }`,
+  );
+  ok(
+    again === 'drawn,True,drawn,True,drawn,True,drawn,True,drawn,1.25',
+    `opened as its browser ends, it says that it opens until its page is drawn, as large as before: ${again}`,
+  );
+  ok(
+    await until(() => !running().length, 20000),
+    'quit with its browser ended, it leaves nothing running: ' + running().join(', '),
+  );
+
+  // its browser hangs, here because it is stopped: one that does not answer is not ended, and one that hangs as it ends
+  // is killed. The window waits for neither longer than that.
+  const hung = driven(
+    'hung',
+    `
+    Add-Type -Namespace Win -Name Hang -MemberDefinition '[DllImport("ntdll.dll")] public static extern int NtSuspendProcess(IntPtr p); [DllImport("ntdll.dll")] public static extern int NtResumeProcess(IntPtr p);'`,
+    `
+      if ($phase -eq 'opening' -and (Test-Open)) {
+        $window.Close()
+        $script:browser = @(Get-CimInstance Win32_Process -Filter "Name='msedgewebview2.exe'" | Where-Object { $_.CommandLine -like '*${path.join(temp, 'hung')}*' } | ForEach-Object { Get-Process -Id $_.ProcessId })
+        $browser | ForEach-Object { [void][Win.Hang]::NtSuspendProcess($_.Handle) }
+        $script:last = Get-Date
+        $script:gap = 0
+        Set-Phase 'hanging'
+      } elseif ($phase -eq 'hanging') {
+        $script:gap = [Math]::Max($gap, ((Get-Date) - $last).TotalSeconds)
+        $script:last = Get-Date
+        if ($since -lt 6) { return }
+        Write-Host $(if ((Read-Field 'view').CoreWebView2 -eq $null) { 'ended' } elseif ($gap -gt 1) { "stood:$gap" } else { 'kept' })
+        $from = Get-Date
+        [void]$type.GetMethod('EndBrowser', $inside).Invoke($window, $null)
+        $took = ((Get-Date) - $from).TotalSeconds
+        Write-Host "killed:$([Math]::Round($took, 1))"
+        $browser | Where-Object { -not $_.HasExited } | ForEach-Object { [void][Win.Hang]::NtResumeProcess($_.Handle) }
+        $window.ComeForward()
+        Set-Phase 'again'
+      } elseif ($phase -eq 'again' -and (Test-Open)) {
+        Write-Host 'open'
+        $look.Stop()
+        $window.Quit()
+      }`,
+  );
+  ok(
+    /^kept,killed:[3-5](\.\d)?,open$/.test(hung),
+    `a browser that hangs does not hold the window, and its page comes again: ${hung}`,
+  );
+  ok(
+    await until(() => !running().length, 20000),
+    'and nothing of it stays: ' + running().join(', '),
   );
 } catch (error) {
   ok(false, String(error).slice(0, 600));
