@@ -980,6 +980,11 @@ dialog.ui-drawer[data-keyboard] {
 .ui-back-navigation[data-state='pressed'] {
   background: var(--color-press);
 }
+.ui-back-navigation:disabled {
+  background: none;
+  opacity: 0.5;
+  cursor: default;
+}
 
 /* ===== side-nav · 옆 메뉴 =====
    Figma: Navigation / Side navigation   Lines=One|Two  State=Default|Hover|Pressed|Focus|Disabled (of the second place)

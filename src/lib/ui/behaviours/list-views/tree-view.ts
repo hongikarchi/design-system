@@ -1,4 +1,5 @@
-/* tree-view.ts: a press on a row with rows under it opens or closes them; a press on a leaf picks it.
+/* tree-view.ts: a press on a row with rows under it opens or closes them; a press on a leaf picks it
+   and says ui-pick with the row as its detail.
    Arrow keys: right opens, left closes, up and down move between visible rows (tree-keys.ts has all of them). */
 import { $, $$, on, type El } from '../../dom';
 import { treeMove } from '../../tree-keys';
@@ -21,6 +22,7 @@ export function wireTreeView(el: El): void {
     if (r.hasAttribute('data-leaf')) {
       $$('.ui-tree-view__row', el).forEach((x) => x.removeAttribute('aria-current'));
       r.setAttribute('aria-current', 'true');
+      el.dispatchEvent(new CustomEvent('ui-pick', { bubbles: true, detail: r }));
       return;
     }
     const open = r.getAttribute('aria-expanded') !== 'true';

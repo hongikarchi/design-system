@@ -2966,6 +2966,10 @@
                 "Hover",
                 "Focus",
                 "Disabled"
+              ],
+              "Arrows": [
+                "Pick",
+                "Move"
               ]
             }
           },
@@ -2981,12 +2985,17 @@
                 "hover",
                 "focus",
                 "disabled"
+              ],
+              "data-arrows": [
+                "pick",
+                "move"
               ]
             }
           },
           "defaults": {
             "checked": "false",
-            "state": "default"
+            "state": "default",
+            "arrows": "pick"
           },
           "parts": {
             "점": "dot",
@@ -11416,6 +11425,10 @@
                 "True",
                 "False"
               ],
+              "Header": [
+                "Plain",
+                "Sticky"
+              ],
               "Action": [
                 "Shown",
                 "Hover"
@@ -11441,6 +11454,10 @@
                 "true",
                 "false"
               ],
+              "data-header": [
+                "plain",
+                "sticky"
+              ],
               "data-action": [
                 "shown",
                 "hover"
@@ -11455,6 +11472,7 @@
             "state": "default",
             "look": "plain",
             "count": "true",
+            "header": "plain",
             "action": "shown",
             "height": "content"
           },
@@ -11500,7 +11518,9 @@
             "shadow/control",
             "motion/fast",
             "motion/slow",
-            "motion/ease"
+            "motion/ease",
+            "screen/pad",
+            "screen/pad-top"
           ]
         },
         {

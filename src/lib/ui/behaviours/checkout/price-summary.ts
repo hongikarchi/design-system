@@ -1,5 +1,6 @@
 /* price-summary.ts: el.dispatchEvent(new CustomEvent('ui-price', { detail: { goods, discount } })) writes the four rows
-   anew: goods is the sum of the goods, discount says whether a coupon is on */
+   anew: goods is the sum of the goods, discount says whether a coupon is on. A row the page does not have
+   is passed over */
 import { $, on, type El } from '../../dom';
 import { won } from './won';
 
@@ -27,16 +28,20 @@ export function wirePriceSummary(
     bill?: (goods: number, discount: boolean) => Bill;
   } = {},
 ): void {
-  const cell = (row: string) => $(`[data-row="${row}"] dd`, el);
+  const cell = (row: string): El | null => $(`[data-row="${row}"] dd`, el);
+  const write = (row: string, text: string) => {
+    const dd = cell(row);
+    if (dd) dd.textContent = text;
+  };
   on(el, 'ui-price', (e) => {
     const b = bill(+e.detail.goods || 0, !!e.detail.discount);
     el.dataset.discount = String(!!e.detail.discount);
     el.dataset.shipping = b.ship ? 'paid' : 'free';
-    cell('goods').textContent = won(b.goods);
-    cell('shipping').textContent = b.ship ? won(b.ship) : '무료';
-    cell('discount').textContent = '-' + won(b.off);
+    write('goods', won(b.goods));
+    write('shipping', b.ship ? won(b.ship) : '무료');
+    write('discount', '-' + won(b.off));
     const total = cell('total');
-    if (total.textContent !== won(b.total)) {
+    if (total && total.textContent !== won(b.total)) {
       total.textContent = won(b.total);
       bump(total);
     }

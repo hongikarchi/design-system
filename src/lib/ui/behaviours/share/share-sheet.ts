@@ -1,4 +1,5 @@
-/* share-sheet.ts: a target (data-target) does its thing, the sheet goes down, then what happened is said (data-said).
+/* share-sheet.ts: a pressed target says ui-pick with itself as the detail: 링크 복사 (data-target="link") copies by itself,
+   the mail, the message and the download are the page's. The sheet goes down, then what happened is said (data-said).
    The sheet is a layer (layer.ts), and the page opens it */
 import { copyText } from '../../copy';
 import { $$, on, type El } from '../../dom';
@@ -22,6 +23,7 @@ export function wireShareSheet(
     if (!t) return;
     const did =
       t.dataset.target === 'link' ? copyText(link ?? location.href) : Promise.resolve(true);
+    el.dispatchEvent(new CustomEvent('ui-pick', { bubbles: true, detail: t }));
     const closed = new Promise((res) => on(el, 'close', res, { once: true }));
     closeLayer(el as unknown as HTMLDialogElement);
     Promise.all([did, closed]).then(([ok]) =>

@@ -16,7 +16,12 @@ export function wireCoachTour(el: El): void {
     card: El,
     i = 0,
     opener: El;
+  const end = () => {
+    removeEventListener('resize', place);
+    removeEventListener('scroll', place, true);
+  };
   const place = () => {
+    if (!dlg.isConnected) return end(); // taken out of the page while open: no close is told
     const t = $(steps[i]!.target);
     if (!t) return;
     const r = t.getBoundingClientRect(),
@@ -71,8 +76,7 @@ export function wireCoachTour(el: El): void {
       else if (e.target.closest('[data-next]')) i < steps.length - 1 ? show(i + 1) : dlg.close();
     });
     on(dlg, 'close', () => {
-      removeEventListener('resize', place);
-      removeEventListener('scroll', place, true);
+      end();
       if (opener) opener.focus();
     });
   };

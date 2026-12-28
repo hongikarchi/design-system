@@ -1,7 +1,9 @@
 /* color-picker.ts: the swatch opens the panel; the plane and the hue write a hex literal, a project colour writes
-   var(--name), and what is typed is shown on the swatch as it is */
+   var(--name), and what is typed is shown on the swatch as it is. The plane and the hue follow the colour in the
+   field. Says ui-change with { value } as its detail */
 import { $, $$, on, type El } from '../../dom';
 import { float } from '../../float';
+import { hexToHsv, hsvToHex } from '../../hsv';
 import { pressFocus } from '../../press-focus';
 
 export function wireColorPicker(el: El): void {
@@ -15,33 +17,30 @@ export function wireColorPicker(el: El): void {
   if (panel.hasAttribute('data-static')) return;
   const f = float(btn, panel);
   on(panel, 'click', pressFocus);
-  const show = (v: string) => {
-    input.value = v;
-    chip.style.setProperty('--_v', v);
-  };
-  /* hsv to hex: the plane's x is saturation, its y the brightness turned over */
-  const hex = (h: number, s: number, v: number) => {
-    const k = (n: number) => (n + h / 60) % 6;
-    const c = (n: number) => v - v * s * Math.max(0, Math.min(k(n), 4 - k(n), 1));
-    return (
-      '#' +
-      [5, 3, 1]
-        .map((n) =>
-          Math.round(c(n) * 255)
-            .toString(16)
-            .padStart(2, '0'),
-        )
-        .join('')
-        .toUpperCase()
-    );
-  };
-  let s = 0.66,
-    v = 0.54;
-  const write = () => {
+  let s = 0,
+    v = 0;
+  const draw = () => {
     plane.style.backgroundColor = `hsl(${hue.value} 100% 50%)`;
     thumb.style.left = s * 100 + '%';
     thumb.style.top = (1 - v) * 100 + '%';
-    show(hex(+hue.value, s, v));
+  };
+  /* the colour in the field, also a named one; what is no hex literal leaves the plane where it is */
+  const follow = () => {
+    const name = /^var\((--[\w-]+)\)$/.exec(input.value.trim())?.[1],
+      hsv = hexToHsv(name ? getComputedStyle(el).getPropertyValue(name) : input.value);
+    if (!hsv) return;
+    [hue.value, s, v] = hsv;
+    draw();
+  };
+  const show = (value: string) => {
+    input.value = value;
+    chip.style.setProperty('--_v', value);
+    el.dispatchEvent(new CustomEvent('ui-change', { bubbles: true, detail: { value } }));
+  };
+  /* the plane's x is saturation, its y the brightness turned over */
+  const write = () => {
+    draw();
+    show(hsvToHex(+hue.value, s, v));
   };
   on(btn, 'click', f.toggle);
   on(hue, 'input', write);
@@ -62,7 +61,12 @@ export function wireColorPicker(el: El): void {
     if (!o) return;
     $$('[role=option]', panel).forEach((x) => x.setAttribute('aria-selected', String(x === o)));
     show(o.dataset.value);
+    follow();
     f.close(true);
   });
-  on(input, 'input', () => chip.style.setProperty('--_v', input.value));
+  on(input, 'input', () => {
+    show(input.value);
+    follow();
+  });
+  follow();
 }

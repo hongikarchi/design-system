@@ -369,7 +369,7 @@
 }
 
 /* ===== kanban-board · 칸반 보드 =====
-   Figma: List views / Kanban board   State=Default|Dragging  Count=True|False  Action=Shown|Hover  Height=Content|Fill
+   Figma: List views / Kanban board   State=Default|Dragging  Count=True|False  Header=Plain|Sticky  Action=Shown|Hover  Height=Content|Fill
    Lanes on the quiet fill, cards on the surface. A lane's head is its name at weight 500 with the count beside it,
    quiet, in tabular figures. A card is a hairline box a control high with its title at weight 500; it is pressed, so
    it takes the hover and press grounds as a card does. A lane under a dragged card takes the selected ground; the
@@ -379,7 +379,9 @@
    card whose corner has a menu or popover open stands above the others, so later corners do not cover it.
    The lanes stand in one row whatever their number and share it. On a board narrower than 32rem (a phone) the row
    scrolls sideways, one lane wide at a time with the next one's edge in sight, and stops at each lane; only there
-   does the row clip (and it makes room for an open popover), so on a wide board a popover may reach past it. */
+   does the row clip (and it makes room for an open popover), so on a wide board a popover may reach past it.
+   A card that stays in its lane says data-fixed and is not draggable. Under a lane's cards may stand its foot
+   (__foot), a button that brings the rest. */
 .ui-kanban-board {
   position: relative;
   width: 100%;
@@ -476,6 +478,9 @@
     border-color var(--motion-fast);
   box-shadow: var(--shadow-control);
 }
+.ui-kanban-board__card[data-fixed] {
+  cursor: pointer;
+}
 .ui-kanban-board__card:hover:where(:active) {
   background: var(--color-hover);
 }
@@ -531,6 +536,9 @@
   margin-block: calc(
     -1 * var(--line-hair)
   ); /* a small icon button is as high as the card: it lies over the edges */
+}
+.ui-kanban-board__foot {
+  display: grid; /* its button is as wide as the cards */
 }
 /* what opens from the corner lines up with the card's end, so it stays over the card's own lane */
 .ui-kanban-board__action .ui-float:not([popover]) {
@@ -624,14 +632,64 @@
   padding: 0.625rem 0.6875rem;
 }
 /* the shadow of the last card is not cut by the lane */
-.ui-kanban-board[data-look='framed'][data-height='fill'] .ui-kanban-board__lane {
+.ui-kanban-board[data-look='framed'][data-height='fill']:not([data-header]) .ui-kanban-board__lane {
   overflow: hidden auto;
   scrollbar-width: thin;
 }
-.ui-kanban-board[data-look='framed'][data-height='fill'] .ui-kanban-board__head {
+.ui-kanban-board[data-look='framed'][data-height='fill']:not([data-header]) .ui-kanban-board__head {
   position: sticky;
   z-index: 3;
   top: 0;
+}
+/* Header=Sticky: a head stays at the top of what the board scrolls in, over its padding (--screen-pad-top), on the
+   ground of its lane, which it covers to the edges; it stands in the same place as a plain one */
+.ui-kanban-board[data-header='sticky'] > .ui-kanban-board__lanes {
+  isolation: isolate; /* the heads stand over the cards, under the screen's own sticky header */
+}
+.ui-kanban-board[data-header='sticky'] .ui-kanban-board__head {
+  position: sticky;
+  z-index: 3;
+  top: calc(-1 * var(--screen-pad-top));
+}
+.ui-kanban-board[data-header='sticky']:not([data-look='framed']) .ui-kanban-board__head {
+  min-height: 2rem;
+  margin: -0.375rem;
+  padding: 0.375rem 0.75rem;
+  background: inherit;
+  border-radius: var(--radius-m) var(--radius-m) 0 0;
+}
+/* a lane that clips but does not scroll, so its head stays at what scrolls around the board */
+.ui-kanban-board[data-header='sticky'][data-look='framed'] .ui-kanban-board__lane {
+  overflow: clip;
+}
+/* going back with Shift+Tab, what takes the focus stops under the head */
+.ui-kanban-board[data-header='sticky'] :is(.ui-kanban-board__cards, .ui-kanban-board__foot) * {
+  scroll-margin-top: calc(3rem + var(--screen-pad) - var(--screen-pad-top));
+}
+/* a narrow board's row scrolls sideways, and what scrolls one way holds a sticky head both ways: so the lanes scroll
+   down inside it too, in a height that leaves room for the bars of a phone's screen */
+@container (width < 32rem) {
+  .ui-kanban-board[data-header='sticky'] > .ui-kanban-board__lanes {
+    --screen-pad: 0px;
+    --screen-pad-top: 0px;
+    max-height: 75svh;
+  }
+  /* Height=Fill: what is left of the column, whatever the cards need */
+  .ui-kanban-board[data-header='sticky'][data-height='fill'] > .ui-kanban-board__lanes {
+    flex: 1 0 0;
+    min-height: 50svh;
+    max-height: none;
+  }
+  .ui-kanban-board[data-header='sticky'][data-height='fill'] .ui-kanban-board__lane {
+    min-height: max-content; /* down to its last card, where the row is shorter */
+  }
+  /* an open popover scrolls with the cards: no room outside the row, where the cards under it would be seen */
+  .ui-kanban-board[data-header='sticky']
+    > .ui-kanban-board__lanes:has(.ui-kanban-board__action .ui-float:not([hidden], [popover])) {
+    min-height: min(20rem, 75svh);
+    padding-block: 0;
+    margin-block: 0;
+  }
 }
 
 /* ===== timeline · 타임라인 =====

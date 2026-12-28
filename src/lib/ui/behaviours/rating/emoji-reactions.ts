@@ -1,5 +1,5 @@
 /* emoji-reactions.ts: a press adds or takes back yours; the plus opens a few more faces */
-import { countShown, countWords } from '../../count-words';
+import { countMoved, countWords } from '../../count-words';
 import { $, esc, on, type El } from '../../dom';
 import { float, rove } from '../../float';
 import { icon } from '../../icons';
@@ -24,14 +24,14 @@ export function wireEmojiReactions(el: El): void {
       c = $('.ui-emoji-reactions__count', chip);
     chip.setAttribute('aria-pressed', String(mine));
     if (c) {
-      const next = countShown(c) + (mine ? 1 : -1);
+      const next = countMoved(c, mine ? 1 : -1);
       c.innerHTML = countWords(next);
-      if (next === 0) drop(chip);
+      if (next === '0') drop(chip);
       return;
     }
     // a chip drawn before the hidden words: a plain count, named by its aria-label
     const n = $('span', chip);
-    n.textContent = (Number(n.textContent) + (mine ? 1 : -1)) as any;
+    n.textContent = countMoved(n, mine ? 1 : -1);
     chip.setAttribute('aria-label', `${chip.dataset.t} ${n.textContent}개`);
     if (n.textContent === '0') drop(chip);
   };

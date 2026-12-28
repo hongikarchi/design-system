@@ -10,6 +10,8 @@
 //   tag: one beside another, or under it, stands apart
 //   gauge, the ring: its track has an edge, on white and on a coloured box
 //   schedule-bars, in every look: no month of the axis hangs out at its end
+//   disabled, in every look: a part given it as a property looks as its state of that name does, or, with no such state,
+//   otherwise than when it is on
 //
 // node scripts/check/phone-wide.ts        (about 15 s)
 import fs from 'node:fs';
@@ -28,6 +30,13 @@ import { AppFrame } from './src/components/app-frame/AppFrame';
 import { BottomSheet, BottomSheetOption } from './src/components/bottom-sheet/BottomSheet';
 import { Box } from './src/components/box/Box';
 import { Gauge } from './src/components/gauge/Gauge';
+import { BackNavigation } from './src/components/back-navigation/BackNavigation';
+import { DropdownMenuItem } from './src/components/dropdown-menu/DropdownMenu';
+import { NumberField } from './src/components/number-field/NumberField';
+import { PasswordField } from './src/components/password-field/PasswordField';
+import { SearchBar } from './src/components/search-bar/SearchBar';
+import { TextArea } from './src/components/text-area/TextArea';
+import { TextField } from './src/components/text-field/TextField';
 import { ScheduleBars } from './src/components/schedule-bars/ScheduleBars';
 import { SideNav, SideNavGroup, SideNavItem } from './src/components/side-nav/SideNav';
 import { TabBar } from './src/components/tab-bar/TabBar';
@@ -52,6 +61,15 @@ const scenes = {
   rings: () => <>{[undefined, 1].map((category) => <Box key={'' + category} content="text" category={category}><Gauge form="ring" value={25} label="진행" /></Box>)}</>,
   schedule: ({ to }) => <Box content="text"><ScheduleBars from="2026-12-01" to={to} today="2026-12-28" heading="일정" rows={[row('2027-01-08'), row('2027-01-20')]} /></Box>,
 };
+/* each of these takes 'disabled' as a property; the first ones have a state of that name too */
+const fields = { TextField, TextArea, PasswordField, NumberField, SearchBar };
+const buttons = { BottomSheetOption, DropdownMenuItem, BackNavigation };
+const drawn = (Part, p) => { const host = document.querySelector('#app'); host.innerHTML = renderToStaticMarkup(<Part {...p} />);
+  return [...host.querySelectorAll('*')].map((e) => { const s = getComputedStyle(e); return [s.color, s.opacity, s.cursor, s.backgroundColor, s.borderTopColor].join(); }).join(' '); };
+window.notOff = () => { root?.unmount(); root = null; return [
+  ...Object.entries(fields).filter(([, F]) => drawn(F, { label: '이름', disabled: true }) !== drawn(F, { label: '이름', state: 'disabled' })),
+  ...Object.entries(buttons).filter(([, B]) => drawn(B, { children: '글', disabled: true }) === drawn(B, { children: '글' })),
+].map(([name]) => name); };
 let root;
 window.show = (name, plain, p = {}) => {
   root?.unmount(); root = null;
@@ -241,6 +259,12 @@ for (const plain of [false, true]) {
       `gauge, ${how}, ${i ? 'on a coloured box' : 'on white'}: the track of the ring has its two edges (${dark})`,
     );
   }
+}
+
+for (const theme of ['', 'dark', 'neobrutalism']) {
+  await pg.evaluate(`document.documentElement.dataset.theme = '${theme}'`);
+  const on = (await pg.evaluate('notOff()')) as string[];
+  await ok(!on.length, `disabled, ${theme || 'light'}: each part shows that it is off (${on})`);
 }
 
 await ok(!errs.length, `no script error ${errs.join('; ')}`);

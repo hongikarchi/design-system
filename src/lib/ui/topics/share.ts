@@ -135,7 +135,7 @@ const access = (p: Props = {}, who = '') => {
   const v: Props = { level: 'view', expanded: 'false', state: 'default', ...p },
     still = v.expanded === 'true';
   return `<div ${attrs('access-level', v)}${still ? '' : ' data-ui="menu access-level"'}${who ? ` data-who="${esc(who)}"` : ''}>
-      <button type="button" class="ui-access-level__button" aria-haspopup="menu" aria-expanded="${v.open}"${who ? ` aria-label="${esc(who)} 권한: ${levelName(v.level)}"` : ''}${v.state === 'disabled' ? ' disabled' : ''}><span class="ui-access-level__value">${levelName(v.level)}</span>${icon('chevron-down', 's')}</button>
+      <button type="button" class="ui-access-level__button" aria-haspopup="menu" aria-expanded="${still}"${who ? ` aria-label="${esc(who)} 권한: ${levelName(v.level)}"` : ''}${v.state === 'disabled' ? ' disabled' : ''}><span class="ui-access-level__value">${levelName(v.level)}</span>${icon('chevron-down', 's')}</button>
       <div class="ui-float" role="menu" data-align="end"${still ? ' data-static' : ' hidden'}>${levels
         .map(
           ([id, t, g]) =>
@@ -167,7 +167,7 @@ const exportMenu = (p: Props = {}, align = '') => {
   const v: Props = { expanded: 'false', state: 'default', ...p },
     still = v.expanded === 'true';
   return `<div ${attrs('export-menu', v)}${still ? '' : ' data-ui="menu"'}>
-      <button type="button" class="ui-button ui-export-menu__button" aria-haspopup="menu" aria-expanded="${v.open}"${['hover', 'focus'].includes(v.state) ? ` data-state="${v.state}"` : ''}${v.state === 'disabled' ? ' disabled' : ''}>${icon('download')}내보내기${icon('chevron-down', 's')}</button>
+      <button type="button" class="ui-button ui-export-menu__button" aria-haspopup="menu" aria-expanded="${still}"${['hover', 'focus'].includes(v.state) ? ` data-state="${v.state}"` : ''}${v.state === 'disabled' ? ' disabled' : ''}>${icon('download')}내보내기${icon('chevron-down', 's')}</button>
       <div class="ui-float" role="menu"${align ? ` data-align="${align}"` : ''}${still ? ' data-static' : ' hidden'}>${formats
         .map(
           ([ext, t, g]) =>
