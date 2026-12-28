@@ -261,7 +261,7 @@ export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
     ['a page with a look of its own'],
   ],
   [
-    /^src\/lib\/ui\/(beside-opener|copy|days|due|figures|fold|git-lanes|hsv|login-rules|mention|number-text|pinned-names|press-focus|radio-keys|react|select|sticky-head|tabs-row|tree-keys|uncut-list)\.ts$/,
+    /^src\/lib\/ui\/(amount-place|beside-opener|copy|days|due|figures|fold|git-lanes|hsv|login-rules|mention|number-text|pinned-names|press-focus|radio-keys|react|select|sticky-head|tabs-row|tree-keys|uncut-list)\.ts$/,
     [...UI, 'open project presses'],
   ],
   [
@@ -292,7 +292,7 @@ export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
     /^src\/lib\/ui\/topics\/(list-views|navigation|search)\.ts$/,
     ['what is found and what waits, by keys'],
   ],
-  [/^src\/lib\/ui\/topics\/indicators\.ts$/, ['charts in the place they are given']],
+  [/^src\/lib\/ui\/(amount-place|topics\/indicators)\.ts$/, ['charts in the place they are given']],
   [
     /^src\/lib\/ui\/topics\/(basics|date|form|indicators|layout|login|navigation)\.ts$/,
     ['the window as panels, and a look with edges'],

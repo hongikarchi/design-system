@@ -9660,6 +9660,132 @@
 			put($$32("[aria-selected=\"true\"]", el) || list[0]);
 		}).observe(el);
 	}
+	// src/lib/ui/amount-place.ts
+	var GAP$1 = 3;
+	var DOT = 6;
+	var grown = (b, by) => ({
+		left: b.left - by,
+		top: b.top - by,
+		right: b.right + by,
+		bottom: b.bottom + by
+	});
+	var meet = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+	/** Whether the line from `p` to `q` runs through the box: what is left of it between the box's sides. */
+	var runsThrough = (p, q, box) => {
+		let [from, to] = [0, 1];
+		for (const [start, run, low, high] of [[
+			p.x,
+			q.x - p.x,
+			box.left,
+			box.right
+		], [
+			p.y,
+			q.y - p.y,
+			box.top,
+			box.bottom
+		]]) {
+			if (!run && (start <= low || start >= high)) return false;
+			if (!run) continue;
+			const ends = [(low - start) / run, (high - start) / run];
+			from = Math.max(from, Math.min(...ends));
+			to = Math.min(to, Math.max(...ends));
+		}
+		return from < to;
+	};
+	/** The middle of the words, from the dot, in px; nothing where no place is free. `line` is all the dots in order, `now`
+	the current one, `within` what the words stay in, `others` what else they keep clear of. */
+	function freePlace(line, now, words, within, others) {
+		const dot = line[now];
+		const next = line[now + 1];
+		const [half, off] = [words.width / 2, words.height / 2 + 11];
+		const side = next && next.y < dot.y ? 1 : -1;
+		return [...[side, -side].flatMap((s) => [
+			1,
+			.5,
+			0,
+			-.5,
+			-1
+		].map((at) => ({
+			x: at * half,
+			y: s * off
+		}))), {
+			x: -half - 10,
+			y: 0
+		}].find(({ x, y }) => {
+			const box = {
+				left: dot.x + x - half,
+				top: dot.y + y - words.height / 2,
+				right: dot.x + x + half,
+				bottom: dot.y + y + words.height / 2
+			};
+			return box.left >= within.left && box.top >= within.top && box.right <= within.right && box.bottom <= within.bottom && !others.some((o) => meet(o, grown(box, GAP$1))) && !line.some((p, i) => {
+				if (i === now) return false;
+				return meet({
+					left: p.x,
+					top: p.y,
+					right: p.x,
+					bottom: p.y
+				}, grown(box, DOT));
+			}) && !line.some((p, i) => i > 0 && runsThrough(line[i - 1], p, grown(box, GAP$1)));
+		});
+	}
+	/** Puts the amount in its place, now and whenever the chart or the words change their size. Gives back what ends it. */
+	function placeAmount(chart) {
+		const plot = chart.querySelector(".ui-line-chart__plot");
+		const amount = plot?.querySelector(":scope > .ui-line-chart__end[data-side]");
+		if (!plot || !amount || typeof ResizeObserver === "undefined") return;
+		const place = () => {
+			const origin = plot.getBoundingClientRect();
+			const scale = origin.width / plot.offsetWidth;
+			if (!scale) return;
+			const boxOf = (what) => {
+				const { left, top, right, bottom } = what.getBoundingClientRect();
+				return {
+					left: (left - origin.left) / scale,
+					top: (top - origin.top) / scale,
+					right: (right - origin.left) / scale,
+					bottom: (bottom - origin.top) / scale
+				};
+			};
+			const dots = [...plot.querySelectorAll(".ui-line-chart__dot")];
+			const line = dots.map((dot) => {
+				const { left, top, right, bottom } = boxOf(dot);
+				return {
+					x: (left + right) / 2,
+					y: (top + bottom) / 2
+				};
+			});
+			const others = [...chart.querySelectorAll(".ui-line-chart__end[data-forecast]")].map(boxOf);
+			const target = plot.querySelector(".ui-line-chart__target");
+			if (target) {
+				const words = document.createRange();
+				words.selectNodeContents(target);
+				const [across, said] = [boxOf(target), boxOf(words)];
+				const y = target.matches("[data-side=above]") ? across.bottom : across.top;
+				others.push(said, {
+					...across,
+					top: y,
+					bottom: y
+				});
+			}
+			const free = freePlace(line, dots.findIndex((dot) => dot.matches("[data-now]")), {
+				width: amount.offsetWidth,
+				height: parseFloat(getComputedStyle(amount).fontSize)
+			}, {
+				left: 0,
+				top: -8,
+				right: boxOf(chart).right,
+				bottom: plot.offsetHeight
+			}, others);
+			amount.style.setProperty("--_dx", `${free ? free.x - amount.offsetWidth / 2 : 0}px`);
+			amount.style.setProperty("--_dy", `${free?.y ?? 0}px`);
+			amount.style.setProperty("--_shown", free ? "visible" : "hidden");
+		};
+		const watch = new ResizeObserver(place);
+		watch.observe(plot);
+		watch.observe(amount);
+		return () => watch.disconnect();
+	}
 	// src/lib/ui/figures.ts
 	var tidy = (n) => Number(n.toPrecision(12)) || 0;
 	var signed$1 = (n, words) => n < 0 && /[1-9]/.test(words) ? `−${words}` : words;
@@ -9923,6 +10049,7 @@
 	// src/lib/ui/behaviours/indicators/figure-marks.ts
 	function wireFigureMarks(el) {
 		on$31(el, "keydown", moveMark);
+		placeAmount(el);
 	}
 	// src/lib/ui/topics/indicators.ts
 	var { icon: icon$25, attrs: attrs$23, $: $$24, $$: $$$21, on: on$23 } = UI;
@@ -15108,7 +15235,7 @@
 	var mapPlaces = (all, given) => {
 		const known = new Set(all);
 		const links = [];
-		for (const l of given) if (known.has(l.from) && known.has(l.to) && !(l.from === l.to) && !reaches(links, l.to, l.from)) links.push(l);
+		for (const l of given) if (known.has(l.from) && known.has(l.to) && !far(links, l.to, after).has(l.from)) links.push(l);
 		const col = /* @__PURE__ */ new Map();
 		const depth = (id) => {
 			if (!col.has(id)) col.set(id, Math.max(-1, ...before(links, id).map(depth)) + 1);
@@ -15171,7 +15298,6 @@
 		const top = Math.min(...rows.values());
 		return new Map([...rows].map(([id, r]) => [id, r - top]));
 	};
-	var reaches = (links, from, to) => from === to || after(links, from).some((n) => reaches(links, n, to));
 	/** Where a place's top left corner is, in the drawing's unit. */
 	var corner$1 = (p) => ({
 		x: p.col * (MAP.w + MAP.x),

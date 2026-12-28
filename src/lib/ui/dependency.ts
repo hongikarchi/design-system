@@ -45,8 +45,7 @@ export const mapPlaces = (all: string[], given: DependencyLink[]): Map<string, M
   const known = new Set(all);
   const links: DependencyLink[] = [];
   for (const l of given)
-    if (known.has(l.from) && known.has(l.to) && !(l.from === l.to) && !reaches(links, l.to, l.from))
-      links.push(l);
+    if (known.has(l.from) && known.has(l.to) && !far(links, l.to, after).has(l.from)) links.push(l);
   /* the column: one past the furthest thing it waits for; what waits for nothing stands right before what waits for it */
   const col = new Map<string, number>();
   const depth = (id: string): number => {
@@ -120,9 +119,6 @@ const rowsOf = (group: string[], links: DependencyLink[], col: Map<string, numbe
   const top = Math.min(...rows.values());
   return new Map([...rows].map(([id, r]) => [id, r - top]));
 };
-
-const reaches = (links: DependencyLink[], from: string, to: string): boolean =>
-  from === to || after(links, from).some((n) => reaches(links, n, to));
 
 /** Where a place's top left corner is, in the drawing's unit. */
 export const corner = (p: MapPlace) => ({ x: p.col * (MAP.w + MAP.x), y: p.row * (MAP.h + MAP.y) });
