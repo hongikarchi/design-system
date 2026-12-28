@@ -879,6 +879,16 @@ await ok(
     (await part('terms-consent', 'input:not(:checked)').count()) === 0,
   'terms: 전체 동의 ticks every row',
 );
+const noTerms = await tab.evaluate(`(() => {
+  const el = document.querySelector('#terms-consent .ui-terms-consent').cloneNode(true);
+  el.querySelectorAll('.ui-terms-consent__row').forEach((row) => row.remove());
+  wireTermsConsent(el);
+  return [el.querySelector('[data-all]').checked, el.dataset.state].join();
+})()`);
+await ok(
+  noTerms === 'false,empty',
+  `terms: with no terms yet 전체 동의 is not ticked (${noTerms})`,
+);
 
 const prompt = part('biometric-prompt');
 const state = async () =>
