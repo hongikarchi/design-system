@@ -82,6 +82,7 @@ test('neobrutalism: the words on its grounds and its filled faces', () => {
     ['ink-3', ['ground', 'surface', 'hover', 'press', 'selected', 'highlight', 'weekend']],
     ['on-cta', ['cta', 'cta-hover']],
     ['on-current', ['current']],
+    ['on-badge', ['badge']],
     ['danger', ['ground', 'surface', 'hover', 'weekend', 'selected']],
     ['rest', ['surface', 'weekend']],
     ['warn', ['surface']],

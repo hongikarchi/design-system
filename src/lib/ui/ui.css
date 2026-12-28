@@ -276,6 +276,7 @@ svg {
     --color-chosen-view: var(--chosen-ground);
     --color-tray: var(--chosen-ground);
     --color-on-day: var(--chosen-ground);
+    --color-on-badge: var(--chosen-ground);
     --color-today: var(--chosen-ground);
     --color-highlight: var(--chosen-ground);
     --color-pen: var(--chosen-ground);
@@ -322,6 +323,7 @@ svg {
     --color-on-current: var(--chosen-ink);
     --color-on-current-2: var(--chosen-ink);
     --color-day: var(--chosen-ink);
+    --color-badge: var(--chosen-ink);
     --color-rest: var(--chosen-ink);
     --color-line-filled: var(--chosen-ink);
     --color-review: var(--chosen-ink);

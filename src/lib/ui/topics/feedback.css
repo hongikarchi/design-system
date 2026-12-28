@@ -288,7 +288,7 @@
 
 /* ===== badge · 뱃지 =====
    Figma: Feedback / Badge   Type=Count|Dot  Tone=Strong|Neutral|Danger
-   A count in a small pill, in tabular figures of the text face at weight 500: near-black, the
+   A count in a small pill, in tabular figures of the text face at weight 500: ink (--color-badge), the
    quiet ground, or filled with the danger colour. The point colour is not a
    notification colour. */
 .ui-badge {
@@ -297,8 +297,8 @@
   min-width: 1rem;
   height: 1rem;
   padding: 0 0.25rem;
-  background: var(--color-cta);
-  color: var(--color-on-cta);
+  background: var(--color-badge);
+  color: var(--color-on-badge);
   border-radius: var(--radius-pill);
   font-size: var(--type-small);
   font-weight: var(--weight-control);

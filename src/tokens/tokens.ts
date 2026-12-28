@@ -48,6 +48,8 @@ export const ui: TokenGroup[] = [
       { path: 'color/tray', type: 'color', ko: '보기 전환의 바탕' },
       { path: 'color/day', type: 'color', ko: '달력에서 고른 날' },
       { path: 'color/on-day', type: 'color', ko: '고른 날의 숫자' },
+      { path: 'color/badge', type: 'color', ko: '수 뱃지와 점' },
+      { path: 'color/on-badge', type: 'color', ko: '수 뱃지의 숫자' },
       { path: 'color/today', type: 'color', ko: '오늘' },
       { path: 'color/highlight', type: 'color', ko: '새것인 카드' },
       { path: 'color/pen', type: 'color', ko: '찾은 글자의 형광펜' },
