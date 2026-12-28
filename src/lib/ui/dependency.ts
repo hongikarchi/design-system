@@ -1,5 +1,6 @@
 /* dependency.ts: where the things of a dependency map stand and how the lines between them run (the part
-   `dependency-map`). A thing stands right of all it waits for; what hangs together stands together, and what no line reaches stands under it all. No DOM. */
+   `dependency-map`). A thing stands right of all it waits for; what hangs together stands together, and
+   what no line reaches stands under it all. No DOM. */
 
 /** `from` is done before `to`. */
 export interface DependencyLink {

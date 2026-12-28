@@ -101,7 +101,7 @@ test('neobrutalism: the words on its grounds and its filled faces', () => {
 
 test('neobrutalism: no letter is heavier than 640', () => {
   for (const w of ['body', 'control', 'title', 'display'])
-    expect(Number(of('neobrutalism', `--weight-${w}`))).toBeLessThanOrEqual(640);
+    expect(Number(of('neobrutalism', `--weight-${w}`))).toBeLessThanOrEqual(605);
 });
 
 test('a switch that is off in neobrutalism: its edge stands off the ground it is on and off its own', () => {

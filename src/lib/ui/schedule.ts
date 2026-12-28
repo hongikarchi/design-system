@@ -43,7 +43,8 @@ export const barPlace = (span: ScheduleSpan, start: string, end: string) => {
 };
 
 /** Where the date of a bar stands: after its end, before its start where the end leaves no room, on a line of its
-    own below a bar that leaves none on either side, so that it never covers the bar; `signed` when the sign of a day that is over stands before it. `x` is the edge it hangs on. The room is that of a date in a lane of 25rem; a narrow
+    own below a bar that leaves none on either side, so that it never covers the bar; `signed` when the sign of a day
+    that is over stands before it. `x` is the edge it hangs on. The room is that of a date in a lane of 25rem; a narrow
     place keeps 2rem free beside its lanes (date.css). */
 export const dateSide = ({ x, w }: { x: number; w: number }, signed = false) =>
   x + w <= (signed ? 76 : 80)

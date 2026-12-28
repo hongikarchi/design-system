@@ -52,8 +52,8 @@ export interface ScheduleBarsProps extends HTMLAttributes<HTMLDivElement> {
   to?: string;
   /** Today, `YYYY-MM-DD`; the reader's own day when left out. */
   today?: string;
-  /** How many days ahead a date takes the danger colour (0: today and past ones only); left out, as many as a
-      DueDate's, so that one day is red in both or in neither. */
+  /** How many days ahead a date takes the danger colour (0: today and past ones only). A screen that shows a DueDate
+      too gives both the same `soon`. */
   soon?: number;
   /** Called with the id of the row pressed. */
   onOpen?: (id: string, e: MouseEvent<HTMLElement>) => void;
@@ -73,7 +73,7 @@ export function ScheduleBars({
   from,
   to,
   today = iso(new Date()),
-  soon,
+  soon = 1,
   onOpen,
   className,
   ...rest
