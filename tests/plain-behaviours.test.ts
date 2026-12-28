@@ -17,7 +17,7 @@ const LAYER = ['above-keyboard', 'dom', 'layer', 'refused-field', 'second-press'
 
 test.each([
   ['select', 'wireSelect', [...FLOAT, 'above-keyboard', 'uncut-list']],
-  ['menu', 'wireMenu', FLOAT],
+  ['menu', 'wireMenu', [...FLOAT, 'menu-start']],
   ['tabs', 'wireTabs', ['dom']],
   ['radios', 'wireRadios', ['dom']],
   ['pick', 'wirePick', ['dom']],

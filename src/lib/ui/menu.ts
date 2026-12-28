@@ -2,21 +2,20 @@
    the chosen item as its detail. No DOM at import. */
 import { $, $$, on, type El } from './dom';
 import { float, rove } from './float';
+import { menuStart } from './menu-start';
 
 export function wireMenu(el: El): void {
   const btn = $('[aria-haspopup]', el),
     panel = $('[role=menu]', el);
-  const f = float(btn, panel, {
-    onOpen: () => {
-      const first = $('[role^=menuitem]', panel);
-      if (first) first.focus();
-    },
-  });
+  let last = false; // opened by the Up arrow
+  const f = float(btn, panel, { onOpen: () => menuStart(panel, last)?.focus() });
   on(btn, 'click', f.toggle);
   on(btn, 'keydown', (e) => {
-    if (e.key === 'ArrowDown') {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault();
+      last = e.key === 'ArrowUp';
       f.open();
+      last = false;
     }
   });
   on(panel, 'keydown', (e) => {

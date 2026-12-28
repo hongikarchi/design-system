@@ -14,6 +14,9 @@
 //   select: in a sheet with one field its list is seen whole, over the foot and with the keyboard up too, goes along with
 //     the sheet, and an option in it is chosen; in a sheet with the room for it, it hangs in its field's box (#457);
 //     in a card on the page its list is seen whole past the card's edge (#494)
+//   A menu opened by keys, a row's and a bar's, of one choice, of several ticks and of plain actions: Enter, Space and
+//     Down open it at the choice, else at the first row, Up at the choice, else at the last; Enter twice changes
+//     nothing (#661)
 //   A person's scroll and a new window size close what they always closed, with and without a keyboard before
 //   node scripts/check/open-lists.ts
 import path from 'node:path';
@@ -111,6 +114,41 @@ plain['long select'] = '<div class="ui-select" data-ui="select"><span class="ui-
   '<button type="button" class="ui-input ui-select__button" aria-haspopup="listbox" aria-expanded="false"><span class="ui-select__value">종류 1</span></button>' +
   '<ul class="ui-float" role="listbox" hidden>' + kinds.map((t, i) => '<li class="ui-opt" role="option" tabindex="-1" aria-selected="' + !i + '">' + t + '</li>').join('') + '</ul></div></div>';
 const six = [0, 1, 2, 3, 4, 5];
+/* menus by keys: of one choice (the third row, or none), of ticks (the second and the third), of actions */
+const rows = { chosen: ['menuitemradio', 2], 'none chosen': ['menuitemradio'], ticks: ['menuitemcheckbox', 1, 2], actions: ['menuitem'] };
+const reactRows = (kind) => {
+  const [role, ...on] = rows[kind];
+  return words.map((t, i) => <DropdownMenuItem key={t} checked={role === 'menuitemcheckbox' ? on.includes(i) : undefined}
+    {...(role === 'menuitemradio' ? { role, 'aria-checked': on.includes(i) } : {})}>{t}</DropdownMenuItem>);
+};
+const htmlRows = (kind) => {
+  const [role, ...on] = rows[kind];
+  return words.map((t, i) => '<button type="button" class="ui-opt" role="' + role + '"' + (role === 'menuitem' ? '' : ' aria-checked="' + on.includes(i) + '"') + '>' + t + '</button>').join('');
+};
+const menus = {
+  'row menu': [(kind) => <DropdownMenu trigger={<Kebab size="s" />}>{reactRows(kind)}</DropdownMenu>,
+    (kind) => '<span data-ui="mi-pop"><button type="button" class="ui-kebab" popovertarget="row" aria-haspopup="menu">더</button><div class="ui-float demo-mi-pop" id="row" popover role="menu">' + htmlRows(kind) + '</div></span>'],
+  'bar menu': [(kind) => <DropdownMenu trigger="자료">{reactRows(kind)}</DropdownMenu>,
+    (kind) => '<span class="ui-dropdown-menu" data-ui="menu"><button type="button" class="ui-gnb__item" aria-haspopup="menu" aria-expanded="false">자료</button><span class="ui-float" role="menu" hidden>' + htmlRows(kind) + '</span></span>'],
+  'sort control': [(kind) => <SortControl options={words} value={kind === 'chosen' ? words[2] : '없는 순서'} />],
+};
+window.menus = Object.entries(menus).flatMap(([name, both]) => both.flatMap((_, html) =>
+  Object.keys(rows).slice(0, name === 'sort control' ? 2 : 4).map((kind) => [name, !!html, kind])));
+window.menu = (name, html, kind) => {
+  gone();
+  const host = document.querySelector('#app'), draw = menus[name][Number(html)];
+  if (!html) {
+    root = createRoot(host);
+    return flushSync(() => root.render(<div id="part">{draw(kind)}</div>));
+  }
+  host.innerHTML = '<div id="part">' + draw(kind) + '</div>';
+  UI.init(host);
+};
+/* the row the focus is on, and the rows that are on */
+window.stands = () => {
+  const all = [...document.querySelectorAll('#part [role^=menuitem]')];
+  return { at: all.indexOf(document.activeElement), on: all.flatMap((e, i) => (e.ariaChecked === 'true' ? [i] : [])).join() };
+};
 let root;
 window.gone = () => {
   root?.unmount(); root = null; document.querySelector('#app').innerHTML = '';
@@ -584,6 +622,34 @@ for (const [name, html] of [
         await ok(async () => was && !(await list()), `${what}: a ${by} closes it`);
         await page.setViewportSize({ width: 390, height: 750 });
       });
+
+/* a menu opened by keys stands at the choice (#661) */
+for (const [name, html, kind] of await first.page.evaluate<[string, boolean, string][]>('menus'))
+  jobs.push(async ({ page, list }) => {
+    const what = `${name}, ${html ? 'plain page' : 'React'}, ${kind}`;
+    const stands = () => page.evaluate<{ at: number; on: string }>('stands()');
+    const opener = page.locator('#part [aria-haspopup]');
+    for (const key of ['Enter', 'Space', 'ArrowDown', 'ArrowUp']) {
+      await page.evaluate(`menu('${name}', ${html}, '${kind}')`);
+      await opener.press(key);
+      await settled(page);
+      const row = kind === 'chosen' || key === 'ArrowUp' ? 2 : 0;
+      await ok(
+        async () => !!(await list()) && (await stands()).at === row,
+        `${what}: ${key} opens it at the ${kind === 'chosen' ? 'choice' : row ? 'last row' : 'first row'} (#661)`,
+      );
+    }
+    if (kind === 'chosen') {
+      const { on } = await stands();
+      await page.keyboard.press('Enter');
+      await settled(page);
+      await ok(
+        async () => !(await list()) && (await stands()).on === on,
+        `${what}: and Enter there closes it with the same choice (#661)`,
+      );
+    }
+    await page.evaluate('gone()');
+  });
 
 /* four phones at a time: each waits for its own frames most of the time */
 const work = async (on: Phone) => {

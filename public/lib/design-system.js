@@ -854,18 +854,23 @@
 			}
 		}, true);
 	}
+	// src/lib/ui/menu-start.ts
+	var menuStart = (panel, last = false) => {
+		const items = [...panel.querySelectorAll("[role^=menuitem]:not([hidden], :disabled)")];
+		return items.find((i) => i.matches("[role=menuitemradio][aria-checked=true]")) ?? items.at(last ? -1 : 0);
+	};
 	// src/lib/ui/menu.ts
 	function wireMenu(el) {
 		const btn = $$32("[aria-haspopup]", el), panel = $$32("[role=menu]", el);
-		const f = float(btn, panel, { onOpen: () => {
-			const first = $$32("[role^=menuitem]", panel);
-			if (first) first.focus();
-		} });
+		let last = false;
+		const f = float(btn, panel, { onOpen: () => menuStart(panel, last)?.focus() });
 		on$31(btn, "click", f.toggle);
 		on$31(btn, "keydown", (e) => {
-			if (e.key === "ArrowDown") {
+			if (e.key === "ArrowDown" || e.key === "ArrowUp") {
 				e.preventDefault();
+				last = e.key === "ArrowUp";
 				f.open();
+				last = false;
 			}
 		});
 		on$31(panel, "keydown", (e) => {
@@ -14557,6 +14562,7 @@
 			const panel = document.getElementById(b.getAttribute("popovertarget"));
 			if (!panel) return;
 			let beside;
+			let last = false;
 			const stop = () => {
 				removeEventListener("scroll", moved, true);
 				removeEventListener("resize", moved);
@@ -14573,11 +14579,17 @@
 				beside?.end();
 				if (open) {
 					beside = besideOpener(b, panel);
-					const f = $$20("[role^=menuitem], input, button", panel);
-					if (f) f.focus();
+					(menuStart(panel, last) ?? $$20("input, button", panel))?.focus();
+					last = false;
 					addEventListener("scroll", moved, true);
 					addEventListener("resize", moved);
 				} else stop();
+			});
+			if (b.getAttribute("aria-haspopup") === "menu") on$19(b, "keydown", (e) => {
+				if (e.key !== "ArrowDown" && e.key !== "ArrowUp" || panel.matches(":popover-open")) return;
+				e.preventDefault();
+				last = e.key === "ArrowUp";
+				panel.showPopover();
 			});
 			on$19(panel, "keydown", (e) => UI.rove(panel, "[role^=menuitem]", e));
 			on$19(panel, "click", (e) => {

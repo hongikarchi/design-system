@@ -6,6 +6,7 @@
    veggie-burger, stairs. Hamburger, kebab, meatballs and sliders are the shared table's
    menu, more-vertical, more-horizontal and sliders. */
 import { besideOpener, type Beside } from '../beside-opener';
+import { menuStart } from '../menu-start';
 import { UI, type Topic, type El } from '../ui';
 
 const { icon, attrs, esc, $, $$, on } = UI;
@@ -334,6 +335,7 @@ UI.part('mi-pop', (el) => {
     const panel = document.getElementById(b.getAttribute('popovertarget')!);
     if (!panel) return;
     let beside: Beside | undefined;
+    let last = false; // opened by the Up arrow
     /* while open, a scroll of a frame that holds its button (a table's frame, a column, the page) or a resize closes
        it: a panel in the top layer that stayed would part from its button. A scroll elsewhere leaves it open. */
     const stop = () => {
@@ -354,12 +356,20 @@ UI.part('mi-pop', (el) => {
       beside?.end();
       if (open) {
         beside = besideOpener(b, panel);
-        const f = $('[role^=menuitem], input, button', panel);
-        if (f) f.focus();
+        (menuStart(panel, last) ?? $('input, button', panel))?.focus();
+        last = false;
         addEventListener('scroll', moved, true);
         addEventListener('resize', moved);
       } else stop();
     });
+    if (b.getAttribute('aria-haspopup') === 'menu')
+      on(b, 'keydown', (e) => {
+        if ((e.key !== 'ArrowDown' && e.key !== 'ArrowUp') || panel.matches(':popover-open'))
+          return;
+        e.preventDefault();
+        last = e.key === 'ArrowUp';
+        panel.showPopover();
+      });
     on(panel, 'keydown', (e) => UI.rove(panel, '[role^=menuitem]', e));
     on(panel, 'click', (e) => {
       const it = e.target.closest('[role^=menuitem]');
