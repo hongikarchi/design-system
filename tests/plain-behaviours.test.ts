@@ -9,7 +9,7 @@ import { expect, test } from 'vitest';
 // behaviours/<topic>/ and these few, no registry, no sample and no React. Imported, it does nothing: `document` is not
 // there in this test.
 
-const FLOAT = ['dom', 'float', 'press-focus'];
+const FLOAT = ['dom', 'float', 'hang-side', 'press-focus'];
 const DATE_POP = ['above-keyboard', 'behaviours/date/date-pop', 'beside-opener'];
 const CALENDAR = ['behaviours/date/first-draw', 'days', 'dom', 'icons'];
 const SAYS = ['dom', 'icons', 'messages', 'over-tab-bar'];
@@ -42,7 +42,7 @@ test.each([
   [
     'behaviours/content/comment-box',
     'wireCommentBox',
-    ['above-keyboard', 'dom', 'mention', 'uncut-list'],
+    ['above-keyboard', 'dom', 'hang-side', 'mention', 'uncut-list'],
   ],
   ['behaviours/content/file-path', 'wireFilePath', ['copy', ...SAYS, 'topics/content-path']],
   ['behaviours/content/markdown-view', 'wireMarkdownView', ['dom']],

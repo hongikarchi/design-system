@@ -119,6 +119,7 @@ export function GitGraph({
               <svg
                 className="ui-git-graph__graph"
                 viewBox={mk.viewBox}
+                preserveAspectRatio="none"
                 aria-hidden="true"
                 focusable="false"
               >

@@ -270,7 +270,7 @@ export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
     ['a page with a look of its own'],
   ],
   [
-    /^src\/lib\/ui\/(amount-place|beside-opener|copy|days|due|figures|fold|git-lanes|hsv|login-rules|mention|number-text|pinned-names|press-(focus|keeps)|radio-keys|react|select|sticky-head|tabs-row|tree-keys|uncut-list)\.ts$/,
+    /^src\/lib\/ui\/(amount-place|beside-opener|copy|days|due|figures|fold|git-lanes|hang-side|hsv|login-rules|mention|number-text|pinned-names|press-(focus|keeps)|radio-keys|react|select|sticky-head|tabs-row|tree-keys|uncut-list)\.ts$/,
     [...UI, 'open project presses'],
   ],
   [
@@ -311,7 +311,7 @@ export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
     ['the window as panels, and a look with edges'],
   ],
   [
-    /^src\/lib\/ui\/topics\/(basics|date|feedback|indicators|layout|list-views|login|navigation)\.css$/,
+    /^src\/lib\/ui\/(topics\/(basics|date|feedback|form|indicators|layout|list-views|login|navigation|search|web-nav)\.css|(float|hang-side|menu|select|uncut-list)\.ts)$/,
     ['the parts where they stand'],
   ],
   [

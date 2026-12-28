@@ -309,11 +309,16 @@
   text-align: center;
   color: var(--color-ink);
 }
-/* the number boxes are typed into: under a finger they take the field's touch size (type/input-touch, as the well of form.css) */
+/* the number boxes are typed into: under a finger they take the field's touch size (type/input-touch, as the well of
+   form.css), each is as high as the well with its edges, and the month and the day are a finger wide where there is room */
 @media (pointer: coarse) {
   .ui-date-field__box input {
-    width: 1.625rem;
-    height: 100%;
+    flex: 0 1 var(--size-hit-touch);
+    min-width: 1.625rem;
+    height: calc(100% + 2 * var(--line-edge));
+    margin-block: calc(-1 * var(--line-edge));
+    border-block: var(--line-edge) solid transparent;
+    background-clip: padding-box;
     font-size: var(--type-input-touch);
   }
 }
@@ -327,6 +332,7 @@
 /* four digits at the touch size */
 @media (pointer: coarse) {
   .ui-date-field__box input[data-seg='y'] {
+    flex: none;
     width: 3.125rem;
   }
 }

@@ -1040,7 +1040,8 @@
 .ui-split-view[data-ground='panels'][data-ground] > .ui-split-view__pane {
   --color-ground: var(--color-surface);
   overflow: hidden; /* what it holds is cut to its corners */
-  border: var(--line-edge) solid var(--color-line);
+  /* --pane-edge: 0px on a pane takes its edge off, and what stands in it then keeps its own (themes/neobrutalism.css) */
+  border: var(--pane-edge, var(--line-edge)) solid var(--color-line);
   border-radius: var(--radius-l);
   background: var(--color-surface);
   box-shadow: var(--shadow-raised);

@@ -6,16 +6,15 @@
    comment stay in their box and are fitted to what is seen around it (`roomFor`). No DOM at import. */
 
 import { fixedTop } from './above-keyboard';
-
-/** What stays free between the list and the edge of what is seen, in px. */
-const EDGE = 8;
+import { EDGE, hangWhereRoom, roomAround } from './hang-side';
 
 /** Once per opened list, when it is shown and before the focus moves into it. Returns what ends it. */
 export function uncutList(button: HTMLElement, list: HTMLElement): () => void {
+  delete list.dataset.side; // from float.ts: here the list is measured under its field
   const whole = list.getBoundingClientRect();
   const lowest = document.elementFromPoint(whole.left + whole.width / 2, whole.bottom - 2);
-  if (!list.showPopover || !list.closest('.ui-layer, .ui-card') || list.contains(lowest))
-    return () => {};
+  if (!list.closest('.ui-layer, .ui-card')) return hangWhereRoom(list);
+  if (!list.showPopover || list.contains(lowest)) return () => {};
   const box = list.offsetParent as HTMLElement;
   const high = list.offsetHeight;
   const gap = list.offsetTop - box.offsetHeight;
@@ -63,21 +62,10 @@ export function uncutList(button: HTMLElement, list: HTMLElement): () => void {
   };
 }
 
-/** Where the list that opens from `field`, against the edge of `box`, has room in whatever scrolls or cuts around it:
-    under the box, or over it when little is left under the field and there is more above; and how high it may be, two
-    names at least. */
+/** Where the list that opens from `field`, against the edge of `box`, has room: under the box, or over it when little
+    is left under the field and there is more above; and how high it may be, two names at least. */
 export function roomFor(field: HTMLElement, box: HTMLElement): { above: boolean; height: number } {
-  let start = 0,
-    end = window.innerHeight;
-  for (let p = box.parentElement; p; p = p.parentElement)
-    if (getComputedStyle(p).overflowY !== 'visible') {
-      const { top, bottom } = p.getBoundingClientRect();
-      start = Math.max(start, top);
-      end = Math.min(end, bottom);
-    }
-  const at = box.getBoundingClientRect();
-  const over = at.top - start,
-    under = end - at.bottom;
+  const { over, under, end } = roomAround(box);
   const above = end - field.getBoundingClientRect().bottom < 220 && over > under;
   return { above, height: Math.max((above ? over : under) - 2 * EDGE, 96) };
 }

@@ -335,7 +335,7 @@
 }
 
 /* a lane and the month draw no edge inside a panel, which has one: the lane keeps the strip of its head, the month its
-   lines */
+   lines. In a pane whose edge is taken off (--pane-edge: 0px) the lane has its own */
 :root[data-theme='neobrutalism']
   .ui-split-view[data-ground='panels']
   > .ui-split-view__pane
@@ -346,7 +346,7 @@
   > .ui-split-view__pane
   .ui-kanban-board[data-look='framed']
   .ui-kanban-board__lane {
-  border: 0;
+  border-width: calc(var(--line-edge) - var(--pane-edge, var(--line-edge)));
 }
 :root[data-theme='neobrutalism']
   .ui-split-view[data-ground='panels']

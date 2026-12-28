@@ -4591,7 +4591,9 @@
             "type/input-touch",
             "space/1",
             "space/2",
-            "radius/s"
+            "size/hit-touch",
+            "radius/s",
+            "line/edge"
           ]
         },
         {
@@ -5924,6 +5926,7 @@
             "space/5",
             "size/control",
             "size/control-s",
+            "size/hit-touch",
             "radius/m",
             "line/hair",
             "motion/slow",
@@ -14953,6 +14956,7 @@
             "weight/body",
             "font/mono",
             "space/2",
+            "size/hit-touch",
             "radius/s",
             "radius/pill",
             "line/mark",

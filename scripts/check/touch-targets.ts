@@ -11,6 +11,9 @@
 // buttons in every row are added, as a page's tables hold them and the table's own sample does not, and the small page
 // header with a menu alone, in both places of its actions (it must also be no higher than without the menu, #391),
 // a switch by a text (no room is left beside it, and it is pressed a finger wide), close to others and over one another (#700),
+// a tick and a switch at the end of a list's rows, alone and with a button or a menu, a menu alone in the rows of either
+// density, the values of a compact key-value list that are pressed, and the date field where the month and the day have
+// the room to be a finger wide,
 // the tiles of a grid view with a menu each, in both sizes (a ray of the menu that stops on the tile under it says
 // nothing, and what the menu takes of its own tile is no steal; its own area is a finger both ways where half the tile
 // holds that and 8px more, and on every tile the middle of the picture, and 8px from there to the menu or as far as its
@@ -58,7 +61,7 @@ const width = parseInt(a.width, 10);
 
 /** Targets that are smaller than a finger and wait for a decision or for work of their own, as `item|target`. The check
     fails on any other short target, and on one of these once it passes. */
-const WAITING: Record<string, 'covered' | 'drawn'> = {
+const WAITING: Record<string, 'covered'> = {
   // the hit area lies under a neighbouring box that is drawn above it (the next crumb, the bar above or below, the
   // tour's own card); lifting the control would draw it over its neighbours, so only a visibly larger control helps
   // (the last part of issue #191: not decided yet)
@@ -66,8 +69,6 @@ const WAITING: Record<string, 'covered' | 'drawn'> = {
   'utility-nav|a': 'covered',
   'sub-navigation|a.ui-sub-navigation__item': 'covered',
   'product-tour|button.ui-button': 'covered',
-  // its lines run through rows of one height, drawn in one picture
-  'git-graph|button.ui-git-graph__row': 'drawn',
 };
 
 /** Parts whose own sample draws them smaller than they are. Each is measured at its own size among the extras. */
@@ -235,6 +236,8 @@ const MEASURE = `(w) => {
   const chips = ['평면', '단면', '입면', '배치', '상세', '구조', '설비'].map((t) => '<button type="button" class="ui-chip" data-type="filter" aria-pressed="false">' + t + '</button>').join('');
   const ticks = ['도면 번호 맞추기', '축척 표시', '설명서 1부'].map((t) => '<label class="ui-checkbox"><input type="checkbox"><span class="ui-checkbox__box"></span><span>' + t + '</span></label>').join('');
   const SWITCH = '<label class="ui-switch"><input type="checkbox" role="switch" aria-label="알림"><span class="ui-switch__track"></span></label>';
+  const TICK = '<label class="ui-checkbox"><input type="checkbox" aria-label="고르기"><span class="ui-checkbox__box"></span></label>';
+  const MENU = '<span class="ui-dropdown-menu">' + item('kebab').render({ size: 's', state: 'default' }) + '</span>';
   for (const [id, place, html] of [
     ['inline-calendar', 'full size', own('inline-calendar')],
     ['wheel-picker', 'full size', own('wheel-picker')],
@@ -246,6 +249,10 @@ const MEASURE = `(w) => {
     ['switch', 'after its label', '<div style="display:flex;gap:var(--space-2);align-items:center"><label for="its-switch">알림</label>' + SWITCH.replace('<input', '<input id="its-switch"') + '</div>'],
     ['switch', 'close to others', '<div style="display:flex">' + beside('목록') + SWITCH + SWITCH + beside('저장') + '</div>'],
     ['switch', 'one over another', '<div style="display:grid;justify-items:start">' + SWITCH + SWITCH + SWITCH + '</div>'],
+    ...['regular', 'compact'].flatMap((density) => Object.entries({ 'a tick': TICK, 'a switch': SWITCH, 'a menu': MENU, 'a button and a tick': beside('고치기') + TICK, 'a button and a switch': beside('고치기') + SWITCH, 'a tick and a menu': TICK + MENU, 'a switch and a menu': SWITCH + MENU })
+      .map(([name, end]) => ['list', name + ' at the end of a row, ' + density, '<ul class="ui-list" data-row="plain" data-density="' + density + '">' + ('<li><div class="ui-list__row"><span class="ui-list__title">도면</span><span class="ui-list__action">' + end + '</span></div></li>').repeat(3) + '</ul>'])),
+    ['key-value-list', 'compact, values that are pressed', '<dl class="ui-key-value-list" data-density="compact" data-rules="none">' + '<div class="ui-key-value-list__row"><dt class="ui-key-value-list__key">상태</dt><dd class="ui-key-value-list__value"><button type="button" class="ui-key-value-list__button">진행</button></dd></div>'.repeat(3) + '</dl>'],
+    ['date-field', 'with room', own('date-field')],
     ['link', 'alone', '<div>' + '<a class="ui-link" data-type="standalone" href="#">도면 보기</a>' + '</div>'],
     ['accordion', 'controls in it', '<div class="ui-accordion"><details open><summary>조건</summary><div class="ui-accordion__panel"><div style="display:grid;gap:var(--space-2)">' +
       '<select class="ui-input" aria-label="층"><option>1층</option></select><input class="ui-input" aria-label="이름">' + ticks + beside('적용') + '<a class="ui-link" data-type="standalone" href="#">자세히</a></div></div></details></div>'],
@@ -659,7 +666,7 @@ if (a.list)
 const count = (g: string) =>
   new Set(waiting.filter((f) => WAITING[keyOf(f)] === g).map(keyOf)).size;
 console.log(
-  `${found.length} targets at ${width}px; ${found.filter(shortOf).length} short, of which ${waiting.length} wait (${count('covered')} kinds covered, ${count('drawn')} drawn); ${covered.length} with their centre covered on purpose`,
+  `${found.length} targets at ${width}px; ${found.filter(shortOf).length} short, of which ${waiting.length} wait (${count('covered')} kinds, covered); ${covered.length} with their centre covered on purpose`,
 );
 for (const k of healed)
   console.log(`FAIL ${k} now reaches a finger's size: take it out of WAITING`);
