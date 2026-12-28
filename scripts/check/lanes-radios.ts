@@ -1,5 +1,8 @@
 // The kanban board and the radio button in a menu (issue #635), as React components and as the registry's own markup:
-//   a card that stays (`fixed`, data-fixed) is not picked up, is not moved by the keys or its menu, and no key is told
+//   a card that stays (`fixed`, data-fixed) is not picked up, nor are its words when they are selected, is not moved by the
+//     keys or its menu, and no key is told
+//   a lane that takes no card (`refuses`, data-refuses) is no place to drop one, is passed over by the keys and is in no
+//     menu; its own card leaves it
 //   the foot of a lane stands under its cards, and a card dropped on it moves there
 //   header=sticky: the heads stay at the top of what scrolls, in both looks, on a page and in an app frame, wide and on a
 //     phone, over the cards and under the screen's own header; without it nothing is written and the head goes with its lane
@@ -25,17 +28,18 @@ import { UI } from './src/lib/ui/ui';
 import './src/lib/ui/topics';
 
 window.heard = [];
-const toLast = (name) => ({ moveTo, lanes }) => <button type="button" data-to={name} onClick={() => moveTo(lanes[2].id)}>옮기기</button>;
-const lanes = (many) => ['할 일', '하는 중', '끝'].map((title, l) => ({ id: 'l' + l, title, status: ['todo', 'doing', 'closed'][l],
+const toLast = (name) => ({ moveTo, lanes }) => <button type="button" data-to={name} data-lanes={lanes.map((l) => l.title)} onClick={() => moveTo('l2')} onDoubleClick={() => moveTo('l1')}>옮기기</button>;
+const lanes = (many, refuses) => ['할 일', '하는 중', '끝'].map((title, l) => ({ id: 'l' + l, title, status: ['todo', 'doing', 'closed'][l], refuses: refuses === l,
   foot: l < 2 ? <button type="button" className="ui-button" data-variant="secondary" data-size="s">더 보기 (12)</button> : undefined,
   cards: Array.from({ length: many || (l ? 1 : 2) }, (_, c) => ({ id: l + '-' + c, title: '카드 ' + l + '-' + c, fixed: l === 0 && c === 0, action: many ? undefined : toLast(l + '-' + c) })) }));
 /* the registry's board, its first card fixed, a foot in the first two lanes, and as many cards as asked for */
-const plainBoard = (many, p) => {
+const plainBoard = (many, p, refuses) => {
   const box = document.createElement('div');
   box.innerHTML = UI.items.get('kanban-board').render({ ...UI.defaults(UI.items.get('kanban-board')), ...p });
   const fixed = box.querySelector('.ui-kanban-board__card'), open = fixed.firstElementChild;
   fixed.dataset.fixed = ''; fixed.removeAttribute('draggable'); open.removeAttribute('aria-describedby'); open.removeAttribute('aria-keyshortcuts');
   box.querySelectorAll('.ui-kanban-board__lane').forEach((lane, l) => {
+    if (l === refuses) lane.dataset.refuses = '';
     const cards = lane.querySelector('.ui-kanban-board__cards');
     if (many) cards.innerHTML = Array.from({ length: many }, (_, c) => '<div class="ui-kanban-board__card" draggable="true"><button type="button" class="ui-kanban-board__open">카드 ' + l + '-' + c + '</button></div>').join('');
     if (l < 2) cards.insertAdjacentHTML('afterend', '<div class="ui-kanban-board__foot"><button type="button" class="ui-button" data-variant="secondary" data-size="s">더 보기 (12)</button></div>');
@@ -48,13 +52,13 @@ const plainRadios = (p) => '<div role="radiogroup" aria-label="방향">' + ['가
   UI.items.get('radio').render({ checked: String(!i), state: i === 2 ? 'disabled' : 'default', ...p }).replace(/name="[^"]*"/, 'name="way" value="' + t + '"')).join('') + '</div>';
 let root;
 /* the scene in its place: a page, or the screen of an app frame with a header of its own */
-window.show = (name, plain, p = {}, { many = 0, place = 'page' } = {}) => {
+window.show = (name, plain, p = {}, { many = 0, place = 'page', refuses } = {}) => {
   root?.unmount();
   const host = document.querySelector('#app');
   heard.length = 0;
-  const html = plain && (name === 'board' ? plainBoard(many, p) : plainRadios(p));
+  const html = plain && (name === 'board' ? plainBoard(many, p, refuses) : plainRadios(p));
   const what = plain ? <div dangerouslySetInnerHTML={{ __html: html }} style={{ display: 'flex', flexDirection: 'column', flex: p.height === 'fill' ? '1 0 auto' : undefined }} /> : name === 'board'
-    ? <KanbanBoard defaultLanes={lanes(many)} {...p} /> : radios(p);
+    ? <KanbanBoard defaultLanes={lanes(many, refuses)} {...p} /> : radios(p);
   flushSync(() => (root = createRoot(host)).render(place === 'page' ? what
     : <AppFrame form="auto" side="메뉴" style={{ height: '100vh' }}><StickyHeader>업무</StickyHeader>{what}</AppFrame>));
   if (plain) UI.init(host);
@@ -114,6 +118,67 @@ for (const plain of [false, true]) {
   }
   const menu = await ask<string>(`${JSON.stringify(cards)}.map(where).join()`);
   await ok(menu === '0,2', `${how}: a menu moves the other card alone (${menu})`);
+
+  await show('board');
+  await ask(`(() => { window.drags = []; getSelection().selectAllChildren(document.body);
+    if (!window.hears) document.addEventListener('dragstart', (e) => drags.push(e.defaultPrevented)); window.hears = true; })()`);
+  await pg
+    .locator('.ui-kanban-board__card', { hasText: cards[0]! })
+    .dragTo(pg.locator('.ui-kanban-board__lane').nth(1), { sourcePosition: { x: 30, y: 12 } });
+  await settled(pg);
+  const words = await ask<string>(`[drags.join(), where('${cards[0]}')].join(' in ')`);
+  await ok(
+    words === 'true in 0',
+    `${how}: the selected words of a card that stays are not dragged (${words})`,
+  );
+  await ask('getSelection().removeAllRanges()');
+
+  /* a lane that takes no card: the middle one */
+  await show('board', {}, { refuses: 1 });
+  const lane = pg.locator('.ui-kanban-board__lane');
+  const from = (await pg.locator('.ui-kanban-board__card', { hasText: goes }).boundingBox())!;
+  const onto = (await lane.nth(1).boundingBox())!;
+  await pg.mouse.move(from.x + 8, from.y + 8);
+  await pg.mouse.down();
+  await pg.mouse.move(onto.x + 30, onto.y + 40, { steps: 6 });
+  const lit = await pg.locator('[data-over]').count();
+  await pg.mouse.up();
+  await settled(pg);
+  const kept = await ask<number>(`where('${goes}')`);
+  await ok(
+    lit === 0 && kept === 0,
+    `${how}: a lane that takes no card does not look like a place to drop one, and takes none (${lit}, in ${kept})`,
+  );
+  const offered = await ask<string>(
+    plain
+      ? `[...card('${goes}').querySelectorAll('[data-lane]:not([hidden])')].map((x) => x.textContent).join()`
+      : `card('${goes}').querySelector('[data-to]').dataset.lanes`,
+  );
+  await ok(
+    offered === '할 일,끝',
+    `${how}: it is not among the lanes of a card's menu (${offered})`,
+  );
+  if (!plain) {
+    await ask(
+      `card('${goes}').querySelector('[data-to]').dispatchEvent(new MouseEvent('dblclick', { bubbles: true }))`,
+    );
+    await settled(pg);
+    await ok((await ask(`where('${goes}')`)) === 0, `${how}: moveTo it does nothing`);
+  }
+  await ask(`card('${goes}').querySelector('.ui-kanban-board__open').focus()`);
+  await pg.keyboard.press('Shift+ArrowRight');
+  await settled(pg);
+  const over = await ask<number>(`where('${goes}')`);
+  await pg.keyboard.press('Shift+ArrowLeft');
+  await settled(pg);
+  const back = await ask<number>(`where('${goes}')`);
+  await ok(over === 2 && back === 0, `${how}: the keys pass over it, both ways (${over}, ${back})`);
+  const its = plain ? '단면 상세' : '카드 1-0';
+  await pg.locator('.ui-kanban-board__card', { hasText: its }).dragTo(lane.nth(2), {
+    sourcePosition: { x: 8, y: 8 },
+  });
+  await settled(pg);
+  await ok((await ask(`where('${its}')`)) === 2, `${how}: its own card leaves it`);
 
   /* the foot, and what is dropped */
   for (const look of ['plain', 'framed']) {

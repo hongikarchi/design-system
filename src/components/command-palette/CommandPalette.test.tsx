@@ -4,7 +4,7 @@ import { normalizeMarkup, registryVariants, rootOf } from '../../lib/catalog/mar
 import { uiIcon } from '../../lib/ui/react';
 import { StatusTag } from '../status-tag/StatusTag';
 import { Tag } from '../tag/Tag';
-import { CommandPalette, type CommandGroup } from './CommandPalette';
+import { CommandPalette, markedRow, type CommandGroup } from './CommandPalette';
 
 const large: CommandGroup[] = [
   {
@@ -125,4 +125,42 @@ test('a kind still looked for and one not to be had say so, with rows and withou
   // with all in, as before: the count is back, and an empty list says that nothing was found
   expect(text([{ label: '작업', items }])).toEqual(['작업 1개 1 도면', '']);
   expect(text([{ label: '작업', items: [] }])[0]).toBe('찾은 것이 없습니다');
+});
+
+test('a kind that could not be found ends in a row to try again, only when the page hands it one', () => {
+  const failed: CommandGroup = { label: '메일', items: [], status: 'failed' };
+  const html = (g: CommandGroup) => renderToStaticMarkup(<CommandPalette groups={[g]} />);
+  expect(html(failed)).not.toMatch(/role="option"|aria-activedescendant|다시 시도/);
+  const line = /<div class="ui-opt.*?<\/div>/;
+  const written = registryVariants('command-palette').find(
+    (v) => v.changed.state === 'retry',
+  )!.html;
+  const again = html({ ...failed, onRetry: () => {} });
+  const same = (x: string) =>
+    normalizeMarkup(
+      line
+        .exec(x.slice(x.indexOf('role="group"') < 0 ? x.indexOf('>메일<') : 0))![0]
+        .replace(/ (id|aria-selected|data-active)="[^"]*"/g, ''),
+    );
+  expect(same(again)).toBe(same(written));
+  // the only row is the one Enter takes; while it is looked for again it is a line as before
+  expect(again).toMatch(/aria-activedescendant="([^"]+)".*role="option" id="\1"/);
+  expect(html({ ...failed, status: 'searching', onRetry: () => {} })).not.toContain(
+    'role="option"',
+  );
+});
+
+test('the mark is on what was found, not on a row to try again; and on nothing while that is looked for', () => {
+  const mail = { label: '메일', items: [{ id: 'm', label: '답장' }] };
+  const work = { label: '작업', items: [{ id: 'a', label: '도면' }] };
+  const row = (g: CommandGroup) => ({ key: `item ${g.items[0]!.id}`, group: g, item: g.items[0] });
+  const lost: CommandGroup = { ...mail, items: [], status: 'failed', onRetry: () => {} };
+  const again = { key: 'retry 메일', group: lost };
+  const at = { n: 0, key: 'retry 메일', retry: '메일' };
+  expect(markedRow([again, row(work)], [lost, work])).toBe(1);
+  expect(markedRow([again], [lost])).toBe(0);
+  expect(markedRow([again, row(work)], [lost, work], at)).toBe(0);
+  expect(markedRow([row(work)], [{ ...lost, status: 'searching' }, work], at)).toBe(-1);
+  expect(markedRow([row(work), row(mail)], [work, mail], at)).toBe(1);
+  expect(markedRow([row(work)], [work], at)).toBe(0);
 });

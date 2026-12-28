@@ -41,6 +41,9 @@ export interface SideNavProps extends HTMLAttributes<HTMLDivElement> {
   /** Whether the list the page opens with `onSwitch` is open: the head says so to a screen reader. With `choices` it is
       said already. */
   switchOpen?: boolean;
+  /** What the page opens with `onSwitch`, for a screen reader: a dialog, a list to choose from, a menu that the arrows
+      go through. Left out, nothing is said of it. With `choices` it is said already. */
+  switchPopup?: 'dialog' | 'listbox' | 'menu';
   /** What can be switched to: the head is a button that opens this list under itself, with the keys of a menu. */
   choices?: SideNavChoice[];
   /** The id of the current one, which has the tick. */
@@ -78,6 +81,7 @@ export function SideNav({
   look = 'plain',
   onSwitch,
   switchOpen,
+  switchPopup,
   choices,
   choice,
   onChoose,
@@ -109,7 +113,7 @@ export function SideNav({
     <button
       type="button"
       className="ui-side-nav__head"
-      aria-haspopup="true"
+      aria-haspopup={switchPopup}
       aria-expanded={switchOpen}
       onClick={onSwitch}
     >
