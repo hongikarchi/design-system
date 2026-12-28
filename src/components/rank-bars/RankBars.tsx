@@ -1,0 +1,100 @@
+import type { CSSProperties, HTMLAttributes } from 'react';
+import '../../lib/ui/ui.css';
+import '../../lib/ui/topics/indicators.css';
+import { fullAmount, moveMark, rankFigure } from '../../lib/ui/figures';
+import { cx, dataProps, type Category } from '../../lib/ui/react';
+import { Tooltip } from '../tooltip/Tooltip';
+
+/** One row: a thing and its amount. */
+export interface RankRow {
+  /** Kept across renders; the index when left out. */
+  id?: string;
+  label: string;
+  value: number;
+  /** The amount of the last period: an upright mark at its place. */
+  before?: number;
+  /** The category it is, by its number: its bar takes the hue. */
+  category?: Category;
+}
+
+/** 순위 막대 (Rank bars): things by size, a row each: the name, a bar, the amount. The longest of all bars and marks fills
+    the width. The rows are drawn in the order given: give them by size, the rest (기타) last. What the marks are is
+    said once, by a `RankBarsLegend` in the head of the panel; each says its amount on hover, on focus and on a tap.
+    Registry: `rank-bars` in src/lib/ui/topics/indicators.ts. */
+export interface RankBarsProps extends Omit<HTMLAttributes<HTMLUListElement>, 'children'> {
+  rows: RankRow[];
+  /** After the amount (원, ㎡). */
+  unit?: string;
+  /** The category all rows belong to; a row's own wins. Without one the bars take the hue of the chart scale. */
+  category?: Category;
+  /** What `before` is, as the legend says it (지난달). */
+  beforeLabel?: string;
+}
+
+export function RankBars({
+  rows,
+  unit = '',
+  category,
+  beforeLabel = '지난달',
+  className,
+  onKeyDown,
+  ...rest
+}: RankBarsProps) {
+  const runs = rankFigure(rows);
+  const first = rows.findIndex((r) => r.before !== undefined);
+  return (
+    <ul
+      className={cx('ui-rank-bars', className)}
+      {...dataProps({ category: category == null ? undefined : String(category) })}
+      onKeyDown={(e) => {
+        onKeyDown?.(e);
+        moveMark(e);
+      }}
+      {...rest}
+    >
+      {rows.map((r, i) => {
+        const { width, before } = runs[i]!;
+        const words =
+          r.before === undefined ? '' : `${r.label} ${beforeLabel} ${fullAmount(r.before, unit)}`;
+        return (
+          <li
+            key={r.id ?? String(i)}
+            className="ui-rank-bars__row"
+            {...dataProps({ category: r.category == null ? undefined : String(r.category) })}
+          >
+            <span className="ui-rank-bars__name" title={r.label}>
+              {r.label}
+            </span>
+            <span className="ui-rank-bars__track">
+              {width > 0 && (
+                <i className="ui-rank-bars__bar" style={{ '--_run': width } as CSSProperties} />
+              )}
+              {before !== undefined && (
+                <span
+                  className="ui-rank-bars__before ui-tooltip-anchor"
+                  role="img"
+                  aria-label={words}
+                  tabIndex={i === first ? 0 : -1}
+                  style={{ '--_x': before } as CSSProperties}
+                >
+                  <Tooltip>{words}</Tooltip>
+                </span>
+              )}
+            </span>
+            <b className="ui-rank-bars__amount">{fullAmount(r.value, unit)}</b>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/** What the marks of RankBars are, once in the head of their panel (a Box's `action`): the mark and its words. */
+export function RankBarsLegend({ className, children, ...rest }: HTMLAttributes<HTMLSpanElement>) {
+  return (
+    <span className={cx('ui-rank-bars__legend', className)} {...rest}>
+      <i aria-hidden="true" />
+      {children ?? '지난달'}
+    </span>
+  );
+}

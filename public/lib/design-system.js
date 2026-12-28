@@ -14,6 +14,8 @@
 	var $$32 = (s, r = document) => r.querySelector(s);
 	var $$$26 = (s, r = document) => Array.from(r.querySelectorAll(s));
 	var on$31 = (el, ev, fn, o) => el.addEventListener(ev, fn, o);
+	/** What has the focus in the tree the element is in: in a shadow root the document knows only its host. */
+	var focused = (el) => el.getRootNode().activeElement;
 	var esc$11 = (s) => String(s).replace(/[&<>"]/g, (c) => ({
 		"&": "&amp;",
 		"<": "&lt;",
@@ -22,8 +24,12 @@
 	})[c]);
 	// src/lib/ui/count-words.ts
 	var countWords = (n, words = `${n}개`) => `<span class="ui-vh"> ${esc$11(words)}</span><span aria-hidden="true">${n}</span>`;
-	/** The number such a count shows; a plain number too, as markup drawn before the hidden words has it. */
-	var countShown = (el) => Number((el.querySelector("[aria-hidden]") ?? el).textContent);
+	/** What such a count shows once it has moved by `by`; a plain number too, as markup drawn before the hidden words has
+	it. Written as it was: 1,234 goes on to 1,235, and 1234 to 1235. */
+	var countMoved = (el, by) => {
+		const was = (el.querySelector("[aria-hidden]") ?? el).textContent, n = Number(was.replaceAll(",", "")) + by;
+		return /\d{4}/.test(was) ? String(n) : n.toLocaleString("en");
+	};
 	// src/lib/ui/icons.ts
 	var iconDefs = {
 		menu: "<path d=\"M4 5h16\"/><path d=\"M4 12h16\"/><path d=\"M4 19h16\"/>",
@@ -423,7 +429,7 @@
 	function rove(panel, selector, e) {
 		const list = $$$26(selector, panel).filter((i) => !i.hidden && i.getAttribute("aria-disabled") !== "true" && !i.disabled);
 		if (!list.length) return;
-		const i = list.indexOf(document.activeElement);
+		const i = list.indexOf(focused(panel));
 		const next = {
 			ArrowDown: list[(i + 1) % list.length],
 			ArrowUp: list[(i - 1 + list.length) % list.length],
@@ -1396,13 +1402,18 @@
 	})}>${p.type === "empty" ? "<span role=\"img\" aria-label=\"담당자 없음\"></span>" : p.type === "name" ? name : letters === "3" ? "빛나라" : p.type === "icon" ? icon$31("user") : p.type === "picture" ? `<img class="ui-avatar__picture" src="${face}" alt="김설계" data-ui="avatar-picture"><span hidden>김</span>` : "김"}</span>`;
 	var mark$1 = `data:image/svg+xml,${encodeURIComponent("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"80\" height=\"80\"><path fill=\"#27272a\" d=\"M18 18h18v44H18z\"/><path fill=\"#71717b\" d=\"M44 36h18v26H44z\"/></svg>")}`;
 	var logo$1 = (p, name = "한빛 설계") => `<span ${attrs$29("logo", p)} aria-hidden="true">${p.type === "picture" ? `<img class="ui-logo__picture" src="${mark$1}" alt="" data-ui="avatar-picture"><span hidden>${name[0]}</span>` : name[0]}</span>`;
+	var listAmounts = [
+		"1,240,000원",
+		"860,000원",
+		"415,000원"
+	];
 	var list = (p, rows = p.row === "field" ? listFields : listRows) => {
 		const field = p.row === "field";
 		const plain = p.row === "plain" || field;
 		return `<ul ${attrs$29("list", p)}${plain ? "" : " data-ui=\"pick\" data-current=\"true\""}>${rows.map(([t, m], i) => {
 			const off = i === 1 && p.state === "disabled";
 			const words = p["has-match"] === "true" ? t.replace("평면", "<mark>평면</mark>") : t;
-			const lead = p.leading === "icon" ? icon$31("file") : p.leading === "avatar" ? `<span class="ui-avatar" data-size="s">${t[0]}</span>` : "";
+			const lead = p.leading === "icon" || p.leading === "square" ? icon$31("file") : p.leading === "avatar" ? `<span class="ui-avatar" data-size="s">${t[0]}</span>` : "";
 			const two = p.lines === "two";
 			const code = `<span class="ui-mono">${m}</span>`;
 			const meta = `<span class="ui-list__meta">${two ? `${code} · ${listWho[i]}` : code}</span>`;
@@ -1410,7 +1421,7 @@
 			const reason = off ? `<span class="ui-list__reason"${why ? ` id="${why}"` : ""}>다른 사람이 고치는 중</span>` : "";
 			const under = (two ? meta : "") + reason;
 			const text = under ? `<span class="ui-list__text"><span class="ui-list__title">${words}</span>${under}</span>` : `<span class="ui-list__title">${words}</span>`;
-			const inner = field ? `${lead}<span class="ui-list__title">${t}</span><span class="ui-list__field"><label class="ui-text-field" data-state="${off ? "disabled" : "default"}"><input class="ui-input" type="text" value="${m}" aria-label="${t}"${off ? " disabled" : ""}></label>${reason}</span>` : `${lead}${text}${two ? "" : meta}`;
+			const inner = field ? `${lead}<span class="ui-list__title">${t}</span><span class="ui-list__field"><label class="ui-text-field" data-state="${off ? "disabled" : "default"}"><input class="ui-input" type="text" value="${m}" aria-label="${t}"${off ? " disabled" : ""}></label>${reason}</span>` : `${lead}${text}${two ? "" : meta}${p.lines === "after" ? `<span class="ui-list__amount">${listAmounts[i]}</span>` : ""}`;
 			const act = field ? "저장" : "연결";
 			const st = i === 1 && p.state !== "default" ? ` data-state="${p.state}"` : "";
 			return plain ? `<li><div class="ui-list__row"${st}>${inner}<span class="ui-list__action">${button({
@@ -1933,12 +1944,13 @@
 					"줄 목록",
 					"오른쪽 화살표가 있는 줄"
 				],
-				use: "같은 종류를 한 줄씩 세워 보여 줄 때. 줄 끝에 따로 누를 단추가 있으면 줄은 누르지 않는 줄(row=plain)로. 곁글이 길면 제목 아래 둘째 줄(lines=two)로. 줄에서 바로 고쳐 쓰는 값은 이름 뒤에 입력 칸을 둔 줄(row=field)로 두고, 이름이 짧으면 이름 칸을 가장 긴 이름만큼(name-width=longest) 좁힌다. 고를 수 없는 줄은 aria-disabled로 두고 그 까닭을 제목 아래 한 줄로 붙인다.",
+				use: "같은 종류를 한 줄씩 세워 보여 줄 때. 줄 끝에 따로 누를 단추가 있으면 줄은 누르지 않는 줄(row=plain)로. 곁글이 길면 제목 아래 둘째 줄(lines=two)로, 짧은 곁글 뒤에 금액이 오면 제목 바로 뒤(lines=after)로. 줄에서 바로 고쳐 쓰는 값은 이름 뒤에 입력 칸을 둔 줄(row=field)로 두고, 이름이 짧으면 이름 칸을 가장 긴 이름만큼(name-width=longest) 좁힌다. 고를 수 없는 줄은 aria-disabled로 두고 그 까닭을 제목 아래 한 줄로 붙인다.",
 				props: {
 					leading: [
 						"none",
 						"icon",
-						"avatar"
+						"avatar",
+						"square"
 					],
 					density: ["regular", "compact"],
 					state: [
@@ -1952,7 +1964,11 @@
 						"plain",
 						"field"
 					],
-					lines: ["one", "two"],
+					lines: [
+						"one",
+						"two",
+						"after"
+					],
 					"has-match": ["false", "true"],
 					"name-width": ["fixed", "longest"]
 				},
@@ -1962,6 +1978,7 @@
 					regular: "보통",
 					compact: "촘촘히",
 					avatar: "아바타",
+					square: "작은 네모 안의 아이콘",
 					disabled: "고를 수 없음",
 					row: "줄",
 					button: "누르는 줄",
@@ -1970,6 +1987,7 @@
 					lines: "곁글 자리",
 					one: "제목 옆",
 					two: "제목 아래",
+					after: "제목 바로 뒤, 금액은 줄 끝에",
 					"has-match": "검색어와 맞는 곳",
 					"name-width": "이름 칸 너비",
 					fixed: "정해진 너비",
@@ -1982,6 +2000,7 @@
 					"맞는 말": "match",
 					까닭: "reason",
 					곁글: "meta",
+					금액: "amount",
 					"입력 칸": "field",
 					꼬리: "trailing",
 					동작: "action"
@@ -1992,6 +2011,7 @@
 						"leading",
 						"reason",
 						"meta",
+						"amount",
 						"field",
 						"trailing",
 						"action"
@@ -3512,7 +3532,7 @@
 	function wireCharCount(el) {
 		const area = $$32("textarea", el), out = $$32(".ui-text-area__count", el), max = +area.getAttribute("maxlength") || 0;
 		const sync = () => {
-			out.textContent = `${area.value.length} / ${max}`;
+			out.textContent = max ? `${area.value.length} / ${max}` : `${area.value.length}`;
 			out.dataset.over = String(max > 0 && area.value.length >= max);
 		};
 		on$31(area, "input", sync);
@@ -3523,7 +3543,7 @@
 		const [all, ...rest] = $$$26("input[type=checkbox]", el);
 		const sync = () => {
 			const n = rest.filter((c) => c.checked).length;
-			all.checked = n === rest.length;
+			all.checked = n > 0 && n === rest.length;
 			all.indeterminate = n > 0 && n < rest.length;
 		};
 		on$31(all, "change", () => {
@@ -3543,31 +3563,64 @@
 			el.dataset.checked = String(input.checked);
 		});
 	}
+	// src/lib/ui/hsv.ts
+	/** `#rgb` or `#rrggbb` as hue, saturation and brightness; null for anything else. */
+	function hexToHsv(text) {
+		const m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(text.trim());
+		if (!m) return null;
+		const h = m[1].length === 3 ? [...m[1]].map((c) => c + c).join("") : m[1];
+		const [r, g, b] = [
+			0,
+			2,
+			4
+		].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+		const max = Math.max(r, g, b), d = max - Math.min(r, g, b);
+		const hue = !d ? 0 : max === r ? (g - b) / d % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+		return [
+			Math.round(hue * 60 + 360) % 360,
+			max ? d / max : 0,
+			max
+		];
+	}
+	/** Hue, saturation and brightness as `#RRGGBB`. */
+	function hsvToHex(h, s, v) {
+		const k = (n) => (n + h / 60) % 6;
+		const c = (n) => v - v * s * Math.max(0, Math.min(k(n), 4 - k(n), 1));
+		return "#" + [
+			5,
+			3,
+			1
+		].map((n) => Math.round(c(n) * 255).toString(16).padStart(2, "0")).join("").toUpperCase();
+	}
 	// src/lib/ui/behaviours/form/color-picker.ts
 	function wireColorPicker(el) {
 		const btn = $$32(".ui-color-picker__swatch", el), panel = $$32(".ui-color-picker__panel", el), input = $$32(".ui-color-picker__value", el), chip = $$32(".ui-value-swatch", btn), plane = $$32(".ui-color-picker__plane", el), thumb = $$32(".ui-color-picker__thumb", el), hue = $$32(".ui-color-picker__hue", el);
 		if (panel.hasAttribute("data-static")) return;
 		const f = float(btn, panel);
 		on$31(panel, "click", pressFocus);
-		const show = (v) => {
-			input.value = v;
-			chip.style.setProperty("--_v", v);
-		};
-		const hex = (h, s, v) => {
-			const k = (n) => (n + h / 60) % 6;
-			const c = (n) => v - v * s * Math.max(0, Math.min(k(n), 4 - k(n), 1));
-			return "#" + [
-				5,
-				3,
-				1
-			].map((n) => Math.round(c(n) * 255).toString(16).padStart(2, "0")).join("").toUpperCase();
-		};
-		let s = .66, v = .54;
-		const write = () => {
+		let s = 0, v = 0;
+		const draw = () => {
 			plane.style.backgroundColor = `hsl(${hue.value} 100% 50%)`;
 			thumb.style.left = s * 100 + "%";
 			thumb.style.top = (1 - v) * 100 + "%";
-			show(hex(+hue.value, s, v));
+		};
+		const follow = () => {
+			const name = /^var\((--[\w-]+)\)$/.exec(input.value.trim())?.[1], hsv = hexToHsv(name ? getComputedStyle(el).getPropertyValue(name) : input.value);
+			if (!hsv) return;
+			[hue.value, s, v] = hsv;
+			draw();
+		};
+		const show = (value) => {
+			input.value = value;
+			chip.style.setProperty("--_v", value);
+			el.dispatchEvent(new CustomEvent("ui-change", {
+				bubbles: true,
+				detail: { value }
+			}));
+		};
+		const write = () => {
+			draw();
+			show(hsvToHex(+hue.value, s, v));
 		};
 		on$31(btn, "click", f.toggle);
 		on$31(hue, "input", write);
@@ -3588,9 +3641,14 @@
 			if (!o) return;
 			$$$26("[role=option]", panel).forEach((x) => x.setAttribute("aria-selected", String(x === o)));
 			show(o.dataset.value);
+			follow();
 			f.close(true);
 		});
-		on$31(input, "input", () => chip.style.setProperty("--_v", input.value));
+		on$31(input, "input", () => {
+			show(input.value);
+			follow();
+		});
+		follow();
 	}
 	// src/lib/ui/dropped-files.ts
 	/** A list made of these files; null in a browser that makes none (Safari before 14.1). */
@@ -6367,20 +6425,26 @@
 	}
 	// src/lib/ui/behaviours/date/date-pop.ts
 	var datePop = (el, onOpen) => {
-		const button = $$32("[popovertarget]", el), panel = button && document.getElementById(button.getAttribute("popovertarget"));
+		const button = $$32("[popovertarget]", el), panel = button && button.getRootNode().getElementById?.(button.getAttribute("popovertarget"));
 		if (!panel) return null;
 		let beside;
+		const end = () => {
+			beside?.end();
+			removeEventListener("resize", resized);
+		};
+		const resized = (e) => {
+			if (!panel.isConnected) return end();
+			if (!beside?.stays(e)) beside?.place();
+		};
 		on$31(panel, "toggle", (e) => {
 			const open = e.newState === "open";
 			button.setAttribute("aria-expanded", String(open));
-			beside?.end();
+			end();
 			if (open) {
 				beside = besideOpener(button, panel);
+				addEventListener("resize", resized);
 				if (onOpen) onOpen(panel);
 			}
-		});
-		addEventListener("resize", (e) => {
-			if (panel.matches(":popover-open") && !beside?.stays(e)) beside?.place();
 		});
 		return {
 			button,
@@ -6431,7 +6495,7 @@
 	}
 	// src/lib/ui/behaviours/date/first-draw.ts
 	function firstDraw(el, draw) {
-		const at = $$$26("button", el).indexOf(document.activeElement);
+		const at = $$$26("button", el).indexOf(focused(el));
 		draw();
 		$$$26("button", el)[at]?.focus({ preventScroll: true });
 	}
@@ -6552,6 +6616,10 @@
 			if (!b) return;
 			el.dataset.value = b.dataset.month;
 			$$$26("[data-month]", el).forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+			el.dispatchEvent(new CustomEvent("ui-change", {
+				bubbles: true,
+				detail: { value: b.dataset.month }
+			}));
 		});
 	}
 	// src/lib/ui/behaviours/date/month-view.ts
@@ -6633,6 +6701,10 @@
 			$$$26("[role=option]", pop.panel).forEach((x) => x.setAttribute("aria-selected", String(x === o)));
 			$$32(".ui-time-picker__value", el).textContent = o.dataset.time;
 			pop.close();
+			el.dispatchEvent(new CustomEvent("ui-change", {
+				bubbles: true,
+				detail: { value: o.dataset.time }
+			}));
 		};
 		on$31(pop.panel, "click", (e) => {
 			const o = e.target.closest("[role=option]");
@@ -6642,7 +6714,7 @@
 			rove(pop.panel, "[role=option]", e);
 			if (e.key === "Enter" || e.key === " ") {
 				e.preventDefault();
-				const o = document.activeElement.closest("[role=option]");
+				const o = e.target.closest("[role=option]");
 				if (o) pick(o);
 			}
 		});
@@ -6685,26 +6757,54 @@
 	}
 	// src/lib/ui/behaviours/date/wheel-picker.ts
 	function wireWheelPicker(el) {
-		const out = el.parentElement && $$32("[data-wheel-out]", el.parentElement);
+		const around = el.parentNode;
+		const out = around && $$$26("[data-wheel-out]", around)[$$$26(".ui-wheel-picker", around).indexOf(el)];
 		const cols = $$$26(".ui-wheel-picker__col", el);
 		const value = (c) => $$32("[aria-selected=\"true\"]", c).textContent;
+		const words = () => `${value(cols[0])} ${value(cols[1])}:${value(cols[2])}`;
+		let told = words();
 		const say = () => {
-			if (out) out.textContent = `${value(cols[0])} ${value(cols[1])}:${value(cols[2])}`;
+			const now = words();
+			if (out) out.textContent = now;
+			if (now === told) return;
+			told = now;
+			const detail = {
+				value: now,
+				values: cols.map(value)
+			};
+			el.dispatchEvent(new CustomEvent("ui-change", {
+				bubbles: true,
+				detail
+			}));
 		};
 		cols.forEach((c) => {
 			const opts = $$$26("[role=option]", c);
 			const h = () => opts[0].offsetHeight;
-			const jump = (o, smooth) => c.scrollTo({
-				top: o.offsetTop - opts[0].offsetTop,
-				behavior: smooth ? "smooth" : "auto"
-			});
+			let goal = null;
 			let t = 0;
+			const settle = () => {
+				clearTimeout(t);
+				t = window.setTimeout(() => {
+					goal = null;
+					say();
+				}, 120);
+			};
+			const jump = (o, smooth) => {
+				goal = o;
+				settle();
+				c.scrollTo({
+					top: o.offsetTop - opts[0].offsetTop,
+					behavior: smooth ? "smooth" : "auto"
+				});
+			};
+			const picked = () => $$32("[aria-selected=\"true\"]", c);
 			on$31(c, "scroll", () => {
+				if (!h()) return;
 				const i = Math.max(0, Math.min(opts.length - 1, Math.round(c.scrollTop / h())));
 				opts.forEach((o, j) => o.setAttribute("aria-selected", String(j === i)));
-				clearTimeout(t);
-				t = window.setTimeout(say, 60);
+				settle();
 			});
+			on$31(c, "wheel", () => goal = null, { passive: true });
 			on$31(c, "click", (e) => {
 				const o = e.target.closest("[role=option]");
 				if (o) jump(o, true);
@@ -6716,12 +6816,13 @@
 				}[e.key];
 				if (!k) return;
 				e.preventDefault();
-				const i = opts.findIndex((o) => o.getAttribute("aria-selected") === "true");
+				const i = opts.indexOf(goal ?? picked());
 				jump(opts[Math.max(0, Math.min(opts.length - 1, i + k))], true);
 			});
 			let y0 = null, s0 = 0;
 			on$31(c, "pointerdown", (e) => {
 				if (e.pointerType === "mouse" && e.button !== 0) return;
+				goal = null;
 				y0 = e.clientY;
 				s0 = c.scrollTop;
 				c.dataset.drag = "";
@@ -6739,7 +6840,7 @@
 			};
 			on$31(c, "pointerup", end);
 			on$31(c, "pointercancel", end);
-			requestAnimationFrame(() => jump($$32("[aria-selected=\"true\"]", c), false));
+			new ResizeObserver(() => h() && jump(picked(), false)).observe(c);
 		});
 	}
 	// src/lib/ui/due.ts
@@ -7746,7 +7847,12 @@
 			text: $$32("span", li).textContent
 		})).filter((s) => $$32(s.target));
 		let dlg, hole, card, i = 0, opener;
+		const end = () => {
+			removeEventListener("resize", place);
+			removeEventListener("scroll", place, true);
+		};
 		const place = () => {
+			if (!dlg.isConnected) return end();
 			const t = $$32(steps[i].target);
 			if (!t) return;
 			const r = t.getBoundingClientRect(), pad = 6, gap = 12;
@@ -7788,8 +7894,7 @@
 				else if (e.target.closest("[data-next]")) i < steps.length - 1 ? show(i + 1) : dlg.close();
 			});
 			on$31(dlg, "close", () => {
-				removeEventListener("resize", place);
-				removeEventListener("scroll", place, true);
+				end();
 				if (opener) opener.focus();
 			});
 		};
@@ -9360,10 +9465,169 @@
 			e.preventDefault();
 			pick(list[(i + k + list.length) % list.length], true);
 		});
-		requestAnimationFrame(() => {
+		new ResizeObserver(() => {
+			if (!el.offsetWidth) return;
 			el.dataset.ready = "";
 			put($$32("[aria-selected=\"true\"]", el) || list[0]);
+		}).observe(el);
+	}
+	// src/lib/ui/figures.ts
+	var tidy = (n) => Number(n.toPrecision(12)) || 0;
+	var signed$1 = (n, words) => n < 0 && /[1-9]/.test(words) ? `−${words}` : words;
+	/** An amount in full: 9,220,000원, with a true minus sign. */
+	var fullAmount = (n, unit = "") => signed$1(n, groupNumber(Math.abs(n))) + unit;
+	/** An amount in short: 922만, 1.2억. `step` is the distance between the lines of an axis: as many decimals as tell its
+	lines apart, where the amount alone gets one below 10만 and 100억. */
+	var shortAmount = (n, step) => {
+		const abs = Math.abs(n);
+		const inUnit = (unit, below) => {
+			let places = abs / unit < below ? 1 : 0;
+			if (step) for (places = 0; places < 4 && tidy(step / unit * 10 ** places) % 1;) places++;
+			return tidy(Number((abs / unit).toFixed(places)));
+		};
+		const man = inUnit(1e4, 10);
+		return signed$1(n, man >= 1e4 ? `${groupNumber(inUnit(1e8, 100))}억` : abs >= 1e4 ? `${groupNumber(man)}만` : groupNumber(tidy(abs)));
+	};
+	var figuresOf = (points) => points.map((p) => p.value).filter((v) => v !== null);
+	/** The lines of a value axis: 1, 2 or 5 times a power of ten apart, four or five of them, from under the least value to
+	over the greatest. It need not start at zero, and does not cross it for the values' sake alone. */
+	function axisLines(values) {
+		const low = values.length ? Math.min(...values) : 0;
+		const high = values.length ? Math.max(...values) : 0;
+		const size = high - low || Math.abs(high) || 1;
+		for (let power = Math.floor(Math.log10(size)) - 1;; power++) for (const times of [
+			1,
+			2,
+			5
+		]) {
+			const step = tidy(times * 10 ** power);
+			let from = Math.floor(tidy(low / step));
+			let to = Math.ceil(tidy(high / step));
+			if (to - from > 4) continue;
+			while (to - from < 3) if (low / step - from < to - high / step && !(from <= 0 && low >= 0)) from--;
+			else to++;
+			return Array.from({ length: to - from + 1 }, (_, i) => tidy((from + i) * step));
+		}
+	}
+	/** One scale for several column charts, so that their columns can be compared: zero, and the least and the greatest
+	of all their values. */
+	function sharedScale(...series) {
+		const all = series.flatMap(figuresOf);
+		return {
+			min: Math.min(0, ...all),
+			max: Math.max(0, ...all)
+		};
+	}
+	/** The current month: the last one that has a figure. */
+	var currentOf = (points) => points.map((p) => p.value !== null).lastIndexOf(true);
+	/** What a chart says of a month, and beside its mark on which side: at the ends of the chart, away from its edge. */
+	var monthMark = (p, i, n, now, unit) => ({
+		key: p.month,
+		name: `${Number(p.month.slice(5))}월`,
+		now: i === now,
+		spare: Math.abs(now - i) % 2 === 1,
+		words: `${p.month.replace("-", ".")} ${p.value === null ? "없음" : fullAmount(p.value, unit)}`,
+		side: n > 4 && i < 2 ? "right" : n > 4 && i > n - 3 ? "left" : "top"
+	});
+	function lineFigure(points, unit = "") {
+		const n = points.length;
+		const now = currentOf(points);
+		const lines = axisLines(figuresOf(points));
+		const [low, high] = [lines[0], lines[lines.length - 1]];
+		const y = (v) => tidy((high - v) / (high - low) * 100);
+		const marks = points.map((p, i) => ({
+			...monthMark(p, i, n, now, unit),
+			x: n > 1 ? tidy(i / (n - 1) * 100) : 100,
+			y: p.value === null ? null : y(p.value)
+		}));
+		let pen = "M";
+		let path = "";
+		for (const m of marks) {
+			if (m.y !== null) path += `${pen}${m.x} ${m.y}`;
+			pen = m.y === null ? "M" : "L";
+		}
+		const last = points[now]?.value;
+		return {
+			lines: lines.map((v) => ({
+				y: y(v),
+				words: shortAmount(v, lines[1] - low)
+			})),
+			path,
+			marks,
+			end: last == null ? void 0 : {
+				x: marks[now].x,
+				y: y(last),
+				words: shortAmount(last)
+			}
+		};
+	}
+	function columnFigure(points, scale = {}, unit = "") {
+		const own = sharedScale(points);
+		const min = Math.min(0, scale.min ?? own.min);
+		const max = Math.max(0, scale.max ?? own.max);
+		const size = max - min || 1;
+		const now = currentOf(points);
+		const y = (v) => tidy((max - Math.min(max, Math.max(min, v))) / size * 100);
+		const zero = max || min ? y(0) : 100;
+		return {
+			zero,
+			marks: points.map((p, i) => {
+				const at = p.value ? y(p.value) : zero;
+				return {
+					...monthMark(p, i, points.length, now, unit),
+					empty: !p.value,
+					below: (p.value ?? 0) < 0,
+					top: Math.min(at, zero),
+					height: tidy(Math.abs(zero - at))
+				};
+			})
+		};
+	}
+	/** How far each bar and each mark of the last period runs, against the longest of them all. */
+	function rankFigure(rows) {
+		const longest = Math.max(0, ...rows.flatMap((r) => [r.value, r.before ?? 0])) || 1;
+		const run = (v) => tidy(Math.max(0, v) / longest * 100);
+		return rows.map((r) => ({
+			width: run(r.value),
+			before: r.before === void 0 ? void 0 : run(r.before)
+		}));
+	}
+	/** The share of each part in words, and its step of the ramp: 1 to 4 from strong to pale, 5 white, 6 grey, as which
+	every further part is drawn too. */
+	function splitFigure(parts) {
+		const sum = parts.reduce((all, p) => all + Math.max(0, p.value), 0) || 1;
+		return parts.map((p, i) => {
+			const share = Math.max(0, p.value) / sum * 100;
+			return {
+				share: tidy(share),
+				words: share > 0 && share < .5 ? "1% 미만" : `${Math.round(share)}%`,
+				tone: String(p.tone ?? Math.min(6, i + 1))
+			};
 		});
+	}
+	/** The arrow keys, Home and End go from mark to mark of a chart, which is one stop of the Tab key. */
+	function moveMark(e) {
+		const marks = [...e.currentTarget.querySelectorAll("[role=img]")];
+		const at = marks.indexOf(e.target);
+		if (at < 0) return;
+		const to = {
+			ArrowRight: at + 1,
+			ArrowDown: at + 1,
+			ArrowLeft: at - 1,
+			ArrowUp: at - 1,
+			Home: 0,
+			End: marks.length - 1
+		}[e.key];
+		if (to === void 0) return;
+		e.preventDefault();
+		const next = marks[to];
+		if (!next) return;
+		marks.forEach((m) => m.tabIndex = m === next ? 0 : -1);
+		next.focus();
+	}
+	// src/lib/ui/behaviours/indicators/figure-marks.ts
+	function wireFigureMarks(el) {
+		on$31(el, "keydown", moveMark);
 	}
 	// src/lib/ui/topics/indicators.ts
 	var { icon: icon$25, attrs: attrs$23, $: $$24, $$: $$$21, on: on$23 } = UI;
@@ -9452,6 +9716,140 @@
 		unit,
 		scale
 	})}</li>`).join("")}</ul>`;
+	var months = (...values) => values.map((value, i) => ({
+		month: `2026-${String(i + 1).padStart(2, "0")}`,
+		value
+	}));
+	var flag = (name, set) => set ? ` data-${name}="true"` : "";
+	var markTip = (words, side = "top") => `<span class="ui-tooltip" data-side="${side}" role="tooltip">${words}</span>`;
+	var markOf = (cls, words, stop, style, side, data = "") => `<span class="${cls} ui-tooltip-anchor"${data} role="img" aria-label="${words}" tabindex="${stop ? 0 : -1}" style="${style}">${markTip(words, side)}</span>`;
+	var savings = months(...[
+		641,
+		655,
+		702,
+		688,
+		731,
+		764,
+		752,
+		801,
+		836,
+		829,
+		878,
+		922
+	].map((n) => n * 1e4));
+	var lineChart = (p, points = savings, label = "달마다 모은 돈") => {
+		const { lines, path, marks, end } = lineFigure(points, "원");
+		const last = (x) => `<b class="ui-line-chart__end" aria-hidden="true" style="--_y:${end.y}${x === void 0 ? "" : `;--_x:${x}`}">${end.words}</b>`;
+		return `<div ${attrs$23("line-chart", p)} style="--_n:${points.length}" data-ui="line-chart"><div class="ui-line-chart__axis" aria-hidden="true">${lines.map((l) => `<span style="--_y:${l.y}">${l.words}</span>`).join("")}</div><div class="ui-line-chart__plot">${lines.map((l) => `<i class="ui-line-chart__rule" style="--_y:${l.y}"></i>`).join("")}<svg class="ui-line-chart__line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${path}"></path></svg><ul aria-label="${label}">${marks.filter((m) => m.y !== null).map((m) => `<li>${markOf("ui-line-chart__dot", m.words, m.now, `--_y:${m.y};--_x:${m.x}`, m.side, flag("now", m.now))}</li>`).join("")}</ul>${end && end.x < 100 ? last(end.x) : ""}</div>${end && end.x === 100 ? last() : ""}<div class="ui-line-chart__months" aria-hidden="true">${marks.map((m) => `<span${flag("now", m.now)}${flag("spare", m.spare)} style="--_x:${m.x}">${m.name}</span>`).join("")}</div></div>`;
+	};
+	var spent = months(...[
+		182,
+		164,
+		210,
+		195,
+		240,
+		176,
+		158,
+		221,
+		203,
+		187,
+		214,
+		171
+	].map((n) => n * 1e4));
+	var left = months(...[
+		46,
+		71,
+		-18,
+		22,
+		-64,
+		58,
+		83,
+		-31,
+		12,
+		47,
+		9,
+		66
+	].map((n) => n * 1e4));
+	var columnChart = (p, points = p["below-zero"] === "true" ? left : spent, scale = {}, label = p["below-zero"] === "true" ? "달마다 남은 돈" : "달마다 쓴 돈") => {
+		const { zero, marks } = columnFigure(points, scale, "원");
+		return `<div ${attrs$23("column-chart", {})} style="--_n:${points.length};--_zero:${zero}" data-ui="column-chart"><ul class="ui-column-chart__plot" aria-label="${label}">${marks.map((m) => `<li>${markOf("ui-column-chart__column", m.words, m.now, `--_top:${m.top};--_run:${m.height}`, m.side, flag("now", m.now) + flag("below", m.below) + flag("empty", m.empty))}</li>`).join("")}</ul><div class="ui-column-chart__months" aria-hidden="true">${marks.map((m) => `<span${flag("now", m.now)}${flag("spare", m.spare)}>${m.name}</span>`).join("")}</div></div>`;
+	};
+	var rankRows = [
+		{
+			label: "묘목과 씨앗",
+			value: 124e4,
+			before: 98e4
+		},
+		{
+			label: "흙과 거름",
+			value: 86e4,
+			before: 1105e3
+		},
+		{
+			label: "물뿌리개와 호스, 연결 부속",
+			value: 415e3,
+			before: 39e4
+		},
+		{
+			label: "울타리",
+			value: 128e3,
+			before: 0
+		}
+	];
+	var rankLegend = "<span class=\"ui-rank-bars__legend\"><i aria-hidden=\"true\"></i>지난달</span>";
+	var rankBars = (p, rows = rankRows) => {
+		const { before, category } = p;
+		const shown = rows.map((r) => before === "false" ? {
+			...r,
+			before: void 0
+		} : r);
+		const runs = rankFigure(shown);
+		return `<ul ${attrs$23("rank-bars", { category: category === "none" ? void 0 : category })} data-ui="rank-bars">${shown.map((r, i) => {
+			const run = runs[i];
+			const mark = r.before === void 0 ? "" : markOf("ui-rank-bars__before", `${r.label} 지난달 ${fullAmount(r.before, "원")}`, i === 0, `--_x:${run.before}`);
+			return `<li class="ui-rank-bars__row"><span class="ui-rank-bars__name" title="${r.label}">${r.label}</span><span class="ui-rank-bars__track">${run.width > 0 ? `<i class="ui-rank-bars__bar" style="--_run:${run.width}"></i>` : ""}${mark}</span><b class="ui-rank-bars__amount">${fullAmount(r.value, "원")}</b></li>`;
+		}).join("")}</ul>`;
+	};
+	var splitParts = [
+		{
+			label: "나무",
+			value: 52e5,
+			target: 40,
+			off: true
+		},
+		{
+			label: "꽃",
+			value: 25e5,
+			target: 25
+		},
+		{
+			label: "텃밭",
+			value: 13e5,
+			target: 15
+		},
+		{
+			label: "연못",
+			value: 6e5,
+			target: 10
+		},
+		{
+			label: "길",
+			value: 3e5,
+			target: 5
+		},
+		{
+			label: "남겨 둔 돈",
+			value: 1e5,
+			target: 5
+		}
+	];
+	var splitBar = (p, parts = splitParts) => {
+		const shares = splitFigure(parts);
+		return `<div ${attrs$23("split-bar", {})}><div class="ui-split-bar__bar" aria-hidden="true">${shares.map((s, i) => `<span class="ui-split-bar__part ui-tooltip-anchor" data-tone="${s.tone}" style="--_run:${s.share}">${markTip(`${parts[i].label} ${s.words}`)}</span>`).join("")}</div><ul class="ui-split-bar__rows" aria-label="정원 예산">${parts.map((part, i) => {
+			const off = p.targets !== "false" && part.off;
+			return `<li><i class="ui-split-bar__swatch" data-tone="${shares[i].tone}" aria-hidden="true"></i><span class="ui-split-bar__name">${part.label}</span><span class="ui-split-bar__amount">${fullAmount(part.value, "원")}</span><b class="ui-split-bar__share">${shares[i].words}</b>${p.targets === "false" ? "" : `<span class="ui-split-bar__target"${flag("off", !!off)}>목표 ${part.target}%${off ? "<span class=\"ui-vh\"> 벗어남</span>" : ""}</span>`}</li>`;
+		}).join("")}</ul></div>`;
+	};
 	var tabs = [
 		"평면",
 		"단면",
@@ -9952,6 +10350,237 @@
 				stage: (p) => meterList(p, [meterRows[0], meterRows[2]])
 			},
 			{
+				id: "line-chart",
+				ko: "선 그래프",
+				en: "Line chart",
+				also: [
+					"꺾은선 그래프",
+					"추이 그래프",
+					"라인 차트"
+				],
+				keywords: [
+					"달마다 이어진 선",
+					"점마다 값이 있는 선",
+					"오르내림을 보는 그래프"
+				],
+				use: "한 금액이나 양이 열두 달 동안 어떻게 변했는지 볼 때.",
+				rules: [
+					"선은 하나만 긋는다. 둘을 견주려면 그래프를 둘로 나눈다.",
+					"값이 있는 마지막 달이 이번 달이다. 그 값만 그래프에 적히고, 나머지는 가리키거나 누르면 나온다.",
+					"같은 값을 판의 머리에 크게 적었으면 그 옆에 또 적지 않는다."
+				],
+				diff: {
+					"column-chart": "달마다 따로 선 양이 아니라 이어지는 값",
+					gauge: "한 값이 아니라 여러 달의 흐름"
+				},
+				props: { size: ["m", "l"] },
+				labels: {
+					size: "높이",
+					m: "보통",
+					l: "화면에서 가장 큰 그래프"
+				},
+				parts: {
+					"값 축": "axis",
+					눈금선: "rule",
+					선: "line",
+					점: "dot",
+					"이번 달 값": "end",
+					"달 이름": "months"
+				},
+				slots: {},
+				needs: ["feedback"],
+				tokens: [
+					"color/ink",
+					"color/ink-3",
+					"type/body",
+					"type/small",
+					"weight/title",
+					"space/2",
+					"space/3",
+					"radius/pill",
+					"line/hair"
+				],
+				wide: true,
+				render: (p) => lineChart(p),
+				stage: () => `<div class="demo-ind-chart">${lineChart({ size: "m" })}</div>`
+			},
+			{
+				id: "column-chart",
+				ko: "달 기둥",
+				en: "Column chart",
+				also: [
+					"막대 그래프",
+					"세로 막대",
+					"컬럼 차트"
+				],
+				keywords: [
+					"달마다 하나씩 선 기둥",
+					"이번 달만 검은 기둥",
+					"0 아래로 내려가는 막대"
+				],
+				use: "달마다 따로 세는 금액이나 양을 견줄 때.",
+				rules: ["나란히 놓은 그래프는 눈금 하나를 함께 쓴다(sharedScale). 그래야 기둥의 높이를 서로 견줄 수 있다.", "값 축이 없으니 합계나 이번 달 값을 판의 머리에 적는다."],
+				diff: {
+					"line-chart": "이어지는 값이 아니라 달마다 따로 센 양",
+					"rank-bars": "때가 아니라 크기 순서일 때는 가로 막대"
+				},
+				props: { "below-zero": ["false", "true"] },
+				labels: { "below-zero": "0 아래로 내려간 달" },
+				parts: {
+					기둥: "column",
+					"0 선": "plot",
+					"달 이름": "months"
+				},
+				slots: {},
+				needs: ["feedback"],
+				tokens: [
+					"color/bar",
+					"color/ink",
+					"color/ink-3",
+					"type/small",
+					"space/2",
+					"radius/meter",
+					"line/hair",
+					"line/mark"
+				],
+				wide: true,
+				render: (p) => columnChart(p),
+				stage: () => {
+					const [out, rest] = [spent.slice(6), left.slice(6)];
+					const scale = sharedScale(out, rest);
+					return `<div class="demo-ind-chart">${columnChart({}, out, scale, "달마다 쓴 돈")}${columnChart({}, rest, scale, "달마다 남은 돈")}</div>`;
+				}
+			},
+			{
+				id: "rank-bars",
+				ko: "순위 막대",
+				en: "Rank bars",
+				also: [
+					"가로 막대 그래프",
+					"순위 그래프",
+					"바 차트"
+				],
+				keywords: [
+					"큰 순서로 놓인 가로 막대",
+					"지난달 자리에 세로 표시",
+					"어디에 많이 썼나"
+				],
+				use: "무엇이 큰지 순서대로 보고, 지난 기간과 견줄 때.",
+				rules: ["큰 것부터 놓고, 기타는 맨 끝에 둔다.", "세로 표시가 무엇인지는 판의 머리에 한 번만 적는다."],
+				diff: {
+					"meter-list": "한도나 목표가 아니라 서로의 크기를 견준다",
+					"column-chart": "달이 아니라 항목을 견준다",
+					"split-bar": "전체의 몫이 아니라 하나하나의 크기"
+				},
+				props: {
+					before: ["true", "false"],
+					category: [
+						"none",
+						"1",
+						"2",
+						"3",
+						"4",
+						"5",
+						"6",
+						"7",
+						"8",
+						"9",
+						"10",
+						"11",
+						"12"
+					]
+				},
+				labels: {
+					before: "지난 기간 표시",
+					category: "분류 색"
+				},
+				parts: {
+					이름: "name",
+					막대: "bar",
+					"지난 기간 표시": "before",
+					금액: "amount",
+					"표시 설명": "legend"
+				},
+				slots: {},
+				needs: ["feedback"],
+				tokens: [
+					"color/surface",
+					"color/ink",
+					"color/ink-3",
+					"color/sequential-3",
+					"type/label",
+					"type/small",
+					"weight/control",
+					"space/2",
+					"space/3",
+					"radius/meter",
+					"line/hair",
+					"line/mark"
+				],
+				wide: true,
+				render: (p) => rankBars(p),
+				stage: (p) => `<div class="demo-ind-rank"><div><b>쓴 곳</b>${rankLegend}</div>${rankBars(p, rankRows.slice(0, 2))}</div>`
+			},
+			{
+				id: "split-bar",
+				ko: "나눔 막대",
+				en: "Split bar",
+				also: [
+					"누적 막대",
+					"구성 막대",
+					"스택 바"
+				],
+				keywords: [
+					"한 줄 막대를 여러 칸으로 나눔",
+					"전체를 나눈 비율",
+					"비율과 목표를 견주는 표"
+				],
+				use: "전체가 어떻게 나뉘었는지, 목표한 비율과 얼마나 다른지 볼 때.",
+				rules: ["칸은 여섯까지 둔다. 더 있으면 기타로 묶는다.", "비율은 아래 줄에만 적고 막대 안에 또 적지 않는다."],
+				diff: {
+					"meter-list": "하나하나의 막대가 아니라 전체 하나를 나눈다",
+					"rank-bars": "크기 순서가 아니라 전체의 몫"
+				},
+				props: { targets: ["true", "false"] },
+				labels: { targets: "목표" },
+				parts: {
+					막대: "bar",
+					칸: "part",
+					"색 표시": "swatch",
+					이름: "name",
+					금액: "amount",
+					비율: "share",
+					목표: "target"
+				},
+				slots: {},
+				needs: ["feedback"],
+				tokens: [
+					"color/surface",
+					"color/press",
+					"color/ink",
+					"color/ink-3",
+					"color/line",
+					"color/line-control",
+					"color/warn",
+					"color/sequential-2",
+					"color/sequential-3",
+					"color/sequential-4",
+					"color/sequential-5",
+					"type/label",
+					"weight/title",
+					"space/2",
+					"space/3",
+					"radius/m",
+					"radius/meter",
+					"line/hair",
+					"line/edge",
+					"line/mark"
+				],
+				wide: true,
+				render: (p) => splitBar(p),
+				stage: (p) => `<div class="demo-ind-split">${splitBar(p)}</div>`
+			},
+			{
 				id: "scroll-progress",
 				ko: "스크롤 진행 표시",
 				en: "Scroll progress",
@@ -10272,6 +10901,9 @@
 		});
 	});
 	UI.part("active-indicator", wireActiveIndicator);
+	UI.part("line-chart", wireFigureMarks);
+	UI.part("column-chart", wireFigureMarks);
+	UI.part("rank-bars", wireFigureMarks);
 	UI.part("ind-sort", (el) => {
 		const ul = $$24("ul", el), heads = $$$21("[data-key]", el);
 		on$23(el, "click", (e) => {
@@ -12091,8 +12723,13 @@
 			0
 		]
 	];
+	var sideChoices = [
+		["layers", "작업판"],
+		["calendar", "정원 돌보기"],
+		["folder", "자료실"]
+	];
 	var sideNav = (p, { places = sidePlaces.length, things = sideThings.length, ends = true } = {}) => {
-		const { "has-search": hasSearch, look, ...v } = {
+		const { "has-search": hasSearch, look, choices = "none", ...v } = {
 			lines: "one",
 			state: "default",
 			...p
@@ -12100,12 +12737,15 @@
 		const search = hasSearch === "true";
 		const framed = look === "framed";
 		const head = `<span class="ui-side-nav__mark">${icon$22("layers")}</span><span class="ui-side-nav__names"><b class="ui-side-nav__name">작업판</b><span class="ui-side-nav__note">설계 사무소</span></span>`;
+		const switches = framed || choices !== "none";
+		const button = `<button type="button" class="ui-side-nav__head" ${choices === "none" ? "aria-haspopup=\"true\"" : `aria-haspopup="menu" aria-expanded="${choices === "open"}"`}>${head}<span class="ui-side-nav__more">${icon$22("chevrons-up-down")}</span></button>`;
+		const chooser = choices === "none" ? button : `<span class="ui-dropdown-menu ui-side-nav__switch" data-state="${choices}" data-ui="menu">${button}<span class="ui-float" role="menu" aria-label="프로젝트"${choices === "open" ? "" : " hidden"}>${sideChoices.map(([g, t], i) => `<button type="button" class="ui-opt" role="menuitemradio" tabindex="-1" aria-checked="${i === 0}">${icon$22(g)}<span class="ui-side-nav__title">${t}</span></button>`).join("")}</span></span>`;
 		const label = UI.uid("side-nav");
 		const shown = v.state !== "default" ? ` data-state="${v.state}"` : "";
 		return `<div ${attrs$20("side-nav", {
 			...v,
 			look: framed ? look : void 0
-		})}${search ? " data-has-search=\"true\"" : ""}>${ends ? framed ? `<button type="button" class="ui-side-nav__head" aria-haspopup="true">${head}<span class="ui-side-nav__more">${icon$22("chevrons-up-down")}</span></button>` : `<div class="ui-side-nav__head">${head}</div>` : ""}${search ? `<div class="ui-side-nav__top"><button type="button" class="ui-side-nav__item ui-side-nav__search">${icon$22("search")}<span class="ui-side-nav__title">검색</span></button><span class="ui-side-nav__bell">${UI.button({
+		})}${search ? " data-has-search=\"true\"" : ""}>${ends ? switches ? chooser : `<div class="ui-side-nav__head">${head}</div>` : ""}${search ? `<div class="ui-side-nav__top"><button type="button" class="ui-side-nav__item ui-side-nav__search">${icon$22("search")}<span class="ui-side-nav__title">검색</span></button><span class="ui-side-nav__bell">${UI.button({
 			variant: "ghost",
 			size: "s",
 			icon: "only",
@@ -12309,9 +12949,18 @@
 						"disabled"
 					],
 					"has-search": ["false", "true"],
-					look: ["plain", "framed"]
+					look: ["plain", "framed"],
+					choices: [
+						"none",
+						"closed",
+						"open"
+					]
 				},
 				labels: {
+					choices: "머리에서 고르는 목록",
+					"choices.none": "없음",
+					closed: "닫힘",
+					open: "열림",
 					"has-search": "검색과 알림 줄",
 					look: "모양",
 					plain: "테 없이",
@@ -12326,6 +12975,7 @@
 					표지: "mark",
 					이름: "name",
 					"이름 아래 한 줄": "note",
+					"고르는 목록": "switch",
 					"맨 위 줄": "top",
 					검색: "search",
 					알림: "bell",
@@ -12377,11 +13027,13 @@
 					"space/4",
 					"size/control",
 					"size/control-s",
+					"size/row",
 					"size/hit-touch",
 					"radius/s",
 					"line/hair",
 					"line/edge",
 					"shadow/control",
+					"shadow/drop",
 					"motion/fast"
 				],
 				wide: true,
@@ -13801,9 +14453,10 @@
 	// src/lib/ui/behaviours/list-views/carousel.ts
 	function wireCarousel(el) {
 		const track = $$32(".ui-carousel__track", el), cards = $$$26(".ui-carousel__card", el), dots = $$$26(".ui-carousel__dots i", el);
-		const at = () => Math.round(track.scrollLeft / (cards[1].offsetLeft - cards[0].offsetLeft));
+		const width = () => cards[1] ? cards[1].offsetLeft - cards[0].offsetLeft : track.clientWidth;
 		const sync = () => {
-			const i = Math.min(at(), cards.length - 1);
+			if (!track.clientWidth) return;
+			const i = Math.min(Math.round(track.scrollLeft / width()), cards.length - 1);
 			dots.forEach((d, k) => d.toggleAttribute("data-on", k === i));
 			$$$26(".ui-carousel__step", el).forEach((b) => {
 				b.disabled = b.dataset.step === "-1" ? i === 0 : track.scrollLeft + track.clientWidth >= track.scrollWidth - 2;
@@ -13812,7 +14465,7 @@
 		on$31(el, "click", (e) => {
 			const b = e.target.closest(".ui-carousel__step");
 			if (b) track.scrollBy({
-				left: Number(b.dataset.step) * (cards[1].offsetLeft - cards[0].offsetLeft),
+				left: Number(b.dataset.step) * width(),
 				behavior: "smooth"
 			});
 		});
@@ -13825,12 +14478,12 @@
 			if (k) {
 				e.preventDefault();
 				track.scrollBy({
-					left: k * (cards[1].offsetLeft - cards[0].offsetLeft),
+					left: k * width(),
 					behavior: "smooth"
 				});
 			}
 		});
-		requestAnimationFrame(sync);
+		new ResizeObserver(sync).observe(track);
 	}
 	// src/lib/ui/behaviours/list-views/checklist.ts
 	function wireChecklist(el) {
@@ -14137,6 +14790,10 @@
 			if (r.hasAttribute("data-leaf")) {
 				$$$26(".ui-tree-view__row", el).forEach((x) => x.removeAttribute("aria-current"));
 				r.setAttribute("aria-current", "true");
+				el.dispatchEvent(new CustomEvent("ui-pick", {
+					bubbles: true,
+					detail: r
+				}));
 				return;
 			}
 			const open = r.getAttribute("aria-expanded") !== "true";
@@ -15741,13 +16398,13 @@
 			const mine = chip.getAttribute("aria-pressed") !== "true", c = $$32(".ui-emoji-reactions__count", chip);
 			chip.setAttribute("aria-pressed", String(mine));
 			if (c) {
-				const next = countShown(c) + (mine ? 1 : -1);
+				const next = countMoved(c, mine ? 1 : -1);
 				c.innerHTML = countWords(next);
-				if (next === 0) drop(chip);
+				if (next === "0") drop(chip);
 				return;
 			}
 			const n = $$32("span", chip);
-			n.textContent = Number(n.textContent) + (mine ? 1 : -1);
+			n.textContent = countMoved(n, mine ? 1 : -1);
 			chip.setAttribute("aria-label", `${chip.dataset.t} ${n.textContent}개`);
 			if (n.textContent === "0") drop(chip);
 		};
@@ -15772,7 +16429,7 @@
 		on$31(el, "click", () => {
 			const now = el.getAttribute("aria-pressed") !== "true", c = $$32(".ui-like-button__count", el);
 			el.setAttribute("aria-pressed", String(now));
-			if (c) c.innerHTML = countWords(countShown(c) + (now ? 1 : -1));
+			if (c) c.innerHTML = countWords(countMoved(c, now ? 1 : -1));
 			el.classList.remove("is-popped");
 			el.offsetWidth;
 			if (now) el.classList.add("is-popped");
@@ -15817,10 +16474,10 @@
 			if (h) {
 				const now = h.getAttribute("aria-pressed") !== "true", c = $$32(".ui-review-card__count", h);
 				h.setAttribute("aria-pressed", String(now));
-				if (c) c.innerHTML = countWords(countShown(c) + (now ? 1 : -1));
+				if (c) c.innerHTML = countWords(countMoved(c, now ? 1 : -1));
 				else {
 					const n = $$32("span", h);
-					n.textContent = Number(n.textContent) + (now ? 1 : -1);
+					n.textContent = countMoved(n, now ? 1 : -1);
 				}
 			}
 		});
@@ -15838,14 +16495,21 @@
 	function wireStarRating(el) {
 		const list = $$$26(".ui-star-rating__star", el), word = $$32(".ui-star-rating__word", el);
 		const paint = (n) => list.forEach((s, i) => s.toggleAttribute("data-on", i < n));
-		const set = (n) => {
-			el.dataset.value = n;
+		const rest = () => {
+			const v = Number(el.dataset.value);
+			paint(v);
+			word.textContent = v ? words$2[v] : "골라 주세요";
+		};
+		const mark = (n) => {
 			list.forEach((s, i) => {
 				s.setAttribute("aria-checked", String(i + 1 === n));
-				s.tabIndex = i + 1 === n ? 0 : -1;
+				s.tabIndex = i + 1 === (n || 1) ? 0 : -1;
 			});
-			paint(n);
-			word.textContent = words$2[n];
+			rest();
+		};
+		const set = (n) => {
+			el.dataset.value = n;
+			mark(n);
 			el.dispatchEvent(new CustomEvent("ui-rate", {
 				bubbles: true,
 				detail: n
@@ -15858,11 +16522,7 @@
 				word.textContent = words$2[i + 1];
 			});
 		});
-		on$31(el, "pointerleave", () => {
-			const v = Number(el.dataset.value);
-			paint(v);
-			word.textContent = v ? words$2[v] : "골라 주세요";
-		});
+		on$31(el, "pointerleave", rest);
 		on$31(el, "keydown", (e) => {
 			const v = Number(el.dataset.value) || 1, k = {
 				ArrowRight: 1,
@@ -15876,6 +16536,7 @@
 			set(n);
 			list[n - 1].focus();
 		});
+		mark(Number(el.dataset.value));
 	}
 	// src/lib/ui/behaviours/rating/thumbs-rating.ts
 	function wireThumbsRating(el) {
@@ -15894,7 +16555,7 @@
 	var { icon: icon$19, attrs: attrs$17, $: $$18, $$: $$$15, on: on$17 } = UI;
 	var stars = (p, name = "검토 평가") => {
 		const v = Number(p.value);
-		return `<span ${attrs$17("star-rating", p)} role="radiogroup" aria-label="${name}" data-ui="star-rating" data-value="${v}">${[
+		return `<span ${attrs$17("star-rating", p)} role="radiogroup" aria-label="${name}" data-ui="star-rating">${[
 			1,
 			2,
 			3,
@@ -16490,6 +17151,7 @@
 	Its hidden field goes into the open dialog around `from`, or the last open dialog, since all outside a modal
 	dialog is inert. Resolves to true only when something was copied. */
 	async function copyText(text, from) {
+		if (!text) return false;
 		const legacy = () => {
 			const last = document.activeElement;
 			const area = document.createElement("textarea");
@@ -16597,6 +17259,7 @@
 		if (input.disabled) return;
 		const hint = "Enter로 더합니다";
 		const chips = () => $$$26(".ui-chip", box);
+		let sending = false;
 		const tell = (text, error) => {
 			help.textContent = text;
 			if (error) help.dataset.tone = "error";
@@ -16607,7 +17270,7 @@
 		};
 		const sync = () => {
 			const n = chips().length;
-			send.disabled = !n;
+			send.disabled = !n || sending;
 			send.textContent = n ? `${n}명 초대` : "초대";
 		};
 		const add = (raw) => {
@@ -16661,14 +17324,26 @@
 			}
 			if (x || e.target === box) input.focus();
 		});
-		on$31(send, "click", () => {
-			const mails = chips().map((c) => c.dataset.value);
-			if (!onInvite || !mails.length) return;
-			chips().forEach((c) => c.remove());
-			tell("초대를 보냈습니다");
-			sync();
+		on$31(send, "click", async () => {
+			const sent = chips();
+			if (!onInvite || !sent.length) return;
 			input.focus();
-			onInvite(mails);
+			const answer = onInvite(sent.map((c) => c.dataset.value)), waits = typeof answer?.then === "function";
+			try {
+				if (waits) {
+					sending = true;
+					tell("초대를 보내는 중");
+					sync();
+					await answer;
+				}
+				sent.forEach((c) => c.remove());
+				tell(waits ? "초대를 보냈습니다" : hint);
+			} catch {
+				tell("초대를 보내지 못했습니다");
+				help.dataset.tone = "error";
+			}
+			sending = false;
+			sync();
 		});
 		if (el.dataset.state !== "error") sync();
 	}
@@ -16678,6 +17353,10 @@
 			const t = e.target.closest(".ui-share-sheet__target");
 			if (!t) return;
 			const did = t.dataset.target === "link" ? copyText(link ?? location.href) : Promise.resolve(true);
+			el.dispatchEvent(new CustomEvent("ui-pick", {
+				bubbles: true,
+				detail: t
+			}));
 			const closed = new Promise((res) => on$31(el, "close", res, { once: true }));
 			closeLayer(el);
 			Promise.all([did, closed]).then(([ok]) => say(ok ? t.dataset.said : "복사하지 못했습니다", { type: ok ? "success" : "danger" }));
@@ -16825,7 +17504,7 @@
 			...p
 		}, still = v.expanded === "true";
 		return `<div ${attrs$16("access-level", v)}${still ? "" : " data-ui=\"menu access-level\""}${who ? ` data-who="${esc$6(who)}"` : ""}>
-      <button type="button" class="ui-access-level__button" aria-haspopup="menu" aria-expanded="${v.open}"${who ? ` aria-label="${esc$6(who)} 권한: ${levelName(v.level)}"` : ""}${v.state === "disabled" ? " disabled" : ""}><span class="ui-access-level__value">${levelName(v.level)}</span>${icon$18("chevron-down", "s")}</button>
+      <button type="button" class="ui-access-level__button" aria-haspopup="menu" aria-expanded="${still}"${who ? ` aria-label="${esc$6(who)} 권한: ${levelName(v.level)}"` : ""}${v.state === "disabled" ? " disabled" : ""}><span class="ui-access-level__value">${levelName(v.level)}</span>${icon$18("chevron-down", "s")}</button>
       <div class="ui-float" role="menu" data-align="end"${still ? " data-static" : " hidden"}>${levels.map(([id, t, g]) => `<button type="button" class="ui-opt" role="menuitemradio" tabindex="-1" aria-checked="${id === v.level}" data-value="${id}">${icon$18(g)}${t}</button>`).join("")}${who ? `<hr class="ui-sep"><button type="button" class="ui-opt" role="menuitem" tabindex="-1" data-tone="danger" data-value="remove">${icon$18("close")}권한 없애기</button>` : ""}</div></div>`;
 	};
 	var embedLines = (w) => `<b>&lt;iframe</b>\n  src=<i>"//example.com/e/a1b2"</i>\n  width=<i>"${w === "fluid" ? "100%" : "640"}"</i> height=<i>"360"</i><b>&gt;</b>\n<b>&lt;/iframe&gt;</b>`;
@@ -16861,7 +17540,7 @@
 			...p
 		}, still = v.expanded === "true";
 		return `<div ${attrs$16("export-menu", v)}${still ? "" : " data-ui=\"menu\""}>
-      <button type="button" class="ui-button ui-export-menu__button" aria-haspopup="menu" aria-expanded="${v.open}"${["hover", "focus"].includes(v.state) ? ` data-state="${v.state}"` : ""}${v.state === "disabled" ? " disabled" : ""}>${icon$18("download")}내보내기${icon$18("chevron-down", "s")}</button>
+      <button type="button" class="ui-button ui-export-menu__button" aria-haspopup="menu" aria-expanded="${still}"${["hover", "focus"].includes(v.state) ? ` data-state="${v.state}"` : ""}${v.state === "disabled" ? " disabled" : ""}>${icon$18("download")}내보내기${icon$18("chevron-down", "s")}</button>
       <div class="ui-float" role="menu"${align ? ` data-align="${align}"` : ""}${still ? " data-static" : " hidden"}>${formats.map(([ext, t, g]) => `<button type="button" class="ui-opt" role="menuitem" tabindex="-1" data-ext="${ext}">${icon$18(g)}${t}<span class="ui-export-menu__ext">.${ext}</span></button>`).join("")}<hr class="ui-sep"><button type="button" class="ui-opt" role="menuitem" tabindex="-1" data-ext="print">${icon$18("print")}인쇄<span class="ui-export-menu__ext">Ctrl P</span></button></div></div>`;
 	};
 	var people = [
@@ -17551,7 +18230,7 @@
 		const attached = () => el.dataset.attached === "true";
 		const blocked = () => !!$$32(".ui-comment-box__reason", el);
 		const look = () => {
-			const open = field.value || attached() || el.contains(document.activeElement);
+			const open = field.value || attached() || el.contains(focused(el));
 			el.dataset.state = !open ? "rest" : blocked() ? "blocked" : "open";
 			send.disabled = !blocked() && !field.value.trim() && !attached();
 		};
@@ -17576,7 +18255,7 @@
 		on$31(el, "focusout", (e) => {
 			if (!el.contains(e.relatedTarget)) $$$26(".ui-comment-box__foot :enabled:active", el)[0]?.focus();
 			setTimeout(() => {
-				if (el.contains(document.activeElement)) return;
+				if (el.contains(focused(el))) return;
 				close();
 				look();
 			});
@@ -17741,16 +18420,34 @@
 		});
 	}
 	// src/lib/ui/behaviours/content/photo-attachment.ts
+	/** Puts the focus on what is no control, for as long as it stays there: Tab goes on from its place. */
+	var stay = (el) => {
+		if (!el.hasAttribute("tabindex")) {
+			el.tabIndex = -1;
+			el.style.outline = "none";
+			const leave = () => {
+				el.removeAttribute("tabindex");
+				el.style.outline = "";
+			};
+			on$31(el, "blur", leave, { once: true });
+		}
+		el.focus({ preventScroll: true });
+	};
 	function wirePhotoAttachment(el, { say = toast$1 } = {}) {
 		const name = $$32(".ui-photo-attachment__name", el)?.textContent || "사진";
 		on$31(el, "click", (e) => {
 			const b = e.target.closest(".ui-button");
 			if (!b) return;
 			if (b.dataset.icon === "only") {
-				const others = $$$26(".ui-photo-attachment", el.parentElement).filter((x) => x !== el && !x.hidden);
+				const list = el.parentNode;
+				const others = $$$26(".ui-photo-attachment", list).filter((x) => x !== el && !x.hidden);
 				const next = others.find((x) => el.compareDocumentPosition(x) & 4) || others.pop();
 				el.hidden = true;
-				$$32(".ui-button[data-icon=\"only\"]", next)?.focus();
+				if (next) $$32(".ui-button[data-icon=\"only\"]", next).focus();
+				else {
+					const left = el.parentElement ?? list.host;
+					if (left instanceof HTMLElement) stay(left);
+				}
 				say(`사진을 뺐습니다: ${name}`);
 				el.dispatchEvent(new CustomEvent("photo-attachment:remove", { bubbles: true }));
 			} else el.dispatchEvent(new CustomEvent("photo-attachment:retry", { bubbles: true }));
@@ -19997,7 +20694,8 @@
 		on$31(m, "click", (e) => {
 			const a = e.target.closest("a");
 			if (!a) return;
-			$$$26("a", m).forEach((x) => x.toggleAttribute("aria-current", x === a));
+			$$$26("a", m).forEach((x) => x.removeAttribute("aria-current"));
+			a.setAttribute("aria-current", "page");
 			set(false);
 			b.focus();
 		});
@@ -20009,15 +20707,24 @@
 		});
 	}
 	// src/lib/ui/behaviours/web-nav/utility-nav.ts
+	/** Returns what shows the links of a person signed in or out: the page calls it once that is so. */
 	function wireUtilityNav(el) {
 		on$31(el, "click", (e) => {
-			const inn = e.target.closest("[data-login]"), out = e.target.closest("[data-logout]");
-			if (!inn && !out) return;
-			$$32("[data-when=\"out\"]", el).hidden = !!inn;
-			$$32("[data-when=\"in\"]", el).hidden = !out ? false : true;
-			el.dataset.signed = inn ? "in" : "out";
-			$$32(inn ? "[data-logout]" : "[data-login]", el).focus();
+			const link = e.target.closest("[data-login], [data-logout]");
+			if (!link) return;
+			const detail = link.matches("[data-login]") ? "in" : "out";
+			el.dispatchEvent(new CustomEvent("ui-sign", {
+				bubbles: true,
+				detail
+			}));
 		});
+		return (signed) => {
+			const here = el.contains(focused(el));
+			$$32("[data-when=\"out\"]", el).hidden = signed === "in";
+			$$32("[data-when=\"in\"]", el).hidden = signed === "out";
+			el.dataset.signed = signed;
+			if (here) $$32(signed === "in" ? "[data-logout]" : "[data-login]", el).focus();
+		};
 	}
 	// src/lib/ui/topics/web-nav.ts
 	var { icon: icon$14, attrs: attrs$12, $: $$14, $$: $$$12, on: on$14 } = UI;
@@ -20525,7 +21232,10 @@
 	UI.part("web-nav-go", (el) => on$14(el, "ui-pick", (e) => {
 		$$14(".demo-web-nav-body > b", el.closest(".demo-web-nav-page")).textContent = e.detail.textContent;
 	}));
-	UI.part("utility-nav", wireUtilityNav);
+	UI.part("utility-nav", (el) => {
+		const show = wireUtilityNav(el);
+		on$14(el, "ui-sign", (e) => show(e.detail));
+	});
 	UI.part("web-nav-announce", (el) => {
 		const bar = $$14(".ui-announcement-bar", el), again = $$14(".demo-web-nav-again", el);
 		on$14($$14(".ui-announcement-bar__close", el), "click", () => {
@@ -21095,9 +21805,25 @@
 		});
 	}
 	// src/lib/ui/behaviours/onboarding/permission-priming.ts
-	function wirePermissionPriming(el) {
-		const sys = $$32(".ui-permission-priming__system", el), said = $$32(".ui-permission-priming__said", el), main = $$32(".ui-permission-priming__foot .ui-button", el);
-		let t = 0;
+	/** The system's question as a picture of it, which stands in the element (.ui-permission-priming__system): brings it, and
+	gives what was pressed. It asks nobody, so nothing is on after it. */
+	var drawnQuestion = (el) => {
+		const sys = $$32(".ui-permission-priming__system", el);
+		sys.hidden = false;
+		$$32("[data-answer=\"yes\"]", sys).focus();
+		return new Promise((give) => {
+			sys.onclick = (e) => {
+				const b = e.target.closest("[data-answer]");
+				if (!b) return;
+				sys.hidden = true;
+				el.focus();
+				give(b.dataset.answer === "yes");
+			};
+		});
+	};
+	function wirePermissionPriming(el, { ask } = {}) {
+		const said = $$32(".ui-permission-priming__said", el), main = $$32(".ui-permission-priming__foot .ui-button", el);
+		let t = 0, asking = false;
 		const say = (text) => {
 			el.dataset.answered = "true";
 			said.hidden = false;
@@ -21108,31 +21834,40 @@
 				said.hidden = true;
 			}, 2400);
 		};
-		on$31(main, "click", () => {
-			sys.hidden = false;
-			$$32("[data-answer=\"yes\"]", sys).focus();
+		on$31(main, "click", async () => {
+			if (asking) return;
+			asking = true;
+			try {
+				if (!await (ask ? ask() : drawnQuestion(el))) say("꺼 두었습니다");
+				else if (ask) say("켰습니다");
+			} catch {
+				say("켜지 못했습니다");
+			}
+			asking = false;
 		});
 		on$31($$32("[data-later]", el), "click", () => say("설정에서 언제든 켤 수 있습니다"));
-		on$31(sys, "click", (e) => {
-			const b = e.target.closest("[data-answer]");
-			if (!b) return;
-			sys.hidden = true;
-			say(b.dataset.answer === "yes" ? "켰습니다" : "꺼 두었습니다");
-			el.focus();
-		});
 	}
 	// src/lib/ui/behaviours/onboarding/personalization.ts
 	function wirePersonalization(el) {
 		on$31(el, "click", (e) => {
 			const c = e.target.closest(".ui-chip");
 			if (c) c.setAttribute("aria-pressed", String(c.getAttribute("aria-pressed") !== "true"));
-			const n = $$$26(".ui-chip[aria-pressed=\"true\"]", el).length, go = $$32(".ui-personalization__q .ui-button", el), said = $$32(".ui-personalization__said", el);
+			const picked = $$$26(".ui-chip[aria-pressed=\"true\"]", el).map((x) => x.dataset.value ?? x.textContent.trim()), n = picked.length, go = $$32(".ui-personalization__q .ui-button", el), said = $$32(".ui-personalization__said", el);
 			$$32("[data-count]", el).textContent = `${n}개 고름`;
 			go.disabled = !n;
 			go.dataset.state = n ? "default" : "disabled";
 			el.dataset.state = n ? "picked" : "empty";
-			if (e.target.closest(".ui-personalization__q .ui-button") && n) said.textContent = `${n}개 분야로 맞췄습니다`;
-			else if (c) said.textContent = "";
+			const tell = (type) => el.dispatchEvent(new CustomEvent(type, {
+				bubbles: true,
+				detail: picked
+			}));
+			if (e.target.closest(".ui-personalization__q .ui-button") && n) {
+				said.textContent = `${n}개 분야로 맞췄습니다`;
+				tell("ui-complete");
+			} else if (c) {
+				said.textContent = "";
+				tell("ui-change");
+			}
 		});
 	}
 	// src/lib/ui/behaviours/onboarding/product-tour.ts
@@ -21192,10 +21927,12 @@
 				$$32("button", nextUp).focus();
 			}
 			$$32("[data-count]", el).textContent = `${n}/${items.length}`;
-			if (n === items.length) {
-				el.dataset.state = "done";
-				onDone?.();
-			}
+			if (n === items.length) el.dataset.state = "done";
+			el.dispatchEvent(new CustomEvent("ui-step", {
+				bubbles: true,
+				detail: li.dataset.step ?? $$32(".ui-setup-checklist__name", li).textContent.trim()
+			}));
+			if (n === items.length) onDone?.();
 		});
 	}
 	// src/lib/ui/behaviours/onboarding/template-picker.ts
@@ -21877,7 +22614,7 @@
 		$$12("[data-count]", el).textContent = `2/${items.length}`;
 		el.dataset.state = "in-progress";
 	}, 2400) }));
-	UI.part("permission-priming", wirePermissionPriming);
+	UI.part("permission-priming", (el) => wirePermissionPriming(el, { ask: () => drawnQuestion(el) }));
 	UI.part("personalization", wirePersonalization);
 	UI.part("template-picker", (el) => wireTemplatePicker(el, { onCreate: (name) => UI.toast(`'${name}' 틀로 새 문서를 만들었습니다`) }));
 	UI.part("hotspot", (el) => {
@@ -22230,7 +22967,7 @@
 	}
 	// src/lib/ui/behaviours/login/password-strength.ts
 	function wirePasswordStrength(el) {
-		const input = el.dataset.for && document.getElementById(el.dataset.for);
+		const input = el.dataset.for && el.getRootNode().getElementById?.(el.dataset.for);
 		if (!input) return;
 		const meter = $$32("[role=meter]", el), word = $$32(".ui-password-strength__word", el);
 		const sync = () => {
@@ -23244,26 +23981,30 @@
 	// src/lib/ui/behaviours/checkout/cart-item.ts
 	function wireCartItem(el) {
 		const price = +el.dataset.price || 0, out = $$32(".ui-cart-item__price", el), input = $$32(".ui-cart-item__qty input", el);
+		let gone = false;
+		const tell = (qty) => el.dispatchEvent(new CustomEvent("ui-change", {
+			bubbles: true,
+			detail: {
+				qty,
+				price
+			}
+		}));
 		const sync = () => {
 			if (el.dataset.state === "sold-out") return;
 			const n = +input.value || 1;
 			out.textContent = won$1(price * n);
-			el.dispatchEvent(new CustomEvent("ui-change", {
-				bubbles: true,
-				detail: {
-					qty: el.dataset.state === "removed" ? 0 : n,
-					price
-				}
-			}));
+			tell(n);
 		};
 		on$31(el, "click", (e) => {
 			if (e.target.closest(".ui-cart-item__remove")) {
+				gone = el.dataset.state === "sold-out";
 				el.dataset.state = "removed";
-				sync();
+				tell(0);
 				$$32(".ui-cart-item__undo button", el).focus();
 			} else if (e.target.closest(".ui-cart-item__undo button")) {
-				el.dataset.state = "default";
-				sync();
+				el.dataset.state = gone ? "sold-out" : "default";
+				if (gone) tell(0);
+				else sync();
 				$$32(".ui-cart-item__remove", el).focus();
 			} else if (e.target.closest(".ui-cart-item__qty")) sync();
 		});
@@ -23300,9 +24041,9 @@
 		});
 	}
 	// src/lib/ui/behaviours/checkout/coupon-field.ts
-	function wireCouponField(el, { hint = "", applied = "쿠폰을 적용했습니다" } = {}) {
+	function wireCouponField(el, { check, hint = "", applied = "쿠폰을 적용했습니다" }) {
 		const input = $$32("input", el), apply = $$32(".ui-coupon-field__row button", el), remove = $$32(".ui-coupon-field__applied button", el), help = $$32(".ui-help", el);
-		const code = (el.dataset.code || "").toUpperCase();
+		let asking = false;
 		const say = (state, text, glyph) => {
 			el.dataset.state = state;
 			help.innerHTML = (glyph ? icon$32(glyph, "s") : "") + esc$11(text);
@@ -23310,19 +24051,32 @@
 			input.setAttribute("aria-invalid", String(state === "error"));
 		};
 		if (!["error", "applied"].includes(el.dataset.state)) help.textContent = hint;
-		const tryCode = () => {
+		const tryCode = async () => {
+			if (asking) return;
 			const v = input.value.trim().toUpperCase();
 			if (!v) {
 				say("error", "코드를 넣어 주세요", "alert");
 				return input.focus();
 			}
-			if (v !== code) {
-				say("error", "쓸 수 없는 코드입니다", "alert");
-				input.focus();
-				return input.select();
+			asking = input.readOnly = true;
+			say("default", "확인하는 중");
+			let good = false, wrong = "쓸 수 없는 코드입니다";
+			try {
+				good = await check(v);
+			} catch {
+				wrong = "코드를 확인하지 못했습니다";
 			}
+			asking = input.readOnly = false;
+			const here = document.activeElement === document.body || el.contains(focused(el));
+			if (!good) {
+				say("error", wrong, "alert");
+				if (here) input.focus();
+				if (here) input.select();
+				return;
+			}
+			$$32(".ui-coupon-field__applied b", el).textContent = v;
 			say("applied", applied, "check");
-			remove.focus();
+			if (here) remove.focus();
 			el.dispatchEvent(new CustomEvent("ui-coupon", {
 				bubbles: true,
 				detail: true
@@ -23387,14 +24141,14 @@
 		const b = $$32(".ui-order-confirmation__no button", el), no = $$32(".ui-order-confirmation__no b", el);
 		if (!b) return;
 		on$31(b, "click", () => {
-			try {
-				if (navigator.clipboard) navigator.clipboard.writeText(no.textContent).catch(() => {});
-			} catch (err) {}
-			b.innerHTML = icon$32("check", "s");
-			setTimeout(() => {
-				b.innerHTML = icon$32("copy", "s");
-			}, 1200);
-			say("주문 번호를 복사했습니다", { type: "success" });
+			copyText(no.textContent, el).then((ok) => {
+				say(ok ? "주문 번호를 복사했습니다" : "복사하지 못했습니다", { type: ok ? "success" : "danger" });
+				if (!ok) return;
+				b.innerHTML = icon$32("check", "s");
+				setTimeout(() => {
+					b.innerHTML = icon$32("copy", "s");
+				}, 1200);
+			});
 		});
 	}
 	// src/lib/ui/behaviours/checkout/price-summary.ts
@@ -23411,15 +24165,19 @@
 		total: goods
 	}) } = {}) {
 		const cell = (row) => $$32(`[data-row="${row}"] dd`, el);
+		const write = (row, text) => {
+			const dd = cell(row);
+			if (dd) dd.textContent = text;
+		};
 		on$31(el, "ui-price", (e) => {
 			const b = bill(+e.detail.goods || 0, !!e.detail.discount);
 			el.dataset.discount = String(!!e.detail.discount);
 			el.dataset.shipping = b.ship ? "paid" : "free";
-			cell("goods").textContent = won$1(b.goods);
-			cell("shipping").textContent = b.ship ? won$1(b.ship) : "무료";
-			cell("discount").textContent = "-" + won$1(b.off);
+			write("goods", won$1(b.goods));
+			write("shipping", b.ship ? won$1(b.ship) : "무료");
+			write("discount", "-" + won$1(b.off));
 			const total = cell("total");
-			if (total.textContent !== won$1(b.total)) {
+			if (total && total.textContent !== won$1(b.total)) {
 				total.textContent = won$1(b.total);
 				bump(total);
 			}
@@ -23549,7 +24307,7 @@
 			state: "default",
 			...p
 		}, id = UI.uid("coupon"), err = v.state === "error";
-		return `<div ${attrs$8("coupon-field", v)} data-ui="coupon-field" data-code="${CODE}"><label class="ui-label" for="${id}">쿠폰 코드</label><div class="ui-coupon-field__row"><input class="ui-input" id="${id}" type="text" placeholder="코드 넣기" autocomplete="off" spellcheck="false"${err ? " value=\"SPRING\" aria-invalid=\"true\"" : ""}><button type="button" class="ui-button">적용</button></div><div class="ui-coupon-field__applied">${icon$10("checkout-ticket")}<b>${CODE}</b><span>10% 할인</span><button type="button" aria-label="쿠폰 빼기">${icon$10("close", "s")}</button></div><span class="ui-help" aria-live="polite"${err ? " data-tone=\"error\"" : ""}>${err ? icon$10("alert", "s") + "쓸 수 없는 코드입니다" : v.state === "applied" ? icon$10("check", "s") + "10% 할인을 적용했습니다" : `견본 코드 ${CODE}`}</span></div>`;
+		return `<div ${attrs$8("coupon-field", v)} data-ui="coupon-field"><label class="ui-label" for="${id}">쿠폰 코드</label><div class="ui-coupon-field__row"><input class="ui-input" id="${id}" type="text" placeholder="코드 넣기" autocomplete="off" spellcheck="false"${err ? " value=\"SPRING\" aria-invalid=\"true\"" : ""}><button type="button" class="ui-button">적용</button></div><div class="ui-coupon-field__applied">${icon$10("checkout-ticket")}<b>${v.state === "applied" ? CODE : ""}</b><span>10% 할인</span><button type="button" aria-label="쿠폰 빼기">${icon$10("close", "s")}</button></div><span class="ui-help" aria-live="polite"${err ? " data-tone=\"error\"" : ""}>${err ? icon$10("alert", "s") + "쓸 수 없는 코드입니다" : v.state === "applied" ? icon$10("check", "s") + "10% 할인을 적용했습니다" : ""}</span></div>`;
 	};
 	var stepNames = [
 		["cart", "장바구니"],
@@ -24174,12 +24932,13 @@
 	UI.part("cart-item", wireCartItem);
 	UI.part("price-summary", (el) => wirePriceSummary(el, { bill }));
 	UI.part("coupon-field", (el) => {
-		const help = $$10(".ui-help", el), line = help.innerHTML;
+		const help = $$10(".ui-help", el), line = help.innerHTML, code = (el.dataset.code || CODE).toUpperCase();
 		wireCouponField(el, {
-			hint: `견본 코드 ${(el.dataset.code || "").toUpperCase()}`,
+			check: (typed) => typed === code,
+			hint: `견본 코드 ${code}`,
 			applied: "10% 할인을 적용했습니다"
 		});
-		help.innerHTML = line;
+		if (line) help.innerHTML = line;
 	});
 	UI.part("checkout-steps", wireCheckoutSteps);
 	UI.part("order-confirmation", (el) => wireOrderConfirmation(el, { say: (text, opt) => UI.toast(text, opt) }));

@@ -28,6 +28,7 @@
   --color-weekend: #f2f2f2;
   --color-rest: #b3260b;
   --color-track: #ffffff;
+  --color-bar: #ffffff;
   --color-scrim: #11111166;
   --color-ink: #111111;
   --color-ink-2: #222222;
@@ -70,6 +71,13 @@
   --color-ok-face: #7fe0a8;
   --face-mix: 58%; /* of the others */
 
+  /* the chart scale: the first category's hue, every step on a black edge */
+  --color-sequential-1: #e3f2ff;
+  --color-sequential-2: #c4e3ff;
+  --color-sequential-3: #8ecbff;
+  --color-sequential-4: #4fa6f2;
+  --color-sequential-5: #1f6fc4;
+
   --font-sans: 'Pretendard Variable', 'Noto Sans KR Variable', 'Malgun Gothic', sans-serif;
   --font-mono:
     'JetBrains Mono Variable', ui-monospace, Consolas, 'Pretendard Variable',
@@ -99,6 +107,7 @@
   --shadow-raised: 4px 4px 0 #111111;
   --shadow-control: 2px 2px 0 #111111;
   --shadow-float: 5px 5px 0 #111111;
+  --shadow-drop: var(--shadow-raised);
 }
 
 /* a month on the grey ground takes today's face from its own grey; this look keeps the yellow */
