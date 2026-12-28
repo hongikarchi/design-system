@@ -58,7 +58,7 @@ export function SearchBar({
   return (
     <div
       className="ui-search-bar"
-      {...dataProps({ state, shape })}
+      {...dataProps({ state: off ? 'disabled' : state, shape })}
       role={landmark ? 'search' : undefined}
     >
       {uiIcon('search')}
