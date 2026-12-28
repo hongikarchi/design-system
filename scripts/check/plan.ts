@@ -108,6 +108,7 @@ export function plan(fast: boolean, only: System | undefined): Check[] {
   add('ui', 'overlays: focus, top layer', [...NODE, `${CHECK}/overlays.ts`]);
   add('ui', 'split view banners, grouped list by keys', [...NODE, `${CHECK}/banner-list.ts`]);
   add('ui', 'tables and grouped lists on a dense screen', [...NODE, `${CHECK}/dense-tables.ts`]);
+  add('ui', 'what is found and what waits, by keys', [...NODE, `${CHECK}/found-and-waiting.ts`]);
   add('ui', 'the window as panels, and a look with edges', [...NODE, `${CHECK}/panels.ts`]);
   add('ui', 'every part, its rings and its edges', [...NODE, `${CHECK}/edges-look.ts`]);
   add('ui', 'the look with edges, phone to wide', [...NODE, `${CHECK}/phone-wide.ts`]);
@@ -286,6 +287,10 @@ export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
     ['tables and grouped lists on a dense screen'],
   ],
   [
+    /^src\/lib\/ui\/topics\/(list-views|navigation|search)\.ts$/,
+    ['what is found and what waits, by keys'],
+  ],
+  [
     /^src\/lib\/ui\/topics\/(basics|date|form|indicators|layout|login|navigation)\.ts$/,
     ['the window as panels, and a look with edges'],
   ],
@@ -377,6 +382,7 @@ const PAGES: Record<string, string> = {
   'overlays: focus, top layer': `${CHECK}/overlays.ts`,
   'split view banners, grouped list by keys': `${CHECK}/banner-list.ts`,
   'tables and grouped lists on a dense screen': `${CHECK}/dense-tables.ts`,
+  'what is found and what waits, by keys': `${CHECK}/found-and-waiting.ts`,
   'the window as panels, and a look with edges': `${CHECK}/panels.ts`,
   'the look with edges, phone to wide': `${CHECK}/phone-wide.ts`,
   'a board of lanes, radios by keys': `${CHECK}/lanes-radios.ts`,

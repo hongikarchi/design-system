@@ -4288,7 +4288,9 @@
               "State": [
                 "Default",
                 "Filtered",
-                "Empty"
+                "Empty",
+                "Searching",
+                "Same name"
               ]
             }
           },
@@ -4302,7 +4304,9 @@
               "data-state": [
                 "default",
                 "filtered",
-                "empty"
+                "empty",
+                "searching",
+                "same-name"
               ]
             }
           },
@@ -4317,6 +4321,7 @@
             "단축키": "shortcut",
             "둘째 줄": "note",
             "줄 끝": "end",
+            "찾는 중, 찾지 못함": "status",
             "발": "footer-hint"
           },
           "tokens": [
@@ -9323,6 +9328,11 @@
                 "None",
                 "Closed",
                 "Open"
+              ],
+              "Switch open": [
+                "None",
+                "False",
+                "True"
               ]
             }
           },
@@ -9352,6 +9362,11 @@
                 "none",
                 "closed",
                 "open"
+              ],
+              "data-switch-open": [
+                "none",
+                "false",
+                "true"
               ]
             }
           },
@@ -9360,7 +9375,8 @@
             "state": "default",
             "has-search": "false",
             "look": "plain",
-            "choices": "none"
+            "choices": "none",
+            "switch-open": "none"
           },
           "parts": {
             "머리": "head",
@@ -11640,7 +11656,8 @@
             "상자들이 화살표로 이어짐",
             "왼쪽부터 먼저 할 일",
             "앞 작업을 기다리는 일",
-            "누르면 이어진 것만 진하게"
+            "누르면 이어진 것만 진하게",
+            "서로를 기다리는 일"
           ],
           "use": "무엇을 먼저 끝내야 무엇을 할 수 있는지 볼 때. 지금 시작할 수 있는 일은 분류 색으로, 앞 일을 기다리는 일은 흰 바탕으로 선다.",
           "diff": {
@@ -11654,6 +11671,14 @@
               "Selected": [
                 "None",
                 "One"
+              ],
+              "Waits": [
+                "Counted",
+                "Given"
+              ],
+              "Circles": [
+                "False",
+                "True"
               ]
             }
           },
@@ -11663,11 +11688,21 @@
               "data-selected": [
                 "none",
                 "one"
+              ],
+              "data-waits": [
+                "counted",
+                "given"
+              ],
+              "data-circles": [
+                "false",
+                "true"
               ]
             }
           },
           "defaults": {
-            "selected": "none"
+            "selected": "none",
+            "waits": "counted",
+            "circles": "false"
           },
           "parts": {
             "일": "node",

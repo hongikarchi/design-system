@@ -158,7 +158,8 @@ await ok(
   `the chevron of an accordion is two pixels of ink (${mark})`,
 );
 
-// the line is looked for in the picture, pixel by pixel, from the first dot to the last
+// the line is looked for in the picture, pixel by pixel, from the first dot to the last; the sides of the dot between
+// them are round, so a computer draws them as a middle grey (119 or a little over 128)
 for (const row of ['plain', 'button']) {
   const html = of('timeline').find(
     (h) => h.includes('data-orientation="vertical"') && h.includes(`data-row="${row}"`),
@@ -177,7 +178,7 @@ for (const row of ['plain', 'button']) {
     const c = new OffscreenCanvas(img.width, img.height).getContext('2d'); c.drawImage(img, 0, 0);
     const d = c.getImageData(0, 0, img.width, img.height).data; let gaps = 0;
     for (let y = 0; y < img.height; y++) { let dark = false;
-      for (let i = 0; i < img.width; i++) dark ||= d[(y * img.width + i) * 4] < 128;
+      for (let i = 0; i < img.width; i++) dark ||= d[(y * img.width + i) * 4] < 200;
       if (!dark) gaps++; }
     return gaps; })()`)) as number;
   await ok(
