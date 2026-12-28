@@ -17,10 +17,12 @@ export function wireTabs(el: El): void {
   };
   tabs.forEach((t) => on(t, 'click', () => pick(t)));
   on(el, 'keydown', (e) => {
-    const i = tabs.indexOf(document.activeElement as El),
+    // a tab that is off is passed over
+    const live = tabs.filter((t) => !t.disabled),
+      i = live.indexOf(document.activeElement as El),
       k = ({ ArrowRight: 1, ArrowLeft: -1 } as Record<string, number>)[e.key];
     if (i < 0 || !k) return;
     e.preventDefault();
-    pick(tabs[(i + k + tabs.length) % tabs.length]!, true);
+    pick(live[(i + k + live.length) % live.length]!, true);
   });
 }

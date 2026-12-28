@@ -1012,13 +1012,13 @@
 		};
 		tabs.forEach((t) => on$31(t, "click", () => pick(t)));
 		on$31(el, "keydown", (e) => {
-			const i = tabs.indexOf(document.activeElement), k = {
+			const live = tabs.filter((t) => !t.disabled), i = live.indexOf(document.activeElement), k = {
 				ArrowRight: 1,
 				ArrowLeft: -1
 			}[e.key];
 			if (i < 0 || !k) return;
 			e.preventDefault();
-			pick(tabs[(i + k + tabs.length) % tabs.length], true);
+			pick(live[(i + k + live.length) % live.length], true);
 		});
 	}
 	// src/lib/ui/behaviours.ts
@@ -15034,7 +15034,7 @@
 	}
 	// src/lib/ui/behaviours/list-views/tree-view.ts
 	function wireTreeView(el) {
-		const rows = () => $$$26(".ui-tree-view__row", el).filter((r) => !r.closest("[hidden]"));
+		const rows = () => $$$26(".ui-tree-view__row:not(:disabled)", el).filter((r) => !r.closest("[hidden]"));
 		const stop = (r) => $$$26(".ui-tree-view__row", el).forEach((x) => x.setAttribute("tabindex", x === r ? "0" : "-1"));
 		on$31(el, "focusin", (e) => {
 			const r = e.target.closest(".ui-tree-view__row");
@@ -20080,6 +20080,7 @@
 				"color/ink",
 				"color/ink-2",
 				"color/ink-3",
+				"color/line",
 				"color/category-1",
 				"color/category-2",
 				"color/category-3",
@@ -20099,6 +20100,7 @@
 				"space/2",
 				"radius/s",
 				"radius/pill",
+				"line/mark",
 				"line/strong",
 				"motion/fast"
 			],

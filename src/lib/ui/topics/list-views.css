@@ -190,6 +190,13 @@
 .ui-grid-view__tile[data-state='selected'] {
   background: var(--color-selected);
 }
+.ui-grid-view__tile:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.ui-grid-view__tile:disabled:not([aria-current]) {
+  background: none;
+}
 
 .ui-grid-view__cell {
   position: relative;
@@ -1186,6 +1193,13 @@
 /* on the selected and the press ground the third grey falls under 4.5:1 in the dark theme */
 .ui-tree-view__row:is([aria-current], [data-state='selected'], :active) .ui-tree-view__count {
   color: var(--color-ink-2);
+}
+.ui-tree-view__row:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.ui-tree-view__row:disabled:not([aria-current]) {
+  background: none;
 }
 @media (pointer: coarse) {
   .ui-tree-view__row {

@@ -37,10 +37,14 @@ import { PasswordField } from './src/components/password-field/PasswordField';
 import { SearchBar } from './src/components/search-bar/SearchBar';
 import { TextArea } from './src/components/text-area/TextArea';
 import { TextField } from './src/components/text-field/TextField';
+import { GridViewTile } from './src/components/grid-view/GridView';
+import { PagePreview } from './src/components/page-preview/PagePreview';
 import { ScheduleBars } from './src/components/schedule-bars/ScheduleBars';
 import { SideNav, SideNavGroup, SideNavItem } from './src/components/side-nav/SideNav';
 import { TabBar } from './src/components/tab-bar/TabBar';
 import { Tag } from './src/components/tag/Tag';
+import { TopTabs } from './src/components/top-tabs/TopTabs';
+import { TreeView } from './src/components/tree-view/TreeView';
 import { UI } from './src/lib/ui/ui';
 import './src/lib/ui/topics';
 
@@ -59,6 +63,11 @@ const scenes = {
     <div id="tags" style={{ maxWidth: 260 }}>{words.map((w, i) => <Tag key={w} category={(i % 6) + 1}>{w}</Tag>)}</div></AppFrame>,
   sheet: (p) => <Sheet {...p} />,
   rings: () => <>{[undefined, 1].map((category) => <Box key={'' + category} content="text" category={category}><Gauge form="ring" value={25} label="진행" /></Box>)}</>,
+  /* the second of each is off (issue #660) */
+  off: ({ off = true }) => <div data-ui="x">
+    <GridViewTile disabled={off}>배치도</GridViewTile><PagePreview name="계약서" disabled={off} />
+    <TopTabs data-ui="tabs" tabs={['평면', '단면', '배치'].map((label, i) => ({ id: label, label, tabProps: { disabled: off && i === 1 } }))} />
+    <TreeView data-ui="tree-view" aria-label="도면" items={['평면도', '단면도', '배치도'].map((label, i) => ({ label, rowProps: { disabled: off && i === 1 } }))} /></div>,
   schedule: ({ to }) => <Box content="text"><ScheduleBars from="2026-12-01" to={to} today="2026-12-28" heading="일정" rows={[row('2027-01-08'), row('2027-01-20')]} /></Box>,
 };
 /* each of these takes 'disabled' as a property; the first ones have a state of that name too */
@@ -265,6 +274,46 @@ for (const theme of ['', 'dark', 'neobrutalism']) {
   await pg.evaluate(`document.documentElement.dataset.theme = '${theme}'`);
   const on = (await pg.evaluate('notOff()')) as string[];
   await ok(!on.length, `disabled, ${theme || 'light'}: each part shows that it is off (${on})`);
+}
+
+const drawnOff = `[...document.querySelectorAll('.ui-grid-view__tile, .ui-page-preview, [role=tab]:nth-child(2), li:nth-child(2) > .ui-tree-view__row')]
+  .map((e) => { const s = getComputedStyle(e), p = getComputedStyle(e.firstElementChild ?? e); return [s.opacity, s.cursor, s.color, s.backgroundColor, p.borderTopColor].join(' '); })`;
+for (const theme of ['', 'dark', 'neobrutalism']) {
+  await pg.evaluate(`document.documentElement.dataset.theme = '${theme}'; show('off', true)`);
+  const still = (await pg.evaluate(drawnOff)) as string[];
+  const over: string[] = [];
+  for (const [i, css] of [
+    '.ui-grid-view__tile',
+    '.ui-page-preview',
+    '[role=tab]:nth-child(2)',
+    'li:nth-child(2) > .ui-tree-view__row',
+  ].entries()) {
+    await pg.locator(css).hover({ force: true });
+    await pg.waitForTimeout(250); // the ground fades in
+    over.push(((await pg.evaluate(drawnOff)) as string[])[i]!);
+  }
+  await ok(
+    still.length === 4 &&
+      still.every((s) => s.startsWith('0.5 default')) &&
+      `${still}` === `${over}`,
+    `tile, page, tab and tree row given disabled, ${theme || 'light'}: faded, and the pointer changes nothing (${still.map((s) => s.slice(0, 11))})`,
+  );
+}
+for (const plain of [false, true]) {
+  await pg.evaluate(`show('off', ${plain})`);
+  const reached: string[] = [];
+  for (const [css, key] of [
+    ['[role=tab]', 'ArrowRight'],
+    ['.ui-tree-view__row', 'ArrowDown'],
+  ] as const) {
+    await pg.locator(css).first().focus();
+    await pg.keyboard.press(key);
+    reached.push((await pg.evaluate('document.activeElement.textContent')) as string);
+  }
+  await ok(
+    `${reached}` === '배치,배치도',
+    `${plain ? 'plain page' : 'React'}: the arrow keys pass over a tab and a tree row that are off (${reached})`,
+  );
 }
 
 await ok(!errs.length, `no script error ${errs.join('; ')}`);
