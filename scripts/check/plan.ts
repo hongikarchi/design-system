@@ -111,8 +111,9 @@ export function plan(fast: boolean, only: System | undefined): Check[] {
   add('ui', 'what is found and what waits, by keys', [...NODE, `${CHECK}/found-and-waiting.ts`]);
   add('ui', 'charts in the place they are given', [...NODE, `${CHECK}/figures.ts`]);
   add('ui', 'the window as panels, and a look with edges', [...NODE, `${CHECK}/panels.ts`]);
+  add('ui', 'every part, its rings and its edges', [...NODE, `${CHECK}/edges-look.ts`]);
+  add('ui', 'the look with edges, phone to wide', [...NODE, `${CHECK}/phone-wide.ts`]);
   add('ui', 'a board of lanes, radios by keys', [...NODE, `${CHECK}/lanes-radios.ts`]);
-  add('ui', 'every part in the look with edges', [...NODE, `${CHECK}/edges-look.ts`]);
   add('ui', 'open lists over a phone keyboard', [...NODE, `${CHECK}/open-lists.ts`]);
   add('ui', 'typed fields 16px under touch', [...NODE, `${CHECK}/touch-fields.ts`]);
   add('ui', 'looks on a phone', [...NODE, `${CHECK}/touch-look.ts`]);
@@ -172,7 +173,8 @@ export const SECONDS: Record<string, number> = {
   'tables and grouped lists on a dense screen': 28,
   'charts in the place they are given': 5,
   'the window as panels, and a look with edges': 25,
-  'every part in the look with edges': 20,
+  'every part, its rings and its edges': 50,
+  'the look with edges, phone to wide': 40,
   'open lists over a phone keyboard': 41,
   'looks on a phone': 21,
   'what is chosen in high contrast': 18,
@@ -223,7 +225,8 @@ const UI = [
   'looks on a phone',
   'what is chosen in high contrast',
   'marks in high contrast',
-  'every part in the look with edges',
+  'every part, its rings and its edges',
+  'the look with edges, phone to wide',
   'sample theme, every topic',
 ];
 const TEMPLATE = [
@@ -385,6 +388,7 @@ const PAGES: Record<string, string> = {
   'what is found and what waits, by keys': `${CHECK}/found-and-waiting.ts`,
   'charts in the place they are given': `${CHECK}/figures.ts`,
   'the window as panels, and a look with edges': `${CHECK}/panels.ts`,
+  'the look with edges, phone to wide': `${CHECK}/phone-wide.ts`,
   'a board of lanes, radios by keys': `${CHECK}/lanes-radios.ts`,
   'open lists over a phone keyboard': `${CHECK}/open-lists.ts`,
 };

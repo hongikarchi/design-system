@@ -580,6 +580,7 @@ svg:where([class^='ui-'], [class*=' ui-'], [class^='ui-'] *, [class*=' ui-'] *) 
 .ui-opt[data-tone='danger'] > .ui-icon {
   color: var(--color-danger);
 }
+.ui-opt:disabled,
 .ui-opt[aria-disabled='true'],
 .ui-opt[data-state='disabled'] {
   color: var(--color-ink-4);

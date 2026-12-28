@@ -455,6 +455,7 @@ The forms made with it work in every look. Each is asked for with a property; le
 | Files and accounts         | `grid-view` and a compact `table`; `masked-value` `look="line"` in a cell                                                                                                                                                    |
 | The search over the screen | `command-palette` `size="l"`; `status` on a group that is still looked for or could not be                                                                                                                                   |
 | Dates                      | `due-date`, `month-view`, `inline-calendar`, `date-range-picker` `dates="numbers"` (2026.12.30)                                                                                                                              |
+| A phone and a wide window  | `app-frame` `topBarIn="phone"` (in plain HTML `data-top-bar-in`): the top bar in the phone form alone, where the side column says the same; `bottom-sheet` `closable="true"`: a button that closes it beside the title       |
 | Two panes side by side     | `split-view` `ground="panels"`: each pane is a panel                                                                                                                                                                         |
 
 ### Roles a look can move on its own

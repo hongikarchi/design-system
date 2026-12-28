@@ -262,6 +262,26 @@
   stroke-width: 11;
   stroke-linecap: butt;
 }
+/* the track's own edge where the look has one, as the linear meter's: a line round it and one round its hole */
+.ui-gauge[data-form='ring']::before,
+.ui-gauge[data-form='ring']::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 2.5%;
+  width: 95%;
+  aspect-ratio: 1;
+  margin-top: 2.5%;
+  border-radius: 50%;
+  box-shadow: 0 0 0 var(--line-mark) var(--color-line);
+  pointer-events: none;
+}
+.ui-gauge[data-form='ring']::after {
+  left: 13.5%;
+  width: 73%;
+  margin-top: 13.5%;
+  box-shadow: inset 0 0 0 var(--line-mark) var(--color-line);
+}
 /* a hair past the value: an end exactly where two pieces of the curve meet (25%, 50%) is cut askew */
 .ui-gauge[data-form='ring'] .ui-gauge__value {
   stroke-dasharray: calc(var(--_at) * 1.0004) 100;
@@ -826,7 +846,7 @@
 .ui-column-chart__months > span {
   flex: 1 1 0;
   min-width: 0;
-  margin: 0 -1rem; /* a name wider than its place stands over the middle of it all the same */
+  margin: 0 -0.5rem; /* a name wider than its place stands over the middle of it all the same */
   text-align: center;
   white-space: nowrap;
 }
