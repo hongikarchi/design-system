@@ -5,20 +5,29 @@ import { $, on, type El } from '../../dom';
 
 export const datePop = (el: El, onOpen: (panel: HTMLElement) => void) => {
   const button = $('[popovertarget]', el),
-    panel = button && document.getElementById(button.getAttribute('popovertarget')!);
+    /* the button's own tree: in a shadow root the document does not find it */
+    panel =
+      button &&
+      (button.getRootNode() as Document).getElementById?.(button.getAttribute('popovertarget')!);
   if (!panel) return null;
   let beside: Beside | undefined;
+  const end = () => {
+    beside?.end();
+    removeEventListener('resize', resized);
+  };
+  const resized = (e: Event) => {
+    if (!panel.isConnected) return end(); // taken out of the page while open: no toggle is told
+    if (!beside?.stays(e)) beside?.place();
+  };
   on(panel, 'toggle', (e) => {
     const open = e.newState === 'open';
     button.setAttribute('aria-expanded', String(open));
-    beside?.end();
+    end();
     if (open) {
       beside = besideOpener(button, panel);
+      addEventListener('resize', resized);
       if (onOpen) onOpen(panel);
     }
-  });
-  addEventListener('resize', (e) => {
-    if (panel.matches(':popover-open') && !beside?.stays(e)) beside?.place();
   });
   return {
     button,

@@ -4,6 +4,7 @@ import { matchRegistry } from '../../lib/catalog/markup';
 import { Radio } from './Radio';
 
 test('the root matches the registry for the defaults and every single-prop variant', () => {
+  // data-ui="radio" is the hook of UI.init; the arrows are the input's own handler here
   expect(
     matchRegistry(
       'radio',
@@ -12,7 +13,7 @@ test('the root matches the registry for the defaults and every single-prop varia
           가로
         </Radio>
       ),
-      { booleans: ['checked'] },
+      { booleans: ['checked'], ignoreData: ['ui'] },
     ),
   ).toEqual([]);
 });

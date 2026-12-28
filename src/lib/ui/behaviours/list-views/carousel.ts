@@ -1,13 +1,16 @@
-/* carousel.ts: the arrows, on the screen and on the keyboard, turn one card; the dots follow the scroll */
+/* carousel.ts: the arrows, on the screen and on the keyboard, turn one card; the dots follow the scroll, and
+   are drawn when the cards are first seen: wired in a closed panel they have no size yet */
 import { $, $$, on, type El } from '../../dom';
 
 export function wireCarousel(el: El): void {
   const track = $('.ui-carousel__track', el),
     cards = $$('.ui-carousel__card', el),
     dots = $$('.ui-carousel__dots i', el);
-  const at = () => Math.round(track.scrollLeft / (cards[1]!.offsetLeft - cards[0]!.offsetLeft));
+  /* from one card to the next; a lone one has nowhere to go */
+  const width = () => (cards[1] ? cards[1].offsetLeft - cards[0]!.offsetLeft : track.clientWidth);
   const sync = () => {
-    const i = Math.min(at(), cards.length - 1);
+    if (!track.clientWidth) return;
+    const i = Math.min(Math.round(track.scrollLeft / width()), cards.length - 1);
     dots.forEach((d, k) => d.toggleAttribute('data-on', k === i));
     $$('.ui-carousel__step', el).forEach((b) => {
       b.disabled =
@@ -20,7 +23,7 @@ export function wireCarousel(el: El): void {
     const b = e.target.closest('.ui-carousel__step');
     if (b)
       track.scrollBy({
-        left: Number(b.dataset.step) * (cards[1]!.offsetLeft - cards[0]!.offsetLeft),
+        left: Number(b.dataset.step) * width(),
         behavior: 'smooth',
       });
   });
@@ -30,10 +33,10 @@ export function wireCarousel(el: El): void {
     if (k) {
       e.preventDefault();
       track.scrollBy({
-        left: k * (cards[1]!.offsetLeft - cards[0]!.offsetLeft),
+        left: k * width(),
         behavior: 'smooth',
       });
     }
   });
-  requestAnimationFrame(sync);
+  new ResizeObserver(sync).observe(track);
 }

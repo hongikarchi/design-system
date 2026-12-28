@@ -8,7 +8,7 @@
    current step's mark, the dot that invites. */
 import { UI, type Topic, type Props } from '../ui';
 import { wireHotspot } from '../behaviours/onboarding/hotspot';
-import { wirePermissionPriming } from '../behaviours/onboarding/permission-priming';
+import { drawnQuestion, wirePermissionPriming } from '../behaviours/onboarding/permission-priming';
 import { wirePersonalization } from '../behaviours/onboarding/personalization';
 import { wireProductTour } from '../behaviours/onboarding/product-tour';
 import { wireSetupChecklist } from '../behaviours/onboarding/setup-checklist';
@@ -530,7 +530,8 @@ UI.part('setup-checklist', (el) =>
   }),
 );
 
-UI.part('permission-priming', wirePermissionPriming);
+/* permission priming: there is no system behind the sample, so its drawn question answers */
+UI.part('permission-priming', (el) => wirePermissionPriming(el, { ask: () => drawnQuestion(el) }));
 
 UI.part('personalization', wirePersonalization);
 

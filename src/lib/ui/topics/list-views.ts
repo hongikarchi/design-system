@@ -102,10 +102,10 @@ const kanbanMenu = (t: string, c: number, id = UI.uid('kanban-menu')) =>
     )
     .join('')}</div></span>`;
 const laneStatus = ['todo', 'doing', 'closed'];
-const kanban = ({ look, ...p }: Props) => {
+const kanban = ({ look, header, ...p }: Props) => {
   const framed = look === 'framed';
   const hint = UI.uid('kanban-hint');
-  return `<div ${attrs('kanban-board', { ...p, look: framed ? look : undefined })} data-ui="kanban"><div class="ui-kanban-board__lanes">${lanes
+  return `<div ${attrs('kanban-board', { ...p, look: framed ? look : undefined, header: header === 'sticky' ? header : undefined })} data-ui="kanban"><div class="ui-kanban-board__lanes">${lanes
     .map(
       ([name, cards], c) =>
         `<section class="ui-kanban-board__lane" aria-label="${name}"${framed ? ` data-status="${laneStatus[c]}"` : ''}><h3 class="ui-kanban-board__head">${name}${p.count === 'false' ? '' : `<span class="ui-kanban-board__count">${cards.length}</span>`}</h3><div class="ui-kanban-board__cards">${cards
@@ -738,6 +738,8 @@ export const listViews: Topic = {
       rules: [
         '카드를 누르면 연다. 누르기로 옮기지 않는다.',
         '카드 끝 버튼은 카드의 주 버튼 옆에 둔다. 버튼 안에 버튼을 넣지 않는다.',
+        '옮길 수 없는 카드(data-fixed)는 집히지 않고, 옮기는 키도 안내하지 않는다.',
+        '카드를 일부만 보일 때 "더 보기"는 기둥의 카드 아래(ui-kanban-board__foot)에 둔다.',
       ],
       diff: {
         'list-view': '상태마다 기둥이 따로',
@@ -748,15 +750,18 @@ export const listViews: Topic = {
         state: ['default', 'dragging'],
         look: ['plain', 'framed'],
         count: ['true', 'false'],
+        header: ['plain', 'sticky'],
         action: ['shown', 'hover'],
         height: ['content', 'fill'],
       },
       labels: {
         dragging: '끄는 중',
         look: '모양',
-        plain: '조용한 기둥',
+        plain: '기본',
         framed: '테 있는 기둥, 상태 색 머리',
         count: '머리의 수',
+        header: '기둥 머리',
+        sticky: '내려도 위에 남음',
         action: '카드 끝 버튼',
         shown: '늘 보이기',
         hover: '가리키거나 초점이 갈 때만',
@@ -810,6 +815,8 @@ export const listViews: Topic = {
         'motion/fast',
         'motion/slow',
         'motion/ease',
+        'screen/pad',
+        'screen/pad-top',
       ],
       wide: true,
       render: (p) => kanban(p),
@@ -1425,8 +1432,9 @@ UI.part('kanban', (el) => {
     if (!open || !e.shiftKey || e.altKey || e.ctrlKey || e.metaKey) return;
     const step = ({ ArrowLeft: -1, ArrowRight: 1 } as Record<string, number>)[e.key];
     if (!step) return;
+    const card = open.closest('.ui-kanban-board__card:not([data-fixed])');
+    if (!card) return;
     e.preventDefault();
-    const card = open.closest('.ui-kanban-board__card');
     const to = lanes[lanes.indexOf(card.closest('.ui-kanban-board__lane')) + step];
     if (to) move(card, to);
   });
@@ -1434,12 +1442,12 @@ UI.part('kanban', (el) => {
   $$('[data-ui~="mi-pop"]', el).forEach((m) =>
     on(m, 'mi-pick', (e) => {
       const to = lanes[Number(e.detail.item.dataset.lane)];
-      const card = e.detail.button.closest('.ui-kanban-board__card');
+      const card = e.detail.button.closest('.ui-kanban-board__card:not([data-fixed])');
       if (to && card && to !== card.closest('.ui-kanban-board__lane')) move(card, to);
     }),
   );
   on(el, 'dragstart', (e) => {
-    dragged = e.target.closest('.ui-kanban-board__card');
+    dragged = e.target.closest('.ui-kanban-board__card:not([data-fixed])');
     if (dragged) {
       dragged.dataset.state = 'dragging';
       e.dataTransfer.effectAllowed = 'move';
@@ -1459,9 +1467,10 @@ UI.part('kanban', (el) => {
     });
     on(l, 'dragleave', () => delete l.dataset.over);
     on(l, 'drop', (e) => {
+      if (!dragged) return; /* files, or what else the page takes: the drop is the page's */
       e.preventDefault();
       delete l.dataset.over;
-      if (dragged && dragged.closest('.ui-kanban-board__lane') !== l) move(dragged, l);
+      if (dragged.closest('.ui-kanban-board__lane') !== l) move(dragged, l);
     });
   });
 });

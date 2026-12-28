@@ -1,5 +1,5 @@
 /* month-picker.ts: steps years and picks a month. The root holds data-year and data-value; without data-year it starts
-   at the year of the value or at this one */
+   at the year of the value or at this one. Says ui-change with { value } (`YYYY-MM`) as its detail */
 import { iso, pad } from '../../days';
 import { $, $$, on, type El } from '../../dom';
 import { icon } from '../../icons';
@@ -47,5 +47,8 @@ export function wireMonthPicker(
     if (!b) return;
     el.dataset.value = b.dataset.month;
     $$('[data-month]', el).forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    el.dispatchEvent(
+      new CustomEvent('ui-change', { bubbles: true, detail: { value: b.dataset.month } }),
+    );
   });
 }

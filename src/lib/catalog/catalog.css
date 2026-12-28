@@ -716,9 +716,8 @@ div.tree__sys {
 }
 /* While a sample moves in sight (data-moving, card-samples.ts) a card out of sight is left out of the frame: WebKit goes
    through every layer of the page in each of them (#528). A search in the page still finds it. Only out of sight: it
-   would also hold what a sample opens at the edge of the window. Not a drawing's: beside a wide one a column may be as
-   wide as what is in its cards. The page in one picture shows them all. */
-html:not([data-print]) [data-moving] .cell[data-away]:not([data-system='drawing']) {
+   would also hold what a sample opens at the edge of the window. The page in one picture shows them all. */
+html:not([data-print]) [data-moving] .cell[data-away] {
   content-visibility: auto;
 }
 .cell__stage {
@@ -1324,8 +1323,15 @@ html[data-print] .rail {
 .cell[data-system='drawing'] {
   height: 15rem;
 }
-.cell[data-system='drawing'][data-wide] {
-  grid-column: span 2;
+.frame:has(.cell[data-wide]) {
+  container-type: inline-size;
+}
+/* only where two columns of .frame__grid fit (2 x 15.5rem and the gap): asked for in one, the second would be made
+   anew and squeeze the cards beside it (#535) */
+@container (width >= 31.5rem) {
+  .cell[data-system='drawing'][data-wide] {
+    grid-column: span 2;
+  }
 }
 .cell[data-system='drawing'] .cell__stage {
   position: relative;

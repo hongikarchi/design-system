@@ -212,3 +212,54 @@ test("a move is read out with the lane's name in words, or its place when a part
   } as unknown as KanbanLane;
   expect(laneName(bare, 2)).toBe('3번째 칸');
 });
+
+test('a card that stays is not dragged and tells no keys, and its moveTo does nothing', () => {
+  const asked: string[] = [];
+  const html = renderToStaticMarkup(
+    <KanbanBoard
+      onMove={(id) => asked.push(id)}
+      defaultLanes={[
+        {
+          id: 'todo',
+          title: '할 일',
+          cards: [
+            {
+              id: 'a',
+              title: '배치 수정',
+              fixed: true,
+              action: ({ moveTo }) => moveTo('done') as never,
+            },
+            { id: 'b', title: '모형 사진' },
+          ],
+        },
+        { id: 'done', title: '끝', cards: [] },
+      ]}
+    />,
+  );
+  expect(html).toContain(
+    '<div class="ui-kanban-board__card" data-fixed=""><button type="button" class="ui-kanban-board__open" draggable="false">배치 수정</button>',
+  );
+  expect(html.match(/draggable="true"/g)).toHaveLength(1);
+  expect(html.match(/aria-keyshortcuts/g)).toHaveLength(1);
+  expect(asked).toEqual([]);
+});
+
+test("a lane's foot stands after its cards, and only where it is given", () => {
+  const html = renderToStaticMarkup(
+    <KanbanBoard
+      defaultLanes={[
+        {
+          id: 'todo',
+          title: '할 일',
+          cards: [],
+          foot: <button type="button">더 보기 (12)</button>,
+        },
+        { id: 'done', title: '끝', cards: [] },
+      ]}
+    />,
+  );
+  expect(html).toContain(
+    '<div class="ui-kanban-board__cards"></div><div class="ui-kanban-board__foot"><button type="button">더 보기 (12)</button></div></section>',
+  );
+  expect(html.match(/__foot/g)).toHaveLength(1);
+});

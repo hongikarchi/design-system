@@ -7,8 +7,8 @@ import { cx, dataProps, uiIcon } from '../../lib/ui/react';
 /** 링크 복사 (Copy link): copies an address in one press. Registry: `copy-link` in src/lib/ui/topics/share.ts.
     `field` shows the address (without its scheme) in a read-only field beside a 복사 button; `button` is the button
     alone (a `button.ui-button`). A press copies `url` to the clipboard, shows 복사됨 for a moment and calls
-    `onCopied(true)`; the caller confirms with a Toast. When the clipboard refuses, `onCopied(false)` is called and
-    the field's address is selected, so it can be copied by hand. */
+    `onCopied(true)`; the caller confirms with a Toast. When the clipboard refuses, or `url` is empty,
+    `onCopied(false)` is called and the field's address is selected, so it can be copied by hand. */
 export interface CopyLinkProps extends Omit<HTMLAttributes<HTMLElement>, 'children'> {
   type?: 'field' | 'button';
   /** A shown state, for pictures (`copied` draws the 복사됨 look); on a live screen hover and focus come from CSS,
@@ -50,7 +50,7 @@ export function CopyLink({
   const press = (e: MouseEvent<HTMLButtonElement>) => {
     onClick?.(e as MouseEvent<HTMLElement>);
     if (e.defaultPrevented || state === 'copied') return;
-    const write = navigator.clipboard?.writeText(url) ?? Promise.reject();
+    const write = (url && navigator.clipboard?.writeText(url)) || Promise.reject();
     write.then(
       () => {
         setCopied(true);
