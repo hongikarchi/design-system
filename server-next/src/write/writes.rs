@@ -212,7 +212,7 @@ struct Undoable {
     project: String,
     /// Whether its pages can be compared.
     compare: bool,
-    expires: u64,
+    written: u64,
     files: Vec<Undone>,
 }
 
@@ -254,7 +254,9 @@ impl Known {
         for (id, expires) in expired {
             self.end(&id, State::Expired, expires);
         }
-        self.undoable.retain(|_, held| held.expires > now);
+        // before the write too: a clock that was set back would keep it for as long
+        self.undoable
+            .retain(|_, held| now.abs_diff(held.written) < UNDO_FOR);
     }
 
     /// A reversible write, or a refusal that the program does not hold it.
@@ -714,7 +716,7 @@ impl Writes {
             let undoable = Undoable {
                 project: held.project.clone(),
                 compare,
-                expires: now + UNDO_FOR,
+                written: now,
                 files: files
                     .map(|(file, before)| Undone {
                         path: file.path.clone(),

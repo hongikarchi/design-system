@@ -235,6 +235,13 @@ fn a_write_is_undone_for_a_day_and_then_its_files_as_they_were_are_let_go() {
     assert_eq!(alone(&writes.known).undoable.len(), 1);
     writes.drop_expired();
     assert!(alone(&writes.known).undoable.is_empty());
+
+    // a clock set back does not keep it for longer than another day
+    change("newest");
+    trial.clock.store(START + UNDO_FOR + 1, Ordering::Relaxed);
+    assert_eq!(writes.undoable(), 1);
+    trial.clock.store(START + UNDO_FOR, Ordering::Relaxed);
+    assert_eq!(writes.undoable(), 0);
 }
 
 #[test]

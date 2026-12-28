@@ -141,7 +141,7 @@ export class Writes {
     {
       project: string;
       compare: boolean;
-      expires: number;
+      written: number;
       files: { path: string; before: Buffer | null; after: Buffer | null }[];
     }
   >();
@@ -301,7 +301,9 @@ export class Writes {
   dropExpired(): void {
     const now = this.#now();
     for (const [id, held] of this.#held) if (held.expires <= now) this.#end(id, 'expired');
-    for (const [id, held] of this.#undoable) if (held.expires <= now) this.#undoable.delete(id);
+    // before the write too: a clock that was set back would keep it for as long
+    for (const [id, held] of this.#undoable)
+      if (Math.abs(now - held.written) >= UNDO_FOR) this.#undoable.delete(id);
   }
 
   async #preview(request: WriteRequest): Promise<Preview> {
@@ -450,7 +452,7 @@ export class Writes {
       this.#undoable.set(id, {
         project: held.entry.project,
         compare,
-        expires: now + UNDO_FOR,
+        written: now,
         files: writes.map(({ file, before }) => ({ path: file.path, before, after: file.after })),
       });
     if (request.operation === 'undo_write') this.#undoable.delete(String(request.input.write));
