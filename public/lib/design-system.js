@@ -3923,6 +3923,26 @@
 		});
 		set(+input.value);
 	}
+	// src/lib/ui/radio-keys.ts
+	var STEP$2 = {
+		ArrowRight: 1,
+		ArrowDown: 1,
+		ArrowLeft: -1,
+		ArrowUp: -1
+	};
+	/** For the keydown of a radio's input: an arrow goes to the next or the last radio of the same name, round the ends. */
+	function moveAmongRadios(e) {
+		const step = STEP$2[e.key];
+		if (!step || e.shiftKey || e.altKey || e.ctrlKey || e.metaKey) return;
+		const input = e.currentTarget;
+		const group = [...input.getRootNode().querySelectorAll("input[type=radio]")].filter((x) => x === input || x.name && x.name === input.name && x.form === input.form && !x.disabled);
+		e.preventDefault();
+		group[(group.indexOf(input) + step + group.length) % group.length].focus();
+	}
+	// src/lib/ui/behaviours/form/radio.ts
+	function wireRadio(el) {
+		on$31($$32("input", el), "keydown", moveAmongRadios);
+	}
 	// src/lib/ui/behaviours/form/slider.ts
 	/** Where the number stands in the words beside the input: the one that is its value, the thousands set apart or not
 	(`1:100`, `1 200 kg`), or else the first; at the end where there is none. */
@@ -4058,7 +4078,10 @@
 	];
 	var options = (list, picked) => list.map((o) => `<li class="ui-opt" role="option" tabindex="-1" aria-selected="${o === picked}">${o}</li>`).join("");
 	var checkbox = (p, text = "평면도") => `<label ${attrs$28("checkbox", p)} data-ui="checkbox"><input type="checkbox"${p.checked === "true" ? " checked" : ""}${off$1(p)}><span class="ui-checkbox__box"></span><span>${text}</span></label>`;
-	var radio = (p, text, name) => `<label ${attrs$28("radio", p)}><input type="radio" name="${name}"${p.checked === "true" ? " checked" : ""}${off$1(p)}><span class="ui-radio__dot"></span><span>${text}</span></label>`;
+	var radio = ({ arrows, ...p }, text, name) => `<label ${attrs$28("radio", {
+		...p,
+		arrows: arrows === "move" ? arrows : void 0
+	})}${arrows === "move" ? " data-ui=\"radio\"" : ""}><input type="radio" name="${name}"${p.checked === "true" ? " checked" : ""}${off$1(p)}><span class="ui-radio__dot"></span><span>${text}</span></label>`;
 	var toggle = (p, text) => `<label ${attrs$28("switch", p)}><input type="checkbox" role="switch"${p.checked === "true" ? " checked" : ""}${off$1(p)}><span class="ui-switch__track"></span><span>${text}</span></label>`;
 	var numberField = (p) => {
 		const error = p.state === "error", note = "건축물대장에 적힌 연면적";
@@ -4349,11 +4372,15 @@
 						"hover",
 						"focus",
 						"disabled"
-					]
+					],
+					arrows: ["pick", "move"]
 				},
 				labels: {
 					false: "안 고름",
-					true: "고름"
+					true: "고름",
+					arrows: "화살표 키",
+					pick: "바로 고름",
+					move: "옮겨 가기만, 고르기는 스페이스"
 				},
 				parts: {
 					점: "dot",
@@ -4899,6 +4926,7 @@
 	};
 	UI.part("select", wireSelect);
 	UI.part("checkbox", wireCheckbox);
+	UI.part("radio", wireRadio);
 	UI.part("check-all", wireCheckAll);
 	UI.part("char-count", wireCharCount);
 	UI.part("slider", wireSlider);
@@ -14912,12 +14940,13 @@
 		"doing",
 		"closed"
 	];
-	var kanban = ({ look, ...p }) => {
+	var kanban = ({ look, header, ...p }) => {
 		const framed = look === "framed";
 		const hint = UI.uid("kanban-hint");
 		return `<div ${attrs$18("kanban-board", {
 			...p,
-			look: framed ? look : void 0
+			look: framed ? look : void 0,
+			header: header === "sticky" ? header : void 0
 		})} data-ui="kanban"><div class="ui-kanban-board__lanes">${lanes.map(([name, cards], c) => `<section class="ui-kanban-board__lane" aria-label="${name}"${framed ? ` data-status="${laneStatus[c]}"` : ""}><h3 class="ui-kanban-board__head">${name}${p.count === "false" ? "" : `<span class="ui-kanban-board__count">${cards.length}</span>`}</h3><div class="ui-kanban-board__cards">${cards.map(([t], k) => `<div class="ui-kanban-board__card" draggable="true"${p.state === "dragging" && c === 0 && k === 0 ? " data-state=\"dragging\"" : ""}><button type="button" class="ui-kanban-board__open" draggable="false" aria-describedby="${hint}" aria-keyshortcuts="Shift+ArrowLeft Shift+ArrowRight">${t}</button><span class="ui-kanban-board__action">${kanbanMenu(t, c)}</span></div>`).join("")}</div></section>`).join("")}</div><p class="ui-vh" id="${hint}">Shift와 왼쪽, 오른쪽 화살표로 칸을 옮깁니다.</p><p class="ui-vh" aria-live="polite"></p></div>`;
 	};
 	var taskFields = {
@@ -15510,7 +15539,12 @@
 					"포스트잇 보드"
 				],
 				use: "일의 상태를 기둥으로 나눠 옮겨 가며 볼 때. 카드를 누르면 그 일이 열리고, 옮기기는 끌기, 키보드(Shift와 왼쪽, 오른쪽 화살표), 카드 끝 메뉴로 한다.",
-				rules: ["카드를 누르면 연다. 누르기로 옮기지 않는다.", "카드 끝 버튼은 카드의 주 버튼 옆에 둔다. 버튼 안에 버튼을 넣지 않는다."],
+				rules: [
+					"카드를 누르면 연다. 누르기로 옮기지 않는다.",
+					"카드 끝 버튼은 카드의 주 버튼 옆에 둔다. 버튼 안에 버튼을 넣지 않는다.",
+					"옮길 수 없는 카드(data-fixed)는 집히지 않고, 옮기는 키도 안내하지 않는다.",
+					"카드를 일부만 보일 때 \"더 보기\"는 기둥의 카드 아래(ui-kanban-board__foot)에 둔다."
+				],
 				diff: {
 					"list-view": "상태마다 기둥이 따로",
 					checklist: "끝남만이 아니라 여러 상태",
@@ -15520,15 +15554,18 @@
 					state: ["default", "dragging"],
 					look: ["plain", "framed"],
 					count: ["true", "false"],
+					header: ["plain", "sticky"],
 					action: ["shown", "hover"],
 					height: ["content", "fill"]
 				},
 				labels: {
 					dragging: "끄는 중",
 					look: "모양",
-					plain: "조용한 기둥",
+					plain: "기본",
 					framed: "테 있는 기둥, 상태 색 머리",
 					count: "머리의 수",
+					header: "기둥 머리",
+					sticky: "내려도 위에 남음",
 					action: "카드 끝 버튼",
 					shown: "늘 보이기",
 					hover: "가리키거나 초점이 갈 때만",
@@ -15579,7 +15616,9 @@
 					"shadow/control",
 					"motion/fast",
 					"motion/slow",
-					"motion/ease"
+					"motion/ease",
+					"screen/pad",
+					"screen/pad-top"
 				],
 				wide: true,
 				render: (p) => kanban(p)
@@ -16283,18 +16322,19 @@
 				ArrowRight: 1
 			}[e.key];
 			if (!step) return;
+			const card = open.closest(".ui-kanban-board__card:not([data-fixed])");
+			if (!card) return;
 			e.preventDefault();
-			const card = open.closest(".ui-kanban-board__card");
 			const to = lanes[lanes.indexOf(card.closest(".ui-kanban-board__lane")) + step];
 			if (to) move(card, to);
 		});
 		$$$16("[data-ui~=\"mi-pop\"]", el).forEach((m) => on$18(m, "mi-pick", (e) => {
 			const to = lanes[Number(e.detail.item.dataset.lane)];
-			const card = e.detail.button.closest(".ui-kanban-board__card");
+			const card = e.detail.button.closest(".ui-kanban-board__card:not([data-fixed])");
 			if (to && card && to !== card.closest(".ui-kanban-board__lane")) move(card, to);
 		}));
 		on$18(el, "dragstart", (e) => {
-			dragged = e.target.closest(".ui-kanban-board__card");
+			dragged = e.target.closest(".ui-kanban-board__card:not([data-fixed])");
 			if (dragged) {
 				dragged.dataset.state = "dragging";
 				e.dataTransfer.effectAllowed = "move";
@@ -16314,9 +16354,10 @@
 			});
 			on$18(l, "dragleave", () => delete l.dataset.over);
 			on$18(l, "drop", (e) => {
+				if (!dragged) return;
 				e.preventDefault();
 				delete l.dataset.over;
-				if (dragged && dragged.closest(".ui-kanban-board__lane") !== l) move(dragged, l);
+				if (dragged.closest(".ui-kanban-board__lane") !== l) move(dragged, l);
 			});
 		});
 	});
@@ -23019,9 +23060,10 @@
 		const all = $$32("[data-all]", el), rows = $$$26(".ui-terms-consent__row input", el), status = $$32(".ui-terms-consent__status", el);
 		const sync = () => {
 			const n = rows.filter((c) => c.checked).length, left = rows.filter((c) => c.hasAttribute("data-required") && !c.checked).length;
-			all.checked = n === rows.length;
+			const done = n > 0 && n === rows.length;
+			all.checked = done;
 			all.indeterminate = n > 0 && n < rows.length;
-			el.dataset.state = n === rows.length ? "all-done" : left ? "empty" : "required-done";
+			el.dataset.state = done ? "all-done" : left || !rows.length ? "empty" : "required-done";
 			el.dataset.ok = String(!left);
 			status.textContent = left ? `필수 ${left}개 남음` : "필수 완료";
 			el.dispatchEvent(new CustomEvent("ui-change", {

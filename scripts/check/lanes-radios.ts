@@ -128,16 +128,22 @@ for (const plain of [false, true]) {
   for (const look of ['plain', 'framed']) {
     await show('board', { look });
     const foot =
-      await ask<string>(`(() => { const f = document.querySelector('.ui-kanban-board__foot'), l = f.closest('section'), c = f.previousElementSibling, g = at(f).top - at(c).bottom;
+      await ask<string>(`(() => { const f = document.querySelector('.ui-kanban-board__foot'); if (!f) return 'none'; const l = f.closest('section'), c = f.previousElementSibling, g = at(f).top - at(c).bottom;
       return [g >= 4 && g <= 16, Math.abs(at(f.firstElementChild).width - at(c).width) < 1, at(f).bottom <= at(l).bottom].join(); })()`);
     await ok(
       foot === 'true,true,true',
       `${how}, ${look}: the foot stands under the cards (${foot})`,
     );
   }
+  const foot = await ask<{ x: number; y: number }>(
+    `(() => { const l = document.querySelectorAll('.ui-kanban-board__lane')[1], f = at(l.lastElementChild), a = at(l); return { x: f.left - a.left + f.width / 2, y: f.top - a.top + f.height / 2 }; })()`,
+  );
   await pg
     .locator('.ui-kanban-board__card', { hasText: goes })
-    .dragTo(pg.locator('.ui-kanban-board__foot').nth(1), { sourcePosition: { x: 8, y: 8 } });
+    .dragTo(pg.locator('.ui-kanban-board__lane').nth(1), {
+      sourcePosition: { x: 8, y: 8 },
+      targetPosition: foot,
+    });
   await settled(pg);
   await ok(
     (await ask(`where('${goes}')`)) === 1,
