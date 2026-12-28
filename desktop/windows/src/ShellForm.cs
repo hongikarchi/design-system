@@ -48,7 +48,35 @@ namespace DesignSystem.Desktop
         private readonly Timer restAgain = new Timer { Interval = Trial("DESIGN_SYSTEM_REST_AGAIN", 270) * 1000 };
         /// <summary>The ground of the window, and of a page that is not drawn yet.</summary>
         private static readonly Color Ground = Color.FromArgb(0xfa, 0xfa, 0xf8);
-        private WebView2 view = NewView(1);
+        private WebView2 view;
+        /// <summary>The process around everything the view draws with, held so that its number stays its own.</summary>
+        private Process browser;
+        /// <summary>How large the person has the page, kept here for when the browser dies.</summary>
+        private double zoom = 1;
+        /// <summary>The browser of this view is there. One that dies is still this until ProcessFailed has told so.</summary>
+        private bool live;
+        /// <summary>How often the browser has died, each time within DiesAgainWithin seconds of the time before.</summary>
+        private int deaths;
+        private DateTime diedAt;
+        private const int DiesAgainWithin = 60;
+        /// <summary>It died too often: it is started again only when the person opens the window again.</summary>
+        private bool gaveUp;
+        /// <summary>Something unsaved went with a page that died, and the person has not been told yet.</summary>
+        private bool lost;
+        /// <summary>Changed values were kept by a page that died: whether they are still there, the next page says.</summary>
+        private bool changesAtDeath;
+        private readonly Button lostNotice = new Button
+        {
+            Dock = DockStyle.Top,
+            AutoSize = true,
+            Padding = new Padding(8),
+            FlatStyle = FlatStyle.Flat,
+            BackColor = Color.White,
+            ForeColor = Color.FromArgb(0x22, 0x22, 0x22),
+            Font = new Font("Malgun Gothic", 10f),
+            Text = "화면이 멈춰서 다시 열었습니다. 저장하지 않은 내용은 사라졌습니다.  [닫기]",
+            Visible = false,
+        };
         private readonly Label said = new Label
         {
             Dock = DockStyle.Fill,
@@ -68,6 +96,7 @@ namespace DesignSystem.Desktop
         private readonly Startup startup = Startup.Load();
         private Task<string> address;
         private string origin;
+        /// <summary>The page that is open, from its "/", or the one to open next.</summary>
         private string page;
         private bool updating;
         private int restarts;
@@ -103,7 +132,9 @@ namespace DesignSystem.Desktop
             MinimumSize = new Size(420, 480);
             WindowPlace.Restore(this);
             Controls.Add(said); // before the page: it covers it until the page is drawn
-            Controls.Add(view);
+            lostNotice.Click += (s, e) => lostNotice.Visible = false;
+            Controls.Add(lostNotice);
+            AddView();
             VisibleChanged += (s, e) => Rest();
             SizeChanged += (s, e) => Rest();
             restAgain.Tick += (s, e) => RestAgain();
@@ -170,17 +201,32 @@ namespace DesignSystem.Desktop
             await OpenPage();
         }
 
-        /// <summary>Starts the browser and opens the page in it: at the first opening, and once the browser was ended.</summary>
+        /// <summary>
+        /// Starts the browser and opens the page in it: at the first opening, and once the browser was ended or died. One
+        /// that dies meanwhile is started again here.
+        /// </summary>
         private async Task OpenPage()
         {
             opening = true;
-            // Both take a moment; neither waits for the other. An exception here would end the program unsaid.
+            gaveUp = false;
+            // An exception here would end the program unsaid.
             try
             {
-                Say(Opening);
-                var browser = OpenBrowser();
-                await Task.WhenAll(browser, address);
-                Show(await address);
+                while (!live && !gaveUp && !ended)
+                {
+                    Say(Opening);
+                    try
+                    {
+                        await OpenBrowser();
+                    }
+                    catch (Exception error) when (IsGone(error))
+                    {
+                        BrowserDied();
+                        continue;
+                    }
+                    string at = await address; // on its way since Begin
+                    if (live) Show(at);
+                }
             }
             catch (Exception error)
             {
@@ -189,6 +235,24 @@ namespace DesignSystem.Desktop
             finally
             {
                 opening = false;
+            }
+        }
+
+        /// <summary>What a call to a browser that has died, or dies meanwhile, throws.</summary>
+        private static bool IsGone(Exception error) =>
+            error is System.Runtime.InteropServices.COMException || error is InvalidOperationException
+            || error is OperationCanceledException || error is ArgumentException;
+
+        /// <summary>Tells the browser something, if it is there. One that has died is told of by ProcessFailed.</summary>
+        private void Tell(Action<CoreWebView2> what)
+        {
+            try
+            {
+                if (view.CoreWebView2 != null) what(view.CoreWebView2);
+            }
+            catch (Exception error) when (IsGone(error))
+            {
+                /* ProcessFailed is on its way. */
             }
         }
 
@@ -205,6 +269,24 @@ namespace DesignSystem.Desktop
             {
                 throw new Exception("이 PC에 Microsoft Edge WebView2가 없습니다. Microsoft의 WebView2 런타임을 설치한 뒤 다시 여세요.");
             }
+            var mine = view;
+            mine.CoreWebView2.ProcessFailed += (s, e) =>
+            {
+                // the browser mends its other processes itself, and one that only hangs may come back
+                if (e.ProcessFailedKind != CoreWebView2ProcessFailedKind.BrowserProcessExited
+                    && e.ProcessFailedKind != CoreWebView2ProcessFailedKind.RenderProcessExited) return;
+                // after this event: the view cannot be put away inside it
+                BeginInvoke(new Action(() =>
+                {
+                    if (view != mine || ended) return; // told of twice
+                    BrowserDied();
+                    // in the tray the next opening starts it
+                    if (Visible && !gaveUp && !opening) _ = OpenPage();
+                }));
+            };
+            browser = Process.GetProcessById((int)mine.CoreWebView2.BrowserProcessId);
+            _ = browser.Handle;
+            live = true;
             Rest(); // the window may have been put away already, before there was a page to tell
             var core = view.CoreWebView2;
             core.Settings.IsStatusBarEnabled = false;
@@ -222,33 +304,45 @@ namespace DesignSystem.Desktop
                 OpenOutside(e.Uri);
             };
             core.WebMessageReceived += OnPageMessage;
+            core.SourceChanged += (s, e) =>
+            {
+                if (IsOwn(core.Source)) page = core.Source.Substring(origin.Length);
+            };
             core.ContentLoading += (s, e) => there = told = false; // another page, not another place in this one
             core.NavigationCompleted += (s, e) =>
             {
-                there = true;
-                if (e.IsSuccess) undrawn.Start();
-                else Uncover();
-                if (!settingsAsked) return;
+                there = e.IsSuccess;
+                if (there) undrawn.Start();
+                else if (address.IsCompleted) Uncover(); // else the server is coming back, and the page with it
+                if (!there || !settingsAsked) return;
                 settingsAsked = false;
                 PostSettings();
             };
         }
 
-        /// <summary>The page that is open, from its "/", or the one to open first.</summary>
-        private string PageNow =>
-            IsOwn(view.CoreWebView2?.Source) ? view.CoreWebView2.Source.Substring(origin.Length) : page;
-
+        /// <summary>Opens the page at this address of the server: the one that is open, or the one to open next.</summary>
         private void Show(string at)
         {
             origin = at;
-            if (view.CoreWebView2 == null) return; // not opened yet, or ended: the next opening goes there
-            view.Visible = true;
-            view.CoreWebView2.Navigate(at + page);
-            page = "/";
+            Tell(core => // not opened yet, or ended: the next opening goes there
+            {
+                view.Visible = true;
+                // to go where it is already would only move within the page
+                if (core.Source == at + page) core.Reload();
+                else core.Navigate(at + page);
+            });
+        }
+
+        private void AddView()
+        {
+            view = NewView();
+            view.ZoomFactorChanged += (s, e) => zoom = ((WebView2)s).ZoomFactor;
+            Controls.Add(view);
+            lostNotice.SendToBack(); // it takes its place first, and the page the rest
         }
 
         /// <summary>The control the browser draws in, at the zoom the person had.</summary>
-        private static WebView2 NewView(double zoom)
+        private WebView2 NewView()
         {
             var view = new WebView2 { Dock = DockStyle.Fill, Visible = false, DefaultBackgroundColor = Ground, ZoomFactor = zoom };
             // To the browser that zoom is now the usual one, and Ctrl+0 goes back to it. The browser waits for this
@@ -257,7 +351,7 @@ namespace DesignSystem.Desktop
             {
                 if (e.Modifiers != Keys.Control || (e.KeyCode != Keys.D0 && e.KeyCode != Keys.NumPad0)) return;
                 e.Handled = true;
-                view.BeginInvoke(new Action(() => view.ZoomFactor = 1));
+                view.BeginInvoke(new Action(() => zoom = view.ZoomFactor = 1)); // set from here, it raises no event
             };
             return view;
         }
@@ -301,22 +395,59 @@ namespace DesignSystem.Desktop
 
         private void EndBrowser()
         {
-            page = PageNow;
-            double zoom = view.ZoomFactor;
-            browserGone = Gone(Process.GetProcessById((int)view.CoreWebView2.BrowserProcessId));
-            there = told = false;
+            browserGone = browser == null ? Task.CompletedTask : Gone(browser);
+            browser = null;
+            try
+            {
+                zoom = view.ZoomFactor;
+            }
+            catch (Exception error) when (IsGone(error))
+            {
+                /* It died: what it said last holds. */
+            }
+            live = there = told = holding = false;
             restAgain.Stop();
+            DropView();
+            AddView();
             Say(Opening); // what the window shows when it is opened again, until the page is drawn
+        }
+
+        private void DropView()
+        {
             try
             {
                 view.Dispose();
             }
-            catch (Exception error) when (error is System.Runtime.InteropServices.COMException || error is InvalidOperationException)
+            catch (Exception error) when (IsGone(error))
             {
-                Controls.Remove(view); // it hung, and was killed meanwhile
+                Controls.Remove(view); // it died, or hung and was killed meanwhile
             }
-            view = NewView(zoom);
-            Controls.Add(view);
+        }
+
+        /// <summary>
+        /// The browser, or the part of it that draws the page, died (issue #621): a new view takes its place. What the page
+        /// had said it holds went with it.
+        /// </summary>
+        private void BrowserDied()
+        {
+            if (ended) return;
+            lost |= told && holding;
+            changesAtDeath |= told && startup.Unsaved == true;
+            EndBrowser();
+            if ((DateTime.UtcNow - diedAt).TotalSeconds > DiesAgainWithin) deaths = 0;
+            diedAt = DateTime.UtcNow;
+            gaveUp = ++deaths > RestartsAtMost;
+            if (gaveUp)
+                Say("화면을 그리는 부분이 자꾸 멈춰서 화면을 열지 못했습니다.\n"
+                    + "이 창을 닫고 다시 열어 보세요. 그래도 안 되면 PC를 다시 켜 보세요.\n"
+                    + "프로젝트에 저장한 것은 그대로 있습니다.");
+        }
+
+        /// <summary>The first word of a page after one that died: only now is it known whether changed values are still there.</summary>
+        private void SayLost(bool changed)
+        {
+            if (lost || (changesAtDeath && !changed)) lostNotice.Visible = true;
+            lost = changesAtDeath = false;
         }
 
         /// <summary>Waits until the browser that is being ended is gone. One that hangs is killed: the window waits for it.</summary>
@@ -371,7 +502,15 @@ namespace DesignSystem.Desktop
             try
             {
                 address = server.Start();
-                Show(await address);
+                string now = await address;
+                if (opening) return; // it waits for the server too, and shows the page
+                // a page that runs reads everything again by itself, and keeps what was typed in it
+                if (there && told && now == origin)
+                {
+                    view.Visible = true;
+                    Uncover();
+                }
+                else if (live) Show(now);
             }
             catch (Exception error)
             {
@@ -428,6 +567,7 @@ namespace DesignSystem.Desktop
                 case "changed":
                 case "unsaved":
                 case "saved":
+                    if (!told) SayLost(asked == "changed");
                     told = true;
                     holding = asked == "unsaved";
                     if (startup.Unsaved == (asked == "changed")) return;
@@ -444,9 +584,12 @@ namespace DesignSystem.Desktop
                 try { folder = FolderPicker.Pick(Handle, "연결할 프로젝트 폴더", "이 폴더 고르기"); }
                 catch (System.Runtime.InteropServices.COMException) { /* As if none was chosen. */ }
                 finally { picking = false; }
-                if (IsDisposed || !IsOwn(view.CoreWebView2?.Source)) return;
+                if (IsDisposed) return;
                 var answer = new Dictionary<string, object> { ["type"] = "folder", ["folder"] = folder };
-                view.CoreWebView2.PostWebMessageAsJson(new JavaScriptSerializer().Serialize(answer));
+                Tell(core =>
+                {
+                    if (IsOwn(core.Source)) core.PostWebMessageAsJson(new JavaScriptSerializer().Serialize(answer));
+                });
             }));
         }
 
@@ -459,11 +602,11 @@ namespace DesignSystem.Desktop
         private void Rest()
         {
             closedAt = Visible ? null : closedAt ?? DateTime.UtcNow;
-            if (view.CoreWebView2 == null) return;
+            if (!live) return;
             bool seen = Visible && WindowState != FormWindowState.Minimized;
-            view.CoreWebView2.MemoryUsageTargetLevel = seen
+            Tell(core => core.MemoryUsageTargetLevel = seen
                 ? CoreWebView2MemoryUsageTargetLevel.Normal
-                : CoreWebView2MemoryUsageTargetLevel.Low;
+                : CoreWebView2MemoryUsageTargetLevel.Low);
             restAgain.Stop();
             if (!seen) restAgain.Start();
         }
@@ -471,8 +614,11 @@ namespace DesignSystem.Desktop
         private void RestAgain()
         {
             restAgain.Stop();
-            view.CoreWebView2.MemoryUsageTargetLevel = CoreWebView2MemoryUsageTargetLevel.Normal; // Low on Low does nothing
-            view.CoreWebView2.MemoryUsageTargetLevel = CoreWebView2MemoryUsageTargetLevel.Low;
+            Tell(core =>
+            {
+                core.MemoryUsageTargetLevel = CoreWebView2MemoryUsageTargetLevel.Normal; // Low on Low does nothing
+                core.MemoryUsageTargetLevel = CoreWebView2MemoryUsageTargetLevel.Low;
+            });
         }
 
         public void ComeForward()
@@ -482,7 +628,7 @@ namespace DesignSystem.Desktop
             if (!Visible) Show();
             if (WindowState == FormWindowState.Minimized) WindowPlace.Unminimize(this);
             Activate();
-            if (view.CoreWebView2 == null && !opening) _ = OpenPage();
+            if (!live && !opening) _ = OpenPage();
         }
 
         private void OpenSettings()
@@ -493,12 +639,12 @@ namespace DesignSystem.Desktop
         }
 
         private void PostSettings() =>
-            view.CoreWebView2?.PostWebMessageAsJson("{\"type\":\"open-settings\"}");
+            Tell(core => core.PostWebMessageAsJson("{\"type\":\"open-settings\"}"));
 
         /// <summary>What 설정 shows of the window: its version, its update and its start with Windows.</summary>
         private void PostState()
         {
-            if (IsDisposed || view.CoreWebView2 == null) return;
+            if (IsDisposed || !live) return;
             var state = new Dictionary<string, object>
             {
                 ["type"] = "state",
@@ -509,7 +655,7 @@ namespace DesignSystem.Desktop
                 ["updatedAt"] = updater.Current == startup.Tried ? startup.UpdatedAt?.ToString("o") : null,
                 ["autostart"] = startup.Autostart,
             };
-            view.CoreWebView2.PostWebMessageAsJson(new JavaScriptSerializer().Serialize(state));
+            Tell(core => core.PostWebMessageAsJson(new JavaScriptSerializer().Serialize(state)));
         }
 
         /// <summary>The update in the tray, as AccountSwitch's: pressable but while it looks or fetches.</summary>
@@ -627,7 +773,7 @@ namespace DesignSystem.Desktop
         /// the tray icon shown, nothing unsaved.
         /// </summary>
         private bool MayUpdate =>
-            updater.State == "ready" && updater.Available != startup.Tried && startup.Unsaved == false && !holding
+            updater.State == "ready" && updater.Available != startup.Tried && startup.Unsaved == false && !holding && !lost
             && !Visible && !tray.ContextMenuStrip.Visible && !ended;
 
         /// <summary>
@@ -662,11 +808,7 @@ namespace DesignSystem.Desktop
                 tray.Visible = true;
                 string now = await StartAgain();
                 // another program has taken the port meanwhile: a page that is open moves to the new address
-                if (origin != null && origin != now && !opening)
-                {
-                    page = PageNow;
-                    Show(now);
-                }
+                if (origin != null && origin != now && !opening) Show(now);
                 back.SetResult(now);
             }
             finally
@@ -686,7 +828,7 @@ namespace DesignSystem.Desktop
                 catch (Exception error)
                 {
                     // a page that is open says so itself
-                    if (origin == null || view.CoreWebView2 == null) Say("프로그램의 서버를 다시 켜지 못했습니다. 곧 다시 해 봅니다.\n" + error.Message);
+                    if (origin == null || !live) Say("프로그램의 서버를 다시 켜지 못했습니다. 곧 다시 해 봅니다.\n" + error.Message);
                     await Task.Delay(unused.Interval);
                 }
         }
@@ -696,11 +838,10 @@ namespace DesignSystem.Desktop
         {
             startup.Tried = updater.Available;
             startup.UpdatedAt = null;
-            string at = PageNow;
             if (!Keep()) return false;
             try
             {
-                updater.ApplyAtEnd(Startup.Background, at.Length > 0 ? at : "/");
+                updater.ApplyAtEnd(Startup.Background, page);
             }
             catch (Exception)
             {
@@ -787,7 +928,7 @@ namespace DesignSystem.Desktop
             Hide();
             restAgain.Stop();
             undrawn.Stop();
-            view.Dispose();
+            DropView();
             server.Stop();
         }
 
