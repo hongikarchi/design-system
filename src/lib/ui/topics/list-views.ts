@@ -9,16 +9,7 @@ import { wireConsentList } from '../behaviours/list-views/consent-list';
 import { wireDependencyMap } from '../behaviours/list-views/dependency-map';
 import { wireGroupedList } from '../behaviours/list-views/grouped-list';
 import { wireTreeView } from '../behaviours/list-views/tree-view';
-import {
-  after,
-  before,
-  chainOf,
-  corner,
-  linePath,
-  mapPlaces,
-  mapSize,
-  type DependencyLink,
-} from '../dependency';
+import { after, before, chainOf, corner, mapOf, type DependencyLink } from '../dependency';
 import { numberDay } from '../days';
 
 const { icon, attrs, pic, $, $$, on } = UI;
@@ -213,25 +204,27 @@ const mapLinks: DependencyLink[] = [
   { from: 'd', to: 'f' },
 ];
 const dependencyMap = (p: Props) => {
-  const places = mapPlaces(
+  const circles = p.circles === 'true';
+  const { places, lines, rings, side, w, h } = mapOf(
     mapNodes.map((n) => n[0]),
-    mapLinks,
+    circles ? [...mapLinks, { from: 'f', to: 'd' }] : mapLinks,
+    { circles },
   );
-  const size = mapSize(places.values());
   const chosen = p.selected === 'one' ? 'd' : undefined;
-  const chain = chosen ? chainOf(mapLinks, chosen) : undefined;
+  const chain = chosen ? chainOf(lines, chosen) : undefined;
   const look = (on: boolean) => (chain ? ` data-chain="${on ? 'in' : 'out'}"` : '');
-  return `<div ${attrs('dependency-map', {})} data-ui="dependency-map"><div class="ui-dependency-map__field" style="width:${size.w / 16}rem;height:${size.h / 16}rem"><svg class="ui-dependency-map__lines" viewBox="0 0 ${size.w} ${size.h}" aria-hidden="true">${mapLinks
-    .map((l) => {
-      const { line, arrow } = linePath(places.get(l.from)!, places.get(l.to)!);
-      return `<g data-from="${l.from}" data-to="${l.to}"${look(!!chain?.has(l.from) && chain.has(l.to))}><path class="ui-dependency-map__line" d="${line}"/><path class="ui-dependency-map__arrow" d="${arrow}"/></g>`;
-    })
+  return `<div ${attrs('dependency-map', {})} data-ui="dependency-map"><div class="ui-dependency-map__field" style="width:${w / 16}rem;height:${h / 16}rem"><svg class="ui-dependency-map__lines" viewBox="${-side} 0 ${w} ${h}" aria-hidden="true">${lines
+    .map(
+      (l) =>
+        `<g data-from="${l.from}" data-to="${l.to}"${l.circle ? ' data-circle=""' : ''}${look(!!chain?.has(l.from) && chain.has(l.to))}><path class="ui-dependency-map__line" d="${l.line}"/><path class="ui-dependency-map__arrow" d="${l.arrow}"/></g>`,
+    )
     .join('')}</svg>${mapNodes
     .map(([id, title, category, status]) => {
       const c = corner(places.get(id)!),
-        waits = before(mapLinks, id).length,
-        next = after(mapLinks, id).length;
-      return `<button type="button" class="ui-dependency-map__node" data-id="${id}" data-category="${category}"${waits ? '' : ' data-ready=""'}${look(!!chain?.has(id))} aria-pressed="${id === chosen}" style="left:${c.x / 16}rem;top:${c.y / 16}rem"><span class="ui-dependency-map__head">${UI.statusTag(status, '', 'sign', 'pie')}${taskTag(category)}${waits ? `<span class="ui-dependency-map__waits">${icon('hourglass')}앞 작업 ${waits}건</span>` : next ? `<span class="ui-dependency-map__waits">뒤 작업 ${next}건</span>` : ''}</span><span class="ui-dependency-map__title">${title}</span></button>`;
+        waits = p.waits === 'given' && id === 'b' ? 1 : before(lines, id).length,
+        next = after(lines, id).length,
+        ring = mapNodes.filter((n) => rings.get(id)!.includes(n[0])).map((n) => n[1]);
+      return `<button type="button" class="ui-dependency-map__node" data-id="${id}" data-category="${category}"${waits ? '' : ' data-ready=""'}${look(!!chain?.has(id))} aria-pressed="${id === chosen}" tabindex="${id === (chosen ?? mapNodes[0]![0]) ? 0 : -1}" style="left:${(c.x + side) / 16}rem;top:${c.y / 16}rem"><span class="ui-dependency-map__head">${UI.statusTag(status, '', 'sign', 'pie')}${taskTag(category)}${waits && ring.length ? `<span class="ui-dependency-map__waits">${icon('refresh')}서로 기다림<span class="ui-vh">: ${ring.join(', ')}. 앞 작업 ${waits}건. </span></span>` : waits ? `<span class="ui-dependency-map__waits">${icon('hourglass')}앞 작업 ${waits}건</span>` : next ? `<span class="ui-dependency-map__waits">뒤 작업 ${next}건</span>` : ''}</span><span class="ui-dependency-map__title">${title}</span></button>`;
     })
     .join('')}</div></div>`;
 };
@@ -882,6 +875,7 @@ export const listViews: Topic = {
         '왼쪽부터 먼저 할 일',
         '앞 작업을 기다리는 일',
         '누르면 이어진 것만 진하게',
+        '서로를 기다리는 일',
       ],
       use: '무엇을 먼저 끝내야 무엇을 할 수 있는지 볼 때. 지금 시작할 수 있는 일은 분류 색으로, 앞 일을 기다리는 일은 흰 바탕으로 선다.',
       diff: {
@@ -889,8 +883,22 @@ export const listViews: Topic = {
         'git-graph': '갈라지고 합쳐진 기록이 아니라 할 차례',
         'schedule-bars': '날짜가 아니라 차례',
       },
-      props: { selected: ['none', 'one'] },
-      labels: { selected: '고른 일', none: '없음', one: '하나, 이어진 것만 진하게' },
+      props: {
+        selected: ['none', 'one'],
+        waits: ['counted', 'given'],
+        circles: ['false', 'true'],
+      },
+      labels: {
+        selected: '고른 일',
+        none: '없음',
+        one: '하나, 이어진 것만 진하게',
+        waits: '앞 일의 수',
+        counted: '선을 세어서',
+        given: '화면이 정함: 앞 일이 숨은 평면 확정',
+        circles: '서로를 기다리는 일',
+        'circles.false': '그리지 않음',
+        'circles.true': '끊어진 선과 글로 알림',
+      },
       parts: {
         일: 'node',
         머리: 'head',

@@ -1971,7 +1971,8 @@ button.ui-grouped-list__head:active {
    Figma: List views / Dependency map   Selected=None|One
    Columns of things of one size, joined by lines that end in an arrow. What waits for nothing wears its category's face
    and its tag is white on it; what waits is white and says for how many. With one chosen its chain keeps its ink, its
-   lines are drawn heavier in the action colour, and the rest pales. */
+   lines are drawn heavier in the action colour, and the rest pales. What waits on each other says so, and the lines
+   between are dashed. */
 .ui-dependency-map {
   max-width: 100%;
   overflow: auto;
@@ -1993,6 +1994,9 @@ button.ui-grouped-list__head:active {
   fill: none;
   stroke: var(--color-ink);
   stroke-width: 1.6;
+}
+.ui-dependency-map__lines > [data-circle] > .ui-dependency-map__line {
+  stroke-dasharray: 6 4;
 }
 .ui-dependency-map__arrow {
   fill: var(--color-ink);

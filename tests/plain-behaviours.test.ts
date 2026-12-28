@@ -145,6 +145,29 @@ test.each([
   expect(module[given]).toBeTypeOf('function');
 });
 
+test('the rows of the command palette carry their id, and a group that is not all here says so', async () => {
+  const { commandRows } = await import('../src/lib/ui/behaviours/search/command-palette');
+  const row = (id: string | undefined, group: string) => ({
+    id,
+    group,
+    label: '평면도',
+    glyph: 'file',
+    keys: '',
+    said: '',
+  });
+  const html = commandRows([row('n', '북'), row('s', '남')], '', 'list', [
+    { group: '북', status: 'searching' },
+    { group: '메일', status: 'failed', text: '<b>없음</b>' },
+  ]);
+  expect([...html.matchAll(/data-id="(\w+)"/g)].map((m) => m[1])).toEqual(['n', 's']);
+  expect(html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ')).toBe(
+    ' 북 평면도 찾는 중 남 평면도 메일 &lt;b&gt;없음&lt;/b&gt; ',
+  );
+  // as before without them
+  expect(commandRows([row(undefined, '북')], '', 'list')).not.toMatch(/data-id|__status/);
+  expect(commandRows([], '', 'list')).toContain('맞는 명령이 없습니다');
+});
+
 test('above-keyboard.ts and icons.ts import nothing: a project takes them alone', () => {
   for (const file of ['above-keyboard', 'icons'])
     expect(fs.readFileSync(`src/lib/ui/${file}.ts`, 'utf8')).not.toMatch(

@@ -237,13 +237,14 @@ const sideNav = (
     'has-search': hasSearch,
     look,
     choices = 'none',
+    'switch-open': switchOpen = 'none',
     ...v
   }: Props = { lines: 'one', state: 'default', ...p };
   const search = hasSearch === 'true';
   const framed = look === 'framed';
   const head = `<span class="ui-side-nav__mark">${icon('layers')}</span><span class="ui-side-nav__names"><b class="ui-side-nav__name">작업판</b><span class="ui-side-nav__note">설계 사무소</span></span>`;
-  const switches = framed || choices !== 'none';
-  const button = `<button type="button" class="ui-side-nav__head" ${choices === 'none' ? 'aria-haspopup="true"' : `aria-haspopup="menu" aria-expanded="${choices === 'open'}"`}>${head}<span class="ui-side-nav__more">${icon('chevrons-up-down')}</span></button>`;
+  const switches = framed || choices !== 'none' || switchOpen !== 'none';
+  const button = `<button type="button" class="ui-side-nav__head" ${choices === 'none' ? `aria-haspopup="true"${switchOpen === 'none' ? '' : ` aria-expanded="${switchOpen}" data-ui="side-nav-switch"`}` : `aria-haspopup="menu" aria-expanded="${choices === 'open'}"`}>${head}<span class="ui-side-nav__more">${icon('chevrons-up-down')}</span></button>`;
   const chooser =
     choices === 'none'
       ? button
@@ -428,8 +429,13 @@ export const navigation: Topic = {
         'has-search': ['false', 'true'],
         look: ['plain', 'framed'],
         choices: ['none', 'closed', 'open'],
+        'switch-open': ['none', 'false', 'true'],
       },
       labels: {
+        'switch-open': '화면이 스스로 여는 목록',
+        'switch-open.none': '없음',
+        'switch-open.false': '닫힘을 읽어 줌',
+        'switch-open.true': '열림을 읽어 줌',
         choices: '머리에서 고르는 목록',
         'choices.none': '없음',
         closed: '닫힘',
@@ -1190,6 +1196,14 @@ UI.part('navigation-path', (el) => {
 UI.part('tabs-row', (el) => void wireTabsRow(el));
 
 UI.part('sticky-header', wireStickyHeader);
+/* side-nav-switch: stands in for a page that opens the list itself, and says at each press whether it is open */
+UI.part('side-nav-switch', (el) =>
+  on(el, 'click', () => {
+    const open = el.getAttribute('aria-expanded') !== 'true';
+    el.setAttribute('aria-expanded', String(open));
+    UI.toast(open ? '화면이 목록을 열었습니다' : '화면이 목록을 닫았습니다');
+  }),
+);
 
 UI.part('app-frame', wireAppFrame);
 
