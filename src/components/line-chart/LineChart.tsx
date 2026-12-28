@@ -8,6 +8,7 @@ import { Tooltip } from '../tooltip/Tooltip';
 /** 선 그래프 (Line chart): how one amount went from month to month. The last month that has a figure is the current one: its
     dot is larger and its amount stands beside it, in short (922만). Each month says its amount in full on hover, on
     focus and on a tap; the arrow keys go from month to month. It fills the width it stands in, on any panel.
+    Months marked `forecast` go on from it, dashed.
     Registry: `line-chart` in src/lib/ui/topics/indicators.ts. */
 export interface LineChartProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
   /** What the line is, for a screen reader (달마다 남은 돈). */
@@ -18,6 +19,10 @@ export interface LineChartProps extends Omit<HTMLAttributes<HTMLDivElement>, 'ch
   unit?: string;
   /** How high it is: `m` in a panel among others, `l` for the one large thing of a screen. */
   size?: 'm' | 'l';
+  /** `fill` takes the height of the place it stands in, down to what can be read. */
+  height?: 'own' | 'fill';
+  /** The amount to reach: a line across, with its words (목표 1,000만). */
+  target?: number;
 }
 
 const at = (y: number, x?: number) =>
@@ -28,16 +33,31 @@ export function LineChart({
   points,
   unit = '',
   size = 'm',
+  height,
+  target,
   className,
   style,
   onKeyDown,
   ...rest
 }: LineChartProps) {
-  const { lines, path, marks, end } = lineFigure(points, unit);
+  const { lines, path, marks, end, forecast, target: goal } = lineFigure(points, unit, target);
+  const endOf = (e: NonNullable<typeof end>, ahead = false) => (
+    <b
+      className="ui-line-chart__end"
+      aria-hidden="true"
+      {...dataProps({ side: e.side, forecast: ahead ? 'true' : undefined })}
+      style={at(e.y, e.x < 100 ? e.x : undefined)}
+    >
+      {e.words}
+      {ahead && <small>예상</small>}
+    </b>
+  );
+  const ends = [end && endOf(end), forecast && endOf(forecast.end, true)];
+  const inPlot = [end, forecast?.end].map((e) => !!e && e.x < 100);
   return (
     <div
       className={cx('ui-line-chart', className)}
-      {...dataProps({ size })}
+      {...dataProps({ size, height: height === 'fill' ? height : undefined })}
       style={{ '--_n': points.length, ...style } as CSSProperties}
       onKeyDown={(e) => {
         onKeyDown?.(e);
@@ -63,15 +83,30 @@ export function LineChart({
           aria-hidden="true"
         >
           <path d={path} />
+          {forecast && <path d={forecast.path} data-forecast="true" />}
         </svg>
-        <ul aria-label={label}>
+        {goal && (
+          <span
+            className="ui-line-chart__target"
+            aria-hidden="true"
+            data-at={goal.at}
+            data-side={goal.side}
+            style={at(goal.y)}
+          >
+            {goal.words}
+          </span>
+        )}
+        <ul aria-label={goal ? `${label}, ${goal.full}` : label}>
           {marks.map(
-            (m) =>
+            (m, i) =>
               m.y !== null && (
                 <li key={m.key}>
                   <span
                     className="ui-line-chart__dot ui-tooltip-anchor"
-                    {...dataProps({ now: m.now ? 'true' : undefined })}
+                    {...dataProps({
+                      now: m.now ? 'true' : undefined,
+                      forecast: points[i]!.forecast ? 'true' : undefined,
+                    })}
                     role="img"
                     aria-label={m.words}
                     tabIndex={m.now ? 0 : -1}
@@ -83,28 +118,23 @@ export function LineChart({
               ),
           )}
         </ul>
-        {end && end.x < 100 && (
-          <b className="ui-line-chart__end" aria-hidden="true" style={at(end.y, end.x)}>
-            {end.words}
-          </b>
-        )}
+        {inPlot[0] && ends[0]}
+        {inPlot[1] && ends[1]}
       </div>
-      {end && end.x === 100 && (
-        <b className="ui-line-chart__end" aria-hidden="true" style={at(end.y)}>
-          {end.words}
-        </b>
-      )}
+      {!inPlot[0] && ends[0]}
+      {!inPlot[1] && ends[1]}
       <div className="ui-line-chart__months" aria-hidden="true">
         {marks.map((m) => (
           <span
             key={m.key}
             {...dataProps({
               now: m.now ? 'true' : undefined,
-              spare: m.spare ? 'true' : undefined,
+              whole: m.whole ? 'true' : undefined,
             })}
-            style={{ '--_x': m.x } as CSSProperties}
+            style={{ '--_x': m.x, '--_room': m.room } as CSSProperties}
           >
             {m.name}
+            <i>월</i>
           </span>
         ))}
       </div>

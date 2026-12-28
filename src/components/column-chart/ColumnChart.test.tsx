@@ -7,11 +7,12 @@ const months = (values: number[]) =>
   values.map((n, i) => ({ month: `2026-${String(i + 1).padStart(2, '0')}`, value: n * 1e4 }));
 const spent = months([182, 164, 210, 195, 240, 176, 158, 221, 203, 187, 214, 171]);
 const left = months([46, 71, -18, 22, -64, 58, 83, -31, 12, 47, 9, 66]);
-const sample = ({ belowZero, 'below-zero': below = belowZero }: Record<string, any>) => (
+const sample = ({ belowZero, 'below-zero': below = belowZero, ...p }: Record<string, any>) => (
   <ColumnChart
     label={below === 'true' ? '달마다 남은 돈' : '달마다 쓴 돈'}
     unit="원"
     points={below === 'true' ? left : spent}
+    {...p}
   />
 );
 

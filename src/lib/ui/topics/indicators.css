@@ -522,10 +522,10 @@
 }
 
 /* ===== line-chart · 선 그래프 =====
-   Figma: Indicators / Line chart   Size=M|L
+   Figma: Indicators / Line chart   Size=M|L  Height=Own|Fill  Forecast=False|True  Target=False|True
    One line in ink over months, on any ground: a dot on each month, a larger one on the current month, whose amount
-   stands beside it. Four or five thin lines carry the amounts at the left; the months stand under their dots, every
-   other one left out where the chart is narrow. The months run from edge to edge of the plot: --_x and --_y are places
+   stands beside it. Four or five thin lines carry the amounts at the left; the months stand under their dots, short
+   where the chart is narrow (below). The months run from edge to edge of the plot: --_x and --_y are places
    in it in percent, --_n how many months. A dot is small, so the area that answers to a pointer (::before) is the whole
    strip of its month. */
 .ui-line-chart {
@@ -542,6 +542,30 @@
 }
 .ui-line-chart[data-size='l'] {
   --_h: 17rem;
+}
+/* The four charts in the height of their place. The marks of the first two stand by --_h, so it is what the place leaves
+   over the names of the months; a query unit is worked out where it is used, in the plot. The other two are rows, which
+   share the place evenly. */
+:is(.ui-line-chart, .ui-column-chart, .ui-rank-bars, .ui-split-bar)[data-height='fill'] {
+  flex: 1 1 auto;
+  height: 100%;
+}
+:is(.ui-line-chart, .ui-column-chart)[data-height='fill'] {
+  --_h: calc(100cqb - var(--space-2) - 1rem);
+  container-type: size;
+  min-height: 7.5rem;
+}
+/* half of the lowest amount stands under its line, and what the end says takes no more */
+.ui-line-chart[data-height='fill'] {
+  --_h: calc(100cqb - var(--space-2) - 1.5rem);
+}
+.ui-line-chart[data-height='fill'] > .ui-line-chart__end {
+  margin-bottom: -2.25rem;
+}
+.ui-box__content:has(> [data-height='fill']) {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
 }
 .ui-line-chart__axis {
   display: grid;
@@ -580,6 +604,25 @@
   stroke-linecap: round;
   vector-effect: non-scaling-stroke;
 }
+.ui-line-chart__line > [data-forecast] {
+  stroke-dasharray: 0.375rem 0.375rem;
+}
+/* one line across in full ink, thinner than the amounts' and whole, with its words on it */
+.ui-line-chart__target {
+  position: absolute;
+  inset: calc(var(--_y) * 1%) 0 auto;
+  border-top: max(var(--line-mark), var(--line-hair)) solid var(--color-ink-2);
+  color: var(--color-ink-2);
+  font-weight: var(--weight-control);
+}
+.ui-line-chart__target[data-at='end'] {
+  text-align: right;
+}
+.ui-line-chart__target[data-side='above'] {
+  border-top: 0;
+  border-bottom: max(var(--line-mark), var(--line-hair)) solid var(--color-ink-2);
+  transform: translateY(-100%);
+}
 .ui-line-chart__plot .ui-line-chart__dot {
   --_d: 0.4rem;
   position: absolute;
@@ -592,6 +635,11 @@
 }
 .ui-line-chart__plot .ui-line-chart__dot[data-now] {
   --_d: 0.6875rem;
+}
+.ui-line-chart__plot .ui-line-chart__dot[data-forecast] {
+  --_d: 0.5rem;
+  border: 0.1rem solid var(--color-ink);
+  background: var(--color-surface);
 }
 .ui-line-chart__dot::before {
   --_w: calc(100cqi / max(1, var(--_n) - 1));
@@ -615,6 +663,23 @@
   left: calc(var(--_x) * 1%);
   top: 0;
 }
+/* the line goes on from it: over or under its dot, where the line does not run */
+.ui-line-chart__plot > .ui-line-chart__end[data-side] {
+  margin-left: 0;
+  transform: translate(-50%, -1.125rem);
+}
+.ui-line-chart__plot > .ui-line-chart__end[data-side='below'] {
+  transform: translate(-50%, 1.125rem);
+}
+.ui-line-chart__end[data-forecast] {
+  color: var(--color-ink-2);
+  font-weight: var(--weight-control);
+}
+.ui-line-chart__end > small {
+  display: block;
+  font-size: var(--type-small);
+  line-height: 1rem;
+}
 .ui-line-chart__months {
   grid-column: 2;
   position: relative;
@@ -632,10 +697,38 @@
   color: var(--color-ink);
   font-weight: var(--weight-title);
 }
-@container (width < 28rem) {
-  .ui-line-chart__months > span[data-spare] {
-    display: none;
+/* The names of the months, by the place each has: 1월 2월 3월 … 12월; narrower, 1월 2 3 … 12월, the last one's 월 beyond its
+   place; narrower still every other name, or every fourth (--_room, in places of a month). A length cannot be asked for
+   by a query that knows how many months there are, so the sums below come out at one end or the other. */
+.ui-line-chart__months,
+.ui-column-chart__months {
+  --_place: calc(100cqi / var(--_n));
+  --_short: 1.375rem;
+  container-type: inline-size;
+}
+.ui-line-chart__months {
+  --_place: calc(100cqi / max(1, var(--_n) - 1));
+  --_short: 1.125rem;
+}
+:is(.ui-line-chart__months, .ui-column-chart__months) > span {
+  clip-path: inset(0 clamp(-2rem, (var(--_short) - var(--_room, 2) * var(--_place)) * 999, 50%));
+}
+:is(.ui-line-chart__months, .ui-column-chart__months) > span > i {
+  font-size: clamp(0px, (var(--_place) - 1.75rem) * 999, 1em);
+  line-height: 0;
+  font-style: normal;
+}
+:is(.ui-line-chart__months, .ui-column-chart__months) > span[data-whole] > i {
+  font-size: inherit;
+}
+/* names as pages made before wrote them, whose 월 cannot go */
+@container (width < 21rem) {
+  :is(.ui-line-chart__months, .ui-column-chart__months) > span[data-spare] {
+    visibility: hidden;
   }
+}
+.ui-line-chart__months > span[data-whole]:last-child > i {
+  margin-right: clamp(-0.875em, (var(--_place) - 1.75rem) * 999, 0px);
 }
 /* high contrast has one colour of text, and the weight alone is little: the current month is underlined */
 @media (forced-colors: active) {
@@ -650,13 +743,17 @@
     forced-color-adjust: none;
     background: CanvasText;
   }
+  .ui-line-chart__plot .ui-line-chart__dot[data-forecast] {
+    border-color: CanvasText;
+    background: Canvas;
+  }
   :is(.ui-line-chart__dot, .ui-column-chart__column, .ui-rank-bars__before) > .ui-tooltip {
     forced-color-adjust: auto;
   }
 }
 
 /* ===== column-chart · 달 기둥 =====
-   Figma: Indicators / Column chart   Below zero=False|True
+   Figma: Indicators / Column chart   Below zero=False|True  Height=Own|Fill
    A column a month, 22 wide at most, in the quiet bar colour with the look's mark edge; the current month is ink. A line
    in ink stands at zero, under the feet of the columns; a negative column hangs from it. --_top and --_run are the
    column's place and height in the plot, --_zero the line's, in percent. No value axis. */
@@ -728,15 +825,10 @@
 }
 .ui-column-chart__months > span {
   flex: 1 1 0;
-  display: flex;
-  justify-content: center;
   min-width: 0;
+  margin: 0 -1rem; /* a name wider than its place stands over the middle of it all the same */
+  text-align: center;
   white-space: nowrap;
-}
-@container (width < 22rem) {
-  .ui-column-chart__months > span[data-spare] {
-    visibility: hidden; /* it keeps its cell */
-  }
 }
 /* high contrast draws no grounds: a column has an edge, the current one is filled. The edge is drawn over the column, so
    that nothing in it moves */
@@ -756,10 +848,11 @@
 }
 
 /* ===== rank-bars · 순위 막대 =====
-   Figma: Indicators / Rank bars   Before=True|False  Category=None|1-12
+   Figma: Indicators / Rank bars   Before=True|False  Category=None|1-12  Below zero=False|True  Height=Own|Fill
    Rows by size: the name, cut with an ellipsis; a bar of 14 in the hue of its category, or of the chart scale, with the
    look's mark edge; the amount on one right edge. An upright mark in ink stands over the bar where the last period was;
-   the legend draws the same mark once. --_run and --_x are percent of the longest. */
+   the legend draws the same mark once. --_run and --_x are percent of the longest. An amount below zero runs to the left
+   of a line at zero (--_zero), from --_from. */
 .ui-rank-bars {
   display: grid;
   grid-template-columns: fit-content(34%) minmax(3rem, 1fr) auto;
@@ -773,6 +866,13 @@
   grid-template-columns: subgrid;
   align-items: center;
   min-height: 2.1875rem;
+}
+.ui-rank-bars[data-height='fill'],
+.ui-split-bar[data-height='fill'] > .ui-split-bar__rows {
+  grid-auto-rows: minmax(max-content, 1fr);
+}
+:is(.ui-rank-bars, .ui-split-bar)[data-height='fill'] li {
+  min-height: 1.5rem;
 }
 .ui-rank-bars__row + .ui-rank-bars__row {
   border-top: var(--line-hair) solid color-mix(in srgb, var(--color-ink) 22%, transparent);
@@ -789,7 +889,7 @@
 }
 .ui-rank-bars__bar {
   position: absolute;
-  inset: 0 auto 0 0;
+  inset: 0 auto 0 calc(var(--_from, 0) * 1%);
   width: calc(var(--_run) * 1%);
   border: var(--line-mark) solid var(--color-ink);
   border-radius: min(var(--radius-meter), 0.25rem);
@@ -798,6 +898,13 @@
 .ui-rank-bars[data-category] .ui-rank-bars__bar,
 .ui-rank-bars__row[data-category] .ui-rank-bars__bar {
   background: var(--_cat);
+}
+.ui-rank-bars[data-below] .ui-rank-bars__track::after {
+  content: '';
+  position: absolute;
+  inset: -0.25rem auto -0.25rem calc(var(--_zero) * 1%);
+  border-left: max(var(--line-mark), var(--line-hair)) solid var(--color-ink);
+  pointer-events: none;
 }
 .ui-rank-bars__before,
 .ui-rank-bars__legend > i {
@@ -819,6 +926,11 @@
   top: -0.375rem;
   width: 100cqi;
   height: 2.125rem;
+}
+/* rows may be as low as 1.5rem in a low place */
+.ui-rank-bars[data-height='fill'] .ui-rank-bars__before::before {
+  top: -0.0625rem;
+  height: 1.5rem;
 }
 .ui-rank-bars__amount {
   font-weight: var(--weight-control);
@@ -856,7 +968,7 @@
 }
 
 /* ===== split-bar · 나눔 막대 =====
-   Figma: Indicators / Split bar   Targets=True|False
+   Figma: Indicators / Split bar   Targets=True|False  Height=Own|Fill
    One bar in its parts, by data-tone: 1 to 4 one hue from strong to pale (the chart scale), 5 white, 6 grey, parted by
    the bar's own edge. Under it a row a part: a swatch, the name, the amount, the share in a heavier weight and the
    share it should have, which takes the warning colour and that weight when it is off. Narrow, the amount and the
@@ -866,7 +978,15 @@
   width: 100%;
   font-size: var(--type-label);
 }
+.ui-split-bar[data-height='fill'] {
+  display: flex;
+  flex-direction: column;
+}
+.ui-split-bar[data-height='fill'] > .ui-split-bar__rows {
+  flex: 1 1 auto;
+}
 .ui-split-bar__bar {
+  flex: none;
   display: flex;
   height: 3.125rem;
   border: var(--line-edge) solid var(--color-line);
@@ -958,6 +1078,9 @@
   }
   .ui-split-bar__rows > li {
     padding: var(--space-2) 0;
+  }
+  .ui-split-bar[data-height='fill'] > .ui-split-bar__rows > li {
+    padding: 0.125rem 0;
   }
   .ui-split-bar__amount {
     grid-area: 2 / 2;

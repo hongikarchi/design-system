@@ -83,10 +83,39 @@ test('columns of several charts stand on one scale, and hang from zero below it'
 });
 
 test('the longest of bar and mark is the full width', () => {
-  expect(rankFigure([{ value: 50, before: 100 }, { value: 25 }])).toEqual([
-    { width: 50, before: 100 },
-    { width: 25, before: undefined },
-  ]);
+  expect(rankFigure([{ value: 50, before: 100 }, { value: 25 }])).toEqual({
+    zero: 0,
+    runs: [
+      { from: 0, width: 50, before: 100 },
+      { from: 0, width: 25, before: undefined },
+    ],
+  });
+});
+
+test('a bar below zero runs to the left of it, on the scale of all the lists', () => {
+  const rows = [{ value: 60, before: -20 }, { value: -40 }];
+  expect(rankFigure(rows)).toEqual({
+    zero: 40,
+    runs: [
+      { from: 40, width: 60, before: 20 },
+      { from: 0, width: 40, before: undefined },
+    ],
+  });
+  const scale = sharedScale(rows, [{ value: 160 }]);
+  expect(scale).toEqual({ min: -40, max: 160 });
+  expect(rankFigure(rows, scale).runs[0]).toEqual({ from: 20, width: 30, before: 10 });
+});
+
+test('a forecast goes on from the current month, and a target widens the scale', () => {
+  const points = months(10, 20, 30, 40).map((p, i) => ({ ...p, forecast: i > 1 }));
+  const { path, end, marks, forecast, target, lines } = lineFigure(points, '원', 90);
+  expect(marks.map((m) => m.now)).toEqual([false, true, false, false]);
+  expect([path, forecast!.path].map((d) => d.match(/[ML]/g)!.join(''))).toEqual(['ML', 'MLL']);
+  expect([end!.words, end!.side, forecast!.end.words]).toEqual(['20', 'below', '40']);
+  expect(marks[3]!.words).toBe('2026.04 예상 40원');
+  expect(target).toMatchObject({ words: '목표 90', full: '목표 90원' });
+  expect(lines[0]!.y).toBe(100);
+  expect(target!.y).toBeGreaterThanOrEqual(0);
 });
 
 test('shares, and the steps from strong to pale, white and grey', () => {

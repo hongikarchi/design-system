@@ -23,6 +23,8 @@ export interface ColumnChartProps extends Omit<HTMLAttributes<HTMLDivElement>, '
   /** The scale it shares with others; left out, its own values and zero. */
   min?: number;
   max?: number;
+  /** `fill` takes the height of the place it stands in, down to what can be read. */
+  height?: 'own' | 'fill';
 }
 
 export function ColumnChart({
@@ -31,6 +33,7 @@ export function ColumnChart({
   unit = '',
   min,
   max,
+  height,
   className,
   style,
   onKeyDown,
@@ -40,6 +43,7 @@ export function ColumnChart({
   return (
     <div
       className={cx('ui-column-chart', className)}
+      {...dataProps({ height: height === 'fill' ? height : undefined })}
       style={{ '--_n': points.length, '--_zero': zero, ...style } as CSSProperties}
       onKeyDown={(e) => {
         onKeyDown?.(e);
@@ -73,10 +77,12 @@ export function ColumnChart({
             key={m.key}
             {...dataProps({
               now: m.now ? 'true' : undefined,
-              spare: m.spare ? 'true' : undefined,
+              whole: m.whole ? 'true' : undefined,
             })}
+            style={{ '--_room': m.room } as CSSProperties}
           >
             {m.name}
+            <i>월</i>
           </span>
         ))}
       </div>

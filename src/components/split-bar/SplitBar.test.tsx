@@ -11,11 +11,12 @@ const parts: SplitPart[] = [
   { label: '길', value: 300000, target: 5 },
   { label: '남겨 둔 돈', value: 100000, target: 5 },
 ];
-const sample = ({ targets }: Record<string, any>) => (
+const sample = ({ targets, ...p }: Record<string, any>) => (
   <SplitBar
     label="정원 예산"
     unit="원"
     parts={targets === 'false' ? parts.map(({ label, value }) => ({ label, value })) : parts}
+    {...p}
   />
 );
 

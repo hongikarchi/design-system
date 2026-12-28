@@ -28,13 +28,19 @@ export interface SplitBarProps extends Omit<HTMLAttributes<HTMLDivElement>, 'chi
   parts: SplitPart[];
   /** After the amount (원, ㎡). */
   unit?: string;
+  /** `fill` takes the height of the place it stands in, a row an even part of it, down to what can be read. */
+  height?: 'own' | 'fill';
 }
 
-export function SplitBar({ label, parts, unit = '', className, ...rest }: SplitBarProps) {
+export function SplitBar({ label, parts, unit = '', height, className, ...rest }: SplitBarProps) {
   const shares = splitFigure(parts);
   const key = (i: number) => parts[i]!.id ?? String(i);
   return (
-    <div className={cx('ui-split-bar', className)} {...rest}>
+    <div
+      className={cx('ui-split-bar', className)}
+      {...dataProps({ height: height === 'fill' ? height : undefined })}
+      {...rest}
+    >
       <div className="ui-split-bar__bar" aria-hidden="true">
         {shares.map(
           (s, i) =>

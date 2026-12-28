@@ -7301,6 +7301,18 @@
               "Size": [
                 "M",
                 "L"
+              ],
+              "Height": [
+                "Own",
+                "Fill"
+              ],
+              "Forecast": [
+                "False",
+                "True"
+              ],
+              "Target": [
+                "False",
+                "True"
               ]
             }
           },
@@ -7310,11 +7322,26 @@
               "data-size": [
                 "m",
                 "l"
+              ],
+              "data-height": [
+                "own",
+                "fill"
+              ],
+              "data-forecast": [
+                "false",
+                "true"
+              ],
+              "data-target": [
+                "false",
+                "true"
               ]
             }
           },
           "defaults": {
-            "size": "m"
+            "size": "m",
+            "height": "own",
+            "forecast": "false",
+            "target": "false"
           },
           "parts": {
             "값 축": "axis",
@@ -7322,19 +7349,24 @@
             "선": "line",
             "점": "dot",
             "이번 달 값": "end",
+            "목표 선": "target",
             "달 이름": "months"
           },
           "slots": {},
           "tokens": [
+            "color/surface",
             "color/ink",
+            "color/ink-2",
             "color/ink-3",
             "type/body",
             "type/small",
+            "weight/control",
             "weight/title",
             "space/2",
             "space/3",
             "radius/pill",
-            "line/hair"
+            "line/hair",
+            "line/mark"
           ]
         },
         {
@@ -7364,6 +7396,10 @@
               "Below zero": [
                 "False",
                 "True"
+              ],
+              "Height": [
+                "Own",
+                "Fill"
               ]
             }
           },
@@ -7373,11 +7409,16 @@
               "data-below-zero": [
                 "false",
                 "true"
+              ],
+              "data-height": [
+                "own",
+                "fill"
               ]
             }
           },
           "defaults": {
-            "below-zero": "false"
+            "below-zero": "false",
+            "height": "own"
           },
           "parts": {
             "기둥": "column",
@@ -7439,6 +7480,14 @@
                 "10",
                 "11",
                 "12"
+              ],
+              "Below zero": [
+                "False",
+                "True"
+              ],
+              "Height": [
+                "Own",
+                "Fill"
               ]
             }
           },
@@ -7463,12 +7512,22 @@
                 "10",
                 "11",
                 "12"
+              ],
+              "data-below-zero": [
+                "false",
+                "true"
+              ],
+              "data-height": [
+                "own",
+                "fill"
               ]
             }
           },
           "defaults": {
             "before": "true",
-            "category": "none"
+            "category": "none",
+            "below-zero": "false",
+            "height": "own"
           },
           "parts": {
             "이름": "name",
@@ -7520,6 +7579,10 @@
               "Targets": [
                 "True",
                 "False"
+              ],
+              "Height": [
+                "Own",
+                "Fill"
               ]
             }
           },
@@ -7529,11 +7592,16 @@
               "data-targets": [
                 "true",
                 "false"
+              ],
+              "data-height": [
+                "own",
+                "fill"
               ]
             }
           },
           "defaults": {
-            "targets": "true"
+            "targets": "true",
+            "height": "own"
           },
           "parts": {
             "막대": "bar",

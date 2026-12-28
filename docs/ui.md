@@ -368,12 +368,18 @@ and a disabled row, and tells the states of a mark apart; what may be lost has i
   says 한도 100%). Not for counts that a filter, a tab or a tile already shows.
 - Which figure answers which question is `docs/screens.md`, "Figures". What the figure parts have in common:
   - They have no edge and no ground: put them in a `box` with `content="text"`, on a `category` face where the panel has a colour. They are as
-    wide as their place and leave out every other month where it is narrow.
+    wide as their place. Where it is narrow the months lose their 월 but at the ends (1월 2 3 … 12월), then every other
+    one is left out.
+  - Their height is their own. With `height="fill"` they take that of the place they stand in, in a `box` what is left
+    under its head, down to what can be read: for a screen that holds everything without scrolling.
   - A month is `{ month: '2026-12', value }`, `null` where there is no figure yet; the last month with one is the current
     one. Amounts are full in what a mark says and short (922만, 1.2억) on an axis (`src/lib/ui/figures.ts`).
   - Each month, and each mark of `rank-bars`, is named with its amount and shows it in a tooltip on hover, focus and tap.
     The marks of a chart are one stop of the Tab key; the arrows, Home and End go through them.
-  - Column charts side by side take one scale: `sharedScale(a, b, c)` gives the `min` and `max` for all of them.
+  - Column charts side by side take one scale, and so do lists of `rank-bars`: `sharedScale(a, b, c)` gives the `min` and
+    `max` for all of them.
+  - A month still to come has `forecast: true`: `line-chart` goes on to it dashed, with hollow dots and the word 예상. A
+    `target` is one line across with its words. A chart has one scale, never two.
 - A sample whose subject is movement sits inside `[data-demo-motion]`; it replays when pressed and
   does not loop forever.
 - Under reduced motion a transition takes 1 ms, not 0, so that `transitionend` still comes (`ui.css`). A size read right
