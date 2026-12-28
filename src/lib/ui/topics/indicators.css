@@ -693,14 +693,16 @@
   top: 0;
 }
 /* the line goes on from it: over or under its dot, where the line does not run, and from the dot on, clear of the line
-   that comes to it, as far as the words at the end of the forecast leave room */
+   that comes to it, as far as the words at the end of the forecast leave room. A script that measures the chart says
+   where it is free of both lines (amount-place.ts), or that no place is */
 .ui-line-chart__plot > .ui-line-chart__end[data-side] {
   --_from: min(0px, (100 - var(--_x)) * 1cqi + 0.75rem - 100%);
   margin-left: 0;
-  transform: translate(var(--_from), -1.125rem);
+  visibility: var(--_shown, visible);
+  transform: translate(var(--_dx, var(--_from)), var(--_dy, -1.125rem));
 }
 .ui-line-chart__plot > .ui-line-chart__end[data-side='below'] {
-  transform: translate(var(--_from), 1.125rem);
+  transform: translate(var(--_dx, var(--_from)), var(--_dy, 1.125rem));
 }
 .ui-line-chart__end[data-forecast] {
   color: var(--color-ink-2);
@@ -741,6 +743,13 @@
   left: calc(var(--_x) * 1%);
   transform: translateX(-50%);
   white-space: nowrap;
+}
+/* under a narrow column at an end of the chart it stays inside; a line leaves room at both ends */
+.ui-column-chart__periods {
+  container-type: inline-size;
+}
+.ui-column-chart__periods > span {
+  transform: translateX(clamp(var(--_x) * -1cqi, -50%, (100 - var(--_x)) * 1cqi - 100%));
 }
 /* The names of the months, by the place each has: 1월 2월 3월 … 12월; narrower, 1월 2 3 … 12월, the last one's 월 beyond its
    place; narrower still every other name, or every fourth (--_room, in places of a month). A length cannot be asked for
