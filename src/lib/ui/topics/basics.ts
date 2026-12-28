@@ -326,6 +326,7 @@ const logo = (p: Props, name = '한빛 설계') =>
 
 /* a list of drawings; the second row carries the shown state. row=field: plain rows whose field fills them after its
    name; name-width=longest lets the names take the width of the longest one. has-match: what a search for 평면 matched in a title is a <mark>. */
+const listAmounts = ['1,240,000원', '860,000원', '415,000원'];
 const list = (p: Props, rows = p.row === 'field' ? listFields : listRows) => {
   const field = p.row === 'field';
   const plain = p.row === 'plain' || field;
@@ -334,7 +335,7 @@ const list = (p: Props, rows = p.row === 'field' ? listFields : listRows) => {
       const off = i === 1 && p.state === 'disabled';
       const words = p['has-match'] === 'true' ? t.replace('평면', '<mark>평면</mark>') : t;
       const lead =
-        p.leading === 'icon'
+        p.leading === 'icon' || p.leading === 'square'
           ? icon('file')
           : p.leading === 'avatar'
             ? `<span class="ui-avatar" data-size="s">${t[0]}</span>`
@@ -352,7 +353,7 @@ const list = (p: Props, rows = p.row === 'field' ? listFields : listRows) => {
         : `<span class="ui-list__title">${words}</span>`;
       const inner = field
         ? `${lead}<span class="ui-list__title">${t}</span><span class="ui-list__field"><label class="ui-text-field" data-state="${off ? 'disabled' : 'default'}"><input class="ui-input" type="text" value="${m}" aria-label="${t}"${off ? ' disabled' : ''}></label>${reason}</span>`
-        : `${lead}${text}${two ? '' : meta}`;
+        : `${lead}${text}${two ? '' : meta}${p.lines === 'after' ? `<span class="ui-list__amount">${listAmounts[i]}</span>` : ''}`;
       const act = field ? '저장' : '연결';
       const st = i === 1 && p.state !== 'default' ? ` data-state="${p.state}"` : '';
       return plain
@@ -714,13 +715,13 @@ export const basics: Topic = {
       en: 'List',
       also: ['목록', '리스트 아이템'],
       keywords: ['한 줄씩 쌓인 것', '줄 목록', '오른쪽 화살표가 있는 줄'],
-      use: '같은 종류를 한 줄씩 세워 보여 줄 때. 줄 끝에 따로 누를 단추가 있으면 줄은 누르지 않는 줄(row=plain)로. 곁글이 길면 제목 아래 둘째 줄(lines=two)로. 줄에서 바로 고쳐 쓰는 값은 이름 뒤에 입력 칸을 둔 줄(row=field)로 두고, 이름이 짧으면 이름 칸을 가장 긴 이름만큼(name-width=longest) 좁힌다. 고를 수 없는 줄은 aria-disabled로 두고 그 까닭을 제목 아래 한 줄로 붙인다.',
+      use: '같은 종류를 한 줄씩 세워 보여 줄 때. 줄 끝에 따로 누를 단추가 있으면 줄은 누르지 않는 줄(row=plain)로. 곁글이 길면 제목 아래 둘째 줄(lines=two)로, 짧은 곁글 뒤에 금액이 오면 제목 바로 뒤(lines=after)로. 줄에서 바로 고쳐 쓰는 값은 이름 뒤에 입력 칸을 둔 줄(row=field)로 두고, 이름이 짧으면 이름 칸을 가장 긴 이름만큼(name-width=longest) 좁힌다. 고를 수 없는 줄은 aria-disabled로 두고 그 까닭을 제목 아래 한 줄로 붙인다.',
       props: {
-        leading: ['none', 'icon', 'avatar'],
+        leading: ['none', 'icon', 'avatar', 'square'],
         density: ['regular', 'compact'],
         state: ['default', 'hover', 'selected', 'disabled'],
         row: ['button', 'plain', 'field'],
-        lines: ['one', 'two'],
+        lines: ['one', 'two', 'after'],
         'has-match': ['false', 'true'],
         'name-width': ['fixed', 'longest'],
       },
@@ -730,6 +731,7 @@ export const basics: Topic = {
         regular: '보통',
         compact: '촘촘히',
         avatar: '아바타',
+        square: '작은 네모 안의 아이콘',
         disabled: '고를 수 없음',
         row: '줄',
         button: '누르는 줄',
@@ -738,6 +740,7 @@ export const basics: Topic = {
         lines: '곁글 자리',
         one: '제목 옆',
         two: '제목 아래',
+        after: '제목 바로 뒤, 금액은 줄 끝에',
         'has-match': '검색어와 맞는 곳',
         'name-width': '이름 칸 너비',
         fixed: '정해진 너비',
@@ -750,13 +753,14 @@ export const basics: Topic = {
         '맞는 말': 'match',
         까닭: 'reason',
         곁글: 'meta',
+        금액: 'amount',
         '입력 칸': 'field',
         꼬리: 'trailing',
         동작: 'action',
       },
       slots: {
         children: 'title',
-        props: ['leading', 'reason', 'meta', 'field', 'trailing', 'action'],
+        props: ['leading', 'reason', 'meta', 'amount', 'field', 'trailing', 'action'],
       },
       tokens: [
         'color/hover',

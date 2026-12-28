@@ -10,6 +10,17 @@ import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/basics.css';
 import '../../lib/ui/topics/navigation.css';
 import { cx, dataProps, uiCountWords, uiIcon } from '../../lib/ui/react';
+import { DropdownMenu, DropdownMenuItem } from '../dropdown-menu/DropdownMenu';
+
+/** One thing the head can switch to (a project). */
+export interface SideNavChoice {
+  id: string;
+  label: ReactNode;
+  /** A line icon; it stands in a small square. */
+  icon?: ReactNode;
+  /** Where it leads: the row is a link then. */
+  href?: string;
+}
 
 /** 옆 메뉴 (Side navigation): the labelled side column of an application. A head (the product's mark, name and a line
     under it), a line with the search and a bell, then SideNavGroups of SideNavItems, and a foot (the person, a Person
@@ -24,8 +35,17 @@ export interface SideNavProps extends HTMLAttributes<HTMLDivElement> {
   /** `framed`: the head and the search stand in boxes with an edge and the rows are a control high, for a window whose
       panels lie apart (AppFrame's `ground="panels"`). */
   look?: 'plain' | 'framed';
-  /** Given, the head is a button that opens the list of what can be switched to (projects). */
+  /** Given, the head is a button that opens the list of what can be switched to (projects). The page opens the list
+      itself, unless it gives `choices`. */
   onSwitch?: (e: MouseEvent<HTMLButtonElement>) => void;
+  /** What can be switched to: the head is a button that opens this list under itself, with the keys of a menu. */
+  choices?: SideNavChoice[];
+  /** The id of the current one, which has the tick. */
+  choice?: string;
+  /** Called with the id of the one pressed. */
+  onChoose?: (id: string) => void;
+  /** The list's name for a screen reader. */
+  choicesLabel?: string;
   /** The product's mark: an icon, drawn on the action ground. */
   mark?: ReactNode;
   /** The product's name. */
@@ -54,6 +74,10 @@ export function SideNav({
   state = 'default',
   look = 'plain',
   onSwitch,
+  choices,
+  choice,
+  onChoose,
+  choicesLabel = '프로젝트',
   mark,
   name,
   note,
@@ -77,6 +101,12 @@ export function SideNav({
       </span>
     </>
   );
+  const switcher = (
+    <button type="button" className="ui-side-nav__head" aria-haspopup="true" onClick={onSwitch}>
+      {head}
+      <span className="ui-side-nav__more">{uiIcon('chevrons-up-down')}</span>
+    </button>
+  );
   return (
     <div
       className={cx('ui-side-nav', className)}
@@ -85,16 +115,23 @@ export function SideNav({
       {...rest}
     >
       {(mark != null || name != null || note != null) &&
-        (onSwitch ? (
-          <button
-            type="button"
-            className="ui-side-nav__head"
-            aria-haspopup="true"
-            onClick={onSwitch}
-          >
-            {head}
-            <span className="ui-side-nav__more">{uiIcon('chevrons-up-down')}</span>
-          </button>
+        (choices ? (
+          <DropdownMenu className="ui-side-nav__switch" menuLabel={choicesLabel} trigger={switcher}>
+            {choices.map((c) => (
+              <DropdownMenuItem
+                key={c.id}
+                href={c.href}
+                icon={c.icon}
+                role="menuitemradio"
+                aria-checked={c.id === choice}
+                onClick={() => onChoose?.(c.id)}
+              >
+                <span className="ui-side-nav__title">{c.label}</span>
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenu>
+        ) : onSwitch ? (
+          switcher
         ) : (
           <div className="ui-side-nav__head">{head}</div>
         ))}

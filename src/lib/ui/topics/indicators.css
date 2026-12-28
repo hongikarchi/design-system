@@ -517,6 +517,464 @@
   }
 }
 
+/* ===== line-chart · 선 그래프 =====
+   Figma: Indicators / Line chart   Size=M|L
+   One line in ink over months, on any ground: a dot on each month, a larger one on the current month, whose amount
+   stands beside it. Four or five thin lines carry the amounts at the left; the months stand under their dots, every
+   other one left out where the chart is narrow. The months run from edge to edge of the plot: --_x and --_y are places
+   in it in percent, --_n how many months. A dot is small, so the area that answers to a pointer (::before) is the whole
+   strip of its month. */
+.ui-line-chart {
+  --_h: 11rem;
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(0.875rem, auto); /* half of the last month's name at least */
+  width: 100%;
+  padding-top: 0.5rem; /* half of the topmost amount stands over its line */
+  color: var(--color-ink);
+  font-size: var(--type-small);
+  line-height: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+.ui-line-chart[data-size='l'] {
+  --_h: 17rem;
+}
+.ui-line-chart__axis {
+  display: grid;
+  margin-right: var(--space-3);
+  color: var(--color-ink-3);
+  text-align: right;
+  white-space: nowrap;
+}
+.ui-line-chart__axis > span {
+  grid-area: 1 / 1;
+  height: 1rem;
+  margin-top: calc(var(--_y) / 100 * var(--_h) - 0.5rem);
+}
+.ui-line-chart__plot {
+  container-type: inline-size;
+  position: relative;
+  height: var(--_h);
+}
+.ui-line-chart__rule {
+  position: absolute;
+  inset: calc(var(--_y) * 1%) 0 auto;
+  border-top: var(--line-hair) solid color-mix(in srgb, var(--color-ink) 22%, transparent);
+}
+.ui-line-chart__line {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.ui-line-chart__line > path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 0.1625rem;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.ui-line-chart__plot .ui-line-chart__dot {
+  --_d: 0.4rem;
+  position: absolute;
+  left: calc(var(--_x) * 1% - var(--_d) / 2);
+  top: calc(var(--_y) * 1% - var(--_d) / 2);
+  width: var(--_d);
+  height: var(--_d);
+  border-radius: var(--radius-pill);
+  background: var(--color-ink);
+}
+.ui-line-chart__plot .ui-line-chart__dot[data-now] {
+  --_d: 0.6875rem;
+}
+.ui-line-chart__dot::before {
+  --_w: calc(100cqi / max(1, var(--_n) - 1));
+  content: '';
+  position: absolute;
+  left: calc((var(--_d) - var(--_w)) / 2);
+  top: calc(var(--_d) / 2 - var(--_y) / 100 * var(--_h));
+  width: var(--_w);
+  height: calc(var(--_h) + 1.5rem); /* the name of the month too */
+}
+.ui-line-chart__end {
+  height: 1.25rem;
+  margin: calc(var(--_y) / 100 * var(--_h) - 0.625rem) 0 0 0.75rem;
+  font-size: var(--type-body);
+  font-weight: var(--weight-title);
+  line-height: 1.25rem;
+  white-space: nowrap;
+}
+.ui-line-chart__plot > .ui-line-chart__end {
+  position: absolute;
+  left: calc(var(--_x) * 1%);
+  top: 0;
+}
+.ui-line-chart__months {
+  grid-column: 2;
+  position: relative;
+  height: 1rem;
+  margin-top: var(--space-2);
+  color: var(--color-ink-3);
+}
+.ui-line-chart__months > span {
+  position: absolute;
+  left: calc(var(--_x) * 1%);
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+:is(.ui-line-chart__months, .ui-column-chart__months) > span[data-now] {
+  color: var(--color-ink);
+  font-weight: var(--weight-title);
+}
+@container (width < 28rem) {
+  .ui-line-chart__months > span[data-spare] {
+    display: none;
+  }
+}
+/* high contrast has one colour of text, and the weight alone is little: the current month is underlined */
+@media (forced-colors: active) {
+  :is(.ui-line-chart__months, .ui-column-chart__months) > span[data-now] {
+    text-decoration: underline;
+    text-underline-offset: 0.1875rem;
+  }
+}
+/* high contrast draws no grounds: a dot keeps its own, in the colour of the text */
+@media (forced-colors: active) {
+  .ui-line-chart__plot .ui-line-chart__dot {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+  :is(.ui-line-chart__dot, .ui-column-chart__column, .ui-rank-bars__before) > .ui-tooltip {
+    forced-color-adjust: auto;
+  }
+}
+
+/* ===== column-chart · 달 기둥 =====
+   Figma: Indicators / Column chart   Below zero=False|True
+   A column a month, 22 wide at most, in the quiet bar colour with the look's mark edge; the current month is ink. A line
+   in ink stands at zero, under the feet of the columns; a negative column hangs from it. --_top and --_run are the
+   column's place and height in the plot, --_zero the line's, in percent. No value axis. */
+.ui-column-chart {
+  --_h: 7.5rem;
+  --_edge: max(var(--line-mark), var(--line-hair));
+  container-type: inline-size;
+  width: 100%;
+  color: var(--color-ink);
+  font-size: var(--type-small);
+  line-height: 1rem;
+}
+.ui-column-chart__plot {
+  container-type: inline-size;
+  position: relative;
+  display: flex;
+  height: var(--_h);
+}
+.ui-column-chart__plot::after {
+  content: '';
+  position: absolute;
+  inset: calc(var(--_zero) * 1%) 0 auto;
+  border-top: var(--_edge) solid var(--color-ink);
+  pointer-events: none;
+}
+.ui-column-chart__plot > li {
+  flex: 1 1 0;
+  position: relative;
+  min-width: 0;
+}
+.ui-column-chart__plot .ui-column-chart__column {
+  --_w: min(1.375rem, 68cqi / var(--_n));
+  --_r: min(var(--radius-meter), 0.25rem);
+  position: absolute;
+  left: calc(50% - var(--_w) / 2);
+  top: calc(var(--_top) * 1%);
+  width: var(--_w);
+  height: calc(var(--_run) * 1%);
+  border: var(--line-mark) solid var(--color-ink);
+  border-bottom: 0; /* the line at zero closes it */
+  border-radius: var(--_r) var(--_r) 0 0;
+  background: var(--color-bar);
+}
+.ui-column-chart__plot .ui-column-chart__column[data-below] {
+  border-top: 0;
+  border-bottom: var(--line-mark) solid var(--color-ink);
+  border-radius: 0 0 var(--_r) var(--_r);
+}
+.ui-column-chart__plot .ui-column-chart__column[data-now] {
+  background: var(--color-ink);
+}
+.ui-column-chart__plot .ui-column-chart__column[data-empty] {
+  border-width: 0;
+}
+/* the whole strip of the month answers to a pointer, its name too */
+.ui-column-chart__column::before {
+  --_strip: calc(100cqi / var(--_n));
+  content: '';
+  position: absolute;
+  left: calc((100% - var(--_strip)) / 2);
+  top: calc(var(--_top) / -100 * var(--_h));
+  width: var(--_strip);
+  height: calc(var(--_h) + 1.5rem);
+}
+.ui-column-chart__months {
+  display: flex;
+  margin-top: var(--space-2);
+  color: var(--color-ink-3);
+}
+.ui-column-chart__months > span {
+  flex: 1 1 0;
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+  white-space: nowrap;
+}
+@container (width < 22rem) {
+  .ui-column-chart__months > span[data-spare] {
+    visibility: hidden; /* it keeps its cell */
+  }
+}
+/* high contrast draws no grounds: a column has an edge, the current one is filled. The edge is drawn over the column, so
+   that nothing in it moves */
+@media (forced-colors: active) {
+  .ui-column-chart__column:not([data-empty])::after {
+    content: '';
+    position: absolute;
+    inset: calc(-1 * var(--line-mark));
+    border: var(--_edge) solid CanvasText;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+  .ui-column-chart__plot .ui-column-chart__column[data-now] {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+}
+
+/* ===== rank-bars · 순위 막대 =====
+   Figma: Indicators / Rank bars   Before=True|False  Category=None|1-12
+   Rows by size: the name, cut with an ellipsis; a bar of 14 in the hue of its category, or of the chart scale, with the
+   look's mark edge; the amount on one right edge. An upright mark in ink stands over the bar where the last period was;
+   the legend draws the same mark once. --_run and --_x are percent of the longest. */
+.ui-rank-bars {
+  display: grid;
+  grid-template-columns: fit-content(34%) minmax(3rem, 1fr) auto;
+  column-gap: var(--space-3);
+  width: 100%;
+  font-size: var(--type-label);
+}
+.ui-rank-bars__row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  min-height: 2.1875rem;
+}
+.ui-rank-bars__row + .ui-rank-bars__row {
+  border-top: var(--line-hair) solid color-mix(in srgb, var(--color-ink) 22%, transparent);
+}
+.ui-rank-bars__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ui-rank-bars__track {
+  container-type: inline-size;
+  position: relative;
+  height: 0.875rem;
+}
+.ui-rank-bars__bar {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--_run) * 1%);
+  border: var(--line-mark) solid var(--color-ink);
+  border-radius: min(var(--radius-meter), 0.25rem);
+  background: var(--color-sequential-3);
+}
+.ui-rank-bars[data-category] .ui-rank-bars__bar,
+.ui-rank-bars__row[data-category] .ui-rank-bars__bar {
+  background: var(--_cat);
+}
+.ui-rank-bars__before,
+.ui-rank-bars__legend > i {
+  width: 0.15625rem;
+  height: 1.375rem;
+  background: var(--color-ink);
+}
+.ui-rank-bars__track > .ui-rank-bars__before {
+  position: absolute;
+  top: -0.25rem;
+  left: calc(var(--_x) / 100 * (100% - 0.15625rem));
+  box-shadow: 0 0 0 var(--line-hair) var(--color-surface); /* look: ok, a thin band of the surface, so the mark is seen over the bar */
+}
+/* the whole track of the row answers to a pointer */
+.ui-rank-bars__before::before {
+  content: '';
+  position: absolute;
+  left: calc(var(--_x) / -100 * (100cqi - 0.15625rem));
+  top: -0.375rem;
+  width: 100cqi;
+  height: 2.125rem;
+}
+.ui-rank-bars__amount {
+  font-weight: var(--weight-control);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+.ui-rank-bars__legend {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-ink-3);
+  font-size: var(--type-small);
+  white-space: nowrap;
+}
+/* in a box's head: on the right edge of the amounts under it */
+.ui-box__action > .ui-rank-bars__legend:last-child {
+  margin-right: var(--space-2);
+}
+.ui-rank-bars__legend > i {
+  flex: none;
+  height: 0.875rem;
+}
+/* high contrast draws no grounds: a bar has an edge, a mark keeps its own */
+@media (forced-colors: active) {
+  .ui-rank-bars__bar {
+    border: max(var(--line-mark), var(--line-hair)) solid var(--color-ink);
+  }
+  .ui-rank-bars__track > .ui-rank-bars__before,
+  .ui-rank-bars__legend > i {
+    forced-color-adjust: none;
+    box-shadow: none;
+    background: CanvasText;
+  }
+}
+
+/* ===== split-bar · 나눔 막대 =====
+   Figma: Indicators / Split bar   Targets=True|False
+   One bar in its parts, by data-tone: 1 to 4 one hue from strong to pale (the chart scale), 5 white, 6 grey, parted by
+   the bar's own edge. Under it a row a part: a swatch, the name, the amount, the share in a heavier weight and the
+   share it should have, which takes the warning colour and that weight when it is off. Narrow, the amount and the
+   target stand under the name and the share. */
+.ui-split-bar {
+  container-type: inline-size;
+  width: 100%;
+  font-size: var(--type-label);
+}
+.ui-split-bar__bar {
+  display: flex;
+  height: 3.125rem;
+  border: var(--line-edge) solid var(--color-line);
+  border-radius: var(--radius-m);
+}
+.ui-split-bar__part {
+  flex: var(--_run) 1 0;
+  min-width: 0.25rem;
+}
+.ui-split-bar__part + .ui-split-bar__part {
+  border-left: var(--line-edge) solid var(--color-line);
+}
+.ui-split-bar__part:first-child {
+  border-radius: calc(var(--radius-m) - var(--line-edge)) 0 0
+    calc(var(--radius-m) - var(--line-edge));
+}
+.ui-split-bar__part:last-child {
+  border-radius: 0 calc(var(--radius-m) - var(--line-edge)) calc(var(--radius-m) - var(--line-edge))
+    0;
+}
+.ui-split-bar__part:only-child {
+  border-radius: calc(var(--radius-m) - var(--line-edge));
+}
+.ui-split-bar [data-tone='1'] {
+  background: var(--color-sequential-5);
+}
+.ui-split-bar [data-tone='2'] {
+  background: var(--color-sequential-4);
+}
+.ui-split-bar [data-tone='3'] {
+  background: var(--color-sequential-3);
+}
+.ui-split-bar [data-tone='4'] {
+  background: var(--color-sequential-2);
+}
+.ui-split-bar [data-tone='5'] {
+  background: var(--color-surface);
+}
+.ui-split-bar [data-tone='6'] {
+  background: var(--color-press);
+}
+.ui-split-bar__rows {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto auto;
+  column-gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+.ui-split-bar__rows > li {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  min-height: 2.1875rem;
+  font-variant-numeric: tabular-nums;
+}
+.ui-split-bar__rows > li + li {
+  border-top: var(--line-hair) solid color-mix(in srgb, var(--color-ink) 22%, transparent);
+}
+.ui-split-bar__swatch {
+  width: 0.75rem;
+  height: 0.75rem;
+  border: max(var(--line-mark), var(--line-hair)) solid var(--color-line-control);
+  border-radius: min(var(--radius-meter), 0.1875rem);
+}
+.ui-split-bar__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ui-split-bar__amount,
+.ui-split-bar__share,
+.ui-split-bar__target {
+  text-align: right;
+  white-space: nowrap;
+}
+.ui-split-bar__share {
+  font-weight: var(--weight-title);
+}
+.ui-split-bar__target {
+  color: var(--color-ink-3);
+}
+.ui-split-bar__target[data-off] {
+  color: var(--color-warn);
+  font-weight: var(--weight-title);
+}
+@container (width < 26rem) {
+  .ui-split-bar__rows {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .ui-split-bar__rows > li {
+    padding: var(--space-2) 0;
+  }
+  .ui-split-bar__amount {
+    grid-area: 2 / 2;
+    color: var(--color-ink-3);
+    text-align: left;
+  }
+  .ui-split-bar__share {
+    grid-area: 1 / 3;
+  }
+  .ui-split-bar__target {
+    grid-area: 2 / 3;
+  }
+}
+/* the colour is what is shown: which part of the bar a row is */
+@media (forced-colors: active) {
+  .ui-split-bar [data-tone] {
+    forced-color-adjust: none;
+    border-color: CanvasText;
+  }
+}
+
 /* ===== scroll-progress · 스크롤 진행 표시 =====
    Figma: Indicators / Scroll progress   At=30|0|100
    A thin line along the top edge, in the action colour over the hairline grey, that fills as far as the text is

@@ -32,6 +32,7 @@
     var(--color-cta) 16%,
     transparent
   ); /* the empty part of a bar or a ring */
+  --color-bar: var(--color-line-control); /* a column of a chart that is not the current one */
   --color-rest: var(--color-ink); /* the number of a day off in a calendar */
   --color-weekend: var(--color-ground-2); /* the days off on a time axis */
   --color-scrim: var(--raw-light-scrim); /* the veil behind a dialog */
@@ -251,6 +252,7 @@
   --shadow-float: var(--raw-light-shadow);
   --shadow-raised: 0 0 #0000; /* a panel, a card on the page */
   --shadow-control: 0 0 #0000; /* a button, the chosen filter, a card on a board */
+  --shadow-drop: var(--shadow-float); /* the list that opens under the head of the side menu */
 
   /* motion */
   --motion-fast: 120ms;

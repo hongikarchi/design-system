@@ -54,6 +54,7 @@ export const ui: TokenGroup[] = [
       { path: 'color/weekend', type: 'color', ko: '시간 축의 쉬는 날' },
       { path: 'color/rest', type: 'color', ko: '달력의 쉬는 날 숫자' },
       { path: 'color/track', type: 'color', ko: '막대의 빈 자리' },
+      { path: 'color/bar', type: 'color', ko: '그래프의 기둥 (이번 달 말고)' },
       { path: 'color/ink', type: 'color', ko: '글자' },
       { path: 'color/ink-2', type: 'color', ko: '둘째 글자' },
       { path: 'color/ink-3', type: 'color', ko: '라벨, 주석' },
@@ -208,6 +209,7 @@ export const ui: TokenGroup[] = [
       { path: 'shadow/float', type: 'text', ko: '떠 있는 것의 그림자' },
       { path: 'shadow/raised', type: 'text', ko: '카드와 판의 그림자' },
       { path: 'shadow/control', type: 'text', ko: '버튼의 그림자' },
+      { path: 'shadow/drop', type: 'text', ko: '옆 메뉴 머리에서 열리는 목록의 그림자' },
     ],
   },
   {
