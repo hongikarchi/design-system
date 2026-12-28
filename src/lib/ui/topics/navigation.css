@@ -402,15 +402,28 @@
    A panel that slides in from one edge, as high as the window, square, with a hairline on its open side and the one
    shadow. The title at weight 600 with the close button in the corner, what it holds, then its answers at the end of
    the foot. Its menu rows are the side navigation's: the current one on the selected ground at the same weight, with
-   no bar on the left. */
+   no bar on the left. On a phone what it holds keeps clear of the safe areas at its three edges of the window; a frame
+   in it does so by itself. */
 .ui-drawer {
   --_from: -100%;
-  width: 20rem;
+  --_left: env(safe-area-inset-left, 0px);
+  --_right: 0px;
+  width: calc(20rem + var(--_left) + var(--_right));
+  padding: var(
+    --_clear,
+    env(safe-area-inset-top, 0px) var(--_right) var(--_low, env(safe-area-inset-bottom, 0px))
+      var(--_left)
+  );
   border-radius: 0;
   box-shadow: var(--shadow-float);
 }
 .ui-drawer[data-side='right'] {
   --_from: 100%;
+  --_left: 0px;
+  --_right: env(safe-area-inset-right, 0px);
+}
+.ui-drawer:has(> .ui-app-frame) {
+  --_clear: 0;
 }
 .ui-drawer[open],
 .ui-drawer[data-static] {
@@ -446,9 +459,10 @@ dialog.ui-drawer.is-closing {
 dialog.ui-drawer[data-keyboard] {
   --_least-high: 4.5rem;
   --_stays: calc((100% - var(--_head) - var(--_answers) - 3.25rem) * 1000);
+  --_low: 0px; /* the home bar is behind the keyboard */
   top: var(--_over);
   height: var(--_seen);
-  scroll-padding-top: var(--_head);
+  scroll-padding-top: calc(var(--_head) + env(safe-area-inset-top, 0px));
   scroll-padding-bottom: clamp(0px, var(--_stays), var(--_answers));
 }
 .ui-drawer__foot:where(dialog.ui-drawer[data-keyboard] *) {

@@ -196,6 +196,7 @@
             "space/4",
             "size/control",
             "size/control-s",
+            "size/hit-touch",
             "radius/s",
             "line/edge",
             "shadow/control",
@@ -263,6 +264,7 @@
             "color/ink-3",
             "weight/control",
             "space/1",
+            "size/hit-touch",
             "line/hair",
             "line/strong"
           ]
@@ -872,6 +874,7 @@
             "space/3",
             "size/control-s",
             "size/row",
+            "size/hit-touch",
             "radius/s",
             "line/mark",
             "motion/fast"
@@ -2671,6 +2674,7 @@
             "space/2",
             "space/3",
             "size/control",
+            "size/hit-touch",
             "size/icon",
             "radius/s",
             "line/edge",
@@ -2750,6 +2754,7 @@
             "space/2",
             "space/3",
             "size/control",
+            "size/hit-touch",
             "size/icon",
             "radius/s",
             "line/edge",
@@ -2851,6 +2856,7 @@
             "space/2",
             "space/3",
             "size/control",
+            "size/hit-touch",
             "size/icon",
             "radius/s",
             "line/edge",
@@ -2929,6 +2935,7 @@
             "color/on-cta",
             "color/focus",
             "space/2",
+            "size/hit-touch",
             "radius/s",
             "line/edge",
             "motion/fast"
@@ -3013,6 +3020,7 @@
             "color/focus",
             "space/1",
             "space/2",
+            "size/hit-touch",
             "radius/pill",
             "line/edge",
             "motion/fast"
@@ -3235,6 +3243,7 @@
             "type/label",
             "weight/control",
             "space/3",
+            "size/hit-touch",
             "radius/s",
             "radius/pill",
             "line/hair",
@@ -3387,6 +3396,7 @@
             "space/2",
             "space/3",
             "size/control",
+            "size/hit-touch",
             "size/icon",
             "radius/s",
             "line/edge",
@@ -3778,6 +3788,7 @@
             "color/ink-3",
             "color/ink-4",
             "type/small",
+            "size/hit-touch",
             "radius/s",
             "radius/pill",
             "motion/fast"
@@ -4905,6 +4916,7 @@
             "color/on-cta",
             "type/small",
             "weight/control",
+            "size/hit-touch",
             "radius/s",
             "radius/pill",
             "line/hair",
@@ -4986,6 +4998,7 @@
             "space/1",
             "space/2",
             "size/control-s",
+            "size/hit-touch",
             "radius/s",
             "radius/pill",
             "line/hair",
@@ -6047,6 +6060,7 @@
             "space/1",
             "space/2",
             "space/3",
+            "space/6",
             "size/hit-touch",
             "radius/m",
             "radius/pill",
@@ -6804,6 +6818,7 @@
             "color/ink-2",
             "color/line-control",
             "space/2",
+            "size/hit-touch",
             "radius/pill",
             "motion/fast",
             "motion/slow",
@@ -9958,6 +9973,7 @@
             "space/2",
             "space/3",
             "size/row",
+            "size/hit-touch",
             "line/hair",
             "motion/fast"
           ]
@@ -10067,7 +10083,8 @@
             "space/2",
             "space/4",
             "space/5",
-            "size/control-s"
+            "size/control-s",
+            "size/hit-touch"
           ]
         },
         {
@@ -11700,6 +11717,7 @@
             "space/2",
             "space/3",
             "size/control-s",
+            "size/hit-touch",
             "radius/s",
             "radius/m",
             "radius/l",
@@ -12635,6 +12653,7 @@
             "weight/title",
             "space/1",
             "size/control-s",
+            "size/hit-touch",
             "line/hair"
           ]
         }
@@ -12844,6 +12863,7 @@
             "space/1",
             "space/2",
             "space/4",
+            "size/hit-touch",
             "radius/s",
             "radius/pill",
             "line/hair",
@@ -13506,6 +13526,7 @@
             "space/2",
             "space/3",
             "size/control",
+            "size/hit-touch",
             "radius/s",
             "line/edge",
             "motion/fast"
@@ -13651,7 +13672,9 @@
             "space/1",
             "space/2",
             "size/control",
+            "size/hit-touch",
             "radius/s",
+            "line/hair",
             "line/edge",
             "motion/fast"
           ]
@@ -14531,6 +14554,7 @@
             "space/2",
             "space/3",
             "size/control-s",
+            "size/hit-touch",
             "radius/s",
             "radius/m",
             "line/edge"
@@ -15557,6 +15581,7 @@
             "weight/control",
             "space/2",
             "space/3",
+            "size/hit-touch",
             "line/hair",
             "line/strong",
             "motion/fast"
@@ -17198,6 +17223,7 @@
             "type/label",
             "weight/title",
             "space/3",
+            "size/hit-touch",
             "radius/pill"
           ]
         }
@@ -17305,6 +17331,7 @@
             "space/3",
             "space/4",
             "size/control",
+            "size/hit-touch",
             "radius/s",
             "line/strong"
           ]
@@ -17548,6 +17575,7 @@
             "space/1",
             "space/2",
             "size/control",
+            "size/hit-touch",
             "radius/s",
             "motion/fast"
           ]
@@ -17756,7 +17784,8 @@
           },
           "tokens": [
             "type/label",
-            "space/2"
+            "space/2",
+            "space/3"
           ]
         },
         {
@@ -17808,7 +17837,9 @@
             "color/ink-2",
             "color/line-control",
             "type/label",
-            "weight/body"
+            "weight/body",
+            "space/3",
+            "size/hit-touch"
           ]
         },
         {
@@ -18367,6 +18398,7 @@
             "type/input-touch",
             "weight/control",
             "size/control",
+            "size/hit-touch",
             "radius/s",
             "line/hair",
             "line/edge",
@@ -18439,6 +18471,7 @@
             "space/1",
             "space/2",
             "size/control-s",
+            "size/hit-touch",
             "radius/s",
             "line/hair",
             "line/edge",
@@ -18655,6 +18688,7 @@
             "type/small",
             "weight/control",
             "space/1",
+            "size/hit-touch",
             "radius/s",
             "radius/pill",
             "line/hair",

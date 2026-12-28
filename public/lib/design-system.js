@@ -11,8 +11,8 @@
 		return flags & 2 ? target : Object.preventExtensions(target);
 	};
 	// src/lib/ui/dom.ts
-	var $$32 = (s, r = document) => r.querySelector(s);
-	var $$$26 = (s, r = document) => Array.from(r.querySelectorAll(s));
+	var $$31 = (s, r = document) => r.querySelector(s);
+	var $$$23 = (s, r = document) => Array.from(r.querySelectorAll(s));
 	var on$31 = (el, ev, fn, o) => el.addEventListener(ev, fn, o);
 	/** What has the focus in the tree the element is in: in a shadow root the document knows only its host. */
 	var focused = (el) => el.getRootNode().activeElement;
@@ -210,8 +210,8 @@
 		parts: parts$1,
 		tokenGroups
 	};
-	UI.$ = $$32;
-	UI.$$ = $$$26;
+	UI.$ = $$31;
+	UI.$$ = $$$23;
 	UI.on = on$31;
 	var systems = [];
 	UI.systems = systems;
@@ -427,7 +427,7 @@
 	}
 	/** The arrow keys, Home and End move the focus among the panel's matches. */
 	function rove(panel, selector, e, row = false) {
-		const list = $$$26(selector, panel).filter((i) => !i.hidden && i.getAttribute("aria-disabled") !== "true" && !i.disabled);
+		const list = $$$23(selector, panel).filter((i) => !i.hidden && i.getAttribute("aria-disabled") !== "true" && !i.disabled);
 		if (!list.length) return;
 		const i = list.indexOf(focused(panel));
 		const on = list[(i + 1) % list.length];
@@ -519,12 +519,14 @@
 			return box.contains(field) && field !== box && !field.matches("a, button") ? field : null;
 		};
 		/** The head stays where nothing else leads out (a foot with two buttons has one to leave by), as long as a field
-		(3.25rem) has room under it. `seen`: how high the keyboard leaves the layer; there the answers give way first. */
+		(3.25rem) has room under it. `seen`: how high the keyboard leaves the layer; there the answers give way first, and
+		a phone's clock takes from it, by the layer's limit or the drawer's own space at its top. */
 		const lead = (seen) => {
 			const [head, foot] = [partOf(box, HEAD), partOf(box, FOOT$1)];
 			const ways = foot?.querySelectorAll("button, a.ui-button").length ?? 0;
 			const high = head?.querySelector("button") && ways < 2 ? head.offsetHeight : 0;
-			const room = seen ?? box.clientHeight - (foot?.offsetHeight ?? 0);
+			const { maxHeight, paddingTop } = getComputedStyle(box);
+			const room = seen ? Math.min(seen, parseFloat(maxHeight) + 2 * ROOM || seen - parseFloat(paddingTop)) : box.clientHeight - (foot?.offsetHeight ?? 0);
 			const stays = high > 0 && room - high >= 52 + 2 * ROOM;
 			mark(head, "data-stays", stays);
 			if (stays || seen) box.style.setProperty("--_head", `${stays ? high : 0}px`);
@@ -825,7 +827,7 @@
 		const end = (by) => {
 			if (closing$1.get(d) !== end) return;
 			closing$1.delete(d);
-			$$$26(".ui-toast-region, .ui-snackbar-region", d).forEach((r) => ($$$26("dialog[open]").filter((x) => x !== d && !x.classList.contains("is-closing")).pop() || document.body).append(r));
+			$$$23(".ui-toast-region, .ui-snackbar-region", d).forEach((r) => ($$$23("dialog[open]").filter((x) => x !== d && !x.classList.contains("is-closing")).pop() || document.body).append(r));
 			d.classList.remove("is-closing");
 			if (!(by instanceof Event)) d.close();
 		};
@@ -846,7 +848,7 @@
 		on$31(document, "pointerdown", (e) => begun = onBackdrop(e), true);
 		on$31(document, "click", (e) => {
 			const opener = e.target.closest("[data-open]");
-			if (opener) openLayer($$32(opener.dataset.open));
+			if (opener) openLayer($$31(opener.dataset.open));
 			const closer = e.target.closest("[data-close]");
 			if (closer) closeLayer(closer.closest("dialog"));
 			if (e.isTrusted ? begun && onBackdrop(e) : e.target.matches?.("dialog.ui-layer")) {
@@ -867,7 +869,7 @@
 	};
 	// src/lib/ui/menu.ts
 	function wireMenu(el) {
-		const btn = $$32("[aria-haspopup]", el), panel = $$32("[role=menu]", el);
+		const btn = $$31("[aria-haspopup]", el), panel = $$31("[role=menu]", el);
 		let last = false;
 		const f = float(btn, panel, { onOpen: () => menuStart(panel, last)?.focus() });
 		on$31(btn, "click", f.toggle);
@@ -886,7 +888,7 @@
 		on$31(panel, "click", (e) => {
 			const it = e.target.closest("[role^=menuitem]");
 			if (!it || it.getAttribute("aria-disabled") === "true") return;
-			if (it.getAttribute("role") === "menuitemradio") $$$26("[role=menuitemradio]", panel).forEach((x) => x.setAttribute("aria-checked", String(x === it)));
+			if (it.getAttribute("role") === "menuitemradio") $$$23("[role=menuitemradio]", panel).forEach((x) => x.setAttribute("aria-checked", String(x === it)));
 			f.close(true);
 			el.dispatchEvent(new CustomEvent("ui-pick", {
 				bubbles: true,
@@ -917,7 +919,7 @@
 	/** What ends the watch on a tab bar, for each kind of message. */
 	var over = /* @__PURE__ */ new Map();
 	var region = (kind) => {
-		let r = $$32(`.ui-${kind}-region`);
+		let r = $$31(`.ui-${kind}-region`);
 		if (!r) {
 			r = document.createElement("div");
 			r.className = `ui-${kind}-region`;
@@ -925,7 +927,7 @@
 			r.setAttribute("aria-live", "polite");
 			document.body.append(r);
 		}
-		($$$26("dialog[open]").filter((d) => !d.classList.contains("is-closing")).pop() || document.body).append(r);
+		($$$23("dialog[open]").filter((d) => !d.classList.contains("is-closing")).pop() || document.body).append(r);
 		over.get(kind)?.();
 		over.set(kind, overTabBar(r));
 		return r;
@@ -973,12 +975,12 @@
 		on$31(el, "click", (e) => {
 			const it = e.target.closest("[data-pick]");
 			if (!it || !el.contains(it) || it.getAttribute("aria-disabled") === "true") return;
-			$$$26("[data-pick]", el).forEach((x) => x === it ? x.setAttribute("aria-current", el.dataset.current || "page") : x.removeAttribute("aria-current"));
+			$$$23("[data-pick]", el).forEach((x) => x === it ? x.setAttribute("aria-current", el.dataset.current || "page") : x.removeAttribute("aria-current"));
 		});
 	}
 	// src/lib/ui/radios.ts
 	function wireRadios(el) {
-		const list = $$$26("[role=radio]", el);
+		const list = $$$23("[role=radio]", el);
 		const pick = (t, focus) => {
 			list.forEach((x) => {
 				const sel = x === t;
@@ -1007,7 +1009,7 @@
 	}
 	// src/lib/ui/tabs.ts
 	function wireTabs(el) {
-		const tabs = $$$26("[role=tab]", el), panels = $$$26("[role=tabpanel]", el);
+		const tabs = $$$23("[role=tab]", el), panels = $$$23("[role=tabpanel]", el);
 		const pick = (t, focus) => {
 			tabs.forEach((x, i) => {
 				const sel = x === t;
@@ -1038,7 +1040,7 @@
 		parts[name] = fn;
 	};
 	UI.init = (root = document) => {
-		$$$26("[data-ui]", root).forEach((el) => {
+		$$$23("[data-ui]", root).forEach((el) => {
 			if (el.uiReady) return;
 			el.uiReady = true;
 			el.dataset.ui.split(/\s+/).forEach((n) => {
@@ -1107,7 +1109,7 @@
 		return () => sized.disconnect();
 	}
 	// src/lib/ui/topics/basics.ts
-	var { icon: icon$31, attrs: attrs$29, pic: pic$10, $: $$31, $$: $$$25, on: on$30 } = UI;
+	var { icon: icon$31, attrs: attrs$29, pic: pic$10, $: $$30, $$: $$$22, on: on$30 } = UI;
 	var button = (p = {}) => {
 		const { label = "저장", glyph = "plus", more = "", ...v } = {
 			variant: "secondary",
@@ -1525,6 +1527,7 @@
 					"space/4",
 					"size/control",
 					"size/control-s",
+					"size/hit-touch",
 					"radius/s",
 					"line/edge",
 					"shadow/control",
@@ -1584,6 +1587,7 @@
 					"color/ink-3",
 					"weight/control",
 					"space/1",
+					"size/hit-touch",
 					"line/hair",
 					"line/strong"
 				],
@@ -2045,6 +2049,7 @@
 					"space/3",
 					"size/control-s",
 					"size/row",
+					"size/hit-touch",
 					"radius/s",
 					"line/mark",
 					"motion/fast"
@@ -2996,10 +3001,10 @@
 			const b = e.target.closest("button");
 			if (!b) return;
 			const th = b.closest("th"), i = th.cellIndex, dir = th.getAttribute("aria-sort") === "ascending" ? "descending" : "ascending";
-			$$$25("th", el.tHead).forEach((x) => x.removeAttribute("aria-sort"));
+			$$$22("th", el.tHead).forEach((x) => x.removeAttribute("aria-sort"));
 			th.setAttribute("aria-sort", dir);
 			const num = th.dataset.type === "num";
-			const rows = $$$25("tr", body).sort((a, c) => {
+			const rows = $$$22("tr", body).sort((a, c) => {
 				const x = a.cells[i].textContent.trim(), y = c.cells[i].textContent.trim();
 				const d = num ? x - y : x.localeCompare(y, "ko");
 				return dir === "ascending" ? d : -d;
@@ -3014,7 +3019,7 @@
 		};
 		on$30(el, "scroll", read, { passive: true });
 		on$30(el, "focusin", (e) => clearNames(el, e.target));
-		wireStickyHead($$31("thead", el));
+		wireStickyHead($$30("thead", el));
 		if (typeof ResizeObserver !== "undefined") {
 			const seen = new ResizeObserver(read);
 			seen.observe(el);
@@ -3037,7 +3042,7 @@
 		if (img.complete && !img.naturalWidth) img.src = img.src;
 	});
 	UI.part("chips", (el) => {
-		const add = $$31("[data-type=\"add\"]", el);
+		const add = $$30("[data-type=\"add\"]", el);
 		let removed = null;
 		on$30(el, "click", (e) => {
 			const x = e.target.closest(".ui-chip__remove");
@@ -3052,12 +3057,12 @@
 			if (add && e.target.closest("[data-type=\"add\"]") && removed) {
 				removed.hidden = false;
 				add.hidden = true;
-				$$31("button", removed).focus();
+				$$30("button", removed).focus();
 			}
 		});
 	});
 	// src/lib/ui/topics/button-states.ts
-	var { $: $$30, $$: $$$24, on: on$29 } = UI;
+	var { $: $$29, on: on$29 } = UI;
 	var btn$7 = (p) => UI.button(p);
 	var busy$1 = (p, t) => UI.buttonLoading ? UI.buttonLoading(p, t) : UI.button({
 		variant: p.variant,
@@ -3443,7 +3448,7 @@
 		]
 	};
 	UI.part("button-states-watch", (el) => {
-		const b = $$30("[data-live]", el), now = $$30("[data-now]", el), gate = $$30("[data-bs-gate] input", el);
+		const b = $$29("[data-live]", el), now = $$29("[data-now]", el), gate = $$29("[data-bs-gate] input", el);
 		if (!b || !now) return;
 		let over = false, down = false;
 		const say = () => {
@@ -3510,16 +3515,16 @@
 	});
 	// src/lib/ui/behaviours/form/answer-group.ts
 	function wireAnswerGroup(el, { onAnswer } = {}) {
-		const status = $$32("[role=\"status\"]", el);
+		const status = $$31("[role=\"status\"]", el);
 		on$31(el, "keydown", (e) => e.repeat && e.key === "Enter" && e.target.closest(".ui-answer-button") && e.preventDefault());
 		on$31(el, "click", (e) => {
 			const b = e.target.closest(".ui-answer-button");
-			if (!b || $$32("[aria-busy=\"true\"]", el)) return;
-			const others = $$$26(".ui-answer-button:not(:disabled)", el).filter((x) => x !== b), mark = $$32(".ui-answer-button__mark", b), busy = document.createElement("span");
+			if (!b || $$31("[aria-busy=\"true\"]", el)) return;
+			const others = $$$23(".ui-answer-button:not(:disabled)", el).filter((x) => x !== b), mark = $$31(".ui-answer-button__mark", b), busy = document.createElement("span");
 			busy.className = "ui-answer-button__mark";
 			busy.innerHTML = "<span class=\"ui-spinner\" data-size=\"s\" aria-hidden=\"true\"></span>보내는 중";
 			if (mark) mark.replaceWith(busy);
-			else $$32(".ui-answer-button__title", b).after(busy);
+			else $$31(".ui-answer-button__title", b).after(busy);
 			b.dataset.state = "sending";
 			b.setAttribute("aria-busy", "true");
 			others.forEach((x) => x.disabled = true);
@@ -3543,7 +3548,7 @@
 	}
 	// src/lib/ui/behaviours/form/char-count.ts
 	function wireCharCount(el) {
-		const area = $$32("textarea", el), out = $$32(".ui-text-area__count", el), max = +area.getAttribute("maxlength") || 0;
+		const area = $$31("textarea", el), out = $$31(".ui-text-area__count", el), max = +area.getAttribute("maxlength") || 0;
 		const sync = () => {
 			out.textContent = max ? `${area.value.length} / ${max}` : `${area.value.length}`;
 			out.dataset.over = String(max > 0 && area.value.length >= max);
@@ -3553,7 +3558,7 @@
 	}
 	// src/lib/ui/behaviours/form/check-all.ts
 	function wireCheckAll(el) {
-		const [all, ...rest] = $$$26("input[type=checkbox]", el);
+		const [all, ...rest] = $$$23("input[type=checkbox]", el);
 		const sync = () => {
 			const n = rest.filter((c) => c.checked).length;
 			all.checked = n > 0 && n === rest.length;
@@ -3570,7 +3575,7 @@
 	}
 	// src/lib/ui/behaviours/form/checkbox.ts
 	function wireCheckbox(el) {
-		const input = $$32("input", el);
+		const input = $$31("input", el);
 		if (el.dataset.checked === "indeterminate") input.indeterminate = true;
 		on$31(input, "change", () => {
 			el.dataset.checked = String(input.checked);
@@ -3607,7 +3612,7 @@
 	}
 	// src/lib/ui/behaviours/form/color-picker.ts
 	function wireColorPicker(el) {
-		const btn = $$32(".ui-color-picker__swatch", el), panel = $$32(".ui-color-picker__panel", el), input = $$32(".ui-color-picker__value", el), chip = $$32(".ui-value-swatch", btn), plane = $$32(".ui-color-picker__plane", el), thumb = $$32(".ui-color-picker__thumb", el), hue = $$32(".ui-color-picker__hue", el);
+		const btn = $$31(".ui-color-picker__swatch", el), panel = $$31(".ui-color-picker__panel", el), input = $$31(".ui-color-picker__value", el), chip = $$31(".ui-value-swatch", btn), plane = $$31(".ui-color-picker__plane", el), thumb = $$31(".ui-color-picker__thumb", el), hue = $$31(".ui-color-picker__hue", el);
 		if (panel.hasAttribute("data-static")) return;
 		const f = float(btn, panel);
 		on$31(panel, "click", pressFocus);
@@ -3652,7 +3657,7 @@
 		on$31(panel, "click", (e) => {
 			const o = e.target.closest("[role=option]");
 			if (!o) return;
-			$$$26("[role=option]", panel).forEach((x) => x.setAttribute("aria-selected", String(x === o)));
+			$$$23("[role=option]", panel).forEach((x) => x.setAttribute("aria-selected", String(x === o)));
 			show(o.dataset.value);
 			follow();
 			f.close(true);
@@ -3718,7 +3723,7 @@
 			attributes: true,
 			attributeFilter: ["data-disabled"]
 		});
-		const input = $$32("input", el), others = () => [...el.childNodes].filter((n) => n !== input), empty = others();
+		const input = $$31("input", el), others = () => [...el.childNodes].filter((n) => n !== input), empty = others();
 		const size = (b) => b > 1048576 ? (b / 1048576).toFixed(1) + "MB" : Math.max(1, Math.round(b / 1024)) + "KB";
 		/** Draws what the input holds. */
 		const show = () => {
@@ -3844,8 +3849,8 @@
 	}
 	// src/lib/ui/behaviours/form/number-field.ts
 	function wireNumberField(el) {
-		const input = $$32("input", el), unit = $$32(".ui-number-field__unit", el);
-		let help = $$32(".ui-help", el);
+		const input = $$31("input", el), unit = $$31(".ui-number-field__unit", el);
+		let help = $$31(".ui-help", el);
 		if (!help) {
 			help = document.createElement("span");
 			help.className = "ui-help";
@@ -3912,7 +3917,7 @@
 	}
 	// src/lib/ui/behaviours/form/number-stepper.ts
 	function wireNumberStepper(el) {
-		const [minus, plus] = $$$26("button", el), input = $$32("input", el);
+		const [minus, plus] = $$$23("button", el), input = $$31("input", el);
 		const min = +el.dataset.min || 0, max = +el.dataset.max || 99;
 		const set = (n) => {
 			n = Math.max(min, Math.min(max, isNaN(n) ? min : n));
@@ -3954,7 +3959,7 @@
 	}
 	// src/lib/ui/behaviours/form/radio.ts
 	function wireRadio(el) {
-		on$31($$32("input", el), "keydown", moveAmongRadios);
+		on$31($$31("input", el), "keydown", moveAmongRadios);
 	}
 	// src/lib/ui/behaviours/form/slider.ts
 	/** Where the number stands in the words beside the input: the one that is its value, the thousands set apart or not
@@ -3965,7 +3970,7 @@
 		return [words.slice(0, at.index) + (at[1] ?? ""), words.slice(at.index + at[0].length)];
 	}
 	function wireSlider(el) {
-		const input = $$32("input", el), out = $$32("output", el);
+		const input = $$31("input", el), out = $$31("output", el);
 		const [before, after] = place$3(out?.textContent ?? "", input.value);
 		const sync = () => {
 			const min = Number(input.min), max = input.max === "" ? 100 : Number(input.max);
@@ -4031,9 +4036,9 @@
 	}
 	// src/lib/ui/select.ts
 	function wireSelect(el) {
-		const btn = $$32(".ui-select__button", el), list = $$32("[role=listbox]", el), val = $$32(".ui-select__value", el);
+		const btn = $$31(".ui-select__button", el), list = $$31("[role=listbox]", el), val = $$31(".ui-select__value", el);
 		if (list.hasAttribute("data-static")) return;
-		const opts = () => $$$26("[role=option]", list);
+		const opts = () => $$$23("[role=option]", list);
 		let inPlace;
 		const f = float(btn, list, {
 			onOpen: () => {
@@ -4080,7 +4085,7 @@
 		});
 	}
 	// src/lib/ui/topics/form.ts
-	var { icon: icon$30, attrs: attrs$28, $: $$29, on: on$28 } = UI;
+	var { icon: icon$30, attrs: attrs$28, $: $$28, on: on$28 } = UI;
 	var off$1 = (p) => p.state === "disabled" ? " disabled" : "";
 	var sizes$1 = [
 		"A3 가로",
@@ -4187,6 +4192,7 @@
 					"space/2",
 					"space/3",
 					"size/control",
+					"size/hit-touch",
 					"size/icon",
 					"radius/s",
 					"line/edge",
@@ -4237,6 +4243,7 @@
 					"space/2",
 					"space/3",
 					"size/control",
+					"size/hit-touch",
 					"size/icon",
 					"radius/s",
 					"line/edge",
@@ -4300,6 +4307,7 @@
 					"space/2",
 					"space/3",
 					"size/control",
+					"size/hit-touch",
 					"size/icon",
 					"radius/s",
 					"line/edge",
@@ -4356,6 +4364,7 @@
 					"color/on-cta",
 					"color/focus",
 					"space/2",
+					"size/hit-touch",
 					"radius/s",
 					"line/edge",
 					"motion/fast"
@@ -4409,6 +4418,7 @@
 					"color/focus",
 					"space/1",
 					"space/2",
+					"size/hit-touch",
 					"radius/pill",
 					"line/edge",
 					"motion/fast"
@@ -4572,6 +4582,7 @@
 					"type/label",
 					"weight/control",
 					"space/3",
+					"size/hit-touch",
 					"radius/s",
 					"radius/pill",
 					"line/hair",
@@ -4683,6 +4694,7 @@
 					"space/2",
 					"space/3",
 					"size/control",
+					"size/hit-touch",
 					"size/icon",
 					"radius/s",
 					"line/edge",
@@ -4953,7 +4965,7 @@
 	UI.part("answer-group", (el) => wireAnswerGroup(el, { onAnswer: (_value, done) => setTimeout(done, 1200) }));
 	UI.part("view-switch", (el) => {
 		on$28(el, "ui-pick", (e) => {
-			$$29(".demo-form-view", el).dataset.view = e.detail.dataset.value;
+			$$28(".demo-form-view", el).dataset.view = e.detail.dataset.value;
 		});
 	});
 	// src/lib/ui/behaviours/search/match.ts
@@ -4972,10 +4984,10 @@
 	/** The rows of the list as markup, with what was typed in bold; `id` is the list's own. */
 	var suggestionRows = (found, q, id, none) => found.length ? found.map((s, i) => `<li class="ui-opt" role="option" id="${id}-${i}" aria-selected="false" data-value="${esc$11(s.name)}"><span>${markMatches(s.name, q, "bold")}</span>${s.meta ? `<span class="ui-autocomplete__meta">${esc$11(s.meta)}</span>` : ""}</li>`).join("") : `<li class="ui-opt" role="option" aria-disabled="true">${esc$11(none)}</li>`;
 	function wireAutocomplete(el, { find, none = "맞는 것이 없습니다" } = {}) {
-		const input = $$32("input", el), list = $$32("[role=listbox]", el);
+		const input = $$31("input", el), list = $$31("[role=listbox]", el);
 		if (list.hasAttribute("data-static")) return;
 		let at = -1;
-		const opts = () => $$$26("[role=option]:not([aria-disabled])", list);
+		const opts = () => $$$23("[role=option]:not([aria-disabled])", list);
 		const point = (i) => {
 			const o = opts();
 			at = o.length && i >= -1 ? (i + o.length) % o.length : -1;
@@ -5067,9 +5079,9 @@
 		}).join("") + empty;
 	}
 	function wireCommandPalette(el, { find, onRun } = {}) {
-		const input = $$32("input", el), list = $$32("[role=listbox]", el), dlg = el.matches("dialog") ? el : null;
+		const input = $$31("input", el), list = $$31("[role=listbox]", el), dlg = el.matches("dialog") ? el : null;
 		let at = 0, held, ran;
-		const said = $$32("[role=status]", el) ?? document.createElement("p");
+		const said = $$31("[role=status]", el) ?? document.createElement("p");
 		if (!said.isConnected || !el.contains(said)) {
 			said.className = "ui-vh";
 			said.setAttribute("role", "status");
@@ -5078,11 +5090,11 @@
 		const say = () => {
 			let group = "";
 			const lines = [];
-			for (const x of $$$26(".ui-command-palette__group, .ui-command-palette__status", list)) if (x.matches(".ui-command-palette__group")) group = x.closest("[role=group]")?.getAttribute("aria-label") ?? x.textContent;
+			for (const x of $$$23(".ui-command-palette__group, .ui-command-palette__status", list)) if (x.matches(".ui-command-palette__group")) group = x.closest("[role=group]")?.getAttribute("aria-label") ?? x.textContent;
 			else lines.push(`${group}: ${x.textContent}`);
 			if (said.textContent !== lines.join(", ")) said.textContent = lines.join(", ");
 		};
-		const opts = () => $$$26("[role=option]", list);
+		const opts = () => $$$23("[role=option]", list);
 		const point = (i) => {
 			const o = opts();
 			if (!o.length) return input.removeAttribute("aria-activedescendant");
@@ -5150,10 +5162,10 @@
 	}
 	// src/lib/ui/behaviours/search/filter-chips.ts
 	function wireFilterChips(el) {
-		const chips = () => $$$26(".ui-chip, .ui-status-count", el), press = (x, v) => {
+		const chips = () => $$$23(".ui-chip, .ui-status-count", el), press = (x, v) => {
 			x.setAttribute("aria-pressed", String(v));
 			if (x.dataset.selected) x.dataset.selected = String(v);
-		}, clear = $$32(".ui-filter-chips__clear", el);
+		}, clear = $$31(".ui-filter-chips__clear", el);
 		const tell = () => {
 			const picked = chips().filter((c) => c.getAttribute("aria-pressed") === "true").map((c) => c.dataset.value);
 			if (clear) clear.hidden = !picked.length;
@@ -5178,7 +5190,7 @@
 	}
 	// src/lib/ui/behaviours/search/recent-searches.ts
 	function wireRecentSearches(el, { say = snackbar } = {}) {
-		const list = $$32(".ui-recent-searches__list", el), none = $$32(".ui-recent-searches__none", el), clear = $$32(".ui-recent-searches__clear", el);
+		const list = $$31(".ui-recent-searches__list", el), none = $$31(".ui-recent-searches__none", el), clear = $$31(".ui-recent-searches__clear", el);
 		const sync = () => {
 			const empty = !list.children.length;
 			none.hidden = !empty;
@@ -5191,11 +5203,11 @@
 				const next = li.nextElementSibling || li.previousElementSibling;
 				li.remove();
 				sync();
-				const to = next ? $$32("[data-term]", next) : null;
+				const to = next ? $$31("[data-term]", next) : null;
 				if (to) to.focus();
 			} else if (li && e.target.closest("[data-term]")) {
 				list.prepend(li);
-				const term = $$32("[data-term]", li);
+				const term = $$31("[data-term]", li);
 				term.focus();
 				el.dispatchEvent(new CustomEvent("ui-pick", {
 					bubbles: true,
@@ -5217,7 +5229,7 @@
 	}
 	// src/lib/ui/behaviours/search/search-bar.ts
 	function wireSearchBar(el) {
-		const input = $$32("input", el), clear = $$32(".ui-search-bar__clear", el);
+		const input = $$31("input", el), clear = $$31(".ui-search-bar__clear", el);
 		const sync = () => {
 			clear.hidden = !input.value || input.disabled;
 		};
@@ -5241,7 +5253,7 @@
 	// src/lib/ui/behaviours/search/search-row.ts
 	/** Returns what ends it. Wired again, it looks at the field anew: for a page that sets the word itself. */
 	function wireSearchRow(el) {
-		const button = $$32(":is(:scope, :scope > .ui-tooltip-anchor) > .ui-search-row__open", el), bar = $$32(":scope > .ui-search-bar", el), input = $$32("input", bar), tip = button.closest(".ui-tooltip-anchor"), ended = new AbortController(), { signal } = ended;
+		const button = $$31(":is(:scope, :scope > .ui-tooltip-anchor) > .ui-search-row__open", el), bar = $$31(":scope > .ui-search-bar", el), input = $$31("input", bar), tip = button.closest(".ui-tooltip-anchor"), ended = new AbortController(), { signal } = ended;
 		const open = (is) => {
 			el.dataset.expanded = String(is);
 			if (is) document.addEventListener("pointerdown", outside, {
@@ -5302,16 +5314,16 @@
 	}
 	// src/lib/ui/behaviours/search/search-scope.ts
 	function wireSearchScope(el, { count } = {}) {
-		const input = $$32("input", el), button = $$32(".ui-search-scope__button", el), tabs = $$32(".ui-search-scope__tabs", el);
+		const input = $$31("input", el), button = $$31(".ui-search-scope__button", el), tabs = $$31(".ui-search-scope__tabs", el);
 		const set = (s) => {
 			el.dataset.scope = s;
 			input.placeholder = `${s}에서 찾기`;
 			if (button) {
-				$$32("span", button).textContent = s;
+				$$31("span", button).textContent = s;
 				button.setAttribute("aria-label", `찾을 곳: ${s}`);
 			}
-			$$$26("[role=menuitemradio]", el).forEach((x) => x.setAttribute("aria-checked", String(x.dataset.value === s)));
-			if (tabs) $$$26("[role=radio]", tabs).forEach((x) => {
+			$$$23("[role=menuitemradio]", el).forEach((x) => x.setAttribute("aria-checked", String(x.dataset.value === s)));
+			if (tabs) $$$23("[role=radio]", tabs).forEach((x) => {
 				const now = x.dataset.value === s;
 				x.setAttribute("aria-checked", String(now));
 				x.tabIndex = now ? 0 : -1;
@@ -5326,8 +5338,8 @@
 			if (s && s !== el.dataset.scope) set(s);
 		});
 		const numbers = () => {
-			if (tabs && count) $$$26("[role=radio]", tabs).forEach((x) => {
-				$$32("i", x).textContent = count(x.dataset.value, input.value);
+			if (tabs && count) $$$23("[role=radio]", tabs).forEach((x) => {
+				$$31("i", x).textContent = count(x.dataset.value, input.value);
 			});
 		};
 		on$31(input, "input", numbers);
@@ -5339,7 +5351,7 @@
 			const it = e.detail;
 			if (!it || !it.dataset) return;
 			el.dataset.value = it.dataset.value;
-			$$32(".ui-sort-control__value", el).textContent = it.textContent;
+			$$31(".ui-sort-control__value", el).textContent = it.textContent;
 			el.dispatchEvent(new CustomEvent("ui-sort", {
 				bubbles: true,
 				detail: it.dataset.value
@@ -5347,7 +5359,7 @@
 		});
 	}
 	// src/lib/ui/topics/search.ts
-	var { icon: icon$29, attrs: attrs$27, esc: esc$10, $: $$28, $$: $$$23, on: on$27 } = UI;
+	var { icon: icon$29, attrs: attrs$27, esc: esc$10, $: $$27, $$: $$$21, on: on$27 } = UI;
 	var sheets$3 = [
 		{
 			name: "배치도",
@@ -5637,6 +5649,7 @@
 					"color/ink-3",
 					"color/ink-4",
 					"type/small",
+					"size/hit-touch",
 					"radius/s",
 					"radius/pill",
 					"motion/fast"
@@ -6149,7 +6162,7 @@
 	};
 	UI.part("search-bar", wireSearchBar);
 	var keep = (el, wire) => {
-		const own = $$$23("[role=listbox], .ui-search-scope__tabs i", el).map((x) => [x, [...x.childNodes]]);
+		const own = $$$21("[role=listbox], .ui-search-scope__tabs i", el).map((x) => [x, [...x.childNodes]]);
 		wire();
 		own.forEach(([x, was]) => x.replaceChildren(...was));
 	};
@@ -6166,7 +6179,7 @@
 			find: el.dataset.state === "same-name" ? findSame : findCommands,
 			onRun: ranCommand
 		}));
-		const input = $$28("input", el), list = $$28("[role=listbox]", el);
+		const input = $$27("input", el), list = $$27("[role=listbox]", el);
 		let rest;
 		const write = (come) => list.innerHTML = slowRows(input.value, list.id, come);
 		on$27(input, "input", () => {
@@ -6179,7 +6192,7 @@
 	UI.part("search-row", wireSearchRow);
 	UI.part("search-scope", (el) => keep(el, () => wireSearchScope(el, { count: count$1 })));
 	UI.part("search-filter", (el) => {
-		const input = $$28("input", el), list = $$28(".demo-search-rows", el), out = $$28(".ui-search-bar__count", el);
+		const input = $$27("input", el), list = $$27(".demo-search-rows", el), out = $$27(".ui-search-bar__count", el);
 		on$27(input, "input", () => {
 			const q = input.value.trim(), found = find(q);
 			list.innerHTML = found.length ? rows$2(found) : "<li data-none>맞는 도면이 없습니다</li>";
@@ -6187,7 +6200,7 @@
 		});
 	});
 	UI.part("search-peek", (el) => {
-		const list = $$28("[role=listbox]", el), input = $$28("input", el);
+		const list = $$27("[role=listbox]", el), input = $$27("input", el);
 		const sync = () => {
 			list.inert = list.hidden;
 			el.dataset.expanded = String(!list.hidden);
@@ -6206,7 +6219,7 @@
 	});
 	UI.part("search-recent", (el) => on$27(el, "ui-pick", (e) => UI.toast(`'${e.detail}'(으)로 다시 찾습니다`)));
 	UI.part("search-suggest", (el) => {
-		const input = $$28("input", el), out = $$28(".ui-search-bar__count", el);
+		const input = $$27("input", el), out = $$27(".ui-search-bar__count", el);
 		on$27(input, "input", () => {
 			const q = input.value.trim();
 			out.textContent = q ? `${find(q).length}건` : "";
@@ -6220,7 +6233,7 @@
 		});
 	});
 	UI.part("search-facets", (el) => {
-		const list = $$28(".demo-search-rows", el), out = $$28(".demo-search-count", el);
+		const list = $$27(".demo-search-rows", el), out = $$27(".demo-search-count", el);
 		on$27(el, "ui-filter", (e) => {
 			const found = e.detail.length ? sheets$3.filter((s) => e.detail.includes(s.kind)) : sheets$3;
 			list.innerHTML = rows$2(found);
@@ -6228,12 +6241,12 @@
 		});
 	});
 	UI.part("search-line", (el) => {
-		const input = $$28("input", el);
+		const input = $$27("input", el);
 		let kinds = [];
 		const draw = () => {
 			const q = input.value.trim(), found = find(q).filter((s) => !kinds.length || kinds.includes(s.kind));
-			$$28(".demo-search-rows", el).innerHTML = found.length ? rows$2(found) : "<li data-none>맞는 도면이 없습니다</li>";
-			$$28(".ui-search-bar__count", el).textContent = q ? `${found.length}건` : "";
+			$$27(".demo-search-rows", el).innerHTML = found.length ? rows$2(found) : "<li data-none>맞는 도면이 없습니다</li>";
+			$$27(".ui-search-bar__count", el).textContent = q ? `${found.length}건` : "";
 		};
 		on$27(input, "input", draw);
 		on$27(el, "ui-filter", (e) => {
@@ -6242,14 +6255,14 @@
 		});
 	});
 	UI.part("search-sort", (el) => on$27(el, "ui-sort", (e) => {
-		$$28(".demo-search-rows", el).innerHTML = rows$2(sorted(e.detail), e.detail === "recent" ? "day" : "code");
+		$$27(".demo-search-rows", el).innerHTML = rows$2(sorted(e.detail), e.detail === "recent" ? "day" : "code");
 	}));
 	UI.part("search-mark", (el) => {
-		const input = $$28("input", el), list = $$28(".demo-search-rows", el), out = $$28(".ui-search-bar__count", el);
+		const input = $$27("input", el), list = $$27(".demo-search-rows", el), out = $$27(".ui-search-bar__count", el);
 		const draw = () => {
 			const q = input.value.trim();
 			list.innerHTML = lines.map((t) => `<li data-dim="${!!q && !has(t, q)}"><span>${markMatches(t, q)}</span></li>`).join("");
-			out.textContent = q ? `${$$$23("mark", list).length}곳` : "";
+			out.textContent = q ? `${$$$21("mark", list).length}곳` : "";
 		};
 		on$27(input, "input", draw);
 		draw();
@@ -6337,9 +6350,39 @@
 		if (key in steps) return addDays(s, steps[key]);
 		return key === "PageUp" ? sameDay(s, -1) : key === "PageDown" ? sameDay(s, 1) : null;
 	};
+	// src/lib/ui/press-keeps.ts
+	/** What the four events of such a field do. One for a part whose fields get the focus one from another. `byMouse`: the
+	first press of a mouse on a field that had the focus keeps the selection too, while all of it is selected. */
+	function pressKeeps(byMouse = false) {
+		let pressed = null;
+		let keep = false;
+		let mouse = false;
+		return {
+			pointerDown(e) {
+				const field = e.currentTarget;
+				const all = byMouse && field.selectionEnd - field.selectionStart === field.value.length;
+				keep = !field.matches(":focus") || pressed !== field && (e.pointerType === "touch" || all);
+				pressed = field;
+				mouse = e.pointerType === "mouse";
+			},
+			/** A mouse that moves as it presses would select a part or drag the text away, and the end of a press puts the caret
+			where it was: Safari's after a finger, every browser's where a press before had put one. */
+			mouseDown(e) {
+				if (!keep || !mouse) return;
+				e.preventDefault();
+				e.currentTarget.focus({ preventScroll: true });
+			},
+			mouseUp(e) {
+				if (keep) e.preventDefault();
+			},
+			blur(e) {
+				if (pressed === e.currentTarget) pressed = null;
+			}
+		};
+	}
 	// src/lib/ui/behaviours/date/date-field.ts
 	function wireDateField(el) {
-		const [y, m, d] = $$$26("input", el), box = $$32(".ui-date-field__box", el), wd = $$32(".ui-date-field__wd", el), help = $$32(".ui-help", el);
+		const [y, m, d] = $$$23("input", el), box = $$31(".ui-date-field__box", el), wd = $$31(".ui-date-field__wd", el), help = $$31(".ui-help", el);
 		const hint = help.innerHTML;
 		const check = () => {
 			const Y = +y.value, M = +m.value, D = +d.value, dt = new Date(Y, M - 1, D);
@@ -6407,26 +6450,17 @@
 				}
 				check();
 			});
-			let pressed = false, keep = false, mouse = false;
+			const press = pressKeeps(true);
 			on$31(inp, "focus", () => {
 				inp.select();
 				queueMicrotask(() => inp.selectionEnd || inp.select());
 			});
-			on$31(inp, "pointerdown", (e) => {
-				const all = inp.selectionEnd - inp.selectionStart === inp.value.length;
-				keep = !inp.matches(":focus") || !pressed && (e.pointerType === "touch" || all);
-				pressed = true;
-				mouse = e.pointerType === "mouse";
-			});
-			on$31(inp, "mousedown", (e) => {
-				if (!keep || !mouse) return;
-				e.preventDefault();
-				inp.focus({ preventScroll: true });
-			});
-			on$31(inp, "mouseup", (e) => keep && e.preventDefault());
+			on$31(inp, "pointerdown", press.pointerDown);
+			on$31(inp, "mousedown", press.mouseDown);
+			on$31(inp, "mouseup", press.mouseUp);
 			on$31(inp, "dragstart", (e) => e.preventDefault());
-			on$31(inp, "blur", () => {
-				pressed = false;
+			on$31(inp, "blur", (e) => {
+				press.blur(e);
 				if (inp.dataset.seg !== "y" && inp.value.length === 1) {
 					inp.value = pad(inp.value);
 					check();
@@ -6541,7 +6575,7 @@
 	}
 	// src/lib/ui/behaviours/date/date-pop.ts
 	var datePop = (el, onOpen) => {
-		const button = $$32("[popovertarget]", el), panel = button && button.getRootNode().getElementById?.(button.getAttribute("popovertarget"));
+		const button = $$31("[popovertarget]", el), panel = button && button.getRootNode().getElementById?.(button.getAttribute("popovertarget"));
 		if (!panel) return null;
 		let beside;
 		const end = () => {
@@ -6574,12 +6608,12 @@
 	// src/lib/ui/behaviours/date/date-picker.ts
 	function wireDatePicker(el) {
 		const pop = datePop(el, (panel) => {
-			const d = $$32("[aria-pressed=\"true\"]", panel) || $$32("[data-today]", panel);
+			const d = $$31("[aria-pressed=\"true\"]", panel) || $$31("[data-today]", panel);
 			if (d) d.focus();
 		});
 		if (!pop) return;
 		on$31(pop.panel, "ui-date", (e) => {
-			$$32(".ui-date-picker__value", el).textContent = longDay(e.detail.value);
+			$$31(".ui-date-picker__value", el).textContent = longDay(e.detail.value);
 			pop.close();
 		});
 	}
@@ -6593,12 +6627,12 @@
 	var dayCount = (a, b) => Math.round((parseDay(b) - parseDay(a)) / 864e5) + 1;
 	function wireDateRangePicker(el) {
 		const pop = datePop(el, (panel) => {
-			const d = $$32("[data-edge=\"start\"]", panel) || $$32("[data-today]", panel);
+			const d = $$31("[data-edge=\"start\"]", panel) || $$31("[data-today]", panel);
 			if (d) d.focus();
 		});
 		if (!pop) return;
 		const day = el.dataset.dates === "numbers" ? numberDay : short$2;
-		const note = $$32(".ui-date-range-picker__note", pop.panel);
+		const note = $$31(".ui-date-range-picker__note", pop.panel);
 		on$31(pop.panel, "ui-date", (e) => {
 			const { from, to } = e.detail;
 			if (!to) {
@@ -6606,15 +6640,15 @@
 				return;
 			}
 			note.textContent = `${day(from)} – ${day(to)} · ${dayCount(from, to)}일`;
-			$$32(".ui-date-range-picker__value", el).innerHTML = `<b>${day(from)}</b><i>–</i><b>${day(to)}</b><em>${dayCount(from, to)}일</em>`;
+			$$31(".ui-date-range-picker__value", el).innerHTML = `<b>${day(from)}</b><i>–</i><b>${day(to)}</b><em>${dayCount(from, to)}일</em>`;
 			setTimeout(pop.close, 300);
 		});
 	}
 	// src/lib/ui/behaviours/date/first-draw.ts
 	function firstDraw(el, draw) {
-		const at = $$$26("button", el).indexOf(focused(el));
+		const at = $$$23("button", el).indexOf(focused(el));
 		draw();
-		$$$26("button", el)[at]?.focus({ preventScroll: true });
+		$$$23("button", el)[at]?.focus({ preventScroll: true });
 	}
 	// src/lib/ui/behaviours/date/inline-calendar.ts
 	/** The inside of .ui-inline-calendar. */
@@ -6660,7 +6694,7 @@
 				d.setMonth(d.getMonth() + +step.dataset.step);
 				el.dataset.month = iso(d).slice(0, 7);
 				draw();
-				$$32(`[data-step="${step.dataset.step}"]`, el).focus();
+				$$31(`[data-step="${step.dataset.step}"]`, el).focus();
 				return;
 			}
 			const day = e.target.closest("[data-date]");
@@ -6677,7 +6711,7 @@
 			} else el.dataset.value = s;
 			if (s.slice(0, 7) !== el.dataset.month) el.dataset.month = s.slice(0, 7);
 			draw();
-			const again = $$32(`[data-date="${s}"]`, el);
+			const again = $$31(`[data-date="${s}"]`, el);
 			if (again) again.focus();
 			el.dispatchEvent(new CustomEvent("ui-date", {
 				bubbles: true,
@@ -6702,7 +6736,7 @@
 				el.dataset.month = s.slice(0, 7);
 				draw();
 			}
-			const t = $$32(`[data-date="${s}"]`, el);
+			const t = $$31(`[data-date="${s}"]`, el);
 			if (t) t.focus();
 		});
 	}
@@ -6723,8 +6757,8 @@
 			if (step) {
 				const y = +el.dataset.year + +step.dataset.step;
 				el.dataset.year = y;
-				$$32(".ui-month-picker__head b", el).textContent = y;
-				$$$26("[data-month]", el).forEach((b, i) => {
+				$$31(".ui-month-picker__head b", el).textContent = y;
+				$$$23("[data-month]", el).forEach((b, i) => {
 					const v = `${y}-${pad(i + 1)}`;
 					b.dataset.month = v;
 					b.setAttribute("aria-pressed", String(v === el.dataset.value));
@@ -6735,7 +6769,7 @@
 			const b = e.target.closest("[data-month]");
 			if (!b) return;
 			el.dataset.value = b.dataset.month;
-			$$$26("[data-month]", el).forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+			$$$23("[data-month]", el).forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
 			el.dispatchEvent(new CustomEvent("ui-change", {
 				bubbles: true,
 				detail: { value: b.dataset.month }
@@ -6776,9 +6810,9 @@
 				days,
 				ground: el.dataset.ground
 			});
-			const day = focus && $$32(`[data-date="${focus}"]`, el);
+			const day = focus && $$31(`[data-date="${focus}"]`, el);
 			if (!day) return;
-			$$32("[data-date][tabindex=\"0\"]", el).tabIndex = -1;
+			$$31("[data-date][tabindex=\"0\"]", el).tabIndex = -1;
 			day.tabIndex = 0;
 			day.focus();
 		};
@@ -6797,7 +6831,7 @@
 			if (step) {
 				el.dataset.month = addMonths(el.dataset.month, +step.dataset.step);
 				draw();
-				$$32(`[data-step="${step.dataset.step}"]`, el).focus();
+				$$31(`[data-step="${step.dataset.step}"]`, el).focus();
 			} else if (e.target.closest("[data-now]")) choose(now());
 			else if (day) choose(day.dataset.date);
 		});
@@ -6812,14 +6846,14 @@
 	// src/lib/ui/behaviours/date/time-picker.ts
 	function wireTimePicker(el) {
 		const pop = datePop(el, (panel) => {
-			const o = $$32("[aria-selected=\"true\"]", panel) || $$32("[role=option]", panel);
+			const o = $$31("[aria-selected=\"true\"]", panel) || $$31("[role=option]", panel);
 			o.scrollIntoView({ block: "center" });
 			o.focus();
 		});
 		if (!pop) return;
 		const pick = (o) => {
-			$$$26("[role=option]", pop.panel).forEach((x) => x.setAttribute("aria-selected", String(x === o)));
-			$$32(".ui-time-picker__value", el).textContent = o.dataset.time;
+			$$$23("[role=option]", pop.panel).forEach((x) => x.setAttribute("aria-selected", String(x === o)));
+			$$31(".ui-time-picker__value", el).textContent = o.dataset.time;
 			pop.close();
 			el.dispatchEvent(new CustomEvent("ui-change", {
 				bubbles: true,
@@ -6862,13 +6896,13 @@
 			if (step) {
 				el.dataset.start = addDays(el.dataset.start, +step.dataset.step);
 				draw();
-				$$32(`[data-step="${step.dataset.step}"]`, el).focus();
+				$$31(`[data-step="${step.dataset.step}"]`, el).focus();
 				return;
 			}
 			const day = e.target.closest("[data-date]");
 			if (!day) return;
 			el.dataset.value = day.dataset.date;
-			$$$26("[data-date]", el).forEach((x) => x.setAttribute("aria-pressed", String(x === day)));
+			$$$23("[data-date]", el).forEach((x) => x.setAttribute("aria-pressed", String(x === day)));
 			el.dispatchEvent(new CustomEvent("ui-date", {
 				bubbles: true,
 				detail: { value: day.dataset.date }
@@ -6878,9 +6912,9 @@
 	// src/lib/ui/behaviours/date/wheel-picker.ts
 	function wireWheelPicker(el) {
 		const around = el.parentNode;
-		const out = around && $$$26("[data-wheel-out]", around)[$$$26(".ui-wheel-picker", around).indexOf(el)];
-		const cols = $$$26(".ui-wheel-picker__col", el);
-		const value = (c) => $$32("[aria-selected=\"true\"]", c).textContent;
+		const out = around && $$$23("[data-wheel-out]", around)[$$$23(".ui-wheel-picker", around).indexOf(el)];
+		const cols = $$$23(".ui-wheel-picker__col", el);
+		const value = (c) => $$31("[aria-selected=\"true\"]", c).textContent;
 		const words = () => `${value(cols[0])} ${value(cols[1])}:${value(cols[2])}`;
 		let told = words();
 		const say = () => {
@@ -6898,7 +6932,7 @@
 			}));
 		};
 		cols.forEach((c) => {
-			const opts = $$$26("[role=option]", c);
+			const opts = $$$23("[role=option]", c);
 			const h = () => opts[0].offsetHeight;
 			let goal = null;
 			let t = 0;
@@ -6917,7 +6951,7 @@
 					behavior: smooth ? "smooth" : "auto"
 				});
 			};
-			const picked = () => $$32("[aria-selected=\"true\"]", c);
+			const picked = () => $$31("[aria-selected=\"true\"]", c);
 			on$31(c, "scroll", () => {
 				if (!h()) return;
 				const i = Math.max(0, Math.min(opts.length - 1, Math.round(c.scrollTop / h())));
@@ -7114,7 +7148,7 @@
 		return out;
 	};
 	// src/lib/ui/topics/date.ts
-	var { icon: icon$28, attrs: attrs$26, $: $$27, on: on$26 } = UI;
+	var { icon: icon$28, attrs: attrs$26, $: $$26, on: on$26 } = UI;
 	var TODAY = "2026-12-10";
 	var events$1 = {
 		"2026-12-03": "구조 검토",
@@ -7653,6 +7687,7 @@
 					"color/on-cta",
 					"type/small",
 					"weight/control",
+					"size/hit-touch",
 					"radius/s",
 					"radius/pill",
 					"line/hair",
@@ -7715,6 +7750,7 @@
 					"space/1",
 					"space/2",
 					"size/control-s",
+					"size/hit-touch",
 					"radius/s",
 					"radius/pill",
 					"line/hair",
@@ -8010,8 +8046,8 @@
 		on$26(el, "ui-pick", (e) => {
 			const [, , a, b] = presets.find((x) => x[0] === e.detail.dataset.value);
 			const from = addDays(TODAY, a), to = addDays(TODAY, b);
-			$$27("[data-out]", el).textContent = a === b ? short$2(from) : `${short$2(from)} – ${short$2(to)}`;
-			$$27("[data-n]", el).textContent = `${dayCount(from, to)}일`;
+			$$26("[data-out]", el).textContent = a === b ? short$2(from) : `${short$2(from)} – ${short$2(to)}`;
+			$$26("[data-n]", el).textContent = `${dayCount(from, to)}일`;
 		});
 	});
 	UI.part("week-strip", (el) => wireWeekStrip(el, {
@@ -8019,7 +8055,7 @@
 		events: events$1
 	}));
 	var agendaPart = (el) => on$26(el, "ui-date", (e) => {
-		$$27("[data-agenda]", el).innerHTML = agenda(e.detail.value);
+		$$26("[data-agenda]", el).innerHTML = agenda(e.detail.value);
 	});
 	UI.part("week-agenda", agendaPart);
 	UI.part("calendar-agenda", agendaPart);
@@ -8034,11 +8070,11 @@
 	}
 	// src/lib/ui/behaviours/feedback/coach-tour.ts
 	function wireCoachTour(el) {
-		const steps = $$$26("ol > li", el).map((li) => ({
+		const steps = $$$23("ol > li", el).map((li) => ({
 			target: li.dataset.target,
-			title: $$32("b", li).textContent,
-			text: $$32("span", li).textContent
-		})).filter((s) => $$32(s.target));
+			title: $$31("b", li).textContent,
+			text: $$31("span", li).textContent
+		})).filter((s) => $$31(s.target));
 		let dlg, hole, card, i = 0, opener;
 		const end = () => {
 			removeEventListener("resize", place);
@@ -8046,7 +8082,7 @@
 		};
 		const place = () => {
 			if (!dlg.isConnected) return end();
-			const t = $$32(steps[i].target);
+			const t = $$31(steps[i].target);
 			if (!t) return;
 			const r = t.getBoundingClientRect(), pad = 6, gap = 12;
 			Object.assign(hole.style, {
@@ -8067,11 +8103,11 @@
 		};
 		const show = (n) => {
 			i = n;
-			$$32(".ui-coach-mark__step", card).textContent = `${i + 1} / ${steps.length}`;
-			$$32(".ui-coach-mark__title", card).textContent = steps[i].title;
-			$$32(".ui-coach-mark__text", card).textContent = steps[i].text;
-			$$32("[data-next]", card).textContent = i === steps.length - 1 ? "마침" : "다음";
-			const t = $$32(steps[i].target);
+			$$31(".ui-coach-mark__step", card).textContent = `${i + 1} / ${steps.length}`;
+			$$31(".ui-coach-mark__title", card).textContent = steps[i].title;
+			$$31(".ui-coach-mark__text", card).textContent = steps[i].text;
+			$$31("[data-next]", card).textContent = i === steps.length - 1 ? "마침" : "다음";
+			const t = $$31(steps[i].target);
 			if (t) t.scrollIntoView({ block: "nearest" });
 			place();
 		};
@@ -8080,8 +8116,8 @@
 			dlg.className = "ui-coach-tour";
 			dlg.innerHTML = `<div class="ui-coach-tour__hole"></div><div class="ui-coach-mark" data-side="bottom"><p class="ui-coach-mark__step"></p><p class="ui-coach-mark__title"></p><p class="ui-coach-mark__text"></p><div class="ui-coach-mark__foot"><button type="button" class="ui-button" data-variant="ghost" data-size="s" data-skip>건너뛰기</button><button type="button" class="ui-button" data-variant="primary" data-size="s" data-next>다음</button></div></div>`;
 			el.append(dlg);
-			hole = $$32(".ui-coach-tour__hole", dlg);
-			card = $$32(".ui-coach-mark", dlg);
+			hole = $$31(".ui-coach-tour__hole", dlg);
+			card = $$31(".ui-coach-mark", dlg);
 			on$31(dlg, "click", (e) => {
 				if (e.target.closest("[data-skip]")) dlg.close();
 				else if (e.target.closest("[data-next]")) i < steps.length - 1 ? show(i + 1) : dlg.close();
@@ -8099,21 +8135,21 @@
 			addEventListener("resize", place);
 			addEventListener("scroll", place, true);
 			show(0);
-			$$32("[data-next]", card).focus();
+			$$31("[data-next]", card).focus();
 		});
 	}
 	// src/lib/ui/behaviours/feedback/popover.ts
 	function wirePopover(el) {
-		const b = $$32("[aria-haspopup]", el), panel = $$32(".ui-popover", el);
+		const b = $$31("[aria-haspopup]", el), panel = $$31(".ui-popover", el);
 		on$31(b, "click", float(b, panel, { onOpen: () => {
-			const first = $$32("input, button", panel);
+			const first = $$31("input, button", panel);
 			if (first) first.focus();
 		} }).toggle);
 		on$31(panel, "click", pressFocus);
 	}
 	// src/lib/ui/behaviours/feedback/tooltips.ts
 	function wireTooltips(el) {
-		const unpin = () => $$$26("[data-show]", el).forEach((t) => t.removeAttribute("data-show"));
+		const unpin = () => $$$23("[data-show]", el).forEach((t) => t.removeAttribute("data-show"));
 		on$31(el, "pointerover", (e) => {
 			if (e.target.closest(".ui-tooltip-anchor")) unpin();
 		});
@@ -8130,7 +8166,7 @@
 		});
 	}
 	// src/lib/ui/topics/feedback.ts
-	var { icon: icon$27, attrs: attrs$25, $: $$26, on: on$25 } = UI;
+	var { icon: icon$27, attrs: attrs$25, $: $$25, on: on$25 } = UI;
 	var btn$6 = UI.button;
 	var mini$3 = (label, inner, extra = "") => `<button type="button" class="demo-mini" aria-label="${label}" ${extra}>${inner}</button>`;
 	var row$4 = (html) => `<div class="demo-fb-row">${html}</div>`;
@@ -8735,6 +8771,7 @@
 					"space/1",
 					"space/2",
 					"space/3",
+					"space/6",
 					"size/hit-touch",
 					"radius/m",
 					"radius/pill",
@@ -8810,18 +8847,18 @@
 	};
 	UI.part("banner", wireBanner);
 	UI.part("banner-demo", (el) => {
-		const back = $$26(":scope > .ui-link", el);
+		const back = $$25(":scope > .ui-link", el);
 		on$25(el, "ui-dismiss", () => {
 			back.hidden = false;
 			back.focus();
 		});
 		on$25(back, "click", () => {
-			$$26(".ui-banner", el).hidden = false;
+			$$25(".ui-banner", el).hidden = false;
 			back.hidden = true;
 		});
 	});
 	UI.part("validate-email", (el) => {
-		const input = $$26("input", el), msg = $$26(".ui-inline-error", el);
+		const input = $$25("input", el), msg = $$25(".ui-inline-error", el);
 		const say = (type, text, glyph) => {
 			msg.dataset.type = type;
 			msg.innerHTML = (glyph ? icon$27(glyph, "s") : "") + text;
@@ -8836,7 +8873,7 @@
 		});
 	});
 	UI.part("badge-read", (el) => {
-		const badge = $$26(".ui-badge", el), b = $$26("button", el);
+		const badge = $$25(".ui-badge", el), b = $$25("button", el);
 		on$25(b, "click", () => {
 			badge.hidden = !badge.hidden;
 			if (!badge.hidden) badge.textContent = "1";
@@ -8913,7 +8950,7 @@
 		};
 	}
 	// src/lib/ui/topics/loading.ts
-	var { icon: icon$26, attrs: attrs$24, $: $$25, $$: $$$22, on: on$24 } = UI;
+	var { icon: icon$26, attrs: attrs$24, $: $$24, $$: $$$20, on: on$24 } = UI;
 	var btn$5 = UI.button;
 	var spinner = (p = {}, text = "불러오는 중") => {
 		const v = {
@@ -8958,14 +8995,14 @@
 		}).join("")}</ol>`;
 	};
 	var setStep$1 = (ol, n) => {
-		const list = $$$22("li", ol);
+		const list = $$$20("li", ol);
 		ol.dataset.step = String(Math.min(n, list.length));
 		list.forEach((li, i) => {
 			const s = stepState(i, n);
 			li.dataset.state = s;
 			if (s === "current") li.setAttribute("aria-current", "step");
 			else li.removeAttribute("aria-current");
-			$$25(".ui-step-indicator__mark", li).innerHTML = s === "done" ? icon$26("check", "s") : String(i + 1);
+			$$24(".ui-step-indicator__mark", li).innerHTML = s === "done" ? icon$26("check", "s") : String(i + 1);
 		});
 	};
 	var busyButton = (p = {}, t = {}) => {
@@ -9473,7 +9510,7 @@
 	} }));
 	UI.part("top-loading-bar", wireTopLoadingBar);
 	UI.part("loading-panel", (el) => {
-		const b = $$25("header button", el), sp = $$25(".ui-spinner", el), list = $$25(".ui-list", el);
+		const b = $$24("header button", el), sp = $$24(".ui-spinner", el), list = $$24(".ui-list", el);
 		let t = 0;
 		const show = (loaded) => {
 			el.dataset.state = loaded ? "loaded" : "loading";
@@ -9487,7 +9524,7 @@
 		});
 	});
 	UI.part("loading-skeleton", (el) => {
-		const bones = $$25(".demo-loading-skel__bones", el), real = bones.nextElementSibling, b = $$25(":scope > .ui-button", el);
+		const bones = $$24(".demo-loading-skel__bones", el), real = bones.nextElementSibling, b = $$24(":scope > .ui-button", el);
 		let t = 0;
 		const show = (loaded) => {
 			el.dataset.state = loaded ? "loaded" : "loading";
@@ -9503,7 +9540,7 @@
 		});
 	});
 	UI.part("loading-upload", (el) => {
-		const first = $$25(".ui-progress-bar", el), p = $$25("progress", first), out = $$25("output", first), label = $$25(".ui-progress-bar__label", first), b = $$25(":scope > .ui-button", el);
+		const first = $$24(".ui-progress-bar", el), p = $$24("progress", first), out = $$24("output", first), label = $$24(".ui-progress-bar__label", first), b = $$24(":scope > .ui-button", el);
 		const hops = [
 			8,
 			14,
@@ -9533,7 +9570,7 @@
 		});
 	});
 	UI.part("loading-ring", (el) => {
-		const r = $$25(".ui-progress-ring", el), val = $$25(".ui-progress-ring__value", el), title = $$25(".demo-loading-ring__text b", el), meta = $$25(".demo-loading-ring__text span", el), b = $$25("button", el), total = 48;
+		const r = $$24(".ui-progress-ring", el), val = $$24(".ui-progress-ring__value", el), title = $$24(".demo-loading-ring__text b", el), meta = $$24(".demo-loading-ring__text span", el), b = $$24("button", el), total = 48;
 		let t = 0;
 		const put = (n) => {
 			const pct = Math.round(n / total * 100), done = n >= total;
@@ -9556,8 +9593,8 @@
 		});
 	});
 	UI.part("loading-steps", (el) => {
-		const ol = $$25(".ui-step-indicator", el), [prev, next] = $$$22(".demo-loading-steps__foot button", el), out = $$25(".demo-loading-steps__foot span", el);
-		const total = $$$22("li", ol).length;
+		const ol = $$24(".ui-step-indicator", el), [prev, next] = $$$20(".demo-loading-steps__foot button", el), out = $$24(".demo-loading-steps__foot span", el);
+		const total = $$$20("li", ol).length;
 		let n = +ol.dataset.step || 1;
 		const sync = () => {
 			setStep$1(ol, n);
@@ -9577,13 +9614,13 @@
 		sync();
 	});
 	UI.part("loading-save", (el) => {
-		const input = $$25("input", el);
+		const input = $$24("input", el);
 		on$24(el, "ui-state", (e) => {
 			input.disabled = e.detail === "loading";
 		});
 	});
 	UI.part("loading-image", (el) => {
-		const img = $$25(".ui-progressive-image", el), b = $$25("button", el), out = $$25(".demo-loading-pi__foot span", el);
+		const img = $$24(".ui-progressive-image", el), b = $$24("button", el), out = $$24(".demo-loading-pi__foot span", el);
 		let t = 0;
 		on$24(b, "click", () => {
 			clearTimeout(t);
@@ -9597,13 +9634,13 @@
 		});
 	});
 	UI.part("loading-optimistic", (el) => {
-		const like = $$25(".demo-loading-opt__like", el), count = $$25("b", like), fail = $$25("input", el);
-		const [screen, server] = $$$22(".demo-loading-opt__log li", el);
+		const like = $$24(".demo-loading-opt__like", el), count = $$24("b", like), fail = $$24("input", el);
+		const [screen, server] = $$$20(".demo-loading-opt__log li", el);
 		const say = (li, state, html) => {
 			li.dataset.state = state;
 			li.lastElementChild.innerHTML = html;
 		};
-		let run = 0, n = +($$25("[aria-hidden]", count) ?? count).textContent;
+		let run = 0, n = +($$24("[aria-hidden]", count) ?? count).textContent;
 		const set = (liked) => {
 			like.setAttribute("aria-pressed", String(liked));
 			n += liked ? 1 : -1;
@@ -9625,7 +9662,7 @@
 		});
 	});
 	UI.part("loading-nav", (el) => {
-		const bar = $$25(".ui-top-loading-bar", el), title = $$25(".demo-loading-nav__page b", el);
+		const bar = $$24(".ui-top-loading-bar", el), title = $$24(".demo-loading-nav__page b", el);
 		let t = 0;
 		on$24(el, "click", (e) => {
 			const it = e.target.closest("[data-pick]");
@@ -9642,7 +9679,7 @@
 	});
 	// src/lib/ui/behaviours/indicators/active-indicator.ts
 	function wireActiveIndicator(el) {
-		const list = $$$26("[role=tab]", el), bar = $$32(".ui-active-indicator__bar", el);
+		const list = $$$23("[role=tab]", el), bar = $$31(".ui-active-indicator__bar", el);
 		const put = (t) => {
 			bar.style.setProperty("--_x", t.offsetLeft + "px");
 			bar.style.setProperty("--_w", t.offsetWidth + "px");
@@ -9668,8 +9705,175 @@
 		new ResizeObserver(() => {
 			if (!el.offsetWidth) return;
 			el.dataset.ready = "";
-			put($$32("[aria-selected=\"true\"]", el) || list[0]);
+			put($$31("[aria-selected=\"true\"]", el) || list[0]);
 		}).observe(el);
+	}
+	// src/lib/ui/amount-place.ts
+	var GAP$1 = 3;
+	var DOT = 6;
+	var grown = (b, by) => ({
+		left: b.left - by,
+		top: b.top - by,
+		right: b.right + by,
+		bottom: b.bottom + by
+	});
+	var meet = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+	/** Whether the line from `p` to `q` runs through the box: what is left of it between the box's sides. */
+	var runsThrough = (p, q, box) => {
+		let [from, to] = [0, 1];
+		for (const [start, run, low, high] of [[
+			p.x,
+			q.x - p.x,
+			box.left,
+			box.right
+		], [
+			p.y,
+			q.y - p.y,
+			box.top,
+			box.bottom
+		]]) {
+			if (!run && (start <= low || start >= high)) return false;
+			if (!run) continue;
+			const ends = [(low - start) / run, (high - start) / run];
+			from = Math.max(from, Math.min(...ends));
+			to = Math.min(to, Math.max(...ends));
+		}
+		return from < to;
+	};
+	/** Whether the box meets a dot of the line, but for the one that is `own`. */
+	var onDot = (box, line, own) => line.some((p, i) => i !== own && meet({
+		left: p.x,
+		top: p.y,
+		right: p.x,
+		bottom: p.y
+	}, grown(box, DOT)));
+	var onLine = (box, line) => line.some((p, i) => i > 0 && runsThrough(line[i - 1], p, grown(box, GAP$1)));
+	var onOther = (box, within, others) => box.left < within.left || box.top < within.top || box.right > within.right || box.bottom > within.bottom || others.some((o) => meet(o, grown(box, GAP$1)));
+	/** The middle of the words, from the dot, in px; nothing where no place is free. `line` is all the dots in order, `now`
+	the current one, `within` what the words stay in, `others` what else they keep clear of. */
+	function freePlace(line, now, words, within, others) {
+		const dot = line[now];
+		const next = line[now + 1];
+		const [half, off] = [words.width / 2, words.height / 2 + 11];
+		const side = next && next.y < dot.y ? 1 : -1;
+		return [...[side, -side].flatMap((s) => [
+			1,
+			.5,
+			0,
+			-.5,
+			-1
+		].map((at) => ({
+			x: at * half,
+			y: s * off
+		}))), {
+			x: -half - 10,
+			y: 0
+		}].find(({ x, y }) => {
+			const box = {
+				left: dot.x + x - half,
+				top: dot.y + y - words.height / 2,
+				right: dot.x + x + half,
+				bottom: dot.y + y + words.height / 2
+			};
+			return !onOther(box, within, others) && !onDot(box, line, now) && !onLine(box, line);
+		});
+	}
+	/** Where the words of the target stand: their left edge and the middle of their height, in px, and whether they lie over
+	a line there. `own` is where the look puts them, `over` the other side of the target's line; along the line they keep
+	to the ends as long as one is free. */
+	function freeTarget(line, words, own, over, within, others) {
+		const far = within.right - words.width;
+		const steps = Array.from({ length: 19 }, (_, i) => far * (i + 1) / 20);
+		const places = [[own.x, far - own.x], steps].flatMap((xs) => [own.y, over].flatMap((y) => xs.map((x) => ({
+			x,
+			y
+		}))));
+		const boxOf = ({ x, y }) => ({
+			left: x,
+			top: y - words.height / 2,
+			right: x + words.width,
+			bottom: y + words.height / 2
+		});
+		const open = places.filter((at) => {
+			const box = boxOf(at);
+			return !onOther(box, within, others) && !onDot(box, line);
+		});
+		const free = open.find((at) => !onLine(boxOf(at), line));
+		return {
+			...free ?? open[0] ?? own,
+			crossed: !free
+		};
+	}
+	/** Puts the words in their places, now and whenever the chart or the words change their size. Gives back what ends it. */
+	function placeWords(chart) {
+		const plot = chart.querySelector(".ui-line-chart__plot");
+		const amount = plot?.querySelector(":scope > .ui-line-chart__end[data-side]");
+		const target = plot?.querySelector(".ui-line-chart__target");
+		const said = target?.querySelector("span");
+		if (!plot || !amount && !said || typeof ResizeObserver === "undefined") return;
+		const place = () => {
+			const origin = plot.getBoundingClientRect();
+			const scale = origin.width / plot.offsetWidth;
+			if (!scale) return;
+			const boxOf = (what) => {
+				const { left, top, right, bottom } = what.getBoundingClientRect();
+				return {
+					left: (left - origin.left) / scale,
+					top: (top - origin.top) / scale,
+					right: (right - origin.left) / scale,
+					bottom: (bottom - origin.top) / scale
+				};
+			};
+			const dots = [...plot.querySelectorAll(".ui-line-chart__dot")];
+			const line = dots.map((dot) => {
+				const { left, top, right, bottom } = boxOf(dot);
+				return {
+					x: (left + right) / 2,
+					y: (top + bottom) / 2
+				};
+			});
+			const others = [...chart.querySelectorAll(".ui-line-chart__end[data-forecast]")].map(boxOf);
+			const within = {
+				left: 0,
+				top: -8,
+				right: plot.offsetWidth,
+				bottom: plot.offsetHeight
+			};
+			const sizeOf = (words) => ({
+				width: words.offsetWidth,
+				height: parseFloat(getComputedStyle(words).fontSize)
+			});
+			if (target && said) {
+				const high = target.offsetHeight;
+				const own = {
+					x: said.offsetLeft,
+					y: target.offsetTop + said.offsetTop + said.offsetHeight / 2
+				};
+				const over = target.dataset.side === "above" ? high : -high;
+				const at = freeTarget(line, sizeOf(said), own, own.y + over, within, others);
+				said.style.setProperty("--_dx", `${at.x - own.x}px`);
+				said.style.setProperty("--_dy", `${at.y - own.y}px`);
+				said.toggleAttribute("data-crossed", at.crossed);
+				const y = target.offsetTop + (over > 0 ? high : 0);
+				others.push(boxOf(said), {
+					...within,
+					top: y,
+					bottom: y
+				});
+			}
+			if (!amount) return;
+			const free = freePlace(line, dots.findIndex((dot) => dot.matches("[data-now]")), sizeOf(amount), {
+				...within,
+				right: boxOf(chart).right
+			}, others);
+			amount.style.setProperty("--_dx", `${free ? free.x - amount.offsetWidth / 2 : 0}px`);
+			amount.style.setProperty("--_dy", `${free?.y ?? 0}px`);
+			amount.style.setProperty("--_shown", free ? "visible" : "hidden");
+		};
+		const watch = new ResizeObserver(place);
+		watch.observe(plot);
+		for (const words of [amount, said]) if (words) watch.observe(words);
+		return () => watch.disconnect();
 	}
 	// src/lib/ui/figures.ts
 	var tidy = (n) => Number(n.toPrecision(12)) || 0;
@@ -9934,9 +10138,10 @@
 	// src/lib/ui/behaviours/indicators/figure-marks.ts
 	function wireFigureMarks(el) {
 		on$31(el, "keydown", moveMark);
+		placeWords(el);
 	}
 	// src/lib/ui/topics/indicators.ts
-	var { icon: icon$25, attrs: attrs$23, $: $$24, $$: $$$21, on: on$23 } = UI;
+	var { icon: icon$25, attrs: attrs$23, $: $$23, $$: $$$19, on: on$23 } = UI;
 	var btn$4 = UI.button;
 	var dots = (p, n = 4, at = 0) => `<div ${attrs$23("page-dots", p)} role="tablist" aria-label="쪽">${Array.from({ length: n }, (_, i) => `<button type="button" role="tab" aria-selected="${i === at}" aria-label="${i + 1}쪽"></button>`).join("")}</div>`;
 	var statusWords = {
@@ -10098,7 +10303,7 @@
 		return `<div ${attrs$23("line-chart", {
 			size: p.size,
 			height: filled$1(p)
-		})} style="--_n:${points.length}" data-ui="line-chart"><div class="ui-line-chart__axis" aria-hidden="true">${lines.map((l) => `<span style="--_y:${l.y}">${l.words}</span>`).join("")}</div><div class="ui-line-chart__plot">${lines.map((l) => `<i class="ui-line-chart__rule" style="--_y:${l.y}"></i>`).join("")}<svg class="ui-line-chart__line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${path}"></path>${forecast ? `<path d="${forecast.path}" data-forecast="true"></path>` : ""}</svg>${target ? `<span class="ui-line-chart__target" aria-hidden="true" data-at="${target.at}" data-side="${target.side}" style="--_y:${target.y}">${target.words}</span>` : ""}<ul aria-label="${label}${target ? `, ${target.full}` : ""}">${marks.map((m, i) => m.y === null ? "" : `<li>${markOf("ui-line-chart__dot", m.words, m.now, `--_y:${m.y};--_x:${m.x}`, m.side, flag("now", m.now) + flag("forecast", !!points[i].forecast))}</li>`).join("")}</ul>${last(true)}</div>${last(false)}<div class="ui-line-chart__months" aria-hidden="true">${marks.map((m) => `<span${flag("now", m.now)}${flag("whole", m.whole)} style="--_x:${m.x};--_room:${m.room}">${m.name}<i>${m.suffix}</i></span>`).join("")}</div>${periodRow("line-chart", periods)}</div>`;
+		})} style="--_n:${points.length}" data-ui="line-chart"><div class="ui-line-chart__axis" aria-hidden="true">${lines.map((l) => `<span style="--_y:${l.y}">${l.words}</span>`).join("")}</div><div class="ui-line-chart__plot">${lines.map((l) => `<i class="ui-line-chart__rule" style="--_y:${l.y}"></i>`).join("")}<svg class="ui-line-chart__line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${path}"></path>${forecast ? `<path d="${forecast.path}" data-forecast="true"></path>` : ""}</svg>${target ? `<span class="ui-line-chart__target" aria-hidden="true" data-at="${target.at}" data-side="${target.side}" style="--_y:${target.y}"><span>${target.words}</span></span>` : ""}<ul aria-label="${label}${target ? `, ${target.full}` : ""}">${marks.map((m, i) => m.y === null ? "" : `<li>${markOf("ui-line-chart__dot", m.words, m.now, `--_y:${m.y};--_x:${m.x}`, m.side, flag("now", m.now) + flag("forecast", !!points[i].forecast))}</li>`).join("")}</ul>${last(true)}</div>${last(false)}<div class="ui-line-chart__months" aria-hidden="true">${marks.map((m) => `<span${flag("now", m.now)}${flag("whole", m.whole)} style="--_x:${m.x};--_room:${m.room}">${m.name}<i>${m.suffix}</i></span>`).join("")}</div>${periodRow("line-chart", periods)}</div>`;
 	};
 	var filled$1 = (p) => p.height === "fill" ? p.height : void 0;
 	var spent = months(...[
@@ -10387,6 +10592,7 @@
 					"color/ink-2",
 					"color/line-control",
 					"space/2",
+					"size/hit-touch",
 					"radius/pill",
 					"motion/fast",
 					"motion/slow",
@@ -11348,7 +11554,7 @@
 		]
 	};
 	UI.part("ind-slides", (el) => {
-		const track = $$24(".demo-ind-slides__track", el), tabsEl = $$$21("[role=tab]", el), n = tabsEl.length;
+		const track = $$23(".demo-ind-slides__track", el), tabsEl = $$$19("[role=tab]", el), n = tabsEl.length;
 		let at = 0;
 		const go = (i) => {
 			at = (i + n) % n;
@@ -11370,7 +11576,7 @@
 				tabsEl[at].focus();
 			}
 		});
-		const view = $$24(".demo-ind-slides__view", el);
+		const view = $$23(".demo-ind-slides__view", el);
 		let x0 = null;
 		on$23(view, "pointerdown", (e) => {
 			x0 = e.clientX;
@@ -11403,7 +11609,7 @@
 		});
 	});
 	UI.part("ind-typing", (el) => {
-		const slot = $$24("[data-typing]", el);
+		const slot = $$23("[data-typing]", el);
 		const play = () => {
 			slot.innerHTML = typing({ motion: "bounce" });
 			slot.removeAttribute("data-done");
@@ -11412,7 +11618,7 @@
 				slot.textContent = "네, 방금 올렸어요.";
 			}, 2400);
 		};
-		on$23($$24(".ui-button", el), "click", play);
+		on$23($$23(".ui-button", el), "click", play);
 		setTimeout(() => {
 			if (!el.isConnected) return;
 			slot.dataset.done = "";
@@ -11420,7 +11626,7 @@
 		}, 2400);
 	});
 	UI.part("ind-live", (el) => {
-		const b = $$24(".ui-button", el), mark = $$24(".ui-live-indicator", el), who = $$24(".demo-ind-live__who", el);
+		const b = $$23(".ui-button", el), mark = $$23(".ui-live-indicator", el), who = $$23(".demo-ind-live__who", el);
 		on$23(b, "click", () => {
 			const paused = mark.dataset.state !== "paused";
 			mark.dataset.state = paused ? "paused" : "live";
@@ -11431,7 +11637,7 @@
 		});
 	});
 	UI.part("ind-gauge", (el) => {
-		const g = $$24(".ui-gauge", el);
+		const g = $$23(".ui-gauge", el);
 		on$23(el, "click", (e) => {
 			const b = e.target.closest("[data-d]");
 			if (!b) return;
@@ -11440,12 +11646,12 @@
 			g.setAttribute("aria-valuenow", v);
 			g.style.setProperty("--_at", v);
 			g.toggleAttribute("data-over", v > max);
-			$$24("[data-v]", g).textContent = v + "%";
-			$$24("small", g).innerHTML = v > max ? `${icon$25("x-circle", "s")}한도 ${max}% 초과` : `한도 ${max}%`;
+			$$23("[data-v]", g).textContent = v + "%";
+			$$23("small", g).innerHTML = v > max ? `${icon$25("x-circle", "s")}한도 ${max}% 초과` : `한도 ${max}%`;
 		});
 	});
 	UI.part("ind-read", (el) => {
-		const text = $$24(".demo-ind-read__text", el), bar = $$24(".ui-scroll-progress", el);
+		const text = $$23(".demo-ind-read__text", el), bar = $$23(".ui-scroll-progress", el);
 		on$23(text, "scroll", () => {
 			const v = Math.round(text.scrollTop / Math.max(1, text.scrollHeight - text.clientHeight) * 100);
 			bar.style.setProperty("--_at", v + "%");
@@ -11457,7 +11663,7 @@
 	UI.part("column-chart", wireFigureMarks);
 	UI.part("rank-bars", wireFigureMarks);
 	UI.part("ind-sort", (el) => {
-		const ul = $$24("ul", el), heads = $$$21("[data-key]", el);
+		const ul = $$23("ul", el), heads = $$$19("[data-key]", el);
 		on$23(el, "click", (e) => {
 			const h = e.target.closest("[data-key]");
 			if (!h) return;
@@ -11465,14 +11671,14 @@
 			heads.forEach((x) => {
 				const d = x === h ? dir : "none";
 				x.setAttribute("aria-sort", d);
-				$$24(".ui-sort-indicator", x).outerHTML = sort({ direction: d });
+				$$23(".ui-sort-indicator", x).outerHTML = sort({ direction: d });
 			});
 			const i = {
 				name: 0,
 				date: 1,
 				n: 2
 			}[h.dataset.key];
-			const items = $$$21("li", ul).sort((a, b) => {
+			const items = $$$19("li", ul).sort((a, b) => {
 				const x = a.children[i].textContent, y = b.children[i].textContent;
 				const c = i === 2 ? x - y : x.localeCompare(y, "ko");
 				return dir === "ascending" ? c : -c;
@@ -11481,7 +11687,7 @@
 		});
 	});
 	UI.part("ind-required", (el) => {
-		const input = $$24("input", el), help = $$24(".ui-help", el);
+		const input = $$23("input", el), help = $$23(".ui-help", el);
 		on$23(el, "submit", (e) => {
 			e.preventDefault();
 			if (!input.value.trim()) {
@@ -11504,7 +11710,7 @@
 		});
 	});
 	// src/lib/ui/topics/empty.ts
-	var { icon: icon$24, attrs: attrs$22, esc: esc$9, $: $$23, $$: $$$20, on: on$22 } = UI;
+	var { icon: icon$24, attrs: attrs$22, esc: esc$9, $: $$22, $$: $$$18, on: on$22 } = UI;
 	var btn$3 = UI.button;
 	var empty = (id, p, what) => `<div ${attrs$22(id, p, "ui-empty-state")}><span class="ui-empty-state__icon">${icon$24(what.icon)}</span><div class="ui-empty-state__body"><p class="ui-empty-state__text">${what.text}</p>${what.note ? `<p class="ui-empty-state__note">${what.note}</p>` : ""}<div class="ui-empty-state__action">${what.action}</div></div></div>`;
 	var act = (label, o = {}) => btn$3({
@@ -12111,11 +12317,11 @@
 		const had = el.contains(document.activeElement);
 		el.dataset.view = v;
 		if (!had) return;
-		const f = v === "filled" ? $$23(".demo-empty-head button:not(:disabled), .demo-empty-filled button, .demo-empty-filled input", el) : $$23(".ui-empty-state__action button", el);
+		const f = v === "filled" ? $$22(".demo-empty-head button:not(:disabled), .demo-empty-filled button, .demo-empty-filled input", el) : $$22(".ui-empty-state__action button", el);
 		if (f) f.focus();
 	};
 	var busy = (st, label, ms, then) => {
-		const b = $$23(".ui-empty-state__action button", st);
+		const b = $$22(".ui-empty-state__action button", st);
 		if (b.getAttribute("aria-busy") === "true") return;
 		const was = b.innerHTML;
 		b.setAttribute("aria-busy", "true");
@@ -12135,8 +12341,8 @@
 		});
 	});
 	UI.part("empty-first-use", (el) => {
-		const list = $$23(".demo-empty-list", el), n = $$23(".demo-empty-head i", el), plus = $$23(".demo-empty-head button", el);
-		const has = (t) => $$$20(".demo-empty-row > span", list).some((s) => s.textContent === t);
+		const list = $$22(".demo-empty-list", el), n = $$22(".demo-empty-head i", el), plus = $$22(".demo-empty-head button", el);
+		const has = (t) => $$$18(".demo-empty-row > span", list).some((s) => s.textContent === t);
 		const sync = () => {
 			const c = list.children.length;
 			n.textContent = c;
@@ -12146,7 +12352,7 @@
 		const add = () => {
 			const d = docs.find((x) => !has(x.t));
 			if (d) list.insertAdjacentHTML("beforeend", row$3(d, "file", rowBtn("close", `${d.t} 빼기`)));
-			if (sync() >= docs.length && el.contains(document.activeElement)) $$23(".demo-empty-row:last-child button", list).focus();
+			if (sync() >= docs.length && el.contains(document.activeElement)) $$22(".demo-empty-row:last-child button", list).focus();
 		};
 		on$22(el, "click", (e) => {
 			const x = e.target.closest(".demo-empty-row button");
@@ -12162,7 +12368,7 @@
 		});
 	});
 	UI.part("empty-search", (el) => {
-		const input = $$23("input", el), list = $$23(".demo-empty-list", el), word = $$23(".ui-empty-state__text b", el);
+		const input = $$22("input", el), list = $$22(".demo-empty-list", el), word = $$22(".ui-empty-state__text b", el);
 		const sync = () => {
 			const q = input.value.trim();
 			const hit = docs.filter((d) => d.t.includes(q));
@@ -12181,7 +12387,7 @@
 		sync();
 	});
 	UI.part("empty-filter", (el) => {
-		const chips = $$$20(".ui-chip", el), list = $$23(".demo-empty-list", el);
+		const chips = $$$18(".ui-chip", el), list = $$22(".demo-empty-list", el);
 		const sync = () => {
 			const picked = chips.filter((c) => c.getAttribute("aria-pressed") === "true").map((c) => c.dataset.value);
 			const kinds = picked.filter((v) => v !== "A3");
@@ -12201,7 +12407,7 @@
 		sync();
 	});
 	UI.part("empty-offline", (el) => {
-		const st = $$23(".ui-offline-state", el), text = $$23(".ui-empty-state__text", st);
+		const st = $$22(".ui-offline-state", el), text = $$22(".ui-empty-state__text", st);
 		let tries = 0;
 		on$22(el, "click", (e) => {
 			if (action(e)) busy(st, "연결하는 중", 900, () => {
@@ -12226,14 +12432,14 @@
 		});
 	});
 	UI.part("empty-all-done", (el) => {
-		const list = $$23(".demo-empty-list", el), n = $$23(".demo-empty-head i", el), plus = $$23(".demo-empty-head button", el);
+		const list = $$22(".demo-empty-list", el), n = $$22(".demo-empty-head i", el), plus = $$22(".demo-empty-head button", el);
 		const tasks = [
 			"패널 교정 보기",
 			"모형 사진 고르기",
 			"제출 서류 확인"
 		];
 		let at = 0;
-		const left = () => $$$20("input", list).filter((i) => !i.checked).length;
+		const left = () => $$$18("input", list).filter((i) => !i.checked).length;
 		const add = () => {
 			list.insertAdjacentHTML("beforeend", `<li class="demo-empty-row"><label class="ui-checkbox"><input type="checkbox"><span class="ui-checkbox__box"></span><span>${tasks[at++ % tasks.length]}</span></label></li>`);
 			n.textContent = left();
@@ -12243,10 +12449,10 @@
 			if (action(e)) {
 				add();
 				el.dataset.view = "filled";
-				$$23("input", list).focus();
+				$$22("input", list).focus();
 			} else if (control(e)) {
 				add();
-				if (plus.disabled) $$23(".demo-empty-row:last-child input", list).focus();
+				if (plus.disabled) $$22(".demo-empty-row:last-child input", list).focus();
 			}
 		});
 		on$22(list, "change", () => {
@@ -12285,7 +12491,7 @@
 		});
 	});
 	UI.part("empty-error", (el) => {
-		const st = $$23(".ui-error-state", el);
+		const st = $$22(".ui-error-state", el);
 		on$22(el, "click", (e) => {
 			const r = control(e);
 			if (action(e)) busy(st, "불러오는 중", 800, () => view$1(el, "filled"));
@@ -12299,7 +12505,7 @@
 		});
 	});
 	UI.part("empty-locked", (el) => {
-		const st = $$23(".ui-locked-state", el), mark = $$23(".ui-empty-state__icon", st), text = $$23(".ui-empty-state__text", st);
+		const st = $$22(".ui-locked-state", el), mark = $$22(".ui-empty-state__icon", st), text = $$22(".ui-empty-state__text", st);
 		const set = (state) => {
 			st.dataset.state = state;
 			mark.innerHTML = icon$24(state === "unlocked" ? "lock-open" : "lock");
@@ -12317,7 +12523,7 @@
 		});
 	});
 	// src/lib/ui/topics/completion.ts
-	var { icon: icon$23, attrs: attrs$21, esc: esc$8, $: $$22, $$: $$$19, on: on$21 } = UI;
+	var { icon: icon$23, attrs: attrs$21, esc: esc$8, $: $$21, $$: $$$17, on: on$21 } = UI;
 	var btn$2 = UI.button;
 	var check$1 = (p, word = "제출했습니다") => `<span ${attrs$21("success-check", p)} role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" pathLength="100"/><path d="m7.5 12.5 3 3 6-6.5" pathLength="100"/></svg>${word ? `<span>${word}</span>` : ""}</span>`;
 	var successScreen = (p) => `<div ${attrs$21("success-screen", p)} role="status">${check$1({
@@ -12764,8 +12970,8 @@
 		]
 	};
 	UI.part("done-check", (el) => {
-		const slot = $$22("[data-slot]", el);
-		on$21($$22(".ui-button", el), "click", () => {
+		const slot = $$21("[data-slot]", el);
+		on$21($$21(".ui-button", el), "click", () => {
 			slot.innerHTML = "";
 			slot.offsetWidth;
 			slot.innerHTML = check$1({
@@ -12781,17 +12987,17 @@
 			if (!b) return;
 			if (b.textContent === "제출") {
 				el.innerHTML = successScreen({ type: "done" });
-				$$22("[data-variant=\"primary\"]", el).focus();
+				$$21("[data-variant=\"primary\"]", el).focus();
 			} else if (b.textContent === "목록으로") {
 				el.innerHTML = form;
-				$$22(".ui-button", el).focus();
+				$$21(".ui-button", el).focus();
 			} else UI.toast("접수증을 엽니다");
 		});
 	});
 	UI.part("done-confetti", (el) => {
-		const at = $$22(".demo-done-confetti__at", el);
-		on$21($$22(".ui-button", el), "click", () => {
-			$$$19(".ui-confetti", at).forEach((x) => x.remove());
+		const at = $$21(".demo-done-confetti__at", el);
+		on$21($$21(".ui-button", el), "click", () => {
+			$$$17(".ui-confetti", at).forEach((x) => x.remove());
 			const c = document.createElement("span");
 			c.className = "ui-confetti";
 			c.dataset.amount = "many";
@@ -12805,12 +13011,12 @@
 		});
 	});
 	UI.part("done-autosave", (el) => {
-		const area = $$22("textarea", el);
+		const area = $$21("textarea", el);
 		let t1 = 0, t2 = 0;
 		const set = (s) => {
-			$$22(".ui-saved-indicator", el).outerHTML = saved({ state: s });
+			$$21(".ui-saved-indicator", el).outerHTML = saved({ state: s });
 		};
-		const now = () => $$22(".ui-saved-indicator", el);
+		const now = () => $$21(".ui-saved-indicator", el);
 		on$21(area, "input", () => {
 			clearTimeout(t1);
 			clearTimeout(t2);
@@ -12822,7 +13028,7 @@
 		});
 	});
 	UI.part("done-task", (el) => {
-		const b = $$22(".ui-done-button", el);
+		const b = $$21(".ui-done-button", el);
 		on$21(b, "click", () => {
 			const done = b.getAttribute("aria-pressed") !== "true";
 			b.setAttribute("aria-pressed", String(done));
@@ -12835,13 +13041,13 @@
 		if (row) row.dataset.done = String(e.target.checked);
 	});
 	UI.part("done-meter", (el) => {
-		const m = $$22(".ui-completion-meter", el), boxes = $$$19("input[type=checkbox]", el);
+		const m = $$21(".ui-completion-meter", el), boxes = $$$17("input[type=checkbox]", el);
 		const sync = () => {
 			const n = boxes.filter((x) => x.checked).length;
 			m.setAttribute("aria-valuenow", n);
 			m.style.setProperty("--_at", Math.round(n / boxes.length * 100) + "%");
 			m.dataset.state = n === boxes.length ? "all" : "some";
-			$$22(".ui-completion-meter__count", m).textContent = `${n}/${boxes.length}`;
+			$$21(".ui-completion-meter__count", m).textContent = `${n}/${boxes.length}`;
 		};
 		boxes.forEach((x) => on$21(x, "change", sync));
 		sync();
@@ -12850,11 +13056,11 @@
 		on$21(el, "click", (e) => {
 			const b = e.target.closest(".ui-achievement-badge");
 			if (!b) return;
-			const name = $$22(".ui-achievement-badge__name", b).textContent;
+			const name = $$21(".ui-achievement-badge__name", b).textContent;
 			if (b.dataset.state === "locked" && b.dataset.earn) {
 				b.dataset.state = "earned";
 				b.dataset.new = "";
-				$$22(".ui-achievement-badge__medal", b).innerHTML = icon$23(b.dataset.earn);
+				$$21(".ui-achievement-badge__medal", b).innerHTML = icon$23(b.dataset.earn);
 				b.setAttribute("aria-label", name);
 				UI.toast(`배지를 받았습니다: ${name}`, { type: "success" });
 			} else UI.toast(`${name} 배지`);
@@ -12948,7 +13154,7 @@
 		on$31(el, "click", (e) => {
 			if (!e.target.closest(".ui-app-frame__skip")) return;
 			e.preventDefault();
-			$$32(".ui-app-frame__screen", el)?.focus();
+			$$31(".ui-app-frame__screen", el)?.focus();
 		});
 		return aboveKeyboard(el);
 	}
@@ -13012,12 +13218,12 @@
 	}
 	// src/lib/ui/behaviours/navigation/pagination.ts
 	function wirePagination(el) {
-		const [prev, next] = $$$26(".ui-pagination__step", el), count = $$32(".ui-pagination__count b", el);
+		const [prev, next] = $$$23(".ui-pagination__step", el), count = $$31(".ui-pagination__count b", el);
 		let at = 0;
 		const go = (to, tell) => {
 			const total = +el.dataset.total || 1, n = Math.max(1, Math.min(total, to)), had = document.activeElement;
 			if (+el.dataset.page !== n) el.dataset.page = n;
-			$$$26(".ui-pagination__page", el).forEach((b) => {
+			$$$23(".ui-pagination__page", el).forEach((b) => {
 				b.hidden = +b.dataset.page > total;
 				if (+b.dataset.page === n) b.setAttribute("aria-current", "page");
 				else b.removeAttribute("aria-current");
@@ -13030,7 +13236,7 @@
 			prev.disabled = n <= 1;
 			next.disabled = n >= total;
 			if (had && el.contains(had) && (had.disabled || had.hidden)) {
-				const now = $$32("[aria-current]", el);
+				const now = $$31("[aria-current]", el);
 				[
 					had === prev ? next : had === next ? prev : now,
 					now,
@@ -13082,7 +13288,7 @@
 		whenScrolled(el, (scrolled) => el.dataset.scrolled = String(scrolled));
 	}
 	// src/lib/ui/topics/navigation.ts
-	var { icon: icon$22, attrs: attrs$20, pic: pic$9, $: $$21, $$: $$$18, on: on$20 } = UI;
+	var { icon: icon$22, attrs: attrs$20, pic: pic$9, $: $$20, on: on$20 } = UI;
 	var sheets$2 = [
 		["A-001", "배치도"],
 		["A-101", "1층 평면도"],
@@ -13860,6 +14066,7 @@
 					"space/2",
 					"space/3",
 					"size/row",
+					"size/hit-touch",
 					"line/hair",
 					"motion/fast"
 				],
@@ -13943,7 +14150,8 @@
 					"space/2",
 					"space/4",
 					"space/5",
-					"size/control-s"
+					"size/control-s",
+					"size/hit-touch"
 				],
 				wide: true,
 				render: (p) => pageHeader(p),
@@ -14420,8 +14628,8 @@
 		on$20(el, "click", (e) => {
 			const t = e.target.closest("[data-pick]");
 			if (!t) return;
-			$$21(".demo-navigation-view b", el).textContent = t.getAttribute("title") || $$21("span:not(.ui-badge)", t)?.textContent || "";
-			const dot = $$21(".ui-badge", t);
+			$$20(".demo-navigation-view b", el).textContent = t.getAttribute("title") || $$20("span:not(.ui-badge)", t)?.textContent || "";
+			const dot = $$20(".ui-badge", t);
 			if (dot) dot.remove();
 		});
 	});
@@ -14440,7 +14648,7 @@
 				separator: "chevron"
 			}) + `<ul class="ui-list">${here.kids.map((k, i) => `<li><button type="button" class="ui-list__row" ${k.kids ? `data-kid="${i}"` : `data-toast="${k.name} 파일을 엽니다"`}>${icon$22(k.kids ? "folder" : "file")}<span class="ui-list__title">${k.name}</span>${k.kids ? icon$22("chevron-right", "s") : ""}</button></li>`).join("")}</ul>`;
 			UI.init(el);
-			if (focus) $$21(".ui-list__row", el).focus();
+			if (focus) $$20(".ui-list__row", el).focus();
 		};
 		on$20(el, "click", (e) => {
 			const up = e.target.closest("[data-level]"), down = e.target.closest("[data-kid]");
@@ -14465,12 +14673,12 @@
 	UI.part("app-frame", wireAppFrame);
 	UI.part("navigation-frame", (el) => on$20(el, "click", (e) => {
 		const b = e.target.closest(".ui-opt, .ui-tab-bar__item");
-		if (b) $$21(".ui-app-frame__top b", el).textContent = b.textContent.trim() || b.getAttribute("aria-label");
+		if (b) $$20(".ui-app-frame__top b", el).textContent = b.textContent.trim() || b.getAttribute("aria-label");
 	}));
 	UI.part("navigation-add", (el) => {
-		const list = $$21("ul", el);
+		const list = $$20("ul", el);
 		let n = 0;
-		on$20($$21(".ui-floating-action-button", el), "click", () => {
+		on$20($$20(".ui-floating-action-button", el), "click", () => {
 			n++;
 			list.insertAdjacentHTML("afterbegin", `<li data-new><span>새 도면 ${n}</span><span>A-${500 + n}</span></li>`);
 			while (list.children.length > 4) list.lastElementChild.remove();
@@ -14479,12 +14687,12 @@
 	UI.part("pagination", wirePagination);
 	UI.part("navigation-pages", (el) => {
 		on$20(el, "ui-page", (e) => {
-			$$21("ul", el).innerHTML = sheets$2.slice((e.detail - 1) * 2, e.detail * 2).map(row$2).join("");
+			$$20("ul", el).innerHTML = sheets$2.slice((e.detail - 1) * 2, e.detail * 2).map(row$2).join("");
 		});
 	});
 	UI.part("infinite-scroll", wireInfiniteScroll);
 	UI.part("navigation-feed", (el) => {
-		const list = $$21("ul", el), first = list.children.length, total = 20;
+		const list = $$20("ul", el), first = list.children.length, total = 20;
 		on$20(el, "ui-more", (e) => setTimeout(() => {
 			const from = list.children.length;
 			list.insertAdjacentHTML("beforeend", range(from, Math.min(from + 4, total)).map(feedRow).join(""));
@@ -14497,8 +14705,8 @@
 		});
 	});
 	UI.part("navigation-stack", (el) => {
-		const backBtn = $$21(".ui-back-navigation", el), title = $$21(".demo-navigation-appbar b", el);
-		const list = $$21("[data-screen=\"0\"]", el), detail = $$21("[data-screen=\"1\"]", el);
+		const backBtn = $$20(".ui-back-navigation", el), title = $$20(".demo-navigation-appbar b", el);
+		const list = $$20("[data-screen=\"0\"]", el), detail = $$20("[data-screen=\"1\"]", el);
 		let from = null;
 		const go = (r) => {
 			const deep = !!r;
@@ -14509,8 +14717,8 @@
 			if (deep) {
 				from = r;
 				title.textContent = r.dataset.go;
-				$$21("i", detail).innerHTML = pic$9(r.dataset.pic);
-				$$21("span", detail).textContent = r.dataset.meta;
+				$$20("i", detail).innerHTML = pic$9(r.dataset.pic);
+				$$20("span", detail).textContent = r.dataset.meta;
 				backBtn.focus();
 			} else {
 				title.textContent = "도면";
@@ -14524,7 +14732,7 @@
 		on$20(backBtn, "click", () => go(null));
 	});
 	// src/lib/ui/topics/menu-icons.ts
-	var { icon: icon$21, attrs: attrs$19, esc: esc$7, $: $$20, $$: $$$17, on: on$19 } = UI;
+	var { icon: icon$21, attrs: attrs$19, esc: esc$7, $: $$19, $$: $$$16, on: on$19 } = UI;
 	UI.icons({
 		waffle: "<circle cx=\"5\" cy=\"5\" r=\"1\"/><circle cx=\"12\" cy=\"5\" r=\"1\"/><circle cx=\"19\" cy=\"5\" r=\"1\"/><circle cx=\"5\" cy=\"12\" r=\"1\"/><circle cx=\"12\" cy=\"12\" r=\"1\"/><circle cx=\"19\" cy=\"12\" r=\"1\"/><circle cx=\"5\" cy=\"19\" r=\"1\"/><circle cx=\"12\" cy=\"19\" r=\"1\"/><circle cx=\"19\" cy=\"19\" r=\"1\"/>",
 		bento: "<rect x=\"3\" y=\"3\" width=\"5\" height=\"5\" rx=\"1\"/><rect x=\"10\" y=\"3\" width=\"5\" height=\"5\" rx=\"1\"/><rect x=\"17\" y=\"3\" width=\"5\" height=\"5\" rx=\"1\"/><rect x=\"3\" y=\"10\" width=\"5\" height=\"5\" rx=\"1\"/><rect x=\"10\" y=\"10\" width=\"5\" height=\"5\" rx=\"1\"/><rect x=\"17\" y=\"10\" width=\"5\" height=\"5\" rx=\"1\"/><rect x=\"3\" y=\"17\" width=\"5\" height=\"5\" rx=\"1\"/><rect x=\"10\" y=\"17\" width=\"5\" height=\"5\" rx=\"1\"/><rect x=\"17\" y=\"17\" width=\"5\" height=\"5\" rx=\"1\"/>",
@@ -14920,7 +15128,7 @@
 		]
 	};
 	UI.part("mi-pop", (el) => {
-		$$$17("[popovertarget]", el).forEach((b) => {
+		$$$16("[popovertarget]", el).forEach((b) => {
 			const panel = document.getElementById(b.getAttribute("popovertarget"));
 			if (!panel) return;
 			let beside;
@@ -14941,7 +15149,7 @@
 				beside?.end();
 				if (open) {
 					beside = besideOpener(b, panel);
-					(menuStart(panel, last) ?? $$20("input, button", panel))?.focus();
+					(menuStart(panel, last) ?? $$19("input, button", panel))?.focus();
 					last = false;
 					addEventListener("scroll", moved, true);
 					addEventListener("resize", moved);
@@ -14957,7 +15165,7 @@
 			on$19(panel, "click", (e) => {
 				const it = e.target.closest("[role^=menuitem]");
 				if (!it) return;
-				if (it.getAttribute("role") === "menuitemradio") $$$17("[role=menuitemradio]", panel).forEach((x) => x.setAttribute("aria-checked", String(x === it)));
+				if (it.getAttribute("role") === "menuitemradio") $$$16("[role=menuitemradio]", panel).forEach((x) => x.setAttribute("aria-checked", String(x === it)));
 				panel.hidePopover();
 				b.focus();
 				el.dispatchEvent(new CustomEvent("mi-pick", { detail: {
@@ -14970,10 +15178,10 @@
 	var words$3 = (it) => (it.dataset.app || it.textContent).trim();
 	UI.part("mi-say", (el) => on$19(el, "mi-pick", (e) => UI.toast(`${words$3(e.detail.item)}: 했습니다`)));
 	UI.part("mi-app", (el) => on$19(el, "mi-pick", (e) => {
-		$$20("[data-title]", el).textContent = words$3(e.detail.item);
+		$$19("[data-title]", el).textContent = words$3(e.detail.item);
 	}));
 	UI.part("mi-kebab", (el) => on$19(el, "mi-pick", (e) => {
-		const row = e.detail.button.closest("li"), name = $$20("span", row).textContent, w = words$3(e.detail.item);
+		const row = e.detail.button.closest("li"), name = $$19("span", row).textContent, w = words$3(e.detail.item);
 		if (w === "지우기") {
 			row.hidden = true;
 			UI.snackbar(`${name}을 지웠습니다`, {
@@ -14986,25 +15194,25 @@
 		} else UI.toast(`${name}: ${w}`);
 	}));
 	UI.part("mi-filter", (el) => {
-		const panel = document.getElementById($$20("[popovertarget]", el).getAttribute("popovertarget"));
+		const panel = document.getElementById($$19("[popovertarget]", el).getAttribute("popovertarget"));
 		on$19(panel, "change", () => {
-			const on_ = $$$17("input", panel).filter((x) => x.checked).map((x) => x.value.slice(0, 2));
+			const on_ = $$$16("input", panel).filter((x) => x.checked).map((x) => x.value.slice(0, 2));
 			let n = 0;
-			$$$17("li", el).forEach((li) => {
+			$$$16("li", el).forEach((li) => {
 				li.hidden = !on_.includes(li.dataset.kind);
 				if (!li.hidden) n++;
 			});
-			$$20("[data-n]", el).textContent = n;
+			$$19("[data-n]", el).textContent = n;
 		});
 	});
 	UI.part("mi-sort", (el) => on$19(el, "mi-pick", (e) => {
-		const k = e.detail.item.dataset.key, ul = $$20("ul", el);
-		const rows = $$$17("li", ul).sort((a, b) => k === "n" ? b.dataset.n - a.dataset.n : k === "date" ? b.dataset.date.localeCompare(a.dataset.date) : a.dataset.name.localeCompare(b.dataset.name, "ko"));
+		const k = e.detail.item.dataset.key, ul = $$19("ul", el);
+		const rows = $$$16("li", ul).sort((a, b) => k === "n" ? b.dataset.n - a.dataset.n : k === "date" ? b.dataset.date.localeCompare(a.dataset.date) : a.dataset.name.localeCompare(b.dataset.name, "ko"));
 		ul.append(...rows);
-		$$20("[data-title]", el).textContent = e.detail.item.textContent.trim();
+		$$19("[data-title]", el).textContent = e.detail.item.textContent.trim();
 	}));
 	UI.part("mi-tune", (el) => {
-		const panel = document.getElementById($$20("[popovertarget]", el).getAttribute("popovertarget")), pic = $$20("[data-pic]", el);
+		const panel = document.getElementById($$19("[popovertarget]", el).getAttribute("popovertarget")), pic = $$19("[data-pic]", el);
 		on$19(panel, "input", (e) => {
 			if (e.target.type === "range") pic.style.opacity = String(1 - e.target.value / 100);
 		});
@@ -15013,11 +15221,11 @@
 		});
 	});
 	UI.part("mi-drawer", (el) => {
-		const b = $$20(".ui-hamburger", el), nav = $$20(".demo-mi-drawer", el), scrim = $$20(".demo-mi-scrim", el);
+		const b = $$19(".ui-hamburger", el), nav = $$19(".demo-mi-drawer", el), scrim = $$19(".demo-mi-scrim", el);
 		const set = (open) => {
 			nav.hidden = scrim.hidden = !open;
 			b.setAttribute("aria-expanded", String(open));
-			if (open) ($$20("[aria-current]", nav) || $$20("button", nav)).focus();
+			if (open) ($$19("[aria-current]", nav) || $$19("button", nav)).focus();
 			else b.focus();
 		};
 		on$19(b, "click", () => set(nav.hidden));
@@ -15029,20 +15237,20 @@
 		on$19(nav, "click", (e) => {
 			const it = e.target.closest("button");
 			if (!it) return;
-			$$$17("button", nav).forEach((x) => x === it ? x.setAttribute("aria-current", "page") : x.removeAttribute("aria-current"));
-			$$20("[data-title]", el).textContent = it.textContent;
+			$$$16("button", nav).forEach((x) => x === it ? x.setAttribute("aria-current", "page") : x.removeAttribute("aria-current"));
+			$$19("[data-title]", el).textContent = it.textContent;
 			set(false);
 		});
 	});
 	// src/lib/ui/behaviours/list-views/carousel.ts
 	function wireCarousel(el) {
-		const track = $$32(".ui-carousel__track", el), cards = $$$26(".ui-carousel__card", el), dots = $$$26(".ui-carousel__dots i", el);
+		const track = $$31(".ui-carousel__track", el), cards = $$$23(".ui-carousel__card", el), dots = $$$23(".ui-carousel__dots i", el);
 		const width = () => cards[1] ? cards[1].offsetLeft - cards[0].offsetLeft : track.clientWidth;
 		const sync = () => {
 			if (!track.clientWidth) return;
 			const i = Math.min(Math.round(track.scrollLeft / width()), cards.length - 1);
 			dots.forEach((d, k) => d.toggleAttribute("data-on", k === i));
-			$$$26(".ui-carousel__step", el).forEach((b) => {
+			$$$23(".ui-carousel__step", el).forEach((b) => {
 				b.disabled = b.dataset.step === "-1" ? i === 0 : track.scrollLeft + track.clientWidth >= track.scrollWidth - 2;
 			});
 		};
@@ -15072,13 +15280,13 @@
 	// src/lib/ui/behaviours/list-views/checklist.ts
 	function wireChecklist(el) {
 		on$31(el, "change", () => {
-			const boxes = $$$26("input[type=checkbox]", el), n = boxes.filter((b) => b.checked).length;
-			const count = $$32("[data-count]", el);
+			const boxes = $$$23("input[type=checkbox]", el), n = boxes.filter((b) => b.checked).length;
+			const count = $$31("[data-count]", el);
 			if (!count) return;
 			count.textContent = `${n}/${boxes.length}`;
-			$$32(".ui-checklist__bar > i", el).style.width = `${Math.round(n / boxes.length * 100)}%`;
-			$$32(".ui-checklist__count", el).hidden = n === boxes.length;
-			$$32(".ui-checklist__done", el).hidden = n !== boxes.length;
+			$$31(".ui-checklist__bar > i", el).style.width = `${Math.round(n / boxes.length * 100)}%`;
+			$$31(".ui-checklist__count", el).hidden = n === boxes.length;
+			$$31(".ui-checklist__done", el).hidden = n !== boxes.length;
 		});
 	}
 	// src/lib/ui/behaviours/list-views/consent-list.ts
@@ -15119,7 +15327,7 @@
 	var mapPlaces = (all, given) => {
 		const known = new Set(all);
 		const links = [];
-		for (const l of given) if (known.has(l.from) && known.has(l.to) && !(l.from === l.to) && !reaches(links, l.to, l.from)) links.push(l);
+		for (const l of given) if (known.has(l.from) && known.has(l.to) && !far(links, l.to, after).has(l.from)) links.push(l);
 		const col = /* @__PURE__ */ new Map();
 		const depth = (id) => {
 			if (!col.has(id)) col.set(id, Math.max(-1, ...before(links, id).map(depth)) + 1);
@@ -15182,7 +15390,6 @@
 		const top = Math.min(...rows.values());
 		return new Map([...rows].map(([id, r]) => [id, r - top]));
 	};
-	var reaches = (links, from, to) => from === to || after(links, from).some((n) => reaches(links, n, to));
 	/** Where a place's top left corner is, in the drawing's unit. */
 	var corner$1 = (p) => ({
 		x: p.col * (MAP.w + MAP.x),
@@ -15283,8 +15490,8 @@
 	};
 	// src/lib/ui/behaviours/list-views/dependency-map.ts
 	function wireDependencyMap(el) {
-		const nodes = $$$26(".ui-dependency-map__node", el);
-		const lines = $$$26("[data-from][data-to]", el);
+		const nodes = $$$23(".ui-dependency-map__node", el);
+		const lines = $$$23("[data-from][data-to]", el);
 		const links = lines.map((l) => ({
 			from: l.dataset.from,
 			to: l.dataset.to
@@ -15326,7 +15533,7 @@
 	}
 	// src/lib/ui/behaviours/list-views/grouped-list.ts
 	function wireGroupedList(el) {
-		if (el.dataset.header === "sticky") $$$26(".ui-grouped-list__group > :is(h2, h3, h4)", el).forEach(wireStickyHead);
+		if (el.dataset.header === "sticky") $$$23(".ui-grouped-list__group > :is(h2, h3, h4)", el).forEach(wireStickyHead);
 		on$31(el, "click", (e) => {
 			const check = e.target.closest(".ui-grouped-list__check");
 			if (check) {
@@ -15455,9 +15662,9 @@
 	}
 	// src/lib/ui/behaviours/list-views/tree-view.ts
 	function wireTreeView(el) {
-		const rows = () => $$$26(".ui-tree-view__row:not(:disabled)", el).filter((r) => !r.closest("[hidden]"));
-		const stop = (r) => $$$26(".ui-tree-view__row", el).forEach((x) => x.setAttribute("tabindex", x === r ? "0" : "-1"));
-		const own = () => $$$26(".ui-tree-view__row", el).forEach(ownGroup);
+		const rows = () => $$$23(".ui-tree-view__row:not(:disabled)", el).filter((r) => !r.closest("[hidden]"));
+		const stop = (r) => $$$23(".ui-tree-view__row", el).forEach((x) => x.setAttribute("tabindex", x === r ? "0" : "-1"));
+		const own = () => $$$23(".ui-tree-view__row", el).forEach(ownGroup);
 		own();
 		on$31(el, "focusin", (e) => {
 			own();
@@ -15469,7 +15676,7 @@
 			if (!r) return;
 			stop(r);
 			if (r.hasAttribute("data-leaf")) {
-				$$$26(".ui-tree-view__row", el).forEach((x) => x.removeAttribute("aria-current"));
+				$$$23(".ui-tree-view__row", el).forEach((x) => x.removeAttribute("aria-current"));
 				r.setAttribute("aria-current", "true");
 				el.dispatchEvent(new CustomEvent("ui-pick", {
 					bubbles: true,
@@ -15483,7 +15690,7 @@
 		});
 		on$31(el, "keydown", (e) => {
 			const r = e.target.closest(".ui-tree-view__row");
-			const move = r && !e.defaultPrevented && treeMove(e, r, rows(), (x) => $$32(".ui-tree-view__name", x)?.textContent ?? "");
+			const move = r && !e.defaultPrevented && treeMove(e, r, rows(), (x) => $$31(".ui-tree-view__name", x)?.textContent ?? "");
 			if (!move) return;
 			e.preventDefault();
 			if (move.toggle) r.click();
@@ -15491,7 +15698,7 @@
 		});
 	}
 	// src/lib/ui/topics/list-views.ts
-	var { icon: icon$20, attrs: attrs$18, pic: pic$8, $: $$19, $$: $$$16, on: on$18 } = UI;
+	var { icon: icon$20, attrs: attrs$18, pic: pic$8, $: $$18, $$: $$$15, on: on$18 } = UI;
 	var files = [
 		[
 			"배치도",
@@ -16264,6 +16471,7 @@
 					"space/2",
 					"space/3",
 					"size/control-s",
+					"size/hit-touch",
 					"radius/s",
 					"radius/m",
 					"radius/l",
@@ -16951,6 +17159,7 @@
 					"weight/title",
 					"space/1",
 					"size/control-s",
+					"size/hit-touch",
 					"line/hair"
 				],
 				wide: true,
@@ -16964,21 +17173,21 @@
 	};
 	UI.part("carousel", wireCarousel);
 	UI.part("kanban", (el) => {
-		const lanes = $$$16(".ui-kanban-board__lane", el);
-		const said = $$19(":scope > [aria-live]", el);
+		const lanes = $$$15(".ui-kanban-board__lane", el);
+		const said = $$18(":scope > [aria-live]", el);
 		const count = () => lanes.forEach((l) => {
-			const n = $$19(".ui-kanban-board__count", l);
-			if (n) n.textContent = String($$$16(".ui-kanban-board__card", l).length);
+			const n = $$18(".ui-kanban-board__count", l);
+			if (n) n.textContent = String($$$15(".ui-kanban-board__card", l).length);
 		});
 		const move = (card, lane) => {
-			$$19(".ui-kanban-board__cards", lane).append(card);
+			$$18(".ui-kanban-board__cards", lane).append(card);
 			card.classList.remove("is-moved");
 			card.offsetWidth;
 			card.classList.add("is-moved");
 			count();
 			const to = String(lanes.indexOf(lane));
-			$$$16("[role=menuitemradio]", card).forEach((x) => x.setAttribute("aria-checked", String(x.dataset.lane === to)));
-			const open = $$19(".ui-kanban-board__open", card);
+			$$$15("[role=menuitemradio]", card).forEach((x) => x.setAttribute("aria-checked", String(x.dataset.lane === to)));
+			const open = $$18(".ui-kanban-board__open", card);
 			if (said) said.textContent = `${open.textContent}: ${lane.getAttribute("aria-label")}(으)로 옮김`;
 			open.focus();
 			lane.scrollIntoView({
@@ -17005,7 +17214,7 @@
 			const to = lanes[lanes.indexOf(card.closest(".ui-kanban-board__lane")) + step];
 			if (to) move(card, to);
 		});
-		$$$16("[data-ui~=\"mi-pop\"]", el).forEach((m) => on$18(m, "mi-pick", (e) => {
+		$$$15("[data-ui~=\"mi-pop\"]", el).forEach((m) => on$18(m, "mi-pick", (e) => {
 			const to = lanes[Number(e.detail.item.dataset.lane)];
 			const card = e.detail.button.closest(".ui-kanban-board__card:not([data-fixed])");
 			if (to && card && to !== card.closest(".ui-kanban-board__lane")) move(card, to);
@@ -17054,15 +17263,15 @@
 	UI.part("checklist", wireChecklist);
 	UI.part("list-views-masonry", (el) => {
 		let n = 0;
-		const wall = $$19(".ui-masonry", el);
+		const wall = $$18(".ui-masonry", el);
 		const first = wall.innerHTML;
-		on$18($$19(".demo-list-views-add", el), "click", () => {
+		on$18($$18(".demo-list-views-add", el), "click", () => {
 			if (++n > 6) {
 				wall.innerHTML = first;
 				n = 0;
 				return;
 			}
-			const low = $$$16(".ui-masonry__col", wall).reduce((a, c) => c.scrollHeight < a.scrollHeight ? c : a);
+			const low = $$$15(".ui-masonry__col", wall).reduce((a, c) => c.scrollHeight < a.scrollHeight ? c : a);
 			low.insertAdjacentHTML("beforeend", brick(n + 2, " data-new"));
 			low.lastElementChild.scrollIntoView({ block: "nearest" });
 		});
@@ -17089,14 +17298,14 @@
 			]
 		];
 		let k = 0;
-		on$18($$19(".ui-button", el), "click", () => {
-			const ol = $$19(".ui-timeline", el), { row, hasIcon } = ol.dataset;
-			$$$16("li", ol).forEach((li) => li.removeAttribute("data-latest"));
+		on$18($$18(".ui-button", el), "click", () => {
+			const ol = $$18(".ui-timeline", el), { row, hasIcon } = ol.dataset;
+			$$$15("li", ol).forEach((li) => li.removeAttribute("data-latest"));
 			ol.insertAdjacentHTML("afterbegin", timelineEntry({
 				row,
 				"has-icon": hasIcon
 			}, said[k++ % said.length], " data-latest data-new"));
-			if ($$$16("li", ol).length > 6) ol.lastElementChild.remove();
+			if ($$$15("li", ol).length > 6) ol.lastElementChild.remove();
 		});
 	});
 	UI.part("consent-list", wireConsentList);
@@ -17106,7 +17315,7 @@
 	the count's words (좋아요 4개); an aria-label would hide the count's words. */
 	var reaction = (g, t, n, mine) => `<button type="button" class="ui-emoji-reactions__chip" aria-pressed="${mine}" data-g="${esc$11(g)}" data-t="${esc$11(t)}">${icon$32(g)}<span class="ui-vh">${esc$11(t)}</span><span class="ui-emoji-reactions__count">${countWords(n)}</span></button>`;
 	function wireEmojiReactions(el) {
-		const add = $$32("[data-add]", el), pick = $$32(".ui-emoji-reactions__pick", el);
+		const add = $$31("[data-add]", el), pick = $$31(".ui-emoji-reactions__pick", el);
 		let last = false;
 		const f = float(add, pick, { onOpen: () => menuStart(pick, last)?.focus() });
 		const drop = (chip) => {
@@ -17114,7 +17323,7 @@
 			chip.remove();
 		};
 		const flip = (chip) => {
-			const mine = chip.getAttribute("aria-pressed") !== "true", c = $$32(".ui-emoji-reactions__count", chip);
+			const mine = chip.getAttribute("aria-pressed") !== "true", c = $$31(".ui-emoji-reactions__count", chip);
 			chip.setAttribute("aria-pressed", String(mine));
 			if (c) {
 				const next = countMoved(c, mine ? 1 : -1);
@@ -17122,7 +17331,7 @@
 				if (next === "0") drop(chip);
 				return;
 			}
-			const n = $$32("span", chip);
+			const n = $$31("span", chip);
 			n.textContent = countMoved(n, mine ? 1 : -1);
 			chip.setAttribute("aria-label", `${chip.dataset.t} ${n.textContent}개`);
 			if (n.textContent === "0") drop(chip);
@@ -17142,7 +17351,7 @@
 			const it = e.target.closest("[role=menuitem]");
 			if (!it) return;
 			f.close(true);
-			const have = $$32(`.ui-emoji-reactions__chip[data-g="${it.dataset.g}"]`, el);
+			const have = $$31(`.ui-emoji-reactions__chip[data-g="${it.dataset.g}"]`, el);
 			if (have) {
 				if (have.getAttribute("aria-pressed") !== "true") flip(have);
 				return;
@@ -17153,7 +17362,7 @@
 	// src/lib/ui/behaviours/rating/like-button.ts
 	function wireLikeButton(el) {
 		on$31(el, "click", () => {
-			const now = el.getAttribute("aria-pressed") !== "true", c = $$32(".ui-like-button__count", el);
+			const now = el.getAttribute("aria-pressed") !== "true", c = $$31(".ui-like-button__count", el);
 			el.setAttribute("aria-pressed", String(now));
 			if (c) c.innerHTML = countWords(countMoved(c, now ? 1 : -1));
 			el.classList.remove("is-popped");
@@ -17174,19 +17383,19 @@
 			const r = e.target.closest(".ui-rating-distribution__row");
 			if (!r) return;
 			const was = r.getAttribute("aria-pressed") === "true";
-			$$$26(".ui-rating-distribution__row", el).forEach((x) => x.setAttribute("aria-pressed", String(x === r && !was)));
+			$$$23(".ui-rating-distribution__row", el).forEach((x) => x.setAttribute("aria-pressed", String(x === r && !was)));
 			el.toggleAttribute("data-filtered", !was);
 		});
 	}
 	// src/lib/ui/behaviours/rating/rating-prompt.ts
 	function wireRatingPrompt(el) {
 		on$31(el, "ui-rate", () => {
-			$$32(".ui-star-rating", el).hidden = true;
-			$$32(".ui-rating-prompt__title", el).hidden = true;
-			$$32(".ui-rating-prompt__thanks", el).hidden = false;
+			$$31(".ui-star-rating", el).hidden = true;
+			$$31(".ui-rating-prompt__title", el).hidden = true;
+			$$31(".ui-rating-prompt__thanks", el).hidden = false;
 			el.dataset.state = "thanked";
 		});
-		const close = $$32(".ui-rating-prompt__close", el);
+		const close = $$31(".ui-rating-prompt__close", el);
 		if (close) on$31(close, "click", () => el.dispatchEvent(new CustomEvent("ui-dismiss", { bubbles: true })));
 	}
 	// src/lib/ui/behaviours/rating/review-card.ts
@@ -17198,11 +17407,11 @@
 			}
 			const h = e.target.closest(".ui-review-card__help");
 			if (h) {
-				const now = h.getAttribute("aria-pressed") !== "true", c = $$32(".ui-review-card__count", h);
+				const now = h.getAttribute("aria-pressed") !== "true", c = $$31(".ui-review-card__count", h);
 				h.setAttribute("aria-pressed", String(now));
 				if (c) c.innerHTML = countWords(countMoved(c, now ? 1 : -1));
 				else {
-					const n = $$32("span", h);
+					const n = $$31("span", h);
 					n.textContent = countMoved(n, now ? 1 : -1);
 				}
 			}
@@ -17219,7 +17428,7 @@
 		"아주 좋아요"
 	];
 	function wireStarRating(el) {
-		const list = $$$26(".ui-star-rating__star", el), word = $$32(".ui-star-rating__word", el);
+		const list = $$$23(".ui-star-rating__star", el), word = $$31(".ui-star-rating__word", el);
 		const paint = (n) => list.forEach((s, i) => s.toggleAttribute("data-on", i < n));
 		const rest = () => {
 			const v = Number(el.dataset.value);
@@ -17270,7 +17479,7 @@
 			const b = e.target.closest(".ui-thumbs-rating__btn");
 			if (!b) return;
 			const was = b.getAttribute("aria-pressed") === "true";
-			$$$26(".ui-thumbs-rating__btn", el).forEach((x) => x.setAttribute("aria-pressed", String(x === b && !was)));
+			$$$23(".ui-thumbs-rating__btn", el).forEach((x) => x.setAttribute("aria-pressed", String(x === b && !was)));
 			el.dispatchEvent(new CustomEvent("ui-rate", {
 				bubbles: true,
 				detail: was ? "none" : b.dataset.k
@@ -17278,7 +17487,7 @@
 		});
 	}
 	// src/lib/ui/topics/rating.ts
-	var { icon: icon$19, attrs: attrs$17, $: $$18, $$: $$$15, on: on$17 } = UI;
+	var { icon: icon$19, attrs: attrs$17, $: $$17, $$: $$$14, on: on$17 } = UI;
 	var stars = (p, name = "검토 평가") => {
 		const v = Number(p.value);
 		return `<span ${attrs$17("star-rating", p)} role="radiogroup" aria-label="${name}" data-ui="star-rating">${[
@@ -17494,6 +17703,7 @@
 					"space/1",
 					"space/2",
 					"space/4",
+					"size/hit-touch",
 					"radius/s",
 					"radius/pill",
 					"line/hair",
@@ -17818,17 +18028,17 @@
 		]
 	};
 	UI.part("star-rating", wireStarRating);
-	UI.part("rating-sort", (el) => on$17($$18(".ui-chip", el), "click", (e) => {
-		const chip = e.currentTarget, ul = $$18("ul", el), on_ = chip.getAttribute("aria-pressed") !== "true";
+	UI.part("rating-sort", (el) => on$17($$17(".ui-chip", el), "click", (e) => {
+		const chip = e.currentTarget, ul = $$17("ul", el), on_ = chip.getAttribute("aria-pressed") !== "true";
 		chip.setAttribute("aria-pressed", String(on_));
-		const rows = $$$15("li", ul);
+		const rows = $$$14("li", ul);
 		if (!el.firstOrder) el.firstOrder = rows.slice();
 		ul.append(...on_ ? rows.sort((a, b) => b.dataset.s - a.dataset.s) : el.firstOrder);
 	}));
 	UI.part("rating-distribution", wireRatingDistribution);
 	UI.part("thumbs-rating", wireThumbsRating);
 	UI.part("rating-thanks", (el) => on$17(el, "ui-rate", (e) => {
-		$$18(".demo-rating-said", el).textContent = {
+		$$17(".demo-rating-said", el).textContent = {
 			up: "고맙습니다",
 			down: "더 나아지겠습니다",
 			none: ""
@@ -17840,24 +18050,24 @@
 	UI.part("review-card", wireReviewCard);
 	UI.part("rating-prompt", wireRatingPrompt);
 	UI.part("rating-prompt-demo", (el) => {
-		const again = $$18(".demo-rating-again", el), first = $$18(".ui-rating-prompt", el).outerHTML;
+		const again = $$17(".demo-rating-again", el), first = $$17(".ui-rating-prompt", el).outerHTML;
 		on$17(el, "ui-dismiss", () => {
-			$$18(".ui-rating-prompt", el).classList.add("is-leaving");
+			$$17(".ui-rating-prompt", el).classList.add("is-leaving");
 			setTimeout(() => {
-				$$18(".ui-rating-prompt", el).hidden = true;
+				$$17(".ui-rating-prompt", el).hidden = true;
 				again.hidden = false;
 				again.focus();
 			}, 120);
 		});
 		on$17(again, "click", () => {
-			$$18(".ui-rating-prompt", el).outerHTML = first;
+			$$17(".ui-rating-prompt", el).outerHTML = first;
 			UI.init(el);
 			again.hidden = true;
 		});
 	});
 	// src/lib/ui/behaviours/share/access-level.ts
 	function wireAccessLevel(el) {
-		const b = $$32(".ui-access-level__button", el), val = $$32(".ui-access-level__value", el);
+		const b = $$31(".ui-access-level__button", el), val = $$31(".ui-access-level__value", el);
 		on$31(el, "ui-pick", (e) => {
 			const v = e.detail.dataset.value, name = e.detail.textContent;
 			if (v === "remove") return el.dispatchEvent(new CustomEvent("ui-remove", { bubbles: true }));
@@ -17868,7 +18078,7 @@
 	}
 	// src/lib/ui/behaviours/share/collaborator-avatars.ts
 	function wireCollaboratorAvatars(el) {
-		const b = $$32(".ui-collaborator-avatars__more", el), panel = $$32(".ui-collaborator-avatars__list", el);
+		const b = $$31(".ui-collaborator-avatars__more", el), panel = $$31(".ui-collaborator-avatars__list", el);
 		if (!b || !panel) return;
 		on$31(b, "click", float(b, panel).toggle);
 	}
@@ -17910,28 +18120,20 @@
 	}
 	// src/lib/ui/behaviours/share/copy-link.ts
 	function wireCopyLink(el, { say = toast$1 } = {}) {
-		const b = el.matches("button") ? el : $$32(".ui-copy-link__button", el), field = $$32(".ui-copy-link__url", el);
+		const b = el.matches("button") ? el : $$31(".ui-copy-link__button", el), field = $$31(".ui-copy-link__url", el);
 		if (el.dataset.state === "copied") return;
 		const glyph = b.innerHTML, done = icon$32("check") + "<span class=\"ui-copy-link__label\">복사됨</span>";
 		let timer;
 		if (field) {
-			let pressed = false, keep = false, mouse = false;
+			const press = pressKeeps();
 			on$31(field, "focus", () => {
 				field.select();
 				queueMicrotask(() => field.selectionEnd || field.select());
 			});
-			on$31(field, "pointerdown", (e) => {
-				keep = !field.matches(":focus") || !pressed && e.pointerType === "touch";
-				pressed = true;
-				mouse = e.pointerType === "mouse";
-			});
-			on$31(field, "blur", () => pressed = false);
-			on$31(field, "mousedown", (e) => {
-				if (!keep || !mouse) return;
-				e.preventDefault();
-				field.focus({ preventScroll: true });
-			});
-			on$31(field, "mouseup", (e) => keep && e.preventDefault());
+			on$31(field, "pointerdown", press.pointerDown);
+			on$31(field, "mousedown", press.mouseDown);
+			on$31(field, "mouseup", press.mouseUp);
+			on$31(field, "blur", press.blur);
 		}
 		on$31(b, "click", () => {
 			copyText(el.dataset.link).then((ok) => {
@@ -17955,7 +18157,7 @@
 	}
 	// src/lib/ui/behaviours/share/embed-code.ts
 	function wireEmbedCode(el, { code: lines, say = toast$1 } = {}) {
-		const b = $$32(".ui-embed-code__copy", el), code = $$32("code", el);
+		const b = $$31(".ui-embed-code__copy", el), code = $$31("code", el);
 		if (el.dataset.state === "copied") return;
 		const glyph = b.innerHTML;
 		let timer;
@@ -17981,10 +18183,10 @@
 	/** One address in the field, with the cross that takes it out. */
 	var mailChip = (a, off) => `<span class="ui-chip" data-type="input" data-value="${esc$11(a)}">${esc$11(a)}<button type="button" class="ui-chip__remove" aria-label="${esc$11(a)} 빼기"${off ? " disabled" : ""}>${icon$32("close", "s")}</button></span>`;
 	function wireInviteField(el, { onInvite } = {}) {
-		const box = $$32(".ui-invite-field__box", el), input = $$32(".ui-invite-field__input", el), help = $$32(".ui-help", el), send = $$32(".ui-invite-field__send", el);
+		const box = $$31(".ui-invite-field__box", el), input = $$31(".ui-invite-field__input", el), help = $$31(".ui-help", el), send = $$31(".ui-invite-field__send", el);
 		if (input.disabled) return;
 		const hint = "Enter로 더합니다";
-		const chips = () => $$$26(".ui-chip", box);
+		const chips = () => $$$23(".ui-chip", box);
 		let sending = false;
 		const tell = (text, error) => {
 			help.textContent = text;
@@ -18091,14 +18293,14 @@
 			const k = {
 				ArrowRight: 1,
 				ArrowLeft: -1
-			}[e.key], list = $$$26(".ui-share-sheet__target", el), i = list.indexOf(document.activeElement);
+			}[e.key], list = $$$23(".ui-share-sheet__target", el), i = list.indexOf(document.activeElement);
 			if (!k || i < 0) return;
 			e.preventDefault();
 			list[(i + k + list.length) % list.length].focus();
 		});
 	}
 	// src/lib/ui/topics/share.ts
-	var { icon: icon$18, attrs: attrs$16, esc: esc$6, pic: pic$7, $: $$17, $$: $$$14, on: on$16 } = UI;
+	var { icon: icon$18, attrs: attrs$16, esc: esc$6, pic: pic$7, $: $$16, $$: $$$13, on: on$16 } = UI;
 	var link = (code) => `https://example.com/s/${code}`;
 	var shown = (code) => `example.com/s/${code}`;
 	var toast = (text, opt) => UI.toast(text, opt);
@@ -18484,6 +18686,7 @@
 					"space/2",
 					"space/3",
 					"size/control",
+					"size/hit-touch",
 					"radius/s",
 					"line/edge",
 					"motion/fast"
@@ -18589,7 +18792,9 @@
 					"space/1",
 					"space/2",
 					"size/control",
+					"size/hit-touch",
 					"radius/s",
+					"line/hair",
 					"line/edge",
 					"motion/fast"
 				],
@@ -18837,17 +19042,17 @@
 			"t2c8"
 		];
 		let i = 0;
-		on$16($$17("[data-qr-new]", el), "click", () => {
+		on$16($$16("[data-qr-new]", el), "click", () => {
 			i = (i + 1) % codes.length;
 			const d = qrPath(link(codes[i]));
-			$$$14(".ui-qr-code__tile", el).forEach((t) => {
-				$$17("path", t).setAttribute("d", d);
+			$$$13(".ui-qr-code__tile", el).forEach((t) => {
+				$$16("path", t).setAttribute("d", d);
 				t.classList.remove("is-new");
 				t.offsetWidth;
 				t.classList.add("is-new");
 			});
-			$$17("[data-qr-url]", el).textContent = shown(codes[i]);
-			$$$14(".ui-qr-code__label", el).forEach((l) => {
+			$$16("[data-qr-url]", el).textContent = shown(codes[i]);
+			$$$13(".ui-qr-code__label", el).forEach((l) => {
 				l.textContent = shown(codes[i]);
 			});
 			UI.toast("새 링크를 만들었습니다. 앞의 링크는 닫혔습니다");
@@ -18859,13 +19064,13 @@
 		on$16(el, "ui-remove", (e) => {
 			const li = e.target.closest("li");
 			li.hidden = true;
-			const next = $$17("li:not([hidden]) .ui-access-level__button", el);
+			const next = $$16("li:not([hidden]) .ui-access-level__button", el);
 			if (next) next.focus();
 			UI.snackbar(`${li.dataset.name}의 권한을 없앴습니다`, {
 				action: "되돌리기",
 				onAction: () => {
 					li.hidden = false;
-					$$17(".ui-access-level__button", li).focus();
+					$$16(".ui-access-level__button", li).focus();
 				}
 			});
 		});
@@ -18875,7 +19080,7 @@
 		say: toast
 	}));
 	UI.part("share-export", (el) => {
-		const out = $$17(".demo-share-file__out", el);
+		const out = $$16(".demo-share-file__out", el);
 		on$16(el, "ui-pick", (e) => {
 			const ext = e.detail.dataset.ext;
 			if (ext === "print") {
@@ -18931,7 +19136,7 @@
 	/** Counts the boxes: each list of names has an id of its own. */
 	var lists = 0;
 	function wireCommentBox(el, { names = [], onSend } = {}) {
-		const field = $$32("textarea", el), send = $$32(".ui-comment-box__answers > .ui-button", el);
+		const field = $$31("textarea", el), send = $$31(".ui-comment-box__answers > .ui-button", el);
 		const list = document.createElement("div");
 		list.className = "ui-float";
 		list.id = `names-${++lists}`;
@@ -18959,7 +19164,7 @@
 			none.remove();
 		};
 		const attached = () => el.dataset.attached === "true";
-		const blocked = () => !!$$32(".ui-comment-box__reason", el);
+		const blocked = () => !!$$31(".ui-comment-box__reason", el);
 		const look = () => {
 			const open = field.value || attached() || el.contains(focused(el));
 			el.dataset.state = !open ? "rest" : blocked() ? "blocked" : "open";
@@ -18984,7 +19189,7 @@
 		};
 		on$31(el, "focusin", look);
 		on$31(el, "focusout", (e) => {
-			if (!el.contains(e.relatedTarget)) $$$26(".ui-comment-box__foot :enabled:active", el)[0]?.focus();
+			if (!el.contains(e.relatedTarget)) $$$23(".ui-comment-box__foot :enabled:active", el)[0]?.focus();
 			setTimeout(() => {
 				if (el.contains(focused(el))) return;
 				close();
@@ -18996,7 +19201,7 @@
 			found = typed === null ? [] : matching(names, typed);
 			at = 0;
 			draw();
-			if (names.length && typed !== null && nobody(names, typed)) $$32("[aria-live]", el).append(none);
+			if (names.length && typed !== null && nobody(names, typed)) $$31("[aria-live]", el).append(none);
 			else none.remove();
 			look();
 		});
@@ -19077,7 +19282,7 @@
 	}
 	// src/lib/ui/behaviours/content/comment-fold.ts
 	function wireCommentFold(el) {
-		const text = $$32(".ui-comment-item__text", el), more = $$32(".ui-comment-item__more", el);
+		const text = $$31(".ui-comment-item__text", el), more = $$31(".ui-comment-item__more", el);
 		if (!more) return;
 		let show = () => {};
 		const look = () => {
@@ -19117,7 +19322,7 @@
 	// src/lib/ui/behaviours/content/file-path.ts
 	function wireFilePath(el, { say = toast$1 } = {}) {
 		if (el.dataset.state === "copied") return;
-		const b = $$32(".ui-button", el);
+		const b = $$31(".ui-button", el);
 		if (!b) return;
 		const glyph = b.innerHTML, name = b.getAttribute("aria-label") || "";
 		let timer;
@@ -19139,7 +19344,7 @@
 	}
 	// src/lib/ui/behaviours/content/markdown-view.ts
 	function wireMarkdownView(el) {
-		$$$26("li > input[type=\"checkbox\"], li > p > input[type=\"checkbox\"]", el).forEach((box) => {
+		$$$23("li > input[type=\"checkbox\"], li > p > input[type=\"checkbox\"]", el).forEach((box) => {
 			if (box.closest("label") || box.hasAttribute("aria-label")) return;
 			let text = "";
 			for (const n of Array.from(box.parentElement.childNodes)) {
@@ -19165,16 +19370,16 @@
 		el.focus({ preventScroll: true });
 	};
 	function wirePhotoAttachment(el, { say = toast$1 } = {}) {
-		const name = $$32(".ui-photo-attachment__name", el)?.textContent || "사진";
+		const name = $$31(".ui-photo-attachment__name", el)?.textContent || "사진";
 		on$31(el, "click", (e) => {
 			const b = e.target.closest(".ui-button");
 			if (!b) return;
 			if (b.dataset.icon === "only") {
 				const list = el.parentNode;
-				const others = $$$26(".ui-photo-attachment", list).filter((x) => x !== el && !x.hidden);
+				const others = $$$23(".ui-photo-attachment", list).filter((x) => x !== el && !x.hidden);
 				const next = others.find((x) => el.compareDocumentPosition(x) & 4) || others.pop();
 				el.hidden = true;
-				if (next) $$32(".ui-button[data-icon=\"only\"]", next).focus();
+				if (next) $$31(".ui-button[data-icon=\"only\"]", next).focus();
 				else {
 					const left = el.parentElement ?? list.host;
 					if (left instanceof HTMLElement) stay(left);
@@ -19192,7 +19397,7 @@
 			const actual = el.dataset.fit !== "actual";
 			el.dataset.fit = actual ? "actual" : "contain";
 			b.setAttribute("aria-pressed", String(actual));
-			const stage = $$32(".ui-photo-viewer__stage", el);
+			const stage = $$31(".ui-photo-viewer__stage", el);
 			if (!stage) return;
 			stage.setAttribute("aria-label", `사진, ${actual ? "실제 크기" : "창에 맞춤"}`);
 			if (actual) stage.setAttribute("tabindex", "0");
@@ -19200,7 +19405,7 @@
 		});
 	}
 	// src/lib/ui/topics/content.ts
-	var { attrs: attrs$15, icon: icon$17, pic: pic$6, esc: esc$5, $: $$16 } = UI;
+	var { attrs: attrs$15, icon: icon$17, pic: pic$6, esc: esc$5, $: $$15 } = UI;
 	var say$1 = (text, opt) => UI.toast(text, opt);
 	var task = (text, checked, p, first) => {
 		const ro = p.tasks === "read-only";
@@ -19827,6 +20032,7 @@
 					"space/2",
 					"space/3",
 					"size/control-s",
+					"size/hit-touch",
 					"radius/s",
 					"radius/m",
 					"line/edge"
@@ -19989,7 +20195,7 @@
 	UI.part("photo-attachment", (el) => {
 		wirePhotoAttachment(el, { say: say$1 });
 		const climb = () => {
-			const bar = $$16("progress", el), out = $$16(".ui-progress-bar__value", el);
+			const bar = $$15("progress", el), out = $$15(".ui-progress-bar__value", el);
 			if (!bar || !out) return;
 			let at = Number(bar.value) || 0;
 			const step = () => {
@@ -20000,7 +20206,7 @@
 				if (at < 100) return void setTimeout(step, 300);
 				el.dataset.state = "done";
 				bar.closest(".ui-progress-bar").outerHTML = `<span class="ui-photo-attachment__size ui-tabular">${esc$5(el.dataset.fileSize || "")}</span>`;
-				const said = $$16("[role=\"status\"]", el);
+				const said = $$15("[role=\"status\"]", el);
 				if (said) said.textContent = attachSaid.done;
 			};
 			setTimeout(step, 300);
@@ -20020,7 +20226,7 @@
 	}
 	// src/lib/ui/behaviours/code/git-graph.ts
 	function wireGitGraph(el) {
-		const rows = () => $$$26(".ui-git-graph__row", el);
+		const rows = () => $$$23(".ui-git-graph__row", el);
 		const go = (r) => {
 			rows().forEach((x) => x.tabIndex = x === r ? 0 : -1);
 			r.focus();
@@ -20629,9 +20835,9 @@
 	}
 	// src/lib/ui/behaviours/layout/split-view.ts
 	function wireSplitView(el) {
-		const tabs = $$32(".ui-split-view__tabs", el);
+		const tabs = $$31(".ui-split-view__tabs", el);
 		if (tabs && el.dataset.tabsPlace === "beside") wireTabsRow(tabs);
-		const d = $$32(".ui-split-view__divider", el);
+		const d = $$31(".ui-split-view__divider", el);
 		if (!d) return;
 		const end = el.dataset.narrow === "end", way = end ? -1 : 1, least = +d.getAttribute("aria-valuemin"), most = +d.getAttribute("aria-valuemax"), own = +d.getAttribute("aria-valuenow");
 		const set = (v) => {
@@ -20640,7 +20846,7 @@
 			d.setAttribute("aria-valuenow", String(v));
 		};
 		wireDivider(d, {
-			now: () => $$32(`:scope > [data-side="${end ? "end" : "start"}"]`, el).getBoundingClientRect().width,
+			now: () => $$31(`:scope > [data-side="${end ? "end" : "start"}"]`, el).getBoundingClientRect().width,
 			set,
 			perPixel: () => way,
 			step: 16 * way,
@@ -20649,7 +20855,7 @@
 		});
 	}
 	// src/lib/ui/topics/layout.ts
-	var { icon: icon$15, attrs: attrs$13, pic: pic$5, $: $$15, $$: $$$13, on: on$15 } = UI;
+	var { icon: icon$15, attrs: attrs$13, pic: pic$5, $: $$14, $$: $$$12, on: on$15 } = UI;
 	var read$2 = (name) => getComputedStyle(roleHost()).getPropertyValue(name).trim().replace(/px$/, "");
 	var val = (name) => `<span class="ui-mono" data-val="${name}">${UI.esc(read$2(name))}</span>`;
 	var seg$1 = (label, list, current) => `<span class="ui-segmented-control" data-size="s" role="radiogroup" aria-label="${label}" data-ui="radios">${list.map(([v, html, name]) => `<button type="button" role="radio" data-value="${v}" aria-checked="${v === current}" tabindex="${v === current ? 0 : -1}"${name ? ` aria-label="${name}"` : ""}>${html}</button>`).join("")}</span>`;
@@ -21262,7 +21468,7 @@
 		]
 	};
 	UI.part("layout-values", (el) => {
-		const fresh = () => $$$13("[data-val]", el).forEach((x) => {
+		const fresh = () => $$$12("[data-val]", el).forEach((x) => {
 			const v = read$2(x.dataset.val);
 			if (x.textContent !== v) x.textContent = v;
 		});
@@ -21270,14 +21476,14 @@
 		fresh();
 	});
 	UI.part("layout-grid", (el) => {
-		const hit = $$15(".demo-layout-gridbox__hit", el), cyc = $$15("[data-cycle]", el);
+		const hit = $$14(".demo-layout-gridbox__hit", el), cyc = $$14("[data-cycle]", el);
 		const draw = () => {
 			hit.innerHTML = layoutGrid({
 				split: el.dataset.split,
 				width: el.dataset.width
 			});
 			UI.init(hit);
-			$$15(".ui-mono", cyc).textContent = splitName(el.dataset.split);
+			$$14(".ui-mono", cyc).textContent = splitName(el.dataset.split);
 		};
 		const next = () => {
 			el.dataset.split = SPLITS[(SPLITS.indexOf(el.dataset.split) + 1) % SPLITS.length];
@@ -21291,11 +21497,11 @@
 		});
 	});
 	UI.part("column-splits", (el) => on$15(el, "click", () => {
-		const keys = Object.keys(COLS$1), now = $$15(".ui-column-splits", el).dataset.split;
+		const keys = Object.keys(COLS$1), now = $$14(".ui-column-splits", el).dataset.split;
 		el.innerHTML = columnSplits({ split: keys[(keys.indexOf(now) + 1) % keys.length] });
 	}));
 	UI.part("spacing-scale", (el) => {
-		const say = $$15(".ui-spacing-scale__say", el), steps = $$$13("[role=radio]", el);
+		const say = $$14(".ui-spacing-scale__say", el), steps = $$$12("[role=radio]", el);
 		const meaning = (n) => {
 			const t = UI.tokenGroups.flatMap((g) => g.items).find((x) => x.path === "space/" + n);
 			return t ? t.ko : "";
@@ -21320,16 +21526,16 @@
 			e.preventDefault();
 			pick(steps[(i + k + steps.length) % steps.length], true);
 		});
-		watchRoles(() => pick($$15("[aria-checked=true]", el)));
-		pick($$15("[aria-checked=true]", el));
+		watchRoles(() => pick($$14("[aria-checked=true]", el)));
+		pick($$14("[aria-checked=true]", el));
 	});
 	UI.part("layout-single", (el) => on$15(el, "click", () => {
 		const narrow = el.dataset.narrow !== "true";
 		el.dataset.narrow = String(narrow);
-		$$15(".ui-single-column__bar .ui-mono", el).textContent = narrow ? "좁은 화면" : "넓은 화면";
+		$$14(".ui-single-column__bar .ui-mono", el).textContent = narrow ? "좁은 화면" : "넓은 화면";
 	}));
 	UI.part("sidebar-layout", (el) => {
-		const b = $$15(".ui-sidebar-layout__toggle", el);
+		const b = $$14(".ui-sidebar-layout__toggle", el);
 		on$15(b, "click", () => {
 			const open = el.dataset.side !== "open";
 			el.dataset.side = open ? "open" : "closed";
@@ -21342,19 +21548,19 @@
 	UI.part("master-detail", (el) => on$15(el, "click", (e) => {
 		const r = e.target.closest(".ui-list__row");
 		if (!r) return;
-		$$$13(".ui-list__row", el).forEach((x) => x === r ? x.setAttribute("aria-current", "true") : x.removeAttribute("aria-current"));
-		$$15(".ui-master-detail__detail", el).innerHTML = detail$1(SHEETS[+r.dataset.i]);
+		$$$12(".ui-list__row", el).forEach((x) => x === r ? x.setAttribute("aria-current", "true") : x.removeAttribute("aria-current"));
+		$$14(".ui-master-detail__detail", el).innerHTML = detail$1(SHEETS[+r.dataset.i]);
 	}));
 	UI.part("bento-grid", (el) => on$15(el, "click", (e) => {
 		const t = e.target.closest(".ui-bento-grid__tile");
 		if (!t || t.dataset.area === "a") return;
-		const big = $$15("[data-area=\"a\"]", el);
+		const big = $$14("[data-area=\"a\"]", el);
 		big.dataset.area = t.dataset.area;
 		t.dataset.area = "a";
-		$$$13(".ui-bento-grid__tile", el).forEach((x) => x.setAttribute("aria-pressed", String(x === t)));
+		$$$12(".ui-bento-grid__tile", el).forEach((x) => x.setAttribute("aria-pressed", String(x === t)));
 	}));
 	UI.part("holy-grail", (el) => {
-		const b = $$15(".ui-button", el);
+		const b = $$14(".ui-button", el);
 		on$15(b, "click", () => {
 			const long = el.dataset.long !== "true";
 			el.dataset.long = String(long);
@@ -21370,26 +21576,26 @@
 		];
 		const set = (w) => {
 			el.dataset.width = w;
-			$$$13("[role=radio]", el).forEach((x) => {
+			$$$12("[role=radio]", el).forEach((x) => {
 				const s = x.dataset.value === w;
 				x.setAttribute("aria-checked", String(s));
 				x.tabIndex = s ? 0 : -1;
 			});
 		};
 		on$15(el, "ui-pick", (e) => set(e.detail.dataset.value));
-		on$15($$15(".ui-breakpoints__frame", el), "click", () => set(order[(order.indexOf(el.dataset.width) + 1) % 3]));
+		on$15($$14(".ui-breakpoints__frame", el), "click", () => set(order[(order.indexOf(el.dataset.width) + 1) % 3]));
 	});
 	// src/lib/ui/behaviours/web-nav/language-switcher.ts
 	function wireLanguageSwitcher(el) {
 		on$31(el, "ui-pick", (e) => {
-			const k = e.detail.dataset.lang, b = $$32(".ui-language-switcher__button", el), word = $$32("span", b);
+			const k = e.detail.dataset.lang, b = $$31(".ui-language-switcher__button", el), word = $$31("span", b);
 			word.textContent = el.dataset.label === "code" ? k.toUpperCase() : e.detail.textContent;
 			b.setAttribute("aria-label", `언어 바꾸기, 지금 ${e.detail.textContent}`);
 		});
 	}
 	// src/lib/ui/behaviours/web-nav/mega-menu.ts
 	function wireMegaMenu(el) {
-		const b = $$32(".ui-mega-menu__trigger", el), panel = $$32(".ui-mega-menu__panel", el);
+		const b = $$31(".ui-mega-menu__trigger", el), panel = $$31(".ui-mega-menu__panel", el);
 		const f = float(b, panel, {
 			onOpen: () => el.dataset.state = "open",
 			onClose: () => el.dataset.state = "closed"
@@ -21414,20 +21620,20 @@
 	}
 	// src/lib/ui/behaviours/web-nav/mobile-menu.ts
 	function wireMobileMenu(el, { button } = {}) {
-		const b = button ?? $$32("button[aria-expanded]:not([aria-haspopup])", el), m = $$32(".ui-mobile-menu", el);
+		const b = button ?? $$31("button[aria-expanded]:not([aria-haspopup])", el), m = $$31(".ui-mobile-menu", el);
 		const set = (open) => {
 			m.hidden = !open;
 			m.dataset.state = open ? "open" : "closed";
 			b.setAttribute("aria-expanded", String(open));
 			b.setAttribute("aria-label", open ? "메뉴 닫기" : "메뉴 열기");
 			b.innerHTML = icon$32(open ? "close" : "menu");
-			if (open) $$32("a", m).focus();
+			if (open) $$31("a", m).focus();
 		};
 		on$31(b, "click", () => set(m.hidden));
 		on$31(m, "click", (e) => {
 			const a = e.target.closest("a");
 			if (!a) return;
-			$$$26("a", m).forEach((x) => x.removeAttribute("aria-current"));
+			$$$23("a", m).forEach((x) => x.removeAttribute("aria-current"));
 			a.setAttribute("aria-current", "page");
 			set(false);
 			b.focus();
@@ -21444,14 +21650,14 @@
 		on$31(el, "click", (e) => {
 			const inn = e.target.closest("[data-login]"), out = e.target.closest("[data-logout]");
 			if (!inn && !out) return;
-			$$32("[data-when=\"out\"]", el).hidden = !!inn;
-			$$32("[data-when=\"in\"]", el).hidden = !out ? false : true;
+			$$31("[data-when=\"out\"]", el).hidden = !!inn;
+			$$31("[data-when=\"in\"]", el).hidden = !out ? false : true;
 			el.dataset.signed = inn ? "in" : "out";
-			$$32(inn ? "[data-logout]" : "[data-login]", el).focus();
+			$$31(inn ? "[data-logout]" : "[data-login]", el).focus();
 		});
 	}
 	// src/lib/ui/topics/web-nav.ts
-	var { icon: icon$14, attrs: attrs$12, $: $$14, $$: $$$12, on: on$14 } = UI;
+	var { icon: icon$14, attrs: attrs$12, $: $$13, $$: $$$11, on: on$14 } = UI;
 	var logo = "<a href=\"#\" class=\"demo-web-nav-logo\" aria-label=\"첫 화면\"><i></i>사무소</a>";
 	var body = (title = "작업", more = "") => `<div class="demo-web-nav-body"><b>${title}</b><span class="demo-lines"></span>${more}</div>`;
 	var page = (inner, extra = "") => `<div class="demo-web-nav-page"${extra}>${inner}</div>`;
@@ -21554,6 +21760,7 @@
 					"weight/control",
 					"space/2",
 					"space/3",
+					"size/hit-touch",
 					"line/hair",
 					"line/strong",
 					"motion/fast"
@@ -21944,22 +22151,22 @@
 	UI.part("web-nav-title", (el) => on$14(el, "click", (e) => {
 		const a = e.target.closest("[data-pick]");
 		const pg = el.closest(".demo-web-nav-page");
-		if (a && pg) $$14(".demo-web-nav-body > b", pg).textContent = a.textContent;
+		if (a && pg) $$13(".demo-web-nav-body > b", pg).textContent = a.textContent;
 	}));
 	UI.part("mega-menu", (el) => {
 		wireMegaMenu(el);
-		on$14($$14(".ui-mega-menu__panel", el), "click", (e) => {
+		on$14($$13(".ui-mega-menu__panel", el), "click", (e) => {
 			const a = e.target.closest("a");
-			if (a) $$14(".demo-web-nav-body > b", el.closest(".demo-web-nav-page")).textContent = "작업 · " + a.textContent;
+			if (a) $$13(".demo-web-nav-body > b", el.closest(".demo-web-nav-page")).textContent = "작업 · " + a.textContent;
 		});
 	});
 	UI.part("web-nav-go", (el) => on$14(el, "ui-pick", (e) => {
-		$$14(".demo-web-nav-body > b", el.closest(".demo-web-nav-page")).textContent = e.detail.textContent;
+		$$13(".demo-web-nav-body > b", el.closest(".demo-web-nav-page")).textContent = e.detail.textContent;
 	}));
 	UI.part("utility-nav", wireUtilityNav);
 	UI.part("web-nav-announce", (el) => {
-		const bar = $$14(".ui-announcement-bar", el), again = $$14(".demo-web-nav-again", el);
-		on$14($$14(".ui-announcement-bar__close", el), "click", () => {
+		const bar = $$13(".ui-announcement-bar", el), again = $$13(".demo-web-nav-again", el);
+		on$14($$13(".ui-announcement-bar__close", el), "click", () => {
 			bar.dataset.closed = "true";
 			setTimeout(() => {
 				again.hidden = false;
@@ -21975,21 +22182,21 @@
 		wireLanguageSwitcher(el);
 		on$14(el, "ui-pick", (e) => {
 			const k = e.detail.dataset.lang;
-			$$$12(".ui-gnb__item", el.closest(".ui-gnb")).forEach((a, i) => {
+			$$$11(".ui-gnb__item", el.closest(".ui-gnb")).forEach((a, i) => {
 				a.textContent = said[k][i];
 			});
 			el.closest(".demo-web-nav-page").setAttribute("lang", k);
 		});
 	});
 	UI.part("mobile-menu", (el) => {
-		wireMobileMenu(el, { button: $$14(".demo-web-nav-burger", el) });
-		on$14($$14(".ui-mobile-menu", el), "click", (e) => {
+		wireMobileMenu(el, { button: $$13(".demo-web-nav-burger", el) });
+		on$14($$13(".ui-mobile-menu", el), "click", (e) => {
 			const a = e.target.closest("a");
-			if (a) $$14(".demo-web-nav-body > b", el).textContent = a.textContent;
+			if (a) $$13(".demo-web-nav-body > b", el).textContent = a.textContent;
 		});
 	});
 	// src/lib/ui/topics/web-hero.ts
-	var { icon: icon$13, attrs: attrs$11, pic: pic$4, $: $$13, $$: $$$11, on: on$13 } = UI;
+	var { icon: icon$13, attrs: attrs$11, pic: pic$4, $: $$12, $$: $$$10, on: on$13 } = UI;
 	var devices = `<span class="demo-web-hero-devices" role="group" aria-label="화면 폭">${[[
 		"desktop",
 		"monitor",
@@ -22447,7 +22654,7 @@
 	};
 	UI.part("web-hero-next", (el) => on$13(el, "click", (e) => {
 		if (!e.target.closest("[data-go-next]")) return;
-		const view = $$13(".demo-web-hero-view", el), to = $$13(".demo-web-hero-next", el);
+		const view = $$12(".demo-web-hero-view", el), to = $$12(".demo-web-hero-next", el);
 		view.scrollTo({
 			top: to.offsetTop - view.offsetTop,
 			behavior: "smooth"
@@ -22456,8 +22663,8 @@
 	}));
 	UI.part("web-hero-headline", (el) => {
 		let k = 0;
-		on$13($$13(".ui-button", el), "click", () => {
-			const h = $$13(".ui-headline", el);
+		on$13($$12(".ui-button", el), "click", () => {
+			const h = $$12(".ui-headline", el);
 			h.classList.remove("is-new");
 			h.offsetWidth;
 			h.textContent = headlines[++k % headlines.length];
@@ -22466,19 +22673,19 @@
 	});
 	UI.part("web-hero-kv", (el) => {
 		let k = 0;
-		on$13($$13(".ui-key-visual", el), "click", () => {
-			const ps = $$$11(".ui-key-visual__pic > span", el);
+		on$13($$12(".ui-key-visual", el), "click", () => {
+			const ps = $$$10(".ui-key-visual__pic > span", el);
 			k = (k + 1) % ps.length;
 			ps.forEach((s, i) => {
 				s.hidden = i !== k;
 			});
-			$$13("figcaption > span", el).textContent = shots[k][1];
-			$$13(".ui-key-visual__count", el).textContent = `${k + 1} / ${ps.length}`;
+			$$12("figcaption > span", el).textContent = shots[k][1];
+			$$12(".ui-key-visual__count", el).textContent = `${k + 1} / ${ps.length}`;
 		});
-		$$13(".ui-key-visual", el).setAttribute("role", "button");
-		$$13(".ui-key-visual", el).tabIndex = 0;
-		$$13(".ui-key-visual", el).setAttribute("aria-label", "다음 그림");
-		on$13($$13(".ui-key-visual", el), "keydown", (e) => {
+		$$12(".ui-key-visual", el).setAttribute("role", "button");
+		$$12(".ui-key-visual", el).tabIndex = 0;
+		$$12(".ui-key-visual", el).setAttribute("aria-label", "다음 그림");
+		on$13($$12(".ui-key-visual", el), "keydown", (e) => {
 			if (e.key === "Enter" || e.key === " ") {
 				e.preventDefault();
 				e.currentTarget.click();
@@ -22488,9 +22695,9 @@
 	UI.part("web-hero-device", (el) => on$13(el, "click", (e) => {
 		const b = e.target.closest("[data-device]");
 		if (!b || b === el) return;
-		$$$11("[data-device]", el).filter((x) => x.tagName === "BUTTON").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+		$$$10("[data-device]", el).filter((x) => x.tagName === "BUTTON").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
 		el.dataset.device = b.dataset.device;
-		const fl = $$13(".ui-fold-line", el);
+		const fl = $$12(".ui-fold-line", el);
 		if (fl) fl.dataset.device = b.dataset.device;
 	}));
 	UI.part("web-hero-bleed", (el) => {
@@ -22515,10 +22722,10 @@
 	});
 	// src/lib/ui/behaviours/onboarding/hotspot.ts
 	function wireHotspot(el, { onSeen } = {}) {
-		const dot = $$32(".ui-hotspot__dot", el), card = $$32(".ui-hotspot__card", el);
-		const f = float(dot, card, { onOpen: () => $$32("[data-got-it]", card).focus() });
+		const dot = $$31(".ui-hotspot__dot", el), card = $$31(".ui-hotspot__card", el);
+		const f = float(dot, card, { onOpen: () => $$31("[data-got-it]", card).focus() });
 		on$31(dot, "click", f.toggle);
-		on$31($$32("[data-got-it]", card), "click", () => {
+		on$31($$31("[data-got-it]", card), "click", () => {
 			f.close(false);
 			el.dataset.state = "seen";
 			el.hidden = true;
@@ -22529,9 +22736,9 @@
 	/** The system's question as a picture of it, which stands in the element (.ui-permission-priming__system): brings it, and
 	gives what was pressed. It asks nobody, so nothing is on after it. */
 	var drawnQuestion = (el) => {
-		const sys = $$32(".ui-permission-priming__system", el);
+		const sys = $$31(".ui-permission-priming__system", el);
 		sys.hidden = false;
-		$$32("[data-answer=\"yes\"]", sys).focus();
+		$$31("[data-answer=\"yes\"]", sys).focus();
 		return new Promise((give) => {
 			sys.onclick = (e) => {
 				const b = e.target.closest("[data-answer]");
@@ -22543,7 +22750,7 @@
 		});
 	};
 	function wirePermissionPriming(el, { ask } = {}) {
-		const said = $$32(".ui-permission-priming__said", el), main = $$32(".ui-permission-priming__foot .ui-button", el);
+		const said = $$31(".ui-permission-priming__said", el), main = $$31(".ui-permission-priming__foot .ui-button", el);
 		let t = 0, asking = false;
 		const say = (text) => {
 			el.dataset.answered = "true";
@@ -22566,15 +22773,15 @@
 			}
 			asking = false;
 		});
-		on$31($$32("[data-later]", el), "click", () => say("설정에서 언제든 켤 수 있습니다"));
+		on$31($$31("[data-later]", el), "click", () => say("설정에서 언제든 켤 수 있습니다"));
 	}
 	// src/lib/ui/behaviours/onboarding/personalization.ts
 	function wirePersonalization(el) {
 		on$31(el, "click", (e) => {
 			const c = e.target.closest(".ui-chip");
 			if (c) c.setAttribute("aria-pressed", String(c.getAttribute("aria-pressed") !== "true"));
-			const picked = $$$26(".ui-chip[aria-pressed=\"true\"]", el).map((x) => x.dataset.value ?? x.textContent.trim()), n = picked.length, go = $$32(".ui-personalization__q .ui-button", el), said = $$32(".ui-personalization__said", el);
-			$$32("[data-count]", el).textContent = `${n}개 고름`;
+			const picked = $$$23(".ui-chip[aria-pressed=\"true\"]", el).map((x) => x.dataset.value ?? x.textContent.trim()), n = picked.length, go = $$31(".ui-personalization__q .ui-button", el), said = $$31(".ui-personalization__said", el);
+			$$31("[data-count]", el).textContent = `${n}개 고름`;
 			go.disabled = !n;
 			go.dataset.state = n ? "default" : "disabled";
 			el.dataset.state = n ? "picked" : "empty";
@@ -22594,22 +22801,22 @@
 	// src/lib/ui/behaviours/onboarding/product-tour.ts
 	/** Wires it, and gives what starts the tour from its first step. */
 	function wireProductTour(el, { steps = [], onEnd } = {}) {
-		const card = $$32(".ui-product-tour", el), targets = $$$26("[data-tour-at]", el);
+		const card = $$31(".ui-product-tour", el), targets = $$$23("[data-tour-at]", el);
 		const count = Math.min(steps.length || targets.length, targets.length);
-		const total = $$32("[data-n]", card).nextSibling;
+		const total = $$31("[data-n]", card).nextSibling;
 		if (total) total.textContent = total.textContent.replace(/\d+/, String(count));
 		let i = 0;
 		const show = (n) => {
 			i = n;
 			el.toggleAttribute("data-touring", true);
 			targets.forEach((t, k) => t.toggleAttribute("data-tour-target", k === n));
-			$$32("[data-n]", card).textContent = n + 1;
+			$$31("[data-n]", card).textContent = n + 1;
 			const step = steps[n];
 			if (step) {
-				$$32("[data-t]", card).textContent = step.title;
-				$$32("[data-d]", card).textContent = step.text;
+				$$31("[data-t]", card).textContent = step.title;
+				$$31("[data-d]", card).textContent = step.text;
 			}
-			$$32("[data-next]", card).textContent = n === count - 1 ? "마침" : "다음";
+			$$31("[data-next]", card).textContent = n === count - 1 ? "마침" : "다음";
 			card.style.setProperty("--_at", `${targets[n].offsetLeft + targets[n].offsetWidth / 2}px`);
 		};
 		const end = () => {
@@ -22626,7 +22833,7 @@
 		return () => {
 			card.hidden = false;
 			show(0);
-			$$32("[data-next]", card).focus();
+			$$31("[data-next]", card).focus();
 		};
 	}
 	// src/lib/ui/behaviours/onboarding/setup-checklist.ts
@@ -22638,27 +22845,27 @@
 			if (li.dataset.stepState === "done") return;
 			li.dataset.stepState = "done";
 			row.setAttribute("aria-disabled", "true");
-			const items = $$$26(".ui-setup-checklist__steps > li", el), n = items.filter((x) => x.dataset.stepState === "done").length;
+			const items = $$$23(".ui-setup-checklist__steps > li", el), n = items.filter((x) => x.dataset.stepState === "done").length;
 			items.forEach((x) => {
 				if (x.dataset.stepState !== "done") x.dataset.stepState = "todo";
 			});
 			const nextUp = items.find((x) => x.dataset.stepState !== "done");
 			if (nextUp) {
 				nextUp.dataset.stepState = "current";
-				$$32("button", nextUp).focus();
+				$$31("button", nextUp).focus();
 			}
-			$$32("[data-count]", el).textContent = `${n}/${items.length}`;
+			$$31("[data-count]", el).textContent = `${n}/${items.length}`;
 			if (n === items.length) el.dataset.state = "done";
 			el.dispatchEvent(new CustomEvent("ui-step", {
 				bubbles: true,
-				detail: li.dataset.step ?? $$32(".ui-setup-checklist__name", li).textContent.trim()
+				detail: li.dataset.step ?? $$31(".ui-setup-checklist__name", li).textContent.trim()
 			}));
 			if (n === items.length) onDone?.();
 		});
 	}
 	// src/lib/ui/behaviours/onboarding/template-picker.ts
 	function wireTemplatePicker(el, { onCreate } = {}) {
-		const cards = $$$26("[role=radio]", el);
+		const cards = $$$23("[role=radio]", el);
 		const pick = (c) => cards.forEach((x) => {
 			x.setAttribute("aria-checked", String(x === c));
 			x.tabIndex = x === c ? 0 : -1;
@@ -22668,7 +22875,7 @@
 			if (c) pick(c);
 			if (e.target.closest(".ui-template-picker > .ui-button")) {
 				const cur = cards.find((x) => x.getAttribute("aria-checked") === "true");
-				if (cur) onCreate?.($$32(".ui-template-picker__name", cur).textContent);
+				if (cur) onCreate?.($$31(".ui-template-picker__name", cur).textContent);
 			}
 		});
 		on$31(el, "keydown", (e) => {
@@ -22687,7 +22894,7 @@
 	}
 	// src/lib/ui/behaviours/onboarding/walkthrough.ts
 	function wireWalkthrough(el, { onDone } = {}) {
-		const track = $$32(".ui-walkthrough__track", el), dots = $$$26(".ui-walkthrough__dots i", el), next = $$32(".ui-walkthrough__foot .ui-button", el), secs = $$$26(".ui-walkthrough__page", el), done = $$32(".ui-walkthrough__done", el);
+		const track = $$31(".ui-walkthrough__track", el), dots = $$$23(".ui-walkthrough__dots i", el), next = $$31(".ui-walkthrough__foot .ui-button", el), secs = $$$23(".ui-walkthrough__page", el), done = $$31(".ui-walkthrough__done", el);
 		const last = secs.length - 1;
 		const show = (n) => {
 			el.dataset.page = n;
@@ -22708,7 +22915,7 @@
 			const n = Number(el.dataset.page);
 			n < last ? show(n + 1) : finish();
 		});
-		on$31($$32(".ui-walkthrough__skip", el), "click", finish);
+		on$31($$31(".ui-walkthrough__skip", el), "click", finish);
 		let x0 = null;
 		on$31(track, "pointerdown", (e) => {
 			x0 = e.clientX;
@@ -22728,7 +22935,7 @@
 		});
 	}
 	// src/lib/ui/topics/onboarding.ts
-	var { icon: icon$12, attrs: attrs$10, pic: pic$3, $: $$12, $$: $$$10, on: on$12 } = UI;
+	var { icon: icon$12, attrs: attrs$10, pic: pic$3, $: $$11, $$: $$$9, on: on$12 } = UI;
 	var btn$1 = UI.button;
 	var phone$1 = (inner, extra = "") => `<div class="demo-onboarding-phone"${extra}>${inner}</div>`;
 	var mark = "<span class=\"demo-onboarding-mark\" aria-hidden=\"true\"><i></i></span>";
@@ -23269,6 +23476,7 @@
 					"type/label",
 					"weight/title",
 					"space/3",
+					"size/hit-touch",
 					"radius/pill"
 				],
 				wide: true,
@@ -23296,7 +23504,7 @@
 	});
 	UI.part("walkthrough", (el) => wireWalkthrough(el, { onDone: (again) => setTimeout(again, 1400) }));
 	UI.part("onboarding-welcome", (el) => {
-		const d = $$12("dialog", el);
+		const d = $$11("dialog", el);
 		let said = "";
 		on$12(d, "click", (e) => {
 			const b = e.target.closest("[data-welcome]");
@@ -23308,7 +23516,7 @@
 		});
 	});
 	UI.part("product-tour", (el) => {
-		const again = $$12(".demo-onboarding-again", el);
+		const again = $$11(".demo-onboarding-again", el);
 		const start = wireProductTour(el, {
 			steps: tourSteps.map(([title, text]) => ({
 				title,
@@ -23325,21 +23533,21 @@
 		});
 	});
 	UI.part("setup-checklist", (el) => wireSetupChecklist(el, { onDone: () => setTimeout(() => {
-		const items = $$$10(".ui-setup-checklist__steps > li", el);
+		const items = $$$9(".ui-setup-checklist__steps > li", el);
 		items.forEach((x, k) => {
 			x.dataset.stepState = k < 2 ? "done" : k === 2 ? "current" : "todo";
-			const b = $$12("button", x);
+			const b = $$11("button", x);
 			if (k < 2) b.setAttribute("aria-disabled", "true");
 			else b.removeAttribute("aria-disabled");
 		});
-		$$12("[data-count]", el).textContent = `2/${items.length}`;
+		$$11("[data-count]", el).textContent = `2/${items.length}`;
 		el.dataset.state = "in-progress";
 	}, 2400) }));
 	UI.part("permission-priming", (el) => wirePermissionPriming(el, { ask: () => drawnQuestion(el) }));
 	UI.part("personalization", wirePersonalization);
 	UI.part("template-picker", (el) => wireTemplatePicker(el, { onCreate: (name) => UI.toast(`'${name}' 틀로 새 문서를 만들었습니다`) }));
 	UI.part("hotspot", (el) => {
-		const spot = $$12(".ui-hotspot", el), again = $$12(".demo-onboarding-again", el);
+		const spot = $$11(".ui-hotspot", el), again = $$11(".demo-onboarding-again", el);
 		wireHotspot(spot, { onSeen: () => {
 			again.hidden = false;
 			again.focus();
@@ -23348,7 +23556,7 @@
 			spot.hidden = false;
 			spot.dataset.state = "closed";
 			again.hidden = true;
-			$$12(".ui-hotspot__dot", el).focus();
+			$$11(".ui-hotspot__dot", el).focus();
 		});
 	});
 	// src/lib/ui/behaviours/login/biometric-prompt.ts
@@ -23373,7 +23581,7 @@
 	};
 	var glyph = (name) => icon$32(name).replace("class=\"ui-icon\"", "class=\"ui-icon ui-biometric-prompt__glyph\"");
 	function wireBiometricPrompt(el, { onScan } = {}) {
-		const t = BIO[el.dataset.type], sensor = $$32(".ui-biometric-prompt__sensor", el), text = $$32(".ui-biometric-prompt__text", el);
+		const t = BIO[el.dataset.type], sensor = $$31(".ui-biometric-prompt__sensor", el), text = $$31(".ui-biometric-prompt__text", el);
 		let reading = 0;
 		const set = (state) => {
 			el.dataset.state = state;
@@ -23458,9 +23666,9 @@
 	/** The line that says a refusal of both fields. */
 	var refusal = (id, identity) => `<span class="ui-inline-error ui-login-form__refusal" id="${id}" data-type="error" role="alert">${warn(LOGIN_REFUSAL[identity])}</span>`;
 	function wireLoginForm(el, { onLogin } = {}) {
-		const [login, password] = $$$26(".ui-login-form__input", el);
+		const [login, password] = $$$23(".ui-login-form__input", el);
 		const say = (input, text) => {
-			const msg = $$32(".ui-login-form__error", input.closest(".ui-login-form__field"));
+			const msg = $$31(".ui-login-form__error", input.closest(".ui-login-form__field"));
 			if (text) input.setAttribute("aria-invalid", "true");
 			else input.removeAttribute("aria-invalid");
 			msg.hidden = !text;
@@ -23468,7 +23676,7 @@
 		};
 		const forget = () => {
 			if (el.dataset.state !== "refused") return;
-			$$32(".ui-login-form__refusal", el)?.remove();
+			$$31(".ui-login-form__refusal", el)?.remove();
 			say(login, "");
 			say(password, "");
 			el.dataset.state = "default";
@@ -23485,7 +23693,7 @@
 			if (once) {
 				for (const input of [login, password]) input.setAttribute("aria-invalid", "true");
 				const id = login.getAttribute("aria-describedby").split(" ")[1];
-				$$32(".ui-login-form__submit", el).insertAdjacentHTML("beforebegin", refusal(id, identity));
+				$$31(".ui-login-form__submit", el).insertAdjacentHTML("beforebegin", refusal(id, identity));
 			}
 			el.dataset.state = once ? "refused" : bad ? "error" : "default";
 			if (bad) bad.focus();
@@ -23498,7 +23706,7 @@
 			forget();
 			if (e.target.getAttribute("aria-invalid") === "true") {
 				say(e.target, "");
-				if (!$$32("[aria-invalid=\"true\"]", el)) el.dataset.state = "default";
+				if (!$$31("[aria-invalid=\"true\"]", el)) el.dataset.state = "default";
 			}
 		});
 	}
@@ -23513,13 +23721,13 @@
 	/** Says that the value came or went, by the name the buttons call it, which may be more than the row shows (관리자
 	비밀번호). */
 	function sayer(el) {
-		const name = $$32(`:is(${SHOW}, ${COPY}) > .ui-vh`, el) ?? $$32(".ui-masked-value__name", el);
+		const name = $$31(`:is(${SHOW}, ${COPY}) > .ui-vh`, el) ?? $$31(".ui-masked-value__name", el);
 		return (words) => `${name.textContent.trim()} 값이 ${words}`;
 	}
 	var isOff = (el, b) => el.dataset.disabled === "true" && !(el.dataset.state === "shown" && b.matches("[data-show]"));
 	/** Writes on the buttons which of them are off, from the row's data-disabled and data-state. */
 	function markOff(el) {
-		for (const b of $$$26(`${SHOW}, ${COPY}`, el)) if (isOff(el, b)) b.setAttribute("aria-disabled", "true");
+		for (const b of $$$23(`${SHOW}, ${COPY}`, el)) if (isOff(el, b)) b.setAttribute("aria-disabled", "true");
 		else b.removeAttribute("aria-disabled");
 	}
 	/** `press` at a click, but where the button is off: that is no press, for what the row stands in either. Enter held presses
@@ -23539,12 +23747,12 @@
 	or wired again, which ends the one before: its name may stay the same, and only the page knows whose value it is. */
 	function wireMaskedValue(el, { ask, seconds = 20 }) {
 		wired.get(el)?.();
-		const show = $$32(SHOW, el), copy = $$32(COPY, el), text = $$32(".ui-masked-value__text", el), left = $$32(".ui-masked-value__left", el), status = $$32(STATUS, el), say = sayer(el), ended = new AbortController();
+		const show = $$31(SHOW, el), copy = $$31(COPY, el), text = $$31(".ui-masked-value__text", el), left = $$31(".ui-masked-value__left", el), status = $$31(STATUS, el), say = sayer(el), ended = new AbortController();
 		let clock, copied;
 		const gone = () => ended.signal.aborted || !text.isConnected;
 		const word = (b, words) => {
 			if (!b) return;
-			$$32("[data-word]", b).textContent = words;
+			$$31("[data-word]", b).textContent = words;
 			b.toggleAttribute("data-done", words === "복사됨");
 		};
 		const set = (state, words, said) => {
@@ -23564,7 +23772,7 @@
 		};
 		const press = async (b, why) => {
 			if (why === "show" && el.dataset.state === "shown") return set("masked", "", say("가려졌습니다"));
-			if ($$32(`[aria-busy="true"]${OWN}`, el)) return;
+			if ($$31(`[aria-busy="true"]${OWN}`, el)) return;
 			const was = el.dataset.state === "shown";
 			b.setAttribute("aria-busy", "true");
 			if (!was) set("waiting", "", "");
@@ -23609,7 +23817,7 @@
 	}
 	// src/lib/ui/behaviours/login/otp-input.ts
 	function wireOtpInput(el) {
-		const boxes = $$$26(".ui-otp-input__box", el);
+		const boxes = $$$23(".ui-otp-input__box", el);
 		const tell = () => {
 			const code = boxes.map((b) => b.value).join("");
 			el.dispatchEvent(new CustomEvent("ui-change", {
@@ -23667,7 +23875,7 @@
 	}
 	// src/lib/ui/behaviours/login/password-field.ts
 	function wirePasswordField(el) {
-		const input = $$32(".ui-password-field__input", el), b = $$32(".ui-password-field__toggle", el), help = $$32(".ui-help", el);
+		const input = $$31(".ui-password-field__input", el), b = $$31(".ui-password-field__toggle", el), help = $$31(".ui-help", el);
 		const was = help ? help.innerHTML : "";
 		on$31(b, "click", () => {
 			const show = input.type === "password";
@@ -23690,7 +23898,7 @@
 	function wirePasswordStrength(el) {
 		const input = el.dataset.for && el.getRootNode().getElementById?.(el.dataset.for);
 		if (!input) return;
-		const meter = $$32("[role=meter]", el), word = $$32(".ui-password-strength__word", el);
+		const meter = $$31("[role=meter]", el), word = $$31(".ui-password-strength__word", el);
 		const sync = () => {
 			const v = input.value, level = passwordLevel(v);
 			el.dataset.level = level;
@@ -23698,7 +23906,7 @@
 			meter.setAttribute("aria-valuenow", PASSWORD_LEVELS[level][1]);
 			meter.setAttribute("aria-valuetext", PASSWORD_LEVELS[level][0]);
 			PASSWORD_RULES.forEach(([k, , f]) => {
-				$$32(`[data-rule="${k}"]`, el).dataset.met = String(f(v));
+				$$31(`[data-rule="${k}"]`, el).dataset.met = String(f(v));
 			});
 		};
 		on$31(input, "input", sync);
@@ -23706,7 +23914,7 @@
 	}
 	// src/lib/ui/behaviours/login/remember-me.ts
 	function wireRememberMe(el, { notes } = {}) {
-		const input = $$32("input", el), note = $$32(".ui-remember-me__note", el);
+		const input = $$31("input", el), note = $$31(".ui-remember-me__note", el);
 		on$31(input, "change", () => {
 			const checked = String(input.checked);
 			el.dataset.checked = checked;
@@ -23718,7 +23926,7 @@
 		on$31(el, "click", (e) => {
 			const b = e.target.closest(".ui-social-login");
 			if (!b || b.dataset.state === "connecting") return;
-			const all = $$$26(".ui-social-login", el), label = $$32(".ui-social-login__label", b), was = label && label.textContent;
+			const all = $$$23(".ui-social-login", el), label = $$31(".ui-social-login__label", b), was = label && label.textContent;
 			b.dataset.state = "connecting";
 			b.setAttribute("aria-busy", "true");
 			if (label) label.textContent = "연결하는 중";
@@ -23737,7 +23945,7 @@
 	}
 	// src/lib/ui/behaviours/login/terms-consent.ts
 	function wireTermsConsent(el) {
-		const all = $$32("[data-all]", el), rows = $$$26(".ui-terms-consent__row input", el), status = $$32(".ui-terms-consent__status", el);
+		const all = $$31("[data-all]", el), rows = $$$23(".ui-terms-consent__row input", el), status = $$31(".ui-terms-consent__status", el);
 		const sync = () => {
 			const n = rows.filter((c) => c.checked).length, left = rows.filter((c) => c.hasAttribute("data-required") && !c.checked).length;
 			const done = n > 0 && n === rows.length;
@@ -23761,7 +23969,7 @@
 		sync();
 	}
 	// src/lib/ui/topics/login.ts
-	var { icon: icon$11, attrs: attrs$9, esc: esc$3, $: $$11, $$: $$$9, on: on$11 } = UI;
+	var { icon: icon$11, attrs: attrs$9, esc: esc$3, $: $$10, $$: $$$8, on: on$11 } = UI;
 	var off = (p) => p.state === "disabled" ? " disabled" : "";
 	var loginForm = (p) => {
 		const once = p.empty === "once";
@@ -23932,6 +24140,7 @@
 					"space/3",
 					"space/4",
 					"size/control",
+					"size/hit-touch",
 					"radius/s",
 					"line/strong"
 				],
@@ -24127,6 +24336,7 @@
 					"space/1",
 					"space/2",
 					"size/control",
+					"size/hit-touch",
 					"radius/s",
 					"motion/fast"
 				],
@@ -24285,7 +24495,11 @@
 					곁글: "note"
 				},
 				slots: { props: ["note"] },
-				tokens: ["type/label", "space/2"],
+				tokens: [
+					"type/label",
+					"space/2",
+					"space/3"
+				],
 				render: (p) => remember(p),
 				stage: () => `<div class="demo-login-stack" data-gap="2" data-ui="login-remember"><input class="ui-input demo-login-pw" type="password" value="plan-2026" aria-label="비밀번호" autocomplete="off"><div class="demo-login-split">${remember({
 					checked: "false",
@@ -24315,7 +24529,9 @@
 					"color/ink-2",
 					"color/line-control",
 					"type/label",
-					"weight/body"
+					"weight/body",
+					"space/3",
+					"size/hit-touch"
 				],
 				render: (p) => `<a href="#" ${attrs$9("forgot-password-link", p, "ui-link")}>비밀번호를 잊으셨나요?</a>`,
 				stage: () => {
@@ -24608,7 +24824,7 @@
 		});
 	});
 	UI.part("login-otp", (el) => {
-		const msg = $$11(".ui-inline-error", el), boxes = $$$9(".ui-otp-input__box", el);
+		const msg = $$10(".ui-inline-error", el), boxes = $$$8(".ui-otp-input__box", el);
 		let timer;
 		const say = (type, text, mark) => {
 			msg.dataset.type = type;
@@ -24623,7 +24839,7 @@
 			say("hint", "확인하는 중");
 			timer = window.setTimeout(() => say("success", "확인했습니다", "check"), 600);
 		});
-		on$11($$11("[data-again]", el), "click", () => {
+		on$11($$10("[data-again]", el), "click", () => {
 			clearTimeout(timer);
 			boxes.forEach((b) => {
 				b.value = "";
@@ -24633,10 +24849,10 @@
 		});
 	});
 	UI.part("login-remember", (el) => {
-		on$11($$11(":scope .demo-login-split > .ui-button", el), "click", () => UI.toast($$11(".ui-remember-me input", el).checked ? "로그인했습니다. 30일 동안 유지됩니다" : "로그인했습니다", { type: "success" }));
+		on$11($$10(":scope .demo-login-split > .ui-button", el), "click", () => UI.toast($$10(".ui-remember-me input", el).checked ? "로그인했습니다. 30일 동안 유지됩니다" : "로그인했습니다", { type: "success" }));
 	});
 	UI.part("login-forgot", (el) => {
-		const views = $$$9(":scope > [data-view]", el), form = $$11("form", el), mail = $$11("input[type=email]", el), msg = $$11(".ui-inline-error", form);
+		const views = $$$8(":scope > [data-view]", el), form = $$10("form", el), mail = $$10("input[type=email]", el), msg = $$10(".ui-inline-error", form);
 		const show = (name) => {
 			views.forEach((v) => {
 				v.hidden = v.dataset.view !== name;
@@ -24657,7 +24873,7 @@
 				mail.focus();
 			} else if (e.target.closest("[data-back]")) {
 				mail.value = "";
-				$$11(".ui-forgot-password-link", show("login")).focus();
+				$$10(".ui-forgot-password-link", show("login")).focus();
 			}
 		});
 		on$11(form, "submit", (e) => {
@@ -24668,7 +24884,7 @@
 				mail.focus();
 				return;
 			}
-			$$11("[data-back]", show("sent")).focus();
+			$$10("[data-back]", show("sent")).focus();
 		});
 		on$11(mail, "input", () => {
 			if (mail.getAttribute("aria-invalid") === "true") say("hint", "재설정 링크를 메일로 보냅니다");
@@ -24676,7 +24892,7 @@
 	});
 	// src/lib/ui/behaviours/checkout/add-to-cart.ts
 	function wireAddToCart(el) {
-		const b = $$32(".ui-add-to-cart__button", el), box = $$32(".ui-add-to-cart__qty", el), [minus, plus] = $$$26("button", box), input = $$32("input", box);
+		const b = $$31(".ui-add-to-cart__button", el), box = $$31(".ui-add-to-cart__qty", el), [minus, plus] = $$$23("button", box), input = $$31("input", box);
 		const max = +el.dataset.max || 9;
 		let n = el.dataset.state === "added" ? +input.value || 1 : 0;
 		const show = () => {
@@ -24704,7 +24920,7 @@
 	var won$1 = (n) => Number(n).toLocaleString("ko-KR") + "원";
 	// src/lib/ui/behaviours/checkout/cart-item.ts
 	function wireCartItem(el) {
-		const price = +el.dataset.price || 0, out = $$32(".ui-cart-item__price", el), input = $$32(".ui-cart-item__qty input", el);
+		const price = +el.dataset.price || 0, out = $$31(".ui-cart-item__price", el), input = $$31(".ui-cart-item__qty input", el);
 		let gone = false;
 		const tell = (qty) => el.dispatchEvent(new CustomEvent("ui-change", {
 			bubbles: true,
@@ -24724,12 +24940,12 @@
 				gone = el.dataset.state === "sold-out";
 				el.dataset.state = "removed";
 				tell(0);
-				$$32(".ui-cart-item__undo button", el).focus();
+				$$31(".ui-cart-item__undo button", el).focus();
 			} else if (e.target.closest(".ui-cart-item__undo button")) {
 				el.dataset.state = gone ? "sold-out" : "default";
 				if (gone) tell(0);
 				else sync();
-				$$32(".ui-cart-item__remove", el).focus();
+				$$31(".ui-cart-item__remove", el).focus();
 			} else if (e.target.closest(".ui-cart-item__qty")) sync();
 		});
 		on$31(input, "change", sync);
@@ -24742,11 +24958,11 @@
 	var stepStatus = (i, at, count) => i < at || at === count - 1 ? "done" : i === at ? "current" : "todo";
 	/** Makes the step with this data-step the current one. */
 	function setStep(el, id) {
-		const steps = $$$26("li", el), at = steps.findIndex((li) => li.dataset.step === id);
+		const steps = $$$23("li", el), at = steps.findIndex((li) => li.dataset.step === id);
 		if (at < 0) return;
 		el.dataset.current = id;
 		steps.forEach((li, i) => {
-			const st = stepStatus(i, at, steps.length), b = $$32("button", li);
+			const st = stepStatus(i, at, steps.length), b = $$31("button", li);
 			li.dataset.status = st;
 			b.disabled = st === "todo";
 			i === at ? b.setAttribute("aria-current", "step") : b.removeAttribute("aria-current");
@@ -24757,7 +24973,7 @@
 			const li = e.target.closest("li[data-status=\"done\"]");
 			if (!li || !el.contains(li)) return;
 			setStep(el, li.dataset.step);
-			$$32("button", li).focus();
+			$$31("button", li).focus();
 			el.dispatchEvent(new CustomEvent("ui-step", {
 				bubbles: true,
 				detail: li.dataset.step
@@ -24766,7 +24982,7 @@
 	}
 	// src/lib/ui/behaviours/checkout/coupon-field.ts
 	function wireCouponField(el, { hint = "", applied = "쿠폰을 적용했습니다" } = {}) {
-		const input = $$32("input", el), apply = $$32(".ui-coupon-field__row button", el), remove = $$32(".ui-coupon-field__applied button", el), help = $$32(".ui-help", el);
+		const input = $$31("input", el), apply = $$31(".ui-coupon-field__row button", el), remove = $$31(".ui-coupon-field__applied button", el), help = $$31(".ui-help", el);
 		const code = (el.dataset.code || "").toUpperCase();
 		const say = (state, text, glyph) => {
 			el.dataset.state = state;
@@ -24819,7 +25035,7 @@
 			bubbles: true,
 			detail: b
 		}));
-		const list = () => $$$26("[role=radio]", el), ok = (b) => b.getAttribute("aria-disabled") !== "true";
+		const list = () => $$$23("[role=radio]", el), ok = (b) => b.getAttribute("aria-disabled") !== "true";
 		const pick = (b, focus) => {
 			if (!ok(b)) return said("ui-unavailable", b);
 			list().forEach((x) => {
@@ -24849,7 +25065,7 @@
 	}
 	// src/lib/ui/behaviours/checkout/order-confirmation.ts
 	function wireOrderConfirmation(el, { say = toast$1 } = {}) {
-		const b = $$32(".ui-order-confirmation__no button", el), no = $$32(".ui-order-confirmation__no b", el);
+		const b = $$31(".ui-order-confirmation__no button", el), no = $$31(".ui-order-confirmation__no b", el);
 		if (!b) return;
 		on$31(b, "click", () => {
 			copyText(no.textContent, el).then((ok) => {
@@ -24875,7 +25091,7 @@
 		off: 0,
 		total: goods
 	}) } = {}) {
-		const cell = (row) => $$32(`[data-row="${row}"] dd`, el);
+		const cell = (row) => $$31(`[data-row="${row}"] dd`, el);
 		const write = (row, text) => {
 			const dd = cell(row);
 			if (dd) dd.textContent = text;
@@ -24896,7 +25112,7 @@
 	}
 	// src/lib/ui/behaviours/checkout/product-card.ts
 	function wireProductCard(el) {
-		const save = $$32(".ui-product-card__save", el);
+		const save = $$31(".ui-product-card__save", el);
 		on$31(save, "click", () => {
 			const now = save.getAttribute("aria-pressed") !== "true";
 			save.setAttribute("aria-pressed", String(now));
@@ -24908,7 +25124,7 @@
 		});
 	}
 	// src/lib/ui/topics/checkout.ts
-	var { icon: icon$10, attrs: attrs$8, pic: pic$2, $: $$10, $$: $$$8, on: on$10 } = UI;
+	var { icon: icon$10, attrs: attrs$8, pic: pic$2, $: $$9, $$: $$$7, on: on$10 } = UI;
 	var btn = UI.button;
 	UI.icons({
 		"checkout-bank": "<path d=\"m3 9 9-6 9 6Z\"/><path d=\"M6 12v6\"/><path d=\"M12 12v6\"/><path d=\"M18 12v6\"/><path d=\"M3 21h18\"/>",
@@ -25257,6 +25473,7 @@
 					"type/input-touch",
 					"weight/control",
 					"size/control",
+					"size/hit-touch",
 					"radius/s",
 					"line/hair",
 					"line/edge",
@@ -25315,6 +25532,7 @@
 					"space/1",
 					"space/2",
 					"size/control-s",
+					"size/hit-touch",
 					"radius/s",
 					"line/hair",
 					"line/edge",
@@ -25484,6 +25702,7 @@
 					"type/small",
 					"weight/control",
 					"space/1",
+					"size/hit-touch",
 					"radius/s",
 					"radius/pill",
 					"line/hair",
@@ -25644,7 +25863,7 @@
 	UI.part("cart-item", wireCartItem);
 	UI.part("price-summary", (el) => wirePriceSummary(el, { bill }));
 	UI.part("coupon-field", (el) => {
-		const help = $$10(".ui-help", el), line = help.innerHTML;
+		const help = $$9(".ui-help", el), line = help.innerHTML;
 		wireCouponField(el, {
 			hint: `견본 코드 ${(el.dataset.code || "").toUpperCase()}`,
 			applied: "10% 할인을 적용했습니다"
@@ -25654,11 +25873,11 @@
 	UI.part("checkout-steps", wireCheckoutSteps);
 	UI.part("order-confirmation", (el) => wireOrderConfirmation(el, { say: (text, opt) => UI.toast(text, opt) }));
 	UI.part("checkout-options-demo", (el) => {
-		const text = $$10(".demo-checkout-pick span", el), out = $$10(".demo-checkout-pick output", el);
-		const [size, color] = $$$8(".ui-option-picker", el);
+		const text = $$9(".demo-checkout-pick span", el), out = $$9(".demo-checkout-pick output", el);
+		const [size, color] = $$$7(".ui-option-picker", el);
 		let timer;
 		const show = () => {
-			const s = $$10("[aria-checked=\"true\"]", size), c = $$10("[aria-checked=\"true\"]", color);
+			const s = $$9("[aria-checked=\"true\"]", size), c = $$9("[aria-checked=\"true\"]", color);
 			text.removeAttribute("data-tone");
 			text.textContent = `${s.dataset.value} · ${c.dataset.value}`;
 			out.textContent = won$1(s.dataset.price);
@@ -25675,7 +25894,7 @@
 		});
 	});
 	UI.part("checkout-cart-demo", (el) => {
-		const badge = $$10(".demo-checkout-count", el), cart = $$10(".ui-badge-anchor button", el);
+		const badge = $$9(".demo-checkout-count", el), cart = $$9(".ui-badge-anchor button", el);
 		on$10(el, "ui-change", (e) => {
 			const n = e.detail;
 			badge.hidden = !n;
@@ -25685,16 +25904,16 @@
 		});
 	});
 	UI.part("checkout-sum-demo", (el) => {
-		const input = $$10(".demo-checkout-qty input", el), sum = $$10(".ui-price-summary", el), price = +el.dataset.price;
+		const input = $$9(".demo-checkout-qty input", el), sum = $$9(".ui-price-summary", el), price = +el.dataset.price;
 		const sync = () => sum.dispatchEvent(new CustomEvent("ui-price", { detail: { goods: price * (+input.value || 1) } }));
-		on$10($$10(".demo-checkout-qty", el), "click", sync);
+		on$10($$9(".demo-checkout-qty", el), "click", sync);
 		on$10(input, "change", sync);
 		on$10(input, "keydown", (e) => {
 			if (e.key === "ArrowUp" || e.key === "ArrowDown") setTimeout(sync);
 		});
 	});
 	UI.part("checkout-flow-demo", (el) => {
-		const steps = $$10(".ui-checkout-steps", el), [prev, next] = $$$8(".demo-checkout-flownav button", el), text = $$10(".demo-checkout-flownav span", el);
+		const steps = $$9(".ui-checkout-steps", el), [prev, next] = $$$7(".demo-checkout-flownav button", el), text = $$9(".demo-checkout-flownav span", el);
 		const titles = {
 			cart: "장바구니 확인",
 			shipping: "배송지 입력",
@@ -25719,7 +25938,7 @@
 		show();
 	});
 	// src/lib/ui/topics/ai.ts
-	var { icon: icon$9, attrs: attrs$7, esc: esc$2, $: $$9, $$: $$$7, on: on$9 } = UI;
+	var { icon: icon$9, attrs: attrs$7, esc: esc$2, $: $$8, $$: $$$6, on: on$9 } = UI;
 	var Q = "1층 면적 합계 알려줘";
 	var A = "1층 바닥 면적은 412.6㎡입니다. 계단실 18.2㎡와 승강기 홀 9.4㎡를 넣었고, 바깥 테라스는 뺐습니다.";
 	var VERSIONS = [
@@ -26333,10 +26552,10 @@
 		]
 	};
 	UI.part("ai-prompt", (el) => {
-		const box = $$9(".ui-prompt-input", el), ta = $$9("textarea", el), say = $$9("[data-say]", el);
+		const box = $$8(".ui-prompt-input", el), ta = $$8("textarea", el), say = $$8("[data-say]", el);
 		let timer = 0;
 		const setSend = (running) => {
-			const old = $$9(".ui-prompt-input__send", el);
+			const old = $$8(".ui-prompt-input__send", el);
 			old.outerHTML = running ? ib("ui-prompt-input__send", "stop", "멈추기", " data-stop") : ib("ui-prompt-input__send", "arrow-up", "보내기", ta.value.trim() ? "" : " disabled");
 		};
 		const idle = (word) => {
@@ -26375,11 +26594,11 @@
 	});
 	UI.part("ai-think", (el) => {
 		let run = 0;
-		on$9($$9("[data-again]", el), "click", async () => {
+		on$9($$8("[data-again]", el), "click", async () => {
 			const me = ++run, t0 = Date.now();
-			const old = $$9(".ui-thinking-indicator", el), ans = $$9("[data-answer]", el);
+			const old = $$8(".ui-thinking-indicator", el), ans = $$8("[data-answer]", el);
 			old.outerHTML = thinking({ state: "thinking" }, "");
-			const ind = $$9(".ui-thinking-indicator", el), sec = $$9("[data-sec]", ind), note = $$9("p", ind);
+			const ind = $$8(".ui-thinking-indicator", el), sec = $$8("[data-sec]", ind), note = $$8("p", ind);
 			ans.hidden = true;
 			const words = THOUGHT.split(" ");
 			for (let i = 0; i < 6; i++) {
@@ -26391,7 +26610,7 @@
 			const s = Math.max(1, Math.round((Date.now() - t0) / 1e3));
 			const open = ind.open;
 			ind.outerHTML = thinking({ state: "done" }).replace("4초 동안", `${s}초 동안`);
-			$$9(".ui-thinking-indicator", el).open = open;
+			$$8(".ui-thinking-indicator", el).open = open;
 			ans.hidden = false;
 			ans.style.animation = "none";
 			ans.offsetWidth;
@@ -26401,9 +26620,9 @@
 	UI.part("ai-stream", (el) => {
 		let stop = null;
 		const draw = (state, from = 0) => {
-			const host = $$9(".ui-streaming-response", el), keep = $$9("[data-text]", host).textContent;
+			const host = $$8(".ui-streaming-response", el), keep = $$8("[data-text]", host).textContent;
 			host.outerHTML = streaming({ state });
-			const t = $$9("[data-text]", el);
+			const t = $$8("[data-text]", el);
 			if (state === "streaming") {
 				t.textContent = from ? keep : "";
 				stop = stream(t, A, () => {
@@ -26417,17 +26636,17 @@
 				const at = stop();
 				stop = null;
 				draw("stopped");
-				$$9("[data-text]", el).textContent = A.slice(0, at);
+				$$8("[data-text]", el).textContent = A.slice(0, at);
 			} else if (e.target.closest("[data-go]")) {
-				const stopped = $$9(".ui-streaming-response", el).dataset.state === "stopped";
-				draw("streaming", stopped ? $$9("[data-text]", el).textContent.length : 0);
+				const stopped = $$8(".ui-streaming-response", el).dataset.state === "stopped";
+				draw("streaming", stopped ? $$8("[data-text]", el).textContent.length : 0);
 			}
 		});
 	});
 	UI.part("ai-suggest", (el) => on$9(el, "click", (e) => {
 		const it = e.target.closest(".ui-suggested-prompts__item");
 		if (!it) return;
-		const f = $$9(".demo-ai-field", el);
+		const f = $$8(".demo-ai-field", el);
 		f.value = it.dataset.q;
 		f.focus();
 	}));
@@ -26435,8 +26654,8 @@
 		const versions = [VERSIONS[0]];
 		let at = 0, busy = false;
 		const show = () => {
-			$$9("[data-text]", el).textContent = versions[at];
-			$$9("[data-at]", el).textContent = `${at + 1}/${versions.length}`;
+			$$8("[data-text]", el).textContent = versions[at];
+			$$8("[data-at]", el).textContent = `${at + 1}/${versions.length}`;
 		};
 		on$9(el, "click", (e) => {
 			if (busy) return;
@@ -26445,8 +26664,8 @@
 				el.querySelector(".ui-regenerate").dataset.busy = "";
 				versions.push(VERSIONS[versions.length % VERSIONS.length]);
 				at = versions.length - 1;
-				$$9("[data-at]", el).textContent = `${at + 1}/${versions.length}`;
-				stream($$9("[data-text]", el), versions[at], () => {
+				$$8("[data-at]", el).textContent = `${at + 1}/${versions.length}`;
+				stream($$8("[data-text]", el), versions[at], () => {
 					busy = false;
 					delete el.querySelector(".ui-regenerate").dataset.busy;
 				});
@@ -26462,12 +26681,12 @@
 	UI.part("ai-cite", (el) => on$9(el, "click", (e) => {
 		const hit = e.target.closest("[data-n]");
 		if (!hit) return;
-		const n = hit.dataset.n, now = !$$9(`li[data-n="${n}"]`, el).hasAttribute("data-on");
-		$$$7("li[data-n]", el).forEach((li) => li.toggleAttribute("data-on", now && li.dataset.n === n));
-		$$$7("button[data-n]", el).forEach((b) => b.setAttribute("aria-pressed", String(now && b.dataset.n === n)));
+		const n = hit.dataset.n, now = !$$8(`li[data-n="${n}"]`, el).hasAttribute("data-on");
+		$$$6("li[data-n]", el).forEach((li) => li.toggleAttribute("data-on", now && li.dataset.n === n));
+		$$$6("button[data-n]", el).forEach((b) => b.setAttribute("aria-pressed", String(now && b.dataset.n === n)));
 	}));
 	UI.part("ai-feedback", (el) => {
-		const why = $$9(".demo-ai-why", el), thanks = $$9(".demo-ai-thanks", el);
+		const why = $$8(".demo-ai-why", el), thanks = $$8(".demo-ai-thanks", el);
 		on$9(el, "click", (e) => {
 			const b = e.target.closest(".ui-response-feedback__btn");
 			if (b) {
@@ -26477,11 +26696,11 @@
 					return;
 				}
 				const was = b.getAttribute("aria-pressed") === "true";
-				$$$7("[data-k=up],[data-k=down]", el).forEach((x) => x.setAttribute("aria-pressed", String(!was && x === b)));
-				$$9(".ui-response-feedback", el).dataset.state = was ? "default" : k;
+				$$$6("[data-k=up],[data-k=down]", el).forEach((x) => x.setAttribute("aria-pressed", String(!was && x === b)));
+				$$8(".ui-response-feedback", el).dataset.state = was ? "default" : k;
 				why.hidden = was || k !== "down";
 				thanks.textContent = !was && k === "up" ? "알려 주셔서 고맙습니다" : "";
-				if (!why.hidden) $$9(".ui-chip", why).focus();
+				if (!why.hidden) $$8(".ui-chip", why).focus();
 				return;
 			}
 			const c = e.target.closest(".demo-ai-why .ui-chip");
@@ -26493,7 +26712,7 @@
 		});
 	});
 	UI.part("ai-edit", (el) => {
-		const slot = $$9("[data-slot]", el), ans = $$9("[data-answer]", el);
+		const slot = $$8("[data-slot]", el), ans = $$8("[data-answer]", el);
 		let q = Q;
 		const view = () => {
 			slot.innerHTML = editPrompt({ state: "view" }, q);
@@ -26501,14 +26720,14 @@
 		on$9(el, "click", (e) => {
 			if (e.target.closest("[data-edit]")) {
 				slot.innerHTML = editPrompt({ state: "editing" }, q);
-				const f = $$9("textarea", slot);
+				const f = $$8("textarea", slot);
 				f.focus();
 				f.setSelectionRange(f.value.length, f.value.length);
 			} else if (e.target.closest("[data-cancel]")) {
 				view();
-				$$9("[data-edit]", el).focus();
+				$$8("[data-edit]", el).focus();
 			} else if (e.target.closest("[data-send]")) {
-				const v = $$9("textarea", slot).value.trim();
+				const v = $$8("textarea", slot).value.trim();
 				if (v) q = v;
 				view();
 				stream(ans, v === Q ? VERSIONS[0] : "고친 질문으로 다시 답합니다. 2층 면적은 381.4㎡입니다.");
@@ -26518,20 +26737,20 @@
 			if (!e.target.matches(".ui-edit-prompt__field")) return;
 			if (e.key === "Escape") {
 				view();
-				$$9("[data-edit]", el).focus();
+				$$8("[data-edit]", el).focus();
 			}
 			if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
 				e.preventDefault();
-				$$9("[data-send]", el).click();
+				$$8("[data-send]", el).click();
 			}
 		});
 	});
 	UI.part("ai-attach", (el) => {
-		const box = $$9(".ui-file-attachment", el), chips = $$9(".ui-file-attachment__chips", el);
+		const box = $$8(".ui-file-attachment", el), chips = $$8(".ui-file-attachment__chips", el);
 		const mb = (n) => `${(n / 1048576).toFixed(1)}MB`;
 		const add = (name, size, glyph) => {
 			chips.insertAdjacentHTML("beforeend", chip(name, size, glyph, "uploading"));
-			const c = chips.lastElementChild, bar = $$9(".ui-file-attachment__bar", c);
+			const c = chips.lastElementChild, bar = $$8(".ui-file-attachment__bar", c);
 			bar.style.setProperty("--_at", "0%");
 			requestAnimationFrame(() => requestAnimationFrame(() => bar.style.setProperty("--_at", "100%")));
 			setTimeout(() => {
@@ -26569,12 +26788,12 @@
 	});
 	UI.part("ai-steps", (el) => {
 		let run = 0;
-		on$9($$9("[data-again]", el), "click", async () => {
+		on$9($$8("[data-again]", el), "click", async () => {
 			const me = ++run, st = STEPS.map(() => "pending"), secs = [];
 			const draw = (state) => {
-				$$9(".ui-agent-steps", el).outerHTML = agentSteps({ state }, st);
-				$$$7(".ui-agent-steps li", el).forEach((li, i) => {
-					if (secs[i]) $$9(".ui-agent-steps__end", li).innerHTML = `<span class="ui-tabular">${secs[i]}</span>`;
+				$$8(".ui-agent-steps", el).outerHTML = agentSteps({ state }, st);
+				$$$6(".ui-agent-steps li", el).forEach((li, i) => {
+					if (secs[i]) $$8(".ui-agent-steps__end", li).innerHTML = `<span class="ui-tabular">${secs[i]}</span>`;
 				});
 			};
 			for (let i = 0; i < STEPS.length; i++) {
@@ -26590,15 +26809,15 @@
 		});
 	});
 	// src/lib/ui/topics/gestures.ts
-	var { icon: icon$8, pic: pic$1, $: $$8, $$: $$$6, on: on$8 } = UI;
+	var { icon: icon$8, pic: pic$1, $: $$7, $$: $$$5, on: on$8 } = UI;
 	var phone = (id, name, hint, inner) => `<div class="demo-gs" data-ui="gs-${id}"><div class="demo-phone demo-gs__phone" data-edge="top">${inner}<i class="demo-gs__touch" hidden></i></div><p class="demo-gs__say"><b>${name}</b><span data-say aria-live="polite">${hint}</span></p></div>`;
 	var say = (el, html) => {
-		$$8("[data-say]", el).innerHTML = html;
+		$$7("[data-say]", el).innerHTML = html;
 	};
 	var sec = (ms) => `<span class="ui-mono">${(ms / 1e3).toFixed(2)}초</span>`;
 	var px$1 = (n) => `<span class="ui-mono">${Math.round(Math.abs(n))}px</span>`;
 	var ring$1 = (ph, e, show, hold) => {
-		const r = $$8(".demo-gs__touch", ph), b = ph.getBoundingClientRect();
+		const r = $$7(".demo-gs__touch", ph), b = ph.getBoundingClientRect();
 		r.hidden = !show;
 		r.toggleAttribute("data-hold", !!hold);
 		if (show) {
@@ -26886,9 +27105,9 @@
 		]
 	};
 	UI.part("gs-tap", (el) => {
-		const ph = $$8(".demo-gs__phone", el), page = $$8(".demo-gs-page", el);
+		const ph = $$7(".demo-gs__phone", el), page = $$7(".demo-gs-page", el);
 		let s = null, veto = false;
-		$$$6(".demo-gs-rows button", el).forEach((b) => {
+		$$$5(".demo-gs-rows button", el).forEach((b) => {
 			on$8(b, "pointerdown", (e) => {
 				s = {
 					x: e.clientX,
@@ -26918,23 +27137,23 @@
 					return;
 				}
 				if (e.detail === 0) say(el, "Enter 키: 탭과 같은 일");
-				$$8("[data-title]", page).textContent = b.textContent.trim();
+				$$7("[data-title]", page).textContent = b.textContent.trim();
 				page.hidden = false;
-				$$8("header button", page).focus({ preventScroll: true });
+				$$7("header button", page).focus({ preventScroll: true });
 			});
 		});
-		on$8($$8("header button", page), "click", () => {
+		on$8($$7("header button", page), "click", () => {
 			page.hidden = true;
 			say(el, "뒤로 단추를 탭했습니다");
 		});
 	});
 	UI.part("gs-long", (el) => {
-		const ph = $$8(".demo-gs__phone", el), card = $$8(".demo-gs-card", el), menu = $$8(".demo-gs-menu", el);
+		const ph = $$7(".demo-gs__phone", el), card = $$7(".demo-gs-card", el), menu = $$7(".demo-gs-menu", el);
 		let timer = 0, fired = false;
 		const open = (word) => {
 			menu.hidden = false;
 			say(el, word);
-			$$8("button", menu).focus({ preventScroll: true });
+			$$7("button", menu).focus({ preventScroll: true });
 		};
 		const close = () => {
 			menu.hidden = true;
@@ -26944,7 +27163,7 @@
 				fired = false;
 				close();
 				s.hold = true;
-				$$8(".demo-gs__touch", ph).setAttribute("data-hold", "");
+				$$7(".demo-gs__touch", ph).setAttribute("data-hold", "");
 				timer = window.setTimeout(() => {
 					fired = true;
 					open(`${sec(500)} 넘게 누름: 메뉴를 엽니다`);
@@ -26991,7 +27210,7 @@
 		});
 	});
 	UI.part("gs-swipe", (el) => {
-		const ph = $$8(".demo-gs__phone", el), area = $$8(".ui-swipe", el), track_ = $$8(".ui-swipe__track", el), dots = $$$6(".ui-swipe__dots i", el);
+		const ph = $$7(".demo-gs__phone", el), area = $$7(".ui-swipe", el), track_ = $$7(".ui-swipe__track", el), dots = $$$5(".ui-swipe__dots i", el);
 		let at = 0;
 		const n = dots.length;
 		const go = (i, word) => {
@@ -27034,10 +27253,10 @@
 		});
 	});
 	UI.part("gs-swd", (el) => {
-		const ph = $$8(".demo-gs__phone", el);
-		const W = () => $$8(".ui-swipe-to-delete", el).clientWidth;
+		const ph = $$7(".demo-gs__phone", el);
+		const W = () => $$7(".ui-swipe-to-delete", el).clientWidth;
 		const shut = (face, keep) => {
-			$$$6(".ui-swipe-to-delete__face", el).forEach((f) => {
+			$$$5(".ui-swipe-to-delete__face", el).forEach((f) => {
 				if (f !== keep) {
 					f.style.transform = "";
 					f.closest("li").removeAttribute("data-shown");
@@ -27046,12 +27265,12 @@
 			if (face && !keep) face.style.transform = "";
 		};
 		const remove = (li, word) => {
-			const name = $$8(".ui-swipe-to-delete__face span", li).textContent;
+			const name = $$7(".ui-swipe-to-delete__face span", li).textContent;
 			li.setAttribute("data-gone", "");
 			setTimeout(() => {
 				li.hidden = true;
 				li.removeAttribute("data-gone");
-				$$8(".ui-swipe-to-delete__face", li).style.transform = "";
+				$$7(".ui-swipe-to-delete__face", li).style.transform = "";
 				li.removeAttribute("data-shown");
 			}, 240);
 			say(el, word);
@@ -27064,8 +27283,8 @@
 				done: "되돌렸습니다"
 			});
 		};
-		$$$6(".ui-swipe-to-delete li", el).forEach((li) => {
-			const face = $$8(".ui-swipe-to-delete__face", li), open0 = () => li.hasAttribute("data-shown") ? -72 : 0;
+		$$$5(".ui-swipe-to-delete li", el).forEach((li) => {
+			const face = $$7(".ui-swipe-to-delete__face", li), open0 = () => li.hasAttribute("data-shown") ? -72 : 0;
 			let base = 0;
 			track(face, ph, {
 				down: () => {
@@ -27089,7 +27308,7 @@
 					} else if (x < -36) {
 						face.style.transform = "translateX(-4.5rem)";
 						li.setAttribute("data-shown", "");
-						$$8(".ui-swipe-to-delete__act", li).tabIndex = 0;
+						$$7(".ui-swipe-to-delete__act", li).tabIndex = 0;
 						say(el, `${px$1(x)}: 지우기 단추가 열림`);
 					} else {
 						face.style.transform = "";
@@ -27098,7 +27317,7 @@
 					}
 				}
 			});
-			on$8($$8(".ui-swipe-to-delete__act", li), "click", () => remove(li, "지우기 단추를 탭함"));
+			on$8($$7(".ui-swipe-to-delete__act", li), "click", () => remove(li, "지우기 단추를 탭함"));
 			on$8(face, "keydown", (e) => {
 				if (e.key === "Delete" || e.key === "Backspace") {
 					e.preventDefault();
@@ -27108,10 +27327,10 @@
 		});
 	});
 	UI.part("gs-drag", (el) => {
-		const ph = $$8(".demo-gs__phone", el), list = $$8(".ui-drag", el);
-		const rows = () => $$$6("li", list);
-		const name = (li) => $$8("span", li).textContent;
-		$$$6("li", list).forEach((li) => {
+		const ph = $$7(".demo-gs__phone", el), list = $$7(".ui-drag", el);
+		const rows = () => $$$5("li", list);
+		const name = (li) => $$7("span", li).textContent;
+		$$$5("li", list).forEach((li) => {
 			let from = 0, to = 0, h = 0, lifted = false;
 			track(li, ph, {
 				down: () => {
@@ -27165,7 +27384,7 @@
 		});
 	});
 	UI.part("gs-pinch", (el) => {
-		const ph = $$8(".demo-gs__phone", el), area = $$8(".ui-pinch", el), picEl = $$8(".ui-pinch__pic", el), zt = $$8("[data-z]", el);
+		const ph = $$7(".demo-gs__phone", el), area = $$7(".ui-pinch", el), picEl = $$7(".ui-pinch__pic", el), zt = $$7("[data-z]", el);
 		const pts = /* @__PURE__ */ new Map();
 		let z = 1, z0 = 1, d0 = 0;
 		const set = (v, word) => {
@@ -27224,7 +27443,7 @@
 		});
 	});
 	UI.part("gs-double", (el) => {
-		const ph = $$8(".demo-gs__phone", el), area = $$8(".ui-double-tap", el), like = $$8(".ui-double-tap__like", el), n = $$8("[data-n]", el);
+		const ph = $$7(".demo-gs__phone", el), area = $$7(".ui-double-tap", el), like = $$7(".ui-double-tap__like", el), n = $$7("[data-n]", el);
 		let last = null, single = 0;
 		const setLike = (v, word) => {
 			like.setAttribute("aria-pressed", String(v));
@@ -27263,7 +27482,7 @@
 		on$8(like, "click", () => setLike(like.getAttribute("aria-pressed") !== "true", "단추로도 같은 일"));
 	});
 	UI.part("gs-pull", (el) => {
-		const ph = $$8(".demo-gs__phone", el), box = $$8(".ui-pull-to-refresh", el), list = $$8(".demo-gs-rows", el), word = $$8("[data-word]", el);
+		const ph = $$7(".demo-gs__phone", el), box = $$7(".ui-pull-to-refresh", el), list = $$7(".demo-gs-rows", el), word = $$7("[data-word]", el);
 		const LINE = 36;
 		let busy = false, n = 0;
 		const setPull = (y) => {
@@ -27308,7 +27527,7 @@
 		});
 	});
 	UI.part("gs-edge", (el) => {
-		const ph = $$8(".demo-gs__phone", el), box = $$8(".ui-edge-swipe", el), top = $$8(".ui-edge-swipe__top", el);
+		const ph = $$7(".demo-gs__phone", el), box = $$7(".ui-edge-swipe", el), top = $$7(".ui-edge-swipe__top", el);
 		const EDGE = 14;
 		const show = (open, word) => {
 			top.style.transition = "";
@@ -27335,11 +27554,11 @@
 				else show(true, `${px$1(dx)}: 덜 밀어 제자리`);
 			}
 		});
-		on$8($$8(".ui-edge-swipe__top header button", el), "click", () => show(false, "뒤로 단추: 같은 일"));
-		on$8($$8(".ui-edge-swipe__under", el), "click", (e) => {
+		on$8($$7(".ui-edge-swipe__top header button", el), "click", () => show(false, "뒤로 단추: 같은 일"));
+		on$8($$7(".ui-edge-swipe__under", el), "click", (e) => {
 			const b = e.target.closest("button");
 			if (!b) return;
-			$$8("[data-title]", top).textContent = b.textContent.trim();
+			$$7("[data-title]", top).textContent = b.textContent.trim();
 			show(true, "줄을 탭해 다시 들어감");
 		});
 		on$8(el, "keydown", (e) => {
@@ -27350,7 +27569,7 @@
 		});
 	});
 	// src/lib/ui/topics/motion.ts
-	var { icon: icon$7, $: $$7, $$: $$$5, on: on$7 } = UI;
+	var { icon: icon$7, on: on$7 } = UI;
 	var bezier = (x1, y1, x2, y2) => {
 		const at = (a, b, t) => 3 * a * (1 - t) * (1 - t) * t + 3 * b * (1 - t) * t * t + t * t * t;
 		return (x) => {

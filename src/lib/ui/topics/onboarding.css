@@ -757,6 +757,10 @@ dialog.ui-welcome-modal[open]:where(:not(.is-closing)) {
   .ui-hotspot {
     top: -1.3125rem;
     right: -1.3125rem;
+    pointer-events: none; /* past the round of the dot's room the control under it is pressed */
+  }
+  .ui-hotspot > * {
+    pointer-events: auto;
   }
   .ui-hotspot__dot {
     width: var(--size-hit-touch);

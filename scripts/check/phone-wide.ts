@@ -19,8 +19,8 @@
 // node scripts/check/phone-wide.ts        (about 15 s)
 import fs from 'node:fs';
 import path from 'node:path';
-import { build } from 'esbuild';
 import { ROOT, launch } from './edge.ts';
+import { bundled } from './bundled.ts';
 import { checks, settled } from './wait.ts';
 
 const app = `
@@ -103,17 +103,7 @@ window.seen = (css) => [...document.querySelectorAll(css)].filter((e) => e.check
 window.colour = (role) => { const i = document.body.appendChild(document.createElement('i')); i.style.color = 'var(--color-' + role + ')'; const c = getComputedStyle(i).color; i.remove(); return c; };
 `;
 
-const built = await build({
-  stdin: { contents: app, resolveDir: ROOT, loader: 'tsx' },
-  bundle: true,
-  write: false,
-  outdir: ROOT,
-  jsx: 'automatic',
-  external: ['/fonts/*'],
-  define: { 'process.env.NODE_ENV': '"production"' },
-  logLevel: 'error',
-});
-const file = (ext: string) => built.outputFiles.find((f) => path.extname(f.path) === ext)!.text;
+const file = await bundled(app);
 
 const { ok, end } = checks();
 const b = await launch();

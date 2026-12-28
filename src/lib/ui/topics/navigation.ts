@@ -8,7 +8,7 @@ import { wireInfiniteScroll } from '../behaviours/navigation/infinite-scroll';
 import { wirePagination } from '../behaviours/navigation/pagination';
 import { wireStickyHeader } from '../behaviours/navigation/sticky-header';
 
-const { icon, attrs, pic, $, $$, on } = UI;
+const { icon, attrs, pic, $, on } = UI;
 
 const sheets: [string, string][] = [
   ['A-001', '배치도'],
@@ -723,6 +723,7 @@ export const navigation: Topic = {
         'space/2',
         'space/3',
         'size/row',
+        'size/hit-touch',
         'line/hair',
         'motion/fast',
       ],
@@ -796,6 +797,7 @@ export const navigation: Topic = {
         'space/4',
         'space/5',
         'size/control-s',
+        'size/hit-touch',
       ],
       wide: true,
       render: (p) => pageHeader(p),

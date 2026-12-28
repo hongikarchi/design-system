@@ -5,6 +5,10 @@
 // or minimised, a call runs or has just run, or something is unsaved. Opened while it ends, it opens again, and its server
 // comes back when the end goes wrong, with its page at the server's address. The newer versions are this one under other
 // numbers. The copies, their settings and their ports are the check's own, so that the person's program is not touched.
+// Ended while its server writes, a copy finishes the write and the newer version is in place; a write that runs or
+// has just run holds it back too, a write of 20 seconds is not cut off, and a version that fails is not tried
+// again (#576). It takes only a zip as it was packed, and Windows' list of apps still says of the installed
+// program what it said (#602). Run by release.yml.
 //
 //   node scripts/program/build-windows.ts --installer
 //   node scripts/check/windows-update.ts [<folder of the portable zip and the full package>]

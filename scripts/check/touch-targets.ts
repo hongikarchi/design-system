@@ -1,5 +1,10 @@
 // Measures every tap target of the UI samples at phone width under a coarse pointer (a finger), as ui.css's
 // "touch" block gives them a hit area of --size-hit-touch.
+// Also measured: a grouped list's rows on both grounds, with one line of words and two, and with a button beside
+// every row; buttons, a banner's action and its close and the kebab on the grey ground of a frame and of a split
+// view, as large there as on the page; the head's buttons of a month. The lines of a task list that nobody can
+// tick lie as close as a read-only one's, also where the text does not say so. Targets that wait for a decision
+// are listed in WAITING.
 //   node scripts/check/touch-targets.ts [--width 390] [--list]
 // The samples of the UI system are taken out of the catalogue's cells and laid one under another in a column as
 // wide as the phone, so nothing of the catalogue's own panes lies over them; a compact and a regular table with two
@@ -50,81 +55,42 @@ const { values: a } = parseArgs({
 });
 const width = parseInt(a.width, 10);
 
-/** Targets that fall short and wait for the decision of issue #191 (growing them under a coarse pointer is a change
-    of look, decided apart), as `item|target`. The check fails on any other short target, and on one of these once it
-    passes. */
-const WAITING: Record<string, 'touching' | 'field' | 'covered'> = {
-  // controls that touch their neighbours; ui.css leaves them out (an invisible area would take the next one's taps)
-  'list|button.ui-list__row': 'touching',
-  'checkbox|label.ui-checkbox': 'touching',
-  'radio|label.ui-radio': 'touching',
-  'switch|label.ui-switch': 'touching',
-  'wheel-picker|span[option]': 'touching',
-  'inline-calendar|button.ui-inline-calendar__step': 'touching',
-  'inline-calendar|button.ui-inline-calendar__day': 'touching',
-  'page-dots|button[tab]': 'touching',
-  'breadcrumb|button.ui-list__row': 'touching',
-  'back-navigation|button.ui-list__row': 'touching',
-  'app-frame|button.ui-opt': 'touching',
-  'kanban-board|button.ui-kanban-board__open': 'touching',
-  'kanban-board|button.ui-kebab': 'touching',
-  'checklist|label.ui-checkbox': 'touching',
-  'consent-list|label.ui-checkbox': 'touching',
-  'rating-distribution|button.ui-rating-distribution__row': 'touching',
-  'hotspot|button.ui-hotspot__dot': 'touching',
-  'otp-input|button.ui-forgot-password-link': 'touching',
-  'remember-me|label.ui-checkbox': 'touching',
-  'forgot-password-link|a.ui-forgot-password-link': 'touching',
-  'option-picker|button[radio]': 'touching',
-  'cart-item|button': 'touching',
-  'checkout-steps|button.ui-checkout-steps__step': 'touching',
-  'announcement-bar|a.ui-gnb__item': 'touching',
-  'cart-item|button.ui-cart-item__remove': 'touching',
-  'dropdown-menu|a.ui-gnb__item': 'touching',
-  'gnb|a.ui-gnb__item': 'touching',
-  'header-cta|a.ui-gnb__item': 'touching',
-  'language-switcher|a.ui-gnb__item': 'touching',
-  'mega-menu|a.ui-gnb__item': 'touching',
-  'nps-scale|button.ui-nps-scale__n[radio]': 'touching',
-  'sub-navigation|a.ui-gnb__item': 'touching',
-  'utility-nav|a.ui-gnb__item': 'touching',
-  'week-strip|button.ui-inline-calendar__step': 'touching',
-  'week-strip|button.ui-week-strip__day': 'touching',
-  // a table whose rows hold controls: its sort buttons and its rows' controls lie a row apart (issue #229)
-  'table (compact table, buttons in cells)|button': 'touching',
-  'table (regular table, buttons in cells)|button': 'touching',
-  'table (regular table, buttons in cells)|button.ui-button': 'touching',
-  'table (regular table, links naming rows)|button': 'touching',
-  'table (regular table, links naming rows)|a': 'touching',
-  // buttons inside or right against a field: their area would take the field's own edge
-  'chip|button.ui-chip__remove': 'touching',
-  'color-picker|button.ui-color-picker__swatch': 'touching',
-  'invite-field|button.ui-chip__remove': 'touching',
-  // text fields: an <input> or <textarea> carries no ::after and is not inside a <label>
-  'slider|input': 'field',
-  'color-picker|input.ui-color-picker__value': 'field',
-  'search-bar|input.ui-input': 'field',
-  'autocomplete|input.ui-input[combobox]': 'field',
-  'suggested-searches|input.ui-input': 'field',
-  'match-highlight|input.ui-input': 'field',
-  'search-scope|input.ui-input': 'field',
-  'date-field|input': 'field',
-  'copy-link|input.ui-copy-link__url': 'field',
-  'invite-field|input.ui-invite-field__input': 'field',
-  'photo-attachment|input.ui-input': 'field',
-  'login-form|input.ui-input': 'field',
-  'password-field|input.ui-input': 'field',
-  'password-strength|input.ui-input': 'field',
-  'cart-item|input': 'field',
-  'coupon-field|input.ui-input': 'field',
-  'prompt-input|textarea': 'field',
-  'file-attachment|textarea': 'field',
+/** Targets that are smaller than a finger and wait for a decision or for work of their own, as `item|target`. The check
+    fails on any other short target, and on one of these once it passes. */
+const WAITING: Record<string, 'covered' | 'drawn'> = {
   // the hit area lies under a neighbouring box that is drawn above it (the next crumb, the bar above or below, the
   // tour's own card); lifting the control would draw it over its neighbours, so only a visibly larger control helps
+  // (the last part of issue #191: not decided yet)
   'breadcrumb|a': 'covered',
   'utility-nav|a': 'covered',
   'sub-navigation|a.ui-sub-navigation__item': 'covered',
   'product-tour|button.ui-button': 'covered',
+  // its lines run through rows of one height, drawn in one picture
+  'git-graph|button.ui-git-graph__row': 'drawn',
+};
+
+/** Parts whose own sample draws them smaller than they are. Each is measured at its own size among the extras. */
+const SMALL = new Set([
+  'wheel-picker|span[option]',
+  'inline-calendar|button.ui-inline-calendar__step',
+  'inline-calendar|button.ui-inline-calendar__day',
+  'app-frame|button.ui-opt',
+]);
+
+/** So many in one row that a finger's width for each has no room on a phone: a finger high, and as wide as there is
+    room, side by side. The number is the least width each may have at 320, in px. */
+const NARROW: Record<string, number> = {
+  'inline-calendar (full size)|button.ui-inline-calendar__day': 40,
+  'week-strip|button.ui-week-strip__day': 26,
+  'week-strip|button.ui-inline-calendar__step': 26,
+  'nps-scale|button.ui-nps-scale__n[radio]': 22,
+  'date-field|input': 24,
+  'cart-item|input': 22,
+  'price-summary|input': 32,
+  'otp-input|input.ui-input': 40,
+  'month-view|button.ui-month-view__day': 38,
+  'month-view (on the grey, auto)|button.ui-month-view__day': 32,
+  'month-view (on the grey, narrow)|button.ui-month-view__day': 32,
 };
 
 /** How many whole areas are measured: 5 back buttons, 10 kebabs (2 of its own sample), 47 task boxes (2 of its own). */
@@ -141,6 +107,8 @@ interface Found {
   stolen: boolean;
   /** its centre lies under something that is not a target */
   covered: boolean;
+  /** the box one sees, wide and high, in px; null where an unseen area of a finger's size lies round it */
+  seen: [number, number] | null;
 }
 
 /* in the page: take ui.css's touch block out (for --no-rule) */
@@ -259,6 +227,29 @@ const MEASURE = `(w) => {
   search.innerHTML = [...UI.items.values()].find((it) => it.id === 'search-row').render({ expanded: 'true' });
   search.querySelector('.ui-search-bar__clear').hidden = false;
   host.append(search);
+  // parts their own samples draw small, at their size, and controls close together: in a fold, on several lines
+  const item = (id) => [...UI.items.values()].find((it) => it.id === id);
+  const own = (id) => item(id).render(UI.defaults(item(id)));
+  const beside = (label) => UI.button({ variant: 'ghost', size: 's', label });
+  const chips = ['평면', '단면', '입면', '배치', '상세', '구조', '설비'].map((t) => '<button type="button" class="ui-chip" data-type="filter" aria-pressed="false">' + t + '</button>').join('');
+  const ticks = ['도면 번호 맞추기', '축척 표시', '설명서 1부'].map((t) => '<label class="ui-checkbox"><input type="checkbox"><span class="ui-checkbox__box"></span><span>' + t + '</span></label>').join('');
+  for (const [id, place, html] of [
+    ['inline-calendar', 'full size', own('inline-calendar')],
+    ['wheel-picker', 'full size', own('wheel-picker')],
+    ['app-frame', 'rows of a menu', '<div>' + ['개요', '값', '부품'].map((t) => '<button type="button" class="ui-opt" role="menuitem">' + t + '</button>').join('') + '</div>'],
+    ['chip', 'on several lines', '<div style="display:flex;flex-wrap:wrap;gap:var(--space-2);width:11rem">' + chips + '</div>'],
+    ['checkbox', 'one over another, narrow', '<div style="display:grid;width:9rem">' + ticks + '</div>'],
+    ['link', 'alone', '<div>' + '<a class="ui-link" data-type="standalone" href="#">도면 보기</a>' + '</div>'],
+    ['accordion', 'controls in it', '<div class="ui-accordion"><details open><summary>조건</summary><div class="ui-accordion__panel"><div style="display:grid;gap:var(--space-2)">' +
+      '<select class="ui-input" aria-label="층"><option>1층</option></select><input class="ui-input" aria-label="이름">' + ticks + beside('적용') + '<a class="ui-link" data-type="standalone" href="#">자세히</a></div></div></details></div>'],
+  ]) {
+    const box = document.createElement('section');
+    box.dataset.id = id;
+    box.dataset.extra = place;
+    box.style.cssText = 'display:block;padding:1rem';
+    box.innerHTML = html;
+    host.append(box);
+  }
   // a tab row in the places that clip it: it is as high as a finger itself
   const tabs = [...UI.items.values()].find((it) => it.id === 'top-tabs');
   for (const place of ['sticky', 'bar']) {
@@ -272,7 +263,6 @@ const MEASURE = `(w) => {
   // the back button where it stands: its sample shows it only once a row was pressed
   const nav = [...UI.items.values()].find((it) => it.id === 'back-navigation');
   const back = (type) => nav.render({ type, state: 'default' });
-  const beside = (label) => UI.button({ variant: 'ghost', size: 's', label });
   const inScreen = (inner, ground = '') => '<div class="ui-app-frame" data-form="phone" data-aside="none" data-rail="false"' + ground + ' style="height:16rem"><main class="ui-app-frame__screen"><header class="ui-sticky-header">' + inner + '</header>' + beside('아래') + '</main></div>';
   const backs = {
     alone: back('arrow'),
@@ -407,8 +397,14 @@ const MEASURE = `(w) => {
       if (!r.width || !r.height) continue;
       const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
       const mine = (x, y) => { const h = document.elementFromPoint(x, y); return !!h && (h === owner || owner.contains(h)); };
-      const f = { id: sec.dataset.id + (sec.dataset.extra ? ' (' + sec.dataset.extra + ')' : ''), what: desc(owner), reach: [0, 0, 0, 0], short: [], stolen: false, covered: false };
+      const f = { id: sec.dataset.id + (sec.dataset.extra ? ' (' + sec.dataset.extra + ')' : ''), what: desc(owner), reach: [0, 0, 0, 0], short: [], stolen: false, covered: false, seen: null };
       out.push(f);
+      const area = ['::after', '::before'].some((p) => {
+        const o = getComputedStyle(owner, p);
+        return o.content !== 'none' && o.position === 'absolute' && Math.min(parseFloat(o.width), parseFloat(o.height)) >= 2 * half + 2;
+      });
+      // a link among words needs no finger's size
+      f.seen = area || owner.matches(':is(p, .ui-text, .ui-markdown-view) :is(a, label, input)') ? null : [r.width, r.height];
       if (!mine(cx, cy)) {
         const by = document.elementFromPoint(cx, cy);
         f.covered = !isTarget(by);
@@ -609,10 +605,24 @@ if (!found.length || !(half > 0)) {
   console.log(`FAIL nothing measured (${found.length} targets, half the hit size ${half}px)`);
   process.exit(1);
 }
-const shortOf = (f: Found) => !f.covered && (f.short.length > 0 || f.stolen);
 const keyOf = (f: Found) => `${f.id}|${f.what}`;
+// what one sees is a finger's size, or an unseen area is; the two pixels are a field's own edges
+const FINGER = 2 * (half + 2);
+for (const f of found) {
+  if (width < 768 && keyOf(f) in NARROW) f.short = f.short.filter((s) => !/^(left|right) /.test(s));
+  // the menu on a small tile leaves the tile its middle: measured by its own rule below
+  if (!f.seen || (f.id.startsWith('grid-view (') && f.what === 'button.ui-kebab')) continue;
+  const [w, h] = f.seen;
+  const wide = width < 768 ? (NARROW[keyOf(f)] ?? FINGER) : FINGER;
+  if (Math.min(h - FINGER, w - wide) < -2.1)
+    f.short.push(`seen ${Math.round(w)} x ${Math.round(h)}`);
+}
+const shortOf = (f: Found) =>
+  !f.covered && !SMALL.has(keyOf(f)) && (f.short.length > 0 || f.stolen);
 // a target whose taps a neighbour takes fails even when it waits: waiting is for one too small, not one robbed
-const bad = found.filter((f) => f.stolen || (shortOf(f) && !(keyOf(f) in WAITING)));
+const bad = found.filter(
+  (f) => (f.stolen && !SMALL.has(keyOf(f))) || (shortOf(f) && !(keyOf(f) in WAITING)),
+);
 const waiting = found.filter((f) => !f.stolen && shortOf(f) && keyOf(f) in WAITING);
 const healed = Object.keys(WAITING).filter(
   (k) =>
@@ -620,7 +630,9 @@ const healed = Object.keys(WAITING).filter(
     !waiting.some((f) => keyOf(f) === k) &&
     !found.some((f) => keyOf(f) === k && f.stolen), // a robbed one is reported as such
 );
-const stale = Object.keys(WAITING).filter((k) => !found.some((f) => keyOf(f) === k));
+const stale = [...Object.keys(WAITING), ...SMALL, ...Object.keys(NARROW)].filter(
+  (k) => !found.some((f) => keyOf(f) === k),
+);
 const covered = found.filter((f) => f.covered);
 if (a.list)
   for (const f of found)
@@ -630,11 +642,12 @@ if (a.list)
 const count = (g: string) =>
   new Set(waiting.filter((f) => WAITING[keyOf(f)] === g).map(keyOf)).size;
 console.log(
-  `${found.length} targets at ${width}px; ${found.filter(shortOf).length} short, of which ${waiting.length} wait (${count('touching')} kinds touching, ${count('field')} fields, ${count('covered')} covered); ${covered.length} with their centre covered on purpose`,
+  `${found.length} targets at ${width}px; ${found.filter(shortOf).length} short, of which ${waiting.length} wait (${count('covered')} kinds covered, ${count('drawn')} drawn); ${covered.length} with their centre covered on purpose`,
 );
 for (const k of healed)
   console.log(`FAIL ${k} now reaches a finger's size: take it out of WAITING`);
-for (const k of stale) console.log(`FAIL ${k} is in WAITING but no sample has it: take it out`);
+for (const k of stale)
+  console.log(`FAIL ${k} is in a list of this check but no sample has it: take it out`);
 const by = new Map<string, Found[]>();
 for (const f of bad) by.set(keyOf(f), [...(by.get(keyOf(f)) ?? []), f]);
 for (const [k, v] of by)

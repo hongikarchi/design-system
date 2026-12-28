@@ -4,6 +4,7 @@ import { copyText } from '../../copy';
 import { $, on, type El } from '../../dom';
 import { icon } from '../../icons';
 import { toast } from '../../messages';
+import { pressKeeps } from '../../press-keeps';
 
 export function wireCopyLink(
   el: El,
@@ -22,30 +23,16 @@ export function wireCopyLink(
     done = icon('check') + '<span class="ui-copy-link__label">복사됨</span>';
   let timer: ReturnType<typeof setTimeout> | undefined;
   if (field) {
-    let pressed = false,
-      keep = false,
-      mouse = false;
+    const press = pressKeeps();
     on(field, 'focus', () => {
       field.select();
       /* a dialog that opens on it: Safari puts the caret at the start after this */
       queueMicrotask(() => field.selectionEnd || field.select());
     });
-    /* the press that brings the focus keeps all of it selected; so does, as in Chrome, the first tap on one that had it
-       already. The next places the caret */
-    on(field, 'pointerdown', (e) => {
-      keep = !field.matches(':focus') || (!pressed && e.pointerType === 'touch');
-      pressed = true;
-      mouse = e.pointerType === 'mouse';
-    });
-    on(field, 'blur', () => (pressed = false));
-    /* a mouse that moves as it presses would select a part or drag the text away, and the end of a press puts the caret
-       where it was: Safari's after a finger, every browser's where a press before had put one */
-    on(field, 'mousedown', (e) => {
-      if (!keep || !mouse) return;
-      e.preventDefault();
-      field.focus({ preventScroll: true });
-    });
-    on(field, 'mouseup', (e) => keep && e.preventDefault());
+    on(field, 'pointerdown', press.pointerDown);
+    on(field, 'mousedown', press.mouseDown);
+    on(field, 'mouseup', press.mouseUp);
+    on(field, 'blur', press.blur);
   }
   on(b, 'click', () => {
     copyText(el.dataset.link!).then((ok) => {

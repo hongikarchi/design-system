@@ -1,6 +1,7 @@
-import type { CSSProperties, HTMLAttributes } from 'react';
+import { useLayoutEffect, useRef, type CSSProperties, type HTMLAttributes } from 'react';
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/indicators.css';
+import { placeWords } from '../../lib/ui/amount-place';
 import { lineFigure, moveMark, type MonthFigure } from '../../lib/ui/figures';
 import { cx, dataProps } from '../../lib/ui/react';
 import { Tooltip } from '../tooltip/Tooltip';
@@ -43,6 +44,8 @@ export function LineChart({
 }: LineChartProps) {
   const figure = lineFigure(points, unit, target);
   const { lines, path, marks, periods, end, forecast, target: goal } = figure;
+  const plot = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => placeWords(plot.current!.parentElement!));
   const endOf = (e: NonNullable<typeof end>, ahead = false) => (
     <b
       className="ui-line-chart__end"
@@ -74,7 +77,7 @@ export function LineChart({
           </span>
         ))}
       </div>
-      <div className="ui-line-chart__plot">
+      <div ref={plot} className="ui-line-chart__plot">
         {lines.map((l) => (
           <i key={l.y} className="ui-line-chart__rule" style={at(l.y)} />
         ))}
@@ -95,7 +98,7 @@ export function LineChart({
             data-side={goal.side}
             style={at(goal.y)}
           >
-            {goal.words}
+            <span>{goal.words}</span>
           </span>
         )}
         <ul aria-label={goal ? `${label}, ${goal.full}` : label}>

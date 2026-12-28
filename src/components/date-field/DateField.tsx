@@ -11,6 +11,7 @@ import {
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/form.css'; /* .ui-input and .ui-label of the field */
 import '../../lib/ui/topics/date.css';
+import { pressKeeps } from '../../lib/ui/press-keeps';
 import { cx, dataProps, uiIcon } from '../../lib/ui/react';
 
 const WD = ['일', '월', '화', '수', '목', '금', '토'];
@@ -82,9 +83,7 @@ export function DateField({
   const [own, setOwn] = useState(defaultValue ?? '');
   const parts = split(value ?? own);
   const boxes = useRef<(HTMLInputElement | null)[]>([]);
-  const pressed = useRef<HTMLInputElement | null>(null);
-  const keep = useRef(false);
-  const mouse = useRef(false);
+  const [press] = useState(() => pressKeeps(true));
   const off = state === 'disabled';
   const labelId = useId();
   const set = (seg: Seg, v: string) => {
@@ -157,28 +156,10 @@ export function DateField({
               onChange={typed(i, seg, max)}
               onKeyDown={keys(i, seg)}
               onFocus={(e) => e.currentTarget.select()}
-              onBlur={(e) => {
-                if (pressed.current === e.currentTarget) pressed.current = null;
-              }}
-              onPointerDown={(e) => {
-                // the press that brings the focus keeps all of the box selected; so does the first one on a box that had it
-                // already: a tap, as in Chrome, and a mouse while all of it is selected. The next places the caret
-                const box = e.currentTarget;
-                const all = box.selectionEnd! - box.selectionStart! === box.value.length;
-                keep.current =
-                  !box.matches(':focus') ||
-                  (pressed.current !== box && (e.pointerType === 'touch' || all));
-                pressed.current = box;
-                mouse.current = e.pointerType === 'mouse';
-              }}
-              onMouseDown={(e) => {
-                // a mouse that moves as it presses would select a part or drag the text away, and the end of a press puts the
-                // caret where it was: Safari's after a finger, every browser's where a press before had put one
-                if (!keep.current || !mouse.current) return;
-                e.preventDefault();
-                e.currentTarget.focus({ preventScroll: true });
-              }}
-              onMouseUp={(e) => keep.current && e.preventDefault()}
+              onBlur={press.blur}
+              onPointerDown={press.pointerDown}
+              onMouseDown={press.mouseDown}
+              onMouseUp={press.mouseUp}
               onDragStart={(e) => e.preventDefault()} // digits dragged into the next box: a wrong date
             />
           </Fragment>

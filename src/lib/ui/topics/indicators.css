@@ -51,6 +51,9 @@
     padding: calc((var(--size-hit-touch) - 0.5rem) / 2);
     background-clip: content-box;
   }
+  .ui-page-dots [role='tab']::before {
+    content: none;
+  }
   .ui-page-dots[data-style='bar'] [role='tab'][aria-selected='true'] {
     width: calc(var(--size-hit-touch) + 1rem);
   }
@@ -652,7 +655,8 @@
 .ui-line-chart__line > [data-forecast] {
   stroke-dasharray: 0.375rem 0.375rem;
 }
-/* one line across in full ink, thinner than the amounts' and whole, with its words on it */
+/* one line across in full ink, thinner than the amounts' and whole, with its words on it. A script that measures the
+   chart says where they are free of the lines (amount-place.ts); where no place is, they have the panel's ground */
 .ui-line-chart__target {
   position: absolute;
   inset: calc(var(--_y) * 1%) 0 auto;
@@ -664,9 +668,19 @@
   text-align: right;
 }
 .ui-line-chart__target[data-side='above'] {
+  inset-block: auto calc(100% - var(--_y) * 1%);
   border-top: 0;
   border-bottom: max(var(--line-mark), var(--line-hair)) solid var(--color-ink-2);
-  transform: translateY(-100%);
+}
+.ui-line-chart__target > span {
+  display: inline-block;
+  transform: translate(var(--_dx, 0), var(--_dy, 0));
+}
+.ui-line-chart__target > [data-crossed] {
+  position: relative;
+  z-index: 1; /* over a dot too, which is pressed all the same */
+  background: var(--color-surface);
+  pointer-events: none;
 }
 .ui-line-chart__plot .ui-line-chart__dot {
   --_d: 0.4rem;
@@ -709,14 +723,16 @@
   top: 0;
 }
 /* the line goes on from it: over or under its dot, where the line does not run, and from the dot on, clear of the line
-   that comes to it, as far as the words at the end of the forecast leave room */
+   that comes to it, as far as the words at the end of the forecast leave room. A script that measures the chart says
+   where it is free of both lines (amount-place.ts), or that no place is */
 .ui-line-chart__plot > .ui-line-chart__end[data-side] {
   --_from: min(0px, (100 - var(--_x)) * 1cqi + 0.75rem - 100%);
   margin-left: 0;
-  transform: translate(var(--_from), -1.125rem);
+  visibility: var(--_shown, visible);
+  transform: translate(var(--_dx, var(--_from)), var(--_dy, -1.125rem));
 }
 .ui-line-chart__plot > .ui-line-chart__end[data-side='below'] {
-  transform: translate(var(--_from), 1.125rem);
+  transform: translate(var(--_dx, var(--_from)), var(--_dy, 1.125rem));
 }
 .ui-line-chart__end[data-forecast] {
   color: var(--color-ink-2);
@@ -757,6 +773,13 @@
   left: calc(var(--_x) * 1%);
   transform: translateX(-50%);
   white-space: nowrap;
+}
+/* under a narrow column at an end of the chart it stays inside; a line leaves room at both ends */
+.ui-column-chart__periods {
+  container-type: inline-size;
+}
+.ui-column-chart__periods > span {
+  transform: translateX(clamp(var(--_x) * -1cqi, -50%, (100 - var(--_x)) * 1cqi - 100%));
 }
 /* The names of the months, by the place each has: 1월 2월 3월 … 12월; narrower, 1월 2 3 … 12월, the last one's 월 beyond its
    place; narrower still every other name, or every fourth (--_room, in places of a month). A length cannot be asked for

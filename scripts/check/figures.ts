@@ -5,16 +5,18 @@
 //   the names of the months: all in full where there is room, short where there is less, then every other one; none
 //     touches the next, also with two years of months and in a chart that begins with a month of two figures
 //   the forecast: reached from the current month by the arrows and by a tap, and it says 예상 where it is pointed at;
-//     the amount of the current month stands clear of the line that comes to it
+//     the amount of the current month stands clear of both lines, their dots, the target and the words at the end, in
+//     narrow and wide charts, with one month to come and with steep lines, or is left out and still said by its dot
+//   the words of the target stand clear of the lines, the dots and the other words too, also with no forecast; where no
+//     place is free they are there all the same, on the panel's ground, over what runs there
 //   several series: one mark a month, which says them all by the arrows and by a tap, and each has a pattern of its own,
 //     also in high contrast; the names of the months stand under a chart with a value axis
 //   a month that is not known has a dash, and says why; past twelve months the years stand under the names
 //   split-bar: no two of twelve parts look alike, and what is off its target is as red as the look's danger (#657)
 //   an amount below zero runs to the left of the line at zero, and the others from it to the right
 //   node scripts/check/figures.ts
-import path from 'node:path';
-import { build } from 'esbuild';
-import { ROOT, launch } from './edge.ts';
+import { launch } from './edge.ts';
+import { bundled } from './bundled.ts';
 import { checks, settled } from './wait.ts';
 
 const app = `
@@ -38,6 +40,7 @@ const months = (n, from = 0) => Array.from({ length: n }, (_, i) => ({
 const rows = [['묘목', 60], ['흙', 25], ['호스', -15], ['울타리', -40]].map(([label, value]) => ({ label, value }));
 const charts = {
   line: (p, n = 12, from = 0) => <LineChart label="돈" points={months(n, from).map((m, i) => ({ ...m, forecast: i > n - 4 }))} target={15e5} {...p} />,
+  ahead: (p, values, to) => <LineChart label="돈" points={months(values.length).map((m, i) => ({ ...m, value: values[i] * 1e4, forecast: i >= values.length - to }))} target={12e6} {...p} />,
   several: (p, n = 12) => <ColumnChart label="돈" axis series={['묘목', '흙', '호스'].map((name, k) => ({ name, points: months(n).map((m, i) => (k === 2 && i === 3 ? { ...m, value: null, reason: '영수증을 잃어버림' } : { ...m, value: (m.value * (i === 5 ? -1 : 1)) / (k + 1) })) }))} {...p} />,
   twelve: () => <SplitBar label="돈" parts={Array.from({ length: 12 }, (_, i) => ({ label: '몫 ' + i, value: 5, target: 10, off: i === 0 }))} />,
   column: (p, n = 12, from = 0) => <ColumnChart label="돈" points={months(n, from)} {...p} />,
@@ -71,6 +74,59 @@ window.foot = () => {
     high: box(chart).height,
   };
 };
+/* what the amount of the current month runs into: the lines as they are drawn, the dots, the target and other words */
+window.into = () => {
+  const plot = document.querySelector('.ui-line-chart__plot');
+  const amount = plot.querySelector('.ui-line-chart__end[data-side]');
+  if (getComputedStyle(amount).visibility === 'hidden') return 'left out';
+  const r = box(amount);
+  const words = { left: r.left, right: r.right, top: r.top + 4, bottom: r.bottom - 4 };
+  const meets = (b) => b.left < words.right && words.left < b.right && b.top < words.bottom && words.top < b.bottom;
+  const hit = [];
+  for (const path of plot.querySelectorAll('path')) {
+    const on = path.getScreenCTM();
+    const long = path.getTotalLength();
+    for (let i = 0; i <= 600; i++) {
+      const p = path.getPointAtLength((long * i) / 600).matrixTransform(on);
+      if (meets({ left: p.x - 1, right: p.x + 1, top: p.y - 1, bottom: p.y + 1 })) { hit.push('a line'); break; }
+    }
+  }
+  if ([...plot.querySelectorAll('[role=img]')].some((d) => meets(box(d)))) hit.push('a dot');
+  const target = plot.querySelector('.ui-line-chart__target');
+  const said = document.createRange();
+  said.selectNodeContents(target);
+  if (meets(box(target)) && (meets(box(said)) || meets({ ...box(target).toJSON(), [target.dataset.side === 'above' ? 'top' : 'bottom']: box(target)[target.dataset.side === 'above' ? 'bottom' : 'top'] }))) hit.push('the target');
+  const end = document.querySelector('.ui-line-chart__end[data-forecast]');
+  if (end && meets(box(end))) hit.push('the end');
+  if (words.left < box(plot).left - 1 || words.right > box(plot.parentElement).right + 1) hit.push('the edge');
+  return hit.join() || 'free';
+};
+/* what the words of the target run into, and whether they have a ground of their own, over whatever is there */
+window.goal = () => {
+  const plot = document.querySelector('.ui-line-chart__plot');
+  const target = plot.querySelector('.ui-line-chart__target');
+  const said = document.createRange();
+  said.selectNodeContents(target.querySelector('span') ?? target);
+  const r = box(said);
+  const words = { left: r.left, right: r.right, top: r.top + 3, bottom: r.bottom - 3 };
+  const meets = (b) => b.left < words.right && words.left < b.right && b.top < words.bottom && words.top < b.bottom;
+  const hit = [];
+  for (const path of plot.querySelectorAll('path')) {
+    const on = path.getScreenCTM();
+    const long = path.getTotalLength();
+    for (let i = 0; i <= 2000; i++) {
+      const p = path.getPointAtLength((long * i) / 2000).matrixTransform(on);
+      if (meets({ left: p.x - 1, right: p.x + 1, top: p.y - 1, bottom: p.y + 1 })) { hit.push('a line'); break; }
+    }
+  }
+  if ([...plot.querySelectorAll('[role=img]')].some((d) => meets(box(d)))) hit.push('a dot');
+  if ([...document.querySelectorAll('.ui-line-chart__end')].some((e) => getComputedStyle(e).visibility !== 'hidden' && meets(box(e)))) hit.push('an amount');
+  if (words.left < box(plot).left - 1 || words.right > box(plot).right + 1) hit.push('the edge');
+  const own = target.querySelector('span');
+  const ground = own && getComputedStyle(own).backgroundColor;
+  const shown = !!r.width && getComputedStyle(target).visibility === 'visible';
+  return { shown, hit: hit.join(), ground: !!own && ground === getComputedStyle(document.querySelector('.ui-box')).backgroundColor };
+};
 /* each month pointed at near the head and at the foot of the chart: how many say another month, or nothing */
 window.missed = () => {
   const chart = document.querySelector('.ui-line-chart, .ui-column-chart');
@@ -94,17 +150,7 @@ window.names = () => {
   return { words: seen.map((s) => s.words).join(' '), room: Math.min(...seen.slice(1).map((s, i) => s.box.left - seen[i].box.right)) };
 };
 `;
-const out = await build({
-  stdin: { contents: app, resolveDir: ROOT, loader: 'tsx' },
-  bundle: true,
-  write: false,
-  outdir: path.join(ROOT, '.scratch'),
-  jsx: 'automatic',
-  loader: { '.woff2': 'empty' },
-  external: ['/fonts/*'],
-  logLevel: 'error',
-});
-const file = (end: string) => out.outputFiles.find((f) => f.path.endsWith(end))!.text;
+const file = await bundled(app);
 
 const { ok, end } = checks();
 const b = await launch();
@@ -175,13 +221,81 @@ for (const name of ['line', 'column']) {
   }
 }
 
-const clear = await page.evaluate<number>(`(() => {
-  show('line', 358);
-  const at = (mark) => document.querySelector('.ui-line-chart__' + mark).getBoundingClientRect();
-  const dot = at('dot[data-now]');
-  return at('plot > .ui-line-chart__end[data-side]').left - dot.left - dot.width / 2;
-})()`);
-await ok(clear > -1, `the amount of the current month is clear of the line before it (${clear})`);
+const painted = () =>
+  page.evaluate('new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))');
+for (const [what, values, ahead, leftOut] of [
+  ['three to come', [820, 860, 790, 910, 880, 940, 990, 960, 1020, 980, 1040, 1090], 3, 0],
+  ['one to come', [820, 860, 790, 910, 880, 940, 990, 960, 1020, 980, 1040, 1090], 1, 0],
+  ['one to come, level', [820, 860, 790, 910, 880, 940, 990, 960, 990, 1010, 1040, 1050], 1, 0],
+  ['steep up', [300, 310, 320, 330, 340, 350, 360, 700, 1100, 1500, 1900, 2300], 3, 1],
+  ['steep down', [2300, 2280, 2260, 2240, 2220, 2200, 1800, 1400, 1000, 700, 500, 300], 3, 0],
+  ['a peak', [300, 320, 310, 330, 320, 340, 330, 350, 1900, 340, 350, 360], 3, 0],
+  ['a hollow', [1900, 1880, 1890, 1870, 1880, 1860, 1870, 1850, 300, 1840, 1850, 1860], 3, 0],
+  ['up and down', [900, 1500, 900, 1500, 900, 1500, 900, 1500, 1200, 900, 1500, 900], 3, 3],
+] as const) {
+  let out = 0;
+  let over = 0;
+  for (const [width, high] of [
+    [240, 0],
+    [358, 0],
+    [358, 420],
+    [700, 0],
+    [1200, 300],
+  ]) {
+    await page.evaluate(`show('ahead', ${width}, ${high}, ${JSON.stringify(values)}, ${ahead})`);
+    await painted();
+    const into = await page.evaluate<string>('into()');
+    if (into === 'left out') out++;
+    await ok(
+      into === 'free' || into === 'left out',
+      `${what}, ${width} by ${high || 'its own'}: the amount of the current month runs into nothing (${into})`,
+    );
+    for (const to of [0, ahead]) {
+      await page.evaluate(`show('ahead', ${width}, ${high}, ${JSON.stringify(values)}, ${to})`);
+      await painted();
+      const goal = await page.evaluate<{ shown: boolean; hit: string; ground: boolean }>('goal()');
+      if (goal.ground) over++;
+      await ok(
+        goal.shown && (!goal.hit || (goal.ground && goal.hit === 'a line')),
+        `${what}, ${width} by ${high || 'its own'}, ${to} to come: the words of the target can be read (${JSON.stringify(goal)})`,
+      );
+    }
+  }
+  await ok(
+    over <= (what === 'up and down' ? 8 : 2), // at 240 the plot is hardly wider than the words
+    `${what}: they lie over a line only where no place is free (${over} of 10)`,
+  );
+  await ok(out <= leftOut, `${what}: it is left out only where no place is free (${out} of 5)`);
+}
+const spoken = await page.evaluate<string>(
+  "document.querySelector('.ui-line-chart__dot[data-now]').getAttribute('aria-label')",
+);
+await ok(spoken === '2026.09 12,000,000', `its dot says it all the same (${spoken})`);
+await page.evaluate("show('line', 358); still('line-chart', 'forecast', 'true', 358)");
+await painted();
+const placed = await page.evaluate<string>(
+  "document.querySelector('.ui-line-chart__end[data-side]').style.getPropertyValue('--_shown')",
+);
+await ok(placed === 'visible', 'plain: the amount finds its place too');
+await page.evaluate('empty()');
+
+/* the year or the month that begins under the names stays in the chart */
+for (const [what, n, from, width] of [
+  ['column', 24, 3, 358],
+  ['column', 24, 2, 700],
+  ['column', 18, 0, 280],
+  ['line', 24, 3, 358],
+] as const) {
+  await page.evaluate(`show('${what}', ${width}, 0, ${n}, ${from})`);
+  const out = await page.evaluate<number>(`(() => {
+    const edge = document.querySelector('.ui-${what}-chart').getBoundingClientRect();
+    return Math.max(...[...document.querySelectorAll('[class$=__periods] > span')].map((s) => {
+      const at = s.getBoundingClientRect();
+      return Math.max(edge.left - at.left, at.right - edge.right);
+    }));
+  })()`);
+  await ok(out < 0.5, `${what}, ${n} months, ${width} wide: the years stay inside (${out} over)`);
+}
 
 /* the forecast by keys and by a tap */
 const said = () =>

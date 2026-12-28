@@ -423,6 +423,7 @@ export const basics: Topic = {
         'space/4',
         'size/control',
         'size/control-s',
+        'size/hit-touch',
         'radius/s',
         'line/edge',
         'shadow/control',
@@ -459,7 +460,15 @@ export const basics: Topic = {
         state: ['default', 'hover', 'visited', 'focus'],
       },
       labels: { inline: '글 속', external: '바깥으로', standalone: '홀로', visited: '가 본 곳' },
-      tokens: ['color/ink', 'color/ink-3', 'weight/control', 'space/1', 'line/hair', 'line/strong'],
+      tokens: [
+        'color/ink',
+        'color/ink-3',
+        'weight/control',
+        'space/1',
+        'size/hit-touch',
+        'line/hair',
+        'line/strong',
+      ],
       render: (p) =>
         `<a href="#" ${attrs('link', p)}>${({ inline: '제출 안내', external: '원문 보기', standalone: '전체 보기' } as Record<string, string>)[p.type]}${p.type === 'external' ? icon('arrow-up-right', 's') : p.type === 'standalone' ? icon('arrow-right', 's') : ''}</a>`,
       stage: () =>
@@ -779,6 +788,7 @@ export const basics: Topic = {
         'space/3',
         'size/control-s',
         'size/row',
+        'size/hit-touch',
         'radius/s',
         'line/mark',
         'motion/fast',

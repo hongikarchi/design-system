@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type HTMLAttributes, type MouseEvent } fro
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/basics.css';
 import '../../lib/ui/topics/share.css';
+import { pressKeeps } from '../../lib/ui/press-keeps';
 import { cx, dataProps, uiIcon } from '../../lib/ui/react';
 
 /** 링크 복사 (Copy link): copies an address in one press. Registry: `copy-link` in src/lib/ui/topics/share.ts.
@@ -44,9 +45,7 @@ export function CopyLink({
 }: CopyLinkProps) {
   const [copied, setCopied] = useState(false);
   const field = useRef<HTMLInputElement>(null);
-  const pressed = useRef(false);
-  const keep = useRef(false);
-  const mouse = useRef(false);
+  const [keeps] = useState(() => pressKeeps());
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
   const done = state === 'copied' || copied;
@@ -97,25 +96,10 @@ export function CopyLink({
         value={url.replace(/^[a-z]+:\/\//i, '')}
         aria-label="공유 링크"
         onFocus={(e) => e.currentTarget.select()}
-        onBlur={() => {
-          pressed.current = false;
-        }}
-        onPointerDown={(e) => {
-          // the press that brings the focus keeps all of it selected; so does, as in Chrome, the first tap on one that had
-          // it already. The next places the caret
-          keep.current =
-            !e.currentTarget.matches(':focus') || (!pressed.current && e.pointerType === 'touch');
-          pressed.current = true;
-          mouse.current = e.pointerType === 'mouse';
-        }}
-        onMouseDown={(e) => {
-          // a mouse that moves as it presses would select a part or drag the text away, and the end of a press puts the
-          // caret where it was: Safari's after a finger, every browser's where a press before had put one
-          if (!keep.current || !mouse.current) return;
-          e.preventDefault();
-          e.currentTarget.focus({ preventScroll: true });
-        }}
-        onMouseUp={(e) => keep.current && e.preventDefault()}
+        onBlur={keeps.blur}
+        onPointerDown={keeps.pointerDown}
+        onMouseDown={keeps.mouseDown}
+        onMouseUp={keeps.mouseUp}
       />
       <button type="button" className="ui-copy-link__button" onClick={press}>
         {uiIcon(done ? 'check' : 'copy')}

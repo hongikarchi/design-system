@@ -19,7 +19,7 @@
    Markup: <dialog class="ui-layer ui-bottom-sheet ui-share-sheet">; the bottom sheet gives the
    place, the handle and the movement, this block gives what is inside. */
 .ui-share-sheet {
-  padding-bottom: var(--space-3);
+  padding-bottom: max(var(--space-3), env(safe-area-inset-bottom, 0px));
 }
 .ui-share-sheet[data-static] {
   max-width: 100%;
