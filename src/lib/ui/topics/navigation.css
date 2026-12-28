@@ -679,10 +679,11 @@ dialog.ui-drawer[data-keyboard] {
   border-bottom: var(--line-hair) solid transparent;
   transition: border-color var(--motion-fast);
 }
-/* under a finger it holds a button a finger high over its line, and what stays under it in a frame counts with that */
+/* under a finger it holds a button a finger high with the same room over and under it, and what stays under it in a
+   frame counts with that */
 @media (pointer: coarse) {
   :is(.ui-sticky-header, .ui-app-frame) {
-    --_head-high: calc(var(--size-hit-touch) + var(--line-hair));
+    --_head-high: calc(var(--size-hit-touch) + 2 * var(--space-1));
   }
 }
 .ui-sticky-header[data-scrolled='true'] {
