@@ -192,6 +192,8 @@ keeps 3:1 on the grounds it lies on. A delete button is quiet (red words in a pl
 stands only in a final confirmation. The component files never name
 their source.
 
+How a screen is composed from the parts, and how Korean text is set on it: `docs/screens.md`.
+
 ## Bringing a part into the look
 
 How an existing part is redrawn in the look above, or a new one is added. Why and in which order of work is ADR-007
