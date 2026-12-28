@@ -1396,13 +1396,18 @@
 	})}>${p.type === "empty" ? "<span role=\"img\" aria-label=\"담당자 없음\"></span>" : p.type === "name" ? name : letters === "3" ? "빛나라" : p.type === "icon" ? icon$31("user") : p.type === "picture" ? `<img class="ui-avatar__picture" src="${face}" alt="김설계" data-ui="avatar-picture"><span hidden>김</span>` : "김"}</span>`;
 	var mark$1 = `data:image/svg+xml,${encodeURIComponent("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"80\" height=\"80\"><path fill=\"#27272a\" d=\"M18 18h18v44H18z\"/><path fill=\"#71717b\" d=\"M44 36h18v26H44z\"/></svg>")}`;
 	var logo$1 = (p, name = "한빛 설계") => `<span ${attrs$29("logo", p)} aria-hidden="true">${p.type === "picture" ? `<img class="ui-logo__picture" src="${mark$1}" alt="" data-ui="avatar-picture"><span hidden>${name[0]}</span>` : name[0]}</span>`;
+	var listAmounts = [
+		"1,240,000원",
+		"860,000원",
+		"415,000원"
+	];
 	var list = (p, rows = p.row === "field" ? listFields : listRows) => {
 		const field = p.row === "field";
 		const plain = p.row === "plain" || field;
 		return `<ul ${attrs$29("list", p)}${plain ? "" : " data-ui=\"pick\" data-current=\"true\""}>${rows.map(([t, m], i) => {
 			const off = i === 1 && p.state === "disabled";
 			const words = p["has-match"] === "true" ? t.replace("평면", "<mark>평면</mark>") : t;
-			const lead = p.leading === "icon" ? icon$31("file") : p.leading === "avatar" ? `<span class="ui-avatar" data-size="s">${t[0]}</span>` : "";
+			const lead = p.leading === "icon" || p.leading === "square" ? icon$31("file") : p.leading === "avatar" ? `<span class="ui-avatar" data-size="s">${t[0]}</span>` : "";
 			const two = p.lines === "two";
 			const code = `<span class="ui-mono">${m}</span>`;
 			const meta = `<span class="ui-list__meta">${two ? `${code} · ${listWho[i]}` : code}</span>`;
@@ -1410,7 +1415,7 @@
 			const reason = off ? `<span class="ui-list__reason"${why ? ` id="${why}"` : ""}>다른 사람이 고치는 중</span>` : "";
 			const under = (two ? meta : "") + reason;
 			const text = under ? `<span class="ui-list__text"><span class="ui-list__title">${words}</span>${under}</span>` : `<span class="ui-list__title">${words}</span>`;
-			const inner = field ? `${lead}<span class="ui-list__title">${t}</span><span class="ui-list__field"><label class="ui-text-field" data-state="${off ? "disabled" : "default"}"><input class="ui-input" type="text" value="${m}" aria-label="${t}"${off ? " disabled" : ""}></label>${reason}</span>` : `${lead}${text}${two ? "" : meta}`;
+			const inner = field ? `${lead}<span class="ui-list__title">${t}</span><span class="ui-list__field"><label class="ui-text-field" data-state="${off ? "disabled" : "default"}"><input class="ui-input" type="text" value="${m}" aria-label="${t}"${off ? " disabled" : ""}></label>${reason}</span>` : `${lead}${text}${two ? "" : meta}${p.lines === "after" ? `<span class="ui-list__amount">${listAmounts[i]}</span>` : ""}`;
 			const act = field ? "저장" : "연결";
 			const st = i === 1 && p.state !== "default" ? ` data-state="${p.state}"` : "";
 			return plain ? `<li><div class="ui-list__row"${st}>${inner}<span class="ui-list__action">${button({
@@ -1933,12 +1938,13 @@
 					"줄 목록",
 					"오른쪽 화살표가 있는 줄"
 				],
-				use: "같은 종류를 한 줄씩 세워 보여 줄 때. 줄 끝에 따로 누를 단추가 있으면 줄은 누르지 않는 줄(row=plain)로. 곁글이 길면 제목 아래 둘째 줄(lines=two)로. 줄에서 바로 고쳐 쓰는 값은 이름 뒤에 입력 칸을 둔 줄(row=field)로 두고, 이름이 짧으면 이름 칸을 가장 긴 이름만큼(name-width=longest) 좁힌다. 고를 수 없는 줄은 aria-disabled로 두고 그 까닭을 제목 아래 한 줄로 붙인다.",
+				use: "같은 종류를 한 줄씩 세워 보여 줄 때. 줄 끝에 따로 누를 단추가 있으면 줄은 누르지 않는 줄(row=plain)로. 곁글이 길면 제목 아래 둘째 줄(lines=two)로, 짧은 곁글 뒤에 금액이 오면 제목 바로 뒤(lines=after)로. 줄에서 바로 고쳐 쓰는 값은 이름 뒤에 입력 칸을 둔 줄(row=field)로 두고, 이름이 짧으면 이름 칸을 가장 긴 이름만큼(name-width=longest) 좁힌다. 고를 수 없는 줄은 aria-disabled로 두고 그 까닭을 제목 아래 한 줄로 붙인다.",
 				props: {
 					leading: [
 						"none",
 						"icon",
-						"avatar"
+						"avatar",
+						"square"
 					],
 					density: ["regular", "compact"],
 					state: [
@@ -1952,7 +1958,11 @@
 						"plain",
 						"field"
 					],
-					lines: ["one", "two"],
+					lines: [
+						"one",
+						"two",
+						"after"
+					],
 					"has-match": ["false", "true"],
 					"name-width": ["fixed", "longest"]
 				},
@@ -1962,6 +1972,7 @@
 					regular: "보통",
 					compact: "촘촘히",
 					avatar: "아바타",
+					square: "작은 네모 안의 아이콘",
 					disabled: "고를 수 없음",
 					row: "줄",
 					button: "누르는 줄",
@@ -1970,6 +1981,7 @@
 					lines: "곁글 자리",
 					one: "제목 옆",
 					two: "제목 아래",
+					after: "제목 바로 뒤, 금액은 줄 끝에",
 					"has-match": "검색어와 맞는 곳",
 					"name-width": "이름 칸 너비",
 					fixed: "정해진 너비",
@@ -1982,6 +1994,7 @@
 					"맞는 말": "match",
 					까닭: "reason",
 					곁글: "meta",
+					금액: "amount",
 					"입력 칸": "field",
 					꼬리: "trailing",
 					동작: "action"
@@ -1992,6 +2005,7 @@
 						"leading",
 						"reason",
 						"meta",
+						"amount",
 						"field",
 						"trailing",
 						"action"
@@ -9354,6 +9368,164 @@
 			put($$32("[aria-selected=\"true\"]", el) || list[0]);
 		});
 	}
+	// src/lib/ui/figures.ts
+	var tidy = (n) => Number(n.toPrecision(12)) || 0;
+	var signed$1 = (n, words) => n < 0 && /[1-9]/.test(words) ? `−${words}` : words;
+	/** An amount in full: 9,220,000원, with a true minus sign. */
+	var fullAmount = (n, unit = "") => signed$1(n, groupNumber(Math.abs(n))) + unit;
+	/** An amount in short: 922만, 1.2억. `step` is the distance between the lines of an axis: as many decimals as tell its
+	lines apart, where the amount alone gets one below 10만 and 100억. */
+	var shortAmount = (n, step) => {
+		const abs = Math.abs(n);
+		const inUnit = (unit, below) => {
+			let places = abs / unit < below ? 1 : 0;
+			if (step) for (places = 0; places < 4 && tidy(step / unit * 10 ** places) % 1;) places++;
+			return tidy(Number((abs / unit).toFixed(places)));
+		};
+		const man = inUnit(1e4, 10);
+		return signed$1(n, man >= 1e4 ? `${groupNumber(inUnit(1e8, 100))}억` : abs >= 1e4 ? `${groupNumber(man)}만` : groupNumber(tidy(abs)));
+	};
+	var figuresOf = (points) => points.map((p) => p.value).filter((v) => v !== null);
+	/** The lines of a value axis: 1, 2 or 5 times a power of ten apart, four or five of them, from under the least value to
+	over the greatest. It need not start at zero, and does not cross it for the values' sake alone. */
+	function axisLines(values) {
+		const low = values.length ? Math.min(...values) : 0;
+		const high = values.length ? Math.max(...values) : 0;
+		const size = high - low || Math.abs(high) || 1;
+		for (let power = Math.floor(Math.log10(size)) - 1;; power++) for (const times of [
+			1,
+			2,
+			5
+		]) {
+			const step = tidy(times * 10 ** power);
+			let from = Math.floor(tidy(low / step));
+			let to = Math.ceil(tidy(high / step));
+			if (to - from > 4) continue;
+			while (to - from < 3) if (low / step - from < to - high / step && !(from <= 0 && low >= 0)) from--;
+			else to++;
+			return Array.from({ length: to - from + 1 }, (_, i) => tidy((from + i) * step));
+		}
+	}
+	/** One scale for several column charts, so that their columns can be compared: zero, and the least and the greatest
+	of all their values. */
+	function sharedScale(...series) {
+		const all = series.flatMap(figuresOf);
+		return {
+			min: Math.min(0, ...all),
+			max: Math.max(0, ...all)
+		};
+	}
+	/** The current month: the last one that has a figure. */
+	var currentOf = (points) => points.map((p) => p.value !== null).lastIndexOf(true);
+	/** What a chart says of a month, and beside its mark on which side: at the ends of the chart, away from its edge. */
+	var monthMark = (p, i, n, now, unit) => ({
+		key: p.month,
+		name: `${Number(p.month.slice(5))}월`,
+		now: i === now,
+		spare: Math.abs(now - i) % 2 === 1,
+		words: `${p.month.replace("-", ".")} ${p.value === null ? "없음" : fullAmount(p.value, unit)}`,
+		side: n > 4 && i < 2 ? "right" : n > 4 && i > n - 3 ? "left" : "top"
+	});
+	function lineFigure(points, unit = "") {
+		const n = points.length;
+		const now = currentOf(points);
+		const lines = axisLines(figuresOf(points));
+		const [low, high] = [lines[0], lines[lines.length - 1]];
+		const y = (v) => tidy((high - v) / (high - low) * 100);
+		const marks = points.map((p, i) => ({
+			...monthMark(p, i, n, now, unit),
+			x: n > 1 ? tidy(i / (n - 1) * 100) : 100,
+			y: p.value === null ? null : y(p.value)
+		}));
+		let pen = "M";
+		let path = "";
+		for (const m of marks) {
+			if (m.y !== null) path += `${pen}${m.x} ${m.y}`;
+			pen = m.y === null ? "M" : "L";
+		}
+		const last = points[now]?.value;
+		return {
+			lines: lines.map((v) => ({
+				y: y(v),
+				words: shortAmount(v, lines[1] - low)
+			})),
+			path,
+			marks,
+			end: last == null ? void 0 : {
+				x: marks[now].x,
+				y: y(last),
+				words: shortAmount(last)
+			}
+		};
+	}
+	function columnFigure(points, scale = {}, unit = "") {
+		const own = sharedScale(points);
+		const min = Math.min(0, scale.min ?? own.min);
+		const max = Math.max(0, scale.max ?? own.max);
+		const size = max - min || 1;
+		const now = currentOf(points);
+		const y = (v) => tidy((max - Math.min(max, Math.max(min, v))) / size * 100);
+		const zero = max || min ? y(0) : 100;
+		return {
+			zero,
+			marks: points.map((p, i) => {
+				const at = p.value ? y(p.value) : zero;
+				return {
+					...monthMark(p, i, points.length, now, unit),
+					empty: !p.value,
+					below: (p.value ?? 0) < 0,
+					top: Math.min(at, zero),
+					height: tidy(Math.abs(zero - at))
+				};
+			})
+		};
+	}
+	/** How far each bar and each mark of the last period runs, against the longest of them all. */
+	function rankFigure(rows) {
+		const longest = Math.max(0, ...rows.flatMap((r) => [r.value, r.before ?? 0])) || 1;
+		const run = (v) => tidy(Math.max(0, v) / longest * 100);
+		return rows.map((r) => ({
+			width: run(r.value),
+			before: r.before === void 0 ? void 0 : run(r.before)
+		}));
+	}
+	/** The share of each part in words, and its step of the ramp: 1 to 4 from strong to pale, 5 white, 6 grey, as which
+	every further part is drawn too. */
+	function splitFigure(parts) {
+		const sum = parts.reduce((all, p) => all + Math.max(0, p.value), 0) || 1;
+		return parts.map((p, i) => {
+			const share = Math.max(0, p.value) / sum * 100;
+			return {
+				share: tidy(share),
+				words: share > 0 && share < .5 ? "1% 미만" : `${Math.round(share)}%`,
+				tone: String(p.tone ?? Math.min(6, i + 1))
+			};
+		});
+	}
+	/** The arrow keys, Home and End go from mark to mark of a chart, which is one stop of the Tab key. */
+	function moveMark(e) {
+		const marks = [...e.currentTarget.querySelectorAll("[role=img]")];
+		const at = marks.indexOf(e.target);
+		if (at < 0) return;
+		const to = {
+			ArrowRight: at + 1,
+			ArrowDown: at + 1,
+			ArrowLeft: at - 1,
+			ArrowUp: at - 1,
+			Home: 0,
+			End: marks.length - 1
+		}[e.key];
+		if (to === void 0) return;
+		e.preventDefault();
+		const next = marks[to];
+		if (!next) return;
+		marks.forEach((m) => m.tabIndex = m === next ? 0 : -1);
+		next.focus();
+	}
+	// src/lib/ui/behaviours/indicators/figure-marks.ts
+	function wireFigureMarks(el) {
+		on$31(el, "keydown", moveMark);
+	}
 	// src/lib/ui/topics/indicators.ts
 	var { icon: icon$25, attrs: attrs$23, $: $$24, $$: $$$21, on: on$23 } = UI;
 	var btn$4 = UI.button;
@@ -9441,6 +9613,140 @@
 		unit,
 		scale
 	})}</li>`).join("")}</ul>`;
+	var months = (...values) => values.map((value, i) => ({
+		month: `2026-${String(i + 1).padStart(2, "0")}`,
+		value
+	}));
+	var flag = (name, set) => set ? ` data-${name}="true"` : "";
+	var markTip = (words, side = "top") => `<span class="ui-tooltip" data-side="${side}" role="tooltip">${words}</span>`;
+	var markOf = (cls, words, stop, style, side, data = "") => `<span class="${cls} ui-tooltip-anchor"${data} role="img" aria-label="${words}" tabindex="${stop ? 0 : -1}" style="${style}">${markTip(words, side)}</span>`;
+	var savings = months(...[
+		641,
+		655,
+		702,
+		688,
+		731,
+		764,
+		752,
+		801,
+		836,
+		829,
+		878,
+		922
+	].map((n) => n * 1e4));
+	var lineChart = (p, points = savings, label = "달마다 모은 돈") => {
+		const { lines, path, marks, end } = lineFigure(points, "원");
+		const last = (x) => `<b class="ui-line-chart__end" aria-hidden="true" style="--_y:${end.y}${x === void 0 ? "" : `;--_x:${x}`}">${end.words}</b>`;
+		return `<div ${attrs$23("line-chart", p)} style="--_n:${points.length}" data-ui="line-chart"><div class="ui-line-chart__axis" aria-hidden="true">${lines.map((l) => `<span style="--_y:${l.y}">${l.words}</span>`).join("")}</div><div class="ui-line-chart__plot">${lines.map((l) => `<i class="ui-line-chart__rule" style="--_y:${l.y}"></i>`).join("")}<svg class="ui-line-chart__line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${path}"></path></svg><ul aria-label="${label}">${marks.filter((m) => m.y !== null).map((m) => `<li>${markOf("ui-line-chart__dot", m.words, m.now, `--_y:${m.y};--_x:${m.x}`, m.side, flag("now", m.now))}</li>`).join("")}</ul>${end && end.x < 100 ? last(end.x) : ""}</div>${end && end.x === 100 ? last() : ""}<div class="ui-line-chart__months" aria-hidden="true">${marks.map((m) => `<span${flag("now", m.now)}${flag("spare", m.spare)} style="--_x:${m.x}">${m.name}</span>`).join("")}</div></div>`;
+	};
+	var spent = months(...[
+		182,
+		164,
+		210,
+		195,
+		240,
+		176,
+		158,
+		221,
+		203,
+		187,
+		214,
+		171
+	].map((n) => n * 1e4));
+	var left = months(...[
+		46,
+		71,
+		-18,
+		22,
+		-64,
+		58,
+		83,
+		-31,
+		12,
+		47,
+		9,
+		66
+	].map((n) => n * 1e4));
+	var columnChart = (p, points = p["below-zero"] === "true" ? left : spent, scale = {}, label = p["below-zero"] === "true" ? "달마다 남은 돈" : "달마다 쓴 돈") => {
+		const { zero, marks } = columnFigure(points, scale, "원");
+		return `<div ${attrs$23("column-chart", {})} style="--_n:${points.length};--_zero:${zero}" data-ui="column-chart"><ul class="ui-column-chart__plot" aria-label="${label}">${marks.map((m) => `<li>${markOf("ui-column-chart__column", m.words, m.now, `--_top:${m.top};--_run:${m.height}`, m.side, flag("now", m.now) + flag("below", m.below) + flag("empty", m.empty))}</li>`).join("")}</ul><div class="ui-column-chart__months" aria-hidden="true">${marks.map((m) => `<span${flag("now", m.now)}${flag("spare", m.spare)}>${m.name}</span>`).join("")}</div></div>`;
+	};
+	var rankRows = [
+		{
+			label: "묘목과 씨앗",
+			value: 124e4,
+			before: 98e4
+		},
+		{
+			label: "흙과 거름",
+			value: 86e4,
+			before: 1105e3
+		},
+		{
+			label: "물뿌리개와 호스, 연결 부속",
+			value: 415e3,
+			before: 39e4
+		},
+		{
+			label: "울타리",
+			value: 128e3,
+			before: 0
+		}
+	];
+	var rankLegend = "<span class=\"ui-rank-bars__legend\"><i aria-hidden=\"true\"></i>지난달</span>";
+	var rankBars = (p, rows = rankRows) => {
+		const { before, category } = p;
+		const shown = rows.map((r) => before === "false" ? {
+			...r,
+			before: void 0
+		} : r);
+		const runs = rankFigure(shown);
+		return `<ul ${attrs$23("rank-bars", { category: category === "none" ? void 0 : category })} data-ui="rank-bars">${shown.map((r, i) => {
+			const run = runs[i];
+			const mark = r.before === void 0 ? "" : markOf("ui-rank-bars__before", `${r.label} 지난달 ${fullAmount(r.before, "원")}`, i === 0, `--_x:${run.before}`);
+			return `<li><span class="ui-rank-bars__name" title="${r.label}">${r.label}</span><span class="ui-rank-bars__track"><i class="ui-rank-bars__bar" style="--_run:${run.width}"></i>${mark}</span><b class="ui-rank-bars__amount">${fullAmount(r.value, "원")}</b></li>`;
+		}).join("")}</ul>`;
+	};
+	var splitParts = [
+		{
+			label: "나무",
+			value: 52e5,
+			target: 40,
+			off: true
+		},
+		{
+			label: "꽃",
+			value: 25e5,
+			target: 25
+		},
+		{
+			label: "텃밭",
+			value: 13e5,
+			target: 15
+		},
+		{
+			label: "연못",
+			value: 6e5,
+			target: 10
+		},
+		{
+			label: "길",
+			value: 3e5,
+			target: 5
+		},
+		{
+			label: "남겨 둔 돈",
+			value: 1e5,
+			target: 5
+		}
+	];
+	var splitBar = (p, parts = splitParts) => {
+		const shares = splitFigure(parts);
+		return `<div ${attrs$23("split-bar", {})}><div class="ui-split-bar__bar" aria-hidden="true">${shares.map((s, i) => `<span class="ui-split-bar__part ui-tooltip-anchor" data-tone="${s.tone}" style="--_run:${s.share}">${markTip(`${parts[i].label} ${s.words}`)}</span>`).join("")}</div><ul class="ui-split-bar__rows" aria-label="정원 예산">${parts.map((part, i) => {
+			const off = p.targets !== "false" && part.off;
+			return `<li><i class="ui-split-bar__swatch" data-tone="${shares[i].tone}" aria-hidden="true"></i><span class="ui-split-bar__name">${part.label}</span><span class="ui-split-bar__amount">${fullAmount(part.value, "원")}</span><b class="ui-split-bar__share">${shares[i].words}</b>${p.targets === "false" ? "" : `<span class="ui-split-bar__target"${flag("off", !!off)}>목표 ${part.target}%${off ? "<span class=\"ui-vh\"> 벗어남</span>" : ""}</span>`}</li>`;
+		}).join("")}</ul></div>`;
+	};
 	var tabs = [
 		"평면",
 		"단면",
@@ -9941,6 +10247,237 @@
 				stage: (p) => meterList(p, [meterRows[0], meterRows[2]])
 			},
 			{
+				id: "line-chart",
+				ko: "선 그래프",
+				en: "Line chart",
+				also: [
+					"꺾은선 그래프",
+					"추이 그래프",
+					"라인 차트"
+				],
+				keywords: [
+					"달마다 이어진 선",
+					"점마다 값이 있는 선",
+					"오르내림을 보는 그래프"
+				],
+				use: "한 금액이나 양이 열두 달 동안 어떻게 변했는지 볼 때.",
+				rules: [
+					"선은 하나만 긋는다. 둘을 견주려면 그래프를 둘로 나눈다.",
+					"값이 있는 마지막 달이 이번 달이다. 그 값만 그래프에 적히고, 나머지는 가리키거나 누르면 나온다.",
+					"같은 값을 판의 머리에 크게 적었으면 그 옆에 또 적지 않는다."
+				],
+				diff: {
+					"column-chart": "달마다 따로 선 양이 아니라 이어지는 값",
+					gauge: "한 값이 아니라 여러 달의 흐름"
+				},
+				props: { size: ["m", "l"] },
+				labels: {
+					size: "높이",
+					m: "보통",
+					l: "화면에서 가장 큰 그래프"
+				},
+				parts: {
+					"값 축": "axis",
+					눈금선: "rule",
+					선: "line",
+					점: "dot",
+					"이번 달 값": "end",
+					"달 이름": "months"
+				},
+				slots: {},
+				needs: ["feedback"],
+				tokens: [
+					"color/ink",
+					"color/ink-3",
+					"type/body",
+					"type/small",
+					"weight/title",
+					"space/2",
+					"space/3",
+					"radius/pill",
+					"line/hair"
+				],
+				wide: true,
+				render: (p) => lineChart(p),
+				stage: () => `<div class="demo-ind-chart">${lineChart({ size: "m" })}</div>`
+			},
+			{
+				id: "column-chart",
+				ko: "달 기둥",
+				en: "Column chart",
+				also: [
+					"막대 그래프",
+					"세로 막대",
+					"컬럼 차트"
+				],
+				keywords: [
+					"달마다 하나씩 선 기둥",
+					"이번 달만 검은 기둥",
+					"0 아래로 내려가는 막대"
+				],
+				use: "달마다 따로 세는 금액이나 양을 견줄 때.",
+				rules: ["나란히 놓은 그래프는 눈금 하나를 함께 쓴다(sharedScale). 그래야 기둥의 높이를 서로 견줄 수 있다.", "값 축이 없으니 합계나 이번 달 값을 판의 머리에 적는다."],
+				diff: {
+					"line-chart": "이어지는 값이 아니라 달마다 따로 센 양",
+					"rank-bars": "때가 아니라 크기 순서일 때는 가로 막대"
+				},
+				props: { "below-zero": ["false", "true"] },
+				labels: { "below-zero": "0 아래로 내려간 달" },
+				parts: {
+					기둥: "column",
+					"0 선": "plot",
+					"달 이름": "months"
+				},
+				slots: {},
+				needs: ["feedback"],
+				tokens: [
+					"color/bar",
+					"color/ink",
+					"color/ink-3",
+					"type/small",
+					"space/2",
+					"radius/meter",
+					"line/hair",
+					"line/mark"
+				],
+				wide: true,
+				render: (p) => columnChart(p),
+				stage: () => {
+					const [out, rest] = [spent.slice(6), left.slice(6)];
+					const scale = sharedScale(out, rest);
+					return `<div class="demo-ind-chart">${columnChart({}, out, scale, "달마다 쓴 돈")}${columnChart({}, rest, scale, "달마다 남은 돈")}</div>`;
+				}
+			},
+			{
+				id: "rank-bars",
+				ko: "순위 막대",
+				en: "Rank bars",
+				also: [
+					"가로 막대 그래프",
+					"순위 그래프",
+					"바 차트"
+				],
+				keywords: [
+					"큰 순서로 놓인 가로 막대",
+					"지난달 자리에 세로 표시",
+					"어디에 많이 썼나"
+				],
+				use: "무엇이 큰지 순서대로 보고, 지난 기간과 견줄 때.",
+				rules: ["큰 것부터 놓고, 기타는 맨 끝에 둔다.", "세로 표시가 무엇인지는 판의 머리에 한 번만 적는다."],
+				diff: {
+					"meter-list": "한도나 목표가 아니라 서로의 크기를 견준다",
+					"column-chart": "달이 아니라 항목을 견준다",
+					"split-bar": "전체의 몫이 아니라 하나하나의 크기"
+				},
+				props: {
+					before: ["true", "false"],
+					category: [
+						"none",
+						"1",
+						"2",
+						"3",
+						"4",
+						"5",
+						"6",
+						"7",
+						"8",
+						"9",
+						"10",
+						"11",
+						"12"
+					]
+				},
+				labels: {
+					before: "지난 기간 표시",
+					category: "분류 색"
+				},
+				parts: {
+					이름: "name",
+					막대: "bar",
+					"지난 기간 표시": "before",
+					금액: "amount",
+					"표시 설명": "legend"
+				},
+				slots: {},
+				needs: ["feedback"],
+				tokens: [
+					"color/surface",
+					"color/ink",
+					"color/ink-3",
+					"color/sequential-3",
+					"type/label",
+					"type/small",
+					"weight/control",
+					"space/2",
+					"space/3",
+					"radius/meter",
+					"line/hair",
+					"line/mark"
+				],
+				wide: true,
+				render: (p) => rankBars(p),
+				stage: (p) => `<div class="demo-ind-rank"><div><b>쓴 곳</b>${rankLegend}</div>${rankBars(p, rankRows.slice(0, 2))}</div>`
+			},
+			{
+				id: "split-bar",
+				ko: "나눔 막대",
+				en: "Split bar",
+				also: [
+					"누적 막대",
+					"구성 막대",
+					"스택 바"
+				],
+				keywords: [
+					"한 줄 막대를 여러 칸으로 나눔",
+					"전체를 나눈 비율",
+					"비율과 목표를 견주는 표"
+				],
+				use: "전체가 어떻게 나뉘었는지, 목표한 비율과 얼마나 다른지 볼 때.",
+				rules: ["칸은 여섯까지 둔다. 더 있으면 기타로 묶는다.", "비율은 아래 줄에만 적고 막대 안에 또 적지 않는다."],
+				diff: {
+					"meter-list": "하나하나의 막대가 아니라 전체 하나를 나눈다",
+					"rank-bars": "크기 순서가 아니라 전체의 몫"
+				},
+				props: { targets: ["true", "false"] },
+				labels: { targets: "목표" },
+				parts: {
+					막대: "bar",
+					칸: "part",
+					"색 표시": "swatch",
+					이름: "name",
+					금액: "amount",
+					비율: "share",
+					목표: "target"
+				},
+				slots: {},
+				needs: ["feedback"],
+				tokens: [
+					"color/surface",
+					"color/press",
+					"color/ink",
+					"color/ink-3",
+					"color/line",
+					"color/line-control",
+					"color/warn",
+					"color/sequential-2",
+					"color/sequential-3",
+					"color/sequential-4",
+					"color/sequential-5",
+					"type/label",
+					"weight/title",
+					"space/2",
+					"space/3",
+					"radius/m",
+					"radius/meter",
+					"line/hair",
+					"line/edge",
+					"line/mark"
+				],
+				wide: true,
+				render: (p) => splitBar(p),
+				stage: (p) => `<div class="demo-ind-split">${splitBar(p)}</div>`
+			},
+			{
 				id: "scroll-progress",
 				ko: "스크롤 진행 표시",
 				en: "Scroll progress",
@@ -10261,6 +10798,9 @@
 		});
 	});
 	UI.part("active-indicator", wireActiveIndicator);
+	UI.part("line-chart", wireFigureMarks);
+	UI.part("column-chart", wireFigureMarks);
+	UI.part("rank-bars", wireFigureMarks);
 	UI.part("ind-sort", (el) => {
 		const ul = $$24("ul", el), heads = $$$21("[data-key]", el);
 		on$23(el, "click", (e) => {
@@ -12080,8 +12620,13 @@
 			0
 		]
 	];
+	var sideChoices = [
+		["layers", "작업판"],
+		["calendar", "정원 돌보기"],
+		["folder", "자료실"]
+	];
 	var sideNav = (p, { places = sidePlaces.length, things = sideThings.length, ends = true } = {}) => {
-		const { "has-search": hasSearch, look, ...v } = {
+		const { "has-search": hasSearch, look, choices = "none", ...v } = {
 			lines: "one",
 			state: "default",
 			...p
@@ -12089,12 +12634,15 @@
 		const search = hasSearch === "true";
 		const framed = look === "framed";
 		const head = `<span class="ui-side-nav__mark">${icon$22("layers")}</span><span class="ui-side-nav__names"><b class="ui-side-nav__name">작업판</b><span class="ui-side-nav__note">설계 사무소</span></span>`;
+		const switches = framed || choices !== "none";
+		const button = `<button type="button" class="ui-side-nav__head" ${choices === "none" ? "aria-haspopup=\"true\"" : `aria-haspopup="menu" aria-expanded="${choices === "open"}"`}>${head}<span class="ui-side-nav__more">${icon$22("chevrons-up-down")}</span></button>`;
+		const chooser = choices === "none" ? button : `<span class="ui-dropdown-menu ui-side-nav__switch" data-state="${choices}" data-ui="menu">${button}<span class="ui-float" role="menu" aria-label="프로젝트"${choices === "open" ? "" : " hidden"}>${sideChoices.map(([g, t], i) => `<button type="button" class="ui-opt" role="menuitemradio" tabindex="-1" aria-checked="${i === 0}">${icon$22(g)}<span class="ui-side-nav__title">${t}</span></button>`).join("")}</span></span>`;
 		const label = UI.uid("side-nav");
 		const shown = v.state !== "default" ? ` data-state="${v.state}"` : "";
 		return `<div ${attrs$20("side-nav", {
 			...v,
 			look: framed ? look : void 0
-		})}${search ? " data-has-search=\"true\"" : ""}>${ends ? framed ? `<button type="button" class="ui-side-nav__head" aria-haspopup="true">${head}<span class="ui-side-nav__more">${icon$22("chevrons-up-down")}</span></button>` : `<div class="ui-side-nav__head">${head}</div>` : ""}${search ? `<div class="ui-side-nav__top"><button type="button" class="ui-side-nav__item ui-side-nav__search">${icon$22("search")}<span class="ui-side-nav__title">검색</span></button><span class="ui-side-nav__bell">${UI.button({
+		})}${search ? " data-has-search=\"true\"" : ""}>${ends ? switches ? chooser : `<div class="ui-side-nav__head">${head}</div>` : ""}${search ? `<div class="ui-side-nav__top"><button type="button" class="ui-side-nav__item ui-side-nav__search">${icon$22("search")}<span class="ui-side-nav__title">검색</span></button><span class="ui-side-nav__bell">${UI.button({
 			variant: "ghost",
 			size: "s",
 			icon: "only",
@@ -12298,9 +12846,18 @@
 						"disabled"
 					],
 					"has-search": ["false", "true"],
-					look: ["plain", "framed"]
+					look: ["plain", "framed"],
+					choices: [
+						"none",
+						"closed",
+						"open"
+					]
 				},
 				labels: {
+					choices: "머리에서 고르는 목록",
+					"choices.none": "없음",
+					closed: "닫힘",
+					open: "열림",
 					"has-search": "검색과 알림 줄",
 					look: "모양",
 					plain: "테 없이",
@@ -12315,6 +12872,7 @@
 					표지: "mark",
 					이름: "name",
 					"이름 아래 한 줄": "note",
+					"고르는 목록": "switch",
 					"맨 위 줄": "top",
 					검색: "search",
 					알림: "bell",
@@ -12366,11 +12924,13 @@
 					"space/4",
 					"size/control",
 					"size/control-s",
+					"size/row",
 					"size/hit-touch",
 					"radius/s",
 					"line/hair",
 					"line/edge",
 					"shadow/control",
+					"shadow/drop",
 					"motion/fast"
 				],
 				wide: true,

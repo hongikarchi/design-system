@@ -83,6 +83,20 @@ recognition, so their contrast is approximate; the shares of area are read by ey
     - An item stands once: what is lifted to the top leaves its list.
     - A fact has one sign: not a colour, a tag and a face for the same thing. For words, see "Said once" in `docs/ui.md`.
 
+### Figures
+
+The question picks the figure. One figure answers one question; two questions are two panels.
+
+| Question                                                    | Part                                                             |
+| ----------------------------------------------------------- | ---------------------------------------------------------------- |
+| How much is it now?                                         | `stat-tile`, no chart                                            |
+| How did a level (a balance, a stock) go over the months?    | `line-chart`: its scale need not start at zero                   |
+| How much was it each month, and in which months under zero? | `column-chart`, the total above it; several share one scale      |
+| Which are the largest, and are they more than last time?    | `rank-bars`, `RankBarsLegend` once in the panel's head           |
+| How is a whole divided, and is that as it was meant?        | `split-bar`                                                      |
+| How much of a limit or a goal is used?                      | `linear-meter`, several of them `meter-list`; one alone: `gauge` |
+| Which exact amounts?                                        | `table`; a few places with an amount each: `list` with `amount`  |
+
 ## An overview made of cards
 
 For a screen that shows several fields of work at once (the user, 2026-12-28: graphics rather than text only, sections in a clear

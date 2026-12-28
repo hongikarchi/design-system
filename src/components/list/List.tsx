@@ -18,8 +18,9 @@ import { cx, dataProps, uiIcon } from '../../lib/ui/react';
 /** 리스트 (List): things of one kind, one row each; its rows are ListItems. Registry: `list` in
     src/lib/ui/topics/basics.ts. */
 export interface ListProps extends HTMLAttributes<HTMLUListElement> {
-  /** What the rows lead with; each row's own `leadingContent` is that icon or avatar. */
-  leading?: 'none' | 'icon' | 'avatar';
+  /** What the rows lead with; each row's own `leadingContent` is that icon or avatar. `square`: the icon stands in a
+      small square with an edge (an account, a place money lies). */
+  leading?: 'none' | 'icon' | 'avatar' | 'square';
   density?: 'regular' | 'compact';
   /** A shown state of a row, for pictures; a live row is selected with ListItem's `selected`, made unavailable with
       its `disabled`. */
@@ -29,8 +30,9 @@ export interface ListProps extends HTMLAttributes<HTMLUListElement> {
       `field` keeps its title as the field's name before it; rows without a field may stand among them. */
   row?: 'button' | 'plain' | 'field';
   /** `one`: the meta beside the title. `two`: the meta under the title, so a long meta (a tag, a face, a name) never
-      narrows the title. */
-  lines?: 'one' | 'two';
+      narrows the title. `after`: a short meta (the last digits of a number) right after the title, for rows that end
+      with an `amount`. */
+  lines?: 'one' | 'two' | 'after';
   /** Whether titles have a `<mark>` (the part a search matched), written as data-has-match, for pictures (no rule reads
       it). */
   hasMatch?: 'false' | 'true';
@@ -44,7 +46,7 @@ export interface ListProps extends HTMLAttributes<HTMLUListElement> {
 }
 
 /** The list's row form, for its ListItems. */
-const Form = createContext<{ row: 'button' | 'plain' | 'field'; lines: 'one' | 'two' }>({
+const Form = createContext<{ row: 'button' | 'plain' | 'field'; lines: 'one' | 'two' | 'after' }>({
   row: 'button',
   lines: 'one',
 });
@@ -99,6 +101,8 @@ export interface ListItemProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   /** The small quiet text after the title (a code, a count), in the text face with tabular figures; a code in it is
       given as `<span className="ui-mono">`. */
   meta?: ReactNode;
+  /** The amount at the row's end, on one right edge down the list, in ink with tabular figures; before `trailing`. */
+  amount?: ReactNode;
   /** What ends the row; by default a chevron (a lock when disabled), `null` for nothing. A plain row has none unless
       given. */
   trailing?: ReactNode;
@@ -133,6 +137,7 @@ export function listRow(
   {
     leadingContent,
     meta,
+    amount,
     trailing,
     selected,
     disabled = false,
@@ -147,7 +152,7 @@ export function listRow(
     onClickCapture,
     ...rest
   }: ListItemProps,
-  { row, lines }: { row: 'button' | 'plain' | 'field'; lines: 'one' | 'two' },
+  { row, lines }: { row: 'button' | 'plain' | 'field'; lines: 'one' | 'two' | 'after' },
   id: string,
 ) {
   const off = disabled || state === 'disabled';
@@ -156,6 +161,7 @@ export function listRow(
   const why = plain && off && reason != null && (field == null || named) ? `${id}-why` : undefined;
   const title = <span className="ui-list__title">{children}</span>;
   const metaEl = meta != null && <span className="ui-list__meta">{meta}</span>;
+  const amountEl = amount != null && <span className="ui-list__amount">{amount}</span>;
   const reasonEl = reason != null && (
     <span className="ui-list__reason" id={why}>
       {reason}
@@ -213,6 +219,7 @@ export function listRow(
             text
           )}
           {field == null && !two && metaEl}
+          {amountEl}
           {act != null && <span className="ui-list__action">{act}</span>}
           {trailing}
         </div>
@@ -236,6 +243,7 @@ export function listRow(
         {leadingContent}
         {text}
         {!two && metaEl}
+        {amountEl}
         {trailing === undefined ? uiIcon(off ? 'lock' : 'chevron-right', 's') : trailing}
       </button>
     </li>

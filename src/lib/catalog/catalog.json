@@ -742,7 +742,7 @@
             "줄 목록",
             "오른쪽 화살표가 있는 줄"
           ],
-          "use": "같은 종류를 한 줄씩 세워 보여 줄 때. 줄 끝에 따로 누를 단추가 있으면 줄은 누르지 않는 줄(row=plain)로. 곁글이 길면 제목 아래 둘째 줄(lines=two)로. 줄에서 바로 고쳐 쓰는 값은 이름 뒤에 입력 칸을 둔 줄(row=field)로 두고, 이름이 짧으면 이름 칸을 가장 긴 이름만큼(name-width=longest) 좁힌다. 고를 수 없는 줄은 aria-disabled로 두고 그 까닭을 제목 아래 한 줄로 붙인다.",
+          "use": "같은 종류를 한 줄씩 세워 보여 줄 때. 줄 끝에 따로 누를 단추가 있으면 줄은 누르지 않는 줄(row=plain)로. 곁글이 길면 제목 아래 둘째 줄(lines=two)로, 짧은 곁글 뒤에 금액이 오면 제목 바로 뒤(lines=after)로. 줄에서 바로 고쳐 쓰는 값은 이름 뒤에 입력 칸을 둔 줄(row=field)로 두고, 이름이 짧으면 이름 칸을 가장 긴 이름만큼(name-width=longest) 좁힌다. 고를 수 없는 줄은 aria-disabled로 두고 그 까닭을 제목 아래 한 줄로 붙인다.",
           "diff": {},
           "figma": {
             "component": "Basics / List",
@@ -750,7 +750,8 @@
               "Leading": [
                 "None",
                 "Icon",
-                "Avatar"
+                "Avatar",
+                "Square"
               ],
               "Density": [
                 "Regular",
@@ -769,7 +770,8 @@
               ],
               "Lines": [
                 "One",
-                "Two"
+                "Two",
+                "After"
               ],
               "Has match": [
                 "False",
@@ -787,7 +789,8 @@
               "data-leading": [
                 "none",
                 "icon",
-                "avatar"
+                "avatar",
+                "square"
               ],
               "data-density": [
                 "regular",
@@ -806,7 +809,8 @@
               ],
               "data-lines": [
                 "one",
-                "two"
+                "two",
+                "after"
               ],
               "data-has-match": [
                 "false",
@@ -834,6 +838,7 @@
             "맞는 말": "match",
             "까닭": "reason",
             "곁글": "meta",
+            "금액": "amount",
             "입력 칸": "field",
             "꼬리": "trailing",
             "동작": "action"
@@ -844,6 +849,7 @@
               "leading",
               "reason",
               "meta",
+              "amount",
               "field",
               "trailing",
               "action"
@@ -7221,6 +7227,300 @@
           ]
         },
         {
+          "id": "line-chart",
+          "ko": "선 그래프",
+          "en": "Line chart",
+          "also": [
+            "꺾은선 그래프",
+            "추이 그래프",
+            "라인 차트"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "달마다 이어진 선",
+            "점마다 값이 있는 선",
+            "오르내림을 보는 그래프"
+          ],
+          "use": "한 금액이나 양이 열두 달 동안 어떻게 변했는지 볼 때.",
+          "diff": {
+            "column-chart": "달마다 따로 선 양이 아니라 이어지는 값",
+            "gauge": "한 값이 아니라 여러 달의 흐름"
+          },
+          "figma": {
+            "component": "Indicators / Line chart",
+            "properties": {
+              "Size": [
+                "M",
+                "L"
+              ]
+            }
+          },
+          "html": {
+            "class": "ui-line-chart",
+            "attributes": {
+              "data-size": [
+                "m",
+                "l"
+              ]
+            }
+          },
+          "defaults": {
+            "size": "m"
+          },
+          "parts": {
+            "값 축": "axis",
+            "눈금선": "rule",
+            "선": "line",
+            "점": "dot",
+            "이번 달 값": "end",
+            "달 이름": "months"
+          },
+          "slots": {},
+          "tokens": [
+            "color/ink",
+            "color/ink-3",
+            "type/body",
+            "type/small",
+            "weight/title",
+            "space/2",
+            "space/3",
+            "radius/pill",
+            "line/hair"
+          ]
+        },
+        {
+          "id": "column-chart",
+          "ko": "달 기둥",
+          "en": "Column chart",
+          "also": [
+            "막대 그래프",
+            "세로 막대",
+            "컬럼 차트"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "달마다 하나씩 선 기둥",
+            "이번 달만 검은 기둥",
+            "0 아래로 내려가는 막대"
+          ],
+          "use": "달마다 따로 세는 금액이나 양을 견줄 때.",
+          "diff": {
+            "line-chart": "이어지는 값이 아니라 달마다 따로 센 양",
+            "rank-bars": "때가 아니라 크기 순서일 때는 가로 막대"
+          },
+          "figma": {
+            "component": "Indicators / Column chart",
+            "properties": {
+              "Below zero": [
+                "False",
+                "True"
+              ]
+            }
+          },
+          "html": {
+            "class": "ui-column-chart",
+            "attributes": {
+              "data-below-zero": [
+                "false",
+                "true"
+              ]
+            }
+          },
+          "defaults": {
+            "below-zero": "false"
+          },
+          "parts": {
+            "기둥": "column",
+            "0 선": "plot",
+            "달 이름": "months"
+          },
+          "slots": {},
+          "tokens": [
+            "color/bar",
+            "color/ink",
+            "color/ink-3",
+            "type/small",
+            "space/2",
+            "radius/meter",
+            "line/hair",
+            "line/mark"
+          ]
+        },
+        {
+          "id": "rank-bars",
+          "ko": "순위 막대",
+          "en": "Rank bars",
+          "also": [
+            "가로 막대 그래프",
+            "순위 그래프",
+            "바 차트"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "큰 순서로 놓인 가로 막대",
+            "지난달 자리에 세로 표시",
+            "어디에 많이 썼나"
+          ],
+          "use": "무엇이 큰지 순서대로 보고, 지난 기간과 견줄 때.",
+          "diff": {
+            "meter-list": "한도나 목표가 아니라 서로의 크기를 견준다",
+            "column-chart": "달이 아니라 항목을 견준다",
+            "split-bar": "전체의 몫이 아니라 하나하나의 크기"
+          },
+          "figma": {
+            "component": "Indicators / Rank bars",
+            "properties": {
+              "Before": [
+                "True",
+                "False"
+              ],
+              "Category": [
+                "None",
+                "1",
+                "2",
+                "3",
+                "4",
+                "5",
+                "6",
+                "7",
+                "8",
+                "9",
+                "10",
+                "11",
+                "12"
+              ]
+            }
+          },
+          "html": {
+            "class": "ui-rank-bars",
+            "attributes": {
+              "data-before": [
+                "true",
+                "false"
+              ],
+              "data-category": [
+                "none",
+                "1",
+                "2",
+                "3",
+                "4",
+                "5",
+                "6",
+                "7",
+                "8",
+                "9",
+                "10",
+                "11",
+                "12"
+              ]
+            }
+          },
+          "defaults": {
+            "before": "true",
+            "category": "none"
+          },
+          "parts": {
+            "이름": "name",
+            "막대": "bar",
+            "지난 기간 표시": "before",
+            "금액": "amount",
+            "표시 설명": "legend"
+          },
+          "slots": {},
+          "tokens": [
+            "color/surface",
+            "color/ink",
+            "color/ink-3",
+            "color/sequential-3",
+            "type/label",
+            "type/small",
+            "weight/control",
+            "space/2",
+            "space/3",
+            "radius/meter",
+            "line/hair",
+            "line/mark"
+          ]
+        },
+        {
+          "id": "split-bar",
+          "ko": "나눔 막대",
+          "en": "Split bar",
+          "also": [
+            "누적 막대",
+            "구성 막대",
+            "스택 바"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "한 줄 막대를 여러 칸으로 나눔",
+            "전체를 나눈 비율",
+            "비율과 목표를 견주는 표"
+          ],
+          "use": "전체가 어떻게 나뉘었는지, 목표한 비율과 얼마나 다른지 볼 때.",
+          "diff": {
+            "meter-list": "하나하나의 막대가 아니라 전체 하나를 나눈다",
+            "rank-bars": "크기 순서가 아니라 전체의 몫"
+          },
+          "figma": {
+            "component": "Indicators / Split bar",
+            "properties": {
+              "Targets": [
+                "True",
+                "False"
+              ]
+            }
+          },
+          "html": {
+            "class": "ui-split-bar",
+            "attributes": {
+              "data-targets": [
+                "true",
+                "false"
+              ]
+            }
+          },
+          "defaults": {
+            "targets": "true"
+          },
+          "parts": {
+            "막대": "bar",
+            "칸": "part",
+            "색 표시": "swatch",
+            "이름": "name",
+            "금액": "amount",
+            "비율": "share",
+            "목표": "target"
+          },
+          "slots": {},
+          "tokens": [
+            "color/surface",
+            "color/press",
+            "color/ink",
+            "color/ink-3",
+            "color/line",
+            "color/line-control",
+            "color/warn",
+            "color/sequential-2",
+            "color/sequential-3",
+            "color/sequential-4",
+            "color/sequential-5",
+            "type/label",
+            "weight/title",
+            "space/2",
+            "space/3",
+            "radius/m",
+            "radius/meter",
+            "line/hair",
+            "line/edge",
+            "line/mark"
+          ]
+        },
+        {
           "id": "scroll-progress",
           "ko": "스크롤 진행 표시",
           "en": "Scroll progress",
@@ -8978,6 +9278,11 @@
               "Look": [
                 "Plain",
                 "Framed"
+              ],
+              "Choices": [
+                "None",
+                "Closed",
+                "Open"
               ]
             }
           },
@@ -9002,6 +9307,11 @@
               "data-look": [
                 "plain",
                 "framed"
+              ],
+              "data-choices": [
+                "none",
+                "closed",
+                "open"
               ]
             }
           },
@@ -9009,13 +9319,15 @@
             "lines": "one",
             "state": "default",
             "has-search": "false",
-            "look": "plain"
+            "look": "plain",
+            "choices": "none"
           },
           "parts": {
             "머리": "head",
             "표지": "mark",
             "이름": "name",
             "이름 아래 한 줄": "note",
+            "고르는 목록": "switch",
             "맨 위 줄": "top",
             "검색": "search",
             "알림": "bell",
@@ -9066,11 +9378,13 @@
             "space/4",
             "size/control",
             "size/control-s",
+            "size/row",
             "size/hit-touch",
             "radius/s",
             "line/hair",
             "line/edge",
             "shadow/control",
+            "shadow/drop",
             "motion/fast"
           ]
         },
@@ -28840,6 +29154,15 @@
       "derived": false
     },
     {
+      "path": "color/bar",
+      "css": "--color-bar",
+      "type": "color",
+      "group": "color",
+      "system": "shared",
+      "ko": "그래프의 기둥 (이번 달 말고)",
+      "derived": false
+    },
+    {
       "path": "color/ink",
       "css": "--color-ink",
       "type": "color",
@@ -29899,6 +30222,15 @@
       "group": "size, radius, line",
       "system": "shared",
       "ko": "버튼의 그림자",
+      "derived": false
+    },
+    {
+      "path": "shadow/drop",
+      "css": "--shadow-drop",
+      "type": "text",
+      "group": "size, radius, line",
+      "system": "shared",
+      "ko": "옆 메뉴 머리에서 열리는 목록의 그림자",
       "derived": false
     },
     {

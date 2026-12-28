@@ -874,7 +874,7 @@
 }
 
 /* ===== list · 리스트 =====
-   Figma: Basics / List   Leading=None|Icon|Avatar  Density=Regular|Compact  State=Default|Hover|Selected|Disabled (of the second row)  Row=Button|Plain|Field  Lines=One|Two  Has match=False|True  Name width=Fixed|Longest
+   Figma: Basics / List   Leading=None|Icon|Avatar|Square  Density=Regular|Compact  State=Default|Hover|Selected|Disabled (of the second row)  Row=Button|Plain|Field  Lines=One|Two|After  Has match=False|True  Name width=Fixed|Longest
    Rounded rows a row high without rules between them, the leading mark, the title, a quiet
    meta, and what ends the row. The current row is the selected ground at the text weight: no side bar, no heavier
    title. A title that stands over a second line (Lines=Two, or a reason) is weight 500, as an item's title is.
@@ -1076,6 +1076,19 @@
   font-size: var(--type-small);
   font-variant-numeric: tabular-nums;
   color: var(--color-ink-3);
+}
+/* Lines=After: the meta right after the title, and the amount at the row's end */
+.ui-list[data-lines='after'] .ui-list__title {
+  flex: 0 1 auto;
+}
+.ui-list[data-lines='after'] .ui-list__meta {
+  flex: 1 0 auto;
+}
+.ui-list__amount {
+  flex: none;
+  margin-left: auto;
+  font-weight: var(--weight-control);
+  font-variant-numeric: tabular-nums;
 }
 .ui-list__row[data-state='hover'] {
   background: var(--color-hover);

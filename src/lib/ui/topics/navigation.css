@@ -980,7 +980,7 @@ dialog.ui-drawer[data-keyboard] {
 
 /* ===== side-nav · 옆 메뉴 =====
    Figma: Navigation / Side navigation   Lines=One|Two  State=Default|Hover|Pressed|Focus|Disabled (of the second place)
-          Has search=False|True
+          Has search=False|True  Look=Plain|Framed  Choices=None|Closed|Open
    The labelled side column of an application, on the ground of the column it stands in. The head (a mark on the
    action ground, the product's name at weight 600, a quiet line under it) and the foot (the person, over a
    hairline) stay; the groups between them scroll.
@@ -1067,7 +1067,8 @@ dialog.ui-drawer[data-keyboard] {
   gap: var(--space-2);
   padding: var(--space-3) var(--space-3) 0;
 }
-.ui-side-nav__head + .ui-side-nav__top {
+.ui-side-nav__head + .ui-side-nav__top,
+.ui-side-nav__switch + .ui-side-nav__top {
   padding-top: 0;
 }
 .ui-side-nav__search {
@@ -1276,6 +1277,32 @@ button.ui-side-nav__head {
   font-size: var(--type-small);
   color: var(--color-ink-3);
 }
+/* the head with its list: as wide as the head, under it, with the shadow of a panel where the look has one. A list in the
+   top layer counts its width from here too (cqi), as it still stands in this box in the page */
+.ui-side-nav > .ui-side-nav__switch {
+  flex: none;
+  container-type: inline-size;
+  display: block;
+  margin: 0 var(--space-2);
+}
+.ui-side-nav > .ui-side-nav__switch > .ui-side-nav__head {
+  padding-inline: var(--space-2);
+}
+.ui-side-nav > .ui-side-nav__switch > .ui-float {
+  width: 100cqi;
+  min-width: 0;
+  max-height: min(24rem, 70vh);
+  overflow-y: auto;
+  box-shadow: var(--shadow-drop);
+}
+.ui-side-nav__switch .ui-opt {
+  min-height: var(--size-row);
+}
+@media (pointer: coarse) {
+  .ui-side-nav__switch .ui-opt {
+    min-height: var(--size-hit-touch);
+  }
+}
 /* framed: the head and the search are boxes with an edge, and the rows stand a control high */
 .ui-side-nav[data-look='framed'] > .ui-side-nav__head {
   width: auto;
@@ -1286,10 +1313,21 @@ button.ui-side-nav__head {
   border-radius: var(--radius-s);
   background: var(--color-surface);
 }
-.ui-side-nav[data-look='framed'] > .ui-side-nav__head > .ui-side-nav__mark {
+.ui-side-nav[data-look='framed'] > .ui-side-nav__switch > .ui-side-nav__head {
+  min-height: 2.5rem;
+  padding: 0 var(--space-2);
+  border: var(--line-edge) solid var(--color-line);
+  border-radius: var(--radius-s);
+  background: var(--color-surface);
+}
+.ui-side-nav[data-look='framed'] > .ui-side-nav__head > .ui-side-nav__mark,
+.ui-side-nav[data-look='framed'] > .ui-side-nav__switch > .ui-side-nav__head > .ui-side-nav__mark {
   width: 1.75rem;
   height: 1.75rem;
   overflow: hidden;
+}
+.ui-side-nav[data-look='framed'] > .ui-side-nav__switch {
+  margin: var(--space-3) var(--space-3) 0;
 }
 .ui-side-nav[data-look='framed'] > .ui-side-nav__top {
   padding-top: var(--space-3);
