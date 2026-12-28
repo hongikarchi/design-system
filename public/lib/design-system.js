@@ -513,12 +513,14 @@
 			return box.contains(field) && field !== box && !field.matches("a, button") ? field : null;
 		};
 		/** The head stays where nothing else leads out (a foot with two buttons has one to leave by), as long as a field
-		(3.25rem) has room under it. `seen`: how high the keyboard leaves the layer; there the answers give way first. */
+		(3.25rem) has room under it. `seen`: how high the keyboard leaves the layer; there the answers give way first, and
+		a phone's clock takes from it, by the layer's limit or the drawer's own space at its top. */
 		const lead = (seen) => {
 			const [head, foot] = [partOf(box, HEAD), partOf(box, FOOT$1)];
 			const ways = foot?.querySelectorAll("button, a.ui-button").length ?? 0;
 			const high = head?.querySelector("button") && ways < 2 ? head.offsetHeight : 0;
-			const room = seen ?? box.clientHeight - (foot?.offsetHeight ?? 0);
+			const { maxHeight, paddingTop } = getComputedStyle(box);
+			const room = seen ? Math.min(seen, parseFloat(maxHeight) + 2 * ROOM || seen - parseFloat(paddingTop)) : box.clientHeight - (foot?.offsetHeight ?? 0);
 			const stays = high > 0 && room - high >= 52 + 2 * ROOM;
 			mark(head, "data-stays", stays);
 			if (stays || seen) box.style.setProperty("--_head", `${stays ? high : 0}px`);
@@ -8745,6 +8747,7 @@
 					"space/1",
 					"space/2",
 					"space/3",
+					"space/6",
 					"size/hit-touch",
 					"radius/m",
 					"radius/pill",

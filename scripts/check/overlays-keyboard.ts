@@ -20,6 +20,9 @@
 //     field of a sheet written in the frame moves the sheet alone. Under a notice it is high from its own place on; one
 //     that grows with its page is left to the page's scroll, and one in a frame or in a layer to what it stands in; the
 //     caller's ref still gets the element (#445). drawer: no higher than a phone's bars leave (#445)
+//   every layer over the page, on a phone whose safe areas the page is told of (viewport-fit=cover), upright and on its
+//     side, with the keyboard up and without: its title, its close button and its answers stand clear of the clock, the
+//     camera and the home bar, and an app-frame in it, which does so by itself, does not get the space twice (#675)
 //   toast, snackbar, as components and as plain HTML: over the tab bar of an app-frame and the foot a panel pins there, also
 //     when the bar goes for a keyboard or a wide window and comes back; without one they stand as on any page (#572)
 //   bottom-sheet, drawer and modal: after a save that is refused, at once or a moment later, the first refused field is
@@ -52,9 +55,11 @@ import { Toast } from './src/components/toast/Toast';
 import { UI } from './src/lib/ui/ui';
 import './src/lib/ui/behaviours';
 import './src/lib/ui/topics/content';
+import './src/lib/ui/topics/content.css';
 import './src/lib/ui/topics/form.css';
 import './src/lib/ui/topics/navigation';
 import './src/lib/ui/topics/navigation.css';
+import './src/lib/ui/topics/share.css';
 
 ${KEYBOARD}
 view.held = 0;
@@ -236,6 +241,14 @@ const bars = {
   'modal l, a sticky header in its body': barred(bar, large),
 };
 const twoAnswers = { 'modal, two answers and a close button': ['ui-modal', crossed('ui-modal') + form(inModal(''))] };
+// with a close button in its head, and answers or not: what stands at a phone's edges
+const named = (name) => crossed(name).replace('h2>', 'h2 class="' + name + '__title">');
+const atEdges = {
+  'sheet, two answers and a close button': ['ui-bottom-sheet', named('ui-bottom-sheet') + inSheet('')],
+  'share sheet': ['ui-bottom-sheet ui-share-sheet', top + '<button type="button" class="ui-opt" data-save>링크 복사</button>'],
+  'drawer on the left, one answer': ['ui-drawer', oneAnswer('ui-drawer'), 'data-side="left"'],
+  'photo viewer': ['ui-photo-viewer', named('ui-photo-viewer') + '<div class="ui-photo-viewer__stage"></div><footer class="ui-photo-viewer__foot"><p class="ui-photo-viewer__caption">설명</p></footer>'],
+};
 const save = <Button variant="primary" data-save="">저장</Button>;
 const unledScenes = {
   'React modal without a foot': (p) => <Modal header="새 도면" {...p}>{fields}</Modal>,
@@ -263,7 +276,8 @@ window.onSide = [...layers.filter((id) => !/one column|itself/.test(id)), ...Obj
 window.unled = [...Object.keys(unledScenes), ...Object.keys(unled)];
 window.titled = [...Object.keys(titled)];
 Object.assign(others, unledScenes);
-Object.assign(pages, inPages, unled, titled, bars, twoAnswers);
+Object.assign(pages, inPages, unled, titled, bars, twoAnswers, atEdges);
+window.atEdges = [...Object.keys(atEdges), 'React sheet, footer', 'sheet without a foot, parts of the drawer', 'React modal, one answer', 'modal l, one answer', 'React alert dialog', 'drawer, one answer', 'a frame in a drawer'];
 window.show = (name) => {
   window.gone?.();
   window.saved = false;
@@ -276,7 +290,7 @@ window.show = (name) => {
     return;
   }
   const [kind, html, more = ''] = pages[name] ?? [];
-  host.innerHTML = framePages[name] ?? odd[name] ?? '<dialog class="ui-layer ' + kind + '" data-side="right" ' + more + ' aria-label="새 도면">' + html + '</dialog>';
+  host.innerHTML = framePages[name] ?? odd[name] ?? '<dialog class="ui-layer ' + kind + '" ' + more + ' data-side="right" aria-label="새 도면">' + html + '</dialog>';
   UI.init(host);
   const dialog = host.querySelector('dialog');
   window.shut = () => UI.close(dialog);
@@ -427,6 +441,68 @@ for (const id of await phone.evaluate<string[]>('layers')) {
   await phone.evaluate('gone()');
   await see();
   await ok(() => phone.evaluate('!visualViewport.held'), `${id}: taken off the page, neither`);
+}
+/* a phone whose safe areas the page is told of, upright and on its side: the browser plays them */
+for (const { width, height, top, bottom, sides, keyboard } of [
+  { width: 393, height: 852, top: 59, bottom: 34, sides: 0, keyboard: 516 },
+  { width: 852, height: 393, top: 0, bottom: 21, sides: 59, keyboard: 181 },
+]) {
+  const cover = await b.newPage({ viewport: { width, height } });
+  cover.on('pageerror', (e) => errs.push(e.message));
+  const cdp = await cover.context().newCDPSession(cover);
+  await cdp.send('Emulation.setSafeAreaInsetsOverride', {
+    insets: { top, bottom, left: sides, right: sides },
+  });
+  await cover.setContent('<!doctype html><div id="app"></div>');
+  await cover.addStyleTag({ content: phoneFile('.css') });
+  await cover.addScriptTag({ content: phoneFile('.js') });
+  /** What a person reads or presses at the layer's edges and does not stand in the part between `low` and the safe areas;
+      or stands further from the home bar than its own space, which would be the area twice. */
+  const outside = (low: number, from = 0) =>
+    cover.evaluate<string[]>(`(() => {
+      const css = ':is(h2, button, [class*="__title"], [class*="__caption"], .ui-app-frame b)';
+      const all = [...document.querySelectorAll('.ui-layer ' + css + ', .ui-toast, .ui-snackbar')];
+      const parts = all.filter((e) => e.checkVisibility() && !e.closest('.ui-layer [class*="__body"], .ui-app-frame__screen'));
+      const out = parts.flatMap((e) => {
+        const r = e.getBoundingClientRect();
+        const by = { top: ${from + top} - r.top, bottom: r.bottom - ${low}, left: ${sides} - r.left, right: r.right - ${width - sides} };
+        return Object.entries(by).filter(([, n]) => n > 0.5).map(([edge, n]) => (e.className || e.localName) + ' ' + edge + ' ' + Math.round(n));
+      });
+      if (!parts.length) out.push('nothing to look at');
+      const save = document.querySelector(':is(.ui-bottom-sheet, .ui-drawer) [data-save]:not(.ui-app-frame *)');
+      if (save && ${low} - save.getBoundingClientRect().bottom > 24) out.push('too far from the lower edge');
+      const bar = document.querySelector('.ui-app-frame b');
+      if (bar && bar.getBoundingClientRect().top > ${from + top} + 40) out.push('too far from the upper edge');
+      return out;
+    })()`);
+  const how = width < height ? 'upright' : 'on its side';
+  for (const id of await cover.evaluate<string[]>('atEdges')) {
+    await cover.evaluate(`show(${JSON.stringify(id)})`);
+    await settled(cover);
+    const rest = await outside(height - bottom);
+    await ok(!rest.length, `${id}, ${how}: clear of the safe areas (#675) ${rest.join(', ')}`);
+    if (await cover.evaluate("!!document.querySelector('.ui-layer input')")) {
+      await cover.evaluate("document.querySelector('.ui-layer input').focus()");
+      for (const offsetTop of [0, 100]) {
+        await cover.evaluate(`see({ height: ${keyboard}, offsetTop: ${offsetTop} })`);
+        const up = await outside(offsetTop + keyboard, offsetTop);
+        await ok(
+          !up.length,
+          `${id}, ${how}, the keyboard up, what is seen from ${offsetTop} on: too ${up.join(', ')}`,
+        );
+      }
+      await cover.evaluate('see()');
+    }
+    await cover.evaluate('gone()');
+  }
+  for (const id of await cover.evaluate<string[]>('messages')) {
+    await cover.evaluate(`say(${JSON.stringify(id)})`);
+    await settled(cover);
+    const rest = await outside(height - bottom);
+    await ok(!rest.length, `${id}, ${how}: clear of the safe areas ${rest.join(', ')}`);
+    await cover.evaluate('said()');
+  }
+  await cover.close();
 }
 /* the same phone on its side, 844 x 390, under a finger: over the keyboard there is less room than the title, a field
    and the answers need, and it is the title that gives way. 181: under a keyboard of 209; 152: lower still. (An
