@@ -77,3 +77,17 @@ test('with topLayer the sheet and its scrim are popovers the component shows; wi
     'ui-bottom-sheet__scrim',
   ]);
 });
+
+test('closable, a button that closes it stands beside the title; left out, nothing of it is drawn', () => {
+  const html = (p = {}) =>
+    renderToStaticMarkup(
+      <BottomSheet open title="공유" {...p}>
+        {options}
+      </BottomSheet>,
+    );
+  expect(html({ closable: 'true' })).toMatch(
+    /<header class="ui-bottom-sheet__head"><p class="ui-bottom-sheet__title"[^>]*>공유<\/p><button [^>]*aria-label="닫기"/,
+  );
+  expect(html({ closable: 'false' })).toBe(html());
+  expect(html()).not.toMatch(/__head|닫기|data-closable/);
+});

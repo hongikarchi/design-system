@@ -15,6 +15,8 @@ import {
   longDay,
   monthDays,
   monthTitle,
+  numberDay,
+  pad,
   parseDay,
   WEEKDAYS,
 } from '../../lib/ui/days';
@@ -30,6 +32,8 @@ const KEYS: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7
 export interface InlineCalendarProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onChange'> {
   /** `true` marks the days that have an event with a dot. */
   dots?: 'true' | 'false';
+  /** `numbers` writes the month as 2026.12 and every day in two figures, and a day is read as 2026.12.30. */
+  dates?: 'words' | 'numbers';
   /** The chosen day. Given, it is controlled; left out, the calendar keeps its own from `defaultValue`. */
   value?: string;
   defaultValue?: string;
@@ -70,6 +74,7 @@ export const nextRange = ({ from, to }: DateRange, s: string): DateRange =>
 
 export function InlineCalendar({
   dots = 'true',
+  dates,
   value,
   defaultValue,
   onChange,
@@ -152,7 +157,8 @@ export function InlineCalendar({
   };
   const days = monthDays(shown);
   const marked = dots === 'true';
-  const title = monthTitle(shown);
+  const numbers = dates === 'numbers';
+  const title = numbers ? numberDay(shown) : monthTitle(shown);
   return (
     <div
       className={cx('ui-inline-calendar', className)}
@@ -161,6 +167,7 @@ export function InlineCalendar({
         value: chosen,
         ...(ranged ? { mode, from: span.from, to: span.to } : {}),
         dots: marked ? '' : undefined,
+        dates: numbers ? dates : undefined,
       })}
       {...rest}
     >
@@ -207,11 +214,11 @@ export function InlineCalendar({
               {...(edge ? { 'data-edge': edge } : {})}
               {...(ev ? { 'data-dot': '', title: ev } : {})}
               aria-pressed={s === chosen || !!edge}
-              aria-label={longDay(s) + (ev ? ', ' + ev : '')}
+              aria-label={(numbers ? numberDay(s) : longDay(s)) + (ev ? ', ' + ev : '')}
               onClick={() => choose(s)}
               onKeyDown={keys}
             >
-              <span>{parseDay(s).getDate()}</span>
+              <span>{numbers ? pad(parseDay(s).getDate()) : parseDay(s).getDate()}</span>
             </button>
           );
         })}

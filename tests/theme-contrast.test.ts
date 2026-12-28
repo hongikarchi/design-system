@@ -128,3 +128,26 @@ test('neobrutalism: the ring of the focus reaches 3:1 on every ground', () => {
   const violet = color('neobrutalism', '--color-current');
   expect(ratio(color('neobrutalism', '--color-on-current'), violet)).toBeGreaterThan(3);
 });
+
+test('the ring of the focus and that of a wrong field stand 3:1 off the grounds, in every theme', () => {
+  const css = (topic: string) => fs.readFileSync(`src/lib/ui/topics/${topic}.css`, 'utf8');
+  const wrong = [
+    ...`${css('form')}${css('share')}`.matchAll(
+      /outline(?:-color)?:[^;]*color-mix\(in srgb, var\(--color-danger\) (\d+)%/g,
+    ),
+  ].map((m) => +m[1]!);
+  expect(wrong.length).toBeGreaterThan(1);
+  const mixed = (t: string, role: string, part: number, on: string) => {
+    const [a, z] = [color(t, role), color(t, on)];
+    return ratio(a.map((c, i) => (c * part + z[i]! * (100 - part)) / 100) as Rgb, z);
+  };
+  const low = Object.keys(themes).flatMap((t) => {
+    const focus = parseFloat(of(t, '--focus-mix'));
+    return [
+      { t, ring: 'focus', r: mixed(t, '--color-focus', focus, '--color-surface') },
+      { t, ring: 'on the action ground', r: mixed(t, '--color-on-cta', focus, '--color-cta') },
+      { t, ring: 'wrong', r: mixed(t, '--color-danger', Math.min(...wrong), '--color-surface') },
+    ].filter((x) => x.r < 3);
+  });
+  expect(low).toEqual([]);
+});

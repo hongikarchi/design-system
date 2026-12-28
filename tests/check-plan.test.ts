@@ -13,6 +13,7 @@ const OVERLAYS = 'overlays: focus, top layer';
 const BANNERS = 'split view banners, grouped list by keys';
 const DENSE = 'tables and grouped lists on a dense screen';
 const PANELS = 'the window as panels, and a look with edges';
+const WIDE = 'the look with edges, phone to wide';
 const FOUND = 'what is found and what waits, by keys';
 const LANES = 'a board of lanes, radios by keys';
 const LISTS = 'open lists over a phone keyboard';
@@ -35,7 +36,8 @@ test('a topic asks for what looks at the UI parts, and for what mounts its own',
     'touch targets 390',
     'touch targets 320',
     'catalogue presses 1920',
-    'every part in the look with edges',
+    'every part, its rings and its edges',
+    WIDE,
     'typed fields 16px under touch',
     'looks on a phone',
     'what is chosen in high contrast',
@@ -75,6 +77,8 @@ test('a component asks for the checks whose pages hold it', () => {
     BANNERS,
     DENSE,
     PANELS,
+    WIDE,
+    LISTS,
   ]);
   expect(runs('src/components/button/Button.test.tsx')).toEqual([check]);
 });
@@ -152,6 +156,7 @@ test('what a part on a page is made of asks for the check of that page', () => {
     OVERLAYS,
     BANNERS,
     DENSE,
+    WIDE,
     LISTS,
   ]);
   // no page names it: ColorPicker shows it
@@ -166,7 +171,7 @@ test('what a part on a page is made of asks for the check of that page', () => {
 
 // together they tell the pages apart: a page that cannot be read, or another one in its place, fails here
 test.each([
-  ['text-field/TextField.tsx', SCREENS],
+  ['text-field/TextField.tsx', [...SCREENS, WIDE]],
   ['tooltip/Tooltip.tsx', [OVERLAYS, BANNERS]],
   ['date-field/DateField.tsx', [BANNERS]],
   ['avatar/Avatar.tsx', [DENSE]],

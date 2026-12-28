@@ -140,3 +140,10 @@ test('the auto form switches at --screen-pc-from', () => {
   expect(queries).toHaveLength(4);
   for (const rem of queries) expect(rem * 16).toBe(Number(px));
 });
+
+test('topBarIn="phone" is said on the frame, and left out nothing changes', () => {
+  const html = (p = {}) => renderToStaticMarkup(<AppFrame form="auto" topBar="도면" {...p} />);
+  expect(html({ topBarIn: 'phone' })).toContain('data-top-bar-in="phone"');
+  expect(html({ topBarIn: 'both' })).toBe(html());
+  expect(html()).not.toContain('top-bar-in');
+});

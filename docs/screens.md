@@ -172,7 +172,8 @@ Every date on a screen has one form (the user, 2026-12-28), so that dates line u
 - A row without a date leaves the place empty. A tag before the name has one fixed width, so tag, name and date each line up.
 - On a narrow chart an axis date that would be cut is left out, not shortened.
 - One place writes the form and the parts use it. Today's parts still write other forms: `src/lib/ui/due.ts` and `days.ts`
-  (issue #625); `dates="numbers"` asks `due-date` and `month-view` for this form.
+  (issue #625); `dates="numbers"` asks `due-date`, `month-view`, `inline-calendar` and
+  `date-range-picker` for this form.
 
 ## Check list
 

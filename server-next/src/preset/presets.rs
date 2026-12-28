@@ -6,7 +6,9 @@ use crate::js::path::{join, name_of};
 use crate::program::alone;
 use crate::project::files::{Kind, below, files_under, is_under, kind_of, read_json};
 use crate::project::git::{commit_of, has_commit, packed_version};
-use crate::project::layout::{MAP_FILE, MapEntries, ProjectLayout, detect_layout, web_place};
+use crate::project::layout::{
+    MAP_FILE, MapEntries, ProjectLayout, WEB_FONTS, detect_layout, web_place,
+};
 use crate::project::parts::{PartFiles, part_files};
 use crate::resources;
 use serde_json::Value;
@@ -44,8 +46,13 @@ impl Sent {
         self.kind == "tokens" && self.to.ends_with(".css")
     }
 
-    pub fn is_font_sheet(&self) -> bool {
+    pub fn is_font_css(&self) -> bool {
         self.kind == "fonts" && self.to.ends_with(".css")
+    }
+
+    /// Whether a page loads this stylesheet of fonts itself. One in a family's own folder is brought in by it.
+    pub fn is_font_sheet(&self) -> bool {
+        self.is_font_css() && !below(WEB_FONTS, &self.to).contains('/')
     }
 
     /// The address a page finds it at.
