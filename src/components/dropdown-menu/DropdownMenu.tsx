@@ -16,6 +16,7 @@ import { Fragment } from 'react';
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/web-nav.css';
 import { besideOpener, type Beside } from '../../lib/ui/beside-opener';
+import { menuStart } from '../../lib/ui/menu-start';
 import { escapeOutside } from '../../lib/ui/press-focus';
 import { cx, dataProps, uiIcon } from '../../lib/ui/react';
 
@@ -65,7 +66,7 @@ export function DropdownMenu({
   const root = useRef<HTMLSpanElement>(null);
   const panel = useRef<HTMLSpanElement>(null);
   const beside = useRef<Beside>(null);
-  const focusOnOpen = useRef(false);
+  const focusOnOpen = useRef<'first' | 'last'>(null); // its end where nothing is chosen
   const custom = isValidElement(trigger) && trigger.type !== Fragment;
 
   const set = (next: State, focusTrigger = false) => {
@@ -82,9 +83,11 @@ export function DropdownMenu({
       if (root.current && !e.composedPath().includes(root.current)) set('closed'); // in a shadow root the target is its host
     };
     const scrolled = (e: Event) => {
-      if (!beside.current?.stays()) away(e);
+      if (!beside.current?.stays(e)) away(e);
     };
-    const moved = () => set('closed');
+    const moved = (e: Event) => {
+      if (!beside.current?.stays(e)) set('closed');
+    };
     const endEscape = escapeOutside(panel.current!, (back) => set('closed', back));
     document.addEventListener('pointerdown', away);
     if (custom) {
@@ -112,10 +115,11 @@ export function DropdownMenu({
     return (beside.current = besideOpener(opener, el)).end;
   }, [open, custom, align]);
 
-  /* opened by the keyboard or a press: the first item takes the focus */
+  /* opened by the keyboard or a press: an item takes the focus */
   useEffect(() => {
-    if (open && focusOnOpen.current) items(panel.current)[0]?.focus({ preventScroll: true });
-    focusOnOpen.current = false;
+    if (open && focusOnOpen.current)
+      menuStart(panel.current!, focusOnOpen.current === 'last')?.focus({ preventScroll: true });
+    focusOnOpen.current = null;
   }, [open]);
 
   const triggerProps = {
@@ -124,14 +128,14 @@ export function DropdownMenu({
     'aria-expanded': open,
     onClick: (e: MouseEvent<HTMLButtonElement>) => {
       onClick?.(e);
-      focusOnOpen.current = !open;
+      focusOnOpen.current = open ? null : 'first';
       set(open ? 'closed' : 'open');
     },
     onKeyDown: (e: KeyboardEvent<HTMLButtonElement>) => {
       onKeyDown?.(e);
-      if (e.key === 'ArrowDown' && !open) {
+      if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !open) {
         e.preventDefault();
-        focusOnOpen.current = true;
+        focusOnOpen.current = e.key === 'ArrowUp' ? 'last' : 'first';
         set('open');
       }
     },
@@ -211,7 +215,8 @@ export interface DropdownMenuItemProps extends Omit<
   icon?: ReactNode;
   /** `danger` for an action that removes or breaks something; put it last, after a DropdownMenuDivider. */
   tone?: 'danger';
-  /** A row that is turned on and off, with a tick while it is on; pressing it leaves the menu open. */
+  /** A row that is turned on and off, with a tick while it is on; pressing it leaves the menu open. In a menu of one choice
+      give `role="menuitemradio"` and `aria-checked` instead: the menu then opens at the chosen row. */
   checked?: boolean;
   children?: ReactNode;
 }

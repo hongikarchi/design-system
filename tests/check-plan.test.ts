@@ -1,7 +1,7 @@
 /// <reference types="node" />
 import { execFileSync } from 'node:child_process';
 import { expect, test } from 'vitest';
-import { choose, COVERS, plan } from '../scripts/check/plan';
+import { choose, COVERS, plan, SECONDS, shares, type Check } from '../scripts/check/plan';
 
 // scripts/check/plan.ts: which checks `npm run check:all -- --changed` runs for which files.
 
@@ -10,8 +10,15 @@ const every = all.map(([name]) => name);
 const check = every[0]!; // npm run check
 const SCREENS = ['catalogue presses 1920', 'open project presses'];
 const OVERLAYS = 'overlays: focus, top layer';
+const KEYBOARD = 'overlays: a phone keyboard, low windows';
+const TOUCH = 'overlays: a finger, a mouse, on the way out';
 const BANNERS = 'split view banners, grouped list by keys';
 const DENSE = 'tables and grouped lists on a dense screen';
+const PANELS = 'the window as panels, and a look with edges';
+const WIDE = 'the look with edges, phone to wide';
+const FOUND = 'what is found and what waits, by keys';
+const CHARTS = 'charts in the place they are given';
+const LANES = 'a board of lanes, radios by keys';
 const LISTS = 'open lists over a phone keyboard';
 const BUILT = ["the server's own checks", "the server's tests"];
 const HELD = [
@@ -32,6 +39,8 @@ test('a topic asks for what looks at the UI parts, and for what mounts its own',
     'touch targets 390',
     'touch targets 320',
     'catalogue presses 1920',
+    'every part, its rings and its edges',
+    WIDE,
     'typed fields 16px under touch',
     'looks on a phone',
     'what is chosen in high contrast',
@@ -45,9 +54,13 @@ test('a topic asks for what looks at the UI parts, and for what mounts its own',
       ...look,
       'open project presses',
       'app frame sticky header 1440, 390',
-      OVERLAYS,
+      KEYBOARD,
+      TOUCH,
       BANNERS,
       DENSE,
+      FOUND,
+      PANELS,
+      LANES,
     ]),
   );
 });
@@ -65,8 +78,13 @@ test('a component asks for the checks whose pages hold it', () => {
     check,
     ...SCREENS,
     OVERLAYS,
+    KEYBOARD,
+    TOUCH,
     BANNERS,
     DENSE,
+    PANELS,
+    WIDE,
+    LISTS,
   ]);
   expect(runs('src/components/button/Button.test.tsx')).toEqual([check]);
 });
@@ -116,7 +134,7 @@ test.each([
 
 test('several files ask for what each of them does, in the order of the plan', () => {
   const files = ['server/src/watch.ts', 'src/components/tooltip/Tooltip.tsx', 'docs/ui.md'];
-  expect(runs(...files)).toEqual([check, ...HELD, DRIVEN, LOOK, OVERLAYS]);
+  expect(runs(...files)).toEqual([check, ...HELD, DRIVEN, LOOK, OVERLAYS, BANNERS, CHARTS]);
   expect(choose(files, all).get(OVERLAYS)).toEqual(['src/components/tooltip/Tooltip.tsx']);
   expect(runs()).toEqual([check]);
 });
@@ -142,8 +160,11 @@ test('what a part on a page is made of asks for the check of that page', () => {
     check,
     ...SCREENS,
     OVERLAYS,
+    KEYBOARD,
+    TOUCH,
     BANNERS,
     DENSE,
+    WIDE,
     LISTS,
   ]);
   // no page names it: ColorPicker shows it
@@ -153,13 +174,13 @@ test('what a part on a page is made of asks for the check of that page', () => {
     BANNERS,
     LISTS,
   ]);
-  expect(runs('src/lib/ui/topics/onboarding.css')).toContain(OVERLAYS); // a stylesheet its page names
+  expect(runs('src/lib/ui/topics/onboarding.css')).toContain(TOUCH); // a stylesheet its page names
 });
 
 // together they tell the pages apart: a page that cannot be read, or another one in its place, fails here
 test.each([
-  ['text-field/TextField.tsx', SCREENS],
-  ['tooltip/Tooltip.tsx', [OVERLAYS]],
+  ['text-field/TextField.tsx', [...SCREENS, WIDE]],
+  ['tooltip/Tooltip.tsx', [OVERLAYS, BANNERS, CHARTS]],
   ['date-field/DateField.tsx', [BANNERS]],
   ['avatar/Avatar.tsx', [DENSE]],
   ['sort-control/SortControl.tsx', [BANNERS, LISTS]],
@@ -167,3 +188,50 @@ test.each([
 ])('%s asks for the pages that show it, and no other', (part, pages) =>
   expect(runs(`src/components/${part}`)).toEqual([check, ...pages]),
 );
+
+// `--share i/n`: a run over several machines
+const inShares = (checks: Check[], n: number) =>
+  shares(checks, n).map((one) => one.checks.map(([name]) => name));
+const chosen = (file: string) => {
+  const names = runs(file);
+  return all.filter(([name]) => names.includes(name));
+};
+
+test.each([
+  ['the full set', all],
+  ['a change that asks for the full set', chosen('scripts/check/plan.ts')],
+  ['a change of the server', chosen('server-next/src/main.rs')],
+  ['a change of a document', chosen('docs/ui.md')],
+])('the shares of %s hold every check once', (_, checks) => {
+  const names = checks.map(([name]) => name);
+  for (const n of [1, 2, 3, 4, 5, 8]) {
+    const split = inShares(checks, n);
+    expect(split).toHaveLength(n);
+    expect(split.flat().sort()).toEqual([...names].sort());
+  }
+  expect(inShares(checks, 1)).toEqual([names]); // in the order of the plan
+});
+
+test('a change that asks for the full set has the shares of the full set', () =>
+  expect(inShares(chosen('package.json'), 4)).toEqual(inShares(all, 4)));
+
+test('a check that nobody timed lands in a share by itself', () => {
+  const more: Check[] = [...all, ['a new check', ['node', 'scripts/check/new.ts'], () => true]];
+  expect(inShares(more, 4).flat()).toHaveLength(all.length + 1);
+  expect(inShares(more, 4).flat()).toContain('a new check');
+});
+
+test('what starts the server is in one share, so it is built once', () => {
+  const started = [BUILT[1], ...HELD, DRIVEN];
+  expect(inShares(all, 4).filter((one) => one.some((name) => started.includes(name)))).toEqual([
+    expect.arrayContaining(started),
+  ]);
+});
+
+test('the four shares of the full set are about as long as each other', () => {
+  const seconds = shares(all, 4).map((one) => one.seconds);
+  expect(Math.max(...seconds) / Math.min(...seconds)).toBeLessThan(1.2);
+});
+
+test('every time is the time of a check', () =>
+  expect(Object.keys(SECONDS).filter((name) => !every.includes(name))).toEqual([]));

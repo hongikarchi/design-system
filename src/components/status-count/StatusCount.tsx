@@ -2,7 +2,7 @@ import { useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/basics.css';
 import { uiCountWords, cx, dataProps, uiIcon } from '../../lib/ui/react';
-import { statusSigns, useStatusWord, type WorkStatus } from '../status-tag/StatusTag';
+import { useStatusSign, useStatusWord, type WorkStatus } from '../status-tag/StatusTag';
 
 /** 상태별 개수 (Status count): a status with the number of items in it; pressing it filters the list to that status.
     Registry: `status-count` in src/lib/ui/topics/basics.ts. A row of them stands in `FilterChips`, a group (give it an
@@ -54,6 +54,7 @@ export function StatusCount({
   const [own, setOwn] = useState(defaultSelected);
   const on = selected ?? own;
   const word = useStatusWord(status);
+  const sign = useStatusSign(status);
   return (
     <button
       type={type}
@@ -76,7 +77,7 @@ export function StatusCount({
       }}
       {...rest}
     >
-      {uiIcon(statusSigns[status] ?? 'circle')}
+      {uiIcon(sign)}
       <span className="ui-status-count__label">
         {children === '' || children == null ? word : children}
       </span>

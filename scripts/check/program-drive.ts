@@ -1,5 +1,12 @@
 // Drive the program on the catalogue page (ADR-008): a project chosen, its parts and values, and the writes shown
 // before they are made. The catalogue with no project open is app-drive.ts's.
+// Presses through the program on the catalogue (ADR-008): choosing a project and leaving it, 개요, a part added,
+// deleted and refused, values collected, previewed and written, search over values; a value added and deleted, a
+// change under the dark theme; the four screens of the rail; projects linked and unlinked; the states the sample
+// content can show; the chooser inside the window at 1600, 1280 and 390, and the columns as drawers at 390; the
+// columns' edges: drag, keys, limits, remembered after a reload; the theme menu offers light and dark; the tables
+// of 활동, 코드에서 찾기 and Figma 변수 fit at 1440 and 390 and keep their heads at the edge, 사이트맵 at 1440; that the
+// program's window hears of what is unsaved, and of nothing where no one typed (#576).
 //   node scripts/check/program-drive.ts
 import type { Page } from 'playwright';
 import { launch } from './edge.ts';
@@ -345,8 +352,9 @@ await ok(
 await page.click('#themeBtn');
 await ok(
   async () =>
-    (await page.locator('#themes [role=menuitemradio]').allInnerTexts()).join() === '밝게,어둡게',
-  'the theme menu offers light and dark',
+    (await page.locator('#themes [role=menuitemradio]').allInnerTexts()).join() ===
+    '밝게,어둡게,네오 브루탈리즘',
+  'the theme menu offers light, dark and the look',
 );
 await page.keyboard.press('Escape');
 page = await open(1600, 900, '?theme=sample');

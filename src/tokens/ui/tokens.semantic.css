@@ -10,6 +10,31 @@
   --color-hover: var(--raw-light-bg-hover); /* a row or a button under the pointer */
   --color-press: var(--raw-light-bg-active); /* pressed, and the chosen segment */
   --color-selected: var(--raw-light-bg-selected); /* the selected row: ground only, no side bar */
+  --color-current: var(--color-selected); /* the current place of a side menu */
+  --color-on-current: var(--color-ink); /* words and icons on it */
+  --color-on-current-2: var(--color-ink-2); /* a count or a second line on it */
+  --color-chosen: var(--color-press); /* the chosen filter */
+  --color-chosen-view: var(--color-surface); /* the chosen segment of a switch between views */
+  --color-tray: var(--color-recessed); /* the tray the segments lie in */
+  --color-day: var(--color-cta); /* the figure of the chosen day in a month that is read */
+  --color-on-day: var(--color-on-cta);
+  --color-today: var(--color-hover); /* today in a calendar and on a time axis */
+  --color-highlight: var(
+    --color-accent-subtle
+  ); /* the one card that is new (box, tone="highlight") */
+  --color-pen: color-mix(
+    in srgb,
+    var(--color-warn) 22%,
+    transparent
+  ); /* the pen over the words that were searched for */
+  --color-track: color-mix(
+    in srgb,
+    var(--color-cta) 16%,
+    transparent
+  ); /* the empty part of a bar or a ring */
+  --color-bar: var(--color-line-control); /* a column of a chart that is not the current one */
+  --color-rest: var(--color-ink); /* the number of a day off in a calendar */
+  --color-weekend: var(--color-ground-2); /* the days off on a time axis */
   --color-scrim: var(--raw-light-scrim); /* the veil behind a dialog */
   /* where content will stand: on white the hover grey is hardly seen, so a step darker (1.27:1), with a light band
      passing over it; on dark the hover grey is seen (dark.css) */
@@ -29,6 +54,7 @@
   /* the edge of a control that is filled in or ticked: a field, a checkbox, a radio. At least 3:1 on the grounds
      such a control stands on; buttons, cards, tables and other outlines keep --color-line */
   --color-line-control: var(--raw-light-border-control);
+  --color-line-filled: #00000000; /* the edge of what is filled: the primary button, a chosen chip, the current place of a menu */
   /* color: the primary action, near black */
   --color-cta: var(--raw-light-cta-bg);
   --color-cta-hover: var(--raw-light-cta-bg-hover);
@@ -40,11 +66,15 @@
   --color-accent-muted: color-mix(in srgb, var(--color-accent) 20%, transparent);
   --color-accent-subtle: color-mix(in srgb, var(--color-accent) 8%, transparent);
   --color-focus: var(--raw-light-ring); /* the ring of a focused control */
+  --focus-mix: 50%; /* how much of it lies in the band round the control */
   /* color: state, kept apart from the point colour and always paired with a sign */
   --color-ok: var(--raw-light-ok);
   --color-warn: var(--raw-light-warn);
   --color-danger: var(--raw-light-ng);
   --color-info: var(--raw-light-info);
+  --color-off-target: var(--color-warn); /* a share that is not what it should be */
+  --color-review: var(--color-warn); /* work that is being checked */
+  --color-ask: var(--color-accent-strong); /* work that waits for a person to answer */
   --color-na: var(--raw-light-na);
   --color-ok-subtle: color-mix(in srgb, var(--color-ok) 10%, transparent);
   --color-warn-subtle: color-mix(in srgb, var(--color-warn) 10%, transparent);
@@ -65,6 +95,82 @@
   --color-category-10: var(--raw-cat-10);
   --color-category-11: var(--raw-cat-11);
   --color-category-12: var(--raw-cat-12);
+  /* the face made of a category or a state, for ink on it: a tag, a card, the head of a lane. --face-mix says how much of
+     its colour lies in it; a theme may also give a face a colour of its own */
+  --face-mix: 14%;
+  --color-category-1-face: color-mix(
+    in srgb,
+    var(--color-category-1) var(--face-mix),
+    var(--color-surface)
+  );
+  --color-category-2-face: color-mix(
+    in srgb,
+    var(--color-category-2) var(--face-mix),
+    var(--color-surface)
+  );
+  --color-category-3-face: color-mix(
+    in srgb,
+    var(--color-category-3) var(--face-mix),
+    var(--color-surface)
+  );
+  --color-category-4-face: color-mix(
+    in srgb,
+    var(--color-category-4) var(--face-mix),
+    var(--color-surface)
+  );
+  --color-category-5-face: color-mix(
+    in srgb,
+    var(--color-category-5) var(--face-mix),
+    var(--color-surface)
+  );
+  --color-category-6-face: color-mix(
+    in srgb,
+    var(--color-category-6) var(--face-mix),
+    var(--color-surface)
+  );
+  --color-category-7-face: color-mix(
+    in srgb,
+    var(--color-category-7) var(--face-mix),
+    var(--color-surface)
+  );
+  --color-category-8-face: color-mix(
+    in srgb,
+    var(--color-category-8) var(--face-mix),
+    var(--color-surface)
+  );
+  --color-category-9-face: color-mix(
+    in srgb,
+    var(--color-category-9) var(--face-mix),
+    var(--color-surface)
+  );
+  --color-category-10-face: color-mix(
+    in srgb,
+    var(--color-category-10) var(--face-mix),
+    var(--color-surface)
+  );
+  --color-category-11-face: color-mix(
+    in srgb,
+    var(--color-category-11) var(--face-mix),
+    var(--color-surface)
+  );
+  --color-category-12-face: color-mix(
+    in srgb,
+    var(--color-category-12) var(--face-mix),
+    var(--color-surface)
+  );
+  --color-info-face: color-mix(in srgb, var(--color-info) var(--face-mix), var(--color-surface));
+  --color-review-face: color-mix(
+    in srgb,
+    var(--color-review) var(--face-mix),
+    var(--color-surface)
+  );
+  --color-ask-face: color-mix(in srgb, var(--color-ask) var(--face-mix), var(--color-surface));
+  --color-danger-face: color-mix(
+    in srgb,
+    var(--color-danger) var(--face-mix),
+    var(--color-surface)
+  );
+  --color-ok-face: color-mix(in srgb, var(--color-ok) var(--face-mix), var(--color-surface));
 
   /* color: chart scales, for magnitude (sequential) and polarity around a neutral middle (diverging); step 1 is the
      least in every theme. Sources, use and checks: docs/DESIGN.md, "Chart colours". Document pages repeat these
@@ -96,6 +202,12 @@
     --raw-fs-lg-plus
   ); /* the name of an opened thing; a title under the screen's */
   --type-tracking: var(--raw-tracking);
+  --type-tracking-display: var(--type-tracking); /* the title of a screen, a large figure */
+  /* weight. Four steps; a part never writes a number, so a look can be lighter or heavier as a whole */
+  --weight-body: 400;
+  --weight-control: 500; /* controls, labels, table heads */
+  --weight-title: 600; /* the title of a card, a panel, a dialog */
+  --weight-display: 600; /* the title of a screen, a large figure */
 
   /* space: 4, 8, 12, 16, 24 and the two large steps */
   --space-1: var(--raw-s1);
@@ -118,19 +230,31 @@
      11px text, its account site as 15px text), so this is a step of this scale: the finger target's 44, which the first screen to need it had borrowed. Its own value, so
      the logo no longer moves when a target does. */
   --size-logo: 44px;
+  --size-meter: 0.375rem; /* how high the track of a bar is */
+  --size-tray: 0.1875rem; /* the room between a switch's edge and its chosen segment */
 
   /* radius: three values only */
   --radius-s: var(--raw-radius-xs); /* rows, buttons, fields */
   --radius-m: var(--raw-radius-sm); /* popovers, dialogs, boxes inside a card */
   --radius-l: var(--raw-radius-md); /* cards */
   --radius-pill: 999px;
+  --radius-tag: var(--radius-pill); /* a tag */
+  --radius-meter: var(--radius-pill); /* the track of a bar and its fill */
+  --radius-chip: var(--radius-pill); /* a chip that filters */
 
   /* line */
-  --line-hair: var(--raw-hairline); /* every border */
+  --line-hair: var(--raw-hairline); /* every line between things */
+  --line-edge: var(
+    --line-hair
+  ); /* the edge round a thing that stands alone: a card, a button, a field */
+  --line-mark: 0px; /* the edge round a small mark: a bar, a dot */
   --line-strong: 2px; /* the underline of the current tab */
 
-  /* shadow: one, and only for things that float */
+  /* shadow: one, and only for things that float. The other two are none unless a look has them */
   --shadow-float: var(--raw-light-shadow);
+  --shadow-raised: 0 0 #0000; /* a panel, a card on the page */
+  --shadow-control: 0 0 #0000; /* a button, the chosen filter, a card on a board */
+  --shadow-drop: var(--shadow-float); /* the list that opens under the head of the side menu */
 
   /* motion */
   --motion-fast: 120ms;

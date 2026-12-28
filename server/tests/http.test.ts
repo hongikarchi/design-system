@@ -270,19 +270,20 @@ test('it says how long no call has run, and how many writes can be undone', asyn
 });
 
 test('a call that has come in is answered when the server ends, and a stream does not hold the end', async () => {
-  const { id, program, clock } = linked(WEB);
+  const { id, program } = linked(WEB);
   const server = await startServer(program, 0);
   await fetch(server.url + API_PATH + '/events');
+  const begun = vi.spyOn(program.work, 'during');
   const body = JSON.stringify({
     ...{ jsonrpc: '2.0', id: 1, method: 'tools/call' },
     params: { name: 'list_code_values', arguments: { project: id } },
   });
-  clock.now += 5_000;
   const calls = [
     ask(server.port, MCP_PATH, { accept: 'application/json, text/event-stream' }, body),
     ask(server.port, `${API_PATH}/list_code_values`, {}, JSON.stringify({ project: id })),
   ];
-  await vi.waitFor(() => expect(program.work.quiet()).toBe(0), { interval: 1 });
+  // both have come in: what the tools stand on is loaded for the agent's, and each runs its operation
+  await vi.waitFor(() => expect(begun).toHaveBeenCalledTimes(3), { interval: 1, timeout: 10_000 });
   const from = Date.now();
   await server.close();
   expect(Date.now() - from).toBeLessThan(8_000);

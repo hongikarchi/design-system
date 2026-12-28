@@ -31,7 +31,32 @@ test('each role is named once, in its own system', () => {
   expect(new Set(all).size).toBe(all.length);
   expect(paths(drawing).every((p) => p.startsWith('draw/'))).toBe(true);
   expect(paths(layout).every((p) => p.startsWith('layout/'))).toBe(true);
-  expect([paths(ui).length, paths(drawing).length, paths(layout).length]).toEqual([103, 125, 72]);
+  expect([paths(ui).length, paths(drawing).length, paths(layout).length]).toEqual([154, 125, 72]);
+});
+
+// A step of half a pixel reads as a slip, not as a step (issue #667).
+test('in every theme the sizes of body, label and small are equal or a pixel or more apart, none under 12', () => {
+  const sizes = (css: string) =>
+    Object.fromEntries(
+      [...css.matchAll(/--type-(body|label|small):\s*([\d.]+)px/g)].map((m) => [
+        m[1]!,
+        Number(m[2]),
+      ]),
+    );
+  const base = { body: 14, label: 13, small: 12 };
+  const raw = files['./ui/tokens.raw.css']!;
+  for (const [step, px] of [
+    ['xs', 12],
+    ['sm', 13],
+    ['md', 14],
+  ])
+    expect(raw).toContain(`--raw-fs-${step}: ${px}px`);
+  for (const theme of ['dark', 'neobrutalism', 'sample']) {
+    const { body, label, small } = { ...base, ...sizes(files[`./ui/themes/${theme}.css`]!) };
+    expect(small, theme).toBeGreaterThanOrEqual(12);
+    for (const gap of [body - label, label - small])
+      expect(gap === 0 || gap >= 1, `${theme}: ${body}, ${label}, ${small}`).toBe(true);
+  }
 });
 
 // The chart roles are repeated on document pages (layout/themes/document.css), so a page keeps its light or dark
@@ -55,4 +80,19 @@ test('document pages repeat the chart roles of the light and dark themes', () =>
   expect(block(doc, '.layout-page')).toEqual(light);
   expect(block(doc, ".layout-page[data-mode='dark']")).toEqual(dark);
   expect(Object.keys(dark).sort()).toEqual(Object.keys(light).sort());
+});
+
+// Without one the browser takes a face of its own for Hangul in a code: a thin one on Windows (issue #632).
+test('every mono family names the mono face first, and one with Hangul before the generic', () => {
+  const families = Object.values(files).flatMap((css) =>
+    [...css.matchAll(/--(?:raw-)?font-mono:([^;]+);/g)].map((m) => m[1]!.trim().split(/,\s*/)),
+  );
+  const written = families.filter((f) => !f[0]!.startsWith('var('));
+  expect(written.length).toBeGreaterThan(1);
+  for (const f of written) {
+    expect(f[0]).toBe("'JetBrains Mono Variable'");
+    expect(f.at(-1)).toBe('monospace');
+    expect(f).toContain("'Noto Sans KR Variable'");
+    expect(f).toContain("'Malgun Gothic'");
+  }
 });

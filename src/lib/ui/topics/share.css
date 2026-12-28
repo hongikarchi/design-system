@@ -19,7 +19,7 @@
    Markup: <dialog class="ui-layer ui-bottom-sheet ui-share-sheet">; the bottom sheet gives the
    place, the handle and the movement, this block gives what is inside. */
 .ui-share-sheet {
-  padding-bottom: var(--space-3);
+  padding-bottom: max(var(--space-3), env(safe-area-inset-bottom, 0px));
 }
 .ui-share-sheet[data-static] {
   max-width: 100%;
@@ -36,7 +36,7 @@
   width: 3rem;
   height: 2.25rem;
   overflow: hidden;
-  border: var(--line-hair) solid var(--color-line);
+  border: var(--line-edge) solid var(--color-line);
   border-radius: var(--radius-s);
 }
 .ui-share-sheet__what {
@@ -47,7 +47,7 @@
   line-height: 1.4;
 }
 .ui-share-sheet__what b {
-  font-weight: 600;
+  font-weight: var(--weight-title);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -78,7 +78,7 @@
   color: var(--color-ink-2);
   text-decoration: none; /* a place to send to may be a link */
   white-space: nowrap;
-  font-weight: 500;
+  font-weight: var(--weight-control);
 }
 .ui-share-sheet__glyph {
   display: grid;
@@ -86,7 +86,7 @@
   width: 3rem;
   height: 3rem;
   background: var(--color-surface);
-  border: var(--line-hair) solid var(--color-line);
+  border: var(--line-edge) solid var(--color-line);
   border-radius: var(--radius-pill);
   color: var(--color-ink);
   transition: background var(--motion-fast);
@@ -127,7 +127,7 @@
   height: var(--size-control);
   padding: 0 0.1875rem 0 0;
   background: var(--color-ground-2);
-  border: var(--line-hair) solid var(--color-line);
+  border: var(--line-edge) solid var(--color-line);
   border-radius: var(--radius-s);
   transition: border-color var(--motion-fast);
 }
@@ -143,7 +143,7 @@
 .ui-copy-link[data-type='field']:has(.ui-copy-link__url:focus-visible),
 .ui-copy-link[data-type='field'][data-state='focus'] {
   border-color: var(--color-focus);
-  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) 50%, transparent);
+  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) var(--focus-mix), transparent);
   outline-offset: 0;
 }
 .ui-copy-link__url {
@@ -176,7 +176,7 @@
   padding: 0 var(--space-2);
   border-radius: calc(var(--radius-s) - 1px);
   font-size: var(--type-label);
-  font-weight: 500;
+  font-weight: var(--weight-control);
   line-height: 1;
   white-space: nowrap;
   transition: background var(--motion-fast);
@@ -228,7 +228,7 @@
   padding: var(--_quiet);
   background: var(--color-surface);
   color: var(--color-ink);
-  border: var(--line-hair) solid var(--color-line);
+  border: var(--line-edge) solid var(--color-line);
   border-radius: var(--radius-s);
   transition: border-color var(--motion-fast);
 }
@@ -290,7 +290,7 @@ button.ui-qr-code:hover:where(:active) .ui-qr-code__tile {
   overflow-y: auto;
   padding: 0.3125rem;
   background: var(--color-surface);
-  border: var(--line-hair) solid var(--color-line-control);
+  border: var(--line-edge) solid var(--color-line-control);
   border-radius: var(--radius-s);
   cursor: text;
   transition: border-color var(--motion-fast);
@@ -306,7 +306,7 @@ button.ui-qr-code:hover:where(:active) .ui-qr-code__tile {
 .ui-invite-field__box:has(.ui-invite-field__input:focus-visible),
 .ui-invite-field[data-state='focus'] .ui-invite-field__box {
   border-color: var(--color-focus);
-  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) 50%, transparent);
+  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) var(--focus-mix), transparent);
   outline-offset: 0;
 }
 .ui-invite-field[data-state='error'] .ui-invite-field__box {
@@ -314,7 +314,7 @@ button.ui-qr-code:hover:where(:active) .ui-qr-code__tile {
 }
 .ui-invite-field[data-state='error']
   .ui-invite-field__box:has(.ui-invite-field__input:focus-visible) {
-  outline-color: color-mix(in srgb, var(--color-danger) 50%, transparent);
+  outline-color: color-mix(in srgb, var(--color-danger) 70%, transparent);
 }
 .ui-invite-field[data-state='disabled'] .ui-invite-field__box {
   border-color: var(--color-line);
@@ -376,13 +376,13 @@ button.ui-qr-code:hover:where(:active) .ui-qr-code__tile {
   min-height: var(--size-control-s);
   padding: 0 var(--space-2) 0 0.625rem;
   background: var(--color-surface);
-  border: var(--line-hair) solid var(--color-line);
+  border: var(--line-edge) solid var(--color-line);
   border-radius: var(--radius-s);
   font-size: var(--type-label);
   line-height: 1;
   white-space: nowrap;
   transition: background var(--motion-fast);
-  font-weight: 500;
+  font-weight: var(--weight-control);
 }
 .ui-access-level__button .ui-icon {
   width: 0.875rem;
@@ -404,11 +404,11 @@ button.ui-qr-code:hover:where(:active) .ui-qr-code__tile {
 .ui-access-level__button[aria-expanded='true'] {
   background: var(--color-surface);
   border-color: var(--color-focus);
-  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) 50%, transparent);
+  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) var(--focus-mix), transparent);
   outline-offset: 0;
 }
 .ui-access-level[data-state='focus'] .ui-access-level__button {
-  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) 50%, transparent);
+  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) var(--focus-mix), transparent);
   outline-offset: 0;
 }
 .ui-access-level__button:disabled {
@@ -434,7 +434,7 @@ button.ui-qr-code:hover:where(:active) .ui-qr-code__tile {
   width: 100%;
   min-width: 0;
   background: var(--color-ground-2);
-  border: var(--line-hair) solid var(--color-line);
+  border: var(--line-edge) solid var(--color-line);
   border-radius: var(--radius-m);
 }
 .ui-embed-code__bar {
@@ -472,7 +472,7 @@ button.ui-qr-code:hover:where(:active) .ui-qr-code__tile {
   transition:
     background var(--motion-fast),
     color var(--motion-fast);
-  font-weight: 500;
+  font-weight: var(--weight-control);
 }
 .ui-embed-code__copy:hover:where(:active) {
   background: var(--color-hover);
@@ -510,7 +510,7 @@ button.ui-qr-code:hover:where(:active) .ui-qr-code__tile {
   font: inherit;
 }
 .ui-embed-code__code b {
-  font-weight: 500;
+  font-weight: var(--weight-control);
   color: var(--color-ink);
 }
 .ui-embed-code__code i {

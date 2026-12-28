@@ -1,6 +1,7 @@
 // Looks through the packed program itself, not its source, for what must not be given out: a person's folders and mail
 // addresses, what belongs to a project, keys, and files that are no part of a program. Everything is read, the objects
 // in the preset's repository and the texts inside the executables included.
+// That the licences are there, too. What it finds of a mail domain: mail-words.ts. Run by release.yml.
 //
 //   node scripts/check/packed-files.ts <folder of the program>
 import { execFileSync } from 'node:child_process';

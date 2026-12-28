@@ -182,7 +182,7 @@
 .ui-single-column-frame__heading {
   margin: 0;
   font-size: var(--type-display);
-  font-weight: 600;
+  font-weight: var(--weight-title);
   line-height: 1.3;
 }
 .ui-single-column-frame__foot {
@@ -216,7 +216,7 @@
   min-width: 0;
   overflow: hidden;
   padding: 0;
-  border: var(--line-hair) solid var(--color-line);
+  border: var(--line-edge) solid var(--color-line);
   border-radius: var(--radius-s);
 }
 .ui-single-column-frame[data-static][data-form='phone'] {
@@ -260,10 +260,10 @@
   place-items: center;
   width: 1.25rem;
   height: 1.25rem;
-  border: var(--line-hair) solid currentColor;
+  border: var(--line-edge) solid currentColor;
   border-radius: var(--radius-pill);
   font-size: var(--type-small);
-  font-weight: 600;
+  font-weight: var(--weight-title);
   line-height: 1;
 }
 .ui-social-login[data-layout='stacked'] .ui-social-login__mark {
@@ -453,13 +453,13 @@
   min-width: 2.25rem;
   text-align: right;
   font-size: var(--type-label);
-  font-weight: 500;
+  font-weight: var(--weight-control);
   line-height: 1.3;
   color: var(--color-ink);
 }
 .ui-password-strength[data-level='empty'] .ui-password-strength__word {
   color: var(--color-ink-3);
-  font-weight: 400;
+  font-weight: var(--weight-body);
 }
 .ui-password-strength__rules {
   display: flex;
@@ -481,7 +481,7 @@
   flex: none;
   width: 0.5rem;
   height: 0.5rem;
-  border: var(--line-hair) solid var(--color-line-control);
+  border: var(--line-edge) solid var(--color-line-control);
   border-radius: var(--radius-pill);
 }
 .ui-password-strength__rules li[data-met='true'] {
@@ -527,7 +527,7 @@
   border-radius: 0;
   text-align: center;
   font-size: var(--type-title);
-  font-weight: 500;
+  font-weight: var(--weight-control);
   font-variant-numeric: tabular-nums;
   caret-color: var(--color-ink);
 }
@@ -591,7 +591,7 @@
    first, and still under .ui-link:visited. */
 :is(a, button).ui-forgot-password-link {
   font-size: var(--type-label);
-  font-weight: 400;
+  font-weight: var(--weight-body);
   line-height: 1.35;
   color: var(--color-ink-2);
   text-decoration-color: var(--color-line-control);
@@ -630,7 +630,7 @@
   margin-bottom: var(--space-1);
   padding-bottom: var(--space-1);
   border-bottom: var(--line-hair) solid var(--color-line);
-  font-weight: 500;
+  font-weight: var(--weight-control);
 }
 .ui-terms-consent__row {
   display: flex;
@@ -659,7 +659,7 @@
 }
 .ui-terms-consent__name em[data-required='true'] {
   color: var(--color-ink);
-  font-weight: 500;
+  font-weight: var(--weight-control);
 }
 .ui-terms-consent__view {
   flex: none;
@@ -746,7 +746,7 @@ dialog.ui-biometric-prompt.is-closing {
 }
 .ui-biometric-prompt__title {
   font-size: var(--type-title);
-  font-weight: 600;
+  font-weight: var(--weight-title);
   line-height: 1.4;
 }
 .ui-biometric-prompt__sensor {
@@ -756,7 +756,7 @@ dialog.ui-biometric-prompt.is-closing {
   width: 4rem;
   height: 4rem;
   margin: var(--space-5) auto var(--space-4);
-  border: var(--line-hair) solid var(--color-line);
+  border: var(--line-edge) solid var(--color-line);
   border-radius: var(--radius-pill);
   background: var(--color-hover);
   color: var(--color-ink);
@@ -863,6 +863,7 @@ dialog.ui-biometric-prompt.is-closing {
 .ui-masked-value-group {
   border-radius: var(--radius-m);
   background: var(--color-hover);
+  box-shadow: inset 0 0 0 var(--line-edge) var(--color-line-filled); /* a look that edges what is filled draws it */
 }
 .ui-masked-value-group {
   padding: var(--space-1) 0;
@@ -870,6 +871,7 @@ dialog.ui-biometric-prompt.is-closing {
 .ui-masked-value-group > .ui-masked-value {
   border-radius: 0;
   background: transparent;
+  box-shadow: none;
 }
 .ui-masked-value {
   position: relative; /* the words only a screen reader gets stay in it */
@@ -885,7 +887,7 @@ dialog.ui-biometric-prompt.is-closing {
 }
 .ui-masked-value__name {
   color: var(--color-ink);
-  font-weight: 500;
+  font-weight: var(--weight-control);
   overflow-wrap: anywhere;
 }
 .ui-masked-value__value {
@@ -973,4 +975,43 @@ dialog.ui-biometric-prompt.is-closing {
     grid-column: 1 / -1;
     padding-inline-end: var(--space-2);
   }
+}
+/* in a cell of a table or a row of a list: the row says the name and has the ground, and the buttons are signs. Their words
+   stay for a screen reader */
+.ui-masked-value[data-look='line'] {
+  container-type: normal;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--space-2);
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.ui-masked-value[data-look='line'] > .ui-masked-value__name,
+.ui-masked-value[data-look='line'] [data-word] {
+  position: absolute;
+  width: 0.0625rem;
+  height: 0.0625rem;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.ui-masked-value[data-look='line'] > .ui-masked-value__value {
+  grid-row: auto;
+  grid-column: auto;
+  padding: 0;
+}
+.ui-masked-value[data-look='line'] > .ui-masked-value__tools {
+  grid-column: auto;
+}
+.ui-masked-value[data-look='line'] > .ui-masked-value__tools > .ui-button {
+  width: var(--size-control-s);
+  min-width: 0;
+  padding: 0;
+}
+.ui-masked-value[data-look='line']:not([data-state='shown']) [data-show] > .ui-icon + .ui-icon,
+.ui-masked-value[data-look='line'][data-state='shown'] [data-show] > .ui-icon:has(+ .ui-icon),
+.ui-masked-value[data-look='line'] [data-copy]:not([data-done]) > .ui-icon + .ui-icon,
+.ui-masked-value[data-look='line'] [data-copy][data-done] > .ui-icon:has(+ .ui-icon) {
+  display: none;
 }

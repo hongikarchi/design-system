@@ -27,7 +27,8 @@ export function wireMobileMenu(
   on(m, 'click', (e) => {
     const a = e.target.closest('a');
     if (!a) return;
-    $$('a', m).forEach((x) => x.toggleAttribute('aria-current', x === a));
+    $$('a', m).forEach((x) => x.removeAttribute('aria-current'));
+    a.setAttribute('aria-current', 'page');
     set(false);
     b.focus();
   });

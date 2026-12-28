@@ -8,6 +8,7 @@ import { wireColorPicker } from '../behaviours/form/color-picker';
 import { wireFileUpload } from '../behaviours/form/file-upload';
 import { wireNumberField } from '../behaviours/form/number-field';
 import { wireNumberStepper } from '../behaviours/form/number-stepper';
+import { wireRadio } from '../behaviours/form/radio';
 import { wireSlider } from '../behaviours/form/slider';
 import { wireSelect } from '../select';
 
@@ -25,8 +26,8 @@ const options = (list: string[], picked?: string) =>
 
 const checkbox = (p: Props, text = '평면도') =>
   `<label ${attrs('checkbox', p)} data-ui="checkbox"><input type="checkbox"${p.checked === 'true' ? ' checked' : ''}${off(p)}><span class="ui-checkbox__box"></span><span>${text}</span></label>`;
-const radio = (p: Props, text: string, name: string) =>
-  `<label ${attrs('radio', p)}><input type="radio" name="${name}"${p.checked === 'true' ? ' checked' : ''}${off(p)}><span class="ui-radio__dot"></span><span>${text}</span></label>`;
+const radio = ({ arrows, ...p }: Props, text: string, name: string) =>
+  `<label ${attrs('radio', { ...p, arrows: arrows === 'move' ? arrows : undefined })}${arrows === 'move' ? ' data-ui="radio"' : ''}><input type="radio" name="${name}"${p.checked === 'true' ? ' checked' : ''}${off(p)}><span class="ui-radio__dot"></span><span>${text}</span></label>`;
 const toggle = (p: Props, text: string) =>
   `<label ${attrs('switch', p)}><input type="checkbox" role="switch"${p.checked === 'true' ? ' checked' : ''}${off(p)}><span class="ui-switch__track"></span><span>${text}</span></label>`;
 
@@ -96,13 +97,14 @@ export const form: Topic = {
         'color/danger',
         'type/body',
         'type/input-touch',
+        'weight/control',
         'space/1',
         'space/2',
         'space/3',
         'size/control',
         'size/icon',
         'radius/s',
-        'line/hair',
+        'line/edge',
         'motion/fast',
       ],
       wide: true,
@@ -132,13 +134,14 @@ export const form: Topic = {
         'type/body',
         'type/input-touch',
         'type/small',
+        'weight/control',
         'space/1',
         'space/2',
         'space/3',
         'size/control',
         'size/icon',
         'radius/s',
-        'line/hair',
+        'line/edge',
         'motion/fast',
       ],
       wide: true,
@@ -187,12 +190,13 @@ export const form: Topic = {
         'type/body',
         'type/input-touch',
         'type/small',
+        'weight/control',
         'space/2',
         'space/3',
         'size/control',
         'size/icon',
         'radius/s',
-        'line/hair',
+        'line/edge',
         'motion/fast',
       ],
       wide: true,
@@ -228,7 +232,7 @@ export const form: Topic = {
         'color/focus',
         'space/2',
         'radius/s',
-        'line/hair',
+        'line/edge',
         'motion/fast',
       ],
       render: (p) => checkbox(p),
@@ -243,8 +247,18 @@ export const form: Topic = {
       keywords: ['동그라미 안에 점', '하나만 고르기', '둘 중 하나'],
       use: '둘에서 다섯 개 가운데 하나만 고를 때.',
       diff: { checkbox: '하나만 고른다', select: '전부 펼쳐 보인다' },
-      props: { checked: ['false', 'true'], state: ['default', 'hover', 'focus', 'disabled'] },
-      labels: { false: '안 고름', true: '고름' },
+      props: {
+        checked: ['false', 'true'],
+        state: ['default', 'hover', 'focus', 'disabled'],
+        arrows: ['pick', 'move'],
+      },
+      labels: {
+        false: '안 고름',
+        true: '고름',
+        arrows: '화살표 키',
+        pick: '바로 고름',
+        move: '옮겨 가기만, 고르기는 스페이스',
+      },
       parts: { 점: 'dot', 글: 'label' },
       slots: { children: 'label' },
       tokens: [
@@ -257,7 +271,7 @@ export const form: Topic = {
         'space/1',
         'space/2',
         'radius/pill',
-        'line/hair',
+        'line/edge',
         'motion/fast',
       ],
       render: (p) => radio(p, '가로', UI.uid('r')),
@@ -291,6 +305,7 @@ export const form: Topic = {
         'size/hit-touch',
         'radius/pill',
         'line/hair',
+        'line/mark',
         'motion/fast',
         'motion/ease',
       ],
@@ -315,22 +330,25 @@ export const form: Topic = {
       /* slots: none; the options come from a data prop, each with its value and label */
       slots: {},
       tokens: [
-        'color/surface',
-        'color/recessed',
         'color/press',
+        'color/chosen-view',
+        'color/tray',
         'color/ink',
         'color/ink-3',
         'color/line',
         'color/focus',
         'type/body',
         'type/label',
+        'weight/control',
         'space/3',
         'size/control',
         'size/control-s',
         'size/hit-touch',
+        'size/tray',
         'radius/s',
         'radius/m',
         'line/hair',
+        'line/edge',
         'motion/fast',
       ],
       render: (p) =>
@@ -364,6 +382,7 @@ export const form: Topic = {
         'color/danger',
         'type/body',
         'type/label',
+        'weight/control',
         'space/3',
         'radius/s',
         'radius/pill',
@@ -405,6 +424,7 @@ export const form: Topic = {
         'size/hit-touch',
         'radius/s',
         'line/hair',
+        'line/edge',
         'motion/fast',
       ],
       render: (p) =>
@@ -441,13 +461,14 @@ export const form: Topic = {
         'color/danger',
         'type/body',
         'type/input-touch',
+        'weight/control',
         'space/1',
         'space/2',
         'space/3',
         'size/control',
         'size/icon',
         'radius/s',
-        'line/hair',
+        'line/edge',
         'motion/fast',
       ],
       wide: true,
@@ -485,6 +506,7 @@ export const form: Topic = {
         'color/focus',
         'type/label',
         'type/small',
+        'weight/control',
         'space/1',
         'space/2',
         'space/3',
@@ -493,7 +515,7 @@ export const form: Topic = {
         'size/hit-touch',
         'radius/s',
         'radius/m',
-        'line/hair',
+        'line/edge',
         'motion/fast',
       ],
       wide: true,
@@ -541,17 +563,21 @@ export const form: Topic = {
         'color/ink',
         'color/ink-2',
         'color/ink-3',
+        'color/line-filled',
         'color/cta',
         'color/cta-hover',
         'color/on-cta',
         'type/body',
         'type/label',
         'type/small',
+        'weight/title',
         'space/2',
         'space/3',
         'space/4',
         'radius/m',
+        'line/edge',
         'line/strong',
+        'shadow/control',
         'motion/fast',
         'motion/ease',
       ],
@@ -600,6 +626,7 @@ export const form: Topic = {
         'type/input-touch',
         'type/label',
         'type/small',
+        'weight/control',
         'font/mono',
         'space/1',
         'space/2',
@@ -609,6 +636,7 @@ export const form: Topic = {
         'radius/s',
         'radius/pill',
         'line/hair',
+        'line/edge',
         'line/strong',
         'motion/fast',
       ],
@@ -646,6 +674,8 @@ const colorPicker = (p: Props) => {
 UI.part('select', wireSelect);
 
 UI.part('checkbox', wireCheckbox);
+
+UI.part('radio', wireRadio);
 
 UI.part('check-all', wireCheckAll);
 

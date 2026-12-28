@@ -1,5 +1,5 @@
 // The checks of the design system: which ones run-all.ts runs (`plan`), and which of them a changed file asks for
-// (`COVERS`, for `npm run check:all -- --changed`).
+// (`COVERS`, for `npm run check:all -- --changed`), and how a run is split over several machines (`shares`).
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -106,8 +106,16 @@ export function plan(fast: boolean, only: System | undefined): Check[] {
     `${CHECK}/single-column-height.ts`,
   ]);
   add('ui', 'overlays: focus, top layer', [...NODE, `${CHECK}/overlays.ts`]);
+  add('ui', 'overlays: a phone keyboard, low windows', [...NODE, `${CHECK}/overlays-keyboard.ts`]);
+  add('ui', 'overlays: a finger, a mouse, on the way out', [...NODE, `${CHECK}/overlays-touch.ts`]);
   add('ui', 'split view banners, grouped list by keys', [...NODE, `${CHECK}/banner-list.ts`]);
   add('ui', 'tables and grouped lists on a dense screen', [...NODE, `${CHECK}/dense-tables.ts`]);
+  add('ui', 'what is found and what waits, by keys', [...NODE, `${CHECK}/found-and-waiting.ts`]);
+  add('ui', 'charts in the place they are given', [...NODE, `${CHECK}/figures.ts`]);
+  add('ui', 'the window as panels, and a look with edges', [...NODE, `${CHECK}/panels.ts`]);
+  add('ui', 'every part, its rings and its edges', [...NODE, `${CHECK}/edges-look.ts`]);
+  add('ui', 'the look with edges, phone to wide', [...NODE, `${CHECK}/phone-wide.ts`]);
+  add('ui', 'a board of lanes, radios by keys', [...NODE, `${CHECK}/lanes-radios.ts`]);
   add('ui', 'open lists over a phone keyboard', [...NODE, `${CHECK}/open-lists.ts`]);
   add('ui', 'typed fields 16px under touch', [...NODE, `${CHECK}/touch-fields.ts`]);
   add('ui', 'looks on a phone', [...NODE, `${CHECK}/touch-look.ts`]);
@@ -148,6 +156,68 @@ export function plan(fast: boolean, only: System | undefined): Check[] {
   return c;
 }
 
+/** Seconds each check takes on a machine of GitHub's, the build of the server left out: runs of 2026-12-28. Only the
+    balance of the shares hangs on them, so a check that is not here, or whose time has changed, still runs. */
+export const SECONDS: Record<string, number> = {
+  'npm run check (types, tests, format, structure)': 127,
+  'touch targets 390': 50,
+  'touch targets 320': 50,
+  'catalogue presses 1920': 100,
+  'catalogue presses 1600 dark': 105,
+  'open project presses': 263,
+  "the server's own checks": 115,
+  "the server's tests": 139,
+  'every answer, beside the Node server': 114,
+  'every answer and file, against the Node server': 195,
+  'a real folder through the server': 47,
+  'overlays: focus, top layer': 38,
+  'overlays: a phone keyboard, low windows': 215,
+  'overlays: a finger, a mouse, on the way out': 65,
+  'split view banners, grouped list by keys': 122,
+  'tables and grouped lists on a dense screen': 28,
+  'charts in the place they are given': 5,
+  'the window as panels, and a look with edges': 25,
+  'every part, its rings and its edges': 14,
+  'the look with edges, phone to wide': 15,
+  'a board of lanes, radios by keys': 26,
+  'open lists over a phone keyboard': 41,
+  'looks on a phone': 21,
+  'what is chosen in high contrast': 18,
+  'marks in high contrast': 170,
+  'a page with a look of its own': 55,
+  'drawing preview fits': 22,
+};
+/** What a check without a time counts for. */
+const UNTIMED = 10;
+/** The release build of the server, which the first check that starts the server makes and the others find made. */
+const BUILD = 120;
+/** `cargo` is not among them: it builds another profile, and nothing of the release build serves it. */
+const startsServer = ([, cmd]: Check) =>
+  cmd.includes(`${CHECK}/server-drive.ts`) ||
+  (cmd.includes(`${CHECK}/server-next.ts`) && !cmd.includes('cargo'));
+
+/** The checks in `n` shares of about the same length, each in the order of the plan: the longest first, into the share
+    with the least so far. What starts the server stays together, so it is built once. The same checks always make the
+    same shares: each machine works them out for itself. */
+export function shares(checks: Check[], n: number): { checks: Check[]; seconds: number }[] {
+  const seconds = (some: Check[]) =>
+    some.reduce((sum, [name]) => sum + (SECONDS[name] ?? UNTIMED), 0);
+  const server = checks.filter(startsServer);
+  const pieces = checks
+    .filter((one) => !startsServer(one))
+    .map((one) => ({ checks: [one], seconds: seconds([one]) }));
+  if (server.length) pieces.push({ checks: server, seconds: BUILD + seconds(server) });
+  pieces.sort((a, b) => b.seconds - a.seconds);
+  const out = Array.from({ length: n }, () => ({ checks: [] as Check[], seconds: 0 }));
+  for (const piece of pieces) {
+    const least = out.reduce((a, b) => (b.seconds < a.seconds ? b : a));
+    least.checks.push(...piece.checks);
+    least.seconds += piece.seconds;
+  }
+  for (const one of out) one.checks.sort((a, b) => checks.indexOf(a) - checks.indexOf(b));
+  return out;
+}
+
 /** What a part of a screen can break, whichever topic it is in. */
 const UI = [
   'look rules',
@@ -160,6 +230,8 @@ const UI = [
   'looks on a phone',
   'what is chosen in high contrast',
   'marks in high contrast',
+  'every part, its rings and its edges',
+  'the look with edges, phone to wide',
   'sample theme, every topic',
 ];
 const TEMPLATE = [
@@ -190,11 +262,11 @@ export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
   [/^src\/lib\/ui\/topics\/index\.ts$/, 'all'],
   [/^src\/lib\/ui\/topics\/[a-z-]+(\.samples)?\.(css|ts)$/, UI],
   [
-    /^src\/lib\/ui\/(parts\.css|topics\/[a-z-]+\.css|(press-focus|select)\.ts|behaviours\/[a-z-]+\/[a-z-]+\.ts)$/,
+    /^src\/lib\/ui\/(parts\.css|topics\/[a-z-]+\.css|(press-(focus|keeps)|select)\.ts|behaviours\/[a-z-]+\/[a-z-]+\.ts)$/,
     ['a page with a look of its own'],
   ],
   [
-    /^src\/lib\/ui\/(beside-opener|copy|days|due|fold|git-lanes|login-rules|mention|number-text|pinned-names|press-focus|react|select|sticky-head|tabs-row|tree-keys|uncut-list)\.ts$/,
+    /^src\/lib\/ui\/(amount-place|beside-opener|copy|days|due|figures|fold|git-lanes|hsv|login-rules|mention|number-text|pinned-names|press-(focus|keeps)|radio-keys|react|select|sticky-head|tabs-row|tree-keys|uncut-list)\.ts$/,
     [...UI, 'open project presses'],
   ],
   [
@@ -211,7 +283,11 @@ export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
   ],
   [
     /^src\/lib\/ui\/topics\/(content|navigation)\.ts$/, // here and below: the plain parts that the check's page draws
-    ['overlays: focus, top layer'],
+    [
+      'overlays: focus, top layer',
+      'overlays: a phone keyboard, low windows',
+      'overlays: a finger, a mouse, on the way out',
+    ],
   ],
   [
     /^src\/lib\/ui\/(topics\/(basics|content|date|feedback|form|layout|list-views|navigation|search|share)|select)\.ts$/,
@@ -220,6 +296,19 @@ export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
   [
     /^src\/lib\/ui\/topics\/(basics|date|list-views|navigation)\.ts$/,
     ['tables and grouped lists on a dense screen'],
+  ],
+  [
+    /^src\/lib\/ui\/topics\/(list-views|navigation|search)\.ts$/,
+    ['what is found and what waits, by keys'],
+  ],
+  [/^src\/lib\/ui\/(amount-place|topics\/indicators)\.ts$/, ['charts in the place they are given']],
+  [
+    /^src\/lib\/ui\/topics\/(basics|date|form|indicators|layout|login|navigation)\.ts$/,
+    ['the window as panels, and a look with edges'],
+  ],
+  [
+    /^src\/lib\/ui\/(topics\/(form|list-views)|radio-keys)\.ts$/,
+    ['a board of lanes, radios by keys'],
   ],
   [
     /^src\/lib\/ui\/(topics\/(date|feedback|form|menu-icons)|select)\.ts$/,
@@ -303,8 +392,15 @@ const PAGES: Record<string, string> = {
   'catalogue presses 1920': 'src/pages/Catalog.tsx',
   'open project presses': 'src/pages/Catalog.tsx',
   'overlays: focus, top layer': `${CHECK}/overlays.ts`,
+  'overlays: a phone keyboard, low windows': `${CHECK}/overlays-keyboard.ts`,
+  'overlays: a finger, a mouse, on the way out': `${CHECK}/overlays-touch.ts`,
   'split view banners, grouped list by keys': `${CHECK}/banner-list.ts`,
   'tables and grouped lists on a dense screen': `${CHECK}/dense-tables.ts`,
+  'what is found and what waits, by keys': `${CHECK}/found-and-waiting.ts`,
+  'charts in the place they are given': `${CHECK}/figures.ts`,
+  'the window as panels, and a look with edges': `${CHECK}/panels.ts`,
+  'the look with edges, phone to wide': `${CHECK}/phone-wide.ts`,
+  'a board of lanes, radios by keys': `${CHECK}/lanes-radios.ts`,
   'open lists over a phone keyboard': `${CHECK}/open-lists.ts`,
 };
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');

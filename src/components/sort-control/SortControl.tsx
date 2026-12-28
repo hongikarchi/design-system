@@ -9,6 +9,7 @@ import {
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/basics.css';
 import '../../lib/ui/topics/search.css';
+import { menuStart } from '../../lib/ui/menu-start';
 import { closesOutside } from '../../lib/ui/press-focus';
 import { cx, dataProps, uiIcon } from '../../lib/ui/react';
 
@@ -67,6 +68,7 @@ export function SortControl({
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
+  const fromEnd = useRef(false); // the Up arrow opens it
 
   const setOpen = (next: 'false' | 'true', refocus = false) => {
     if (next === open) return;
@@ -86,8 +88,8 @@ export function SortControl({
   // on opening, focus the current order; a press outside closes, and Escape wherever the focus is
   useEffect(() => {
     if (open !== 'true') return;
-    const all = items();
-    (all.find((o) => o.getAttribute('aria-checked') === 'true') ?? all[0])?.focus();
+    menuStart(menu.current!, fromEnd.current)?.focus();
+    fromEnd.current = false;
     return closesOutside(root.current!, menu.current!, (back) => setOpen('false', back));
     // setOpen reads the latest props on each render; the effect runs again only when the menu opens or closes
   }, [open]);
@@ -125,6 +127,7 @@ export function SortControl({
         onKeyDown={(e) => {
           if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
             e.preventDefault();
+            fromEnd.current = e.key === 'ArrowUp' && open !== 'true';
             setOpen('true');
           }
         }}

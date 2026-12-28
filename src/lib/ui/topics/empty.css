@@ -43,13 +43,13 @@
 }
 .ui-empty-state__text {
   font-size: var(--type-title);
-  font-weight: 500;
+  font-weight: var(--weight-control);
   line-height: 1.4;
   color: var(--color-ink);
   text-wrap: balance;
 }
 .ui-empty-state__text b {
-  font-weight: 600;
+  font-weight: var(--weight-title);
 }
 .ui-empty-state__note {
   font-size: var(--type-body);
@@ -119,7 +119,7 @@
    Figma: Empty states / No filter results   Layout=Row|Stack
    The note names the filters that are on. */
 .ui-no-filter-results .ui-empty-state__note b {
-  font-weight: 500;
+  font-weight: var(--weight-control);
   color: var(--color-ink-2);
 }
 

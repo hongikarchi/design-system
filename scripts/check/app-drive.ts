@@ -1,4 +1,9 @@
 // Drive the catalogue page itself and the samples of the three model topics.
+// Presses through the catalogue: tree and views, search, the right panel, values, every interactive sample, the
+// large template view; that layout pages are fitted together (#493), and wait for a font (#490); that no sample
+// out of sight moves (#509); that cards are left out of the frame only while one moves (#528); that reduced motion
+// changes neither the columns nor the colours read (#510); that a card far out of sight has no sample until it
+// comes near (#541); that a screen reader is given each group of a tree inside its own row (#217).
 //   node scripts/check/app-drive.ts [--size 1920x1080] [--theme dark]
 import fs from 'node:fs';
 import path from 'node:path';
@@ -97,7 +102,7 @@ await ok(() => spins(false), 'shown again out of sight, it stands still');
 // ---- while a sample moves in sight the cards out of sight are left out of the frame (#528), and at rest none is; no
 // card changes its place for it, nor does the scroll ----
 const small = await ctx.newPage();
-await small.setViewportSize({ width: 1100, height: 900 }); // one column of cards, where a wide one asks for two
+await small.setViewportSize({ width: 1100, height: 900 }); // one column of cards
 await small.goto(page.url());
 await drawn(small);
 const cards = () =>
@@ -195,29 +200,22 @@ await ok(
   async () => (await bare()).places.join() === first.places.join(),
   'no card changes its place or size when the samples come',
 );
-// where the page has one column for a wide drawing, its frame's cards are as wide as their samples make them (#535)
-await lazy.setViewportSize({ width: 1100, height: 900 });
-await lazy.reload();
-await lazy.waitForSelector('.cell');
-await lazy.evaluate("UI.goto('level-mark')");
-const wideFrame = () =>
-  lazy.evaluate<string[]>(
-    `[...document.getElementById('level-mark').closest('.frame').querySelectorAll('.cell')].map((c) => c.dataset.id)`,
+// no drawing's card is narrower than a column of cards, also where the page has one column for a wide one (#535)
+for (const width of [390, 1100]) {
+  await lazy.setViewportSize({ width, height: 900 });
+  await lazy.reload();
+  await drawn(lazy);
+  const [column, ...narrow] = await lazy.evaluate<string[]>(`(() => {
+    const wide = (c) => c.getBoundingClientRect().width;
+    const column = Math.min(...[...document.querySelectorAll('#sheet .cell[data-system="ui"]')].map(wide));
+    return [column, ...[...document.querySelectorAll('#sheet .cell[data-system="drawing"]')]
+      .filter((c) => wide(c) < column - 1).map((c) => c.dataset.id + ' ' + Math.round(wide(c)))].map(String);
+  })()`);
+  await ok(
+    Number(column) > 200 && !narrow.length,
+    `at ${width} no drawing's card is narrower than a column, ${column}px (${narrow.join(', ') || 'none'})`,
   );
-await ok(async () => {
-  const now = await bare();
-  return !(await wideFrame()).some((id) => now.all.includes(id));
-}, 'a frame with a wide drawing gets all its samples at once');
-const ofFrame = async () => {
-  const ids = await wideFrame();
-  return (await bare()).places.filter((p) => ids.includes(p.split(',')[0]!)).join();
-};
-const seenAt = await ofFrame();
-await lazy.evaluate('UI.fillAll()');
-await ok(
-  async () => (await ofFrame()) === seenAt && !(await bare()).all.length,
-  'and its cards stay as they were seen when all others have theirs',
-);
+}
 await lazy.close();
 
 // ---- reduced motion (#510): ui.css gives every element a transition of 1 ms, and what the page measures right after a
@@ -263,6 +261,29 @@ await ok(
   async () => await page.locator('.tree__row[data-topic="values"]').isVisible(),
   'the values row is a top row',
 );
+/* what a screen reader is given: each group shown inside the branch it belongs to, a level deeper */
+const cdp = await page.context().newCDPSession(page);
+const groupsOf = async (css: string) => {
+  const { root } = await cdp.send('DOM.getDocument');
+  const { nodeId } = await cdp.send('DOM.querySelector', { nodeId: root.nodeId, selector: css });
+  const { nodes } = await cdp.send('Accessibility.queryAXTree', { nodeId, role: 'group' });
+  const all = new Map(
+    (await cdp.send('Accessibility.getFullAXTree')).nodes.map((n) => [n.nodeId, n]),
+  );
+  const inside = nodes.filter((n) => {
+    let up = all.get(all.get(n.nodeId)?.parentId ?? '');
+    while (up?.ignored) up = all.get(up.parentId ?? '');
+    return up?.role?.value === 'treeitem';
+  });
+  return [nodes.filter((n) => !n.ignored).length, inside.length];
+};
+const eachInside = async (css: string) => {
+  const [groups, inside] = await groupsOf(css);
+  await ok(
+    groups! > 0 && inside === groups,
+    `${css}: a screen reader finds each group inside its own row (${inside} of ${groups})`,
+  );
+};
 // the catalogue's tree: levels a system 1, a group 2, a topic 3, an element 4; the shared keys of a tree
 await ok(
   async () =>
@@ -369,6 +390,7 @@ await ok(
     (await page.locator('.tree__row[data-topic="all"]').getAttribute('aria-posinset')) === '1',
   'the catalogue tree: each row says its place among its siblings',
 );
+await eachInside('#tree');
 await page.click('.tree__row[data-leaf="switch"]');
 await settled(page);
 await ok(
@@ -945,6 +967,7 @@ await ok(
     (await tv.locator('[role=treeitem][aria-level="2"]').count()) > 0,
   'tree view: a named tree of treeitems with their levels, one Tab stop',
 );
+await eachInside('[data-ui="tree-view"]');
 await tv.locator('.ui-tree-view__row[tabindex="0"]').focus();
 const tvKeys: [string, string, string][] = [];
 const tvSteps: [string, string][] = [

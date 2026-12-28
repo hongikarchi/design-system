@@ -15,7 +15,7 @@ import { recordWith } from '../project/record.ts';
 import type { ValueFile } from '../project/values.ts';
 import type { Change } from '../write/writes.ts';
 import { isLoaded, loadedTwice } from './load-fonts.ts';
-import { versionOf, type OpenPreset, type Sent } from './presets.ts';
+import { isFontSheet, versionOf, type OpenPreset, type Sent } from './presets.ts';
 
 /* What every write of a preset's content has in common: the files that go into the project and what is written down of
    them. */
@@ -135,9 +135,7 @@ export class Taking {
 
   /** The served address of the fonts' stylesheet taken, when nothing of the project loads it. */
   async unloadedFonts(): Promise<string[]> {
-    const sheets = this.taken
-      .filter(({ kind, to }) => kind === 'fonts' && to.endsWith('.css'))
-      .map(({ to }) => to.replace(/^public/, ''));
+    const sheets = this.taken.filter(isFontSheet).map(({ to }) => to.replace(/^public/, ''));
     const left: string[] = [];
     for (const sheet of sheets) if (!(await isLoaded(this.root, sheet))) left.push(sheet);
     return left;

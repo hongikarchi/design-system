@@ -21,16 +21,30 @@ const LEAST = 100;
 export const windowHeight = () =>
   Math.max(window.innerHeight, document.documentElement.clientHeight);
 
+/** Where `position: fixed; top: 0` stands in the numbers of getBoundingClientRect(). 0, but on an iPhone whose page the
+    keyboard has moved up they count from the edge of what is seen, and what is fixed from the window's: -visualViewport.
+    offsetTop there (Safari 26.5, issue #447). Looked at, since not every Safari does so. */
+export function fixedTop(): number {
+  // the page moves back before the keyboard is told to be gone
+  if (!window.visualViewport?.offsetTop && !keyboardUp()) return 0;
+  const probe = document.createElement('i');
+  probe.style.cssText = 'position: fixed; top: 0; visibility: hidden';
+  document.documentElement.append(probe);
+  const { top } = probe.getBoundingClientRect();
+  probe.remove();
+  return top;
+}
+
 /** Zoomed in with two fingers: what is seen is a piece that moves about, and says nothing of a keyboard. */
 const zoomed = (view: VisualViewport) => document.documentElement.clientWidth > view.width + 1;
 
 const LAYER = '.ui-layer, dialog';
 const FRAME = '.ui-app-frame';
-const HEAD = '.ui-modal__head, .ui-drawer__head';
+const HEAD = '.ui-modal__head, .ui-bottom-sheet__head, .ui-drawer__head';
 const FOOT = '.ui-modal__foot, .ui-bottom-sheet__foot, .ui-drawer__foot';
-const STAYS = ':is(.ui-modal__head, .ui-drawer__head)[data-stays]';
+const STAYS = ':is(.ui-modal__head, .ui-bottom-sheet__head, .ui-drawer__head)[data-stays]';
 /** A title with next to no space of its own under it, and what may scroll by itself there. The drawer's head has some. */
-const TITLE = '.ui-modal__head, .ui-bottom-sheet__title';
+const TITLE = '.ui-modal__head, .ui-bottom-sheet__head, .ui-bottom-sheet__title';
 const BODY = '.ui-modal__body, .ui-bottom-sheet__body, .ui-bottom-sheet__text';
 /** The head or the foot of the layer itself, not of a dialog that is written in it. */
 const partOf = (layer: Element, css: string, inside = layer) =>
@@ -79,12 +93,16 @@ export function aboveKeyboard(box: HTMLElement): () => void {
     return box.contains(field) && field !== box && !field.matches('a, button') ? field : null;
   };
   /** The head stays where nothing else leads out (a foot with two buttons has one to leave by), as long as a field
-      (3.25rem) has room under it. `seen`: how high the keyboard leaves the layer; there the answers give way first. */
+      (3.25rem) has room under it. `seen`: how high the keyboard leaves the layer; there the answers give way first, and
+      a phone's clock takes from it, by the layer's limit or the drawer's own space at its top. */
   const lead = (seen?: number) => {
     const [head, foot] = [partOf(box, HEAD), partOf(box, FOOT)];
     const ways = foot?.querySelectorAll('button, a.ui-button').length ?? 0;
     const high = head?.querySelector('button') && ways < 2 ? head.offsetHeight : 0;
-    const room = seen ?? box.clientHeight - (foot?.offsetHeight ?? 0);
+    const { maxHeight, paddingTop } = getComputedStyle(box);
+    const room = seen
+      ? Math.min(seen, parseFloat(maxHeight) + 2 * ROOM || seen - parseFloat(paddingTop))
+      : box.clientHeight - (foot?.offsetHeight ?? 0);
     const stays = high > 0 && room - high >= 52 + 2 * ROOM;
     mark(head, 'data-stays', stays);
     // with a keyboard also 0: a frame around the layer has a length of that name
@@ -123,7 +141,7 @@ export function aboveKeyboard(box: HTMLElement): () => void {
       still();
     } else {
       // a frame may stand under something: it is moved, and is high, from its own place on
-      const own = frame ? box.getBoundingClientRect().top - over : 0;
+      const own = frame ? box.getBoundingClientRect().top - fixedTop() - over : 0;
       over = Math.max(view.offsetTop - own, 0);
       const foot = frame ? undefined : partOf(box, FOOT);
       box.setAttribute('data-keyboard', '');

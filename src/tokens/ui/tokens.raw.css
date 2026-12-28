@@ -113,7 +113,10 @@
   /* type: 12, 13, 14 (body), 16, 18 for the name of an opened thing, 20, 24 for a figure and a headline, and 16 for
      text typed under a finger; nothing under 12 px */
   --raw-font-sans: 'Inter Variable', 'Noto Sans KR Variable', 'Malgun Gothic', sans-serif;
-  --raw-font-mono: 'JetBrains Mono Variable', ui-monospace, Consolas, monospace;
+  /* no mono face here has Hangul: the text face draws it, before the browser takes a thin one of its own */
+  --raw-font-mono:
+    'JetBrains Mono Variable', ui-monospace, Consolas, 'Noto Sans KR Variable',
+    'Apple SD Gothic Neo', 'Malgun Gothic', monospace;
   --raw-fs-xs: 12px;
   --raw-fs-sm: 13px;
   --raw-fs-md: 14px;

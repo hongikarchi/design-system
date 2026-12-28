@@ -237,6 +237,14 @@ test('with two lines the meta is under the title, and a row keeps its chevron', 
   ).toBe(registryRow({ row: 'plain', lines: 'two' }));
 });
 
+test('a meta right after the title, and the amount before what ends the row', () => {
+  const amounts = { meta: code('A-101'), amount: '860,000원', children: '1층 평면도' };
+  expect(row({ lines: 'after' }, amounts)).toBe(registryRow({ lines: 'after' }));
+  expect(row({ row: 'plain', lines: 'after' }, { ...amounts, action: action() })).toBe(
+    registryRow({ row: 'plain', lines: 'after' }),
+  );
+});
+
 /** the registry's field: a text field that says the row's name, as the caller would pass it */
 const field = (disabled = false) => (
   <label className="ui-text-field" data-state={disabled ? 'disabled' : 'default'}>

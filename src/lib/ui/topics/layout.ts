@@ -59,7 +59,12 @@ const paneMenu = (id = UI.uid('split-menu')) =>
 /* data-ground and data-sheet are written only when asked for, as the app frame's */
 const splitView = ({ ground, sheet, ...p }: Props, menu = '') => {
   const named = sheet === 'start' || sheet === 'none' ? ` data-sheet="${sheet}"` : '';
-  const grey = named || ground === 'recessed' ? ` data-ground="recessed"${named}` : '';
+  const grey =
+    named || ground === 'recessed'
+      ? ` data-ground="recessed"${named}`
+      : ground === 'panels'
+        ? ' data-ground="panels"'
+        : '';
   const one = p.panes === 'one';
   const moves = p.resizable === 'true' && p.narrow !== 'none' && !one;
   const list = `<ul class="ui-list" data-density="compact" data-row="plain">${splitRow('1층 평면도', '2일')}${splitRow('2층 평면도', '3일')}${splitRow('배치도', '5일')}</ul>`;
@@ -269,7 +274,7 @@ export const layout: Topic = {
         '둘을 나란히 견줌',
         '칸마다 따로 스크롤',
       ],
-      use: '넓은 화면을 두 칸으로 나누고 칸마다 따로 스크롤하게 할 때. 나누지 않은 화면(전체 너비 보드, 빈 화면)에 같은 위 막대를 둘 때는 칸을 하나로 한다(panes=one). 앱 틀이 회색 바탕이면 같은 바탕(ground=recessed)으로 두어, 연 내용의 칸 하나만 흰 종이로 보인다.',
+      use: '넓은 화면을 두 칸으로 나누고 칸마다 따로 스크롤하게 할 때. 나누지 않은 화면(전체 너비 보드, 빈 화면)에 같은 위 막대를 둘 때는 칸을 하나로 한다(panes=one). 앱 틀이 회색 바탕이면 같은 바탕(ground=recessed)으로 두어, 연 내용의 칸 하나만 흰 종이로 보인다. 앱 틀이 떨어진 판 여럿이면(ground=panels) 여기도 그렇게 두어, 칸마다 테두리 있는 판이 된다.',
       diff: {
         'master-detail': '칸의 너비, 머리와 발, 위의 한 줄까지 갖춘 틀',
         'sidebar-layout': '옆 칸이 메뉴가 아니라 내용이다',
@@ -283,7 +288,7 @@ export const layout: Topic = {
         show: ['start', 'end'],
         bar: ['default', 'page'],
         'tabs-place': ['below', 'beside'],
-        ground: ['page', 'recessed'],
+        ground: ['page', 'recessed', 'panels'],
         sheet: ['end', 'start', 'none'],
       },
       needs: ['navigation'],
@@ -310,6 +315,7 @@ export const layout: Topic = {
         ground: '바탕',
         'ground.page': '흰 바탕과 선',
         recessed: '선 없는 회색',
+        panels: '떨어진 판 여럿',
         sheet: '회색 바탕의 흰 종이',
         'sheet.none': '없음',
       },
@@ -336,6 +342,7 @@ export const layout: Topic = {
         'type/title',
         'type/body',
         'type/label',
+        'weight/title',
         'space/1',
         'space/2',
         'space/3',
@@ -346,7 +353,9 @@ export const layout: Topic = {
         'radius/s',
         'radius/l',
         'line/hair',
+        'line/edge',
         'line/strong',
+        'shadow/raised',
         'motion/fast',
         'screen/pad',
         'screen/pad-top',

@@ -5,6 +5,10 @@
 // or minimised, a call runs or has just run, or something is unsaved. Opened while it ends, it opens again, and its server
 // comes back when the end goes wrong, with its page at the server's address. The newer versions are this one under other
 // numbers. The copies, their settings and their ports are the check's own, so that the person's program is not touched.
+// Ended while its server writes, a copy finishes the write and the newer version is in place; a write that runs or
+// has just run holds it back too, a write of 20 seconds is not cut off, and a version that fails is not tried
+// again (#576). It takes only a zip as it was packed, and Windows' list of apps still says of the installed
+// program what it said (#602). Run by release.yml.
 //
 //   node scripts/program/build-windows.ts --installer
 //   node scripts/check/windows-update.ts [<folder of the portable zip and the full package>]
@@ -266,6 +270,11 @@ async function unused(
       powershell(
         `[string](Get-Process DesignSystem -EA Ignore | Where-Object Path -like '${one.root}\\*').MainWindowHandle`,
       ) || '0',
+    /** Whether a browser of its runs, which draws its page. */
+    draws: () =>
+      powershell(
+        `@(Get-CimInstance Win32_Process -Filter "Name='msedgewebview2.exe'" | Where-Object CommandLine -like '*${name}-settings*').Count`,
+      ) !== '0',
     first: one.open(args, waits),
   };
   lone.push(started);
@@ -325,19 +334,28 @@ async function byItself(): Promise<void> {
       );
     })(),
     (async () => {
-      const one = await unused('shown', {}, { args: [] });
+      const one = await unused('shown', {}, { args: [], more: { DESIGN_SYSTEM_ENGINE_OFF: '1' } });
       await until(() => one.window() !== '0');
       await until(() => one.desktop().Unsaved === false);
       const w = one.window();
       ok(await stays(one), 'with its window open it stays');
       command(w, 0xf020);
-      ok(await stays(one), 'and minimised');
+      ok((await stays(one)) && one.draws(), 'and minimised, where its page stays too');
+      // called meanwhile, so that the update waits until what draws its page has ended (issue #612)
+      await one.api('list_projects', {});
       command(w, 0xf060);
+      const ended = await until(() => one.api('list_projects', {}).then(() => !one.draws()));
+      ok(ended && one.version() === OLD, 'closed to the tray, what draws its page ends');
       ok(
         (await until(() => one.version() === NEW)) &&
           (await until(async () => (await one.quiet()) !== undefined)) &&
           one.window() === '0',
-        `closed to the tray it updates, and comes back there: ${one.version()}`,
+        `and then it updates, and comes back there: ${one.version()}`,
+      );
+      one.open();
+      ok(
+        (await until(() => one.window() !== '0')) && (await until(() => one.draws())),
+        'and opens again',
       );
     })(),
     (async () => {

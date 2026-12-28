@@ -2,7 +2,7 @@ import type { HTMLAttributes, ReactNode } from 'react';
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/indicators.css';
 import { cx, dataProps } from '../../lib/ui/react';
-import { LinearMeter } from '../linear-meter/LinearMeter';
+import { LinearMeter, type LinearMeterProps } from '../linear-meter/LinearMeter';
 
 /** One row: a value against its limit or target, drawn as an inline linear meter. */
 export interface MeterRow {
@@ -11,11 +11,15 @@ export interface MeterRow {
   /** The name. */
   label: ReactNode;
   value: number;
-  max: number;
+  /** The limit or the target; not needed with `bound="none"`. */
+  max?: number;
   scale?: number;
   unit?: string;
-  /** A limit (the default, as the registry's rows) or a target. */
-  bound?: 'limit' | 'target';
+  /** A limit (the default, as the registry's rows), a target, or neither: how many of the whole. */
+  bound?: 'limit' | 'target' | 'none';
+  /** The status or the category whose number it is: the fill takes its hue. */
+  status?: LinearMeterProps['status'];
+  category?: LinearMeterProps['category'];
   /** Left out, it follows from the value, as LinearMeter's does. */
   state?: 'under' | 'over';
   /** The note's words in place of the bound's, as LinearMeter's `note`. */
@@ -30,21 +34,37 @@ export interface MeterRow {
     Registry: `meter-list` in src/lib/ui/topics/indicators.ts. */
 export interface MeterListProps extends Omit<HTMLAttributes<HTMLUListElement>, 'children'> {
   density?: 'regular' | 'compact';
+  /** `none`: no line between the rows, for a few bars in a box. */
+  rules?: 'hair' | 'none';
   /** The rows, top to bottom. */
   items: MeterRow[];
 }
 
-export function MeterList({ density = 'regular', items, className, ...rest }: MeterListProps) {
+export function MeterList({
+  density = 'regular',
+  rules = 'hair',
+  items,
+  className,
+  ...rest
+}: MeterListProps) {
   return (
-    <ul className={cx('ui-meter-list', className)} {...dataProps({ density })} {...rest}>
+    <ul
+      className={cx('ui-meter-list', className)}
+      {...dataProps({ density, rules: rules === 'none' ? rules : undefined })}
+      {...rest}
+    >
       {items.map(({ id, label, bound = 'limit', href, ...row }, i) => {
-        const { value, max, scale, unit, state, note, ...more } = row;
+        const { value, max, scale, unit, status, category, state, note, ...more } = row;
         // only the row's data-* go on the <li>; any other key of a loosely typed row is left
         const data = Object.fromEntries(
           Object.entries(more).filter(([k]) => k.startsWith('data-')),
         );
         const meter = (
-          <LinearMeter layout="inline" bound={bound} {...{ value, max, scale, unit, state, note }}>
+          <LinearMeter
+            layout="inline"
+            bound={bound}
+            {...{ value, max, scale, unit, status, category, state, note }}
+          >
             {label}
           </LinearMeter>
         );

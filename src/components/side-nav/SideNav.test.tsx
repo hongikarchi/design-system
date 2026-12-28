@@ -26,7 +26,17 @@ const bell = (
   </>
 );
 /** The registry's sample: four places, three projects, the person at the foot. */
-const sample = ({ hasSearch, ...p }: SideNavProps & { hasSearch?: string }) => (
+const choices = [
+  { id: 'board', label: '작업판', icon: uiIcon('layers') },
+  { id: 'garden', label: '정원 돌보기', icon: uiIcon('calendar') },
+  { id: 'files', label: '자료실', icon: uiIcon('folder') },
+];
+type Sample = Omit<SideNavProps, 'choices' | 'switchOpen'> & {
+  hasSearch?: string;
+  choices?: string;
+  switchOpen?: string;
+};
+const sample = ({ hasSearch, choices: list = 'none', switchOpen = 'none', ...p }: Sample) => (
   <SideNav
     mark={uiIcon('layers')}
     name="작업판"
@@ -36,6 +46,9 @@ const sample = ({ hasSearch, ...p }: SideNavProps & { hasSearch?: string }) => (
         김설계
       </Person>
     }
+    {...(p.look === 'framed' ? { onSwitch: () => {} } : {})}
+    {...(switchOpen === 'none' ? {} : { onSwitch: () => {}, switchOpen: switchOpen === 'true' })}
+    {...(list === 'none' ? {} : { choices, choice: 'board' })}
     {...(hasSearch === 'true' ? { search: '검색', bell } : {})}
     {...p}
   >
@@ -105,8 +118,12 @@ const plain = (html: string) =>
   normalizeMarkup(
     html
       .replace(/ data-pick/g, '')
-      .replace(/ data-ui="pick"/g, '')
+      .replace(/ data-ui="(pick|side-nav-switch)"/g, '')
       .replace(/ data-current="true"/g, '')
+      // the chooser's list: hidden and opened by UI.init's menu there, in the browser's top layer here
+      .replace(/ data-ui="menu"| popover="manual"|(?<=role="menu"[^>]*) hidden(="")?/g, '')
+      .replace(/data-state="(closed|open)"/g, 'data-state')
+      .replace(/aria-expanded="\w+"/g, 'aria-expanded')
       .replace(/ (id|aria-labelledby)="[^"]*"/g, ' $1="x"'),
   );
 
@@ -147,6 +164,23 @@ test('the search and the bell stand on one line over the places, each only when 
   expect(top({ bell: '종' })).toBe(
     '<div class="ui-side-nav__top"><span class="ui-side-nav__bell">종</span></div>',
   );
+});
+
+test('the head with choices opens a menu, the current one ticked', () => {
+  const html = renderToStaticMarkup(<SideNav name="작업판" choices={choices} choice="garden" />);
+  expect(html).toContain('aria-haspopup="menu" aria-expanded="false"');
+  expect(html.match(/role="menuitemradio"[^>]*aria-checked="true"/g)).toHaveLength(1);
+  expect(html).toContain('role="menu" aria-label="프로젝트"');
+});
+
+test('the head says whether the list the page opens is open, once the page says it', () => {
+  const head = (switchOpen?: boolean) =>
+    /<button[^>]*>/.exec(
+      renderToStaticMarkup(<SideNav name="작업판" onSwitch={() => {}} switchOpen={switchOpen} />),
+    )![0];
+  expect(head()).not.toContain('aria-expanded');
+  expect(head(false)).toContain('aria-expanded="false"');
+  expect(head(true)).toContain('aria-expanded="true"');
 });
 
 test('a head or a foot not given is not drawn', () => {

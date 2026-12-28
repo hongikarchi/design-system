@@ -8,7 +8,7 @@
    current step's mark, the dot that invites. */
 import { UI, type Topic, type Props } from '../ui';
 import { wireHotspot } from '../behaviours/onboarding/hotspot';
-import { wirePermissionPriming } from '../behaviours/onboarding/permission-priming';
+import { drawnQuestion, wirePermissionPriming } from '../behaviours/onboarding/permission-priming';
 import { wirePersonalization } from '../behaviours/onboarding/personalization';
 import { wireProductTour } from '../behaviours/onboarding/product-tour';
 import { wireSetupChecklist } from '../behaviours/onboarding/setup-checklist';
@@ -138,7 +138,14 @@ export const onboarding: Topic = {
       props: { mark: ['logo', 'logo-name'] },
       labels: { mark: '표지', logo: '로고만', 'logo-name': '로고와 이름' },
       parts: { 로고: 'logo', 이름: 'name' },
-      tokens: ['color/surface', 'type/body', 'space/2', 'motion/slow', 'motion/ease'],
+      tokens: [
+        'color/surface',
+        'type/body',
+        'weight/title',
+        'space/2',
+        'motion/slow',
+        'motion/ease',
+      ],
       render: (p) => phone(splash(p)),
       stage: (p) =>
         phone(
@@ -171,11 +178,13 @@ export const onboarding: Topic = {
         'color/line-control',
         'type/label',
         'type/small',
+        'weight/control',
+        'weight/title',
         'space/1',
         'space/2',
         'radius/s',
         'radius/pill',
-        'line/hair',
+        'line/edge',
         'motion/fast',
         'motion/slow',
         'motion/ease',
@@ -203,6 +212,7 @@ export const onboarding: Topic = {
         'color/line',
         'type/display',
         'type/body',
+        'weight/title',
         'space/1',
         'space/2',
         'space/3',
@@ -251,11 +261,12 @@ export const onboarding: Topic = {
         'color/scrim',
         'color/accent',
         'type/small',
+        'weight/title',
         'space/1',
         'space/2',
         'space/3',
         'radius/m',
-        'line/hair',
+        'line/edge',
         'shadow/float',
         'motion/slow',
         'motion/ease',
@@ -289,13 +300,15 @@ export const onboarding: Topic = {
         'color/ok',
         'type/label',
         'type/small',
+        'weight/control',
+        'weight/title',
         'space/1',
         'space/2',
         'size/hit-touch',
         'radius/s',
         'radius/m',
         'radius/pill',
-        'line/hair',
+        'line/edge',
         'motion/fast',
         'motion/slow',
       ],
@@ -328,6 +341,7 @@ export const onboarding: Topic = {
         'color/scrim',
         'type/label',
         'type/small',
+        'weight/title',
         'space/2',
         'space/3',
         'size/control-s',
@@ -363,6 +377,7 @@ export const onboarding: Topic = {
         'color/ink-3',
         'type/label',
         'type/small',
+        'weight/title',
         'space/1',
         'space/2',
         'space/3',
@@ -396,12 +411,13 @@ export const onboarding: Topic = {
         'color/ink-3',
         'color/line',
         'type/label',
+        'weight/control',
         'space/1',
         'space/2',
         'space/3',
         'radius/s',
         'radius/m',
-        'line/hair',
+        'line/edge',
       ],
       wide: true,
       render: (p) => tpl(p),
@@ -432,6 +448,7 @@ export const onboarding: Topic = {
         'color/accent',
         'color/accent-muted',
         'type/label',
+        'weight/title',
         'space/3',
         'radius/pill',
       ],
@@ -513,7 +530,8 @@ UI.part('setup-checklist', (el) =>
   }),
 );
 
-UI.part('permission-priming', wirePermissionPriming);
+/* permission priming: there is no system behind the sample, so its drawn question answers */
+UI.part('permission-priming', (el) => wirePermissionPriming(el, { ask: () => drawnQuestion(el) }));
 
 UI.part('personalization', wirePersonalization);
 

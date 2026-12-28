@@ -10,6 +10,7 @@ import {
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/form.css'; /* .ui-input and .ui-label of the field */
 import '../../lib/ui/topics/date.css';
+import { numberDay } from '../../lib/ui/days';
 import { besideOpener } from '../../lib/ui/beside-opener';
 import { escapeOutside } from '../../lib/ui/press-focus';
 import { cx, dataProps, uiIcon } from '../../lib/ui/react';
@@ -59,6 +60,9 @@ export interface DateRangePickerProps extends Omit<
   onChange?: (value: WholeRange) => void;
   /** The field's words while there is no range. */
   placeholder?: ReactNode;
+  /** `numbers` writes the days whole, 2026.12.30, in the field and under the grid, and the grid in figures
+      (`inline-calendar`). The field then wants about 16rem. */
+  dates?: 'words' | 'numbers';
   /** Today, marked on the grid; the real today when left out. */
   today?: string;
 }
@@ -73,6 +77,7 @@ export function DateRangePicker({
   onChange,
   placeholder = '기간을 고르세요',
   today,
+  dates,
   className,
   ...rest
 }: DateRangePickerProps) {
@@ -126,7 +131,10 @@ export function DateRangePicker({
       return;
     }
     if (!el.matches(':popover-open')) el.showPopover();
-    const { place, end } = besideOpener(button.current!, el);
+    const { place, stays, end } = besideOpener(button.current!, el);
+    const resized = (e: Event) => {
+      if (!stays(e)) place();
+    };
     /* opened by a person: the start, or today, takes the focus */
     if (focusOnOpen.current)
       (
@@ -135,9 +143,9 @@ export function DateRangePicker({
         el.querySelector<HTMLElement>('.ui-inline-calendar__day')
       )?.focus({ preventScroll: true });
     focusOnOpen.current = false;
-    addEventListener('resize', place);
+    addEventListener('resize', resized);
     return () => {
-      removeEventListener('resize', place);
+      removeEventListener('resize', resized);
       end();
     };
   }, [open, opened]);
@@ -172,18 +180,20 @@ export function DateRangePicker({
     timer.current = window.setTimeout(() => setOpen(false, true), 300);
   };
 
+  const numbers = dates === 'numbers';
+  const day = numbers ? numberDay : short;
   const note =
     draft.from && draft.to && done
-      ? `${short(draft.from)} – ${short(draft.to)} · ${dayCount(draft.from, draft.to)}일`
+      ? `${day(draft.from)} – ${day(draft.to)} · ${dayCount(draft.from, draft.to)}일`
       : draft.from && !draft.to
-        ? `${short(draft.from)} 부터, 끝날을 고르세요`
+        ? `${day(draft.from)} 부터, 끝날을 고르세요`
         : '시작일을 고른 뒤 끝날을 고르세요';
 
   return (
     <div
       ref={root}
       className={cx('ui-date-range-picker', className)}
-      {...dataProps({ expanded: shown })}
+      {...dataProps({ expanded: shown, dates: numbers ? dates : undefined })}
       {...rest}
     >
       <span className="ui-label" id={labelId}>
@@ -201,9 +211,9 @@ export function DateRangePicker({
         <span className="ui-date-range-picker__value" id={valueId}>
           {range ? (
             <>
-              <b>{short(range.from)}</b>
+              <b>{day(range.from)}</b>
               <i>–</i>
-              <b>{short(range.to)}</b>
+              <b>{day(range.to)}</b>
               <em>{dayCount(range.from, range.to)}일</em>
             </>
           ) : (
@@ -229,6 +239,7 @@ export function DateRangePicker({
           key={opened}
           mode="range"
           dots="false"
+          dates={dates}
           range={draft}
           onRangeChange={pick}
           {...(today ? { today } : {})}

@@ -11,7 +11,7 @@ import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/basics.css';
 import '../../lib/ui/topics/login.css';
 import { markOff, wireMaskedValue } from '../../lib/ui/behaviours/login/masked-value';
-import { cx, dataProps } from '../../lib/ui/react';
+import { cx, dataProps, uiIcon } from '../../lib/ui/react';
 
 /** 가려진 값 (Masked value): a value that is seen only when it is asked for: its name, ten dots, 보기 and 복사.
     Registry: `masked-value` in src/lib/ui/topics/login.ts. One of two decides when it is seen:
@@ -49,6 +49,9 @@ export interface MaskedValueProps extends Omit<HTMLAttributes<HTMLDivElement>, '
       itself, not with `copyText`, which puts the value into a hidden field where the clipboard refuses. Where it does
       refuse, say so (`error`, or a toast). */
   onPress?: (what: 'show' | 'hide' | 'copy') => void;
+  /** `line`: in a cell of a table or a row of a list, which says the name already: no ground, the name only read out, an eye
+      and a copy sign for the two buttons. */
+  look?: 'box' | 'line';
   /** `false`: no 보기, for a value that is copied and never seen, or that another row's 보기 opens along. */
   reveal?: 'true' | 'false';
   /** `false`: no 복사. */
@@ -84,6 +87,7 @@ export function MaskedValue({
   value,
   waiting = false,
   onPress,
+  look = 'box',
   reveal = 'true',
   copyable = 'true',
   disabled = false,
@@ -140,6 +144,12 @@ export function MaskedValue({
       })}
     >
       <span className="ui-vh">{`${label} `}</span>
+      {look === 'line' && (
+        <>
+          {uiIcon(hook === 'data-show' ? 'eye' : 'copy')}
+          {uiIcon(hook === 'data-show' ? 'eye-off' : 'check')}
+        </>
+      )}
       <span data-word="">{word}</span>
     </button>
   );
@@ -149,6 +159,7 @@ export function MaskedValue({
       className={cx('ui-masked-value', className)}
       {...dataProps({
         reveal,
+        look: look === 'line' ? look : undefined,
         copyable: copyable === 'false' ? copyable : undefined,
         state: open ? 'shown' : busy ? 'waiting' : 'masked',
         disabled: disabled ? 'true' : undefined,

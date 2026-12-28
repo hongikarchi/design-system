@@ -11,9 +11,11 @@
 		return flags & 2 ? target : Object.preventExtensions(target);
 	};
 	// src/lib/ui/dom.ts
-	var $$32 = (s, r = document) => r.querySelector(s);
-	var $$$26 = (s, r = document) => Array.from(r.querySelectorAll(s));
+	var $$31 = (s, r = document) => r.querySelector(s);
+	var $$$23 = (s, r = document) => Array.from(r.querySelectorAll(s));
 	var on$31 = (el, ev, fn, o) => el.addEventListener(ev, fn, o);
+	/** What has the focus in the tree the element is in: in a shadow root the document knows only its host. */
+	var focused = (el) => el.getRootNode().activeElement;
 	var esc$11 = (s) => String(s).replace(/[&<>"]/g, (c) => ({
 		"&": "&amp;",
 		"<": "&lt;",
@@ -22,8 +24,12 @@
 	})[c]);
 	// src/lib/ui/count-words.ts
 	var countWords = (n, words = `${n}개`) => `<span class="ui-vh"> ${esc$11(words)}</span><span aria-hidden="true">${n}</span>`;
-	/** The number such a count shows; a plain number too, as markup drawn before the hidden words has it. */
-	var countShown = (el) => Number((el.querySelector("[aria-hidden]") ?? el).textContent);
+	/** What such a count shows once it has moved by `by`; a plain number too, as markup drawn before the hidden words has
+	it. Written as it was: 1,234 goes on to 1,235, and 1234 to 1235. */
+	var countMoved = (el, by) => {
+		const was = (el.querySelector("[aria-hidden]") ?? el).textContent, n = Number(was.replaceAll(",", "")) + by;
+		return /\d{4}/.test(was) ? String(n) : n.toLocaleString("en");
+	};
 	// src/lib/ui/icons.ts
 	var iconDefs = {
 		menu: "<path d=\"M4 5h16\"/><path d=\"M4 12h16\"/><path d=\"M4 19h16\"/>",
@@ -172,7 +178,21 @@
 		smartphone: "<rect width=\"14\" height=\"20\" x=\"5\" y=\"2\" rx=\"2\" ry=\"2\"/><path d=\"M12 18h.01\"/>",
 		"align-justify": "<path d=\"M3 5h18\"/><path d=\"M3 12h18\"/><path d=\"M3 19h18\"/>",
 		"lock-open": "<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\"/><path d=\"M7 11V7a5 5 0 0 1 9.9-1\"/>",
-		"file-x": "<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"m14.5 12.5-5 5\"/><path d=\"m9.5 12.5 5 5\"/>"
+		"file-x": "<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"m14.5 12.5-5 5\"/><path d=\"m9.5 12.5 5 5\"/>",
+		hourglass: "<path d=\"M5 22h14\"/><path d=\"M5 2h14\"/><path d=\"M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22\"/><path d=\"M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2\"/>",
+		rocket: "<path d=\"M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5\"/><path d=\"M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09\"/><path d=\"M9 12a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.4 22.4 0 0 1-4 2z\"/><path d=\"M9 12H4s.55-3.03 2-4c1.62-1.08 5 .05 5 .05\"/>",
+		"circle-dashed": "<path d=\"M10.1 2.182a10 10 0 0 1 3.8 0\"/><path d=\"M13.9 21.818a10 10 0 0 1-3.8 0\"/><path d=\"M17.609 3.721a10 10 0 0 1 2.69 2.7\"/><path d=\"M2.182 13.9a10 10 0 0 1 0-3.8\"/><path d=\"M20.279 17.609a10 10 0 0 1-2.7 2.69\"/><path d=\"M21.818 10.1a10 10 0 0 1 0 3.8\"/><path d=\"M3.721 6.391a10 10 0 0 1 2.7-2.69\"/><path d=\"M6.391 20.279a10 10 0 0 1-2.69-2.7\"/>",
+		"calendar-days": "<path d=\"M8 2v3\"/><path d=\"M16 2v3\"/><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M3 9h18\"/><path d=\"M8 13h.01\"/><path d=\"M12 13h.01\"/><path d=\"M16 13h.01\"/><path d=\"M8 17h.01\"/><path d=\"M12 17h.01\"/><path d=\"M16 17h.01\"/>",
+		dashboard: "<rect width=\"7\" height=\"9\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"5\" x=\"14\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"9\" x=\"14\" y=\"12\" rx=\"1\"/><rect width=\"7\" height=\"5\" x=\"3\" y=\"16\" rx=\"1\"/>",
+		workflow: "<rect width=\"8\" height=\"8\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M7 11v4a2 2 0 0 0 2 2h4\"/><rect width=\"8\" height=\"8\" x=\"13\" y=\"13\" rx=\"2\"/>",
+		shapes: "<path d=\"M8.3 10a.7.7 0 0 1-.626-1.079L11.4 3a.7.7 0 0 1 1.198-.043L16.3 8.9a.7.7 0 0 1-.572 1.1Z\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/><circle cx=\"17.5\" cy=\"17.5\" r=\"3.5\"/>",
+		flask: "<path d=\"M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2\"/><path d=\"M6.453 15h11.094\"/><path d=\"M8.5 2h7\"/>",
+		"file-key": "<path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M4 12v6\"/><path d=\"M4 14h2\"/><path d=\"M9.65 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v4\"/><circle cx=\"4\" cy=\"20\" r=\"2\"/>",
+		"pie-empty": "<circle cx=\"12\" cy=\"12\" r=\"9.5\" stroke-dasharray=\"3.3 2.67\" stroke-linecap=\"butt\"/>",
+		"pie-quarter": "<circle cx=\"12\" cy=\"12\" r=\"9.5\"/><path d=\"M12 12V6a6 6 0 0 1 6 6Z\" fill=\"currentColor\" stroke=\"none\"/>",
+		"pie-half": "<circle cx=\"12\" cy=\"12\" r=\"9.5\"/><path d=\"M12 6a6 6 0 0 1 0 12Z\" fill=\"currentColor\" stroke=\"none\"/>",
+		"pie-three-quarters": "<circle cx=\"12\" cy=\"12\" r=\"9.5\"/><path d=\"M12 12V6a6 6 0 1 1-6 6Z\" fill=\"currentColor\" stroke=\"none\"/>",
+		"pie-dot": "<circle cx=\"12\" cy=\"12\" r=\"9.5\"/><circle cx=\"12\" cy=\"12\" r=\"5.4\" fill=\"currentColor\" stroke=\"none\"/>"
 	};
 	var icons = (defs) => Object.assign(iconDefs, defs);
 	var icon$32 = (name, size) => {
@@ -190,8 +210,8 @@
 		parts: parts$1,
 		tokenGroups
 	};
-	UI.$ = $$32;
-	UI.$$ = $$$26;
+	UI.$ = $$31;
+	UI.$$ = $$$23;
 	UI.on = on$31;
 	var systems = [];
 	UI.systems = systems;
@@ -407,9 +427,9 @@
 	}
 	/** The arrow keys, Home and End move the focus among the panel's matches. */
 	function rove(panel, selector, e) {
-		const list = $$$26(selector, panel).filter((i) => !i.hidden && i.getAttribute("aria-disabled") !== "true" && !i.disabled);
+		const list = $$$23(selector, panel).filter((i) => !i.hidden && i.getAttribute("aria-disabled") !== "true" && !i.disabled);
 		if (!list.length) return;
-		const i = list.indexOf(document.activeElement);
+		const i = list.indexOf(focused(panel));
 		const next = {
 			ArrowDown: list[(i + 1) % list.length],
 			ArrowUp: list[(i - 1 + list.length) % list.length],
@@ -427,15 +447,27 @@
 	/** The window's height, behind the keyboard too: on an iPhone innerHeight loses what the page is moved up by, where the
 	page itself does not scroll. */
 	var windowHeight = () => Math.max(window.innerHeight, document.documentElement.clientHeight);
+	/** Where `position: fixed; top: 0` stands in the numbers of getBoundingClientRect(). 0, but on an iPhone whose page the
+	keyboard has moved up they count from the edge of what is seen, and what is fixed from the window's: -visualViewport.
+	offsetTop there (Safari 26.5, issue #447). Looked at, since not every Safari does so. */
+	function fixedTop() {
+		if (!window.visualViewport?.offsetTop && !keyboardUp()) return 0;
+		const probe = document.createElement("i");
+		probe.style.cssText = "position: fixed; top: 0; visibility: hidden";
+		document.documentElement.append(probe);
+		const { top } = probe.getBoundingClientRect();
+		probe.remove();
+		return top;
+	}
 	/** Zoomed in with two fingers: what is seen is a piece that moves about, and says nothing of a keyboard. */
 	var zoomed = (view) => document.documentElement.clientWidth > view.width + 1;
 	var LAYER = ".ui-layer, dialog";
 	var FRAME$1 = ".ui-app-frame";
-	var HEAD = ".ui-modal__head, .ui-drawer__head";
+	var HEAD = ".ui-modal__head, .ui-bottom-sheet__head, .ui-drawer__head";
 	var FOOT$1 = ".ui-modal__foot, .ui-bottom-sheet__foot, .ui-drawer__foot";
-	var STAYS = ":is(.ui-modal__head, .ui-drawer__head)[data-stays]";
+	var STAYS = ":is(.ui-modal__head, .ui-bottom-sheet__head, .ui-drawer__head)[data-stays]";
 	/** A title with next to no space of its own under it, and what may scroll by itself there. The drawer's head has some. */
-	var TITLE = ".ui-modal__head, .ui-bottom-sheet__title";
+	var TITLE = ".ui-modal__head, .ui-bottom-sheet__head, .ui-bottom-sheet__title";
 	var BODY = ".ui-modal__body, .ui-bottom-sheet__body, .ui-bottom-sheet__text";
 	/** The head or the foot of the layer itself, not of a dialog that is written in it. */
 	var partOf = (layer, css, inside = layer) => [...inside.querySelectorAll(css)].find((part) => part.closest(LAYER) === layer);
@@ -481,12 +513,14 @@
 			return box.contains(field) && field !== box && !field.matches("a, button") ? field : null;
 		};
 		/** The head stays where nothing else leads out (a foot with two buttons has one to leave by), as long as a field
-		(3.25rem) has room under it. `seen`: how high the keyboard leaves the layer; there the answers give way first. */
+		(3.25rem) has room under it. `seen`: how high the keyboard leaves the layer; there the answers give way first, and
+		a phone's clock takes from it, by the layer's limit or the drawer's own space at its top. */
 		const lead = (seen) => {
 			const [head, foot] = [partOf(box, HEAD), partOf(box, FOOT$1)];
 			const ways = foot?.querySelectorAll("button, a.ui-button").length ?? 0;
 			const high = head?.querySelector("button") && ways < 2 ? head.offsetHeight : 0;
-			const room = seen ?? box.clientHeight - (foot?.offsetHeight ?? 0);
+			const { maxHeight, paddingTop } = getComputedStyle(box);
+			const room = seen ? Math.min(seen, parseFloat(maxHeight) + 2 * ROOM || seen - parseFloat(paddingTop)) : box.clientHeight - (foot?.offsetHeight ?? 0);
 			const stays = high > 0 && room - high >= 52 + 2 * ROOM;
 			mark(head, "data-stays", stays);
 			if (stays || seen) box.style.setProperty("--_head", `${stays ? high : 0}px`);
@@ -519,7 +553,7 @@
 				rest();
 				still();
 			} else {
-				const own = frame ? box.getBoundingClientRect().top - over : 0;
+				const own = frame ? box.getBoundingClientRect().top - fixedTop() - over : 0;
 				over = Math.max(view.offsetTop - own, 0);
 				const foot = frame ? void 0 : partOf(box, FOOT$1);
 				box.setAttribute("data-keyboard", "");
@@ -787,7 +821,7 @@
 		const end = (by) => {
 			if (closing$1.get(d) !== end) return;
 			closing$1.delete(d);
-			$$$26(".ui-toast-region, .ui-snackbar-region", d).forEach((r) => ($$$26("dialog[open]").filter((x) => x !== d && !x.classList.contains("is-closing")).pop() || document.body).append(r));
+			$$$23(".ui-toast-region, .ui-snackbar-region", d).forEach((r) => ($$$23("dialog[open]").filter((x) => x !== d && !x.classList.contains("is-closing")).pop() || document.body).append(r));
 			d.classList.remove("is-closing");
 			if (!(by instanceof Event)) d.close();
 		};
@@ -808,7 +842,7 @@
 		on$31(document, "pointerdown", (e) => begun = onBackdrop(e), true);
 		on$31(document, "click", (e) => {
 			const opener = e.target.closest("[data-open]");
-			if (opener) openLayer($$32(opener.dataset.open));
+			if (opener) openLayer($$31(opener.dataset.open));
 			const closer = e.target.closest("[data-close]");
 			if (closer) closeLayer(closer.closest("dialog"));
 			if (e.isTrusted ? begun && onBackdrop(e) : e.target.matches?.("dialog.ui-layer")) {
@@ -822,18 +856,23 @@
 			}
 		}, true);
 	}
+	// src/lib/ui/menu-start.ts
+	var menuStart = (panel, last = false) => {
+		const items = [...panel.querySelectorAll("[role^=menuitem]:not([hidden], :disabled)")];
+		return items.find((i) => i.matches("[role=menuitemradio][aria-checked=true]")) ?? items.at(last ? -1 : 0);
+	};
 	// src/lib/ui/menu.ts
 	function wireMenu(el) {
-		const btn = $$32("[aria-haspopup]", el), panel = $$32("[role=menu]", el);
-		const f = float(btn, panel, { onOpen: () => {
-			const first = $$32("[role^=menuitem]", panel);
-			if (first) first.focus();
-		} });
+		const btn = $$31("[aria-haspopup]", el), panel = $$31("[role=menu]", el);
+		let last = false;
+		const f = float(btn, panel, { onOpen: () => menuStart(panel, last)?.focus() });
 		on$31(btn, "click", f.toggle);
 		on$31(btn, "keydown", (e) => {
-			if (e.key === "ArrowDown") {
+			if (e.key === "ArrowDown" || e.key === "ArrowUp") {
 				e.preventDefault();
+				last = e.key === "ArrowUp";
 				f.open();
+				last = false;
 			}
 		});
 		on$31(panel, "keydown", (e) => {
@@ -843,7 +882,7 @@
 		on$31(panel, "click", (e) => {
 			const it = e.target.closest("[role^=menuitem]");
 			if (!it || it.getAttribute("aria-disabled") === "true") return;
-			if (it.getAttribute("role") === "menuitemradio") $$$26("[role=menuitemradio]", panel).forEach((x) => x.setAttribute("aria-checked", String(x === it)));
+			if (it.getAttribute("role") === "menuitemradio") $$$23("[role=menuitemradio]", panel).forEach((x) => x.setAttribute("aria-checked", String(x === it)));
 			f.close(true);
 			el.dispatchEvent(new CustomEvent("ui-pick", {
 				bubbles: true,
@@ -874,7 +913,7 @@
 	/** What ends the watch on a tab bar, for each kind of message. */
 	var over = /* @__PURE__ */ new Map();
 	var region = (kind) => {
-		let r = $$32(`.ui-${kind}-region`);
+		let r = $$31(`.ui-${kind}-region`);
 		if (!r) {
 			r = document.createElement("div");
 			r.className = `ui-${kind}-region`;
@@ -882,7 +921,7 @@
 			r.setAttribute("aria-live", "polite");
 			document.body.append(r);
 		}
-		($$$26("dialog[open]").filter((d) => !d.classList.contains("is-closing")).pop() || document.body).append(r);
+		($$$23("dialog[open]").filter((d) => !d.classList.contains("is-closing")).pop() || document.body).append(r);
 		over.get(kind)?.();
 		over.set(kind, overTabBar(r));
 		return r;
@@ -930,12 +969,12 @@
 		on$31(el, "click", (e) => {
 			const it = e.target.closest("[data-pick]");
 			if (!it || !el.contains(it) || it.getAttribute("aria-disabled") === "true") return;
-			$$$26("[data-pick]", el).forEach((x) => x === it ? x.setAttribute("aria-current", el.dataset.current || "page") : x.removeAttribute("aria-current"));
+			$$$23("[data-pick]", el).forEach((x) => x === it ? x.setAttribute("aria-current", el.dataset.current || "page") : x.removeAttribute("aria-current"));
 		});
 	}
 	// src/lib/ui/radios.ts
 	function wireRadios(el) {
-		const list = $$$26("[role=radio]", el);
+		const list = $$$23("[role=radio]", el);
 		const pick = (t, focus) => {
 			list.forEach((x) => {
 				const sel = x === t;
@@ -964,7 +1003,7 @@
 	}
 	// src/lib/ui/tabs.ts
 	function wireTabs(el) {
-		const tabs = $$$26("[role=tab]", el), panels = $$$26("[role=tabpanel]", el);
+		const tabs = $$$23("[role=tab]", el), panels = $$$23("[role=tabpanel]", el);
 		const pick = (t, focus) => {
 			tabs.forEach((x, i) => {
 				const sel = x === t;
@@ -980,13 +1019,13 @@
 		};
 		tabs.forEach((t) => on$31(t, "click", () => pick(t)));
 		on$31(el, "keydown", (e) => {
-			const i = tabs.indexOf(document.activeElement), k = {
+			const live = tabs.filter((t) => !t.disabled), i = live.indexOf(document.activeElement), k = {
 				ArrowRight: 1,
 				ArrowLeft: -1
 			}[e.key];
 			if (i < 0 || !k) return;
 			e.preventDefault();
-			pick(tabs[(i + k + tabs.length) % tabs.length], true);
+			pick(live[(i + k + live.length) % live.length], true);
 		});
 	}
 	// src/lib/ui/behaviours.ts
@@ -995,7 +1034,7 @@
 		parts[name] = fn;
 	};
 	UI.init = (root = document) => {
-		$$$26("[data-ui]", root).forEach((el) => {
+		$$$23("[data-ui]", root).forEach((el) => {
 			if (el.uiReady) return;
 			el.uiReady = true;
 			el.dataset.ui.split(/\s+/).forEach((n) => {
@@ -1064,7 +1103,7 @@
 		return () => sized.disconnect();
 	}
 	// src/lib/ui/topics/basics.ts
-	var { icon: icon$31, attrs: attrs$29, pic: pic$10, $: $$31, $$: $$$25, on: on$30 } = UI;
+	var { icon: icon$31, attrs: attrs$29, pic: pic$10, $: $$30, $$: $$$22, on: on$30 } = UI;
 	var button = (p = {}) => {
 		const { label = "저장", glyph = "plus", more = "", ...v } = {
 			variant: "secondary",
@@ -1091,12 +1130,15 @@
 		info: "안내",
 		accent: "내 차례"
 	};
-	var tag$1 = (tone, word, sign = "auto", ground = "quiet") => {
-		const drawn = sign === "auto" ? tagSigns[tone] : sign === "none" ? "" : sign;
+	var tag$1 = (tone, word, sign = "auto", ground = "quiet", { category, width } = {}) => {
+		const own = category && category !== "none" ? category : void 0;
+		const drawn = own ? "" : sign === "auto" ? tagSigns[tone] : sign === "none" ? "" : sign;
 		return `<span ${attrs$29("tag", {
 			tone,
 			sign: sign === "auto" ? void 0 : sign,
-			ground: ground === "quiet" ? void 0 : ground
+			ground: ground === "quiet" ? void 0 : ground,
+			category: own,
+			width: width === "even" ? width : void 0
 		})}>${drawn ? icon$31(drawn) : ""}${word || tagWords[tone]}</span>`;
 	};
 	UI.tag = tag$1;
@@ -1104,6 +1146,8 @@
 		todo: "circle",
 		doing: "clock",
 		review: "eye",
+		ask: "help",
+		waiting: "hourglass",
 		blocked: "x-circle",
 		hold: "pause",
 		closed: "check-circle"
@@ -1112,14 +1156,28 @@
 		todo: "할 일",
 		doing: "진행 중",
 		review: "검토 중",
+		ask: "확인 필요",
+		waiting: "외부 대기",
 		blocked: "막힘",
 		hold: "보류",
 		closed: "닫힘"
 	};
-	var statusTag = (status, word, look) => `<span ${attrs$29("status-tag", {
-		status,
-		look: look === "quiet" ? look : void 0
-	})}>${icon$31(statusSigns[status] ?? "circle")}${word || statusWords$1[status]}</span>`;
+	var statusPies = {
+		todo: "pie-empty",
+		doing: "pie-quarter",
+		review: "pie-half",
+		waiting: "pie-three-quarters",
+		ask: "pie-dot"
+	};
+	var statusTag = (status, word, look, sign) => {
+		const pie = sign === "pie";
+		const label = word || statusWords$1[status];
+		return `<span ${attrs$29("status-tag", {
+			status,
+			look: look === "default" ? void 0 : look,
+			sign: pie ? sign : void 0
+		})}>${icon$31(pie && statusPies[status] || (statusSigns[status] ?? "circle"))}${look === "sign" ? `<span class="ui-vh">${label}</span>` : label}</span>`;
+	};
 	UI.statusTag = statusTag;
 	var statusCount = (status, n, p = {}) => {
 		const v = {
@@ -1144,7 +1202,15 @@
 	})}</span></div></li>`).join("")}</ul>`;
 	var box$1 = (p, { head = true, rows = 3, lines = "two" } = {}) => {
 		const id = UI.uid("box"), words = p.content === "text";
-		return `<section ${attrs$29("box", p)}${head ? ` aria-labelledby="${id}"` : ""}>${head ? `<div class="ui-box__head"><h2 class="ui-box__title" id="${id}">${words ? "정한 것" : "프로젝트 설정"}</h2></div>` : ""}<div class="ui-box__content">${words ? "<p>계단 폭을 1.2m로 정했습니다. 도면은 12월 16일까지 고칩니다.</p>" : boxRows(rows, lines)}</div></section>`;
+		const own = p.category && p.category !== "none";
+		return `<section ${attrs$29("box", {
+			content: p.content,
+			ground: p.ground,
+			tone: p.tone === "highlight" ? p.tone : void 0,
+			category: own ? p.category : void 0,
+			face: own && p.face === "head" ? p.face : void 0,
+			rule: p.rule === "none" ? p.rule : void 0
+		})}${head ? ` aria-labelledby="${id}"` : ""}>${head ? `<div class="ui-box__head"><h2 class="ui-box__title" id="${id}">${words ? "정한 것" : "프로젝트 설정"}</h2></div>` : ""}<div class="ui-box__content">${words ? "<p>계단 폭을 1.2m로 정했습니다. 도면은 12월 16일까지 고칩니다.</p>" : boxRows(rows, lines)}</div></section>`;
 	};
 	var deltaSigns = {
 		up: "arrow-up",
@@ -1343,13 +1409,18 @@
 	})}>${p.type === "empty" ? "<span role=\"img\" aria-label=\"담당자 없음\"></span>" : p.type === "name" ? name : letters === "3" ? "빛나라" : p.type === "icon" ? icon$31("user") : p.type === "picture" ? `<img class="ui-avatar__picture" src="${face}" alt="김설계" data-ui="avatar-picture"><span hidden>김</span>` : "김"}</span>`;
 	var mark$1 = `data:image/svg+xml,${encodeURIComponent("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"80\" height=\"80\"><path fill=\"#27272a\" d=\"M18 18h18v44H18z\"/><path fill=\"#71717b\" d=\"M44 36h18v26H44z\"/></svg>")}`;
 	var logo$1 = (p, name = "한빛 설계") => `<span ${attrs$29("logo", p)} aria-hidden="true">${p.type === "picture" ? `<img class="ui-logo__picture" src="${mark$1}" alt="" data-ui="avatar-picture"><span hidden>${name[0]}</span>` : name[0]}</span>`;
+	var listAmounts = [
+		"1,240,000원",
+		"860,000원",
+		"415,000원"
+	];
 	var list = (p, rows = p.row === "field" ? listFields : listRows) => {
 		const field = p.row === "field";
 		const plain = p.row === "plain" || field;
 		return `<ul ${attrs$29("list", p)}${plain ? "" : " data-ui=\"pick\" data-current=\"true\""}>${rows.map(([t, m], i) => {
 			const off = i === 1 && p.state === "disabled";
 			const words = p["has-match"] === "true" ? t.replace("평면", "<mark>평면</mark>") : t;
-			const lead = p.leading === "icon" ? icon$31("file") : p.leading === "avatar" ? `<span class="ui-avatar" data-size="s">${t[0]}</span>` : "";
+			const lead = p.leading === "icon" || p.leading === "square" ? icon$31("file") : p.leading === "avatar" ? `<span class="ui-avatar" data-size="s">${t[0]}</span>` : "";
 			const two = p.lines === "two";
 			const code = `<span class="ui-mono">${m}</span>`;
 			const meta = `<span class="ui-list__meta">${two ? `${code} · ${listWho[i]}` : code}</span>`;
@@ -1357,7 +1428,7 @@
 			const reason = off ? `<span class="ui-list__reason"${why ? ` id="${why}"` : ""}>다른 사람이 고치는 중</span>` : "";
 			const under = (two ? meta : "") + reason;
 			const text = under ? `<span class="ui-list__text"><span class="ui-list__title">${words}</span>${under}</span>` : `<span class="ui-list__title">${words}</span>`;
-			const inner = field ? `${lead}<span class="ui-list__title">${t}</span><span class="ui-list__field"><label class="ui-text-field" data-state="${off ? "disabled" : "default"}"><input class="ui-input" type="text" value="${m}" aria-label="${t}"${off ? " disabled" : ""}></label>${reason}</span>` : `${lead}${text}${two ? "" : meta}`;
+			const inner = field ? `${lead}<span class="ui-list__title">${t}</span><span class="ui-list__field"><label class="ui-text-field" data-state="${off ? "disabled" : "default"}"><input class="ui-input" type="text" value="${m}" aria-label="${t}"${off ? " disabled" : ""}></label>${reason}</span>` : `${lead}${text}${two ? "" : meta}${p.lines === "after" ? `<span class="ui-list__amount">${listAmounts[i]}</span>` : ""}`;
 			const act = field ? "저장" : "연결";
 			const st = i === 1 && p.state !== "default" ? ` data-state="${p.state}"` : "";
 			return plain ? `<li><div class="ui-list__row"${st}>${inner}<span class="ui-list__action">${button({
@@ -1438,18 +1509,21 @@
 					"color/press",
 					"color/ink",
 					"color/line",
+					"color/line-filled",
 					"color/cta",
 					"color/cta-hover",
 					"color/on-cta",
 					"color/danger",
 					"type/body",
+					"weight/control",
 					"space/2",
 					"space/3",
 					"space/4",
 					"size/control",
 					"size/control-s",
 					"radius/s",
-					"line/hair",
+					"line/edge",
+					"shadow/control",
 					"motion/fast"
 				],
 				render: (p) => button({
@@ -1504,6 +1578,7 @@
 				tokens: [
 					"color/ink",
 					"color/ink-3",
+					"weight/control",
 					"space/1",
 					"line/hair",
 					"line/strong"
@@ -1564,12 +1639,15 @@
 					"color/line",
 					"color/focus",
 					"type/label",
+					"weight/title",
 					"space/1",
 					"space/2",
 					"space/3",
 					"space/4",
 					"radius/l",
 					"line/hair",
+					"line/edge",
+					"shadow/raised",
 					"motion/fast"
 				],
 				render: (p) => `<article ${attrs$29("card", p)}><span class="ui-card__pic">${pic$10("plan")}</span><span class="ui-card__body"><a href="#" class="ui-card__title">${p["title-lines"] === "all" ? "1층 평면도와 천장 평면도, 방화 구획과 피난 거리를 함께 적은 도면" : "1층 평면도"}</a><span class="ui-card__meta">A-101 / 1:200</span></span><span class="ui-card__action">${button({
@@ -1604,19 +1682,48 @@
 				},
 				props: {
 					content: ["rows", "text"],
-					ground: ["surface", "quiet"]
+					ground: ["surface", "quiet"],
+					tone: ["default", "highlight"],
+					category: [
+						"none",
+						"1",
+						"2",
+						"3",
+						"4",
+						"5",
+						"6",
+						"7",
+						"8",
+						"9",
+						"10",
+						"11",
+						"12"
+					],
+					face: ["box", "head"],
+					rule: ["hair", "none"]
 				},
+				rules: ["새로 나온 것(tone=highlight)은 한 화면에 하나만 둔다.", "분류 색 상자는 그 분류의 이름을 글로도 적는다(분류 태그)."],
 				labels: {
 					content: "담는 것",
 					rows: "줄",
 					text: "글",
 					ground: "바탕",
 					surface: "흰 바탕",
-					quiet: "옅은 바탕"
+					quiet: "옅은 바탕",
+					tone: "뜻",
+					highlight: "새로 나온 것",
+					category: "분류",
+					face: "분류 색 자리",
+					box: "상자 전체",
+					head: "머리만",
+					rule: "머리 아래 선",
+					hair: "있음",
+					none: "없음"
 				},
 				parts: {
 					머리: "head",
 					제목: "heading",
+					"제목 옆 글": "note",
 					동작: "action",
 					속: "body",
 					발: "foot"
@@ -1625,6 +1732,7 @@
 					children: "body",
 					props: [
 						"heading",
+						"note",
 						"action",
 						"foot"
 					]
@@ -1632,16 +1740,21 @@
 				tokens: [
 					"color/surface",
 					"color/ground-2",
+					"color/highlight",
 					"color/ink",
+					"color/ink-2",
 					"color/ink-3",
 					"color/line",
 					"type/label",
+					"weight/title",
 					"space/1",
 					"space/2",
 					"space/3",
 					"space/4",
 					"radius/l",
-					"line/hair"
+					"line/hair",
+					"line/edge",
+					"shadow/raised"
 				],
 				wide: true,
 				render: (p) => box$1(p),
@@ -1684,9 +1797,17 @@
 						"ok",
 						"danger"
 					],
-					size: ["m", "s"],
+					size: [
+						"m",
+						"s",
+						"l"
+					],
 					state: ["default", "empty"],
-					frame: ["box", "none"],
+					frame: [
+						"box",
+						"none",
+						"flush"
+					],
 					icon: ["false", "true"]
 				},
 				labels: {
@@ -1700,6 +1821,7 @@
 					frame: "테두리",
 					box: "상자",
 					"frame.none": "없음",
+					flush: "없음, 안쪽 여백도 없음 (상자 안의 숫자)",
 					icon: "이름 앞 기호"
 				},
 				parts: {
@@ -1734,12 +1856,16 @@
 					"type/label",
 					"type/small",
 					"type/figure",
+					"type/tracking-display",
+					"weight/control",
+					"weight/display",
 					"space/1",
 					"space/2",
 					"space/3",
 					"space/4",
 					"radius/l",
-					"line/hair"
+					"line/edge",
+					"shadow/raised"
 				],
 				render: (p) => statTile(p),
 				stage: () => `<div class="demo-basics-stats">${statTile({
@@ -1774,7 +1900,7 @@
 					"가는 선으로 나뉜 숫자 띠",
 					"좁으면 두 칸씩"
 				],
-				use: "큰 숫자 칸 여럿을 한 줄에 나란히 둘 때. 자리가 넉넉하면 한 줄, 좁으면 두 칸씩 놓이고 셋은 셋 그대로다. 화면 머리의 숫자는 따로 선 칸(tiles), 연 것 하나에 딸린 숫자는 테두리 하나에 가는 선으로 나뉜 띠(strip)로. 띠에서 칸보다 긴 숫자는 쉼표 뒤에서 줄이 바뀐다. 직접 쓴 페이지는 숫자의 쉼표 뒤마다 <wbr>를 넣는다.",
+				use: "큰 숫자 칸 여럿을 한 줄에 나란히 둘 때. 자리가 넉넉하면 한 줄, 좁으면 두 칸씩 놓이고 셋은 셋 그대로다. 좁은 상자에서도 넷을 한 줄에 두려면 한 줄에 넷(columns=4)으로 정한다. 화면 머리의 숫자는 따로 선 칸(tiles), 연 것 하나에 딸린 숫자는 테두리 하나에 가는 선으로 나뉜 띠(strip)로. 띠에서 칸보다 긴 숫자는 쉼표 뒤에서 줄이 바뀐다. 직접 쓴 페이지는 숫자의 쉼표 뒤마다 <wbr>를 넣는다.",
 				diff: {
 					"stat-tile": "칸 하나가 아니라 여러 칸의 자리",
 					"key-value-list": "필드가 아니라 견주는 숫자",
@@ -1808,7 +1934,8 @@
 					"space/3",
 					"space/4",
 					"radius/m",
-					"line/hair"
+					"line/hair",
+					"line/edge"
 				],
 				wide: true,
 				render: (p) => statRow(p),
@@ -1824,12 +1951,13 @@
 					"줄 목록",
 					"오른쪽 화살표가 있는 줄"
 				],
-				use: "같은 종류를 한 줄씩 세워 보여 줄 때. 줄 끝에 따로 누를 단추가 있으면 줄은 누르지 않는 줄(row=plain)로. 곁글이 길면 제목 아래 둘째 줄(lines=two)로. 줄에서 바로 고쳐 쓰는 값은 이름 뒤에 입력 칸을 둔 줄(row=field)로 두고, 이름이 짧으면 이름 칸을 가장 긴 이름만큼(name-width=longest) 좁힌다. 고를 수 없는 줄은 aria-disabled로 두고 그 까닭을 제목 아래 한 줄로 붙인다.",
+				use: "같은 종류를 한 줄씩 세워 보여 줄 때. 줄 끝에 따로 누를 단추가 있으면 줄은 누르지 않는 줄(row=plain)로. 곁글이 길면 제목 아래 둘째 줄(lines=two)로, 짧은 곁글 뒤에 금액이 오면 제목 바로 뒤(lines=after)로. 줄에서 바로 고쳐 쓰는 값은 이름 뒤에 입력 칸을 둔 줄(row=field)로 두고, 이름이 짧으면 이름 칸을 가장 긴 이름만큼(name-width=longest) 좁힌다. 고를 수 없는 줄은 aria-disabled로 두고 그 까닭을 제목 아래 한 줄로 붙인다.",
 				props: {
 					leading: [
 						"none",
 						"icon",
-						"avatar"
+						"avatar",
+						"square"
 					],
 					density: ["regular", "compact"],
 					state: [
@@ -1843,7 +1971,11 @@
 						"plain",
 						"field"
 					],
-					lines: ["one", "two"],
+					lines: [
+						"one",
+						"two",
+						"after"
+					],
 					"has-match": ["false", "true"],
 					"name-width": ["fixed", "longest"]
 				},
@@ -1853,6 +1985,7 @@
 					regular: "보통",
 					compact: "촘촘히",
 					avatar: "아바타",
+					square: "작은 네모 안의 아이콘",
 					disabled: "고를 수 없음",
 					row: "줄",
 					button: "누르는 줄",
@@ -1861,6 +1994,7 @@
 					lines: "곁글 자리",
 					one: "제목 옆",
 					two: "제목 아래",
+					after: "제목 바로 뒤, 금액은 줄 끝에",
 					"has-match": "검색어와 맞는 곳",
 					"name-width": "이름 칸 너비",
 					fixed: "정해진 너비",
@@ -1873,6 +2007,7 @@
 					"맞는 말": "match",
 					까닭: "reason",
 					곁글: "meta",
+					금액: "amount",
 					"입력 칸": "field",
 					꼬리: "trailing",
 					동작: "action"
@@ -1883,6 +2018,7 @@
 						"leading",
 						"reason",
 						"meta",
+						"amount",
 						"field",
 						"trailing",
 						"action"
@@ -1892,18 +2028,21 @@
 					"color/hover",
 					"color/press",
 					"color/selected",
+					"color/pen",
 					"color/ink",
 					"color/ink-2",
 					"color/ink-3",
 					"color/ink-4",
-					"color/warn",
+					"color/line",
 					"type/small",
+					"weight/control",
 					"space/1",
 					"space/2",
 					"space/3",
 					"size/control-s",
 					"size/row",
 					"radius/s",
+					"line/mark",
 					"motion/fast"
 				],
 				wide: true,
@@ -1982,6 +2121,7 @@
 					"color/line",
 					"type/body",
 					"type/label",
+					"weight/control",
 					"space/1",
 					"space/3",
 					"size/control-s",
@@ -1990,6 +2130,7 @@
 					"radius/s",
 					"radius/m",
 					"line/hair",
+					"line/edge",
 					"motion/fast",
 					"screen/pad",
 					"screen/pad-top"
@@ -2064,6 +2205,7 @@
 					"color/line",
 					"type/body",
 					"type/small",
+					"weight/title",
 					"space/2",
 					"space/3",
 					"space/4",
@@ -2112,6 +2254,7 @@
 					"color/ink-3",
 					"color/line",
 					"type/body",
+					"weight/control",
 					"space/2",
 					"space/3",
 					"size/row",
@@ -2178,12 +2321,16 @@
 					"color/surface",
 					"color/hover",
 					"color/press",
+					"color/chosen",
 					"color/ink",
 					"color/ink-2",
 					"color/ink-3",
 					"color/line",
+					"color/line-filled",
 					"type/label",
 					"type/small",
+					"weight/body",
+					"weight/control",
 					"space/1",
 					"space/2",
 					"space/3",
@@ -2191,8 +2338,9 @@
 					"size/control-s",
 					"size/hit-touch",
 					"radius/s",
-					"radius/pill",
-					"line/hair",
+					"radius/chip",
+					"line/edge",
+					"shadow/control",
 					"motion/fast"
 				],
 				render: ({ size, ...v }, p = {
@@ -2225,6 +2373,7 @@
 				rules: [
 					"강조(accent)는 보는 사람이 할 일이 남았다는 뜻으로만 쓴다: 부름(at-sign), 검토(eye), 담당(user).",
 					"상태 색은 표지에만 들어가므로, 표지를 빼면(none) 색도 없다.",
+					"분류(category)는 표지 없이 분류 색을 바탕에 깔고 이름을 적는다. 같은 분류는 어디서나 같은 번호를 쓴다.",
 					"옅은 바탕(tinted)은 보는 사람이 할 일이 남은 태그에만 깐다. 휴대폰에서 다른 태그 사이에서 바로 보인다."
 				],
 				props: {
@@ -2244,7 +2393,23 @@
 						"user",
 						"alert"
 					],
-					ground: ["quiet", "tinted"]
+					ground: ["quiet", "tinted"],
+					category: [
+						"none",
+						"1",
+						"2",
+						"3",
+						"4",
+						"5",
+						"6",
+						"7",
+						"8",
+						"9",
+						"10",
+						"11",
+						"12"
+					],
+					width: ["content", "even"]
 				},
 				labels: {
 					ok: "끝남",
@@ -2261,7 +2426,11 @@
 					alert: "경고",
 					ground: "바탕",
 					quiet: "조용하게",
-					tinted: "옅은 색"
+					tinted: "옅은 색",
+					category: "분류",
+					width: "너비",
+					content: "글자만큼",
+					even: "한 폭으로 (줄 맞춤)"
 				},
 				parts: {
 					표지: "sign",
@@ -2273,6 +2442,7 @@
 					"color/ink",
 					"color/ink-3",
 					"color/line",
+					"color/line-filled",
 					"color/accent-strong",
 					"color/accent-muted",
 					"color/ok",
@@ -2284,12 +2454,13 @@
 					"color/danger-subtle",
 					"color/info-subtle",
 					"type/small",
+					"weight/control",
 					"space/1",
 					"space/2",
-					"radius/pill",
-					"line/hair"
+					"radius/tag",
+					"line/edge"
 				],
-				render: (p) => tag$1(p.tone, void 0, p.sign, p.ground),
+				render: (p) => tag$1(p.tone, void 0, p.sign, p.ground, p),
 				stage: () => tag$1("neutral") + tag$1("ok") + tag$1("danger", "12.08", "alert") + tag$1("accent", "검토 부탁", "eye", "tinted")
 			},
 			{
@@ -2307,9 +2478,9 @@
 					"열림 닫힘 표시",
 					"일감 상태 글자"
 				],
-				use: "작업 항목 하나가 어느 상태인지 붙여 보여 줄 때. 열린 상태 다섯과, 끝내고 닫은 닫힘. 막힘은 누가 풀어 주기를 기다리는 것이고, 보류는 일부러 쉬어 두는 것이다. 빽빽한 화면에서 상태별 묶음의 제목이 될 때는 조용한 모양으로 둔다.",
+				use: "작업 항목 하나가 어느 상태인지 붙여 보여 줄 때. 열린 상태 다섯과, 끝내고 닫은 닫힘. 막힘은 누가 풀어 주기를 기다리는 것이고, 보류는 일부러 쉬어 두는 것이다. 빽빽한 화면에서 상태별 묶음의 제목이 될 때는 조용한 모양으로, 줄의 글자 사이에서 같은 굵기로 읽힐 때는 글자 모양(text)으로 둔다.",
 				diff: {
-					tag: "여섯 상태가 정해져 있고 상태마다 표지가 다르다",
+					tag: "여덟 상태가 정해져 있고 상태마다 표지가 다르다",
 					"status-dot": "작업 항목의 상태, 테 안의 표지와 낱말",
 					"status-count": "누르지 않는다, 항목 하나의 상태"
 				},
@@ -2318,20 +2489,35 @@
 						"todo",
 						"doing",
 						"review",
+						"ask",
+						"waiting",
 						"blocked",
 						"hold",
 						"closed"
 					],
-					look: ["default", "quiet"]
+					look: [
+						"default",
+						"quiet",
+						"text",
+						"sign"
+					],
+					sign: ["icon", "pie"]
 				},
 				labels: {
 					status: "상태",
 					look: "모양",
 					"look.default": "테 있는 알약",
 					quiet: "조용히, 테 없는 제목 글",
+					"look.text": "줄의 글자 그대로, 테 없이",
+					"look.sign": "표지만, 빽빽한 줄에",
+					sign: "표지",
+					icon: "상태마다 다른 그림",
+					pie: "일이 갈수록 차는 동그라미",
 					todo: "할 일",
 					doing: "진행 중",
 					review: "검토 중",
+					ask: "확인 필요",
+					waiting: "외부 대기",
 					blocked: "막힘",
 					hold: "보류",
 					closed: "닫힘"
@@ -2349,14 +2535,17 @@
 					"color/warn",
 					"color/danger",
 					"color/info",
+					"color/review",
+					"color/ask",
 					"type/body",
 					"type/small",
+					"weight/title",
 					"space/1",
 					"space/2",
-					"radius/pill",
-					"line/hair"
+					"radius/tag",
+					"line/edge"
 				],
-				render: (p) => statusTag(p.status, void 0, p.look),
+				render: (p) => statusTag(p.status, void 0, p.look, p.sign),
 				stage: () => `<ul class="demo-basics-work">${[
 					["배치 수정", "doing"],
 					["모형 사진", "review"],
@@ -2429,24 +2618,29 @@
 					"color/surface",
 					"color/hover",
 					"color/press",
+					"color/chosen",
 					"color/ink",
 					"color/ink-2",
 					"color/ink-3",
 					"color/line",
+					"color/line-filled",
 					"color/ok",
 					"color/warn",
 					"color/danger",
 					"color/info",
 					"type/label",
 					"type/small",
+					"weight/body",
+					"weight/control",
 					"space/1",
 					"space/2",
 					"space/3",
 					"space/4",
 					"size/control-s",
 					"size/hit-touch",
-					"radius/pill",
-					"line/hair",
+					"radius/chip",
+					"line/edge",
+					"shadow/control",
 					"motion/fast"
 				],
 				render: (p) => statusCount(p.status, 3, p),
@@ -2550,9 +2744,10 @@
 					"type/title",
 					"type/body",
 					"type/small",
+					"weight/control",
 					"space/1",
 					"radius/pill",
-					"line/hair"
+					"line/edge"
 				],
 				render: (p) => avatar(p),
 				stage: () => `<div class="demo-basics-stack"><span class="demo-basics-row"><span class="demo-basics-person"><span class="ui-avatar" data-status="online">김</span><span><b>김설계</b><span>건축가</span></span></span><span class="ui-avatar-group"><span class="ui-avatar" data-tone="solid">이</span><span class="ui-avatar">박</span><span class="ui-avatar ui-tabular">+3</span></span></span><span class="demo-basics-row">${[
@@ -2621,6 +2816,7 @@
 					"type/body",
 					"type/label",
 					"type/small",
+					"weight/control",
 					"space/1",
 					"space/2",
 					"space/3"
@@ -2670,9 +2866,10 @@
 					"type/title",
 					"type/label",
 					"type/small",
+					"weight/title",
 					"radius/s",
 					"radius/m",
-					"line/hair"
+					"line/edge"
 				],
 				render: (p) => logo$1(p),
 				stage: () => `<div class="demo-basics-stack">${[
@@ -2795,10 +2992,10 @@
 			const b = e.target.closest("button");
 			if (!b) return;
 			const th = b.closest("th"), i = th.cellIndex, dir = th.getAttribute("aria-sort") === "ascending" ? "descending" : "ascending";
-			$$$25("th", el.tHead).forEach((x) => x.removeAttribute("aria-sort"));
+			$$$22("th", el.tHead).forEach((x) => x.removeAttribute("aria-sort"));
 			th.setAttribute("aria-sort", dir);
 			const num = th.dataset.type === "num";
-			const rows = $$$25("tr", body).sort((a, c) => {
+			const rows = $$$22("tr", body).sort((a, c) => {
 				const x = a.cells[i].textContent.trim(), y = c.cells[i].textContent.trim();
 				const d = num ? x - y : x.localeCompare(y, "ko");
 				return dir === "ascending" ? d : -d;
@@ -2813,7 +3010,7 @@
 		};
 		on$30(el, "scroll", read, { passive: true });
 		on$30(el, "focusin", (e) => clearNames(el, e.target));
-		wireStickyHead($$31("thead", el));
+		wireStickyHead($$30("thead", el));
 		if (typeof ResizeObserver !== "undefined") {
 			const seen = new ResizeObserver(read);
 			seen.observe(el);
@@ -2836,7 +3033,7 @@
 		if (img.complete && !img.naturalWidth) img.src = img.src;
 	});
 	UI.part("chips", (el) => {
-		const add = $$31("[data-type=\"add\"]", el);
+		const add = $$30("[data-type=\"add\"]", el);
 		let removed = null;
 		on$30(el, "click", (e) => {
 			const x = e.target.closest(".ui-chip__remove");
@@ -2851,12 +3048,12 @@
 			if (add && e.target.closest("[data-type=\"add\"]") && removed) {
 				removed.hidden = false;
 				add.hidden = true;
-				$$31("button", removed).focus();
+				$$30("button", removed).focus();
 			}
 		});
 	});
 	// src/lib/ui/topics/button-states.ts
-	var { $: $$30, $$: $$$24, on: on$29 } = UI;
+	var { $: $$29, on: on$29 } = UI;
 	var btn$7 = (p) => UI.button(p);
 	var busy$1 = (p, t) => UI.buttonLoading ? UI.buttonLoading(p, t) : UI.button({
 		variant: p.variant,
@@ -3242,7 +3439,7 @@
 		]
 	};
 	UI.part("button-states-watch", (el) => {
-		const b = $$30("[data-live]", el), now = $$30("[data-now]", el), gate = $$30("[data-bs-gate] input", el);
+		const b = $$29("[data-live]", el), now = $$29("[data-now]", el), gate = $$29("[data-bs-gate] input", el);
 		if (!b || !now) return;
 		let over = false, down = false;
 		const say = () => {
@@ -3309,16 +3506,16 @@
 	});
 	// src/lib/ui/behaviours/form/answer-group.ts
 	function wireAnswerGroup(el, { onAnswer } = {}) {
-		const status = $$32("[role=\"status\"]", el);
+		const status = $$31("[role=\"status\"]", el);
 		on$31(el, "keydown", (e) => e.repeat && e.key === "Enter" && e.target.closest(".ui-answer-button") && e.preventDefault());
 		on$31(el, "click", (e) => {
 			const b = e.target.closest(".ui-answer-button");
-			if (!b || $$32("[aria-busy=\"true\"]", el)) return;
-			const others = $$$26(".ui-answer-button:not(:disabled)", el).filter((x) => x !== b), mark = $$32(".ui-answer-button__mark", b), busy = document.createElement("span");
+			if (!b || $$31("[aria-busy=\"true\"]", el)) return;
+			const others = $$$23(".ui-answer-button:not(:disabled)", el).filter((x) => x !== b), mark = $$31(".ui-answer-button__mark", b), busy = document.createElement("span");
 			busy.className = "ui-answer-button__mark";
 			busy.innerHTML = "<span class=\"ui-spinner\" data-size=\"s\" aria-hidden=\"true\"></span>보내는 중";
 			if (mark) mark.replaceWith(busy);
-			else $$32(".ui-answer-button__title", b).after(busy);
+			else $$31(".ui-answer-button__title", b).after(busy);
 			b.dataset.state = "sending";
 			b.setAttribute("aria-busy", "true");
 			others.forEach((x) => x.disabled = true);
@@ -3342,9 +3539,9 @@
 	}
 	// src/lib/ui/behaviours/form/char-count.ts
 	function wireCharCount(el) {
-		const area = $$32("textarea", el), out = $$32(".ui-text-area__count", el), max = +area.getAttribute("maxlength") || 0;
+		const area = $$31("textarea", el), out = $$31(".ui-text-area__count", el), max = +area.getAttribute("maxlength") || 0;
 		const sync = () => {
-			out.textContent = `${area.value.length} / ${max}`;
+			out.textContent = max ? `${area.value.length} / ${max}` : `${area.value.length}`;
 			out.dataset.over = String(max > 0 && area.value.length >= max);
 		};
 		on$31(area, "input", sync);
@@ -3352,10 +3549,10 @@
 	}
 	// src/lib/ui/behaviours/form/check-all.ts
 	function wireCheckAll(el) {
-		const [all, ...rest] = $$$26("input[type=checkbox]", el);
+		const [all, ...rest] = $$$23("input[type=checkbox]", el);
 		const sync = () => {
 			const n = rest.filter((c) => c.checked).length;
-			all.checked = n === rest.length;
+			all.checked = n > 0 && n === rest.length;
 			all.indeterminate = n > 0 && n < rest.length;
 		};
 		on$31(all, "change", () => {
@@ -3369,37 +3566,70 @@
 	}
 	// src/lib/ui/behaviours/form/checkbox.ts
 	function wireCheckbox(el) {
-		const input = $$32("input", el);
+		const input = $$31("input", el);
 		if (el.dataset.checked === "indeterminate") input.indeterminate = true;
 		on$31(input, "change", () => {
 			el.dataset.checked = String(input.checked);
 		});
 	}
+	// src/lib/ui/hsv.ts
+	/** `#rgb` or `#rrggbb` as hue, saturation and brightness; null for anything else. */
+	function hexToHsv(text) {
+		const m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(text.trim());
+		if (!m) return null;
+		const h = m[1].length === 3 ? [...m[1]].map((c) => c + c).join("") : m[1];
+		const [r, g, b] = [
+			0,
+			2,
+			4
+		].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+		const max = Math.max(r, g, b), d = max - Math.min(r, g, b);
+		const hue = !d ? 0 : max === r ? (g - b) / d % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+		return [
+			Math.round(hue * 60 + 360) % 360,
+			max ? d / max : 0,
+			max
+		];
+	}
+	/** Hue, saturation and brightness as `#RRGGBB`. */
+	function hsvToHex(h, s, v) {
+		const k = (n) => (n + h / 60) % 6;
+		const c = (n) => v - v * s * Math.max(0, Math.min(k(n), 4 - k(n), 1));
+		return "#" + [
+			5,
+			3,
+			1
+		].map((n) => Math.round(c(n) * 255).toString(16).padStart(2, "0")).join("").toUpperCase();
+	}
 	// src/lib/ui/behaviours/form/color-picker.ts
 	function wireColorPicker(el) {
-		const btn = $$32(".ui-color-picker__swatch", el), panel = $$32(".ui-color-picker__panel", el), input = $$32(".ui-color-picker__value", el), chip = $$32(".ui-value-swatch", btn), plane = $$32(".ui-color-picker__plane", el), thumb = $$32(".ui-color-picker__thumb", el), hue = $$32(".ui-color-picker__hue", el);
+		const btn = $$31(".ui-color-picker__swatch", el), panel = $$31(".ui-color-picker__panel", el), input = $$31(".ui-color-picker__value", el), chip = $$31(".ui-value-swatch", btn), plane = $$31(".ui-color-picker__plane", el), thumb = $$31(".ui-color-picker__thumb", el), hue = $$31(".ui-color-picker__hue", el);
 		if (panel.hasAttribute("data-static")) return;
 		const f = float(btn, panel);
 		on$31(panel, "click", pressFocus);
-		const show = (v) => {
-			input.value = v;
-			chip.style.setProperty("--_v", v);
-		};
-		const hex = (h, s, v) => {
-			const k = (n) => (n + h / 60) % 6;
-			const c = (n) => v - v * s * Math.max(0, Math.min(k(n), 4 - k(n), 1));
-			return "#" + [
-				5,
-				3,
-				1
-			].map((n) => Math.round(c(n) * 255).toString(16).padStart(2, "0")).join("").toUpperCase();
-		};
-		let s = .66, v = .54;
-		const write = () => {
+		let s = 0, v = 0;
+		const draw = () => {
 			plane.style.backgroundColor = `hsl(${hue.value} 100% 50%)`;
 			thumb.style.left = s * 100 + "%";
 			thumb.style.top = (1 - v) * 100 + "%";
-			show(hex(+hue.value, s, v));
+		};
+		const follow = () => {
+			const name = /^var\((--[\w-]+)\)$/.exec(input.value.trim())?.[1], hsv = hexToHsv(name ? getComputedStyle(el).getPropertyValue(name) : input.value);
+			if (!hsv) return;
+			[hue.value, s, v] = hsv;
+			draw();
+		};
+		const show = (value) => {
+			input.value = value;
+			chip.style.setProperty("--_v", value);
+			el.dispatchEvent(new CustomEvent("ui-change", {
+				bubbles: true,
+				detail: { value }
+			}));
+		};
+		const write = () => {
+			draw();
+			show(hsvToHex(+hue.value, s, v));
 		};
 		on$31(btn, "click", f.toggle);
 		on$31(hue, "input", write);
@@ -3418,11 +3648,16 @@
 		on$31(panel, "click", (e) => {
 			const o = e.target.closest("[role=option]");
 			if (!o) return;
-			$$$26("[role=option]", panel).forEach((x) => x.setAttribute("aria-selected", String(x === o)));
+			$$$23("[role=option]", panel).forEach((x) => x.setAttribute("aria-selected", String(x === o)));
 			show(o.dataset.value);
+			follow();
 			f.close(true);
 		});
-		on$31(input, "input", () => chip.style.setProperty("--_v", input.value));
+		on$31(input, "input", () => {
+			show(input.value);
+			follow();
+		});
+		follow();
 	}
 	// src/lib/ui/dropped-files.ts
 	/** A list made of these files; null in a browser that makes none (Safari before 14.1). */
@@ -3479,7 +3714,7 @@
 			attributes: true,
 			attributeFilter: ["data-disabled"]
 		});
-		const input = $$32("input", el), others = () => [...el.childNodes].filter((n) => n !== input), empty = others();
+		const input = $$31("input", el), others = () => [...el.childNodes].filter((n) => n !== input), empty = others();
 		const size = (b) => b > 1048576 ? (b / 1048576).toFixed(1) + "MB" : Math.max(1, Math.round(b / 1024)) + "KB";
 		/** Draws what the input holds. */
 		const show = () => {
@@ -3605,8 +3840,8 @@
 	}
 	// src/lib/ui/behaviours/form/number-field.ts
 	function wireNumberField(el) {
-		const input = $$32("input", el), unit = $$32(".ui-number-field__unit", el);
-		let help = $$32(".ui-help", el);
+		const input = $$31("input", el), unit = $$31(".ui-number-field__unit", el);
+		let help = $$31(".ui-help", el);
 		if (!help) {
 			help = document.createElement("span");
 			help.className = "ui-help";
@@ -3673,7 +3908,7 @@
 	}
 	// src/lib/ui/behaviours/form/number-stepper.ts
 	function wireNumberStepper(el) {
-		const [minus, plus] = $$$26("button", el), input = $$32("input", el);
+		const [minus, plus] = $$$23("button", el), input = $$31("input", el);
 		const min = +el.dataset.min || 0, max = +el.dataset.max || 99;
 		const set = (n) => {
 			n = Math.max(min, Math.min(max, isNaN(n) ? min : n));
@@ -3697,17 +3932,37 @@
 		});
 		set(+input.value);
 	}
+	// src/lib/ui/radio-keys.ts
+	var STEP$2 = {
+		ArrowRight: 1,
+		ArrowDown: 1,
+		ArrowLeft: -1,
+		ArrowUp: -1
+	};
+	/** For the keydown of a radio's input: an arrow goes to the next or the last radio of the same name, round the ends. */
+	function moveAmongRadios(e) {
+		const step = STEP$2[e.key];
+		if (!step || e.shiftKey || e.altKey || e.ctrlKey || e.metaKey) return;
+		const input = e.currentTarget;
+		const group = [...input.getRootNode().querySelectorAll("input[type=radio]")].filter((x) => x === input || x.name && x.name === input.name && x.form === input.form && !x.disabled);
+		e.preventDefault();
+		group[(group.indexOf(input) + step + group.length) % group.length].focus();
+	}
+	// src/lib/ui/behaviours/form/radio.ts
+	function wireRadio(el) {
+		on$31($$31("input", el), "keydown", moveAmongRadios);
+	}
 	// src/lib/ui/behaviours/form/slider.ts
 	/** Where the number stands in the words beside the input: the one that is its value, the thousands set apart or not
 	(`1:100`, `1 200 kg`), or else the first; at the end where there is none. */
-	function place$2(words, value) {
+	function place$3(words, value) {
 		const digits = value.replace("-", "[-−]").replace(".", "[.,]").replace(/\B(?=(\d{3})+\b)/g, "[\\s.,]?");
 		const at = new RegExp(`(^|[^\\d.,])\\+?${digits}([.,]0+)?(?![.,]?\\d)`).exec(words) ?? /[-+−]?\d+(?:[.,]\d+)*|$/.exec(words);
 		return [words.slice(0, at.index) + (at[1] ?? ""), words.slice(at.index + at[0].length)];
 	}
 	function wireSlider(el) {
-		const input = $$32("input", el), out = $$32("output", el);
-		const [before, after] = place$2(out?.textContent ?? "", input.value);
+		const input = $$31("input", el), out = $$31("output", el);
+		const [before, after] = place$3(out?.textContent ?? "", input.value);
 		const sync = () => {
 			const min = Number(input.min), max = input.max === "" ? 100 : Number(input.max);
 			const at = (input.value - min) / (max - min) * 100 || 0;
@@ -3738,12 +3993,14 @@
 		const follow = () => {
 			if (!list.isConnected) return;
 			frame = requestAnimationFrame(follow);
-			const { left, top, bottom, width } = box.getBoundingClientRect();
-			if (!button.contains(document.elementFromPoint(left + width / 2, (top + bottom) / 2))) return lower();
+			const seenAt = box.getBoundingClientRect();
+			const { left, width } = seenAt;
+			if (!button.contains(document.elementFromPoint(left + width / 2, seenAt.top + seenAt.height / 2))) return lower();
 			if (!list.matches(":popover-open")) {
 				list.popover = "manual";
 				list.showPopover();
 			}
+			const top = seenAt.top - fixedTop(), bottom = top + seenAt.height;
 			const view = window.visualViewport;
 			const seen = view?.scale === 1 ? view : {
 				offsetTop: 0,
@@ -3770,9 +4027,9 @@
 	}
 	// src/lib/ui/select.ts
 	function wireSelect(el) {
-		const btn = $$32(".ui-select__button", el), list = $$32("[role=listbox]", el), val = $$32(".ui-select__value", el);
+		const btn = $$31(".ui-select__button", el), list = $$31("[role=listbox]", el), val = $$31(".ui-select__value", el);
 		if (list.hasAttribute("data-static")) return;
-		const opts = () => $$$26("[role=option]", list);
+		const opts = () => $$$23("[role=option]", list);
 		let inPlace;
 		const f = float(btn, list, {
 			onOpen: () => {
@@ -3819,7 +4076,7 @@
 		});
 	}
 	// src/lib/ui/topics/form.ts
-	var { icon: icon$30, attrs: attrs$28, $: $$29, on: on$28 } = UI;
+	var { icon: icon$30, attrs: attrs$28, $: $$28, on: on$28 } = UI;
 	var off$1 = (p) => p.state === "disabled" ? " disabled" : "";
 	var sizes$1 = [
 		"A3 가로",
@@ -3830,7 +4087,10 @@
 	];
 	var options = (list, picked) => list.map((o) => `<li class="ui-opt" role="option" tabindex="-1" aria-selected="${o === picked}">${o}</li>`).join("");
 	var checkbox = (p, text = "평면도") => `<label ${attrs$28("checkbox", p)} data-ui="checkbox"><input type="checkbox"${p.checked === "true" ? " checked" : ""}${off$1(p)}><span class="ui-checkbox__box"></span><span>${text}</span></label>`;
-	var radio = (p, text, name) => `<label ${attrs$28("radio", p)}><input type="radio" name="${name}"${p.checked === "true" ? " checked" : ""}${off$1(p)}><span class="ui-radio__dot"></span><span>${text}</span></label>`;
+	var radio = ({ arrows, ...p }, text, name) => `<label ${attrs$28("radio", {
+		...p,
+		arrows: arrows === "move" ? arrows : void 0
+	})}${arrows === "move" ? " data-ui=\"radio\"" : ""}><input type="radio" name="${name}"${p.checked === "true" ? " checked" : ""}${off$1(p)}><span class="ui-radio__dot"></span><span>${text}</span></label>`;
 	var toggle = (p, text) => `<label ${attrs$28("switch", p)}><input type="checkbox" role="switch"${p.checked === "true" ? " checked" : ""}${off$1(p)}><span class="ui-switch__track"></span><span>${text}</span></label>`;
 	var numberField = (p) => {
 		const error = p.state === "error", note = "건축물대장에 적힌 연면적";
@@ -3918,13 +4178,14 @@
 					"color/danger",
 					"type/body",
 					"type/input-touch",
+					"weight/control",
 					"space/1",
 					"space/2",
 					"space/3",
 					"size/control",
 					"size/icon",
 					"radius/s",
-					"line/hair",
+					"line/edge",
 					"motion/fast"
 				],
 				wide: true,
@@ -3967,13 +4228,14 @@
 					"type/body",
 					"type/input-touch",
 					"type/small",
+					"weight/control",
 					"space/1",
 					"space/2",
 					"space/3",
 					"size/control",
 					"size/icon",
 					"radius/s",
-					"line/hair",
+					"line/edge",
 					"motion/fast"
 				],
 				wide: true,
@@ -4030,12 +4292,13 @@
 					"type/body",
 					"type/input-touch",
 					"type/small",
+					"weight/control",
 					"space/2",
 					"space/3",
 					"size/control",
 					"size/icon",
 					"radius/s",
-					"line/hair",
+					"line/edge",
 					"motion/fast"
 				],
 				wide: true,
@@ -4090,7 +4353,7 @@
 					"color/focus",
 					"space/2",
 					"radius/s",
-					"line/hair",
+					"line/edge",
 					"motion/fast"
 				],
 				render: (p) => checkbox(p),
@@ -4118,11 +4381,15 @@
 						"hover",
 						"focus",
 						"disabled"
-					]
+					],
+					arrows: ["pick", "move"]
 				},
 				labels: {
 					false: "안 고름",
-					true: "고름"
+					true: "고름",
+					arrows: "화살표 키",
+					pick: "바로 고름",
+					move: "옮겨 가기만, 고르기는 스페이스"
 				},
 				parts: {
 					점: "dot",
@@ -4139,7 +4406,7 @@
 					"space/1",
 					"space/2",
 					"radius/pill",
-					"line/hair",
+					"line/edge",
 					"motion/fast"
 				],
 				render: (p) => radio(p, "가로", UI.uid("r")),
@@ -4193,6 +4460,7 @@
 					"size/hit-touch",
 					"radius/pill",
 					"line/hair",
+					"line/mark",
 					"motion/fast",
 					"motion/ease"
 				],
@@ -4223,22 +4491,25 @@
 				},
 				slots: {},
 				tokens: [
-					"color/surface",
-					"color/recessed",
 					"color/press",
+					"color/chosen-view",
+					"color/tray",
 					"color/ink",
 					"color/ink-3",
 					"color/line",
 					"color/focus",
 					"type/body",
 					"type/label",
+					"weight/control",
 					"space/3",
 					"size/control",
 					"size/control-s",
 					"size/hit-touch",
+					"size/tray",
 					"radius/s",
 					"radius/m",
 					"line/hair",
+					"line/edge",
 					"motion/fast"
 				],
 				render: (p) => `<div ${attrs$28("segmented-control", p)} role="radiogroup" aria-label="보기" data-ui="radios">${[
@@ -4295,6 +4566,7 @@
 					"color/danger",
 					"type/body",
 					"type/label",
+					"weight/control",
 					"space/3",
 					"radius/s",
 					"radius/pill",
@@ -4346,6 +4618,7 @@
 					"size/hit-touch",
 					"radius/s",
 					"line/hair",
+					"line/edge",
 					"motion/fast"
 				],
 				render: (p) => `<div ${attrs$28("number-stepper", p)} data-ui="number-stepper" data-min="1" data-max="20"><button type="button" aria-label="하나 줄이기"${off$1(p)}>${icon$30("minus")}</button><input inputmode="numeric" value="${p.state === "minimum" ? 1 : 2}" aria-label="부수"${off$1(p)}><button type="button" aria-label="하나 늘리기"${off$1(p)}>${icon$30("plus")}</button></div>`
@@ -4401,13 +4674,14 @@
 					"color/danger",
 					"type/body",
 					"type/input-touch",
+					"weight/control",
 					"space/1",
 					"space/2",
 					"space/3",
 					"size/control",
 					"size/icon",
 					"radius/s",
-					"line/hair",
+					"line/edge",
 					"motion/fast"
 				],
 				wide: true,
@@ -4466,6 +4740,7 @@
 					"color/focus",
 					"type/label",
 					"type/small",
+					"weight/control",
 					"space/1",
 					"space/2",
 					"space/3",
@@ -4474,7 +4749,7 @@
 					"size/hit-touch",
 					"radius/s",
 					"radius/m",
-					"line/hair",
+					"line/edge",
 					"motion/fast"
 				],
 				wide: true,
@@ -4538,17 +4813,21 @@
 					"color/ink",
 					"color/ink-2",
 					"color/ink-3",
+					"color/line-filled",
 					"color/cta",
 					"color/cta-hover",
 					"color/on-cta",
 					"type/body",
 					"type/label",
 					"type/small",
+					"weight/title",
 					"space/2",
 					"space/3",
 					"space/4",
 					"radius/m",
+					"line/edge",
 					"line/strong",
+					"shadow/control",
 					"motion/fast",
 					"motion/ease"
 				],
@@ -4612,6 +4891,7 @@
 					"type/input-touch",
 					"type/label",
 					"type/small",
+					"weight/control",
 					"font/mono",
 					"space/1",
 					"space/2",
@@ -4621,6 +4901,7 @@
 					"radius/s",
 					"radius/pill",
 					"line/hair",
+					"line/edge",
 					"line/strong",
 					"motion/fast"
 				],
@@ -4657,6 +4938,7 @@
 	};
 	UI.part("select", wireSelect);
 	UI.part("checkbox", wireCheckbox);
+	UI.part("radio", wireRadio);
 	UI.part("check-all", wireCheckAll);
 	UI.part("char-count", wireCharCount);
 	UI.part("slider", wireSlider);
@@ -4667,7 +4949,7 @@
 	UI.part("answer-group", (el) => wireAnswerGroup(el, { onAnswer: (_value, done) => setTimeout(done, 1200) }));
 	UI.part("view-switch", (el) => {
 		on$28(el, "ui-pick", (e) => {
-			$$29(".demo-form-view", el).dataset.view = e.detail.dataset.value;
+			$$28(".demo-form-view", el).dataset.view = e.detail.dataset.value;
 		});
 	});
 	// src/lib/ui/behaviours/search/match.ts
@@ -4686,10 +4968,10 @@
 	/** The rows of the list as markup, with what was typed in bold; `id` is the list's own. */
 	var suggestionRows = (found, q, id, none) => found.length ? found.map((s, i) => `<li class="ui-opt" role="option" id="${id}-${i}" aria-selected="false" data-value="${esc$11(s.name)}"><span>${markMatches(s.name, q, "bold")}</span>${s.meta ? `<span class="ui-autocomplete__meta">${esc$11(s.meta)}</span>` : ""}</li>`).join("") : `<li class="ui-opt" role="option" aria-disabled="true">${esc$11(none)}</li>`;
 	function wireAutocomplete(el, { find, none = "맞는 것이 없습니다" } = {}) {
-		const input = $$32("input", el), list = $$32("[role=listbox]", el);
+		const input = $$31("input", el), list = $$31("[role=listbox]", el);
 		if (list.hasAttribute("data-static")) return;
 		let at = -1;
-		const opts = () => $$$26("[role=option]:not([aria-disabled])", list);
+		const opts = () => $$$23("[role=option]:not([aria-disabled])", list);
 		const point = (i) => {
 			const o = opts();
 			at = o.length && i >= -1 ? (i + o.length) % o.length : -1;
@@ -4765,20 +5047,38 @@
 		});
 	}
 	// src/lib/ui/behaviours/search/command-palette.ts
-	/** The rows of the list as markup, with what was typed in bold; `id` is the list's own. */
-	function commandRows(found, q, id) {
+	/** The rows of the list as markup, with what was typed in bold; `id` is the list's own. A group in `waiting` ends with a
+	line that says so, also when nothing of it was found. */
+	function commandRows(found, q, id, waiting = []) {
+		const headOf = (name) => `<p class="ui-command-palette__group" role="presentation">${esc$11(name)}</p>`;
+		const lineOf = (name) => waiting.filter((w) => w.group === name).map(({ status, text = status === "failed" ? "찾지 못했습니다" : "찾는 중" }) => `<p class="ui-command-palette__status" role="presentation" data-status="${status}">${icon$32(status === "failed" ? "alert" : "loader")}${esc$11(text)}</p>`).join("");
+		const empty = [...new Set(waiting.map((w) => w.group))].filter((name) => !found.some((c) => c.group === name)).map((name) => headOf(name) + lineOf(name)).join("");
+		if (!found.length && empty) return empty;
 		if (!found.length) return `<p class="ui-command-palette__none">맞는 명령이 없습니다</p>`;
 		let group = "";
 		return found.map((c, n) => {
-			const head = c.group !== group ? `<p class="ui-command-palette__group" role="presentation">${esc$11(c.group)}</p>` : "";
+			const head = c.group !== group ? headOf(c.group) : "";
 			group = c.group;
-			return head + `<div class="ui-opt" role="option" id="${id}-${n}" aria-selected="${n === 0}" data-active="${n === 0}" data-said="${esc$11(c.said)}">${icon$32(c.glyph)}<span>${markMatches(c.label, q, "bold")}</span>${c.keys ? `<kbd>${esc$11(c.keys)}</kbd>` : ""}</div>`;
-		}).join("");
+			return head + `<div class="ui-opt" role="option" id="${id}-${n}" aria-selected="${n === 0}" data-active="${n === 0}" data-said="${esc$11(c.said)}"${c.id === void 0 ? "" : ` data-id="${esc$11(c.id)}"`}>${icon$32(c.glyph)}<span>${markMatches(c.label, q, "bold")}</span>${c.keys ? `<kbd>${esc$11(c.keys)}</kbd>` : ""}</div>` + (found[n + 1]?.group === c.group ? "" : lineOf(c.group));
+		}).join("") + empty;
 	}
 	function wireCommandPalette(el, { find, onRun } = {}) {
-		const input = $$32("input", el), list = $$32("[role=listbox]", el), dlg = el.matches("dialog") ? el : null;
-		let at = 0, ran;
-		const opts = () => $$$26("[role=option]", list);
+		const input = $$31("input", el), list = $$31("[role=listbox]", el), dlg = el.matches("dialog") ? el : null;
+		let at = 0, held, ran;
+		const said = $$31("[role=status]", el) ?? document.createElement("p");
+		if (!said.isConnected || !el.contains(said)) {
+			said.className = "ui-vh";
+			said.setAttribute("role", "status");
+			el.append(said);
+		}
+		const say = () => {
+			let group = "";
+			const lines = [];
+			for (const x of $$$23(".ui-command-palette__group, .ui-command-palette__status", list)) if (x.matches(".ui-command-palette__group")) group = x.closest("[role=group]")?.getAttribute("aria-label") ?? x.textContent;
+			else lines.push(`${group}: ${x.textContent}`);
+			if (said.textContent !== lines.join(", ")) said.textContent = lines.join(", ");
+		};
+		const opts = () => $$$23("[role=option]", list);
 		const point = (i) => {
 			const o = opts();
 			if (!o.length) return input.removeAttribute("aria-activedescendant");
@@ -4794,6 +5094,7 @@
 			if (find) list.innerHTML = commandRows(find(input.value), input.value, list.id);
 		};
 		const draw = () => {
+			held = void 0;
 			if (!find) return point(0);
 			rows();
 			at = 0;
@@ -4812,6 +5113,7 @@
 			if (e.key === "ArrowDown" || e.key === "ArrowUp") {
 				e.preventDefault();
 				point(at + (e.key === "ArrowDown" ? 1 : -1));
+				held = opts()[at]?.dataset.id;
 			} else if (e.key === "Enter") {
 				e.preventDefault();
 				run(opts()[at]);
@@ -4829,17 +5131,25 @@
 			}
 		});
 		rows();
-		if (!find) new MutationObserver(() => point(opts()[at]?.dataset.active === "true" ? at : 0)).observe(list, {
+		say();
+		if (!find) new MutationObserver(() => {
+			const o = opts();
+			const same = held === void 0 || o[at]?.dataset.id === held;
+			const kept = same ? -1 : o.findIndex((x) => x.dataset.id === held);
+			if (kept >= 0) point(kept);
+			else point(o[at]?.dataset.active === "true" || held !== void 0 && same ? at : 0);
+			say();
+		}).observe(list, {
 			childList: true,
 			subtree: true
 		});
 	}
 	// src/lib/ui/behaviours/search/filter-chips.ts
 	function wireFilterChips(el) {
-		const chips = () => $$$26(".ui-chip, .ui-status-count", el), press = (x, v) => {
+		const chips = () => $$$23(".ui-chip, .ui-status-count", el), press = (x, v) => {
 			x.setAttribute("aria-pressed", String(v));
 			if (x.dataset.selected) x.dataset.selected = String(v);
-		}, clear = $$32(".ui-filter-chips__clear", el);
+		}, clear = $$31(".ui-filter-chips__clear", el);
 		const tell = () => {
 			const picked = chips().filter((c) => c.getAttribute("aria-pressed") === "true").map((c) => c.dataset.value);
 			if (clear) clear.hidden = !picked.length;
@@ -4864,7 +5174,7 @@
 	}
 	// src/lib/ui/behaviours/search/recent-searches.ts
 	function wireRecentSearches(el, { say = snackbar } = {}) {
-		const list = $$32(".ui-recent-searches__list", el), none = $$32(".ui-recent-searches__none", el), clear = $$32(".ui-recent-searches__clear", el);
+		const list = $$31(".ui-recent-searches__list", el), none = $$31(".ui-recent-searches__none", el), clear = $$31(".ui-recent-searches__clear", el);
 		const sync = () => {
 			const empty = !list.children.length;
 			none.hidden = !empty;
@@ -4877,11 +5187,11 @@
 				const next = li.nextElementSibling || li.previousElementSibling;
 				li.remove();
 				sync();
-				const to = next ? $$32("[data-term]", next) : null;
+				const to = next ? $$31("[data-term]", next) : null;
 				if (to) to.focus();
 			} else if (li && e.target.closest("[data-term]")) {
 				list.prepend(li);
-				const term = $$32("[data-term]", li);
+				const term = $$31("[data-term]", li);
 				term.focus();
 				el.dispatchEvent(new CustomEvent("ui-pick", {
 					bubbles: true,
@@ -4903,7 +5213,7 @@
 	}
 	// src/lib/ui/behaviours/search/search-bar.ts
 	function wireSearchBar(el) {
-		const input = $$32("input", el), clear = $$32(".ui-search-bar__clear", el);
+		const input = $$31("input", el), clear = $$31(".ui-search-bar__clear", el);
 		const sync = () => {
 			clear.hidden = !input.value || input.disabled;
 		};
@@ -4927,7 +5237,7 @@
 	// src/lib/ui/behaviours/search/search-row.ts
 	/** Returns what ends it. Wired again, it looks at the field anew: for a page that sets the word itself. */
 	function wireSearchRow(el) {
-		const button = $$32(":scope > .ui-search-row__open", el), bar = $$32(":scope > .ui-search-bar", el), input = $$32("input", bar), ended = new AbortController(), { signal } = ended;
+		const button = $$31(":is(:scope, :scope > .ui-tooltip-anchor) > .ui-search-row__open", el), bar = $$31(":scope > .ui-search-bar", el), input = $$31("input", bar), tip = button.closest(".ui-tooltip-anchor"), ended = new AbortController(), { signal } = ended;
 		const open = (is) => {
 			el.dataset.expanded = String(is);
 			if (is) document.addEventListener("pointerdown", outside, {
@@ -4955,6 +5265,7 @@
 		const back = () => {
 			el.crossed = false;
 			open(false);
+			if (tip) tip.dataset.off = "true";
 			button.focus();
 		};
 		const outside = (e) => {
@@ -4968,6 +5279,7 @@
 			input.focus();
 		};
 		on$31(button, "click", press, { signal });
+		on$31(button, "blur", () => tip && delete tip.dataset.off, { signal });
 		on$31(input, "input", anew, { signal });
 		on$31(input, "blur", anew, { signal });
 		on$31(bar, "click", (e) => {
@@ -4986,16 +5298,16 @@
 	}
 	// src/lib/ui/behaviours/search/search-scope.ts
 	function wireSearchScope(el, { count } = {}) {
-		const input = $$32("input", el), button = $$32(".ui-search-scope__button", el), tabs = $$32(".ui-search-scope__tabs", el);
+		const input = $$31("input", el), button = $$31(".ui-search-scope__button", el), tabs = $$31(".ui-search-scope__tabs", el);
 		const set = (s) => {
 			el.dataset.scope = s;
 			input.placeholder = `${s}에서 찾기`;
 			if (button) {
-				$$32("span", button).textContent = s;
+				$$31("span", button).textContent = s;
 				button.setAttribute("aria-label", `찾을 곳: ${s}`);
 			}
-			$$$26("[role=menuitemradio]", el).forEach((x) => x.setAttribute("aria-checked", String(x.dataset.value === s)));
-			if (tabs) $$$26("[role=radio]", tabs).forEach((x) => {
+			$$$23("[role=menuitemradio]", el).forEach((x) => x.setAttribute("aria-checked", String(x.dataset.value === s)));
+			if (tabs) $$$23("[role=radio]", tabs).forEach((x) => {
 				const now = x.dataset.value === s;
 				x.setAttribute("aria-checked", String(now));
 				x.tabIndex = now ? 0 : -1;
@@ -5010,8 +5322,8 @@
 			if (s && s !== el.dataset.scope) set(s);
 		});
 		const numbers = () => {
-			if (tabs && count) $$$26("[role=radio]", tabs).forEach((x) => {
-				$$32("i", x).textContent = count(x.dataset.value, input.value);
+			if (tabs && count) $$$23("[role=radio]", tabs).forEach((x) => {
+				$$31("i", x).textContent = count(x.dataset.value, input.value);
 			});
 		};
 		on$31(input, "input", numbers);
@@ -5023,7 +5335,7 @@
 			const it = e.detail;
 			if (!it || !it.dataset) return;
 			el.dataset.value = it.dataset.value;
-			$$32(".ui-sort-control__value", el).textContent = it.textContent;
+			$$31(".ui-sort-control__value", el).textContent = it.textContent;
 			el.dispatchEvent(new CustomEvent("ui-sort", {
 				bubbles: true,
 				detail: it.dataset.value
@@ -5031,7 +5343,7 @@
 		});
 	}
 	// src/lib/ui/topics/search.ts
-	var { icon: icon$29, attrs: attrs$27, esc: esc$10, $: $$28, $$: $$$23, on: on$27 } = UI;
+	var { icon: icon$29, attrs: attrs$27, esc: esc$10, $: $$27, $$: $$$21, on: on$27 } = UI;
 	var sheets$3 = [
 		{
 			name: "배치도",
@@ -5146,6 +5458,14 @@
 			said: "휴지통을 엽니다"
 		}
 	];
+	var sameNames = [["north", "증축 설계"], ["south", "주택 신축"]].map(([id, group]) => ({
+		id,
+		group,
+		label: "1층 평면도",
+		glyph: "file-text",
+		keys: "",
+		said: `${group}의 1층 평면도를 엽니다`
+	}));
 	var has = (text, q) => text.toLowerCase().includes(q.trim().toLowerCase());
 	var find = (q) => sheets$3.filter((s) => has(s.name + " " + s.code, q));
 	var typed = (input) => input.dispatchEvent(new Event("input", { bubbles: true }));
@@ -5188,7 +5508,7 @@
 	var searchRow = (p, kinds, picked) => `<div ${attrs$27("search-row", p)} data-ui="search-row"><div class="ui-search-row__filters">${filterChips({
 		selection: "multi",
 		overflow: "scroll"
-	}, kinds, picked)}</div><button type="button" class="ui-button ui-search-row__open" data-variant="ghost" data-size="m" data-icon="only" aria-label="도면 찾기">${icon$29("search")}</button>${bar$2({
+	}, kinds, picked)}</div><span class="ui-tooltip-anchor"><button type="button" class="ui-button ui-search-row__open" data-variant="ghost" data-size="m" data-icon="only" aria-label="도면 찾기">${icon$29("search")}</button><span class="ui-tooltip" data-side="left" aria-hidden="true">도면 찾기</span></span>${bar$2({
 		value: p.expanded === "true" ? "평면" : "",
 		landmark: true
 	})}</div>`;
@@ -5211,10 +5531,39 @@
 		return `<div ${attrs$27("sort-control", p)}${open ? "" : " data-ui=\"menu sort-control\""} data-value="${cur}"><button type="button" class="ui-button ui-sort-control__button" data-variant="secondary" data-size="${p.size || "m"}" aria-haspopup="menu" aria-expanded="${open}">${icon$29("arrow-up-down")}<span class="ui-sort-control__value">${sorts.find((s) => s[0] === cur)[1]}</span>${icon$29("chevron-down", "s")}</button><div class="ui-float" role="menu" aria-label="정렬 기준"${o.align ? ` data-align="${o.align}"` : ""}${open ? " data-static" : " hidden"}>${sorts.map(([v, t]) => `<button type="button" class="ui-opt" role="menuitemradio" aria-checked="${v === cur}" data-value="${v}">${t}</button>`).join("")}</div></div>`;
 	};
 	var sorted = (by) => [...sheets$3].sort((a, b) => by === "recent" ? b.day.localeCompare(a.day) : by === "name" ? a.name.localeCompare(b.name, "ko") : a.code.localeCompare(b.code));
+	var foundLarge = (id, q) => {
+		const row = (n, lead, label, note, end) => `<div class="ui-opt" role="option" id="${id}-${n}" aria-selected="${n === 0}" data-active="${n === 0}">${lead}<span class="ui-command-palette__text"><b>${markMatches(label, q)}</b>${note ? `<span class="ui-command-palette__note">${markMatches(note, q)}</span>` : ""}</span><span class="ui-command-palette__end">${end}</span></div>`;
+		const group = (label, rows) => `<div role="group" aria-label="${label}"><p class="ui-command-palette__group" role="presentation">${label}<span class="ui-command-palette__count">${UI.countWords(rows.length)}</span></p>${rows.join("")}</div>`;
+		const lead = (status, category, word) => UI.statusTag(status, "", "sign", "pie") + UI.tag("neutral", word, "auto", "quiet", {
+			category,
+			width: "even"
+		});
+		return group("작업", [row(0, lead("doing", "1", "설계"), "1층 창호 도면", "창호 상세를 도면에 옮기기", "2026.12.18"), row(1, lead("ask", "5", "시공"), "창호 견적 비교", "세 곳 가운데 하나 고르기", "2026.12.22")]) + group("자료", [row(2, icon$29("file-text"), "창호 일람표", "", "PDF")]);
+	};
 	var findCommands = (q) => commands.filter((c) => has(c.label + " " + c.group, q));
-	var palette = (p, dialogId) => {
-		const id = UI.uid("cmd"), q = p.state === "filtered" ? "도면" : p.state === "empty" ? "인쇄" : "";
-		const inner = `<div class="ui-command-palette__field">${icon$29("search")}<input type="text" role="combobox" aria-expanded="true" aria-controls="${id}" aria-autocomplete="list" aria-label="명령 찾기" placeholder="할 일 찾기" value="${q}" autocomplete="off" spellcheck="false"><kbd>Esc</kbd></div><div class="ui-command-palette__list" id="${id}" role="listbox" aria-label="명령">${commandRows(findCommands(q), q, id)}</div><div class="ui-command-palette__foot"><span><kbd>↑</kbd><kbd>↓</kbd>이동</span><span><kbd>Enter</kbd>실행</span></div>`;
+	var findSame = (q) => sameNames.filter((c) => has(c.label + " " + c.group, q));
+	var slowRows = (q, id, come) => commandRows([...findCommands(q), ...come && has("도면 목록 자료", q) ? [{
+		id: "list",
+		group: "자료",
+		label: "도면 목록",
+		glyph: "file-text",
+		keys: "",
+		said: "도면 목록을 엽니다"
+	}] : []], q, id, [...come ? [] : [{
+		group: "자료",
+		status: "searching"
+	}], {
+		group: "메일",
+		status: "failed"
+	}]);
+	var palette = ({ size, ...p }, dialogId) => {
+		const id = UI.uid("cmd"), q = p.state === "filtered" || p.state === "searching" ? "도면" : p.state === "empty" ? "인쇄" : p.state === "same-name" ? "평면" : "";
+		const found = p.state === "searching" ? slowRows(q, id, false) : commandRows((p.state === "same-name" ? findSame : findCommands)(q), q, id);
+		const inner = `<div class="ui-command-palette__field">${icon$29("search")}<input type="text" role="combobox" aria-expanded="true" aria-controls="${id}" aria-autocomplete="list" aria-label="명령 찾기" placeholder="할 일 찾기" value="${q}" autocomplete="off" spellcheck="false"><kbd>Esc</kbd></div><div class="ui-command-palette__list" id="${id}" role="listbox" aria-label="명령">${found}</div><div class="ui-command-palette__foot"><span><kbd>↑</kbd><kbd>↓</kbd>이동</span><span><kbd>Enter</kbd>실행</span></div><p class="ui-vh" role="status">${p.state === "searching" ? "자료: 찾는 중, 메일: 찾지 못했습니다" : ""}</p>`;
+		if (size === "l") return `<div ${attrs$27("command-palette", {
+			...p,
+			size
+		}, "ui-layer")} data-static role="dialog" aria-label="찾기" data-ui="command-palette"><div class="ui-command-palette__field">${icon$29("search")}<input type="text" role="combobox" aria-expanded="true" aria-controls="${id}" aria-autocomplete="list" aria-label="찾기" placeholder="작업, 자료" value="창호" autocomplete="off" spellcheck="false"><kbd>Esc</kbd></div><div class="ui-command-palette__list" id="${id}" role="listbox" aria-label="찾은 것">${foundLarge(id, "창호")}</div><p class="ui-vh" role="status"></p></div>`;
 		return dialogId ? `<dialog class="ui-layer ui-command-palette" id="${dialogId}" aria-label="명령 찾기" data-ui="command-palette">${inner}</dialog>` : `<div ${attrs$27("command-palette", p, "ui-layer")} data-static role="dialog" aria-label="명령 찾기" data-ui="command-palette">${inner}</div>`;
 	};
 	var count$1 = (scope, q) => (scope === "전체" ? Object.values(places$1).flat() : places$1[scope]).filter((t) => has(t, q)).length;
@@ -5382,6 +5731,7 @@
 					"color/ink-3",
 					"type/body",
 					"type/small",
+					"weight/control",
 					"space/1",
 					"space/2",
 					"space/4",
@@ -5436,6 +5786,7 @@
 					"type/body",
 					"type/label",
 					"type/small",
+					"weight/control",
 					"space/1",
 					"space/2",
 					"size/control-s",
@@ -5500,6 +5851,7 @@
 					"color/ink-3",
 					"type/label",
 					"type/small",
+					"weight/control",
 					"space/1",
 					"space/2",
 					"size/control-s",
@@ -5592,6 +5944,7 @@
 					검색창: "search-bar"
 				},
 				slots: { children: "filter-chips" },
+				needs: ["feedback"],
 				tokens: [
 					"space/2",
 					"size/control",
@@ -5631,8 +5984,9 @@
 					underline: "밑줄"
 				},
 				tokens: [
+					"color/pen",
 					"color/ink",
-					"color/warn",
+					"weight/title",
 					"radius/s"
 				],
 				render: (p) => `<span>${markMatches("1층 평면도", "평면", p.type)}</span>`,
@@ -5663,12 +6017,22 @@
 					modal: "찾는 칸과 명령 목록만 있다",
 					autocomplete: "화면 가운데 창으로 뜬다"
 				},
-				props: { state: [
-					"default",
-					"filtered",
-					"empty"
-				] },
+				props: {
+					size: ["m", "l"],
+					state: [
+						"default",
+						"filtered",
+						"empty",
+						"searching",
+						"same-name"
+					]
+				},
 				labels: {
+					searching: "한 묶음은 찾는 중, 한 묶음은 찾지 못함",
+					"same-name": "이름이 같은 둘, 번호로 고름",
+					size: "크기",
+					m: "명령 찾기",
+					l: "전체에서 찾기, 두 줄짜리 줄",
 					filtered: "거른 뒤",
 					empty: "맞는 것 없음"
 				},
@@ -5677,17 +6041,24 @@
 					"묶음 이름": "group-label",
 					명령: "command",
 					단축키: "shortcut",
+					"둘째 줄": "note",
+					"줄 끝": "end",
+					"찾는 중, 찾지 못함": "status",
 					발: "footer-hint"
 				},
 				tokens: [
 					"color/hover",
 					"color/press",
+					"color/ink",
 					"color/ink-2",
 					"color/ink-3",
 					"color/line",
 					"type/body",
 					"type/input-touch",
+					"type/label",
 					"type/small",
+					"type/heading",
+					"weight/control",
 					"font/sans",
 					"space/1",
 					"space/2",
@@ -5698,6 +6069,7 @@
 					"size/hit-touch",
 					"radius/s",
 					"radius/m",
+					"radius/l",
 					"line/hair",
 					"motion/slow",
 					"motion/ease"
@@ -5751,6 +6123,8 @@
 					"color/line-control",
 					"type/body",
 					"type/small",
+					"weight/body",
+					"weight/control",
 					"space/1",
 					"space/2",
 					"space/3",
@@ -5759,6 +6133,7 @@
 					"size/hit-touch",
 					"radius/s",
 					"line/hair",
+					"line/edge",
 					"line/strong",
 					"motion/fast"
 				],
@@ -5770,7 +6145,7 @@
 	};
 	UI.part("search-bar", wireSearchBar);
 	var keep = (el, wire) => {
-		const own = $$$23("[role=listbox], .ui-search-scope__tabs i", el).map((x) => [x, [...x.childNodes]]);
+		const own = $$$21("[role=listbox], .ui-search-scope__tabs i", el).map((x) => [x, [...x.childNodes]]);
 		wire();
 		own.forEach(([x, was]) => x.replaceChildren(...was));
 	};
@@ -5781,14 +6156,26 @@
 	UI.part("recent-searches", (el) => wireRecentSearches(el, { say: (text, opt) => UI.snackbar(text, opt) }));
 	UI.part("filter-chips", wireFilterChips);
 	UI.part("sort-control", wireSortControl);
-	UI.part("command-palette", (el) => keep(el, () => wireCommandPalette(el, {
-		find: findCommands,
-		onRun: (row) => row.dataset.said && UI.toast(row.dataset.said)
-	})));
+	var ranCommand = (row) => row.dataset.said && UI.toast(row.dataset.said);
+	UI.part("command-palette", (el) => {
+		if (el.dataset.state !== "searching") return keep(el, () => wireCommandPalette(el, {
+			find: el.dataset.state === "same-name" ? findSame : findCommands,
+			onRun: ranCommand
+		}));
+		const input = $$27("input", el), list = $$27("[role=listbox]", el);
+		let rest;
+		const write = (come) => list.innerHTML = slowRows(input.value, list.id, come);
+		on$27(input, "input", () => {
+			write(false);
+			clearTimeout(rest);
+			rest = setTimeout(write, 1500, true);
+		});
+		wireCommandPalette(el, { onRun: ranCommand });
+	});
 	UI.part("search-row", wireSearchRow);
 	UI.part("search-scope", (el) => keep(el, () => wireSearchScope(el, { count: count$1 })));
 	UI.part("search-filter", (el) => {
-		const input = $$28("input", el), list = $$28(".demo-search-rows", el), out = $$28(".ui-search-bar__count", el);
+		const input = $$27("input", el), list = $$27(".demo-search-rows", el), out = $$27(".ui-search-bar__count", el);
 		on$27(input, "input", () => {
 			const q = input.value.trim(), found = find(q);
 			list.innerHTML = found.length ? rows$2(found) : "<li data-none>맞는 도면이 없습니다</li>";
@@ -5796,7 +6183,7 @@
 		});
 	});
 	UI.part("search-peek", (el) => {
-		const list = $$28("[role=listbox]", el), input = $$28("input", el);
+		const list = $$27("[role=listbox]", el), input = $$27("input", el);
 		const sync = () => {
 			list.inert = list.hidden;
 			el.dataset.expanded = String(!list.hidden);
@@ -5815,7 +6202,7 @@
 	});
 	UI.part("search-recent", (el) => on$27(el, "ui-pick", (e) => UI.toast(`'${e.detail}'(으)로 다시 찾습니다`)));
 	UI.part("search-suggest", (el) => {
-		const input = $$28("input", el), out = $$28(".ui-search-bar__count", el);
+		const input = $$27("input", el), out = $$27(".ui-search-bar__count", el);
 		on$27(input, "input", () => {
 			const q = input.value.trim();
 			out.textContent = q ? `${find(q).length}건` : "";
@@ -5829,7 +6216,7 @@
 		});
 	});
 	UI.part("search-facets", (el) => {
-		const list = $$28(".demo-search-rows", el), out = $$28(".demo-search-count", el);
+		const list = $$27(".demo-search-rows", el), out = $$27(".demo-search-count", el);
 		on$27(el, "ui-filter", (e) => {
 			const found = e.detail.length ? sheets$3.filter((s) => e.detail.includes(s.kind)) : sheets$3;
 			list.innerHTML = rows$2(found);
@@ -5837,12 +6224,12 @@
 		});
 	});
 	UI.part("search-line", (el) => {
-		const input = $$28("input", el);
+		const input = $$27("input", el);
 		let kinds = [];
 		const draw = () => {
 			const q = input.value.trim(), found = find(q).filter((s) => !kinds.length || kinds.includes(s.kind));
-			$$28(".demo-search-rows", el).innerHTML = found.length ? rows$2(found) : "<li data-none>맞는 도면이 없습니다</li>";
-			$$28(".ui-search-bar__count", el).textContent = q ? `${found.length}건` : "";
+			$$27(".demo-search-rows", el).innerHTML = found.length ? rows$2(found) : "<li data-none>맞는 도면이 없습니다</li>";
+			$$27(".ui-search-bar__count", el).textContent = q ? `${found.length}건` : "";
 		};
 		on$27(input, "input", draw);
 		on$27(el, "ui-filter", (e) => {
@@ -5851,14 +6238,14 @@
 		});
 	});
 	UI.part("search-sort", (el) => on$27(el, "ui-sort", (e) => {
-		$$28(".demo-search-rows", el).innerHTML = rows$2(sorted(e.detail), e.detail === "recent" ? "day" : "code");
+		$$27(".demo-search-rows", el).innerHTML = rows$2(sorted(e.detail), e.detail === "recent" ? "day" : "code");
 	}));
 	UI.part("search-mark", (el) => {
-		const input = $$28("input", el), list = $$28(".demo-search-rows", el), out = $$28(".ui-search-bar__count", el);
+		const input = $$27("input", el), list = $$27(".demo-search-rows", el), out = $$27(".ui-search-bar__count", el);
 		const draw = () => {
 			const q = input.value.trim();
 			list.innerHTML = lines.map((t) => `<li data-dim="${!!q && !has(t, q)}"><span>${markMatches(t, q)}</span></li>`).join("");
-			out.textContent = q ? `${$$$23("mark", list).length}곳` : "";
+			out.textContent = q ? `${$$$21("mark", list).length}곳` : "";
 		};
 		on$27(input, "input", draw);
 		draw();
@@ -5902,6 +6289,8 @@
 		const d = parseDay(s);
 		return `${d.getMonth() + 1}월 ${d.getDate()}일 (${WEEKDAYS[d.getDay()]})`;
 	};
+	/** 2026.12.14: a day in figures, always as wide as another */
+	var numberDay = (s) => s.replaceAll("-", ".");
 	/** 2026년 12월 */
 	var monthTitle = (month) => {
 		const d = parseDay(month);
@@ -5915,12 +6304,17 @@
 		const weeks = Math.ceil((first.getDay() + new Date(y, m + 1, 0).getDate()) / 7);
 		return Array.from({ length: weeks * 7 }, (_, i) => iso(new Date(y, m, 1 - first.getDay() + i)));
 	};
-	/** A day in words, as a screen reader hears its cell: the date, 오늘, every name (the ones the cell leaves out too), then
+	var nameOf$1 = (n) => typeof n === "string" ? n : n.label;
+	/** The words of a day's figure: 14; with `dates="numbers"` always two figures, and the first of a month, or of what is
+	shown, with its month (01.01, 12.27). */
+	var dateWords$1 = (s, dates, first) => dates !== "numbers" ? String(parseDay(s).getDate()) : first || s.endsWith("-01") ? s.slice(5).replace("-", ".") : s.slice(8);
+	/** A day in words, as a screen reader hears its cell: the date (in figures with `dates="numbers"`), 오늘, every name (the ones the cell leaves out too), then
 	the counts. */
 	var dayWords = (s, entry = {}, o = {}) => [
-		longDay(s),
+		o.dates === "numbers" ? numberDay(s) : longDay(s),
 		s === o.today && "오늘",
-		...entry.names ?? [],
+		entry.rest,
+		...(entry.names ?? []).map(nameOf$1),
 		entry.late && `${o.lateWord ?? "지연"} ${entry.late}건`,
 		entry.due && `${o.dueWord ?? "마감"} ${entry.due}건`
 	].filter(Boolean).join(", ");
@@ -5939,9 +6333,39 @@
 		if (key in steps) return addDays(s, steps[key]);
 		return key === "PageUp" ? sameDay(s, -1) : key === "PageDown" ? sameDay(s, 1) : null;
 	};
+	// src/lib/ui/press-keeps.ts
+	/** What the four events of such a field do. One for a part whose fields get the focus one from another. `byMouse`: the
+	first press of a mouse on a field that had the focus keeps the selection too, while all of it is selected. */
+	function pressKeeps(byMouse = false) {
+		let pressed = null;
+		let keep = false;
+		let mouse = false;
+		return {
+			pointerDown(e) {
+				const field = e.currentTarget;
+				const all = byMouse && field.selectionEnd - field.selectionStart === field.value.length;
+				keep = !field.matches(":focus") || pressed !== field && (e.pointerType === "touch" || all);
+				pressed = field;
+				mouse = e.pointerType === "mouse";
+			},
+			/** A mouse that moves as it presses would select a part or drag the text away, and the end of a press puts the caret
+			where it was: Safari's after a finger, every browser's where a press before had put one. */
+			mouseDown(e) {
+				if (!keep || !mouse) return;
+				e.preventDefault();
+				e.currentTarget.focus({ preventScroll: true });
+			},
+			mouseUp(e) {
+				if (keep) e.preventDefault();
+			},
+			blur(e) {
+				if (pressed === e.currentTarget) pressed = null;
+			}
+		};
+	}
 	// src/lib/ui/behaviours/date/date-field.ts
 	function wireDateField(el) {
-		const [y, m, d] = $$$26("input", el), box = $$32(".ui-date-field__box", el), wd = $$32(".ui-date-field__wd", el), help = $$32(".ui-help", el);
+		const [y, m, d] = $$$23("input", el), box = $$31(".ui-date-field__box", el), wd = $$31(".ui-date-field__wd", el), help = $$31(".ui-help", el);
 		const hint = help.innerHTML;
 		const check = () => {
 			const Y = +y.value, M = +m.value, D = +d.value, dt = new Date(Y, M - 1, D);
@@ -6009,26 +6433,17 @@
 				}
 				check();
 			});
-			let pressed = false, keep = false, mouse = false;
+			const press = pressKeeps(true);
 			on$31(inp, "focus", () => {
 				inp.select();
 				queueMicrotask(() => inp.selectionEnd || inp.select());
 			});
-			on$31(inp, "pointerdown", (e) => {
-				const all = inp.selectionEnd - inp.selectionStart === inp.value.length;
-				keep = !inp.matches(":focus") || !pressed && (e.pointerType === "touch" || all);
-				pressed = true;
-				mouse = e.pointerType === "mouse";
-			});
-			on$31(inp, "mousedown", (e) => {
-				if (!keep || !mouse) return;
-				e.preventDefault();
-				inp.focus({ preventScroll: true });
-			});
-			on$31(inp, "mouseup", (e) => keep && e.preventDefault());
+			on$31(inp, "pointerdown", press.pointerDown);
+			on$31(inp, "mousedown", press.mouseDown);
+			on$31(inp, "mouseup", press.mouseUp);
 			on$31(inp, "dragstart", (e) => e.preventDefault());
-			on$31(inp, "blur", () => {
-				pressed = false;
+			on$31(inp, "blur", (e) => {
+				press.blur(e);
 				if (inp.dataset.seg !== "y" && inp.value.length === 1) {
 					inp.value = pad(inp.value);
 					check();
@@ -6043,11 +6458,18 @@
 	/** Once per opened panel, when it is shown: under its opener, or over it where there is no room, lined up with its start
 	edge, or its end edge with data-align="end". `side`: the side it keeps where neither has the room. */
 	function besideOpener(opener, panel, { gap = 4, side } = {}) {
+		const size = () => `${innerWidth} ${windowHeight()}`;
+		let placed = size();
+		/** The opener, as what is fixed counts. */
+		const where = () => {
+			const { x, y, width, height } = opener.getBoundingClientRect();
+			return new DOMRect(x, y - fixedTop(), width, height);
+		};
 		let at;
 		let onTop = false;
-		let followed = false;
+		let followed = keyboardUp();
 		const still = () => {
-			const now = opener.getBoundingClientRect();
+			const now = where();
 			return [
 				"top",
 				"right",
@@ -6056,8 +6478,9 @@
 			].every((edge) => now[edge] === at?.[edge]);
 		};
 		const place = () => {
+			placed = size();
 			const up = keyboardUp(), typedIn = up && still();
-			const b = at = opener.getBoundingClientRect(), r = panel.getBoundingClientRect();
+			const b = at = where(), r = panel.getBoundingClientRect();
 			const below = b.bottom + gap, above = b.top - gap - r.height;
 			let fitsBelow = below + r.height <= (up ? windowHeight() : innerHeight) - 8, fitsAbove = above >= 8;
 			if (up && fitsBelow && fitsAbove) {
@@ -6079,7 +6502,7 @@
 		let frame = 0;
 		let pressed = false, late = false;
 		const look = () => {
-			const { top, bottom } = opener.getBoundingClientRect();
+			const { top, bottom } = where();
 			if (bottom <= 0 || top >= windowHeight() || still()) return;
 			if (pressed) late = true;
 			else place();
@@ -6129,26 +6552,32 @@
 		place();
 		return {
 			place,
-			stays: () => followed && (late || still()),
+			stays: (e) => e.type === "resize" ? size() === placed : (followed || keyboardUp()) && (late || still()),
 			end
 		};
 	}
 	// src/lib/ui/behaviours/date/date-pop.ts
 	var datePop = (el, onOpen) => {
-		const button = $$32("[popovertarget]", el), panel = button && document.getElementById(button.getAttribute("popovertarget"));
+		const button = $$31("[popovertarget]", el), panel = button && button.getRootNode().getElementById?.(button.getAttribute("popovertarget"));
 		if (!panel) return null;
 		let beside;
+		const end = () => {
+			beside?.end();
+			removeEventListener("resize", resized);
+		};
+		const resized = (e) => {
+			if (!panel.isConnected) return end();
+			if (!beside?.stays(e)) beside?.place();
+		};
 		on$31(panel, "toggle", (e) => {
 			const open = e.newState === "open";
 			button.setAttribute("aria-expanded", String(open));
-			beside?.end();
+			end();
 			if (open) {
 				beside = besideOpener(button, panel);
+				addEventListener("resize", resized);
 				if (onOpen) onOpen(panel);
 			}
-		});
-		addEventListener("resize", () => {
-			if (panel.matches(":popover-open")) beside?.place();
 		});
 		return {
 			button,
@@ -6162,12 +6591,12 @@
 	// src/lib/ui/behaviours/date/date-picker.ts
 	function wireDatePicker(el) {
 		const pop = datePop(el, (panel) => {
-			const d = $$32("[aria-pressed=\"true\"]", panel) || $$32("[data-today]", panel);
+			const d = $$31("[aria-pressed=\"true\"]", panel) || $$31("[data-today]", panel);
 			if (d) d.focus();
 		});
 		if (!pop) return;
 		on$31(pop.panel, "ui-date", (e) => {
-			$$32(".ui-date-picker__value", el).textContent = longDay(e.detail.value);
+			$$31(".ui-date-picker__value", el).textContent = longDay(e.detail.value);
 			pop.close();
 		});
 	}
@@ -6181,32 +6610,35 @@
 	var dayCount = (a, b) => Math.round((parseDay(b) - parseDay(a)) / 864e5) + 1;
 	function wireDateRangePicker(el) {
 		const pop = datePop(el, (panel) => {
-			const d = $$32("[data-edge=\"start\"]", panel) || $$32("[data-today]", panel);
+			const d = $$31("[data-edge=\"start\"]", panel) || $$31("[data-today]", panel);
 			if (d) d.focus();
 		});
 		if (!pop) return;
-		const note = $$32(".ui-date-range-picker__note", pop.panel);
+		const day = el.dataset.dates === "numbers" ? numberDay : short$2;
+		const note = $$31(".ui-date-range-picker__note", pop.panel);
 		on$31(pop.panel, "ui-date", (e) => {
 			const { from, to } = e.detail;
 			if (!to) {
-				note.textContent = `${short$2(from)} 부터, 끝날을 고르세요`;
+				note.textContent = `${day(from)} 부터, 끝날을 고르세요`;
 				return;
 			}
-			note.textContent = `${short$2(from)} – ${short$2(to)} · ${dayCount(from, to)}일`;
-			$$32(".ui-date-range-picker__value", el).innerHTML = `<b>${short$2(from)}</b><i>–</i><b>${short$2(to)}</b><em>${dayCount(from, to)}일</em>`;
+			note.textContent = `${day(from)} – ${day(to)} · ${dayCount(from, to)}일`;
+			$$31(".ui-date-range-picker__value", el).innerHTML = `<b>${day(from)}</b><i>–</i><b>${day(to)}</b><em>${dayCount(from, to)}일</em>`;
 			setTimeout(pop.close, 300);
 		});
 	}
 	// src/lib/ui/behaviours/date/first-draw.ts
 	function firstDraw(el, draw) {
-		const at = $$$26("button", el).indexOf(document.activeElement);
+		const at = $$$23("button", el).indexOf(focused(el));
 		draw();
-		$$$26("button", el)[at]?.focus({ preventScroll: true });
+		$$$23("button", el)[at]?.focus({ preventScroll: true });
 	}
 	// src/lib/ui/behaviours/date/inline-calendar.ts
 	/** The inside of .ui-inline-calendar. */
 	var gridHTML = (o) => {
 		const { today, events } = o;
+		const numbers = o.dates === "numbers";
+		const title = numbers ? numberDay(o.month) : monthTitle(o.month);
 		const first = parseDay(o.month + "-01"), y = first.getFullYear(), m = first.getMonth();
 		const start = new Date(y, m, 1 - first.getDay());
 		const weeks = Math.ceil((first.getDay() + new Date(y, m + 1, 0).getDate()) / 7);
@@ -6217,10 +6649,10 @@
 			const s = iso(d), out = d.getMonth() !== m;
 			const inRange = o.from && o.to && s >= o.from && s <= o.to;
 			const edge = o.from && s === o.from ? "start" : o.to && s === o.to ? "end" : "";
-			days += `<button type="button" class="ui-inline-calendar__day" data-date="${s}"${out ? " data-outside" : ""}${s === today ? " data-today aria-current=\"date\"" : ""}${inRange ? " data-in" : ""}${edge ? ` data-edge="${edge}"` : ""}${o.dots && events[s] ? ` data-dot title="${esc$11(events[s])}"` : ""} aria-pressed="${s === o.value || !!edge}" aria-label="${longDay(s)}${events[s] && o.dots ? ", " + esc$11(events[s]) : ""}"><span>${d.getDate()}</span></button>`;
+			days += `<button type="button" class="ui-inline-calendar__day" data-date="${s}"${out ? " data-outside" : ""}${s === today ? " data-today aria-current=\"date\"" : ""}${inRange ? " data-in" : ""}${edge ? ` data-edge="${edge}"` : ""}${o.dots && events[s] ? ` data-dot title="${esc$11(events[s])}"` : ""} aria-pressed="${s === o.value || !!edge}" aria-label="${numbers ? numberDay(s) : longDay(s)}${events[s] && o.dots ? ", " + esc$11(events[s]) : ""}"><span>${numbers ? pad(d.getDate()) : d.getDate()}</span></button>`;
 		}
-		return `<div class="ui-inline-calendar__head"><button type="button" class="ui-inline-calendar__step" data-step="-1" aria-label="이전 달">${icon$32("chevron-left")}</button><b class="ui-inline-calendar__title">${y}년 ${m + 1}월</b><button type="button" class="ui-inline-calendar__step" data-step="1" aria-label="다음 달">${icon$32("chevron-right")}</button></div>
-      <div class="ui-inline-calendar__grid" role="group" aria-label="${y}년 ${m + 1}월">${WEEKDAYS.map((w) => `<span class="ui-inline-calendar__wd" aria-hidden="true">${w}</span>`).join("")}${days}</div>`;
+		return `<div class="ui-inline-calendar__head"><button type="button" class="ui-inline-calendar__step" data-step="-1" aria-label="이전 달">${icon$32("chevron-left")}</button><b class="ui-inline-calendar__title">${title}</b><button type="button" class="ui-inline-calendar__step" data-step="1" aria-label="다음 달">${icon$32("chevron-right")}</button></div>
+      <div class="ui-inline-calendar__grid" role="group" aria-label="${title}">${WEEKDAYS.map((w) => `<span class="ui-inline-calendar__wd" aria-hidden="true">${w}</span>`).join("")}${days}</div>`;
 	};
 	function wireInlineCalendar(el, { today, events = {} } = {}) {
 		const draw = () => {
@@ -6232,6 +6664,7 @@
 				from: el.dataset.from,
 				to: el.dataset.to,
 				dots: "dots" in el.dataset,
+				dates: el.dataset.dates,
 				today: now,
 				events
 			});
@@ -6244,7 +6677,7 @@
 				d.setMonth(d.getMonth() + +step.dataset.step);
 				el.dataset.month = iso(d).slice(0, 7);
 				draw();
-				$$32(`[data-step="${step.dataset.step}"]`, el).focus();
+				$$31(`[data-step="${step.dataset.step}"]`, el).focus();
 				return;
 			}
 			const day = e.target.closest("[data-date]");
@@ -6261,7 +6694,7 @@
 			} else el.dataset.value = s;
 			if (s.slice(0, 7) !== el.dataset.month) el.dataset.month = s.slice(0, 7);
 			draw();
-			const again = $$32(`[data-date="${s}"]`, el);
+			const again = $$31(`[data-date="${s}"]`, el);
 			if (again) again.focus();
 			el.dispatchEvent(new CustomEvent("ui-date", {
 				bubbles: true,
@@ -6286,7 +6719,7 @@
 				el.dataset.month = s.slice(0, 7);
 				draw();
 			}
-			const t = $$32(`[data-date="${s}"]`, el);
+			const t = $$31(`[data-date="${s}"]`, el);
 			if (t) t.focus();
 		});
 	}
@@ -6307,8 +6740,8 @@
 			if (step) {
 				const y = +el.dataset.year + +step.dataset.step;
 				el.dataset.year = y;
-				$$32(".ui-month-picker__head b", el).textContent = y;
-				$$$26("[data-month]", el).forEach((b, i) => {
+				$$31(".ui-month-picker__head b", el).textContent = y;
+				$$$23("[data-month]", el).forEach((b, i) => {
 					const v = `${y}-${pad(i + 1)}`;
 					b.dataset.month = v;
 					b.setAttribute("aria-pressed", String(v === el.dataset.value));
@@ -6319,18 +6752,26 @@
 			const b = e.target.closest("[data-month]");
 			if (!b) return;
 			el.dataset.value = b.dataset.month;
-			$$$26("[data-month]", el).forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+			$$$23("[data-month]", el).forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+			el.dispatchEvent(new CustomEvent("ui-change", {
+				bubbles: true,
+				detail: { value: b.dataset.month }
+			}));
 		});
 	}
 	// src/lib/ui/behaviours/date/month-view.ts
+	var viewName = (n) => `<span class="ui-month-view__name"${typeof n === "object" && n.category != null ? ` data-category="${esc$11(n.category)}"` : ""}>${typeof n === "object" && n.icon ? icon$32(n.icon) : ""}${esc$11(nameOf$1(n))}</span>`;
 	var countMark = (kind, n) => n ? `<span class="ui-month-view__count" data-kind="${kind}">${icon$32(kind === "late" ? "alert" : "clock")}<span class="ui-month-view__word">${kind === "late" ? "지연" : "마감"}</span>${esc$11(n)}</span>` : "";
-	var viewDay = (s, stop, { month, value, today, days }) => {
+	var viewDay = (s, at, stop, { month, value, today, days, dates }) => {
 		const e = days[s] ?? {}, names = e.names ?? [], more = names.length - 2;
-		return `<button type="button" class="ui-month-view__day" data-date="${s}"${s.slice(0, 7) !== month ? " data-outside" : ""}${s === today ? " data-today aria-current=\"date\"" : ""} aria-pressed="${s === value}" tabindex="${s === stop ? 0 : -1}" aria-label="${esc$11(dayWords(s, e, { today }))}"><span class="ui-month-view__date">${parseDay(s).getDate()}</span>${names.length ? `<span class="ui-month-view__names">${names.slice(0, 2).map((n) => `<span class="ui-month-view__name">${esc$11(n)}</span>`).join("")}</span>` : ""}${e.late || e.due || more > 0 ? `<span class="ui-month-view__counts">${more > 0 ? `<span class="ui-month-view__more">+${more}</span>` : ""}${countMark("late", e.late)}${countMark("due", e.due)}</span>` : ""}</button>`;
+		return `<button type="button" class="ui-month-view__day" data-date="${s}"${s.slice(0, 7) !== month ? " data-outside" : ""}${e.rest || dates === "numbers" && at % 7 === 0 ? " data-rest" : ""}${s === today ? " data-today aria-current=\"date\"" : ""} aria-pressed="${s === value}" tabindex="${s === stop ? 0 : -1}" aria-label="${esc$11(dayWords(s, e, {
+			today,
+			dates
+		}))}"><span class="ui-month-view__date">${dateWords$1(s, dates, at === 0)}</span>${e.rest ? `<span class="ui-month-view__rest">${esc$11(e.rest)}</span>` : ""}${names.length ? `<span class="ui-month-view__names">${names.slice(0, 2).map(viewName).join("")}</span>` : ""}${e.late || e.due || more > 0 ? `<span class="ui-month-view__counts">${more > 0 ? `<span class="ui-month-view__more">+${more}</span>` : ""}${countMark("late", e.late)}${countMark("due", e.due)}</span>` : ""}</button>`;
 	};
 	/** The inside of .ui-month-view. */
 	var viewInner = (o) => {
-		const { month, value, today } = o, shown = monthDays(month);
+		const { month, value, today } = o, shown = monthDays(month), title = o.dates === "numbers" ? numberDay(month) : monthTitle(month);
 		const stop = [
 			value,
 			today,
@@ -6338,7 +6779,7 @@
 		].find((s) => s && shown.includes(s));
 		const button = (kind, more, inside) => `<button type="button" class="ui-button" data-variant="${o.ground === "recessed" ? "ghost" : "secondary"}" data-size="s" data-icon="${kind}" data-state="default"${more}>${inside}</button>`;
 		const step = (n, glyph, label) => button("only", ` aria-label="${label}" data-step="${n}"`, icon$32(glyph));
-		return `<div class="ui-month-view__head"><h2 class="ui-month-view__title" aria-live="polite">${monthTitle(month)}</h2><div class="ui-month-view__steps">${button("none", " data-now", "오늘")}${step(-1, "chevron-left", "이전 달")}${step(1, "chevron-right", "다음 달")}</div></div><div class="ui-month-view__weekdays" aria-hidden="true">${WEEKDAYS.map((w) => `<span>${w}</span>`).join("")}</div><div class="ui-month-view__grid" role="group" aria-label="${monthTitle(month)}">${shown.map((s) => viewDay(s, stop, o)).join("")}</div>`;
+		return `<div class="ui-month-view__head"><h2 class="ui-month-view__title" aria-live="polite">${title}</h2><div class="ui-month-view__steps">${button("none", " data-now", "오늘")}${step(-1, "chevron-left", "이전 달")}${step(1, "chevron-right", "다음 달")}</div></div><div class="ui-month-view__weekdays" aria-hidden="true">${WEEKDAYS.map((w) => `<span>${w}</span>`).join("")}</div><div class="ui-month-view__grid" role="group" aria-label="${title}">${shown.map((s, i) => viewDay(s, i, stop, o)).join("")}</div>`;
 	};
 	function wireMonthView(el, { today, days = {} } = {}) {
 		const now = () => today ?? iso(/* @__PURE__ */ new Date());
@@ -6346,14 +6787,15 @@
 			el.dataset.month ||= (el.dataset.value || now()).slice(0, 7);
 			el.innerHTML = viewInner({
 				month: el.dataset.month,
+				dates: el.dataset.dates,
 				value: el.dataset.value,
 				today: now(),
 				days,
 				ground: el.dataset.ground
 			});
-			const day = focus && $$32(`[data-date="${focus}"]`, el);
+			const day = focus && $$31(`[data-date="${focus}"]`, el);
 			if (!day) return;
-			$$32("[data-date][tabindex=\"0\"]", el).tabIndex = -1;
+			$$31("[data-date][tabindex=\"0\"]", el).tabIndex = -1;
 			day.tabIndex = 0;
 			day.focus();
 		};
@@ -6372,7 +6814,7 @@
 			if (step) {
 				el.dataset.month = addMonths(el.dataset.month, +step.dataset.step);
 				draw();
-				$$32(`[data-step="${step.dataset.step}"]`, el).focus();
+				$$31(`[data-step="${step.dataset.step}"]`, el).focus();
 			} else if (e.target.closest("[data-now]")) choose(now());
 			else if (day) choose(day.dataset.date);
 		});
@@ -6387,15 +6829,19 @@
 	// src/lib/ui/behaviours/date/time-picker.ts
 	function wireTimePicker(el) {
 		const pop = datePop(el, (panel) => {
-			const o = $$32("[aria-selected=\"true\"]", panel) || $$32("[role=option]", panel);
+			const o = $$31("[aria-selected=\"true\"]", panel) || $$31("[role=option]", panel);
 			o.scrollIntoView({ block: "center" });
 			o.focus();
 		});
 		if (!pop) return;
 		const pick = (o) => {
-			$$$26("[role=option]", pop.panel).forEach((x) => x.setAttribute("aria-selected", String(x === o)));
-			$$32(".ui-time-picker__value", el).textContent = o.dataset.time;
+			$$$23("[role=option]", pop.panel).forEach((x) => x.setAttribute("aria-selected", String(x === o)));
+			$$31(".ui-time-picker__value", el).textContent = o.dataset.time;
 			pop.close();
+			el.dispatchEvent(new CustomEvent("ui-change", {
+				bubbles: true,
+				detail: { value: o.dataset.time }
+			}));
 		};
 		on$31(pop.panel, "click", (e) => {
 			const o = e.target.closest("[role=option]");
@@ -6405,7 +6851,7 @@
 			rove(pop.panel, "[role=option]", e);
 			if (e.key === "Enter" || e.key === " ") {
 				e.preventDefault();
-				const o = document.activeElement.closest("[role=option]");
+				const o = e.target.closest("[role=option]");
 				if (o) pick(o);
 			}
 		});
@@ -6433,13 +6879,13 @@
 			if (step) {
 				el.dataset.start = addDays(el.dataset.start, +step.dataset.step);
 				draw();
-				$$32(`[data-step="${step.dataset.step}"]`, el).focus();
+				$$31(`[data-step="${step.dataset.step}"]`, el).focus();
 				return;
 			}
 			const day = e.target.closest("[data-date]");
 			if (!day) return;
 			el.dataset.value = day.dataset.date;
-			$$$26("[data-date]", el).forEach((x) => x.setAttribute("aria-pressed", String(x === day)));
+			$$$23("[data-date]", el).forEach((x) => x.setAttribute("aria-pressed", String(x === day)));
 			el.dispatchEvent(new CustomEvent("ui-date", {
 				bubbles: true,
 				detail: { value: day.dataset.date }
@@ -6448,26 +6894,54 @@
 	}
 	// src/lib/ui/behaviours/date/wheel-picker.ts
 	function wireWheelPicker(el) {
-		const out = el.parentElement && $$32("[data-wheel-out]", el.parentElement);
-		const cols = $$$26(".ui-wheel-picker__col", el);
-		const value = (c) => $$32("[aria-selected=\"true\"]", c).textContent;
+		const around = el.parentNode;
+		const out = around && $$$23("[data-wheel-out]", around)[$$$23(".ui-wheel-picker", around).indexOf(el)];
+		const cols = $$$23(".ui-wheel-picker__col", el);
+		const value = (c) => $$31("[aria-selected=\"true\"]", c).textContent;
+		const words = () => `${value(cols[0])} ${value(cols[1])}:${value(cols[2])}`;
+		let told = words();
 		const say = () => {
-			if (out) out.textContent = `${value(cols[0])} ${value(cols[1])}:${value(cols[2])}`;
+			const now = words();
+			if (out) out.textContent = now;
+			if (now === told) return;
+			told = now;
+			const detail = {
+				value: now,
+				values: cols.map(value)
+			};
+			el.dispatchEvent(new CustomEvent("ui-change", {
+				bubbles: true,
+				detail
+			}));
 		};
 		cols.forEach((c) => {
-			const opts = $$$26("[role=option]", c);
+			const opts = $$$23("[role=option]", c);
 			const h = () => opts[0].offsetHeight;
-			const jump = (o, smooth) => c.scrollTo({
-				top: o.offsetTop - opts[0].offsetTop,
-				behavior: smooth ? "smooth" : "auto"
-			});
+			let goal = null;
 			let t = 0;
+			const settle = () => {
+				clearTimeout(t);
+				t = window.setTimeout(() => {
+					goal = null;
+					say();
+				}, 120);
+			};
+			const jump = (o, smooth) => {
+				goal = o;
+				settle();
+				c.scrollTo({
+					top: o.offsetTop - opts[0].offsetTop,
+					behavior: smooth ? "smooth" : "auto"
+				});
+			};
+			const picked = () => $$31("[aria-selected=\"true\"]", c);
 			on$31(c, "scroll", () => {
+				if (!h()) return;
 				const i = Math.max(0, Math.min(opts.length - 1, Math.round(c.scrollTop / h())));
 				opts.forEach((o, j) => o.setAttribute("aria-selected", String(j === i)));
-				clearTimeout(t);
-				t = window.setTimeout(say, 60);
+				settle();
 			});
+			on$31(c, "wheel", () => goal = null, { passive: true });
 			on$31(c, "click", (e) => {
 				const o = e.target.closest("[role=option]");
 				if (o) jump(o, true);
@@ -6479,12 +6953,13 @@
 				}[e.key];
 				if (!k) return;
 				e.preventDefault();
-				const i = opts.findIndex((o) => o.getAttribute("aria-selected") === "true");
+				const i = opts.indexOf(goal ?? picked());
 				jump(opts[Math.max(0, Math.min(opts.length - 1, i + k))], true);
 			});
 			let y0 = null, s0 = 0;
 			on$31(c, "pointerdown", (e) => {
 				if (e.pointerType === "mouse" && e.button !== 0) return;
+				goal = null;
 				y0 = e.clientY;
 				s0 = c.scrollTop;
 				c.dataset.drag = "";
@@ -6502,12 +6977,19 @@
 			};
 			on$31(c, "pointerup", end);
 			on$31(c, "pointercancel", end);
-			requestAnimationFrame(() => jump($$32("[aria-selected=\"true\"]", c), false));
+			new ResizeObserver(() => h() && jump(picked(), false)).observe(c);
 		});
 	}
 	// src/lib/ui/due.ts
 	/** Whether it is a day, `YYYY-MM-DD`, that a calendar has. */
 	var isDay = (s) => iso(parseDay(s)) === s;
+	/** The day in full, for the title under the pointer: 12월 30일 (수), or with `dates="numbers"` 2026.12.30, and its time
+	where the reader's own is given with it (`2026-12-30T06:30`): 2026.12.30 06:30. Nothing for what is no day. */
+	var dueTitle = (date, dates) => {
+		if (dates !== "numbers") return isDay(date) ? longDay(date) : void 0;
+		const [, day = "", time] = /^([\d-]+)(?:[T ](\d\d:\d\d)(?::[\d.]+)?)?$/.exec(date) ?? [];
+		return isDay(day) ? [numberDay(day), time].filter(Boolean).join(" ") : void 0;
+	};
 	/** 1일 지연, 오늘, 내일, 3일 뒤; past the days that are soon, the date itself (1월 12일), with its year where the day
 	alone would be read as another year's. A day is expected, not a time: `2026-12-25T23:00:00Z` is the 26th for a
 	reader in Seoul, and only the page knows where it is read. What is no day is given back as it is, `later`, so that
@@ -6537,8 +7019,119 @@
 			words: days > 330 ? `${due.getFullYear()}년 ${words}` : words
 		};
 	};
+	// src/lib/ui/schedule.ts
+	var DAY = 864e5;
+	var at = (s) => Date.parse(`${s}T00:00:00Z`) / DAY;
+	var day$1 = (n) => (/* @__PURE__ */ new Date(n * DAY)).toISOString().slice(0, 10);
+	/** From the first of today's month to two weeks past the last end, where the caller does not say. */
+	var spanOf = (ends, { from, to, today }) => ({
+		from: from ?? `${today.slice(0, 7)}-01`,
+		to: to ?? day$1(Math.max(at(today), ...ends.map(at)) + 13)
+	});
+	/** How far a day is from the left edge; `whole` is its end, `half` its middle. */
+	var place$2 = ({ from, to }, s, part = 0) => (at(s) - at(from) + part) / (at(to) - at(from) + 1) * 100;
+	/** A bar from the start of its first day to the end of its last, held inside what is shown; `cut` when it began before. */
+	var barPlace = (span, start, end) => {
+		const x = Math.min(100, Math.max(0, place$2(span, start)));
+		return {
+			x,
+			w: Math.min(100, Math.max(x, place$2(span, end, 1))) - x,
+			cut: at(start) < at(span.from)
+		};
+	};
+	/** Where the date of a bar stands: after its end, before its start where the end leaves no room, inside a bar that
+	leaves none on either side; `signed` when the sign of a day that is over stands before it. `x` is the edge it hangs on. The room is that of a date in a lane of 25rem; a narrow
+	place keeps 2rem free beside its lanes (date.css). */
+	var dateSide = ({ x, w }, signed = false) => x + w <= (signed ? 76 : 80) ? {
+		side: "after",
+		x: x + w
+	} : x >= (signed ? 32 : 28) ? {
+		side: "before",
+		x
+	} : {
+		side: "inside",
+		x: x + w
+	};
+	/** How far the words of a mark reach to the left and to the right of its place, in em, each with a little air. */
+	var REACH$1 = {
+		month: [0, 4.4],
+		day: [.85, .85],
+		today: [1.5, 1.5]
+	};
+	/** Today matters most, then the months, then the 15th, then the 8th and the 22nd; of the same kind the earlier one. A
+	mark waits for the width at which it is clear of each of those before it, but for one that is itself only shown on
+	an axis wide enough for both. A month also waits for room for its words before the end of the axis; a day may stand
+	over the end by half its width. */
+	var withNeeds = (marks) => {
+		const rank = (m) => m.kind === "today" ? 0 : m.kind === "month" ? 1 : m.words === "15" ? 2 : 3;
+		const out = marks.map((m) => ({
+			...m,
+			need: 0
+		}));
+		const set = [];
+		for (const m of [...out].sort((a, b) => rank(a) - rank(b) || a.x - b.x)) {
+			if (m.kind === "month") m.need = Math.ceil(REACH$1.month[1] / (100 - m.x) * 1e3) / 10;
+			for (const other of set) {
+				const [a, b] = m.x < other.x ? [m, other] : [other, m];
+				const clear = (REACH$1[a.kind][1] + REACH$1[b.kind][0]) / (b.x - a.x) * 100;
+				if (clear > other.need) m.need = Math.max(m.need, Math.ceil(clear * 10) / 10);
+			}
+			set.push(m);
+		}
+		return out;
+	};
+	/** The first of each month with its year (2027.01), the 8th, 15th and 22nd, and today. */
+	var axisMarks = (span, today) => {
+		const out = [];
+		const now = at(today);
+		for (let n = at(span.from); n <= at(span.to); n++) {
+			const s = day$1(n);
+			const d = s.slice(8);
+			if (n === now) out.push({
+				x: place$2(span, s, .5),
+				words: d,
+				kind: "today"
+			});
+			else if (d === "01") {
+				const after = now - n;
+				if (after >= -2 && after <= 6) continue;
+				out.push({
+					x: place$2(span, s),
+					words: s.slice(0, 7).replace("-", "."),
+					kind: "month",
+					...after >= -4 && after <= 12 ? { close: true } : {}
+				});
+			} else if ([
+				"08",
+				"15",
+				"22"
+			].includes(d) && Math.abs(n - now) > 2) out.push({
+				x: place$2(span, s, .5),
+				words: d,
+				kind: "day"
+			});
+		}
+		return withNeeds(out);
+	};
+	/** The weekends shown, each from its Saturday to the end of its Sunday. */
+	var weekends = (span) => {
+		const out = [];
+		const u = place$2(span, span.from, 1);
+		for (let n = at(span.from); n <= at(span.to); n++) {
+			const wd = (/* @__PURE__ */ new Date(n * DAY)).getUTCDay();
+			if (wd === 6) out.push({
+				x: (n - at(span.from)) * u,
+				w: Math.min(2, at(span.to) - n + 1) * u
+			});
+			else if (wd === 0 && n === at(span.from)) out.push({
+				x: 0,
+				w: u
+			});
+		}
+		return out;
+	};
 	// src/lib/ui/topics/date.ts
-	var { icon: icon$28, attrs: attrs$26, $: $$27, on: on$26 } = UI;
+	var { icon: icon$28, attrs: attrs$26, $: $$26, on: on$26 } = UI;
 	var TODAY = "2026-12-10";
 	var events$1 = {
 		"2026-12-03": "구조 검토",
@@ -6547,7 +7140,7 @@
 		"2026-12-22": "현장 답사",
 		"2027-01-07": "모형 반입"
 	};
-	var calendar = (o, more = "") => `<div class="ui-inline-calendar" data-ui="calendar" data-month="${o.month}"${o.value ? ` data-value="${o.value}"` : ""}${o.mode ? ` data-mode="${o.mode}"` : ""}${o.from ? ` data-from="${o.from}"` : ""}${o.to ? ` data-to="${o.to}"` : ""}${o.dots ? " data-dots" : ""}${more}>${gridHTML({
+	var calendar = (o, more = "") => `<div class="ui-inline-calendar" data-ui="calendar" data-month="${o.month}"${o.value ? ` data-value="${o.value}"` : ""}${o.mode ? ` data-mode="${o.mode}"` : ""}${o.from ? ` data-from="${o.from}"` : ""}${o.to ? ` data-to="${o.to}"` : ""}${o.dots ? " data-dots" : ""}${o.dates === "numbers" ? " data-dates=\"numbers\"" : ""}${more}>${gridHTML({
 		...o,
 		month: o.month,
 		today: TODAY,
@@ -6575,10 +7168,11 @@
 		"2026-12-29": { due: 1 },
 		"2027-01-07": { names: ["모형 반입"] }
 	};
-	var monthView = ({ ground, "name-lines": lines, ...p }, month = "2026-12", value = "2026-12-14") => {
+	var monthView = ({ ground, "name-lines": lines, dates, ...p }, month = "2026-12", value = "2026-12-14") => {
 		const asked = {
 			ground: ground === "recessed" ? ground : void 0,
-			"name-lines": lines === "two" ? lines : void 0
+			"name-lines": lines === "two" ? lines : void 0,
+			dates: dates === "numbers" ? dates : void 0
 		};
 		return `<div ${attrs$26("month-view", {
 			...p,
@@ -6588,8 +7182,65 @@
 			value,
 			today: TODAY,
 			days: work,
-			ground
+			ground,
+			dates
 		})}</div>`;
+	};
+	var FIELDS$1 = {
+		"1": "설계",
+		"2": "구조",
+		"5": "시공"
+	};
+	var barRows = [
+		{
+			title: "구조 검토 의견 반영",
+			start: "2026-12-01",
+			end: "2026-12-11",
+			of: [2, 4],
+			category: "2",
+			status: "doing"
+		},
+		{
+			title: "1층 창호 도면",
+			start: "2026-11-20",
+			end: "2026-12-18",
+			of: [5, 8],
+			category: "1",
+			status: "review"
+		},
+		{
+			title: "외장재 견본 고르기",
+			start: "2026-12-09",
+			end: "2026-12-22",
+			of: [0, 5],
+			category: "1",
+			status: "ask"
+		},
+		{
+			title: "현장 가설 계획",
+			start: "2026-12-07",
+			end: "2027-01-08",
+			of: [9, 14],
+			category: "5",
+			status: "waiting"
+		}
+	];
+	var scheduleBars = (p) => {
+		const { events, passed, ...v } = p;
+		const rows = barRows.map((r, i) => passed === "true" && i === 0 ? {
+			...r,
+			end: "2026-12-08"
+		} : r);
+		const span = spanOf(rows.map((r) => r.end), { today: TODAY });
+		const near = addDays(TODAY, 1);
+		const eventRow = `<li class="ui-schedule-bars__row" data-kind="events"><span class="ui-schedule-bars__label">${icon$28("flag")}<span class="ui-schedule-bars__title">제출</span></span><span class="ui-schedule-bars__lane"><span class="ui-schedule-bars__event" data-words="after" style="--_x:${place$2(span, "2026-12-04", .5)}%" title="기본설계 2026.12.04"><span class="ui-schedule-bars__name">기본설계</span><span class="ui-vh"> 2026.12.04</span></span></span></li>`;
+		return `<div ${attrs$26("schedule-bars", v)}><div class="ui-schedule-bars__head"><div class="ui-schedule-bars__heading"><b>일정</b><small>기한이 있는 일 ${barRows.length}건</small></div><div class="ui-schedule-bars__axis" aria-hidden="true">${axisMarks(span, TODAY).map((m) => `<span data-kind="${m.kind}"${m.close ? " data-close=\"\"" : ""} style="--_x:${m.x}%;--_need:${m.need}">${m.words}</span>`).join("")}</div></div><div class="ui-schedule-bars__body"><div class="ui-schedule-bars__ground" aria-hidden="true"><div class="ui-schedule-bars__days">${weekends(span).map((w) => `<i class="ui-schedule-bars__weekend" style="--_x:${w.x}%;--_w:${w.w}%"></i>`).join("")}<i class="ui-schedule-bars__now" style="--_x:${place$2(span, TODAY, .5)}%"></i></div></div><ul class="ui-schedule-bars__list">${events === "true" ? eventRow : ""}${rows.map((r) => {
+			const b = barPlace(span, r.start, r.end), over = r.end < TODAY, date = dateSide(b, over);
+			return `<li class="ui-schedule-bars__row" data-category="${r.category}"><span class="ui-schedule-bars__label">${UI.statusTag(r.status, "", "sign", "pie")}${UI.tag("neutral", FIELDS$1[r.category], "auto", "quiet", {
+				category: r.category,
+				width: "even"
+			})}<span class="ui-schedule-bars__title">${r.title}</span><span class="ui-schedule-bars__note">${r.of[0]} / ${r.of[1]}</span></span><span class="ui-schedule-bars__lane"><i class="ui-schedule-bars__bar" aria-hidden="true"${b.cut ? " data-cut=\"\"" : ""}${r.of[0] ? " data-done=\"\"" : ""} style="--_x:${b.x}%;--_w:${b.w}%;--_at:${r.of[0] / r.of[1] * 100}%"></i><time class="ui-schedule-bars__end" datetime="${r.end}"${r.end <= near ? " data-near=\"\"" : ""} data-side="${date.side}" style="--_x:${date.x}%"><span class="ui-vh">${numberDay(r.start)}부터 </span>${over ? icon$28("alert") : ""}${numberDay(r.end)}${over ? "<span class=\"ui-vh\"> 지남</span>" : ""}</time></span></li>`;
+		}).join("")}</ul></div></div>`;
 	};
 	var dateField = (p, value = "2026-12-14") => {
 		const d = parseDay(value), err = p.state === "error";
@@ -6615,15 +7266,22 @@
 			value
 		})}</div>`}</div>`;
 	};
-	var rangeField = (from, to, open) => {
+	var rangeField = (from, to, { expanded, dates }) => {
+		const open = expanded === "true";
+		const numbers = dates === "numbers";
+		const day = numbers ? numberDay : short$2;
 		const id = UI.uid("dr");
 		const cal = calendar({
 			month: from.slice(0, 7),
 			from,
 			to,
-			mode: "range"
+			mode: "range",
+			dates
 		});
-		return `<div ${attrs$26("date-range-picker", { expanded: String(open) })} data-ui="date-range-picker"><span class="ui-label">전시 기간</span><button type="button" class="ui-input ui-date-picker__button" aria-haspopup="dialog" aria-expanded="${open}"${open ? "" : ` popovertarget="${id}"`}><span class="ui-date-range-picker__value"><b>${short$2(from)}</b><i>–</i><b>${short$2(to)}</b><em>${dayCount(from, to)}일</em></span>${icon$28("calendar")}</button>${open ? `<div class="ui-float ui-date-picker__pop" data-static>${cal}<p class="ui-date-range-picker__note">${short$2(from)} – ${short$2(to)} · ${dayCount(from, to)}일</p></div>` : `<div class="ui-float ui-date-picker__pop" id="${id}" popover role="dialog" aria-label="기간 고르기">${cal}<p class="ui-date-range-picker__note">시작일을 고른 뒤 끝날을 고르세요</p></div>`}</div>`;
+		return `<div ${attrs$26("date-range-picker", {
+			expanded,
+			dates: numbers ? dates : void 0
+		})} data-ui="date-range-picker"><span class="ui-label">전시 기간</span><button type="button" class="ui-input ui-date-picker__button" aria-haspopup="dialog" aria-expanded="${open}"${open ? "" : ` popovertarget="${id}"`}><span class="ui-date-range-picker__value"><b>${day(from)}</b><i>–</i><b>${day(to)}</b><em>${dayCount(from, to)}일</em></span>${icon$28("calendar")}</button>${open ? `<div class="ui-float ui-date-picker__pop" data-static>${cal}<p class="ui-date-range-picker__note">${day(from)} – ${day(to)} · ${dayCount(from, to)}일</p></div>` : `<div class="ui-float ui-date-picker__pop" id="${id}" popover role="dialog" aria-label="기간 고르기">${cal}<p class="ui-date-range-picker__note">시작일을 고른 뒤 끝날을 고르세요</p></div>`}</div>`;
 	};
 	var monthPicker = (p, value = "2026-12") => {
 		const y = +value.slice(0, 4);
@@ -6804,7 +7462,15 @@
 					"date-presets": "달력에서 직접 고른다"
 				},
 				needs: ["form"],
-				props: { expanded: ["false", "true"] },
+				props: {
+					expanded: ["false", "true"],
+					dates: ["words", "numbers"]
+				},
+				labels: {
+					dates: "날짜 쓰기",
+					words: "12.14",
+					numbers: "2026.12.14"
+				},
 				parts: {
 					라벨: "label",
 					시작: "start",
@@ -6817,13 +7483,14 @@
 					"color/ink-3",
 					"color/line",
 					"type/label",
+					"weight/body",
 					"space/1",
 					"space/2",
 					"space/3",
 					"line/hair"
 				],
 				wide: true,
-				render: (p) => rangeField("2026-12-14", "2026-12-18", p.expanded === "true")
+				render: (p) => rangeField("2026-12-14", "2026-12-18", p)
 			},
 			{
 				id: "month-picker",
@@ -6852,6 +7519,7 @@
 					"color/cta-hover",
 					"color/on-cta",
 					"type/body",
+					"weight/control",
 					"size/hit-touch",
 					"radius/s",
 					"line/hair",
@@ -6922,6 +7590,7 @@
 					"color/ink",
 					"color/ink-3",
 					"type/body",
+					"weight/control",
 					"space/1",
 					"space/2",
 					"size/hit-touch",
@@ -6956,9 +7625,11 @@
 				},
 				slots: {},
 				tokens: [
-					"color/press",
+					"color/chosen",
 					"color/ink",
-					"space/2"
+					"color/line-filled",
+					"space/2",
+					"shadow/control"
 				],
 				wide: true,
 				render: (p) => presetChips(p),
@@ -6997,6 +7668,7 @@
 					"color/cta",
 					"color/on-cta",
 					"type/small",
+					"weight/control",
 					"radius/s",
 					"radius/pill",
 					"line/hair",
@@ -7025,8 +7697,16 @@
 					"date-picker": "늘 펼쳐져 있다",
 					"week-strip": "한 달을 다 본다"
 				},
-				props: { dots: ["true", "false"] },
-				labels: { dots: "일정 점" },
+				props: {
+					dots: ["true", "false"],
+					dates: ["words", "numbers"]
+				},
+				labels: {
+					dots: "일정 점",
+					dates: "날짜 쓰기",
+					words: "2026년 12월",
+					numbers: "2026.12"
+				},
 				parts: {
 					머리: "header",
 					요일: "weekday",
@@ -7047,6 +7727,7 @@
 					"color/on-cta",
 					"type/body",
 					"type/small",
+					"weight/control",
 					"space/1",
 					"space/2",
 					"size/control-s",
@@ -7060,7 +7741,8 @@
 				render: (p) => calendar({
 					month: "2026-12",
 					value: "2026-12-14",
-					dots: p.dots === "true"
+					dots: p.dots === "true",
+					dates: p.dates
 				}),
 				stage: () => `<div class="demo-screen demo-date-cal" data-ui="calendar-agenda"><div class="demo-date-cal__scroll">${calendar({
 					month: "2026-12",
@@ -7097,7 +7779,8 @@
 				props: {
 					form: ["auto", "narrow"],
 					ground: ["page", "recessed"],
-					"name-lines": ["one", "two"]
+					"name-lines": ["one", "two"],
+					dates: ["words", "numbers"]
 				},
 				labels: {
 					form: "모양",
@@ -7108,7 +7791,10 @@
 					recessed: "회색 바탕 (고른 날은 흰 종이)",
 					"name-lines": "이름 줄 수",
 					one: "한 줄",
-					two: "두 줄까지"
+					two: "두 줄까지",
+					dates: "날짜 쓰기",
+					words: "2026년 12월",
+					numbers: "2026.12, 쉬는 날은 붉게"
 				},
 				parts: {
 					머리: "head",
@@ -7119,6 +7805,7 @@
 					날: "day",
 					날짜: "date",
 					"일정 이름": "name",
+					"쉬는 날 이름": "rest",
 					"더 있음": "more",
 					개수: "count"
 				},
@@ -7129,28 +7816,109 @@
 					"color/hover",
 					"color/press",
 					"color/selected",
+					"color/day",
+					"color/on-day",
+					"color/today",
+					"color/rest",
 					"color/ink",
 					"color/ink-2",
 					"color/ink-3",
 					"color/line",
 					"color/line-control",
-					"color/cta",
-					"color/on-cta",
 					"color/danger",
 					"type/title",
 					"type/label",
 					"type/small",
+					"weight/control",
+					"weight/title",
 					"space/1",
 					"space/2",
 					"radius/s",
 					"radius/m",
 					"radius/pill",
+					"radius/tag",
 					"line/hair",
+					"line/edge",
+					"line/mark",
+					"shadow/raised",
 					"motion/fast"
 				],
 				wide: true,
 				render: (p) => monthView(p),
 				stage: () => `<div class="demo-date-month">${monthView({ form: "narrow" })}</div>`
+			},
+			{
+				id: "schedule-bars",
+				ko: "일정 막대",
+				en: "Schedule bars",
+				also: [
+					"간트 차트",
+					"막대 일정표",
+					"기간 막대"
+				],
+				keywords: [
+					"날짜 축 위에 가로 막대가 여러 줄",
+					"일마다 시작과 끝을 잇는 막대",
+					"오늘을 가리키는 세로줄",
+					"주말에 옅은 띠"
+				],
+				use: "기한이 있는 일 여럿을 한 날짜 축에 놓고 언제까지 얼마나 했는지 볼 때.",
+				diff: {
+					timeline: "일어난 때가 아니라 기간과 기한",
+					"month-view": "한 달의 칸이 아니라 한 줄에 일 하나"
+				},
+				rules: [
+					"날짜는 늘 2026.12.30 꼴로 적는다. 오늘과 내일, 지난 날만 붉게 쓴다.",
+					"지난 날짜 앞에는 표지를 두고, 화면 읽기 프로그램에는 \"지남\"이라고 읽힌다.",
+					"줄의 단추에 이름을 따로 줄 때는 aria-label에 제목부터 적고 날짜와 단계를 잇는다."
+				],
+				props: {
+					events: ["false", "true"],
+					passed: ["false", "true"]
+				},
+				labels: {
+					events: "한 일 줄 (점)",
+					passed: "기한이 지난 일"
+				},
+				parts: {
+					머리: "heading",
+					"날짜 축": "axis",
+					주말: "weekend",
+					오늘: "now",
+					줄: "row",
+					막대: "bar",
+					기한: "end",
+					"한 일": "event"
+				},
+				slots: { props: ["heading"] },
+				needs: ["basics"],
+				tokens: [
+					"color/surface",
+					"color/press",
+					"color/today",
+					"color/weekend",
+					"color/track",
+					"color/ink",
+					"color/ink-2",
+					"color/ink-3",
+					"color/line",
+					"color/cta",
+					"color/focus",
+					"color/danger",
+					"type/label",
+					"type/small",
+					"weight/control",
+					"weight/title",
+					"space/2",
+					"space/4",
+					"radius/pill",
+					"radius/tag",
+					"line/hair",
+					"line/mark"
+				],
+				wide: true,
+				render: (p) => scheduleBars(p),
+				stage: () => `<div class="demo-date-month"><section class="ui-box" data-content="text" data-ground="surface"><div class="ui-box__content">${scheduleBars({ events: "true" })}</div></section></div>`
 			},
 			{
 				id: "due-date",
@@ -7181,7 +7949,8 @@
 						"soon",
 						"later"
 					],
-					align: ["end", "start"]
+					align: ["end", "start"],
+					dates: ["words", "numbers"]
 				},
 				labels: {
 					when: "남은 날",
@@ -7191,14 +7960,19 @@
 					later: "그 뒤",
 					align: "맞춤",
 					end: "오른쪽",
-					start: "왼쪽"
+					start: "왼쪽",
+					dates: "쓰는 법",
+					words: "말로, 3일 뒤",
+					numbers: "날짜로, 2026.12.30"
 				},
 				slots: {},
 				tokens: [
 					"color/ink",
 					"color/ink-3",
 					"color/danger",
-					"type/body"
+					"type/body",
+					"type/label",
+					"weight/title"
 				],
 				render: (p) => dueDate(p),
 				stage: () => `<ul class="demo-date-due">${[
@@ -7220,7 +7994,12 @@
 			soon: 3,
 			later: 14
 		}[p.when]);
-		return `<time ${attrs$26("due-date", p)} datetime="${date}" title="${longDay(date)}">${dueWords(date, { today: TODAY }).words}</time>`;
+		const numbers = p.dates === "numbers";
+		const { when, words } = dueWords(date, { today: TODAY });
+		return `<time ${attrs$26("due-date", {
+			...p,
+			dates: numbers ? p.dates : void 0
+		})} datetime="${date}" title="${dueTitle(date, p.dates)}">${numbers ? `${when === "later" ? "" : `<span class="ui-vh">${words}, </span>`}${numberDay(date)}` : words}</time>`;
 	}
 	function agenda(s) {
 		return `<b>${longDay(s)}</b>${events$1[s] ? `<span>${icon$28("clock", "s")}14:00 ${events$1[s]}</span>` : "<span class=\"demo-date-none\">일정 없음</span>"}`;
@@ -7243,8 +8022,8 @@
 		on$26(el, "ui-pick", (e) => {
 			const [, , a, b] = presets.find((x) => x[0] === e.detail.dataset.value);
 			const from = addDays(TODAY, a), to = addDays(TODAY, b);
-			$$27("[data-out]", el).textContent = a === b ? short$2(from) : `${short$2(from)} – ${short$2(to)}`;
-			$$27("[data-n]", el).textContent = `${dayCount(from, to)}일`;
+			$$26("[data-out]", el).textContent = a === b ? short$2(from) : `${short$2(from)} – ${short$2(to)}`;
+			$$26("[data-n]", el).textContent = `${dayCount(from, to)}일`;
 		});
 	});
 	UI.part("week-strip", (el) => wireWeekStrip(el, {
@@ -7252,7 +8031,7 @@
 		events: events$1
 	}));
 	var agendaPart = (el) => on$26(el, "ui-date", (e) => {
-		$$27("[data-agenda]", el).innerHTML = agenda(e.detail.value);
+		$$26("[data-agenda]", el).innerHTML = agenda(e.detail.value);
 	});
 	UI.part("week-agenda", agendaPart);
 	UI.part("calendar-agenda", agendaPart);
@@ -7267,14 +8046,19 @@
 	}
 	// src/lib/ui/behaviours/feedback/coach-tour.ts
 	function wireCoachTour(el) {
-		const steps = $$$26("ol > li", el).map((li) => ({
+		const steps = $$$23("ol > li", el).map((li) => ({
 			target: li.dataset.target,
-			title: $$32("b", li).textContent,
-			text: $$32("span", li).textContent
-		})).filter((s) => $$32(s.target));
+			title: $$31("b", li).textContent,
+			text: $$31("span", li).textContent
+		})).filter((s) => $$31(s.target));
 		let dlg, hole, card, i = 0, opener;
+		const end = () => {
+			removeEventListener("resize", place);
+			removeEventListener("scroll", place, true);
+		};
 		const place = () => {
-			const t = $$32(steps[i].target);
+			if (!dlg.isConnected) return end();
+			const t = $$31(steps[i].target);
 			if (!t) return;
 			const r = t.getBoundingClientRect(), pad = 6, gap = 12;
 			Object.assign(hole.style, {
@@ -7295,11 +8079,11 @@
 		};
 		const show = (n) => {
 			i = n;
-			$$32(".ui-coach-mark__step", card).textContent = `${i + 1} / ${steps.length}`;
-			$$32(".ui-coach-mark__title", card).textContent = steps[i].title;
-			$$32(".ui-coach-mark__text", card).textContent = steps[i].text;
-			$$32("[data-next]", card).textContent = i === steps.length - 1 ? "마침" : "다음";
-			const t = $$32(steps[i].target);
+			$$31(".ui-coach-mark__step", card).textContent = `${i + 1} / ${steps.length}`;
+			$$31(".ui-coach-mark__title", card).textContent = steps[i].title;
+			$$31(".ui-coach-mark__text", card).textContent = steps[i].text;
+			$$31("[data-next]", card).textContent = i === steps.length - 1 ? "마침" : "다음";
+			const t = $$31(steps[i].target);
 			if (t) t.scrollIntoView({ block: "nearest" });
 			place();
 		};
@@ -7308,15 +8092,14 @@
 			dlg.className = "ui-coach-tour";
 			dlg.innerHTML = `<div class="ui-coach-tour__hole"></div><div class="ui-coach-mark" data-side="bottom"><p class="ui-coach-mark__step"></p><p class="ui-coach-mark__title"></p><p class="ui-coach-mark__text"></p><div class="ui-coach-mark__foot"><button type="button" class="ui-button" data-variant="ghost" data-size="s" data-skip>건너뛰기</button><button type="button" class="ui-button" data-variant="primary" data-size="s" data-next>다음</button></div></div>`;
 			el.append(dlg);
-			hole = $$32(".ui-coach-tour__hole", dlg);
-			card = $$32(".ui-coach-mark", dlg);
+			hole = $$31(".ui-coach-tour__hole", dlg);
+			card = $$31(".ui-coach-mark", dlg);
 			on$31(dlg, "click", (e) => {
 				if (e.target.closest("[data-skip]")) dlg.close();
 				else if (e.target.closest("[data-next]")) i < steps.length - 1 ? show(i + 1) : dlg.close();
 			});
 			on$31(dlg, "close", () => {
-				removeEventListener("resize", place);
-				removeEventListener("scroll", place, true);
+				end();
 				if (opener) opener.focus();
 			});
 		};
@@ -7328,21 +8111,21 @@
 			addEventListener("resize", place);
 			addEventListener("scroll", place, true);
 			show(0);
-			$$32("[data-next]", card).focus();
+			$$31("[data-next]", card).focus();
 		});
 	}
 	// src/lib/ui/behaviours/feedback/popover.ts
 	function wirePopover(el) {
-		const b = $$32("[aria-haspopup]", el), panel = $$32(".ui-popover", el);
+		const b = $$31("[aria-haspopup]", el), panel = $$31(".ui-popover", el);
 		on$31(b, "click", float(b, panel, { onOpen: () => {
-			const first = $$32("input, button", panel);
+			const first = $$31("input, button", panel);
 			if (first) first.focus();
 		} }).toggle);
 		on$31(panel, "click", pressFocus);
 	}
 	// src/lib/ui/behaviours/feedback/tooltips.ts
 	function wireTooltips(el) {
-		const unpin = () => $$$26("[data-show]", el).forEach((t) => t.removeAttribute("data-show"));
+		const unpin = () => $$$23("[data-show]", el).forEach((t) => t.removeAttribute("data-show"));
 		on$31(el, "pointerover", (e) => {
 			if (e.target.closest(".ui-tooltip-anchor")) unpin();
 		});
@@ -7359,7 +8142,7 @@
 		});
 	}
 	// src/lib/ui/topics/feedback.ts
-	var { icon: icon$27, attrs: attrs$25, $: $$26, on: on$25 } = UI;
+	var { icon: icon$27, attrs: attrs$25, $: $$25, on: on$25 } = UI;
 	var btn$6 = UI.button;
 	var mini$3 = (label, inner, extra = "") => `<button type="button" class="demo-mini" aria-label="${label}" ${extra}>${inner}</button>`;
 	var row$4 = (html) => `<div class="demo-fb-row">${html}</div>`;
@@ -7371,7 +8154,7 @@
 	}) : `<button type="button" class="ui-button" data-close>취소</button><button type="button" class="ui-button" data-variant="primary" data-close data-toast="도면을 만들었습니다" data-toast-type="success">만들기</button>`}</footer>`;
 	var alertInner = (p, static_) => `<h2>${p.tone === "danger" ? "도면 3장을 지울까요?" : "바뀐 내용을 저장할까요?"}</h2><p>${p.tone === "danger" ? "지우면 되돌릴 수 없습니다." : "저장하지 않으면 사라집니다."}</p>
     <div class="ui-alert-dialog__foot"><button type="button" class="ui-button"${static_ ? "" : " data-close"}>취소</button><button type="button" class="ui-button" data-variant="${p.tone === "danger" ? "danger-filled" : "primary"}"${static_ ? "" : ` data-close data-toast="${p.tone === "danger" ? "도면 3장을 지웠습니다" : "저장했습니다"}"`}>${p.tone === "danger" ? "지우기" : "저장"}</button></div>`;
-	var sheetInner$1 = (p, static_) => `<span class="ui-bottom-sheet__handle"></span><p class="ui-bottom-sheet__title">${p.type === "content" ? "공유 범위" : "공유"}</p>${p.type === "content" ? `<p class="ui-bottom-sheet__text">링크를 아는 사람은 누구나 볼 수 있습니다.</p>` : [
+	var sheetInner$1 = (p, static_) => `<span class="ui-bottom-sheet__handle"></span>${p.closable === "true" ? "<header class=\"ui-bottom-sheet__head\">" : ""}<p class="ui-bottom-sheet__title">${p.type === "content" ? "공유 범위" : "공유"}</p>${p.closable === "true" ? `<button type="button" class="ui-button" data-variant="ghost" data-size="s" data-icon="only" aria-label="닫기"${static_ ? "" : " data-close"}>${icon$27("close")}</button></header>` : ""}${p.type === "content" ? `<p class="ui-bottom-sheet__text">링크를 아는 사람은 누구나 볼 수 있습니다.</p>` : [
 		[
 			"link",
 			"링크 복사",
@@ -7425,10 +8208,11 @@
 					"color/ok",
 					"color/danger",
 					"type/label",
+					"weight/control",
 					"space/2",
 					"space/4",
 					"radius/m",
-					"line/hair",
+					"line/edge",
 					"shadow/float",
 					"motion/fast",
 					"motion/slow",
@@ -7473,13 +8257,14 @@
 					"color/on-cta",
 					"type/label",
 					"type/small",
+					"weight/control",
 					"space/2",
 					"space/3",
 					"space/4",
 					"space/5",
 					"radius/s",
 					"radius/m",
-					"line/hair",
+					"line/edge",
 					"shadow/float",
 					"motion/fast",
 					"motion/slow",
@@ -7560,11 +8345,12 @@
 					"color/warn-subtle",
 					"color/danger-subtle",
 					"color/info-subtle",
+					"weight/control",
 					"space/3",
 					"space/4",
 					"radius/s",
 					"radius/m",
-					"line/hair",
+					"line/edge",
 					"motion/fast"
 				],
 				wide: true,
@@ -7721,6 +8507,7 @@
 					"color/on-cta",
 					"color/danger",
 					"type/small",
+					"weight/control",
 					"radius/pill",
 					"line/hair"
 				],
@@ -7795,6 +8582,7 @@
 					"type/body",
 					"type/input-touch",
 					"type/label",
+					"weight/control",
 					"font/mono",
 					"space/2",
 					"space/3",
@@ -7846,6 +8634,7 @@
 					"color/line",
 					"color/scrim",
 					"type/title",
+					"weight/title",
 					"space/2",
 					"space/3",
 					"space/4",
@@ -7895,6 +8684,7 @@
 					"color/on-cta",
 					"color/danger",
 					"type/title",
+					"weight/title",
 					"space/2",
 					"space/4",
 					"space/5",
@@ -7922,13 +8712,20 @@
 					drawer: "옆이 아니라 아래에서 올라온다",
 					modal: "화면 아래에 붙는다"
 				},
-				props: { type: ["actions", "content"] },
+				props: {
+					type: ["actions", "content"],
+					closable: ["false", "true"]
+				},
 				labels: {
 					actions: "할 일 목록",
-					content: "내용"
+					content: "내용",
+					closable: "닫기 버튼",
+					false: "없음",
+					true: "있음"
 				},
 				parts: {
 					손잡이: "handle",
+					머리: "head",
 					제목: "title",
 					몸: "body",
 					발: "foot",
@@ -7945,10 +8742,12 @@
 					"type/title",
 					"type/body",
 					"type/tracking",
+					"weight/title",
 					"font/sans",
 					"space/1",
 					"space/2",
 					"space/3",
+					"space/6",
 					"size/hit-touch",
 					"radius/m",
 					"radius/pill",
@@ -7956,7 +8755,7 @@
 					"motion/slow",
 					"motion/ease"
 				],
-				render: (p) => `<div ${attrs$25("bottom-sheet", p, "ui-layer")} data-static role="dialog" aria-label="공유">${sheetInner$1(p, true)}</div>`,
+				render: (p) => `<div ${attrs$25("bottom-sheet", { type: p.type }, "ui-layer")}${p.closable === "true" ? " data-closable=\"true\"" : ""} data-static role="dialog" aria-label="공유">${sheetInner$1(p, true)}</div>`,
 				stage: (p) => {
 					const id = UI.uid("sheet");
 					return row$4(mini$3("바텀시트 열기", "<i data-is=\"scrim\"></i><i data-is=\"panel\" data-at=\"sheet\"></i><i data-at=\"sheet-handle\"></i>", `data-open="#${id}"`) + `<button type="button" class="ui-button" data-open="#${id}">${icon$27("share")}공유</button><dialog class="ui-layer ui-bottom-sheet demo-fb-sheet" id="${id}" aria-label="공유">${sheetInner$1(p, false)}</dialog>`);
@@ -7996,13 +8795,14 @@
 					"color/accent",
 					"color/accent-muted",
 					"type/small",
+					"weight/title",
 					"space/1",
 					"space/2",
 					"space/3",
 					"space/4",
 					"radius/s",
 					"radius/m",
-					"line/hair",
+					"line/edge",
 					"shadow/float",
 					"motion/slow",
 					"motion/ease"
@@ -8023,18 +8823,18 @@
 	};
 	UI.part("banner", wireBanner);
 	UI.part("banner-demo", (el) => {
-		const back = $$26(":scope > .ui-link", el);
+		const back = $$25(":scope > .ui-link", el);
 		on$25(el, "ui-dismiss", () => {
 			back.hidden = false;
 			back.focus();
 		});
 		on$25(back, "click", () => {
-			$$26(".ui-banner", el).hidden = false;
+			$$25(".ui-banner", el).hidden = false;
 			back.hidden = true;
 		});
 	});
 	UI.part("validate-email", (el) => {
-		const input = $$26("input", el), msg = $$26(".ui-inline-error", el);
+		const input = $$25("input", el), msg = $$25(".ui-inline-error", el);
 		const say = (type, text, glyph) => {
 			msg.dataset.type = type;
 			msg.innerHTML = (glyph ? icon$27(glyph, "s") : "") + text;
@@ -8049,7 +8849,7 @@
 		});
 	});
 	UI.part("badge-read", (el) => {
-		const badge = $$26(".ui-badge", el), b = $$26("button", el);
+		const badge = $$25(".ui-badge", el), b = $$25("button", el);
 		on$25(b, "click", () => {
 			badge.hidden = !badge.hidden;
 			if (!badge.hidden) badge.textContent = "1";
@@ -8126,7 +8926,7 @@
 		};
 	}
 	// src/lib/ui/topics/loading.ts
-	var { icon: icon$26, attrs: attrs$24, $: $$25, $$: $$$22, on: on$24 } = UI;
+	var { icon: icon$26, attrs: attrs$24, $: $$24, $$: $$$20, on: on$24 } = UI;
 	var btn$5 = UI.button;
 	var spinner = (p = {}, text = "불러오는 중") => {
 		const v = {
@@ -8145,7 +8945,7 @@
 		}, known = v.type === "determinate";
 		return `<div ${attrs$24("progress-bar", v)}><span class="ui-progress-bar__label">${label}</span>${known ? `<output class="ui-progress-bar__value">${value}%</output>` : ""}<progress${known ? ` max="100" value="${value}"` : ""} aria-label="${label}"></progress></div>`;
 	};
-	var ring$2 = (p, value = 60, label = "진행") => {
+	var ring$3 = (p, value = 60, label = "진행") => {
 		const v = {
 			size: "m",
 			state: "running",
@@ -8171,14 +8971,14 @@
 		}).join("")}</ol>`;
 	};
 	var setStep$1 = (ol, n) => {
-		const list = $$$22("li", ol);
+		const list = $$$20("li", ol);
 		ol.dataset.step = String(Math.min(n, list.length));
 		list.forEach((li, i) => {
 			const s = stepState(i, n);
 			li.dataset.state = s;
 			if (s === "current") li.setAttribute("aria-current", "step");
 			else li.removeAttribute("aria-current");
-			$$25(".ui-step-indicator__mark", li).innerHTML = s === "done" ? icon$26("check", "s") : String(i + 1);
+			$$24(".ui-step-indicator__mark", li).innerHTML = s === "done" ? icon$26("check", "s") : String(i + 1);
 		});
 	};
 	var busyButton = (p = {}, t = {}) => {
@@ -8314,7 +9114,7 @@
 					"color/skeleton-sweep",
 					"radius/s",
 					"radius/pill",
-					"line/hair"
+					"line/edge"
 				],
 				wide: true,
 				render: (p) => `<span ${attrs$24("skeleton", p)} role="status" aria-label="불러오는 중"></span>`,
@@ -8366,6 +9166,7 @@
 					"color/ink-3",
 					"color/cta",
 					"type/label",
+					"weight/control",
 					"space/2",
 					"radius/pill",
 					"line/hair",
@@ -8420,10 +9221,11 @@
 					"color/ink",
 					"color/cta",
 					"type/label",
+					"weight/control",
 					"motion/slow"
 				],
-				render: (p) => ring$2(p, 60, "올리기"),
-				stage: () => `<div class="demo-loading-ring" data-ui="loading-ring">${ring$2({ size: "l" }, 60, "사진 올리기")}<span class="demo-loading-ring__text"><b>사진 올리는 중</b><span>29 / 48장</span></span>${btn$5({
+				render: (p) => ring$3(p, 60, "올리기"),
+				stage: () => `<div class="demo-loading-ring" data-ui="loading-ring">${ring$3({ size: "l" }, 60, "사진 올리기")}<span class="demo-loading-ring__text"><b>사진 올리는 중</b><span>29 / 48장</span></span>${btn$5({
 					variant: "ghost",
 					icon: "only",
 					glyph: "refresh",
@@ -8474,9 +9276,11 @@
 					"color/on-cta",
 					"type/label",
 					"type/small",
+					"weight/control",
 					"space/2",
 					"radius/pill",
 					"line/hair",
+					"line/edge",
 					"motion/fast",
 					"motion/slow"
 				],
@@ -8682,7 +9486,7 @@
 	} }));
 	UI.part("top-loading-bar", wireTopLoadingBar);
 	UI.part("loading-panel", (el) => {
-		const b = $$25("header button", el), sp = $$25(".ui-spinner", el), list = $$25(".ui-list", el);
+		const b = $$24("header button", el), sp = $$24(".ui-spinner", el), list = $$24(".ui-list", el);
 		let t = 0;
 		const show = (loaded) => {
 			el.dataset.state = loaded ? "loaded" : "loading";
@@ -8696,7 +9500,7 @@
 		});
 	});
 	UI.part("loading-skeleton", (el) => {
-		const bones = $$25(".demo-loading-skel__bones", el), real = bones.nextElementSibling, b = $$25(":scope > .ui-button", el);
+		const bones = $$24(".demo-loading-skel__bones", el), real = bones.nextElementSibling, b = $$24(":scope > .ui-button", el);
 		let t = 0;
 		const show = (loaded) => {
 			el.dataset.state = loaded ? "loaded" : "loading";
@@ -8712,7 +9516,7 @@
 		});
 	});
 	UI.part("loading-upload", (el) => {
-		const first = $$25(".ui-progress-bar", el), p = $$25("progress", first), out = $$25("output", first), label = $$25(".ui-progress-bar__label", first), b = $$25(":scope > .ui-button", el);
+		const first = $$24(".ui-progress-bar", el), p = $$24("progress", first), out = $$24("output", first), label = $$24(".ui-progress-bar__label", first), b = $$24(":scope > .ui-button", el);
 		const hops = [
 			8,
 			14,
@@ -8742,7 +9546,7 @@
 		});
 	});
 	UI.part("loading-ring", (el) => {
-		const r = $$25(".ui-progress-ring", el), val = $$25(".ui-progress-ring__value", el), title = $$25(".demo-loading-ring__text b", el), meta = $$25(".demo-loading-ring__text span", el), b = $$25("button", el), total = 48;
+		const r = $$24(".ui-progress-ring", el), val = $$24(".ui-progress-ring__value", el), title = $$24(".demo-loading-ring__text b", el), meta = $$24(".demo-loading-ring__text span", el), b = $$24("button", el), total = 48;
 		let t = 0;
 		const put = (n) => {
 			const pct = Math.round(n / total * 100), done = n >= total;
@@ -8765,8 +9569,8 @@
 		});
 	});
 	UI.part("loading-steps", (el) => {
-		const ol = $$25(".ui-step-indicator", el), [prev, next] = $$$22(".demo-loading-steps__foot button", el), out = $$25(".demo-loading-steps__foot span", el);
-		const total = $$$22("li", ol).length;
+		const ol = $$24(".ui-step-indicator", el), [prev, next] = $$$20(".demo-loading-steps__foot button", el), out = $$24(".demo-loading-steps__foot span", el);
+		const total = $$$20("li", ol).length;
 		let n = +ol.dataset.step || 1;
 		const sync = () => {
 			setStep$1(ol, n);
@@ -8786,13 +9590,13 @@
 		sync();
 	});
 	UI.part("loading-save", (el) => {
-		const input = $$25("input", el);
+		const input = $$24("input", el);
 		on$24(el, "ui-state", (e) => {
 			input.disabled = e.detail === "loading";
 		});
 	});
 	UI.part("loading-image", (el) => {
-		const img = $$25(".ui-progressive-image", el), b = $$25("button", el), out = $$25(".demo-loading-pi__foot span", el);
+		const img = $$24(".ui-progressive-image", el), b = $$24("button", el), out = $$24(".demo-loading-pi__foot span", el);
 		let t = 0;
 		on$24(b, "click", () => {
 			clearTimeout(t);
@@ -8806,13 +9610,13 @@
 		});
 	});
 	UI.part("loading-optimistic", (el) => {
-		const like = $$25(".demo-loading-opt__like", el), count = $$25("b", like), fail = $$25("input", el);
-		const [screen, server] = $$$22(".demo-loading-opt__log li", el);
+		const like = $$24(".demo-loading-opt__like", el), count = $$24("b", like), fail = $$24("input", el);
+		const [screen, server] = $$$20(".demo-loading-opt__log li", el);
 		const say = (li, state, html) => {
 			li.dataset.state = state;
 			li.lastElementChild.innerHTML = html;
 		};
-		let run = 0, n = +($$25("[aria-hidden]", count) ?? count).textContent;
+		let run = 0, n = +($$24("[aria-hidden]", count) ?? count).textContent;
 		const set = (liked) => {
 			like.setAttribute("aria-pressed", String(liked));
 			n += liked ? 1 : -1;
@@ -8834,7 +9638,7 @@
 		});
 	});
 	UI.part("loading-nav", (el) => {
-		const bar = $$25(".ui-top-loading-bar", el), title = $$25(".demo-loading-nav__page b", el);
+		const bar = $$24(".ui-top-loading-bar", el), title = $$24(".demo-loading-nav__page b", el);
 		let t = 0;
 		on$24(el, "click", (e) => {
 			const it = e.target.closest("[data-pick]");
@@ -8851,7 +9655,7 @@
 	});
 	// src/lib/ui/behaviours/indicators/active-indicator.ts
 	function wireActiveIndicator(el) {
-		const list = $$$26("[role=tab]", el), bar = $$32(".ui-active-indicator__bar", el);
+		const list = $$$23("[role=tab]", el), bar = $$31(".ui-active-indicator__bar", el);
 		const put = (t) => {
 			bar.style.setProperty("--_x", t.offsetLeft + "px");
 			bar.style.setProperty("--_w", t.offsetWidth + "px");
@@ -8874,13 +9678,446 @@
 			e.preventDefault();
 			pick(list[(i + k + list.length) % list.length], true);
 		});
-		requestAnimationFrame(() => {
+		new ResizeObserver(() => {
+			if (!el.offsetWidth) return;
 			el.dataset.ready = "";
-			put($$32("[aria-selected=\"true\"]", el) || list[0]);
+			put($$31("[aria-selected=\"true\"]", el) || list[0]);
+		}).observe(el);
+	}
+	// src/lib/ui/amount-place.ts
+	var GAP$1 = 3;
+	var DOT = 6;
+	var grown = (b, by) => ({
+		left: b.left - by,
+		top: b.top - by,
+		right: b.right + by,
+		bottom: b.bottom + by
+	});
+	var meet = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+	/** Whether the line from `p` to `q` runs through the box: what is left of it between the box's sides. */
+	var runsThrough = (p, q, box) => {
+		let [from, to] = [0, 1];
+		for (const [start, run, low, high] of [[
+			p.x,
+			q.x - p.x,
+			box.left,
+			box.right
+		], [
+			p.y,
+			q.y - p.y,
+			box.top,
+			box.bottom
+		]]) {
+			if (!run && (start <= low || start >= high)) return false;
+			if (!run) continue;
+			const ends = [(low - start) / run, (high - start) / run];
+			from = Math.max(from, Math.min(...ends));
+			to = Math.min(to, Math.max(...ends));
+		}
+		return from < to;
+	};
+	/** Whether the box meets a dot of the line, but for the one that is `own`. */
+	var onDot = (box, line, own) => line.some((p, i) => i !== own && meet({
+		left: p.x,
+		top: p.y,
+		right: p.x,
+		bottom: p.y
+	}, grown(box, DOT)));
+	var onLine = (box, line) => line.some((p, i) => i > 0 && runsThrough(line[i - 1], p, grown(box, GAP$1)));
+	var onOther = (box, within, others) => box.left < within.left || box.top < within.top || box.right > within.right || box.bottom > within.bottom || others.some((o) => meet(o, grown(box, GAP$1)));
+	/** The middle of the words, from the dot, in px; nothing where no place is free. `line` is all the dots in order, `now`
+	the current one, `within` what the words stay in, `others` what else they keep clear of. */
+	function freePlace(line, now, words, within, others) {
+		const dot = line[now];
+		const next = line[now + 1];
+		const [half, off] = [words.width / 2, words.height / 2 + 11];
+		const side = next && next.y < dot.y ? 1 : -1;
+		return [...[side, -side].flatMap((s) => [
+			1,
+			.5,
+			0,
+			-.5,
+			-1
+		].map((at) => ({
+			x: at * half,
+			y: s * off
+		}))), {
+			x: -half - 10,
+			y: 0
+		}].find(({ x, y }) => {
+			const box = {
+				left: dot.x + x - half,
+				top: dot.y + y - words.height / 2,
+				right: dot.x + x + half,
+				bottom: dot.y + y + words.height / 2
+			};
+			return !onOther(box, within, others) && !onDot(box, line, now) && !onLine(box, line);
 		});
 	}
+	/** Where the words of the target stand: their left edge and the middle of their height, in px, and whether they lie over
+	a line there. `own` is where the look puts them, `over` the other side of the target's line; along the line they keep
+	to the ends as long as one is free. */
+	function freeTarget(line, words, own, over, within, others) {
+		const far = within.right - words.width;
+		const steps = Array.from({ length: 19 }, (_, i) => far * (i + 1) / 20);
+		const places = [[own.x, far - own.x], steps].flatMap((xs) => [own.y, over].flatMap((y) => xs.map((x) => ({
+			x,
+			y
+		}))));
+		const boxOf = ({ x, y }) => ({
+			left: x,
+			top: y - words.height / 2,
+			right: x + words.width,
+			bottom: y + words.height / 2
+		});
+		const open = places.filter((at) => {
+			const box = boxOf(at);
+			return !onOther(box, within, others) && !onDot(box, line);
+		});
+		const free = open.find((at) => !onLine(boxOf(at), line));
+		return {
+			...free ?? open[0] ?? own,
+			crossed: !free
+		};
+	}
+	/** Puts the words in their places, now and whenever the chart or the words change their size. Gives back what ends it. */
+	function placeWords(chart) {
+		const plot = chart.querySelector(".ui-line-chart__plot");
+		const amount = plot?.querySelector(":scope > .ui-line-chart__end[data-side]");
+		const target = plot?.querySelector(".ui-line-chart__target");
+		const said = target?.querySelector("span");
+		if (!plot || !amount && !said || typeof ResizeObserver === "undefined") return;
+		const place = () => {
+			const origin = plot.getBoundingClientRect();
+			const scale = origin.width / plot.offsetWidth;
+			if (!scale) return;
+			const boxOf = (what) => {
+				const { left, top, right, bottom } = what.getBoundingClientRect();
+				return {
+					left: (left - origin.left) / scale,
+					top: (top - origin.top) / scale,
+					right: (right - origin.left) / scale,
+					bottom: (bottom - origin.top) / scale
+				};
+			};
+			const dots = [...plot.querySelectorAll(".ui-line-chart__dot")];
+			const line = dots.map((dot) => {
+				const { left, top, right, bottom } = boxOf(dot);
+				return {
+					x: (left + right) / 2,
+					y: (top + bottom) / 2
+				};
+			});
+			const others = [...chart.querySelectorAll(".ui-line-chart__end[data-forecast]")].map(boxOf);
+			const within = {
+				left: 0,
+				top: -8,
+				right: plot.offsetWidth,
+				bottom: plot.offsetHeight
+			};
+			const sizeOf = (words) => ({
+				width: words.offsetWidth,
+				height: parseFloat(getComputedStyle(words).fontSize)
+			});
+			if (target && said) {
+				const high = target.offsetHeight;
+				const own = {
+					x: said.offsetLeft,
+					y: target.offsetTop + said.offsetTop + said.offsetHeight / 2
+				};
+				const over = target.dataset.side === "above" ? high : -high;
+				const at = freeTarget(line, sizeOf(said), own, own.y + over, within, others);
+				said.style.setProperty("--_dx", `${at.x - own.x}px`);
+				said.style.setProperty("--_dy", `${at.y - own.y}px`);
+				said.toggleAttribute("data-crossed", at.crossed);
+				const y = target.offsetTop + (over > 0 ? high : 0);
+				others.push(boxOf(said), {
+					...within,
+					top: y,
+					bottom: y
+				});
+			}
+			if (!amount) return;
+			const free = freePlace(line, dots.findIndex((dot) => dot.matches("[data-now]")), sizeOf(amount), {
+				...within,
+				right: boxOf(chart).right
+			}, others);
+			amount.style.setProperty("--_dx", `${free ? free.x - amount.offsetWidth / 2 : 0}px`);
+			amount.style.setProperty("--_dy", `${free?.y ?? 0}px`);
+			amount.style.setProperty("--_shown", free ? "visible" : "hidden");
+		};
+		const watch = new ResizeObserver(place);
+		watch.observe(plot);
+		for (const words of [amount, said]) if (words) watch.observe(words);
+		return () => watch.disconnect();
+	}
+	// src/lib/ui/figures.ts
+	var tidy = (n) => Number(n.toPrecision(12)) || 0;
+	var signed$1 = (n, words) => n < 0 && /[1-9]/.test(words) ? `−${words}` : words;
+	/** An amount in full: 9,220,000원, with a true minus sign. */
+	var fullAmount = (n, unit = "") => signed$1(n, groupNumber(Math.abs(n))) + unit;
+	/** An amount in short: 922만, 1.2억. `step` is the distance between the lines of an axis: as many decimals as tell its
+	lines apart, where the amount alone gets one below 10만 and 100억. */
+	var shortAmount = (n, step) => {
+		const abs = Math.abs(n);
+		const inUnit = (unit, below) => {
+			let places = abs / unit < below ? 1 : 0;
+			if (step) for (places = 0; places < 4 && tidy(step / unit * 10 ** places) % 1;) places++;
+			return tidy(Number((abs / unit).toFixed(places)));
+		};
+		const man = inUnit(1e4, 10);
+		return signed$1(n, man >= 1e4 ? `${groupNumber(inUnit(1e8, 100))}억` : abs >= 1e4 ? `${groupNumber(man)}만` : groupNumber(tidy(abs)));
+	};
+	var figuresOf = (points) => points.flatMap((p) => [p.value, p.before ?? null]).filter((v) => v !== null);
+	/** The lines of a value axis: 1, 2 or 5 times a power of ten apart, four or five of them, from under the least value to
+	over the greatest. It need not start at zero, and does not cross it for the values' sake alone. */
+	function axisLines(values) {
+		const low = values.length ? Math.min(...values) : 0;
+		const high = values.length ? Math.max(...values) : 0;
+		const size = high - low || Math.abs(high) || 1;
+		for (let power = Math.floor(Math.log10(size)) - 1;; power++) for (const times of [
+			1,
+			2,
+			5
+		]) {
+			const step = tidy(times * 10 ** power);
+			let from = Math.floor(tidy(low / step));
+			let to = Math.ceil(tidy(high / step));
+			if (to - from > 4) continue;
+			while (to - from < 3) if (low / step - from < to - high / step && !(from <= 0 && low >= 0)) from--;
+			else to++;
+			return Array.from({ length: to - from + 1 }, (_, i) => tidy((from + i) * step));
+		}
+	}
+	/** One scale for several column charts or rank bars, so that they can be compared: zero, and the least and the greatest
+	of all their values. */
+	function sharedScale(...series) {
+		const all = series.flatMap(figuresOf);
+		return {
+			min: Math.min(0, ...all),
+			max: Math.max(0, ...all)
+		};
+	}
+	/** The current month: the last one that has a figure which is no forecast. */
+	var currentOf = (points) => points.map((p) => p.value !== null && !p.forecast).lastIndexOf(true);
+	var amountWords = (p, unit) => p.value === null ? p.reason ? `모름: ${p.reason}` : "없음" : `${p.forecast ? "예상 " : ""}${fullAmount(p.value, unit)}`;
+	var dateWords = (month) => month.replaceAll("-", ".");
+	/** The number a month or a day is named by. */
+	var nameOf = (month) => String(Number(month.slice(-2)));
+	/** What stands once under the names, where it begins: the year when there are more than twelve months, and with days
+	their month. The first is left out when the next one follows so soon that they would touch. */
+	var periodsOf = (points, x) => {
+		const days = points.some((p) => p.month.length > 7);
+		if (!days && points.length <= 12) return [];
+		const heads = points.map((p, i) => ({
+			begins: i === 0 || nameOf(p.month) === "1",
+			i,
+			x: x(i),
+			words: days ? `${Number(p.month.slice(5, 7))}월` : p.month.slice(0, 4)
+		})).filter((p) => p.begins);
+		if (heads[1] && heads[1].i < points.length / 8) heads.shift();
+		return heads.map(({ x, words }) => ({
+			x,
+			words
+		}));
+	};
+	/** What a chart says of a month, and beside its mark on which side: at the ends of the chart, away from its edge. */
+	var monthMark = (p, i, n, now, unit) => ({
+		key: p.month,
+		name: nameOf(p.month),
+		suffix: p.month.length > 7 ? "일" : "월",
+		now: i === now,
+		whole: i === n - 1 || i === 0 && nameOf(p.month).length < 2,
+		room: i === now ? 64 : now - i & i - now,
+		words: `${dateWords(p.month)} ${amountWords(p, unit)}`,
+		side: n > 4 && i < 2 ? "right" : n > 4 && i > n - 3 ? "left" : "top"
+	});
+	/** Where the words of a target stand: at the end of its line, and on the side of it, that the amounts leave most free. */
+	var targetPlace = (marks, y) => {
+		const free = (at, side) => Math.min(side === "above" ? y : 100 - y, ...marks.filter((m) => m.y !== null && (at === "start" ? m.x < 40 : m.x > 60)).map((m) => side === "above" ? y - m.y : m.y - y).filter((room) => room >= 0));
+		const { at, side } = ["above", "below"].flatMap((side) => ["start", "end"].map((at) => ({
+			at,
+			side,
+			room: free(at, side)
+		}))).reduce((best, p) => p.room > best.room ? p : best);
+		return {
+			at,
+			side
+		};
+	};
+	function lineFigure(points, unit = "", target) {
+		const n = points.length;
+		const now = currentOf(points);
+		const lines = axisLines([...figuresOf(points), ...target === void 0 ? [] : [target]]);
+		const [low, high] = [lines[0], lines[lines.length - 1]];
+		const y = (v) => tidy((high - v) / (high - low) * 100);
+		const marks = points.map((p, i) => ({
+			...monthMark(p, i, n, now, unit),
+			x: n > 1 ? tidy(i / (n - 1) * 100) : 100,
+			y: p.value === null ? null : y(p.value)
+		}));
+		const pathOf = (drawn) => {
+			let pen = "M";
+			let path = "";
+			marks.forEach((m, i) => {
+				const here = m.y !== null && drawn(i);
+				if (here) path += `${pen}${m.x} ${m.y}`;
+				pen = here ? "L" : "M";
+			});
+			return path;
+		};
+		const ahead = points.map((p) => p.value !== null && !!p.forecast).lastIndexOf(true);
+		const endAt = (i) => {
+			const last = points[i]?.value;
+			if (last == null) return void 0;
+			const [here, next] = [marks[i].y, marks[i + 1]?.y];
+			return {
+				x: marks[i].x,
+				y: here,
+				words: shortAmount(last),
+				side: next == null ? void 0 : next < here ? "below" : "above"
+			};
+		};
+		return {
+			lines: lines.map((v) => ({
+				y: y(v),
+				words: shortAmount(v, lines[1] - low)
+			})),
+			path: pathOf((i) => !points[i].forecast),
+			marks,
+			periods: periodsOf(points, (i) => marks[i].x),
+			end: endAt(now),
+			forecast: ahead < 0 ? void 0 : {
+				path: pathOf((i) => i === now || !!points[i].forecast),
+				end: endAt(ahead)
+			},
+			target: target === void 0 ? void 0 : {
+				y: y(target),
+				words: `목표 ${shortAmount(target)}`,
+				full: `목표 ${fullAmount(target, unit)}`,
+				...targetPlace(marks, y(target))
+			}
+		};
+	}
+	/** One column a month, or with several series as many side by side in one mark. With `axis` the scale runs from line to
+	line of a value axis. */
+	function columnFigure(given, scale = {}, unit = "") {
+		const series = given.filter((s) => "points" in s);
+		const own = sharedScale(...series.length ? series.map((s) => s.points) : [given]);
+		let min = Math.min(0, scale.min ?? own.min);
+		let max = Math.max(0, scale.max ?? own.max);
+		const lines = scale.axis ? axisLines([min, max]) : [];
+		if (lines.length) [min, max] = [lines[0], lines[lines.length - 1]];
+		const size = max - min || 1;
+		const rows = [...new Set(series.flatMap((s) => s.points.map((p) => p.month)))].sort().map((month) => series.map((s) => s.points.find((p) => p.month === month) ?? {
+			month,
+			value: null
+		}));
+		const points = series.length ? rows.map((row) => row.find((p) => p.value !== null && !p.forecast) ?? row[0]) : given;
+		const now = currentOf(points);
+		const y = (v) => tidy((max - Math.min(max, Math.max(min, v))) / size * 100);
+		const zero = max || min ? y(0) : 100;
+		const columnOf = (p) => {
+			const at = p.value ? y(p.value) : zero;
+			return {
+				empty: !p.value,
+				unknown: p.value === null && !!p.reason,
+				below: (p.value ?? 0) < 0,
+				top: Math.min(at, zero),
+				height: tidy(Math.abs(zero - at))
+			};
+		};
+		return {
+			zero,
+			lines: lines.map((v) => ({
+				y: y(v),
+				words: shortAmount(v, lines[1] - lines[0])
+			})),
+			periods: periodsOf(points, (i) => tidy((i + .5) / points.length * 100)),
+			marks: points.map((p, i) => {
+				const mark = {
+					...monthMark(p, i, points.length, now, unit),
+					...columnOf(p)
+				};
+				const row = rows[i];
+				if (!row) return {
+					...mark,
+					tip: mark.words,
+					columns: void 0
+				};
+				const said = row.map((q, k) => `${series[k].name} ${amountWords(q, unit)}`);
+				return {
+					...mark,
+					words: `${dateWords(p.month)} ${said.join(", ")}`,
+					tip: [dateWords(p.month), ...said].join("\n"),
+					columns: row.map(columnOf)
+				};
+			})
+		};
+	}
+	/** Where each bar begins and how far it runs, and where the mark of the last period stands, between the least and the
+	greatest of them all or on the scale given; `zero` is the place a bar begins at, or ends when it is below zero. */
+	function rankFigure(rows, scale = {}) {
+		const own = sharedScale(rows);
+		const min = Math.min(0, scale.min ?? own.min);
+		const max = Math.max(0, scale.max ?? own.max);
+		const x = (v) => tidy((Math.min(max, Math.max(min, v)) - min) / (max - min || 1) * 100);
+		const zero = x(0);
+		return {
+			zero,
+			runs: rows.map((r) => ({
+				from: Math.min(zero, x(r.value)),
+				width: tidy(Math.abs(x(r.value) - zero)),
+				before: r.before === void 0 ? void 0 : x(r.before)
+			}))
+		};
+	}
+	/** The share of each part in words, and its step of the ramp: 1 to 4 from strong to pale, 5 white, 6 grey, 7 to 12 the
+	same again with stripes, as the last of which every further part is drawn too. A part that is not known has no share;
+	the others are shares of what is known. */
+	function splitFigure(parts) {
+		const sum = parts.reduce((all, p) => all + Math.max(0, p.value ?? 0), 0) || 1;
+		return parts.map((p, i) => {
+			if (p.value === null) return {
+				share: 0,
+				words: "",
+				tone: "none"
+			};
+			const share = Math.max(0, p.value) / sum * 100;
+			return {
+				share: tidy(share),
+				words: share > 0 && share < .5 ? "1% 미만" : `${Math.round(share)}%`,
+				tone: String(p.tone ?? Math.min(12, i + 1))
+			};
+		});
+	}
+	/** The arrow keys, Home and End go from mark to mark of a chart, which is one stop of the Tab key. */
+	function moveMark(e) {
+		const marks = [...e.currentTarget.querySelectorAll("[role=img]")];
+		const at = marks.indexOf(e.target);
+		if (at < 0) return;
+		const to = {
+			ArrowRight: at + 1,
+			ArrowDown: at + 1,
+			ArrowLeft: at - 1,
+			ArrowUp: at - 1,
+			Home: 0,
+			End: marks.length - 1
+		}[e.key];
+		if (to === void 0) return;
+		e.preventDefault();
+		const next = marks[to];
+		if (!next) return;
+		marks.forEach((m) => m.tabIndex = m === next ? 0 : -1);
+		next.focus();
+	}
+	// src/lib/ui/behaviours/indicators/figure-marks.ts
+	function wireFigureMarks(el) {
+		on$31(el, "keydown", moveMark);
+		placeWords(el);
+	}
 	// src/lib/ui/topics/indicators.ts
-	var { icon: icon$25, attrs: attrs$23, $: $$24, $$: $$$21, on: on$23 } = UI;
+	var { icon: icon$25, attrs: attrs$23, $: $$23, $$: $$$19, on: on$23 } = UI;
 	var btn$4 = UI.button;
 	var dots = (p, n = 4, at = 0) => `<div ${attrs$23("page-dots", p)} role="tablist" aria-label="쪽">${Array.from({ length: n }, (_, i) => `<button type="button" role="tab" aria-selected="${i === at}" aria-label="${i + 1}쪽"></button>`).join("")}</div>`;
 	var statusWords = {
@@ -8897,9 +10134,14 @@
 		const [x1, y1] = pt(36), [x2, y2] = pt(48);
 		return `<line class="ui-gauge__limit" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
 	};
+	var ring$2 = "M50 8a42 42 0 0 1 0 84a42 42 0 0 1 0-84";
 	var gauge = (p, v = 54, max = 60, name = "건폐율") => {
+		if (p.form === "ring") return `<div ${attrs$23("gauge", p)} role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${v}" aria-label="${name}" style="--_at:${v}"><svg viewBox="0 0 100 100" aria-hidden="true"><path class="ui-gauge__track" d="${ring$2}" pathLength="100"/><path class="ui-gauge__value" d="${ring$2}" pathLength="100"/></svg><span class="ui-gauge__read"><b class="ui-tabular" data-v>${v}<small>%</small></b></span></div>`;
 		const over = v > max;
-		return `<div ${attrs$23("gauge", p)} role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${v}" aria-label="${name}" style="--_at:${v};--_max:${max}"${over ? " data-over" : ""}>
+		return `<div ${attrs$23("gauge", {
+			...p,
+			form: void 0
+		})} role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${v}" aria-label="${name}" style="--_at:${v};--_max:${max}"${over ? " data-over" : ""}>
       <svg viewBox="0 0 100 56" aria-hidden="true"><path class="ui-gauge__track" d="M8 50a42 42 0 0 1 84 0" pathLength="100"/><path class="ui-gauge__value" d="M8 50a42 42 0 0 1 84 0" pathLength="100"/>${tick(max)}</svg>
       <span class="ui-gauge__read"><b class="ui-tabular" data-v>${v}%</b><small>${over ? `${icon$25("x-circle", "s")}한도 ${max}% 초과` : `한도 ${max}%`}</small></span></div>`;
 	};
@@ -8912,9 +10154,16 @@
 			state: "under",
 			...p
 		};
-		const over = m.state === "over";
+		const free = m.bound === "none", over = !free && m.state === "over";
+		const own = (x) => x && x !== "none" ? x : void 0;
 		const bound = groupNumber(max) + unit;
-		return `<div ${attrs$23("linear-meter", m)} role="meter" aria-valuemin="0" aria-valuemax="${scale}" aria-valuenow="${v}" aria-valuetext="${groupNumber(v)}${unit}, ${meterWords(m.bound, over, bound)}" aria-label="${name}" style="--_at:${Math.min(100, v / scale * 100)}%;--_max:${max / scale * 100}%"><span class="ui-linear-meter__label">${name}</span><span class="ui-linear-meter__track" aria-hidden="true"><i class="ui-linear-meter__fill"></i><i class="ui-linear-meter__limit"></i></span><b class="ui-linear-meter__value ui-tabular">${groupNumber(v)}${unit}</b><small class="ui-linear-meter__note">${meterNote(m.bound, over, bound)}</small></div>`;
+		return `<div ${attrs$23("linear-meter", {
+			layout: m.layout,
+			bound: m.bound,
+			state: free ? "under" : m.state,
+			status: own(m.status),
+			category: own(m.category)
+		})} role="meter" aria-valuemin="0" aria-valuemax="${scale}" aria-valuenow="${v}" aria-valuetext="${groupNumber(v)}${unit}${free ? "" : `, ${meterWords(m.bound, over, bound)}`}" aria-label="${name}" style="--_at:${Math.min(100, v / scale * 100)}%;--_max:${max / scale * 100}%"><span class="ui-linear-meter__label">${name}</span><span class="ui-linear-meter__track" aria-hidden="true"><i class="ui-linear-meter__fill"></i>${free ? "" : "<i class=\"ui-linear-meter__limit\"></i>"}</span><b class="ui-linear-meter__value ui-tabular">${groupNumber(v)}${unit}</b>${free ? "" : `<small class="ui-linear-meter__note">${meterNote(m.bound, over, bound)}</small>`}</div>`;
 	};
 	var meterRows = [
 		[
@@ -8941,7 +10190,8 @@
 	];
 	var meterList = (p, rows = meterRows) => `<ul ${attrs$23("meter-list", {
 		density: "regular",
-		...p
+		...p,
+		rules: p.rules === "none" ? p.rules : void 0
 	})}>${rows.map(([name, v, max, unit, scale]) => `<li>${linearMeter({
 		layout: "inline",
 		bound: "limit",
@@ -8953,6 +10203,292 @@
 		unit,
 		scale
 	})}</li>`).join("")}</ul>`;
+	var months = (...values) => values.map((value, i) => ({
+		month: `2026-${String(i + 1).padStart(2, "0")}`,
+		value
+	}));
+	var flag = (name, set) => set ? ` data-${name}="true"` : "";
+	var markTip = (words, side = "top") => `<span class="ui-tooltip" data-side="${side}" role="tooltip">${words}</span>`;
+	var markOf = (cls, words, stop, style, side, data = "") => `<span class="${cls} ui-tooltip-anchor"${data} role="img" aria-label="${words}" tabindex="${stop ? 0 : -1}" style="${style}">${markTip(words, side)}</span>`;
+	var savings = months(...[
+		641,
+		655,
+		702,
+		688,
+		731,
+		764,
+		752,
+		801,
+		836,
+		829,
+		878,
+		922
+	].map((n) => n * 1e4));
+	var expected = savings.map((m, i) => i > 8 ? {
+		...m,
+		forecast: true
+	} : m);
+	var spans$2 = {
+		long: Array.from({ length: 18 }, (_, i) => ({
+			month: `${i < 6 ? 2025 : 2026}-${String((i + 6) % 12 + 1).padStart(2, "0")}`,
+			value: [
+				97,
+				105,
+				88,
+				112,
+				120,
+				143,
+				131,
+				118,
+				126,
+				109,
+				135,
+				148,
+				122,
+				98,
+				117,
+				129,
+				140,
+				126
+			][i] * 1e4
+		})),
+		days: [
+			12,
+			9,
+			14,
+			0,
+			7,
+			18,
+			16,
+			11,
+			13,
+			8,
+			0,
+			15,
+			19,
+			10
+		].map((n, i) => ({
+			month: `2026-${i < 5 ? 11 : 12}-${String(i < 5 ? 26 + i : i - 4).padStart(2, "0")}`,
+			value: n * 1e4
+		}))
+	};
+	var periodRow = (id, periods) => periods.length ? `<div class="ui-${id}__periods" aria-hidden="true">${periods.map((p) => `<span style="--_x:${p.x}">${p.words}</span>`).join("")}</div>` : "";
+	var lineChart = (p, points = spans$2[p.span] ?? (p.forecast === "true" ? expected : savings), label = "달마다 모은 돈") => {
+		const { lines, path, marks, periods, end, forecast, target } = lineFigure(points, "원", p.target === "true" ? 1e7 : void 0);
+		const last = (inPlot) => [end, forecast?.end].map((e, i) => e && e.x < 100 === inPlot ? `<b class="ui-line-chart__end" aria-hidden="true"${e.side ? ` data-side="${e.side}"` : ""}${flag("forecast", i === 1)} style="--_y:${e.y}${inPlot ? `;--_x:${e.x}` : ""}">${e.words}${i === 1 ? "<small>예상</small>" : ""}</b>` : "").join("");
+		return `<div ${attrs$23("line-chart", {
+			size: p.size,
+			height: filled$1(p)
+		})} style="--_n:${points.length}" data-ui="line-chart"><div class="ui-line-chart__axis" aria-hidden="true">${lines.map((l) => `<span style="--_y:${l.y}">${l.words}</span>`).join("")}</div><div class="ui-line-chart__plot">${lines.map((l) => `<i class="ui-line-chart__rule" style="--_y:${l.y}"></i>`).join("")}<svg class="ui-line-chart__line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${path}"></path>${forecast ? `<path d="${forecast.path}" data-forecast="true"></path>` : ""}</svg>${target ? `<span class="ui-line-chart__target" aria-hidden="true" data-at="${target.at}" data-side="${target.side}" style="--_y:${target.y}"><span>${target.words}</span></span>` : ""}<ul aria-label="${label}${target ? `, ${target.full}` : ""}">${marks.map((m, i) => m.y === null ? "" : `<li>${markOf("ui-line-chart__dot", m.words, m.now, `--_y:${m.y};--_x:${m.x}`, m.side, flag("now", m.now) + flag("forecast", !!points[i].forecast))}</li>`).join("")}</ul>${last(true)}</div>${last(false)}<div class="ui-line-chart__months" aria-hidden="true">${marks.map((m) => `<span${flag("now", m.now)}${flag("whole", m.whole)} style="--_x:${m.x};--_room:${m.room}">${m.name}<i>${m.suffix}</i></span>`).join("")}</div>${periodRow("line-chart", periods)}</div>`;
+	};
+	var filled$1 = (p) => p.height === "fill" ? p.height : void 0;
+	var spent = months(...[
+		182,
+		164,
+		210,
+		195,
+		240,
+		176,
+		158,
+		221,
+		203,
+		187,
+		214,
+		171
+	].map((n) => n * 1e4));
+	var left = months(...[
+		46,
+		71,
+		-18,
+		22,
+		-64,
+		58,
+		83,
+		-31,
+		12,
+		47,
+		9,
+		66
+	].map((n) => n * 1e4));
+	var gaps = spent.map((m, i) => i === 2 || i === 3 ? {
+		...m,
+		value: null,
+		reason: "영수증을 잃어버림"
+	} : m);
+	var several = [
+		{
+			name: "묘목",
+			points: spent.slice(6)
+		},
+		{
+			name: "흙과 거름",
+			points: savings.slice(6).map((m) => ({
+				...m,
+				value: m.value / 8
+			}))
+		},
+		{
+			name: "울타리",
+			points: left.slice(6).map((m) => ({
+				...m,
+				value: Math.abs(m.value)
+			}))
+		}
+	];
+	var columnState = (c) => flag("below", c.below) + flag("empty", c.empty) + flag("unknown", c.unknown);
+	var columnChart = (p, points = Number(p.series) > 1 ? several.slice(0, Number(p.series)) : spans$2[p.span] ?? (p.unknown === "true" ? gaps : p["below-zero"] === "true" ? left : spent), scale = {}, label = p["below-zero"] === "true" ? "달마다 남은 돈" : "달마다 쓴 돈") => {
+		const axis = p.axis === "true";
+		const { zero, lines, marks, periods } = columnFigure(points, {
+			...scale,
+			axis
+		}, "원");
+		const names = points.flatMap((s) => "name" in s ? [s.name] : []);
+		const legend = names.length ? `<div class="ui-column-chart__legend" aria-hidden="true">${names.map((name, i) => `<span><i data-category="${i + 1}" class="ui-column-chart__swatch"></i>${name}</span>`).join("")}</div>` : "";
+		const scaled = axis ? `<div class="ui-column-chart__axis" aria-hidden="true">${lines.map((l) => `<span style="--_y:${l.y}">${l.words}</span>`).join("")}</div><div class="ui-column-chart__rules" aria-hidden="true">${lines.map((l) => `<i style="--_y:${l.y}"></i>`).join("")}</div>` : "";
+		return `<div ${attrs$23("column-chart", { height: filled$1(p) })} style="--_n:${marks.length}${names.length ? `;--_s:${names.length}` : ""};--_zero:${zero}" data-ui="column-chart">${legend}${scaled}<ul class="ui-column-chart__plot" aria-label="${label}">${marks.map((m) => m.columns ? `<li><span class="ui-column-chart__column ui-tooltip-anchor"${flag("now", m.now)} data-group="true" role="img" aria-label="${m.words}" tabindex="${m.now ? 0 : -1}">${m.columns.map((c, k) => `<i class="ui-column-chart__part" data-category="${k + 1}"${columnState(c)} style="--_at:${k};--_top:${c.top};--_run:${c.height}"></i>`).join("")}${markTip(m.tip, m.side)}</span></li>` : `<li>${markOf("ui-column-chart__column", m.words, m.now, `--_top:${m.top};--_run:${m.height}`, m.side, flag("now", m.now) + columnState(m))}</li>`).join("")}</ul><div class="ui-column-chart__months" aria-hidden="true">${marks.map((m) => `<span${flag("now", m.now)}${flag("whole", m.whole)} style="--_room:${m.room}">${m.name}<i>${m.suffix}</i></span>`).join("")}</div>${periodRow("column-chart", periods)}</div>`;
+	};
+	var rankRows = [
+		{
+			label: "묘목과 씨앗",
+			value: 124e4,
+			before: 98e4
+		},
+		{
+			label: "흙과 거름",
+			value: 86e4,
+			before: 1105e3
+		},
+		{
+			label: "물뿌리개와 호스, 연결 부속",
+			value: 415e3,
+			before: 39e4
+		},
+		{
+			label: "울타리",
+			value: 128e3,
+			before: 0
+		}
+	];
+	var restRows = [
+		{
+			label: "묘목과 씨앗",
+			value: 62e4,
+			before: 41e4
+		},
+		{
+			label: "흙과 거름",
+			value: 275e3,
+			before: -9e4
+		},
+		{
+			label: "물뿌리개와 호스, 연결 부속",
+			value: -145e3,
+			before: 6e4
+		},
+		{
+			label: "울타리",
+			value: -38e4,
+			before: -21e4
+		}
+	];
+	var rankLegend = "<span class=\"ui-rank-bars__legend\"><i aria-hidden=\"true\"></i>지난달</span>";
+	var rankBars = (p, rows = p["below-zero"] === "true" ? restRows : rankRows) => {
+		const { before, category } = p;
+		const shown = rows.map((r) => before === "false" ? {
+			...r,
+			before: void 0
+		} : r);
+		const { zero, runs } = rankFigure(shown);
+		return `<ul ${attrs$23("rank-bars", {
+			category: category === "none" ? void 0 : category,
+			height: filled$1(p),
+			below: zero > 0 ? "true" : void 0
+		})}${zero > 0 ? ` style="--_zero:${zero}"` : ""} data-ui="rank-bars">${shown.map((r, i) => {
+			const run = runs[i];
+			const mark = r.before === void 0 ? "" : markOf("ui-rank-bars__before", `${r.label} 지난달 ${fullAmount(r.before, "원")}`, i === 0, `--_x:${run.before}`);
+			return `<li class="ui-rank-bars__row"><span class="ui-rank-bars__name" title="${r.label}">${r.label}</span><span class="ui-rank-bars__track">${run.width > 0 ? `<i class="ui-rank-bars__bar" style="--_run:${run.width}${run.from > 0 ? `;--_from:${run.from}` : ""}"></i>` : ""}${mark}</span><b class="ui-rank-bars__amount">${fullAmount(r.value, "원")}</b></li>`;
+		}).join("")}</ul>`;
+	};
+	var splitParts = [
+		{
+			label: "나무",
+			value: 52e5,
+			target: 40,
+			off: true
+		},
+		{
+			label: "꽃",
+			value: 25e5,
+			target: 25
+		},
+		{
+			label: "텃밭",
+			value: 13e5,
+			target: 15
+		},
+		{
+			label: "연못",
+			value: 6e5,
+			target: 10
+		},
+		{
+			label: "길",
+			value: 3e5,
+			target: 5
+		},
+		{
+			label: "남겨 둔 돈",
+			value: 1e5,
+			target: 5
+		}
+	];
+	var manyParts = [...[
+		380,
+		210,
+		140,
+		90,
+		60,
+		45,
+		35,
+		25,
+		15
+	].map((n, i) => ({
+		label: [
+			"나무",
+			"꽃",
+			"텃밭",
+			"연못",
+			"길",
+			"울타리",
+			"의자",
+			"등",
+			"새집"
+		][i],
+		value: n * 1e4,
+		target: [
+			35,
+			20,
+			15,
+			10,
+			5,
+			5,
+			5,
+			3,
+			2
+		][i],
+		off: false
+	}))];
+	var splitBar = (p, given = p.many === "true" ? manyParts : splitParts) => {
+		const parts = given.map((part, i) => p.unknown === "true" && i === 2 ? {
+			...part,
+			value: null
+		} : part);
+		const shares = splitFigure(parts);
+		return `<div ${attrs$23("split-bar", { height: filled$1(p) })}><div class="ui-split-bar__bar" aria-hidden="true">${shares.map((s, i) => s.share === 0 ? "" : `<span class="ui-split-bar__part ui-tooltip-anchor" data-tone="${s.tone}" style="--_run:${s.share}">${markTip(`${parts[i].label} ${s.words}`)}</span>`).join("")}</div><ul class="ui-split-bar__rows" aria-label="정원 예산">${parts.map((part, i) => {
+			const off = p.targets !== "false" && part.off;
+			return `<li><i class="ui-split-bar__swatch" data-tone="${shares[i].tone}" aria-hidden="true"></i><span class="ui-split-bar__name">${part.label}</span><span class="ui-split-bar__amount">${part.value === null ? "모름" : fullAmount(part.value, "원")}</span><b class="ui-split-bar__share">${shares[i].words}</b>${p.targets === "false" ? "" : `<span class="ui-split-bar__target"${flag("off", !!off)}>목표 ${part.target}%${off ? "<span class=\"ui-vh\"> 벗어남</span>" : ""}</span>`}</li>`;
+		}).join("")}</ul></div>`;
+	};
 	var tabs = [
 		"평면",
 		"단면",
@@ -9087,11 +10623,13 @@
 					"color/ink",
 					"color/ink-2",
 					"color/ink-3",
+					"color/line",
 					"color/ok",
 					"color/warn",
 					"color/danger",
 					"type/label",
-					"radius/pill"
+					"radius/pill",
+					"line/mark"
 				],
 				render: (p) => statusDot(p),
 				stage: () => `<ul class="demo-ind-files" data-ui="ind-reconnect">${[
@@ -9176,6 +10714,7 @@
 					"color/ink-3",
 					"color/accent",
 					"type/label",
+					"weight/control",
 					"radius/pill"
 				],
 				render: (p) => live(p),
@@ -9205,8 +10744,14 @@
 					"progress-bar": "일의 진행이 아니라 값",
 					"completion-meter": "한도에 대한 값"
 				},
-				props: { state: ["within", "over"] },
+				props: {
+					form: ["half", "ring"],
+					state: ["within", "over"]
+				},
 				labels: {
+					form: "모양",
+					half: "반 고리, 한도와 견줌",
+					ring: "한 바퀴, 전체 가운데 몫",
 					within: "한도 안",
 					over: "넘음"
 				},
@@ -9218,14 +10763,22 @@
 				},
 				slots: {},
 				tokens: [
+					"color/surface",
+					"color/track",
 					"color/ink",
 					"color/ink-2",
 					"color/ink-3",
+					"color/line",
 					"color/cta",
 					"color/danger",
 					"type/display",
+					"type/label",
 					"type/small",
+					"type/tracking-display",
+					"weight/control",
+					"weight/display",
 					"space/1",
+					"line/mark",
 					"motion/fast",
 					"motion/slow",
 					"motion/ease"
@@ -9265,8 +10818,37 @@
 				},
 				props: {
 					layout: ["stacked", "inline"],
-					bound: ["limit", "target"],
-					state: ["under", "over"]
+					bound: [
+						"limit",
+						"target",
+						"none"
+					],
+					state: ["under", "over"],
+					status: [
+						"none",
+						"todo",
+						"doing",
+						"review",
+						"ask",
+						"waiting",
+						"blocked",
+						"closed"
+					],
+					category: [
+						"none",
+						"1",
+						"2",
+						"3",
+						"4",
+						"5",
+						"6",
+						"7",
+						"8",
+						"9",
+						"10",
+						"11",
+						"12"
+					]
 				},
 				labels: {
 					stacked: "위아래",
@@ -9274,6 +10856,16 @@
 					bound: "기준",
 					limit: "한도",
 					target: "목표",
+					"bound.none": "없음, 값만",
+					status: "상태 색",
+					category: "분류 색",
+					todo: "할 일",
+					doing: "진행 중",
+					review: "검토 중",
+					ask: "확인 필요",
+					waiting: "외부 대기",
+					blocked: "막힘",
+					closed: "닫힘",
 					under: "기준 아래",
 					over: "기준 넘음"
 				},
@@ -9291,19 +10883,27 @@
 				},
 				tokens: [
 					"color/surface",
+					"color/track",
 					"color/ink",
 					"color/ink-2",
 					"color/ink-3",
+					"color/line",
 					"color/cta",
 					"color/ok",
 					"color/danger",
+					"color/info",
+					"color/review",
+					"color/ask",
 					"type/label",
 					"type/small",
+					"weight/control",
 					"space/1",
 					"space/2",
 					"space/3",
-					"radius/pill",
+					"size/meter",
+					"radius/meter",
 					"line/hair",
+					"line/mark",
 					"line/strong",
 					"motion/slow",
 					"motion/ease"
@@ -9355,10 +10955,16 @@
 					"linear-meter": "여러 개를 이름, 막대, 값 칸을 맞춰 놓는다",
 					table: "숫자 대신 막대로 견준다"
 				},
-				props: { density: ["regular", "compact"] },
+				props: {
+					density: ["regular", "compact"],
+					rules: ["hair", "none"]
+				},
 				labels: {
 					regular: "보통",
-					compact: "촘촘히"
+					compact: "촘촘히",
+					rules: "줄 사이 선",
+					hair: "있음",
+					none: "없음"
 				},
 				parts: {
 					줄: "row",
@@ -9383,6 +10989,329 @@
 				wide: true,
 				render: (p) => meterList(p),
 				stage: (p) => meterList(p, [meterRows[0], meterRows[2]])
+			},
+			{
+				id: "line-chart",
+				ko: "선 그래프",
+				en: "Line chart",
+				also: [
+					"꺾은선 그래프",
+					"추이 그래프",
+					"라인 차트"
+				],
+				keywords: [
+					"달마다 이어진 선",
+					"점마다 값이 있는 선",
+					"오르내림을 보는 그래프"
+				],
+				use: "한 금액이나 양이 열두 달 동안 어떻게 변했는지 볼 때.",
+				rules: [
+					"선은 하나만 긋는다. 둘을 견주려면 그래프를 둘로 나눈다.",
+					"값이 있는 마지막 달이 이번 달이다. 그 값만 그래프에 적히고, 나머지는 가리키거나 누르면 나온다.",
+					"같은 값을 판의 머리에 크게 적었으면 그 옆에 또 적지 않는다.",
+					"예상은 끊어진 선으로 잇고 목표는 가로선 하나로 긋는다. 눈금은 하나를 함께 쓴다."
+				],
+				diff: {
+					"column-chart": "달마다 따로 선 양이 아니라 이어지는 값",
+					gauge: "한 값이 아니라 여러 달의 흐름"
+				},
+				props: {
+					size: ["m", "l"],
+					height: ["own", "fill"],
+					forecast: ["false", "true"],
+					target: ["false", "true"],
+					span: [
+						"year",
+						"long",
+						"days"
+					]
+				},
+				labels: {
+					size: "크기",
+					m: "보통",
+					l: "화면에서 가장 큰 그래프",
+					height: "높이",
+					own: "정해진 높이",
+					fill: "놓인 자리를 채움",
+					forecast: "예상",
+					target: "목표 선",
+					span: "기간",
+					year: "열두 달",
+					long: "열두 달보다 긺",
+					days: "날마다"
+				},
+				parts: {
+					"값 축": "axis",
+					눈금선: "rule",
+					선: "line",
+					점: "dot",
+					"이번 달 값": "end",
+					"목표 선": "target",
+					"달 이름": "months",
+					"해 이름": "periods"
+				},
+				slots: {},
+				needs: ["feedback"],
+				tokens: [
+					"color/surface",
+					"color/ink",
+					"color/ink-2",
+					"color/ink-3",
+					"type/body",
+					"type/small",
+					"weight/control",
+					"weight/title",
+					"space/2",
+					"space/3",
+					"radius/pill",
+					"line/hair",
+					"line/mark"
+				],
+				wide: true,
+				render: (p) => lineChart(p),
+				stage: () => `<div class="demo-ind-chart">${lineChart({ size: "m" })}</div>`
+			},
+			{
+				id: "column-chart",
+				ko: "달 기둥",
+				en: "Column chart",
+				also: [
+					"막대 그래프",
+					"세로 막대",
+					"컬럼 차트"
+				],
+				keywords: [
+					"달마다 하나씩 선 기둥",
+					"이번 달만 검은 기둥",
+					"0 아래로 내려가는 막대"
+				],
+				use: "달마다 따로 세는 금액이나 양을 견줄 때.",
+				rules: [
+					"나란히 놓은 그래프는 눈금 하나를 함께 쓴다(sharedScale). 그래야 기둥의 높이를 서로 견줄 수 있다.",
+					"값 축이 없으면 합계나 이번 달 값을 판의 머리에 적는다.",
+					"한 달에 기둥은 셋까지 세운다. 넷부터는 표가 낫다.",
+					"값을 모르는 달은 비워 두지 말고 까닭을 적는다."
+				],
+				diff: {
+					"line-chart": "이어지는 값이 아니라 달마다 따로 센 양",
+					"rank-bars": "때가 아니라 크기 순서일 때는 가로 막대"
+				},
+				props: {
+					"below-zero": ["false", "true"],
+					height: ["own", "fill"],
+					series: [
+						"1",
+						"2",
+						"3"
+					],
+					axis: ["false", "true"],
+					span: [
+						"year",
+						"long",
+						"days"
+					],
+					unknown: ["false", "true"]
+				},
+				labels: {
+					"below-zero": "0 아래로 내려간 달",
+					series: "한 달의 기둥 수",
+					axis: "값 축",
+					span: "기간",
+					year: "열두 달",
+					long: "열두 달보다 긺",
+					days: "날마다",
+					unknown: "모르는 달",
+					height: "높이",
+					own: "정해진 높이",
+					fill: "놓인 자리를 채움"
+				},
+				parts: {
+					기둥: "column",
+					"여러 기둥의 하나": "part",
+					"이름과 색": "legend",
+					"색 표시": "swatch",
+					"값 축": "axis",
+					눈금선: "rules",
+					"0 선": "plot",
+					"달 이름": "months",
+					"해 이름": "periods"
+				},
+				slots: {},
+				needs: ["feedback"],
+				tokens: [
+					"color/surface",
+					"color/bar",
+					"color/ink",
+					"color/ink-3",
+					"type/small",
+					"space/1",
+					"space/2",
+					"space/3",
+					"radius/meter",
+					"line/hair",
+					"line/mark"
+				],
+				wide: true,
+				render: (p) => columnChart(p),
+				stage: () => {
+					const [out, rest] = [spent.slice(6), left.slice(6)];
+					const scale = sharedScale(out, rest);
+					return `<div class="demo-ind-chart">${columnChart({}, out, scale, "달마다 쓴 돈")}${columnChart({}, rest, scale, "달마다 남은 돈")}</div>`;
+				}
+			},
+			{
+				id: "rank-bars",
+				ko: "순위 막대",
+				en: "Rank bars",
+				also: [
+					"가로 막대 그래프",
+					"순위 그래프",
+					"바 차트"
+				],
+				keywords: [
+					"큰 순서로 놓인 가로 막대",
+					"지난달 자리에 세로 표시",
+					"어디에 많이 썼나"
+				],
+				use: "무엇이 큰지 순서대로 보고, 지난 기간과 견줄 때.",
+				rules: [
+					"큰 것부터 놓고, 기타는 맨 끝에 둔다.",
+					"세로 표시가 무엇인지는 판의 머리에 한 번만 적는다.",
+					"나란히 놓은 목록은 눈금 하나를 함께 쓴다(sharedScale)."
+				],
+				diff: {
+					"meter-list": "한도나 목표가 아니라 서로의 크기를 견준다",
+					"column-chart": "달이 아니라 항목을 견준다",
+					"split-bar": "전체의 몫이 아니라 하나하나의 크기"
+				},
+				props: {
+					before: ["true", "false"],
+					category: [
+						"none",
+						"1",
+						"2",
+						"3",
+						"4",
+						"5",
+						"6",
+						"7",
+						"8",
+						"9",
+						"10",
+						"11",
+						"12"
+					],
+					"below-zero": ["false", "true"],
+					height: ["own", "fill"]
+				},
+				labels: {
+					before: "지난 기간 표시",
+					category: "분류 색",
+					"below-zero": "0 아래로 내려간 항목",
+					height: "높이",
+					own: "정해진 높이",
+					fill: "놓인 자리를 채움"
+				},
+				parts: {
+					이름: "name",
+					막대: "bar",
+					"지난 기간 표시": "before",
+					금액: "amount",
+					"표시 설명": "legend"
+				},
+				slots: {},
+				needs: ["feedback"],
+				tokens: [
+					"color/surface",
+					"color/ink",
+					"color/ink-3",
+					"color/sequential-3",
+					"type/label",
+					"type/small",
+					"weight/control",
+					"space/2",
+					"space/3",
+					"radius/meter",
+					"line/hair",
+					"line/mark"
+				],
+				wide: true,
+				render: (p) => rankBars(p),
+				stage: (p) => `<div class="demo-ind-rank"><div><b>쓴 곳</b>${rankLegend}</div>${rankBars(p, rankRows.slice(0, 2))}</div>`
+			},
+			{
+				id: "split-bar",
+				ko: "나눔 막대",
+				en: "Split bar",
+				also: [
+					"누적 막대",
+					"구성 막대",
+					"스택 바"
+				],
+				keywords: [
+					"한 줄 막대를 여러 칸으로 나눔",
+					"전체를 나눈 비율",
+					"비율과 목표를 견주는 표"
+				],
+				use: "전체가 어떻게 나뉘었는지, 목표한 비율과 얼마나 다른지 볼 때.",
+				rules: [
+					"칸은 여섯이 읽기 좋고 열둘까지 둘 수 있다. 일곱째부터 빗금이 붙는다. 더 있으면 기타로 묶는다.",
+					"모르는 몫은 0으로 적지 않는다. 줄에 모름이라고 나오고, 비율은 아는 몫끼리 센다.",
+					"비율은 아래 줄에만 적고 막대 안에 또 적지 않는다."
+				],
+				diff: {
+					"meter-list": "하나하나의 막대가 아니라 전체 하나를 나눈다",
+					"rank-bars": "크기 순서가 아니라 전체의 몫"
+				},
+				props: {
+					targets: ["true", "false"],
+					height: ["own", "fill"],
+					many: ["false", "true"],
+					unknown: ["false", "true"]
+				},
+				labels: {
+					targets: "목표",
+					height: "높이",
+					own: "정해진 높이",
+					fill: "놓인 자리를 채움",
+					many: "여섯보다 많은 몫",
+					unknown: "모르는 몫"
+				},
+				parts: {
+					막대: "bar",
+					칸: "part",
+					"색 표시": "swatch",
+					이름: "name",
+					금액: "amount",
+					비율: "share",
+					목표: "target"
+				},
+				slots: {},
+				needs: ["feedback"],
+				tokens: [
+					"color/surface",
+					"color/press",
+					"color/ink",
+					"color/ink-3",
+					"color/line",
+					"color/line-control",
+					"color/sequential-2",
+					"color/sequential-3",
+					"color/sequential-4",
+					"color/sequential-5",
+					"type/label",
+					"weight/title",
+					"space/2",
+					"space/3",
+					"radius/m",
+					"radius/meter",
+					"line/hair",
+					"line/edge",
+					"line/mark"
+				],
+				wide: true,
+				render: (p) => splitBar(p),
+				stage: (p) => `<div class="demo-ind-split">${splitBar(p)}</div>`
 			},
 			{
 				id: "scroll-progress",
@@ -9449,6 +11378,7 @@
 					"color/ink",
 					"color/ink-3",
 					"color/line",
+					"weight/control",
 					"space/1",
 					"space/4",
 					"size/control",
@@ -9522,7 +11452,8 @@
 				tokens: [
 					"color/ink",
 					"color/ink-3",
-					"type/small"
+					"type/small",
+					"weight/body"
 				],
 				render: (p) => required(p),
 				stage: () => `<form class="demo-ind-form" data-ui="ind-required" novalidate><label class="ui-text-field">${required({ type: "asterisk" }, "도면 이름")}<input class="ui-input" type="text" required placeholder="예: 1층 평면도" autocomplete="off"><span class="ui-help" hidden></span></label>${btn$4({
@@ -9580,7 +11511,8 @@
 					"space/1",
 					"space/2",
 					"radius/s",
-					"line/hair"
+					"line/hair",
+					"line/edge"
 				],
 				render: (p) => swatch$1(p),
 				stage: () => `<dl class="demo-ind-swatches">${[
@@ -9597,7 +11529,7 @@
 		]
 	};
 	UI.part("ind-slides", (el) => {
-		const track = $$24(".demo-ind-slides__track", el), tabsEl = $$$21("[role=tab]", el), n = tabsEl.length;
+		const track = $$23(".demo-ind-slides__track", el), tabsEl = $$$19("[role=tab]", el), n = tabsEl.length;
 		let at = 0;
 		const go = (i) => {
 			at = (i + n) % n;
@@ -9619,7 +11551,7 @@
 				tabsEl[at].focus();
 			}
 		});
-		const view = $$24(".demo-ind-slides__view", el);
+		const view = $$23(".demo-ind-slides__view", el);
 		let x0 = null;
 		on$23(view, "pointerdown", (e) => {
 			x0 = e.clientX;
@@ -9652,7 +11584,7 @@
 		});
 	});
 	UI.part("ind-typing", (el) => {
-		const slot = $$24("[data-typing]", el);
+		const slot = $$23("[data-typing]", el);
 		const play = () => {
 			slot.innerHTML = typing({ motion: "bounce" });
 			slot.removeAttribute("data-done");
@@ -9661,7 +11593,7 @@
 				slot.textContent = "네, 방금 올렸어요.";
 			}, 2400);
 		};
-		on$23($$24(".ui-button", el), "click", play);
+		on$23($$23(".ui-button", el), "click", play);
 		setTimeout(() => {
 			if (!el.isConnected) return;
 			slot.dataset.done = "";
@@ -9669,7 +11601,7 @@
 		}, 2400);
 	});
 	UI.part("ind-live", (el) => {
-		const b = $$24(".ui-button", el), mark = $$24(".ui-live-indicator", el), who = $$24(".demo-ind-live__who", el);
+		const b = $$23(".ui-button", el), mark = $$23(".ui-live-indicator", el), who = $$23(".demo-ind-live__who", el);
 		on$23(b, "click", () => {
 			const paused = mark.dataset.state !== "paused";
 			mark.dataset.state = paused ? "paused" : "live";
@@ -9680,7 +11612,7 @@
 		});
 	});
 	UI.part("ind-gauge", (el) => {
-		const g = $$24(".ui-gauge", el);
+		const g = $$23(".ui-gauge", el);
 		on$23(el, "click", (e) => {
 			const b = e.target.closest("[data-d]");
 			if (!b) return;
@@ -9689,12 +11621,12 @@
 			g.setAttribute("aria-valuenow", v);
 			g.style.setProperty("--_at", v);
 			g.toggleAttribute("data-over", v > max);
-			$$24("[data-v]", g).textContent = v + "%";
-			$$24("small", g).innerHTML = v > max ? `${icon$25("x-circle", "s")}한도 ${max}% 초과` : `한도 ${max}%`;
+			$$23("[data-v]", g).textContent = v + "%";
+			$$23("small", g).innerHTML = v > max ? `${icon$25("x-circle", "s")}한도 ${max}% 초과` : `한도 ${max}%`;
 		});
 	});
 	UI.part("ind-read", (el) => {
-		const text = $$24(".demo-ind-read__text", el), bar = $$24(".ui-scroll-progress", el);
+		const text = $$23(".demo-ind-read__text", el), bar = $$23(".ui-scroll-progress", el);
 		on$23(text, "scroll", () => {
 			const v = Math.round(text.scrollTop / Math.max(1, text.scrollHeight - text.clientHeight) * 100);
 			bar.style.setProperty("--_at", v + "%");
@@ -9702,8 +11634,11 @@
 		});
 	});
 	UI.part("active-indicator", wireActiveIndicator);
+	UI.part("line-chart", wireFigureMarks);
+	UI.part("column-chart", wireFigureMarks);
+	UI.part("rank-bars", wireFigureMarks);
 	UI.part("ind-sort", (el) => {
-		const ul = $$24("ul", el), heads = $$$21("[data-key]", el);
+		const ul = $$23("ul", el), heads = $$$19("[data-key]", el);
 		on$23(el, "click", (e) => {
 			const h = e.target.closest("[data-key]");
 			if (!h) return;
@@ -9711,14 +11646,14 @@
 			heads.forEach((x) => {
 				const d = x === h ? dir : "none";
 				x.setAttribute("aria-sort", d);
-				$$24(".ui-sort-indicator", x).outerHTML = sort({ direction: d });
+				$$23(".ui-sort-indicator", x).outerHTML = sort({ direction: d });
 			});
 			const i = {
 				name: 0,
 				date: 1,
 				n: 2
 			}[h.dataset.key];
-			const items = $$$21("li", ul).sort((a, b) => {
+			const items = $$$19("li", ul).sort((a, b) => {
 				const x = a.children[i].textContent, y = b.children[i].textContent;
 				const c = i === 2 ? x - y : x.localeCompare(y, "ko");
 				return dir === "ascending" ? c : -c;
@@ -9727,7 +11662,7 @@
 		});
 	});
 	UI.part("ind-required", (el) => {
-		const input = $$24("input", el), help = $$24(".ui-help", el);
+		const input = $$23("input", el), help = $$23(".ui-help", el);
 		on$23(el, "submit", (e) => {
 			e.preventDefault();
 			if (!input.value.trim()) {
@@ -9750,7 +11685,7 @@
 		});
 	});
 	// src/lib/ui/topics/empty.ts
-	var { icon: icon$24, attrs: attrs$22, esc: esc$9, $: $$23, $$: $$$20, on: on$22 } = UI;
+	var { icon: icon$24, attrs: attrs$22, esc: esc$9, $: $$22, $$: $$$18, on: on$22 } = UI;
 	var btn$3 = UI.button;
 	var empty = (id, p, what) => `<div ${attrs$22(id, p, "ui-empty-state")}><span class="ui-empty-state__icon">${icon$24(what.icon)}</span><div class="ui-empty-state__body"><p class="ui-empty-state__text">${what.text}</p>${what.note ? `<p class="ui-empty-state__note">${what.note}</p>` : ""}<div class="ui-empty-state__action">${what.action}</div></div></div>`;
 	var act = (label, o = {}) => btn$3({
@@ -10357,11 +12292,11 @@
 		const had = el.contains(document.activeElement);
 		el.dataset.view = v;
 		if (!had) return;
-		const f = v === "filled" ? $$23(".demo-empty-head button:not(:disabled), .demo-empty-filled button, .demo-empty-filled input", el) : $$23(".ui-empty-state__action button", el);
+		const f = v === "filled" ? $$22(".demo-empty-head button:not(:disabled), .demo-empty-filled button, .demo-empty-filled input", el) : $$22(".ui-empty-state__action button", el);
 		if (f) f.focus();
 	};
 	var busy = (st, label, ms, then) => {
-		const b = $$23(".ui-empty-state__action button", st);
+		const b = $$22(".ui-empty-state__action button", st);
 		if (b.getAttribute("aria-busy") === "true") return;
 		const was = b.innerHTML;
 		b.setAttribute("aria-busy", "true");
@@ -10381,8 +12316,8 @@
 		});
 	});
 	UI.part("empty-first-use", (el) => {
-		const list = $$23(".demo-empty-list", el), n = $$23(".demo-empty-head i", el), plus = $$23(".demo-empty-head button", el);
-		const has = (t) => $$$20(".demo-empty-row > span", list).some((s) => s.textContent === t);
+		const list = $$22(".demo-empty-list", el), n = $$22(".demo-empty-head i", el), plus = $$22(".demo-empty-head button", el);
+		const has = (t) => $$$18(".demo-empty-row > span", list).some((s) => s.textContent === t);
 		const sync = () => {
 			const c = list.children.length;
 			n.textContent = c;
@@ -10392,7 +12327,7 @@
 		const add = () => {
 			const d = docs.find((x) => !has(x.t));
 			if (d) list.insertAdjacentHTML("beforeend", row$3(d, "file", rowBtn("close", `${d.t} 빼기`)));
-			if (sync() >= docs.length && el.contains(document.activeElement)) $$23(".demo-empty-row:last-child button", list).focus();
+			if (sync() >= docs.length && el.contains(document.activeElement)) $$22(".demo-empty-row:last-child button", list).focus();
 		};
 		on$22(el, "click", (e) => {
 			const x = e.target.closest(".demo-empty-row button");
@@ -10408,7 +12343,7 @@
 		});
 	});
 	UI.part("empty-search", (el) => {
-		const input = $$23("input", el), list = $$23(".demo-empty-list", el), word = $$23(".ui-empty-state__text b", el);
+		const input = $$22("input", el), list = $$22(".demo-empty-list", el), word = $$22(".ui-empty-state__text b", el);
 		const sync = () => {
 			const q = input.value.trim();
 			const hit = docs.filter((d) => d.t.includes(q));
@@ -10427,7 +12362,7 @@
 		sync();
 	});
 	UI.part("empty-filter", (el) => {
-		const chips = $$$20(".ui-chip", el), list = $$23(".demo-empty-list", el);
+		const chips = $$$18(".ui-chip", el), list = $$22(".demo-empty-list", el);
 		const sync = () => {
 			const picked = chips.filter((c) => c.getAttribute("aria-pressed") === "true").map((c) => c.dataset.value);
 			const kinds = picked.filter((v) => v !== "A3");
@@ -10447,7 +12382,7 @@
 		sync();
 	});
 	UI.part("empty-offline", (el) => {
-		const st = $$23(".ui-offline-state", el), text = $$23(".ui-empty-state__text", st);
+		const st = $$22(".ui-offline-state", el), text = $$22(".ui-empty-state__text", st);
 		let tries = 0;
 		on$22(el, "click", (e) => {
 			if (action(e)) busy(st, "연결하는 중", 900, () => {
@@ -10472,14 +12407,14 @@
 		});
 	});
 	UI.part("empty-all-done", (el) => {
-		const list = $$23(".demo-empty-list", el), n = $$23(".demo-empty-head i", el), plus = $$23(".demo-empty-head button", el);
+		const list = $$22(".demo-empty-list", el), n = $$22(".demo-empty-head i", el), plus = $$22(".demo-empty-head button", el);
 		const tasks = [
 			"패널 교정 보기",
 			"모형 사진 고르기",
 			"제출 서류 확인"
 		];
 		let at = 0;
-		const left = () => $$$20("input", list).filter((i) => !i.checked).length;
+		const left = () => $$$18("input", list).filter((i) => !i.checked).length;
 		const add = () => {
 			list.insertAdjacentHTML("beforeend", `<li class="demo-empty-row"><label class="ui-checkbox"><input type="checkbox"><span class="ui-checkbox__box"></span><span>${tasks[at++ % tasks.length]}</span></label></li>`);
 			n.textContent = left();
@@ -10489,10 +12424,10 @@
 			if (action(e)) {
 				add();
 				el.dataset.view = "filled";
-				$$23("input", list).focus();
+				$$22("input", list).focus();
 			} else if (control(e)) {
 				add();
-				if (plus.disabled) $$23(".demo-empty-row:last-child input", list).focus();
+				if (plus.disabled) $$22(".demo-empty-row:last-child input", list).focus();
 			}
 		});
 		on$22(list, "change", () => {
@@ -10531,7 +12466,7 @@
 		});
 	});
 	UI.part("empty-error", (el) => {
-		const st = $$23(".ui-error-state", el);
+		const st = $$22(".ui-error-state", el);
 		on$22(el, "click", (e) => {
 			const r = control(e);
 			if (action(e)) busy(st, "불러오는 중", 800, () => view$1(el, "filled"));
@@ -10545,7 +12480,7 @@
 		});
 	});
 	UI.part("empty-locked", (el) => {
-		const st = $$23(".ui-locked-state", el), mark = $$23(".ui-empty-state__icon", st), text = $$23(".ui-empty-state__text", st);
+		const st = $$22(".ui-locked-state", el), mark = $$22(".ui-empty-state__icon", st), text = $$22(".ui-empty-state__text", st);
 		const set = (state) => {
 			st.dataset.state = state;
 			mark.innerHTML = icon$24(state === "unlocked" ? "lock-open" : "lock");
@@ -10563,7 +12498,7 @@
 		});
 	});
 	// src/lib/ui/topics/completion.ts
-	var { icon: icon$23, attrs: attrs$21, esc: esc$8, $: $$22, $$: $$$19, on: on$21 } = UI;
+	var { icon: icon$23, attrs: attrs$21, esc: esc$8, $: $$21, $$: $$$17, on: on$21 } = UI;
 	var btn$2 = UI.button;
 	var check$1 = (p, word = "제출했습니다") => `<span ${attrs$21("success-check", p)} role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" pathLength="100"/><path d="m7.5 12.5 3 3 6-6.5" pathLength="100"/></svg>${word ? `<span>${word}</span>` : ""}</span>`;
 	var successScreen = (p) => `<div ${attrs$21("success-screen", p)} role="status">${check$1({
@@ -10637,6 +12572,7 @@
 					"color/ok",
 					"color/ok-subtle",
 					"type/title",
+					"weight/control",
 					"space/2",
 					"space/3",
 					"motion/slow",
@@ -10685,6 +12621,7 @@
 				tokens: [
 					"color/ink-3",
 					"type/title",
+					"weight/control",
 					"space/1",
 					"space/2",
 					"space/4"
@@ -10890,6 +12827,7 @@
 					"color/ok",
 					"type/body",
 					"type/small",
+					"weight/control",
 					"space/2",
 					"radius/pill",
 					"line/hair",
@@ -10937,10 +12875,11 @@
 					"color/cta",
 					"color/on-cta",
 					"type/small",
+					"weight/control",
 					"space/2",
 					"radius/s",
 					"radius/pill",
-					"line/hair",
+					"line/edge",
 					"motion/fast",
 					"motion/slow",
 					"motion/ease"
@@ -10987,6 +12926,7 @@
 					"color/line",
 					"color/ok",
 					"type/body",
+					"weight/title",
 					"space/1",
 					"space/2",
 					"space/3",
@@ -10995,6 +12935,7 @@
 					"radius/s",
 					"radius/m",
 					"line/hair",
+					"line/edge",
 					"motion/fast"
 				],
 				wide: true,
@@ -11004,8 +12945,8 @@
 		]
 	};
 	UI.part("done-check", (el) => {
-		const slot = $$22("[data-slot]", el);
-		on$21($$22(".ui-button", el), "click", () => {
+		const slot = $$21("[data-slot]", el);
+		on$21($$21(".ui-button", el), "click", () => {
 			slot.innerHTML = "";
 			slot.offsetWidth;
 			slot.innerHTML = check$1({
@@ -11021,17 +12962,17 @@
 			if (!b) return;
 			if (b.textContent === "제출") {
 				el.innerHTML = successScreen({ type: "done" });
-				$$22("[data-variant=\"primary\"]", el).focus();
+				$$21("[data-variant=\"primary\"]", el).focus();
 			} else if (b.textContent === "목록으로") {
 				el.innerHTML = form;
-				$$22(".ui-button", el).focus();
+				$$21(".ui-button", el).focus();
 			} else UI.toast("접수증을 엽니다");
 		});
 	});
 	UI.part("done-confetti", (el) => {
-		const at = $$22(".demo-done-confetti__at", el);
-		on$21($$22(".ui-button", el), "click", () => {
-			$$$19(".ui-confetti", at).forEach((x) => x.remove());
+		const at = $$21(".demo-done-confetti__at", el);
+		on$21($$21(".ui-button", el), "click", () => {
+			$$$17(".ui-confetti", at).forEach((x) => x.remove());
 			const c = document.createElement("span");
 			c.className = "ui-confetti";
 			c.dataset.amount = "many";
@@ -11045,12 +12986,12 @@
 		});
 	});
 	UI.part("done-autosave", (el) => {
-		const area = $$22("textarea", el);
+		const area = $$21("textarea", el);
 		let t1 = 0, t2 = 0;
 		const set = (s) => {
-			$$22(".ui-saved-indicator", el).outerHTML = saved({ state: s });
+			$$21(".ui-saved-indicator", el).outerHTML = saved({ state: s });
 		};
-		const now = () => $$22(".ui-saved-indicator", el);
+		const now = () => $$21(".ui-saved-indicator", el);
 		on$21(area, "input", () => {
 			clearTimeout(t1);
 			clearTimeout(t2);
@@ -11062,7 +13003,7 @@
 		});
 	});
 	UI.part("done-task", (el) => {
-		const b = $$22(".ui-done-button", el);
+		const b = $$21(".ui-done-button", el);
 		on$21(b, "click", () => {
 			const done = b.getAttribute("aria-pressed") !== "true";
 			b.setAttribute("aria-pressed", String(done));
@@ -11075,13 +13016,13 @@
 		if (row) row.dataset.done = String(e.target.checked);
 	});
 	UI.part("done-meter", (el) => {
-		const m = $$22(".ui-completion-meter", el), boxes = $$$19("input[type=checkbox]", el);
+		const m = $$21(".ui-completion-meter", el), boxes = $$$17("input[type=checkbox]", el);
 		const sync = () => {
 			const n = boxes.filter((x) => x.checked).length;
 			m.setAttribute("aria-valuenow", n);
 			m.style.setProperty("--_at", Math.round(n / boxes.length * 100) + "%");
 			m.dataset.state = n === boxes.length ? "all" : "some";
-			$$22(".ui-completion-meter__count", m).textContent = `${n}/${boxes.length}`;
+			$$21(".ui-completion-meter__count", m).textContent = `${n}/${boxes.length}`;
 		};
 		boxes.forEach((x) => on$21(x, "change", sync));
 		sync();
@@ -11090,11 +13031,11 @@
 		on$21(el, "click", (e) => {
 			const b = e.target.closest(".ui-achievement-badge");
 			if (!b) return;
-			const name = $$22(".ui-achievement-badge__name", b).textContent;
+			const name = $$21(".ui-achievement-badge__name", b).textContent;
 			if (b.dataset.state === "locked" && b.dataset.earn) {
 				b.dataset.state = "earned";
 				b.dataset.new = "";
-				$$22(".ui-achievement-badge__medal", b).innerHTML = icon$23(b.dataset.earn);
+				$$21(".ui-achievement-badge__medal", b).innerHTML = icon$23(b.dataset.earn);
 				b.setAttribute("aria-label", name);
 				UI.toast(`배지를 받았습니다: ${name}`, { type: "success" });
 			} else UI.toast(`${name} 배지`);
@@ -11188,7 +13129,7 @@
 		on$31(el, "click", (e) => {
 			if (!e.target.closest(".ui-app-frame__skip")) return;
 			e.preventDefault();
-			$$32(".ui-app-frame__screen", el)?.focus();
+			$$31(".ui-app-frame__screen", el)?.focus();
 		});
 		return aboveKeyboard(el);
 	}
@@ -11252,12 +13193,12 @@
 	}
 	// src/lib/ui/behaviours/navigation/pagination.ts
 	function wirePagination(el) {
-		const [prev, next] = $$$26(".ui-pagination__step", el), count = $$32(".ui-pagination__count b", el);
+		const [prev, next] = $$$23(".ui-pagination__step", el), count = $$31(".ui-pagination__count b", el);
 		let at = 0;
 		const go = (to, tell) => {
 			const total = +el.dataset.total || 1, n = Math.max(1, Math.min(total, to)), had = document.activeElement;
 			if (+el.dataset.page !== n) el.dataset.page = n;
-			$$$26(".ui-pagination__page", el).forEach((b) => {
+			$$$23(".ui-pagination__page", el).forEach((b) => {
 				b.hidden = +b.dataset.page > total;
 				if (+b.dataset.page === n) b.setAttribute("aria-current", "page");
 				else b.removeAttribute("aria-current");
@@ -11270,7 +13211,7 @@
 			prev.disabled = n <= 1;
 			next.disabled = n >= total;
 			if (had && el.contains(had) && (had.disabled || had.hidden)) {
-				const now = $$32("[aria-current]", el);
+				const now = $$31("[aria-current]", el);
 				[
 					had === prev ? next : had === next ? prev : now,
 					now,
@@ -11322,7 +13263,7 @@
 		whenScrolled(el, (scrolled) => el.dataset.scrolled = String(scrolled));
 	}
 	// src/lib/ui/topics/navigation.ts
-	var { icon: icon$22, attrs: attrs$20, pic: pic$9, $: $$21, $$: $$$18, on: on$20 } = UI;
+	var { icon: icon$22, attrs: attrs$20, pic: pic$9, $: $$20, on: on$20 } = UI;
 	var sheets$2 = [
 		["A-001", "배치도"],
 		["A-101", "1층 평면도"],
@@ -11464,11 +13405,11 @@
 	];
 	var skipWords = "본문으로 건너뛰기";
 	var appFrame = (p, live = false) => {
-		const { "skip-link": skipLink, "full-bleed": fullBleed, ground, sheet, ...v } = p;
+		const { "skip-link": skipLink, "full-bleed": fullBleed, "top-bar-in": topBarIn, ground, sheet, ...v } = p;
 		const skip = skipLink === "true";
 		const screen = skip ? UI.uid("screen") : "";
 		const parts = ["app-frame", live ? "navigation-frame" : ""].filter(Boolean).join(" ");
-		return `<div ${attrs$20("app-frame", v)}${fullBleed === "true" ? " data-full-bleed=\"true\"" : ""}${ground === "recessed" || sheet === "none" ? " data-ground=\"recessed\"" : ""}${sheet === "none" ? " data-sheet=\"none\"" : ""}${skip ? " data-skip-link=\"true\"" : ""} data-static${parts ? ` data-ui="${parts}"` : ""}>${skip ? `<a class="ui-app-frame__skip" href="#${screen}">${skipWords}</a>` : ""}${p.rail === "true" ? `<div class="ui-app-frame__rail">${tabBar({
+		return `<div ${attrs$20("app-frame", v)}${fullBleed === "true" ? " data-full-bleed=\"true\"" : ""}${ground === "recessed" || sheet === "none" ? " data-ground=\"recessed\"" : ground === "panels" ? " data-ground=\"panels\"" : ""}${sheet === "none" ? " data-sheet=\"none\"" : ""}${topBarIn === "phone" ? " data-top-bar-in=\"phone\"" : ""}${skip ? " data-skip-link=\"true\"" : ""} data-static${parts ? ` data-ui="${parts}"` : ""}>${skip ? `<a class="ui-app-frame__skip" href="#${screen}">${skipWords}</a>` : ""}${p.rail === "true" ? `<div class="ui-app-frame__rail">${tabBar({
 			labels: "false",
 			badge: "false",
 			side: "left"
@@ -11515,16 +13456,29 @@
 			0
 		]
 	];
+	var sideChoices = [
+		["layers", "작업판"],
+		["calendar", "정원 돌보기"],
+		["folder", "자료실"]
+	];
 	var sideNav = (p, { places = sidePlaces.length, things = sideThings.length, ends = true } = {}) => {
-		const { "has-search": hasSearch, ...v } = {
+		const { "has-search": hasSearch, look, choices = "none", "switch-open": switchOpen = "none", ...v } = {
 			lines: "one",
 			state: "default",
 			...p
 		};
 		const search = hasSearch === "true";
+		const framed = look === "framed";
+		const head = `<span class="ui-side-nav__mark">${icon$22("layers")}</span><span class="ui-side-nav__names"><b class="ui-side-nav__name">작업판</b><span class="ui-side-nav__note">설계 사무소</span></span>`;
+		const switches = framed || choices !== "none" || switchOpen !== "none";
+		const button = `<button type="button" class="ui-side-nav__head" ${choices === "none" ? `aria-haspopup="true"${switchOpen === "none" ? "" : ` aria-expanded="${switchOpen}" data-ui="side-nav-switch"`}` : `aria-haspopup="menu" aria-expanded="${choices === "open"}"`}>${head}<span class="ui-side-nav__more">${icon$22("chevrons-up-down")}</span></button>`;
+		const chooser = choices === "none" ? button : `<span class="ui-dropdown-menu ui-side-nav__switch" data-state="${choices}" data-ui="menu">${button}<span class="ui-float" role="menu" aria-label="프로젝트"${choices === "open" ? "" : " hidden"}>${sideChoices.map(([g, t], i) => `<button type="button" class="ui-opt" role="menuitemradio" tabindex="-1" aria-checked="${i === 0}">${icon$22(g)}<span class="ui-side-nav__title">${t}</span></button>`).join("")}</span></span>`;
 		const label = UI.uid("side-nav");
 		const shown = v.state !== "default" ? ` data-state="${v.state}"` : "";
-		return `<div ${attrs$20("side-nav", v)}${search ? " data-has-search=\"true\"" : ""}>${ends ? `<div class="ui-side-nav__head"><span class="ui-side-nav__mark">${icon$22("layers")}</span><span class="ui-side-nav__names"><b class="ui-side-nav__name">작업판</b><span class="ui-side-nav__note">설계 사무소</span></span></div>` : ""}${search ? `<div class="ui-side-nav__top"><button type="button" class="ui-side-nav__item ui-side-nav__search">${icon$22("search")}<span class="ui-side-nav__title">검색</span></button><span class="ui-side-nav__bell">${UI.button({
+		return `<div ${attrs$20("side-nav", {
+			...v,
+			look: framed ? look : void 0
+		})}${search ? " data-has-search=\"true\"" : ""}>${ends ? switches ? chooser : `<div class="ui-side-nav__head">${head}</div>` : ""}${search ? `<div class="ui-side-nav__top"><button type="button" class="ui-side-nav__item ui-side-nav__search">${icon$22("search")}<span class="ui-side-nav__title">검색</span></button><span class="ui-side-nav__bell">${UI.button({
 			variant: "ghost",
 			size: "s",
 			icon: "only",
@@ -11670,11 +13624,14 @@
 					"color/ground-2",
 					"color/hover",
 					"color/press",
-					"color/selected",
+					"color/current",
+					"color/on-current",
 					"color/ink",
 					"color/ink-3",
 					"color/line",
+					"color/line-filled",
 					"type/small",
+					"weight/control",
 					"space/1",
 					"space/2",
 					"size/control",
@@ -11682,6 +13639,8 @@
 					"size/icon",
 					"radius/s",
 					"line/hair",
+					"line/edge",
+					"shadow/control",
 					"motion/fast",
 					"screen/rail"
 				],
@@ -11725,10 +13684,32 @@
 						"focus",
 						"disabled"
 					],
-					"has-search": ["false", "true"]
+					"has-search": ["false", "true"],
+					look: ["plain", "framed"],
+					choices: [
+						"none",
+						"closed",
+						"open"
+					],
+					"switch-open": [
+						"none",
+						"false",
+						"true"
+					]
 				},
 				labels: {
+					"switch-open": "화면이 스스로 여는 목록",
+					"switch-open.none": "없음",
+					"switch-open.false": "닫힘을 읽어 줌",
+					"switch-open.true": "열림을 읽어 줌",
+					choices: "머리에서 고르는 목록",
+					"choices.none": "없음",
+					closed: "닫힘",
+					open: "열림",
 					"has-search": "검색과 알림 줄",
+					look: "모양",
+					plain: "테 없이",
+					framed: "머리와 검색에 테, 머리는 고르는 단추",
 					lines: "곁글 자리",
 					one: "제목 옆",
 					two: "제목 아래",
@@ -11739,6 +13720,7 @@
 					표지: "mark",
 					이름: "name",
 					"이름 아래 한 줄": "note",
+					"고르는 목록": "switch",
 					"맨 위 줄": "top",
 					검색: "search",
 					알림: "bell",
@@ -11764,26 +13746,39 @@
 				},
 				needs: ["basics", "feedback"],
 				tokens: [
+					"color/surface",
 					"color/ground-2",
 					"color/hover",
 					"color/press",
-					"color/selected",
+					"color/current",
+					"color/on-current",
+					"color/on-current-2",
 					"color/ink",
 					"color/ink-2",
 					"color/ink-3",
 					"color/line",
+					"color/line-filled",
 					"color/cta",
 					"color/on-cta",
 					"type/body",
 					"type/small",
+					"weight/body",
+					"weight/control",
+					"weight/title",
+					"font/sans",
 					"space/1",
 					"space/2",
 					"space/3",
 					"space/4",
+					"size/control",
 					"size/control-s",
+					"size/row",
 					"size/hit-touch",
 					"radius/s",
 					"line/hair",
+					"line/edge",
+					"shadow/control",
+					"shadow/drop",
 					"motion/fast"
 				],
 				wide: true,
@@ -11873,6 +13868,8 @@
 					"type/body",
 					"type/label",
 					"type/small",
+					"weight/body",
+					"weight/control",
 					"space/1",
 					"space/2",
 					"space/3",
@@ -11929,6 +13926,7 @@
 					"color/selected",
 					"color/ink",
 					"type/title",
+					"weight/title",
 					"space/1",
 					"space/2",
 					"space/3",
@@ -12038,6 +14036,7 @@
 				tokens: [
 					"color/surface",
 					"color/line",
+					"weight/title",
 					"space/1",
 					"space/2",
 					"space/3",
@@ -12119,6 +14118,8 @@
 					"type/small",
 					"type/headline",
 					"type/heading",
+					"type/tracking-display",
+					"weight/display",
 					"space/1",
 					"space/2",
 					"space/4",
@@ -12182,6 +14183,7 @@
 					"color/cta-hover",
 					"color/on-cta",
 					"type/body",
+					"weight/control",
 					"space/2",
 					"space/4",
 					"space/5",
@@ -12240,12 +14242,13 @@
 					"color/ink-3",
 					"color/line",
 					"type/body",
+					"weight/control",
 					"space/1",
 					"space/3",
 					"size/control-s",
 					"size/hit-touch",
 					"radius/s",
-					"line/hair",
+					"line/edge",
 					"motion/fast"
 				],
 				wide: true,
@@ -12296,6 +14299,7 @@
 					"color/line",
 					"type/body",
 					"type/small",
+					"weight/control",
 					"font/mono",
 					"space/2",
 					"space/3",
@@ -12303,6 +14307,7 @@
 					"radius/s",
 					"radius/m",
 					"line/hair",
+					"line/edge",
 					"motion/slow"
 				],
 				wide: true,
@@ -12353,6 +14358,7 @@
 					"color/press",
 					"color/ink",
 					"type/body",
+					"weight/control",
 					"space/2",
 					"space/3",
 					"size/control",
@@ -12392,7 +14398,11 @@
 					"창이 좁아지면 휴대폰 모양이 되는 틀"
 				],
 				use: "프로그램 창이나 웹 화면의 바깥 틀을 세울 때. 넓은 화면은 아이콘 줄, 옆 기둥, 위 막대, 화면, 오른쪽 판이고, 휴대폰은 위 막대, 화면 하나, 아래 탭 막대다. 옆 기둥과 위 막대는 줄 때만 그리고, 주지 않으면 화면이 그 자리를 쓴다. 화면 안의 부품은 틀이 세로로 쌓고, 맨 앞의 스티키 헤더가 화면 제목 줄이 된다. 보드나 지도처럼 화면 끝까지 채울 때는 안쪽 여백과 화면 스크롤을 없앨 수 있다. 키보드로 쓰는 사람이 메뉴를 건너 바로 화면으로 가도록 \"본문으로 건너뛰기\" 링크를 켤 수 있다. 목록에서 하나를 열어 일하는 화면은 회색 바탕(ground=recessed)으로 두면 선이 없어지고 연 내용 하나만 흰 종이로 보인다.",
-				rules: ["회색 바탕에서 흰 종이는 한 화면에 하나다. 목록과 연 내용을 나란히 둘 때는 화면 자리에 같은 바탕의 스플릿 뷰를 넣는다: 그 안의 칸 하나가 흰 종이가 된다.", "휴대폰에서 연 것이 없는 화면(목록)은 흰 종이를 없음으로 둔다. 연 내용은 화면 전체가 흰색이 된다."],
+				rules: [
+					"회색 바탕에서 흰 종이는 한 화면에 하나다. 목록과 연 내용을 나란히 둘 때는 화면 자리에 같은 바탕의 스플릿 뷰를 넣는다: 그 안의 칸 하나가 흰 종이가 된다.",
+					"휴대폰에서 연 것이 없는 화면(목록)은 흰 종이를 없음으로 둔다. 연 내용은 화면 전체가 흰색이 된다.",
+					"옆 메뉴가 지금 자리를 이미 말하면 위 막대는 휴대폰에서만 세운다(top-bar-in=phone). 넓은 화면에서 눌러야 할 것은 그 막대에만 두지 않는다."
+				],
 				diff: {
 					"sidebar-layout": "그 모양을 쓰는 부품. 창을 채우고 화면만 스크롤된다",
 					drawer: "옆 기둥이 늘 서 있다",
@@ -12408,8 +14418,13 @@
 					rail: ["false", "true"],
 					"full-bleed": ["false", "true"],
 					"skip-link": ["false", "true"],
-					ground: ["page", "recessed"],
-					sheet: ["screen", "none"]
+					ground: [
+						"page",
+						"recessed",
+						"panels"
+					],
+					sheet: ["screen", "none"],
+					"top-bar-in": ["both", "phone"]
 				},
 				labels: {
 					form: "모양",
@@ -12425,9 +14440,13 @@
 					ground: "바탕",
 					page: "흰 바탕과 선",
 					recessed: "선 없는 회색",
+					panels: "떨어진 판 여럿",
 					sheet: "회색 바탕의 흰 종이",
 					screen: "화면",
 					"sheet.none": "없음 (목록 화면)",
+					"top-bar-in": "위 막대가 서는 곳",
+					both: "늘",
+					"top-bar-in.phone": "휴대폰에서만",
 					false: "없음",
 					true: "있음"
 				},
@@ -12460,10 +14479,12 @@
 					"color/ink-3",
 					"color/ink-quiet",
 					"color/line",
+					"color/line-control",
 					"color/cta",
 					"color/on-cta",
 					"type/body",
 					"type/small",
+					"weight/control",
 					"space/1",
 					"space/2",
 					"space/3",
@@ -12475,7 +14496,9 @@
 					"radius/s",
 					"radius/l",
 					"line/hair",
+					"line/edge",
 					"line/strong",
+					"shadow/raised",
 					"screen/rail",
 					"screen/side",
 					"screen/aside",
@@ -12558,6 +14581,8 @@
 					"color/line",
 					"type/body",
 					"type/small",
+					"weight/control",
+					"weight/title",
 					"space/1",
 					"space/2",
 					"space/3",
@@ -12576,8 +14601,8 @@
 		on$20(el, "click", (e) => {
 			const t = e.target.closest("[data-pick]");
 			if (!t) return;
-			$$21(".demo-navigation-view b", el).textContent = t.getAttribute("title") || $$21("span:not(.ui-badge)", t)?.textContent || "";
-			const dot = $$21(".ui-badge", t);
+			$$20(".demo-navigation-view b", el).textContent = t.getAttribute("title") || $$20("span:not(.ui-badge)", t)?.textContent || "";
+			const dot = $$20(".ui-badge", t);
 			if (dot) dot.remove();
 		});
 	});
@@ -12596,7 +14621,7 @@
 				separator: "chevron"
 			}) + `<ul class="ui-list">${here.kids.map((k, i) => `<li><button type="button" class="ui-list__row" ${k.kids ? `data-kid="${i}"` : `data-toast="${k.name} 파일을 엽니다"`}>${icon$22(k.kids ? "folder" : "file")}<span class="ui-list__title">${k.name}</span>${k.kids ? icon$22("chevron-right", "s") : ""}</button></li>`).join("")}</ul>`;
 			UI.init(el);
-			if (focus) $$21(".ui-list__row", el).focus();
+			if (focus) $$20(".ui-list__row", el).focus();
 		};
 		on$20(el, "click", (e) => {
 			const up = e.target.closest("[data-level]"), down = e.target.closest("[data-kid]");
@@ -12613,15 +14638,20 @@
 	});
 	UI.part("tabs-row", (el) => void wireTabsRow(el));
 	UI.part("sticky-header", wireStickyHeader);
+	UI.part("side-nav-switch", (el) => on$20(el, "click", () => {
+		const open = el.getAttribute("aria-expanded") !== "true";
+		el.setAttribute("aria-expanded", String(open));
+		UI.toast(open ? "화면이 목록을 열었습니다" : "화면이 목록을 닫았습니다");
+	}));
 	UI.part("app-frame", wireAppFrame);
 	UI.part("navigation-frame", (el) => on$20(el, "click", (e) => {
 		const b = e.target.closest(".ui-opt, .ui-tab-bar__item");
-		if (b) $$21(".ui-app-frame__top b", el).textContent = b.textContent.trim() || b.getAttribute("aria-label");
+		if (b) $$20(".ui-app-frame__top b", el).textContent = b.textContent.trim() || b.getAttribute("aria-label");
 	}));
 	UI.part("navigation-add", (el) => {
-		const list = $$21("ul", el);
+		const list = $$20("ul", el);
 		let n = 0;
-		on$20($$21(".ui-floating-action-button", el), "click", () => {
+		on$20($$20(".ui-floating-action-button", el), "click", () => {
 			n++;
 			list.insertAdjacentHTML("afterbegin", `<li data-new><span>새 도면 ${n}</span><span>A-${500 + n}</span></li>`);
 			while (list.children.length > 4) list.lastElementChild.remove();
@@ -12630,12 +14660,12 @@
 	UI.part("pagination", wirePagination);
 	UI.part("navigation-pages", (el) => {
 		on$20(el, "ui-page", (e) => {
-			$$21("ul", el).innerHTML = sheets$2.slice((e.detail - 1) * 2, e.detail * 2).map(row$2).join("");
+			$$20("ul", el).innerHTML = sheets$2.slice((e.detail - 1) * 2, e.detail * 2).map(row$2).join("");
 		});
 	});
 	UI.part("infinite-scroll", wireInfiniteScroll);
 	UI.part("navigation-feed", (el) => {
-		const list = $$21("ul", el), first = list.children.length, total = 20;
+		const list = $$20("ul", el), first = list.children.length, total = 20;
 		on$20(el, "ui-more", (e) => setTimeout(() => {
 			const from = list.children.length;
 			list.insertAdjacentHTML("beforeend", range(from, Math.min(from + 4, total)).map(feedRow).join(""));
@@ -12648,8 +14678,8 @@
 		});
 	});
 	UI.part("navigation-stack", (el) => {
-		const backBtn = $$21(".ui-back-navigation", el), title = $$21(".demo-navigation-appbar b", el);
-		const list = $$21("[data-screen=\"0\"]", el), detail = $$21("[data-screen=\"1\"]", el);
+		const backBtn = $$20(".ui-back-navigation", el), title = $$20(".demo-navigation-appbar b", el);
+		const list = $$20("[data-screen=\"0\"]", el), detail = $$20("[data-screen=\"1\"]", el);
 		let from = null;
 		const go = (r) => {
 			const deep = !!r;
@@ -12660,8 +14690,8 @@
 			if (deep) {
 				from = r;
 				title.textContent = r.dataset.go;
-				$$21("i", detail).innerHTML = pic$9(r.dataset.pic);
-				$$21("span", detail).textContent = r.dataset.meta;
+				$$20("i", detail).innerHTML = pic$9(r.dataset.pic);
+				$$20("span", detail).textContent = r.dataset.meta;
 				backBtn.focus();
 			} else {
 				title.textContent = "도면";
@@ -12675,7 +14705,7 @@
 		on$20(backBtn, "click", () => go(null));
 	});
 	// src/lib/ui/topics/menu-icons.ts
-	var { icon: icon$21, attrs: attrs$19, esc: esc$7, $: $$20, $$: $$$17, on: on$19 } = UI;
+	var { icon: icon$21, attrs: attrs$19, esc: esc$7, $: $$19, $$: $$$16, on: on$19 } = UI;
 	UI.icons({
 		waffle: "<circle cx=\"5\" cy=\"5\" r=\"1\"/><circle cx=\"12\" cy=\"5\" r=\"1\"/><circle cx=\"19\" cy=\"5\" r=\"1\"/><circle cx=\"5\" cy=\"12\" r=\"1\"/><circle cx=\"12\" cy=\"12\" r=\"1\"/><circle cx=\"19\" cy=\"12\" r=\"1\"/><circle cx=\"5\" cy=\"19\" r=\"1\"/><circle cx=\"12\" cy=\"19\" r=\"1\"/><circle cx=\"19\" cy=\"19\" r=\"1\"/>",
 		bento: "<rect x=\"3\" y=\"3\" width=\"5\" height=\"5\" rx=\"1\"/><rect x=\"10\" y=\"3\" width=\"5\" height=\"5\" rx=\"1\"/><rect x=\"17\" y=\"3\" width=\"5\" height=\"5\" rx=\"1\"/><rect x=\"3\" y=\"10\" width=\"5\" height=\"5\" rx=\"1\"/><rect x=\"10\" y=\"10\" width=\"5\" height=\"5\" rx=\"1\"/><rect x=\"17\" y=\"10\" width=\"5\" height=\"5\" rx=\"1\"/><rect x=\"3\" y=\"17\" width=\"5\" height=\"5\" rx=\"1\"/><rect x=\"10\" y=\"17\" width=\"5\" height=\"5\" rx=\"1\"/><rect x=\"17\" y=\"17\" width=\"5\" height=\"5\" rx=\"1\"/>",
@@ -13071,17 +15101,18 @@
 		]
 	};
 	UI.part("mi-pop", (el) => {
-		$$$17("[popovertarget]", el).forEach((b) => {
+		$$$16("[popovertarget]", el).forEach((b) => {
 			const panel = document.getElementById(b.getAttribute("popovertarget"));
 			if (!panel) return;
 			let beside;
+			let last = false;
 			const stop = () => {
 				removeEventListener("scroll", moved, true);
 				removeEventListener("resize", moved);
 			};
 			function moved(e) {
 				if (!panel.isConnected) return stop();
-				if (e.type === "scroll" && beside?.stays()) return;
+				if (beside?.stays(e)) return;
 				const t = e.target;
 				if (e.type === "resize" || t === document || t instanceof Node && t.contains(b)) panel.hidePopover();
 			}
@@ -13091,17 +15122,23 @@
 				beside?.end();
 				if (open) {
 					beside = besideOpener(b, panel);
-					const f = $$20("[role^=menuitem], input, button", panel);
-					if (f) f.focus();
+					(menuStart(panel, last) ?? $$19("input, button", panel))?.focus();
+					last = false;
 					addEventListener("scroll", moved, true);
 					addEventListener("resize", moved);
 				} else stop();
+			});
+			if (b.getAttribute("aria-haspopup") === "menu") on$19(b, "keydown", (e) => {
+				if (e.key !== "ArrowDown" && e.key !== "ArrowUp" || panel.matches(":popover-open")) return;
+				e.preventDefault();
+				last = e.key === "ArrowUp";
+				panel.showPopover();
 			});
 			on$19(panel, "keydown", (e) => UI.rove(panel, "[role^=menuitem]", e));
 			on$19(panel, "click", (e) => {
 				const it = e.target.closest("[role^=menuitem]");
 				if (!it) return;
-				if (it.getAttribute("role") === "menuitemradio") $$$17("[role=menuitemradio]", panel).forEach((x) => x.setAttribute("aria-checked", String(x === it)));
+				if (it.getAttribute("role") === "menuitemradio") $$$16("[role=menuitemradio]", panel).forEach((x) => x.setAttribute("aria-checked", String(x === it)));
 				panel.hidePopover();
 				b.focus();
 				el.dispatchEvent(new CustomEvent("mi-pick", { detail: {
@@ -13114,10 +15151,10 @@
 	var words$3 = (it) => (it.dataset.app || it.textContent).trim();
 	UI.part("mi-say", (el) => on$19(el, "mi-pick", (e) => UI.toast(`${words$3(e.detail.item)}: 했습니다`)));
 	UI.part("mi-app", (el) => on$19(el, "mi-pick", (e) => {
-		$$20("[data-title]", el).textContent = words$3(e.detail.item);
+		$$19("[data-title]", el).textContent = words$3(e.detail.item);
 	}));
 	UI.part("mi-kebab", (el) => on$19(el, "mi-pick", (e) => {
-		const row = e.detail.button.closest("li"), name = $$20("span", row).textContent, w = words$3(e.detail.item);
+		const row = e.detail.button.closest("li"), name = $$19("span", row).textContent, w = words$3(e.detail.item);
 		if (w === "지우기") {
 			row.hidden = true;
 			UI.snackbar(`${name}을 지웠습니다`, {
@@ -13130,25 +15167,25 @@
 		} else UI.toast(`${name}: ${w}`);
 	}));
 	UI.part("mi-filter", (el) => {
-		const panel = document.getElementById($$20("[popovertarget]", el).getAttribute("popovertarget"));
+		const panel = document.getElementById($$19("[popovertarget]", el).getAttribute("popovertarget"));
 		on$19(panel, "change", () => {
-			const on_ = $$$17("input", panel).filter((x) => x.checked).map((x) => x.value.slice(0, 2));
+			const on_ = $$$16("input", panel).filter((x) => x.checked).map((x) => x.value.slice(0, 2));
 			let n = 0;
-			$$$17("li", el).forEach((li) => {
+			$$$16("li", el).forEach((li) => {
 				li.hidden = !on_.includes(li.dataset.kind);
 				if (!li.hidden) n++;
 			});
-			$$20("[data-n]", el).textContent = n;
+			$$19("[data-n]", el).textContent = n;
 		});
 	});
 	UI.part("mi-sort", (el) => on$19(el, "mi-pick", (e) => {
-		const k = e.detail.item.dataset.key, ul = $$20("ul", el);
-		const rows = $$$17("li", ul).sort((a, b) => k === "n" ? b.dataset.n - a.dataset.n : k === "date" ? b.dataset.date.localeCompare(a.dataset.date) : a.dataset.name.localeCompare(b.dataset.name, "ko"));
+		const k = e.detail.item.dataset.key, ul = $$19("ul", el);
+		const rows = $$$16("li", ul).sort((a, b) => k === "n" ? b.dataset.n - a.dataset.n : k === "date" ? b.dataset.date.localeCompare(a.dataset.date) : a.dataset.name.localeCompare(b.dataset.name, "ko"));
 		ul.append(...rows);
-		$$20("[data-title]", el).textContent = e.detail.item.textContent.trim();
+		$$19("[data-title]", el).textContent = e.detail.item.textContent.trim();
 	}));
 	UI.part("mi-tune", (el) => {
-		const panel = document.getElementById($$20("[popovertarget]", el).getAttribute("popovertarget")), pic = $$20("[data-pic]", el);
+		const panel = document.getElementById($$19("[popovertarget]", el).getAttribute("popovertarget")), pic = $$19("[data-pic]", el);
 		on$19(panel, "input", (e) => {
 			if (e.target.type === "range") pic.style.opacity = String(1 - e.target.value / 100);
 		});
@@ -13157,11 +15194,11 @@
 		});
 	});
 	UI.part("mi-drawer", (el) => {
-		const b = $$20(".ui-hamburger", el), nav = $$20(".demo-mi-drawer", el), scrim = $$20(".demo-mi-scrim", el);
+		const b = $$19(".ui-hamburger", el), nav = $$19(".demo-mi-drawer", el), scrim = $$19(".demo-mi-scrim", el);
 		const set = (open) => {
 			nav.hidden = scrim.hidden = !open;
 			b.setAttribute("aria-expanded", String(open));
-			if (open) ($$20("[aria-current]", nav) || $$20("button", nav)).focus();
+			if (open) ($$19("[aria-current]", nav) || $$19("button", nav)).focus();
 			else b.focus();
 		};
 		on$19(b, "click", () => set(nav.hidden));
@@ -13173,26 +15210,27 @@
 		on$19(nav, "click", (e) => {
 			const it = e.target.closest("button");
 			if (!it) return;
-			$$$17("button", nav).forEach((x) => x === it ? x.setAttribute("aria-current", "page") : x.removeAttribute("aria-current"));
-			$$20("[data-title]", el).textContent = it.textContent;
+			$$$16("button", nav).forEach((x) => x === it ? x.setAttribute("aria-current", "page") : x.removeAttribute("aria-current"));
+			$$19("[data-title]", el).textContent = it.textContent;
 			set(false);
 		});
 	});
 	// src/lib/ui/behaviours/list-views/carousel.ts
 	function wireCarousel(el) {
-		const track = $$32(".ui-carousel__track", el), cards = $$$26(".ui-carousel__card", el), dots = $$$26(".ui-carousel__dots i", el);
-		const at = () => Math.round(track.scrollLeft / (cards[1].offsetLeft - cards[0].offsetLeft));
+		const track = $$31(".ui-carousel__track", el), cards = $$$23(".ui-carousel__card", el), dots = $$$23(".ui-carousel__dots i", el);
+		const width = () => cards[1] ? cards[1].offsetLeft - cards[0].offsetLeft : track.clientWidth;
 		const sync = () => {
-			const i = Math.min(at(), cards.length - 1);
+			if (!track.clientWidth) return;
+			const i = Math.min(Math.round(track.scrollLeft / width()), cards.length - 1);
 			dots.forEach((d, k) => d.toggleAttribute("data-on", k === i));
-			$$$26(".ui-carousel__step", el).forEach((b) => {
+			$$$23(".ui-carousel__step", el).forEach((b) => {
 				b.disabled = b.dataset.step === "-1" ? i === 0 : track.scrollLeft + track.clientWidth >= track.scrollWidth - 2;
 			});
 		};
 		on$31(el, "click", (e) => {
 			const b = e.target.closest(".ui-carousel__step");
 			if (b) track.scrollBy({
-				left: Number(b.dataset.step) * (cards[1].offsetLeft - cards[0].offsetLeft),
+				left: Number(b.dataset.step) * width(),
 				behavior: "smooth"
 			});
 		});
@@ -13205,23 +15243,23 @@
 			if (k) {
 				e.preventDefault();
 				track.scrollBy({
-					left: k * (cards[1].offsetLeft - cards[0].offsetLeft),
+					left: k * width(),
 					behavior: "smooth"
 				});
 			}
 		});
-		requestAnimationFrame(sync);
+		new ResizeObserver(sync).observe(track);
 	}
 	// src/lib/ui/behaviours/list-views/checklist.ts
 	function wireChecklist(el) {
 		on$31(el, "change", () => {
-			const boxes = $$$26("input[type=checkbox]", el), n = boxes.filter((b) => b.checked).length;
-			const count = $$32("[data-count]", el);
+			const boxes = $$$23("input[type=checkbox]", el), n = boxes.filter((b) => b.checked).length;
+			const count = $$31("[data-count]", el);
 			if (!count) return;
 			count.textContent = `${n}/${boxes.length}`;
-			$$32(".ui-checklist__bar > i", el).style.width = `${Math.round(n / boxes.length * 100)}%`;
-			$$32(".ui-checklist__count", el).hidden = n === boxes.length;
-			$$32(".ui-checklist__done", el).hidden = n !== boxes.length;
+			$$31(".ui-checklist__bar > i", el).style.width = `${Math.round(n / boxes.length * 100)}%`;
+			$$31(".ui-checklist__count", el).hidden = n === boxes.length;
+			$$31(".ui-checklist__done", el).hidden = n !== boxes.length;
 		});
 	}
 	// src/lib/ui/behaviours/list-views/consent-list.ts
@@ -13230,9 +15268,245 @@
 			if (e.target.closest("input[aria-disabled=\"true\"]")) e.preventDefault();
 		});
 	}
+	// src/lib/ui/dependency.ts
+	/** The size of a thing and the gaps between two, in 1/16 rem (the unit of the drawing). */
+	var MAP = {
+		w: 276,
+		h: 64,
+		x: 58,
+		y: 9
+	};
+	var ids = (links, id, way) => links.filter((l) => l[way] === id).map((l) => l[way === "from" ? "to" : "from"]);
+	var before = (links, id) => ids(links, id, "to");
+	var after = (links, id) => ids(links, id, "from");
+	/** A thing and all that is reached from it one way, however far. */
+	var far = (links, id, step) => {
+		const seen = /* @__PURE__ */ new Set([id]);
+		const next = [id];
+		while (next.length) for (const n of step(links, next.pop())) if (!seen.has(n)) {
+			seen.add(n);
+			next.push(n);
+		}
+		return seen;
+	};
+	/** A thing, all it waits for and all that waits for it, however far. */
+	var chainOf = (links, id) => /* @__PURE__ */ new Set([...far(links, id, before), ...far(links, id, after)]);
+	/** The things that wait on this one while it waits on them, itself left out: none where no circle passes it. */
+	var circleOf = (links, id) => {
+		const next = far(links, id, after);
+		return [...far(links, id, before)].filter((n) => n !== id && next.has(n));
+	};
+	/** The place of every thing. A link to a thing that is not there, or one that closes a circle, is left out. */
+	var mapPlaces = (all, given) => {
+		const known = new Set(all);
+		const links = [];
+		for (const l of given) if (known.has(l.from) && known.has(l.to) && !far(links, l.to, after).has(l.from)) links.push(l);
+		const col = /* @__PURE__ */ new Map();
+		const depth = (id) => {
+			if (!col.has(id)) col.set(id, Math.max(-1, ...before(links, id).map(depth)) + 1);
+			return col.get(id);
+		};
+		all.forEach(depth);
+		for (const id of all) if (!before(links, id).length && after(links, id).length) col.set(id, Math.min(...after(links, id).map((n) => col.get(n))) - 1);
+		const left = new Set(all);
+		const places = /* @__PURE__ */ new Map();
+		const taken = /* @__PURE__ */ new Set();
+		const groups = [];
+		for (const id of all) {
+			if (!left.has(id)) continue;
+			const group = [];
+			const next = [id];
+			left.delete(id);
+			while (next.length) {
+				const n = next.shift();
+				group.push(n);
+				for (const m of [...before(links, n), ...after(links, n)]) if (left.delete(m)) next.push(m);
+			}
+			groups.push(group);
+		}
+		const columns = Math.max(0, ...all.map((id) => col.get(id) + 1));
+		for (const group of groups.sort((a, b) => b.length - a.length)) {
+			const own = rowsOf(group, links, col);
+			const first = Math.min(...group.map((id) => col.get(id)));
+			const wide = Math.max(...group.map((id) => col.get(id))) - first + 1;
+			const high = Math.max(...own.values()) + 1;
+			const fits = (c, r) => {
+				for (let i = 0; i < wide; i++) for (let j = 0; j < high; j++) if (taken.has(`${c + i} ${r + j}`)) return false;
+				return true;
+			};
+			let c = 0, r = 0;
+			while (!fits(c, r)) if (++c > columns - wide) c = 0, r++;
+			for (let i = 0; i < wide; i++) for (let j = 0; j < high; j++) taken.add(`${c + i} ${r + j}`);
+			for (const id of group) places.set(id, {
+				col: col.get(id) - first + c,
+				row: r + own.get(id)
+			});
+		}
+		return places;
+	};
+	/** The rows of a group, from its own top: column by column, each thing as near as it can to the middle of what it waits
+	for. */
+	var rowsOf = (group, links, col) => {
+		const rows = /* @__PURE__ */ new Map();
+		const count = /* @__PURE__ */ new Map();
+		const put = (id) => {
+			if (rows.has(id)) return;
+			const c = col.get(id);
+			before(links, id).filter((n) => !rows.has(n)).forEach(put);
+			const own = before(links, id).map((n) => rows.get(n));
+			const want = own.length ? Math.floor((Math.min(...own) + Math.max(...own)) / 2) : 0;
+			const row = Math.max(want, count.get(c) ?? 0);
+			rows.set(id, row);
+			count.set(c, row + 1);
+		};
+		group.filter((id) => !after(links, id).length).sort((a, b) => col.get(b) - col.get(a)).forEach(put);
+		const top = Math.min(...rows.values());
+		return new Map([...rows].map(([id, r]) => [id, r - top]));
+	};
+	/** Where a place's top left corner is, in the drawing's unit. */
+	var corner$1 = (p) => ({
+		x: p.col * (MAP.w + MAP.x),
+		y: p.row * (MAP.h + MAP.y)
+	});
+	/** The size of the whole drawing. */
+	var mapSize = (places) => {
+		let w = 0, h = 0;
+		for (const p of places) {
+			const c = corner$1(p);
+			w = Math.max(w, c.x + MAP.w);
+			h = Math.max(h, c.y + MAP.h);
+		}
+		return {
+			w,
+			h
+		};
+	};
+	/** The room at both sides for the lines that run back. */
+	var SIDE = 24;
+	/** The whole drawing: the places, the lines, the size and the room left of the first column. A line runs to the right
+	only; with `circles` those that run back are drawn too. */
+	var mapOf = (all, links, { own = /* @__PURE__ */ new Map(), circles = false } = {}) => {
+		const places = new Map([...mapPlaces(all, links), ...own]);
+		const known = links.filter((l) => l.from !== l.to && places.has(l.from) && places.has(l.to));
+		const back = (l) => places.get(l.from).col >= places.get(l.to).col;
+		const drawn = circles ? known : known.filter((l) => !back(l));
+		const side = drawn.some(back) ? SIDE : 0;
+		const { w, h } = mapSize(places.values());
+		const rings = new Map(all.map((id) => [id, circleOf(drawn, id)]));
+		return {
+			places,
+			lines: drawn.map((l) => ({
+				...l,
+				circle: rings.get(l.from).includes(l.to),
+				...(back(l) ? backPath : linePath)(places.get(l.from), places.get(l.to))
+			})),
+			rings,
+			side,
+			w: w + 2 * side,
+			h
+		};
+	};
+	/** Where an arrow key goes from a thing: up and down in its column, left and right to the nearest row of the next
+	column. None there, or another key: undefined. */
+	var mapStep = (places, id, key) => {
+		const here = places.get(id);
+		if (!here) return;
+		const way = key === "ArrowRight" || key === "ArrowDown" ? 1 : -1;
+		const across = key === "ArrowRight" || key === "ArrowLeft";
+		if (!across && key !== "ArrowDown" && key !== "ArrowUp") return;
+		const far = ({ col, row }) => across ? [(col - here.col) * way, Math.abs(row - here.row)] : [(row - here.row) * way, Math.abs(col - here.col)];
+		let best, [near, off] = [1e400, 1e400];
+		for (const [n, place] of places) {
+			const [a, b] = far(place);
+			if (a <= 0 || !across && b) continue;
+			if (a < near || a === near && b < off) [best, near, off] = [
+				n,
+				a,
+				b
+			];
+		}
+		return best;
+	};
+	var arrowAt = (x, y) => `M${x - 8} ${y - 4}L${x - 1} ${y}L${x - 8} ${y + 4}Z`;
+	/** A line that runs back: out at the right, through the gap between two rows, and in at the left as every other. */
+	var backPath = (a, b) => {
+		const p = corner$1(a), q = corner$1(b);
+		const m = 26, x = p.x + MAP.w, y1 = p.y + MAP.h / 2, y2 = q.y + MAP.h / 2, y = y1 + (y2 >= y1 ? 1 : -1) * (MAP.h + MAP.y) * .5;
+		return {
+			line: `M${x} ${y1}C${x + m} ${y1} ${x + m} ${y} ${x} ${y}H${q.x}C${q.x - m} ${y} ${q.x - m} ${y2} ${q.x - 7} ${y2}`,
+			arrow: arrowAt(q.x, y2)
+		};
+	};
+	/** The line between two things and the point of its arrow. One that passes a column runs in the gap between its rows. */
+	var linePath = (a, b) => {
+		const p = corner$1(a), q = corner$1(b);
+		const x1 = p.x + MAP.w, y1 = p.y + MAP.h / 2, x2 = q.x, y2 = q.y + MAP.h / 2;
+		const arrow = arrowAt(x2, y2);
+		if (b.col - a.col === 1) {
+			const m = (x2 - x1) / 2;
+			return {
+				line: `M${x1} ${y1}C${x1 + m} ${y1} ${x2 - m - 6} ${y2} ${x2 - 7} ${y2}`,
+				arrow
+			};
+		}
+		const m = 26, y = y1 + (y2 >= y1 ? 1 : -1) * (MAP.h + MAP.y) * .5, in1 = corner$1({
+			col: a.col + 1,
+			row: 0
+		}).x, out = corner$1({
+			col: b.col - 1,
+			row: 0
+		}).x + MAP.w;
+		return {
+			line: `M${x1} ${y1}C${x1 + m} ${y1} ${in1 - m} ${y} ${in1} ${y}H${out}C${out + m} ${y} ${x2 - m} ${y2} ${x2 - 7} ${y2}`,
+			arrow
+		};
+	};
+	// src/lib/ui/behaviours/list-views/dependency-map.ts
+	function wireDependencyMap(el) {
+		const nodes = $$$23(".ui-dependency-map__node", el);
+		const lines = $$$23("[data-from][data-to]", el);
+		const links = lines.map((l) => ({
+			from: l.dataset.from,
+			to: l.dataset.to
+		}));
+		const look = (x, on, chain) => {
+			if (chain) x.dataset.chain = on ? "in" : "out";
+			else delete x.dataset.chain;
+		};
+		const enter = (node) => nodes.forEach((n) => n.tabIndex = n === node ? 0 : -1);
+		const nodeOf = (e) => e.target.closest(".ui-dependency-map__node");
+		enter(nodes.find((n) => n.getAttribute("aria-pressed") === "true") ?? nodes[0]);
+		on$31(el, "focusin", (e) => {
+			const node = nodeOf(e);
+			if (node) enter(node);
+		});
+		on$31(el, "keydown", (e) => {
+			const node = nodeOf(e);
+			if (!node || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+			const to = mapStep(new Map(nodes.map((n) => [n.dataset.id, {
+				col: n.offsetLeft,
+				row: n.offsetTop
+			}])), node.dataset.id, e.key);
+			if (to === void 0) return;
+			e.preventDefault();
+			nodes.find((n) => n.dataset.id === to).focus();
+		});
+		on$31(el, "click", (e) => {
+			const node = nodeOf(e);
+			if (!node) return;
+			enter(node);
+			const chosen = node.getAttribute("aria-pressed") !== "true";
+			const chain = chainOf(links, node.dataset.id);
+			for (const n of nodes) {
+				n.setAttribute("aria-pressed", String(chosen && n === node));
+				look(n, chain.has(n.dataset.id), chosen);
+			}
+			for (const l of lines) look(l, chain.has(l.dataset.from) && chain.has(l.dataset.to), chosen);
+		});
+	}
 	// src/lib/ui/behaviours/list-views/grouped-list.ts
 	function wireGroupedList(el) {
-		if (el.dataset.header === "sticky") $$$26(".ui-grouped-list__group > :is(h2, h3, h4)", el).forEach(wireStickyHead);
+		if (el.dataset.header === "sticky") $$$23(".ui-grouped-list__group > :is(h2, h3, h4)", el).forEach(wireStickyHead);
 		on$31(el, "click", (e) => {
 			const check = e.target.closest(".ui-grouped-list__check");
 			if (check) {
@@ -13278,11 +15552,27 @@
 	var INITIALS = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
 	/** Whether a name starts with a typed letter: the same letter in any case, or a Hangul syllable the consonant begins. */
 	function startsWith(name, letter) {
-		const first = name.trim()[0];
+		const first = name.normalize("NFC").trim()[0];
 		if (!first) return false;
 		if (first.toLowerCase() === letter.toLowerCase()) return true;
 		const code = first.charCodeAt(0) - 44032;
 		return code >= 0 && code < 11172 && INITIALS[Math.floor(code / 588)] === letter;
+	}
+	var FIELD = "input:not([type=checkbox], [type=radio]), textarea, select, [contenteditable]:not([contenteditable=false])";
+	var groups$1 = 0;
+	/** Says that the group after a branch's row is the row's own (`aria-owns`), so a screen reader finds its rows inside
+	the branch and not beside it. A group without an id is given one; a row that says it already is left as it is. */
+	function ownGroup(row) {
+		const group = row.nextElementSibling;
+		if (group?.getAttribute("role") !== "group" || row.hasAttribute("aria-owns")) return;
+		if (!group.id) {
+			let id;
+			do
+				id = `tree-group-${++groups$1}`;
+			while (row.ownerDocument.getElementById(id));
+			group.id = id;
+		}
+		row.setAttribute("aria-owns", group.id);
 	}
 	var KOREAN = {
 		KeyR: "ㄱ",
@@ -13308,15 +15598,15 @@
 		KeyW: "ㅉ"
 	};
 	/** What `key` does on `row` among the rows shown: null when it is not a key of the tree (a key held with Alt, Ctrl or
-	Cmd is the browser's, such as Alt+Left for Back); an empty move when it is one
+	Cmd is the browser's, such as Alt+Left for Back, and one typed into a field in the row is the field's); an empty move when it is one
 	with nothing to do (the first row and ArrowUp), so the page does not scroll. Down and Up move one row; Home and End
 	go to the first and last; Right opens a closed branch or moves into an open one; Left closes an open branch or moves
 	to the row above it in the tree. With `nameOf`, a letter goes to the next shown row whose name starts with it, from
 	the row after this one and round again (a Korean initial consonant matches the syllables it begins: ㄷ finds 도면,
 	typed as "ㄷ" or, with its `code`, as the E key it sits on);
 	no such row is an empty move. Space is not a letter: it presses the row. */
-	function treeMove({ key, code, shiftKey, altKey, ctrlKey, metaKey }, row, shown, nameOf) {
-		if (altKey || ctrlKey || metaKey) return null;
+	function treeMove({ key, code, shiftKey, altKey, ctrlKey, metaKey, target }, row, shown, nameOf) {
+		if (altKey || ctrlKey || metaKey || target?.matches(FIELD)) return null;
 		const i = shown.indexOf(row);
 		if (nameOf && [...key].length === 1 && key.trim()) {
 			const after = [...shown.slice(i + 1), ...shown.slice(0, i + 1)];
@@ -13345,9 +15635,12 @@
 	}
 	// src/lib/ui/behaviours/list-views/tree-view.ts
 	function wireTreeView(el) {
-		const rows = () => $$$26(".ui-tree-view__row", el).filter((r) => !r.closest("[hidden]"));
-		const stop = (r) => $$$26(".ui-tree-view__row", el).forEach((x) => x.setAttribute("tabindex", x === r ? "0" : "-1"));
+		const rows = () => $$$23(".ui-tree-view__row:not(:disabled)", el).filter((r) => !r.closest("[hidden]"));
+		const stop = (r) => $$$23(".ui-tree-view__row", el).forEach((x) => x.setAttribute("tabindex", x === r ? "0" : "-1"));
+		const own = () => $$$23(".ui-tree-view__row", el).forEach(ownGroup);
+		own();
 		on$31(el, "focusin", (e) => {
+			own();
 			const r = e.target.closest(".ui-tree-view__row");
 			if (r) stop(r);
 		});
@@ -13356,8 +15649,12 @@
 			if (!r) return;
 			stop(r);
 			if (r.hasAttribute("data-leaf")) {
-				$$$26(".ui-tree-view__row", el).forEach((x) => x.removeAttribute("aria-current"));
+				$$$23(".ui-tree-view__row", el).forEach((x) => x.removeAttribute("aria-current"));
 				r.setAttribute("aria-current", "true");
+				el.dispatchEvent(new CustomEvent("ui-pick", {
+					bubbles: true,
+					detail: r
+				}));
 				return;
 			}
 			const open = r.getAttribute("aria-expanded") !== "true";
@@ -13366,7 +15663,7 @@
 		});
 		on$31(el, "keydown", (e) => {
 			const r = e.target.closest(".ui-tree-view__row");
-			const move = r && !e.defaultPrevented && treeMove(e, r, rows(), (x) => $$32(".ui-tree-view__name", x)?.textContent ?? "");
+			const move = r && !e.defaultPrevented && treeMove(e, r, rows(), (x) => $$31(".ui-tree-view__name", x)?.textContent ?? "");
 			if (!move) return;
 			e.preventDefault();
 			if (move.toggle) r.click();
@@ -13374,7 +15671,7 @@
 		});
 	}
 	// src/lib/ui/topics/list-views.ts
-	var { icon: icon$20, attrs: attrs$18, pic: pic$8, $: $$19, $$: $$$16, on: on$18 } = UI;
+	var { icon: icon$20, attrs: attrs$18, pic: pic$8, $: $$18, $$: $$$15, on: on$18 } = UI;
 	var files = [
 		[
 			"배치도",
@@ -13471,9 +15768,150 @@
 		size: "s",
 		state: "default"
 	})} aria-label="${t}: 칸 옮기기" popovertarget="${id}" aria-haspopup="menu" aria-expanded="false">${icon$20("more-vertical")}</button><div class="ui-float demo-mi-pop" id="${id}" popover role="menu" aria-label="칸" data-align="end">${lanes.map(([name], i) => `<button type="button" class="ui-opt" role="menuitemradio" aria-checked="${i === c}" data-lane="${i}">${name}</button>`).join("")}</div></span>`;
-	var kanban = (p) => {
+	var laneStatus = [
+		"todo",
+		"doing",
+		"closed"
+	];
+	var kanban = ({ look, header, ...p }) => {
+		const framed = look === "framed";
 		const hint = UI.uid("kanban-hint");
-		return `<div ${attrs$18("kanban-board", p)} data-ui="kanban"><div class="ui-kanban-board__lanes">${lanes.map(([name, cards], c) => `<section class="ui-kanban-board__lane" aria-label="${name}"><h3 class="ui-kanban-board__head">${name}${p.count === "false" ? "" : `<span class="ui-kanban-board__count">${cards.length}</span>`}</h3><div class="ui-kanban-board__cards">${cards.map(([t], k) => `<div class="ui-kanban-board__card" draggable="true"${p.state === "dragging" && c === 0 && k === 0 ? " data-state=\"dragging\"" : ""}><button type="button" class="ui-kanban-board__open" draggable="false" aria-describedby="${hint}" aria-keyshortcuts="Shift+ArrowLeft Shift+ArrowRight">${t}</button><span class="ui-kanban-board__action">${kanbanMenu(t, c)}</span></div>`).join("")}</div></section>`).join("")}</div><p class="ui-vh" id="${hint}">Shift와 왼쪽, 오른쪽 화살표로 칸을 옮깁니다.</p><p class="ui-vh" aria-live="polite"></p></div>`;
+		return `<div ${attrs$18("kanban-board", {
+			...p,
+			look: framed ? look : void 0,
+			header: header === "sticky" ? header : void 0
+		})} data-ui="kanban"><div class="ui-kanban-board__lanes">${lanes.map(([name, cards], c) => `<section class="ui-kanban-board__lane" aria-label="${name}"${framed ? ` data-status="${laneStatus[c]}"` : ""}><h3 class="ui-kanban-board__head">${name}${p.count === "false" ? "" : `<span class="ui-kanban-board__count">${cards.length}</span>`}</h3><div class="ui-kanban-board__cards">${cards.map(([t], k) => `<div class="ui-kanban-board__card" draggable="true"${p.state === "dragging" && c === 0 && k === 0 ? " data-state=\"dragging\"" : ""}><button type="button" class="ui-kanban-board__open" draggable="false" aria-describedby="${hint}" aria-keyshortcuts="Shift+ArrowLeft Shift+ArrowRight">${t}</button><span class="ui-kanban-board__action">${kanbanMenu(t, c)}</span></div>`).join("")}</div></section>`).join("")}</div><p class="ui-vh" id="${hint}">Shift와 왼쪽, 오른쪽 화살표로 칸을 옮깁니다.</p><p class="ui-vh" aria-live="polite"></p></div>`;
+	};
+	var taskFields = {
+		"1": "설계",
+		"2": "구조",
+		"5": "시공"
+	};
+	var tasks = [
+		{
+			no: "#42",
+			title: "계단실 방화문 위치를 소방 의견에 맞춰 옮기기",
+			category: "1",
+			comments: 3,
+			next: "옮길 자리 두 곳 가운데 고르기",
+			by: ["user", "담당"],
+			of: [2, 4],
+			due: "2026-12-29"
+		},
+		{
+			no: "#45",
+			title: "지하 옹벽 두께 확인",
+			category: "2",
+			comments: 0,
+			next: "구조 사무소의 회신 받기",
+			by: ["users", "협력사"],
+			of: [1, 3],
+			due: ""
+		},
+		{
+			no: "#51",
+			title: "외장재 견본 주문",
+			category: "5",
+			comments: 1,
+			next: "",
+			by: ["user", "담당"],
+			of: [0, 2],
+			due: "2027-01-08"
+		}
+	];
+	var taskTag = (c) => UI.tag("neutral", taskFields[c], "auto", "quiet", { category: c });
+	var taskCard = (p, t = tasks[0]) => {
+		const own = p.category === "none" ? void 0 : p.category ?? t.category;
+		return `<span ${attrs$18("task-card", { category: own })}><span class="ui-task-card__head">${own ? UI.tag("neutral", taskFields[own] ?? "설계", "auto", "quiet", { category: own }) : ""}<span class="ui-task-card__number">${t.no}</span>${t.comments ? `<span class="ui-task-card__comments">${icon$20("message")}${UI.countWords(t.comments, `댓글 ${t.comments}개`)}</span>` : ""}</span><span class="ui-task-card__title">${t.title}</span>${t.next ? `<span class="ui-task-card__next">${icon$20(t.by[0])}<span class="ui-task-card__words"><span class="ui-vh">${t.by[1]}: </span>${t.next}</span></span>` : ""}<span class="ui-task-card__foot"><span class="ui-task-card__steps"><i class="ui-task-card__bar" aria-hidden="true"${t.of[0] ? " data-done=\"\"" : ""} style="--_at:${t.of[0] / t.of[1] * 100}%"></i><span class="ui-vh">끝난 단계 </span>${t.of[0]} / ${t.of[1]}</span>${t.due ? `<time class="ui-due-date" data-when="later" data-align="end" data-dates="numbers" datetime="${t.due}" title="${numberDay(t.due)}">${numberDay(t.due)}</time>` : ""}</span></span>`;
+	};
+	var taskBoard = () => `<div ${attrs$18("kanban-board", {
+		state: "default",
+		look: "framed",
+		count: "true",
+		action: "shown",
+		height: "content"
+	})}><div class="ui-kanban-board__lanes">${[
+		["doing", [0]],
+		["waiting", [1]],
+		["todo", [2]]
+	].map(([status, list]) => `<section class="ui-kanban-board__lane" data-status="${status}"><h3 class="ui-kanban-board__head">${UI.statusTag(status, "", "quiet", "pie")}<span class="ui-kanban-board__count">${list.length}</span></h3><div class="ui-kanban-board__cards">${list.map((n) => `<div class="ui-kanban-board__card"><button type="button" class="ui-kanban-board__open" aria-label="${tasks[n].title}">${taskCard({}, tasks[n])}</button></div>`).join("")}</div></section>`).join("")}</div></div>`;
+	var mapNodes = [
+		[
+			"a",
+			"지반 조사 결과 받기",
+			"2",
+			"waiting"
+		],
+		[
+			"b",
+			"평면 확정",
+			"1",
+			"ask"
+		],
+		[
+			"c",
+			"기초 도면",
+			"2",
+			"todo"
+		],
+		[
+			"d",
+			"창호 도면",
+			"1",
+			"doing"
+		],
+		[
+			"e",
+			"허가 도서 묶기",
+			"1",
+			"todo"
+		],
+		[
+			"f",
+			"견적 요청",
+			"5",
+			"todo"
+		]
+	];
+	var mapLinks = [
+		{
+			from: "a",
+			to: "c"
+		},
+		{
+			from: "b",
+			to: "c"
+		},
+		{
+			from: "b",
+			to: "d"
+		},
+		{
+			from: "c",
+			to: "e"
+		},
+		{
+			from: "d",
+			to: "e"
+		},
+		{
+			from: "d",
+			to: "f"
+		}
+	];
+	var dependencyMap = (p) => {
+		const circles = p.circles === "true";
+		const { places, lines, rings, side, w, h } = mapOf(mapNodes.map((n) => n[0]), circles ? [...mapLinks, {
+			from: "f",
+			to: "d"
+		}] : mapLinks, { circles });
+		const chosen = p.selected === "one" ? "d" : void 0;
+		const chain = chosen ? chainOf(lines, chosen) : void 0;
+		const look = (on) => chain ? ` data-chain="${on ? "in" : "out"}"` : "";
+		return `<div ${attrs$18("dependency-map", {})} data-ui="dependency-map"><div class="ui-dependency-map__field" style="width:${w / 16}rem;height:${h / 16}rem"><svg class="ui-dependency-map__lines" viewBox="${-side} 0 ${w} ${h}" aria-hidden="true">${lines.map((l) => `<g data-from="${l.from}" data-to="${l.to}"${l.circle ? " data-circle=\"\"" : ""}${look(!!chain?.has(l.from) && chain.has(l.to))}><path class="ui-dependency-map__line" d="${l.line}"/><path class="ui-dependency-map__arrow" d="${l.arrow}"/></g>`).join("")}</svg>${mapNodes.map(([id, title, category, status]) => {
+			const c = corner$1(places.get(id)), waits = p.waits === "given" && id === "b" ? 1 : before(lines, id).length, next = after(lines, id).length, ring = mapNodes.filter((n) => rings.get(id).includes(n[0])).map((n) => n[1]);
+			return `<button type="button" class="ui-dependency-map__node" data-id="${id}" data-category="${category}"${waits ? "" : " data-ready=\"\""}${look(!!chain?.has(id))} aria-pressed="${id === chosen}" tabindex="${id === (chosen ?? mapNodes[0][0]) ? 0 : -1}" style="left:${(c.x + side) / 16}rem;top:${c.y / 16}rem"><span class="ui-dependency-map__head">${UI.statusTag(status, "", "sign", "pie")}${taskTag(category)}${waits && ring.length ? `<span class="ui-dependency-map__waits">${icon$20("refresh")}서로 기다림<span class="ui-vh">: ${ring.join(", ")}. 앞 작업 ${waits}건. </span></span>` : waits ? `<span class="ui-dependency-map__waits">${icon$20("hourglass")}앞 작업 ${waits}건</span>` : next ? `<span class="ui-dependency-map__waits">뒤 작업 ${next}건</span>` : ""}</span><span class="ui-dependency-map__title">${title}</span></button>`;
+		}).join("")}</div></div>`;
 	};
 	var events = [
 		[
@@ -13606,7 +16044,8 @@
 		"action",
 		"new-window",
 		"plain",
-		"drop"
+		"drop",
+		"untitled"
 	].map((k) => `has-${k}`);
 	var groupedList = (p, data = groups, opt = {}) => {
 		const plain = p.row === "plain";
@@ -13617,7 +16056,8 @@
 		const values = opt.values || (p["has-value"] === "true" ? groupValues : {});
 		const marks = p["has-trailing"] === "true" ? groupMarks : {};
 		const empty = p["has-empty"] === "true" ? groupEmpty : {};
-		const [check, date, card, beside, away, still, drop] = groupLate.map((k) => p[k] === "true");
+		const [check, date, card, beside, away, still, drop, untitled] = groupLate.map((k) => p[k] === "true");
+		if (untitled) data = [["", data.flatMap(([, rows]) => rows)]];
 		const first = data[0]?.[1][0]?.[0];
 		const row = (t, m, k) => {
 			const at = p.ground === "recessed" && t === first ? " aria-current=\"true\"" : "";
@@ -13656,11 +16096,12 @@
 		};
 		for (const k of groupLate) if (p[k] !== "true") delete drawn[k];
 		if (p["title-lines"] !== "two") delete drawn["title-lines"];
+		if (p.density !== "compact") delete drawn.density;
 		const own = p.scroll !== "page";
 		return `<div ${attrs$18("grouped-list", drawn)} data-ui="grouped-list${plain ? "" : " pick"}"${plain ? "" : " data-current=\"true\""}${own ? " tabindex=\"0\"" : ""} role="region" aria-label="최근 연 도면">${data.map(([h, all]) => {
 			const rows = empty[h] ? [] : all;
 			const note = notes[h] ? UI.uid("grouped-note") : "";
-			return `<section class="ui-grouped-list__group"><h3>${head(h, rows.length, note)}</h3>${note ? `<p class="ui-grouped-list__note" id="${note}">${notes[h]}</p>` : ""}<div class="ui-grouped-list__rows">${empty[h] ? `<p class="ui-grouped-list__empty">${empty[h]}</p>` : rows.map(([t, m], k) => row(t, m, k)).join("")}</div></section>`;
+			return `<section class="ui-grouped-list__group">${h ? `<h3>${head(h, rows.length, note)}</h3>` : ""}${note ? `<p class="ui-grouped-list__note" id="${note}">${notes[h]}</p>` : ""}<div class="ui-grouped-list__rows">${empty[h] ? `<p class="ui-grouped-list__empty">${empty[h]}</p>` : rows.map(([t, m], k) => row(t, m, k)).join("")}</div></section>`;
 		}).join("")}</div>`;
 	};
 	var todo = [
@@ -13733,6 +16174,7 @@
 					"color/line",
 					"type/body",
 					"type/label",
+					"weight/control",
 					"font/mono",
 					"space/2",
 					"space/3",
@@ -13808,12 +16250,13 @@
 					"color/focus",
 					"type/label",
 					"type/small",
+					"weight/control",
 					"space/1",
 					"space/2",
 					"size/hit-touch",
 					"radius/s",
 					"radius/m",
-					"line/hair",
+					"line/edge",
 					"motion/fast"
 				],
 				wide: true,
@@ -13854,7 +16297,7 @@
 					"color/line",
 					"space/2",
 					"radius/m",
-					"line/hair",
+					"line/edge",
 					"motion/slow",
 					"motion/ease"
 				],
@@ -13902,12 +16345,14 @@
 					"color/line",
 					"color/line-control",
 					"type/label",
+					"weight/control",
 					"space/2",
 					"space/3",
 					"size/control-s",
 					"radius/m",
 					"radius/pill",
 					"line/hair",
+					"line/edge",
 					"motion/fast"
 				],
 				wide: true,
@@ -13930,7 +16375,12 @@
 					"포스트잇 보드"
 				],
 				use: "일의 상태를 기둥으로 나눠 옮겨 가며 볼 때. 카드를 누르면 그 일이 열리고, 옮기기는 끌기, 키보드(Shift와 왼쪽, 오른쪽 화살표), 카드 끝 메뉴로 한다.",
-				rules: ["카드를 누르면 연다. 누르기로 옮기지 않는다.", "카드 끝 버튼은 카드의 주 버튼 옆에 둔다. 버튼 안에 버튼을 넣지 않는다."],
+				rules: [
+					"카드를 누르면 연다. 누르기로 옮기지 않는다.",
+					"카드 끝 버튼은 카드의 주 버튼 옆에 둔다. 버튼 안에 버튼을 넣지 않는다.",
+					"옮길 수 없는 카드(data-fixed)는 집히지 않고, 옮기는 키도 안내하지 않는다.",
+					"카드를 일부만 보일 때 \"더 보기\"는 기둥의 카드 아래(ui-kanban-board__foot)에 둔다."
+				],
 				diff: {
 					"list-view": "상태마다 기둥이 따로",
 					checklist: "끝남만이 아니라 여러 상태",
@@ -13938,13 +16388,20 @@
 				},
 				props: {
 					state: ["default", "dragging"],
+					look: ["plain", "framed"],
 					count: ["true", "false"],
+					header: ["plain", "sticky"],
 					action: ["shown", "hover"],
 					height: ["content", "fill"]
 				},
 				labels: {
 					dragging: "끄는 중",
+					look: "모양",
+					plain: "기본",
+					framed: "테 있는 기둥, 상태 색 머리",
 					count: "머리의 수",
+					header: "기둥 머리",
+					sticky: "내려도 위에 남음",
 					action: "카드 끝 버튼",
 					shown: "늘 보이기",
 					hover: "가리키거나 초점이 갈 때만",
@@ -13972,20 +16429,184 @@
 					"color/ink-3",
 					"color/line",
 					"color/focus",
+					"color/info-face",
+					"color/review-face",
+					"color/ask-face",
+					"color/danger-face",
+					"color/ok-face",
+					"type/body",
 					"type/label",
 					"type/small",
+					"weight/body",
+					"weight/control",
+					"weight/title",
 					"space/1",
 					"space/2",
+					"space/3",
 					"size/control-s",
 					"radius/s",
 					"radius/m",
+					"radius/l",
 					"line/hair",
+					"line/edge",
+					"shadow/control",
 					"motion/fast",
 					"motion/slow",
-					"motion/ease"
+					"motion/ease",
+					"screen/pad",
+					"screen/pad-top"
 				],
 				wide: true,
 				render: (p) => kanban(p)
+			},
+			{
+				id: "task-card",
+				ko: "작업 카드",
+				en: "Task card",
+				also: [
+					"업무 카드",
+					"이슈 카드",
+					"티켓"
+				],
+				keywords: [
+					"보드 칸 속의 카드 내용",
+					"분류, 번호, 제목, 다음 할 일이 한 카드에",
+					"작은 막대와 2 / 4",
+					"카드 아래에 기한"
+				],
+				use: "보드의 카드에 제목만으로 모자랄 때. 카드의 제목 자리에 넣고, 카드에는 aria-label로 이름을 준다.",
+				diff: {
+					card: "누르는 것은 보드의 카드이고 이것은 그 내용이다",
+					"kanban-board": "칸이 아니라 칸 속 카드 하나의 내용"
+				},
+				rules: ["없는 것은 줄째 비운다. 댓글 0개, 기한 없음은 적지 않는다."],
+				props: { category: [
+					"none",
+					"1",
+					"2",
+					"3",
+					"4",
+					"5",
+					"6",
+					"7",
+					"8",
+					"9",
+					"10",
+					"11",
+					"12"
+				] },
+				labels: {
+					category: "분류",
+					none: "없음"
+				},
+				parts: {
+					머리: "head",
+					분류: "tag",
+					번호: "number",
+					댓글: "comments",
+					제목: "title",
+					"다음 할 일": "next",
+					"끝난 단계": "steps",
+					기한: "due"
+				},
+				slots: {
+					children: "title",
+					props: [
+						"tag",
+						"number",
+						"next",
+						"due"
+					]
+				},
+				needs: ["basics", "date"],
+				tokens: [
+					"color/track",
+					"color/ink",
+					"color/ink-2",
+					"color/ink-3",
+					"color/line",
+					"color/cta",
+					"type/body",
+					"type/label",
+					"weight/body",
+					"weight/title",
+					"space/1",
+					"space/2",
+					"space/3",
+					"line/hair",
+					"line/mark"
+				],
+				render: (p) => taskCard(p),
+				stage: () => `<div class="demo-list-views-frame" data-scroll>${taskBoard()}</div>`
+			},
+			{
+				id: "dependency-map",
+				ko: "관계도",
+				en: "Dependency map",
+				also: [
+					"선행 작업도",
+					"작업 흐름도",
+					"네트워크 공정표"
+				],
+				keywords: [
+					"상자들이 화살표로 이어짐",
+					"왼쪽부터 먼저 할 일",
+					"앞 작업을 기다리는 일",
+					"누르면 이어진 것만 진하게",
+					"서로를 기다리는 일"
+				],
+				use: "무엇을 먼저 끝내야 무엇을 할 수 있는지 볼 때. 지금 시작할 수 있는 일은 분류 색으로, 앞 일을 기다리는 일은 흰 바탕으로 선다.",
+				diff: {
+					"tree-view": "한 줄기가 아니라 앞이 여럿일 수 있다",
+					"git-graph": "갈라지고 합쳐진 기록이 아니라 할 차례",
+					"schedule-bars": "날짜가 아니라 차례"
+				},
+				props: {
+					selected: ["none", "one"],
+					waits: ["counted", "given"],
+					circles: ["false", "true"]
+				},
+				labels: {
+					selected: "고른 일",
+					none: "없음",
+					one: "하나, 이어진 것만 진하게",
+					waits: "앞 일의 수",
+					counted: "선을 세어서",
+					given: "화면이 정함: 앞 일이 숨은 평면 확정",
+					circles: "서로를 기다리는 일",
+					"circles.false": "그리지 않음",
+					"circles.true": "끊어진 선과 글로 알림"
+				},
+				parts: {
+					일: "node",
+					머리: "head",
+					제목: "title",
+					"앞뒤 수": "waits",
+					선: "line",
+					화살표: "arrow"
+				},
+				slots: {},
+				needs: ["basics"],
+				tokens: [
+					"color/surface",
+					"color/ground-2",
+					"color/press",
+					"color/ink",
+					"color/ink-2",
+					"color/ink-3",
+					"color/line",
+					"color/cta",
+					"type/label",
+					"weight/control",
+					"space/1",
+					"radius/s",
+					"line/edge",
+					"shadow/control",
+					"motion/fast"
+				],
+				wide: true,
+				render: (p) => dependencyMap(p),
+				stage: (p) => `<div class="demo-list-views-frame" data-scroll>${dependencyMap(p)}</div>`
 			},
 			{
 				id: "timeline",
@@ -14003,7 +16624,7 @@
 					"언제 무엇을 했나",
 					"연혁 표"
 				],
-				use: "일어난 일을 시간 순으로 보일 때. 일의 종류가 여럿이면 점 자리에 아이콘을 두고, 일을 눌러 자세히 볼 수 있으면 누르는 줄로 쓴다. 하루 일정처럼 가장 최근인 일이 없는 목록에서는 data-latest를 빼서(React에서는 latest={false}) 어느 점도 채우지 않는다.",
+				use: "일어난 일을 시간 순으로 보일 때. 일의 종류가 여럿이면 점 자리에 아이콘을 두고, 일을 눌러 자세히 볼 수 있으면 누르는 줄로 쓴다. 하루 일정처럼 가장 최근인 일이 없는 목록에서는 data-latest를 빼서(React에서는 latest={false}) 어느 점도 채우지 않는다. 일 아래에 펼치는 내용은 그 일의 글이나 누르는 줄 바로 뒤에 ui-timeline__detail로 둔다(React에서는 detail). 점을 잇는 선이 그 옆으로 이어진다.",
 				diff: {
 					"step-indicator": "앞으로 할 단계가 아니라 지난 일",
 					"list-view": "시간이 줄을 잇는다"
@@ -14043,6 +16664,7 @@
 					"type/body",
 					"type/label",
 					"type/small",
+					"weight/control",
 					"space/1",
 					"space/2",
 					"space/3",
@@ -14051,6 +16673,7 @@
 					"radius/s",
 					"radius/pill",
 					"line/hair",
+					"line/edge",
 					"motion/fast",
 					"motion/slow",
 					"motion/ease"
@@ -14108,6 +16731,7 @@
 					"type/body",
 					"type/label",
 					"type/small",
+					"weight/control",
 					"font/mono",
 					"space/1",
 					"space/2",
@@ -14210,6 +16834,8 @@
 				rules: [
 					"줄 끝에 따로 누를 단추는 작은 아이콘 단추나 글자 단추로 둔다. 누르는 줄에서는 줄 안이 아니라 줄 옆에 놓여, 줄과 단추가 따로 눌린다.",
 					"접을 까닭이 없는 묶음의 머리는 접지 않는 제목으로 둔다.",
+					"화면 제목 아래 목록이 하나뿐이면 묶음 제목 없이 줄만 둔다.",
+					"훑어보는 긴 목록은 줄을 촘촘히 둔다: 손가락으로 누르는 기기에서는 누를 만큼 높아진다.",
 					"제목이나 곁글이 길거나 폭이 좁으면 곁글을 제목 아래 둘째 줄로 내린다.",
 					"휴대폰에서 비슷한 이름을 구별해야 하면 제목을 두 줄까지 보인다.",
 					"다른 창으로 나가는 줄은 새 창 줄로 둔다: 끝에 화살표가 붙고 새 창에서 열린다고 읽힌다.",
@@ -14256,7 +16882,9 @@
 					"has-action": ["false", "true"],
 					"has-new-window": ["false", "true"],
 					"has-plain": ["false", "true"],
-					"has-drop": ["false", "true"]
+					"has-drop": ["false", "true"],
+					"has-untitled": ["false", "true"],
+					density: ["regular", "compact"]
 				},
 				needs: ["basics"],
 				labels: {
@@ -14279,6 +16907,10 @@
 					"has-new-window": "새 창으로 나가는 줄",
 					"has-plain": "읽기만 하는 줄",
 					"has-drop": "파일을 놓는 줄",
+					"has-untitled": "제목 없는 묶음",
+					density: "줄 높이",
+					regular: "보통",
+					compact: "촘촘히",
 					one: "제목 옆",
 					two: "제목 아래",
 					"has-note": "묶음 설명",
@@ -14330,8 +16962,12 @@
 					"color/line-control",
 					"color/accent",
 					"color/accent-subtle",
+					"type/title",
 					"type/body",
 					"type/small",
+					"weight/body",
+					"weight/control",
+					"weight/title",
 					"space/1",
 					"space/2",
 					"space/3",
@@ -14426,6 +17062,7 @@
 					"color/ok",
 					"type/body",
 					"type/small",
+					"weight/title",
 					"space/1",
 					"space/2",
 					"radius/pill",
@@ -14490,6 +17127,8 @@
 					"color/line",
 					"type/body",
 					"type/label",
+					"weight/control",
+					"weight/title",
 					"space/1",
 					"size/control-s",
 					"line/hair"
@@ -14505,21 +17144,21 @@
 	};
 	UI.part("carousel", wireCarousel);
 	UI.part("kanban", (el) => {
-		const lanes = $$$16(".ui-kanban-board__lane", el);
-		const said = $$19(":scope > [aria-live]", el);
+		const lanes = $$$15(".ui-kanban-board__lane", el);
+		const said = $$18(":scope > [aria-live]", el);
 		const count = () => lanes.forEach((l) => {
-			const n = $$19(".ui-kanban-board__count", l);
-			if (n) n.textContent = String($$$16(".ui-kanban-board__card", l).length);
+			const n = $$18(".ui-kanban-board__count", l);
+			if (n) n.textContent = String($$$15(".ui-kanban-board__card", l).length);
 		});
 		const move = (card, lane) => {
-			$$19(".ui-kanban-board__cards", lane).append(card);
+			$$18(".ui-kanban-board__cards", lane).append(card);
 			card.classList.remove("is-moved");
 			card.offsetWidth;
 			card.classList.add("is-moved");
 			count();
 			const to = String(lanes.indexOf(lane));
-			$$$16("[role=menuitemradio]", card).forEach((x) => x.setAttribute("aria-checked", String(x.dataset.lane === to)));
-			const open = $$19(".ui-kanban-board__open", card);
+			$$$15("[role=menuitemradio]", card).forEach((x) => x.setAttribute("aria-checked", String(x.dataset.lane === to)));
+			const open = $$18(".ui-kanban-board__open", card);
 			if (said) said.textContent = `${open.textContent}: ${lane.getAttribute("aria-label")}(으)로 옮김`;
 			open.focus();
 			lane.scrollIntoView({
@@ -14540,18 +17179,19 @@
 				ArrowRight: 1
 			}[e.key];
 			if (!step) return;
+			const card = open.closest(".ui-kanban-board__card:not([data-fixed])");
+			if (!card) return;
 			e.preventDefault();
-			const card = open.closest(".ui-kanban-board__card");
 			const to = lanes[lanes.indexOf(card.closest(".ui-kanban-board__lane")) + step];
 			if (to) move(card, to);
 		});
-		$$$16("[data-ui~=\"mi-pop\"]", el).forEach((m) => on$18(m, "mi-pick", (e) => {
+		$$$15("[data-ui~=\"mi-pop\"]", el).forEach((m) => on$18(m, "mi-pick", (e) => {
 			const to = lanes[Number(e.detail.item.dataset.lane)];
-			const card = e.detail.button.closest(".ui-kanban-board__card");
+			const card = e.detail.button.closest(".ui-kanban-board__card:not([data-fixed])");
 			if (to && card && to !== card.closest(".ui-kanban-board__lane")) move(card, to);
 		}));
 		on$18(el, "dragstart", (e) => {
-			dragged = e.target.closest(".ui-kanban-board__card");
+			dragged = e.target.closest(".ui-kanban-board__card:not([data-fixed])");
 			if (dragged) {
 				dragged.dataset.state = "dragging";
 				e.dataTransfer.effectAllowed = "move";
@@ -14571,9 +17211,10 @@
 			});
 			on$18(l, "dragleave", () => delete l.dataset.over);
 			on$18(l, "drop", (e) => {
+				if (!dragged) return;
 				e.preventDefault();
 				delete l.dataset.over;
-				if (dragged && dragged.closest(".ui-kanban-board__lane") !== l) move(dragged, l);
+				if (dragged.closest(".ui-kanban-board__lane") !== l) move(dragged, l);
 			});
 		});
 	});
@@ -14593,15 +17234,15 @@
 	UI.part("checklist", wireChecklist);
 	UI.part("list-views-masonry", (el) => {
 		let n = 0;
-		const wall = $$19(".ui-masonry", el);
+		const wall = $$18(".ui-masonry", el);
 		const first = wall.innerHTML;
-		on$18($$19(".demo-list-views-add", el), "click", () => {
+		on$18($$18(".demo-list-views-add", el), "click", () => {
 			if (++n > 6) {
 				wall.innerHTML = first;
 				n = 0;
 				return;
 			}
-			const low = $$$16(".ui-masonry__col", wall).reduce((a, c) => c.scrollHeight < a.scrollHeight ? c : a);
+			const low = $$$15(".ui-masonry__col", wall).reduce((a, c) => c.scrollHeight < a.scrollHeight ? c : a);
 			low.insertAdjacentHTML("beforeend", brick(n + 2, " data-new"));
 			low.lastElementChild.scrollIntoView({ block: "nearest" });
 		});
@@ -14628,43 +17269,52 @@
 			]
 		];
 		let k = 0;
-		on$18($$19(".ui-button", el), "click", () => {
-			const ol = $$19(".ui-timeline", el), { row, hasIcon } = ol.dataset;
-			$$$16("li", ol).forEach((li) => li.removeAttribute("data-latest"));
+		on$18($$18(".ui-button", el), "click", () => {
+			const ol = $$18(".ui-timeline", el), { row, hasIcon } = ol.dataset;
+			$$$15("li", ol).forEach((li) => li.removeAttribute("data-latest"));
 			ol.insertAdjacentHTML("afterbegin", timelineEntry({
 				row,
 				"has-icon": hasIcon
 			}, said[k++ % said.length], " data-latest data-new"));
-			if ($$$16("li", ol).length > 6) ol.lastElementChild.remove();
+			if ($$$15("li", ol).length > 6) ol.lastElementChild.remove();
 		});
 	});
 	UI.part("consent-list", wireConsentList);
+	UI.part("dependency-map", wireDependencyMap);
 	// src/lib/ui/behaviours/rating/emoji-reactions.ts
 	/** One reaction's chip: its sign, its word, its count, and whether one of them is yours. Its name is the hidden word and
 	the count's words (좋아요 4개); an aria-label would hide the count's words. */
 	var reaction = (g, t, n, mine) => `<button type="button" class="ui-emoji-reactions__chip" aria-pressed="${mine}" data-g="${esc$11(g)}" data-t="${esc$11(t)}">${icon$32(g)}<span class="ui-vh">${esc$11(t)}</span><span class="ui-emoji-reactions__count">${countWords(n)}</span></button>`;
 	function wireEmojiReactions(el) {
-		const add = $$32("[data-add]", el), pick = $$32(".ui-emoji-reactions__pick", el);
-		const f = float(add, pick, { onOpen: () => $$32("[role=menuitem]", pick).focus() });
+		const add = $$31("[data-add]", el), pick = $$31(".ui-emoji-reactions__pick", el);
+		let last = false;
+		const f = float(add, pick, { onOpen: () => menuStart(pick, last)?.focus() });
 		const drop = (chip) => {
 			if (chip.contains(document.activeElement)) (chip.nextElementSibling?.matches("button") && chip.nextElementSibling || add).focus();
 			chip.remove();
 		};
 		const flip = (chip) => {
-			const mine = chip.getAttribute("aria-pressed") !== "true", c = $$32(".ui-emoji-reactions__count", chip);
+			const mine = chip.getAttribute("aria-pressed") !== "true", c = $$31(".ui-emoji-reactions__count", chip);
 			chip.setAttribute("aria-pressed", String(mine));
 			if (c) {
-				const next = countShown(c) + (mine ? 1 : -1);
+				const next = countMoved(c, mine ? 1 : -1);
 				c.innerHTML = countWords(next);
-				if (next === 0) drop(chip);
+				if (next === "0") drop(chip);
 				return;
 			}
-			const n = $$32("span", chip);
-			n.textContent = Number(n.textContent) + (mine ? 1 : -1);
+			const n = $$31("span", chip);
+			n.textContent = countMoved(n, mine ? 1 : -1);
 			chip.setAttribute("aria-label", `${chip.dataset.t} ${n.textContent}개`);
 			if (n.textContent === "0") drop(chip);
 		};
 		on$31(add, "click", f.toggle);
+		on$31(add, "keydown", (e) => {
+			if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+			e.preventDefault();
+			last = e.key === "ArrowUp";
+			f.open();
+			last = false;
+		});
 		on$31(pick, "keydown", (e) => rove(pick, "[role=menuitem]", e));
 		on$31(el, "click", (e) => {
 			const chip = e.target.closest(".ui-emoji-reactions__chip:not([data-add])");
@@ -14672,7 +17322,7 @@
 			const it = e.target.closest("[role=menuitem]");
 			if (!it) return;
 			f.close(true);
-			const have = $$32(`.ui-emoji-reactions__chip[data-g="${it.dataset.g}"]`, el);
+			const have = $$31(`.ui-emoji-reactions__chip[data-g="${it.dataset.g}"]`, el);
 			if (have) {
 				if (have.getAttribute("aria-pressed") !== "true") flip(have);
 				return;
@@ -14683,9 +17333,9 @@
 	// src/lib/ui/behaviours/rating/like-button.ts
 	function wireLikeButton(el) {
 		on$31(el, "click", () => {
-			const now = el.getAttribute("aria-pressed") !== "true", c = $$32(".ui-like-button__count", el);
+			const now = el.getAttribute("aria-pressed") !== "true", c = $$31(".ui-like-button__count", el);
 			el.setAttribute("aria-pressed", String(now));
-			if (c) c.innerHTML = countWords(countShown(c) + (now ? 1 : -1));
+			if (c) c.innerHTML = countWords(countMoved(c, now ? 1 : -1));
 			el.classList.remove("is-popped");
 			el.offsetWidth;
 			if (now) el.classList.add("is-popped");
@@ -14704,19 +17354,19 @@
 			const r = e.target.closest(".ui-rating-distribution__row");
 			if (!r) return;
 			const was = r.getAttribute("aria-pressed") === "true";
-			$$$26(".ui-rating-distribution__row", el).forEach((x) => x.setAttribute("aria-pressed", String(x === r && !was)));
+			$$$23(".ui-rating-distribution__row", el).forEach((x) => x.setAttribute("aria-pressed", String(x === r && !was)));
 			el.toggleAttribute("data-filtered", !was);
 		});
 	}
 	// src/lib/ui/behaviours/rating/rating-prompt.ts
 	function wireRatingPrompt(el) {
 		on$31(el, "ui-rate", () => {
-			$$32(".ui-star-rating", el).hidden = true;
-			$$32(".ui-rating-prompt__title", el).hidden = true;
-			$$32(".ui-rating-prompt__thanks", el).hidden = false;
+			$$31(".ui-star-rating", el).hidden = true;
+			$$31(".ui-rating-prompt__title", el).hidden = true;
+			$$31(".ui-rating-prompt__thanks", el).hidden = false;
 			el.dataset.state = "thanked";
 		});
-		const close = $$32(".ui-rating-prompt__close", el);
+		const close = $$31(".ui-rating-prompt__close", el);
 		if (close) on$31(close, "click", () => el.dispatchEvent(new CustomEvent("ui-dismiss", { bubbles: true })));
 	}
 	// src/lib/ui/behaviours/rating/review-card.ts
@@ -14728,12 +17378,12 @@
 			}
 			const h = e.target.closest(".ui-review-card__help");
 			if (h) {
-				const now = h.getAttribute("aria-pressed") !== "true", c = $$32(".ui-review-card__count", h);
+				const now = h.getAttribute("aria-pressed") !== "true", c = $$31(".ui-review-card__count", h);
 				h.setAttribute("aria-pressed", String(now));
-				if (c) c.innerHTML = countWords(countShown(c) + (now ? 1 : -1));
+				if (c) c.innerHTML = countWords(countMoved(c, now ? 1 : -1));
 				else {
-					const n = $$32("span", h);
-					n.textContent = Number(n.textContent) + (now ? 1 : -1);
+					const n = $$31("span", h);
+					n.textContent = countMoved(n, now ? 1 : -1);
 				}
 			}
 		});
@@ -14749,16 +17399,23 @@
 		"아주 좋아요"
 	];
 	function wireStarRating(el) {
-		const list = $$$26(".ui-star-rating__star", el), word = $$32(".ui-star-rating__word", el);
+		const list = $$$23(".ui-star-rating__star", el), word = $$31(".ui-star-rating__word", el);
 		const paint = (n) => list.forEach((s, i) => s.toggleAttribute("data-on", i < n));
-		const set = (n) => {
-			el.dataset.value = n;
+		const rest = () => {
+			const v = Number(el.dataset.value);
+			paint(v);
+			word.textContent = v ? words$2[v] : "골라 주세요";
+		};
+		const mark = (n) => {
 			list.forEach((s, i) => {
 				s.setAttribute("aria-checked", String(i + 1 === n));
-				s.tabIndex = i + 1 === n ? 0 : -1;
+				s.tabIndex = i + 1 === (n || 1) ? 0 : -1;
 			});
-			paint(n);
-			word.textContent = words$2[n];
+			rest();
+		};
+		const set = (n) => {
+			el.dataset.value = n;
+			mark(n);
 			el.dispatchEvent(new CustomEvent("ui-rate", {
 				bubbles: true,
 				detail: n
@@ -14771,11 +17428,7 @@
 				word.textContent = words$2[i + 1];
 			});
 		});
-		on$31(el, "pointerleave", () => {
-			const v = Number(el.dataset.value);
-			paint(v);
-			word.textContent = v ? words$2[v] : "골라 주세요";
-		});
+		on$31(el, "pointerleave", rest);
 		on$31(el, "keydown", (e) => {
 			const v = Number(el.dataset.value) || 1, k = {
 				ArrowRight: 1,
@@ -14789,6 +17442,7 @@
 			set(n);
 			list[n - 1].focus();
 		});
+		mark(Number(el.dataset.value));
 	}
 	// src/lib/ui/behaviours/rating/thumbs-rating.ts
 	function wireThumbsRating(el) {
@@ -14796,7 +17450,7 @@
 			const b = e.target.closest(".ui-thumbs-rating__btn");
 			if (!b) return;
 			const was = b.getAttribute("aria-pressed") === "true";
-			$$$26(".ui-thumbs-rating__btn", el).forEach((x) => x.setAttribute("aria-pressed", String(x === b && !was)));
+			$$$23(".ui-thumbs-rating__btn", el).forEach((x) => x.setAttribute("aria-pressed", String(x === b && !was)));
 			el.dispatchEvent(new CustomEvent("ui-rate", {
 				bubbles: true,
 				detail: was ? "none" : b.dataset.k
@@ -14804,10 +17458,10 @@
 		});
 	}
 	// src/lib/ui/topics/rating.ts
-	var { icon: icon$19, attrs: attrs$17, $: $$18, $$: $$$15, on: on$17 } = UI;
+	var { icon: icon$19, attrs: attrs$17, $: $$17, $$: $$$14, on: on$17 } = UI;
 	var stars = (p, name = "검토 평가") => {
 		const v = Number(p.value);
-		return `<span ${attrs$17("star-rating", p)} role="radiogroup" aria-label="${name}" data-ui="star-rating" data-value="${v}">${[
+		return `<span ${attrs$17("star-rating", p)} role="radiogroup" aria-label="${name}" data-ui="star-rating">${[
 			1,
 			2,
 			3,
@@ -14965,7 +17619,8 @@
 					"color/ink-3",
 					"color/line-control",
 					"type/label",
-					"type/small"
+					"type/small",
+					"weight/control"
 				],
 				render: (p) => shown$1(4.6, 128, p),
 				stage: () => `<div class="demo-rating-frame" data-ui="rating-sort"><div class="demo-rating-bar"><b>참고 자료</b><button type="button" class="ui-chip" data-type="filter" aria-pressed="false">평점순</button></div><ul class="demo-rating-rows">${[
@@ -15015,6 +17670,7 @@
 					"color/ink-3",
 					"type/display",
 					"type/small",
+					"weight/title",
 					"space/1",
 					"space/2",
 					"space/4",
@@ -15068,7 +17724,7 @@
 					"size/control",
 					"size/hit-touch",
 					"radius/s",
-					"line/hair",
+					"line/edge",
 					"motion/fast"
 				],
 				render: (p) => thumbs(p),
@@ -15115,11 +17771,13 @@
 					"color/ink-3",
 					"color/line",
 					"type/label",
+					"weight/body",
+					"weight/control",
 					"space/3",
 					"size/control-s",
 					"size/hit-touch",
 					"radius/pill",
-					"line/hair",
+					"line/edge",
 					"motion/fast",
 					"motion/slow",
 					"motion/ease"
@@ -15168,7 +17826,7 @@
 					"size/hit-touch",
 					"radius/s",
 					"radius/pill",
-					"line/hair",
+					"line/edge",
 					"motion/fast"
 				],
 				wide: true,
@@ -15218,11 +17876,12 @@
 					"color/line",
 					"type/label",
 					"type/small",
+					"weight/control",
 					"space/1",
 					"size/control-s",
 					"size/hit-touch",
 					"radius/s",
-					"line/hair",
+					"line/edge",
 					"motion/fast"
 				],
 				wide: true,
@@ -15268,12 +17927,13 @@
 					"type/body",
 					"type/label",
 					"type/small",
+					"weight/control",
 					"space/2",
 					"space/3",
 					"size/hit-touch",
 					"radius/m",
 					"radius/pill",
-					"line/hair"
+					"line/edge"
 				],
 				wide: true,
 				render: (p) => review(p)
@@ -15319,12 +17979,13 @@
 					"type/body",
 					"type/label",
 					"type/small",
+					"weight/title",
 					"space/1",
 					"space/2",
 					"space/3",
 					"radius/s",
 					"radius/m",
-					"line/hair",
+					"line/edge",
 					"shadow/float",
 					"motion/fast",
 					"motion/slow",
@@ -15337,17 +17998,17 @@
 		]
 	};
 	UI.part("star-rating", wireStarRating);
-	UI.part("rating-sort", (el) => on$17($$18(".ui-chip", el), "click", (e) => {
-		const chip = e.currentTarget, ul = $$18("ul", el), on_ = chip.getAttribute("aria-pressed") !== "true";
+	UI.part("rating-sort", (el) => on$17($$17(".ui-chip", el), "click", (e) => {
+		const chip = e.currentTarget, ul = $$17("ul", el), on_ = chip.getAttribute("aria-pressed") !== "true";
 		chip.setAttribute("aria-pressed", String(on_));
-		const rows = $$$15("li", ul);
+		const rows = $$$14("li", ul);
 		if (!el.firstOrder) el.firstOrder = rows.slice();
 		ul.append(...on_ ? rows.sort((a, b) => b.dataset.s - a.dataset.s) : el.firstOrder);
 	}));
 	UI.part("rating-distribution", wireRatingDistribution);
 	UI.part("thumbs-rating", wireThumbsRating);
 	UI.part("rating-thanks", (el) => on$17(el, "ui-rate", (e) => {
-		$$18(".demo-rating-said", el).textContent = {
+		$$17(".demo-rating-said", el).textContent = {
 			up: "고맙습니다",
 			down: "더 나아지겠습니다",
 			none: ""
@@ -15359,24 +18020,24 @@
 	UI.part("review-card", wireReviewCard);
 	UI.part("rating-prompt", wireRatingPrompt);
 	UI.part("rating-prompt-demo", (el) => {
-		const again = $$18(".demo-rating-again", el), first = $$18(".ui-rating-prompt", el).outerHTML;
+		const again = $$17(".demo-rating-again", el), first = $$17(".ui-rating-prompt", el).outerHTML;
 		on$17(el, "ui-dismiss", () => {
-			$$18(".ui-rating-prompt", el).classList.add("is-leaving");
+			$$17(".ui-rating-prompt", el).classList.add("is-leaving");
 			setTimeout(() => {
-				$$18(".ui-rating-prompt", el).hidden = true;
+				$$17(".ui-rating-prompt", el).hidden = true;
 				again.hidden = false;
 				again.focus();
 			}, 120);
 		});
 		on$17(again, "click", () => {
-			$$18(".ui-rating-prompt", el).outerHTML = first;
+			$$17(".ui-rating-prompt", el).outerHTML = first;
 			UI.init(el);
 			again.hidden = true;
 		});
 	});
 	// src/lib/ui/behaviours/share/access-level.ts
 	function wireAccessLevel(el) {
-		const b = $$32(".ui-access-level__button", el), val = $$32(".ui-access-level__value", el);
+		const b = $$31(".ui-access-level__button", el), val = $$31(".ui-access-level__value", el);
 		on$31(el, "ui-pick", (e) => {
 			const v = e.detail.dataset.value, name = e.detail.textContent;
 			if (v === "remove") return el.dispatchEvent(new CustomEvent("ui-remove", { bubbles: true }));
@@ -15387,7 +18048,7 @@
 	}
 	// src/lib/ui/behaviours/share/collaborator-avatars.ts
 	function wireCollaboratorAvatars(el) {
-		const b = $$32(".ui-collaborator-avatars__more", el), panel = $$32(".ui-collaborator-avatars__list", el);
+		const b = $$31(".ui-collaborator-avatars__more", el), panel = $$31(".ui-collaborator-avatars__list", el);
 		if (!b || !panel) return;
 		on$31(b, "click", float(b, panel).toggle);
 	}
@@ -15396,6 +18057,7 @@
 	Its hidden field goes into the open dialog around `from`, or the last open dialog, since all outside a modal
 	dialog is inert. Resolves to true only when something was copied. */
 	async function copyText(text, from) {
+		if (!text) return false;
 		const legacy = () => {
 			const last = document.activeElement;
 			const area = document.createElement("textarea");
@@ -15428,28 +18090,20 @@
 	}
 	// src/lib/ui/behaviours/share/copy-link.ts
 	function wireCopyLink(el, { say = toast$1 } = {}) {
-		const b = el.matches("button") ? el : $$32(".ui-copy-link__button", el), field = $$32(".ui-copy-link__url", el);
+		const b = el.matches("button") ? el : $$31(".ui-copy-link__button", el), field = $$31(".ui-copy-link__url", el);
 		if (el.dataset.state === "copied") return;
 		const glyph = b.innerHTML, done = icon$32("check") + "<span class=\"ui-copy-link__label\">복사됨</span>";
 		let timer;
 		if (field) {
-			let pressed = false, keep = false, mouse = false;
+			const press = pressKeeps();
 			on$31(field, "focus", () => {
 				field.select();
 				queueMicrotask(() => field.selectionEnd || field.select());
 			});
-			on$31(field, "pointerdown", (e) => {
-				keep = !field.matches(":focus") || !pressed && e.pointerType === "touch";
-				pressed = true;
-				mouse = e.pointerType === "mouse";
-			});
-			on$31(field, "blur", () => pressed = false);
-			on$31(field, "mousedown", (e) => {
-				if (!keep || !mouse) return;
-				e.preventDefault();
-				field.focus({ preventScroll: true });
-			});
-			on$31(field, "mouseup", (e) => keep && e.preventDefault());
+			on$31(field, "pointerdown", press.pointerDown);
+			on$31(field, "mousedown", press.mouseDown);
+			on$31(field, "mouseup", press.mouseUp);
+			on$31(field, "blur", press.blur);
 		}
 		on$31(b, "click", () => {
 			copyText(el.dataset.link).then((ok) => {
@@ -15473,7 +18127,7 @@
 	}
 	// src/lib/ui/behaviours/share/embed-code.ts
 	function wireEmbedCode(el, { code: lines, say = toast$1 } = {}) {
-		const b = $$32(".ui-embed-code__copy", el), code = $$32("code", el);
+		const b = $$31(".ui-embed-code__copy", el), code = $$31("code", el);
 		if (el.dataset.state === "copied") return;
 		const glyph = b.innerHTML;
 		let timer;
@@ -15499,10 +18153,11 @@
 	/** One address in the field, with the cross that takes it out. */
 	var mailChip = (a, off) => `<span class="ui-chip" data-type="input" data-value="${esc$11(a)}">${esc$11(a)}<button type="button" class="ui-chip__remove" aria-label="${esc$11(a)} 빼기"${off ? " disabled" : ""}>${icon$32("close", "s")}</button></span>`;
 	function wireInviteField(el, { onInvite } = {}) {
-		const box = $$32(".ui-invite-field__box", el), input = $$32(".ui-invite-field__input", el), help = $$32(".ui-help", el), send = $$32(".ui-invite-field__send", el);
+		const box = $$31(".ui-invite-field__box", el), input = $$31(".ui-invite-field__input", el), help = $$31(".ui-help", el), send = $$31(".ui-invite-field__send", el);
 		if (input.disabled) return;
 		const hint = "Enter로 더합니다";
-		const chips = () => $$$26(".ui-chip", box);
+		const chips = () => $$$23(".ui-chip", box);
+		let sending = false;
 		const tell = (text, error) => {
 			help.textContent = text;
 			if (error) help.dataset.tone = "error";
@@ -15513,7 +18168,7 @@
 		};
 		const sync = () => {
 			const n = chips().length;
-			send.disabled = !n;
+			send.disabled = !n || sending;
 			send.textContent = n ? `${n}명 초대` : "초대";
 		};
 		const add = (raw) => {
@@ -15567,14 +18222,26 @@
 			}
 			if (x || e.target === box) input.focus();
 		});
-		on$31(send, "click", () => {
-			const mails = chips().map((c) => c.dataset.value);
-			if (!onInvite || !mails.length) return;
-			chips().forEach((c) => c.remove());
-			tell("초대를 보냈습니다");
-			sync();
+		on$31(send, "click", async () => {
+			const sent = chips();
+			if (!onInvite || !sent.length) return;
 			input.focus();
-			onInvite(mails);
+			const answer = onInvite(sent.map((c) => c.dataset.value)), waits = typeof answer?.then === "function";
+			try {
+				if (waits) {
+					sending = true;
+					tell("초대를 보내는 중");
+					sync();
+					await answer;
+				}
+				sent.forEach((c) => c.remove());
+				tell(waits ? "초대를 보냈습니다" : hint);
+			} catch {
+				tell("초대를 보내지 못했습니다");
+				help.dataset.tone = "error";
+			}
+			sending = false;
+			sync();
 		});
 		if (el.dataset.state !== "error") sync();
 	}
@@ -15584,6 +18251,10 @@
 			const t = e.target.closest(".ui-share-sheet__target");
 			if (!t) return;
 			const did = t.dataset.target === "link" ? copyText(link ?? location.href) : Promise.resolve(true);
+			el.dispatchEvent(new CustomEvent("ui-pick", {
+				bubbles: true,
+				detail: t
+			}));
 			const closed = new Promise((res) => on$31(el, "close", res, { once: true }));
 			closeLayer(el);
 			Promise.all([did, closed]).then(([ok]) => say(ok ? t.dataset.said : "복사하지 못했습니다", { type: ok ? "success" : "danger" }));
@@ -15592,14 +18263,14 @@
 			const k = {
 				ArrowRight: 1,
 				ArrowLeft: -1
-			}[e.key], list = $$$26(".ui-share-sheet__target", el), i = list.indexOf(document.activeElement);
+			}[e.key], list = $$$23(".ui-share-sheet__target", el), i = list.indexOf(document.activeElement);
 			if (!k || i < 0) return;
 			e.preventDefault();
 			list[(i + k + list.length) % list.length].focus();
 		});
 	}
 	// src/lib/ui/topics/share.ts
-	var { icon: icon$18, attrs: attrs$16, esc: esc$6, pic: pic$7, $: $$17, $$: $$$14, on: on$16 } = UI;
+	var { icon: icon$18, attrs: attrs$16, esc: esc$6, pic: pic$7, $: $$16, $$: $$$13, on: on$16 } = UI;
 	var link = (code) => `https://example.com/s/${code}`;
 	var shown = (code) => `example.com/s/${code}`;
 	var toast = (text, opt) => UI.toast(text, opt);
@@ -15731,7 +18402,7 @@
 			...p
 		}, still = v.expanded === "true";
 		return `<div ${attrs$16("access-level", v)}${still ? "" : " data-ui=\"menu access-level\""}${who ? ` data-who="${esc$6(who)}"` : ""}>
-      <button type="button" class="ui-access-level__button" aria-haspopup="menu" aria-expanded="${v.open}"${who ? ` aria-label="${esc$6(who)} 권한: ${levelName(v.level)}"` : ""}${v.state === "disabled" ? " disabled" : ""}><span class="ui-access-level__value">${levelName(v.level)}</span>${icon$18("chevron-down", "s")}</button>
+      <button type="button" class="ui-access-level__button" aria-haspopup="menu" aria-expanded="${still}"${who ? ` aria-label="${esc$6(who)} 권한: ${levelName(v.level)}"` : ""}${v.state === "disabled" ? " disabled" : ""}><span class="ui-access-level__value">${levelName(v.level)}</span>${icon$18("chevron-down", "s")}</button>
       <div class="ui-float" role="menu" data-align="end"${still ? " data-static" : " hidden"}>${levels.map(([id, t, g]) => `<button type="button" class="ui-opt" role="menuitemradio" tabindex="-1" aria-checked="${id === v.level}" data-value="${id}">${icon$18(g)}${t}</button>`).join("")}${who ? `<hr class="ui-sep"><button type="button" class="ui-opt" role="menuitem" tabindex="-1" data-tone="danger" data-value="remove">${icon$18("close")}권한 없애기</button>` : ""}</div></div>`;
 	};
 	var embedLines = (w) => `<b>&lt;iframe</b>\n  src=<i>"//example.com/e/a1b2"</i>\n  width=<i>"${w === "fluid" ? "100%" : "640"}"</i> height=<i>"360"</i><b>&gt;</b>\n<b>&lt;/iframe&gt;</b>`;
@@ -15767,7 +18438,7 @@
 			...p
 		}, still = v.expanded === "true";
 		return `<div ${attrs$16("export-menu", v)}${still ? "" : " data-ui=\"menu\""}>
-      <button type="button" class="ui-button ui-export-menu__button" aria-haspopup="menu" aria-expanded="${v.open}"${["hover", "focus"].includes(v.state) ? ` data-state="${v.state}"` : ""}${v.state === "disabled" ? " disabled" : ""}>${icon$18("download")}내보내기${icon$18("chevron-down", "s")}</button>
+      <button type="button" class="ui-button ui-export-menu__button" aria-haspopup="menu" aria-expanded="${still}"${["hover", "focus"].includes(v.state) ? ` data-state="${v.state}"` : ""}${v.state === "disabled" ? " disabled" : ""}>${icon$18("download")}내보내기${icon$18("chevron-down", "s")}</button>
       <div class="ui-float" role="menu"${align ? ` data-align="${align}"` : ""}${still ? " data-static" : " hidden"}>${formats.map(([ext, t, g]) => `<button type="button" class="ui-opt" role="menuitem" tabindex="-1" data-ext="${ext}">${icon$18(g)}${t}<span class="ui-export-menu__ext">.${ext}</span></button>`).join("")}<hr class="ui-sep"><button type="button" class="ui-opt" role="menuitem" tabindex="-1" data-ext="print">${icon$18("print")}인쇄<span class="ui-export-menu__ext">Ctrl P</span></button></div></div>`;
 	};
 	var people = [
@@ -15908,12 +18579,15 @@
 					"color/line",
 					"type/label",
 					"type/small",
+					"weight/control",
+					"weight/title",
 					"space/1",
 					"space/2",
 					"space/3",
 					"radius/s",
 					"radius/pill",
 					"line/hair",
+					"line/edge",
 					"motion/fast"
 				],
 				render: (p) => `<div ${attrs$16("share-sheet", p, "ui-layer ui-bottom-sheet")} data-static role="dialog" aria-label="공유">${sheetInner(p, false)}</div>`,
@@ -15972,12 +18646,13 @@
 					"color/ok",
 					"type/input-touch",
 					"type/label",
+					"weight/control",
 					"font/mono",
 					"space/2",
 					"space/3",
 					"size/control",
 					"radius/s",
-					"line/hair",
+					"line/edge",
 					"motion/fast"
 				],
 				wide: true,
@@ -16022,7 +18697,7 @@
 					"font/mono",
 					"space/1",
 					"radius/s",
-					"line/hair",
+					"line/edge",
 					"motion/fast",
 					"motion/slow",
 					"motion/ease"
@@ -16082,7 +18757,7 @@
 					"space/2",
 					"size/control",
 					"radius/s",
-					"line/hair",
+					"line/edge",
 					"motion/fast"
 				],
 				wide: true,
@@ -16142,12 +18817,13 @@
 					"color/line",
 					"color/focus",
 					"type/label",
+					"weight/control",
 					"space/1",
 					"space/2",
 					"size/control-s",
 					"size/hit-touch",
 					"radius/s",
-					"line/hair",
+					"line/edge",
 					"motion/fast"
 				],
 				render: (p) => access(p),
@@ -16199,12 +18875,14 @@
 					"color/info",
 					"type/label",
 					"type/small",
+					"weight/control",
 					"font/mono",
 					"space/2",
 					"space/3",
 					"radius/s",
 					"radius/m",
 					"line/hair",
+					"line/edge",
 					"motion/fast"
 				],
 				wide: true,
@@ -16326,17 +19004,17 @@
 			"t2c8"
 		];
 		let i = 0;
-		on$16($$17("[data-qr-new]", el), "click", () => {
+		on$16($$16("[data-qr-new]", el), "click", () => {
 			i = (i + 1) % codes.length;
 			const d = qrPath(link(codes[i]));
-			$$$14(".ui-qr-code__tile", el).forEach((t) => {
-				$$17("path", t).setAttribute("d", d);
+			$$$13(".ui-qr-code__tile", el).forEach((t) => {
+				$$16("path", t).setAttribute("d", d);
 				t.classList.remove("is-new");
 				t.offsetWidth;
 				t.classList.add("is-new");
 			});
-			$$17("[data-qr-url]", el).textContent = shown(codes[i]);
-			$$$14(".ui-qr-code__label", el).forEach((l) => {
+			$$16("[data-qr-url]", el).textContent = shown(codes[i]);
+			$$$13(".ui-qr-code__label", el).forEach((l) => {
 				l.textContent = shown(codes[i]);
 			});
 			UI.toast("새 링크를 만들었습니다. 앞의 링크는 닫혔습니다");
@@ -16348,13 +19026,13 @@
 		on$16(el, "ui-remove", (e) => {
 			const li = e.target.closest("li");
 			li.hidden = true;
-			const next = $$17("li:not([hidden]) .ui-access-level__button", el);
+			const next = $$16("li:not([hidden]) .ui-access-level__button", el);
 			if (next) next.focus();
 			UI.snackbar(`${li.dataset.name}의 권한을 없앴습니다`, {
 				action: "되돌리기",
 				onAction: () => {
 					li.hidden = false;
-					$$17(".ui-access-level__button", li).focus();
+					$$16(".ui-access-level__button", li).focus();
 				}
 			});
 		});
@@ -16364,7 +19042,7 @@
 		say: toast
 	}));
 	UI.part("share-export", (el) => {
-		const out = $$17(".demo-share-file__out", el);
+		const out = $$16(".demo-share-file__out", el);
 		on$16(el, "ui-pick", (e) => {
 			const ext = e.detail.dataset.ext;
 			if (ext === "print") {
@@ -16420,7 +19098,7 @@
 	/** Counts the boxes: each list of names has an id of its own. */
 	var lists = 0;
 	function wireCommentBox(el, { names = [], onSend } = {}) {
-		const field = $$32("textarea", el), send = $$32(".ui-comment-box__answers > .ui-button", el);
+		const field = $$31("textarea", el), send = $$31(".ui-comment-box__answers > .ui-button", el);
 		const list = document.createElement("div");
 		list.className = "ui-float";
 		list.id = `names-${++lists}`;
@@ -16448,9 +19126,9 @@
 			none.remove();
 		};
 		const attached = () => el.dataset.attached === "true";
-		const blocked = () => !!$$32(".ui-comment-box__reason", el);
+		const blocked = () => !!$$31(".ui-comment-box__reason", el);
 		const look = () => {
-			const open = field.value || attached() || el.contains(document.activeElement);
+			const open = field.value || attached() || el.contains(focused(el));
 			el.dataset.state = !open ? "rest" : blocked() ? "blocked" : "open";
 			send.disabled = !blocked() && !field.value.trim() && !attached();
 		};
@@ -16473,9 +19151,9 @@
 		};
 		on$31(el, "focusin", look);
 		on$31(el, "focusout", (e) => {
-			if (!el.contains(e.relatedTarget)) $$$26(".ui-comment-box__foot :enabled:active", el)[0]?.focus();
+			if (!el.contains(e.relatedTarget)) $$$23(".ui-comment-box__foot :enabled:active", el)[0]?.focus();
 			setTimeout(() => {
-				if (el.contains(document.activeElement)) return;
+				if (el.contains(focused(el))) return;
 				close();
 				look();
 			});
@@ -16485,7 +19163,7 @@
 			found = typed === null ? [] : matching(names, typed);
 			at = 0;
 			draw();
-			if (names.length && typed !== null && nobody(names, typed)) $$32("[aria-live]", el).append(none);
+			if (names.length && typed !== null && nobody(names, typed)) $$31("[aria-live]", el).append(none);
 			else none.remove();
 			look();
 		});
@@ -16566,7 +19244,7 @@
 	}
 	// src/lib/ui/behaviours/content/comment-fold.ts
 	function wireCommentFold(el) {
-		const text = $$32(".ui-comment-item__text", el), more = $$32(".ui-comment-item__more", el);
+		const text = $$31(".ui-comment-item__text", el), more = $$31(".ui-comment-item__more", el);
 		if (!more) return;
 		let show = () => {};
 		const look = () => {
@@ -16606,7 +19284,7 @@
 	// src/lib/ui/behaviours/content/file-path.ts
 	function wireFilePath(el, { say = toast$1 } = {}) {
 		if (el.dataset.state === "copied") return;
-		const b = $$32(".ui-button", el);
+		const b = $$31(".ui-button", el);
 		if (!b) return;
 		const glyph = b.innerHTML, name = b.getAttribute("aria-label") || "";
 		let timer;
@@ -16628,7 +19306,7 @@
 	}
 	// src/lib/ui/behaviours/content/markdown-view.ts
 	function wireMarkdownView(el) {
-		$$$26("li > input[type=\"checkbox\"], li > p > input[type=\"checkbox\"]", el).forEach((box) => {
+		$$$23("li > input[type=\"checkbox\"], li > p > input[type=\"checkbox\"]", el).forEach((box) => {
 			if (box.closest("label") || box.hasAttribute("aria-label")) return;
 			let text = "";
 			for (const n of Array.from(box.parentElement.childNodes)) {
@@ -16640,16 +19318,34 @@
 		});
 	}
 	// src/lib/ui/behaviours/content/photo-attachment.ts
+	/** Puts the focus on what is no control, for as long as it stays there: Tab goes on from its place. */
+	var stay = (el) => {
+		if (!el.hasAttribute("tabindex")) {
+			el.tabIndex = -1;
+			el.style.outline = "none";
+			const leave = () => {
+				el.removeAttribute("tabindex");
+				el.style.outline = "";
+			};
+			on$31(el, "blur", leave, { once: true });
+		}
+		el.focus({ preventScroll: true });
+	};
 	function wirePhotoAttachment(el, { say = toast$1 } = {}) {
-		const name = $$32(".ui-photo-attachment__name", el)?.textContent || "사진";
+		const name = $$31(".ui-photo-attachment__name", el)?.textContent || "사진";
 		on$31(el, "click", (e) => {
 			const b = e.target.closest(".ui-button");
 			if (!b) return;
 			if (b.dataset.icon === "only") {
-				const others = $$$26(".ui-photo-attachment", el.parentElement).filter((x) => x !== el && !x.hidden);
+				const list = el.parentNode;
+				const others = $$$23(".ui-photo-attachment", list).filter((x) => x !== el && !x.hidden);
 				const next = others.find((x) => el.compareDocumentPosition(x) & 4) || others.pop();
 				el.hidden = true;
-				$$32(".ui-button[data-icon=\"only\"]", next)?.focus();
+				if (next) $$31(".ui-button[data-icon=\"only\"]", next).focus();
+				else {
+					const left = el.parentElement ?? list.host;
+					if (left instanceof HTMLElement) stay(left);
+				}
 				say(`사진을 뺐습니다: ${name}`);
 				el.dispatchEvent(new CustomEvent("photo-attachment:remove", { bubbles: true }));
 			} else el.dispatchEvent(new CustomEvent("photo-attachment:retry", { bubbles: true }));
@@ -16663,7 +19359,7 @@
 			const actual = el.dataset.fit !== "actual";
 			el.dataset.fit = actual ? "actual" : "contain";
 			b.setAttribute("aria-pressed", String(actual));
-			const stage = $$32(".ui-photo-viewer__stage", el);
+			const stage = $$31(".ui-photo-viewer__stage", el);
 			if (!stage) return;
 			stage.setAttribute("aria-label", `사진, ${actual ? "실제 크기" : "창에 맞춤"}`);
 			if (actual) stage.setAttribute("tabindex", "0");
@@ -16671,7 +19367,7 @@
 		});
 	}
 	// src/lib/ui/topics/content.ts
-	var { attrs: attrs$15, icon: icon$17, pic: pic$6, esc: esc$5, $: $$16 } = UI;
+	var { attrs: attrs$15, icon: icon$17, pic: pic$6, esc: esc$5, $: $$15 } = UI;
 	var say$1 = (text, opt) => UI.toast(text, opt);
 	var task = (text, checked, p, first) => {
 		const ro = p.tasks === "read-only";
@@ -16928,6 +19624,8 @@
 					"type/body",
 					"type/label",
 					"type/heading",
+					"weight/control",
+					"weight/title",
 					"font/mono",
 					"space/1",
 					"space/2",
@@ -16938,6 +19636,7 @@
 					"radius/s",
 					"radius/m",
 					"line/hair",
+					"line/edge",
 					"line/strong",
 					"motion/fast"
 				],
@@ -17038,12 +19737,13 @@
 					"type/body",
 					"type/label",
 					"type/small",
+					"weight/control",
 					"space/1",
 					"space/2",
 					"size/hit-touch",
 					"radius/s",
 					"radius/m",
-					"line/hair",
+					"line/edge",
 					"motion/fast"
 				],
 				wide: true,
@@ -17087,7 +19787,11 @@
 					children: "comment",
 					props: ["replies", "write"]
 				},
-				tokens: ["space/1", "space/2"],
+				tokens: [
+					"weight/body",
+					"space/1",
+					"space/2"
+				],
 				wide: true,
 				render: (p) => commentThread(p.look),
 				stage: () => `<div class="demo-content-thread">${commentThread()}</div>`
@@ -17160,6 +19864,7 @@
 					"size/hit-touch",
 					"radius/s",
 					"line/hair",
+					"line/edge",
 					"motion/fast"
 				],
 				wide: true,
@@ -17285,12 +19990,13 @@
 					"type/body",
 					"type/label",
 					"type/small",
+					"weight/control",
 					"space/2",
 					"space/3",
 					"size/control-s",
 					"radius/s",
 					"radius/m",
-					"line/hair"
+					"line/edge"
 				],
 				wide: true,
 				render: (p) => photoAttachment(p),
@@ -17352,6 +20058,8 @@
 					"type/title",
 					"type/body",
 					"type/small",
+					"weight/control",
+					"weight/title",
 					"space/1",
 					"space/2",
 					"space/3",
@@ -17428,9 +20136,10 @@
 					"color/ink-3",
 					"color/line",
 					"type/label",
+					"weight/control",
 					"space/2",
 					"radius/s",
-					"line/hair",
+					"line/edge",
 					"motion/fast"
 				],
 				wide: true,
@@ -17447,7 +20156,7 @@
 	UI.part("photo-attachment", (el) => {
 		wirePhotoAttachment(el, { say: say$1 });
 		const climb = () => {
-			const bar = $$16("progress", el), out = $$16(".ui-progress-bar__value", el);
+			const bar = $$15("progress", el), out = $$15(".ui-progress-bar__value", el);
 			if (!bar || !out) return;
 			let at = Number(bar.value) || 0;
 			const step = () => {
@@ -17458,7 +20167,7 @@
 				if (at < 100) return void setTimeout(step, 300);
 				el.dataset.state = "done";
 				bar.closest(".ui-progress-bar").outerHTML = `<span class="ui-photo-attachment__size ui-tabular">${esc$5(el.dataset.fileSize || "")}</span>`;
-				const said = $$16("[role=\"status\"]", el);
+				const said = $$15("[role=\"status\"]", el);
 				if (said) said.textContent = attachSaid.done;
 			};
 			setTimeout(step, 300);
@@ -17478,7 +20187,7 @@
 	}
 	// src/lib/ui/behaviours/code/git-graph.ts
 	function wireGitGraph(el) {
-		const rows = () => $$$26(".ui-git-graph__row", el);
+		const rows = () => $$$23(".ui-git-graph__row", el);
 		const go = (r) => {
 			rows().forEach((x) => x.tabIndex = x === r ? 0 : -1);
 			r.focus();
@@ -17926,6 +20635,7 @@
 				"color/danger-subtle",
 				"type/label",
 				"type/small",
+				"weight/control",
 				"font/sans",
 				"font/mono",
 				"space/1",
@@ -17935,6 +20645,7 @@
 				"size/hit-touch",
 				"radius/m",
 				"line/hair",
+				"line/edge",
 				"motion/fast"
 			],
 			wide: true,
@@ -17986,6 +20697,7 @@
 				"color/ink",
 				"color/ink-2",
 				"color/ink-3",
+				"color/line",
 				"color/category-1",
 				"color/category-2",
 				"color/category-3",
@@ -18000,10 +20712,12 @@
 				"color/category-12",
 				"type/label",
 				"type/small",
+				"weight/body",
 				"font/mono",
 				"space/2",
 				"radius/s",
 				"radius/pill",
+				"line/mark",
 				"line/strong",
 				"motion/fast"
 			],
@@ -18082,9 +20796,9 @@
 	}
 	// src/lib/ui/behaviours/layout/split-view.ts
 	function wireSplitView(el) {
-		const tabs = $$32(".ui-split-view__tabs", el);
+		const tabs = $$31(".ui-split-view__tabs", el);
 		if (tabs && el.dataset.tabsPlace === "beside") wireTabsRow(tabs);
-		const d = $$32(".ui-split-view__divider", el);
+		const d = $$31(".ui-split-view__divider", el);
 		if (!d) return;
 		const end = el.dataset.narrow === "end", way = end ? -1 : 1, least = +d.getAttribute("aria-valuemin"), most = +d.getAttribute("aria-valuemax"), own = +d.getAttribute("aria-valuenow");
 		const set = (v) => {
@@ -18093,7 +20807,7 @@
 			d.setAttribute("aria-valuenow", String(v));
 		};
 		wireDivider(d, {
-			now: () => $$32(`:scope > [data-side="${end ? "end" : "start"}"]`, el).getBoundingClientRect().width,
+			now: () => $$31(`:scope > [data-side="${end ? "end" : "start"}"]`, el).getBoundingClientRect().width,
 			set,
 			perPixel: () => way,
 			step: 16 * way,
@@ -18102,7 +20816,7 @@
 		});
 	}
 	// src/lib/ui/topics/layout.ts
-	var { icon: icon$15, attrs: attrs$13, pic: pic$5, $: $$15, $$: $$$13, on: on$15 } = UI;
+	var { icon: icon$15, attrs: attrs$13, pic: pic$5, $: $$14, $$: $$$12, on: on$15 } = UI;
 	var read$2 = (name) => getComputedStyle(roleHost()).getPropertyValue(name).trim().replace(/px$/, "");
 	var val = (name) => `<span class="ui-mono" data-val="${name}">${UI.esc(read$2(name))}</span>`;
 	var seg$1 = (label, list, current) => `<span class="ui-segmented-control" data-size="s" role="radiogroup" aria-label="${label}" data-ui="radios">${list.map(([v, html, name]) => `<button type="button" role="radio" data-value="${v}" aria-checked="${v === current}" tabindex="${v === current ? 0 : -1}"${name ? ` aria-label="${name}"` : ""}>${html}</button>`).join("")}</span>`;
@@ -18187,7 +20901,7 @@
 	})} aria-label="1층 평면도 더 보기" popovertarget="${id}" aria-haspopup="menu" aria-expanded="false">${icon$15("more-vertical")}</button><div class="ui-float demo-mi-pop" id="${id}" popover role="menu" aria-label="1층 평면도" data-align="end"><button type="button" class="ui-opt" role="menuitem">${icon$15("edit")}이름 바꾸기</button><button type="button" class="ui-opt" role="menuitem">${icon$15("download")}내려받기</button></div></span>`;
 	var splitView = ({ ground, sheet, ...p }, menu = "") => {
 		const named = sheet === "start" || sheet === "none" ? ` data-sheet="${sheet}"` : "";
-		const grey = named || ground === "recessed" ? ` data-ground="recessed"${named}` : "";
+		const grey = named || ground === "recessed" ? ` data-ground="recessed"${named}` : ground === "panels" ? " data-ground=\"panels\"" : "";
 		const one = p.panes === "one";
 		const moves = p.resizable === "true" && p.narrow !== "none" && !one;
 		const list = `<ul class="ui-list" data-density="compact" data-row="plain">${splitRow("1층 평면도", "2일")}${splitRow("2층 평면도", "3일")}${splitRow("배치도", "5일")}</ul>`;
@@ -18463,7 +21177,7 @@
 					"둘을 나란히 견줌",
 					"칸마다 따로 스크롤"
 				],
-				use: "넓은 화면을 두 칸으로 나누고 칸마다 따로 스크롤하게 할 때. 나누지 않은 화면(전체 너비 보드, 빈 화면)에 같은 위 막대를 둘 때는 칸을 하나로 한다(panes=one). 앱 틀이 회색 바탕이면 같은 바탕(ground=recessed)으로 두어, 연 내용의 칸 하나만 흰 종이로 보인다.",
+				use: "넓은 화면을 두 칸으로 나누고 칸마다 따로 스크롤하게 할 때. 나누지 않은 화면(전체 너비 보드, 빈 화면)에 같은 위 막대를 둘 때는 칸을 하나로 한다(panes=one). 앱 틀이 회색 바탕이면 같은 바탕(ground=recessed)으로 두어, 연 내용의 칸 하나만 흰 종이로 보인다. 앱 틀이 떨어진 판 여럿이면(ground=panels) 여기도 그렇게 두어, 칸마다 테두리 있는 판이 된다.",
 				diff: {
 					"master-detail": "칸의 너비, 머리와 발, 위의 한 줄까지 갖춘 틀",
 					"sidebar-layout": "옆 칸이 메뉴가 아니라 내용이다",
@@ -18485,7 +21199,11 @@
 					show: ["start", "end"],
 					bar: ["default", "page"],
 					"tabs-place": ["below", "beside"],
-					ground: ["page", "recessed"],
+					ground: [
+						"page",
+						"recessed",
+						"panels"
+					],
 					sheet: [
 						"end",
 						"start",
@@ -18516,6 +21234,7 @@
 					ground: "바탕",
 					"ground.page": "흰 바탕과 선",
 					recessed: "선 없는 회색",
+					panels: "떨어진 판 여럿",
 					sheet: "회색 바탕의 흰 종이",
 					"sheet.none": "없음"
 				},
@@ -18550,6 +21269,7 @@
 					"type/title",
 					"type/body",
 					"type/label",
+					"weight/title",
 					"space/1",
 					"space/2",
 					"space/3",
@@ -18560,7 +21280,9 @@
 					"radius/s",
 					"radius/l",
 					"line/hair",
+					"line/edge",
 					"line/strong",
+					"shadow/raised",
 					"motion/fast",
 					"screen/pad",
 					"screen/pad-top"
@@ -18707,7 +21429,7 @@
 		]
 	};
 	UI.part("layout-values", (el) => {
-		const fresh = () => $$$13("[data-val]", el).forEach((x) => {
+		const fresh = () => $$$12("[data-val]", el).forEach((x) => {
 			const v = read$2(x.dataset.val);
 			if (x.textContent !== v) x.textContent = v;
 		});
@@ -18715,14 +21437,14 @@
 		fresh();
 	});
 	UI.part("layout-grid", (el) => {
-		const hit = $$15(".demo-layout-gridbox__hit", el), cyc = $$15("[data-cycle]", el);
+		const hit = $$14(".demo-layout-gridbox__hit", el), cyc = $$14("[data-cycle]", el);
 		const draw = () => {
 			hit.innerHTML = layoutGrid({
 				split: el.dataset.split,
 				width: el.dataset.width
 			});
 			UI.init(hit);
-			$$15(".ui-mono", cyc).textContent = splitName(el.dataset.split);
+			$$14(".ui-mono", cyc).textContent = splitName(el.dataset.split);
 		};
 		const next = () => {
 			el.dataset.split = SPLITS[(SPLITS.indexOf(el.dataset.split) + 1) % SPLITS.length];
@@ -18736,11 +21458,11 @@
 		});
 	});
 	UI.part("column-splits", (el) => on$15(el, "click", () => {
-		const keys = Object.keys(COLS$1), now = $$15(".ui-column-splits", el).dataset.split;
+		const keys = Object.keys(COLS$1), now = $$14(".ui-column-splits", el).dataset.split;
 		el.innerHTML = columnSplits({ split: keys[(keys.indexOf(now) + 1) % keys.length] });
 	}));
 	UI.part("spacing-scale", (el) => {
-		const say = $$15(".ui-spacing-scale__say", el), steps = $$$13("[role=radio]", el);
+		const say = $$14(".ui-spacing-scale__say", el), steps = $$$12("[role=radio]", el);
 		const meaning = (n) => {
 			const t = UI.tokenGroups.flatMap((g) => g.items).find((x) => x.path === "space/" + n);
 			return t ? t.ko : "";
@@ -18765,16 +21487,16 @@
 			e.preventDefault();
 			pick(steps[(i + k + steps.length) % steps.length], true);
 		});
-		watchRoles(() => pick($$15("[aria-checked=true]", el)));
-		pick($$15("[aria-checked=true]", el));
+		watchRoles(() => pick($$14("[aria-checked=true]", el)));
+		pick($$14("[aria-checked=true]", el));
 	});
 	UI.part("layout-single", (el) => on$15(el, "click", () => {
 		const narrow = el.dataset.narrow !== "true";
 		el.dataset.narrow = String(narrow);
-		$$15(".ui-single-column__bar .ui-mono", el).textContent = narrow ? "좁은 화면" : "넓은 화면";
+		$$14(".ui-single-column__bar .ui-mono", el).textContent = narrow ? "좁은 화면" : "넓은 화면";
 	}));
 	UI.part("sidebar-layout", (el) => {
-		const b = $$15(".ui-sidebar-layout__toggle", el);
+		const b = $$14(".ui-sidebar-layout__toggle", el);
 		on$15(b, "click", () => {
 			const open = el.dataset.side !== "open";
 			el.dataset.side = open ? "open" : "closed";
@@ -18787,19 +21509,19 @@
 	UI.part("master-detail", (el) => on$15(el, "click", (e) => {
 		const r = e.target.closest(".ui-list__row");
 		if (!r) return;
-		$$$13(".ui-list__row", el).forEach((x) => x === r ? x.setAttribute("aria-current", "true") : x.removeAttribute("aria-current"));
-		$$15(".ui-master-detail__detail", el).innerHTML = detail$1(SHEETS[+r.dataset.i]);
+		$$$12(".ui-list__row", el).forEach((x) => x === r ? x.setAttribute("aria-current", "true") : x.removeAttribute("aria-current"));
+		$$14(".ui-master-detail__detail", el).innerHTML = detail$1(SHEETS[+r.dataset.i]);
 	}));
 	UI.part("bento-grid", (el) => on$15(el, "click", (e) => {
 		const t = e.target.closest(".ui-bento-grid__tile");
 		if (!t || t.dataset.area === "a") return;
-		const big = $$15("[data-area=\"a\"]", el);
+		const big = $$14("[data-area=\"a\"]", el);
 		big.dataset.area = t.dataset.area;
 		t.dataset.area = "a";
-		$$$13(".ui-bento-grid__tile", el).forEach((x) => x.setAttribute("aria-pressed", String(x === t)));
+		$$$12(".ui-bento-grid__tile", el).forEach((x) => x.setAttribute("aria-pressed", String(x === t)));
 	}));
 	UI.part("holy-grail", (el) => {
-		const b = $$15(".ui-button", el);
+		const b = $$14(".ui-button", el);
 		on$15(b, "click", () => {
 			const long = el.dataset.long !== "true";
 			el.dataset.long = String(long);
@@ -18815,26 +21537,26 @@
 		];
 		const set = (w) => {
 			el.dataset.width = w;
-			$$$13("[role=radio]", el).forEach((x) => {
+			$$$12("[role=radio]", el).forEach((x) => {
 				const s = x.dataset.value === w;
 				x.setAttribute("aria-checked", String(s));
 				x.tabIndex = s ? 0 : -1;
 			});
 		};
 		on$15(el, "ui-pick", (e) => set(e.detail.dataset.value));
-		on$15($$15(".ui-breakpoints__frame", el), "click", () => set(order[(order.indexOf(el.dataset.width) + 1) % 3]));
+		on$15($$14(".ui-breakpoints__frame", el), "click", () => set(order[(order.indexOf(el.dataset.width) + 1) % 3]));
 	});
 	// src/lib/ui/behaviours/web-nav/language-switcher.ts
 	function wireLanguageSwitcher(el) {
 		on$31(el, "ui-pick", (e) => {
-			const k = e.detail.dataset.lang, b = $$32(".ui-language-switcher__button", el), word = $$32("span", b);
+			const k = e.detail.dataset.lang, b = $$31(".ui-language-switcher__button", el), word = $$31("span", b);
 			word.textContent = el.dataset.label === "code" ? k.toUpperCase() : e.detail.textContent;
 			b.setAttribute("aria-label", `언어 바꾸기, 지금 ${e.detail.textContent}`);
 		});
 	}
 	// src/lib/ui/behaviours/web-nav/mega-menu.ts
 	function wireMegaMenu(el) {
-		const b = $$32(".ui-mega-menu__trigger", el), panel = $$32(".ui-mega-menu__panel", el);
+		const b = $$31(".ui-mega-menu__trigger", el), panel = $$31(".ui-mega-menu__panel", el);
 		const f = float(b, panel, {
 			onOpen: () => el.dataset.state = "open",
 			onClose: () => el.dataset.state = "closed"
@@ -18859,20 +21581,21 @@
 	}
 	// src/lib/ui/behaviours/web-nav/mobile-menu.ts
 	function wireMobileMenu(el, { button } = {}) {
-		const b = button ?? $$32("button[aria-expanded]:not([aria-haspopup])", el), m = $$32(".ui-mobile-menu", el);
+		const b = button ?? $$31("button[aria-expanded]:not([aria-haspopup])", el), m = $$31(".ui-mobile-menu", el);
 		const set = (open) => {
 			m.hidden = !open;
 			m.dataset.state = open ? "open" : "closed";
 			b.setAttribute("aria-expanded", String(open));
 			b.setAttribute("aria-label", open ? "메뉴 닫기" : "메뉴 열기");
 			b.innerHTML = icon$32(open ? "close" : "menu");
-			if (open) $$32("a", m).focus();
+			if (open) $$31("a", m).focus();
 		};
 		on$31(b, "click", () => set(m.hidden));
 		on$31(m, "click", (e) => {
 			const a = e.target.closest("a");
 			if (!a) return;
-			$$$26("a", m).forEach((x) => x.toggleAttribute("aria-current", x === a));
+			$$$23("a", m).forEach((x) => x.removeAttribute("aria-current"));
+			a.setAttribute("aria-current", "page");
 			set(false);
 			b.focus();
 		});
@@ -18888,14 +21611,14 @@
 		on$31(el, "click", (e) => {
 			const inn = e.target.closest("[data-login]"), out = e.target.closest("[data-logout]");
 			if (!inn && !out) return;
-			$$32("[data-when=\"out\"]", el).hidden = !!inn;
-			$$32("[data-when=\"in\"]", el).hidden = !out ? false : true;
+			$$31("[data-when=\"out\"]", el).hidden = !!inn;
+			$$31("[data-when=\"in\"]", el).hidden = !out ? false : true;
 			el.dataset.signed = inn ? "in" : "out";
-			$$32(inn ? "[data-logout]" : "[data-login]", el).focus();
+			$$31(inn ? "[data-logout]" : "[data-login]", el).focus();
 		});
 	}
 	// src/lib/ui/topics/web-nav.ts
-	var { icon: icon$14, attrs: attrs$12, $: $$14, $$: $$$12, on: on$14 } = UI;
+	var { icon: icon$14, attrs: attrs$12, $: $$13, $$: $$$11, on: on$14 } = UI;
 	var logo = "<a href=\"#\" class=\"demo-web-nav-logo\" aria-label=\"첫 화면\"><i></i>사무소</a>";
 	var body = (title = "작업", more = "") => `<div class="demo-web-nav-body"><b>${title}</b><span class="demo-lines"></span>${more}</div>`;
 	var page = (inner, extra = "") => `<div class="demo-web-nav-page"${extra}>${inner}</div>`;
@@ -18995,6 +21718,7 @@
 					"color/ink-3",
 					"color/line",
 					"type/label",
+					"weight/control",
 					"space/2",
 					"space/3",
 					"line/hair",
@@ -19042,6 +21766,7 @@
 					"color/line",
 					"type/label",
 					"type/small",
+					"weight/control",
 					"space/1",
 					"space/3",
 					"space/4",
@@ -19090,7 +21815,7 @@
 					children: "menu",
 					props: ["trigger"]
 				},
-				tokens: ["type/body"],
+				tokens: ["type/body", "weight/body"],
 				wide: true,
 				render: (p) => page(dropdown(p, false) + body(), p.state === "open" ? " data-open-float" : ""),
 				stage: (p) => page(dropdown(p, true) + body("자료"), " data-open-float")
@@ -19185,6 +21910,7 @@
 					"color/cta",
 					"color/on-cta",
 					"type/label",
+					"weight/control",
 					"space/2",
 					"radius/s",
 					"line/hair",
@@ -19236,6 +21962,7 @@
 					"color/ink-2",
 					"color/line",
 					"type/label",
+					"weight/control",
 					"space/1",
 					"space/2",
 					"space/3",
@@ -19290,6 +22017,7 @@
 					"color/ink-3",
 					"type/body",
 					"type/label",
+					"weight/control",
 					"space/2",
 					"size/control-s",
 					"size/hit-touch",
@@ -19368,6 +22096,7 @@
 					"color/selected",
 					"color/ink-3",
 					"type/title",
+					"weight/control",
 					"space/1",
 					"space/2",
 					"size/hit-touch",
@@ -19382,22 +22111,22 @@
 	UI.part("web-nav-title", (el) => on$14(el, "click", (e) => {
 		const a = e.target.closest("[data-pick]");
 		const pg = el.closest(".demo-web-nav-page");
-		if (a && pg) $$14(".demo-web-nav-body > b", pg).textContent = a.textContent;
+		if (a && pg) $$13(".demo-web-nav-body > b", pg).textContent = a.textContent;
 	}));
 	UI.part("mega-menu", (el) => {
 		wireMegaMenu(el);
-		on$14($$14(".ui-mega-menu__panel", el), "click", (e) => {
+		on$14($$13(".ui-mega-menu__panel", el), "click", (e) => {
 			const a = e.target.closest("a");
-			if (a) $$14(".demo-web-nav-body > b", el.closest(".demo-web-nav-page")).textContent = "작업 · " + a.textContent;
+			if (a) $$13(".demo-web-nav-body > b", el.closest(".demo-web-nav-page")).textContent = "작업 · " + a.textContent;
 		});
 	});
 	UI.part("web-nav-go", (el) => on$14(el, "ui-pick", (e) => {
-		$$14(".demo-web-nav-body > b", el.closest(".demo-web-nav-page")).textContent = e.detail.textContent;
+		$$13(".demo-web-nav-body > b", el.closest(".demo-web-nav-page")).textContent = e.detail.textContent;
 	}));
 	UI.part("utility-nav", wireUtilityNav);
 	UI.part("web-nav-announce", (el) => {
-		const bar = $$14(".ui-announcement-bar", el), again = $$14(".demo-web-nav-again", el);
-		on$14($$14(".ui-announcement-bar__close", el), "click", () => {
+		const bar = $$13(".ui-announcement-bar", el), again = $$13(".demo-web-nav-again", el);
+		on$14($$13(".ui-announcement-bar__close", el), "click", () => {
 			bar.dataset.closed = "true";
 			setTimeout(() => {
 				again.hidden = false;
@@ -19413,21 +22142,21 @@
 		wireLanguageSwitcher(el);
 		on$14(el, "ui-pick", (e) => {
 			const k = e.detail.dataset.lang;
-			$$$12(".ui-gnb__item", el.closest(".ui-gnb")).forEach((a, i) => {
+			$$$11(".ui-gnb__item", el.closest(".ui-gnb")).forEach((a, i) => {
 				a.textContent = said[k][i];
 			});
 			el.closest(".demo-web-nav-page").setAttribute("lang", k);
 		});
 	});
 	UI.part("mobile-menu", (el) => {
-		wireMobileMenu(el, { button: $$14(".demo-web-nav-burger", el) });
-		on$14($$14(".ui-mobile-menu", el), "click", (e) => {
+		wireMobileMenu(el, { button: $$13(".demo-web-nav-burger", el) });
+		on$14($$13(".ui-mobile-menu", el), "click", (e) => {
 			const a = e.target.closest("a");
-			if (a) $$14(".demo-web-nav-body > b", el).textContent = a.textContent;
+			if (a) $$13(".demo-web-nav-body > b", el).textContent = a.textContent;
 		});
 	});
 	// src/lib/ui/topics/web-hero.ts
-	var { icon: icon$13, attrs: attrs$11, pic: pic$4, $: $$13, $$: $$$11, on: on$13 } = UI;
+	var { icon: icon$13, attrs: attrs$11, pic: pic$4, $: $$12, $$: $$$10, on: on$13 } = UI;
 	var devices = `<span class="demo-web-hero-devices" role="group" aria-label="화면 폭">${[[
 		"desktop",
 		"monitor",
@@ -19565,6 +22294,7 @@
 				tokens: [
 					"type/display",
 					"type/title",
+					"weight/title",
 					"motion/slow",
 					"motion/ease"
 				],
@@ -19645,7 +22375,7 @@
 					"type/small",
 					"space/2",
 					"radius/s",
-					"line/hair",
+					"line/edge",
 					"motion/slow"
 				],
 				wide: true,
@@ -19683,7 +22413,7 @@
 					"space/2",
 					"space/3",
 					"radius/s",
-					"line/hair"
+					"line/edge"
 				],
 				wide: true,
 				render: (p) => browser(site$1 + split$1(p)),
@@ -19733,7 +22463,7 @@
 					"space/4",
 					"radius/s",
 					"radius/m",
-					"line/hair",
+					"line/edge",
 					"motion/slow",
 					"motion/ease"
 				],
@@ -19777,7 +22507,7 @@
 					"space/2",
 					"radius/s",
 					"radius/pill",
-					"line/hair",
+					"line/edge",
 					"motion/fast"
 				],
 				wide: true,
@@ -19822,6 +22552,7 @@
 					"color/ink-3",
 					"color/line",
 					"type/small",
+					"weight/control",
 					"space/1",
 					"space/2",
 					"space/3",
@@ -19883,7 +22614,7 @@
 	};
 	UI.part("web-hero-next", (el) => on$13(el, "click", (e) => {
 		if (!e.target.closest("[data-go-next]")) return;
-		const view = $$13(".demo-web-hero-view", el), to = $$13(".demo-web-hero-next", el);
+		const view = $$12(".demo-web-hero-view", el), to = $$12(".demo-web-hero-next", el);
 		view.scrollTo({
 			top: to.offsetTop - view.offsetTop,
 			behavior: "smooth"
@@ -19892,8 +22623,8 @@
 	}));
 	UI.part("web-hero-headline", (el) => {
 		let k = 0;
-		on$13($$13(".ui-button", el), "click", () => {
-			const h = $$13(".ui-headline", el);
+		on$13($$12(".ui-button", el), "click", () => {
+			const h = $$12(".ui-headline", el);
 			h.classList.remove("is-new");
 			h.offsetWidth;
 			h.textContent = headlines[++k % headlines.length];
@@ -19902,19 +22633,19 @@
 	});
 	UI.part("web-hero-kv", (el) => {
 		let k = 0;
-		on$13($$13(".ui-key-visual", el), "click", () => {
-			const ps = $$$11(".ui-key-visual__pic > span", el);
+		on$13($$12(".ui-key-visual", el), "click", () => {
+			const ps = $$$10(".ui-key-visual__pic > span", el);
 			k = (k + 1) % ps.length;
 			ps.forEach((s, i) => {
 				s.hidden = i !== k;
 			});
-			$$13("figcaption > span", el).textContent = shots[k][1];
-			$$13(".ui-key-visual__count", el).textContent = `${k + 1} / ${ps.length}`;
+			$$12("figcaption > span", el).textContent = shots[k][1];
+			$$12(".ui-key-visual__count", el).textContent = `${k + 1} / ${ps.length}`;
 		});
-		$$13(".ui-key-visual", el).setAttribute("role", "button");
-		$$13(".ui-key-visual", el).tabIndex = 0;
-		$$13(".ui-key-visual", el).setAttribute("aria-label", "다음 그림");
-		on$13($$13(".ui-key-visual", el), "keydown", (e) => {
+		$$12(".ui-key-visual", el).setAttribute("role", "button");
+		$$12(".ui-key-visual", el).tabIndex = 0;
+		$$12(".ui-key-visual", el).setAttribute("aria-label", "다음 그림");
+		on$13($$12(".ui-key-visual", el), "keydown", (e) => {
 			if (e.key === "Enter" || e.key === " ") {
 				e.preventDefault();
 				e.currentTarget.click();
@@ -19924,9 +22655,9 @@
 	UI.part("web-hero-device", (el) => on$13(el, "click", (e) => {
 		const b = e.target.closest("[data-device]");
 		if (!b || b === el) return;
-		$$$11("[data-device]", el).filter((x) => x.tagName === "BUTTON").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+		$$$10("[data-device]", el).filter((x) => x.tagName === "BUTTON").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
 		el.dataset.device = b.dataset.device;
-		const fl = $$13(".ui-fold-line", el);
+		const fl = $$12(".ui-fold-line", el);
 		if (fl) fl.dataset.device = b.dataset.device;
 	}));
 	UI.part("web-hero-bleed", (el) => {
@@ -19951,10 +22682,10 @@
 	});
 	// src/lib/ui/behaviours/onboarding/hotspot.ts
 	function wireHotspot(el, { onSeen } = {}) {
-		const dot = $$32(".ui-hotspot__dot", el), card = $$32(".ui-hotspot__card", el);
-		const f = float(dot, card, { onOpen: () => $$32("[data-got-it]", card).focus() });
+		const dot = $$31(".ui-hotspot__dot", el), card = $$31(".ui-hotspot__card", el);
+		const f = float(dot, card, { onOpen: () => $$31("[data-got-it]", card).focus() });
 		on$31(dot, "click", f.toggle);
-		on$31($$32("[data-got-it]", card), "click", () => {
+		on$31($$31("[data-got-it]", card), "click", () => {
 			f.close(false);
 			el.dataset.state = "seen";
 			el.hidden = true;
@@ -19962,9 +22693,25 @@
 		});
 	}
 	// src/lib/ui/behaviours/onboarding/permission-priming.ts
-	function wirePermissionPriming(el) {
-		const sys = $$32(".ui-permission-priming__system", el), said = $$32(".ui-permission-priming__said", el), main = $$32(".ui-permission-priming__foot .ui-button", el);
-		let t = 0;
+	/** The system's question as a picture of it, which stands in the element (.ui-permission-priming__system): brings it, and
+	gives what was pressed. It asks nobody, so nothing is on after it. */
+	var drawnQuestion = (el) => {
+		const sys = $$31(".ui-permission-priming__system", el);
+		sys.hidden = false;
+		$$31("[data-answer=\"yes\"]", sys).focus();
+		return new Promise((give) => {
+			sys.onclick = (e) => {
+				const b = e.target.closest("[data-answer]");
+				if (!b) return;
+				sys.hidden = true;
+				el.focus();
+				give(b.dataset.answer === "yes");
+			};
+		});
+	};
+	function wirePermissionPriming(el, { ask } = {}) {
+		const said = $$31(".ui-permission-priming__said", el), main = $$31(".ui-permission-priming__foot .ui-button", el);
+		let t = 0, asking = false;
 		const say = (text) => {
 			el.dataset.answered = "true";
 			said.hidden = false;
@@ -19975,52 +22722,61 @@
 				said.hidden = true;
 			}, 2400);
 		};
-		on$31(main, "click", () => {
-			sys.hidden = false;
-			$$32("[data-answer=\"yes\"]", sys).focus();
+		on$31(main, "click", async () => {
+			if (asking) return;
+			asking = true;
+			try {
+				if (!await (ask ? ask() : drawnQuestion(el))) say("꺼 두었습니다");
+				else if (ask) say("켰습니다");
+			} catch {
+				say("켜지 못했습니다");
+			}
+			asking = false;
 		});
-		on$31($$32("[data-later]", el), "click", () => say("설정에서 언제든 켤 수 있습니다"));
-		on$31(sys, "click", (e) => {
-			const b = e.target.closest("[data-answer]");
-			if (!b) return;
-			sys.hidden = true;
-			say(b.dataset.answer === "yes" ? "켰습니다" : "꺼 두었습니다");
-			el.focus();
-		});
+		on$31($$31("[data-later]", el), "click", () => say("설정에서 언제든 켤 수 있습니다"));
 	}
 	// src/lib/ui/behaviours/onboarding/personalization.ts
 	function wirePersonalization(el) {
 		on$31(el, "click", (e) => {
 			const c = e.target.closest(".ui-chip");
 			if (c) c.setAttribute("aria-pressed", String(c.getAttribute("aria-pressed") !== "true"));
-			const n = $$$26(".ui-chip[aria-pressed=\"true\"]", el).length, go = $$32(".ui-personalization__q .ui-button", el), said = $$32(".ui-personalization__said", el);
-			$$32("[data-count]", el).textContent = `${n}개 고름`;
+			const picked = $$$23(".ui-chip[aria-pressed=\"true\"]", el).map((x) => x.dataset.value ?? x.textContent.trim()), n = picked.length, go = $$31(".ui-personalization__q .ui-button", el), said = $$31(".ui-personalization__said", el);
+			$$31("[data-count]", el).textContent = `${n}개 고름`;
 			go.disabled = !n;
 			go.dataset.state = n ? "default" : "disabled";
 			el.dataset.state = n ? "picked" : "empty";
-			if (e.target.closest(".ui-personalization__q .ui-button") && n) said.textContent = `${n}개 분야로 맞췄습니다`;
-			else if (c) said.textContent = "";
+			const tell = (type) => el.dispatchEvent(new CustomEvent(type, {
+				bubbles: true,
+				detail: picked
+			}));
+			if (e.target.closest(".ui-personalization__q .ui-button") && n) {
+				said.textContent = `${n}개 분야로 맞췄습니다`;
+				tell("ui-complete");
+			} else if (c) {
+				said.textContent = "";
+				tell("ui-change");
+			}
 		});
 	}
 	// src/lib/ui/behaviours/onboarding/product-tour.ts
 	/** Wires it, and gives what starts the tour from its first step. */
 	function wireProductTour(el, { steps = [], onEnd } = {}) {
-		const card = $$32(".ui-product-tour", el), targets = $$$26("[data-tour-at]", el);
+		const card = $$31(".ui-product-tour", el), targets = $$$23("[data-tour-at]", el);
 		const count = Math.min(steps.length || targets.length, targets.length);
-		const total = $$32("[data-n]", card).nextSibling;
+		const total = $$31("[data-n]", card).nextSibling;
 		if (total) total.textContent = total.textContent.replace(/\d+/, String(count));
 		let i = 0;
 		const show = (n) => {
 			i = n;
 			el.toggleAttribute("data-touring", true);
 			targets.forEach((t, k) => t.toggleAttribute("data-tour-target", k === n));
-			$$32("[data-n]", card).textContent = n + 1;
+			$$31("[data-n]", card).textContent = n + 1;
 			const step = steps[n];
 			if (step) {
-				$$32("[data-t]", card).textContent = step.title;
-				$$32("[data-d]", card).textContent = step.text;
+				$$31("[data-t]", card).textContent = step.title;
+				$$31("[data-d]", card).textContent = step.text;
 			}
-			$$32("[data-next]", card).textContent = n === count - 1 ? "마침" : "다음";
+			$$31("[data-next]", card).textContent = n === count - 1 ? "마침" : "다음";
 			card.style.setProperty("--_at", `${targets[n].offsetLeft + targets[n].offsetWidth / 2}px`);
 		};
 		const end = () => {
@@ -20037,7 +22793,7 @@
 		return () => {
 			card.hidden = false;
 			show(0);
-			$$32("[data-next]", card).focus();
+			$$31("[data-next]", card).focus();
 		};
 	}
 	// src/lib/ui/behaviours/onboarding/setup-checklist.ts
@@ -20049,25 +22805,27 @@
 			if (li.dataset.stepState === "done") return;
 			li.dataset.stepState = "done";
 			row.setAttribute("aria-disabled", "true");
-			const items = $$$26(".ui-setup-checklist__steps > li", el), n = items.filter((x) => x.dataset.stepState === "done").length;
+			const items = $$$23(".ui-setup-checklist__steps > li", el), n = items.filter((x) => x.dataset.stepState === "done").length;
 			items.forEach((x) => {
 				if (x.dataset.stepState !== "done") x.dataset.stepState = "todo";
 			});
 			const nextUp = items.find((x) => x.dataset.stepState !== "done");
 			if (nextUp) {
 				nextUp.dataset.stepState = "current";
-				$$32("button", nextUp).focus();
+				$$31("button", nextUp).focus();
 			}
-			$$32("[data-count]", el).textContent = `${n}/${items.length}`;
-			if (n === items.length) {
-				el.dataset.state = "done";
-				onDone?.();
-			}
+			$$31("[data-count]", el).textContent = `${n}/${items.length}`;
+			if (n === items.length) el.dataset.state = "done";
+			el.dispatchEvent(new CustomEvent("ui-step", {
+				bubbles: true,
+				detail: li.dataset.step ?? $$31(".ui-setup-checklist__name", li).textContent.trim()
+			}));
+			if (n === items.length) onDone?.();
 		});
 	}
 	// src/lib/ui/behaviours/onboarding/template-picker.ts
 	function wireTemplatePicker(el, { onCreate } = {}) {
-		const cards = $$$26("[role=radio]", el);
+		const cards = $$$23("[role=radio]", el);
 		const pick = (c) => cards.forEach((x) => {
 			x.setAttribute("aria-checked", String(x === c));
 			x.tabIndex = x === c ? 0 : -1;
@@ -20077,7 +22835,7 @@
 			if (c) pick(c);
 			if (e.target.closest(".ui-template-picker > .ui-button")) {
 				const cur = cards.find((x) => x.getAttribute("aria-checked") === "true");
-				if (cur) onCreate?.($$32(".ui-template-picker__name", cur).textContent);
+				if (cur) onCreate?.($$31(".ui-template-picker__name", cur).textContent);
 			}
 		});
 		on$31(el, "keydown", (e) => {
@@ -20096,7 +22854,7 @@
 	}
 	// src/lib/ui/behaviours/onboarding/walkthrough.ts
 	function wireWalkthrough(el, { onDone } = {}) {
-		const track = $$32(".ui-walkthrough__track", el), dots = $$$26(".ui-walkthrough__dots i", el), next = $$32(".ui-walkthrough__foot .ui-button", el), secs = $$$26(".ui-walkthrough__page", el), done = $$32(".ui-walkthrough__done", el);
+		const track = $$31(".ui-walkthrough__track", el), dots = $$$23(".ui-walkthrough__dots i", el), next = $$31(".ui-walkthrough__foot .ui-button", el), secs = $$$23(".ui-walkthrough__page", el), done = $$31(".ui-walkthrough__done", el);
 		const last = secs.length - 1;
 		const show = (n) => {
 			el.dataset.page = n;
@@ -20117,7 +22875,7 @@
 			const n = Number(el.dataset.page);
 			n < last ? show(n + 1) : finish();
 		});
-		on$31($$32(".ui-walkthrough__skip", el), "click", finish);
+		on$31($$31(".ui-walkthrough__skip", el), "click", finish);
 		let x0 = null;
 		on$31(track, "pointerdown", (e) => {
 			x0 = e.clientX;
@@ -20137,7 +22895,7 @@
 		});
 	}
 	// src/lib/ui/topics/onboarding.ts
-	var { icon: icon$12, attrs: attrs$10, pic: pic$3, $: $$12, $$: $$$10, on: on$12 } = UI;
+	var { icon: icon$12, attrs: attrs$10, pic: pic$3, $: $$11, $$: $$$9, on: on$12 } = UI;
 	var btn$1 = UI.button;
 	var phone$1 = (inner, extra = "") => `<div class="demo-onboarding-phone"${extra}>${inner}</div>`;
 	var mark = "<span class=\"demo-onboarding-mark\" aria-hidden=\"true\"><i></i></span>";
@@ -20268,6 +23026,7 @@
 				tokens: [
 					"color/surface",
 					"type/body",
+					"weight/title",
 					"space/2",
 					"motion/slow",
 					"motion/ease"
@@ -20317,11 +23076,13 @@
 					"color/line-control",
 					"type/label",
 					"type/small",
+					"weight/control",
+					"weight/title",
 					"space/1",
 					"space/2",
 					"radius/s",
 					"radius/pill",
-					"line/hair",
+					"line/edge",
 					"motion/fast",
 					"motion/slow",
 					"motion/ease"
@@ -20365,6 +23126,7 @@
 					"color/line",
 					"type/display",
 					"type/body",
+					"weight/title",
 					"space/1",
 					"space/2",
 					"space/3",
@@ -20419,11 +23181,12 @@
 					"color/scrim",
 					"color/accent",
 					"type/small",
+					"weight/title",
 					"space/1",
 					"space/2",
 					"space/3",
 					"radius/m",
-					"line/hair",
+					"line/edge",
 					"shadow/float",
 					"motion/slow",
 					"motion/ease"
@@ -20474,13 +23237,15 @@
 					"color/ok",
 					"type/label",
 					"type/small",
+					"weight/control",
+					"weight/title",
 					"space/1",
 					"space/2",
 					"size/hit-touch",
 					"radius/s",
 					"radius/m",
 					"radius/pill",
-					"line/hair",
+					"line/edge",
 					"motion/fast",
 					"motion/slow"
 				],
@@ -20526,6 +23291,7 @@
 					"color/scrim",
 					"type/label",
 					"type/small",
+					"weight/title",
 					"space/2",
 					"space/3",
 					"size/control-s",
@@ -20575,6 +23341,7 @@
 					"color/ink-3",
 					"type/label",
 					"type/small",
+					"weight/title",
 					"space/1",
 					"space/2",
 					"space/3"
@@ -20620,12 +23387,13 @@
 					"color/ink-3",
 					"color/line",
 					"type/label",
+					"weight/control",
 					"space/1",
 					"space/2",
 					"space/3",
 					"radius/s",
 					"radius/m",
-					"line/hair"
+					"line/edge"
 				],
 				wide: true,
 				render: (p) => tpl(p)
@@ -20666,6 +23434,7 @@
 					"color/accent",
 					"color/accent-muted",
 					"type/label",
+					"weight/title",
 					"space/3",
 					"radius/pill"
 				],
@@ -20694,7 +23463,7 @@
 	});
 	UI.part("walkthrough", (el) => wireWalkthrough(el, { onDone: (again) => setTimeout(again, 1400) }));
 	UI.part("onboarding-welcome", (el) => {
-		const d = $$12("dialog", el);
+		const d = $$11("dialog", el);
 		let said = "";
 		on$12(d, "click", (e) => {
 			const b = e.target.closest("[data-welcome]");
@@ -20706,7 +23475,7 @@
 		});
 	});
 	UI.part("product-tour", (el) => {
-		const again = $$12(".demo-onboarding-again", el);
+		const again = $$11(".demo-onboarding-again", el);
 		const start = wireProductTour(el, {
 			steps: tourSteps.map(([title, text]) => ({
 				title,
@@ -20723,21 +23492,21 @@
 		});
 	});
 	UI.part("setup-checklist", (el) => wireSetupChecklist(el, { onDone: () => setTimeout(() => {
-		const items = $$$10(".ui-setup-checklist__steps > li", el);
+		const items = $$$9(".ui-setup-checklist__steps > li", el);
 		items.forEach((x, k) => {
 			x.dataset.stepState = k < 2 ? "done" : k === 2 ? "current" : "todo";
-			const b = $$12("button", x);
+			const b = $$11("button", x);
 			if (k < 2) b.setAttribute("aria-disabled", "true");
 			else b.removeAttribute("aria-disabled");
 		});
-		$$12("[data-count]", el).textContent = `2/${items.length}`;
+		$$11("[data-count]", el).textContent = `2/${items.length}`;
 		el.dataset.state = "in-progress";
 	}, 2400) }));
-	UI.part("permission-priming", wirePermissionPriming);
+	UI.part("permission-priming", (el) => wirePermissionPriming(el, { ask: () => drawnQuestion(el) }));
 	UI.part("personalization", wirePersonalization);
 	UI.part("template-picker", (el) => wireTemplatePicker(el, { onCreate: (name) => UI.toast(`'${name}' 틀로 새 문서를 만들었습니다`) }));
 	UI.part("hotspot", (el) => {
-		const spot = $$12(".ui-hotspot", el), again = $$12(".demo-onboarding-again", el);
+		const spot = $$11(".ui-hotspot", el), again = $$11(".demo-onboarding-again", el);
 		wireHotspot(spot, { onSeen: () => {
 			again.hidden = false;
 			again.focus();
@@ -20746,7 +23515,7 @@
 			spot.hidden = false;
 			spot.dataset.state = "closed";
 			again.hidden = true;
-			$$12(".ui-hotspot__dot", el).focus();
+			$$11(".ui-hotspot__dot", el).focus();
 		});
 	});
 	// src/lib/ui/behaviours/login/biometric-prompt.ts
@@ -20771,7 +23540,7 @@
 	};
 	var glyph = (name) => icon$32(name).replace("class=\"ui-icon\"", "class=\"ui-icon ui-biometric-prompt__glyph\"");
 	function wireBiometricPrompt(el, { onScan } = {}) {
-		const t = BIO[el.dataset.type], sensor = $$32(".ui-biometric-prompt__sensor", el), text = $$32(".ui-biometric-prompt__text", el);
+		const t = BIO[el.dataset.type], sensor = $$31(".ui-biometric-prompt__sensor", el), text = $$31(".ui-biometric-prompt__text", el);
 		let reading = 0;
 		const set = (state) => {
 			el.dataset.state = state;
@@ -20856,9 +23625,9 @@
 	/** The line that says a refusal of both fields. */
 	var refusal = (id, identity) => `<span class="ui-inline-error ui-login-form__refusal" id="${id}" data-type="error" role="alert">${warn(LOGIN_REFUSAL[identity])}</span>`;
 	function wireLoginForm(el, { onLogin } = {}) {
-		const [login, password] = $$$26(".ui-login-form__input", el);
+		const [login, password] = $$$23(".ui-login-form__input", el);
 		const say = (input, text) => {
-			const msg = $$32(".ui-login-form__error", input.closest(".ui-login-form__field"));
+			const msg = $$31(".ui-login-form__error", input.closest(".ui-login-form__field"));
 			if (text) input.setAttribute("aria-invalid", "true");
 			else input.removeAttribute("aria-invalid");
 			msg.hidden = !text;
@@ -20866,7 +23635,7 @@
 		};
 		const forget = () => {
 			if (el.dataset.state !== "refused") return;
-			$$32(".ui-login-form__refusal", el)?.remove();
+			$$31(".ui-login-form__refusal", el)?.remove();
 			say(login, "");
 			say(password, "");
 			el.dataset.state = "default";
@@ -20883,7 +23652,7 @@
 			if (once) {
 				for (const input of [login, password]) input.setAttribute("aria-invalid", "true");
 				const id = login.getAttribute("aria-describedby").split(" ")[1];
-				$$32(".ui-login-form__submit", el).insertAdjacentHTML("beforebegin", refusal(id, identity));
+				$$31(".ui-login-form__submit", el).insertAdjacentHTML("beforebegin", refusal(id, identity));
 			}
 			el.dataset.state = once ? "refused" : bad ? "error" : "default";
 			if (bad) bad.focus();
@@ -20896,7 +23665,7 @@
 			forget();
 			if (e.target.getAttribute("aria-invalid") === "true") {
 				say(e.target, "");
-				if (!$$32("[aria-invalid=\"true\"]", el)) el.dataset.state = "default";
+				if (!$$31("[aria-invalid=\"true\"]", el)) el.dataset.state = "default";
 			}
 		});
 	}
@@ -20911,13 +23680,13 @@
 	/** Says that the value came or went, by the name the buttons call it, which may be more than the row shows (관리자
 	비밀번호). */
 	function sayer(el) {
-		const name = $$32(`:is(${SHOW}, ${COPY}) > .ui-vh`, el) ?? $$32(".ui-masked-value__name", el);
+		const name = $$31(`:is(${SHOW}, ${COPY}) > .ui-vh`, el) ?? $$31(".ui-masked-value__name", el);
 		return (words) => `${name.textContent.trim()} 값이 ${words}`;
 	}
 	var isOff = (el, b) => el.dataset.disabled === "true" && !(el.dataset.state === "shown" && b.matches("[data-show]"));
 	/** Writes on the buttons which of them are off, from the row's data-disabled and data-state. */
 	function markOff(el) {
-		for (const b of $$$26(`${SHOW}, ${COPY}`, el)) if (isOff(el, b)) b.setAttribute("aria-disabled", "true");
+		for (const b of $$$23(`${SHOW}, ${COPY}`, el)) if (isOff(el, b)) b.setAttribute("aria-disabled", "true");
 		else b.removeAttribute("aria-disabled");
 	}
 	/** `press` at a click, but where the button is off: that is no press, for what the row stands in either. Enter held presses
@@ -20937,11 +23706,13 @@
 	or wired again, which ends the one before: its name may stay the same, and only the page knows whose value it is. */
 	function wireMaskedValue(el, { ask, seconds = 20 }) {
 		wired.get(el)?.();
-		const show = $$32(SHOW, el), copy = $$32(COPY, el), text = $$32(".ui-masked-value__text", el), left = $$32(".ui-masked-value__left", el), status = $$32(STATUS, el), say = sayer(el), ended = new AbortController();
+		const show = $$31(SHOW, el), copy = $$31(COPY, el), text = $$31(".ui-masked-value__text", el), left = $$31(".ui-masked-value__left", el), status = $$31(STATUS, el), say = sayer(el), ended = new AbortController();
 		let clock, copied;
 		const gone = () => ended.signal.aborted || !text.isConnected;
 		const word = (b, words) => {
-			if (b) $$32("[data-word]", b).textContent = words;
+			if (!b) return;
+			$$31("[data-word]", b).textContent = words;
+			b.toggleAttribute("data-done", words === "복사됨");
 		};
 		const set = (state, words, said) => {
 			clearTimeout(clock);
@@ -20960,7 +23731,7 @@
 		};
 		const press = async (b, why) => {
 			if (why === "show" && el.dataset.state === "shown") return set("masked", "", say("가려졌습니다"));
-			if ($$32(`[aria-busy="true"]${OWN}`, el)) return;
+			if ($$31(`[aria-busy="true"]${OWN}`, el)) return;
 			const was = el.dataset.state === "shown";
 			b.setAttribute("aria-busy", "true");
 			if (!was) set("waiting", "", "");
@@ -21005,7 +23776,7 @@
 	}
 	// src/lib/ui/behaviours/login/otp-input.ts
 	function wireOtpInput(el) {
-		const boxes = $$$26(".ui-otp-input__box", el);
+		const boxes = $$$23(".ui-otp-input__box", el);
 		const tell = () => {
 			const code = boxes.map((b) => b.value).join("");
 			el.dispatchEvent(new CustomEvent("ui-change", {
@@ -21063,7 +23834,7 @@
 	}
 	// src/lib/ui/behaviours/login/password-field.ts
 	function wirePasswordField(el) {
-		const input = $$32(".ui-password-field__input", el), b = $$32(".ui-password-field__toggle", el), help = $$32(".ui-help", el);
+		const input = $$31(".ui-password-field__input", el), b = $$31(".ui-password-field__toggle", el), help = $$31(".ui-help", el);
 		const was = help ? help.innerHTML : "";
 		on$31(b, "click", () => {
 			const show = input.type === "password";
@@ -21084,9 +23855,9 @@
 	}
 	// src/lib/ui/behaviours/login/password-strength.ts
 	function wirePasswordStrength(el) {
-		const input = el.dataset.for && document.getElementById(el.dataset.for);
+		const input = el.dataset.for && el.getRootNode().getElementById?.(el.dataset.for);
 		if (!input) return;
-		const meter = $$32("[role=meter]", el), word = $$32(".ui-password-strength__word", el);
+		const meter = $$31("[role=meter]", el), word = $$31(".ui-password-strength__word", el);
 		const sync = () => {
 			const v = input.value, level = passwordLevel(v);
 			el.dataset.level = level;
@@ -21094,7 +23865,7 @@
 			meter.setAttribute("aria-valuenow", PASSWORD_LEVELS[level][1]);
 			meter.setAttribute("aria-valuetext", PASSWORD_LEVELS[level][0]);
 			PASSWORD_RULES.forEach(([k, , f]) => {
-				$$32(`[data-rule="${k}"]`, el).dataset.met = String(f(v));
+				$$31(`[data-rule="${k}"]`, el).dataset.met = String(f(v));
 			});
 		};
 		on$31(input, "input", sync);
@@ -21102,7 +23873,7 @@
 	}
 	// src/lib/ui/behaviours/login/remember-me.ts
 	function wireRememberMe(el, { notes } = {}) {
-		const input = $$32("input", el), note = $$32(".ui-remember-me__note", el);
+		const input = $$31("input", el), note = $$31(".ui-remember-me__note", el);
 		on$31(input, "change", () => {
 			const checked = String(input.checked);
 			el.dataset.checked = checked;
@@ -21114,7 +23885,7 @@
 		on$31(el, "click", (e) => {
 			const b = e.target.closest(".ui-social-login");
 			if (!b || b.dataset.state === "connecting") return;
-			const all = $$$26(".ui-social-login", el), label = $$32(".ui-social-login__label", b), was = label && label.textContent;
+			const all = $$$23(".ui-social-login", el), label = $$31(".ui-social-login__label", b), was = label && label.textContent;
 			b.dataset.state = "connecting";
 			b.setAttribute("aria-busy", "true");
 			if (label) label.textContent = "연결하는 중";
@@ -21133,12 +23904,13 @@
 	}
 	// src/lib/ui/behaviours/login/terms-consent.ts
 	function wireTermsConsent(el) {
-		const all = $$32("[data-all]", el), rows = $$$26(".ui-terms-consent__row input", el), status = $$32(".ui-terms-consent__status", el);
+		const all = $$31("[data-all]", el), rows = $$$23(".ui-terms-consent__row input", el), status = $$31(".ui-terms-consent__status", el);
 		const sync = () => {
 			const n = rows.filter((c) => c.checked).length, left = rows.filter((c) => c.hasAttribute("data-required") && !c.checked).length;
-			all.checked = n === rows.length;
+			const done = n > 0 && n === rows.length;
+			all.checked = done;
 			all.indeterminate = n > 0 && n < rows.length;
-			el.dataset.state = n === rows.length ? "all-done" : left ? "empty" : "required-done";
+			el.dataset.state = done ? "all-done" : left || !rows.length ? "empty" : "required-done";
 			el.dataset.ok = String(!left);
 			status.textContent = left ? `필수 ${left}개 남음` : "필수 완료";
 			el.dispatchEvent(new CustomEvent("ui-change", {
@@ -21156,7 +23928,7 @@
 		sync();
 	}
 	// src/lib/ui/topics/login.ts
-	var { icon: icon$11, attrs: attrs$9, esc: esc$3, $: $$11, $$: $$$9, on: on$11 } = UI;
+	var { icon: icon$11, attrs: attrs$9, esc: esc$3, $: $$10, $$: $$$8, on: on$11 } = UI;
 	var off = (p) => p.state === "disabled" ? " disabled" : "";
 	var loginForm = (p) => {
 		const once = p.empty === "once";
@@ -21248,12 +24020,17 @@
 	var masked = (p, name = "출입문 번호") => {
 		const shown = p.state === "shown", drawn = {
 			...p,
+			look: p.look === "line" ? "line" : void 0,
 			copyable: p.copyable === "false" ? "false" : void 0,
 			disabled: p.disabled === "true" ? "true" : void 0,
 			below: p.below === "true" ? "true" : void 0,
 			error: p.error === "true" ? "true" : void 0
 		};
-		const button = (hook, word) => `<button type="button" class="ui-button" data-variant="ghost" data-size="s" data-${hook}${p.disabled === "true" && word !== "가리기" ? " aria-disabled=\"true\"" : ""}><span class="ui-vh">${name} </span><span data-word>${word}</span></button>`;
+		const icons = {
+			show: icon$11("eye") + icon$11("eye-off"),
+			copy: icon$11("copy") + icon$11("check")
+		};
+		const button = (hook, word) => `<button type="button" class="ui-button" data-variant="ghost" data-size="s" data-${hook}${p.disabled === "true" && word !== "가리기" ? " aria-disabled=\"true\"" : ""}><span class="ui-vh">${name} </span>${p.look === "line" ? icons[hook] : ""}<span data-word>${word}</span></button>`;
 		return `<div ${attrs$9("masked-value", drawn)} data-ui="masked-value"><span class="ui-masked-value__name">${name}</span><span class="ui-masked-value__value"><span class="ui-masked-value__dots" aria-hidden="true">••••••••••</span><span class="ui-masked-value__said ui-vh">가려짐</span><span class="ui-masked-value__text">${shown ? "0427" : p.state === "failed" ? "가져오지 못했습니다" : ""}</span><span class="ui-masked-value__left" aria-hidden="true">${shown ? "18초 남음" : ""}</span></span><span class="ui-masked-value__tools">${p.reveal === "true" ? button("show", shown ? "가리기" : "보기") : ""}${p.copyable === "false" ? "" : button("copy", "복사")}</span>${p.below === "true" ? "<div class=\"ui-masked-value__below\">어제 바뀐 번호입니다</div>" : ""}${p.error === "true" ? "<p class=\"ui-masked-value__error\" role=\"alert\">지문을 확인하지 못했습니다. 다시 눌러 주세요.</p>" : ""}<span class="ui-vh" role="status"></span></div>`;
 	};
 	var login = {
@@ -21394,6 +24171,7 @@
 					"color/line",
 					"type/display",
 					"type/body",
+					"weight/title",
 					"space/2",
 					"space/3",
 					"space/4",
@@ -21401,7 +24179,7 @@
 					"size/hit-touch",
 					"size/logo",
 					"radius/s",
-					"line/hair",
+					"line/edge",
 					"screen/column",
 					"screen/phone"
 				],
@@ -21450,13 +24228,14 @@
 					"color/cta",
 					"color/on-cta",
 					"type/small",
+					"weight/title",
 					"space/2",
 					"space/3",
 					"size/control",
 					"size/hit-touch",
 					"radius/s",
 					"radius/pill",
-					"line/hair"
+					"line/edge"
 				],
 				wide: true,
 				render: (p) => socialGroup(p, p.layout === "icons" ? [
@@ -21569,11 +24348,14 @@
 					"color/cta",
 					"color/danger",
 					"type/label",
+					"weight/body",
+					"weight/control",
 					"space/1",
 					"space/2",
 					"space/3",
 					"radius/pill",
 					"line/hair",
+					"line/edge",
 					"motion/fast"
 				],
 				wide: true,
@@ -21627,6 +24409,7 @@
 					"color/line-control",
 					"type/title",
 					"type/input-touch",
+					"weight/control",
 					"space/2",
 					"size/control",
 					"size/hit-touch",
@@ -21698,7 +24481,8 @@
 					"color/ink",
 					"color/ink-2",
 					"color/line-control",
-					"type/label"
+					"type/label",
+					"weight/body"
 				],
 				render: (p) => `<a href="#" ${attrs$9("forgot-password-link", p, "ui-link")}>비밀번호를 잊으셨나요?</a>`,
 				stage: () => {
@@ -21757,6 +24541,7 @@
 					"color/ink-3",
 					"color/line",
 					"type/small",
+					"weight/control",
 					"space/1",
 					"space/2",
 					"size/control",
@@ -21826,13 +24611,14 @@
 					"color/danger",
 					"color/danger-subtle",
 					"type/title",
+					"weight/title",
 					"space/2",
 					"space/4",
 					"space/5",
 					"space/6",
 					"radius/m",
 					"radius/pill",
-					"line/hair",
+					"line/edge",
 					"line/strong",
 					"shadow/float",
 					"motion/fast",
@@ -21872,6 +24658,7 @@
 					"지문이나 기기 확인을 거쳐야 하면 화면이 열고 가린다(React는 onAsk 없이 value와 onPress, HTML은 wireMaskedValueByPage). 부품은 눌렸다고만 알린다.",
 					"보기 한 번으로 두 줄을 열 때는 화면이 두 줄의 값을 함께 준다. 보기는 첫 줄에만 두어도 된다.",
 					"열지 못했으면 까닭을 그 줄 아래에 적고, 지금 할 수 없으면 버튼을 흐리게 둔다.",
+					"표나 목록의 줄 안에서는 look=line으로 둔다: 바탕과 이름이 없고 버튼은 눈과 복사 그림이다. 이름은 줄이 이미 말하니 읽어 주기만 한다.",
 					"이름이 같은 줄이 한 화면에 둘이면 읽어 주는 이름을 다르게 준다(React는 label, HTML은 버튼 안의 ui-vh 글): 관리자 비밀번호 보기, 손님 비밀번호 보기.",
 					"화면이 세는 남은 시간이나 열기 전에 적어 넣는 칸은 줄 아래에 둔다(React는 below, HTML은 ui-masked-value__below). 그 자리는 바뀌어도 소리 내어 읽히지 않으니 aria-live를 붙이지 않는다. 칸에는 제 이름을 준다. 가려진 값을 그 안에 또 넣지 않는다: 안쪽 줄은 듣지 않는다.",
 					"화면이 열고 가리면 복사도 화면이 한다. navigator.clipboard.writeText로 바로 쓰고, 거절되면 복사하지 못했다고 적는다. 숨은 입력 칸을 거치는 copyText는 쓰지 않는다.",
@@ -21884,6 +24671,7 @@
 				props: {
 					reveal: ["true", "false"],
 					copyable: ["true", "false"],
+					look: ["box", "line"],
 					state: [
 						"masked",
 						"waiting",
@@ -21897,6 +24685,9 @@
 				labels: {
 					reveal: "보기 버튼",
 					copyable: "복사 버튼",
+					look: "모습",
+					box: "이름이 있는 줄",
+					line: "표의 한 칸",
 					disabled: "지금 할 수 없음",
 					below: "줄 아래의 글이나 칸",
 					error: "열지 못한 까닭",
@@ -21924,17 +24715,20 @@
 					"color/ink",
 					"color/ink-2",
 					"color/ink-3",
+					"color/line-filled",
 					"color/danger",
 					"type/body",
 					"type/label",
 					"type/small",
+					"weight/control",
 					"font/mono",
 					"space/1",
 					"space/2",
 					"space/3",
 					"space/4",
 					"size/control-s",
-					"radius/m"
+					"radius/m",
+					"line/edge"
 				],
 				wide: true,
 				render: (p) => masked(p),
@@ -21981,7 +24775,7 @@
 		});
 	});
 	UI.part("login-otp", (el) => {
-		const msg = $$11(".ui-inline-error", el), boxes = $$$9(".ui-otp-input__box", el);
+		const msg = $$10(".ui-inline-error", el), boxes = $$$8(".ui-otp-input__box", el);
 		let timer;
 		const say = (type, text, mark) => {
 			msg.dataset.type = type;
@@ -21996,7 +24790,7 @@
 			say("hint", "확인하는 중");
 			timer = window.setTimeout(() => say("success", "확인했습니다", "check"), 600);
 		});
-		on$11($$11("[data-again]", el), "click", () => {
+		on$11($$10("[data-again]", el), "click", () => {
 			clearTimeout(timer);
 			boxes.forEach((b) => {
 				b.value = "";
@@ -22006,10 +24800,10 @@
 		});
 	});
 	UI.part("login-remember", (el) => {
-		on$11($$11(":scope .demo-login-split > .ui-button", el), "click", () => UI.toast($$11(".ui-remember-me input", el).checked ? "로그인했습니다. 30일 동안 유지됩니다" : "로그인했습니다", { type: "success" }));
+		on$11($$10(":scope .demo-login-split > .ui-button", el), "click", () => UI.toast($$10(".ui-remember-me input", el).checked ? "로그인했습니다. 30일 동안 유지됩니다" : "로그인했습니다", { type: "success" }));
 	});
 	UI.part("login-forgot", (el) => {
-		const views = $$$9(":scope > [data-view]", el), form = $$11("form", el), mail = $$11("input[type=email]", el), msg = $$11(".ui-inline-error", form);
+		const views = $$$8(":scope > [data-view]", el), form = $$10("form", el), mail = $$10("input[type=email]", el), msg = $$10(".ui-inline-error", form);
 		const show = (name) => {
 			views.forEach((v) => {
 				v.hidden = v.dataset.view !== name;
@@ -22030,7 +24824,7 @@
 				mail.focus();
 			} else if (e.target.closest("[data-back]")) {
 				mail.value = "";
-				$$11(".ui-forgot-password-link", show("login")).focus();
+				$$10(".ui-forgot-password-link", show("login")).focus();
 			}
 		});
 		on$11(form, "submit", (e) => {
@@ -22041,7 +24835,7 @@
 				mail.focus();
 				return;
 			}
-			$$11("[data-back]", show("sent")).focus();
+			$$10("[data-back]", show("sent")).focus();
 		});
 		on$11(mail, "input", () => {
 			if (mail.getAttribute("aria-invalid") === "true") say("hint", "재설정 링크를 메일로 보냅니다");
@@ -22049,7 +24843,7 @@
 	});
 	// src/lib/ui/behaviours/checkout/add-to-cart.ts
 	function wireAddToCart(el) {
-		const b = $$32(".ui-add-to-cart__button", el), box = $$32(".ui-add-to-cart__qty", el), [minus, plus] = $$$26("button", box), input = $$32("input", box);
+		const b = $$31(".ui-add-to-cart__button", el), box = $$31(".ui-add-to-cart__qty", el), [minus, plus] = $$$23("button", box), input = $$31("input", box);
 		const max = +el.dataset.max || 9;
 		let n = el.dataset.state === "added" ? +input.value || 1 : 0;
 		const show = () => {
@@ -22077,28 +24871,32 @@
 	var won$1 = (n) => Number(n).toLocaleString("ko-KR") + "원";
 	// src/lib/ui/behaviours/checkout/cart-item.ts
 	function wireCartItem(el) {
-		const price = +el.dataset.price || 0, out = $$32(".ui-cart-item__price", el), input = $$32(".ui-cart-item__qty input", el);
+		const price = +el.dataset.price || 0, out = $$31(".ui-cart-item__price", el), input = $$31(".ui-cart-item__qty input", el);
+		let gone = false;
+		const tell = (qty) => el.dispatchEvent(new CustomEvent("ui-change", {
+			bubbles: true,
+			detail: {
+				qty,
+				price
+			}
+		}));
 		const sync = () => {
 			if (el.dataset.state === "sold-out") return;
 			const n = +input.value || 1;
 			out.textContent = won$1(price * n);
-			el.dispatchEvent(new CustomEvent("ui-change", {
-				bubbles: true,
-				detail: {
-					qty: el.dataset.state === "removed" ? 0 : n,
-					price
-				}
-			}));
+			tell(n);
 		};
 		on$31(el, "click", (e) => {
 			if (e.target.closest(".ui-cart-item__remove")) {
+				gone = el.dataset.state === "sold-out";
 				el.dataset.state = "removed";
-				sync();
-				$$32(".ui-cart-item__undo button", el).focus();
+				tell(0);
+				$$31(".ui-cart-item__undo button", el).focus();
 			} else if (e.target.closest(".ui-cart-item__undo button")) {
-				el.dataset.state = "default";
-				sync();
-				$$32(".ui-cart-item__remove", el).focus();
+				el.dataset.state = gone ? "sold-out" : "default";
+				if (gone) tell(0);
+				else sync();
+				$$31(".ui-cart-item__remove", el).focus();
 			} else if (e.target.closest(".ui-cart-item__qty")) sync();
 		});
 		on$31(input, "change", sync);
@@ -22111,11 +24909,11 @@
 	var stepStatus = (i, at, count) => i < at || at === count - 1 ? "done" : i === at ? "current" : "todo";
 	/** Makes the step with this data-step the current one. */
 	function setStep(el, id) {
-		const steps = $$$26("li", el), at = steps.findIndex((li) => li.dataset.step === id);
+		const steps = $$$23("li", el), at = steps.findIndex((li) => li.dataset.step === id);
 		if (at < 0) return;
 		el.dataset.current = id;
 		steps.forEach((li, i) => {
-			const st = stepStatus(i, at, steps.length), b = $$32("button", li);
+			const st = stepStatus(i, at, steps.length), b = $$31("button", li);
 			li.dataset.status = st;
 			b.disabled = st === "todo";
 			i === at ? b.setAttribute("aria-current", "step") : b.removeAttribute("aria-current");
@@ -22126,7 +24924,7 @@
 			const li = e.target.closest("li[data-status=\"done\"]");
 			if (!li || !el.contains(li)) return;
 			setStep(el, li.dataset.step);
-			$$32("button", li).focus();
+			$$31("button", li).focus();
 			el.dispatchEvent(new CustomEvent("ui-step", {
 				bubbles: true,
 				detail: li.dataset.step
@@ -22135,7 +24933,7 @@
 	}
 	// src/lib/ui/behaviours/checkout/coupon-field.ts
 	function wireCouponField(el, { hint = "", applied = "쿠폰을 적용했습니다" } = {}) {
-		const input = $$32("input", el), apply = $$32(".ui-coupon-field__row button", el), remove = $$32(".ui-coupon-field__applied button", el), help = $$32(".ui-help", el);
+		const input = $$31("input", el), apply = $$31(".ui-coupon-field__row button", el), remove = $$31(".ui-coupon-field__applied button", el), help = $$31(".ui-help", el);
 		const code = (el.dataset.code || "").toUpperCase();
 		const say = (state, text, glyph) => {
 			el.dataset.state = state;
@@ -22188,7 +24986,7 @@
 			bubbles: true,
 			detail: b
 		}));
-		const list = () => $$$26("[role=radio]", el), ok = (b) => b.getAttribute("aria-disabled") !== "true";
+		const list = () => $$$23("[role=radio]", el), ok = (b) => b.getAttribute("aria-disabled") !== "true";
 		const pick = (b, focus) => {
 			if (!ok(b)) return said("ui-unavailable", b);
 			list().forEach((x) => {
@@ -22218,17 +25016,17 @@
 	}
 	// src/lib/ui/behaviours/checkout/order-confirmation.ts
 	function wireOrderConfirmation(el, { say = toast$1 } = {}) {
-		const b = $$32(".ui-order-confirmation__no button", el), no = $$32(".ui-order-confirmation__no b", el);
+		const b = $$31(".ui-order-confirmation__no button", el), no = $$31(".ui-order-confirmation__no b", el);
 		if (!b) return;
 		on$31(b, "click", () => {
-			try {
-				if (navigator.clipboard) navigator.clipboard.writeText(no.textContent).catch(() => {});
-			} catch (err) {}
-			b.innerHTML = icon$32("check", "s");
-			setTimeout(() => {
-				b.innerHTML = icon$32("copy", "s");
-			}, 1200);
-			say("주문 번호를 복사했습니다", { type: "success" });
+			copyText(no.textContent, el).then((ok) => {
+				say(ok ? "주문 번호를 복사했습니다" : "복사하지 못했습니다", { type: ok ? "success" : "danger" });
+				if (!ok) return;
+				b.innerHTML = icon$32("check", "s");
+				setTimeout(() => {
+					b.innerHTML = icon$32("copy", "s");
+				}, 1200);
+			});
 		});
 	}
 	// src/lib/ui/behaviours/checkout/price-summary.ts
@@ -22244,16 +25042,20 @@
 		off: 0,
 		total: goods
 	}) } = {}) {
-		const cell = (row) => $$32(`[data-row="${row}"] dd`, el);
+		const cell = (row) => $$31(`[data-row="${row}"] dd`, el);
+		const write = (row, text) => {
+			const dd = cell(row);
+			if (dd) dd.textContent = text;
+		};
 		on$31(el, "ui-price", (e) => {
 			const b = bill(+e.detail.goods || 0, !!e.detail.discount);
 			el.dataset.discount = String(!!e.detail.discount);
 			el.dataset.shipping = b.ship ? "paid" : "free";
-			cell("goods").textContent = won$1(b.goods);
-			cell("shipping").textContent = b.ship ? won$1(b.ship) : "무료";
-			cell("discount").textContent = "-" + won$1(b.off);
+			write("goods", won$1(b.goods));
+			write("shipping", b.ship ? won$1(b.ship) : "무료");
+			write("discount", "-" + won$1(b.off));
 			const total = cell("total");
-			if (total.textContent !== won$1(b.total)) {
+			if (total && total.textContent !== won$1(b.total)) {
 				total.textContent = won$1(b.total);
 				bump(total);
 			}
@@ -22261,7 +25063,7 @@
 	}
 	// src/lib/ui/behaviours/checkout/product-card.ts
 	function wireProductCard(el) {
-		const save = $$32(".ui-product-card__save", el);
+		const save = $$31(".ui-product-card__save", el);
 		on$31(save, "click", () => {
 			const now = save.getAttribute("aria-pressed") !== "true";
 			save.setAttribute("aria-pressed", String(now));
@@ -22273,7 +25075,7 @@
 		});
 	}
 	// src/lib/ui/topics/checkout.ts
-	var { icon: icon$10, attrs: attrs$8, pic: pic$2, $: $$10, $$: $$$8, on: on$10 } = UI;
+	var { icon: icon$10, attrs: attrs$8, pic: pic$2, $: $$9, $$: $$$7, on: on$10 } = UI;
 	var btn = UI.button;
 	UI.icons({
 		"checkout-bank": "<path d=\"m3 9 9-6 9 6Z\"/><path d=\"M6 12v6\"/><path d=\"M12 12v6\"/><path d=\"M18 12v6\"/><path d=\"M3 21h18\"/>",
@@ -22495,12 +25297,15 @@
 					"color/line",
 					"color/focus",
 					"type/small",
+					"weight/body",
+					"weight/control",
 					"space/1",
 					"space/2",
 					"radius/s",
 					"radius/m",
 					"radius/pill",
 					"line/hair",
+					"line/edge",
 					"motion/fast"
 				],
 				render: (p) => productCard(p),
@@ -22557,7 +25362,9 @@
 					"color/ink-3",
 					"color/ink-4",
 					"color/line",
+					"color/line-filled",
 					"type/label",
+					"weight/control",
 					"space/1",
 					"space/2",
 					"size/control-s",
@@ -22565,6 +25372,7 @@
 					"radius/s",
 					"radius/pill",
 					"line/hair",
+					"line/edge",
 					"line/strong",
 					"motion/fast"
 				],
@@ -22614,9 +25422,11 @@
 					"color/line",
 					"type/body",
 					"type/input-touch",
+					"weight/control",
 					"size/control",
 					"radius/s",
 					"line/hair",
+					"line/edge",
 					"motion/slow"
 				],
 				render: (p) => addToCart(p),
@@ -22668,11 +25478,13 @@
 					"color/ink-3",
 					"color/line",
 					"type/label",
+					"weight/control",
 					"space/1",
 					"space/2",
 					"size/control-s",
 					"radius/s",
 					"line/hair",
+					"line/edge",
 					"motion/slow"
 				],
 				wide: true,
@@ -22721,6 +25533,7 @@
 					"color/ink-3",
 					"color/line",
 					"type/body",
+					"weight/title",
 					"space/1",
 					"space/3",
 					"line/hair",
@@ -22773,6 +25586,7 @@
 					"color/ok",
 					"type/label",
 					"type/tracking",
+					"weight/control",
 					"font/sans",
 					"font/mono",
 					"space/1",
@@ -22781,7 +25595,7 @@
 					"size/control",
 					"size/hit-touch",
 					"radius/s",
-					"line/hair",
+					"line/edge",
 					"motion/slow"
 				],
 				wide: true,
@@ -22835,10 +25649,12 @@
 					"color/on-cta",
 					"type/label",
 					"type/small",
+					"weight/control",
 					"space/1",
 					"radius/s",
 					"radius/pill",
-					"line/hair"
+					"line/hair",
+					"line/edge"
 				],
 				wide: true,
 				render: (p) => checkoutSteps(p),
@@ -22911,12 +25727,14 @@
 					"color/cta",
 					"color/focus",
 					"type/small",
+					"weight/body",
+					"weight/control",
 					"space/3",
 					"size/row",
 					"size/hit-touch",
 					"radius/s",
 					"radius/pill",
-					"line/hair",
+					"line/edge",
 					"motion/fast"
 				],
 				wide: true,
@@ -22971,6 +25789,8 @@
 					"color/info",
 					"type/title",
 					"type/label",
+					"weight/control",
+					"weight/title",
 					"font/mono",
 					"space/1",
 					"space/3",
@@ -22978,7 +25798,7 @@
 					"radius/s",
 					"radius/m",
 					"radius/pill",
-					"line/hair"
+					"line/edge"
 				],
 				wide: true,
 				render: (p) => orderConfirmation(p)
@@ -22991,7 +25811,7 @@
 	UI.part("cart-item", wireCartItem);
 	UI.part("price-summary", (el) => wirePriceSummary(el, { bill }));
 	UI.part("coupon-field", (el) => {
-		const help = $$10(".ui-help", el), line = help.innerHTML;
+		const help = $$9(".ui-help", el), line = help.innerHTML;
 		wireCouponField(el, {
 			hint: `견본 코드 ${(el.dataset.code || "").toUpperCase()}`,
 			applied: "10% 할인을 적용했습니다"
@@ -23001,11 +25821,11 @@
 	UI.part("checkout-steps", wireCheckoutSteps);
 	UI.part("order-confirmation", (el) => wireOrderConfirmation(el, { say: (text, opt) => UI.toast(text, opt) }));
 	UI.part("checkout-options-demo", (el) => {
-		const text = $$10(".demo-checkout-pick span", el), out = $$10(".demo-checkout-pick output", el);
-		const [size, color] = $$$8(".ui-option-picker", el);
+		const text = $$9(".demo-checkout-pick span", el), out = $$9(".demo-checkout-pick output", el);
+		const [size, color] = $$$7(".ui-option-picker", el);
 		let timer;
 		const show = () => {
-			const s = $$10("[aria-checked=\"true\"]", size), c = $$10("[aria-checked=\"true\"]", color);
+			const s = $$9("[aria-checked=\"true\"]", size), c = $$9("[aria-checked=\"true\"]", color);
 			text.removeAttribute("data-tone");
 			text.textContent = `${s.dataset.value} · ${c.dataset.value}`;
 			out.textContent = won$1(s.dataset.price);
@@ -23022,7 +25842,7 @@
 		});
 	});
 	UI.part("checkout-cart-demo", (el) => {
-		const badge = $$10(".demo-checkout-count", el), cart = $$10(".ui-badge-anchor button", el);
+		const badge = $$9(".demo-checkout-count", el), cart = $$9(".ui-badge-anchor button", el);
 		on$10(el, "ui-change", (e) => {
 			const n = e.detail;
 			badge.hidden = !n;
@@ -23032,16 +25852,16 @@
 		});
 	});
 	UI.part("checkout-sum-demo", (el) => {
-		const input = $$10(".demo-checkout-qty input", el), sum = $$10(".ui-price-summary", el), price = +el.dataset.price;
+		const input = $$9(".demo-checkout-qty input", el), sum = $$9(".ui-price-summary", el), price = +el.dataset.price;
 		const sync = () => sum.dispatchEvent(new CustomEvent("ui-price", { detail: { goods: price * (+input.value || 1) } }));
-		on$10($$10(".demo-checkout-qty", el), "click", sync);
+		on$10($$9(".demo-checkout-qty", el), "click", sync);
 		on$10(input, "change", sync);
 		on$10(input, "keydown", (e) => {
 			if (e.key === "ArrowUp" || e.key === "ArrowDown") setTimeout(sync);
 		});
 	});
 	UI.part("checkout-flow-demo", (el) => {
-		const steps = $$10(".ui-checkout-steps", el), [prev, next] = $$$8(".demo-checkout-flownav button", el), text = $$10(".demo-checkout-flownav span", el);
+		const steps = $$9(".ui-checkout-steps", el), [prev, next] = $$$7(".demo-checkout-flownav button", el), text = $$9(".demo-checkout-flownav span", el);
 		const titles = {
 			cart: "장바구니 확인",
 			shipping: "배송지 입력",
@@ -23066,7 +25886,7 @@
 		show();
 	});
 	// src/lib/ui/topics/ai.ts
-	var { icon: icon$9, attrs: attrs$7, esc: esc$2, $: $$9, $$: $$$7, on: on$9 } = UI;
+	var { icon: icon$9, attrs: attrs$7, esc: esc$2, $: $$8, $$: $$$6, on: on$9 } = UI;
 	var Q = "1층 면적 합계 알려줘";
 	var A = "1층 바닥 면적은 412.6㎡입니다. 계단실 18.2㎡와 승강기 홀 9.4㎡를 넣었고, 바깥 테라스는 뺐습니다.";
 	var VERSIONS = [
@@ -23227,7 +26047,7 @@
 					"size/hit-touch",
 					"radius/s",
 					"radius/m",
-					"line/hair",
+					"line/edge",
 					"motion/fast"
 				],
 				wide: true,
@@ -23268,6 +26088,7 @@
 					"color/ink-3",
 					"color/line",
 					"type/label",
+					"weight/control",
 					"size/hit-touch",
 					"radius/s",
 					"radius/pill",
@@ -23317,11 +26138,12 @@
 					"color/ink",
 					"color/line",
 					"type/label",
+					"weight/control",
 					"space/1",
 					"space/2",
 					"size/control-s",
 					"radius/s",
-					"line/hair",
+					"line/edge",
 					"motion/fast"
 				],
 				wide: true,
@@ -23362,6 +26184,8 @@
 					"color/line",
 					"type/body",
 					"type/label",
+					"weight/body",
+					"weight/control",
 					"space/2",
 					"space/3",
 					"space/4",
@@ -23369,7 +26193,7 @@
 					"size/hit-touch",
 					"radius/s",
 					"radius/pill",
-					"line/hair",
+					"line/edge",
 					"motion/fast"
 				],
 				wide: true,
@@ -23456,12 +26280,14 @@
 					"color/line",
 					"type/label",
 					"type/small",
+					"weight/control",
 					"space/1",
 					"space/2",
 					"size/hit-touch",
 					"radius/s",
 					"radius/pill",
-					"line/hair"
+					"line/hair",
+					"line/edge"
 				],
 				wide: true,
 				render: (p) => citations(p),
@@ -23552,7 +26378,7 @@
 					"size/hit-touch",
 					"radius/s",
 					"radius/m",
-					"line/hair"
+					"line/edge"
 				],
 				wide: true,
 				render: (p) => editPrompt(p),
@@ -23603,12 +26429,13 @@
 					"color/line-control",
 					"type/label",
 					"type/small",
+					"weight/control",
 					"space/1",
 					"space/2",
 					"size/hit-touch",
 					"radius/s",
 					"radius/m",
-					"line/hair",
+					"line/edge",
 					"motion/ease"
 				],
 				wide: true,
@@ -23660,6 +26487,8 @@
 					"type/body",
 					"type/label",
 					"type/small",
+					"weight/control",
+					"weight/title",
 					"space/1",
 					"space/2",
 					"radius/pill"
@@ -23671,10 +26500,10 @@
 		]
 	};
 	UI.part("ai-prompt", (el) => {
-		const box = $$9(".ui-prompt-input", el), ta = $$9("textarea", el), say = $$9("[data-say]", el);
+		const box = $$8(".ui-prompt-input", el), ta = $$8("textarea", el), say = $$8("[data-say]", el);
 		let timer = 0;
 		const setSend = (running) => {
-			const old = $$9(".ui-prompt-input__send", el);
+			const old = $$8(".ui-prompt-input__send", el);
 			old.outerHTML = running ? ib("ui-prompt-input__send", "stop", "멈추기", " data-stop") : ib("ui-prompt-input__send", "arrow-up", "보내기", ta.value.trim() ? "" : " disabled");
 		};
 		const idle = (word) => {
@@ -23713,11 +26542,11 @@
 	});
 	UI.part("ai-think", (el) => {
 		let run = 0;
-		on$9($$9("[data-again]", el), "click", async () => {
+		on$9($$8("[data-again]", el), "click", async () => {
 			const me = ++run, t0 = Date.now();
-			const old = $$9(".ui-thinking-indicator", el), ans = $$9("[data-answer]", el);
+			const old = $$8(".ui-thinking-indicator", el), ans = $$8("[data-answer]", el);
 			old.outerHTML = thinking({ state: "thinking" }, "");
-			const ind = $$9(".ui-thinking-indicator", el), sec = $$9("[data-sec]", ind), note = $$9("p", ind);
+			const ind = $$8(".ui-thinking-indicator", el), sec = $$8("[data-sec]", ind), note = $$8("p", ind);
 			ans.hidden = true;
 			const words = THOUGHT.split(" ");
 			for (let i = 0; i < 6; i++) {
@@ -23729,7 +26558,7 @@
 			const s = Math.max(1, Math.round((Date.now() - t0) / 1e3));
 			const open = ind.open;
 			ind.outerHTML = thinking({ state: "done" }).replace("4초 동안", `${s}초 동안`);
-			$$9(".ui-thinking-indicator", el).open = open;
+			$$8(".ui-thinking-indicator", el).open = open;
 			ans.hidden = false;
 			ans.style.animation = "none";
 			ans.offsetWidth;
@@ -23739,9 +26568,9 @@
 	UI.part("ai-stream", (el) => {
 		let stop = null;
 		const draw = (state, from = 0) => {
-			const host = $$9(".ui-streaming-response", el), keep = $$9("[data-text]", host).textContent;
+			const host = $$8(".ui-streaming-response", el), keep = $$8("[data-text]", host).textContent;
 			host.outerHTML = streaming({ state });
-			const t = $$9("[data-text]", el);
+			const t = $$8("[data-text]", el);
 			if (state === "streaming") {
 				t.textContent = from ? keep : "";
 				stop = stream(t, A, () => {
@@ -23755,17 +26584,17 @@
 				const at = stop();
 				stop = null;
 				draw("stopped");
-				$$9("[data-text]", el).textContent = A.slice(0, at);
+				$$8("[data-text]", el).textContent = A.slice(0, at);
 			} else if (e.target.closest("[data-go]")) {
-				const stopped = $$9(".ui-streaming-response", el).dataset.state === "stopped";
-				draw("streaming", stopped ? $$9("[data-text]", el).textContent.length : 0);
+				const stopped = $$8(".ui-streaming-response", el).dataset.state === "stopped";
+				draw("streaming", stopped ? $$8("[data-text]", el).textContent.length : 0);
 			}
 		});
 	});
 	UI.part("ai-suggest", (el) => on$9(el, "click", (e) => {
 		const it = e.target.closest(".ui-suggested-prompts__item");
 		if (!it) return;
-		const f = $$9(".demo-ai-field", el);
+		const f = $$8(".demo-ai-field", el);
 		f.value = it.dataset.q;
 		f.focus();
 	}));
@@ -23773,8 +26602,8 @@
 		const versions = [VERSIONS[0]];
 		let at = 0, busy = false;
 		const show = () => {
-			$$9("[data-text]", el).textContent = versions[at];
-			$$9("[data-at]", el).textContent = `${at + 1}/${versions.length}`;
+			$$8("[data-text]", el).textContent = versions[at];
+			$$8("[data-at]", el).textContent = `${at + 1}/${versions.length}`;
 		};
 		on$9(el, "click", (e) => {
 			if (busy) return;
@@ -23783,8 +26612,8 @@
 				el.querySelector(".ui-regenerate").dataset.busy = "";
 				versions.push(VERSIONS[versions.length % VERSIONS.length]);
 				at = versions.length - 1;
-				$$9("[data-at]", el).textContent = `${at + 1}/${versions.length}`;
-				stream($$9("[data-text]", el), versions[at], () => {
+				$$8("[data-at]", el).textContent = `${at + 1}/${versions.length}`;
+				stream($$8("[data-text]", el), versions[at], () => {
 					busy = false;
 					delete el.querySelector(".ui-regenerate").dataset.busy;
 				});
@@ -23800,12 +26629,12 @@
 	UI.part("ai-cite", (el) => on$9(el, "click", (e) => {
 		const hit = e.target.closest("[data-n]");
 		if (!hit) return;
-		const n = hit.dataset.n, now = !$$9(`li[data-n="${n}"]`, el).hasAttribute("data-on");
-		$$$7("li[data-n]", el).forEach((li) => li.toggleAttribute("data-on", now && li.dataset.n === n));
-		$$$7("button[data-n]", el).forEach((b) => b.setAttribute("aria-pressed", String(now && b.dataset.n === n)));
+		const n = hit.dataset.n, now = !$$8(`li[data-n="${n}"]`, el).hasAttribute("data-on");
+		$$$6("li[data-n]", el).forEach((li) => li.toggleAttribute("data-on", now && li.dataset.n === n));
+		$$$6("button[data-n]", el).forEach((b) => b.setAttribute("aria-pressed", String(now && b.dataset.n === n)));
 	}));
 	UI.part("ai-feedback", (el) => {
-		const why = $$9(".demo-ai-why", el), thanks = $$9(".demo-ai-thanks", el);
+		const why = $$8(".demo-ai-why", el), thanks = $$8(".demo-ai-thanks", el);
 		on$9(el, "click", (e) => {
 			const b = e.target.closest(".ui-response-feedback__btn");
 			if (b) {
@@ -23815,11 +26644,11 @@
 					return;
 				}
 				const was = b.getAttribute("aria-pressed") === "true";
-				$$$7("[data-k=up],[data-k=down]", el).forEach((x) => x.setAttribute("aria-pressed", String(!was && x === b)));
-				$$9(".ui-response-feedback", el).dataset.state = was ? "default" : k;
+				$$$6("[data-k=up],[data-k=down]", el).forEach((x) => x.setAttribute("aria-pressed", String(!was && x === b)));
+				$$8(".ui-response-feedback", el).dataset.state = was ? "default" : k;
 				why.hidden = was || k !== "down";
 				thanks.textContent = !was && k === "up" ? "알려 주셔서 고맙습니다" : "";
-				if (!why.hidden) $$9(".ui-chip", why).focus();
+				if (!why.hidden) $$8(".ui-chip", why).focus();
 				return;
 			}
 			const c = e.target.closest(".demo-ai-why .ui-chip");
@@ -23831,7 +26660,7 @@
 		});
 	});
 	UI.part("ai-edit", (el) => {
-		const slot = $$9("[data-slot]", el), ans = $$9("[data-answer]", el);
+		const slot = $$8("[data-slot]", el), ans = $$8("[data-answer]", el);
 		let q = Q;
 		const view = () => {
 			slot.innerHTML = editPrompt({ state: "view" }, q);
@@ -23839,14 +26668,14 @@
 		on$9(el, "click", (e) => {
 			if (e.target.closest("[data-edit]")) {
 				slot.innerHTML = editPrompt({ state: "editing" }, q);
-				const f = $$9("textarea", slot);
+				const f = $$8("textarea", slot);
 				f.focus();
 				f.setSelectionRange(f.value.length, f.value.length);
 			} else if (e.target.closest("[data-cancel]")) {
 				view();
-				$$9("[data-edit]", el).focus();
+				$$8("[data-edit]", el).focus();
 			} else if (e.target.closest("[data-send]")) {
-				const v = $$9("textarea", slot).value.trim();
+				const v = $$8("textarea", slot).value.trim();
 				if (v) q = v;
 				view();
 				stream(ans, v === Q ? VERSIONS[0] : "고친 질문으로 다시 답합니다. 2층 면적은 381.4㎡입니다.");
@@ -23856,20 +26685,20 @@
 			if (!e.target.matches(".ui-edit-prompt__field")) return;
 			if (e.key === "Escape") {
 				view();
-				$$9("[data-edit]", el).focus();
+				$$8("[data-edit]", el).focus();
 			}
 			if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
 				e.preventDefault();
-				$$9("[data-send]", el).click();
+				$$8("[data-send]", el).click();
 			}
 		});
 	});
 	UI.part("ai-attach", (el) => {
-		const box = $$9(".ui-file-attachment", el), chips = $$9(".ui-file-attachment__chips", el);
+		const box = $$8(".ui-file-attachment", el), chips = $$8(".ui-file-attachment__chips", el);
 		const mb = (n) => `${(n / 1048576).toFixed(1)}MB`;
 		const add = (name, size, glyph) => {
 			chips.insertAdjacentHTML("beforeend", chip(name, size, glyph, "uploading"));
-			const c = chips.lastElementChild, bar = $$9(".ui-file-attachment__bar", c);
+			const c = chips.lastElementChild, bar = $$8(".ui-file-attachment__bar", c);
 			bar.style.setProperty("--_at", "0%");
 			requestAnimationFrame(() => requestAnimationFrame(() => bar.style.setProperty("--_at", "100%")));
 			setTimeout(() => {
@@ -23907,12 +26736,12 @@
 	});
 	UI.part("ai-steps", (el) => {
 		let run = 0;
-		on$9($$9("[data-again]", el), "click", async () => {
+		on$9($$8("[data-again]", el), "click", async () => {
 			const me = ++run, st = STEPS.map(() => "pending"), secs = [];
 			const draw = (state) => {
-				$$9(".ui-agent-steps", el).outerHTML = agentSteps({ state }, st);
-				$$$7(".ui-agent-steps li", el).forEach((li, i) => {
-					if (secs[i]) $$9(".ui-agent-steps__end", li).innerHTML = `<span class="ui-tabular">${secs[i]}</span>`;
+				$$8(".ui-agent-steps", el).outerHTML = agentSteps({ state }, st);
+				$$$6(".ui-agent-steps li", el).forEach((li, i) => {
+					if (secs[i]) $$8(".ui-agent-steps__end", li).innerHTML = `<span class="ui-tabular">${secs[i]}</span>`;
 				});
 			};
 			for (let i = 0; i < STEPS.length; i++) {
@@ -23928,15 +26757,15 @@
 		});
 	});
 	// src/lib/ui/topics/gestures.ts
-	var { icon: icon$8, pic: pic$1, $: $$8, $$: $$$6, on: on$8 } = UI;
+	var { icon: icon$8, pic: pic$1, $: $$7, $$: $$$5, on: on$8 } = UI;
 	var phone = (id, name, hint, inner) => `<div class="demo-gs" data-ui="gs-${id}"><div class="demo-phone demo-gs__phone" data-edge="top">${inner}<i class="demo-gs__touch" hidden></i></div><p class="demo-gs__say"><b>${name}</b><span data-say aria-live="polite">${hint}</span></p></div>`;
 	var say = (el, html) => {
-		$$8("[data-say]", el).innerHTML = html;
+		$$7("[data-say]", el).innerHTML = html;
 	};
 	var sec = (ms) => `<span class="ui-mono">${(ms / 1e3).toFixed(2)}초</span>`;
 	var px$1 = (n) => `<span class="ui-mono">${Math.round(Math.abs(n))}px</span>`;
 	var ring$1 = (ph, e, show, hold) => {
-		const r = $$8(".demo-gs__touch", ph), b = ph.getBoundingClientRect();
+		const r = $$7(".demo-gs__touch", ph), b = ph.getBoundingClientRect();
 		r.hidden = !show;
 		r.toggleAttribute("data-hold", !!hold);
 		if (show) {
@@ -24224,9 +27053,9 @@
 		]
 	};
 	UI.part("gs-tap", (el) => {
-		const ph = $$8(".demo-gs__phone", el), page = $$8(".demo-gs-page", el);
+		const ph = $$7(".demo-gs__phone", el), page = $$7(".demo-gs-page", el);
 		let s = null, veto = false;
-		$$$6(".demo-gs-rows button", el).forEach((b) => {
+		$$$5(".demo-gs-rows button", el).forEach((b) => {
 			on$8(b, "pointerdown", (e) => {
 				s = {
 					x: e.clientX,
@@ -24256,23 +27085,23 @@
 					return;
 				}
 				if (e.detail === 0) say(el, "Enter 키: 탭과 같은 일");
-				$$8("[data-title]", page).textContent = b.textContent.trim();
+				$$7("[data-title]", page).textContent = b.textContent.trim();
 				page.hidden = false;
-				$$8("header button", page).focus({ preventScroll: true });
+				$$7("header button", page).focus({ preventScroll: true });
 			});
 		});
-		on$8($$8("header button", page), "click", () => {
+		on$8($$7("header button", page), "click", () => {
 			page.hidden = true;
 			say(el, "뒤로 단추를 탭했습니다");
 		});
 	});
 	UI.part("gs-long", (el) => {
-		const ph = $$8(".demo-gs__phone", el), card = $$8(".demo-gs-card", el), menu = $$8(".demo-gs-menu", el);
+		const ph = $$7(".demo-gs__phone", el), card = $$7(".demo-gs-card", el), menu = $$7(".demo-gs-menu", el);
 		let timer = 0, fired = false;
 		const open = (word) => {
 			menu.hidden = false;
 			say(el, word);
-			$$8("button", menu).focus({ preventScroll: true });
+			$$7("button", menu).focus({ preventScroll: true });
 		};
 		const close = () => {
 			menu.hidden = true;
@@ -24282,7 +27111,7 @@
 				fired = false;
 				close();
 				s.hold = true;
-				$$8(".demo-gs__touch", ph).setAttribute("data-hold", "");
+				$$7(".demo-gs__touch", ph).setAttribute("data-hold", "");
 				timer = window.setTimeout(() => {
 					fired = true;
 					open(`${sec(500)} 넘게 누름: 메뉴를 엽니다`);
@@ -24329,7 +27158,7 @@
 		});
 	});
 	UI.part("gs-swipe", (el) => {
-		const ph = $$8(".demo-gs__phone", el), area = $$8(".ui-swipe", el), track_ = $$8(".ui-swipe__track", el), dots = $$$6(".ui-swipe__dots i", el);
+		const ph = $$7(".demo-gs__phone", el), area = $$7(".ui-swipe", el), track_ = $$7(".ui-swipe__track", el), dots = $$$5(".ui-swipe__dots i", el);
 		let at = 0;
 		const n = dots.length;
 		const go = (i, word) => {
@@ -24372,10 +27201,10 @@
 		});
 	});
 	UI.part("gs-swd", (el) => {
-		const ph = $$8(".demo-gs__phone", el);
-		const W = () => $$8(".ui-swipe-to-delete", el).clientWidth;
+		const ph = $$7(".demo-gs__phone", el);
+		const W = () => $$7(".ui-swipe-to-delete", el).clientWidth;
 		const shut = (face, keep) => {
-			$$$6(".ui-swipe-to-delete__face", el).forEach((f) => {
+			$$$5(".ui-swipe-to-delete__face", el).forEach((f) => {
 				if (f !== keep) {
 					f.style.transform = "";
 					f.closest("li").removeAttribute("data-shown");
@@ -24384,12 +27213,12 @@
 			if (face && !keep) face.style.transform = "";
 		};
 		const remove = (li, word) => {
-			const name = $$8(".ui-swipe-to-delete__face span", li).textContent;
+			const name = $$7(".ui-swipe-to-delete__face span", li).textContent;
 			li.setAttribute("data-gone", "");
 			setTimeout(() => {
 				li.hidden = true;
 				li.removeAttribute("data-gone");
-				$$8(".ui-swipe-to-delete__face", li).style.transform = "";
+				$$7(".ui-swipe-to-delete__face", li).style.transform = "";
 				li.removeAttribute("data-shown");
 			}, 240);
 			say(el, word);
@@ -24402,8 +27231,8 @@
 				done: "되돌렸습니다"
 			});
 		};
-		$$$6(".ui-swipe-to-delete li", el).forEach((li) => {
-			const face = $$8(".ui-swipe-to-delete__face", li), open0 = () => li.hasAttribute("data-shown") ? -72 : 0;
+		$$$5(".ui-swipe-to-delete li", el).forEach((li) => {
+			const face = $$7(".ui-swipe-to-delete__face", li), open0 = () => li.hasAttribute("data-shown") ? -72 : 0;
 			let base = 0;
 			track(face, ph, {
 				down: () => {
@@ -24427,7 +27256,7 @@
 					} else if (x < -36) {
 						face.style.transform = "translateX(-4.5rem)";
 						li.setAttribute("data-shown", "");
-						$$8(".ui-swipe-to-delete__act", li).tabIndex = 0;
+						$$7(".ui-swipe-to-delete__act", li).tabIndex = 0;
 						say(el, `${px$1(x)}: 지우기 단추가 열림`);
 					} else {
 						face.style.transform = "";
@@ -24436,7 +27265,7 @@
 					}
 				}
 			});
-			on$8($$8(".ui-swipe-to-delete__act", li), "click", () => remove(li, "지우기 단추를 탭함"));
+			on$8($$7(".ui-swipe-to-delete__act", li), "click", () => remove(li, "지우기 단추를 탭함"));
 			on$8(face, "keydown", (e) => {
 				if (e.key === "Delete" || e.key === "Backspace") {
 					e.preventDefault();
@@ -24446,10 +27275,10 @@
 		});
 	});
 	UI.part("gs-drag", (el) => {
-		const ph = $$8(".demo-gs__phone", el), list = $$8(".ui-drag", el);
-		const rows = () => $$$6("li", list);
-		const name = (li) => $$8("span", li).textContent;
-		$$$6("li", list).forEach((li) => {
+		const ph = $$7(".demo-gs__phone", el), list = $$7(".ui-drag", el);
+		const rows = () => $$$5("li", list);
+		const name = (li) => $$7("span", li).textContent;
+		$$$5("li", list).forEach((li) => {
 			let from = 0, to = 0, h = 0, lifted = false;
 			track(li, ph, {
 				down: () => {
@@ -24503,7 +27332,7 @@
 		});
 	});
 	UI.part("gs-pinch", (el) => {
-		const ph = $$8(".demo-gs__phone", el), area = $$8(".ui-pinch", el), picEl = $$8(".ui-pinch__pic", el), zt = $$8("[data-z]", el);
+		const ph = $$7(".demo-gs__phone", el), area = $$7(".ui-pinch", el), picEl = $$7(".ui-pinch__pic", el), zt = $$7("[data-z]", el);
 		const pts = /* @__PURE__ */ new Map();
 		let z = 1, z0 = 1, d0 = 0;
 		const set = (v, word) => {
@@ -24562,7 +27391,7 @@
 		});
 	});
 	UI.part("gs-double", (el) => {
-		const ph = $$8(".demo-gs__phone", el), area = $$8(".ui-double-tap", el), like = $$8(".ui-double-tap__like", el), n = $$8("[data-n]", el);
+		const ph = $$7(".demo-gs__phone", el), area = $$7(".ui-double-tap", el), like = $$7(".ui-double-tap__like", el), n = $$7("[data-n]", el);
 		let last = null, single = 0;
 		const setLike = (v, word) => {
 			like.setAttribute("aria-pressed", String(v));
@@ -24601,7 +27430,7 @@
 		on$8(like, "click", () => setLike(like.getAttribute("aria-pressed") !== "true", "단추로도 같은 일"));
 	});
 	UI.part("gs-pull", (el) => {
-		const ph = $$8(".demo-gs__phone", el), box = $$8(".ui-pull-to-refresh", el), list = $$8(".demo-gs-rows", el), word = $$8("[data-word]", el);
+		const ph = $$7(".demo-gs__phone", el), box = $$7(".ui-pull-to-refresh", el), list = $$7(".demo-gs-rows", el), word = $$7("[data-word]", el);
 		const LINE = 36;
 		let busy = false, n = 0;
 		const setPull = (y) => {
@@ -24646,7 +27475,7 @@
 		});
 	});
 	UI.part("gs-edge", (el) => {
-		const ph = $$8(".demo-gs__phone", el), box = $$8(".ui-edge-swipe", el), top = $$8(".ui-edge-swipe__top", el);
+		const ph = $$7(".demo-gs__phone", el), box = $$7(".ui-edge-swipe", el), top = $$7(".ui-edge-swipe__top", el);
 		const EDGE = 14;
 		const show = (open, word) => {
 			top.style.transition = "";
@@ -24673,11 +27502,11 @@
 				else show(true, `${px$1(dx)}: 덜 밀어 제자리`);
 			}
 		});
-		on$8($$8(".ui-edge-swipe__top header button", el), "click", () => show(false, "뒤로 단추: 같은 일"));
-		on$8($$8(".ui-edge-swipe__under", el), "click", (e) => {
+		on$8($$7(".ui-edge-swipe__top header button", el), "click", () => show(false, "뒤로 단추: 같은 일"));
+		on$8($$7(".ui-edge-swipe__under", el), "click", (e) => {
 			const b = e.target.closest("button");
 			if (!b) return;
-			$$8("[data-title]", top).textContent = b.textContent.trim();
+			$$7("[data-title]", top).textContent = b.textContent.trim();
 			show(true, "줄을 탭해 다시 들어감");
 		});
 		on$8(el, "keydown", (e) => {
@@ -24688,7 +27517,7 @@
 		});
 	});
 	// src/lib/ui/topics/motion.ts
-	var { icon: icon$7, $: $$7, $$: $$$5, on: on$7 } = UI;
+	var { icon: icon$7, on: on$7 } = UI;
 	var bezier = (x1, y1, x2, y2) => {
 		const at = (a, b, t) => 3 * a * (1 - t) * (1 - t) * t + 3 * b * (1 - t) * t * t + t * t * t;
 		return (x) => {

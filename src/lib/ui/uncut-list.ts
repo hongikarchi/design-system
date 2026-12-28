@@ -4,6 +4,8 @@
    room, and is no higher than that room; it goes along with its field while a phone's keyboard, a scroll or the sheet's
    opening moves that. One that is seen whole stays in its box, and so does every list outside these. No DOM at import. */
 
+import { fixedTop } from './above-keyboard';
+
 /** What stays free between the list and the edge of what is seen, in px. */
 const EDGE = 8;
 
@@ -25,14 +27,19 @@ export function uncutList(button: HTMLElement, list: HTMLElement): () => void {
   const follow = () => {
     if (!list.isConnected) return; // a plain page's list, taken away while open
     frame = requestAnimationFrame(follow);
-    const { left, top, bottom, width } = box.getBoundingClientRect();
+    const seenAt = box.getBoundingClientRect();
+    const { left, width } = seenAt;
     // a field that is covered, or has left what scrolls, has its list cut as itself
-    if (!button.contains(document.elementFromPoint(left + width / 2, (top + bottom) / 2)))
+    if (
+      !button.contains(document.elementFromPoint(left + width / 2, seenAt.top + seenAt.height / 2))
+    )
       return lower();
     if (!list.matches(':popover-open')) {
       list.popover = 'manual';
       list.showPopover();
     }
+    const top = seenAt.top - fixedTop(), // as what is fixed counts
+      bottom = top + seenAt.height;
     const view = window.visualViewport;
     const seen = view?.scale === 1 ? view : { offsetTop: 0, height: window.innerHeight };
     const above = top - gap - seen.offsetTop - EDGE;

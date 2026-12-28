@@ -14,6 +14,7 @@ import { aboveKeyboard } from '../../lib/ui/above-keyboard';
 import { dialogKeys, FOCUSABLE, keepsKeys } from '../../lib/ui/dialog-tab';
 import { cx, dataProps, uiIcon } from '../../lib/ui/react';
 import { showRefused } from '../../lib/ui/refused-field';
+import { Button } from '../button/Button';
 
 /** 바텀시트 (Bottom sheet): a panel that rises from the bottom of a phone screen. Registry: `bottom-sheet` in
     src/lib/ui/topics/feedback.ts. Open is the caller's state: `open` shows it, `onClose` is called by the scrim and
@@ -32,6 +33,9 @@ export interface BottomSheetProps extends Omit<HTMLAttributes<HTMLDivElement>, '
   topLayer?: boolean;
   /** The title, under the handle; it names the dialog. (The element's own `title` tooltip is not offered.) */
   title?: ReactNode;
+  /** `true`: a button at the end of the title's line that closes it too (`onClose`). Off by default: the scrim and Escape
+      close it. */
+  closable?: 'true' | 'false';
   /** The answers, usually a secondary and a primary `Button`, at the end of the foot. */
   footer?: ReactNode;
   /** The body: `BottomSheetOption`s for `actions`, the text for `content`. */
@@ -45,6 +49,7 @@ export function BottomSheet({
   onClose,
   topLayer = false,
   title,
+  closable = 'false',
   footer,
   children,
   className,
@@ -57,7 +62,11 @@ export function BottomSheet({
   const titleId = useId();
   const entered = useRef(false);
   const enter = (sheet: HTMLElement) =>
-    (sheet.querySelector<HTMLElement>(FOCUSABLE) ?? sheet).focus();
+    (
+      [...sheet.querySelectorAll<HTMLElement>(FOCUSABLE)].find(
+        (el) => !el.closest('.ui-bottom-sheet__head'),
+      ) ?? sheet
+    ).focus();
   /* Shown before the focus moves in: what is not shown takes none. Looked at after every render: a list that moves the
      row it stands in takes it off the page for a moment, and the browser then closes it and drops its focus. */
   useLayoutEffect(() => {
@@ -85,6 +94,11 @@ export function BottomSheet({
   }, [open]);
   if (!open) return null;
   const popover = topLayer ? 'manual' : undefined;
+  const heading = title !== undefined && (
+    <p className="ui-bottom-sheet__title" id={titleId}>
+      {title}
+    </p>
+  );
   const text = typeof children === 'string' || typeof children === 'number';
   return (
     <>
@@ -96,7 +110,7 @@ export function BottomSheet({
           else if (ref) ref.current = el;
         }}
         className={cx('ui-bottom-sheet ui-layer', className)}
-        {...dataProps({ type })}
+        {...dataProps({ type, closable: closable === 'true' ? closable : undefined })}
         role="dialog"
         aria-modal="true"
         aria-labelledby={title !== undefined ? titleId : undefined}
@@ -106,10 +120,20 @@ export function BottomSheet({
         {...rest}
       >
         <span className="ui-bottom-sheet__handle"></span>
-        {title !== undefined && (
-          <p className="ui-bottom-sheet__title" id={titleId}>
-            {title}
-          </p>
+        {closable === 'true' ? (
+          <header className="ui-bottom-sheet__head">
+            {heading}
+            <Button
+              variant="ghost"
+              size="s"
+              icon="only"
+              iconContent={uiIcon('close')}
+              aria-label="닫기"
+              onClick={onClose}
+            />
+          </header>
+        ) : (
+          heading
         )}
         {type === 'content' ? (
           text ? (

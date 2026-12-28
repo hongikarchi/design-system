@@ -49,7 +49,8 @@ export const PRESET: Files = {
     ],
   }),
   'src/pages/Own.tsx': `the preset's own page\n`,
-  'public/fonts/fonts.css': `@font-face { font-family: 'Inter Variable'; src: url(inter/inter.woff2); }\n`,
+  'public/fonts/fonts.css': `@import './inter/inter.css';\n`,
+  'public/fonts/inter/inter.css': `@font-face { font-family: 'Inter Variable'; src: url(inter.woff2); }\n`,
   'public/fonts/inter/inter.woff2': Buffer.from([0, 1, 2, 255]),
   'public/images/brand/mark.png': Buffer.from([137, 0, 80]),
 };

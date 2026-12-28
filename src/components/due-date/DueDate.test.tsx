@@ -38,3 +38,18 @@ test('a page that counts in its own way gives the kind and the words', () => {
   expect(html).toContain('data-when="soon"');
   expect(html).toContain('>2영업일 뒤<');
 });
+
+test('in numbers the title is the day in figures, in the component and in the HTML', () => {
+  const html = renderToStaticMarkup(<DueDate date="2026-12-30" dates="numbers" />);
+  expect(html).toContain('title="2026.12.30"');
+  expect(
+    renderToStaticMarkup(
+      <DueDate date="2026-12-30T06:30" dates="numbers">
+        2026.12.30 06:30
+      </DueDate>,
+    ),
+  ).toContain('title="2026.12.30 06:30"');
+  const plain = registryVariants('due-date').find((v) => v.changed.dates === 'numbers')!.html;
+  expect(plain).toContain('title="2026.12.09"');
+  expect(renderToStaticMarkup(<DueDate date="2026-12-30" />)).toContain('title="12월 30일 (수)"');
+});

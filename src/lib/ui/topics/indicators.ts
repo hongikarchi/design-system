@@ -3,6 +3,18 @@
    with a word or a sign; the point colour appears only on the live dot (something is happening now). */
 import { UI, type Topic, type Props } from '../ui';
 import { wireActiveIndicator } from '../behaviours/indicators/active-indicator';
+import { wireFigureMarks } from '../behaviours/indicators/figure-marks';
+import {
+  columnFigure,
+  fullAmount,
+  lineFigure,
+  rankFigure,
+  sharedScale,
+  splitFigure,
+  type FigureScale,
+  type MonthFigure,
+  type MonthSeries,
+} from '../figures';
 import { groupNumber } from '../number-text';
 
 const { icon, attrs, $, $$, on } = UI;
@@ -34,9 +46,12 @@ const tick = (max: number) => {
     [x2, y2] = pt(48);
   return `<line class="ui-gauge__limit" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
 };
+const ring = 'M50 8a42 42 0 0 1 0 84a42 42 0 0 1 0-84';
 const gauge = (p: Props, v = 54, max = 60, name = '건폐율') => {
+  if (p.form === 'ring')
+    return `<div ${attrs('gauge', p)} role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${v}" aria-label="${name}" style="--_at:${v}"><svg viewBox="0 0 100 100" aria-hidden="true"><path class="ui-gauge__track" d="${ring}" pathLength="100"/><path class="ui-gauge__value" d="${ring}" pathLength="100"/></svg><span class="ui-gauge__read"><b class="ui-tabular" data-v>${v}<small>%</small></b></span></div>`;
   const over = v > max;
-  return `<div ${attrs('gauge', p)} role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${v}" aria-label="${name}" style="--_at:${v};--_max:${max}"${over ? ' data-over' : ''}>
+  return `<div ${attrs('gauge', { ...p, form: undefined })} role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${v}" aria-label="${name}" style="--_at:${v};--_max:${max}"${over ? ' data-over' : ''}>
       <svg viewBox="0 0 100 56" aria-hidden="true"><path class="ui-gauge__track" d="M8 50a42 42 0 0 1 84 0" pathLength="100"/><path class="ui-gauge__value" d="M8 50a42 42 0 0 1 84 0" pathLength="100"/>${tick(max)}</svg>
       <span class="ui-gauge__read"><b class="ui-tabular" data-v>${v}%</b><small>${over ? `${icon('x-circle', 's')}한도 ${max}% 초과` : `한도 ${max}%`}</small></span></div>`;
 };
@@ -54,10 +69,12 @@ const linearMeter = (
   p: Props,
   { name = '건폐율', v = 54, max = 60, unit = '%', scale = 100 } = {},
 ) => {
-  const m = { layout: 'stacked', bound: 'limit', state: 'under', ...p };
-  const over = m.state === 'over';
+  const m: Props = { layout: 'stacked', bound: 'limit', state: 'under', ...p };
+  const free = m.bound === 'none',
+    over = !free && m.state === 'over';
+  const own = (x?: string) => (x && x !== 'none' ? x : undefined);
   const bound = groupNumber(max) + unit;
-  return `<div ${attrs('linear-meter', m)} role="meter" aria-valuemin="0" aria-valuemax="${scale}" aria-valuenow="${v}" aria-valuetext="${groupNumber(v)}${unit}, ${meterWords(m.bound, over, bound)}" aria-label="${name}" style="--_at:${Math.min(100, (v / scale) * 100)}%;--_max:${(max / scale) * 100}%"><span class="ui-linear-meter__label">${name}</span><span class="ui-linear-meter__track" aria-hidden="true"><i class="ui-linear-meter__fill"></i><i class="ui-linear-meter__limit"></i></span><b class="ui-linear-meter__value ui-tabular">${groupNumber(v)}${unit}</b><small class="ui-linear-meter__note">${meterNote(m.bound, over, bound)}</small></div>`;
+  return `<div ${attrs('linear-meter', { layout: m.layout, bound: m.bound, state: free ? 'under' : m.state, status: own(m.status), category: own(m.category) })} role="meter" aria-valuemin="0" aria-valuemax="${scale}" aria-valuenow="${v}" aria-valuetext="${groupNumber(v)}${unit}${free ? '' : `, ${meterWords(m.bound, over, bound)}`}" aria-label="${name}" style="--_at:${Math.min(100, (v / scale) * 100)}%;--_max:${(max / scale) * 100}%"><span class="ui-linear-meter__label">${name}</span><span class="ui-linear-meter__track" aria-hidden="true"><i class="ui-linear-meter__fill"></i>${free ? '' : '<i class="ui-linear-meter__limit"></i>'}</span><b class="ui-linear-meter__value ui-tabular">${groupNumber(v)}${unit}</b>${free ? '' : `<small class="ui-linear-meter__note">${meterNote(m.bound, over, bound)}</small>`}</div>`;
 };
 const meterRows: [string, number, number, string, number][] = [
   ['건폐율', 54, 60, '%', 100],
@@ -67,12 +84,197 @@ const meterRows: [string, number, number, string, number][] = [
 /* the rows are not pressed here; a row the caller makes a link is an <a class="ui-meter-list__link"> around its
    meter, inside the <li>, which also takes the row's data-* (the React component) */
 const meterList = (p: Props, rows = meterRows) =>
-  `<ul ${attrs('meter-list', { density: 'regular', ...p })}>${rows
+  `<ul ${attrs('meter-list', { density: 'regular', ...p, rules: p.rules === 'none' ? p.rules : undefined })}>${rows
     .map(
       ([name, v, max, unit, scale]) =>
         `<li>${linearMeter({ layout: 'inline', bound: 'limit', state: v > max ? 'over' : 'under' }, { name, v, max, unit, scale })}</li>`,
     )
     .join('')}</ul>`;
+
+/* the figure parts: where their marks stand and what they say comes from figures.ts, as in the React components. A mark
+   that says its amount is an anchor with its tooltip in it, named by the same words; the marks of a chart are one stop
+   of the Tab key (figure-marks.ts) */
+const months = (...values: (number | null)[]): MonthFigure[] =>
+  values.map((value, i) => ({ month: `2026-${String(i + 1).padStart(2, '0')}`, value }));
+const flag = (name: string, set: boolean) => (set ? ` data-${name}="true"` : '');
+const markTip = (words: string, side = 'top') =>
+  `<span class="ui-tooltip" data-side="${side}" role="tooltip">${words}</span>`;
+const markOf = (
+  cls: string,
+  words: string,
+  stop: boolean,
+  style: string,
+  side?: string,
+  data = '',
+) =>
+  `<span class="${cls} ui-tooltip-anchor"${data} role="img" aria-label="${words}" tabindex="${stop ? 0 : -1}" style="${style}">${markTip(words, side)}</span>`;
+
+const savings = months(
+  ...[641, 655, 702, 688, 731, 764, 752, 801, 836, 829, 878, 922].map((n) => n * 1e4),
+);
+/* the same, with the last three months still to come */
+const expected = savings.map((m, i) => (i > 8 ? { ...m, forecast: true } : m));
+/* a year and a half, and two weeks of days */
+const longer = Array.from({ length: 18 }, (_, i) => ({
+  month: `${i < 6 ? 2025 : 2026}-${String(((i + 6) % 12) + 1).padStart(2, '0')}`,
+  value:
+    [97, 105, 88, 112, 120, 143, 131, 118, 126, 109, 135, 148, 122, 98, 117, 129, 140, 126][i]! *
+    1e4,
+}));
+const daily = [12, 9, 14, 0, 7, 18, 16, 11, 13, 8, 0, 15, 19, 10].map((n, i) => ({
+  month: `2026-${i < 5 ? 11 : 12}-${String(i < 5 ? 26 + i : i - 4).padStart(2, '0')}`,
+  value: n * 1e4,
+}));
+const spans: Record<string, MonthFigure[]> = { long: longer, days: daily };
+/* the year or the month that begins, under the names */
+const periodRow = (id: string, periods: { x: number; words: string }[]) =>
+  periods.length
+    ? `<div class="ui-${id}__periods" aria-hidden="true">${periods.map((p) => `<span style="--_x:${p.x}">${p.words}</span>`).join('')}</div>`
+    : '';
+const lineChart = (
+  p: Props,
+  points = spans[p.span!] ?? (p.forecast === 'true' ? expected : savings),
+  label = '달마다 모은 돈',
+) => {
+  const { lines, path, marks, periods, end, forecast, target } = lineFigure(
+    points,
+    '원',
+    p.target === 'true' ? 1e7 : undefined,
+  );
+  const last = (inPlot: boolean) =>
+    [end, forecast?.end]
+      .map((e, i) =>
+        e && e.x < 100 === inPlot
+          ? `<b class="ui-line-chart__end" aria-hidden="true"${e.side ? ` data-side="${e.side}"` : ''}${flag('forecast', i === 1)} style="--_y:${e.y}${inPlot ? `;--_x:${e.x}` : ''}">${e.words}${i === 1 ? '<small>예상</small>' : ''}</b>`
+          : '',
+      )
+      .join('');
+  return `<div ${attrs('line-chart', { size: p.size, height: filled(p) })} style="--_n:${points.length}" data-ui="line-chart"><div class="ui-line-chart__axis" aria-hidden="true">${lines.map((l) => `<span style="--_y:${l.y}">${l.words}</span>`).join('')}</div><div class="ui-line-chart__plot">${lines.map((l) => `<i class="ui-line-chart__rule" style="--_y:${l.y}"></i>`).join('')}<svg class="ui-line-chart__line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${path}"></path>${forecast ? `<path d="${forecast.path}" data-forecast="true"></path>` : ''}</svg>${target ? `<span class="ui-line-chart__target" aria-hidden="true" data-at="${target.at}" data-side="${target.side}" style="--_y:${target.y}"><span>${target.words}</span></span>` : ''}<ul aria-label="${label}${target ? `, ${target.full}` : ''}">${marks
+    .map((m, i) =>
+      m.y === null
+        ? ''
+        : `<li>${markOf('ui-line-chart__dot', m.words, m.now, `--_y:${m.y};--_x:${m.x}`, m.side, flag('now', m.now) + flag('forecast', !!points[i]!.forecast))}</li>`,
+    )
+    .join(
+      '',
+    )}</ul>${last(true)}</div>${last(false)}<div class="ui-line-chart__months" aria-hidden="true">${marks.map((m) => `<span${flag('now', m.now)}${flag('whole', m.whole)} style="--_x:${m.x};--_room:${m.room}">${m.name}<i>${m.suffix}</i></span>`).join('')}</div>${periodRow('line-chart', periods)}</div>`;
+};
+
+/* data-height is written only when asked for */
+const filled = (p: Props) => (p.height === 'fill' ? p.height : undefined);
+
+const spent = months(
+  ...[182, 164, 210, 195, 240, 176, 158, 221, 203, 187, 214, 171].map((n) => n * 1e4),
+);
+const left = months(...[46, 71, -18, 22, -64, 58, 83, -31, 12, 47, 9, 66].map((n) => n * 1e4));
+/* two months whose receipts are gone */
+const gaps = spent.map((m, i) =>
+  i === 2 || i === 3 ? { ...m, value: null, reason: '영수증을 잃어버림' } : m,
+);
+const several: MonthSeries[] = [
+  { name: '묘목', points: spent.slice(6) },
+  { name: '흙과 거름', points: savings.slice(6).map((m) => ({ ...m, value: m.value! / 8 })) },
+  { name: '울타리', points: left.slice(6).map((m) => ({ ...m, value: Math.abs(m.value!) })) },
+];
+const columnState = (c: { below: boolean; empty: boolean; unknown: boolean }) =>
+  flag('below', c.below) + flag('empty', c.empty) + flag('unknown', c.unknown);
+const columnChart = (
+  p: Props,
+  points: MonthFigure[] | MonthSeries[] = Number(p.series) > 1
+    ? several.slice(0, Number(p.series))
+    : (spans[p.span!] ?? (p.unknown === 'true' ? gaps : p['below-zero'] === 'true' ? left : spent)),
+  scale: Partial<FigureScale> = {},
+  label = p['below-zero'] === 'true' ? '달마다 남은 돈' : '달마다 쓴 돈',
+) => {
+  const axis = p.axis === 'true';
+  const { zero, lines, marks, periods } = columnFigure(points, { ...scale, axis }, '원');
+  const names = points.flatMap((s) => ('name' in s ? [s.name] : []));
+  const legend = names.length
+    ? `<div class="ui-column-chart__legend" aria-hidden="true">${names.map((name, i) => `<span><i data-category="${i + 1}" class="ui-column-chart__swatch"></i>${name}</span>`).join('')}</div>`
+    : '';
+  const scaled = axis
+    ? `<div class="ui-column-chart__axis" aria-hidden="true">${lines.map((l) => `<span style="--_y:${l.y}">${l.words}</span>`).join('')}</div><div class="ui-column-chart__rules" aria-hidden="true">${lines.map((l) => `<i style="--_y:${l.y}"></i>`).join('')}</div>`
+    : '';
+  return `<div ${attrs('column-chart', { height: filled(p) })} style="--_n:${marks.length}${names.length ? `;--_s:${names.length}` : ''};--_zero:${zero}" data-ui="column-chart">${legend}${scaled}<ul class="ui-column-chart__plot" aria-label="${label}">${marks
+    .map((m) =>
+      m.columns
+        ? `<li><span class="ui-column-chart__column ui-tooltip-anchor"${flag('now', m.now)} data-group="true" role="img" aria-label="${m.words}" tabindex="${m.now ? 0 : -1}">${m.columns.map((c, k) => `<i class="ui-column-chart__part" data-category="${k + 1}"${columnState(c)} style="--_at:${k};--_top:${c.top};--_run:${c.height}"></i>`).join('')}${markTip(m.tip, m.side)}</span></li>`
+        : `<li>${markOf('ui-column-chart__column', m.words, m.now, `--_top:${m.top};--_run:${m.height}`, m.side, flag('now', m.now) + columnState(m))}</li>`,
+    )
+    .join(
+      '',
+    )}</ul><div class="ui-column-chart__months" aria-hidden="true">${marks.map((m) => `<span${flag('now', m.now)}${flag('whole', m.whole)} style="--_room:${m.room}">${m.name}<i>${m.suffix}</i></span>`).join('')}</div>${periodRow('column-chart', periods)}</div>`;
+};
+
+const rankRows = [
+  { label: '묘목과 씨앗', value: 1240000, before: 980000 },
+  { label: '흙과 거름', value: 860000, before: 1105000 },
+  { label: '물뿌리개와 호스, 연결 부속', value: 415000, before: 390000 },
+  { label: '울타리', value: 128000, before: 0 },
+];
+/* what is left over of a month's plan: two went over it */
+const restRows = [
+  { label: '묘목과 씨앗', value: 620000, before: 410000 },
+  { label: '흙과 거름', value: 275000, before: -90000 },
+  { label: '물뿌리개와 호스, 연결 부속', value: -145000, before: 60000 },
+  { label: '울타리', value: -380000, before: -210000 },
+];
+const rankLegend = '<span class="ui-rank-bars__legend"><i aria-hidden="true"></i>지난달</span>';
+const rankBars = (p: Props, rows = p['below-zero'] === 'true' ? restRows : rankRows) => {
+  const { before, category } = p;
+  const shown = rows.map((r) => (before === 'false' ? { ...r, before: undefined } : r));
+  const { zero, runs } = rankFigure(shown);
+  return `<ul ${attrs('rank-bars', { category: category === 'none' ? undefined : category, height: filled(p), below: zero > 0 ? 'true' : undefined })}${zero > 0 ? ` style="--_zero:${zero}"` : ''} data-ui="rank-bars">${shown
+    .map((r, i) => {
+      const run = runs[i]!;
+      const mark =
+        r.before === undefined
+          ? ''
+          : markOf(
+              'ui-rank-bars__before',
+              `${r.label} 지난달 ${fullAmount(r.before, '원')}`,
+              i === 0,
+              `--_x:${run.before}`,
+            );
+      return `<li class="ui-rank-bars__row"><span class="ui-rank-bars__name" title="${r.label}">${r.label}</span><span class="ui-rank-bars__track">${run.width > 0 ? `<i class="ui-rank-bars__bar" style="--_run:${run.width}${run.from > 0 ? `;--_from:${run.from}` : ''}"></i>` : ''}${mark}</span><b class="ui-rank-bars__amount">${fullAmount(r.value, '원')}</b></li>`;
+    })
+    .join('')}</ul>`;
+};
+
+const splitParts = [
+  { label: '나무', value: 5200000, target: 40, off: true },
+  { label: '꽃', value: 2500000, target: 25 },
+  { label: '텃밭', value: 1300000, target: 15 },
+  { label: '연못', value: 600000, target: 10 },
+  { label: '길', value: 300000, target: 5 },
+  { label: '남겨 둔 돈', value: 100000, target: 5 },
+];
+/* nine, as they are when nothing is put together */
+const manyParts = [
+  ...[380, 210, 140, 90, 60, 45, 35, 25, 15].map((n, i) => ({
+    label: ['나무', '꽃', '텃밭', '연못', '길', '울타리', '의자', '등', '새집'][i]!,
+    value: n * 1e4,
+    target: [35, 20, 15, 10, 5, 5, 5, 3, 2][i]!,
+    off: false,
+  })),
+];
+const splitBar = (
+  p: Props,
+  given: { label: string; value: number; target: number; off?: boolean }[] = p.many === 'true'
+    ? manyParts
+    : splitParts,
+) => {
+  const parts = given.map((part, i) =>
+    p.unknown === 'true' && i === 2 ? { ...part, value: null } : part,
+  );
+  const shares = splitFigure(parts);
+  return `<div ${attrs('split-bar', { height: filled(p) })}><div class="ui-split-bar__bar" aria-hidden="true">${shares.map((s, i) => (s.share === 0 ? '' : `<span class="ui-split-bar__part ui-tooltip-anchor" data-tone="${s.tone}" style="--_run:${s.share}">${markTip(`${parts[i]!.label} ${s.words}`)}</span>`)).join('')}</div><ul class="ui-split-bar__rows" aria-label="정원 예산">${parts
+    .map((part, i) => {
+      const off = p.targets !== 'false' && part.off;
+      return `<li><i class="ui-split-bar__swatch" data-tone="${shares[i]!.tone}" aria-hidden="true"></i><span class="ui-split-bar__name">${part.label}</span><span class="ui-split-bar__amount">${part.value === null ? '모름' : fullAmount(part.value, '원')}</span><b class="ui-split-bar__share">${shares[i]!.words}</b>${p.targets === 'false' ? '' : `<span class="ui-split-bar__target"${flag('off', !!off)}>목표 ${part.target}%${off ? '<span class="ui-vh"> 벗어남</span>' : ''}</span>`}</li>`;
+    })
+    .join('')}</ul></div>`;
+};
 
 const tabs = ['평면', '단면', '입면'];
 const active = (p: Props, at = 0) =>
@@ -164,11 +366,13 @@ export const indicators: Topic = {
         'color/ink',
         'color/ink-2',
         'color/ink-3',
+        'color/line',
         'color/ok',
         'color/warn',
         'color/danger',
         'type/label',
         'radius/pill',
+        'line/mark',
       ],
       render: (p) => statusDot(p),
       stage: () =>
@@ -209,7 +413,14 @@ export const indicators: Topic = {
       props: { state: ['live', 'paused'] },
       labels: { live: '실시간', paused: '멈춤' },
       parts: { 점: 'dot', 낱말: 'label' },
-      tokens: ['color/ink', 'color/ink-3', 'color/accent', 'type/label', 'radius/pill'],
+      tokens: [
+        'color/ink',
+        'color/ink-3',
+        'color/accent',
+        'type/label',
+        'weight/control',
+        'radius/pill',
+      ],
       render: (p) => live(p),
       stage: () =>
         `<div class="demo-screen demo-ind-live" data-ui="ind-live"><header>${live({ state: 'live' })}<span class="demo-ind-live__who">2명 보는 중</span>${btn({ size: 's', icon: 'only', glyph: 'pause', label: '멈추기' })}</header><div class="demo-ind-live__view">${UI.pic('site')}</div></div>`,
@@ -222,20 +433,34 @@ export const indicators: Topic = {
       keywords: ['반원 계기판', '바늘 대신 차오르는 호', '한도 눈금이 있는 반원'],
       use: '한 값이 한도에 얼마나 가까운지 볼 때.',
       diff: { 'progress-bar': '일의 진행이 아니라 값', 'completion-meter': '한도에 대한 값' },
-      props: { state: ['within', 'over'] },
-      labels: { within: '한도 안', over: '넘음' },
+      props: { form: ['half', 'ring'], state: ['within', 'over'] },
+      labels: {
+        form: '모양',
+        half: '반 고리, 한도와 견줌',
+        ring: '한 바퀴, 전체 가운데 몫',
+        within: '한도 안',
+        over: '넘음',
+      },
       parts: { 호: 'track', 값: 'value', '한도 눈금': 'limit', 읽기: 'readout' },
       /* slots: none; the value, the limit and the name are data props */
       slots: {},
       tokens: [
+        'color/surface',
+        'color/track',
         'color/ink',
         'color/ink-2',
         'color/ink-3',
+        'color/line',
         'color/cta',
         'color/danger',
         'type/display',
+        'type/label',
         'type/small',
+        'type/tracking-display',
+        'weight/control',
+        'weight/display',
         'space/1',
+        'line/mark',
         'motion/fast',
         'motion/slow',
         'motion/ease',
@@ -262,8 +487,10 @@ export const indicators: Topic = {
       },
       props: {
         layout: ['stacked', 'inline'],
-        bound: ['limit', 'target'],
+        bound: ['limit', 'target', 'none'],
         state: ['under', 'over'],
+        status: ['none', 'todo', 'doing', 'review', 'ask', 'waiting', 'blocked', 'closed'],
+        category: ['none', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'],
       },
       labels: {
         stacked: '위아래',
@@ -271,6 +498,16 @@ export const indicators: Topic = {
         bound: '기준',
         limit: '한도',
         target: '목표',
+        'bound.none': '없음, 값만',
+        status: '상태 색',
+        category: '분류 색',
+        todo: '할 일',
+        doing: '진행 중',
+        review: '검토 중',
+        ask: '확인 필요',
+        waiting: '외부 대기',
+        blocked: '막힘',
+        closed: '닫힘',
         under: '기준 아래',
         over: '기준 넘음',
       },
@@ -278,19 +515,27 @@ export const indicators: Topic = {
       slots: { children: 'label', props: ['note'] },
       tokens: [
         'color/surface',
+        'color/track',
         'color/ink',
         'color/ink-2',
         'color/ink-3',
+        'color/line',
         'color/cta',
         'color/ok',
         'color/danger',
+        'color/info',
+        'color/review',
+        'color/ask',
         'type/label',
         'type/small',
+        'weight/control',
         'space/1',
         'space/2',
         'space/3',
-        'radius/pill',
+        'size/meter',
+        'radius/meter',
         'line/hair',
+        'line/mark',
         'line/strong',
         'motion/slow',
         'motion/ease',
@@ -327,8 +572,14 @@ export const indicators: Topic = {
         'linear-meter': '여러 개를 이름, 막대, 값 칸을 맞춰 놓는다',
         table: '숫자 대신 막대로 견준다',
       },
-      props: { density: ['regular', 'compact'] },
-      labels: { regular: '보통', compact: '촘촘히' },
+      props: { density: ['regular', 'compact'], rules: ['hair', 'none'] },
+      labels: {
+        regular: '보통',
+        compact: '촘촘히',
+        rules: '줄 사이 선',
+        hair: '있음',
+        none: '없음',
+      },
       parts: { 줄: 'row', '가로 막대 측정기': 'linear-meter', 링크: 'link' },
       /* slots: none; the rows come from a data prop, each a linear meter's name and values, and its link and data-* */
       slots: {},
@@ -350,6 +601,276 @@ export const indicators: Topic = {
       render: (p) => meterList(p),
       /* the cell shows a piece: one row within its limit and the one over it */
       stage: (p) => meterList(p, [meterRows[0]!, meterRows[2]!]),
+    },
+    {
+      id: 'line-chart',
+      ko: '선 그래프',
+      en: 'Line chart',
+      also: ['꺾은선 그래프', '추이 그래프', '라인 차트'],
+      keywords: ['달마다 이어진 선', '점마다 값이 있는 선', '오르내림을 보는 그래프'],
+      use: '한 금액이나 양이 열두 달 동안 어떻게 변했는지 볼 때.',
+      rules: [
+        '선은 하나만 긋는다. 둘을 견주려면 그래프를 둘로 나눈다.',
+        '값이 있는 마지막 달이 이번 달이다. 그 값만 그래프에 적히고, 나머지는 가리키거나 누르면 나온다.',
+        '같은 값을 판의 머리에 크게 적었으면 그 옆에 또 적지 않는다.',
+        '예상은 끊어진 선으로 잇고 목표는 가로선 하나로 긋는다. 눈금은 하나를 함께 쓴다.',
+      ],
+      diff: {
+        'column-chart': '달마다 따로 선 양이 아니라 이어지는 값',
+        gauge: '한 값이 아니라 여러 달의 흐름',
+      },
+      props: {
+        size: ['m', 'l'],
+        height: ['own', 'fill'],
+        forecast: ['false', 'true'],
+        target: ['false', 'true'],
+        span: ['year', 'long', 'days'],
+      },
+      labels: {
+        size: '크기',
+        m: '보통',
+        l: '화면에서 가장 큰 그래프',
+        height: '높이',
+        own: '정해진 높이',
+        fill: '놓인 자리를 채움',
+        forecast: '예상',
+        target: '목표 선',
+        span: '기간',
+        year: '열두 달',
+        long: '열두 달보다 긺',
+        days: '날마다',
+      },
+      parts: {
+        '값 축': 'axis',
+        눈금선: 'rule',
+        선: 'line',
+        점: 'dot',
+        '이번 달 값': 'end',
+        '목표 선': 'target',
+        '달 이름': 'months',
+        '해 이름': 'periods',
+      },
+      /* slots: none; the months come from a data prop */
+      slots: {},
+      needs: ['feedback'],
+      tokens: [
+        'color/surface',
+        'color/ink',
+        'color/ink-2',
+        'color/ink-3',
+        'type/body',
+        'type/small',
+        'weight/control',
+        'weight/title',
+        'space/2',
+        'space/3',
+        'radius/pill',
+        'line/hair',
+        'line/mark',
+      ],
+      wide: true,
+      render: (p) => lineChart(p),
+      stage: () => `<div class="demo-ind-chart">${lineChart({ size: 'm' })}</div>`,
+    },
+    {
+      id: 'column-chart',
+      ko: '달 기둥',
+      en: 'Column chart',
+      also: ['막대 그래프', '세로 막대', '컬럼 차트'],
+      keywords: ['달마다 하나씩 선 기둥', '이번 달만 검은 기둥', '0 아래로 내려가는 막대'],
+      use: '달마다 따로 세는 금액이나 양을 견줄 때.',
+      rules: [
+        '나란히 놓은 그래프는 눈금 하나를 함께 쓴다(sharedScale). 그래야 기둥의 높이를 서로 견줄 수 있다.',
+        '값 축이 없으면 합계나 이번 달 값을 판의 머리에 적는다.',
+        '한 달에 기둥은 셋까지 세운다. 넷부터는 표가 낫다.',
+        '값을 모르는 달은 비워 두지 말고 까닭을 적는다.',
+      ],
+      diff: {
+        'line-chart': '이어지는 값이 아니라 달마다 따로 센 양',
+        'rank-bars': '때가 아니라 크기 순서일 때는 가로 막대',
+      },
+      props: {
+        'below-zero': ['false', 'true'],
+        height: ['own', 'fill'],
+        series: ['1', '2', '3'],
+        axis: ['false', 'true'],
+        span: ['year', 'long', 'days'],
+        unknown: ['false', 'true'],
+      },
+      labels: {
+        'below-zero': '0 아래로 내려간 달',
+        series: '한 달의 기둥 수',
+        axis: '값 축',
+        span: '기간',
+        year: '열두 달',
+        long: '열두 달보다 긺',
+        days: '날마다',
+        unknown: '모르는 달',
+        height: '높이',
+        own: '정해진 높이',
+        fill: '놓인 자리를 채움',
+      },
+      parts: {
+        기둥: 'column',
+        '여러 기둥의 하나': 'part',
+        '이름과 색': 'legend',
+        '색 표시': 'swatch',
+        '값 축': 'axis',
+        눈금선: 'rules',
+        '0 선': 'plot',
+        '달 이름': 'months',
+        '해 이름': 'periods',
+      },
+      slots: {},
+      needs: ['feedback'],
+      tokens: [
+        'color/surface',
+        'color/bar',
+        'color/ink',
+        'color/ink-3',
+        'type/small',
+        'space/1',
+        'space/2',
+        'space/3',
+        'radius/meter',
+        'line/hair',
+        'line/mark',
+      ],
+      wide: true,
+      render: (p) => columnChart(p),
+      stage: () => {
+        /* the last six months of each: a cell is half a panel wide */
+        const [out, rest] = [spent.slice(6), left.slice(6)];
+        const scale = sharedScale(out, rest);
+        return `<div class="demo-ind-chart">${columnChart({}, out, scale, '달마다 쓴 돈')}${columnChart({}, rest, scale, '달마다 남은 돈')}</div>`;
+      },
+    },
+    {
+      id: 'rank-bars',
+      ko: '순위 막대',
+      en: 'Rank bars',
+      also: ['가로 막대 그래프', '순위 그래프', '바 차트'],
+      keywords: ['큰 순서로 놓인 가로 막대', '지난달 자리에 세로 표시', '어디에 많이 썼나'],
+      use: '무엇이 큰지 순서대로 보고, 지난 기간과 견줄 때.',
+      rules: [
+        '큰 것부터 놓고, 기타는 맨 끝에 둔다.',
+        '세로 표시가 무엇인지는 판의 머리에 한 번만 적는다.',
+        '나란히 놓은 목록은 눈금 하나를 함께 쓴다(sharedScale).',
+      ],
+      diff: {
+        'meter-list': '한도나 목표가 아니라 서로의 크기를 견준다',
+        'column-chart': '달이 아니라 항목을 견준다',
+        'split-bar': '전체의 몫이 아니라 하나하나의 크기',
+      },
+      props: {
+        before: ['true', 'false'],
+        category: ['none', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'],
+        'below-zero': ['false', 'true'],
+        height: ['own', 'fill'],
+      },
+      labels: {
+        before: '지난 기간 표시',
+        category: '분류 색',
+        'below-zero': '0 아래로 내려간 항목',
+        height: '높이',
+        own: '정해진 높이',
+        fill: '놓인 자리를 채움',
+      },
+      parts: {
+        이름: 'name',
+        막대: 'bar',
+        '지난 기간 표시': 'before',
+        금액: 'amount',
+        '표시 설명': 'legend',
+      },
+      slots: {},
+      needs: ['feedback'],
+      tokens: [
+        'color/surface',
+        'color/ink',
+        'color/ink-3',
+        'color/sequential-3',
+        'type/label',
+        'type/small',
+        'weight/control',
+        'space/2',
+        'space/3',
+        'radius/meter',
+        'line/hair',
+        'line/mark',
+      ],
+      wide: true,
+      render: (p) => rankBars(p),
+      /* the cell shows a piece: the legend and the two largest */
+      stage: (p) =>
+        `<div class="demo-ind-rank"><div><b>쓴 곳</b>${rankLegend}</div>${rankBars(p, rankRows.slice(0, 2))}</div>`,
+    },
+    {
+      id: 'split-bar',
+      ko: '나눔 막대',
+      en: 'Split bar',
+      also: ['누적 막대', '구성 막대', '스택 바'],
+      keywords: ['한 줄 막대를 여러 칸으로 나눔', '전체를 나눈 비율', '비율과 목표를 견주는 표'],
+      use: '전체가 어떻게 나뉘었는지, 목표한 비율과 얼마나 다른지 볼 때.',
+      rules: [
+        '칸은 여섯이 읽기 좋고 열둘까지 둘 수 있다. 일곱째부터 빗금이 붙는다. 더 있으면 기타로 묶는다.',
+        '모르는 몫은 0으로 적지 않는다. 줄에 모름이라고 나오고, 비율은 아는 몫끼리 센다.',
+        '비율은 아래 줄에만 적고 막대 안에 또 적지 않는다.',
+      ],
+      diff: {
+        'meter-list': '하나하나의 막대가 아니라 전체 하나를 나눈다',
+        'rank-bars': '크기 순서가 아니라 전체의 몫',
+      },
+      props: {
+        targets: ['true', 'false'],
+        height: ['own', 'fill'],
+        many: ['false', 'true'],
+        unknown: ['false', 'true'],
+      },
+      labels: {
+        targets: '목표',
+        height: '높이',
+        own: '정해진 높이',
+        fill: '놓인 자리를 채움',
+        many: '여섯보다 많은 몫',
+        unknown: '모르는 몫',
+      },
+      parts: {
+        막대: 'bar',
+        칸: 'part',
+        '색 표시': 'swatch',
+        이름: 'name',
+        금액: 'amount',
+        비율: 'share',
+        목표: 'target',
+      },
+      slots: {},
+      needs: ['feedback'],
+      tokens: [
+        'color/surface',
+        'color/press',
+        'color/ink',
+        'color/ink-3',
+        'color/line',
+        'color/line-control',
+        'color/sequential-2',
+        'color/sequential-3',
+        'color/sequential-4',
+        'color/sequential-5',
+        'type/label',
+        'weight/title',
+        'space/2',
+        'space/3',
+        'radius/m',
+        'radius/meter',
+        'line/hair',
+        'line/edge',
+        'line/mark',
+      ],
+      wide: true,
+      render: (p) => splitBar(p),
+      /* the cell shows a piece: the bar and its first row */
+      stage: (p) => `<div class="demo-ind-split">${splitBar(p)}</div>`,
     },
     {
       id: 'scroll-progress',
@@ -384,6 +905,7 @@ export const indicators: Topic = {
         'color/ink',
         'color/ink-3',
         'color/line',
+        'weight/control',
         'space/1',
         'space/4',
         'size/control',
@@ -442,7 +964,7 @@ export const indicators: Topic = {
       props: { type: ['asterisk', 'word'] },
       labels: { asterisk: '별표', word: '낱말' },
       slots: {},
-      tokens: ['color/ink', 'color/ink-3', 'type/small'],
+      tokens: ['color/ink', 'color/ink-3', 'type/small', 'weight/body'],
       render: (p) => required(p),
       stage: () =>
         `<form class="demo-ind-form" data-ui="ind-required" novalidate><label class="ui-text-field">${required({ type: 'asterisk' }, '도면 이름')}<input class="ui-input" type="text" required placeholder="예: 1층 평면도" autocomplete="off"><span class="ui-help" hidden></span></label>${btn({ variant: 'primary', size: 's', label: '올리기' }).replace('type="button"', 'type="submit"')}</form>`,
@@ -478,6 +1000,7 @@ export const indicators: Topic = {
         'space/2',
         'radius/s',
         'line/hair',
+        'line/edge',
       ],
       render: (p) => swatch(p),
       stage: () =>
@@ -619,6 +1142,9 @@ UI.part('ind-read', (el) => {
 });
 
 UI.part('active-indicator', wireActiveIndicator);
+UI.part('line-chart', wireFigureMarks);
+UI.part('column-chart', wireFigureMarks);
+UI.part('rank-bars', wireFigureMarks);
 
 /* ind-sort (sample): a header press sorts by it; a second press turns the order round */
 UI.part('ind-sort', (el) => {

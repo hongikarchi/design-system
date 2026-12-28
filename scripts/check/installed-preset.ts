@@ -2,6 +2,7 @@
 // the program, out of the zip or off the disk image. A project that took the office preset at an earlier version, with one
 // value of its own, has to be told what is new and be brought up to date. (A build folder passing says nothing of these:
 // an installer left out an empty folder, and no installed copy could read its preset's history, issue #284.)
+// Run by release.yml on what is given out.
 //
 //   node scripts/check/installed-preset.ts <design-system-server(.exe)> [<version the project took, v0.1.0 when left out>]
 import { execFileSync, spawn } from 'node:child_process';
@@ -129,6 +130,27 @@ try {
   ok(
     after.replace(value, '$1') === valuesNow.replace(value, '$1'),
     'and the file around it is the one of now',
+  );
+  // every family the project had is still brought by the one stylesheet it loads, and no line was added for its parts
+  const families = (folder: string, file = 'fonts.css'): string[] => {
+    const css = fs.readFileSync(path.join(folder, file), 'utf8');
+    const own = [...css.matchAll(/font-family: '([^']+)'/g)].map((one) => one[1]!);
+    const brought = [...css.matchAll(/@import '([^']+)'/g)];
+    return [...new Set([...own, ...brought.flatMap((one) => families(folder, one[1]))])].sort();
+  };
+  const [had, has] = [path.join(was, 'public/fonts'), at('public/fonts')].map((one) =>
+    families(one),
+  );
+  ok(
+    had!.length && had!.every((one) => has!.includes(one)),
+    `the fonts are kept: ${has!.join(', ')}`,
+  );
+  const lines = fs
+    .readFileSync(at('src/tokens/tokens.css'), 'utf8')
+    .match(/^@import '\/fonts\/.*$/gm);
+  ok(
+    lines?.join() === "@import '/fonts/fonts.css';",
+    `and loaded by one line: ${lines?.join(' ')}`,
   );
   const held = JSON.parse(fs.readFileSync(at('design-system.json'), 'utf8')) as typeof record;
   ok(held.source.commit === now, 'the project is at the version of now');

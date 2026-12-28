@@ -55,13 +55,20 @@ const tagWords: Record<string, string> = {
 };
 /* sign: the tone's own (auto, not written on the root), none, or another icon by its name */
 /* ground: quiet (not written on the root) or tinted, the tone's palest colour under the pill */
-const tag = (tone: string, word?: string, sign = 'auto', ground = 'quiet') => {
-  const drawn = sign === 'auto' ? tagSigns[tone] : sign === 'none' ? '' : sign;
-  return `<span ${attrs('tag', { tone, sign: sign === 'auto' ? undefined : sign, ground: ground === 'quiet' ? undefined : ground })}>${drawn ? icon(drawn) : ''}${word || tagWords[tone]}</span>`;
+const tag = (
+  tone: string,
+  word?: string,
+  sign = 'auto',
+  ground = 'quiet',
+  { category, width }: { category?: string; width?: string } = {},
+) => {
+  const own = category && category !== 'none' ? category : undefined;
+  const drawn = own ? '' : sign === 'auto' ? tagSigns[tone] : sign === 'none' ? '' : sign;
+  return `<span ${attrs('tag', { tone, sign: sign === 'auto' ? undefined : sign, ground: ground === 'quiet' ? undefined : ground, category: own, width: width === 'even' ? width : undefined })}>${drawn ? icon(drawn) : ''}${word || tagWords[tone]}</span>`;
 };
 UI.tag = tag;
 
-/* status tag: the status of a work item, five open and closed. The hue follows what the item asks of a person:
+/* status tag: the status of a work item, seven open and closed. The hue follows what the item asks of a person:
    nothing yet or on hold (neutral), it is moving (info), someone must look (warn), it is stuck (danger), it is done (ok).
    These are the state roles of tag, with a sign of their own per status, so the word, the sign and the hue
    always come together. */
@@ -69,6 +76,8 @@ const statusSigns: Record<string, string> = {
   todo: 'circle',
   doing: 'clock',
   review: 'eye',
+  ask: 'help',
+  waiting: 'hourglass',
   blocked: 'x-circle',
   hold: 'pause',
   closed: 'check-circle',
@@ -77,13 +86,26 @@ const statusWords: Record<string, string> = {
   todo: '할 일',
   doing: '진행 중',
   review: '검토 중',
+  ask: '확인 필요',
+  waiting: '외부 대기',
   blocked: '막힘',
   hold: '보류',
   closed: '닫힘',
 };
-/* look: the pill (which writes no attribute), or quiet, the heading of a group */
-const statusTag = (status: string, word?: string, look?: string) =>
-  `<span ${attrs('status-tag', { status, look: look === 'quiet' ? look : undefined })}>${icon(statusSigns[status] ?? 'circle')}${word || statusWords[status]}</span>`;
+/* the signs as pies that fill as the work goes on; a status that is no step of it keeps its own */
+const statusPies: Record<string, string> = {
+  todo: 'pie-empty',
+  doing: 'pie-quarter',
+  review: 'pie-half',
+  waiting: 'pie-three-quarters',
+  ask: 'pie-dot',
+};
+/* look: the pill (which writes no attribute), quiet, the heading of a group, or sign, whose word is only read */
+const statusTag = (status: string, word?: string, look?: string, sign?: string) => {
+  const pie = sign === 'pie';
+  const label = word || statusWords[status];
+  return `<span ${attrs('status-tag', { status, look: look === 'default' ? undefined : look, sign: pie ? sign : undefined })}>${icon((pie && statusPies[status]) || (statusSigns[status] ?? 'circle'))}${look === 'sign' ? `<span class="ui-vh">${label}</span>` : label}</span>`;
+};
 UI.statusTag = statusTag;
 
 /* status count: a status with the number of items in it; pressing it filters the list to that status.
@@ -121,7 +143,16 @@ const boxRows = (n = 3, lines = 'two') =>
 const box = (p: Props, { head = true, rows = 3, lines = 'two' } = {}) => {
   const id = UI.uid('box'),
     words = p.content === 'text';
-  return `<section ${attrs('box', p)}${head ? ` aria-labelledby="${id}"` : ''}>${head ? `<div class="ui-box__head"><h2 class="ui-box__title" id="${id}">${words ? '정한 것' : '프로젝트 설정'}</h2></div>` : ''}<div class="ui-box__content">${words ? '<p>계단 폭을 1.2m로 정했습니다. 도면은 12월 16일까지 고칩니다.</p>' : boxRows(rows, lines)}</div></section>`;
+  const own = p.category && p.category !== 'none';
+  const v = {
+    content: p.content,
+    ground: p.ground,
+    tone: p.tone === 'highlight' ? p.tone : undefined,
+    category: own ? p.category : undefined,
+    face: own && p.face === 'head' ? p.face : undefined,
+    rule: p.rule === 'none' ? p.rule : undefined,
+  };
+  return `<section ${attrs('box', v)}${head ? ` aria-labelledby="${id}"` : ''}>${head ? `<div class="ui-box__head"><h2 class="ui-box__title" id="${id}">${words ? '정한 것' : '프로젝트 설정'}</h2></div>` : ''}<div class="ui-box__content">${words ? '<p>계단 폭을 1.2m로 정했습니다. 도면은 12월 16일까지 고칩니다.</p>' : boxRows(rows, lines)}</div></section>`;
 };
 
 /* a stat tile: one figure with its name and when it was counted; the change, when shown, carries
@@ -295,6 +326,7 @@ const logo = (p: Props, name = '한빛 설계') =>
 
 /* a list of drawings; the second row carries the shown state. row=field: plain rows whose field fills them after its
    name; name-width=longest lets the names take the width of the longest one. has-match: what a search for 평면 matched in a title is a <mark>. */
+const listAmounts = ['1,240,000원', '860,000원', '415,000원'];
 const list = (p: Props, rows = p.row === 'field' ? listFields : listRows) => {
   const field = p.row === 'field';
   const plain = p.row === 'plain' || field;
@@ -303,7 +335,7 @@ const list = (p: Props, rows = p.row === 'field' ? listFields : listRows) => {
       const off = i === 1 && p.state === 'disabled';
       const words = p['has-match'] === 'true' ? t.replace('평면', '<mark>평면</mark>') : t;
       const lead =
-        p.leading === 'icon'
+        p.leading === 'icon' || p.leading === 'square'
           ? icon('file')
           : p.leading === 'avatar'
             ? `<span class="ui-avatar" data-size="s">${t[0]}</span>`
@@ -321,7 +353,7 @@ const list = (p: Props, rows = p.row === 'field' ? listFields : listRows) => {
         : `<span class="ui-list__title">${words}</span>`;
       const inner = field
         ? `${lead}<span class="ui-list__title">${t}</span><span class="ui-list__field"><label class="ui-text-field" data-state="${off ? 'disabled' : 'default'}"><input class="ui-input" type="text" value="${m}" aria-label="${t}"${off ? ' disabled' : ''}></label>${reason}</span>`
-        : `${lead}${text}${two ? '' : meta}`;
+        : `${lead}${text}${two ? '' : meta}${p.lines === 'after' ? `<span class="ui-list__amount">${listAmounts[i]}</span>` : ''}`;
       const act = field ? '저장' : '연결';
       const st = i === 1 && p.state !== 'default' ? ` data-state="${p.state}"` : '';
       return plain
@@ -379,18 +411,21 @@ export const basics: Topic = {
         'color/press',
         'color/ink',
         'color/line',
+        'color/line-filled',
         'color/cta',
         'color/cta-hover',
         'color/on-cta',
         'color/danger',
         'type/body',
+        'weight/control',
         'space/2',
         'space/3',
         'space/4',
         'size/control',
         'size/control-s',
         'radius/s',
-        'line/hair',
+        'line/edge',
+        'shadow/control',
         'motion/fast',
       ],
       render: (p) =>
@@ -424,7 +459,7 @@ export const basics: Topic = {
         state: ['default', 'hover', 'visited', 'focus'],
       },
       labels: { inline: '글 속', external: '바깥으로', standalone: '홀로', visited: '가 본 곳' },
-      tokens: ['color/ink', 'color/ink-3', 'space/1', 'line/hair', 'line/strong'],
+      tokens: ['color/ink', 'color/ink-3', 'weight/control', 'space/1', 'line/hair', 'line/strong'],
       render: (p) =>
         `<a href="#" ${attrs('link', p)}>${({ inline: '제출 안내', external: '원문 보기', standalone: '전체 보기' } as Record<string, string>)[p.type]}${p.type === 'external' ? icon('arrow-up-right', 's') : p.type === 'standalone' ? icon('arrow-right', 's') : ''}</a>`,
       stage: () =>
@@ -461,12 +496,15 @@ export const basics: Topic = {
         'color/line',
         'color/focus',
         'type/label',
+        'weight/title',
         'space/1',
         'space/2',
         'space/3',
         'space/4',
         'radius/l',
         'line/hair',
+        'line/edge',
+        'shadow/raised',
         'motion/fast',
       ],
       render: (p) =>
@@ -489,7 +527,18 @@ export const basics: Topic = {
         banner: '알림이 아니라 내용을 담는 틀',
         'detail-panel': '화면의 한 칸이 아니라 글 사이의 상자',
       },
-      props: { content: ['rows', 'text'], ground: ['surface', 'quiet'] },
+      props: {
+        content: ['rows', 'text'],
+        ground: ['surface', 'quiet'],
+        tone: ['default', 'highlight'],
+        category: ['none', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'],
+        face: ['box', 'head'],
+        rule: ['hair', 'none'],
+      },
+      rules: [
+        '새로 나온 것(tone=highlight)은 한 화면에 하나만 둔다.',
+        '분류 색 상자는 그 분류의 이름을 글로도 적는다(분류 태그).',
+      ],
       labels: {
         content: '담는 것',
         rows: '줄',
@@ -497,22 +546,43 @@ export const basics: Topic = {
         ground: '바탕',
         surface: '흰 바탕',
         quiet: '옅은 바탕',
+        tone: '뜻',
+        highlight: '새로 나온 것',
+        category: '분류',
+        face: '분류 색 자리',
+        box: '상자 전체',
+        head: '머리만',
+        rule: '머리 아래 선',
+        hair: '있음',
+        none: '없음',
       },
-      parts: { 머리: 'head', 제목: 'heading', 동작: 'action', 속: 'body', 발: 'foot' },
-      slots: { children: 'body', props: ['heading', 'action', 'foot'] },
+      parts: {
+        머리: 'head',
+        제목: 'heading',
+        '제목 옆 글': 'note',
+        동작: 'action',
+        속: 'body',
+        발: 'foot',
+      },
+      slots: { children: 'body', props: ['heading', 'note', 'action', 'foot'] },
       tokens: [
         'color/surface',
         'color/ground-2',
+        'color/highlight',
         'color/ink',
+        'color/ink-2',
         'color/ink-3',
         'color/line',
         'type/label',
+        'weight/title',
         'space/1',
         'space/2',
         'space/3',
         'space/4',
         'radius/l',
         'line/hair',
+        'line/edge',
+        'shadow/raised',
       ],
       wide: true,
       render: (p) => box(p),
@@ -538,9 +608,9 @@ export const basics: Topic = {
       props: {
         delta: ['up', 'down', 'flat', 'none'],
         tone: ['neutral', 'ok', 'danger'],
-        size: ['m', 's'],
+        size: ['m', 's', 'l'],
         state: ['default', 'empty'],
-        frame: ['box', 'none'],
+        frame: ['box', 'none', 'flush'],
         icon: ['false', 'true'],
       },
       labels: {
@@ -554,6 +624,7 @@ export const basics: Topic = {
         frame: '테두리',
         box: '상자',
         'frame.none': '없음',
+        flush: '없음, 안쪽 여백도 없음 (상자 안의 숫자)',
         icon: '이름 앞 기호',
       },
       parts: {
@@ -578,12 +649,16 @@ export const basics: Topic = {
         'type/label',
         'type/small',
         'type/figure',
+        'type/tracking-display',
+        'weight/control',
+        'weight/display',
         'space/1',
         'space/2',
         'space/3',
         'space/4',
         'radius/l',
-        'line/hair',
+        'line/edge',
+        'shadow/raised',
       ],
       render: (p) => statTile(p),
       stage: () =>
@@ -600,7 +675,7 @@ export const basics: Topic = {
         '가는 선으로 나뉜 숫자 띠',
         '좁으면 두 칸씩',
       ],
-      use: '큰 숫자 칸 여럿을 한 줄에 나란히 둘 때. 자리가 넉넉하면 한 줄, 좁으면 두 칸씩 놓이고 셋은 셋 그대로다. 화면 머리의 숫자는 따로 선 칸(tiles), 연 것 하나에 딸린 숫자는 테두리 하나에 가는 선으로 나뉜 띠(strip)로. 띠에서 칸보다 긴 숫자는 쉼표 뒤에서 줄이 바뀐다. 직접 쓴 페이지는 숫자의 쉼표 뒤마다 <wbr>를 넣는다.',
+      use: '큰 숫자 칸 여럿을 한 줄에 나란히 둘 때. 자리가 넉넉하면 한 줄, 좁으면 두 칸씩 놓이고 셋은 셋 그대로다. 좁은 상자에서도 넷을 한 줄에 두려면 한 줄에 넷(columns=4)으로 정한다. 화면 머리의 숫자는 따로 선 칸(tiles), 연 것 하나에 딸린 숫자는 테두리 하나에 가는 선으로 나뉜 띠(strip)로. 띠에서 칸보다 긴 숫자는 쉼표 뒤에서 줄이 바뀐다. 직접 쓴 페이지는 숫자의 쉼표 뒤마다 <wbr>를 넣는다.',
       diff: {
         'stat-tile': '칸 하나가 아니라 여러 칸의 자리',
         'key-value-list': '필드가 아니라 견주는 숫자',
@@ -627,6 +702,7 @@ export const basics: Topic = {
         'space/4',
         'radius/m',
         'line/hair',
+        'line/edge',
       ],
       wide: true,
       render: (p) => statRow(p),
@@ -639,13 +715,13 @@ export const basics: Topic = {
       en: 'List',
       also: ['목록', '리스트 아이템'],
       keywords: ['한 줄씩 쌓인 것', '줄 목록', '오른쪽 화살표가 있는 줄'],
-      use: '같은 종류를 한 줄씩 세워 보여 줄 때. 줄 끝에 따로 누를 단추가 있으면 줄은 누르지 않는 줄(row=plain)로. 곁글이 길면 제목 아래 둘째 줄(lines=two)로. 줄에서 바로 고쳐 쓰는 값은 이름 뒤에 입력 칸을 둔 줄(row=field)로 두고, 이름이 짧으면 이름 칸을 가장 긴 이름만큼(name-width=longest) 좁힌다. 고를 수 없는 줄은 aria-disabled로 두고 그 까닭을 제목 아래 한 줄로 붙인다.',
+      use: '같은 종류를 한 줄씩 세워 보여 줄 때. 줄 끝에 따로 누를 단추가 있으면 줄은 누르지 않는 줄(row=plain)로. 곁글이 길면 제목 아래 둘째 줄(lines=two)로, 짧은 곁글 뒤에 금액이 오면 제목 바로 뒤(lines=after)로. 줄에서 바로 고쳐 쓰는 값은 이름 뒤에 입력 칸을 둔 줄(row=field)로 두고, 이름이 짧으면 이름 칸을 가장 긴 이름만큼(name-width=longest) 좁힌다. 고를 수 없는 줄은 aria-disabled로 두고 그 까닭을 제목 아래 한 줄로 붙인다.',
       props: {
-        leading: ['none', 'icon', 'avatar'],
+        leading: ['none', 'icon', 'avatar', 'square'],
         density: ['regular', 'compact'],
         state: ['default', 'hover', 'selected', 'disabled'],
         row: ['button', 'plain', 'field'],
-        lines: ['one', 'two'],
+        lines: ['one', 'two', 'after'],
         'has-match': ['false', 'true'],
         'name-width': ['fixed', 'longest'],
       },
@@ -655,6 +731,7 @@ export const basics: Topic = {
         regular: '보통',
         compact: '촘촘히',
         avatar: '아바타',
+        square: '작은 네모 안의 아이콘',
         disabled: '고를 수 없음',
         row: '줄',
         button: '누르는 줄',
@@ -663,6 +740,7 @@ export const basics: Topic = {
         lines: '곁글 자리',
         one: '제목 옆',
         two: '제목 아래',
+        after: '제목 바로 뒤, 금액은 줄 끝에',
         'has-match': '검색어와 맞는 곳',
         'name-width': '이름 칸 너비',
         fixed: '정해진 너비',
@@ -675,30 +753,34 @@ export const basics: Topic = {
         '맞는 말': 'match',
         까닭: 'reason',
         곁글: 'meta',
+        금액: 'amount',
         '입력 칸': 'field',
         꼬리: 'trailing',
         동작: 'action',
       },
       slots: {
         children: 'title',
-        props: ['leading', 'reason', 'meta', 'field', 'trailing', 'action'],
+        props: ['leading', 'reason', 'meta', 'amount', 'field', 'trailing', 'action'],
       },
       tokens: [
         'color/hover',
         'color/press',
         'color/selected',
+        'color/pen',
         'color/ink',
         'color/ink-2',
         'color/ink-3',
         'color/ink-4',
-        'color/warn',
+        'color/line',
         'type/small',
+        'weight/control',
         'space/1',
         'space/2',
         'space/3',
         'size/control-s',
         'size/row',
         'radius/s',
+        'line/mark',
         'motion/fast',
       ],
       wide: true,
@@ -774,6 +856,7 @@ export const basics: Topic = {
         'color/line',
         'type/body',
         'type/label',
+        'weight/control',
         'space/1',
         'space/3',
         'size/control-s',
@@ -782,6 +865,7 @@ export const basics: Topic = {
         'radius/s',
         'radius/m',
         'line/hair',
+        'line/edge',
         'motion/fast',
         'screen/pad',
         'screen/pad-top',
@@ -859,6 +943,7 @@ export const basics: Topic = {
         'color/line',
         'type/body',
         'type/small',
+        'weight/title',
         'space/2',
         'space/3',
         'space/4',
@@ -891,6 +976,7 @@ export const basics: Topic = {
         'color/ink-3',
         'color/line',
         'type/body',
+        'weight/control',
         'space/2',
         'space/3',
         'size/row',
@@ -932,12 +1018,16 @@ export const basics: Topic = {
         'color/surface',
         'color/hover',
         'color/press',
+        'color/chosen',
         'color/ink',
         'color/ink-2',
         'color/ink-3',
         'color/line',
+        'color/line-filled',
         'type/label',
         'type/small',
+        'weight/body',
+        'weight/control',
         'space/1',
         'space/2',
         'space/3',
@@ -945,8 +1035,9 @@ export const basics: Topic = {
         'size/control-s',
         'size/hit-touch',
         'radius/s',
-        'radius/pill',
-        'line/hair',
+        'radius/chip',
+        'line/edge',
+        'shadow/control',
         'motion/fast',
       ],
       /* size is written on the root only when it is small */
@@ -972,6 +1063,7 @@ export const basics: Topic = {
       rules: [
         '강조(accent)는 보는 사람이 할 일이 남았다는 뜻으로만 쓴다: 부름(at-sign), 검토(eye), 담당(user).',
         '상태 색은 표지에만 들어가므로, 표지를 빼면(none) 색도 없다.',
+        '분류(category)는 표지 없이 분류 색을 바탕에 깔고 이름을 적는다. 같은 분류는 어디서나 같은 번호를 쓴다.',
         '옅은 바탕(tinted)은 보는 사람이 할 일이 남은 태그에만 깐다. 휴대폰에서 다른 태그 사이에서 바로 보인다.',
       ],
       props: {
@@ -979,6 +1071,8 @@ export const basics: Topic = {
         /* a React caller may name any other shared icon */
         sign: ['auto', 'none', 'at-sign', 'eye', 'user', 'alert'],
         ground: ['quiet', 'tinted'],
+        category: ['none', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'],
+        width: ['content', 'even'],
       },
       labels: {
         ok: '끝남',
@@ -996,6 +1090,10 @@ export const basics: Topic = {
         ground: '바탕',
         quiet: '조용하게',
         tinted: '옅은 색',
+        category: '분류',
+        width: '너비',
+        content: '글자만큼',
+        even: '한 폭으로 (줄 맞춤)',
       },
       parts: { 표지: 'sign', 글: 'label' },
       slots: { children: 'label' },
@@ -1004,6 +1102,7 @@ export const basics: Topic = {
         'color/ink',
         'color/ink-3',
         'color/line',
+        'color/line-filled',
         'color/accent-strong',
         'color/accent-muted',
         'color/ok',
@@ -1015,12 +1114,13 @@ export const basics: Topic = {
         'color/danger-subtle',
         'color/info-subtle',
         'type/small',
+        'weight/control',
         'space/1',
         'space/2',
-        'radius/pill',
-        'line/hair',
+        'radius/tag',
+        'line/edge',
       ],
-      render: (p) => tag(p.tone, undefined, p.sign, p.ground),
+      render: (p) => tag(p.tone, undefined, p.sign, p.ground, p),
       stage: () =>
         tag('neutral') +
         tag('ok') +
@@ -1033,24 +1133,32 @@ export const basics: Topic = {
       en: 'Status tag',
       also: ['작업 상태', '이슈 상태', '진행 상태'],
       keywords: ['할 일 진행 중 닫힘', '작업 상태 꼬리표', '열림 닫힘 표시', '일감 상태 글자'],
-      use: '작업 항목 하나가 어느 상태인지 붙여 보여 줄 때. 열린 상태 다섯과, 끝내고 닫은 닫힘. 막힘은 누가 풀어 주기를 기다리는 것이고, 보류는 일부러 쉬어 두는 것이다. 빽빽한 화면에서 상태별 묶음의 제목이 될 때는 조용한 모양으로 둔다.',
+      use: '작업 항목 하나가 어느 상태인지 붙여 보여 줄 때. 열린 상태 다섯과, 끝내고 닫은 닫힘. 막힘은 누가 풀어 주기를 기다리는 것이고, 보류는 일부러 쉬어 두는 것이다. 빽빽한 화면에서 상태별 묶음의 제목이 될 때는 조용한 모양으로, 줄의 글자 사이에서 같은 굵기로 읽힐 때는 글자 모양(text)으로 둔다.',
       diff: {
-        tag: '여섯 상태가 정해져 있고 상태마다 표지가 다르다',
+        tag: '여덟 상태가 정해져 있고 상태마다 표지가 다르다',
         'status-dot': '작업 항목의 상태, 테 안의 표지와 낱말',
         'status-count': '누르지 않는다, 항목 하나의 상태',
       },
       props: {
-        status: ['todo', 'doing', 'review', 'blocked', 'hold', 'closed'],
-        look: ['default', 'quiet'],
+        status: ['todo', 'doing', 'review', 'ask', 'waiting', 'blocked', 'hold', 'closed'],
+        look: ['default', 'quiet', 'text', 'sign'],
+        sign: ['icon', 'pie'],
       },
       labels: {
         status: '상태',
         look: '모양',
         'look.default': '테 있는 알약',
         quiet: '조용히, 테 없는 제목 글',
+        'look.text': '줄의 글자 그대로, 테 없이',
+        'look.sign': '표지만, 빽빽한 줄에',
+        sign: '표지',
+        icon: '상태마다 다른 그림',
+        pie: '일이 갈수록 차는 동그라미',
         todo: '할 일',
         doing: '진행 중',
         review: '검토 중',
+        ask: '확인 필요',
+        waiting: '외부 대기',
         blocked: '막힘',
         hold: '보류',
         closed: '닫힘',
@@ -1065,14 +1173,17 @@ export const basics: Topic = {
         'color/warn',
         'color/danger',
         'color/info',
+        'color/review',
+        'color/ask',
         'type/body',
         'type/small',
+        'weight/title',
         'space/1',
         'space/2',
-        'radius/pill',
-        'line/hair',
+        'radius/tag',
+        'line/edge',
       ],
-      render: (p) => statusTag(p.status!, undefined, p.look),
+      render: (p) => statusTag(p.status!, undefined, p.look, p.sign),
       stage: () =>
         `<ul class="demo-basics-work">${[
           ['배치 수정', 'doing'],
@@ -1120,24 +1231,29 @@ export const basics: Topic = {
         'color/surface',
         'color/hover',
         'color/press',
+        'color/chosen',
         'color/ink',
         'color/ink-2',
         'color/ink-3',
         'color/line',
+        'color/line-filled',
         'color/ok',
         'color/warn',
         'color/danger',
         'color/info',
         'type/label',
         'type/small',
+        'weight/body',
+        'weight/control',
         'space/1',
         'space/2',
         'space/3',
         'space/4',
         'size/control-s',
         'size/hit-touch',
-        'radius/pill',
-        'line/hair',
+        'radius/chip',
+        'line/edge',
+        'shadow/control',
         'motion/fast',
       ],
       render: (p) => statusCount(p.status!, 3, p),
@@ -1224,9 +1340,10 @@ export const basics: Topic = {
         'type/title',
         'type/body',
         'type/small',
+        'weight/control',
         'space/1',
         'radius/pill',
-        'line/hair',
+        'line/edge',
       ],
       render: (p) => avatar(p),
       stage: () =>
@@ -1281,6 +1398,7 @@ export const basics: Topic = {
         'type/body',
         'type/label',
         'type/small',
+        'weight/control',
         'space/1',
         'space/2',
         'space/3',
@@ -1317,9 +1435,10 @@ export const basics: Topic = {
         'type/title',
         'type/label',
         'type/small',
+        'weight/title',
         'radius/s',
         'radius/m',
-        'line/hair',
+        'line/edge',
       ],
       render: (p) => logo(p),
       stage: () =>

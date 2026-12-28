@@ -32,6 +32,8 @@
 //     neither; what is not seen is no stop for Tab; the cross and Escape in the empty field give the focus back to the
 //     button, leaving it empty does not; a word keeps it open, and one the page sets or takes opens or closes it, also
 //     later, or with the focus on a filter; a search among the filters is not its own; only a press moves it (#532)
+//     the button shows its name when it is pointed at or the focus comes to it, once for a screen reader and inside the
+//     window, and not to who comes back to it from the field (#581)
 //   card: a chosen one that has a picture draws its whole edge over the picture (#424)
 // A key-value list in a box draws only the lines between its rows; outside a box, or with words over it, its outer
 // lines stay. In a box of rows its words start where a list's do.
@@ -58,11 +60,16 @@
 // that wraps, to the last computed style (#356). It leaves a text beside it whole, keeps its side margin inside the
 // place, keeps its height beside something tall, stands where the place gives it no width, counts what is shown only,
 // and gives way to a padding of the project's own; a chip's sign is as large as a status count's (#499).
+//   grouped-list: a row and the button beside it are two stops, a row that gets that button at its press keeps the
+//     focus, one that opens a new window chooses nothing, and one that is only read is no stop. Files dragged over a
+//     row that takes them mark that row alone, also over its button, are refused beside it and are told with the row
+//     when they are dropped; a dragged text is left alone. In a plain page a row that says only `aria-expanded` opens
+//     too, and one without a card does nothing
 //   node scripts/check/banner-list.ts
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { build } from 'esbuild';
 import { ROOT, launch } from './edge.ts';
+import { bundled } from './bundled.ts';
 import { checks, settled } from './wait.ts';
 
 const app = `
@@ -248,6 +255,18 @@ window.fields = (html, shadow) => {
   root = createRoot(host);
   flushSync(() => root.render(<><DateField label="제출일" defaultValue="2026-12-10" /><CopyLink url="https://share.example/a1b2" /></>));
 };
+/* what a copy link without an address says when it is pressed, with a clipboard that takes everything (#524) */
+window.copyNothing = async () => {
+  put('');
+  const said = [];
+  Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async () => {} } });
+  root = createRoot(document.querySelector('#app'));
+  flushSync(() => root.render(<CopyLink url="" onCopied={(ok) => said.push(ok)} />));
+  document.querySelector('.ui-copy-link__button').click();
+  await new Promise((done) => setTimeout(done, 50));
+  delete navigator.clipboard;
+  return said.join() + ' ' + document.querySelector('.ui-copy-link').dataset.state;
+};
 /* what is selected in the field that has the focus, if it is that one */
 window.chosen = (css) => {
   let el = document.activeElement;
@@ -339,17 +358,7 @@ window.act = (type, width, high = 0) => {
 };
 `;
 
-const built = await build({
-  stdin: { contents: app, resolveDir: ROOT, loader: 'tsx' },
-  bundle: true,
-  write: false,
-  outdir: ROOT,
-  jsx: 'automatic',
-  external: ['/fonts/*'],
-  define: { 'process.env.NODE_ENV': '"production"' },
-  logLevel: 'error',
-});
-const file = (ext: string) => built.outputFiles.find((f) => path.extname(f.path) === ext)!.text;
+const file = await bundled(app);
 
 const { ok, end } = checks();
 const b = await launch();
@@ -839,6 +848,11 @@ const dated = () =>
   pg.evaluate<string>(
     "[...document.querySelectorAll('.ui-date-field input')].map((el) => el.value).join('-')",
   );
+const nothing = await pg.evaluate<string>('copyNothing()');
+await ok(
+  nothing === 'false default',
+  `copy-link, React: without an address it says that nothing was copied (#524): ${nothing}`,
+);
 for (const html of [false, true]) {
   const how = html ? 'plain page' : 'React';
   for (const held of [true, false])
@@ -956,7 +970,8 @@ const chosenCard = await pg.evaluate<string[]>(`(() => {
 })()`);
 await ok(
   chosenCard[0] !== 'none' &&
-    chosenCard[1] === chosenCard[0] &&
+    chosenCard[1] !== 'none' &&
+    chosenCard[0]!.startsWith(chosenCard[1]!) && // after it the card's own shadow, which the picture does not cover
     chosenCard[2] === '0px' &&
     chosenCard[3] === 'none',
   `card, chosen, with a picture: its inner hairline lies over the picture too: ${chosenCard}`,
@@ -1545,6 +1560,7 @@ const lies = () =>
 for (const how of ['React', 'React, its own word', 'plain page']) {
   const what = `search-row, ${how}:`;
   const start = (word = '') => pg.evaluate(`searching('${how}', '${word}')`);
+  await pg.mouse.move(0, 0);
   await start();
   await ok(
     () => isOpen(false),
@@ -1554,8 +1570,23 @@ for (const how of ['React', 'React, its own word', 'plain page']) {
   await chips.last().focus();
   while (await focused('.ui-search-row__filters *')) await pg.keyboard.press('Tab');
   await ok(focused('.ui-search-row__open'), `${what} after the filters Tab comes to the button`);
+  /** Whether the button's name is seen. */
+  const named = () =>
+    pg.evaluate<boolean>(`(() => {
+      const tip = document.querySelector('.ui-search-row > .ui-tooltip-anchor > .ui-tooltip'), box = tip?.getBoundingClientRect();
+      return !!tip && getComputedStyle(tip).opacity === '1' && tip.checkVisibility({ visibilityProperty: true }) && box.left >= 0 && box.right <= innerWidth && tip.textContent === document.querySelector('.ui-search-row__open').ariaLabel;
+    })()`);
+  await ok(named, `${what} and its name is seen`);
+  await ok(
+    (await pg.locator('.ui-search-row').ariaSnapshot()).split('찾기').length === 2,
+    `${what} the name is read once`,
+  );
   await pg.keyboard.press('Tab');
   await ok(focused('#next'), `${what} and then leaves the row, past the field that is not seen`);
+  await ok(async () => !(await named()), `${what} the name goes with the focus`);
+  await glass.hover();
+  await ok(named, `${what} pointed at, its name is seen`);
+  await pg.mouse.move(0, 0);
   await pg.keyboard.press('Shift+Tab');
   await pg.keyboard.press('Enter');
   await ok(
@@ -1612,6 +1643,8 @@ for (const how of ['React', 'React, its own word', 'plain page']) {
     async () => (await isOpen(false)) && (await focused('.ui-search-row__open')),
     `${what} Escape in the empty field closes it, and the focus is on the button`,
   );
+  await settled(pg);
+  await ok(!(await named()), `${what} and its name does not lie over the filters`);
   await ok((await shown('dialog')) === 1, `${what} the dialog around it stays`);
   await pg.keyboard.press('Enter');
   await pg.keyboard.type('면');

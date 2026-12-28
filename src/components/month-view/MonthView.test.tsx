@@ -73,3 +73,12 @@ test('a month of six weeks has six rows, and the words are the project’s own',
   expect(html.match(/data-date=/g)).toHaveLength(42);
   expect(html).toContain('aria-label="8월 31일 (월), 넘김 2건"');
 });
+
+test('in numbers a day is read in figures, in the component and in the HTML', () => {
+  const plain = registryVariants('month-view').find((v) => v.changed.dates === 'numbers')!.html;
+  for (const html of [renderToStaticMarkup(sample({ dates: 'numbers' })), plain]) {
+    expect(html).toContain('aria-label="2026.12.10, 오늘, 마감 1건"');
+    expect(html).not.toMatch(/aria-label="\d+월/);
+  }
+  expect(renderToStaticMarkup(sample({}))).toContain('aria-label="12월 10일 (목), 오늘, 마감 1건"');
+});

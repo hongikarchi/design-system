@@ -87,7 +87,7 @@ export function Popover({
     /* what is under it moves: a frame that holds the opener (the table's) or the page scrolls, or the window resizes;
        a scroll elsewhere (inside the panel, a log beside it) leaves it open */
     const moved = (e: Event) => {
-      if (e.type === 'scroll' && beside.current?.stays()) return;
+      if (beside.current?.stays(e)) return;
       const t = e.target;
       if (e.type === 'resize' || t === document || (t instanceof Node && t.contains(anchor)))
         close.current?.();

@@ -32,7 +32,7 @@ test('emphasis is written on the root, and the remaining lines take the heavier 
     'data-emphasis="remaining"',
   );
   expect(listViewsCss).toMatch(
-    /\.ui-checklist\[data-emphasis='remaining'\] li:has\(input:not\(:checked\)\) \.ui-checklist__text \{\s*font-weight: 600;\s*color: var\(--color-ink\);/,
+    /\.ui-checklist\[data-emphasis='remaining'\] li:has\(input:not\(:checked\)\) \.ui-checklist__text \{\s*font-weight: var\(--weight-title\);\s*color: var\(--color-ink\);/,
   );
 });
 

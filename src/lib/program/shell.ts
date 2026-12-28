@@ -81,8 +81,15 @@ export const openAccountSwitch = () => tell('open-accountswitch');
 /** What here is not saved: `changed` values, which are still there when the program starts again, or something
     `unsaved` that ends with the page. */
 export type Unsaved = 'changed' | 'unsaved' | 'saved';
-/** The window on Windows updates the program by itself, but not while something here is unsaved (unsaved.ts). */
+/** The window on Windows updates the program by itself, and ends a page that was closed long ago, but not while something
+    here is unsaved (unsaved.ts). */
 export const tellUnsaved = (now: Unsaved) => shell().chrome?.webview?.postMessage(now);
+
+/** The window on Windows covers its page until something is drawn: the second frame comes when the first is on screen. */
+export const tellDrawn = () =>
+  requestAnimationFrame(() =>
+    requestAnimationFrame(() => shell().chrome?.webview?.postMessage('drawn')),
+  );
 
 /** The window's tray menu asks for the settings: the page opens that screen. */
 export function onOpenSettings(open: () => void): () => void {

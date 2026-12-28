@@ -32,12 +32,12 @@
   margin: 2.5rem var(--space-2) 0;
   padding: var(--space-1) var(--space-2);
   background: var(--color-surface);
-  border: var(--line-hair) solid var(--color-line);
+  border: var(--line-edge) solid var(--color-line);
   border-radius: var(--radius-s);
 }
 .ui-parallax__front b {
   font-size: var(--type-label);
-  font-weight: 600;
+  font-weight: var(--weight-title);
 }
 
 /* ===== sticky-element · 스티키 =====
@@ -57,10 +57,10 @@
   background: var(--color-ground-2);
   border-bottom: var(--line-hair) solid var(--color-line);
   font-size: var(--type-small);
-  font-weight: 600;
+  font-weight: var(--weight-title);
 }
 .ui-sticky-element__head .ui-mono {
-  font-weight: 400;
+  font-weight: var(--weight-body);
   color: var(--color-ink-3);
 }
 
@@ -80,7 +80,7 @@
 }
 .ui-scroll-reveal__intro b {
   font-size: var(--type-label);
-  font-weight: 600;
+  font-weight: var(--weight-title);
 }
 .ui-scroll-reveal__item {
   display: grid;
@@ -88,7 +88,7 @@
   align-items: center;
   gap: var(--space-2);
   padding: var(--space-1);
-  border: var(--line-hair) solid var(--color-line);
+  border: var(--line-edge) solid var(--color-line);
   border-radius: var(--radius-s);
   font-size: var(--type-label);
   transition:
@@ -101,7 +101,7 @@
   border-radius: 0.25rem;
 }
 .ui-scroll-reveal__item b {
-  font-weight: 600;
+  font-weight: var(--weight-title);
 }
 .ui-scroll-reveal__item .ui-mono {
   font-size: var(--type-small);
@@ -136,7 +136,7 @@
   height: 100%;
   overflow: hidden;
   scroll-snap-align: start;
-  border: var(--line-hair) solid var(--color-line);
+  border: var(--line-edge) solid var(--color-line);
   border-radius: var(--radius-s);
 }
 .ui-scroll-snap__card .ui-pic {
@@ -202,7 +202,7 @@
   transition: color var(--motion-slow);
 }
 .ui-scrollytelling__text li b {
-  font-weight: 600;
+  font-weight: var(--weight-title);
 }
 .ui-scrollytelling__text li[data-on] {
   color: var(--color-ink);
@@ -228,7 +228,7 @@
   display: flex;
   justify-content: space-between;
   font-size: var(--type-label);
-  font-weight: 600;
+  font-weight: var(--weight-title);
 }
 .ui-horizontal-scroll__track {
   display: flex;
@@ -243,7 +243,7 @@
   width: 5rem;
   height: 2.5rem;
   padding: var(--space-1) var(--space-2);
-  border: var(--line-hair) solid var(--color-line);
+  border: var(--line-edge) solid var(--color-line);
   border-radius: var(--radius-s);
   font-size: var(--type-label);
 }
@@ -271,7 +271,7 @@
 }
 .ui-shrinking-header__bar b {
   font-size: var(--type-display);
-  font-weight: 600;
+  font-weight: var(--weight-title);
   line-height: 1.2;
   transition: font-size var(--motion-slow) var(--motion-ease);
 }
@@ -305,7 +305,7 @@
   margin: calc(-1 * var(--size-control)) var(--space-2) 0 auto;
   background: var(--color-surface);
   color: var(--color-ink);
-  border: var(--line-hair) solid var(--color-line);
+  border: var(--line-edge) solid var(--color-line);
   border-radius: var(--radius-pill);
   box-shadow: var(--shadow-float);
   animation: ui-rise var(--motion-fast) var(--motion-ease);
@@ -365,7 +365,7 @@
 }
 .ui-scroll-scrub__read .ui-mono {
   font-size: var(--type-title);
-  font-weight: 600;
+  font-weight: var(--weight-title);
   color: var(--color-ink);
 }
 .ui-scroll-scrub__ghost {

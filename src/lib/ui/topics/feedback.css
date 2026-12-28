@@ -28,11 +28,11 @@
   padding: var(--space-2) var(--space-4);
   background: var(--color-surface);
   color: var(--color-ink);
-  border: var(--line-hair) solid var(--color-line);
+  border: var(--line-edge) solid var(--color-line);
   border-radius: var(--radius-m);
   box-shadow: var(--shadow-float);
   font-size: var(--type-label);
-  font-weight: 500;
+  font-weight: var(--weight-control);
   line-height: 1.4;
   white-space: nowrap;
   pointer-events: auto;
@@ -73,7 +73,7 @@
 .ui-snackbar-region {
   position: fixed;
   z-index: 60;
-  left: var(--space-5);
+  left: max(var(--space-5), env(safe-area-inset-left, 0px));
   bottom: calc(2.375rem + var(--_under, 0px)); /* over a tab bar: over-tab-bar.ts */
   display: flex;
   flex-direction: column-reverse;
@@ -89,11 +89,11 @@
   padding: var(--space-2) var(--space-4);
   background: var(--color-surface);
   color: var(--color-ink);
-  border: var(--line-hair) solid var(--color-line);
+  border: var(--line-edge) solid var(--color-line);
   border-radius: var(--radius-m);
   box-shadow: var(--shadow-float);
   font-size: var(--type-label);
-  font-weight: 500;
+  font-weight: var(--weight-control);
   line-height: 1.4;
   animation: ui-rise var(--motion-slow) var(--motion-ease);
 }
@@ -111,7 +111,7 @@
   background: var(--color-cta);
   color: var(--color-on-cta);
   font-size: var(--type-small);
-  font-weight: 500;
+  font-weight: var(--weight-control);
   line-height: 1;
   white-space: nowrap;
   transition: background var(--motion-fast);
@@ -139,7 +139,7 @@
   width: 100%;
   padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
   background: var(--color-surface);
-  border: var(--line-hair) solid var(--color-line);
+  border: var(--line-edge) solid var(--color-line);
   border-radius: var(--radius-m);
   --_tone: var(--color-info);
   --_ground: var(--color-info-subtle);
@@ -177,7 +177,7 @@
 }
 .ui-banner__text b {
   display: block;
-  font-weight: 500;
+  font-weight: var(--weight-control);
 }
 .ui-banner__text span {
   color: var(--_quiet);
@@ -185,7 +185,7 @@
 .ui-banner__action,
 .ui-inline-error__action {
   border-radius: 0.125rem;
-  font-weight: 500;
+  font-weight: var(--weight-control);
   text-decoration: underline;
   text-decoration-color: var(--color-ink-4);
   text-underline-offset: 0.25em;
@@ -301,7 +301,7 @@
   color: var(--color-on-cta);
   border-radius: var(--radius-pill);
   font-size: var(--type-small);
-  font-weight: 500;
+  font-weight: var(--weight-control);
   font-variant-numeric: tabular-nums;
   line-height: 1;
 }
@@ -480,7 +480,7 @@
 }
 .ui-popover__title {
   font-size: var(--type-body);
-  font-weight: 500;
+  font-weight: var(--weight-control);
   line-height: 1.4;
 }
 .ui-popover__row {
@@ -537,7 +537,7 @@ dialog.ui-alert-dialog[open]:where(:not(.is-closing)) {
 }
 .ui-modal__head h2 {
   font-size: var(--type-title);
-  font-weight: 600;
+  font-weight: var(--weight-title);
   line-height: 1.3;
 }
 /* the close button sits in the corner, outside the title's line */
@@ -633,12 +633,15 @@ dialog.ui-alert-dialog[open]:where(:not(.is-closing)) {
   padding-top: var(--space-3);
   border-top: var(--line-hair) solid var(--color-line);
 }
-/* while a phone's keyboard is up (above-keyboard.ts) it stands in the middle of what is seen */
+/* while a phone's keyboard is up (above-keyboard.ts) it stands in the middle of what is seen, below the phone's clock:
+   --_clock is what that takes over the space around the layer */
 :is(.ui-modal, .ui-alert-dialog)[data-keyboard] {
   --_least-high: 4.5rem; /* as the sheet's body, below */
-  top: var(--_over);
+  --_clock: max(0px, env(safe-area-inset-top, 0px) - var(--space-2));
+  top: calc(var(--_over) + var(--_clock));
   bottom: calc(100% - var(--_over) - var(--_seen));
-  max-height: calc(var(--_seen) - 2 * var(--space-2));
+  /* the space around it gives way to a field's height: an iPhone on its side leaves 50px (issue #545) */
+  max-height: max(var(--_seen) - 2 * var(--space-2) - var(--_clock), min(var(--_seen), 3.25rem));
 }
 /* on a phone held on its side that is less than the title, a field and the answers need: the title gives way. The layer
    scrolls as a whole, and the answers stay at its foot as long as they (--_answers, from above-keyboard.ts) leave a
@@ -648,7 +651,7 @@ dialog.ui-alert-dialog[open]:where(:not(.is-closing)) {
   /* the space under the head (data-over, below) gives way before anything else: what a field's height leaves of it */
   --_space: clamp(
     0px,
-    var(--_seen) - 2 * var(--space-2) - var(--_head) - var(--_answers) - 3.25rem,
+    var(--_seen) - 2 * var(--space-2) - var(--_clock) - var(--_head) - var(--_answers) - 3.25rem,
     var(--space-4)
   );
 }
@@ -675,7 +678,9 @@ dialog.ui-alert-dialog[open]:where(:not(.is-closing)) {
 :is(.ui-modal, .ui-bottom-sheet):not(:has(.ui-float :focus)) [data-stays] {
   scroll-padding-top: calc(var(--_head) + var(--_space, var(--space-4))); /* data-over, below */
 }
-:is(.ui-modal__head, .ui-drawer__head):where(:is(.ui-modal, .ui-bottom-sheet) [data-stays]) {
+:is(.ui-modal__head, .ui-bottom-sheet__head, .ui-drawer__head):where(
+  :is(.ui-modal, .ui-bottom-sheet) [data-stays]
+) {
   position: sticky;
   z-index: 3; /* over a sticky header in the body, which has 2 */
   top: 0;
@@ -691,11 +696,11 @@ dialog.ui-alert-dialog[open]:where(:not(.is-closing)) {
    (data-over, from the same file) a piece of the ground as high as that space hangs from it, so what passes ends where
    the body began, not at the letters (issue #608). In l and in a sheet with a foot too, where the body scrolls by itself,
    beside its scroll bar (--_bar). */
-:where(:is(.ui-modal__head, .ui-bottom-sheet__title)[data-over]) {
+:where(:is(.ui-modal__head, .ui-bottom-sheet__head, .ui-bottom-sheet__title)[data-over]) {
   position: relative; /* where it does not stay by being sticky */
   z-index: 3;
 }
-:is(.ui-modal__head, .ui-bottom-sheet__title)[data-over]::after {
+:is(.ui-modal__head, .ui-bottom-sheet__head, .ui-bottom-sheet__title)[data-over]::after {
   content: '';
   position: absolute;
   z-index: -1; /* over the body with the title, and under the close button, which hangs into the space */
@@ -704,7 +709,7 @@ dialog.ui-alert-dialog[open]:where(:not(.is-closing)) {
   background: inherit;
 }
 /* with the title's own space as much as the drawer's head has: the body begins closer to the title than a modal's */
-.ui-bottom-sheet__title[data-over]::after {
+:is(.ui-bottom-sheet__head, .ui-bottom-sheet__title)[data-over]::after {
   height: min(var(--_space, var(--space-2)), var(--space-2));
 }
 /* both on the layer's own ground, a page's too, also through a <form> or what else stands between; any colour that a
@@ -714,12 +719,14 @@ dialog.ui-alert-dialog[open]:where(:not(.is-closing)) {
   :is(.ui-modal, .ui-bottom-sheet)[data-keyboard]
     :is(
       .ui-modal__head,
+      .ui-bottom-sheet__head,
       .ui-drawer__head,
       .ui-modal__foot,
       .ui-bottom-sheet__foot,
       .ui-drawer__foot,
       :has(
         .ui-modal__head,
+        .ui-bottom-sheet__head,
         .ui-drawer__head,
         .ui-modal__foot,
         .ui-bottom-sheet__foot,
@@ -752,7 +759,7 @@ dialog.ui-alert-dialog[open]:where(:not(.is-closing)) {
 }
 .ui-alert-dialog h2 {
   font-size: var(--type-title);
-  font-weight: 600;
+  font-weight: var(--weight-title);
   line-height: 1.3;
 }
 .ui-alert-dialog p {
@@ -779,15 +786,17 @@ dialog.ui-alert-dialog[open]:where(:not(.is-closing)) {
 }
 
 /* ===== bottom-sheet · 바텀시트 =====
-   Figma: Feedback / Bottom sheet   Type=Actions|Content
+   Figma: Feedback / Bottom sheet   Type=Actions|Content  Closable=False|True
    A phone's whole width: no width of its own and none of .ui-layer's window margin. The catalogue's samples give
    it a phone's width (the frames at the end of this file). The dialog's surface standing on the bottom edge: the
    middle radius on its two top corners, a short quiet handle, the title at weight 600 as a dialog's, a quiet line
-   or a column of rows a finger high under it. Its text starts at the left, as the dialog's does. */
+   or a column of rows a finger high under it. Its text starts at the left, as the dialog's does. On a phone it keeps
+   clear of the safe areas: what it holds of the home bar, the whole of it of the clock, and of the camera on a side. */
 .ui-bottom-sheet {
   width: 100%;
-  max-width: none;
-  padding: 0 var(--space-2) var(--space-2);
+  max-width: var(--_most, none);
+  max-height: calc(100vh - max(2 * var(--space-6), env(safe-area-inset-top, 0px)));
+  padding: 0 var(--space-2) var(--_low, max(var(--space-2), env(safe-area-inset-bottom, 0px)));
   border-bottom: 0;
   border-radius: var(--radius-m) var(--radius-m) 0 0;
   /* the page's own type (ui.css, body), whatever the spot it is written in has: a bold card, a row kept to one line */
@@ -799,6 +808,7 @@ dialog.ui-alert-dialog[open]:where(:not(.is-closing)) {
 /* a <dialog> opened by UI.init, or a <div> drawn in place by a React component over its sibling __scrim */
 dialog.ui-bottom-sheet,
 .ui-bottom-sheet:not(dialog, [data-static]) {
+  --_most: calc(100% - 2 * max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)));
   position: fixed;
   inset: auto 0 0 0;
   margin: 0 auto;
@@ -853,8 +863,23 @@ dialog.ui-bottom-sheet.is-closing {
 .ui-bottom-sheet__title {
   padding: var(--space-2) var(--space-2) var(--space-1);
   font-size: var(--type-title);
-  font-weight: 600;
+  font-weight: var(--weight-title);
   line-height: 1.3;
+}
+/* closable: a head, the title and at its end the button that closes it */
+.ui-bottom-sheet__head {
+  flex: none;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+.ui-bottom-sheet__head > .ui-bottom-sheet__title {
+  flex: 1;
+  min-width: 0;
+}
+.ui-bottom-sheet__head > .ui-button {
+  margin: 0.125rem 0 0 auto;
+  color: var(--color-ink-3);
 }
 .ui-bottom-sheet .ui-opt {
   min-height: var(--size-hit-touch);
@@ -927,8 +952,11 @@ dialog.ui-bottom-sheet.is-closing {
    next to nothing is left, on a phone held on its side: then the sheet scrolls as a whole */
 .ui-bottom-sheet[data-keyboard] {
   --_least-high: 4.5rem;
+  /* as the modal's, above; here all the space is over it */
+  --_clock: max(0px, env(safe-area-inset-top, 0px) - 2 * var(--space-2));
+  --_low: var(--space-2); /* the home bar is behind the keyboard */
   bottom: calc(100% - var(--_over) - var(--_seen));
-  max-height: calc(var(--_seen) - 2 * var(--space-2));
+  max-height: max(var(--_seen) - 2 * var(--space-2) - var(--_clock), min(var(--_seen), 3.25rem));
 }
 
 /* ===== coach-mark · 코치마크 =====
@@ -951,7 +979,7 @@ dialog.ui-bottom-sheet.is-closing {
   padding: var(--space-4);
   background: var(--color-surface);
   color: var(--color-ink);
-  border: var(--line-hair) solid var(--color-line);
+  border: var(--line-edge) solid var(--color-line);
   border-radius: var(--radius-m);
   box-shadow: var(--shadow-float);
 }
@@ -964,7 +992,7 @@ dialog.ui-bottom-sheet.is-closing {
 }
 .ui-coach-mark__title {
   grid-area: title;
-  font-weight: 600;
+  font-weight: var(--weight-title);
 }
 .ui-coach-mark__text {
   grid-area: text;

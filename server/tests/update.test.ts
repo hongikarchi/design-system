@@ -502,6 +502,44 @@ test('lines that load the same fonts twice are named, with the one the update ad
   ).toBeUndefined();
 });
 
+test('a stylesheet per family comes with an update, and a line taken out of fonts.css stays out', async () => {
+  const VITE = { 'package.json': '{ "devDependencies": { "vite": "8" } }\n' };
+  const link = '<link rel="stylesheet" href="/fonts/fonts.css" />\n';
+  const FONTS = 'public/fonts/fonts.css';
+  const face = (name: string) => `@font-face { font-family: '${name}'; src: url(a.woff2); }\n`;
+  const one = { ...PRESET, [FONTS]: face('Inter Variable') + face('Lora') };
+  delete (one as Files)['public/fonts/inter/inter.css'];
+  const { root, presetRoot, commit } = setUp({ ...FRESH, ...VITE, 'index.html': link }, one);
+  await commit('create_design_system', UPDATE);
+  const all = `@import './inter/inter.css';\n@import './lora/lora.css';\n`;
+  release(presetRoot, {
+    [FONTS]: all,
+    'public/fonts/inter/inter.css': face('Inter Variable'),
+    'public/fonts/lora/lora.css': face('Lora'),
+  });
+  // nothing else loads them: no import is added to a value file, no note asks for a link
+  const { notes, written } = await commit('update_design_system', UPDATE);
+  expect(notes).toEqual([]);
+  expect(written.sort()).toEqual([
+    'design-system.json',
+    FONTS,
+    'public/fonts/inter/inter.css',
+    'public/fonts/lora/lora.css',
+  ]);
+  expect(read(root, FONTS)).toBe(all);
+
+  const less = `@import './inter/inter.css';\n`;
+  write(root, { [FONTS]: less, 'src/main.ts': `import '@fontsource/lora';\n` });
+  release(presetRoot, { 'src/lib/ui/ui.css': '.next {}\n' });
+  // the family taken out is not loaded twice when the project brings its own
+  expect((await commit('update_design_system', UPDATE)).notes).toEqual([]);
+  expect(read(root, FONTS)).toBe(less);
+  release(presetRoot, { [FONTS]: `/* next */\n${all}` });
+  const { kept } = await commit('update_design_system', UPDATE);
+  expect(kept!.map(({ path }) => path)).toEqual([FONTS]);
+  expect(read(root, FONTS)).toBe(less);
+});
+
 test('two pages that each load the fonts are no fault', async () => {
   const link = '<link rel="stylesheet" href="/fonts/fonts.css" />\n';
   const { presetRoot, commit } = await whole({ 'index.html': link, 'deck.html': link });

@@ -4,6 +4,7 @@ import '../../lib/ui/topics/search.css';
 import { wireSearchRow } from '../../lib/ui/behaviours/search/search-row';
 import { cx, dataProps, uiIcon } from '../../lib/ui/react';
 import { Button } from '../button/Button';
+import { Tooltip, TooltipAnchor } from '../tooltip/Tooltip';
 import { SearchBar, type SearchBarProps } from '../search-bar/SearchBar';
 
 /** 검색 줄 (Search row): the filters over a list and its search in one row. The search is a button at rest; pressed, the
@@ -29,13 +30,19 @@ export function SearchRow({ children, className, ...search }: SearchRowProps) {
   return (
     <div ref={root} className={cx('ui-search-row', className)} {...dataProps({ expanded })}>
       <div className="ui-search-row__filters">{children}</div>
-      <Button
-        className="ui-search-row__open"
-        variant="ghost"
-        icon="only"
-        iconContent={uiIcon('search')}
-        aria-label={label}
-      />
+      <TooltipAnchor>
+        <Button
+          className="ui-search-row__open"
+          variant="ghost"
+          icon="only"
+          iconContent={uiIcon('search')}
+          aria-label={label}
+        />
+        {/* the button's own name, seen: not read a second time. At its left, or a long one leaves the screen */}
+        <Tooltip side="left" role={undefined} aria-hidden>
+          {label}
+        </Tooltip>
+      </TooltipAnchor>
       <SearchBar {...search} />
     </div>
   );

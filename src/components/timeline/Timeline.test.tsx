@@ -57,3 +57,12 @@ test('a day’s schedule marks no entry as the latest', () => {
     expect(marked(<Timeline items={items} orientation={orientation} latest={false} />)).toBe(false);
   }
 });
+
+test('what is opened stands under its entry, on the vertical line only', () => {
+  const opened = items.map((e, i) => (i ? e : { ...e, detail: '세 장' }));
+  const html = (el: React.ReactElement) => renderToStaticMarkup(el);
+  const detail = '<div class="ui-timeline__detail">세 장</div></li>';
+  expect(html(<Timeline items={opened} />)).toContain(`</span>${detail}`);
+  expect(html(<Timeline items={opened} row="button" />)).toContain(`</button>${detail}`);
+  expect(html(<Timeline items={opened} orientation="horizontal" />)).not.toContain('__detail');
+});

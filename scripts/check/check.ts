@@ -1,4 +1,7 @@
 // Open the catalogue page, check it, and take a screenshot.
+// With --app also registry mistakes (names, missing fields, unknown roles), raw values in a topic's stylesheet,
+// drawing marks or texts that cross a cell's edge, and that layout pages are fitted in their cell. Passes when it
+// prints OK.
 //
 //   node scripts/check/check.ts --topic feedback
 //   node scripts/check/check.ts --topic feedback --theme dark --open toast

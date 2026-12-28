@@ -29,6 +29,13 @@ namespace DesignSystem.Desktop
         private static readonly int QuietFor = Trial("DESIGN_SYSTEM_QUIET", 600);
         /// <summary>DESIGN_SYSTEM_BETWEEN: seconds between the server's end and the program's, for a trial that opens the window then.</summary>
         private static readonly int Between = Trial("DESIGN_SYSTEM_BETWEEN", 0);
+        /// <summary>
+        /// How many seconds after the window was closed into the tray the browser that draws its page is ended (issue
+        /// #612); the next opening starts it again. DESIGN_SYSTEM_ENGINE_OFF: another number, for a trial.
+        /// </summary>
+        private static readonly int DrawnFor = Trial("DESIGN_SYSTEM_ENGINE_OFF", 1800);
+        /// <summary>A browser that does not answer, or does not end, for so many milliseconds hangs.</summary>
+        private const int HangsAfter = 3000;
         private static int Trial(string name, int usual) =>
             int.TryParse(Environment.GetEnvironmentVariable(name), out int trial) ? trial : usual;
 
@@ -36,18 +43,24 @@ namespace DesignSystem.Desktop
         private readonly Updater updater = new Updater();
         public bool Returns => updater.Returns;
         private readonly Timer updates = new Timer { Interval = 60_000 };
-        private readonly Timer unused = new Timer { Interval = Math.Min(60, QuietFor) * 1000 };
+        private readonly Timer unused = new Timer { Interval = Math.Min(60, Math.Min(QuietFor, DrawnFor)) * 1000 };
         /// <summary>DESIGN_SYSTEM_REST_AGAIN: seconds until a page put away rests a second time, for a trial.</summary>
         private readonly Timer restAgain = new Timer { Interval = Trial("DESIGN_SYSTEM_REST_AGAIN", 270) * 1000 };
-        private readonly WebView2 view = new WebView2 { Dock = DockStyle.Fill, Visible = false };
+        /// <summary>The ground of the window, and of a page that is not drawn yet.</summary>
+        private static readonly Color Ground = Color.FromArgb(0xfa, 0xfa, 0xf8);
+        private WebView2 view = NewView(1);
         private readonly Label said = new Label
         {
             Dock = DockStyle.Fill,
             TextAlign = ContentAlignment.MiddleCenter,
             Font = new Font("Malgun Gothic", 11f),
             ForeColor = Color.FromArgb(0x55, 0x55, 0x55),
-            Text = Title + "을 여는 중입니다…",
+            Text = Opening,
         };
+        private const string Opening = Title + "을 여는 중입니다…";
+        /// <summary>The page is under what is said. One that never says that it is drawn is shown all the same.</summary>
+        private bool covered;
+        private readonly Timer undrawn = new Timer { Interval = 3000 };
         private readonly NotifyIcon tray = new NotifyIcon { Text = Title };
         private readonly ToolStripMenuItem updateItem = new ToolStripMenuItem();
         private readonly ToolStripMenuItem autostartItem = new ToolStripMenuItem("Windows 시작 시 실행");
@@ -61,6 +74,14 @@ namespace DesignSystem.Desktop
         private bool picking;
         /// <summary>The page holds something unsaved that ends with it: text, choices, an open dialog.</summary>
         private bool holding;
+        /// <summary>The page that is open is there, and has said what it holds.</summary>
+        private bool there, told;
+        /// <summary>The browser is being started and its page opened.</summary>
+        private bool opening;
+        /// <summary>Since when the window is closed into the tray.</summary>
+        private DateTime? closedAt;
+        /// <summary>The browser that was ended last is gone.</summary>
+        private Task browserGone = Task.CompletedTask;
         private bool quitting;
         private bool begun;
         private bool settingsAsked;
@@ -78,21 +99,22 @@ namespace DesignSystem.Desktop
                 Keep();
             }
             using (var icon = typeof(ShellForm).Assembly.GetManifestResourceStream("app.ico")) Icon = new Icon(icon);
-            BackColor = Color.FromArgb(0xfa, 0xfa, 0xf8);
+            BackColor = Ground;
             MinimumSize = new Size(420, 480);
             WindowPlace.Restore(this);
+            Controls.Add(said); // before the page: it covers it until the page is drawn
             Controls.Add(view);
-            Controls.Add(said);
             VisibleChanged += (s, e) => Rest();
             SizeChanged += (s, e) => Rest();
             restAgain.Tick += (s, e) => RestAgain();
+            undrawn.Tick += (s, e) => Uncover();
             server.Ended += code => BeginInvoke(new Action(() => OnServerEnded(code)));
             updates.Tick += (s, e) =>
             {
                 updates.Interval = 6 * 60 * 60_000;
                 _ = updater.Check();
             };
-            unused.Tick += (s, e) => _ = UpdateByItself();
+            unused.Tick += (s, e) => _ = WhileUnused();
             updater.Changed += () => BeginInvoke(new Action(OnUpdateChanged));
             var menu = new ContextMenuStrip();
             var open = menu.Items.Add(Title + " 열기", null, (s, e) => ComeForward());
@@ -145,9 +167,17 @@ namespace DesignSystem.Desktop
         {
             base.OnLoad(e);
             Begin();
+            await OpenPage();
+        }
+
+        /// <summary>Starts the browser and opens the page in it: at the first opening, and once the browser was ended.</summary>
+        private async Task OpenPage()
+        {
+            opening = true;
             // Both take a moment; neither waits for the other. An exception here would end the program unsaid.
             try
             {
+                Say(Opening);
                 var browser = OpenBrowser();
                 await Task.WhenAll(browser, address);
                 Show(await address);
@@ -156,12 +186,17 @@ namespace DesignSystem.Desktop
             {
                 Say(Title + "을 열지 못했습니다.\n" + error.Message);
             }
+            finally
+            {
+                opening = false;
+            }
         }
 
         private async Task OpenBrowser()
         {
             try
             {
+                await browserGone; // one that is still ending has the folder
                 // Beside the settings and not in the installation, which an update replaces.
                 var environment = await CoreWebView2Environment.CreateAsync(null, Path.Combine(Paths.Data, "webview"));
                 await view.EnsureCoreWebView2Async(environment);
@@ -187,8 +222,12 @@ namespace DesignSystem.Desktop
                 OpenOutside(e.Uri);
             };
             core.WebMessageReceived += OnPageMessage;
+            core.ContentLoading += (s, e) => there = told = false; // another page, not another place in this one
             core.NavigationCompleted += (s, e) =>
             {
+                there = true;
+                if (e.IsSuccess) undrawn.Start();
+                else Uncover();
                 if (!settingsAsked) return;
                 settingsAsked = false;
                 PostSettings();
@@ -199,21 +238,123 @@ namespace DesignSystem.Desktop
         private string PageNow =>
             IsOwn(view.CoreWebView2?.Source) ? view.CoreWebView2.Source.Substring(origin.Length) : page;
 
-        private void Show(string address)
+        private void Show(string at)
         {
-            origin = address;
-            said.Visible = false;
+            origin = at;
+            if (view.CoreWebView2 == null) return; // not opened yet, or ended: the next opening goes there
             view.Visible = true;
-            view.CoreWebView2.Navigate(address + page);
+            view.CoreWebView2.Navigate(at + page);
             page = "/";
         }
+
+        /// <summary>The control the browser draws in, at the zoom the person had.</summary>
+        private static WebView2 NewView(double zoom)
+        {
+            var view = new WebView2 { Dock = DockStyle.Fill, Visible = false, DefaultBackgroundColor = Ground, ZoomFactor = zoom };
+            // To the browser that zoom is now the usual one, and Ctrl+0 goes back to it. The browser waits for this
+            // handler, so it is told afterwards.
+            view.KeyDown += (s, e) =>
+            {
+                if (e.Modifiers != Keys.Control || (e.KeyCode != Keys.D0 && e.KeyCode != Keys.NumPad0)) return;
+                e.Handled = true;
+                view.BeginInvoke(new Action(() => view.ZoomFactor = 1));
+            };
+            return view;
+        }
+
+        private async Task WhileUnused()
+        {
+            await UpdateByItself();
+            await EndUnseen();
+        }
+
+        /// <summary>
+        /// Whether what draws the page may end: the window was closed into the tray a while ago, and the page holds
+        /// nothing unsaved. One that has not said so may hold something.
+        /// </summary>
+        private bool MayEndUnseen =>
+            closedAt != null && (DateTime.UtcNow - closedAt.Value).TotalSeconds >= DrawnFor
+            && there && told && startup.Unsaved == false && !holding && !opening && !updating && !ended;
+
+        /// <summary>
+        /// Ends the browser of a window nobody has seen for a while, and with it most of the program's memory (issue
+        /// #612). The server runs on, for the agents. Asked again every minute.
+        /// </summary>
+        private async Task EndUnseen()
+        {
+            if (MayEndUnseen && await Answers() && MayEndUnseen) EndBrowser();
+        }
+
+        /// <summary>Whether the page answers. A browser that hangs does not, and the window would hang with it as it ends it.</summary>
+        private async Task<bool> Answers()
+        {
+            try
+            {
+                var answer = view.CoreWebView2.ExecuteScriptAsync("1");
+                return await Task.WhenAny(answer, Task.Delay(HangsAfter)) == answer && await answer == "1";
+            }
+            catch (Exception error) when (error is System.Runtime.InteropServices.COMException || error is InvalidOperationException)
+            {
+                return false;
+            }
+        }
+
+        private void EndBrowser()
+        {
+            page = PageNow;
+            double zoom = view.ZoomFactor;
+            browserGone = Gone(Process.GetProcessById((int)view.CoreWebView2.BrowserProcessId));
+            there = told = false;
+            restAgain.Stop();
+            Say(Opening); // what the window shows when it is opened again, until the page is drawn
+            try
+            {
+                view.Dispose();
+            }
+            catch (Exception error) when (error is System.Runtime.InteropServices.COMException || error is InvalidOperationException)
+            {
+                Controls.Remove(view); // it hung, and was killed meanwhile
+            }
+            view = NewView(zoom);
+            Controls.Add(view);
+        }
+
+        /// <summary>Waits until the browser that is being ended is gone. One that hangs is killed: the window waits for it.</summary>
+        private static Task Gone(Process browser) => Task.Run(() =>
+        {
+            using (browser)
+            {
+                if (browser.WaitForExit(HangsAfter)) return;
+                try
+                {
+                    browser.Kill();
+                    browser.WaitForExit(HangsAfter);
+                }
+                catch (Exception error) when (error is InvalidOperationException || error is System.ComponentModel.Win32Exception)
+                {
+                    /* It went by itself. */
+                }
+            }
+        });
 
         private void Say(string text)
         {
             if (IsDisposed) return;
+            undrawn.Stop();
+            covered = true;
             said.Text = text;
             said.Visible = true;
             view.Visible = false;
+        }
+
+        /// <summary>The page is drawn: what was said over it goes.</summary>
+        private void Uncover()
+        {
+            undrawn.Stop();
+            if (!covered) return; // the person may be typing in it already
+            covered = false;
+            said.Visible = false;
+            if (ContainsFocus) view.Focus();
         }
 
         private async void OnServerEnded(int code)
@@ -221,13 +362,16 @@ namespace DesignSystem.Desktop
             if (IsDisposed || Disposing) return;
             if (++restarts > RestartsAtMost)
             {
-                Say("프로그램의 서버가 자꾸 멈춥니다 (코드 " + code + "). 프로그램을 닫고 다시 여세요.");
+                string why = "프로그램의 서버가 자꾸 멈춥니다 (코드 " + code + "). 프로그램을 닫고 다시 여세요.";
+                address = Task.FromException<string>(new Exception(why));
+                Say(why);
                 return;
             }
             Say("프로그램의 서버가 멈춰 다시 켜고 있습니다…");
             try
             {
-                Show(await server.Start());
+                address = server.Start();
+                Show(await address);
             }
             catch (Exception error)
             {
@@ -278,9 +422,13 @@ namespace DesignSystem.Desktop
                 case "open-accountswitch":
                     OpenAccountSwitch();
                     return;
+                case "drawn":
+                    Uncover();
+                    return;
                 case "changed":
                 case "unsaved":
                 case "saved":
+                    told = true;
                     holding = asked == "unsaved";
                     if (startup.Unsaved == (asked == "changed")) return;
                     startup.Unsaved = asked == "changed";
@@ -310,6 +458,7 @@ namespace DesignSystem.Desktop
         /// </summary>
         private void Rest()
         {
+            closedAt = Visible ? null : closedAt ?? DateTime.UtcNow;
             if (view.CoreWebView2 == null) return;
             bool seen = Visible && WindowState != FormWindowState.Minimized;
             view.CoreWebView2.MemoryUsageTargetLevel = seen
@@ -333,12 +482,13 @@ namespace DesignSystem.Desktop
             if (!Visible) Show();
             if (WindowState == FormWindowState.Minimized) WindowPlace.Unminimize(this);
             Activate();
+            if (view.CoreWebView2 == null && !opening) _ = OpenPage();
         }
 
         private void OpenSettings()
         {
             ComeForward();
-            if (view.CoreWebView2 != null && origin != null) PostSettings();
+            if (there) PostSettings();
             else settingsAsked = true;
         }
 
@@ -405,24 +555,24 @@ namespace DesignSystem.Desktop
             trayIconSize = size;
         }
 
+        /// <summary>Asks the server itself: a program that started in the tray has no page yet.</summary>
         private async Task ReadAiAccess()
         {
-            if (origin == null) return;
             try
             {
                 using (var web = new System.Net.WebClient())
                 {
                     web.Encoding = System.Text.Encoding.UTF8;
                     var answer = new JavaScriptSerializer().Deserialize<Dictionary<string, object>>(
-                        await web.DownloadStringTaskAsync(origin + "/api/v1/ai_access"));
+                        await web.DownloadStringTaskAsync(await address + "/api/v1/ai_access"));
                     bool on = answer.TryGetValue("on", out var was) && was is bool yes && yes;
                     answer.TryGetValue("port", out var port);
                     aiItem.Text = on ? "AI 연결 켜짐 · " + port : "AI 연결 꺼짐: 다른 프로그램이 " + port + " 포트를 씁니다";
                 }
             }
-            catch (System.Net.WebException)
+            catch (Exception)
             {
-                aiItem.Text = "AI 연결 꺼짐";
+                aiItem.Text = "AI 연결 꺼짐"; // it does not answer, or did not start
             }
         }
 
@@ -512,7 +662,7 @@ namespace DesignSystem.Desktop
                 tray.Visible = true;
                 string now = await StartAgain();
                 // another program has taken the port meanwhile: a page that is open moves to the new address
-                if (origin != null && origin != now)
+                if (origin != null && origin != now && !opening)
                 {
                     page = PageNow;
                     Show(now);
@@ -536,7 +686,7 @@ namespace DesignSystem.Desktop
                 catch (Exception error)
                 {
                     // a page that is open says so itself
-                    if (origin == null) Say("프로그램의 서버를 다시 켜지 못했습니다. 곧 다시 해 봅니다.\n" + error.Message);
+                    if (origin == null || view.CoreWebView2 == null) Say("프로그램의 서버를 다시 켜지 못했습니다. 곧 다시 해 봅니다.\n" + error.Message);
                     await Task.Delay(unused.Interval);
                 }
         }
@@ -636,6 +786,7 @@ namespace DesignSystem.Desktop
             tray.Visible = false;
             Hide();
             restAgain.Stop();
+            undrawn.Stop();
             view.Dispose();
             server.Stop();
         }

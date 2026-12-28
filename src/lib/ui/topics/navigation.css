@@ -38,7 +38,7 @@
   border-radius: var(--radius-s);
   color: var(--_grey-quiet, var(--color-ink-3));
   font-size: var(--type-small);
-  font-weight: 500;
+  font-weight: var(--weight-control);
   line-height: 1.2;
   white-space: nowrap;
   text-decoration: none; /* an item may be a link */
@@ -70,8 +70,11 @@
   outline-offset: -0.1875rem;
 }
 .ui-tab-bar__item[aria-current] {
-  background: var(--color-selected);
-  color: var(--color-ink);
+  background: var(--color-current);
+  color: var(--color-on-current);
+  box-shadow:
+    inset 0 0 0 var(--line-edge) var(--color-line-filled),
+    var(--shadow-control);
 }
 .ui-tab-bar__badge {
   position: absolute;
@@ -182,7 +185,7 @@
   padding: 0 var(--space-1);
   color: var(--color-ink-3);
   font-size: var(--type-body);
-  font-weight: 500;
+  font-weight: var(--weight-control);
   line-height: 1;
   white-space: nowrap;
   transition:
@@ -205,9 +208,18 @@
   color: var(--color-ink);
   box-shadow: inset 0 calc(-1 * var(--line-strong)) 0 var(--color-ink);
 } /* look: ok, the current-tab underline */
+.ui-top-tabs [role='tab']:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.ui-top-tabs [role='tab']:disabled:not([aria-selected='true']) {
+  background: none;
+  color: var(--color-ink-3);
+  box-shadow: none;
+}
 .ui-top-tabs [role='tab']:focus-visible,
 .ui-top-tabs[data-state='focus'] [role='tab']:nth-child(2) {
-  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) 50%, transparent);
+  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) var(--focus-mix), transparent);
   outline-offset: 0;
 }
 .ui-top-tabs[data-state='focus'] {
@@ -240,7 +252,7 @@
 }
 .ui-top-tabs__count {
   font-size: var(--type-small);
-  font-weight: 400;
+  font-weight: var(--weight-body);
   font-variant-numeric: tabular-nums;
   color: var(--color-ink-3);
 }
@@ -390,15 +402,28 @@
    A panel that slides in from one edge, as high as the window, square, with a hairline on its open side and the one
    shadow. The title at weight 600 with the close button in the corner, what it holds, then its answers at the end of
    the foot. Its menu rows are the side navigation's: the current one on the selected ground at the same weight, with
-   no bar on the left. */
+   no bar on the left. On a phone what it holds keeps clear of the safe areas at its three edges of the window; a frame
+   in it does so by itself. */
 .ui-drawer {
   --_from: -100%;
-  width: 20rem;
+  --_left: env(safe-area-inset-left, 0px);
+  --_right: 0px;
+  width: calc(20rem + var(--_left) + var(--_right));
+  padding: var(
+    --_clear,
+    env(safe-area-inset-top, 0px) var(--_right) var(--_low, env(safe-area-inset-bottom, 0px))
+      var(--_left)
+  );
   border-radius: 0;
   box-shadow: var(--shadow-float);
 }
 .ui-drawer[data-side='right'] {
   --_from: 100%;
+  --_left: 0px;
+  --_right: env(safe-area-inset-right, 0px);
+}
+.ui-drawer:has(> .ui-app-frame) {
+  --_clear: 0;
 }
 .ui-drawer[open],
 .ui-drawer[data-static] {
@@ -434,9 +459,10 @@ dialog.ui-drawer.is-closing {
 dialog.ui-drawer[data-keyboard] {
   --_least-high: 4.5rem;
   --_stays: calc((100% - var(--_head) - var(--_answers) - 3.25rem) * 1000);
+  --_low: 0px; /* the home bar is behind the keyboard */
   top: var(--_over);
   height: var(--_seen);
-  scroll-padding-top: var(--_head);
+  scroll-padding-top: calc(var(--_head) + env(safe-area-inset-top, 0px));
   scroll-padding-bottom: clamp(0px, var(--_stays), var(--_answers));
 }
 .ui-drawer__foot:where(dialog.ui-drawer[data-keyboard] *) {
@@ -482,7 +508,7 @@ dialog.ui-drawer[data-keyboard] {
 }
 .ui-drawer__head h2 {
   font-size: var(--type-title);
-  font-weight: 600;
+  font-weight: var(--weight-title);
 }
 .ui-drawer__nav {
   position: relative; /* words only a screen reader gets (.ui-vh) stay inside what scrolls, and do not widen the page */
@@ -664,7 +690,7 @@ dialog.ui-drawer[data-keyboard] {
   overflow-x: clip;
   overflow-y: visible;
   text-overflow: ellipsis;
-  font-weight: 600;
+  font-weight: var(--weight-title);
   line-height: 1.3;
   white-space: nowrap;
 }
@@ -687,7 +713,7 @@ dialog.ui-drawer[data-keyboard] {
   color: var(--color-on-cta);
   box-shadow: var(--shadow-float);
   font-size: var(--type-body);
-  font-weight: 500;
+  font-weight: var(--weight-control);
   line-height: 1;
   white-space: nowrap;
   text-decoration: none; /* it may be a link */
@@ -740,7 +766,7 @@ dialog.ui-drawer[data-keyboard] {
   border-radius: var(--radius-s);
   color: var(--color-ink-2);
   font-size: var(--type-body);
-  font-weight: 500;
+  font-weight: var(--weight-control);
   font-variant-numeric: tabular-nums;
   line-height: 1;
   white-space: nowrap;
@@ -772,7 +798,7 @@ dialog.ui-drawer[data-keyboard] {
 .ui-pagination[data-type='simple'] .ui-pagination__step {
   padding: 0 0.625rem;
   background: var(--color-surface);
-  border: var(--line-hair) solid var(--color-line);
+  border: var(--line-edge) solid var(--color-line);
 }
 @media (hover: hover) {
   .ui-pagination[data-type='simple'] .ui-pagination__step:hover {
@@ -814,7 +840,7 @@ dialog.ui-drawer[data-keyboard] {
 }
 .ui-pagination__count b {
   color: var(--color-ink);
-  font-weight: 500;
+  font-weight: var(--weight-control);
 }
 @media (pointer: coarse) {
   .ui-pagination button {
@@ -839,7 +865,7 @@ dialog.ui-drawer[data-keyboard] {
   scrollbar-width: thin;
   scrollbar-color: var(--color-line) transparent;
   background: var(--color-surface);
-  border: var(--line-hair) solid var(--color-line);
+  border: var(--line-edge) solid var(--color-line);
   border-radius: var(--radius-m);
 }
 .ui-infinite-scroll:focus-visible {
@@ -895,7 +921,7 @@ dialog.ui-drawer[data-keyboard] {
 }
 .ui-infinite-scroll__again {
   color: var(--color-ink);
-  font-weight: 500;
+  font-weight: var(--weight-control);
   text-decoration: underline;
   text-decoration-thickness: var(--line-hair);
   text-underline-offset: 0.25em;
@@ -927,7 +953,7 @@ dialog.ui-drawer[data-keyboard] {
   border-radius: var(--radius-s);
   color: var(--color-ink);
   font-size: var(--type-body);
-  font-weight: 500;
+  font-weight: var(--weight-control);
   line-height: 1;
   white-space: nowrap;
   text-decoration: none; /* it may be a link */
@@ -977,10 +1003,15 @@ dialog.ui-drawer[data-keyboard] {
 .ui-back-navigation[data-state='pressed'] {
   background: var(--color-press);
 }
+.ui-back-navigation:disabled {
+  background: none;
+  opacity: 0.5;
+  cursor: default;
+}
 
 /* ===== side-nav · 옆 메뉴 =====
    Figma: Navigation / Side navigation   Lines=One|Two  State=Default|Hover|Pressed|Focus|Disabled (of the second place)
-          Has search=False|True
+          Has search=False|True  Look=Plain|Framed  Choices=None|Closed|Open
    The labelled side column of an application, on the ground of the column it stands in. The head (a mark on the
    action ground, the product's name at weight 600, a quiet line under it) and the foot (the person, over a
    hairline) stay; the groups between them scroll.
@@ -1037,7 +1068,7 @@ dialog.ui-drawer[data-keyboard] {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-weight: 600;
+  font-weight: var(--weight-title);
 }
 .ui-side-nav__note {
   overflow: hidden;
@@ -1067,7 +1098,8 @@ dialog.ui-drawer[data-keyboard] {
   gap: var(--space-2);
   padding: var(--space-3) var(--space-3) 0;
 }
-.ui-side-nav__head + .ui-side-nav__top {
+.ui-side-nav__head + .ui-side-nav__top,
+.ui-side-nav__switch + .ui-side-nav__top {
   padding-top: 0;
 }
 .ui-side-nav__search {
@@ -1114,14 +1146,14 @@ dialog.ui-drawer[data-keyboard] {
   min-height: var(--size-control-s);
   padding-left: var(--space-2);
   font-size: var(--type-small);
-  font-weight: 500;
+  font-weight: var(--weight-control);
   color: var(--color-ink-3);
 }
 .ui-side-nav__action {
   flex: none;
   display: inline-flex;
   align-items: center;
-  font-weight: 400;
+  font-weight: var(--weight-body);
 }
 .ui-side-nav__action:not(:has(.ui-button)) {
   padding-right: var(--space-2);
@@ -1182,7 +1214,7 @@ dialog.ui-drawer[data-keyboard] {
   display: inline-flex;
   align-items: center;
   font-size: var(--type-small);
-  font-weight: 500;
+  font-weight: var(--weight-control);
   font-variant-numeric: tabular-nums;
   color: var(--color-ink-3);
 }
@@ -1195,7 +1227,7 @@ dialog.ui-drawer[data-keyboard] {
 }
 .ui-side-nav[data-lines='two'] .ui-side-nav__text > .ui-side-nav__title {
   flex: none;
-  font-weight: 500;
+  font-weight: var(--weight-control);
 }
 .ui-side-nav[data-lines='two'] .ui-side-nav__text > .ui-side-nav__meta {
   flex: none;
@@ -1218,7 +1250,11 @@ dialog.ui-drawer[data-keyboard] {
   background: var(--color-press);
 }
 .ui-side-nav__item[aria-current] {
-  background: var(--color-selected);
+  background: var(--color-current);
+  color: var(--color-on-current);
+  box-shadow:
+    inset 0 0 0 var(--line-edge) var(--color-line-filled),
+    var(--shadow-control);
 }
 /* on the selected and the press ground the third grey falls under 4.5:1 in the dark theme; the second keeps the
    meta and the count readable */
@@ -1229,6 +1265,8 @@ dialog.ui-drawer[data-keyboard] {
 .ui-side-nav__item[aria-disabled='true'],
 .ui-side-nav__item:disabled,
 .ui-side-nav__item[data-state='disabled'] {
+  --color-on-current: var(--color-ink); /* also where it is the current place: its ground is gone */
+  --color-on-current-2: var(--color-ink-2);
   background: none;
   opacity: 0.5;
   cursor: not-allowed;
@@ -1250,6 +1288,107 @@ dialog.ui-drawer[data-keyboard] {
 :is(.ui-side-nav[data-has-search='true'], .ui-app-frame[data-ground='recessed'] .ui-side-nav)
   > .ui-side-nav__foot
   > .ui-side-nav__group {
+  flex: 1 1 auto;
+}
+.ui-side-nav__item[aria-current] :is(.ui-side-nav__count, .ui-side-nav__meta) {
+  color: var(--color-on-current-2);
+}
+/* the head as a button that opens the list of projects */
+button.ui-side-nav__head {
+  width: 100%;
+  cursor: pointer;
+  text-align: left;
+}
+.ui-side-nav__more {
+  flex: none;
+  display: inline-flex;
+  margin-left: auto;
+}
+.ui-side-nav__keys {
+  flex: none;
+  font-family: var(--font-sans);
+  font-size: var(--type-small);
+  color: var(--color-ink-3);
+}
+/* the head with its list: as wide as the head, under it, with the shadow of a panel where the look has one. A list in the
+   top layer counts its width from here too (cqi), as it still stands in this box in the page */
+.ui-side-nav > .ui-side-nav__switch {
+  flex: none;
+  container-type: inline-size;
+  display: block;
+  margin: 0 var(--space-2);
+}
+.ui-side-nav > .ui-side-nav__switch > .ui-side-nav__head {
+  padding-inline: var(--space-2);
+}
+.ui-side-nav > .ui-side-nav__switch > .ui-float {
+  width: 100cqi;
+  min-width: 0;
+  max-height: min(24rem, 70vh);
+  overflow-y: auto;
+  box-shadow: var(--shadow-drop);
+}
+.ui-side-nav__switch .ui-opt {
+  min-height: var(--size-row);
+}
+@media (pointer: coarse) {
+  .ui-side-nav__switch .ui-opt {
+    min-height: var(--size-hit-touch);
+  }
+}
+/* framed: the head and the search are boxes with an edge, and the rows stand a control high */
+.ui-side-nav[data-look='framed'] > .ui-side-nav__head {
+  width: auto;
+  min-height: 2.5rem;
+  margin: var(--space-3) var(--space-3) 0;
+  padding: 0 var(--space-2);
+  border: var(--line-edge) solid var(--color-line);
+  border-radius: var(--radius-s);
+  background: var(--color-surface);
+}
+.ui-side-nav[data-look='framed'] > .ui-side-nav__switch > .ui-side-nav__head {
+  min-height: 2.5rem;
+  padding: 0 var(--space-2);
+  border: var(--line-edge) solid var(--color-line);
+  border-radius: var(--radius-s);
+  background: var(--color-surface);
+}
+.ui-side-nav[data-look='framed'] > .ui-side-nav__head > .ui-side-nav__mark,
+.ui-side-nav[data-look='framed'] > .ui-side-nav__switch > .ui-side-nav__head > .ui-side-nav__mark {
+  width: 1.75rem;
+  height: 1.75rem;
+  overflow: hidden;
+}
+.ui-side-nav[data-look='framed'] > .ui-side-nav__switch {
+  margin: var(--space-3) var(--space-3) 0;
+}
+.ui-side-nav[data-look='framed'] > .ui-side-nav__top {
+  padding-top: var(--space-3);
+}
+.ui-side-nav[data-look='framed'] .ui-side-nav__search {
+  border: var(--line-edge) solid var(--color-line);
+  background: var(--color-surface);
+}
+.ui-side-nav[data-look='framed'] .ui-side-nav__item {
+  min-height: var(--size-control);
+  padding-inline: 0.625rem;
+  gap: 0.625rem;
+}
+@media (pointer: coarse) {
+  .ui-side-nav[data-look='framed'] .ui-side-nav__item,
+  .ui-side-nav[data-look='framed'] > button.ui-side-nav__head,
+  .ui-side-nav[data-look='framed'] > .ui-side-nav__switch > button.ui-side-nav__head {
+    min-height: var(--size-hit-touch);
+  }
+}
+.ui-side-nav[data-look='framed'] .ui-side-nav__label {
+  padding-left: 0.625rem;
+}
+.ui-side-nav[data-look='framed'] > .ui-side-nav__foot:has(> .ui-side-nav__group) {
+  padding: var(--space-2) var(--space-3) var(--space-3);
+  border-top: 0;
+}
+.ui-side-nav[data-look='framed'] > .ui-side-nav__foot > .ui-side-nav__group {
   flex: 1 1 auto;
 }
 
@@ -1296,8 +1435,9 @@ dialog.ui-drawer[data-keyboard] {
 .ui-page-header__title {
   min-width: 0;
   font-size: var(--type-display);
-  font-weight: 600;
+  font-weight: var(--weight-display);
   line-height: 1.4;
+  letter-spacing: var(--type-tracking-display);
 }
 .ui-page-header__marks {
   display: inline-flex;
@@ -1497,7 +1637,7 @@ dialog.ui-drawer[data-keyboard] {
 }
 .ui-detail-panel__where > b {
   font-size: var(--type-small);
-  font-weight: 500;
+  font-weight: var(--weight-control);
   color: var(--color-ink);
 }
 .ui-detail-panel__body {
@@ -1543,7 +1683,7 @@ dialog.ui-drawer[data-keyboard] {
 }
 .ui-detail-panel__section-head > :is(h2, h3, h4) {
   font-size: var(--type-body);
-  font-weight: 600;
+  font-weight: var(--weight-title);
 }
 .ui-detail-panel__count {
   font-variant-numeric: tabular-nums;
@@ -1660,7 +1800,7 @@ dialog.ui-drawer[data-keyboard] {
 
 /* ===== app-frame · 앱 틀 =====
    Figma: Navigation / App frame   Form=Pc|Phone|Auto  Aside=None|Right  Rail=False|True  Full bleed=False|True
-          Skip link=False|True  Ground=Page|Recessed  Sheet=Screen|None
+          Skip link=False|True  Ground=Page|Recessed  Sheet=Screen|None  Top bar in=Both|Phone
    The window of a program or a web screen, in two forms.
    PC: the icon rail (a tab bar at the left, `rail`), the side column the full height on the quiet ground, the top bar
    over the screen, the aside at the right; hairlines between them. A column that is not there takes no room.
@@ -1883,7 +2023,7 @@ dialog.ui-drawer[data-keyboard] {
   background: var(--color-cta);
   color: var(--color-on-cta);
   font-size: var(--type-body);
-  font-weight: 500;
+  font-weight: var(--weight-control);
   line-height: 1;
   text-decoration: none;
   white-space: nowrap;
@@ -1968,6 +2108,19 @@ dialog.ui-drawer[data-keyboard] {
   .ui-app-frame[data-form='auto'] > .ui-app-frame__tab-bar {
     display: none;
   }
+  .ui-app-frame[data-top-bar-in='phone'][data-form='auto'] > .ui-app-frame__top {
+    display: none;
+  }
+  .ui-app-frame[data-ground='recessed'][data-top-bar-in='phone'][data-form='auto']
+    > .ui-app-frame__screen {
+    --_grey-top: var(--_grey-gap);
+  }
+}
+/* top bar in=phone: where the side column says where one is, the top bar would only say it again. The auto form is in the
+   query above */
+.ui-app-frame[data-top-bar-in='phone']:not([data-form='phone'], [data-form='auto'])
+  > .ui-app-frame__top {
+  display: none;
 }
 
 /* the grey ground */
@@ -2002,6 +2155,14 @@ dialog.ui-drawer[data-keyboard] {
 .ui-app-frame[data-ground='recessed']:has(> .ui-app-frame__top) > .ui-app-frame__screen {
   --_grey-top: 0px;
 }
+/* a top bar that is not shown leaves the gap to the sheet (the auto form: above) */
+.ui-app-frame[data-ground='recessed'][data-top-bar-in='phone']:not(
+    [data-form='phone'],
+    [data-form='auto']
+  )
+  > .ui-app-frame__screen {
+  --_grey-top: var(--_grey-gap);
+}
 .ui-app-frame[data-ground='recessed']:has(> :is(.ui-app-frame__rail, .ui-app-frame__side))
   > .ui-app-frame__screen {
   --_grey-left: 0px;
@@ -2029,9 +2190,11 @@ dialog.ui-drawer[data-keyboard] {
 .ui-app-frame[data-ground='recessed']
   > .ui-app-frame__tab-bar
   .ui-tab-bar__item[aria-current]:not(:active) {
-  background: none;
+  background: var(--_here, none);
+  color: var(--_here-ink, var(--color-ink));
 }
-/* with no ground behind it the current place is told by its ink alone: the others step back for it */
+/* with no ground behind it the current place is told by its ink alone: the others step back for it. A look whose
+   quiet words are too near its ink keeps a ground there (--_here and --_here-ink) */
 .ui-app-frame[data-ground='recessed'] > .ui-app-frame__tab-bar {
   --_grey-quiet: var(--color-ink-quiet);
 }
@@ -2159,7 +2322,7 @@ dialog.ui-drawer[data-keyboard] {
   position: relative;
   --_k: 0.4;
   height: 6.25rem;
-  border: var(--line-hair) solid var(--color-line);
+  border: var(--line-edge) solid var(--color-line);
   border-radius: var(--radius-s);
   font-size: var(--type-small);
 }
@@ -2197,4 +2360,49 @@ dialog.ui-drawer[data-keyboard] {
 .ui-app-frame[data-static] .ui-app-frame__screen {
   --_frame-pad: 0px;
   gap: 0;
+}
+/* panels: the parts of the window are panels that lie apart on one ground; the side column is one, and what the screen
+   holds (boxes, a board) are the others. No line is drawn between them, their own edges say where they end. In the
+   phone's form the screen keeps its own margin, so the shadow of a panel ends before the edge */
+.ui-app-frame[data-ground='panels'] {
+  background: var(--color-recessed);
+  scrollbar-color: var(--color-line-control) transparent; /* inherited: whatever scrolls shows its ground there */
+}
+.ui-app-frame[data-ground='panels'] > :is(.ui-app-frame__screen, .ui-app-frame__top) {
+  background: none;
+}
+.ui-app-frame[data-ground='panels'] > .ui-app-frame__screen {
+  gap: var(--space-4);
+}
+@media (width >= 64rem) {
+  .ui-app-frame[data-ground='panels']:not([data-form='phone']) {
+    --_apart: 1.125rem;
+    padding: var(--_apart);
+  }
+  .ui-app-frame[data-ground='panels']:not([data-form='phone']) > .ui-app-frame__top {
+    border: 0;
+  }
+  .ui-app-frame[data-ground='panels'] > .ui-app-frame__side {
+    border: var(--line-edge) solid var(--color-line);
+    border-radius: var(--radius-l);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-raised);
+  }
+  .ui-app-frame[data-ground='panels'] > :is(.ui-app-frame__rail, .ui-app-frame__side) {
+    margin-right: var(--_apart);
+  }
+  .ui-app-frame[data-ground='panels'] > .ui-app-frame__aside {
+    margin-left: var(--_apart);
+  }
+  .ui-app-frame[data-ground='panels']:not([data-form='phone']) > .ui-app-frame__screen {
+    --_frame-inset: 0.375rem;
+    /* the shadows of the panels reach past the screen's edge */
+    --_frame-pad: var(--_frame-inset);
+    margin: -0.375rem;
+  }
+}
+/* what lies on a panel stands on white: what covers it while it scrolls is white too */
+.ui-app-frame[data-ground='panels']
+  :is(.ui-app-frame__side, .ui-box, .ui-card, .ui-kanban-board__lane) {
+  --color-ground: var(--color-surface);
 }

@@ -5,6 +5,7 @@
 // the column: the column then starts as far under the banner. On a screen after signing in, a long name at the end of
 // the logo's row is cut, the logo keeps its size, and the button beside the name is whole, at the column's edge, and
 // can be pressed. Beside a wide logo the name keeps some width and the button its place: the logo gives way.
+// The wide logo is five times as wide as high, six times at 390, four at 320.
 //   node scripts/check/single-column-height.ts
 import path from 'node:path';
 import { SHOTS, launch } from './edge.ts';

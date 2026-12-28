@@ -61,7 +61,7 @@
   content: '';
   position: absolute;
   height: 0.25rem;
-  border: var(--line-hair) solid var(--color-ink-3);
+  border: var(--line-edge) solid var(--color-ink-3);
 }
 .ui-layout-grid__marks[data-row='top'] .ui-layout-grid__mark > span {
   top: 0;
@@ -112,7 +112,7 @@
   display: block;
   height: 2.5rem;
   background: var(--color-surface);
-  border: var(--line-hair) solid var(--color-line);
+  border: var(--line-edge) solid var(--color-line);
   border-radius: var(--radius-s);
   transition: border-color var(--motion-fast);
 }
@@ -135,7 +135,7 @@
   min-height: 0;
   overflow: hidden;
   background: var(--color-selected);
-  border: var(--line-hair) solid var(--color-ink-3);
+  border: var(--line-edge) solid var(--color-ink-3);
   border-radius: 0.125rem;
   font-style: normal;
   font-size: var(--type-small);
@@ -153,7 +153,7 @@
   height: 5.75rem;
   overflow: hidden;
   background: var(--color-surface);
-  border: var(--line-hair) solid var(--color-line);
+  border: var(--line-edge) solid var(--color-line);
   border-radius: var(--radius-s);
 }
 .ui-column-splits__head {
@@ -168,7 +168,7 @@
   font-size: var(--type-label);
 }
 .ui-column-splits__head b {
-  font-weight: 600;
+  font-weight: var(--weight-title);
 }
 .ui-column-splits__head .ui-mono {
   font-size: var(--type-small);
@@ -199,13 +199,13 @@
   flex-direction: column;
   min-width: 0;
   padding: var(--space-1) var(--space-2);
-  border: var(--line-hair) solid var(--color-line);
+  border: var(--line-edge) solid var(--color-line);
   border-radius: var(--radius-s);
   animation: ui-fade var(--motion-slow) var(--motion-ease);
 }
 .ui-column-splits__block b {
   font-size: var(--type-small);
-  font-weight: 600;
+  font-weight: var(--weight-title);
   color: var(--color-ink-2);
   white-space: nowrap;
 }
@@ -280,13 +280,13 @@
 /* high contrast drops the ground and the shadow the squares are drawn with */
 @media (forced-colors: active) {
   .ui-spacing-scale__step i {
-    border: var(--line-hair) solid;
+    border: var(--line-edge) solid;
   }
 }
 .ui-spacing-scale__step[aria-checked='true'] .ui-spacing-scale__val,
 .ui-spacing-scale__step[aria-checked='true'] .ui-spacing-scale__n {
   color: var(--color-ink);
-  font-weight: 600;
+  font-weight: var(--weight-title);
 }
 .ui-spacing-scale__say {
   display: flex;
@@ -303,7 +303,7 @@
 }
 .ui-spacing-scale__say .ui-mono + .ui-mono {
   color: var(--color-ink);
-  font-weight: 600;
+  font-weight: var(--weight-title);
 }
 
 /* ===== single-column · 1단 레이아웃 =====
@@ -343,7 +343,7 @@
 }
 .ui-single-column__col b {
   font-size: var(--type-label);
-  font-weight: 600;
+  font-weight: var(--weight-title);
 }
 
 /* ===== sidebar-layout · 사이드바 레이아웃 =====
@@ -402,7 +402,7 @@
 .ui-sidebar-layout__side b {
   margin: 0 var(--space-2);
   font-size: var(--type-small);
-  font-weight: 600;
+  font-weight: var(--weight-title);
 }
 .ui-sidebar-layout__main {
   min-width: 0;
@@ -431,7 +431,8 @@
 
 /* ===== split-view · 스플릿 뷰 =====
    Figma: Layout / Split view   Panes=Two|One  Narrow=Start|End|None  Resizable=False|True  Form=Auto|Pc|Phone
-   Show=Start|End  Bar=Default|Page  Tabs place=Below|Beside  Ground=Page|Recessed  Sheet=End|Start|None
+   Show=Start|End  Bar=Default|Page  Tabs place=Below|Beside  Ground=Page|Recessed|Panels
+   Sheet=End|Start|None
    Two panes side by side on one ground with a hairline between them, each scrolling on its own, and one bar over both:
    the name at weight 600, the tabs standing on the bar's own hairline, the buttons at its end. The narrow pane is as
    wide as it was asked to be and gives way first, down to its least; the other takes the rest. A pane's head and foot
@@ -450,13 +451,18 @@
    Only where buttons leave no room for a cut name and a tab or two does the phone's bar still wrap: the buttons go.
    Ground=Recessed, as the app frame's: the bar and the panes lie on one grey ground with no line, and the pane that
    Sheet names (the one pane, where there is one) is a sheet: the surface, with round corners and a small gap to the
-   edges. On a phone the sheet is the whole view, its bar with it, without corners or gap; the other pane is the grey. */
+   edges. On a phone the sheet is the whole view, its bar with it, without corners or gap; the other pane is the grey.
+   Ground=Panels, as the app frame's: each pane is a panel with its own edge and shadow, apart on the grey ground, and
+   the bar lies on the ground without a line. On a phone the one pane is such a panel, inside the screen's margin. */
 .ui-split-view {
   /* the frame's inner margin: 24 on a PC, 16 in the phone form */
   --_pad: var(--space-5);
+  --_between: 0px; /* the panes stand this far apart */
   position: relative;
   display: grid;
-  grid-template-columns: clamp(var(--_least), 100% - var(--_other), var(--_width)) minmax(0, 1fr);
+  grid-template-columns:
+    clamp(var(--_least), 100% - var(--_other) - var(--_between), var(--_width))
+    minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr);
   grid-template-areas: 'bar bar' 'start end';
   width: 100%;
@@ -467,7 +473,9 @@
   font-size: var(--type-body);
 }
 .ui-split-view[data-narrow='end'] {
-  grid-template-columns: minmax(0, 1fr) clamp(var(--_least), 100% - var(--_other), var(--_width));
+  grid-template-columns:
+    minmax(0, 1fr)
+    clamp(var(--_least), 100% - var(--_other) - var(--_between), var(--_width));
 }
 .ui-split-view[data-narrow='none'] {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -498,7 +506,7 @@
   min-width: 0;
   overflow: hidden;
   font-size: var(--type-body);
-  font-weight: 600;
+  font-weight: var(--weight-title);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -579,7 +587,7 @@
 }
 .ui-split-view__head > :is(b, h2, h3, h4) {
   font-size: var(--type-body);
-  font-weight: 600;
+  font-weight: var(--weight-title);
 }
 /* on the middle of a head of one line, at the top of a taller one */
 .ui-split-view__menu {
@@ -917,14 +925,14 @@
   border: 0;
 }
 /* the bar has no line for its tabs' underline to lie on: it stands under the words, as in the frame's top bar */
-.ui-split-view[data-ground='recessed']
+.ui-split-view:is([data-ground='recessed'], [data-ground='panels'])
   > .ui-split-view__bar
   .ui-top-tabs[data-type='underline']
   [role='tab'] {
   position: relative;
   box-shadow: none;
 }
-.ui-split-view[data-ground='recessed']
+.ui-split-view:is([data-ground='recessed'], [data-ground='panels'])
   > .ui-split-view__bar
   .ui-top-tabs[data-type='underline']
   [role='tab']:is(:active, [aria-selected='true'])::before {
@@ -934,7 +942,7 @@
   height: var(--line-strong);
   background: var(--color-ink-3);
 }
-.ui-split-view[data-ground='recessed']
+.ui-split-view:is([data-ground='recessed'], [data-ground='panels'])
   > .ui-split-view__bar
   .ui-top-tabs[data-type='underline']
   [role='tab'][aria-selected='true']::before {
@@ -980,6 +988,58 @@
     outline-offset: calc(-1 * var(--line-hair));
   }
 }
+/* panels: each pane is one, apart from the other and from the edges, so nothing cuts its shadow. In a frame of the same
+   ground it is the frame that keeps the edges clear */
+.ui-split-view[data-ground='panels'] {
+  --_between: 1.125rem;
+  column-gap: var(--_between);
+  padding: var(--_between);
+  background: var(--color-recessed);
+}
+.ui-split-view[data-ground='panels'][data-form='phone'] {
+  padding: var(--_pad);
+}
+@media (width < 64rem) {
+  .ui-split-view[data-ground='panels'][data-form='auto'] {
+    padding: var(--_pad);
+  }
+}
+.ui-split-view[data-ground='panels']:has(> .ui-split-view__bar) {
+  padding-top: 0;
+}
+@media (width >= 64rem) {
+  .ui-app-frame[data-ground='panels']:not([data-form='phone'])
+    > .ui-app-frame__screen
+    > .ui-split-view[data-ground='panels'] {
+    padding: 0;
+  }
+}
+.ui-split-view[data-ground='panels']
+  > :is(.ui-split-view__bar, .ui-split-view__banner, .ui-split-view__divider) {
+  --color-ground: var(--color-recessed);
+  --color-ground-2: var(--color-recessed);
+  --color-hover: color-mix(in srgb, var(--color-press) 50%, var(--color-recessed));
+}
+.ui-split-view[data-ground='panels'] > :is(.ui-split-view__bar, .ui-split-view__banner) {
+  padding-inline: 0;
+  border: 0;
+}
+/* named twice: stronger than the edge the phone form and the one pane take away */
+.ui-split-view[data-ground='panels'][data-ground] > .ui-split-view__pane {
+  --color-ground: var(--color-surface);
+  overflow: hidden; /* what it holds is cut to its corners */
+  border: var(--line-edge) solid var(--color-line);
+  border-radius: var(--radius-l);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-raised);
+}
+.ui-split-view[data-ground='panels'] > .ui-split-view__pane > .ui-split-view__body:focus-visible {
+  outline-offset: -0.1875rem;
+}
+/* in the middle of the gap */
+.ui-split-view[data-ground='panels'] > .ui-split-view__divider {
+  right: calc(-0.5 * var(--_between));
+}
 /* alone in the frame's screen: edge to edge, and the screen holds still, so only the panes scroll */
 .ui-app-frame__screen:has(> .ui-split-view) {
   --_frame-pad: 0px;
@@ -993,7 +1053,7 @@
 .ui-split-view[data-static] {
   --_pad: var(--space-2);
   height: 6.5rem;
-  border: var(--line-hair) solid var(--color-line);
+  border: var(--line-edge) solid var(--color-line);
   border-radius: var(--radius-s);
 }
 .ui-split-view[data-static][data-ground='recessed']:not([data-form='phone']) {
@@ -1006,6 +1066,9 @@
 }
 .ui-split-view[data-static][data-bar='page'] > .ui-split-view__bar {
   min-height: 2.25rem;
+}
+.ui-split-view[data-static][data-ground='panels'] {
+  --_between: var(--space-2);
 }
 /* a smaller button, not a zoomed one: a zoom would scale the menu it opens and move it off */
 .ui-split-view[data-static] .ui-split-view__menu .ui-kebab {
@@ -1043,7 +1106,7 @@
 }
 .ui-master-detail__detail b {
   font-size: var(--type-label);
-  font-weight: 600;
+  font-weight: var(--weight-title);
   white-space: nowrap;
 }
 .ui-master-detail__detail .ui-mono {
@@ -1056,7 +1119,7 @@
   min-height: 0;
   margin-top: var(--space-1);
   overflow: hidden;
-  border: var(--line-hair) solid var(--color-line-2);
+  border: var(--line-edge) solid var(--color-line-2);
   border-radius: var(--radius-s);
 }
 
@@ -1082,7 +1145,7 @@
   text-decoration: none; /* a tile may be a link */
   padding: var(--space-1) var(--space-2);
   background: var(--color-surface);
-  border: var(--line-hair) solid var(--color-line);
+  border: var(--line-edge) solid var(--color-line);
   border-radius: var(--radius-m);
   transition: background var(--motion-fast);
   animation: ui-fade var(--motion-slow) var(--motion-ease);
@@ -1118,18 +1181,18 @@
   border-radius: var(--radius-s);
   background: var(--color-surface);
   font-size: var(--type-small);
-  font-weight: 600;
+  font-weight: var(--weight-title);
   color: var(--color-ink-2);
   white-space: nowrap;
 }
 .ui-bento-grid__tile:not(:has(.ui-pic)) b {
   background: none;
   color: var(--color-ink-3);
-  font-weight: 400;
+  font-weight: var(--weight-body);
 }
 .ui-bento-grid__tile > .ui-mono {
   font-size: var(--type-title);
-  font-weight: 600;
+  font-weight: var(--weight-title);
   line-height: 1.1;
 }
 .ui-bento-grid__tile[data-area='a'] > .ui-mono {
@@ -1214,7 +1277,7 @@
   overflow: hidden;
   container-type: inline-size;
   background: var(--color-surface);
-  border: var(--line-hair) solid var(--color-line);
+  border: var(--line-edge) solid var(--color-line);
   border-radius: var(--radius-s);
   transition:
     width var(--motion-slow) var(--motion-ease),

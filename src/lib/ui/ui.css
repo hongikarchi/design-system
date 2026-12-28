@@ -31,6 +31,7 @@ body {
   color: var(--color-ink);
   font-family: var(--font-sans);
   font-size: var(--type-body);
+  font-weight: var(--weight-body);
   line-height: 1.5;
   letter-spacing: var(--type-tracking);
   word-break: keep-all;
@@ -61,7 +62,7 @@ h2,
 h3,
 h4 {
   font-size: inherit;
-  font-weight: 600;
+  font-weight: var(--weight-title);
 }
 ol,
 ul {
@@ -186,7 +187,7 @@ svg {
 
 :focus-visible,
 [data-state='focus'] {
-  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) 50%, transparent);
+  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) var(--focus-mix), transparent);
   outline-offset: 0;
 }
 
@@ -270,6 +271,33 @@ svg {
     --color-on-cta: var(--chosen-ground);
     --color-accent-muted: var(--chosen-ground);
     --color-accent-subtle: var(--chosen-ground);
+    --color-current: var(--chosen-ground);
+    --color-chosen: var(--chosen-ground);
+    --color-chosen-view: var(--chosen-ground);
+    --color-tray: var(--chosen-ground);
+    --color-on-day: var(--chosen-ground);
+    --color-today: var(--chosen-ground);
+    --color-highlight: var(--chosen-ground);
+    --color-pen: var(--chosen-ground);
+    --color-weekend: var(--chosen-ground);
+    --color-track: var(--chosen-ground);
+    --color-category-1-face: var(--chosen-ground);
+    --color-category-2-face: var(--chosen-ground);
+    --color-category-3-face: var(--chosen-ground);
+    --color-category-4-face: var(--chosen-ground);
+    --color-category-5-face: var(--chosen-ground);
+    --color-category-6-face: var(--chosen-ground);
+    --color-category-7-face: var(--chosen-ground);
+    --color-category-8-face: var(--chosen-ground);
+    --color-category-9-face: var(--chosen-ground);
+    --color-category-10-face: var(--chosen-ground);
+    --color-category-11-face: var(--chosen-ground);
+    --color-category-12-face: var(--chosen-ground);
+    --color-info-face: var(--chosen-ground);
+    --color-review-face: var(--chosen-ground);
+    --color-ask-face: var(--chosen-ground);
+    --color-danger-face: var(--chosen-ground);
+    --color-ok-face: var(--chosen-ground);
     --color-ok-subtle: var(--chosen-ground);
     --color-warn-subtle: var(--chosen-ground);
     --color-danger-subtle: var(--chosen-ground);
@@ -291,6 +319,13 @@ svg {
     --color-danger: var(--chosen-ink);
     --color-info: var(--chosen-ink);
     --color-na: var(--chosen-ink);
+    --color-on-current: var(--chosen-ink);
+    --color-on-current-2: var(--chosen-ink);
+    --color-day: var(--chosen-ink);
+    --color-rest: var(--chosen-ink);
+    --color-line-filled: var(--chosen-ink);
+    --color-review: var(--chosen-ink);
+    --color-ask: var(--chosen-ink);
   }
   :where(:disabled, [aria-disabled='true'], [data-state='disabled'], [data-state='disabled'] *) {
     --chosen-ground: color-mix(in srgb, GrayText, GrayText);
@@ -299,8 +334,60 @@ svg {
   /* the dots that say which of a few is shown: the others are rings */
   [class*='__dots'] > i:not([data-on]),
   [class*='page-dots'] > [role='tab']:not([aria-selected='true']) {
-    border: var(--line-hair) solid;
+    border: var(--line-edge) solid;
   }
+}
+
+/* Categories. A part with data-category="1" to "12" takes that category's colour as --_cat (a bar's fill) and the face
+   made of it as --_face (a tag's or a card's ground, on which text is ink). A category is always named beside its
+   colour. */
+[class*='ui-'][data-category='1'] {
+  --_cat: var(--color-category-1);
+  --_face: var(--color-category-1-face);
+}
+[class*='ui-'][data-category='2'] {
+  --_cat: var(--color-category-2);
+  --_face: var(--color-category-2-face);
+}
+[class*='ui-'][data-category='3'] {
+  --_cat: var(--color-category-3);
+  --_face: var(--color-category-3-face);
+}
+[class*='ui-'][data-category='4'] {
+  --_cat: var(--color-category-4);
+  --_face: var(--color-category-4-face);
+}
+[class*='ui-'][data-category='5'] {
+  --_cat: var(--color-category-5);
+  --_face: var(--color-category-5-face);
+}
+[class*='ui-'][data-category='6'] {
+  --_cat: var(--color-category-6);
+  --_face: var(--color-category-6-face);
+}
+[class*='ui-'][data-category='7'] {
+  --_cat: var(--color-category-7);
+  --_face: var(--color-category-7-face);
+}
+[class*='ui-'][data-category='8'] {
+  --_cat: var(--color-category-8);
+  --_face: var(--color-category-8-face);
+}
+[class*='ui-'][data-category='9'] {
+  --_cat: var(--color-category-9);
+  --_face: var(--color-category-9-face);
+}
+[class*='ui-'][data-category='10'] {
+  --_cat: var(--color-category-10);
+  --_face: var(--color-category-10-face);
+}
+[class*='ui-'][data-category='11'] {
+  --_cat: var(--color-category-11);
+  --_face: var(--color-category-11-face);
+}
+[class*='ui-'][data-category='12'] {
+  --_cat: var(--color-category-12);
+  --_face: var(--color-category-12-face);
 }
 
 /* ---------- floating surface: anything that lifts off the page under its trigger ---------- */
@@ -314,7 +401,7 @@ svg {
   padding: var(--space-1);
   background: var(--color-surface);
   color: var(--color-ink);
-  border: var(--line-hair) solid var(--color-line);
+  border: var(--line-edge) solid var(--color-line);
   border-radius: var(--radius-m);
   box-shadow: var(--shadow-float);
   animation: ui-rise var(--motion-fast) var(--motion-ease);
@@ -368,6 +455,26 @@ svg {
   height: 1rem;
   color: var(--color-ink-3);
 }
+/* the icon that leads a row in a small square: of a list that asks for it, and of the list under the side menu's head */
+.ui-list[data-leading='square'] .ui-list__row > .ui-icon:first-child,
+.ui-side-nav__switch > .ui-float > .ui-opt > .ui-icon:first-child {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0.1875rem;
+  border: max(var(--line-mark), var(--line-hair)) solid var(--color-line);
+  border-radius: min(var(--radius-s), 0.375rem);
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+@media (forced-colors: active) {
+  .ui-list[data-leading='square'] .ui-list__row > .ui-icon:first-child,
+  .ui-side-nav__switch > .ui-float > .ui-opt > .ui-icon:first-child {
+    border-color: currentColor;
+    background: none;
+    color: inherit;
+  }
+}
 .ui-opt[data-state='hover'],
 .ui-opt[data-active='true'] {
   background: var(--color-hover);
@@ -406,6 +513,7 @@ svg {
 .ui-opt[data-tone='danger'] > .ui-icon {
   color: var(--color-danger);
 }
+.ui-opt:disabled,
 .ui-opt[aria-disabled='true'],
 .ui-opt[data-state='disabled'] {
   color: var(--color-ink-4);
@@ -434,11 +542,16 @@ svg {
   padding: 0;
   color: var(--color-ink);
   background: var(--color-surface);
-  border: var(--line-hair) solid var(--color-line);
+  border: var(--line-edge) solid var(--color-line);
   border-radius: var(--radius-l);
   box-shadow: var(--shadow-float);
-  max-width: calc(100vw - 2 * var(--space-6));
-  max-height: calc(100vh - 2 * var(--space-6));
+  /* in the middle of the window, clear of a phone's clock, camera and home bar (the safe areas) on every side */
+  max-width: calc(
+    100vw - 2 * max(var(--space-6), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px))
+  );
+  max-height: calc(
+    100vh - 2 * max(var(--space-6), env(safe-area-inset-top, 0px), env(safe-area-inset-bottom, 0px))
+  );
   /* written in a frame's screen it is still no part of what scrolls there */
   --screen-pad: 0px;
   --screen-pad-top: 0px;
@@ -494,7 +607,7 @@ svg {
   flex-direction: column;
   width: 100%;
   height: 5.75rem;
-  border: var(--line-hair) solid var(--color-line);
+  border: var(--line-edge) solid var(--color-line);
   border-radius: var(--radius-s);
   background: var(--color-surface);
   overflow: hidden;
@@ -510,7 +623,7 @@ svg {
   flex: none;
   width: 8.5rem;
   height: 6rem;
-  border: var(--line-hair) solid var(--color-line);
+  border: var(--line-edge) solid var(--color-line);
   background: var(--color-surface);
   overflow: hidden;
 }
@@ -541,7 +654,7 @@ svg {
   width: 6.5rem;
   height: 4.5rem;
   overflow: hidden;
-  border: var(--line-hair) solid var(--color-line);
+  border: var(--line-edge) solid var(--color-line);
   border-radius: var(--radius-s);
   background: var(--color-recessed);
   transition:
@@ -576,7 +689,7 @@ button.demo-mini:hover:where(:active) {
 }
 .demo-mini [data-is='panel'] {
   background: var(--color-surface);
-  border: var(--line-hair) solid var(--color-line);
+  border: var(--line-edge) solid var(--color-line);
   border-radius: var(--radius-s);
   box-shadow: var(--shadow-float);
 }
@@ -654,6 +767,7 @@ button.demo-mini:hover:where(:active) {
         :disabled,
         [aria-disabled='true'],
         .ui-card__title,
+        .ui-schedule-bars__title,
         .ui-product-card__name,
         .ui-checkout-steps__step,
         :is(p, .ui-text, .ui-markdown-view) a[href],
@@ -783,6 +897,7 @@ button.demo-mini:hover:where(:active) {
         :disabled,
         [aria-disabled='true'],
         .ui-card__title,
+        .ui-schedule-bars__title,
         .ui-product-card__name,
         .ui-checkout-steps__step,
         :is(p, .ui-text, .ui-markdown-view) a[href],

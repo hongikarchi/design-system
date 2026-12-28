@@ -5,6 +5,7 @@
 //   Both are used by press and by keys with the files of their behaviour alone: wireSelect and wireLayers, no UI, no React
 //   So are the parts of behaviours/, each by the one thing its file is for
 //   A coupon field, a mobile menu and the search parts on a page with the registry keep what that page wrote itself
+//   The slider follows the reset of its form too
 //   node scripts/check/plain-page.ts
 import fs from 'node:fs';
 import path from 'node:path';
@@ -97,6 +98,7 @@ const HANDING: Record<string, [wire: string, handed?: string]> = {
   'list-views/grouped-list': ['wireGroupedList'],
   'list-views/checklist': ['wireChecklist'],
   'list-views/consent-list': ['wireConsentList'],
+  'list-views/dependency-map': ['wireDependencyMap'],
   'loading/button-loading': ['wireButtonLoading', '{ onPress: (set) => works.push(set) }'],
   'loading/top-loading-bar': ['wireTopLoadingBar'],
   'onboarding/walkthrough': [
@@ -109,7 +111,10 @@ const HANDING: Record<string, [wire: string, handed?: string]> = {
       onEnd: () => said.push('끝') }`,
   ],
   'onboarding/setup-checklist': ['wireSetupChecklist', "{ onDone: () => said.push('끝') }"],
-  'onboarding/permission-priming': ['wirePermissionPriming'],
+  'onboarding/permission-priming': [
+    'wirePermissionPriming',
+    '{ ask: () => new Promise((give) => (window.allow = give)) }',
+  ],
   'onboarding/personalization': ['wirePersonalization'],
   'onboarding/template-picker': ['wireTemplatePicker', '{ onCreate: (name) => said.push(name) }'],
   'onboarding/hotspot': ['wireHotspot', "{ onSeen: () => said.push('봄') }"],
@@ -352,7 +357,8 @@ const js = await build({
       wireLayers();
       const said = (window.said = []), works = (window.works = []), told = (window.told = []);
       for (const type of ['ui-save', 'ui-pick', 'ui-unavailable', 'ui-change', 'ui-coupon', 'ui-step', 'ui-rate',
-        'ui-dismiss', 'ui-remove', 'ui-state', 'ui-filter', 'ui-sort', 'ui-scope', 'ui-page'])
+        'ui-dismiss', 'ui-remove', 'ui-state', 'ui-filter', 'ui-sort', 'ui-scope', 'ui-page',
+        'ui-complete'])
         document.addEventListener(type, ({ detail }) => told.push(type + ' ' +
           (detail instanceof Element ? detail.textContent.trim() : JSON.stringify(detail))));
       document.addEventListener('ui-more', ({ detail }) => (window.more = detail.done));
@@ -874,6 +880,16 @@ await ok(
     (await part('terms-consent', 'input:not(:checked)').count()) === 0,
   'terms: 전체 동의 ticks every row',
 );
+const noTerms = await tab.evaluate(`(() => {
+  const el = document.querySelector('#terms-consent .ui-terms-consent').cloneNode(true);
+  el.querySelectorAll('.ui-terms-consent__row').forEach((row) => row.remove());
+  wireTermsConsent(el);
+  return [el.querySelector('[data-all]').checked, el.dataset.state].join();
+})()`);
+await ok(
+  noTerms === 'false,empty',
+  `terms: with no terms yet 전체 동의 is not ticked (${noTerms})`,
+);
 
 const prompt = part('biometric-prompt');
 const state = async () =>
@@ -1217,14 +1233,13 @@ await ok(
 
 await part('permission-priming', '.ui-button').first().click();
 await ok(
-  holds('#permission-priming [data-answer="yes"]'),
-  "permission priming: the button brings the system's question",
-);
-await tab.keyboard.press('Enter');
-await ok(
-  async () =>
-    (await wordsOf('permission-priming', '.ui-permission-priming__said')) === '켰습니다' &&
+  !(await seen('permission-priming', '.ui-permission-priming__said')) &&
     !(await seen('permission-priming', '.ui-permission-priming__system')),
+  'permission priming: while the phone asks, nothing is said and no question is drawn',
+);
+await tab.evaluate('window.allow?.(true)');
+await ok(
+  async () => (await wordsOf('permission-priming', '.ui-permission-priming__said')) === '켰습니다',
   'permission priming: the answer is said',
 );
 
@@ -1299,6 +1314,17 @@ await ok(
   (await faces.last().locator('.ui-emoji-reactions__count').textContent()) === ' 2개2',
   'emoji reactions: a press adds yours',
 );
+for (const [key, face] of [
+  ['ArrowDown', 'smile'],
+  ['ArrowUp', 'sparkle'],
+] as const) {
+  await part('emoji-reactions', '[data-add]').press(key);
+  await ok(
+    holds(`#emoji-reactions [data-g="${face}"]`),
+    `emoji reactions: ${key} on the plus opens the faces at the ${key === 'ArrowUp' ? 'last' : 'first'} one`,
+  );
+  await tab.keyboard.press('Escape');
+}
 await part('emoji-reactions', '[data-add]').click();
 await ok(holds('#emoji-reactions [data-g="smile"]'), 'emoji reactions: the plus opens more faces');
 await tab.keyboard.press('ArrowDown');
@@ -2066,6 +2092,30 @@ await ok(
   'month picker: past the last midnight of a month the new one is marked',
 );
 
+/* a range written in figures */
+await put(
+  markup('date-range-picker', 'data-dates="numbers"'),
+  "wireInlineCalendar(el.querySelector('.ui-inline-calendar')); wireDateRangePicker(el);",
+);
+const figures = (selector: string) => tab.locator(`#put .ui-date-range-picker ${selector}`);
+await figures('.ui-date-picker__button').click();
+await figures('[data-step="1"]').click();
+await figures('[data-date="2027-01-04"]').click();
+await ok(
+  async () =>
+    (await figures('.ui-inline-calendar__title').textContent()) === '2027.01' &&
+    (await figures('[data-date="2027-01-04"]').textContent()) === '04' &&
+    (await figures('.ui-date-range-picker__note').textContent()) ===
+      '2027.01.04 부터, 끝날을 고르세요',
+  'date range picker in numbers: its month and its start are written in figures',
+);
+await figures('[data-date="2027-01-06"]').click();
+await ok(
+  async () =>
+    (await figures('.ui-date-range-picker__value').textContent()) === '2027.01.04–2027.01.063일',
+  'date range picker in numbers: both days are written whole',
+);
+
 /* the comment box with no names and nobody to send to, in a dialog */
 const alone = await put(
   `<dialog>${markup('comment-box')}</dialog>`,
@@ -2402,6 +2452,470 @@ await ok(
 await tabsOf('{}');
 await lone.fill('면');
 await ok((await numbers()) === '13,6,5,2', 'search scope without count: the numbers stay');
+
+/* the faults of #506, #507, #524 and #525, each part on its own: `el` is the part, `of` finds in it, `wait` lets the
+   observers and the promises of the page run */
+const inPut = (script: string) =>
+  tab.evaluate<string>(`(async () => {
+    const el = document.querySelector('#put').firstElementChild, of = (css) => el.querySelector(css);
+    const wait = (ms = 120) => new Promise((done) => setTimeout(done, ms));
+    return String(await (async () => { ${script} })());
+  })()`);
+/** What listens to the window's size and scroll from here on, in `ears`, until `deaf()`. */
+const LISTENING = `const ears = new Set(), { addEventListener: add, removeEventListener: remove } = window;
+  window.addEventListener = (type, ear, ...rest) => { if (/^(resize|scroll)$/.test(type)) ears.add(type + ear); add.call(window, type, ear, ...rest); };
+  window.removeEventListener = (type, ear, ...rest) => { ears.delete(type + ear); remove.call(window, type, ear, ...rest); };
+  const deaf = () => { delete window.addEventListener; delete window.removeEventListener; };`;
+/** Puts a part on the page, does something in it, and holds what came of it against what is to be seen. */
+const gives = async (what: string, html: string, script: string, wanted: string) => {
+  await put(html, '');
+  const got = await inPut(script).catch((e: Error) => e.message);
+  await ok(got === wanted, `${what} (${got})`);
+};
+
+await gives(
+  'star rating: the stars are drawn from data-value when it is wired, and nothing is told',
+  markup('star-rating'),
+  `told.length = 0;
+  el.dataset.value = '2';
+  el.querySelectorAll('[data-on]').forEach((s) => s.removeAttribute('data-on'));
+  wireStarRating(el);
+  const two = [el.querySelectorAll('[data-on]').length, of('[aria-checked="true"]').dataset.value, of('.ui-star-rating__word').textContent];
+  el.dataset.value = '0';
+  wireStarRating(el);
+  return [...two, el.querySelectorAll('[data-on]').length, of('[tabindex="0"]').dataset.value, of('.ui-star-rating__word').textContent, told.length];`,
+  '2,2,그저 그래요,0,1,골라 주세요,0',
+);
+for (const [name, wire, button, count] of [
+  ['like-button', 'wireLikeButton', '', '.ui-like-button__count'],
+  [
+    'emoji-reactions',
+    'wireEmojiReactions',
+    '.ui-emoji-reactions__chip',
+    '.ui-emoji-reactions__count',
+  ],
+  ['review-card', 'wireReviewCard', '.ui-review-card__help', '.ui-review-card__count'],
+] as const)
+  await gives(
+    `${name}: a count of a thousand and more goes on by one, written as it was`,
+    markup(name),
+    `${wire}(el);
+    const button = ${button ? `of('${button}')` : 'el'}, count = of('${count}'), seen = [];
+    for (const n of ['1,234', '1234', '999']) {
+      button.setAttribute('aria-pressed', 'false');
+      count.innerHTML = '<span class="ui-vh"> ' + n + '개</span><span aria-hidden="true">' + n + '</span>';
+      button.click();
+      seen.push(count.textContent.trim());
+      button.click();
+      seen.push(count.lastChild.textContent);
+    }
+    return seen.join(' / ');`,
+    '1,235개1,235 / 1,234 / 1235개1235 / 1234 / 1,000개1,000 / 999',
+  );
+await gives(
+  'carousel: a lone card has nowhere to go, and nothing breaks',
+  markup('carousel'),
+  `let broke = 0;
+  const count = (e) => { broke += 1; e.preventDefault(); };
+  addEventListener('error', count);
+  el.querySelectorAll('.ui-carousel__card ~ .ui-carousel__card').forEach((c) => c.remove());
+  wireCarousel(el);
+  await wait();
+  of('[data-step="1"]').click();
+  of('.ui-carousel__track').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+  await wait();
+  removeEventListener('error', count);
+  return [broke, of('[data-step="-1"]').disabled, of('[data-step="1"]').disabled];`,
+  '0,true,true',
+);
+await gives(
+  'carousel: wired in a closed panel, its dot and its arrows are right when it opens',
+  markup('carousel'),
+  `el.parentElement.style.width = '320px';
+  el.parentElement.hidden = true;
+  wireCarousel(el);
+  await wait();
+  el.parentElement.hidden = false;
+  await wait();
+  return [[...el.querySelectorAll('.ui-carousel__dots i')].findIndex((d) => d.matches('[data-on]')), of('[data-step="-1"]').disabled, of('[data-step="1"]').disabled];`,
+  '0,true,false',
+);
+await gives(
+  'active indicator: wired in a closed panel, the bar is under the picked tab when it opens',
+  markup('active-indicator'),
+  `el.parentElement.hidden = true;
+  wireActiveIndicator(el);
+  await wait();
+  el.parentElement.hidden = false;
+  await wait();
+  const bar = of('.ui-active-indicator__bar').style;
+  return parseFloat(bar.getPropertyValue('--_w')) === of('[aria-selected="true"]').offsetWidth && 'ready' in el.dataset;`,
+  'true',
+);
+await gives(
+  'cart item: a sold-out line that is taken away comes back sold out, and counts nothing',
+  markup('cart-item', 'data-state="sold-out"'),
+  `wireCartItem(el);
+  of('.ui-cart-item__remove').click();
+  told.length = 0;
+  const before = el.dataset.state;
+  of('.ui-cart-item__undo button').click();
+  return [before, el.dataset.state, of('.ui-cart-item__price').textContent, told];`,
+  'removed,sold-out,품절,ui-change {"qty":0,"price":12000}',
+);
+await gives(
+  'coach tour: taken out of the page while open, it stops listening to the window',
+  specimen('coach-tour').replace('#coach-tour', '#product-card'),
+  `${LISTENING}
+  try {
+    wireCoachTour(el);
+    of('[data-coach-start]').click();
+    const open = ears.size;
+    el.remove();
+    dispatchEvent(new Event('resize'));
+    return [open, ears.size];
+  } finally { deaf(); }`,
+  '2,0',
+);
+await gives(
+  'check all: with nothing under it, it is not checked',
+  '<div><input type="checkbox"></div>',
+  "wireCheckAll(el); return of('input').checked;",
+  'false',
+);
+await gives(
+  'price summary: without a row for the shipping, the others are still written',
+  markup('price-summary'),
+  `of('[data-row="shipping"]').remove();
+  wirePriceSummary(el);
+  el.dispatchEvent(new CustomEvent('ui-price', { detail: { goods: 5000, discount: false } }));
+  return of('[data-row="total"] dd').textContent;`,
+  '5,000원',
+);
+await gives(
+  'character count: without a limit only what is typed is counted',
+  markup('text-area'),
+  `const area = of('textarea');
+  area.removeAttribute('maxlength');
+  area.value = '다섯 글자';
+  wireCharCount(el);
+  return of('.ui-text-area__count').textContent;`,
+  '5',
+);
+await gives(
+  'copy link: without an address nothing is said to be copied',
+  markup('copy-link'),
+  `delete el.dataset.link;
+  const words = [];
+  wireCopyLink(el, { say: (text) => words.push(text) });
+  of('button').click();
+  await wait();
+  return [words, el.dataset.state];`,
+  '복사하지 못했습니다,default',
+);
+await gives(
+  'invite field: it is said to be sent only once the page has sent it; until then the addresses stay',
+  markup('invite-field'),
+  `const help = of('.ui-help'), send = of('.ui-invite-field__send'), seen = [];
+  const see = () => seen.push(el.querySelectorAll('.ui-chip').length + ' ' + help.textContent + (send.disabled ? ' -' : ''));
+  let give, refuse;
+  wireInviteField(el, { onInvite: () => new Promise((a, b) => { give = a; refuse = b; }) });
+  send.click(); see();
+  refuse?.(new Error('no net')); await wait(); see();
+  send.click(); give?.(); await wait(); see();
+  return seen.join(' / ');`,
+  '1 초대를 보내는 중 - / 1 초대를 보내지 못했습니다 / 0 초대를 보냈습니다 -',
+);
+await gives(
+  'invite field: a page that answers nothing has the addresses, and nothing is claimed',
+  markup('invite-field'),
+  `wireInviteField(el, { onInvite: () => {} });
+  of('.ui-invite-field__send').click();
+  await wait();
+  return [el.querySelectorAll('.ui-chip').length, of('.ui-help').textContent];`,
+  '0,Enter로 더합니다',
+);
+await gives(
+  'order confirmation: a copy that was refused is said to have failed',
+  markup('order-confirmation'),
+  `const words = [], copy = document.execCommand;
+  document.execCommand = () => false;
+  Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: () => Promise.reject(new Error('no')) } });
+  wireOrderConfirmation(el, { say: (text) => words.push(text) });
+  of('button').click();
+  await wait();
+  document.execCommand = copy;
+  delete navigator.clipboard;
+  return words;`,
+  '복사하지 못했습니다',
+);
+const priming = markup('permission-priming')
+  .replace(/^<div[^>]*>/, '')
+  .replace(/<\/div>$/, '');
+await gives(
+  'permission priming: on is said only after the phone or the browser said yes',
+  priming,
+  `const said = of('.ui-permission-priming__said'), main = of('.ui-permission-priming__foot .ui-button'), seen = [];
+  let answer;
+  wirePermissionPriming(el, { ask: () => answer() });
+  for (answer of [async () => true, () => false, async () => { throw new Error('no'); }]) {
+    said.textContent = ''; main.click(); await wait(); seen.push(said.textContent);
+  }
+  return seen;`,
+  '켰습니다,꺼 두었습니다,켜지 못했습니다',
+);
+await gives(
+  'permission priming without ask: the drawn question turns nothing on, and says nothing is on',
+  priming,
+  `wirePermissionPriming(el);
+  of('.ui-permission-priming__foot .ui-button').click();
+  of('[data-answer="yes"]').click();
+  await wait();
+  return [of('.ui-permission-priming__system').hidden, of('.ui-permission-priming__said').textContent];`,
+  'true,',
+);
+await gives(
+  'personalization: each press and 계속 tell the page what is picked',
+  markup('personalization'),
+  `wirePersonalization(el);
+  told.length = 0;
+  el.querySelectorAll('.ui-chip')[0].click(); el.querySelectorAll('.ui-chip')[1].click();
+  of('.ui-personalization__q .ui-button').click();
+  return told.join(' / ');`,
+  'ui-change ["주거"] / ui-change ["주거","문화"] / ui-complete ["주거","문화"]',
+);
+await gives(
+  'setup checklist: each step tells the page which one it was',
+  markup('setup-checklist'),
+  `wireSetupChecklist(el);
+  told.length = 0;
+  of('[data-step-state="current"] button').click();
+  return told;`,
+  'ui-step "동료 초대"',
+);
+await gives(
+  'tree view: a picked leaf is told to the page',
+  markup('tree-view'),
+  `wireTreeView(el);
+  told.length = 0;
+  const leaf = of('[data-leaf]');
+  leaf.click();
+  return told.join() === 'ui-pick ' + leaf.textContent.trim();`,
+  'true',
+);
+await gives(
+  "tree view: markup without aria-owns has each branch own the group after it, also one added later; the page's own ids stay",
+  markup('tree-view').replace('<ul role="group"', '<ul id="mine" role="group"'),
+  `wireTreeView(el);
+  const owned = () => [...el.querySelectorAll('.ui-tree-view__row[aria-expanded]')].map((r) => r.getAttribute('aria-owns') === r.nextElementSibling.id && r.nextElementSibling.id !== '');
+  const branch = of('.ui-tree-view__row[aria-expanded]'), leaf = of('.ui-tree-view__row[data-leaf]');
+  const first = [branch.getAttribute('aria-owns'), owned().every(Boolean), leaf.hasAttribute('aria-owns')];
+  const more = branch.parentElement.cloneNode(true);
+  more.querySelectorAll('*').forEach((e) => { e.removeAttribute('aria-owns'); e.removeAttribute('id'); });
+  el.append(more);
+  branch.focus();
+  const ids = [...el.querySelectorAll('[role=group]')].map((g) => g.id);
+  return [...first, owned().every(Boolean), new Set(ids).size === ids.length].join();`,
+  'mine,true,false,true,true',
+);
+await gives(
+  'tree view: a letter and an arrow typed into a field in a row stay in the field',
+  markup('tree-view'),
+  `wireTreeView(el);
+  const row = document.createElement('div');
+  row.className = 'ui-tree-view__row'; row.innerHTML = '<span class="ui-tree-view__name"></span><input>';
+  el.append(row);
+  const field = row.querySelector('input');
+  field.focus();
+  const left = ['ㄷ', 'Home'].map((key) => field.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })));
+  return [...left, document.activeElement === field].join();`,
+  'true,true,true',
+);
+await gives(
+  'share sheet: the pressed target is told to the page',
+  specimen('share-sheet'),
+  `wireShareSheet(el, { say: () => {} });
+  let target;
+  el.addEventListener('ui-pick', (e) => (target = e.detail.dataset.target));
+  el.showModal();
+  of('[data-target="download"]').click();
+  return target;`,
+  'download',
+);
+await gives(
+  'mobile menu: the page that was picked is named the current one, and it alone',
+  markup('mobile-menu'),
+  `wireMobileMenu(el);
+  of('.ui-mobile-menu__item:nth-of-type(2)').click();
+  return [...el.querySelectorAll('.ui-mobile-menu a')].map((a) => a.getAttribute('aria-current') ?? '-').slice(0, 3);`,
+  '-,page,-',
+);
+
+await gives(
+  'month picker: the picked month is told to the page',
+  markup('month-picker'),
+  `wireMonthPicker(el);
+  told.length = 0;
+  of('[data-month="2026-03"]').click();
+  return told;`,
+  'ui-change {"value":"2026-03"}',
+);
+/* with an id of its own: the page has another of the same part */
+const picker = (name: string) => markup(name).replaceAll(/\b[dt]p-\d+/g, 'put-pop');
+const PICKS = `of('[popovertarget]').click(); await wait(); told.length = 0;
+  of('[data-time="10:30"]').click();`;
+await gives(
+  'time picker: the picked time is told to the page',
+  picker('time-picker'),
+  `wireTimePicker(el); ${PICKS} return told;`,
+  'ui-change {"value":"10:30"}',
+);
+await gives(
+  'colour picker: turning the hue alone keeps the colour as full and as bright as it was, and tells the page',
+  markup('color-picker'),
+  `const input = of('.ui-color-picker__value'), hue = of('.ui-color-picker__hue');
+  input.value = '#804040';
+  wireColorPicker(el);
+  told.length = 0;
+  const from = hue.value;
+  hue.value = '120'; hue.dispatchEvent(new Event('input', { bubbles: true }));
+  const turned = input.value;
+  input.value = '#00F'; input.dispatchEvent(new Event('input', { bubbles: true }));
+  return [from, turned, hue.value, of('.ui-color-picker__thumb').style.left, told.join(' / ')];`,
+  '0,#408040,240,100%,ui-change {"value":"#408040"} / ui-change {"value":"#00F"}',
+);
+const WHEELS = `const at = (wheel) => [...wheel.querySelectorAll('.ui-wheel-picker__col')].map((c) => {
+    const first = c.firstElementChild;
+    return c.children[Math.round(c.scrollTop / first.offsetHeight)]?.textContent;
+  }).join(':');`;
+await gives(
+  'wheel picker: wired in a closed panel, it opens at its value, and tells nothing',
+  markup('wheel-picker'),
+  `${WHEELS} el.parentElement.hidden = true;
+  wireWheelPicker(el);
+  await wait(); told.length = 0;
+  el.parentElement.hidden = false;
+  await wait(300);
+  return [at(el) === [...el.querySelectorAll('[aria-selected="true"]')].map((o) => o.textContent).join(':'), at(el).slice(0, 4), told.length];`,
+  'true,오후:2,0',
+);
+await gives(
+  'wheel picker: Down three times in a row goes three on, and tells the page once',
+  markup('wheel-picker'),
+  `wireWheelPicker(el);
+  await wait(300); told.length = 0;
+  const hour = of('[data-col="hour"]');
+  for (let i = 0; i < 3; i++) { hour.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true })); await wait(30); }
+  await wait(1500);
+  return [hour.querySelector('[aria-selected="true"]').textContent, told.length, /^ui-change \\{"value":"오후 5:\\d\\d","values":\\["오후","5","\\d\\d"\\]\\}$/.test(told[0])];`,
+  '5,1,true',
+);
+await gives(
+  'wheel picker: two in one place each write their own time',
+  `<div>${(markup('wheel-picker') + '<output data-wheel-out></output>').repeat(2)}</div>`,
+  `const [one, two] = el.querySelectorAll('.ui-wheel-picker'), outs = el.querySelectorAll('output');
+  [one, two].forEach(wireWheelPicker);
+  await wait(300);
+  two.querySelector('[data-col="hour"]').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+  await wait(900);
+  return [...outs].map((o) => o.textContent.split(':')[0]);`,
+  '오후 2,오후 3',
+);
+await gives(
+  'photo attachment: after the last photo the focus stays where the photos stood',
+  `<div class="photos">${markup('photo-attachment')}</div>`,
+  `wirePhotoAttachment(of('.ui-photo-attachment'), { say: () => {} });
+  of('.ui-button').focus(); of('.ui-button').click();
+  const stays = document.activeElement === el;
+  document.querySelector('#add-to-cart button')?.focus();
+  return [stays, el.hasAttribute('tabindex')];`,
+  'true,false',
+);
+
+/* in a shadow root, where the document finds neither an id nor what has the focus */
+const SHADE = (of: string) =>
+  `const root = el.attachShadow({ mode: 'open' });
+  root.innerHTML = ${JSON.stringify(of)};
+  const first = root.firstElementChild;`;
+await gives(
+  'time picker in a shadow root: it opens, the keys go through it, and Enter picks',
+  '<div></div>',
+  `${SHADE(markup('time-picker'))} wireTimePicker(first);
+  first.querySelector('[popovertarget]').click();
+  await wait();
+  const key = (k) => root.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
+  const from = root.activeElement.dataset.time;
+  key('ArrowDown'); const to = root.activeElement.dataset.time;
+  key('Enter');
+  return [from, to, first.querySelector('.ui-time-picker__value').textContent];`,
+  '14:30,15:00,15:00',
+);
+await gives(
+  'date picker in a shadow root: a day is picked, and the calendar keeps the focus when it is drawn',
+  '<div></div>',
+  `${SHADE(markup('date-picker'))}
+  const day = first.querySelector('[data-date="2026-12-14"]');
+  first.querySelector('[popover]').showPopover(); day.focus();
+  wireInlineCalendar(first.querySelector('.ui-inline-calendar')); wireDatePicker(first);
+  const kept = root.activeElement?.dataset.date;
+  first.querySelector('[popover]').hidePopover();
+  first.querySelector('[popovertarget]').click(); await wait();
+  const open = first.querySelector('[popovertarget]').getAttribute('aria-expanded');
+  first.querySelector('[data-date="2026-12-16"]').click(); await wait();
+  return [kept, open, first.querySelector('.ui-date-picker__value').textContent];`,
+  '2026-12-14,true,12월 16일 (수)',
+);
+await gives(
+  'password strength in a shadow root: it follows the field beside it',
+  '<div></div>',
+  `${SHADE(`<input id="shaded-word">${markup('password-strength').replace('<div ', '<div data-for="shaded-word" ')}`)}
+  wirePasswordStrength(root.querySelector('.ui-password-strength'));
+  first.value = 'abc12345'; first.dispatchEvent(new Event('input', { bubbles: true }));
+  return root.querySelector('[data-rule="length"]').dataset.met;`,
+  'true',
+);
+await gives(
+  'comment box in a shadow root: it stays open while the focus goes on inside it',
+  '<div></div>',
+  `${SHADE(markup('comment-box'))} wireCommentBox(first, { names: [], onSend: () => {} });
+  const area = first.querySelector('textarea');
+  area.focus(); await wait();
+  const open = first.dataset.state;
+  root.activeElement.blur(); await wait();
+  return [open, first.dataset.state];`,
+  'open,rest',
+);
+await gives(
+  'photo attachment in a shadow root: the focus goes to the next photo',
+  '<div></div>',
+  `${SHADE(markup('photo-attachment').repeat(2))}
+  root.querySelectorAll('.ui-photo-attachment').forEach((p) => wirePhotoAttachment(p, { say: () => {} }));
+  const [one, two] = root.querySelectorAll('.ui-button[data-icon="only"]');
+  one.focus(); one.click();
+  const next = root.activeElement === two;
+  two.click();
+  return [next, document.activeElement === el];`,
+  'true,true',
+);
+for (const [name, wiring] of [
+  ['date-picker', "wireInlineCalendar(of('.ui-inline-calendar')); wireDatePicker(el);"],
+  ['time-picker', 'wireTimePicker(el);'],
+] as const)
+  await gives(
+    `${name}: taken out of the page, open or closed, it leaves nothing listening to the window's size`,
+    picker(name),
+    `${LISTENING}
+    try {
+      ${wiring}
+      const closed = ears.size;
+      of('[popovertarget]').click(); await wait();
+      const open = ears.size > 0;
+      el.remove();
+      dispatchEvent(new Event('resize'));
+      return [closed, open, ears.size];
+    } finally { deaf(); }`,
+    '0,true,0',
+  );
 
 /* the same parts on a page with the registry: what that page wrote itself is kept */
 const registry = await build({

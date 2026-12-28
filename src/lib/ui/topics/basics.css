@@ -18,12 +18,12 @@
   gap: var(--space-2);
   min-height: var(--size-control);
   padding: 0 var(--space-4);
-  border: var(--line-hair) solid var(--color-line);
+  border: var(--line-edge) solid var(--color-line);
   border-radius: var(--radius-s);
   background: var(--color-surface);
   color: var(--color-ink);
   font-size: var(--type-body);
-  font-weight: 500;
+  font-weight: var(--weight-control);
   line-height: 1;
   white-space: nowrap;
   text-decoration: none;
@@ -41,7 +41,7 @@
 }
 /* a filled button has no edge of its own: its fill runs under the transparent border */
 .ui-button[data-variant='primary'] {
-  border-color: transparent;
+  border-color: var(--color-line-filled);
   background: var(--color-cta);
   color: var(--color-on-cta);
 }
@@ -59,7 +59,7 @@
 }
 /* the filled danger button; a waiting button of the danger variant (loading.css) is that same button */
 .ui-button:is([data-variant='danger-filled'], .ui-button-loading[data-variant='danger']) {
-  border-color: transparent;
+  border-color: var(--color-line-filled);
   background: var(--color-danger);
   color: var(--color-on-cta);
 }
@@ -158,6 +158,10 @@
 .ui-button[data-variant='ghost']:is(:disabled, [aria-disabled='true'], [data-state='disabled']) {
   background: transparent;
 }
+/* the shadow of a look that has one: a full-size button that has a box */
+.ui-button:not([data-size='s'], [data-variant='ghost']) {
+  box-shadow: var(--shadow-control);
+}
 
 /* ===== link · 링크 =====
    Figma: Basics / Link   Type=Inline|External|Standalone  State=Default|Hover|Visited|Focus
@@ -167,7 +171,7 @@
    one under the pointer. A visited link is the quiet ink. Focus is the shared ring. */
 .ui-link {
   color: var(--color-ink);
-  font-weight: 500;
+  font-weight: var(--weight-control);
   cursor: pointer;
   text-decoration: underline;
   text-decoration-thickness: var(--line-hair);
@@ -227,11 +231,12 @@
   overflow: hidden;
   background: var(--color-surface);
   color: var(--color-ink);
-  border: var(--line-hair) solid var(--color-line);
+  border: var(--line-edge) solid var(--color-line);
   border-radius: var(--radius-l);
   transition:
     background var(--motion-fast),
     border-color var(--motion-fast);
+  box-shadow: var(--shadow-raised);
 }
 .ui-card[data-layout='vertical'] {
   flex-direction: column;
@@ -264,7 +269,7 @@
   padding: var(--space-2) var(--space-3);
 }
 .ui-card__title {
-  font-weight: 600;
+  font-weight: var(--weight-title);
   line-height: 1.3;
   text-decoration: none;
   white-space: nowrap;
@@ -381,7 +386,9 @@
 }
 .ui-card[data-state='selected'] {
   border-color: var(--color-ink);
-  box-shadow: inset 0 0 0 var(--line-hair) var(--color-ink);
+  box-shadow:
+    inset 0 0 0 var(--line-hair) var(--color-ink),
+    var(--shadow-raised);
 }
 /* a picture covers the edge's inner hairline, so in a card that has one the hairline is drawn once more, over it */
 .ui-card[data-state='selected']:has(> .ui-card__pic)::after {
@@ -393,7 +400,7 @@
   pointer-events: none;
 }
 .ui-card:has(.ui-card__title:focus-visible) {
-  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) 50%, transparent);
+  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) var(--focus-mix), transparent);
   outline-offset: 0;
 }
 .ui-card__title:focus-visible {
@@ -413,10 +420,11 @@
   flex-direction: column;
   width: 100%;
   min-width: 0;
-  border: var(--line-hair) solid var(--color-line);
+  border: var(--line-edge) solid var(--color-line);
   border-radius: var(--radius-l);
   background: var(--color-surface);
   color: var(--color-ink);
+  box-shadow: var(--shadow-raised);
 }
 .ui-box[data-ground='quiet'] {
   background: var(--color-ground-2);
@@ -432,8 +440,18 @@
 .ui-box__title {
   flex: 1;
   min-width: 0;
-  font-weight: 600;
+  font-weight: var(--weight-title);
   line-height: 1.4;
+}
+/* a title with a note after it stands as wide as its words, and the action keeps the end */
+.ui-box__title:has(+ .ui-box__note) {
+  flex: 0 1 auto;
+}
+.ui-box__note {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--type-label);
+  color: var(--color-ink-3);
 }
 .ui-box__action {
   flex: none;
@@ -444,6 +462,12 @@
 }
 .ui-box__content {
   min-width: 0;
+}
+.ui-box[data-rule='none'] > .ui-box__head {
+  border-bottom: 0;
+}
+.ui-box[data-rule='none'][data-content='text'] > .ui-box__head + .ui-box__content {
+  padding-top: 0;
 }
 .ui-box[data-content='text'] > .ui-box__content {
   display: flex;
@@ -466,6 +490,33 @@
   font-size: var(--type-label);
   color: var(--color-ink-3);
 }
+/* the one that is new on the screen, and one that belongs to a category (ui.css, "Categories"): the whole box is the
+   face, so what stands on it is ink, and a category tag on it is white */
+.ui-box[data-tone='highlight'] {
+  background: var(--color-highlight);
+}
+.ui-box[data-category] {
+  background: var(--_face);
+}
+/* only the head wears the category: a column that holds one category's work */
+.ui-box[data-category][data-face='head'] {
+  overflow: hidden;
+  background: var(--color-surface);
+}
+.ui-box[data-category][data-face='head'] > .ui-box__head {
+  background: var(--_face);
+}
+:is(
+  .ui-box[data-tone='highlight'],
+  .ui-box[data-category]:not([data-face='head']),
+  .ui-box[data-category] > .ui-box__head
+) {
+  --color-ink-3: var(--color-ink-2);
+}
+:is(.ui-box[data-category]:not([data-face='head']), .ui-box[data-category] > .ui-box__head)
+  .ui-tag[data-category] {
+  background: var(--color-surface);
+}
 
 /* ===== stat-tile · 큰 숫자 칸 =====
    Figma: Basics / Stat tile   Delta=Up|Down|Flat|None  Tone=Neutral|Ok|Danger  Size=M|S  State=Default|Empty  Frame=Box|None
@@ -486,8 +537,9 @@
   padding: 0.875rem var(--space-4);
   background: var(--color-surface);
   color: var(--color-ink);
-  border: var(--line-hair) solid var(--color-line);
+  border: var(--line-edge) solid var(--color-line);
   border-radius: var(--radius-l);
+  box-shadow: var(--shadow-raised);
 }
 .ui-stat-tile[data-size='s'] {
   gap: 0.125rem;
@@ -521,8 +573,9 @@
 }
 .ui-stat-tile__figure {
   font-size: var(--type-figure);
-  font-weight: 600;
+  font-weight: var(--weight-display);
   font-variant-numeric: tabular-nums;
+  letter-spacing: var(--type-tracking-display);
 }
 .ui-stat-tile__figure wbr {
   display: none; /* a strip alone breaks a figure (stat-row) */
@@ -563,7 +616,7 @@
   text-overflow: ellipsis;
 }
 .ui-stat-tile__delta b {
-  font-weight: 500;
+  font-weight: var(--weight-control);
   color: var(--_c);
 }
 .ui-stat-tile[data-tone='ok'] .ui-stat-tile__delta {
@@ -583,10 +636,25 @@
 .ui-stat-tile[data-size='s'] .ui-stat-tile__time {
   padding-top: 0;
 }
-.ui-stat-tile[data-frame='none'] {
+:is(.ui-stat-tile[data-frame='none'], .ui-stat-tile[data-frame='flush']) {
   background: none;
   border: 0;
   border-radius: 0;
+  box-shadow: none;
+}
+
+/* in a box that has the margin and the heading: the figure alone, on the box's own ground */
+.ui-stat-tile[data-frame='flush'] {
+  width: auto;
+  padding: 0;
+}
+.ui-stat-tile[data-frame='flush'] > :is(.ui-stat-tile__label, .ui-stat-tile__time):empty {
+  display: none;
+}
+/* the one figure a screen is about */
+.ui-stat-tile[data-size='l'] .ui-stat-tile__figure {
+  font-size: calc(var(--type-figure) * 1.65);
+  line-height: 1.05;
 }
 
 /* ===== stat-row · 숫자 줄 =====
@@ -683,7 +751,7 @@
   flex-shrink: 0;
   overflow: hidden;
   background: var(--color-surface);
-  border: var(--line-hair) solid var(--color-line);
+  border: var(--line-edge) solid var(--color-line);
   border-radius: var(--radius-m);
 }
 /* the tile is named here, and in the rules like it below: with `> *` in its place WebKit works out the styles of the
@@ -806,7 +874,7 @@
 }
 
 /* ===== list · 리스트 =====
-   Figma: Basics / List   Leading=None|Icon|Avatar  Density=Regular|Compact  State=Default|Hover|Selected|Disabled (of the second row)  Row=Button|Plain|Field  Lines=One|Two  Has match=False|True  Name width=Fixed|Longest
+   Figma: Basics / List   Leading=None|Icon|Avatar|Square  Density=Regular|Compact  State=Default|Hover|Selected|Disabled (of the second row)  Row=Button|Plain|Field  Lines=One|Two|After  Has match=False|True  Name width=Fixed|Longest
    Rounded rows a row high without rules between them, the leading mark, the title, a quiet
    meta, and what ends the row. The current row is the selected ground at the text weight: no side bar, no heavier
    title. A title that stands over a second line (Lines=Two, or a reason) is weight 500, as an item's title is.
@@ -865,7 +933,7 @@
    third grey falls under 4.5:1 on the pen, so in a meta the word is in ink */
 .ui-list mark {
   padding: 0.0625rem 0.125rem;
-  background: color-mix(in srgb, var(--color-warn) 22%, transparent);
+  background: var(--color-pen);
   color: inherit;
   border-radius: calc(var(--radius-s) / 2);
 }
@@ -963,7 +1031,7 @@
 }
 .ui-list__text > .ui-list__title {
   flex: none;
-  font-weight: 500;
+  font-weight: var(--weight-control);
 }
 .ui-list[data-density='compact'] .ui-list__text {
   gap: 0;
@@ -1009,6 +1077,19 @@
   font-variant-numeric: tabular-nums;
   color: var(--color-ink-3);
 }
+/* Lines=After: the meta right after the title, and the amount at the row's end */
+.ui-list[data-lines='after'] .ui-list__title {
+  flex: 0 1 auto;
+}
+.ui-list[data-lines='after'] .ui-list__meta {
+  flex: 1 0 auto;
+}
+.ui-list__amount {
+  flex: none;
+  margin-left: auto;
+  font-weight: var(--weight-control);
+  font-variant-numeric: tabular-nums;
+}
 .ui-list__row[data-state='hover'] {
   background: var(--color-hover);
 }
@@ -1048,6 +1129,9 @@
 .ui-list__row:has(> .ui-list__action [aria-disabled='true']) .ui-list__meta,
 .ui-list__row[data-state='disabled'] .ui-list__meta {
   color: var(--color-ink-4);
+}
+.ui-list__row:is([aria-current], [data-state='selected']) {
+  box-shadow: inset 0 0 0 var(--line-mark) var(--color-line);
 }
 
 /* ===== table · 테이블 =====
@@ -1100,7 +1184,7 @@
   /* a control brought into view by focus clears the head, its ring too, and the strips */
   scroll-padding: calc(var(--_sticky-head) + var(--space-1)) 1rem 0;
   background: var(--_ground, var(--color-surface));
-  border: var(--line-hair) solid var(--color-line);
+  border: var(--line-edge) solid var(--color-line);
   border-radius: var(--radius-m);
 }
 /* in a box the box's own line is the edge */
@@ -1174,7 +1258,7 @@
   padding: 0;
   border-bottom: var(--line-hair) solid var(--color-line);
   font-size: var(--type-label);
-  font-weight: 500;
+  font-weight: var(--weight-control);
   color: var(--color-ink-3);
   text-align: left;
   white-space: nowrap;
@@ -1345,7 +1429,7 @@
   padding: 0 var(--space-3);
   background: var(--_hover);
   font-size: inherit;
-  font-weight: 500;
+  font-weight: var(--weight-control);
   color: var(--color-ink);
 }
 
@@ -1565,7 +1649,7 @@
   align-items: center;
   gap: var(--space-2);
   min-height: var(--size-control-s);
-  font-weight: 600;
+  font-weight: var(--weight-title);
   text-align: start;
 }
 .ui-key-value-list__button {
@@ -1650,7 +1734,7 @@
     --space-2
   ); /* a header of several lines keeps its air; one line is as high as a row */
   border-radius: var(--radius-s);
-  font-weight: 500;
+  font-weight: var(--weight-control);
   color: var(--color-ink);
   list-style: none;
   cursor: pointer;
@@ -1716,12 +1800,12 @@
   gap: 0.375rem;
   min-height: var(--size-control-s);
   padding: 0 var(--space-3);
-  border: var(--line-hair) solid var(--color-line);
-  border-radius: var(--radius-pill);
+  border: var(--line-edge) solid var(--color-line);
+  border-radius: var(--radius-chip);
   background: var(--color-surface);
   color: var(--color-ink-2);
   font-size: var(--type-label);
-  font-weight: 500;
+  font-weight: var(--weight-control);
   line-height: 1;
   white-space: nowrap;
   text-decoration: none; /* a chip may be a link */
@@ -1751,9 +1835,10 @@
 .ui-chip[aria-pressed='true'],
 .ui-chip[data-selected='true'],
 .ui-status-count[aria-pressed='true'] {
-  border-color: transparent;
-  background: var(--color-press);
+  border-color: var(--color-line-filled);
+  background: var(--color-chosen);
   color: var(--color-ink);
+  box-shadow: var(--shadow-control);
 }
 .ui-chip[data-type='input'] {
   gap: var(--space-1);
@@ -1764,7 +1849,7 @@
   background: var(--color-hover);
   color: var(--color-ink);
   font-size: var(--type-small);
-  font-weight: 400;
+  font-weight: var(--weight-body);
   cursor: default;
 }
 .ui-chip[data-type='input']:hover:where(:active) {
@@ -1841,7 +1926,7 @@
 .ui-chip__count,
 .ui-status-count__count {
   font-size: var(--type-small);
-  font-weight: 400;
+  font-weight: var(--weight-body);
   font-variant-numeric: tabular-nums;
   color: var(--color-ink-3);
 }
@@ -1862,7 +1947,7 @@
   --_hover: color-mix(in srgb, var(--color-ink) 8%, transparent);
   border-color: transparent;
   background: color-mix(in srgb, var(--color-ink) 5%, transparent);
-  font-weight: 400;
+  font-weight: var(--weight-body);
 }
 .ui-chip[data-type='add'] {
   border-style: dashed;
@@ -1909,7 +1994,7 @@
 
 /* ===== tag · 태그, status-tag · 작업 상태 태그 =====
    Figma: Basics / Tag   Tone=Neutral|Ok|Warn|Danger|Info|Accent  Sign=Auto|None|At sign|Eye|User|Alert  Ground=Quiet|Tinted
-   Figma: Basics / Status tag   Status=Todo|Doing|Review|Blocked|Hold|Closed  Look=Default|Quiet
+   Figma: Basics / Status tag   Status=Todo|Doing|Review|Blocked|Hold|Closed  Look=Default|Quiet|Text
    A low pill with a hairline, the word in ink at the small size. A state colour never stands
    alone and never colours the word: the tag carries a sign, and only the sign takes the hue. A neutral tag has no
    sign and no state, so it is the quiet filled pill (a secondary badge). A status tag is the same tag with its
@@ -1925,8 +2010,8 @@
   gap: var(--space-1);
   height: 1.375rem;
   padding: 0 var(--space-2);
-  border: var(--line-hair) solid var(--color-line);
-  border-radius: var(--radius-pill);
+  border: var(--line-edge) solid var(--color-line);
+  border-radius: var(--radius-tag);
   color: var(--color-ink);
   font-size: var(--type-small);
   line-height: 1;
@@ -1962,7 +2047,7 @@
 }
 .ui-tag[data-tone='accent'] {
   --_c: var(--color-accent-strong);
-  font-weight: 500;
+  font-weight: var(--weight-control);
 } /* look: ok, the accent kind of a tag (issue #293) */
 .ui-tag[data-tone='info'],
 .ui-status-tag[data-status='doing'] {
@@ -1976,10 +2061,24 @@
   padding: 0;
   border-color: transparent;
   font-size: var(--type-body);
-  font-weight: 600;
+  font-weight: var(--weight-title);
   line-height: 1.5;
 }
 .ui-status-tag[data-look='quiet'] .ui-icon {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+/* look text: in a row of text, the sign and the word as the row's own words are: their size, weight and colour. */
+.ui-status-tag[data-look='text'] {
+  gap: 0.375rem;
+  height: auto;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+.ui-status-tag[data-look='text'] .ui-icon {
   width: 0.875rem;
   height: 0.875rem;
 }
@@ -2006,6 +2105,34 @@
 .ui-tag[data-ground='tinted'][data-tone='info'] {
   --_g: var(--color-info-subtle);
 }
+/* a category's tag (ui.css, "Categories"): its name on its face, no sign */
+.ui-tag[data-category] {
+  justify-content: center;
+  border-color: var(--color-line-filled);
+  background: var(--_face);
+  font-weight: var(--weight-control);
+}
+/* tags of one width under each other, wide enough for four letters */
+.ui-tag[data-width='even'] {
+  min-width: 2.75rem;
+  padding: 0 var(--space-1);
+}
+.ui-status-tag[data-status='review'] {
+  --_c: var(--color-review);
+}
+.ui-status-tag[data-status='ask'] {
+  --_c: var(--color-ask);
+}
+/* the sign alone, for a dense row: the word is still read */
+.ui-status-tag[data-look='sign'] {
+  height: auto;
+  padding: 0;
+  border: 0;
+}
+.ui-status-tag[data-look='sign'] .ui-icon {
+  width: 1rem;
+  height: 1rem;
+}
 
 /* ===== avatar · 아바타 =====
    Figma: Basics / Avatar   Type=Initial|Icon|Picture|Name|Empty  Size=M|S|L  Status=None|Online
@@ -2027,12 +2154,12 @@
   place-items: center;
   width: 2rem;
   height: 2rem;
-  border: var(--line-hair) solid var(--color-line);
+  border: var(--line-edge) solid var(--color-line);
   border-radius: var(--radius-pill);
   background: var(--color-hover);
   color: var(--color-ink);
   font-size: var(--type-body);
-  font-weight: 500;
+  font-weight: var(--weight-control);
   line-height: 1;
 }
 .ui-avatar .ui-icon {
@@ -2224,7 +2351,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-weight: 500;
+  font-weight: var(--weight-control);
 }
 .ui-person__role {
   flex: 0 1 auto;
@@ -2276,12 +2403,12 @@
   width: 1.75rem;
   height: 1.75rem;
   overflow: clip;
-  border: var(--line-hair) solid var(--color-line);
+  border: var(--line-edge) solid var(--color-line);
   border-radius: var(--radius-s);
   background: var(--color-hover);
   color: var(--color-ink-2);
   font-size: var(--type-label);
-  font-weight: 600;
+  font-weight: var(--weight-title);
   line-height: 1;
   vertical-align: middle;
 }

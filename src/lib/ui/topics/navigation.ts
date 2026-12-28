@@ -8,7 +8,7 @@ import { wireInfiniteScroll } from '../behaviours/navigation/infinite-scroll';
 import { wirePagination } from '../behaviours/navigation/pagination';
 import { wireStickyHeader } from '../behaviours/navigation/sticky-header';
 
-const { icon, attrs, pic, $, $$, on } = UI;
+const { icon, attrs, pic, $, on } = UI;
 
 const sheets: [string, string][] = [
   ['A-001', '배치도'],
@@ -197,11 +197,18 @@ const back = (p: Props, more = '') =>
 const framePlaces = ['개요', '값', '부품', '활동'];
 const skipWords = '본문으로 건너뛰기';
 const appFrame = (p: Props, live = false) => {
-  const { 'skip-link': skipLink, 'full-bleed': fullBleed, ground, sheet, ...v } = p;
+  const {
+    'skip-link': skipLink,
+    'full-bleed': fullBleed,
+    'top-bar-in': topBarIn,
+    ground,
+    sheet,
+    ...v
+  } = p;
   const skip = skipLink === 'true';
   const screen = skip ? UI.uid('screen') : '';
   const parts = ['app-frame', live ? 'navigation-frame' : ''].filter(Boolean).join(' ');
-  return `<div ${attrs('app-frame', v)}${fullBleed === 'true' ? ' data-full-bleed="true"' : ''}${ground === 'recessed' || sheet === 'none' ? ' data-ground="recessed"' : ''}${sheet === 'none' ? ' data-sheet="none"' : ''}${skip ? ' data-skip-link="true"' : ''} data-static${parts ? ` data-ui="${parts}"` : ''}>${skip ? `<a class="ui-app-frame__skip" href="#${screen}">${skipWords}</a>` : ''}${p.rail === 'true' ? `<div class="ui-app-frame__rail">${tabBar({ labels: 'false', badge: 'false', side: 'left' })}</div>` : ''}
+  return `<div ${attrs('app-frame', v)}${fullBleed === 'true' ? ' data-full-bleed="true"' : ''}${ground === 'recessed' || sheet === 'none' ? ' data-ground="recessed"' : ground === 'panels' ? ' data-ground="panels"' : ''}${sheet === 'none' ? ' data-sheet="none"' : ''}${topBarIn === 'phone' ? ' data-top-bar-in="phone"' : ''}${skip ? ' data-skip-link="true"' : ''} data-static${parts ? ` data-ui="${parts}"` : ''}>${skip ? `<a class="ui-app-frame__skip" href="#${screen}">${skipWords}</a>` : ''}${p.rail === 'true' ? `<div class="ui-app-frame__rail">${tabBar({ labels: 'false', badge: 'false', side: 'left' })}</div>` : ''}
     <nav class="ui-app-frame__side" aria-label="곳" data-ui="pick">${framePlaces.map((t, i) => `<button type="button" class="ui-opt" data-pick${i === 1 ? ' aria-current="page"' : ''}>${t}</button>`).join('')}</nav>
     <header class="ui-app-frame__top">${p.form === 'phone' ? back({ type: 'arrow', state: 'default' }) : ''}<b>${framePlaces[1]}</b></header>
     <main class="ui-app-frame__screen"${skip ? ` id="${screen}" tabindex="-1"` : ''}>${fullBleed === 'true' ? '<div class="demo-navigation-lanes"><i></i><i></i><i></i></div>' : '<i class="demo-lines"></i>'}</main>${p.aside === 'right' ? '<aside class="ui-app-frame__aside" aria-label="자세히"><i class="demo-lines"></i></aside>' : ''}${p.form === 'pc' ? '' : `<div class="ui-app-frame__tab-bar">${tabBar({ labels: 'true', badge: 'false', side: 'bottom' })}</div>`}
@@ -224,15 +231,34 @@ const sideThings: [string, string, string, number][] = [
   ['주택 신축', 'P-02', '계획설계', 6],
   ['전시장 개보수', 'P-03', '준공', 0],
 ];
+const sideChoices: [string, string][] = [
+  ['layers', '작업판'],
+  ['calendar', '정원 돌보기'],
+  ['folder', '자료실'],
+];
 const sideNav = (
   p: Props,
   { places = sidePlaces.length, things = sideThings.length, ends = true } = {},
 ) => {
-  const { 'has-search': hasSearch, ...v }: Props = { lines: 'one', state: 'default', ...p };
+  const {
+    'has-search': hasSearch,
+    look,
+    choices = 'none',
+    'switch-open': switchOpen = 'none',
+    ...v
+  }: Props = { lines: 'one', state: 'default', ...p };
   const search = hasSearch === 'true';
+  const framed = look === 'framed';
+  const head = `<span class="ui-side-nav__mark">${icon('layers')}</span><span class="ui-side-nav__names"><b class="ui-side-nav__name">작업판</b><span class="ui-side-nav__note">설계 사무소</span></span>`;
+  const switches = framed || choices !== 'none' || switchOpen !== 'none';
+  const button = `<button type="button" class="ui-side-nav__head" ${choices === 'none' ? `aria-haspopup="true"${switchOpen === 'none' ? '' : ` aria-expanded="${switchOpen}" data-ui="side-nav-switch"`}` : `aria-haspopup="menu" aria-expanded="${choices === 'open'}"`}>${head}<span class="ui-side-nav__more">${icon('chevrons-up-down')}</span></button>`;
+  const chooser =
+    choices === 'none'
+      ? button
+      : `<span class="ui-dropdown-menu ui-side-nav__switch" data-state="${choices}" data-ui="menu">${button}<span class="ui-float" role="menu" aria-label="프로젝트"${choices === 'open' ? '' : ' hidden'}>${sideChoices.map(([g, t], i) => `<button type="button" class="ui-opt" role="menuitemradio" tabindex="-1" aria-checked="${i === 0}">${icon(g)}<span class="ui-side-nav__title">${t}</span></button>`).join('')}</span></span>`;
   const label = UI.uid('side-nav');
   const shown = v.state !== 'default' ? ` data-state="${v.state}"` : '';
-  return `<div ${attrs('side-nav', v)}${search ? ' data-has-search="true"' : ''}>${ends ? `<div class="ui-side-nav__head"><span class="ui-side-nav__mark">${icon('layers')}</span><span class="ui-side-nav__names"><b class="ui-side-nav__name">작업판</b><span class="ui-side-nav__note">설계 사무소</span></span></div>` : ''}${search ? `<div class="ui-side-nav__top"><button type="button" class="ui-side-nav__item ui-side-nav__search">${icon('search')}<span class="ui-side-nav__title">검색</span></button><span class="ui-side-nav__bell">${UI.button({ variant: 'ghost', size: 's', icon: 'only', glyph: 'bell', label: '알림 3개' })}<span class="ui-badge" data-type="count" data-tone="strong">3</span></span></div>` : ''}<div class="ui-side-nav__body"><div class="ui-side-nav__group" role="group" aria-label="주 메뉴"><ul class="ui-side-nav__list" data-ui="pick">${sidePlaces
+  return `<div ${attrs('side-nav', { ...v, look: framed ? look : undefined })}${search ? ' data-has-search="true"' : ''}>${ends ? (switches ? chooser : `<div class="ui-side-nav__head">${head}</div>`) : ''}${search ? `<div class="ui-side-nav__top"><button type="button" class="ui-side-nav__item ui-side-nav__search">${icon('search')}<span class="ui-side-nav__title">검색</span></button><span class="ui-side-nav__bell">${UI.button({ variant: 'ghost', size: 's', icon: 'only', glyph: 'bell', label: '알림 3개' })}<span class="ui-badge" data-type="count" data-tone="strong">3</span></span></div>` : ''}<div class="ui-side-nav__body"><div class="ui-side-nav__group" role="group" aria-label="주 메뉴"><ul class="ui-side-nav__list" data-ui="pick">${sidePlaces
     .slice(0, places)
     .map(
       ([g, t, n], i) =>
@@ -359,11 +385,14 @@ export const navigation: Topic = {
         'color/ground-2',
         'color/hover',
         'color/press',
-        'color/selected',
+        'color/current',
+        'color/on-current',
         'color/ink',
         'color/ink-3',
         'color/line',
+        'color/line-filled',
         'type/small',
+        'weight/control',
         'space/1',
         'space/2',
         'size/control',
@@ -371,6 +400,8 @@ export const navigation: Topic = {
         'size/icon',
         'radius/s',
         'line/hair',
+        'line/edge',
+        'shadow/control',
         'motion/fast',
         'screen/rail',
       ],
@@ -406,9 +437,23 @@ export const navigation: Topic = {
         lines: ['one', 'two'],
         state: ['default', 'hover', 'pressed', 'focus', 'disabled'],
         'has-search': ['false', 'true'],
+        look: ['plain', 'framed'],
+        choices: ['none', 'closed', 'open'],
+        'switch-open': ['none', 'false', 'true'],
       },
       labels: {
+        'switch-open': '화면이 스스로 여는 목록',
+        'switch-open.none': '없음',
+        'switch-open.false': '닫힘을 읽어 줌',
+        'switch-open.true': '열림을 읽어 줌',
+        choices: '머리에서 고르는 목록',
+        'choices.none': '없음',
+        closed: '닫힘',
+        open: '열림',
         'has-search': '검색과 알림 줄',
+        look: '모양',
+        plain: '테 없이',
+        framed: '머리와 검색에 테, 머리는 고르는 단추',
         lines: '곁글 자리',
         one: '제목 옆',
         two: '제목 아래',
@@ -419,6 +464,7 @@ export const navigation: Topic = {
         표지: 'mark',
         이름: 'name',
         '이름 아래 한 줄': 'note',
+        '고르는 목록': 'switch',
         '맨 위 줄': 'top',
         검색: 'search',
         알림: 'bell',
@@ -434,26 +480,39 @@ export const navigation: Topic = {
       slots: { children: 'group', props: ['mark', 'name', 'note', 'search', 'bell', 'foot'] },
       needs: ['basics', 'feedback'],
       tokens: [
+        'color/surface',
         'color/ground-2',
         'color/hover',
         'color/press',
-        'color/selected',
+        'color/current',
+        'color/on-current',
+        'color/on-current-2',
         'color/ink',
         'color/ink-2',
         'color/ink-3',
         'color/line',
+        'color/line-filled',
         'color/cta',
         'color/on-cta',
         'type/body',
         'type/small',
+        'weight/body',
+        'weight/control',
+        'weight/title',
+        'font/sans',
         'space/1',
         'space/2',
         'space/3',
         'space/4',
+        'size/control',
         'size/control-s',
+        'size/row',
         'size/hit-touch',
         'radius/s',
         'line/hair',
+        'line/edge',
+        'shadow/control',
+        'shadow/drop',
         'motion/fast',
       ],
       wide: true,
@@ -531,6 +590,8 @@ export const navigation: Topic = {
         'type/body',
         'type/label',
         'type/small',
+        'weight/body',
+        'weight/control',
         'space/1',
         'space/2',
         'space/3',
@@ -575,6 +636,7 @@ export const navigation: Topic = {
         'color/selected',
         'color/ink',
         'type/title',
+        'weight/title',
         'space/1',
         'space/2',
         'space/3',
@@ -656,6 +718,7 @@ export const navigation: Topic = {
       tokens: [
         'color/surface',
         'color/line',
+        'weight/title',
         'space/1',
         'space/2',
         'space/3',
@@ -726,6 +789,8 @@ export const navigation: Topic = {
         'type/small',
         'type/headline',
         'type/heading',
+        'type/tracking-display',
+        'weight/display',
         'space/1',
         'space/2',
         'space/4',
@@ -769,6 +834,7 @@ export const navigation: Topic = {
         'color/cta-hover',
         'color/on-cta',
         'type/body',
+        'weight/control',
         'space/2',
         'space/4',
         'space/5',
@@ -813,12 +879,13 @@ export const navigation: Topic = {
         'color/ink-3',
         'color/line',
         'type/body',
+        'weight/control',
         'space/1',
         'space/3',
         'size/control-s',
         'size/hit-touch',
         'radius/s',
-        'line/hair',
+        'line/edge',
         'motion/fast',
       ],
       wide: true,
@@ -850,6 +917,7 @@ export const navigation: Topic = {
         'color/line',
         'type/body',
         'type/small',
+        'weight/control',
         'font/mono',
         'space/2',
         'space/3',
@@ -857,6 +925,7 @@ export const navigation: Topic = {
         'radius/s',
         'radius/m',
         'line/hair',
+        'line/edge',
         'motion/slow',
       ],
       wide: true,
@@ -887,6 +956,7 @@ export const navigation: Topic = {
         'color/press',
         'color/ink',
         'type/body',
+        'weight/control',
         'space/2',
         'space/3',
         'size/control',
@@ -925,6 +995,7 @@ export const navigation: Topic = {
       rules: [
         '회색 바탕에서 흰 종이는 한 화면에 하나다. 목록과 연 내용을 나란히 둘 때는 화면 자리에 같은 바탕의 스플릿 뷰를 넣는다: 그 안의 칸 하나가 흰 종이가 된다.',
         '휴대폰에서 연 것이 없는 화면(목록)은 흰 종이를 없음으로 둔다. 연 내용은 화면 전체가 흰색이 된다.',
+        '옆 메뉴가 지금 자리를 이미 말하면 위 막대는 휴대폰에서만 세운다(top-bar-in=phone). 넓은 화면에서 눌러야 할 것은 그 막대에만 두지 않는다.',
       ],
       diff: {
         'sidebar-layout': '그 모양을 쓰는 부품. 창을 채우고 화면만 스크롤된다',
@@ -937,8 +1008,9 @@ export const navigation: Topic = {
         rail: ['false', 'true'],
         'full-bleed': ['false', 'true'],
         'skip-link': ['false', 'true'],
-        ground: ['page', 'recessed'],
+        ground: ['page', 'recessed', 'panels'],
         sheet: ['screen', 'none'],
+        'top-bar-in': ['both', 'phone'],
       },
       labels: {
         form: '모양',
@@ -954,9 +1026,13 @@ export const navigation: Topic = {
         ground: '바탕',
         page: '흰 바탕과 선',
         recessed: '선 없는 회색',
+        panels: '떨어진 판 여럿',
         sheet: '회색 바탕의 흰 종이',
         screen: '화면',
         'sheet.none': '없음 (목록 화면)',
+        'top-bar-in': '위 막대가 서는 곳',
+        both: '늘',
+        'top-bar-in.phone': '휴대폰에서만',
         false: '없음',
         true: '있음',
       },
@@ -980,10 +1056,12 @@ export const navigation: Topic = {
         'color/ink-3',
         'color/ink-quiet',
         'color/line',
+        'color/line-control',
         'color/cta',
         'color/on-cta',
         'type/body',
         'type/small',
+        'weight/control',
         'space/1',
         'space/2',
         'space/3',
@@ -995,7 +1073,9 @@ export const navigation: Topic = {
         'radius/s',
         'radius/l',
         'line/hair',
+        'line/edge',
         'line/strong',
+        'shadow/raised',
         'screen/rail',
         'screen/side',
         'screen/aside',
@@ -1065,6 +1145,8 @@ export const navigation: Topic = {
         'color/line',
         'type/body',
         'type/small',
+        'weight/control',
+        'weight/title',
         'space/1',
         'space/2',
         'space/3',
@@ -1129,6 +1211,14 @@ UI.part('navigation-path', (el) => {
 UI.part('tabs-row', (el) => void wireTabsRow(el));
 
 UI.part('sticky-header', wireStickyHeader);
+/* side-nav-switch: stands in for a page that opens the list itself, and says at each press whether it is open */
+UI.part('side-nav-switch', (el) =>
+  on(el, 'click', () => {
+    const open = el.getAttribute('aria-expanded') !== 'true';
+    el.setAttribute('aria-expanded', String(open));
+    UI.toast(open ? '화면이 목록을 열었습니다' : '화면이 목록을 닫았습니다');
+  }),
+);
 
 UI.part('app-frame', wireAppFrame);
 

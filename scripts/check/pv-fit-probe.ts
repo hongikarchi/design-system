@@ -1,6 +1,7 @@
 // Right-panel preview at rest: every drawing item opens fitted (not zoomed) and every text and
 // data-mark shape of its sheet lies inside the preview box. Then "크게" and "실제 크기" give a
 // zoomed, scrolling preview.
+// "맞춤" fits it again, and each drawing description is one short line.
 //   node scripts/check/pv-fit-probe.ts [--size 1600x900]
 import path from 'node:path';
 import { parseArgs } from 'node:util';

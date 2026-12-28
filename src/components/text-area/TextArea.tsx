@@ -41,7 +41,7 @@ export function TextArea({
   const error = state === 'error';
   const max = maxLength ?? 0;
   return (
-    <label className="ui-text-area" {...dataProps({ state })}>
+    <label className="ui-text-area" {...dataProps({ state: disabled ? 'disabled' : state })}>
       {label !== undefined && <span className="ui-label">{label}</span>}
       <textarea
         className={cx('ui-input', className)}

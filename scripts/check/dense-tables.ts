@@ -14,6 +14,9 @@
 //     line, a short one stays one, it keeps some room beside a long meta in a narrow row, and on a phone their rows are
 //     56px high at least; a row that is only read has no ground under the pointer; a count beside its title stands right
 //     after it, whatever level the title has (#548)
+//     on the grey ground the chosen row's title, the opened one's and the heads are heavier, a second line is as strong
+//     as the heads, and on a phone the titles are 16px; on the other grounds nothing of that. Compact rows are lower, and
+//     under a finger still a finger high; a group with no title has no heading, and its rows stay open (#580)
 //     with checks, on the page and on the grey ground: every row's title starts on one line, whatever the row leads
 //     with; each row pressed has the press ground, one with a check, chosen or opened too, and pointed at a chosen or an
 //     opened one keeps its own; a done check looks another way at rest, pointed at and pressed; what is ringed on a
@@ -34,9 +37,8 @@
 //   a pinned name with a --color-surface of its own stands on that, as the 0.15.0 release says; no ground of a part
 //     around reaches a table
 //   node scripts/check/dense-tables.ts
-import path from 'node:path';
-import { build } from 'esbuild';
-import { ROOT, launch } from './edge.ts';
+import { launch } from './edge.ts';
+import { bundled } from './bundled.ts';
 import { checks, settled } from './wait.ts';
 
 const app = `
@@ -115,6 +117,8 @@ const scenes = {
     <GroupedList ground="recessed" scroll="page" titleLines="two" count="beside" headingLevel={headingLevel} groups={[{ id: 'a', title: '오늘', rows: [
       { id: 'long', title: note, value: '12', action: menu }, { id: 'short', title: '도면', 'data-row': 'pressed' },
       { id: 'away', title: note, href: '#x', newWindow: true }, { id: 'read', title: note, meta: '10:30', plain: true, 'data-row': 'read' }] }]} /></AppFrame>,
+  own: ({ untitled, ...p }) => <GroupedList {...p} selected="b" groups={[{ id: 'a', title: untitled ? undefined : '오늘', expanded: !untitled, rows: [
+    { id: 'a', title: '도면', meta: '구조팀이 고침' }, { id: 'b', title: '사진', meta: '설계팀이 고침' }, { id: 'c', title: '표', card: <p>펼친 내용</p> }] }]} />,
   metas: ({ row }) => <GroupedList row={row} titleLines="two" groups={[{ id: 'a', title: '오늘', rows: [
     { id: 'a', title: note, meta: note, value: '1,240,000원', action: menu }, { id: 'b', title: note, meta: note, action: menu },
     { id: 'c', title: note, meta: '10:30', value: '12', action: menu }, { id: 'd', title: '도면', meta: '10:30', value: '12' }] }]} />,
@@ -139,32 +143,29 @@ window.show = (name, plain, p = {}) => {
     .replaceAll('class="ui-table"', 'class="ui-table" data-ui="table-sort"')
     .replaceAll('class="ui-sticky-header"', '$& data-ui="sticky-header"');
   UI.init(host);
-  for (const e of host.querySelectorAll('.ui-month-view:not(:has(.ui-float))')) wireMonthView(e, { today: '2026-12-10', days: work }); // it draws its inside anew
+  for (const e of host.querySelectorAll('.ui-month-view:not(:has(.ui-float))')) wireMonthView(e, { today: '2026-12-10', days: p.days ?? work }); // it draws its inside anew
 };
 window.at = (e) => e.getBoundingClientRect();
 window.words = (e) => { const r = document.createRange(); r.selectNodeContents(e); return at(r); };
 `;
 
-const built = await build({
-  stdin: { contents: app, resolveDir: ROOT, loader: 'tsx' },
-  bundle: true,
-  write: false,
-  outdir: ROOT,
-  jsx: 'automatic',
-  external: ['/fonts/*'],
-  define: { 'process.env.NODE_ENV': '"production"' },
-  logLevel: 'error',
-});
-const file = (ext: string) => built.outputFiles.find((f) => path.extname(f.path) === ext)!.text;
+const file = await bundled(app);
 
 const { ok, end } = checks();
 const b = await launch();
 const pg = await b.newPage({ viewport: { width: 1440, height: 800 } });
 const errs: string[] = [];
 pg.on('pageerror', (e) => errs.push(e.message));
-await pg.setContent('<!doctype html><div id="app"></div>');
-await pg.addStyleTag({ content: file('.css') });
-await pg.addScriptTag({ content: file('.js') });
+const finger = await b.newPage({
+  viewport: { width: 1440, height: 800 },
+  hasTouch: true,
+  isMobile: true,
+});
+for (const page of [pg, finger]) {
+  await page.setContent('<!doctype html><div id="app"></div>');
+  await page.addStyleTag({ content: file('.css') });
+  await page.addScriptTag({ content: file('.js') });
+}
 
 for (const plain of [false, true]) {
   const how = plain ? 'plain page' : 'React';
@@ -324,6 +325,59 @@ for (const plain of [false, true]) {
       `grouped list, ${how}, ${width}: what opens a menu beside a row is a finger high and wide (${button})`,
     );
   }
+  /* the grey ground's own type, lower rows, and a group with no heading */
+  await pg.mouse.move(0, 0);
+  for (const width of [390, 1440]) {
+    await pg.setViewportSize({ width, height: 800 });
+    for (const ground of ['quiet', 'page', 'recessed']) {
+      await show('own', { ground, lines: 'two' });
+      const type =
+        (await pg.evaluate(`(() => { const all = (part) => [...document.querySelectorAll('.ui-grouped-list__' + part)].map((e) => getComputedStyle(e));
+        return { titles: all('title').map((s) => s.fontWeight).join(), size: all('title')[0].fontSize, head: all('head')[0].fontWeight, same: all('head')[0].color === all('meta')[0].color, meta: all('meta')[0].color }; })()`)) as Record<
+          string,
+          string | boolean
+        >;
+      const grey = ground === 'recessed';
+      await ok(
+        type.titles === (grey ? '500,600,600' : '500,500,500') &&
+          type.head === (grey ? '600' : '500') &&
+          type.size === (grey && width < 1000 ? '16px' : '14px') &&
+          type.meta === (grey ? 'rgb(82, 82, 92)' : 'rgb(101, 101, 111)') &&
+          (!grey || type.same),
+        `grouped list, ${how}, ${width}, ${ground}: what is chosen, opened and the heads are heavier on the grey alone ${JSON.stringify(type)}`,
+      );
+    }
+  }
+  const highs = (page = pg) =>
+    page.evaluate(
+      `[...document.querySelectorAll('.ui-grouped-list__row')].map((e) => Math.round(at(e).height)).join()`,
+    ) as Promise<string>;
+  for (const [lines, want] of [
+    ['one', '32,32,32'],
+    ['two', '46,46,32'],
+  ]) {
+    await show('own', { density: 'compact', lines });
+    await ok(
+      (await highs()) === want,
+      `grouped list, ${how}: compact rows, ${lines} (${await highs()})`,
+    );
+    await finger.evaluate(
+      `show('own', ${plain}, ${JSON.stringify({ density: 'compact', lines })})`,
+    );
+    await settled(finger);
+    await ok(
+      (await highs(finger)).split(',').every((h) => +h >= 44),
+      `grouped list, ${how}: under a finger compact rows, ${lines}, are a finger high (${await highs(finger)})`,
+    );
+  }
+  await show('own', { untitled: true });
+  const bare = (await pg.evaluate(
+    `[document.querySelectorAll('.ui-grouped-list__group > :is(h2, h3, h4), .ui-grouped-list__head').length, document.querySelector('.ui-grouped-list__row').checkVisibility()].join()`,
+  )) as string;
+  await ok(
+    bare === '0,true',
+    `grouped list, ${how}: no title, no heading, and the rows are seen (${bare})`,
+  );
   for (const width of [320, 390, 1440])
     for (const row of ['button', 'plain']) {
       await pg.setViewportSize({ width, height: 800 });
@@ -523,6 +577,26 @@ for (const plain of [false, true]) {
           `${where}, ${ground}: a name runs to a second line where asked for (${one}; ${two})`,
         );
       }
+    }
+  /* a day of the month before or after, in numbers: a Sunday and a day off are as faint as any other (#625) */
+  for (const theme of ['', 'dark', 'neobrutalism'])
+    for (const ground of ['page', 'recessed']) {
+      await pg.evaluate(`document.documentElement.dataset.theme = '${theme}'`);
+      const inks = async (dates: string) => {
+        await show('month', { ground, dates, days: { '2026-11-30': { rest: '쉬는 날' } } });
+        return (await pg.evaluate(`(() => {
+          const ink = (day, part = 'date') => getComputedStyle(document.querySelector('[data-date="' + day + '"] .ui-month-view__' + part)).color;
+          return { friday: ink('2027-01-01'), saturday: ink('2027-01-02'), sunday: ink('2026-11-29'), off: ink('2026-11-30'), word: ink('2026-11-30', 'rest'), inside: ink('2026-12-06') };
+        })()`)) as Record<'friday' | 'saturday' | 'sunday' | 'off' | 'word' | 'inside', string>;
+      };
+      const [n, w] = [await inks('numbers'), await inks('words')];
+      await ok(
+        new Set([n.friday, n.saturday, n.sunday, n.off, n.word]).size === 1 &&
+          n.inside !== n.friday &&
+          w.off === n.inside &&
+          w.sunday === w.friday,
+        `month view, ${how}, ${theme || 'light'}, ${ground}: in numbers a Sunday and a day off of another month are faint ${JSON.stringify([n, w])}`,
+      );
     }
   await pg.evaluate(`delete document.documentElement.dataset.theme`);
   await pg.setViewportSize({ width: 1440, height: 800 });

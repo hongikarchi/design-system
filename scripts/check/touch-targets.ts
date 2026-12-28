@@ -1,5 +1,10 @@
 // Measures every tap target of the UI samples at phone width under a coarse pointer (a finger), as ui.css's
 // "touch" block gives them a hit area of --size-hit-touch.
+// Also measured: a grouped list's rows on both grounds, with one line of words and two, and with a button beside
+// every row; buttons, a banner's action and its close and the kebab on the grey ground of a frame and of a split
+// view, as large there as on the page; the head's buttons of a month. The lines of a task list that nobody can
+// tick lie as close as a read-only one's, also where the text does not say so. Targets that wait for a decision
+// are listed in WAITING.
 //   node scripts/check/touch-targets.ts [--width 390] [--list]
 // The samples of the UI system are taken out of the catalogue's cells and laid one under another in a column as
 // wide as the phone, so nothing of the catalogue's own panes lies over them; a compact and a regular table with two

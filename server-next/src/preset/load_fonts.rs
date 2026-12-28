@@ -11,7 +11,7 @@ use crate::js::uri;
 use crate::project::css::without_comments;
 use crate::project::edit_css::{Edit, apply_edits, line_end};
 use crate::project::files::{
-    each, ends_in, is_read, is_under, line_of, read_bytes, read_json, read_text, text_of,
+    below, each, ends_in, is_read, is_under, line_of, read_bytes, read_json, text_of,
 };
 use crate::project::git::project_files;
 use crate::project::layout::WEB_FONTS;
@@ -232,7 +232,14 @@ pub fn loaded_twice(
         return Ok(Vec::new());
     };
     let served = sheet.served().trim_start_matches('/');
-    let mut families = families_in(&read_text(preset.root(), &sheet.from)?.unwrap_or_default());
+    // what it brings in the project: a family whose line was taken out is not loaded by it
+    let text = without_comments(&after(&sheet.to)?);
+    let mut families = families_in(&text);
+    for file in preset.files.iter().filter(|file| file.is_font_css()) {
+        if text.contains(below(WEB_FONTS, &file.to)) {
+            families.extend(families_in(&after(&file.to)?));
+        }
+    }
     let mut seen = HashSet::new();
     families.retain(|family| seen.insert(family.clone()));
 

@@ -1,9 +1,11 @@
 // Look rules that the screenshot checks do not catch, per topic stylesheet.
+// In every sheet too, those of the layout system and the templates: a hover look whose forms differ (docs/ui.md,
+// "States").
 //
 //   node scripts/check/lint-look.ts [stylesheet ...]      (no name: every sheet of the systems)
 //
 // Errors: a coloured bar on one side, a border thicker than a hairline in px, all-caps text, letter
-// spacing other than 0 or the tracking role, a gradient, a glow, a second shadow.
+// spacing other than 0 or the tracking roles, a gradient, a glow, a shadow that is no role.
 // A stylesheet marked `lint: raw-values-allowed` (design styles) is skipped for these, and so are the layout system and
 // its templates, which have sizes of their own.
 // Errors in every sheet, ui.css too: a hover look that stays after a finger's tap (docs/ui.md, "Under a finger").
@@ -34,8 +36,8 @@ const RULES: [RegExp, string][] = [
   [/border-(left|right)-width\s*:\s*(?!var\(--line-hair\))/, 'a bar on one side'],
   [/text-transform\s*:\s*uppercase/, 'all-caps text'],
   [
-    /letter-spacing\s*:(?!\s*(0\b|var\(--type-tracking\)|normal))/,
-    'letter spacing (only 0 or the tracking role)',
+    /letter-spacing\s*:(?!\s*(0\b|var\(--type-tracking(-display)?\)|normal))/,
+    'letter spacing (only 0 or the tracking roles)',
   ],
   [
     /(linear|radial|conic)-gradient\(/,
@@ -43,8 +45,8 @@ const RULES: [RegExp, string][] = [
   ],
   [/text-shadow\s*:/, 'a glow or text shadow'],
   [
-    /box-shadow\s*:(?!\s*(var\(--shadow-float\)|none|(inset\s+)?-?[\d.]+(px|rem)?\s+(-?[\d.]+(px|rem)?|calc\([^)]*\))\s+0\s))/,
-    'a shadow other than the one float shadow (rings and offset lines are fine)',
+    /box-shadow\s*:(?!\s*(var\(--shadow-(float|raised|control|drop)\)|var\(--line-mark\) 0 0 var\(--color-line\)|none|(inset\s+)?-?[\d.]+(px|rem)?\s+(-?[\d.]+(px|rem)?|calc\([^)]*\))\s+0\s))/,
+    'a shadow other than the shadow roles (rings and offset lines are fine)',
   ],
 ];
 
