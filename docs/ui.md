@@ -344,6 +344,8 @@ and a disabled row, and tells the states of a mark apart; what may be lost has i
 - A layer over the page is a `<dialog class="ui-layer ui-…">` opened with `UI.open()`. Its still
   specimen is the same classes on a `<div data-static>`. While a phone's keyboard is up, it, `BottomSheet`,
   `Modal` and `AlertDialog` stand in what is still seen (`above-keyboard.ts`); one opened with `showModal()` does not.
+  On a page with `viewport-fit=cover` a layer keeps what it holds clear of the phone's safe areas (clock, camera, home
+  bar) by itself: a page adds no `env(safe-area-inset-…)` inside one; padding of its own on the layer replaces the part's.
   So does the app frame (`AppFrame`; in plain HTML `data-ui="app-frame"` on `ui-app-frame`, or `wireAppFrame(frame)` where
   only parts are taken): the pinned foot of a detail panel and a comment box at the screen's end stay over the keyboard.
   A notice may stand above it where the two fill the window together: a column of `100dvh` in which the frame has
