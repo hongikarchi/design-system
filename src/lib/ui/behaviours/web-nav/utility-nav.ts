@@ -1,20 +1,14 @@
-/* utility-nav.ts: a press on [data-login] or [data-logout] says ui-sign with 'in' or 'out' as its detail: the page signs
-   the person in or out. The root holds data-signed */
-import { $, focused, on, type El } from '../../dom';
+/* utility-nav.ts: a press on [data-login] or [data-logout] swaps the account links. The root holds data-signed */
+import { $, on, type El } from '../../dom';
 
-/** Returns what shows the links of a person signed in or out: the page calls it once that is so. */
-export function wireUtilityNav(el: El): (signed: 'in' | 'out') => void {
+export function wireUtilityNav(el: El): void {
   on(el, 'click', (e) => {
-    const link: El | null = e.target.closest('[data-login], [data-logout]');
-    if (!link) return;
-    const detail = link.matches('[data-login]') ? 'in' : 'out';
-    el.dispatchEvent(new CustomEvent('ui-sign', { bubbles: true, detail }));
+    const inn = e.target.closest('[data-login]'),
+      out = e.target.closest('[data-logout]');
+    if (!inn && !out) return;
+    $('[data-when="out"]', el).hidden = !!inn;
+    $('[data-when="in"]', el).hidden = !out ? false : true;
+    el.dataset.signed = inn ? 'in' : 'out';
+    $(inn ? '[data-logout]' : '[data-login]', el).focus();
   });
-  return (signed) => {
-    const here = el.contains(focused(el));
-    $('[data-when="out"]', el).hidden = signed === 'in';
-    $('[data-when="in"]', el).hidden = signed === 'out';
-    el.dataset.signed = signed;
-    if (here) $(signed === 'in' ? '[data-logout]' : '[data-login]', el).focus();
-  };
 }
