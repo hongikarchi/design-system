@@ -3,8 +3,10 @@
 `docs/ui.md` holds the values and the parts. This page says how a good product screen is made from them, and how Korean
 text is set on it. It is for work screens and overviews at PC width (issue #623); pages and decks follow `docs/layout.md`.
 
-Status: **proposed**. The rules can be followed with today's parts. The values in "Values that should change" are not in
-the theme until the user has seen the before and after.
+Status: the rules hold for every look and can be followed with today's parts. The values in "Values that should change" are
+proposed for the default look, and not in it until the user has seen the before and after. The look `neobrutalism`
+(`docs/ui.md`, "Themes"), which the user picked on 2026-12-28 (issue #626), has values of its own; where it differs from a rule
+here, the rule says so.
 
 ## Where the numbers come from
 
@@ -40,8 +42,9 @@ recognition, so their contrast is approximate; the shares of area are read by ey
   ([KRDS]). In our own comparison -0.01 and -0.02em at 12 to 14 made Hangul muddy in both fonts.
 - **One line height per size.** Labels and titles 1.33–1.5, prose 1.55–1.6. KRDS asks for at least 1.5 for public
   services with 17px text; that is a reading page, not a dense screen.
-- **Three weights**: 400 for text, 500 for names, labels and controls, 600 for titles and figures. Nothing is heavier than 600. Size
-  and grey make the order first, weight last.
+- **Three weights**: 400 for text, 500 for names, labels and controls, 600 for titles and figures. Nothing is heavier than 600
+  (640 in `neobrutalism`, whose steps are 450, 530, 605 and 640: the user found heavier letters tiring). Size and grey make the
+  order first, weight last.
 - **Tabular figures only where numbers stand under each other.** A single large figure is proportional.
 - Break lines between words (`keep-all`, set in `ui.css`).
 
@@ -83,8 +86,9 @@ recognition, so their contrast is approximate; the shares of area are read by ey
 ## An overview made of cards
 
 For a screen that shows several fields of work at once (the user, 2026-12-28: graphics rather than text only, sections in a clear
-order). The rules above hold here too; where one differs, it is said. The style of such a screen is not chosen yet: the user
-turned down the first one drawn, so its coloured plates, category colours and tinted feet are not rules.
+order). The rules above hold here too; where one differs, it is said. The user turned down several styles drawn for such a
+screen and picked `neobrutalism`. Rules 1 and 6 are for the default look; in `neobrutalism` the lead is the one yellow card,
+and a field and a state wear their own colour.
 
 1. **The lead is dark.** One block, first at the top left, is the darkest of the screen and the largest of its row: what the
    person must do now. Detail grows downward: now, then the fields, then dates and lists ([Carbon]).
@@ -123,15 +127,15 @@ One plain word per state and place, the same on every screen.
 
 | Not          | But           |
 | ------------ | ------------- |
-| 내 차례      | 할 일         |
+| 내 차례      | 확인 필요     |
 | 만드는 중    | 진행 중       |
 | 확인 기다림  | 검토 중       |
-| 시작 전      | 예정          |
+| 시작 전      | 할 일         |
+| 외부 기다림  | 외부 대기     |
 | 열린 업무    | 남은 업무     |
 | 이번 주 반영 | 최근 7일 완료 |
 | 현황         | 개요          |
 | 내 허락      | 승인          |
-| 찾기         | 검색          |
 
 A task is named by a noun phrase (카드 결제 오픈), and has one name and one date wherever it stands.
 
@@ -154,7 +158,7 @@ Every date on a screen has one form (the user, 2026-12-28), so that dates line u
 - A row without a date leaves the place empty. A tag before the name has one fixed width, so tag, name and date each line up.
 - On a narrow chart an axis date that would be cut is left out, not shortened.
 - One place writes the form and the parts use it. Today's parts still write other forms: `src/lib/ui/due.ts` and `days.ts`
-  (issue #625).
+  (issue #625); `dates="numbers"` asks `due-date` and `month-view` for this form.
 
 ## Check list
 
@@ -169,7 +173,7 @@ Each line is passed or failed at 1440×900 with real content.
 | 5   | Text greys, not counting disabled and state colours                                  | ≤ 3                                                        |
 | 6   | Text sizes, not counting the title and figures                                       | ≤ 4, none under 12                                         |
 | 7   | Screen title ÷ body                                                                  | ≥ 1.7                                                      |
-| 8   | Weights, none above 600                                                              | ≤ 3                                                        |
+| 8   | Weights, none above 600 (`neobrutalism`: 640)                                        | ≤ 3                                                        |
 | 9   | Letter spacing under 20px                                                            | 0                                                          |
 | 10  | Outlined boxes around something that cannot be picked up or opened                   | 0                                                          |
 | 11  | Filled buttons                                                                       | ≤ 1                                                        |
