@@ -16379,6 +16379,7 @@
 					"카드를 누르면 연다. 누르기로 옮기지 않는다.",
 					"카드 끝 버튼은 카드의 주 버튼 옆에 둔다. 버튼 안에 버튼을 넣지 않는다.",
 					"옮길 수 없는 카드(data-fixed)는 집히지 않고, 옮기는 키도 안내하지 않는다.",
+					"카드를 받지 않는 기둥(data-refuses)에는 끌기, 키, 메뉴 어느 것으로도 카드가 들어가지 않는다. 그 기둥의 카드는 나갈 수 있다.",
 					"카드를 일부만 보일 때 \"더 보기\"는 기둥의 카드 아래(ui-kanban-board__foot)에 둔다."
 				],
 				diff: {
@@ -17145,12 +17146,19 @@
 	UI.part("carousel", wireCarousel);
 	UI.part("kanban", (el) => {
 		const lanes = $$$15(".ui-kanban-board__lane", el);
+		const refuses = (lane) => "refuses" in lane.dataset;
 		const said = $$18(":scope > [aria-live]", el);
 		const count = () => lanes.forEach((l) => {
 			const n = $$18(".ui-kanban-board__count", l);
 			if (n) n.textContent = String($$$15(".ui-kanban-board__card", l).length);
 		});
+		const offer = (card) => $$$15("[data-lane]", card).forEach((x) => {
+			const lane = lanes[Number(x.dataset.lane)];
+			if (lane && refuses(lane)) x.hidden = !lane.contains(card);
+		});
+		$$$15(".ui-kanban-board__card", el).forEach(offer);
 		const move = (card, lane) => {
+			if (refuses(lane)) return;
 			$$18(".ui-kanban-board__cards", lane).append(card);
 			card.classList.remove("is-moved");
 			card.offsetWidth;
@@ -17158,6 +17166,7 @@
 			count();
 			const to = String(lanes.indexOf(lane));
 			$$$15("[role=menuitemradio]", card).forEach((x) => x.setAttribute("aria-checked", String(x.dataset.lane === to)));
+			offer(card);
 			const open = $$18(".ui-kanban-board__open", card);
 			if (said) said.textContent = `${open.textContent}: ${lane.getAttribute("aria-label")}(으)로 옮김`;
 			open.focus();
@@ -17182,8 +17191,9 @@
 			const card = open.closest(".ui-kanban-board__card:not([data-fixed])");
 			if (!card) return;
 			e.preventDefault();
-			const to = lanes[lanes.indexOf(card.closest(".ui-kanban-board__lane")) + step];
-			if (to) move(card, to);
+			let to = lanes.indexOf(card.closest(".ui-kanban-board__lane")) + step;
+			while (lanes[to] && refuses(lanes[to])) to += step;
+			if (lanes[to]) move(card, lanes[to]);
 		});
 		$$$15("[data-ui~=\"mi-pop\"]", el).forEach((m) => on$18(m, "mi-pick", (e) => {
 			const to = lanes[Number(e.detail.item.dataset.lane)];
@@ -17206,7 +17216,7 @@
 		});
 		lanes.forEach((l) => {
 			on$18(l, "dragover", (e) => {
-				if (dragged) {
+				if (dragged && !refuses(l)) {
 					e.preventDefault();
 					l.dataset.over = "true";
 				}

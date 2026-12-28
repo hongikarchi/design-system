@@ -2,7 +2,15 @@ import { expect, test } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { matchRegistry, normalizeMarkup, registryVariants } from '../../lib/catalog/markup';
 import { StatusTag } from '../status-tag/StatusTag';
-import { KanbanBoard, laneName, laneStep, moved, movedText, type KanbanLane } from './KanbanBoard';
+import {
+  KanbanBoard,
+  laneAt,
+  laneName,
+  laneStep,
+  moved,
+  movedText,
+  type KanbanLane,
+} from './KanbanBoard';
 
 /** Each card's action corner holds what the caller gives (the registry's sample: a kebab and its lane menu); it is
     compared as the corner, its content put aside. */
@@ -242,6 +250,35 @@ test('a card that stays is not dragged and tells no keys, and its moveTo does no
   expect(html.match(/draggable="true"/g)).toHaveLength(1);
   expect(html.match(/aria-keyshortcuts/g)).toHaveLength(1);
   expect(asked).toEqual([]);
+});
+
+test('a lane that takes no card is passed over by the keys and is in the menus of its own cards alone', () => {
+  const some = lanes.map((l) => ({ ...l, refuses: l.id === 'doing' }));
+  expect(laneAt(some, 0, 1)?.id).toBe('done');
+  expect(laneAt(some, 2, -1)?.id).toBe('todo');
+  expect(laneAt(some.slice(0, 2), 0, 1)).toBeUndefined();
+  const seen: Record<string, string> = {};
+  const html = renderToStaticMarkup(
+    <KanbanBoard
+      defaultLanes={some.map((l) => ({
+        ...l,
+        cards: l.cards.map((c) => ({
+          ...c,
+          action: (at) => {
+            seen[c.id] = at.lanes.map((x) => x.id).join();
+            return null;
+          },
+        })),
+      }))}
+    />,
+  );
+  expect(seen).toEqual({
+    site: 'todo,done',
+    model: 'todo,done',
+    section: 'todo,doing,done',
+    plan: 'todo,done',
+  });
+  expect(html.match(/data-refuses=""/g)).toHaveLength(1);
 });
 
 test("a lane's foot stands after its cards, and only where it is given", () => {
