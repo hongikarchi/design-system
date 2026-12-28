@@ -633,6 +633,18 @@ dialog.ui-alert-dialog[open]:where(:not(.is-closing)) {
   padding-top: var(--space-3);
   border-top: var(--line-hair) solid var(--color-line);
 }
+/* A phone on its side with its keyboard up leaves 50 to 180px: there a field and the answers under it keep the size they
+   have with a mouse, so that both are seen. The unseen area of a button stays a finger's */
+@media (pointer: coarse) and (height < 30rem) {
+  :is(.ui-modal, .ui-alert-dialog, .ui-bottom-sheet, .ui-drawer)[data-keyboard]
+    :is(.ui-input, .ui-button) {
+    min-height: var(--size-control);
+  }
+  :is(.ui-modal, .ui-alert-dialog, .ui-bottom-sheet, .ui-drawer)[data-keyboard]
+    .ui-button[data-size='s'] {
+    min-height: var(--size-control-s);
+  }
+}
 /* while a phone's keyboard is up (above-keyboard.ts) it stands in the middle of what is seen, below the phone's clock:
    --_clock is what that takes over the space around the layer */
 :is(.ui-modal, .ui-alert-dialog)[data-keyboard] {

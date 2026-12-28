@@ -1,5 +1,5 @@
 /* emoji-reactions.ts: a press adds or takes back yours; the plus opens a few more faces, also with the down and up
-   arrows, as every menu's button does (menu.ts) */
+   arrows, as every menu's button does (menu.ts). The faces lie in a row, so left and right move among them too */
 import { countMoved, countWords } from '../../count-words';
 import { $, esc, on, type El } from '../../dom';
 import { float, rove } from '../../float';
@@ -46,7 +46,7 @@ export function wireEmojiReactions(el: El): void {
     f.open();
     last = false;
   });
-  on(pick, 'keydown', (e) => rove(pick, '[role=menuitem]', e));
+  on(pick, 'keydown', (e) => rove(pick, '[role=menuitem]', e, true));
   on(el, 'click', (e) => {
     const chip = e.target.closest('.ui-emoji-reactions__chip:not([data-add])');
     if (chip) return flip(chip);

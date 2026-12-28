@@ -281,6 +281,9 @@
     min-width: var(--size-hit-touch);
     min-height: var(--size-hit-touch);
   }
+  .ui-option-picker[data-type='color'] [role='radio'] {
+    min-width: var(--size-hit-touch);
+  }
 }
 /* the forced focus is on the second option, not on the group */
 .ui-option-picker[data-state='focus'] {
@@ -340,6 +343,14 @@
 @media (pointer: coarse) {
   .ui-number-stepper.ui-add-to-cart__qty input {
     font-size: var(--type-input-touch);
+  }
+}
+@media (pointer: coarse) {
+  .ui-number-stepper.ui-add-to-cart__qty :is(button, input) {
+    height: calc(var(--size-hit-touch) - 2 * var(--line-hair));
+  }
+  .ui-number-stepper.ui-add-to-cart__qty button {
+    width: var(--size-hit-touch);
   }
 }
 
@@ -491,6 +502,29 @@
   color: var(--color-ink-3);
   text-decoration: line-through;
 }
+/* under a finger the buttons are a finger's size; where they leave the name no room they go under it, at the end */
+@media (pointer: coarse) {
+  .ui-cart-item {
+    flex-wrap: wrap;
+  }
+  .ui-cart-item__body {
+    flex-basis: 7rem;
+  }
+  .ui-number-stepper.ui-cart-item__qty {
+    margin-left: auto;
+  }
+  .ui-number-stepper.ui-cart-item__qty :is(button, input) {
+    height: var(--size-hit-touch);
+  }
+  .ui-number-stepper.ui-cart-item__qty button,
+  .ui-cart-item__remove {
+    width: var(--size-hit-touch);
+  }
+  .ui-cart-item__remove,
+  .ui-cart-item__undo button {
+    height: var(--size-hit-touch);
+  }
+}
 
 /* ===== price-summary · 결제 금액 =====
    Figma: Checkout / Price summary   Discount=False|True  Shipping=Paid|Free
@@ -625,6 +659,16 @@
 .ui-coupon-field[data-state='applied'] > .ui-help > .ui-icon {
   color: var(--color-ok);
 }
+@media (pointer: coarse) {
+  .ui-coupon-field__applied {
+    height: var(--size-hit-touch);
+    padding-right: 0;
+  }
+  .ui-coupon-field__applied button {
+    width: var(--size-hit-touch);
+    height: 100%;
+  }
+}
 
 /* ===== checkout-steps · 결제 단계 =====
    Figma: Checkout / Checkout steps   Current=Cart|Shipping|Payment|Done
@@ -726,6 +770,12 @@
 .ui-checkout-steps li[data-status='current'] .ui-checkout-steps__mark {
   border-color: var(--color-ink);
   box-shadow: inset 0 0 0 var(--line-hair) var(--color-ink);
+}
+@media (pointer: coarse) {
+  .ui-checkout-steps__step {
+    min-width: var(--size-hit-touch);
+    min-height: var(--size-hit-touch);
+  }
 }
 
 /* ===== payment-method · 결제 수단 =====

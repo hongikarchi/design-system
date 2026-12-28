@@ -93,6 +93,11 @@
 .ui-login-form[data-density='compact'] .ui-login-form__submit {
   margin-top: var(--space-2);
 }
+@media (pointer: coarse) {
+  .ui-login-form[data-density='compact'] .ui-password-field + .ui-login-form__error {
+    right: var(--size-hit-touch);
+  }
+}
 
 /* ===== single-column-frame · 한 단 틀 =====
    Figma: Login / Single-column frame   Form=Pc|Phone|Auto
@@ -395,6 +400,18 @@
 .ui-password-field[data-state='disabled'] .ui-password-field__toggle {
   opacity: 0.5;
 }
+@media (pointer: coarse) {
+  .ui-password-field .ui-password-field__input {
+    padding-right: var(--size-hit-touch);
+  }
+  .ui-password-field__toggle {
+    top: 0;
+    right: 0;
+    width: var(--size-hit-touch);
+    height: var(--size-hit-touch);
+    margin-top: 0;
+  }
+}
 
 /* ===== password-strength · 비밀번호 강도 =====
    Figma: Login / Password strength   Level=Empty|Weak|Fair|Good|Strong
@@ -580,6 +597,12 @@
   padding-left: calc(1rem + var(--space-2));
   font-size: var(--type-label);
 }
+/* under a finger the room the words get stands over them, so the note stays at them */
+@media (pointer: coarse) {
+  .ui-remember-me > .ui-checkbox {
+    padding-top: var(--space-3);
+  }
+}
 .ui-remember-me[data-state='disabled'] .ui-remember-me__note {
   opacity: 0.5;
 }
@@ -606,6 +629,14 @@
   .ui-forgot-password-link:hover {
     color: var(--color-ink);
     text-decoration-color: currentColor;
+  }
+}
+@media (pointer: coarse) {
+  :is(a, button).ui-forgot-password-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--size-hit-touch);
+    padding-top: var(--space-3); /* it stands over a field: the room it gets is over it, too */
   }
 }
 

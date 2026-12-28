@@ -12,6 +12,9 @@
 //   schedule-bars, in every look: no month of the axis hangs out at its end
 //   disabled, in every look: a part given it as a property looks as its state of that name does, or, with no such state,
 //   otherwise than when it is on
+//   photo-viewer: at a phone's width the button that closes it stands beside the name, with one tool or five, and the
+//   others under it; where there is room all stand in one line
+//   month-view height="fill": the weeks take what is left of a column, and keep their height where that is less
 //
 // node scripts/check/phone-wide.ts        (about 15 s)
 import fs from 'node:fs';
@@ -38,6 +41,9 @@ import { SearchBar } from './src/components/search-bar/SearchBar';
 import { TextArea } from './src/components/text-area/TextArea';
 import { TextField } from './src/components/text-field/TextField';
 import { GridViewTile } from './src/components/grid-view/GridView';
+import { Button } from './src/components/button/Button';
+import { MonthView } from './src/components/month-view/MonthView';
+import { PhotoViewer } from './src/components/photo-viewer/PhotoViewer';
 import { PagePreview } from './src/components/page-preview/PagePreview';
 import { ScheduleBars } from './src/components/schedule-bars/ScheduleBars';
 import { SideNav, SideNavGroup, SideNavItem } from './src/components/side-nav/SideNav';
@@ -68,6 +74,8 @@ const scenes = {
     <GridViewTile disabled={off}>배치도</GridViewTile><PagePreview name="계약서" disabled={off} />
     <TopTabs data-ui="tabs" tabs={['평면', '단면', '배치'].map((label, i) => ({ id: label, label, tabProps: { disabled: off && i === 1 } }))} />
     <TreeView data-ui="tree-view" aria-label="도면" items={['평면도', '단면도', '배치도'].map((label, i) => ({ label, rowProps: { disabled: off && i === 1 } }))} /></div>,
+  photo: ({ tools }) => <PhotoViewer open title={'photo-' + long + '.jpg'} actions={['내려받기', '제자리에 두기', '돌리기', '지우기'].slice(0, tools).map((t) => <Button key={t} variant="ghost" size="s">{t}</Button>)}><img alt="" /></PhotoViewer>,
+  month: ({ high, ...p }) => <div style={{ display: 'flex', flexDirection: 'column', height: high, overflow: 'auto' }}><MonthView defaultValue="2026-12-14" today="2026-12-10" {...p} /></div>,
   schedule: ({ to }) => <Box content="text"><ScheduleBars from="2026-12-01" to={to} today="2026-12-28" heading="일정" rows={[row('2027-01-08'), row('2027-01-20')]} /></Box>,
 };
 /* each of these takes 'disabled' as a property; the first ones have a state of that name too */
@@ -220,6 +228,56 @@ for (const plain of [false, true]) {
         first === '링크 복사',
         `bottom sheet, ${look}: the focus begins on the first choice (${first})`,
       );
+  }
+
+  /* what can be done with a photo, and the button that closes it */
+  for (const width of [320, 390, 1180]) {
+    await pg.setViewportSize({ width, height: 900 });
+    const lost: string[] = [];
+    for (const tools of [0, 1, 2, 3, 4]) {
+      await show('photo', { tools });
+      const [beside, last, over, lines] = await ask<[boolean, boolean, number, number]>(
+        `const all = [...document.querySelectorAll('.ui-photo-viewer__actions > *')].map(at), close = all.pop(), t = at(document.querySelector('.ui-photo-viewer__title')), box = at(document.querySelector('.ui-photo-viewer'));
+         return [t.right <= close.left && t.top < close.bottom && close.top < t.bottom && t.width > 60, all.every((r) => r.right <= close.right + 0.5),
+           Math.max(...all.map((r) => r.right), close.right) - box.right, new Set([close, ...all].map((r) => Math.round(r.top))).size];`,
+      );
+      if (!beside || !last || over > 0 || (width > 1000 && lines !== 1)) lost.push(`${tools} more`);
+    }
+    await ok(
+      !lost.length,
+      `photo viewer, ${how}, ${width}: its close button stands beside the name (${lost})`,
+    );
+  }
+
+  /* a month in a column with height to spare, and in one with less than it needs */
+  for (const [width, ground] of [
+    [390, 'page'],
+    [1180, 'page'],
+    [1180, 'recessed'],
+  ] as const) {
+    await pg.setViewportSize({ width, height: 900 });
+    const seen: number[][] = [];
+    for (const p of [
+      { high: 1200 },
+      { high: 1200, height: 'fill' },
+      { high: 300, height: 'fill' },
+    ]) {
+      await show('month', { ground, ...p });
+      seen.push(
+        await ask<number[]>(
+          `const g = document.querySelector('.ui-month-view__grid'), d = [...g.children].map((e) => at(e).height); return [at(g).height, at(g.closest('.ui-month-view').parentElement).bottom - at(g).bottom, Math.min(...d), Math.max(...d)].map(Math.round);`,
+        ),
+      );
+    }
+    const [own, fill, tight] = seen as [number[], number[], number[]];
+    await ok(
+      own[1]! > 100 &&
+        fill[1] === 0 &&
+        fill[3]! - fill[2]! <= 1 &&
+        fill[2]! > own[2]! &&
+        tight[0] === own[0],
+      `month view, ${how}, ${width}, ${ground}: asked to fill, it reaches the foot, its weeks as high as each other (${seen.join('; ')})`,
+    );
   }
 
   /* the end of the axis, in a place of any width */

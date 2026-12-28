@@ -78,6 +78,11 @@
   border-top: var(--line-hair) solid var(--color-line);
   background: var(--color-ground-2);
 }
+@media (pointer: coarse) {
+  .demo-checkout-buy {
+    height: 3.25rem;
+  }
+}
 .demo-checkout-buy > span {
   display: flex;
   flex-direction: column;
@@ -135,6 +140,11 @@
   flex: 1;
   min-height: 0;
   overflow: hidden;
+}
+@media (pointer: coarse) {
+  [data-ui='checkout-cart-demo'] > .demo-lines {
+    margin-block: 0;
+  }
 }
 .demo-checkout-sumhead .ui-number-stepper input {
   width: 2rem;
