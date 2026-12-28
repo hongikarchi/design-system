@@ -126,7 +126,6 @@ const scheduleBars = (p: Props) => {
     rows.map((r) => r.end),
     { today: TODAY },
   );
-  const near = addDays(TODAY, 1);
   const eventRow = `<li class="ui-schedule-bars__row" data-kind="events"><span class="ui-schedule-bars__label">${icon('flag')}<span class="ui-schedule-bars__title">제출</span></span><span class="ui-schedule-bars__lane"><span class="ui-schedule-bars__event" data-words="after" style="--_x:${place(span, '2026-12-04', 0.5)}%" title="기본설계 2026.12.04"><span class="ui-schedule-bars__name">기본설계</span><span class="ui-vh"> 2026.12.04</span></span></span></li>`;
   return `<div ${attrs('schedule-bars', v)}><div class="ui-schedule-bars__head"><div class="ui-schedule-bars__heading"><b>일정</b><small>기한이 있는 일 ${barRows.length}건</small></div><div class="ui-schedule-bars__axis" aria-hidden="true">${axisMarks(
     span,
@@ -149,7 +148,7 @@ const scheduleBars = (p: Props) => {
       const b = barPlace(span, r.start, r.end),
         over = r.end < TODAY,
         date = dateSide(b, over);
-      return `<li class="ui-schedule-bars__row" data-category="${r.category}"><span class="ui-schedule-bars__label">${UI.statusTag(r.status, '', 'sign', 'pie')}${UI.tag('neutral', FIELDS[r.category], 'auto', 'quiet', { category: r.category, width: 'even' })}<span class="ui-schedule-bars__title">${r.title}</span><span class="ui-schedule-bars__note">${r.of[0]} / ${r.of[1]}</span></span><span class="ui-schedule-bars__lane"><i class="ui-schedule-bars__bar" aria-hidden="true"${b.cut ? ' data-cut=""' : ''}${r.of[0] ? ' data-done=""' : ''} style="--_x:${b.x}%;--_w:${b.w}%;--_at:${(r.of[0] / r.of[1]) * 100}%"></i><time class="ui-schedule-bars__end" datetime="${r.end}"${r.end <= near ? ' data-near=""' : ''} data-side="${date.side}" style="--_x:${date.x}%"><span class="ui-vh">${numberDay(r.start)}부터 </span>${over ? icon('alert') : ''}${numberDay(r.end)}${over ? '<span class="ui-vh"> 지남</span>' : ''}</time></span></li>`;
+      return `<li class="ui-schedule-bars__row" data-category="${r.category}"><span class="ui-schedule-bars__label">${UI.statusTag(r.status, '', 'sign', 'pie')}${UI.tag('neutral', FIELDS[r.category], 'auto', 'quiet', { category: r.category, width: 'even' })}<span class="ui-schedule-bars__title">${r.title}</span><span class="ui-schedule-bars__note">${r.of[0]} / ${r.of[1]}</span></span><span class="ui-schedule-bars__lane"><i class="ui-schedule-bars__bar" aria-hidden="true"${b.cut ? ' data-cut=""' : ''}${r.of[0] ? ' data-done=""' : ''} style="--_x:${b.x}%;--_w:${b.w}%;--_at:${(r.of[0] / r.of[1]) * 100}%"></i><time class="ui-schedule-bars__end" datetime="${r.end}"${dueWords(r.end, { today: TODAY }).when !== 'later' ? ' data-near=""' : ''} data-side="${date.side}" style="--_x:${date.x}%"><span class="ui-vh">${numberDay(r.start)}부터 </span>${over ? icon('alert') : ''}${numberDay(r.end)}${over ? '<span class="ui-vh"> 지남</span>' : ''}</time></span></li>`;
     })
     .join('')}</ul></div></div>`;
 };
@@ -617,12 +616,12 @@ export const date: Topic = {
         'month-view': '한 달의 칸이 아니라 한 줄에 일 하나',
       },
       rules: [
-        '날짜는 늘 2026.12.30 꼴로 적는다. 오늘과 내일, 지난 날만 붉게 쓴다.',
+        '날짜는 늘 2026.12.30 꼴로 적는다. 붉은 날의 기준은 마감일(due-date)과 같다: 지난 날과 오늘, 그 뒤 사흘.',
         '지난 날짜 앞에는 표지를 두고, 화면 읽기 프로그램에는 "지남"이라고 읽힌다.',
         '줄의 단추에 이름을 따로 줄 때는 aria-label에 제목부터 적고 날짜와 단계를 잇는다.',
       ],
       props: { events: ['false', 'true'], passed: ['false', 'true'] },
-      labels: { events: '한 일 줄 (점)', passed: '기한이 지난 일' },
+      labels: { events: '일정 줄 (점)', passed: '기한이 지난 일' },
       parts: {
         머리: 'heading',
         '날짜 축': 'axis',
@@ -631,7 +630,7 @@ export const date: Topic = {
         줄: 'row',
         막대: 'bar',
         기한: 'end',
-        '한 일': 'event',
+        '일정의 점': 'event',
       },
       /* the rows and the events are data props */
       slots: { props: ['heading'] },

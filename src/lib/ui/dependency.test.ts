@@ -23,6 +23,16 @@ test('what waits for nothing stands right before what waits for it', () => {
   expect(mapPlaces([...'abcz'], links('ab', 'bc', 'zc')).get('z')!.col).toBe(1);
 });
 
+test('what no line reaches stands under the rest, never in the last column', () => {
+  const p = mapPlaces([...'xabcyz'], links('ab', 'bc'));
+  const low = Math.max(...[...'abc'].map((id) => p.get(id)!.row));
+  for (const id of 'xyz') {
+    expect(p.get(id)!.row).toBeGreaterThan(low);
+    expect(p.get(id)!.col).toBeLessThan(2);
+  }
+  expect(at('xy', [])).toEqual({ x: '0 0', y: '0 1' });
+});
+
 test('no two things share a place, whatever hangs together', () => {
   const all = 'abcdefghij';
   const places = at(all, links('ab', 'ac', 'bd', 'cd', 'ef', 'gf', 'gh'));

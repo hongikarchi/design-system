@@ -22,7 +22,7 @@ import { wireStickyHead } from '../../lib/ui/sticky-head';
     worked out as it scrolls and changes size) and shows a cue there, and `pin="first"` keeps the rows' names in
     sight. The column heads stay in sight past long rows: where the page scrolls and not the frame, say so with
     `scroll="page"`. */
-export interface TableProps extends TableHTMLAttributes<HTMLTableElement> {
+export interface TableProps extends Omit<TableHTMLAttributes<HTMLTableElement>, 'frame'> {
   density?: 'regular' | 'compact';
   /** A shown state of a row, for pictures; a live row is selected with TableRow's `selected`. */
   state?: 'default' | 'hover' | 'selected';
@@ -41,6 +41,9 @@ export interface TableProps extends TableHTMLAttributes<HTMLTableElement> {
       scrolls sideways, but its heads then stay only where a browser can scroll one side alone, which Safari, Firefox
       and older Chrome and Edge cannot: where that matters, give it a height and `own`. */
   scroll?: 'own' | 'page';
+  /** `none`: no edge of its own, for a table on a sheet or a panel, whose edge is enough. In a SplitPane its words then
+      start on the line of the others. */
+  frame?: 'box' | 'none';
   /** The cells of the header row: TableHeads. */
   headerRow?: ReactNode;
   /** The cells of the total row, drawn as the table's tfoot under a line, its figures bold: first a TableCell with
@@ -59,6 +62,7 @@ export function Table({
   pin = 'none',
   nameWidth = 'fixed',
   scroll = 'own',
+  frame: edge = 'box',
   headerRow,
   totalRow,
   children,
@@ -100,7 +104,15 @@ export function Table({
     >
       <table
         className="ui-table"
-        {...dataProps({ density, state, total: footed, pin, 'name-width': nameWidth, scroll })}
+        {...dataProps({
+          density,
+          state,
+          total: footed,
+          pin,
+          'name-width': nameWidth,
+          scroll,
+          frame: edge,
+        })}
         {...rest}
       >
         {headerRow != null && (

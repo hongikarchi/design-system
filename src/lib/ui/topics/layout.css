@@ -431,7 +431,7 @@
 
 /* ===== split-view · 스플릿 뷰 =====
    Figma: Layout / Split view   Panes=Two|One  Narrow=Start|End|None  Resizable=False|True  Form=Auto|Pc|Phone
-   Show=Start|End  Bar=Default|Page  Tabs place=Below|Beside  Ground=Page|Recessed|Panels
+   Show=Start|End  Bar=Default|Page  Scale=Default|Large  Tabs place=Below|Beside  Ground=Page|Recessed|Panels
    Sheet=End|Start|None
    Two panes side by side on one ground with a hairline between them, each scrolling on its own, and one bar over both:
    the name at weight 600, the tabs standing on the bar's own hairline, the buttons at its end. The narrow pane is as
@@ -442,6 +442,8 @@
    bar over one pane that takes the whole width.
    What stands before the name in the bar (a logo, the button of a list) is __leading; the menu of what a pane shows is
    __menu, last in its head. Notices of the whole screen stand in __banner, between the bar and the panes.
+   Scale=Large: the name at the headline size, as the page header's: the title of a whole screen, over its text by 1.7
+   times or more.
    Bar=Page: the bar is the title bar of a page: the name at the title size, its parts nearer each other, and as high
    as the app frame's top bar is with a control in it.
    Phone: one pane at a time, with no divider; the bar's tabs take a line of their own. `auto` is that form below
@@ -551,6 +553,10 @@
 .ui-split-view[data-bar='page'] > .ui-split-view__bar > .ui-split-view__heading {
   font-size: var(--type-title);
 }
+.ui-split-view[data-scale='large'][data-bar] > .ui-split-view__bar > .ui-split-view__heading {
+  font-size: var(--type-headline);
+  line-height: 1.25;
+}
 .ui-split-view__banner {
   grid-area: banner;
   display: flex;
@@ -625,6 +631,11 @@
 .ui-split-view__body > .ui-list:only-child {
   width: auto;
   margin: 0 calc(-1 * var(--space-3));
+}
+/* so do the words of a table without a frame */
+.ui-split-view__body > .ui-table-wrap:has(> .ui-table[data-frame='none']) {
+  width: auto;
+  margin-inline: calc(-1 * var(--space-3));
 }
 /* so does a comment: its face stands on the pane's edge, and its ground a step out of it */
 .ui-split-view__body > :is(.ui-comment-item, .ui-comment-thread) {

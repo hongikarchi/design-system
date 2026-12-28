@@ -41,6 +41,8 @@ export interface SplitViewProps extends Omit<HTMLAttributes<HTMLDivElement>, 'ch
   /** What the bar looks like: `default`, or `page`, the title bar of a page: the name at the title size, the bar's parts
       nearer each other, and as high as an AppFrame's `topBar` is with a control in it (buttons may be of size `m`). */
   bar?: 'default' | 'page';
+  /** `large`: the name at the headline size, as a PageHeader's, 1.7 times the text or more: the title of a whole screen. */
+  scale?: 'default' | 'large';
   /** Where the tabs stand: `below` gives them a line of their own under the name in the phone form; `beside` keeps them
       on the name's line in every form. Where there is no room for both, the name is cut and the tabs scroll sideways.
       Buttons with words leave little of a phone's line: give them an icon alone there. */
@@ -91,6 +93,7 @@ export function SplitView({
   form = 'auto',
   show = 'start',
   bar = 'default',
+  scale = 'default',
   tabsPlace = 'below',
   ground = 'page',
   sheet = 'end',
@@ -162,7 +165,7 @@ export function SplitView({
     <div
       ref={root}
       className={cx('ui-split-view', className)}
-      {...dataProps({ panes, narrow, resizable, form, show, bar, 'tabs-place': tabsPlace })}
+      {...dataProps({ panes, narrow, resizable, form, show, bar, scale, 'tabs-place': tabsPlace })}
       {...(ground !== 'page' ? { 'data-ground': ground } : {})}
       {...(ground === 'recessed' && sheet !== 'end' ? { 'data-sheet': sheet } : {})}
       style={

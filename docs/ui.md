@@ -476,7 +476,9 @@ The forms made with it work in every look. Each is asked for with a property; le
 | The search over the screen | `command-palette` `size="l"`; `status` on a group that is still looked for or could not be, `onRetry` where it can be tried again                                                                                            |
 | Dates                      | `due-date`, `month-view`, `inline-calendar`, `date-range-picker` `dates="numbers"` (2026.12.30)                                                                                                                              |
 | A phone and a wide window  | `app-frame` `topBarIn="phone"` (in plain HTML `data-top-bar-in`): the top bar in the phone form alone, where the side column says the same; `bottom-sheet` `closable="true"`: a button that closes it beside the title       |
-| Two panes side by side     | `split-view` `ground="panels"`: each pane is a panel                                                                                                                                                                         |
+| Two panes side by side     | `split-view` `ground="panels"`: each pane is a panel, in which the lanes of a board and a month draw no edge of their own                                                                                                    |
+| A screen's title           | `split-view` `scale="large"`: the name at the headline size, 1.7 times the text or more                                                                                                                                      |
+| A table on a sheet         | `table` `frame="none"`: no edge of its own; in a pane its words start on the line of the others                                                                                                                              |
 
 ### Roles a look can move on its own
 
@@ -486,6 +488,7 @@ Their defaults point at the older roles, so the default look does not know them 
 | --------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
 | `--color-current`, `--color-chosen`, `--color-chosen-view`, `--color-day`, `--color-today`, `--color-highlight` | the current place, a chosen filter, a chosen view, the chosen day, today, the one new card                              |
 | `--color-badge`, `--color-on-badge`                                                                             | the count in a pill and the dot, and its figure: the primary button's pair, or ink on white where a look says so        |
+| `--color-news`, `--color-tag-accent`                                                                            | the dot of something new on a tab, the sign of a tag that waits for the reader: the point colour, or ink                |
 | `--color-category-N-face`, `--color-info-face`, `-review-`, `-ask-`, `-danger-`, `-ok-`                         | the ground made of a category or a state, for ink on it; mixed by `--face-mix` unless the theme names the colour        |
 | `--weight-body`, `-control`, `-title`, `-display`                                                               | the four weights; a part never writes a number                                                                          |
 | `--line-edge`, `--line-mark`, `--color-line-filled`                                                             | the edge round a thing, round a small mark, round what is filled                                                        |

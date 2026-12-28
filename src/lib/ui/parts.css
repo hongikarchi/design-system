@@ -314,6 +314,8 @@ svg:where([class^='ui-'], [class*=' ui-'], [class^='ui-'] *, [class*=' ui-'] *) 
     --color-on-current-2: var(--chosen-ink);
     --color-day: var(--chosen-ink);
     --color-badge: var(--chosen-ink);
+    --color-news: var(--chosen-ink);
+    --color-tag-accent: var(--chosen-ink);
     --color-rest: var(--chosen-ink);
     --color-line-filled: var(--chosen-ink);
     --color-review: var(--chosen-ink);
