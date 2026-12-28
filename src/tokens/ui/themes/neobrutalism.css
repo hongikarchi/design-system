@@ -1,6 +1,6 @@
 /* Theme "neobrutalism" (네오 브루탈리즘): a flat grey page, white panels with a black edge and a hard shadow that is not
    blurred. The user picked it for the office's work board on 2026-12-28 (issue #626), with two rules: the letters are
-   not heavy (nothing over 640), and the ground has no colour. Colour stands only where it says something: the main
+   not heavy (nothing over 605), and the ground has no colour. Colour stands only where it says something: the main
    button and the current place (violet), what is chosen, today and the newest (yellow), a category, a state.
    Light only: it has no dark counterpart. Text on every face is #111, 7:1 or more; tests/theme-contrast.test.ts
    measures it. In Figma this is the variable mode "neobrutalism". */
@@ -97,7 +97,7 @@
   --weight-body: 450;
   --weight-control: 530;
   --weight-title: 605;
-  --weight-display: 640;
+  --weight-display: 605;
 
   --radius-s: 7px;
   --radius-m: 9px;

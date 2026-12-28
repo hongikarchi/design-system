@@ -458,7 +458,7 @@ It is set in Pretendard, whose rules `public/fonts/fonts.css` brings with those 
 compressed; the font files are loaded only where the look is on). A project that does not use the look may take the line
 of `pretendard.css` out of its `fonts.css`: 프리셋 새 버전 받기 leaves it out, and copying `public/fonts/` by hand brings it back.
 
-Its letters are not heavy: 450 for text, 530 for controls, 605 for titles, 640 for the largest and nothing above.
+Its letters are not heavy: 450 for text, 530 for controls, 605 for titles and large figures, and nothing above.
 
 The forms made with it work in every look. Each is asked for with a property; left out, the part is as before:
 

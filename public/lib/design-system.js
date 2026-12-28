@@ -7120,7 +7120,8 @@
 		};
 	};
 	/** Where the date of a bar stands: after its end, before its start where the end leaves no room, on a line of its
-	own below a bar that leaves none on either side, so that it never covers the bar; `signed` when the sign of a day that is over stands before it. `x` is the edge it hangs on. The room is that of a date in a lane of 25rem; a narrow
+	own below a bar that leaves none on either side, so that it never covers the bar; `signed` when the sign of a day
+	that is over stands before it. `x` is the edge it hangs on. The room is that of a date in a lane of 25rem; a narrow
 	place keeps 2rem free beside its lanes (date.css). */
 	var dateSide = ({ x, w }, signed = false) => x + w <= (signed ? 76 : 80) ? {
 		side: "after",
@@ -7319,7 +7320,10 @@
 			return `<li class="ui-schedule-bars__row" data-category="${r.category}"><span class="ui-schedule-bars__label">${UI.statusTag(r.status, "", "sign", "pie")}${UI.tag("neutral", FIELDS$1[r.category], "auto", "quiet", {
 				category: r.category,
 				width: "even"
-			})}<span class="ui-schedule-bars__title">${r.title}</span><span class="ui-schedule-bars__note">${r.of[0]} / ${r.of[1]}</span></span><span class="ui-schedule-bars__lane"><i class="ui-schedule-bars__bar" aria-hidden="true"${b.cut ? " data-cut=\"\"" : ""}${r.of[0] ? " data-done=\"\"" : ""} style="--_x:${b.x}%;--_w:${b.w}%;--_at:${r.of[0] / r.of[1] * 100}%"></i><time class="ui-schedule-bars__end" datetime="${r.end}"${dueWords(r.end, { today: TODAY }).when !== "later" ? " data-near=\"\"" : ""} data-side="${date.side}" style="--_x:${date.x}%"><span class="ui-vh">${numberDay(r.start)}부터 </span>${over ? icon$28("alert") : ""}${numberDay(r.end)}${over ? "<span class=\"ui-vh\"> 지남</span>" : ""}</time></span></li>`;
+			})}<span class="ui-schedule-bars__title">${r.title}</span><span class="ui-schedule-bars__note">${r.of[0]} / ${r.of[1]}</span></span><span class="ui-schedule-bars__lane"><i class="ui-schedule-bars__bar" aria-hidden="true"${b.cut ? " data-cut=\"\"" : ""}${r.of[0] ? " data-done=\"\"" : ""} style="--_x:${b.x}%;--_w:${b.w}%;--_at:${r.of[0] / r.of[1] * 100}%"></i><time class="ui-schedule-bars__end" datetime="${r.end}"${dueWords(r.end, {
+				today: TODAY,
+				soon: 1
+			}).when !== "later" ? " data-near=\"\"" : ""} data-side="${date.side}" style="--_x:${date.x}%"><span class="ui-vh">${numberDay(r.start)}부터 </span>${over ? icon$28("alert") : ""}${numberDay(r.end)}${over ? "<span class=\"ui-vh\"> 지남</span>" : ""}</time></span></li>`;
 		}).join("")}</ul></div></div>`;
 	};
 	var dateField = (p, value = "2026-12-14") => {
@@ -7954,7 +7958,8 @@
 					"month-view": "한 달의 칸이 아니라 한 줄에 일 하나"
 				},
 				rules: [
-					"날짜는 늘 2026.12.30 꼴로 적는다. 붉은 날의 기준은 마감일(due-date)과 같다: 지난 날과 오늘, 그 뒤 사흘.",
+					"날짜는 늘 2026.12.30 꼴로 적는다. 오늘과 내일, 지난 날만 붉게 쓴다.",
+					"마감일(due-date)도 있는 화면은 두 부품에 같은 soon을 준다.",
 					"지난 날짜 앞에는 표지를 두고, 화면 읽기 프로그램에는 \"지남\"이라고 읽힌다.",
 					"줄의 단추에 이름을 따로 줄 때는 aria-label에 제목부터 적고 날짜와 단계를 잇는다."
 				],

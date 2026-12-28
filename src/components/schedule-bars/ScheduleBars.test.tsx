@@ -82,20 +82,24 @@ test('today, what is past and as many days ahead as asked for take the danger co
         rows={[{ id: 'a', title: '도면', start: '2026-12-01', end }]}
       />,
     ).includes('data-near');
-  expect([html('2026-12-09'), html('2026-12-13'), html('2026-12-14')]).toEqual([true, true, false]);
+  expect([html('2026-12-09'), html('2026-12-11'), html('2026-12-12')]).toEqual([true, true, false]);
   expect([html('2026-12-10', 0), html('2026-12-11', 0)]).toEqual([true, false]);
 });
 
-test('a day is red in the bars when it is red as a due date', () => {
-  for (let d = 8; d <= 20; d++) {
-    const date = `2026-12-${String(d).padStart(2, '0')}`;
+test('given the same soon, a day is red in the bars when it is red as a due date', () => {
+  for (let d = 0; d < 26; d++) {
+    const soon = d % 2 ? 1 : 3;
+    const date = `2026-12-${String(8 + (d >> 1)).padStart(2, '0')}`;
     const bars = renderToStaticMarkup(
       <ScheduleBars
         today="2026-12-10"
+        soon={soon}
         rows={[{ id: 'a', title: '도면', start: '2026-12-01', end: date }]}
       />,
     );
-    const due = renderToStaticMarkup(<DueDate date={date} today="2026-12-10" dates="numbers" />);
+    const due = renderToStaticMarkup(
+      <DueDate date={date} today="2026-12-10" soon={soon} dates="numbers" />,
+    );
     expect(bars.includes('data-near'), date).toBe(!due.includes('data-when="later"'));
   }
 });
