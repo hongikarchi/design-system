@@ -8,7 +8,8 @@
 //   a tag of any kind and the track of a linear meter have an edge that shows on the page (issue #649)
 //   the chevron of an accordion is as strong as an icon: ink, two pixels
 //   a line parts two segments of a segmented control that are not chosen
-// and under a finger a segment takes a press over 44 px; a number field without a unit keeps no room for one;
+// and under a finger a segment takes a press over 44 px, and a row of the side menu and its head that is a button are
+// as high, in either look of the menu; a number field without a unit keeps no room for one;
 // the line of a timeline runs on beside what is opened under an entry; four figures stay on one line in a narrow
 // box when the row says so (issue #649)
 //
@@ -238,6 +239,16 @@ for (const theme of ['', THEME]) {
     `${theme || 'light'}: a segment takes a finger's press over 44 px (${[...new Set(high)]})`,
   );
 }
+
+await finger.setViewportSize({ width: 1180, height: 820 });
+const low = (await finger.evaluate(`(() => { const out = [];
+  for (const html of ${JSON.stringify(of('side-nav'))}) { document.querySelector('#app').innerHTML = html;
+    for (const look of ['plain', 'framed']) { document.querySelector('.ui-side-nav').dataset.look = look;
+      for (const e of document.querySelectorAll('.ui-side-nav__item, button.ui-side-nav__head')) {
+        const high = e.getBoundingClientRect().height;
+        if (e.checkVisibility() && high < 44) out.push(look + ' ' + e.className + ' ' + high); } } }
+  return out; })()`)) as string[];
+await ok(!low.length, `side menu under a finger: nothing under 44 px (${[...new Set(low)]})`);
 
 await b.close();
 process.exit(end() ? 0 : 1);
