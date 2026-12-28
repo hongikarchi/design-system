@@ -17,7 +17,7 @@ const { icon, attrs, $, $$, on } = UI;
 /* star rating: five stars in a radio group; hovering previews, a press sets */
 const stars = (p: Props, name = '검토 평가') => {
   const v = Number(p.value);
-  return `<span ${attrs('star-rating', p)} role="radiogroup" aria-label="${name}" data-ui="star-rating" data-value="${v}">${[
+  return `<span ${attrs('star-rating', p)} role="radiogroup" aria-label="${name}" data-ui="star-rating">${[
     1, 2, 3, 4, 5,
   ]
     .map(

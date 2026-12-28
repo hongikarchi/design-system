@@ -104,7 +104,7 @@ const couponField = (p = {}) => {
   const v = { state: 'default', ...p },
     id = UI.uid('coupon'),
     err = v.state === 'error';
-  return `<div ${attrs('coupon-field', v)} data-ui="coupon-field" data-code="${CODE}"><label class="ui-label" for="${id}">쿠폰 코드</label><div class="ui-coupon-field__row"><input class="ui-input" id="${id}" type="text" placeholder="코드 넣기" autocomplete="off" spellcheck="false"${err ? ' value="SPRING" aria-invalid="true"' : ''}><button type="button" class="ui-button">적용</button></div><div class="ui-coupon-field__applied">${icon('checkout-ticket')}<b>${CODE}</b><span>10% 할인</span><button type="button" aria-label="쿠폰 빼기">${icon('close', 's')}</button></div><span class="ui-help" aria-live="polite"${err ? ' data-tone="error"' : ''}>${err ? icon('alert', 's') + '쓸 수 없는 코드입니다' : v.state === 'applied' ? icon('check', 's') + '10% 할인을 적용했습니다' : `견본 코드 ${CODE}`}</span></div>`;
+  return `<div ${attrs('coupon-field', v)} data-ui="coupon-field"><label class="ui-label" for="${id}">쿠폰 코드</label><div class="ui-coupon-field__row"><input class="ui-input" id="${id}" type="text" placeholder="코드 넣기" autocomplete="off" spellcheck="false"${err ? ' value="SPRING" aria-invalid="true"' : ''}><button type="button" class="ui-button">적용</button></div><div class="ui-coupon-field__applied">${icon('checkout-ticket')}<b>${v.state === 'applied' ? CODE : ''}</b><span>10% 할인</span><button type="button" aria-label="쿠폰 빼기">${icon('close', 's')}</button></div><span class="ui-help" aria-live="polite"${err ? ' data-tone="error"' : ''}>${err ? icon('alert', 's') + '쓸 수 없는 코드입니다' : v.state === 'applied' ? icon('check', 's') + '10% 할인을 적용했습니다' : ''}</span></div>`;
 };
 
 const stepNames: [string, string][] = [
@@ -586,15 +586,18 @@ UI.part('cart-item', wireCartItem);
 
 UI.part('price-summary', (el) => wirePriceSummary(el, { bill }));
 
-/* the line in the HTML stays until the first error; after it the line names the code of the element */
+/* the sample answers for the page: its own code works, or the one a page wrote in data-code. A line in the HTML stays
+   until the first try; after it, and where there is none, the line names the code */
 UI.part('coupon-field', (el) => {
   const help = $('.ui-help', el),
-    line = help.innerHTML;
+    line = help.innerHTML,
+    code = (el.dataset.code || CODE).toUpperCase();
   wireCouponField(el, {
-    hint: `견본 코드 ${(el.dataset.code || '').toUpperCase()}`,
+    check: (typed) => typed === code,
+    hint: `견본 코드 ${code}`,
     applied: '10% 할인을 적용했습니다',
   });
-  help.innerHTML = line;
+  if (line) help.innerHTML = line;
 });
 
 UI.part('checkout-steps', wireCheckoutSteps);
