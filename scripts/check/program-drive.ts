@@ -370,6 +370,13 @@ const rail = (id: string) => page.click(`.rail__b[data-screen-go="${id}"]`);
 const screen = () => page.locator('#screen').innerText();
 const said = () => page.locator('.insp--screen').innerText();
 const button = (name: string | RegExp) => dialog(page).getByRole('button', { name });
+/** The computer sleeps for a day, and the page is shown again. */
+const aDayLater = () =>
+  page.evaluate(`(() => {
+    const now = Date.now;
+    Date.now = () => now() + 24 * 60 * 60 * 1000;
+    document.dispatchEvent(new Event('visibilitychange'));
+  })()`);
 /** A project's page, with what is wrong in the sample content. */
 const at = (hash: string, sample = '', w = 1600) =>
   open(w, 900, `${sample ? `?sample=${sample}` : ''}#${hash}`);
@@ -531,8 +538,19 @@ await ok(
   'undo names the outcome',
 );
 await dialog(page).getByRole('button', { name: '취소' }).click();
-await page.locator('.screen__head').getByRole('button', { name: '마치기' }).click();
+await aDayLater();
+await ok(
+  async () => (await page.locator('.screen__head').innerText()).includes('코드에서 찾기'),
+  'a day after the write, 화면 비교 gives way to 코드에서 찾기',
+);
 await rail('activity');
+await page.locator('.screen tbody tr', { hasText: '저장됨' }).first().click();
+await ok(
+  async () =>
+    (await said()).includes('되돌리려면 Git을 쓰세요') &&
+    (await page.locator('.insp--screen').getByRole('button', { name: '화면 비교' }).count()) === 0,
+  'and 활동 offers it no more',
+);
 await page.locator('.screen tbody th button', { hasText: '--color-accent' }).focus();
 await page.keyboard.press('Enter');
 await ok(
@@ -878,6 +896,13 @@ await page.locator('#props [data-part-delete]').waitFor();
 await ok(
   async () => (await page.locator('[data-preset-update]').count()) === 0,
   'and the newer version is in',
+);
+await page.click('.tree__row[data-topic="all"]');
+await page.locator('[data-preset-undo]').waitFor();
+await aDayLater();
+await ok(
+  async () => (await page.locator('[data-preset-undo]').count()) === 0,
+  '개요 offers the undo of the update for a day',
 );
 page = await at('project=office-site', 'ai-off');
 await ok(

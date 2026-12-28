@@ -22,6 +22,8 @@ use std::{io, mem};
 
 /// How long a preview is held, in milliseconds.
 const HELD_FOR: u64 = 10 * 60 * 1000;
+/// How long after a reversible write `undo_write` can be asked for: UNDO_FOR of `contracts/operations.ts`.
+const UNDO_FOR: u64 = 24 * 60 * 60 * 1000;
 
 /// A change of more files than this names its wholly new and deleted files without their lines: a whole preset is some
 /// 500 files, more than a person reads or an agent takes in. Those that change are shown with their lines, up to LINES
@@ -210,6 +212,7 @@ struct Undoable {
     project: String,
     /// Whether its pages can be compared.
     compare: bool,
+    written: u64,
     files: Vec<Undone>,
 }
 
@@ -251,14 +254,18 @@ impl Known {
         for (id, expires) in expired {
             self.end(&id, State::Expired, expires);
         }
+        // before the write too: a clock that was set back would keep it for as long
+        self.undoable
+            .retain(|_, held| now.abs_diff(held.written) < UNDO_FOR);
     }
 
     /// A reversible write, or a refusal that the program does not hold it.
-    fn undoable_of(&self, project: &str, id: &str) -> Result<Arc<Undoable>, Refusal> {
+    fn undoable_of(&mut self, project: &str, id: &str, now: u64) -> Result<Arc<Undoable>, Refusal> {
+        self.drop_expired(now);
         let held = self.undoable.get(id);
         let held = held.filter(|held| held.project == project).cloned();
         held.ok_or_else(|| {
-            let message = "The program does not hold that write: it was undone already, was not a reversible write, or the program started again since.";
+            let message = "The program does not hold that write: it was undone already, was not a reversible write, is more than a day old, or the program started again since.";
             refuse("preview_unknown", message).then(&["list_activity"])
         })
     }
@@ -376,10 +383,12 @@ impl Writes {
 
     /// How many writes `undo_write` can still be asked for: ending the program loses them.
     pub fn undoable(&self) -> usize {
-        alone(&self.known).undoable.len()
+        let mut known = alone(&self.known);
+        known.drop_expired((self.now)());
+        known.undoable.len()
     }
 
-    /// Lets go of what the previews over their time hold.
+    /// Lets go of what is over its time: what the previews hold, and the writes that can no longer be undone.
     pub fn drop_expired(&self) {
         alone(&self.known).drop_expired((self.now)());
     }
@@ -459,7 +468,7 @@ impl Writes {
     /// The change that writes back what a reversible write changed; refused as stale when any of its files changed
     /// since (docs/SPEC.md, "Writing").
     pub fn undo_plan(&self, project: &str, root: &str, id: &str) -> Result<Plan, Refusal> {
-        let held = alone(&self.known).undoable_of(project, id)?;
+        let held = alone(&self.known).undoable_of(project, id, (self.now)())?;
         let there = each(&held.files, |file| read_bytes(root, &file.path));
         let there = there.into_iter().collect::<io::Result<Vec<_>>>()?;
         let files = held.files.iter().zip(&there);
@@ -492,7 +501,7 @@ impl Writes {
         id: &str,
         path: &str,
     ) -> Result<Option<Option<Vec<u8>>>, Refusal> {
-        let held = alone(&self.known).undoable_of(project, id)?;
+        let held = alone(&self.known).undoable_of(project, id, (self.now)())?;
         if !held.compare {
             let message = "This write has no page comparison.";
             return Err(refuse("preview_unknown", message));
@@ -700,12 +709,14 @@ impl Writes {
         }
 
         let mut known = alone(&self.known);
+        let now = (self.now)();
         let compare = request.operation == "create_values_from_code";
         if compare || request.operation == "update_design_system" {
             let files = held.files.iter().zip(before);
             let undoable = Undoable {
                 project: held.project.clone(),
                 compare,
+                written: now,
                 files: files
                     .map(|(file, before)| Undone {
                         path: file.path.clone(),
@@ -721,7 +732,6 @@ impl Writes {
         {
             known.undoable.remove(undone);
         }
-        let now = (self.now)();
         known.end(&id, State::Written, now);
         let targets: HashSet<&str> = held.files.iter().map(|file| &*file.target).collect();
         let others = known.held.iter().filter(|(_, other)| {

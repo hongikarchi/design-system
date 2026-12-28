@@ -11,6 +11,7 @@ import { undoAsk } from '../lib/catalog/project-view';
 import { api, type ActivityEntry, type OperationName } from '../lib/program/api';
 import { compareWrite, knownWrite } from '../lib/program/compare-target';
 import { getSession } from '../lib/program/session';
+import { useUndo } from '../lib/program/undo-ends';
 import { useLoad } from '../lib/program/use-load';
 import { ChangedFiles } from './ChangedFiles';
 import { Failed, Reading, ScreenHead, type ScreenProps } from './ProgramScreen';
@@ -58,6 +59,7 @@ export default function Activity({ aside, control, ask }: ScreenProps) {
     data?.some(
       (e) => e.operation === 'undo_write' && e.state === 'written' && e.subject === entry.id,
     );
+  const held = useUndo(update || fromCode ? entry.time : undefined) && !undone;
   const subject = (e: ActivityEntry) => {
     if (e.operation !== 'undo_write') return e.subject;
     const original = data?.find((one) => one.id === e.subject);
@@ -130,11 +132,11 @@ export default function Activity({ aside, control, ask }: ScreenProps) {
                 <p className="insp__use">
                   {undone
                     ? '저장 전으로 되돌렸습니다.'
-                    : update || fromCode
-                      ? '프로젝트에 저장했습니다. 저장 전 모습은 프로그램을 끌 때까지 남아 있습니다.'
+                    : held
+                      ? '프로젝트에 저장했습니다. 저장 전 모습은 하루 동안 남아 있습니다. 그 전에 프로그램을 끄면 사라집니다.'
                       : states[entry.state].say}
                 </p>
-                {update && !undone && (
+                {update && held && (
                   <Button
                     size="s"
                     variant="secondary"
@@ -148,7 +150,7 @@ export default function Activity({ aside, control, ask }: ScreenProps) {
                     저장 전으로 되돌리기
                   </Button>
                 )}
-                {fromCode && !undone && (
+                {fromCode && held && (
                   <Button
                     size="s"
                     variant="secondary"
@@ -157,6 +159,7 @@ export default function Activity({ aside, control, ask }: ScreenProps) {
                         knownWrite(entry.id) ?? {
                           project: entry.project,
                           id: entry.id,
+                          time: entry.time,
                           files: entry.files.map((f) => f.path),
                           shifts: entry.from_code?.shifts ?? [],
                         },

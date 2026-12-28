@@ -1,17 +1,18 @@
 import { createHash, randomUUID } from 'node:crypto';
-import type {
-  ActivityEntry,
-  ApiErrorBody,
-  DiffFile,
-  DiffLine,
-  FromCode,
-  Note,
-  OperationName,
-  Preview,
-  PreviewPage,
-  ProgramEvent,
-  Source,
-  Written,
+import {
+  UNDO_FOR,
+  type ActivityEntry,
+  type ApiErrorBody,
+  type DiffFile,
+  type DiffLine,
+  type FromCode,
+  type Note,
+  type OperationName,
+  type Preview,
+  type PreviewPage,
+  type ProgramEvent,
+  type Source,
+  type Written,
 } from '../../../contracts/operations.ts';
 import { refuse } from '../errors.ts';
 import { isUnder, posix, readMany } from '../project/files.ts';
@@ -134,12 +135,13 @@ export class Writes {
   readonly #held = new Map<string, Held>();
   /** Of every preview, the whole diff and the notes: an entry of many files holds them without their lines. */
   readonly #whole = new Map<string, { files: DiffFile[]; kept: DiffFile[]; notes: Note[] }>();
-  /** Of each reversible write, its files as they were and as it wrote them, for `undo_write`. */
+  /** Of each reversible write of the last day, its files as they were and as it wrote them, for `undo_write`. */
   readonly #undoable = new Map<
     string,
     {
       project: string;
       compare: boolean;
+      written: number;
       files: { path: string; before: Buffer | null; after: Buffer | null }[];
     }
   >();
@@ -153,7 +155,7 @@ export class Writes {
 
   /** The previews and writes, newest first. */
   activity(project?: string): ActivityEntry[] {
-    this.#dropExpired();
+    this.dropExpired();
     return this.#entries
       .filter((entry) => project === undefined || entry.project === project)
       .sort((a, b) => b.time.localeCompare(a.time));
@@ -197,16 +199,18 @@ export class Writes {
 
   /** How many writes `undo_write` can still be asked for: ending the program loses them. */
   get undoable(): number {
+    this.dropExpired();
     return this.#undoable.size;
   }
 
   /** A reversible write, or a refusal that the program does not hold it. */
   #undoableOf(project: string, id: string) {
+    this.dropExpired();
     const held = this.#undoable.get(id);
     if (!held || held.project !== project)
       throw refuse(
         'preview_unknown',
-        'The program does not hold that write: it was undone already, was not a reversible write, or the program started again since.',
+        'The program does not hold that write: it was undone already, was not a reversible write, is more than a day old, or the program started again since.',
         [],
         ['list_activity'],
       );
@@ -293,8 +297,13 @@ export class Writes {
     held.entry.time = state === 'expired' ? new Date(held.expires).toISOString() : this.#time();
     this.#held.delete(id);
   }
-  #dropExpired(): void {
-    for (const [id, held] of this.#held) if (held.expires <= this.#now()) this.#end(id, 'expired');
+  /** Lets go of what is over its time: the previews, and the writes that can no longer be undone. */
+  dropExpired(): void {
+    const now = this.#now();
+    for (const [id, held] of this.#held) if (held.expires <= now) this.#end(id, 'expired');
+    // before the write too: a clock that was set back would keep it for as long
+    for (const [id, held] of this.#undoable)
+      if (Math.abs(now - held.written) >= UNDO_FOR) this.#undoable.delete(id);
   }
 
   async #preview(request: WriteRequest): Promise<Preview> {
@@ -336,7 +345,7 @@ export class Writes {
       size: preset.length,
     }));
     const diffs = brief(whole);
-    this.#dropExpired();
+    this.dropExpired();
     const entry = this.#record(request, 'previewed');
     entry.files = diffs;
     if (plan.fromCode) entry.from_code = plan.fromCode;
@@ -377,7 +386,7 @@ export class Writes {
         'preview_required',
         `Nothing was written: call ${request.operation} with dry_run: true first, then with the preview it gives.`,
       );
-    this.#dropExpired();
+    this.dropExpired();
     const held = this.#held.get(id);
     if (!held)
       throw this.#entries.find((entry) => entry.id === id)?.state === 'stale'
@@ -437,16 +446,18 @@ export class Writes {
       this.#end(id, 'refused');
       throw error;
     }
+    const now = this.#now();
     const compare = request.operation === 'create_values_from_code';
     if (compare || request.operation === 'update_design_system')
       this.#undoable.set(id, {
         project: held.entry.project,
         compare,
+        written: now,
         files: writes.map(({ file, before }) => ({ path: file.path, before, after: file.after })),
       });
     if (request.operation === 'undo_write') this.#undoable.delete(String(request.input.write));
     held.entry.state = 'written';
-    held.entry.time = this.#time();
+    held.entry.time = new Date(now).toISOString();
     this.#held.delete(id);
     const targets = new Set(held.files.map((file) => file.target));
     for (const [other, { files }] of this.#held)

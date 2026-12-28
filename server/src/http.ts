@@ -206,6 +206,8 @@ export function startServer(
     if (page) return sendPage(page, request, response);
     send(response, 404, errorBody(refuse('invalid_input', 'Nothing is served here.')));
   };
+  // nobody may ask for anything for hours
+  setInterval(() => program.writes.dropExpired(), 60_000).unref();
   return listen(port, answer, async () => {
     await program.work.settled(LONGEST_END);
     // a write that has begun is finished, however long: it changes all its files or none

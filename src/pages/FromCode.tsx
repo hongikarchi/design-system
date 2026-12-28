@@ -18,6 +18,7 @@ import { TopTabs } from '../components/top-tabs/TopTabs';
 import { ValueSwatch } from '../components/value-swatch/ValueSwatch';
 import { api, type CodePart, type CodeValue, type ValueFromCode } from '../lib/program/api';
 import { comparing, compareWrite } from '../lib/program/compare-target';
+import { useUndo } from '../lib/program/undo-ends';
 import { useUnsaved } from '../lib/program/unsaved';
 import { useLoad } from '../lib/program/use-load';
 import Compare from './Compare';
@@ -52,7 +53,9 @@ type NearChoice = 'stay' | 'merge' | 'own';
 
 export default function FromCode(props: ScreenProps) {
   const write = useSyncExternalStore(comparing.subscribe, comparing.get);
-  if (write && write.project === props.open.project.id)
+  /* the program lets go of the pages as they were together with the undo */
+  const held = useUndo(write?.time);
+  if (write && held && write.project === props.open.project.id)
     return <Compare {...props} write={write} done={() => compareWrite(null)} />;
   return <Find {...props} />;
 }
@@ -122,7 +125,8 @@ function Find({ open, ask, aside }: ScreenProps) {
     void ask({
       kind: 'from-code',
       values: asked,
-      written: (id, files, shifts) => compareWrite({ project, id, files, shifts }),
+      written: (id, files, shifts) =>
+        compareWrite({ project, id, time: new Date().toISOString(), files, shifts }),
     }).catch(() => {});
   const head = (
     <ScreenHead
