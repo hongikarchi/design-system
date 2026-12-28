@@ -13,6 +13,7 @@
   --color-recessed: #efefef;
   --color-hover: #f2f2f2;
   --color-press: #e4e4e4;
+  --color-answer: var(--color-surface); /* an answer that is not the advised one */
   --color-selected: #ffe98a;
   --color-current: #6647ee;
   --color-on-current: #ffffff;
@@ -71,6 +72,9 @@
   --face-mix: 58%; /* of the others */
 
   --font-sans: 'Pretendard Variable', 'Noto Sans KR Variable', 'Malgun Gothic', sans-serif;
+  --font-mono:
+    'JetBrains Mono Variable', ui-monospace, Consolas, 'Pretendard Variable',
+    'Noto Sans KR Variable', 'Apple SD Gothic Neo', 'Malgun Gothic', monospace;
   --type-body: 13.5px;
   --type-headline: 32px;
   --type-figure: 34px;

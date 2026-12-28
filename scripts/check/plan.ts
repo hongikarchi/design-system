@@ -108,6 +108,7 @@ export function plan(fast: boolean, only: System | undefined): Check[] {
   add('ui', 'overlays: focus, top layer', [...NODE, `${CHECK}/overlays.ts`]);
   add('ui', 'split view banners, grouped list by keys', [...NODE, `${CHECK}/banner-list.ts`]);
   add('ui', 'tables and grouped lists on a dense screen', [...NODE, `${CHECK}/dense-tables.ts`]);
+  add('ui', 'the window as panels, and a look with edges', [...NODE, `${CHECK}/panels.ts`]);
   add('ui', 'open lists over a phone keyboard', [...NODE, `${CHECK}/open-lists.ts`]);
   add('ui', 'typed fields 16px under touch', [...NODE, `${CHECK}/touch-fields.ts`]);
   add('ui', 'looks on a phone', [...NODE, `${CHECK}/touch-look.ts`]);
@@ -222,6 +223,10 @@ export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
     ['tables and grouped lists on a dense screen'],
   ],
   [
+    /^src\/lib\/ui\/topics\/(basics|form|layout|navigation)\.ts$/,
+    ['the window as panels, and a look with edges'],
+  ],
+  [
     /^src\/lib\/ui\/(topics\/(date|feedback|form|menu-icons)|select)\.ts$/,
     ['open lists over a phone keyboard'],
   ],
@@ -305,6 +310,7 @@ const PAGES: Record<string, string> = {
   'overlays: focus, top layer': `${CHECK}/overlays.ts`,
   'split view banners, grouped list by keys': `${CHECK}/banner-list.ts`,
   'tables and grouped lists on a dense screen': `${CHECK}/dense-tables.ts`,
+  'the window as panels, and a look with edges': `${CHECK}/panels.ts`,
   'open lists over a phone keyboard': `${CHECK}/open-lists.ts`,
 };
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');

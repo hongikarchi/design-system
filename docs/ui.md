@@ -434,6 +434,7 @@ The forms made with it work in every look. Each is asked for with a property; le
 | Files and accounts         | `grid-view` and a compact `table`; `masked-value` `look="line"` in a cell                                                                                                            |
 | The search over the screen | `command-palette` `size="l"`                                                                                                                                                         |
 | Dates                      | `due-date`, `month-view` `dates="numbers"` (2026.12.30)                                                                                                                              |
+| Two panes side by side     | `split-view` `ground="panels"`: each pane is a panel                                                                                                                                 |
 
 ### Roles a look can move on its own
 
@@ -447,6 +448,7 @@ Their defaults point at the older roles, so the default look does not know them 
 | `--line-edge`, `--line-mark`, `--color-line-filled`                                                             | the edge round a thing, round a small mark, round what is filled                                                 |
 | `--shadow-raised`, `--shadow-control`                                                                           | the shadow of a panel and of a button; none by default                                                           |
 | `--radius-tag`, `-chip`, `-meter`, `--size-meter`, `--size-tray`                                                | the corners and sizes of small parts                                                                             |
+| `--color-answer`                                                                                                | the ground of an answer that is not the advised one; not set by default: it is `--color-hover` then              |
 
 A theme that re-points an older role on a part of a page (not on the root) re-points these there too: a `var()` resolves
 where it is declared.

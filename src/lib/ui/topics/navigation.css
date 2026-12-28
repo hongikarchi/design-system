@@ -2265,6 +2265,7 @@ button.ui-side-nav__head {
    phone's form the screen keeps its own margin, so the shadow of a panel ends before the edge */
 .ui-app-frame[data-ground='panels'] {
   background: var(--color-recessed);
+  scrollbar-color: var(--color-line-control) transparent; /* inherited: whatever scrolls shows its ground there */
 }
 .ui-app-frame[data-ground='panels'] > :is(.ui-app-frame__screen, .ui-app-frame__top) {
   background: none;

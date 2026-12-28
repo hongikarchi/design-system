@@ -12,6 +12,7 @@ const SCREENS = ['catalogue presses 1920', 'open project presses'];
 const OVERLAYS = 'overlays: focus, top layer';
 const BANNERS = 'split view banners, grouped list by keys';
 const DENSE = 'tables and grouped lists on a dense screen';
+const PANELS = 'the window as panels, and a look with edges';
 const LISTS = 'open lists over a phone keyboard';
 const BUILT = ["the server's own checks", "the server's tests"];
 const HELD = [
@@ -48,6 +49,7 @@ test('a topic asks for what looks at the UI parts, and for what mounts its own',
       OVERLAYS,
       BANNERS,
       DENSE,
+      PANELS,
     ]),
   );
 });
@@ -67,6 +69,7 @@ test('a component asks for the checks whose pages hold it', () => {
     OVERLAYS,
     BANNERS,
     DENSE,
+    PANELS,
   ]);
   expect(runs('src/components/button/Button.test.tsx')).toEqual([check]);
 });
