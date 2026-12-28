@@ -9501,6 +9501,12 @@
                 "None",
                 "False",
                 "True"
+              ],
+              "Switch popup": [
+                "None",
+                "Dialog",
+                "Listbox",
+                "Menu"
               ]
             }
           },
@@ -9535,6 +9541,12 @@
                 "none",
                 "false",
                 "true"
+              ],
+              "data-switch-popup": [
+                "none",
+                "dialog",
+                "listbox",
+                "menu"
               ]
             }
           },
@@ -9544,7 +9556,8 @@
             "has-search": "false",
             "look": "plain",
             "choices": "none",
-            "switch-open": "none"
+            "switch-open": "none",
+            "switch-popup": "none"
           },
           "parts": {
             "머리": "head",
