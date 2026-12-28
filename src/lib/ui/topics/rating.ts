@@ -208,6 +208,7 @@ export const rating: Topic = {
         'space/1',
         'space/2',
         'space/4',
+        'size/hit-touch',
         'radius/s',
         'radius/pill',
         'line/hair',

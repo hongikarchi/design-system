@@ -222,6 +222,11 @@
 .ui-rating-distribution[data-filtered] .ui-rating-distribution__row[aria-pressed='false'] {
   opacity: 0.5;
 }
+@media (pointer: coarse) {
+  .ui-rating-distribution__row {
+    min-height: var(--size-hit-touch);
+  }
+}
 
 /* ===== thumbs-rating · 좋아요 싫어요 =====
    Figma: Rating / Thumbs rating   Selected=None|Up|Down */

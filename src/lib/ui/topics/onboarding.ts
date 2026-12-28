@@ -450,6 +450,7 @@ export const onboarding: Topic = {
         'type/label',
         'weight/title',
         'space/3',
+        'size/hit-touch',
         'radius/pill',
       ],
       wide: true,
