@@ -5,8 +5,9 @@ import { $, $$, on, type El } from '../../dom';
 import { treeMove } from '../../tree-keys';
 
 export function wireTreeView(el: El): void {
-  // the rows shown: none under a closed branch's hidden group
-  const rows = () => $$('.ui-tree-view__row', el).filter((r) => !r.closest('[hidden]'));
+  // the rows the keys reach: none under a closed branch's hidden group, and none that is off
+  const rows = () =>
+    $$('.ui-tree-view__row:not(:disabled)', el).filter((r) => !r.closest('[hidden]'));
   /* the row last reached is the tree's one Tab stop */
   const stop = (r: El) =>
     $$('.ui-tree-view__row', el).forEach((x) => x.setAttribute('tabindex', x === r ? '0' : '-1'));

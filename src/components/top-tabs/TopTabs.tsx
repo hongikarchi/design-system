@@ -24,7 +24,8 @@ export interface TopTab {
   count?: number;
   /** The dot of something new behind the tab. The text is what a screen reader hears (새 소식 when `true`). */
   dot?: boolean | string;
-  /** More attributes for the tab's button (a `data-*` mark, a handler run before the tab is picked). */
+  /** More attributes for the tab's button (a `data-*` mark, a handler run before the tab is picked); `disabled` for a
+      tab that cannot be opened yet, which looks off and is passed over by the arrow keys. */
   tabProps?: ButtonHTMLAttributes<HTMLButtonElement> & Record<`data-${string}`, string | undefined>;
 }
 
@@ -83,7 +84,8 @@ export function TopTabs({
   ...rest
 }: TopTabsProps) {
   const base = useId();
-  const [own, setOwn] = useState(defaultSelected ?? tabs[0]?.id);
+  const live = tabs.filter((t) => !t.tabProps?.disabled);
+  const [own, setOwn] = useState(defaultSelected ?? (live[0] ?? tabs[0])?.id);
   const current = selected ?? own;
   const list = useRef<HTMLDivElement>(null);
   const placed = place !== 'flow';
@@ -96,6 +98,8 @@ export function TopTabs({
     0,
     tabs.findIndex((t) => t.id === current),
   );
+  /* where Tab enters the row: the current tab, or the first that is on when that one is off */
+  const stop = tabs[at]?.tabProps?.disabled && live[0] ? tabs.indexOf(live[0]) : at;
   const pick = (i: number, focus = false) => {
     const t = tabs[i];
     if (!t) return;
@@ -103,12 +107,15 @@ export function TopTabs({
     onSelectedChange?.(t.id);
     if (focus) list.current?.querySelectorAll<HTMLButtonElement>('[role=tab]')[i]?.focus();
   };
-  /* the arrow keys move to the next or previous tab and open it, round the ends */
+  /* the arrow keys move to the next or previous tab that is on and open it, round the ends */
   const keys = (e: KeyboardEvent<HTMLDivElement>) => {
     const k = ({ ArrowRight: 1, ArrowLeft: -1 } as Record<string, number>)[e.key];
-    if (!k || !tabs.length) return;
+    if (!k || !live.length) return;
     e.preventDefault();
-    pick((at + k + tabs.length) % tabs.length, true);
+    let to = at;
+    do to = (to + k + tabs.length) % tabs.length;
+    while (tabs[to]!.tabProps?.disabled);
+    pick(to, true);
   };
   return (
     <div
@@ -141,7 +148,7 @@ export function TopTabs({
             id={`${base}-t${i}`}
             aria-controls={i === at && !bare ? `${base}-p` : undefined}
             aria-selected={i === at}
-            tabIndex={i === at ? 0 : -1}
+            tabIndex={i === stop ? 0 : -1}
             {...t.tabProps}
             onClick={(e) => {
               t.tabProps?.onClick?.(e);

@@ -4,7 +4,8 @@
 //     too low keeps a height that can be read; a month answers to the pointer over the whole height
 //   the names of the months: all in full where there is room, short where there is less, then every other one; none
 //     touches the next, also with two years of months and in a chart that begins with a month of two figures
-//   the forecast: reached from the current month by the arrows and by a tap, and it says 예상 where it is pointed at
+//   the forecast: reached from the current month by the arrows and by a tap, and it says 예상 where it is pointed at;
+//     the amount of the current month stands clear of the line that comes to it
 //   several series: one mark a month, which says them all by the arrows and by a tap, and each has a pattern of its own,
 //     also in high contrast; the names of the months stand under a chart with a value axis
 //   a month that is not known has a dash, and says why; past twelve months the years stand under the names
@@ -173,6 +174,14 @@ for (const name of ['line', 'column']) {
     );
   }
 }
+
+const clear = await page.evaluate<number>(`(() => {
+  show('line', 358);
+  const at = (mark) => document.querySelector('.ui-line-chart__' + mark).getBoundingClientRect();
+  const dot = at('dot[data-now]');
+  return at('plot > .ui-line-chart__end[data-side]').left - dot.left - dot.width / 2;
+})()`);
+await ok(clear > -1, `the amount of the current month is clear of the line before it (${clear})`);
 
 /* the forecast by keys and by a tap */
 const said = () =>

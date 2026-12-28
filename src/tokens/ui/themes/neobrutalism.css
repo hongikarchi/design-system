@@ -306,3 +306,19 @@
   background-size: var(--line-mark) 50%;
   background-repeat: no-repeat;
 }
+
+/* a tinted face is a category colour thinned out: on white it needs the edge the grey face has */
+:root[data-theme='neobrutalism'] .ui-avatar[data-tone^='tint-']:not([data-faded='true']),
+:root[data-mode='neobrutalism'] .ui-avatar[data-tone^='tint-']:not([data-faded='true']) {
+  border-color: var(--color-line);
+}
+
+/* the lines of the git graph: an edge round all of them together, cut where the row ends, so it runs on from row to row */
+:root[data-theme='neobrutalism'] .ui-git-graph__graph,
+:root[data-mode='neobrutalism'] .ui-git-graph__graph {
+  filter: drop-shadow(var(--line-mark) 0 var(--color-line))
+    drop-shadow(calc(-1 * var(--line-mark)) 0 var(--color-line))
+    drop-shadow(0 var(--line-mark) var(--color-line))
+    drop-shadow(0 calc(-1 * var(--line-mark)) var(--color-line));
+  clip-path: inset(0);
+}

@@ -8,6 +8,8 @@
 //   a tag of any kind and the track of a linear meter have an edge that shows on the page (issue #649)
 //   the chevron of an accordion is as strong as an icon: ink, two pixels
 //   a line parts two segments of a segmented control that are not chosen
+//   the edge of a status dot is whole on the second line of a list's row, which cuts what hangs out (issue #657)
+//   a category colour thinner than 3:1 has the dark edge: a tinted face, the lines and dots of the git graph
 // and under a finger a segment takes a press over 44 px, and a row of the side menu and its head that is a button are
 // as high, in either look of the menu; a number field without a unit keeps no room for one;
 // the line of a timeline runs on beside what is opened under an entry; four figures stay on one line in a narrow
@@ -218,6 +220,55 @@ const ends = (await pg.evaluate(`(() => { const app = document.querySelector('#a
 await ok(
   ends[0]! > ends[3]! && ends[1] === ends[3] && ends[2] === ends[3],
   `number field: room for a unit only where there is one (with, without, empty; a text field: ${ends})`,
+);
+
+const room = (await pg.evaluate(`(() => { const app = document.querySelector('#app');
+  app.innerHTML = '<ul class="ui-list" data-lines="two"><li><button class="ui-list__row"><span class="ui-list__text"><span class="ui-list__title">가</span><span class="ui-list__meta"></span></span></button></li></ul>';
+  const meta = app.querySelector('.ui-list__meta');
+  return ${JSON.stringify(of('status-dot'))}.map((html) => { meta.innerHTML = html; const dot = meta.querySelector('i');
+    const edge = getComputedStyle(dot).boxShadow.includes('inset') ? 0 : parseFloat(getComputedStyle(dot).boxShadow.split('px ')[3]);
+    return dot.getBoundingClientRect().left - edge - meta.getBoundingClientRect().left; }); })()`)) as number[];
+await ok(
+  Math.min(...room) >= 0,
+  `status dot at the start of a row's second line: its edge is not cut (${room} px of room)`,
+);
+
+const faces = (await pg.evaluate(`(() => { const app = document.querySelector('#app'), out = [];
+  for (const html of ${JSON.stringify([...of('avatar'), ...of('git-graph')])}) { app.innerHTML = html;
+    for (const e of app.querySelectorAll('.ui-avatar[data-tone^=tint-], .ui-git-graph__dot')) { const s = getComputedStyle(e);
+      const edge = e.matches('.ui-avatar') ? s.borderTopColor : /0px 0px 0px 1.5px/.test(s.boxShadow) ? s.boxShadow.split(')')[0] + ')' : 'transparent';
+      out.push([e.className + ' ' + (e.dataset.tone ?? e.dataset.cat), measure.ratio(measure.rgba(edge), [255, 255, 255, 1]), measure.rgba(edge)[3]]); } }
+  return out; })()`)) as [string, number, number][];
+const thin = faces.filter(([, r, a]) => r < 3 || a < 0.9).map(([name]) => name);
+await ok(
+  faces.length > 6 && !thin.length,
+  `a tinted face and the dot of a branch have the dark edge (${[...new Set(thin)]})`,
+);
+
+// each run of a line's colour, across the row, has ink at both ends
+await pg.evaluate(
+  `document.querySelector('#app').innerHTML = ${JSON.stringify(of('git-graph')[0])}`,
+);
+let runs = 0;
+let unedged = 0;
+for (const graph of await pg.locator('.ui-git-graph__graph').all()) {
+  const [all, open] = (await pg.evaluate(`(async () => {
+    const image = await createImageBitmap(await (await fetch('data:image/png;base64,${(await graph.screenshot()).toString('base64')}')).blob());
+    const c = new OffscreenCanvas(image.width, image.height).getContext('2d'); c.drawImage(image, 0, 0);
+    let all = 0, open = 0;
+    for (let y = 0; y < image.height; y++) { const d = c.getImageData(0, y, image.width, 1).data;
+      const at = (x) => [d[x * 4], d[x * 4 + 1], d[x * 4 + 2]];
+      const vivid = (x) => { const p = at(x); return Math.max(...p) > 150 && Math.max(...p) - Math.min(...p) > 90; };
+      const ink = (x, way) => [1, 2, 3].some((n) => Math.max(...at(x + way * n)) < 110);
+      for (let x = 4; x < image.width - 4; x++) if (vivid(x) && !vivid(x - 1)) { let to = x; while (to < image.width - 4 && vivid(to + 1)) to++;
+        all++; if (!ink(x, -1) || !ink(to, 1)) open++; x = to; } }
+    return [all, open]; })()`)) as [number, number];
+  runs += all;
+  unedged += open;
+}
+await ok(
+  runs > 100 && unedged < runs / 50,
+  `git graph: a line has an edge on both sides (${unedged} of ${runs} places without)`,
 );
 
 const finger = await b.newPage({

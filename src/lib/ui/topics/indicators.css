@@ -58,6 +58,7 @@
   width: 0.5rem;
   height: 0.5rem;
   border-radius: var(--radius-pill);
+  margin-inline-start: var(--line-mark); /* room for the edge where the line it stands in is cut */
   background: var(--color-ok);
   box-shadow: 0 0 0 var(--line-mark) var(--color-line);
 }
@@ -691,13 +692,15 @@
   left: calc(var(--_x) * 1%);
   top: 0;
 }
-/* the line goes on from it: over or under its dot, where the line does not run */
+/* the line goes on from it: over or under its dot, where the line does not run, and from the dot on, clear of the line
+   that comes to it, as far as the words at the end of the forecast leave room */
 .ui-line-chart__plot > .ui-line-chart__end[data-side] {
+  --_from: min(0px, (100 - var(--_x)) * 1cqi + 0.75rem - 100%);
   margin-left: 0;
-  transform: translate(-50%, -1.125rem);
+  transform: translate(var(--_from), -1.125rem);
 }
 .ui-line-chart__plot > .ui-line-chart__end[data-side='below'] {
-  transform: translate(-50%, 1.125rem);
+  transform: translate(var(--_from), 1.125rem);
 }
 .ui-line-chart__end[data-forecast] {
   color: var(--color-ink-2);

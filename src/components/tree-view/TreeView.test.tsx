@@ -39,6 +39,14 @@ test('a branch opens by the tree or by its node, and the selected row is current
   expect(closed).not.toContain('aria-expanded="true"');
 });
 
+test('a row that is off is never the Tab stop', () => {
+  const off = { rowProps: { disabled: true } };
+  expect(tabStop([{ label: '가', ...off }, { label: '나' }], {}, 'true')).toBe('/나');
+  expect(
+    tabStop([{ label: '가' }, { label: '나', selected: true, ...off }], {}, 'true', '/나'),
+  ).toBe('/가');
+});
+
 test('a shown state is drawn on the selected row', () => {
   const html = renderToStaticMarkup(<TreeView items={items} state="hover" />);
   expect(html).toMatch(/data-state="hover"[^>]*>.*?1층 평면도/);

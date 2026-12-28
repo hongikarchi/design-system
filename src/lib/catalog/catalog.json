@@ -14862,6 +14862,7 @@
             "color/ink",
             "color/ink-2",
             "color/ink-3",
+            "color/line",
             "color/category-1",
             "color/category-2",
             "color/category-3",
@@ -14881,6 +14882,7 @@
             "space/2",
             "radius/s",
             "radius/pill",
+            "line/mark",
             "line/strong",
             "motion/fast"
           ]
