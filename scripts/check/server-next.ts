@@ -1,5 +1,6 @@
 // The server the program runs, in Rust, and the one in Node it is held against for as long as that is there
 // (docs/rust-server.md, "The swap").
+// Without Cargo it fails and says so.
 //   node scripts/check/server-next.ts cargo     its own checks, as structure.json names them
 //   node scripts/check/server-next.ts tests     what the tests of server/ ask, asked of it as it is given out
 //   node scripts/check/server-next.ts answers   every answer, on the folders the Node server works on

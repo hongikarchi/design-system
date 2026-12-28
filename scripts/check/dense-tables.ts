@@ -37,9 +37,8 @@
 //   a pinned name with a --color-surface of its own stands on that, as the 0.15.0 release says; no ground of a part
 //     around reaches a table
 //   node scripts/check/dense-tables.ts
-import path from 'node:path';
-import { build } from 'esbuild';
-import { ROOT, launch } from './edge.ts';
+import { launch } from './edge.ts';
+import { bundled } from './bundled.ts';
 import { checks, settled } from './wait.ts';
 
 const app = `
@@ -150,17 +149,7 @@ window.at = (e) => e.getBoundingClientRect();
 window.words = (e) => { const r = document.createRange(); r.selectNodeContents(e); return at(r); };
 `;
 
-const built = await build({
-  stdin: { contents: app, resolveDir: ROOT, loader: 'tsx' },
-  bundle: true,
-  write: false,
-  outdir: ROOT,
-  jsx: 'automatic',
-  external: ['/fonts/*'],
-  define: { 'process.env.NODE_ENV': '"production"' },
-  logLevel: 'error',
-});
-const file = (ext: string) => built.outputFiles.find((f) => path.extname(f.path) === ext)!.text;
+const file = await bundled(app);
 
 const { ok, end } = checks();
 const b = await launch();

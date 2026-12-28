@@ -1,7 +1,7 @@
 // What a control opens beside itself, in a bottom sheet on a phone, each as the React component and as the plain page has
 // it: popover, menu, date lists, select, sort control, colour picker.
 //   When the phone's keyboard goes or comes and the sheet moves with it, the list stays open beside its opener (#447). The
-//     keyboard is played, as in overlays.ts: a computer's browser has none
+//     keyboard is played, as in overlays-keyboard.ts: a computer's browser has none
 //   The field in use comes into view with the keyboard (#453). This and the lists also with reduced motion, where ui.css
 //     gives every element a transition of 1 ms and what is measured at once may be the old place
 //   Opened over the keyboard, a list that has the room is seen whole, also where an iPhone has moved the page up
@@ -19,13 +19,12 @@
 //     nothing (#661)
 //   A person's scroll and a new window size close what they always closed, with and without a keyboard before
 //   node scripts/check/open-lists.ts
-import path from 'node:path';
-import { build } from 'esbuild';
-import { ROOT, launch } from './edge.ts';
+import { launch } from './edge.ts';
+import { bundled } from './bundled.ts';
+import { KEYBOARD } from './phone-keyboard.ts';
 import { checks, settled, unhurried } from './wait.ts';
 
-/* a sheet on a phone, with a part that floats after so many of its six fields. The page gets a visualViewport whose
-   numbers and events the check gives, and innerHeight follows the pan as on an iPhone */
+/* a sheet on a phone, with a part that floats after so many of its six fields. The keyboard is played */
 const app = `
 import { useState } from 'react';
 import { flushSync } from 'react-dom';
@@ -43,7 +42,7 @@ import { UI } from './src/lib/ui/ui';
 import './src/lib/ui/topics';
 import './src/lib/ui/topics/menu-icons.css';
 
-const view = Object.assign(new EventTarget(), { width: innerWidth, height: innerHeight, offsetTop: 0, scale: 1 });
+${KEYBOARD}
 const held = { resize: new Set(), scroll: new Set() };
 for (const [name, by] of [['addEventListener', 'add'], ['removeEventListener', 'delete']])
   view[name] = (kind, fn) => { held[kind][by](fn); EventTarget.prototype[name].call(view, kind, fn); };
@@ -53,9 +52,6 @@ document.addEventListener = (kind, fn, how) => {
   hear.call(document, kind, fn, how);
 };
 window.listens = () => held.resize.size + held.scroll.size + told.size;
-Object.defineProperty(window, 'visualViewport', { value: view });
-const high = innerHeight;
-Object.defineProperty(window, 'innerHeight', { get: () => high - view.offsetTop });
 window.see = (now) => {
   const { height, offsetTop } = view;
   Object.assign(view, { width: innerWidth, height: high, offsetTop: 0, scale: 1 }, now);
@@ -71,14 +67,7 @@ window.see = (now) => {
   // as Chrome on Android tells it, the window as large as before
   if (view.height !== height) window.dispatchEvent(new Event('resize'));
 };
-/* an iPhone whose page the keyboard has moved up counts rects from the edge of what is seen, what is fixed from the window's */
-window.glass = false;
-const { getBoundingClientRect } = Element.prototype, { elementFromPoint } = Document.prototype;
-const pan = () => (glass ? view.offsetTop : 0);
-Element.prototype.getBoundingClientRect = function () {
-  const { x, y, width, height } = getBoundingClientRect.call(this);
-  return new DOMRect(x, y - pan(), width, height);
-};
+const { elementFromPoint } = Document.prototype;
 Document.prototype.elementFromPoint = function (x, y) { return elementFromPoint.call(this, x, y + pan()); };
 
 const words = ['이름 바꾸기', '옮기기', '지우기'];
@@ -203,17 +192,7 @@ window.seen = () => {
 };
 `;
 
-const built = await build({
-  stdin: { contents: app, resolveDir: ROOT, loader: 'tsx' },
-  bundle: true,
-  write: false,
-  outdir: ROOT,
-  jsx: 'automatic',
-  external: ['/fonts/*'],
-  define: { 'process.env.NODE_ENV': '"production"' },
-  logLevel: 'error',
-});
-const file = (ext: string) => built.outputFiles.find((f) => path.extname(f.path) === ext)!.text;
+const file = await bundled(app);
 
 const { ok, end } = checks();
 const b = await launch();

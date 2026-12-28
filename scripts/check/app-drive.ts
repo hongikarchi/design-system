@@ -1,4 +1,9 @@
 // Drive the catalogue page itself and the samples of the three model topics.
+// Presses through the catalogue: tree and views, search, the right panel, values, every interactive sample, the
+// large template view; that layout pages are fitted together (#493), and wait for a font (#490); that no sample
+// out of sight moves (#509); that cards are left out of the frame only while one moves (#528); that reduced motion
+// changes neither the columns nor the colours read (#510); that a card far out of sight has no sample until it
+// comes near (#541); that a screen reader is given each group of a tree inside its own row (#217).
 //   node scripts/check/app-drive.ts [--size 1920x1080] [--theme dark]
 import fs from 'node:fs';
 import path from 'node:path';

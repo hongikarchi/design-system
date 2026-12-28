@@ -60,11 +60,16 @@
 // that wraps, to the last computed style (#356). It leaves a text beside it whole, keeps its side margin inside the
 // place, keeps its height beside something tall, stands where the place gives it no width, counts what is shown only,
 // and gives way to a padding of the project's own; a chip's sign is as large as a status count's (#499).
+//   grouped-list: a row and the button beside it are two stops, a row that gets that button at its press keeps the
+//     focus, one that opens a new window chooses nothing, and one that is only read is no stop. Files dragged over a
+//     row that takes them mark that row alone, also over its button, are refused beside it and are told with the row
+//     when they are dropped; a dragged text is left alone. In a plain page a row that says only `aria-expanded` opens
+//     too, and one without a card does nothing
 //   node scripts/check/banner-list.ts
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { build } from 'esbuild';
 import { ROOT, launch } from './edge.ts';
+import { bundled } from './bundled.ts';
 import { checks, settled } from './wait.ts';
 
 const app = `
@@ -353,17 +358,7 @@ window.act = (type, width, high = 0) => {
 };
 `;
 
-const built = await build({
-  stdin: { contents: app, resolveDir: ROOT, loader: 'tsx' },
-  bundle: true,
-  write: false,
-  outdir: ROOT,
-  jsx: 'automatic',
-  external: ['/fonts/*'],
-  define: { 'process.env.NODE_ENV': '"production"' },
-  logLevel: 'error',
-});
-const file = (ext: string) => built.outputFiles.find((f) => path.extname(f.path) === ext)!.text;
+const file = await bundled(app);
 
 const { ok, end } = checks();
 const b = await launch();

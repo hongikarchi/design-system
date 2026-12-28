@@ -7,7 +7,7 @@
    an even speed above the eased one, for comparison. */
 import { UI, type Topic } from '../ui';
 
-const { icon, $, $$, on } = UI;
+const { icon, on } = UI;
 
 /* ---- curves: one source for the movement, the drawing and the figures ---- */
 const bezier = (x1: number, y1: number, x2: number, y2: number) => {

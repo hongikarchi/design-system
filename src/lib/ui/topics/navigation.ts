@@ -8,7 +8,7 @@ import { wireInfiniteScroll } from '../behaviours/navigation/infinite-scroll';
 import { wirePagination } from '../behaviours/navigation/pagination';
 import { wireStickyHeader } from '../behaviours/navigation/sticky-header';
 
-const { icon, attrs, pic, $, $$, on } = UI;
+const { icon, attrs, pic, $, on } = UI;
 
 const sheets: [string, string][] = [
   ['A-001', '배치도'],

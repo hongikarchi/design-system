@@ -1,6 +1,7 @@
 // Updates a copy of the packed macOS program as Sparkle does it for a person: an older copy finds a newer one in an
 // update list, fetches it while it runs, and is the newer one after it was closed. With a key and a list of its own,
 // served from this Mac; nothing of it reaches a release.
+// Run by release.yml.
 //
 //   node scripts/program/build-mac.ts
 //   node scripts/check/mac-update.ts

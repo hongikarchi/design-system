@@ -1,6 +1,8 @@
 // Drive the program as a person uses it: the screens on the program's real server and a real folder (no sample).
 // A small web project is made in a temporary folder, with a port and a settings folder of its own, and all of it goes
 // when the check ends: no project of the person is touched.
+// `npm run dev`'s one start, a folder refused and linked, its values read and worn by the cards, one changed,
+// previewed and written into the file, a change made outside shown, the activity, unlinked.
 //   node scripts/check/server-drive.ts [--shots]
 import { execFileSync, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
