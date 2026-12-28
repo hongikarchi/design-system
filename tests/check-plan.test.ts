@@ -1,7 +1,7 @@
 /// <reference types="node" />
 import { execFileSync } from 'node:child_process';
 import { expect, test } from 'vitest';
-import { choose, COVERS, plan } from '../scripts/check/plan';
+import { choose, COVERS, plan, SECONDS, shares, type Check } from '../scripts/check/plan';
 
 // scripts/check/plan.ts: which checks `npm run check:all -- --changed` runs for which files.
 
@@ -170,3 +170,50 @@ test.each([
 ])('%s asks for the pages that show it, and no other', (part, pages) =>
   expect(runs(`src/components/${part}`)).toEqual([check, ...pages]),
 );
+
+// `--share i/n`: a run over several machines
+const inShares = (checks: Check[], n: number) =>
+  shares(checks, n).map((one) => one.checks.map(([name]) => name));
+const chosen = (file: string) => {
+  const names = runs(file);
+  return all.filter(([name]) => names.includes(name));
+};
+
+test.each([
+  ['the full set', all],
+  ['a change that asks for the full set', chosen('scripts/check/plan.ts')],
+  ['a change of the server', chosen('server-next/src/main.rs')],
+  ['a change of a document', chosen('docs/ui.md')],
+])('the shares of %s hold every check once', (_, checks) => {
+  const names = checks.map(([name]) => name);
+  for (const n of [1, 2, 3, 4, 5, 8]) {
+    const split = inShares(checks, n);
+    expect(split).toHaveLength(n);
+    expect(split.flat().sort()).toEqual([...names].sort());
+  }
+  expect(inShares(checks, 1)).toEqual([names]); // in the order of the plan
+});
+
+test('a change that asks for the full set has the shares of the full set', () =>
+  expect(inShares(chosen('package.json'), 4)).toEqual(inShares(all, 4)));
+
+test('a check that nobody timed lands in a share by itself', () => {
+  const more: Check[] = [...all, ['a new check', ['node', 'scripts/check/new.ts'], () => true]];
+  expect(inShares(more, 4).flat()).toHaveLength(all.length + 1);
+  expect(inShares(more, 4).flat()).toContain('a new check');
+});
+
+test('what starts the server is in one share, so it is built once', () => {
+  const started = [BUILT[1], ...HELD, DRIVEN];
+  expect(inShares(all, 4).filter((one) => one.some((name) => started.includes(name)))).toEqual([
+    expect.arrayContaining(started),
+  ]);
+});
+
+test('the four shares of the full set are about as long as each other', () => {
+  const seconds = shares(all, 4).map((one) => one.seconds);
+  expect(Math.max(...seconds) / Math.min(...seconds)).toBeLessThan(1.2);
+});
+
+test('every time is the time of a check', () =>
+  expect(Object.keys(SECONDS).filter((name) => !every.includes(name))).toEqual([]));
