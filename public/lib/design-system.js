@@ -4718,6 +4718,7 @@
 					"color/ink",
 					"color/ink-2",
 					"color/ink-3",
+					"color/line-filled",
 					"color/cta",
 					"color/cta-hover",
 					"color/on-cta",
@@ -6137,10 +6138,10 @@
 	/** The words of a day's figure: 14; with `dates="numbers"` always two figures, and the first of a month, or of what is
 	shown, with its month (01.01, 12.27). */
 	var dateWords = (s, dates, first) => dates !== "numbers" ? String(parseDay(s).getDate()) : first || s.endsWith("-01") ? s.slice(5).replace("-", ".") : s.slice(8);
-	/** A day in words, as a screen reader hears its cell: the date, 오늘, every name (the ones the cell leaves out too), then
+	/** A day in words, as a screen reader hears its cell: the date (in figures with `dates="numbers"`), 오늘, every name (the ones the cell leaves out too), then
 	the counts. */
 	var dayWords = (s, entry = {}, o = {}) => [
-		longDay(s),
+		o.dates === "numbers" ? numberDay(s) : longDay(s),
 		s === o.today && "오늘",
 		entry.rest,
 		...(entry.names ?? []).map(nameOf),
@@ -6558,7 +6559,10 @@
 	var countMark = (kind, n) => n ? `<span class="ui-month-view__count" data-kind="${kind}">${icon$32(kind === "late" ? "alert" : "clock")}<span class="ui-month-view__word">${kind === "late" ? "지연" : "마감"}</span>${esc$11(n)}</span>` : "";
 	var viewDay = (s, at, stop, { month, value, today, days, dates }) => {
 		const e = days[s] ?? {}, names = e.names ?? [], more = names.length - 2;
-		return `<button type="button" class="ui-month-view__day" data-date="${s}"${s.slice(0, 7) !== month ? " data-outside" : ""}${e.rest || dates === "numbers" && at % 7 === 0 ? " data-rest" : ""}${s === today ? " data-today aria-current=\"date\"" : ""} aria-pressed="${s === value}" tabindex="${s === stop ? 0 : -1}" aria-label="${esc$11(dayWords(s, e, { today }))}"><span class="ui-month-view__date">${dateWords(s, dates, at === 0)}</span>${e.rest ? `<span class="ui-month-view__rest">${esc$11(e.rest)}</span>` : ""}${names.length ? `<span class="ui-month-view__names">${names.slice(0, 2).map(viewName).join("")}</span>` : ""}${e.late || e.due || more > 0 ? `<span class="ui-month-view__counts">${more > 0 ? `<span class="ui-month-view__more">+${more}</span>` : ""}${countMark("late", e.late)}${countMark("due", e.due)}</span>` : ""}</button>`;
+		return `<button type="button" class="ui-month-view__day" data-date="${s}"${s.slice(0, 7) !== month ? " data-outside" : ""}${e.rest || dates === "numbers" && at % 7 === 0 ? " data-rest" : ""}${s === today ? " data-today aria-current=\"date\"" : ""} aria-pressed="${s === value}" tabindex="${s === stop ? 0 : -1}" aria-label="${esc$11(dayWords(s, e, {
+			today,
+			dates
+		}))}"><span class="ui-month-view__date">${dateWords(s, dates, at === 0)}</span>${e.rest ? `<span class="ui-month-view__rest">${esc$11(e.rest)}</span>` : ""}${names.length ? `<span class="ui-month-view__names">${names.slice(0, 2).map(viewName).join("")}</span>` : ""}${e.late || e.due || more > 0 ? `<span class="ui-month-view__counts">${more > 0 ? `<span class="ui-month-view__more">+${more}</span>` : ""}${countMark("late", e.late)}${countMark("due", e.due)}</span>` : ""}</button>`;
 	};
 	/** The inside of .ui-month-view. */
 	var viewInner = (o) => {
@@ -6741,6 +6745,13 @@
 	// src/lib/ui/due.ts
 	/** Whether it is a day, `YYYY-MM-DD`, that a calendar has. */
 	var isDay = (s) => iso(parseDay(s)) === s;
+	/** The day in full, for the title under the pointer: 12월 30일 (수), or with `dates="numbers"` 2026.12.30, and its time
+	where the reader's own is given with it (`2026-12-30T06:30`): 2026.12.30 06:30. Nothing for what is no day. */
+	var dueTitle = (date, dates) => {
+		if (dates !== "numbers") return isDay(date) ? longDay(date) : void 0;
+		const [, day = "", time] = /^([\d-]+)(?:[T ](\d\d:\d\d)(?::[\d.]+)?)?$/.exec(date) ?? [];
+		return isDay(day) ? [numberDay(day), time].filter(Boolean).join(" ") : void 0;
+	};
 	/** 1일 지연, 오늘, 내일, 3일 뒤; past the days that are soon, the date itself (1월 12일), with its year where the day
 	alone would be read as another year's. A day is expected, not a time: `2026-12-25T23:00:00Z` is the 26th for a
 	reader in Seoul, and only the page knows where it is read. What is no day is given back as it is, `later`, so that
@@ -7682,7 +7693,7 @@
 		return `<time ${attrs$26("due-date", {
 			...p,
 			dates: numbers ? p.dates : void 0
-		})} datetime="${date}" title="${longDay(date)}">${numbers ? `${when === "later" ? "" : `<span class="ui-vh">${words}, </span>`}${numberDay(date)}` : words}</time>`;
+		})} datetime="${date}" title="${dueTitle(date, p.dates)}">${numbers ? `${when === "later" ? "" : `<span class="ui-vh">${words}, </span>`}${numberDay(date)}` : words}</time>`;
 	}
 	function agenda(s) {
 		return `<b>${longDay(s)}</b>${events$1[s] ? `<span>${icon$28("clock", "s")}14:00 ${events$1[s]}</span>` : "<span class=\"demo-date-none\">일정 없음</span>"}`;
@@ -13063,6 +13074,7 @@
 					"color/ink-3",
 					"color/ink-quiet",
 					"color/line",
+					"color/line-control",
 					"color/cta",
 					"color/on-cta",
 					"type/body",
@@ -14291,7 +14303,7 @@
 	var taskTag = (c) => UI.tag("neutral", taskFields[c], "auto", "quiet", { category: c });
 	var taskCard = (p, t = tasks[0]) => {
 		const own = p.category === "none" ? void 0 : p.category ?? t.category;
-		return `<span ${attrs$18("task-card", { category: own })}><span class="ui-task-card__head">${own ? UI.tag("neutral", taskFields[own] ?? "설계", "auto", "quiet", { category: own }) : ""}<span class="ui-task-card__number">${t.no}</span>${t.comments ? `<span class="ui-task-card__comments">${icon$20("message")}${UI.countWords(t.comments, `댓글 ${t.comments}개`)}</span>` : ""}</span><span class="ui-task-card__title">${t.title}</span>${t.next ? `<span class="ui-task-card__next">${icon$20(t.by[0])}<span class="ui-task-card__words"><span class="ui-vh">${t.by[1]}: </span>${t.next}</span></span>` : ""}<span class="ui-task-card__foot"><span class="ui-task-card__steps"><i class="ui-task-card__bar" aria-hidden="true"${t.of[0] ? " data-done=\"\"" : ""} style="--_at:${t.of[0] / t.of[1] * 100}%"></i><span class="ui-vh">끝난 단계 </span>${t.of[0]} / ${t.of[1]}</span>${t.due ? `<time class="ui-due-date" data-when="later" data-align="end" data-dates="numbers" datetime="${t.due}" title="${longDay(t.due)}">${numberDay(t.due)}</time>` : ""}</span></span>`;
+		return `<span ${attrs$18("task-card", { category: own })}><span class="ui-task-card__head">${own ? UI.tag("neutral", taskFields[own] ?? "설계", "auto", "quiet", { category: own }) : ""}<span class="ui-task-card__number">${t.no}</span>${t.comments ? `<span class="ui-task-card__comments">${icon$20("message")}${UI.countWords(t.comments, `댓글 ${t.comments}개`)}</span>` : ""}</span><span class="ui-task-card__title">${t.title}</span>${t.next ? `<span class="ui-task-card__next">${icon$20(t.by[0])}<span class="ui-task-card__words"><span class="ui-vh">${t.by[1]}: </span>${t.next}</span></span>` : ""}<span class="ui-task-card__foot"><span class="ui-task-card__steps"><i class="ui-task-card__bar" aria-hidden="true"${t.of[0] ? " data-done=\"\"" : ""} style="--_at:${t.of[0] / t.of[1] * 100}%"></i><span class="ui-vh">끝난 단계 </span>${t.of[0]} / ${t.of[1]}</span>${t.due ? `<time class="ui-due-date" data-when="later" data-align="end" data-dates="numbers" datetime="${t.due}" title="${numberDay(t.due)}">${numberDay(t.due)}</time>` : ""}</span></span>`;
 	};
 	var taskBoard = () => `<div ${attrs$18("kanban-board", {
 		state: "default",
@@ -19292,7 +19304,7 @@
 	})} aria-label="1층 평면도 더 보기" popovertarget="${id}" aria-haspopup="menu" aria-expanded="false">${icon$15("more-vertical")}</button><div class="ui-float demo-mi-pop" id="${id}" popover role="menu" aria-label="1층 평면도" data-align="end"><button type="button" class="ui-opt" role="menuitem">${icon$15("edit")}이름 바꾸기</button><button type="button" class="ui-opt" role="menuitem">${icon$15("download")}내려받기</button></div></span>`;
 	var splitView = ({ ground, sheet, ...p }, menu = "") => {
 		const named = sheet === "start" || sheet === "none" ? ` data-sheet="${sheet}"` : "";
-		const grey = named || ground === "recessed" ? ` data-ground="recessed"${named}` : "";
+		const grey = named || ground === "recessed" ? ` data-ground="recessed"${named}` : ground === "panels" ? " data-ground=\"panels\"" : "";
 		const one = p.panes === "one";
 		const moves = p.resizable === "true" && p.narrow !== "none" && !one;
 		const list = `<ul class="ui-list" data-density="compact" data-row="plain">${splitRow("1층 평면도", "2일")}${splitRow("2층 평면도", "3일")}${splitRow("배치도", "5일")}</ul>`;
@@ -19568,7 +19580,7 @@
 					"둘을 나란히 견줌",
 					"칸마다 따로 스크롤"
 				],
-				use: "넓은 화면을 두 칸으로 나누고 칸마다 따로 스크롤하게 할 때. 나누지 않은 화면(전체 너비 보드, 빈 화면)에 같은 위 막대를 둘 때는 칸을 하나로 한다(panes=one). 앱 틀이 회색 바탕이면 같은 바탕(ground=recessed)으로 두어, 연 내용의 칸 하나만 흰 종이로 보인다.",
+				use: "넓은 화면을 두 칸으로 나누고 칸마다 따로 스크롤하게 할 때. 나누지 않은 화면(전체 너비 보드, 빈 화면)에 같은 위 막대를 둘 때는 칸을 하나로 한다(panes=one). 앱 틀이 회색 바탕이면 같은 바탕(ground=recessed)으로 두어, 연 내용의 칸 하나만 흰 종이로 보인다. 앱 틀이 떨어진 판 여럿이면(ground=panels) 여기도 그렇게 두어, 칸마다 테두리 있는 판이 된다.",
 				diff: {
 					"master-detail": "칸의 너비, 머리와 발, 위의 한 줄까지 갖춘 틀",
 					"sidebar-layout": "옆 칸이 메뉴가 아니라 내용이다",
@@ -19590,7 +19602,11 @@
 					show: ["start", "end"],
 					bar: ["default", "page"],
 					"tabs-place": ["below", "beside"],
-					ground: ["page", "recessed"],
+					ground: [
+						"page",
+						"recessed",
+						"panels"
+					],
 					sheet: [
 						"end",
 						"start",
@@ -19621,6 +19637,7 @@
 					ground: "바탕",
 					"ground.page": "흰 바탕과 선",
 					recessed: "선 없는 회색",
+					panels: "떨어진 판 여럿",
 					sheet: "회색 바탕의 흰 종이",
 					"sheet.none": "없음"
 				},
@@ -19668,6 +19685,7 @@
 					"line/hair",
 					"line/edge",
 					"line/strong",
+					"shadow/raised",
 					"motion/fast",
 					"screen/pad",
 					"screen/pad-top"

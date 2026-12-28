@@ -33,7 +33,7 @@ const scenes = {
   frame: (p) => <AppFrame form="auto" ground="panels" side="메뉴">{split(p)}</AppFrame>,
   alone: (p) => <div style={{ height: '100vh' }}>{split(p)}</div>,
   scrolls: ({ full }) => <AppFrame form="auto" ground="panels" fullBleed={full} side="메뉴">{full === 'true' ? <div>{long}</div> : long}</AppFrame>,
-  answers: () => <><Button>그만두기</Button><div><AnswerButton recommended="true">남쪽</AnswerButton>
+  answers: () => <><Button variant="secondary">그만두기</Button><div><AnswerButton recommended="true">남쪽</AnswerButton>
     <AnswerButton>그대로</AnswerButton></div><AnswerButton filled="true">보내기</AnswerButton></>,
   mono: () => <>{['한글', 'Abc', ...'0123456789'].map((t) => <div key={t}><span className="ui-mono" data-t={t}>{t}</span></div>)}</>,
 };
@@ -69,7 +69,7 @@ const built = await build({
 const file = (ext: string) => built.outputFiles.find((f) => path.extname(f.path) === ext)!.text;
 
 const { ok, end } = checks();
-const b = await launch();
+const b = await launch(undefined, [], ['--hide-scrollbars']); // they take their room, as on Windows
 const pg = await b.newPage({ viewport: { width: 1440, height: 800 } });
 const errs: string[] = [];
 pg.on('pageerror', (e) => errs.push(e.message));
@@ -89,7 +89,6 @@ await pg.addScriptTag({ content: file('.js') });
 const cdp = await pg.context().newCDPSession(pg);
 await cdp.send('DOM.enable');
 await cdp.send('CSS.enable');
-await cdp.send('Emulation.setScrollbarsHidden', { hidden: false });
 
 /** The colour of one point of what is seen. */
 const pixel = async (x: number, y: number) => {
