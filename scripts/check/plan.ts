@@ -1,5 +1,5 @@
 // The checks of the design system: which ones run-all.ts runs (`plan`), and which of them a changed file asks for
-// (`COVERS`, for `npm run check:all -- --changed`).
+// (`COVERS`, for `npm run check:all -- --changed`), and how a run is split over several machines (`shares`).
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -108,6 +108,7 @@ export function plan(fast: boolean, only: System | undefined): Check[] {
   add('ui', 'overlays: focus, top layer', [...NODE, `${CHECK}/overlays.ts`]);
   add('ui', 'split view banners, grouped list by keys', [...NODE, `${CHECK}/banner-list.ts`]);
   add('ui', 'tables and grouped lists on a dense screen', [...NODE, `${CHECK}/dense-tables.ts`]);
+  add('ui', 'the window as panels, and a look with edges', [...NODE, `${CHECK}/panels.ts`]);
   add('ui', 'open lists over a phone keyboard', [...NODE, `${CHECK}/open-lists.ts`]);
   add('ui', 'typed fields 16px under touch', [...NODE, `${CHECK}/touch-fields.ts`]);
   add('ui', 'looks on a phone', [...NODE, `${CHECK}/touch-look.ts`]);
@@ -146,6 +147,61 @@ export function plan(fast: boolean, only: System | undefined): Check[] {
   add(null, 'dark theme, templates', [...NODE, `${CHECK}/theme-shot.ts`, 'dark', 'templates']);
   if (!fast) add(null, 'sample theme, every topic', [...NODE, `${CHECK}/theme-shot.ts`, 'sample']);
   return c;
+}
+
+/** Seconds each check takes on a machine of GitHub's, the build of the server left out: runs of 2026-12-27. Only the
+    balance of the shares hangs on them, so a check that is not here, or whose time has changed, still runs. */
+export const SECONDS: Record<string, number> = {
+  'npm run check (types, tests, format, structure)': 150,
+  'touch targets 390': 50,
+  'touch targets 320': 50,
+  'catalogue presses 1920': 100,
+  'catalogue presses 1600 dark': 105,
+  'open project presses': 280,
+  "the server's own checks": 105,
+  "the server's tests": 85,
+  'every answer, beside the Node server': 114,
+  'every answer and file, against the Node server': 171,
+  'a real folder through the server': 47,
+  'overlays: focus, top layer': 318,
+  'split view banners, grouped list by keys': 122,
+  'tables and grouped lists on a dense screen': 28,
+  'open lists over a phone keyboard': 41,
+  'looks on a phone': 21,
+  'what is chosen in high contrast': 18,
+  'marks in high contrast': 150,
+  'a page with a look of its own': 40,
+  'drawing preview fits': 22,
+};
+/** What a check without a time counts for. */
+const UNTIMED = 10;
+/** The release build of the server, which the first check that starts the server makes and the others find made. */
+const BUILD = 120;
+/** `cargo` is not among them: it builds another profile, and nothing of the release build serves it. */
+const startsServer = ([, cmd]: Check) =>
+  cmd.includes(`${CHECK}/server-drive.ts`) ||
+  (cmd.includes(`${CHECK}/server-next.ts`) && !cmd.includes('cargo'));
+
+/** The checks in `n` shares of about the same length, each in the order of the plan: the longest first, into the share
+    with the least so far. What starts the server stays together, so it is built once. The same checks always make the
+    same shares: each machine works them out for itself. */
+export function shares(checks: Check[], n: number): { checks: Check[]; seconds: number }[] {
+  const seconds = (some: Check[]) =>
+    some.reduce((sum, [name]) => sum + (SECONDS[name] ?? UNTIMED), 0);
+  const server = checks.filter(startsServer);
+  const pieces = checks
+    .filter((one) => !startsServer(one))
+    .map((one) => ({ checks: [one], seconds: seconds([one]) }));
+  if (server.length) pieces.push({ checks: server, seconds: BUILD + seconds(server) });
+  pieces.sort((a, b) => b.seconds - a.seconds);
+  const out = Array.from({ length: n }, () => ({ checks: [] as Check[], seconds: 0 }));
+  for (const piece of pieces) {
+    const least = out.reduce((a, b) => (b.seconds < a.seconds ? b : a));
+    least.checks.push(...piece.checks);
+    least.seconds += piece.seconds;
+  }
+  for (const one of out) one.checks.sort((a, b) => checks.indexOf(a) - checks.indexOf(b));
+  return out;
 }
 
 /** What a part of a screen can break, whichever topic it is in. */
@@ -220,6 +276,10 @@ export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
   [
     /^src\/lib\/ui\/topics\/(basics|date|list-views|navigation)\.ts$/,
     ['tables and grouped lists on a dense screen'],
+  ],
+  [
+    /^src\/lib\/ui\/topics\/(basics|form|layout|navigation)\.ts$/,
+    ['the window as panels, and a look with edges'],
   ],
   [
     /^src\/lib\/ui\/(topics\/(date|feedback|form|menu-icons)|select)\.ts$/,
@@ -305,6 +365,7 @@ const PAGES: Record<string, string> = {
   'overlays: focus, top layer': `${CHECK}/overlays.ts`,
   'split view banners, grouped list by keys': `${CHECK}/banner-list.ts`,
   'tables and grouped lists on a dense screen': `${CHECK}/dense-tables.ts`,
+  'the window as panels, and a look with edges': `${CHECK}/panels.ts`,
   'open lists over a phone keyboard': `${CHECK}/open-lists.ts`,
 };
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');

@@ -79,6 +79,9 @@
   --color-sequential-5: #1f6fc4;
 
   --font-sans: 'Pretendard Variable', 'Noto Sans KR Variable', 'Malgun Gothic', sans-serif;
+  --font-mono:
+    'JetBrains Mono Variable', ui-monospace, Consolas, 'Pretendard Variable',
+    'Noto Sans KR Variable', 'Apple SD Gothic Neo', 'Malgun Gothic', monospace;
   --type-body: 13.5px;
   --type-headline: 32px;
   --type-figure: 34px;
@@ -111,4 +114,10 @@
 :root[data-theme='neobrutalism'] .ui-month-view[data-ground='recessed'] > *,
 :root[data-mode='neobrutalism'] .ui-month-view[data-ground='recessed'] > * {
   --color-today: #ffd93b;
+}
+
+/* an answer that is not the advised one lies on the hover ground at rest; here it is as white as the other buttons */
+:root[data-theme='neobrutalism'] .ui-answer-button:not([data-recommended='true']),
+:root[data-mode='neobrutalism'] .ui-answer-button:not([data-recommended='true']) {
+  --color-hover: var(--color-surface);
 }

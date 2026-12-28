@@ -56,3 +56,18 @@ test('document pages repeat the chart roles of the light and dark themes', () =>
   expect(block(doc, ".layout-page[data-mode='dark']")).toEqual(dark);
   expect(Object.keys(dark).sort()).toEqual(Object.keys(light).sort());
 });
+
+// Without one the browser takes a face of its own for Hangul in a code: a thin one on Windows (issue #632).
+test('every mono family names the mono face first, and one with Hangul before the generic', () => {
+  const families = Object.values(files).flatMap((css) =>
+    [...css.matchAll(/--(?:raw-)?font-mono:([^;]+);/g)].map((m) => m[1]!.trim().split(/,\s*/)),
+  );
+  const written = families.filter((f) => !f[0]!.startsWith('var('));
+  expect(written.length).toBeGreaterThan(1);
+  for (const f of written) {
+    expect(f[0]).toBe("'JetBrains Mono Variable'");
+    expect(f.at(-1)).toBe('monospace');
+    expect(f).toContain("'Noto Sans KR Variable'");
+    expect(f).toContain("'Malgun Gothic'");
+  }
+});

@@ -409,7 +409,7 @@ A theme is one file, `src/tokens/ui/themes/<name>.css`, with one rule:
 ```
 
 It may set roles only, never a component's class. The one selector beside the root a theme may have re-points roles
-again where a part or a page points them elsewhere (`.layout-page`, the month on a grey ground). The editor on the page changes roles live and
+again where a part or a page points them elsewhere (`.layout-page`, the month on a grey ground, an answer that is not the advised one). The editor on the page changes roles live and
 writes this file ("테마 파일로 받기"). Figma variables come from `scripts/export-figma-variables.ts` (see Figma).
 
 ### The look `neobrutalism`
@@ -445,6 +445,7 @@ The forms made with it work in every look. Each is asked for with a property; le
 | Files and accounts         | `grid-view` and a compact `table`; `masked-value` `look="line"` in a cell                                                                                                            |
 | The search over the screen | `command-palette` `size="l"`                                                                                                                                                         |
 | Dates                      | `due-date`, `month-view` `dates="numbers"` (2026.12.30)                                                                                                                              |
+| Two panes side by side     | `split-view` `ground="panels"`: each pane is a panel                                                                                                                                 |
 
 ### Roles a look can move on its own
 

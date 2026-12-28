@@ -13,18 +13,23 @@ const START = 60_000;
 /** Begins what is said of a browser that did not: run-all.ts shows these lines beside the check's own. */
 export const SILENT = 'browser: no answer';
 
-/** A browser, once it is this run's turn on the PC (turn.ts). One that does not answer is started once more. */
-export async function launch(longest = START, args: string[] = []): Promise<Browser> {
+/** A browser, once it is this run's turn on the PC (turn.ts). One that does not answer is started once more. `without`
+    names what Playwright starts it with and this check does not want. */
+export async function launch(
+  longest = START,
+  args: string[] = [],
+  without: string[] = [],
+): Promise<Browser> {
   await turn();
   const late = `${SILENT} within ${longest / 1000} s`;
   try {
-    return slowed(await start(longest, args));
+    return slowed(await start(longest, args, without));
   } catch (e) {
     if (!(e instanceof errors.TimeoutError)) throw e;
     console.log(`${late} (${e.message.split('\n')[0]}); starting it a second time`);
   }
   try {
-    return slowed(await start(longest, args));
+    return slowed(await start(longest, args, without));
   } catch (e) {
     if (!(e instanceof errors.TimeoutError)) throw e;
     throw new Error(`${late} at the second start either; nothing was checked`, { cause: e });
@@ -33,9 +38,9 @@ export async function launch(longest = START, args: string[] = []): Promise<Brow
 
 /** A browser that has shown a page. Playwright limits only the start of the browser: the first page of one that stands
     still after it would be waited for without end. */
-async function start(longest: number, args: string[]): Promise<Browser> {
+async function start(longest: number, args: string[], without: string[]): Promise<Browser> {
   const until = Date.now() + longest;
-  const browser = await installed(longest, args);
+  const browser = await installed(longest, args, without);
   let timer: NodeJS.Timeout | undefined;
   const late = new Promise<never>((_, fail) => {
     const stop = () => fail(new errors.TimeoutError('it started, but showed no page'));
@@ -52,13 +57,17 @@ async function start(longest: number, args: string[]): Promise<Browser> {
   }
 }
 
-async function installed(timeout: number, args: string[]): Promise<Browser> {
+async function installed(
+  timeout: number,
+  args: string[],
+  ignoreDefaultArgs: string[],
+): Promise<Browser> {
   try {
-    return await chromium.launch({ channel: 'msedge', timeout, args });
+    return await chromium.launch({ channel: 'msedge', timeout, args, ignoreDefaultArgs });
   } catch (edgeError) {
     if (edgeError instanceof errors.TimeoutError) throw edgeError; // it is there, and silent
     try {
-      return await chromium.launch({ channel: 'chrome', timeout, args });
+      return await chromium.launch({ channel: 'chrome', timeout, args, ignoreDefaultArgs });
     } catch (e) {
       throw e instanceof errors.TimeoutError ? e : edgeError;
     }

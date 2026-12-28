@@ -2,10 +2,12 @@
 //
 //   npm run check:all [-- --fast] [-- --only ui|drawing|layout]
 //   npm run check:all -- --changed [--list]
+//   npm run check:all -- --share 2/4 [--changed] [--list]
 //   node scripts/check/run-all.ts [--fast] [--only ui|drawing|layout]
 //
 // --changed runs only the checks that cover what differs from origin/main, committed or not, by the table in plan.ts;
 // with --list it only says which.
+// --share 2/4 runs the second of four shares of what would run without it, for a run over several machines (plan.ts).
 // --fast leaves out the 1600 x 900 and dark repeats and the full theme pass (about a minute and a
 // half less). Full output of each check goes to _check_shots/logs/<name>.txt. Exit code 0 when all passed.
 // The catalogue and the template viewer are served: the app is built once and one `vite preview` serves it to every
@@ -16,7 +18,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { ROOT, SHOTS, SILENT } from './edge.ts';
-import { choose, lines, plan, type Check, type System } from './plan.ts';
+import { choose, lines, plan, shares, type Check, type System } from './plan.ts';
 import * as served from './served.ts';
 import { HOLD, turn } from './turn.ts';
 
@@ -116,7 +118,7 @@ async function run(checks: Check[], failed: string[]): Promise<void> {
 async function runAll(checks: Check[], of: string): Promise<void> {
   fs.mkdirSync(LOGS, { recursive: true });
   const failed: string[] = [];
-  const pages = checks.length > 1; // `npm run check` alone opens no browser: it needs no turn and no pages
+  const pages = checks.some(([, [exe]]) => exe !== 'npm'); // `npm run check` opens no browser: it needs no turn and no pages
   if (pages) await turn(HOLD.all, 'check:all');
   const t = Date.now();
   const server = pages ? await served.start() : undefined;
@@ -175,22 +177,41 @@ function changed(all: Check[]): Check[] {
   return all.filter(([name]) => asked.has(name));
 }
 
+/** One share of the checks, written `2/4`; says which checks are in it. */
+function shareOf(checks: Check[], which: string): Check[] {
+  const [, i, n] = /^([1-9]\d?)\/([1-9]\d?)$/.exec(which) ?? [];
+  const share = i && n ? shares(checks, Number(n))[Number(i) - 1] : undefined;
+  if (!share) {
+    console.log('--share: which one of how many, as in 2/4');
+    process.exit(2);
+  }
+  console.log(
+    `share ${i} of ${n}: ${share.checks.length} of ${checks.length} checks, about ${Math.ceil(share.seconds / 60)} min:`,
+  );
+  for (const [name] of share.checks) console.log(`  ${name}`);
+  return share.checks;
+}
+
 const { values: a } = parseArgs({
   options: {
     fast: { type: 'boolean', default: false },
     only: { type: 'string' },
     changed: { type: 'boolean', default: false },
     list: { type: 'boolean', default: false },
+    share: { type: 'string' },
   },
 });
 if (a.only !== undefined && !['ui', 'drawing', 'layout'].includes(a.only)) {
   console.log('--only: one of ui, drawing, layout');
   process.exit(2);
 }
-if (a.changed ? a.fast || a.only !== undefined : a.list) {
-  console.log('--changed goes without --fast and --only, and --list only with --changed');
+if (a.changed ? a.fast || a.only !== undefined : a.list && a.share === undefined) {
+  console.log(
+    '--changed goes without --fast and --only, and --list only with --changed or --share',
+  );
   process.exit(2);
 }
 const all = plan(a.fast, a.only as System | undefined);
-const checks = a.changed ? changed(all) : all;
+const asked = a.changed ? changed(all) : all;
+const checks = a.share === undefined ? asked : shareOf(asked, a.share);
 if (!a.list) await runAll(checks, checks.length < all.length ? ` of ${all.length} checks` : '');
