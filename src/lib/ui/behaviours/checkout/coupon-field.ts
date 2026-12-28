@@ -5,13 +5,10 @@ import { icon } from '../../icons';
 
 export function wireCouponField(
   el: El,
-  {
-    check,
-    hint = '',
-    applied = '쿠폰을 적용했습니다',
-  }: {
+  options: {
     /** Says whether the code works, asked at every try; the code comes in capitals, as it is shown when it is taken.
-        While a promise is out, the field waits; a refusal says that the code could not be checked. */
+        Only true takes it. While a promise is out, the field waits; a refusal says that the code could not be checked,
+        and so does an older page that hands over no check. */
     check: (code: string) => boolean | Promise<boolean>;
     /** The line under the field while nothing is wrong, written when the field is wired; empty when left out. */
     hint?: string;
@@ -19,6 +16,8 @@ export function wireCouponField(
     applied?: string;
   },
 ): void {
+  const { check, hint = '', applied = '쿠폰을 적용했습니다' } = options ?? ({} as typeof options);
+  if (!check) console.error('UI: wireCouponField needs `check`; without it no code is taken');
   const input = $('input', el),
     apply = $('.ui-coupon-field__row button', el),
     remove = $('.ui-coupon-field__applied button', el),
@@ -43,7 +42,7 @@ export function wireCouponField(
     let good = false,
       wrong = '쓸 수 없는 코드입니다';
     try {
-      good = await check(v);
+      good = (await check(v)) === true;
     } catch {
       wrong = '코드를 확인하지 못했습니다';
     }

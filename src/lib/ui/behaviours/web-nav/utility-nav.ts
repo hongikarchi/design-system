@@ -2,7 +2,8 @@
    the person in or out. The root holds data-signed */
 import { $, focused, on, type El } from '../../dom';
 
-/** Returns what shows the links of a person signed in or out: the page calls it once that is so. */
+/** Returns what shows the links of a person signed in or out: the page calls it once that is so, after its
+    sign-in dialog has closed and given the focus back. A sign-in that is broken off needs no call: nothing has changed. */
 export function wireUtilityNav(el: El): (signed: 'in' | 'out') => void {
   on(el, 'click', (e) => {
     const link: El | null = e.target.closest('[data-login], [data-logout]');

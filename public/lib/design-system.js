@@ -21607,7 +21607,8 @@
 		});
 	}
 	// src/lib/ui/behaviours/web-nav/utility-nav.ts
-	/** Returns what shows the links of a person signed in or out: the page calls it once that is so. */
+	/** Returns what shows the links of a person signed in or out: the page calls it once that is so, after its
+	sign-in dialog has closed and given the focus back. A sign-in that is broken off needs no call: nothing has changed. */
 	function wireUtilityNav(el) {
 		on$31(el, "click", (e) => {
 			const link = e.target.closest("[data-login], [data-logout]");
@@ -24944,7 +24945,9 @@
 		});
 	}
 	// src/lib/ui/behaviours/checkout/coupon-field.ts
-	function wireCouponField(el, { check, hint = "", applied = "쿠폰을 적용했습니다" }) {
+	function wireCouponField(el, options) {
+		const { check, hint = "", applied = "쿠폰을 적용했습니다" } = options ?? {};
+		if (!check) console.error("UI: wireCouponField needs `check`; without it no code is taken");
 		const input = $$31("input", el), apply = $$31(".ui-coupon-field__row button", el), remove = $$31(".ui-coupon-field__applied button", el), help = $$31(".ui-help", el);
 		let asking = false;
 		const say = (state, text, glyph) => {
@@ -24965,7 +24968,7 @@
 			say("default", "확인하는 중");
 			let good = false, wrong = "쓸 수 없는 코드입니다";
 			try {
-				good = await check(v);
+				good = await check(v) === true;
 			} catch {
 				wrong = "코드를 확인하지 못했습니다";
 			}

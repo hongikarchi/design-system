@@ -2657,6 +2657,49 @@ await gives(
   return [asked, seen.join(' / '), of('.ui-coupon-field__applied b').textContent];`,
   'SPRING,SPRING,SPRING,default 확인하는 중 - / error 코드를 확인하지 못했습니다 / error 쓸 수 없는 코드입니다 / applied 쿠폰을 적용했습니다,SPRING',
 );
+for (const [how, options] of [
+  ['nothing', ''],
+  ['only a hint', ", { hint: '봄 쿠폰' }"],
+] as const)
+  await gives(
+    `coupon field: an older page that hands over ${how} goes on, takes no code, and its console says why`,
+    markup('coupon-field').replace('<div', '<div data-code="SPRING"'),
+    `const words = [], error = console.error;
+  console.error = (text) => words.push(text);
+  try { wireCouponField(el${options}); } finally { console.error = error; }
+  of('input').value = 'SPRING';
+  of('.ui-coupon-field__row button').click();
+  await wait();
+  return [el.dataset.state, of('.ui-help').textContent, words.length, words[0].includes('check')];`,
+    'error,코드를 확인하지 못했습니다,1,true',
+  );
+await gives(
+  'coupon field: only true takes a code, not an answer that was never read',
+  markup('coupon-field'),
+  `wireCouponField(el, { check: async () => new Response('', { status: 404 }) });
+  of('input').value = 'SPRING';
+  of('.ui-coupon-field__row button').click();
+  await wait();
+  return [el.dataset.state, of('.ui-help').textContent];`,
+  'error,쓸 수 없는 코드입니다',
+);
+await gives(
+  'coupon field: an answer that comes late does not take the focus from where the person has gone',
+  `<div>${markup('coupon-field')}<button type="button" id="next">다음</button></div>`,
+  `const field = of('.ui-coupon-field'), next = of('#next'), seen = [];
+  let give;
+  wireCouponField(field, { check: () => new Promise((a) => { give = a; }) });
+  for (const answer of [false, true]) {
+    of('input').value = 'SPRING';
+    of('.ui-coupon-field__row button').click();
+    next.focus();
+    give(answer);
+    await wait();
+    seen.push(field.dataset.state, document.activeElement === next);
+  }
+  return seen;`,
+  'error,true,applied,true',
+);
 await ok(
   !DATA.find((c) => c.id === 'coupon-field')!.variants[0]!.html.includes('WELCOME10'),
   'coupon field: no code stands in the HTML',
