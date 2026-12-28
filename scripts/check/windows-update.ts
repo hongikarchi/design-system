@@ -266,6 +266,11 @@ async function unused(
       powershell(
         `[string](Get-Process DesignSystem -EA Ignore | Where-Object Path -like '${one.root}\\*').MainWindowHandle`,
       ) || '0',
+    /** Whether a browser of its runs, which draws its page. */
+    draws: () =>
+      powershell(
+        `@(Get-CimInstance Win32_Process -Filter "Name='msedgewebview2.exe'" | Where-Object CommandLine -like '*${name}-settings*').Count`,
+      ) !== '0',
     first: one.open(args, waits),
   };
   lone.push(started);
@@ -325,19 +330,28 @@ async function byItself(): Promise<void> {
       );
     })(),
     (async () => {
-      const one = await unused('shown', {}, { args: [] });
+      const one = await unused('shown', {}, { args: [], more: { DESIGN_SYSTEM_ENGINE_OFF: '1' } });
       await until(() => one.window() !== '0');
       await until(() => one.desktop().Unsaved === false);
       const w = one.window();
       ok(await stays(one), 'with its window open it stays');
       command(w, 0xf020);
-      ok(await stays(one), 'and minimised');
+      ok((await stays(one)) && one.draws(), 'and minimised, where its page stays too');
+      // called meanwhile, so that the update waits until what draws its page has ended (issue #612)
+      await one.api('list_projects', {});
       command(w, 0xf060);
+      const ended = await until(() => one.api('list_projects', {}).then(() => !one.draws()));
+      ok(ended && one.version() === OLD, 'closed to the tray, what draws its page ends');
       ok(
         (await until(() => one.version() === NEW)) &&
           (await until(async () => (await one.quiet()) !== undefined)) &&
           one.window() === '0',
-        `closed to the tray it updates, and comes back there: ${one.version()}`,
+        `and then it updates, and comes back there: ${one.version()}`,
+      );
+      one.open();
+      ok(
+        (await until(() => one.window() !== '0')) && (await until(() => one.draws())),
+        'and opens again',
       );
     })(),
     (async () => {

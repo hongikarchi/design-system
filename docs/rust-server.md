@@ -250,7 +250,7 @@ For whoever takes the port over: where it stands, how to work on it, and what ho
 | 1a, 1b, 2 | done on both systems. The comparison: 110 of 114 the same, and the other four were `src/flow.js`, which it did not read then. The server's tests with this one beside, and its own, all pass |
 | 3 | done on both systems. The comparison: 114 of 114 the same without `src/flow.js` |
 | 4 | done on both systems. The comparison: 114 of 114 the same without `src/flow.js`, and 122 of 122 with each server alone on a copy of its own, so that the written files are compared too. Made changes (`made-writes.ts`): 607 steps on Windows and 436 on macOS, no difference |
-| 5 | parts 1 to 4 are on `main` since 2026-12-27; the packing and the swap ("The swap", step 1) are pull request #604, made ready as release 0.20.0 |
+| 5 | the packing and step 1 of the swap ("The swap") are pull request #604; the program runs the Rust server since release 0.20.0 of 2026-12-27. Step 2 is to come |
 
 The processor time of 200 readings on Windows was 21 s against Node's 19 s. Asked again on 2026-12-27, packed, of this repository, on a PC busy at 90%: it comes from asking for eight at once, each of which reads its files on eight threads that then share the cores. One after the other, as a screen or an agent mostly asks, the same readings cost less than Node's.
 
