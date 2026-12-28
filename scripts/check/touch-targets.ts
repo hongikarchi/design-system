@@ -10,6 +10,7 @@
 // wide as the phone, so nothing of the catalogue's own panes lies over them; a compact and a regular table with two
 // buttons in every row are added, as a page's tables hold them and the table's own sample does not, and the small page
 // header with a menu alone, in both places of its actions (it must also be no higher than without the menu, #391),
+// a switch by a text (no room is left beside it, and it is pressed a finger wide), close to others and over one another (#700),
 // the tiles of a grid view with a menu each, in both sizes (a ray of the menu that stops on the tile under it says
 // nothing, and what the menu takes of its own tile is no steal; its own area is a finger both ways where half the tile
 // holds that and 8px more, and on every tile the middle of the picture, and 8px from there to the menu or as far as its
@@ -233,6 +234,7 @@ const MEASURE = `(w) => {
   const beside = (label) => UI.button({ variant: 'ghost', size: 's', label });
   const chips = ['평면', '단면', '입면', '배치', '상세', '구조', '설비'].map((t) => '<button type="button" class="ui-chip" data-type="filter" aria-pressed="false">' + t + '</button>').join('');
   const ticks = ['도면 번호 맞추기', '축척 표시', '설명서 1부'].map((t) => '<label class="ui-checkbox"><input type="checkbox"><span class="ui-checkbox__box"></span><span>' + t + '</span></label>').join('');
+  const SWITCH = '<label class="ui-switch"><input type="checkbox" role="switch" aria-label="알림"><span class="ui-switch__track"></span></label>';
   for (const [id, place, html] of [
     ['inline-calendar', 'full size', own('inline-calendar')],
     ['wheel-picker', 'full size', own('wheel-picker')],
@@ -240,6 +242,10 @@ const MEASURE = `(w) => {
     ['chip', 'on several lines', '<div style="display:flex;flex-wrap:wrap;gap:var(--space-2);width:11rem">' + chips + '</div>'],
     ['checkbox', 'one over another, narrow', '<div style="display:grid;width:9rem">' + ticks + '</div>'],
     ['table', 'a tick before each row', '<div class="ui-table-wrap"><table class="ui-table" data-density="compact"><tbody>' + ['가', '나', '다'].map((t) => '<tr><td><label class="ui-checkbox"><input type="checkbox" aria-label="고르기"><span class="ui-checkbox__box"></span></label></td><td>' + t + '</td></tr>').join('') + '</tbody></table></div>'],
+    ['switch', 'alone, after and before a text', '<div class="ui-text" style="display:flex;gap:var(--space-2);align-items:center"><span>알림</span>' + SWITCH + '</div><div class="ui-text" style="display:flex;gap:var(--space-2);align-items:center">' + SWITCH + '<span>알림</span></div>'],
+    ['switch', 'after its label', '<div style="display:flex;gap:var(--space-2);align-items:center"><label for="its-switch">알림</label>' + SWITCH.replace('<input', '<input id="its-switch"') + '</div>'],
+    ['switch', 'close to others', '<div style="display:flex">' + beside('목록') + SWITCH + SWITCH + beside('저장') + '</div>'],
+    ['switch', 'one over another', '<div style="display:grid;justify-items:start">' + SWITCH + SWITCH + SWITCH + '</div>'],
     ['link', 'alone', '<div>' + '<a class="ui-link" data-type="standalone" href="#">도면 보기</a>' + '</div>'],
     ['accordion', 'controls in it', '<div class="ui-accordion"><details open><summary>조건</summary><div class="ui-accordion__panel"><div style="display:grid;gap:var(--space-2)">' +
       '<select class="ui-input" aria-label="층"><option>1층</option></select><input class="ui-input" aria-label="이름">' + ticks + beside('적용') + '<a class="ui-link" data-type="standalone" href="#">자세히</a></div></div></details></div>'],
@@ -478,6 +484,14 @@ const MEASURE = `(w) => {
     box.remove();
     return over;
   })));
+  // a switch by a text: the room it takes beside its track, and how far a tap reaches across
+  const switches = [...host.querySelectorAll('[data-id="switch"]:is([data-extra^="alone"], [data-extra^="after"]) .ui-switch')].map((e) => {
+    e.scrollIntoView({ block: 'center' });
+    const r = e.getBoundingClientRect(), t = e.querySelector('.ui-switch__track').getBoundingClientRect();
+    let n = 0;
+    for (let x = r.left - 30; x < r.right + 30; x += 0.25) if (e.contains(document.elementFromPoint(x, r.top + r.height / 2))) n += 0.25;
+    return [e.closest('section').dataset.extra, r.width - t.width, n];
+  });
   // the month on the grey: what is pressed between two weeks, down the middle of a day, is the day on that side of the line
   const between = [...host.querySelectorAll('[data-id="month-view"][data-extra] .ui-month-view__grid')].map((month) => {
     const days = [...month.children];
@@ -558,7 +572,7 @@ const MEASURE = `(w) => {
     e.style.position = 'static';
     return [e.localName, kept, high()];
   });
-  return { half, out, high, rows, menus, rooms, between, areas, pitch, still, taken, inline };
+  return { half, out, high, rows, menus, switches, rooms, between, areas, pitch, still, taken, inline };
 }`;
 
 const b = await launch();
@@ -578,6 +592,7 @@ const {
   high,
   rows,
   menus,
+  switches,
   rooms,
   between,
   areas,
@@ -591,6 +606,7 @@ const {
   high: [string, number][];
   rows: [string, number][];
   menus: [string, number, number, boolean, boolean][];
+  switches: [string, number, number][];
   rooms: [string, number, number][];
   between: [string, number, number][];
   areas: [string, number, number][];
@@ -674,6 +690,12 @@ const thin = [
   ...menus
     .filter(([, , , , free]) => !free)
     .map(([k]) => `grid-view (${k}): the menu takes the middle of its tile's picture`),
+  ...switches
+    .filter(([, spare, across]) => Math.abs(spare) > 0.1 || across < 2 * (half + 2) - 0.5)
+    .map(
+      ([k, spare, across]) =>
+        `switch (${k}): ${spare}px empty beside it, pressed ${across}px across`,
+    ),
   ...rooms
     .filter(([, , over]) => over)
     .map(([k, w, over]) => `grid-view on the content's line, size ${k}: scrolls ${over}px at ${w}`),
@@ -705,6 +727,8 @@ for (const line of new Set(thin)) console.log(`FAIL ${line}`);
 if (areas.length !== WHOLE) console.log(`FAIL ${areas.length} whole areas measured, not ${WHOLE}`);
 if (taken.length !== 24) console.log(`FAIL ${taken.length} rows of own controls measured, not 24`);
 if (between.length !== 2) console.log(`FAIL ${between.length} months on the grey measured, not 2`);
+if (switches.length !== 3)
+  console.log(`FAIL ${switches.length} switches by a text measured, not 3`);
 if (rows.length !== 2) console.log(`FAIL ${rows.length} placed tab rows measured, not 2`);
 if (
   !by.size &&
@@ -712,6 +736,7 @@ if (
   !stale.length &&
   !tall.length &&
   !thin.length &&
+  switches.length === 3 &&
   rows.length === 2 &&
   between.length === 2 &&
   areas.length === WHOLE &&
