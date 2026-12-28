@@ -21411,6 +21411,7 @@
 					"type/label",
 					"type/headline",
 					"weight/title",
+					"weight/display",
 					"space/1",
 					"space/2",
 					"space/3",
