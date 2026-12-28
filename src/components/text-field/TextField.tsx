@@ -27,7 +27,7 @@ export function TextField({
 }: TextFieldProps) {
   const error = state === 'error';
   return (
-    <label className="ui-text-field" {...dataProps({ state })}>
+    <label className="ui-text-field" {...dataProps({ state: disabled ? 'disabled' : state })}>
       {label !== undefined && <span className="ui-label">{label}</span>}
       <input
         className={cx('ui-input', className)}

@@ -890,6 +890,10 @@
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
+/* no unit, no room for one: the digits end where a text field's words would */
+.ui-number-field__box:not(:has(> .ui-number-field__unit:not(:empty))) > .ui-input {
+  padding-right: var(--space-3);
+}
 .ui-number-field__unit {
   position: absolute;
   top: 0;
