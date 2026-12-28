@@ -11,4 +11,4 @@ The one set of fonts of every system and page in this repository, kept beside th
 
 Noto Sans KR for Hangul, Inter for Latin and figures, JetBrains Mono for aligned numbers and codes. The font stacks that name them are the shared raw values `--raw-font-sans` and `--raw-font-mono` (`src/tokens/ui/tokens.raw.css`).
 
-`fonts.css` holds the `@font-face` rules of the packages with the paths made relative; do not edit it by hand.
+`fonts.css` imports one stylesheet per family, `<family>/<family>.css`, which holds the `@font-face` rules of its package with the paths made relative; do not edit those by hand. Which line a project may take out: `docs/ui.md`, "The look `neobrutalism`".

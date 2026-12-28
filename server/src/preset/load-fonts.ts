@@ -1,11 +1,11 @@
 import { contentOf, readAhead } from '../project/contents.ts';
 import { withoutComments } from '../project/css.ts';
 import { applyEdits } from '../project/edit-css.ts';
-import { isUnder, READ, readJson, readText, textOf } from '../project/files.ts';
+import { isUnder, READ, readJson, textOf } from '../project/files.ts';
 import { projectFiles } from '../project/git.ts';
 import { WEB_PLACES } from '../project/layout.ts';
 import type { Change } from '../write/writes.ts';
-import type { OpenPreset } from './presets.ts';
+import { isFontSheet, type OpenPreset } from './presets.ts';
 
 /* Fonts are declared in a stylesheet of `public/fonts/`, which a page has to load. The program may not write a page,
    but a value file can import that stylesheet by its served address, and whatever shows the values loads them too. */
@@ -111,7 +111,7 @@ function loadersIn(file: string, text: string, served: string, all: string[]): L
     the project stands after a change. Two pages that each load it once are no fault. */
 export async function loadedTwice(
   root: string,
-  { files, layout }: OpenPreset,
+  { files }: OpenPreset,
   changes: Map<string, Change>,
 ): Promise<string[]> {
   const present = (await projectFiles(root)).filter((file) => READ.test(file));
@@ -121,10 +121,20 @@ export async function loadedTwice(
     const bytes = change ? change.after : contentOf(root, file);
     return (typeof bytes === 'string' ? bytes : bytes && textOf(bytes)) ?? '';
   };
-  const sheet = files.find(({ kind, to }) => kind === 'fonts' && to.endsWith('.css') && after(to));
+  const sheet = files.find((file) => isFontSheet(file) && after(file.to));
   if (!sheet) return [];
   const served = sheet.to.replace(/^public/, '');
-  const families = [...new Set(familiesIn(readText(layout.root, sheet.from) ?? '').map(plainName))];
+  // what it brings in the project: a family whose line was taken out is not loaded by it
+  const text = withoutComments(after(sheet.to));
+  const brought = files.filter(
+    ({ kind, to }) =>
+      kind === 'fonts' &&
+      to.endsWith('.css') &&
+      text.includes(to.slice(WEB_PLACES.fonts.length + 1)),
+  );
+  const families = [
+    ...new Set([text, ...brought.map(({ to }) => after(to))].flatMap(familiesIn).map(plainName)),
+  ];
   const loaders = [...new Set([...present, ...changes.keys()])]
     .filter((file) => READ.test(file) && !isUnder(file, WEB_PLACES.fonts))
     .flatMap((file) =>
