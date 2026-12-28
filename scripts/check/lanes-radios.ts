@@ -1,5 +1,6 @@
 // The kanban board and the radio button in a menu (issue #635), as React components and as the registry's own markup:
-//   a card that stays (`fixed`, data-fixed) is not picked up, is not moved by the keys or its menu, and no key is told
+//   a card that stays (`fixed`, data-fixed) is not picked up, nor are its words when they are selected, is not moved by the
+//     keys or its menu, and no key is told
 //   the foot of a lane stands under its cards, and a card dropped on it moves there
 //   header=sticky: the heads stay at the top of what scrolls, in both looks, on a page and in an app frame, wide and on a
 //     phone, over the cards and under the screen's own header; without it nothing is written and the head goes with its lane
@@ -114,6 +115,20 @@ for (const plain of [false, true]) {
   }
   const menu = await ask<string>(`${JSON.stringify(cards)}.map(where).join()`);
   await ok(menu === '0,2', `${how}: a menu moves the other card alone (${menu})`);
+
+  await show('board');
+  await ask(`(() => { window.drags = []; getSelection().selectAllChildren(document.body);
+    if (!window.hears) document.addEventListener('dragstart', (e) => drags.push(e.defaultPrevented)); window.hears = true; })()`);
+  await pg
+    .locator('.ui-kanban-board__card', { hasText: cards[0]! })
+    .dragTo(pg.locator('.ui-kanban-board__lane').nth(1), { sourcePosition: { x: 30, y: 12 } });
+  await settled(pg);
+  const words = await ask<string>(`[drags.join(), where('${cards[0]}')].join(' in ')`);
+  await ok(
+    words === 'true in 0',
+    `${how}: the selected words of a card that stays are not dragged (${words})`,
+  );
+  await ask('getSelection().removeAllRanges()');
 
   /* the foot, and what is dropped */
   for (const look of ['plain', 'framed']) {

@@ -1472,7 +1472,10 @@ UI.part('kanban', (el) => {
     }),
   );
   on(el, 'dragstart', (e) => {
-    dragged = e.target.closest('.ui-kanban-board__card:not([data-fixed])');
+    /* selected words that are dragged may be a text node */
+    const from = e.target.nodeType === 1 ? e.target : e.target.parentElement;
+    if (from.closest('.ui-kanban-board__card[data-fixed]')) return e.preventDefault();
+    dragged = from.closest('.ui-kanban-board__card');
     if (dragged) {
       dragged.dataset.state = 'dragging';
       e.dataTransfer.effectAllowed = 'move';

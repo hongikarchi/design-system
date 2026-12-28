@@ -44,8 +44,8 @@ export interface KanbanCard {
   /** Names the card for a screen reader (and in what is read out when it moves) when its `title` is not words alone:
       a title that holds a part (a `CompletionMeter`) is read as one name with the card's control, so give this. */
   'aria-label'?: string;
-  /** The card stays in its lane: it is not picked up, the keys do not move it and are not told, and `moveTo` does
-      nothing. It still opens. */
+  /** The card stays in its lane: it is not picked up, nor are its words when they are selected, the keys do not move it
+      and are not told, and `moveTo` does nothing. It still opens. */
   fixed?: boolean;
 }
 
@@ -274,6 +274,8 @@ export function KanbanBoard({
                       ? { 'data-state': 'dragging' }
                       : {})}
                     onDragStart={(e: DragEvent<HTMLDivElement>) => {
+                      /* its words, once selected, a link or a picture in it would be dragged by themselves */
+                      if (c.fixed) return e.preventDefault();
                       setDragged(c.id);
                       e.dataTransfer.effectAllowed = 'move';
                     }}
