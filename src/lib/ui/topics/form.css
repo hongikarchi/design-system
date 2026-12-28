@@ -591,8 +591,24 @@
 }
 @media (pointer: coarse) {
   .ui-switch {
+    min-height: var(--size-hit-touch); /* one over another they touch, so the height is seen */
+  }
+  /* without words of its own it is narrower than a finger: the rest is an unseen area on both sides */
+  .ui-switch:not(:has(> .ui-switch__track + :not(:empty)))::after {
+    content: '';
+    position: absolute;
+    inset: 0 calc((100% - var(--size-hit-touch)) / 2);
+  }
+  /* right beside something else that is pressed the area would lie on it, so there the room is the switch's */
+  .ui-switch:not(:has(> .ui-switch__track + :not(:empty))):is(
+      :is(a, button, input, select, textarea, .ui-switch, label:has(input), [role='button']) + *,
+      :has(+ :is(a, button, input, select, textarea, .ui-switch, label:has(input), [role='button']))
+    ) {
+    justify-content: center;
     min-width: var(--size-hit-touch);
-    min-height: var(--size-hit-touch);
+  }
+  .ui-switch:not(:has(> .ui-switch__track + :not(:empty))) input {
+    left: calc(50% - 1rem);
   }
 }
 

@@ -807,7 +807,7 @@ dialog.ui-alert-dialog[open]:where(:not(.is-closing)) {
 .ui-bottom-sheet {
   width: 100%;
   max-width: var(--_most, none);
-  max-height: calc(100vh - max(2 * var(--space-6), env(safe-area-inset-top, 0px)));
+  max-height: calc(var(--_window, 100vh) - max(2 * var(--space-6), env(safe-area-inset-top, 0px)));
   padding: 0 var(--space-2) var(--_low, max(var(--space-2), env(safe-area-inset-bottom, 0px)));
   border-bottom: 0;
   border-radius: var(--radius-m) var(--radius-m) 0 0;
