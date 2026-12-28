@@ -16,6 +16,8 @@
   "color/on-day": "#ffffff",
   "color/badge": "#111111",
   "color/on-badge": "#ffffff",
+  "color/news": "#111111",
+  "color/tag-accent": "#111111",
   "color/today": "#ffd93b",
   "color/highlight": "#ffd93b",
   "color/pen": "#ffd93b",

@@ -42,15 +42,15 @@ export const barPlace = (span: ScheduleSpan, start: string, end: string) => {
   return { x, w: e - x, cut: at(start) < at(span.from) };
 };
 
-/** Where the date of a bar stands: after its end, before its start where the end leaves no room, inside a bar that
-    leaves none on either side; `signed` when the sign of a day that is over stands before it. `x` is the edge it hangs on. The room is that of a date in a lane of 25rem; a narrow
+/** Where the date of a bar stands: after its end, before its start where the end leaves no room, on a line of its
+    own below a bar that leaves none on either side, so that it never covers the bar; `signed` when the sign of a day that is over stands before it. `x` is the edge it hangs on. The room is that of a date in a lane of 25rem; a narrow
     place keeps 2rem free beside its lanes (date.css). */
 export const dateSide = ({ x, w }: { x: number; w: number }, signed = false) =>
   x + w <= (signed ? 76 : 80)
     ? ({ side: 'after', x: x + w } as const)
     : x >= (signed ? 32 : 28)
       ? ({ side: 'before', x } as const)
-      : ({ side: 'inside', x: x + w } as const);
+      : ({ side: 'below', x: x + w } as const);
 
 /** How far the words of a mark reach to the left and to the right of its place, in em, each with a little air. */
 const REACH = { month: [0, 4.4], day: [0.85, 0.85], today: [1.5, 1.5] } as const;

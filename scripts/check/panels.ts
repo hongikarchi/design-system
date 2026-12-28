@@ -8,7 +8,7 @@
 // and what a look with edges must not take away (issue #637):
 //   app-frame: the current place of the bar, the rail and the side menu reads and is told apart, on every ground
 //   switch: off it does not look on, and its edge or its track stands off the page
-//   masked-value: the group and the row alone have the look's edge
+//   masked-value: neither the group nor a row has a box in the look with edges (issue #697)
 //   gauge, the ring at 25 and 50%: its end is cut straight
 //   status-tag look="text": as heavy and as large as the row it stands in
 //   schedule-bars: no mark of the axis on another, at any width; a name without room for it is still read
@@ -296,8 +296,8 @@ for (const plain of [false, true]) {
       `[...document.querySelectorAll('.ui-masked-value-group, .ui-masked-value')].map((e) => { const s = getComputedStyle(e).boxShadow; return s !== 'none' && !s.startsWith('rgba(0, 0, 0, 0)'); })`,
     )) as boolean[];
     await ok(
-      String(edges) === String([1, 0, 0, 1, 0].map((n) => !!n && theme === 'neobrutalism')),
-      `masked value, ${look}: the group and the row alone have the look's edge, what lies in them none (${edges})`,
+      edges.length === 5 && !edges.includes(true),
+      `masked value, ${look}: no box round the group nor a row (${edges})`,
     );
 
     /* the end of the ring, on both sides of the line it is cut on */

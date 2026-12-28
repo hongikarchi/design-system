@@ -2093,6 +2093,8 @@ button.ui-grouped-list__head:active {
 }
 .ui-task-card__steps {
   gap: var(--space-2);
+  min-width: 0;
+  white-space: nowrap; /* where there is little room the bar gives way */
 }
 .ui-task-card__foot > .ui-due-date {
   margin-left: auto;
