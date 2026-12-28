@@ -85,7 +85,7 @@ for (const plain of [false, true]) {
     await settled(pg);
   };
   const cards = plain ? ['배치 수정', '모형 사진'] : ['카드 0-0', '카드 0-1'];
-  const [stays, goes] = cards as [string, string];
+  const goes = cards[1]!;
 
   /* a card that stays */
   await show('board');

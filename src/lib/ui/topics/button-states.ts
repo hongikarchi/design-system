@@ -5,7 +5,7 @@
    The forced and the live state share one CSS rule (basics.css, loading.css, button-states.css). */
 import { UI, type Topic, type Props } from '../ui';
 
-const { $, $$, on } = UI;
+const { $, on } = UI;
 const btn = (p: Props) => UI.button(p);
 const busy = (p: Props, t: Props) =>
   UI.buttonLoading ? UI.buttonLoading(p, t) : UI.button({ variant: p.variant, label: t.label });
