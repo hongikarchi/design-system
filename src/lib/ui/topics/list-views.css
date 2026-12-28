@@ -1169,7 +1169,7 @@
 }
 
 /* ===== grouped-list · 그룹 리스트 =====
-   Figma: List views / Grouped list   Header=Sticky|Plain  Row=Button|Plain  Fold=True|False  Count=True|False|Beside  Lines=One|Two  Has note=False|True  Has value=False|True  Has trailing=False|True  Has empty=False|True  Ground=Quiet|Page|Recessed  Gap=S|M  Scroll=Own|Page  Has check=False|True  Has date=False|True  Has card=False|True  Title lines=One|Two  Has action=False|True  Has new window=False|True  Has plain=False|True  Has drop=False|True
+   Figma: List views / Grouped list   Header=Sticky|Plain  Row=Button|Plain  Fold=True|False  Count=True|False|Beside  Lines=One|Two  Has note=False|True  Has value=False|True  Has trailing=False|True  Has empty=False|True  Ground=Quiet|Page|Recessed  Gap=S|M  Scroll=Own|Page  Has check=False|True  Has date=False|True  Has card=False|True  Title lines=One|Two  Has action=False|True  Has new window=False|True  Has plain=False|True  Has drop=False|True  Has untitled=False|True  Density=Regular|Compact
    The rows of the list (basics.css) under a quiet head per group: rounded rows a row high with no rules between
    them, the hover and press grounds under the pointer, the current row on the selected ground at the text weight.
    The head is a small label at weight 500 in the quiet ink, with no band behind it; only a sticky head, which stays at
@@ -1191,7 +1191,10 @@
    for Tab, the way to scroll it from the keyboard whatever its rows hold. Scroll=Page: what the list stands in scrolls;
    the list is no stop, and a sticky head stays at that box's top edge, over its padding (--screen-pad-top).
    Ground=Recessed: the list lies on the grey itself, in a frame's screen that is no sheet (Sheet=None) or a split view's
-   pane that is not the sheet. The row that is chosen is a small white sheet on it, and a sticky head is the grey.
+   pane that is not the sheet. The row that is chosen is a small white sheet on it, and a sticky head is the grey. The
+   white is a slight step from the grey, so the title on that sheet is also of the title weight; the list is the
+   screen's own there, so its heads are of the title weight and in the second grey, a second line is in the second grey,
+   and on a phone the titles are of the title size.
    A row leads with an icon, or a face (an avatar of size s). With Has check=True it leads with a round check as large
    as the face, in __check: a button of its own beside the row's button, never inside it, as wide as the row's words
    stand in, so the two press areas meet and do not overlap. Done (aria-pressed) it is a tick on a quiet ground, no
@@ -1205,10 +1208,18 @@
    it, beside it in __item, so the two are pressed apart; on a phone and under a finger it is a finger high and wide.
    With Has new window=True a row leaves for a new window and ends with an arrow. With Has plain=True a row among the
    pressed ones is only read, a div with no ground under the pointer. With Has drop=True a row takes files: it has an
-   edge in the accent while they are over it. */
+   edge in the accent while they are over it. With Has untitled=True a group is its rows alone, with no head.
+   With Density=Compact the rows are as low as those of the compact list, and two lines stand close; under a finger a
+   row is a finger high. */
 .ui-grouped-list {
+  --_row: var(--size-row);
+  --_row-pad: 0.625rem; /* over and under a text of two lines */
   width: 100%;
   font-size: var(--type-body);
+}
+.ui-grouped-list[data-density='compact'] {
+  --_row: var(--size-control-s);
+  --_row-pad: var(--space-1);
 }
 .ui-grouped-list h3,
 .ui-grouped-list__group > :is(h2, h4) {
@@ -1335,7 +1346,7 @@ button.ui-grouped-list__head:active {
   justify-content: space-between;
   gap: 0.625rem;
   width: 100%;
-  min-height: var(--size-row);
+  min-height: var(--_row);
   padding: 0 var(--space-3);
   border-radius: var(--radius-s);
   color: var(--color-ink);
@@ -1354,8 +1365,8 @@ button.ui-grouped-list__head:active {
 }
 /* the line of a group with no rows: a row high, its words where a row's title starts */
 .ui-grouped-list__empty {
-  min-height: var(--size-row);
-  padding: 0.625rem var(--space-3);
+  min-height: var(--_row);
+  padding: var(--_row-pad) var(--space-3);
   line-height: 1.4;
   color: var(--color-ink-3);
 }
@@ -1386,6 +1397,11 @@ button.ui-grouped-list__head:active {
 .ui-grouped-list[data-title-lines='two'] .ui-grouped-list__row > .ui-grouped-list__title {
   margin-block: var(--space-2);
 }
+.ui-grouped-list[data-title-lines='two'][data-density='compact']
+  .ui-grouped-list__row
+  > .ui-grouped-list__title {
+  margin-block: var(--space-1);
+}
 .ui-grouped-list__meta {
   flex: none;
   font-size: var(--type-small);
@@ -1398,7 +1414,7 @@ button.ui-grouped-list__head:active {
   display: flex;
   flex-direction: column;
   gap: 0.125rem;
-  padding: 0.625rem 0;
+  padding: var(--_row-pad) 0;
   line-height: 1.4;
 }
 .ui-grouped-list__text > .ui-grouped-list__title {
@@ -1469,7 +1485,7 @@ button.ui-grouped-list__head:active {
 }
 .ui-grouped-list__text ~ .ui-grouped-list__date {
   align-self: flex-start;
-  padding-top: 0.625rem;
+  padding-top: var(--_row-pad);
 }
 /* where the text is the title alone, in a row higher than it, the date stands in the middle as the title does */
 .ui-grouped-list[data-title-lines='two']
@@ -1570,6 +1586,22 @@ button.ui-grouped-list__head:active {
 :where(.ui-grouped-list[data-ground='recessed']) .ui-grouped-list__row[aria-current] {
   --color-ground: var(--color-surface);
   background: var(--color-surface);
+}
+/* and what is read on it: the list is the screen's own there */
+.ui-grouped-list:where([data-ground='recessed']) .ui-grouped-list__head {
+  font-weight: var(--weight-title);
+  color: var(--color-ink-2);
+}
+.ui-grouped-list[data-ground='recessed']
+  :is(
+    .ui-grouped-list__row[aria-current],
+    .ui-grouped-list__item:has(> .ui-grouped-list__card:not([hidden])) > .ui-grouped-list__row
+  )
+  .ui-grouped-list__title {
+  font-weight: var(--weight-title);
+}
+.ui-grouped-list[data-ground='recessed'] .ui-grouped-list__text > .ui-grouped-list__meta {
+  color: var(--color-ink-2);
 }
 /* a row with a check or a card: the two press areas side by side, the card under both. The ground of the row's state is
    the whole item's: over the pointed at one the chosen or the opened, over all of them the pressed. So what is said of
@@ -1722,7 +1754,7 @@ button.ui-grouped-list__head:active {
 /* under a finger both press areas are a finger high; so are a title that folds its group, and a button in a row, which
    leaves the rows over and under it their own (ui.css, "touch"; issue #573) */
 @media (pointer: coarse) {
-  .ui-grouped-list[data-ground='recessed'] .ui-grouped-list__row,
+  .ui-grouped-list:is([data-ground='recessed'], [data-density='compact']) .ui-grouped-list__row,
   .ui-grouped-list__row:has(> .ui-grouped-list__action),
   .ui-grouped-list__item > .ui-grouped-list__row,
   button.ui-grouped-list__head {
@@ -1748,6 +1780,18 @@ button.ui-grouped-list__head:active {
 @media (width < 64rem) {
   .ui-grouped-list[data-title-lines='two'] .ui-grouped-list__row {
     min-height: 3.5rem;
+  }
+  /* on the grey ground the titles are larger, and the date stands on their line; two of its lines still fit the row */
+  .ui-grouped-list[data-ground='recessed'] .ui-grouped-list__title {
+    font-size: var(--type-title);
+  }
+  .ui-grouped-list[data-ground='recessed'] .ui-grouped-list__date {
+    line-height: calc(var(--type-title) * 1.4);
+  }
+  .ui-grouped-list[data-ground='recessed'][data-title-lines='two']
+    .ui-grouped-list__row
+    > .ui-grouped-list__title {
+    margin-block: var(--space-1);
   }
 }
 /* files over a row that takes them: an edge, which is seen on every ground, over the ground of its state */

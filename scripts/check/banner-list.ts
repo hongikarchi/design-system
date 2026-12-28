@@ -32,6 +32,8 @@
 //     neither; what is not seen is no stop for Tab; the cross and Escape in the empty field give the focus back to the
 //     button, leaving it empty does not; a word keeps it open, and one the page sets or takes opens or closes it, also
 //     later, or with the focus on a filter; a search among the filters is not its own; only a press moves it (#532)
+//     the button shows its name when it is pointed at or the focus comes to it, once for a screen reader and inside the
+//     window, and not to who comes back to it from the field (#581)
 //   card: a chosen one that has a picture draws its whole edge over the picture (#424)
 // A key-value list in a box draws only the lines between its rows; outside a box, or with words over it, its outer
 // lines stay. In a box of rows its words start where a list's do.
@@ -1563,6 +1565,7 @@ const lies = () =>
 for (const how of ['React', 'React, its own word', 'plain page']) {
   const what = `search-row, ${how}:`;
   const start = (word = '') => pg.evaluate(`searching('${how}', '${word}')`);
+  await pg.mouse.move(0, 0);
   await start();
   await ok(
     () => isOpen(false),
@@ -1572,8 +1575,23 @@ for (const how of ['React', 'React, its own word', 'plain page']) {
   await chips.last().focus();
   while (await focused('.ui-search-row__filters *')) await pg.keyboard.press('Tab');
   await ok(focused('.ui-search-row__open'), `${what} after the filters Tab comes to the button`);
+  /** Whether the button's name is seen. */
+  const named = () =>
+    pg.evaluate<boolean>(`(() => {
+      const tip = document.querySelector('.ui-search-row > .ui-tooltip-anchor > .ui-tooltip'), box = tip?.getBoundingClientRect();
+      return !!tip && getComputedStyle(tip).opacity === '1' && tip.checkVisibility({ visibilityProperty: true }) && box.left >= 0 && box.right <= innerWidth && tip.textContent === document.querySelector('.ui-search-row__open').ariaLabel;
+    })()`);
+  await ok(named, `${what} and its name is seen`);
+  await ok(
+    (await pg.locator('.ui-search-row').ariaSnapshot()).split('찾기').length === 2,
+    `${what} the name is read once`,
+  );
   await pg.keyboard.press('Tab');
   await ok(focused('#next'), `${what} and then leaves the row, past the field that is not seen`);
+  await ok(async () => !(await named()), `${what} the name goes with the focus`);
+  await glass.hover();
+  await ok(named, `${what} pointed at, its name is seen`);
+  await pg.mouse.move(0, 0);
   await pg.keyboard.press('Shift+Tab');
   await pg.keyboard.press('Enter');
   await ok(
@@ -1630,6 +1648,8 @@ for (const how of ['React', 'React, its own word', 'plain page']) {
     async () => (await isOpen(false)) && (await focused('.ui-search-row__open')),
     `${what} Escape in the empty field closes it, and the focus is on the button`,
   );
+  await settled(pg);
+  await ok(!(await named()), `${what} and its name does not lie over the filters`);
   await ok((await shown('dialog')) === 1, `${what} the dialog around it stays`);
   await pg.keyboard.press('Enter');
   await pg.keyboard.type('면');

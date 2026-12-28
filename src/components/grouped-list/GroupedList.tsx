@@ -55,11 +55,13 @@ export interface GroupedListRow {
   [data: `data-${string}`]: string | number | boolean | undefined;
 }
 
-/** One group: its heading and its rows. `expanded: false` starts it closed. */
+/** One group: its heading and its rows. `expanded: false` starts it closed; without a heading it stays open. */
 export interface GroupedListGroup {
   id: string;
-  /** The heading; it may hold a `Tag` after its words, drawn in the text face. */
-  title: ReactNode;
+  /** The heading; it may hold a `Tag` after its words, drawn in the text face. Left out, the group is its rows alone,
+      with no heading and no count: for a list that is one run of rows under the screen's own title. Name the list with
+      `aria-label` then. */
+  title?: ReactNode;
   /** A short note under the heading (the registry's part `note`); a folding heading is described by it, and it stays
       when the group is closed. */
   note?: ReactNode;
@@ -124,9 +126,12 @@ export interface GroupedListProps extends Omit<HTMLAttributes<HTMLDivElement>, '
   /** Whether a group shows its empty line, written as data-has-empty, for pictures (no rule reads it). It is worked out
       from the groups; a value given here only changes the attribute. */
   hasEmpty?: 'false' | 'true';
+  /** How high the rows are. `compact`: lower ones, for a list that is scanned; under a finger they are a finger high. */
+  density?: 'regular' | 'compact';
   /** What the headings stand on. `quiet`: a quiet band where they stay in view, in the third grey. `page`: the page's
       own ground, in the second grey, so a heading that stays is no band. `recessed`: the list lies on the grey itself,
-      and the current row is a small white sheet on it. So it stands where nothing else is one: in an AppFrame with
+      and the current row is a small white sheet on it, its title heavier. The list is the screen's own there: its headings
+      and second lines are in stronger ink, and on a phone the titles are larger. So it stands where nothing else is one: in an AppFrame with
       `ground="recessed"` and `sheet="none"`, or in the pane of a SplitView with `ground="recessed"` that is not its
       `sheet`. On a white sheet the current row would not be seen. */
   ground?: 'quiet' | 'page' | 'recessed';
@@ -166,6 +171,7 @@ export function GroupedList({
   headingLevel = 3,
   lines = 'one',
   titleLines = 'one',
+  density = 'regular',
   hasNote,
   hasValue,
   hasTrailing,
@@ -245,7 +251,12 @@ export function GroupedList({
       )}
       {...only('data-has-plain', row !== 'plain' && some((r) => r.plain))}
       {...only('data-has-drop', some(takesFiles))}
+      {...only(
+        'data-has-untitled',
+        groups.some((g) => !hasIt(g.title)),
+      )}
       {...(titleLines === 'two' && { 'data-title-lines': 'two' })}
+      {...(density === 'compact' && { 'data-density': 'compact' })}
       tabIndex={scroll === 'own' ? 0 : undefined}
       role="region"
       onDragOver={(e: DragEvent<HTMLDivElement>) => {
@@ -259,7 +270,8 @@ export function GroupedList({
       {...rest}
     >
       {groups.map((g) => {
-        const folds = fold !== 'false';
+        const titled = hasIt(g.title);
+        const folds = fold !== 'false' && titled;
         const open = !folds || !closed.has(g.id);
         // shown as digits, read with its unit: a heading is not read as a bare number
         const countEl = count !== 'false' && (
@@ -270,25 +282,27 @@ export function GroupedList({
         const noteId = g.note != null ? `${base}-${g.id}-note` : undefined;
         return (
           <section key={g.id} className="ui-grouped-list__group" {...dataOf(g)}>
-            <Heading ref={header === 'sticky' ? wireStickyHead : undefined}>
-              {folds ? (
-                <button
-                  type="button"
-                  className="ui-grouped-list__head"
-                  aria-expanded={open}
-                  aria-describedby={noteId}
-                  onClick={() => toggle(g.id)}
-                >
-                  {g.title}
-                  {countEl}
-                </button>
-              ) : (
-                <span className="ui-grouped-list__head">
-                  {g.title}
-                  {countEl}
-                </span>
-              )}
-            </Heading>
+            {titled && (
+              <Heading ref={header === 'sticky' ? wireStickyHead : undefined}>
+                {folds ? (
+                  <button
+                    type="button"
+                    className="ui-grouped-list__head"
+                    aria-expanded={open}
+                    aria-describedby={noteId}
+                    onClick={() => toggle(g.id)}
+                  >
+                    {g.title}
+                    {countEl}
+                  </button>
+                ) : (
+                  <span className="ui-grouped-list__head">
+                    {g.title}
+                    {countEl}
+                  </span>
+                )}
+              </Heading>
+            )}
             {g.note != null && (
               <p className="ui-grouped-list__note" id={noteId}>
                 {g.note}
