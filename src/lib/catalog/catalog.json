@@ -12275,6 +12275,14 @@
               "Has drop": [
                 "False",
                 "True"
+              ],
+              "Has untitled": [
+                "False",
+                "True"
+              ],
+              "Density": [
+                "Regular",
+                "Compact"
               ]
             }
           },
@@ -12362,6 +12370,14 @@
               "data-has-drop": [
                 "false",
                 "true"
+              ],
+              "data-has-untitled": [
+                "false",
+                "true"
+              ],
+              "data-density": [
+                "regular",
+                "compact"
               ]
             }
           },
@@ -12385,7 +12401,9 @@
             "has-action": "false",
             "has-new-window": "false",
             "has-plain": "false",
-            "has-drop": "false"
+            "has-drop": "false",
+            "has-untitled": "false",
+            "density": "regular"
           },
           "parts": {
             "묶음 머리": "section-header",
@@ -12420,10 +12438,12 @@
             "color/line-control",
             "color/accent",
             "color/accent-subtle",
+            "type/title",
             "type/body",
             "type/small",
             "weight/body",
             "weight/control",
+            "weight/title",
             "space/1",
             "space/2",
             "space/3",

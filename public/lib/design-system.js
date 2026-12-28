@@ -854,18 +854,23 @@
 			}
 		}, true);
 	}
+	// src/lib/ui/menu-start.ts
+	var menuStart = (panel, last = false) => {
+		const items = [...panel.querySelectorAll("[role^=menuitem]:not([hidden], :disabled)")];
+		return items.find((i) => i.matches("[role=menuitemradio][aria-checked=true]")) ?? items.at(last ? -1 : 0);
+	};
 	// src/lib/ui/menu.ts
 	function wireMenu(el) {
 		const btn = $$32("[aria-haspopup]", el), panel = $$32("[role=menu]", el);
-		const f = float(btn, panel, { onOpen: () => {
-			const first = $$32("[role^=menuitem]", panel);
-			if (first) first.focus();
-		} });
+		let last = false;
+		const f = float(btn, panel, { onOpen: () => menuStart(panel, last)?.focus() });
 		on$31(btn, "click", f.toggle);
 		on$31(btn, "keydown", (e) => {
-			if (e.key === "ArrowDown") {
+			if (e.key === "ArrowDown" || e.key === "ArrowUp") {
 				e.preventDefault();
+				last = e.key === "ArrowUp";
 				f.open();
+				last = false;
 			}
 		});
 		on$31(panel, "keydown", (e) => {
@@ -5229,7 +5234,7 @@
 	// src/lib/ui/behaviours/search/search-row.ts
 	/** Returns what ends it. Wired again, it looks at the field anew: for a page that sets the word itself. */
 	function wireSearchRow(el) {
-		const button = $$32(":scope > .ui-search-row__open", el), bar = $$32(":scope > .ui-search-bar", el), input = $$32("input", bar), ended = new AbortController(), { signal } = ended;
+		const button = $$32(":is(:scope, :scope > .ui-tooltip-anchor) > .ui-search-row__open", el), bar = $$32(":scope > .ui-search-bar", el), input = $$32("input", bar), tip = button.closest(".ui-tooltip-anchor"), ended = new AbortController(), { signal } = ended;
 		const open = (is) => {
 			el.dataset.expanded = String(is);
 			if (is) document.addEventListener("pointerdown", outside, {
@@ -5257,6 +5262,7 @@
 		const back = () => {
 			el.crossed = false;
 			open(false);
+			if (tip) tip.dataset.off = "true";
 			button.focus();
 		};
 		const outside = (e) => {
@@ -5270,6 +5276,7 @@
 			input.focus();
 		};
 		on$31(button, "click", press, { signal });
+		on$31(button, "blur", () => tip && delete tip.dataset.off, { signal });
 		on$31(input, "input", anew, { signal });
 		on$31(input, "blur", anew, { signal });
 		on$31(bar, "click", (e) => {
@@ -5498,7 +5505,7 @@
 	var searchRow = (p, kinds, picked) => `<div ${attrs$27("search-row", p)} data-ui="search-row"><div class="ui-search-row__filters">${filterChips({
 		selection: "multi",
 		overflow: "scroll"
-	}, kinds, picked)}</div><button type="button" class="ui-button ui-search-row__open" data-variant="ghost" data-size="m" data-icon="only" aria-label="도면 찾기">${icon$29("search")}</button>${bar$2({
+	}, kinds, picked)}</div><span class="ui-tooltip-anchor"><button type="button" class="ui-button ui-search-row__open" data-variant="ghost" data-size="m" data-icon="only" aria-label="도면 찾기">${icon$29("search")}</button><span class="ui-tooltip" data-side="left" aria-hidden="true">도면 찾기</span></span>${bar$2({
 		value: p.expanded === "true" ? "평면" : "",
 		landmark: true
 	})}</div>`;
@@ -5934,6 +5941,7 @@
 					검색창: "search-bar"
 				},
 				slots: { children: "filter-chips" },
+				needs: ["feedback"],
 				tokens: [
 					"space/2",
 					"size/control",
@@ -14904,6 +14912,7 @@
 			const panel = document.getElementById(b.getAttribute("popovertarget"));
 			if (!panel) return;
 			let beside;
+			let last = false;
 			const stop = () => {
 				removeEventListener("scroll", moved, true);
 				removeEventListener("resize", moved);
@@ -14920,11 +14929,17 @@
 				beside?.end();
 				if (open) {
 					beside = besideOpener(b, panel);
-					const f = $$20("[role^=menuitem], input, button", panel);
-					if (f) f.focus();
+					(menuStart(panel, last) ?? $$20("input, button", panel))?.focus();
+					last = false;
 					addEventListener("scroll", moved, true);
 					addEventListener("resize", moved);
 				} else stop();
+			});
+			if (b.getAttribute("aria-haspopup") === "menu") on$19(b, "keydown", (e) => {
+				if (e.key !== "ArrowDown" && e.key !== "ArrowUp" || panel.matches(":popover-open")) return;
+				e.preventDefault();
+				last = e.key === "ArrowUp";
+				panel.showPopover();
 			});
 			on$19(panel, "keydown", (e) => UI.rove(panel, "[role^=menuitem]", e));
 			on$19(panel, "click", (e) => {
@@ -15818,7 +15833,8 @@
 		"action",
 		"new-window",
 		"plain",
-		"drop"
+		"drop",
+		"untitled"
 	].map((k) => `has-${k}`);
 	var groupedList = (p, data = groups, opt = {}) => {
 		const plain = p.row === "plain";
@@ -15829,7 +15845,8 @@
 		const values = opt.values || (p["has-value"] === "true" ? groupValues : {});
 		const marks = p["has-trailing"] === "true" ? groupMarks : {};
 		const empty = p["has-empty"] === "true" ? groupEmpty : {};
-		const [check, date, card, beside, away, still, drop] = groupLate.map((k) => p[k] === "true");
+		const [check, date, card, beside, away, still, drop, untitled] = groupLate.map((k) => p[k] === "true");
+		if (untitled) data = [["", data.flatMap(([, rows]) => rows)]];
 		const first = data[0]?.[1][0]?.[0];
 		const row = (t, m, k) => {
 			const at = p.ground === "recessed" && t === first ? " aria-current=\"true\"" : "";
@@ -15868,11 +15885,12 @@
 		};
 		for (const k of groupLate) if (p[k] !== "true") delete drawn[k];
 		if (p["title-lines"] !== "two") delete drawn["title-lines"];
+		if (p.density !== "compact") delete drawn.density;
 		const own = p.scroll !== "page";
 		return `<div ${attrs$18("grouped-list", drawn)} data-ui="grouped-list${plain ? "" : " pick"}"${plain ? "" : " data-current=\"true\""}${own ? " tabindex=\"0\"" : ""} role="region" aria-label="최근 연 도면">${data.map(([h, all]) => {
 			const rows = empty[h] ? [] : all;
 			const note = notes[h] ? UI.uid("grouped-note") : "";
-			return `<section class="ui-grouped-list__group"><h3>${head(h, rows.length, note)}</h3>${note ? `<p class="ui-grouped-list__note" id="${note}">${notes[h]}</p>` : ""}<div class="ui-grouped-list__rows">${empty[h] ? `<p class="ui-grouped-list__empty">${empty[h]}</p>` : rows.map(([t, m], k) => row(t, m, k)).join("")}</div></section>`;
+			return `<section class="ui-grouped-list__group">${h ? `<h3>${head(h, rows.length, note)}</h3>` : ""}${note ? `<p class="ui-grouped-list__note" id="${note}">${notes[h]}</p>` : ""}<div class="ui-grouped-list__rows">${empty[h] ? `<p class="ui-grouped-list__empty">${empty[h]}</p>` : rows.map(([t, m], k) => row(t, m, k)).join("")}</div></section>`;
 		}).join("")}</div>`;
 	};
 	var todo = [
@@ -16605,6 +16623,8 @@
 				rules: [
 					"줄 끝에 따로 누를 단추는 작은 아이콘 단추나 글자 단추로 둔다. 누르는 줄에서는 줄 안이 아니라 줄 옆에 놓여, 줄과 단추가 따로 눌린다.",
 					"접을 까닭이 없는 묶음의 머리는 접지 않는 제목으로 둔다.",
+					"화면 제목 아래 목록이 하나뿐이면 묶음 제목 없이 줄만 둔다.",
+					"훑어보는 긴 목록은 줄을 촘촘히 둔다: 손가락으로 누르는 기기에서는 누를 만큼 높아진다.",
 					"제목이나 곁글이 길거나 폭이 좁으면 곁글을 제목 아래 둘째 줄로 내린다.",
 					"휴대폰에서 비슷한 이름을 구별해야 하면 제목을 두 줄까지 보인다.",
 					"다른 창으로 나가는 줄은 새 창 줄로 둔다: 끝에 화살표가 붙고 새 창에서 열린다고 읽힌다.",
@@ -16651,7 +16671,9 @@
 					"has-action": ["false", "true"],
 					"has-new-window": ["false", "true"],
 					"has-plain": ["false", "true"],
-					"has-drop": ["false", "true"]
+					"has-drop": ["false", "true"],
+					"has-untitled": ["false", "true"],
+					density: ["regular", "compact"]
 				},
 				needs: ["basics"],
 				labels: {
@@ -16674,6 +16696,10 @@
 					"has-new-window": "새 창으로 나가는 줄",
 					"has-plain": "읽기만 하는 줄",
 					"has-drop": "파일을 놓는 줄",
+					"has-untitled": "제목 없는 묶음",
+					density: "줄 높이",
+					regular: "보통",
+					compact: "촘촘히",
 					one: "제목 옆",
 					two: "제목 아래",
 					"has-note": "묶음 설명",
@@ -16725,10 +16751,12 @@
 					"color/line-control",
 					"color/accent",
 					"color/accent-subtle",
+					"type/title",
 					"type/body",
 					"type/small",
 					"weight/body",
 					"weight/control",
+					"weight/title",
 					"space/1",
 					"space/2",
 					"space/3",

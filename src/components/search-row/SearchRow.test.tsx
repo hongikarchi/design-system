@@ -29,4 +29,8 @@ test('the button is named as the field, and the class goes to the row', () => {
   expect(html).toContain('<div class="ui-search-row__filters"><i>필터</i></div>');
   expect(html.match(/aria-label="할 일 찾기"/g)).toHaveLength(2);
   expect(html).toContain('class="ui-input"');
+  // the button's name, seen on hover and focus and left out of what is read
+  expect(html).toContain(
+    '</button><span class="ui-tooltip" data-side="left" aria-hidden="true">할 일 찾기</span></span>',
+  );
 });

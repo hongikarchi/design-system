@@ -989,10 +989,15 @@
   .ui-column-chart__column[data-group]::after {
     display: none;
   }
+  /* all lines have one colour there: those of the axis are broken, the one at zero is whole */
+  .ui-column-chart__rules > i {
+    border-top-style: dashed;
+  }
   /* the patterns are what tells the series apart */
-  :is(.ui-column-chart__part, .ui-column-chart__swatch) {
+  :is(.ui-column-chart__part, .ui-column-chart__swatch)[data-category] {
     --color-surface: Canvas;
     forced-color-adjust: none;
+    background: CanvasText;
     outline: var(--_edge) solid CanvasText;
   }
   .ui-column-chart__part[data-empty] {
@@ -1275,6 +1280,10 @@
   .ui-split-bar [data-tone] {
     forced-color-adjust: none;
     border-color: CanvasText;
+  }
+  /* the middle of the scale: neither the ink of a dark theme nor the surface is told from it in every look, black is */
+  .ui-split-bar [data-tone='9']::before {
+    background: black;
   }
 }
 
