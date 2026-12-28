@@ -2216,12 +2216,16 @@ for (const name of await finger.page.evaluate<string[]>('names')) {
     [300, 0],
     [150, 100],
   ] as const) {
-    await finger.page.evaluate(`saves = 0; wait = ${wait}`);
-    const at = await finger.show(name);
-    const start = Date.now();
-    await tap(at);
-    await finger.page.waitForTimeout(gap - (Date.now() - start));
-    await tap(at);
+    // on a PC that stood still the second press comes after HASTE (second-press.ts), and is one of its own: pressed anew
+    for (let tries = 0, took = Infinity; took >= 400 && tries < 5; tries++) {
+      await finger.page.evaluate(`saves = 0; wait = ${wait}`);
+      const at = await finger.show(name);
+      const start = Date.now();
+      await tap(at);
+      await finger.page.waitForTimeout(Math.max(0, gap - (Date.now() - start)));
+      await tap(at);
+      took = Date.now() - start;
+    }
     const what = `${name}, its button pressed twice within ${gap} ms${wait ? `, closed after ${wait}` : ''}`;
     await ok(closed, `${what}: it closes`);
     await ok((await finger.reached()) === '', `${what}: the page under it hears nothing`);
