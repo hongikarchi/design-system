@@ -97,6 +97,7 @@ const HANDING: Record<string, [wire: string, handed?: string]> = {
   'list-views/grouped-list': ['wireGroupedList'],
   'list-views/checklist': ['wireChecklist'],
   'list-views/consent-list': ['wireConsentList'],
+  'list-views/dependency-map': ['wireDependencyMap'],
   'loading/button-loading': ['wireButtonLoading', '{ onPress: (set) => works.push(set) }'],
   'loading/top-loading-bar': ['wireTopLoadingBar'],
   'onboarding/walkthrough': [

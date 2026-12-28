@@ -36,7 +36,7 @@
   width: 3rem;
   height: 2.25rem;
   overflow: hidden;
-  border: var(--line-hair) solid var(--color-line);
+  border: var(--line-edge) solid var(--color-line);
   border-radius: var(--radius-s);
 }
 .ui-share-sheet__what {
@@ -47,7 +47,7 @@
   line-height: 1.4;
 }
 .ui-share-sheet__what b {
-  font-weight: 600;
+  font-weight: var(--weight-title);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -78,7 +78,7 @@
   color: var(--color-ink-2);
   text-decoration: none; /* a place to send to may be a link */
   white-space: nowrap;
-  font-weight: 500;
+  font-weight: var(--weight-control);
 }
 .ui-share-sheet__glyph {
   display: grid;
@@ -86,7 +86,7 @@
   width: 3rem;
   height: 3rem;
   background: var(--color-surface);
-  border: var(--line-hair) solid var(--color-line);
+  border: var(--line-edge) solid var(--color-line);
   border-radius: var(--radius-pill);
   color: var(--color-ink);
   transition: background var(--motion-fast);
@@ -127,7 +127,7 @@
   height: var(--size-control);
   padding: 0 0.1875rem 0 0;
   background: var(--color-ground-2);
-  border: var(--line-hair) solid var(--color-line);
+  border: var(--line-edge) solid var(--color-line);
   border-radius: var(--radius-s);
   transition: border-color var(--motion-fast);
 }
@@ -176,7 +176,7 @@
   padding: 0 var(--space-2);
   border-radius: calc(var(--radius-s) - 1px);
   font-size: var(--type-label);
-  font-weight: 500;
+  font-weight: var(--weight-control);
   line-height: 1;
   white-space: nowrap;
   transition: background var(--motion-fast);
@@ -228,7 +228,7 @@
   padding: var(--_quiet);
   background: var(--color-surface);
   color: var(--color-ink);
-  border: var(--line-hair) solid var(--color-line);
+  border: var(--line-edge) solid var(--color-line);
   border-radius: var(--radius-s);
   transition: border-color var(--motion-fast);
 }
@@ -290,7 +290,7 @@ button.ui-qr-code:hover:where(:active) .ui-qr-code__tile {
   overflow-y: auto;
   padding: 0.3125rem;
   background: var(--color-surface);
-  border: var(--line-hair) solid var(--color-line-control);
+  border: var(--line-edge) solid var(--color-line-control);
   border-radius: var(--radius-s);
   cursor: text;
   transition: border-color var(--motion-fast);
@@ -376,13 +376,13 @@ button.ui-qr-code:hover:where(:active) .ui-qr-code__tile {
   min-height: var(--size-control-s);
   padding: 0 var(--space-2) 0 0.625rem;
   background: var(--color-surface);
-  border: var(--line-hair) solid var(--color-line);
+  border: var(--line-edge) solid var(--color-line);
   border-radius: var(--radius-s);
   font-size: var(--type-label);
   line-height: 1;
   white-space: nowrap;
   transition: background var(--motion-fast);
-  font-weight: 500;
+  font-weight: var(--weight-control);
 }
 .ui-access-level__button .ui-icon {
   width: 0.875rem;
@@ -434,7 +434,7 @@ button.ui-qr-code:hover:where(:active) .ui-qr-code__tile {
   width: 100%;
   min-width: 0;
   background: var(--color-ground-2);
-  border: var(--line-hair) solid var(--color-line);
+  border: var(--line-edge) solid var(--color-line);
   border-radius: var(--radius-m);
 }
 .ui-embed-code__bar {
@@ -472,7 +472,7 @@ button.ui-qr-code:hover:where(:active) .ui-qr-code__tile {
   transition:
     background var(--motion-fast),
     color var(--motion-fast);
-  font-weight: 500;
+  font-weight: var(--weight-control);
 }
 .ui-embed-code__copy:hover:where(:active) {
   background: var(--color-hover);
@@ -510,7 +510,7 @@ button.ui-qr-code:hover:where(:active) .ui-qr-code__tile {
   font: inherit;
 }
 .ui-embed-code__code b {
-  font-weight: 500;
+  font-weight: var(--weight-control);
   color: var(--color-ink);
 }
 .ui-embed-code__code i {

@@ -1,7 +1,7 @@
 import type { HTMLAttributes, ReactNode } from 'react';
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/basics.css';
-import { cx, dataProps, uiIcon } from '../../lib/ui/react';
+import { cx, dataProps, uiIcon, type Category } from '../../lib/ui/react';
 
 /** 태그 (Tag): a kind or a state put on a thing; not pressed. Registry: `tag` in src/lib/ui/topics/basics.ts. A tag
     draws one sign at most: to change it, name it in `sign` rather than put an icon beside the label. */
@@ -15,6 +15,10 @@ export interface TagProps extends HTMLAttributes<HTMLSpanElement> {
   /** `tinted` lays the tone's palest colour under the pill: for a tag that asks the one looking to act (with
       `accent`), so it stands out of a row of tags on a phone. `quiet` is the default. */
   ground?: 'quiet' | 'tinted';
+  /** The category it names, by its number: the tag wears that category's face and has no sign. The label says which. */
+  category?: Category;
+  /** `even` gives tags that stand under each other one width, enough for four letters. */
+  width?: 'content' | 'even';
   /** The label. */
   children?: ReactNode;
 }
@@ -32,12 +36,15 @@ export function Tag({
   tone = 'neutral',
   sign = 'auto',
   ground = 'quiet',
+  category,
+  width = 'content',
   children,
   className,
   ...rest
 }: TagProps) {
   const own = sign === 'auto';
-  const drawn = own ? signs[tone] : sign === 'none' ? undefined : sign;
+  const drawn =
+    category != null ? undefined : own ? signs[tone] : sign === 'none' ? undefined : sign;
   return (
     <span
       className={cx('ui-tag', className)}
@@ -45,6 +52,8 @@ export function Tag({
         tone,
         sign: own ? undefined : sign,
         ground: ground === 'quiet' ? undefined : ground,
+        category: category == null ? undefined : String(category),
+        width: width === 'even' ? width : undefined,
       })}
       {...rest}
     >

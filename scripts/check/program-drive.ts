@@ -345,8 +345,9 @@ await ok(
 await page.click('#themeBtn');
 await ok(
   async () =>
-    (await page.locator('#themes [role=menuitemradio]').allInnerTexts()).join() === '밝게,어둡게',
-  'the theme menu offers light and dark',
+    (await page.locator('#themes [role=menuitemradio]').allInnerTexts()).join() ===
+    '밝게,어둡게,네오 브루탈리즘',
+  'the theme menu offers light, dark and the look',
 );
 await page.keyboard.press('Escape');
 page = await open(1600, 900, '?theme=sample');

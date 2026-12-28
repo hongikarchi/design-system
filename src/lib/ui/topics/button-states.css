@@ -10,7 +10,7 @@
 .ui-state-selected[aria-pressed='true'],
 .ui-state-selected[data-state='selected'] {
   background: var(--color-press);
-  font-weight: 600;
+  font-weight: var(--weight-title);
 }
 .ui-state-selected[aria-pressed='true']:hover:where(:active),
 .ui-state-selected[data-state='selected']:hover:where(:active) {

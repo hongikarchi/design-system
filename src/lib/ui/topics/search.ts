@@ -154,11 +154,35 @@ const sorted = (by: string) =>
         : a.code.localeCompare(b.code),
   );
 
+/* the rows of the large size: a sign, a category's tag, two lines and what ends them */
+const foundLarge = (id: string, q: string) => {
+  const row = (n: number, lead: string, label: string, note: string, end: string) =>
+    `<div class="ui-opt" role="option" id="${id}-${n}" aria-selected="${n === 0}" data-active="${n === 0}">${lead}<span class="ui-command-palette__text"><b>${markMatches(label, q)}</b>${note ? `<span class="ui-command-palette__note">${markMatches(note, q)}</span>` : ''}</span><span class="ui-command-palette__end">${end}</span></div>`;
+  const group = (label: string, rows: string[]) =>
+    `<div role="group" aria-label="${label}"><p class="ui-command-palette__group" role="presentation">${label}<span class="ui-command-palette__count">${UI.countWords(rows.length)}</span></p>${rows.join('')}</div>`;
+  const lead = (status: string, category: string, word: string) =>
+    UI.statusTag(status, '', 'sign', 'pie') +
+    UI.tag('neutral', word, 'auto', 'quiet', { category, width: 'even' });
+  return (
+    group('작업', [
+      row(
+        0,
+        lead('doing', '1', '설계'),
+        '1층 창호 도면',
+        '창호 상세를 도면에 옮기기',
+        '2026.12.18',
+      ),
+      row(1, lead('ask', '5', '시공'), '창호 견적 비교', '세 곳 가운데 하나 고르기', '2026.12.22'),
+    ]) + group('자료', [row(2, icon('file-text'), '창호 일람표', '', 'PDF')])
+  );
+};
 const findCommands = (q: string) => commands.filter((c) => has(c.label + ' ' + c.group, q));
-const palette = (p: Props, dialogId?: string) => {
+const palette = ({ size, ...p }: Props, dialogId?: string) => {
   const id = UI.uid('cmd'),
     q = p.state === 'filtered' ? '도면' : p.state === 'empty' ? '인쇄' : '';
   const inner = `<div class="ui-command-palette__field">${icon('search')}<input type="text" role="combobox" aria-expanded="true" aria-controls="${id}" aria-autocomplete="list" aria-label="명령 찾기" placeholder="할 일 찾기" value="${q}" autocomplete="off" spellcheck="false"><kbd>Esc</kbd></div><div class="ui-command-palette__list" id="${id}" role="listbox" aria-label="명령">${commandRows(findCommands(q), q, id)}</div><div class="ui-command-palette__foot"><span><kbd>↑</kbd><kbd>↓</kbd>이동</span><span><kbd>Enter</kbd>실행</span></div>`;
+  if (size === 'l')
+    return `<div ${attrs('command-palette', { ...p, size }, 'ui-layer')} data-static role="dialog" aria-label="찾기" data-ui="command-palette"><div class="ui-command-palette__field">${icon('search')}<input type="text" role="combobox" aria-expanded="true" aria-controls="${id}" aria-autocomplete="list" aria-label="찾기" placeholder="작업, 자료" value="창호" autocomplete="off" spellcheck="false"><kbd>Esc</kbd></div><div class="ui-command-palette__list" id="${id}" role="listbox" aria-label="찾은 것">${foundLarge(id, '창호')}</div></div>`;
   return dialogId
     ? `<dialog class="ui-layer ui-command-palette" id="${dialogId}" aria-label="명령 찾기" data-ui="command-palette">${inner}</dialog>`
     : `<div ${attrs('command-palette', p, 'ui-layer')} data-static role="dialog" aria-label="명령 찾기" data-ui="command-palette">${inner}</div>`;
@@ -285,6 +309,7 @@ export const search: Topic = {
         'color/ink-3',
         'type/body',
         'type/small',
+        'weight/control',
         'space/1',
         'space/2',
         'space/4',
@@ -320,6 +345,7 @@ export const search: Topic = {
         'type/body',
         'type/label',
         'type/small',
+        'weight/control',
         'space/1',
         'space/2',
         'size/control-s',
@@ -370,6 +396,7 @@ export const search: Topic = {
         'color/ink-3',
         'type/label',
         'type/small',
+        'weight/control',
         'space/1',
         'space/2',
         'size/control-s',
@@ -448,7 +475,7 @@ export const search: Topic = {
       diff: { highlight: '찾은 말에만 저절로 칠해진다' },
       props: { type: ['mark', 'bold', 'underline'] },
       labels: { mark: '형광펜', bold: '굵게', underline: '밑줄' },
-      tokens: ['color/ink', 'color/warn', 'radius/s'],
+      tokens: ['color/pen', 'color/ink', 'weight/title', 'radius/s'],
       render: (p) => `<span>${markMatches('1층 평면도', '평면', p.type)}</span>`,
       stage: () =>
         `<div class="demo-search-stack" data-ui="search-mark">${bar({ value: '평면', placeholder: '찾을 말' })}<ul class="demo-search-rows">${lines.map((t) => `<li><span>${markMatches(t, '평면')}</span></li>`).join('')}</ul></div>`,
@@ -470,24 +497,36 @@ export const search: Topic = {
         modal: '찾는 칸과 명령 목록만 있다',
         autocomplete: '화면 가운데 창으로 뜬다',
       },
-      props: { state: ['default', 'filtered', 'empty'] },
-      labels: { filtered: '거른 뒤', empty: '맞는 것 없음' },
+      props: { size: ['m', 'l'], state: ['default', 'filtered', 'empty'] },
+      labels: {
+        size: '크기',
+        m: '명령 찾기',
+        l: '전체에서 찾기, 두 줄짜리 줄',
+        filtered: '거른 뒤',
+        empty: '맞는 것 없음',
+      },
       parts: {
         '찾는 칸': 'input',
         '묶음 이름': 'group-label',
         명령: 'command',
         단축키: 'shortcut',
+        '둘째 줄': 'note',
+        '줄 끝': 'end',
         발: 'footer-hint',
       },
       tokens: [
         'color/hover',
         'color/press',
+        'color/ink',
         'color/ink-2',
         'color/ink-3',
         'color/line',
         'type/body',
         'type/input-touch',
+        'type/label',
         'type/small',
+        'type/heading',
+        'weight/control',
         'font/sans',
         'space/1',
         'space/2',
@@ -498,6 +537,7 @@ export const search: Topic = {
         'size/hit-touch',
         'radius/s',
         'radius/m',
+        'radius/l',
         'line/hair',
         'motion/slow',
         'motion/ease',
@@ -544,6 +584,8 @@ export const search: Topic = {
         'color/line-control',
         'type/body',
         'type/small',
+        'weight/body',
+        'weight/control',
         'space/1',
         'space/2',
         'space/3',
@@ -552,6 +594,7 @@ export const search: Topic = {
         'size/hit-touch',
         'radius/s',
         'line/hair',
+        'line/edge',
         'line/strong',
         'motion/fast',
       ],

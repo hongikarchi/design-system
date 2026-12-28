@@ -11,12 +11,13 @@ export interface StatTileProps extends HTMLAttributes<HTMLDivElement> {
   delta?: 'up' | 'down' | 'flat' | 'none';
   /** Whether the change is good or bad; only then does it take a colour. */
   tone?: 'neutral' | 'ok' | 'danger';
-  size?: 'm' | 's';
+  /** `l`: the one figure a screen is about (a version, a balance). */
+  size?: 'm' | 's' | 'l';
   /** `empty`: nothing counted yet; the figure is a dash, and the unit and the change are left out. */
   state?: 'default' | 'empty';
   /** `none`: no box of its own (no edge, ground or corners), for a tile inside a box that is already drawn, such as
-      the strip of a StatRow. */
-  frame?: 'box' | 'none';
+      the strip of a StatRow. `flush`: no margin either, for a figure in a Box that has a margin of its own. */
+  frame?: 'box' | 'none' | 'flush';
   /** The figure's name. */
   label?: ReactNode;
   /** A line icon beside the first line of the name. The name says what the figure is, so the icon is hidden from screen

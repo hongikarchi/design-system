@@ -76,6 +76,7 @@ test.each([
   ['behaviours/list-views/carousel', 'wireCarousel', ['dom']],
   ['behaviours/list-views/checklist', 'wireChecklist', ['dom']],
   ['behaviours/list-views/consent-list', 'wireConsentList', ['dom']],
+  ['behaviours/list-views/dependency-map', 'wireDependencyMap', ['dependency', 'dom']],
   [
     'behaviours/list-views/grouped-list',
     'wireGroupedList',

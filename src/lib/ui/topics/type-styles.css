@@ -12,22 +12,22 @@
 .ui-font-weight b {
   font-size: var(--type-display);
   line-height: 1.25;
-  font-weight: 400;
+  font-weight: var(--weight-body);
   transition: font-weight var(--motion-slow) var(--motion-ease);
 }
 .ui-font-weight span {
   font-size: var(--type-label);
   color: var(--color-ink-2);
-  font-weight: 400;
+  font-weight: var(--weight-body);
   transition: font-weight var(--motion-slow) var(--motion-ease);
 }
 [data-v='500'] > .ui-font-weight b,
 [data-v='500'] > .ui-font-weight span {
-  font-weight: 500;
+  font-weight: var(--weight-control);
 }
 [data-v='600'] > .ui-font-weight b,
 [data-v='600'] > .ui-font-weight span {
-  font-weight: 600;
+  font-weight: var(--weight-title);
 }
 
 /* ===== letter-spacing · 자간 =====
@@ -40,7 +40,7 @@
 .ui-letter-spacing b {
   font-size: var(--type-display);
   line-height: 1.25;
-  font-weight: 600;
+  font-weight: var(--weight-title);
   letter-spacing: var(--type-tracking);
   white-space: nowrap;
   transition: letter-spacing var(--motion-slow) var(--motion-ease);
@@ -102,7 +102,7 @@
   width: 100%;
   padding: var(--space-2);
   background: var(--color-surface);
-  border: var(--line-hair) solid var(--color-line);
+  border: var(--line-edge) solid var(--color-line);
   border-radius: var(--radius-s);
 }
 .ui-truncation > .ui-icon {
@@ -306,7 +306,7 @@
   margin-top: 0.125rem;
   padding-top: 0.125rem;
   border-top: var(--line-hair) solid var(--color-line);
-  font-weight: 600;
+  font-weight: var(--weight-title);
 }
 .ui-tabular-numbers__n {
   padding-right: var(--space-1);
@@ -363,11 +363,11 @@
 }
 [data-role='display'] .ui-type-hierarchy__text {
   font-size: var(--type-display);
-  font-weight: 600;
+  font-weight: var(--weight-title);
 }
 [data-role='title'] .ui-type-hierarchy__text {
   font-size: var(--type-title);
-  font-weight: 600;
+  font-weight: var(--weight-title);
 }
 [data-role='body'] .ui-type-hierarchy__text {
   font-size: var(--type-body);
@@ -382,7 +382,7 @@
 }
 .ui-type-hierarchy[aria-pressed='true'] .ui-type-hierarchy__text {
   font-size: var(--type-body);
-  font-weight: 400;
+  font-weight: var(--weight-body);
   color: var(--color-ink);
 }
 

@@ -59,6 +59,7 @@
   height: 0.5rem;
   border-radius: var(--radius-pill);
   background: var(--color-ok);
+  box-shadow: 0 0 0 var(--line-mark) var(--color-line);
 }
 .ui-status-dot[data-tone='warn'] > i {
   background: var(--color-warn);
@@ -136,7 +137,7 @@
   align-items: center;
   gap: 0.375rem;
   font-size: var(--type-label);
-  font-weight: 500;
+  font-weight: var(--weight-control);
   line-height: 1.2;
   color: var(--color-ink);
   white-space: nowrap;
@@ -197,7 +198,7 @@
   stroke-linecap: round;
 }
 .ui-gauge__track {
-  stroke: color-mix(in srgb, var(--color-cta) 16%, transparent);
+  stroke: var(--color-track);
 }
 .ui-gauge__value {
   stroke: var(--color-cta);
@@ -234,7 +235,8 @@
 }
 .ui-gauge__read b {
   font-size: var(--type-display);
-  font-weight: 600;
+  font-weight: var(--weight-display);
+  letter-spacing: var(--type-tracking-display);
 }
 .ui-gauge__read small {
   display: inline-flex;
@@ -250,6 +252,32 @@
 }
 .ui-gauge[data-over] .ui-gauge__read small {
   color: var(--color-ink);
+}
+/* the ring: a share of the whole, the number in its middle */
+.ui-gauge[data-form='ring'] {
+  position: relative;
+  width: 6.5rem;
+}
+.ui-gauge[data-form='ring'] path:is(.ui-gauge__track, .ui-gauge__value) {
+  stroke-width: 11;
+  stroke-linecap: butt;
+}
+.ui-gauge[data-form='ring'] .ui-gauge__read {
+  position: absolute;
+  inset: 0;
+  justify-content: center;
+  margin: 0;
+}
+.ui-gauge[data-form='ring'] .ui-gauge__read b > small {
+  color: inherit;
+  font-size: var(--type-label);
+  font-weight: var(--weight-control);
+  letter-spacing: 0;
+}
+/* on a coloured box the ring is ink on white */
+.ui-box[data-category]:not([data-face='head']) .ui-gauge {
+  --color-track: var(--color-surface);
+  --color-cta: var(--color-ink);
 }
 
 /* ===== linear-meter · 가로 막대 측정기 =====
@@ -283,7 +311,7 @@
 }
 .ui-linear-meter__label {
   grid-area: label;
-  font-weight: 500;
+  font-weight: var(--weight-control);
   color: var(--color-ink);
   white-space: nowrap;
   overflow: hidden;
@@ -293,16 +321,18 @@
   grid-area: track;
   position: relative;
   display: block;
-  height: 0.375rem;
-  border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--color-cta) 16%, transparent);
+  height: var(--size-meter);
+  border-radius: var(--radius-meter);
+  background: var(--color-track);
+  box-shadow: 0 0 0 var(--line-mark) var(--color-line);
 }
 .ui-linear-meter__fill {
   position: absolute;
   inset: 0 auto 0 0;
   width: var(--_at);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-meter);
   background: var(--color-cta);
+  box-shadow: var(--line-mark) 0 0 var(--color-line);
   transition:
     width var(--motion-slow) var(--motion-ease),
     background var(--motion-slow);
@@ -321,7 +351,7 @@
 .ui-linear-meter__value {
   grid-area: value;
   font-size: var(--type-label);
-  font-weight: 500;
+  font-weight: var(--weight-control);
   font-variant-numeric: tabular-nums;
   text-align: right;
   color: var(--color-ink);
@@ -367,6 +397,38 @@
     border-left: var(--line-strong) solid var(--color-ink);
   }
 }
+/* no bound: only a value on its scale; no tick, no note */
+.ui-linear-meter[data-bound='none'] {
+  grid-template-areas: 'label value' 'track track';
+}
+.ui-linear-meter[data-bound='none'][data-layout='inline'] {
+  grid-template-areas: 'label track value';
+}
+/* whose value it is: a state of work, a category */
+.ui-linear-meter[data-status] .ui-linear-meter__fill {
+  background: var(--color-ink-3);
+}
+.ui-linear-meter[data-status='doing'] .ui-linear-meter__fill {
+  background: var(--color-info);
+}
+.ui-linear-meter[data-status='review'] .ui-linear-meter__fill {
+  background: var(--color-review);
+}
+.ui-linear-meter[data-status='ask'] .ui-linear-meter__fill {
+  background: var(--color-ask);
+}
+.ui-linear-meter[data-status='blocked'] .ui-linear-meter__fill {
+  background: var(--color-danger);
+}
+.ui-linear-meter[data-status='closed'] .ui-linear-meter__fill {
+  background: var(--color-ok);
+}
+.ui-linear-meter[data-category] .ui-linear-meter__fill {
+  background: var(--_cat);
+}
+.ui-linear-meter__label > .ui-status-tag {
+  font-weight: inherit;
+}
 
 /* ===== meter-list · 측정기 목록 =====
    Figma: Indicators / Meter list   Density=Regular|Compact
@@ -393,6 +455,9 @@
 }
 .ui-meter-list > li + li {
   border-top: var(--line-hair) solid var(--color-line);
+}
+.ui-meter-list[data-rules='none'] > li + li {
+  border-top: 0;
 }
 .ui-meter-list .ui-linear-meter {
   grid-column: 1 / -1;
@@ -494,7 +559,7 @@
   min-height: var(--size-control);
   padding: 0 var(--space-1);
   color: var(--color-ink-3);
-  font-weight: 500;
+  font-weight: var(--weight-control);
   white-space: nowrap;
   transition: color var(--motion-fast);
 }
@@ -569,7 +634,7 @@
 .ui-required-mark[data-type='word'] {
   margin-left: 0.375rem;
   font-size: var(--type-small);
-  font-weight: 400;
+  font-weight: var(--weight-body);
   color: var(--color-ink-3);
   cursor: default;
 }
@@ -618,7 +683,7 @@
   width: var(--_box);
   height: var(--_box);
   background: var(--_v);
-  border: var(--line-hair) solid var(--color-line-control);
+  border: var(--line-edge) solid var(--color-line-control);
   border-radius: var(--radius-s);
 }
 .ui-value-swatch[data-kind='color'][data-size='s'] .ui-value-swatch__mark {

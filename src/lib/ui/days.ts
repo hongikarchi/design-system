@@ -32,6 +32,8 @@ export const longDay = (s: string): string => {
   const d = parseDay(s);
   return `${d.getMonth() + 1}월 ${d.getDate()}일 (${WEEKDAYS[d.getDay()]})`;
 };
+/** 2026.12.14: a day in figures, always as wide as another */
+export const numberDay = (s: string): string => s.replaceAll('-', '.');
 /** 2026년 12월 */
 export const monthTitle = (month: string): string => {
   const d = parseDay(month);
@@ -47,13 +49,32 @@ export const monthDays = (month: string): string[] => {
   return Array.from({ length: weeks * 7 }, (_, i) => iso(new Date(y, m, 1 - first.getDay() + i)));
 };
 
+/** A dated thing with more to say than its name: the category it belongs to, by its number, or an icon before it (a
+    release). */
+export interface DayName {
+  label: string;
+  category?: number | string;
+  /** The name of an icon of icons.ts. */
+  icon?: string;
+}
+export const nameOf = (n: string | DayName): string => (typeof n === 'string' ? n : n.label);
 /** What a day of the month view holds: the names of its dated things, and how many pieces of work are due on it or are
     past it and still open. */
 export interface DayEntry {
-  names?: string[];
+  names?: (string | DayName)[];
+  /** Why it is a day off, one word (신정): shown beside the date, whose figure takes the day off's colour. */
+  rest?: string;
   due?: number;
   late?: number;
 }
+/** The words of a day's figure: 14; with `dates="numbers"` always two figures, and the first of a month, or of what is
+    shown, with its month (01.01, 12.27). */
+export const dateWords = (s: string, dates: string | undefined, first: boolean): string =>
+  dates !== 'numbers'
+    ? String(parseDay(s).getDate())
+    : first || s.endsWith('-01')
+      ? s.slice(5).replace('-', '.')
+      : s.slice(8);
 /** The names a cell shows before it says how many more there are. */
 export const NAMES_SHOWN = 2;
 /** A day in words, as a screen reader hears its cell: the date, 오늘, every name (the ones the cell leaves out too), then
@@ -66,7 +87,8 @@ export const dayWords = (
   [
     longDay(s),
     s === o.today && '오늘',
-    ...(entry.names ?? []),
+    entry.rest,
+    ...(entry.names ?? []).map(nameOf),
     entry.late && `${o.lateWord ?? '지연'} ${entry.late}건`,
     entry.due && `${o.dueWord ?? '마감'} ${entry.due}건`,
   ]

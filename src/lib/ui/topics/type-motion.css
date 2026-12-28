@@ -6,7 +6,7 @@
    A caret that stands while letters are typed, blinks three times when done and goes. */
 .ui-typewriter {
   font-size: var(--type-title);
-  font-weight: 500;
+  font-weight: var(--weight-control);
   white-space: nowrap;
 }
 .ui-typewriter__caret {
@@ -48,7 +48,7 @@
    Each word rises a little later than the one before it. */
 .ui-word-stagger {
   font-size: var(--type-title);
-  font-weight: 600;
+  font-weight: var(--weight-title);
   text-align: center;
 }
 .ui-word-stagger__w {
@@ -77,7 +77,7 @@
 }
 .ui-count-up__n {
   font-size: var(--type-display);
-  font-weight: 600;
+  font-weight: var(--weight-title);
   line-height: 1.2;
   font-variant-numeric: tabular-nums;
 }
@@ -122,7 +122,7 @@
    Mono, so a changing sign never changes the width. */
 .ui-text-scramble__text {
   font-size: var(--type-display);
-  font-weight: 600;
+  font-weight: var(--weight-title);
   line-height: 1.2;
   white-space: pre;
 }
@@ -138,7 +138,7 @@
   padding: 0 0.0625rem;
   background: none;
   color: inherit;
-  font-weight: 600;
+  font-weight: var(--weight-title);
 }
 .ui-highlight-sweep__pen::before {
   content: '';
@@ -173,7 +173,7 @@
   flex-direction: column;
   align-items: center;
   font-size: var(--type-display);
-  font-weight: 600;
+  font-weight: var(--weight-title);
   line-height: 1.25;
 }
 .ui-mask-reveal__line {
@@ -196,7 +196,7 @@
 /* ===== blur-in · 블러 인 ===== */
 .ui-blur-in b {
   font-size: var(--type-display);
-  font-weight: 600;
+  font-weight: var(--weight-title);
   line-height: 1.25;
 }
 .ui-blur-in span {
@@ -221,7 +221,7 @@
 .ui-rolling-number__n {
   display: flex;
   font-size: var(--type-display);
-  font-weight: 600;
+  font-weight: var(--weight-title);
   line-height: 1.2;
 }
 .ui-rolling-number__digit {

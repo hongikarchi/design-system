@@ -6,8 +6,20 @@ import { UI, type Topic, type El, type Props } from '../ui';
 import { wireCarousel } from '../behaviours/list-views/carousel';
 import { wireChecklist } from '../behaviours/list-views/checklist';
 import { wireConsentList } from '../behaviours/list-views/consent-list';
+import { wireDependencyMap } from '../behaviours/list-views/dependency-map';
 import { wireGroupedList } from '../behaviours/list-views/grouped-list';
 import { wireTreeView } from '../behaviours/list-views/tree-view';
+import {
+  after,
+  before,
+  chainOf,
+  corner,
+  linePath,
+  mapPlaces,
+  mapSize,
+  type DependencyLink,
+} from '../dependency';
+import { longDay, numberDay } from '../days';
 
 const { icon, attrs, pic, $, $$, on } = UI;
 
@@ -98,12 +110,14 @@ const kanbanMenu = (t: string, c: number, id = UI.uid('kanban-menu')) =>
         `<button type="button" class="ui-opt" role="menuitemradio" aria-checked="${i === c}" data-lane="${i}">${name}</button>`,
     )
     .join('')}</div></span>`;
-const kanban = (p: Props) => {
+const laneStatus = ['todo', 'doing', 'closed'];
+const kanban = ({ look, ...p }: Props) => {
+  const framed = look === 'framed';
   const hint = UI.uid('kanban-hint');
-  return `<div ${attrs('kanban-board', p)} data-ui="kanban"><div class="ui-kanban-board__lanes">${lanes
+  return `<div ${attrs('kanban-board', { ...p, look: framed ? look : undefined })} data-ui="kanban"><div class="ui-kanban-board__lanes">${lanes
     .map(
       ([name, cards], c) =>
-        `<section class="ui-kanban-board__lane" aria-label="${name}"><h3 class="ui-kanban-board__head">${name}${p.count === 'false' ? '' : `<span class="ui-kanban-board__count">${cards.length}</span>`}</h3><div class="ui-kanban-board__cards">${cards
+        `<section class="ui-kanban-board__lane" aria-label="${name}"${framed ? ` data-status="${laneStatus[c]}"` : ''}><h3 class="ui-kanban-board__head">${name}${p.count === 'false' ? '' : `<span class="ui-kanban-board__count">${cards.length}</span>`}</h3><div class="ui-kanban-board__cards">${cards
           .map(
             ([t], k) =>
               `<div class="ui-kanban-board__card" draggable="true"${p.state === 'dragging' && c === 0 && k === 0 ? ' data-state="dragging"' : ''}><button type="button" class="ui-kanban-board__open" draggable="false" aria-describedby="${hint}" aria-keyshortcuts="Shift+ArrowLeft Shift+ArrowRight">${t}</button><span class="ui-kanban-board__action">${kanbanMenu(t, c)}</span></div>`,
@@ -113,6 +127,113 @@ const kanban = (p: Props) => {
     .join(
       '',
     )}</div><p class="ui-vh" id="${hint}">Shift와 왼쪽, 오른쪽 화살표로 칸을 옮깁니다.</p><p class="ui-vh" aria-live="polite"></p></div>`;
+};
+
+/* task card: what the card of a board says of one task, of words and signs only: the card's own control is around it */
+type Task = {
+  no: string;
+  title: string;
+  category: string;
+  comments: number;
+  next: string;
+  by: [string, string];
+  of: [number, number];
+  due: string;
+};
+/* the categories of the samples, by their number */
+const taskFields: Record<string, string> = { '1': '설계', '2': '구조', '5': '시공' };
+const tasks: Task[] = [
+  {
+    no: '#42',
+    title: '계단실 방화문 위치를 소방 의견에 맞춰 옮기기',
+    category: '1',
+    comments: 3,
+    next: '옮길 자리 두 곳 가운데 고르기',
+    by: ['user', '담당'],
+    of: [2, 4],
+    due: '2026-12-29',
+  },
+  {
+    no: '#45',
+    title: '지하 옹벽 두께 확인',
+    category: '2',
+    comments: 0,
+    next: '구조 사무소의 회신 받기',
+    by: ['users', '협력사'],
+    of: [1, 3],
+    due: '',
+  },
+  {
+    no: '#51',
+    title: '외장재 견본 주문',
+    category: '5',
+    comments: 1,
+    next: '',
+    by: ['user', '담당'],
+    of: [0, 2],
+    due: '2027-01-08',
+  },
+];
+const taskTag = (c: string) => UI.tag('neutral', taskFields[c], 'auto', 'quiet', { category: c });
+const taskCard = (p: Props, t: Task = tasks[0]!) => {
+  const own = p.category === 'none' ? undefined : (p.category ?? t.category);
+  return `<span ${attrs('task-card', { category: own })}><span class="ui-task-card__head">${own ? UI.tag('neutral', taskFields[own] ?? '설계', 'auto', 'quiet', { category: own }) : ''}<span class="ui-task-card__number">${t.no}</span>${t.comments ? `<span class="ui-task-card__comments">${icon('message')}${UI.countWords(t.comments, `댓글 ${t.comments}개`)}</span>` : ''}</span><span class="ui-task-card__title">${t.title}</span>${t.next ? `<span class="ui-task-card__next">${icon(t.by[0])}<span class="ui-task-card__words"><span class="ui-vh">${t.by[1]}: </span>${t.next}</span></span>` : ''}<span class="ui-task-card__foot"><span class="ui-task-card__steps"><i class="ui-task-card__bar" aria-hidden="true"${t.of[0] ? ' data-done=""' : ''} style="--_at:${(t.of[0] / t.of[1]) * 100}%"></i><span class="ui-vh">끝난 단계 </span>${t.of[0]} / ${t.of[1]}</span>${t.due ? `<time class="ui-due-date" data-when="later" data-align="end" data-dates="numbers" datetime="${t.due}" title="${longDay(t.due)}">${numberDay(t.due)}</time>` : ''}</span></span>`;
+};
+/* the board the card stands in: framed lanes, each with its status's sign */
+const taskBoard = () =>
+  `<div ${attrs('kanban-board', { state: 'default', look: 'framed', count: 'true', action: 'shown', height: 'content' })}><div class="ui-kanban-board__lanes">${(
+    [
+      ['doing', [0]],
+      ['waiting', [1]],
+      ['todo', [2]],
+    ] as const
+  )
+    .map(
+      ([status, list]) =>
+        `<section class="ui-kanban-board__lane" data-status="${status}"><h3 class="ui-kanban-board__head">${UI.statusTag(status, '', 'quiet', 'pie')}<span class="ui-kanban-board__count">${list.length}</span></h3><div class="ui-kanban-board__cards">${list.map((n) => `<div class="ui-kanban-board__card"><button type="button" class="ui-kanban-board__open" aria-label="${tasks[n]!.title}">${taskCard({}, tasks[n])}</button></div>`).join('')}</div></section>`,
+    )
+    .join('')}</div></div>`;
+
+/* dependency map: what has to be done before what; the places and the lines are worked out in ../dependency.ts, a press
+   keeps the chain of one (behaviours/list-views/dependency-map.ts) */
+const mapNodes: [id: string, title: string, category: string, status: string][] = [
+  ['a', '지반 조사 결과 받기', '2', 'waiting'],
+  ['b', '평면 확정', '1', 'ask'],
+  ['c', '기초 도면', '2', 'todo'],
+  ['d', '창호 도면', '1', 'doing'],
+  ['e', '허가 도서 묶기', '1', 'todo'],
+  ['f', '견적 요청', '5', 'todo'],
+];
+const mapLinks: DependencyLink[] = [
+  { from: 'a', to: 'c' },
+  { from: 'b', to: 'c' },
+  { from: 'b', to: 'd' },
+  { from: 'c', to: 'e' },
+  { from: 'd', to: 'e' },
+  { from: 'd', to: 'f' },
+];
+const dependencyMap = (p: Props) => {
+  const places = mapPlaces(
+    mapNodes.map((n) => n[0]),
+    mapLinks,
+  );
+  const size = mapSize(places.values());
+  const chosen = p.selected === 'one' ? 'd' : undefined;
+  const chain = chosen ? chainOf(mapLinks, chosen) : undefined;
+  const look = (on: boolean) => (chain ? ` data-chain="${on ? 'in' : 'out'}"` : '');
+  return `<div ${attrs('dependency-map', {})} data-ui="dependency-map"><div class="ui-dependency-map__field" style="width:${size.w / 16}rem;height:${size.h / 16}rem"><svg class="ui-dependency-map__lines" viewBox="0 0 ${size.w} ${size.h}" aria-hidden="true">${mapLinks
+    .map((l) => {
+      const { line, arrow } = linePath(places.get(l.from)!, places.get(l.to)!);
+      return `<g data-from="${l.from}" data-to="${l.to}"${look(!!chain?.has(l.from) && chain.has(l.to))}><path class="ui-dependency-map__line" d="${line}"/><path class="ui-dependency-map__arrow" d="${arrow}"/></g>`;
+    })
+    .join('')}</svg>${mapNodes
+    .map(([id, title, category, status]) => {
+      const c = corner(places.get(id)!),
+        waits = before(mapLinks, id).length,
+        next = after(mapLinks, id).length;
+      return `<button type="button" class="ui-dependency-map__node" data-id="${id}" data-category="${category}"${waits ? '' : ' data-ready=""'}${look(!!chain?.has(id))} aria-pressed="${id === chosen}" style="left:${c.x / 16}rem;top:${c.y / 16}rem"><span class="ui-dependency-map__head">${UI.statusTag(status, '', 'sign', 'pie')}${taskTag(category)}${waits ? `<span class="ui-dependency-map__waits">${icon('hourglass')}앞 작업 ${waits}건</span>` : next ? `<span class="ui-dependency-map__waits">뒤 작업 ${next}건</span>` : ''}</span><span class="ui-dependency-map__title">${title}</span></button>`;
+    })
+    .join('')}</div></div>`;
 };
 
 /* timeline: what happened, newest first, on one line. An entry may lead with an icon (what kind of thing it was), in
@@ -475,6 +596,7 @@ export const listViews: Topic = {
         'color/line',
         'type/body',
         'type/label',
+        'weight/control',
         'font/mono',
         'space/2',
         'space/3',
@@ -535,12 +657,13 @@ export const listViews: Topic = {
         'color/focus',
         'type/label',
         'type/small',
+        'weight/control',
         'space/1',
         'space/2',
         'size/hit-touch',
         'radius/s',
         'radius/m',
-        'line/hair',
+        'line/edge',
         'motion/fast',
       ],
       wide: true,
@@ -563,7 +686,7 @@ export const listViews: Topic = {
       props: { columns: ['3', '2'] },
       labels: { columns: '기둥 수', 3: '셋', 2: '둘' },
       parts: { 기둥: 'column', 칸: 'tile' },
-      tokens: ['color/line', 'space/2', 'radius/m', 'line/hair', 'motion/slow', 'motion/ease'],
+      tokens: ['color/line', 'space/2', 'radius/m', 'line/edge', 'motion/slow', 'motion/ease'],
       wide: true,
       render: (p) => `<div class="demo-list-views-frame">${masonry(p)}</div>`,
       stage: (p) =>
@@ -593,12 +716,14 @@ export const listViews: Topic = {
         'color/line',
         'color/line-control',
         'type/label',
+        'weight/control',
         'space/2',
         'space/3',
         'size/control-s',
         'radius/m',
         'radius/pill',
         'line/hair',
+        'line/edge',
         'motion/fast',
       ],
       wide: true,
@@ -628,12 +753,16 @@ export const listViews: Topic = {
       },
       props: {
         state: ['default', 'dragging'],
+        look: ['plain', 'framed'],
         count: ['true', 'false'],
         action: ['shown', 'hover'],
         height: ['content', 'fill'],
       },
       labels: {
         dragging: '끄는 중',
+        look: '모양',
+        plain: '조용한 기둥',
+        framed: '테 있는 기둥, 상태 색 머리',
         count: '머리의 수',
         action: '카드 끝 버튼',
         shown: '늘 보이기',
@@ -664,20 +793,135 @@ export const listViews: Topic = {
         'color/ink-3',
         'color/line',
         'color/focus',
+        'color/info-face',
+        'color/review-face',
+        'color/ask-face',
+        'color/danger-face',
+        'color/ok-face',
+        'type/body',
         'type/label',
         'type/small',
+        'weight/body',
+        'weight/control',
+        'weight/title',
         'space/1',
         'space/2',
+        'space/3',
         'size/control-s',
         'radius/s',
         'radius/m',
+        'radius/l',
         'line/hair',
+        'line/edge',
+        'shadow/control',
         'motion/fast',
         'motion/slow',
         'motion/ease',
       ],
       wide: true,
       render: (p) => kanban(p),
+    },
+    {
+      id: 'task-card',
+      ko: '작업 카드',
+      en: 'Task card',
+      also: ['업무 카드', '이슈 카드', '티켓'],
+      keywords: [
+        '보드 칸 속의 카드 내용',
+        '분류, 번호, 제목, 다음 할 일이 한 카드에',
+        '작은 막대와 2 / 4',
+        '카드 아래에 기한',
+      ],
+      use: '보드의 카드에 제목만으로 모자랄 때. 카드의 제목 자리에 넣고, 카드에는 aria-label로 이름을 준다.',
+      diff: {
+        card: '누르는 것은 보드의 카드이고 이것은 그 내용이다',
+        'kanban-board': '칸이 아니라 칸 속 카드 하나의 내용',
+      },
+      rules: ['없는 것은 줄째 비운다. 댓글 0개, 기한 없음은 적지 않는다.'],
+      props: { category: ['none', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'] },
+      labels: { category: '분류', none: '없음' },
+      parts: {
+        머리: 'head',
+        분류: 'tag',
+        번호: 'number',
+        댓글: 'comments',
+        제목: 'title',
+        '다음 할 일': 'next',
+        '끝난 단계': 'steps',
+        기한: 'due',
+      },
+      slots: { children: 'title', props: ['tag', 'number', 'next', 'due'] },
+      needs: ['basics', 'date'],
+      tokens: [
+        'color/track',
+        'color/ink',
+        'color/ink-2',
+        'color/ink-3',
+        'color/line',
+        'color/cta',
+        'type/body',
+        'type/label',
+        'weight/body',
+        'weight/title',
+        'space/1',
+        'space/2',
+        'space/3',
+        'line/hair',
+        'line/mark',
+      ],
+      render: (p) => taskCard(p),
+      stage: () => `<div class="demo-list-views-frame" data-scroll>${taskBoard()}</div>`,
+    },
+    {
+      id: 'dependency-map',
+      ko: '관계도',
+      en: 'Dependency map',
+      also: ['선행 작업도', '작업 흐름도', '네트워크 공정표'],
+      keywords: [
+        '상자들이 화살표로 이어짐',
+        '왼쪽부터 먼저 할 일',
+        '앞 작업을 기다리는 일',
+        '누르면 이어진 것만 진하게',
+      ],
+      use: '무엇을 먼저 끝내야 무엇을 할 수 있는지 볼 때. 지금 시작할 수 있는 일은 분류 색으로, 앞 일을 기다리는 일은 흰 바탕으로 선다.',
+      diff: {
+        'tree-view': '한 줄기가 아니라 앞이 여럿일 수 있다',
+        'git-graph': '갈라지고 합쳐진 기록이 아니라 할 차례',
+        'schedule-bars': '날짜가 아니라 차례',
+      },
+      props: { selected: ['none', 'one'] },
+      labels: { selected: '고른 일', none: '없음', one: '하나, 이어진 것만 진하게' },
+      parts: {
+        일: 'node',
+        머리: 'head',
+        제목: 'title',
+        '앞뒤 수': 'waits',
+        선: 'line',
+        화살표: 'arrow',
+      },
+      /* the things and the links are data props */
+      slots: {},
+      needs: ['basics'],
+      tokens: [
+        'color/surface',
+        'color/ground-2',
+        'color/press',
+        'color/ink',
+        'color/ink-2',
+        'color/ink-3',
+        'color/line',
+        'color/cta',
+        'type/label',
+        'weight/control',
+        'space/1',
+        'radius/s',
+        'line/edge',
+        'shadow/control',
+        'motion/fast',
+      ],
+      wide: true,
+      render: (p) => dependencyMap(p),
+      stage: (p) => `<div class="demo-list-views-frame" data-scroll>${dependencyMap(p)}</div>`,
     },
     {
       id: 'timeline',
@@ -725,6 +969,7 @@ export const listViews: Topic = {
         'type/body',
         'type/label',
         'type/small',
+        'weight/control',
         'space/1',
         'space/2',
         'space/3',
@@ -733,6 +978,7 @@ export const listViews: Topic = {
         'radius/s',
         'radius/pill',
         'line/hair',
+        'line/edge',
         'motion/fast',
         'motion/slow',
         'motion/ease',
@@ -778,6 +1024,7 @@ export const listViews: Topic = {
         'type/body',
         'type/label',
         'type/small',
+        'weight/control',
         'font/mono',
         'space/1',
         'space/2',
@@ -964,6 +1211,8 @@ export const listViews: Topic = {
         'color/accent-subtle',
         'type/body',
         'type/small',
+        'weight/body',
+        'weight/control',
         'space/1',
         'space/2',
         'space/3',
@@ -1054,6 +1303,7 @@ export const listViews: Topic = {
         'color/ok',
         'type/body',
         'type/small',
+        'weight/title',
         'space/1',
         'space/2',
         'radius/pill',
@@ -1110,6 +1360,8 @@ export const listViews: Topic = {
         'color/line',
         'type/body',
         'type/label',
+        'weight/control',
+        'weight/title',
         'space/1',
         'size/control-s',
         'line/hair',
@@ -1270,3 +1522,4 @@ UI.part('list-views-timeline', (el) => {
 });
 
 UI.part('consent-list', wireConsentList);
+UI.part('dependency-map', wireDependencyMap);

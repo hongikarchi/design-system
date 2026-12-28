@@ -17,12 +17,14 @@ import { UI, type Topic, type El, type Props } from '../ui';
 import {
   addDays,
   longDay as long,
+  numberDay,
   pad,
   parseDay as parse,
   WEEKDAYS as WD,
   type DayEntry,
 } from '../days';
 import { dueWords } from '../due';
+import { axisMarks, barPlace, dateSide, place, spanOf, weekends } from '../schedule';
 
 const { icon, attrs, $, on } = UI;
 
@@ -56,15 +58,95 @@ const work: Record<string, DayEntry> = {
 };
 /* data-ground and data-name-lines are written only when asked for */
 const monthView = (
-  { ground, 'name-lines': lines, ...p }: Props,
+  { ground, 'name-lines': lines, dates, ...p }: Props,
   month = '2026-12',
   value = '2026-12-14',
 ) => {
   const asked = {
     ground: ground === 'recessed' ? ground : undefined,
     'name-lines': lines === 'two' ? lines : undefined,
+    dates: dates === 'numbers' ? dates : undefined,
   };
-  return `<div ${attrs('month-view', { ...p, ...asked })} data-ui="month-view" data-month="${month}" data-value="${value}">${viewInner({ month, value, today: TODAY, days: work, ground })}</div>`;
+  return `<div ${attrs('month-view', { ...p, ...asked })} data-ui="month-view" data-month="${month}" data-value="${value}">${viewInner({ month, value, today: TODAY, days: work, ground, dates })}</div>`;
+};
+
+/* ---------- the work with a due date on one axis (schedule-bars) ---------- */
+
+type BarRow = {
+  title: string;
+  start: string;
+  end: string;
+  of: [number, number];
+  category: string;
+  status: string;
+};
+/* the categories of the samples, by their number: 설계, 구조, 시공 */
+const FIELDS: Record<string, string> = { '1': '설계', '2': '구조', '5': '시공' };
+const barRows: BarRow[] = [
+  {
+    title: '구조 검토 의견 반영',
+    start: '2026-12-01',
+    end: '2026-12-11',
+    of: [2, 4],
+    category: '2',
+    status: 'doing',
+  },
+  {
+    title: '1층 창호 도면',
+    start: '2026-11-20',
+    end: '2026-12-18',
+    of: [5, 8],
+    category: '1',
+    status: 'review',
+  },
+  {
+    title: '외장재 견본 고르기',
+    start: '2026-12-09',
+    end: '2026-12-22',
+    of: [0, 5],
+    category: '1',
+    status: 'ask',
+  },
+  {
+    title: '현장 가설 계획',
+    start: '2026-12-07',
+    end: '2027-01-08',
+    of: [9, 14],
+    category: '5',
+    status: 'waiting',
+  },
+];
+const scheduleBars = (p: Props) => {
+  const { events, ...v } = p;
+  const span = spanOf(
+    barRows.map((r) => r.end),
+    { today: TODAY },
+  );
+  const near = addDays(TODAY, 1);
+  const eventRow = `<li class="ui-schedule-bars__row" data-kind="events"><span class="ui-schedule-bars__label">${icon('flag')}<span class="ui-schedule-bars__title">제출</span></span><span class="ui-schedule-bars__lane"><span class="ui-schedule-bars__event" data-words="after" style="--_x:${place(span, '2026-12-04', 0.5)}%" title="기본설계 2026.12.04"><span class="ui-schedule-bars__name">기본설계</span><span class="ui-vh"> 2026.12.04</span></span></span></li>`;
+  return `<div ${attrs('schedule-bars', v)}><div class="ui-schedule-bars__head"><div class="ui-schedule-bars__heading"><b>일정</b><small>기한이 있는 일 ${barRows.length}건</small></div><div class="ui-schedule-bars__axis" aria-hidden="true">${axisMarks(
+    span,
+    TODAY,
+  )
+    .map(
+      (m) =>
+        `<span data-kind="${m.kind}"${m.close ? ' data-close=""' : ''} style="--_x:${m.x}%">${m.words}</span>`,
+    )
+    .join(
+      '',
+    )}</div></div><div class="ui-schedule-bars__body"><div class="ui-schedule-bars__ground" aria-hidden="true"><div class="ui-schedule-bars__days">${weekends(
+    span,
+  )
+    .map((w) => `<i class="ui-schedule-bars__weekend" style="--_x:${w.x}%;--_w:${w.w}%"></i>`)
+    .join(
+      '',
+    )}<i class="ui-schedule-bars__now" style="--_x:${place(span, TODAY, 0.5)}%"></i></div></div><ul class="ui-schedule-bars__list">${events === 'true' ? eventRow : ''}${barRows
+    .map((r) => {
+      const b = barPlace(span, r.start, r.end),
+        date = dateSide(b);
+      return `<li class="ui-schedule-bars__row" data-category="${r.category}"><span class="ui-schedule-bars__label">${UI.statusTag(r.status, '', 'sign', 'pie')}${UI.tag('neutral', FIELDS[r.category], 'auto', 'quiet', { category: r.category, width: 'even' })}<span class="ui-schedule-bars__title">${r.title}</span><span class="ui-schedule-bars__note">${r.of[0]} / ${r.of[1]}</span></span><span class="ui-schedule-bars__lane"><i class="ui-schedule-bars__bar" aria-hidden="true"${b.cut ? ' data-cut=""' : ''}${r.of[0] ? ' data-done=""' : ''} style="--_x:${b.x}%;--_w:${b.w}%;--_at:${(r.of[0] / r.of[1]) * 100}%"></i><time class="ui-schedule-bars__end" datetime="${r.end}"${r.end <= near ? ' data-near=""' : ''} data-side="${date.side}" style="--_x:${date.x}%"><span class="ui-vh">${numberDay(r.start)}부터 </span>${numberDay(r.end)}</time></span></li>`;
+    })
+    .join('')}</ul></div></div>`;
 };
 
 const dateField = (p: Props, value = '2026-12-14') => {
@@ -231,6 +313,7 @@ export const date: Topic = {
         'color/ink-3',
         'color/line',
         'type/label',
+        'weight/body',
         'space/1',
         'space/2',
         'space/3',
@@ -260,6 +343,7 @@ export const date: Topic = {
         'color/cta-hover',
         'color/on-cta',
         'type/body',
+        'weight/control',
         'size/hit-touch',
         'radius/s',
         'line/hair',
@@ -299,6 +383,7 @@ export const date: Topic = {
         'color/ink',
         'color/ink-3',
         'type/body',
+        'weight/control',
         'space/1',
         'space/2',
         'size/hit-touch',
@@ -347,6 +432,7 @@ export const date: Topic = {
         'color/cta',
         'color/on-cta',
         'type/small',
+        'weight/control',
         'radius/s',
         'radius/pill',
         'line/hair',
@@ -383,6 +469,7 @@ export const date: Topic = {
         'color/on-cta',
         'type/body',
         'type/small',
+        'weight/control',
         'space/1',
         'space/2',
         'size/control-s',
@@ -423,6 +510,7 @@ export const date: Topic = {
         form: ['auto', 'narrow'],
         ground: ['page', 'recessed'],
         'name-lines': ['one', 'two'],
+        dates: ['words', 'numbers'],
       },
       labels: {
         form: '모양',
@@ -434,6 +522,9 @@ export const date: Topic = {
         'name-lines': '이름 줄 수',
         one: '한 줄',
         two: '두 줄까지',
+        dates: '날짜 쓰기',
+        words: '2026년 12월',
+        numbers: '2026.12, 쉬는 날은 붉게',
       },
       parts: {
         머리: 'head',
@@ -444,6 +535,7 @@ export const date: Topic = {
         날: 'day',
         날짜: 'date',
         '일정 이름': 'name',
+        '쉬는 날 이름': 'rest',
         '더 있음': 'more',
         개수: 'count',
       },
@@ -455,29 +547,98 @@ export const date: Topic = {
         'color/hover',
         'color/press',
         'color/selected',
+        'color/day',
+        'color/on-day',
+        'color/today',
+        'color/rest',
         'color/ink',
         'color/ink-2',
         'color/ink-3',
         'color/line',
         'color/line-control',
-        'color/cta',
-        'color/on-cta',
         'color/danger',
         'type/title',
         'type/label',
         'type/small',
+        'weight/control',
+        'weight/title',
         'space/1',
         'space/2',
         'radius/s',
         'radius/m',
         'radius/pill',
+        'radius/tag',
         'line/hair',
+        'line/edge',
+        'line/mark',
+        'shadow/raised',
         'motion/fast',
       ],
       wide: true,
       render: (p) => monthView(p),
       /* the cell shows a piece: the month in its narrow form, which scrolls inside the cell */
       stage: () => `<div class="demo-date-month">${monthView({ form: 'narrow' })}</div>`,
+    },
+    {
+      id: 'schedule-bars',
+      ko: '일정 막대',
+      en: 'Schedule bars',
+      also: ['간트 차트', '막대 일정표', '기간 막대'],
+      keywords: [
+        '날짜 축 위에 가로 막대가 여러 줄',
+        '일마다 시작과 끝을 잇는 막대',
+        '오늘을 가리키는 세로줄',
+        '주말에 옅은 띠',
+      ],
+      use: '기한이 있는 일 여럿을 한 날짜 축에 놓고 언제까지 얼마나 했는지 볼 때.',
+      diff: {
+        timeline: '일어난 때가 아니라 기간과 기한',
+        'month-view': '한 달의 칸이 아니라 한 줄에 일 하나',
+      },
+      rules: ['날짜는 늘 2026.12.30 꼴로 적는다. 오늘과 내일, 지난 날만 붉게 쓴다.'],
+      props: { events: ['false', 'true'] },
+      labels: { events: '한 일 줄 (점)' },
+      parts: {
+        머리: 'heading',
+        '날짜 축': 'axis',
+        주말: 'weekend',
+        오늘: 'now',
+        줄: 'row',
+        막대: 'bar',
+        기한: 'end',
+        '한 일': 'event',
+      },
+      /* the rows and the events are data props */
+      slots: { props: ['heading'] },
+      needs: ['basics'],
+      tokens: [
+        'color/surface',
+        'color/press',
+        'color/today',
+        'color/weekend',
+        'color/track',
+        'color/ink',
+        'color/ink-2',
+        'color/ink-3',
+        'color/line',
+        'color/cta',
+        'color/focus',
+        'color/danger',
+        'type/label',
+        'type/small',
+        'weight/control',
+        'weight/title',
+        'space/2',
+        'space/4',
+        'radius/pill',
+        'radius/tag',
+        'line/hair',
+        'line/mark',
+      ],
+      wide: true,
+      render: (p) => scheduleBars(p),
+      stage: () =>
+        `<div class="demo-date-month"><section class="ui-box" data-content="text" data-ground="surface"><div class="ui-box__content">${scheduleBars({ events: 'true' })}</div></section></div>`,
     },
     {
       id: 'due-date',
@@ -492,7 +653,11 @@ export const date: Topic = {
         '오늘이 며칠인지와 며칠까지가 곧인지는 화면이 정한다. 글은 lib/ui/due.ts의 dueWords가 만든다.',
       ],
       diff: { 'status-tag': '상태가 아니라 날짜, 알약 없이 글만' },
-      props: { when: ['late', 'today', 'soon', 'later'], align: ['end', 'start'] },
+      props: {
+        when: ['late', 'today', 'soon', 'later'],
+        align: ['end', 'start'],
+        dates: ['words', 'numbers'],
+      },
       labels: {
         when: '남은 날',
         late: '늦음',
@@ -502,9 +667,19 @@ export const date: Topic = {
         align: '맞춤',
         end: '오른쪽',
         start: '왼쪽',
+        dates: '쓰는 법',
+        words: '말로, 3일 뒤',
+        numbers: '날짜로, 2026.12.30',
       },
       slots: {},
-      tokens: ['color/ink', 'color/ink-3', 'color/danger', 'type/body'],
+      tokens: [
+        'color/ink',
+        'color/ink-3',
+        'color/danger',
+        'type/body',
+        'type/label',
+        'weight/title',
+      ],
       render: (p) => dueDate(p),
       stage: () =>
         `<ul class="demo-date-due">${(
@@ -525,7 +700,9 @@ export const date: Topic = {
 function dueDate(p: Props) {
   const days: Record<string, number> = { late: -1, today: 0, soon: 3, later: 14 };
   const date = addDays(TODAY, days[p.when]!);
-  return `<time ${attrs('due-date', p)} datetime="${date}" title="${long(date)}">${dueWords(date, { today: TODAY }).words}</time>`;
+  const numbers = p.dates === 'numbers';
+  const { when, words } = dueWords(date, { today: TODAY });
+  return `<time ${attrs('due-date', { ...p, dates: numbers ? p.dates : undefined })} datetime="${date}" title="${long(date)}">${numbers ? `${when === 'later' ? '' : `<span class="ui-vh">${words}, </span>`}${numberDay(date)}` : words}</time>`;
 }
 
 function agenda(s: string) {

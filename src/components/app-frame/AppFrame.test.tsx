@@ -137,6 +137,6 @@ test('the auto form switches at --screen-pc-from', () => {
   const queries = [...navigationCss.matchAll(/@media \(width (?:<|>=) ([\d.]+)rem\)/g)].map((m) =>
     Number(m[1]),
   );
-  expect(queries).toHaveLength(3);
+  expect(queries).toHaveLength(4);
   for (const rem of queries) expect(rem * 16).toBe(Number(px));
 });

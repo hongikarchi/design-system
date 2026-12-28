@@ -32,7 +32,7 @@
   margin-top: var(--_gap);
 }
 .ui-markdown-view :is(h1, h2, h3, h4, h5, h6) {
-  font-weight: 600;
+  font-weight: var(--weight-title);
   line-height: 1.3;
 }
 .ui-markdown-view > :is(h1, h2, h3, h4, h5, h6):not(:first-child) {
@@ -73,7 +73,7 @@
 /* link: the look of ui-link, inline */
 .ui-markdown-view a {
   color: var(--color-ink);
-  font-weight: 500;
+  font-weight: var(--weight-control);
   text-decoration: underline;
   text-decoration-thickness: var(--line-hair);
   text-underline-offset: 0.25em;
@@ -210,7 +210,7 @@
   font: inherit;
   line-height: inherit;
   background: var(--color-surface);
-  border: var(--line-hair) solid var(--color-line-control);
+  border: var(--line-edge) solid var(--color-line-control);
   border-radius: var(--radius-s);
   cursor: pointer;
   transition:
@@ -258,7 +258,7 @@
 .ui-markdown-view .ui-pic {
   display: block;
   max-width: 100%;
-  border: var(--line-hair) solid var(--color-line);
+  border: var(--line-edge) solid var(--color-line);
   border-radius: var(--radius-s);
 }
 .ui-markdown-view img {
@@ -336,7 +336,7 @@
 }
 .ui-markdown-view th {
   font-size: var(--type-label);
-  font-weight: 500;
+  font-weight: var(--weight-control);
   color: var(--color-ink-3);
 }
 
@@ -469,12 +469,12 @@
 .ui-comment-item__more {
   min-height: 1.625rem;
   padding: 0 0.625rem;
-  border: var(--line-hair) solid var(--color-line);
+  border: var(--line-edge) solid var(--color-line);
   border-radius: var(--radius-s);
   background: var(--color-surface);
   color: var(--color-ink);
   font-size: var(--type-label);
-  font-weight: 500;
+  font-weight: var(--weight-control);
   transition: background var(--motion-fast);
 }
 @media (hover: hover) {
@@ -500,7 +500,7 @@
 }
 .ui-comment-item__author {
   font-size: var(--type-body);
-  font-weight: 500;
+  font-weight: var(--weight-control);
 }
 .ui-comment-item__time {
   color: var(--color-ink-3);
@@ -521,7 +521,7 @@
   width: 4.5rem;
   height: 4.5rem;
   overflow: hidden;
-  border: var(--line-hair) solid var(--color-line);
+  border: var(--line-edge) solid var(--color-line);
   border-radius: var(--radius-s);
   transition: border-color var(--motion-fast);
 }
@@ -543,7 +543,7 @@
   max-width: 100%;
   min-height: 1.75rem;
   padding: 0.1875rem var(--space-2);
-  border: var(--line-hair) solid var(--color-line);
+  border: var(--line-edge) solid var(--color-line);
   border-radius: var(--radius-s);
   background: var(--color-surface);
   color: var(--color-ink);
@@ -590,7 +590,7 @@
 }
 /* over a second line the name is a title */
 .ui-comment-item__file-text > .ui-comment-item__file-name {
-  font-weight: 500;
+  font-weight: var(--weight-control);
 }
 .ui-comment-item__file-note {
   display: block;
@@ -619,7 +619,7 @@
 .ui-comment-item__files .ui-file-path {
   column-gap: 0.375rem;
   padding: 0.1875rem var(--space-2);
-  border: var(--line-hair) solid var(--color-line);
+  border: var(--line-edge) solid var(--color-line);
   border-radius: var(--radius-s);
   background: var(--color-surface);
 }
@@ -665,7 +665,7 @@
 /* look quiet, for a dense screen: the author at the text's own weight, so a name does not lead what is said (issue
    #315) */
 .ui-comment-thread[data-look='quiet'] .ui-comment-item__author {
-  font-weight: 400;
+  font-weight: var(--weight-body);
 }
 
 /* ===== comment-box · 댓글 쓰는 칸 =====
@@ -680,7 +680,7 @@
   position: relative;
   width: 100%;
   min-width: 0;
-  border: var(--line-hair) solid var(--color-line-control);
+  border: var(--line-edge) solid var(--color-line-control);
   border-radius: var(--radius-s);
   background: var(--color-surface);
   transition: border-color var(--motion-fast);
@@ -871,7 +871,7 @@
   width: 100%;
   padding: var(--space-2);
   background: var(--color-surface);
-  border: var(--line-hair) solid var(--color-line);
+  border: var(--line-edge) solid var(--color-line);
   border-radius: var(--radius-m);
 }
 .ui-photo-attachment__thumb {
@@ -879,7 +879,7 @@
   width: 3.5rem;
   height: 3.5rem;
   overflow: hidden;
-  border: var(--line-hair) solid var(--color-line);
+  border: var(--line-edge) solid var(--color-line);
   border-radius: var(--radius-s);
 }
 .ui-photo-attachment__thumb > * {
@@ -910,7 +910,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: var(--type-body);
-  font-weight: 500;
+  font-weight: var(--weight-control);
   color: var(--color-ink);
 }
 .ui-photo-attachment__size {
@@ -987,7 +987,7 @@ dialog.ui-photo-viewer[open]:where(:not(.is-closing)) {
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: var(--type-title);
-  font-weight: 600;
+  font-weight: var(--weight-title);
   line-height: 1.3;
 }
 .ui-photo-viewer__actions {
@@ -1002,7 +1002,7 @@ dialog.ui-photo-viewer[open]:where(:not(.is-closing)) {
 }
 /* the toggle that stays down is a ground, not a heavier word, so the buttons beside it do not move */
 .ui-photo-viewer__actions .ui-button[aria-pressed='true'] {
-  font-weight: 500;
+  font-weight: var(--weight-control);
 }
 .ui-photo-viewer__actions .ui-button[data-icon='only'] {
   color: var(--color-ink-3);
@@ -1064,7 +1064,7 @@ dialog.ui-photo-viewer[open]:where(:not(.is-closing)) {
   font-size: var(--type-body);
 }
 .ui-photo-viewer__by > b {
-  font-weight: 500;
+  font-weight: var(--weight-control);
 }
 .ui-photo-viewer__by > time {
   color: var(--color-ink-3);
@@ -1127,7 +1127,7 @@ dialog.ui-photo-viewer[open]:where(:not(.is-closing)) {
   aspect-ratio: var(--_ratio);
   overflow: hidden;
   background: var(--color-surface);
-  border: var(--line-hair) solid var(--color-line);
+  border: var(--line-edge) solid var(--color-line);
   border-radius: var(--radius-s);
   transition: border-color var(--motion-fast);
 }
@@ -1165,7 +1165,7 @@ dialog.ui-photo-viewer[open]:where(:not(.is-closing)) {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-weight: 500;
+  font-weight: var(--weight-control);
 }
 .ui-page-preview__pages {
   flex: none;

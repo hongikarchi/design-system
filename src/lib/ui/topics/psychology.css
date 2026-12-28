@@ -17,7 +17,7 @@
   gap: var(--space-2);
 }
 .ui-hicks-law__head b {
-  font-weight: 600;
+  font-weight: var(--weight-title);
   color: var(--color-ink);
 }
 .ui-hicks-law__list {
@@ -30,7 +30,7 @@
 .ui-hicks-law__opt {
   height: 1.25rem;
   padding: 0 var(--space-2);
-  border: var(--line-hair) solid var(--color-line);
+  border: var(--line-edge) solid var(--color-line);
   border-radius: var(--radius-s);
   background: var(--color-surface);
   font: inherit;
@@ -74,11 +74,11 @@
   translate: 0 -50%;
   height: var(--size-control-s);
   padding: 0 var(--space-2);
-  border: var(--line-hair) solid var(--color-ink);
+  border: var(--line-edge) solid var(--color-ink);
   border-radius: var(--radius-pill);
   background: var(--color-surface);
   color: var(--color-ink);
-  font-weight: 600;
+  font-weight: var(--weight-title);
 }
 .ui-fitts-law__near {
   position: absolute;
@@ -90,7 +90,7 @@
   place-content: center;
   gap: 0;
   text-align: center;
-  border: var(--line-hair) solid var(--color-line);
+  border: var(--line-edge) solid var(--color-line);
   border-radius: var(--radius-m);
   background: var(--color-press);
   color: var(--color-ink);
@@ -102,7 +102,7 @@
   width: 0.75rem;
   height: 0.75rem;
   padding: 0;
-  border: var(--line-hair) solid var(--color-ink);
+  border: var(--line-edge) solid var(--color-ink);
   border-radius: var(--radius-pill);
   background: var(--color-press);
 }
@@ -148,7 +148,7 @@
 }
 .ui-anchoring__card b {
   font-size: var(--type-title);
-  font-weight: 600;
+  font-weight: var(--weight-title);
   color: var(--color-ink);
 }
 .ui-anchoring[data-v='off'] .ui-anchoring__card s {
@@ -188,13 +188,13 @@
   justify-items: center;
   gap: 0;
   padding: var(--space-1) 0 var(--space-2);
-  border: var(--line-hair) solid var(--color-line);
+  border: var(--line-edge) solid var(--color-line);
   border-radius: var(--radius-s);
   background: var(--color-surface);
   overflow: hidden;
 }
 .ui-decoy-effect__plan b {
-  font-weight: 600;
+  font-weight: var(--weight-title);
   color: var(--color-ink);
 }
 .ui-decoy-effect__plan[data-decoy] {
@@ -256,11 +256,11 @@
   gap: 0.125rem;
 }
 .ui-default-effect__row[data-default] > span:first-child {
-  font-weight: 600;
+  font-weight: var(--weight-title);
   color: var(--color-ink);
 }
 .ui-default-effect[data-v='off'] .ui-default-effect__row[data-default] > span:first-child {
-  font-weight: 400;
+  font-weight: var(--weight-body);
   color: inherit;
 }
 .ui-default-effect__row {
@@ -313,7 +313,7 @@
   color: var(--color-ink);
 }
 .ui-loss-aversion__say b {
-  font-weight: 600;
+  font-weight: var(--weight-title);
 }
 .ui-loss-aversion:not([data-v='gain']) .ui-loss-aversion__say[data-for='gain'],
 .ui-loss-aversion:not([data-v='loss']) .ui-loss-aversion__say[data-for='loss'] {
@@ -374,12 +374,12 @@
   align-content: center;
   gap: var(--space-1);
   padding: var(--space-1) var(--space-2);
-  border: var(--line-hair) solid var(--color-line);
+  border: var(--line-edge) solid var(--color-line);
   border-radius: var(--radius-s);
   background: var(--color-surface);
 }
 .ui-social-proof__card b {
-  font-weight: 600;
+  font-weight: var(--weight-title);
   color: var(--color-ink);
 }
 .ui-social-proof__proof {
@@ -421,7 +421,7 @@
 .ui-goal-gradient__slots i {
   width: 0.625rem;
   height: 0.625rem;
-  border: var(--line-hair) solid var(--color-ink-3);
+  border: var(--line-edge) solid var(--color-ink-3);
   border-radius: var(--radius-pill);
   transition: background var(--motion-fast);
 }
@@ -456,7 +456,7 @@
 }
 .ui-von-restorff__chip {
   padding: 0.125rem var(--space-2);
-  border: var(--line-hair) solid var(--color-line);
+  border: var(--line-edge) solid var(--color-line);
   border-radius: var(--radius-pill);
   color: var(--color-ink-2);
   transition:
@@ -468,5 +468,5 @@
   background: var(--color-cta);
   border-color: var(--color-cta);
   color: var(--color-on-cta);
-  font-weight: 600;
+  font-weight: var(--weight-title);
 }

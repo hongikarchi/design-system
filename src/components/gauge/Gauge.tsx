@@ -4,6 +4,7 @@ import '../../lib/ui/topics/indicators.css';
 import { cx, dataProps, uiIcon } from '../../lib/ui/react';
 
 const ARC = 'M8 50a42 42 0 0 1 84 0';
+const RING = 'M50 8a42 42 0 0 1 0 84a42 42 0 0 1 0-84';
 
 /** The limit's tick on the half ring, as the registry's tick(max): between radius 36 and 48 at the limit's angle. */
 function tick(limit: number) {
@@ -18,18 +19,22 @@ function tick(limit: number) {
     src/lib/ui/topics/indicators.ts. Value and limit are percents of the ring (0 to 100); indicators.css draws the
     fill from --_at and --_max. */
 export interface GaugeProps extends HTMLAttributes<HTMLDivElement> {
+  /** `half` (the default) is a value near its limit. `ring` is a share of a whole, the number in the middle of a full
+      ring: it has no tick, and needs no `limit`. */
+  form?: 'half' | 'ring';
   /** The shown state, for pictures and the Figma variant. The look follows `value` and `limit`: past the limit the
       fill turns the danger colour and the readout says so (data-over), as the registry draws it. */
   state?: 'within' | 'over';
   /** The value, in percent. */
   value: number;
   /** The limit, in percent. */
-  limit: number;
+  limit?: number;
   /** What the value is (건폐율), for a screen reader (the meter's aria-label). */
   label?: string;
 }
 
 export function Gauge({
+  form = 'half',
   state = 'within',
   value,
   limit,
@@ -38,11 +43,13 @@ export function Gauge({
   style,
   ...rest
 }: GaugeProps) {
-  const over = value > limit;
+  const ring = form === 'ring';
+  const over = limit !== undefined && value > limit;
+  const path = ring ? RING : ARC;
   return (
     <div
       className={cx('ui-gauge', className)}
-      {...dataProps({ state, over: over ? '' : undefined })}
+      {...dataProps({ form: ring ? form : undefined, state, over: over ? '' : undefined })}
       role="meter"
       aria-valuemin={0}
       aria-valuemax={100}
@@ -53,19 +60,28 @@ export function Gauge({
       }
       {...rest}
     >
-      <svg viewBox="0 0 100 56" aria-hidden="true">
-        <path className="ui-gauge__track" d={ARC} pathLength={100} />
-        <path className="ui-gauge__value" d={ARC} pathLength={100} />
-        {tick(limit)}
+      <svg viewBox={ring ? '0 0 100 100' : '0 0 100 56'} aria-hidden="true">
+        <path className="ui-gauge__track" d={path} pathLength={100} />
+        <path className="ui-gauge__value" d={path} pathLength={100} />
+        {!ring && limit !== undefined && tick(limit)}
       </svg>
       <span className="ui-gauge__read">
         <b className="ui-tabular" data-v="">
-          {value}%
+          {ring ? (
+            <>
+              {value}
+              <small>%</small>
+            </>
+          ) : (
+            `${value}%`
+          )}
         </b>
-        <small>
-          {over && uiIcon('x-circle', 's')}
-          {over ? `한도 ${limit}% 초과` : `한도 ${limit}%`}
-        </small>
+        {!ring && limit !== undefined && (
+          <small>
+            {over && uiIcon('x-circle', 's')}
+            {over ? `한도 ${limit}% 초과` : `한도 ${limit}%`}
+          </small>
+        )}
       </span>
     </div>
   );

@@ -86,7 +86,9 @@ export function wireMaskedValue(el: El, { ask, seconds = 20 }: MaskedValueOption
   // the page may have put another row's content in its place, and not said so
   const gone = () => ended.signal.aborted || !text.isConnected;
   const word = (b: El | null, words: string) => {
-    if (b) $('[data-word]', b).textContent = words;
+    if (!b) return;
+    $('[data-word]', b).textContent = words;
+    b.toggleAttribute('data-done', words === '복사됨'); // where the button is a sign, the sign changes
   };
   const set = (state: 'masked' | 'waiting' | 'shown' | 'failed', words: string, said: string) => {
     clearTimeout(clock);

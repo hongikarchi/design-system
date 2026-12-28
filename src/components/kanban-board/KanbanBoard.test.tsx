@@ -13,7 +13,16 @@ const lanes: KanbanLane[] = [
   { id: 'doing', title: '하는 중', cards: [card('section', '단면 상세')] },
   { id: 'done', title: '끝', cards: [card('plan', '1층 평면도')] },
 ];
-const sample = (p: Record<string, any>) => <KanbanBoard defaultLanes={lanes} {...p} />;
+/** In the framed look each lane says its status, and its head wears it. */
+const statuses = ['todo', 'doing', 'closed'] as const;
+const sample = (p: Record<string, any>) => (
+  <KanbanBoard
+    defaultLanes={
+      p.look === 'framed' ? lanes.map((l, i) => ({ ...l, status: statuses[i] })) : lanes
+    }
+    {...p}
+  />
+);
 /** The board with the hint's id (UI.uid there, useId here) written the same, and the action corners' content set
     aside. */
 const same = (html: string) =>

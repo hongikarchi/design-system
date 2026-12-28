@@ -172,7 +172,21 @@
 		smartphone: "<rect width=\"14\" height=\"20\" x=\"5\" y=\"2\" rx=\"2\" ry=\"2\"/><path d=\"M12 18h.01\"/>",
 		"align-justify": "<path d=\"M3 5h18\"/><path d=\"M3 12h18\"/><path d=\"M3 19h18\"/>",
 		"lock-open": "<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\"/><path d=\"M7 11V7a5 5 0 0 1 9.9-1\"/>",
-		"file-x": "<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"m14.5 12.5-5 5\"/><path d=\"m9.5 12.5 5 5\"/>"
+		"file-x": "<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"m14.5 12.5-5 5\"/><path d=\"m9.5 12.5 5 5\"/>",
+		hourglass: "<path d=\"M5 22h14\"/><path d=\"M5 2h14\"/><path d=\"M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22\"/><path d=\"M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2\"/>",
+		rocket: "<path d=\"M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5\"/><path d=\"M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09\"/><path d=\"M9 12a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.4 22.4 0 0 1-4 2z\"/><path d=\"M9 12H4s.55-3.03 2-4c1.62-1.08 5 .05 5 .05\"/>",
+		"circle-dashed": "<path d=\"M10.1 2.182a10 10 0 0 1 3.8 0\"/><path d=\"M13.9 21.818a10 10 0 0 1-3.8 0\"/><path d=\"M17.609 3.721a10 10 0 0 1 2.69 2.7\"/><path d=\"M2.182 13.9a10 10 0 0 1 0-3.8\"/><path d=\"M20.279 17.609a10 10 0 0 1-2.7 2.69\"/><path d=\"M21.818 10.1a10 10 0 0 1 0 3.8\"/><path d=\"M3.721 6.391a10 10 0 0 1 2.7-2.69\"/><path d=\"M6.391 20.279a10 10 0 0 1-2.69-2.7\"/>",
+		"calendar-days": "<path d=\"M8 2v3\"/><path d=\"M16 2v3\"/><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M3 9h18\"/><path d=\"M8 13h.01\"/><path d=\"M12 13h.01\"/><path d=\"M16 13h.01\"/><path d=\"M8 17h.01\"/><path d=\"M12 17h.01\"/><path d=\"M16 17h.01\"/>",
+		dashboard: "<rect width=\"7\" height=\"9\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"5\" x=\"14\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"9\" x=\"14\" y=\"12\" rx=\"1\"/><rect width=\"7\" height=\"5\" x=\"3\" y=\"16\" rx=\"1\"/>",
+		workflow: "<rect width=\"8\" height=\"8\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M7 11v4a2 2 0 0 0 2 2h4\"/><rect width=\"8\" height=\"8\" x=\"13\" y=\"13\" rx=\"2\"/>",
+		shapes: "<path d=\"M8.3 10a.7.7 0 0 1-.626-1.079L11.4 3a.7.7 0 0 1 1.198-.043L16.3 8.9a.7.7 0 0 1-.572 1.1Z\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/><circle cx=\"17.5\" cy=\"17.5\" r=\"3.5\"/>",
+		flask: "<path d=\"M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2\"/><path d=\"M6.453 15h11.094\"/><path d=\"M8.5 2h7\"/>",
+		"file-key": "<path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M4 12v6\"/><path d=\"M4 14h2\"/><path d=\"M9.65 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v4\"/><circle cx=\"4\" cy=\"20\" r=\"2\"/>",
+		"pie-empty": "<circle cx=\"12\" cy=\"12\" r=\"9.5\" stroke-dasharray=\"3.3 2.67\" stroke-linecap=\"butt\"/>",
+		"pie-quarter": "<circle cx=\"12\" cy=\"12\" r=\"9.5\"/><path d=\"M12 12V6a6 6 0 0 1 6 6Z\" fill=\"currentColor\" stroke=\"none\"/>",
+		"pie-half": "<circle cx=\"12\" cy=\"12\" r=\"9.5\"/><path d=\"M12 6a6 6 0 0 1 0 12Z\" fill=\"currentColor\" stroke=\"none\"/>",
+		"pie-three-quarters": "<circle cx=\"12\" cy=\"12\" r=\"9.5\"/><path d=\"M12 12V6a6 6 0 1 1-6 6Z\" fill=\"currentColor\" stroke=\"none\"/>",
+		"pie-dot": "<circle cx=\"12\" cy=\"12\" r=\"9.5\"/><circle cx=\"12\" cy=\"12\" r=\"5.4\" fill=\"currentColor\" stroke=\"none\"/>"
 	};
 	var icons = (defs) => Object.assign(iconDefs, defs);
 	var icon$32 = (name, size) => {
@@ -1103,12 +1117,15 @@
 		info: "안내",
 		accent: "내 차례"
 	};
-	var tag$1 = (tone, word, sign = "auto", ground = "quiet") => {
-		const drawn = sign === "auto" ? tagSigns[tone] : sign === "none" ? "" : sign;
+	var tag$1 = (tone, word, sign = "auto", ground = "quiet", { category, width } = {}) => {
+		const own = category && category !== "none" ? category : void 0;
+		const drawn = own ? "" : sign === "auto" ? tagSigns[tone] : sign === "none" ? "" : sign;
 		return `<span ${attrs$29("tag", {
 			tone,
 			sign: sign === "auto" ? void 0 : sign,
-			ground: ground === "quiet" ? void 0 : ground
+			ground: ground === "quiet" ? void 0 : ground,
+			category: own,
+			width: width === "even" ? width : void 0
 		})}>${drawn ? icon$31(drawn) : ""}${word || tagWords[tone]}</span>`;
 	};
 	UI.tag = tag$1;
@@ -1116,6 +1133,8 @@
 		todo: "circle",
 		doing: "clock",
 		review: "eye",
+		ask: "help",
+		waiting: "hourglass",
 		blocked: "x-circle",
 		hold: "pause",
 		closed: "check-circle"
@@ -1124,14 +1143,28 @@
 		todo: "할 일",
 		doing: "진행 중",
 		review: "검토 중",
+		ask: "확인 필요",
+		waiting: "외부 대기",
 		blocked: "막힘",
 		hold: "보류",
 		closed: "닫힘"
 	};
-	var statusTag = (status, word, look) => `<span ${attrs$29("status-tag", {
-		status,
-		look: look === "quiet" ? look : void 0
-	})}>${icon$31(statusSigns[status] ?? "circle")}${word || statusWords$1[status]}</span>`;
+	var statusPies = {
+		todo: "pie-empty",
+		doing: "pie-quarter",
+		review: "pie-half",
+		waiting: "pie-three-quarters",
+		ask: "pie-dot"
+	};
+	var statusTag = (status, word, look, sign) => {
+		const pie = sign === "pie";
+		const label = word || statusWords$1[status];
+		return `<span ${attrs$29("status-tag", {
+			status,
+			look: look === "quiet" || look === "sign" ? look : void 0,
+			sign: pie ? sign : void 0
+		})}>${icon$31(pie && statusPies[status] || (statusSigns[status] ?? "circle"))}${look === "sign" ? `<span class="ui-vh">${label}</span>` : label}</span>`;
+	};
 	UI.statusTag = statusTag;
 	var statusCount = (status, n, p = {}) => {
 		const v = {
@@ -1156,7 +1189,15 @@
 	})}</span></div></li>`).join("")}</ul>`;
 	var box$1 = (p, { head = true, rows = 3, lines = "two" } = {}) => {
 		const id = UI.uid("box"), words = p.content === "text";
-		return `<section ${attrs$29("box", p)}${head ? ` aria-labelledby="${id}"` : ""}>${head ? `<div class="ui-box__head"><h2 class="ui-box__title" id="${id}">${words ? "정한 것" : "프로젝트 설정"}</h2></div>` : ""}<div class="ui-box__content">${words ? "<p>계단 폭을 1.2m로 정했습니다. 도면은 12월 16일까지 고칩니다.</p>" : boxRows(rows, lines)}</div></section>`;
+		const own = p.category && p.category !== "none";
+		return `<section ${attrs$29("box", {
+			content: p.content,
+			ground: p.ground,
+			tone: p.tone === "highlight" ? p.tone : void 0,
+			category: own ? p.category : void 0,
+			face: own && p.face === "head" ? p.face : void 0,
+			rule: p.rule === "none" ? p.rule : void 0
+		})}${head ? ` aria-labelledby="${id}"` : ""}>${head ? `<div class="ui-box__head"><h2 class="ui-box__title" id="${id}">${words ? "정한 것" : "프로젝트 설정"}</h2></div>` : ""}<div class="ui-box__content">${words ? "<p>계단 폭을 1.2m로 정했습니다. 도면은 12월 16일까지 고칩니다.</p>" : boxRows(rows, lines)}</div></section>`;
 	};
 	var deltaSigns = {
 		up: "arrow-up",
@@ -1450,18 +1491,21 @@
 					"color/press",
 					"color/ink",
 					"color/line",
+					"color/line-filled",
 					"color/cta",
 					"color/cta-hover",
 					"color/on-cta",
 					"color/danger",
 					"type/body",
+					"weight/control",
 					"space/2",
 					"space/3",
 					"space/4",
 					"size/control",
 					"size/control-s",
 					"radius/s",
-					"line/hair",
+					"line/edge",
+					"shadow/control",
 					"motion/fast"
 				],
 				render: (p) => button({
@@ -1516,6 +1560,7 @@
 				tokens: [
 					"color/ink",
 					"color/ink-3",
+					"weight/control",
 					"space/1",
 					"line/hair",
 					"line/strong"
@@ -1576,12 +1621,15 @@
 					"color/line",
 					"color/focus",
 					"type/label",
+					"weight/title",
 					"space/1",
 					"space/2",
 					"space/3",
 					"space/4",
 					"radius/l",
 					"line/hair",
+					"line/edge",
+					"shadow/raised",
 					"motion/fast"
 				],
 				render: (p) => `<article ${attrs$29("card", p)}><span class="ui-card__pic">${pic$10("plan")}</span><span class="ui-card__body"><a href="#" class="ui-card__title">${p["title-lines"] === "all" ? "1층 평면도와 천장 평면도, 방화 구획과 피난 거리를 함께 적은 도면" : "1층 평면도"}</a><span class="ui-card__meta">A-101 / 1:200</span></span><span class="ui-card__action">${button({
@@ -1616,19 +1664,48 @@
 				},
 				props: {
 					content: ["rows", "text"],
-					ground: ["surface", "quiet"]
+					ground: ["surface", "quiet"],
+					tone: ["default", "highlight"],
+					category: [
+						"none",
+						"1",
+						"2",
+						"3",
+						"4",
+						"5",
+						"6",
+						"7",
+						"8",
+						"9",
+						"10",
+						"11",
+						"12"
+					],
+					face: ["box", "head"],
+					rule: ["hair", "none"]
 				},
+				rules: ["새로 나온 것(tone=highlight)은 한 화면에 하나만 둔다.", "분류 색 상자는 그 분류의 이름을 글로도 적는다(분류 태그)."],
 				labels: {
 					content: "담는 것",
 					rows: "줄",
 					text: "글",
 					ground: "바탕",
 					surface: "흰 바탕",
-					quiet: "옅은 바탕"
+					quiet: "옅은 바탕",
+					tone: "뜻",
+					highlight: "새로 나온 것",
+					category: "분류",
+					face: "분류 색 자리",
+					box: "상자 전체",
+					head: "머리만",
+					rule: "머리 아래 선",
+					hair: "있음",
+					none: "없음"
 				},
 				parts: {
 					머리: "head",
 					제목: "heading",
+					"제목 옆 글": "note",
 					동작: "action",
 					속: "body",
 					발: "foot"
@@ -1637,6 +1714,7 @@
 					children: "body",
 					props: [
 						"heading",
+						"note",
 						"action",
 						"foot"
 					]
@@ -1644,16 +1722,21 @@
 				tokens: [
 					"color/surface",
 					"color/ground-2",
+					"color/highlight",
 					"color/ink",
+					"color/ink-2",
 					"color/ink-3",
 					"color/line",
 					"type/label",
+					"weight/title",
 					"space/1",
 					"space/2",
 					"space/3",
 					"space/4",
 					"radius/l",
-					"line/hair"
+					"line/hair",
+					"line/edge",
+					"shadow/raised"
 				],
 				wide: true,
 				render: (p) => box$1(p),
@@ -1696,9 +1779,17 @@
 						"ok",
 						"danger"
 					],
-					size: ["m", "s"],
+					size: [
+						"m",
+						"s",
+						"l"
+					],
 					state: ["default", "empty"],
-					frame: ["box", "none"],
+					frame: [
+						"box",
+						"none",
+						"flush"
+					],
 					icon: ["false", "true"]
 				},
 				labels: {
@@ -1712,6 +1803,7 @@
 					frame: "테두리",
 					box: "상자",
 					"frame.none": "없음",
+					flush: "없음, 안쪽 여백도 없음 (상자 안의 숫자)",
 					icon: "이름 앞 기호"
 				},
 				parts: {
@@ -1746,12 +1838,16 @@
 					"type/label",
 					"type/small",
 					"type/figure",
+					"type/tracking-display",
+					"weight/control",
+					"weight/display",
 					"space/1",
 					"space/2",
 					"space/3",
 					"space/4",
 					"radius/l",
-					"line/hair"
+					"line/edge",
+					"shadow/raised"
 				],
 				render: (p) => statTile(p),
 				stage: () => `<div class="demo-basics-stats">${statTile({
@@ -1820,7 +1916,8 @@
 					"space/3",
 					"space/4",
 					"radius/m",
-					"line/hair"
+					"line/hair",
+					"line/edge"
 				],
 				wide: true,
 				render: (p) => statRow(p),
@@ -1904,18 +2001,21 @@
 					"color/hover",
 					"color/press",
 					"color/selected",
+					"color/pen",
 					"color/ink",
 					"color/ink-2",
 					"color/ink-3",
 					"color/ink-4",
-					"color/warn",
+					"color/line",
 					"type/small",
+					"weight/control",
 					"space/1",
 					"space/2",
 					"space/3",
 					"size/control-s",
 					"size/row",
 					"radius/s",
+					"line/mark",
 					"motion/fast"
 				],
 				wide: true,
@@ -1994,6 +2094,7 @@
 					"color/line",
 					"type/body",
 					"type/label",
+					"weight/control",
 					"space/1",
 					"space/3",
 					"size/control-s",
@@ -2002,6 +2103,7 @@
 					"radius/s",
 					"radius/m",
 					"line/hair",
+					"line/edge",
 					"motion/fast",
 					"screen/pad",
 					"screen/pad-top"
@@ -2076,6 +2178,7 @@
 					"color/line",
 					"type/body",
 					"type/small",
+					"weight/title",
 					"space/2",
 					"space/3",
 					"space/4",
@@ -2124,6 +2227,7 @@
 					"color/ink-3",
 					"color/line",
 					"type/body",
+					"weight/control",
 					"space/2",
 					"space/3",
 					"size/row",
@@ -2190,12 +2294,16 @@
 					"color/surface",
 					"color/hover",
 					"color/press",
+					"color/chosen",
 					"color/ink",
 					"color/ink-2",
 					"color/ink-3",
 					"color/line",
+					"color/line-filled",
 					"type/label",
 					"type/small",
+					"weight/body",
+					"weight/control",
 					"space/1",
 					"space/2",
 					"space/3",
@@ -2203,8 +2311,9 @@
 					"size/control-s",
 					"size/hit-touch",
 					"radius/s",
-					"radius/pill",
-					"line/hair",
+					"radius/chip",
+					"line/edge",
+					"shadow/control",
 					"motion/fast"
 				],
 				render: ({ size, ...v }, p = {
@@ -2237,6 +2346,7 @@
 				rules: [
 					"강조(accent)는 보는 사람이 할 일이 남았다는 뜻으로만 쓴다: 부름(at-sign), 검토(eye), 담당(user).",
 					"상태 색은 표지에만 들어가므로, 표지를 빼면(none) 색도 없다.",
+					"분류(category)는 표지 없이 분류 색을 바탕에 깔고 이름을 적는다. 같은 분류는 어디서나 같은 번호를 쓴다.",
 					"옅은 바탕(tinted)은 보는 사람이 할 일이 남은 태그에만 깐다. 휴대폰에서 다른 태그 사이에서 바로 보인다."
 				],
 				props: {
@@ -2256,7 +2366,23 @@
 						"user",
 						"alert"
 					],
-					ground: ["quiet", "tinted"]
+					ground: ["quiet", "tinted"],
+					category: [
+						"none",
+						"1",
+						"2",
+						"3",
+						"4",
+						"5",
+						"6",
+						"7",
+						"8",
+						"9",
+						"10",
+						"11",
+						"12"
+					],
+					width: ["content", "even"]
 				},
 				labels: {
 					ok: "끝남",
@@ -2273,7 +2399,11 @@
 					alert: "경고",
 					ground: "바탕",
 					quiet: "조용하게",
-					tinted: "옅은 색"
+					tinted: "옅은 색",
+					category: "분류",
+					width: "너비",
+					content: "글자만큼",
+					even: "한 폭으로 (줄 맞춤)"
 				},
 				parts: {
 					표지: "sign",
@@ -2285,6 +2415,7 @@
 					"color/ink",
 					"color/ink-3",
 					"color/line",
+					"color/line-filled",
 					"color/accent-strong",
 					"color/accent-muted",
 					"color/ok",
@@ -2296,12 +2427,13 @@
 					"color/danger-subtle",
 					"color/info-subtle",
 					"type/small",
+					"weight/control",
 					"space/1",
 					"space/2",
-					"radius/pill",
-					"line/hair"
+					"radius/tag",
+					"line/edge"
 				],
-				render: (p) => tag$1(p.tone, void 0, p.sign, p.ground),
+				render: (p) => tag$1(p.tone, void 0, p.sign, p.ground, p),
 				stage: () => tag$1("neutral") + tag$1("ok") + tag$1("danger", "12.08", "alert") + tag$1("accent", "검토 부탁", "eye", "tinted")
 			},
 			{
@@ -2321,7 +2453,7 @@
 				],
 				use: "작업 항목 하나가 어느 상태인지 붙여 보여 줄 때. 열린 상태 다섯과, 끝내고 닫은 닫힘. 막힘은 누가 풀어 주기를 기다리는 것이고, 보류는 일부러 쉬어 두는 것이다. 빽빽한 화면에서 상태별 묶음의 제목이 될 때는 조용한 모양으로 둔다.",
 				diff: {
-					tag: "여섯 상태가 정해져 있고 상태마다 표지가 다르다",
+					tag: "여덟 상태가 정해져 있고 상태마다 표지가 다르다",
 					"status-dot": "작업 항목의 상태, 테 안의 표지와 낱말",
 					"status-count": "누르지 않는다, 항목 하나의 상태"
 				},
@@ -2330,20 +2462,33 @@
 						"todo",
 						"doing",
 						"review",
+						"ask",
+						"waiting",
 						"blocked",
 						"hold",
 						"closed"
 					],
-					look: ["default", "quiet"]
+					look: [
+						"default",
+						"quiet",
+						"sign"
+					],
+					sign: ["icon", "pie"]
 				},
 				labels: {
 					status: "상태",
 					look: "모양",
 					"look.default": "테 있는 알약",
 					quiet: "조용히, 테 없는 제목 글",
+					"look.sign": "표지만, 빽빽한 줄에",
+					sign: "표지",
+					icon: "상태마다 다른 그림",
+					pie: "일이 갈수록 차는 동그라미",
 					todo: "할 일",
 					doing: "진행 중",
 					review: "검토 중",
+					ask: "확인 필요",
+					waiting: "외부 대기",
 					blocked: "막힘",
 					hold: "보류",
 					closed: "닫힘"
@@ -2361,14 +2506,17 @@
 					"color/warn",
 					"color/danger",
 					"color/info",
+					"color/review",
+					"color/ask",
 					"type/body",
 					"type/small",
+					"weight/title",
 					"space/1",
 					"space/2",
-					"radius/pill",
-					"line/hair"
+					"radius/tag",
+					"line/edge"
 				],
-				render: (p) => statusTag(p.status, void 0, p.look),
+				render: (p) => statusTag(p.status, void 0, p.look, p.sign),
 				stage: () => `<ul class="demo-basics-work">${[
 					["배치 수정", "doing"],
 					["모형 사진", "review"],
@@ -2441,24 +2589,29 @@
 					"color/surface",
 					"color/hover",
 					"color/press",
+					"color/chosen",
 					"color/ink",
 					"color/ink-2",
 					"color/ink-3",
 					"color/line",
+					"color/line-filled",
 					"color/ok",
 					"color/warn",
 					"color/danger",
 					"color/info",
 					"type/label",
 					"type/small",
+					"weight/body",
+					"weight/control",
 					"space/1",
 					"space/2",
 					"space/3",
 					"space/4",
 					"size/control-s",
 					"size/hit-touch",
-					"radius/pill",
-					"line/hair",
+					"radius/chip",
+					"line/edge",
+					"shadow/control",
 					"motion/fast"
 				],
 				render: (p) => statusCount(p.status, 3, p),
@@ -2562,9 +2715,10 @@
 					"type/title",
 					"type/body",
 					"type/small",
+					"weight/control",
 					"space/1",
 					"radius/pill",
-					"line/hair"
+					"line/edge"
 				],
 				render: (p) => avatar(p),
 				stage: () => `<div class="demo-basics-stack"><span class="demo-basics-row"><span class="demo-basics-person"><span class="ui-avatar" data-status="online">김</span><span><b>김설계</b><span>건축가</span></span></span><span class="ui-avatar-group"><span class="ui-avatar" data-tone="solid">이</span><span class="ui-avatar">박</span><span class="ui-avatar ui-tabular">+3</span></span></span><span class="demo-basics-row">${[
@@ -2633,6 +2787,7 @@
 					"type/body",
 					"type/label",
 					"type/small",
+					"weight/control",
 					"space/1",
 					"space/2",
 					"space/3"
@@ -2682,9 +2837,10 @@
 					"type/title",
 					"type/label",
 					"type/small",
+					"weight/title",
 					"radius/s",
 					"radius/m",
-					"line/hair"
+					"line/edge"
 				],
 				render: (p) => logo$1(p),
 				stage: () => `<div class="demo-basics-stack">${[
@@ -3712,14 +3868,14 @@
 	// src/lib/ui/behaviours/form/slider.ts
 	/** Where the number stands in the words beside the input: the one that is its value, the thousands set apart or not
 	(`1:100`, `1 200 kg`), or else the first; at the end where there is none. */
-	function place$2(words, value) {
+	function place$3(words, value) {
 		const digits = value.replace("-", "[-−]").replace(".", "[.,]").replace(/\B(?=(\d{3})+\b)/g, "[\\s.,]?");
 		const at = new RegExp(`(^|[^\\d.,])\\+?${digits}([.,]0+)?(?![.,]?\\d)`).exec(words) ?? /[-+−]?\d+(?:[.,]\d+)*|$/.exec(words);
 		return [words.slice(0, at.index) + (at[1] ?? ""), words.slice(at.index + at[0].length)];
 	}
 	function wireSlider(el) {
 		const input = $$32("input", el), out = $$32("output", el);
-		const [before, after] = place$2(out?.textContent ?? "", input.value);
+		const [before, after] = place$3(out?.textContent ?? "", input.value);
 		const sync = () => {
 			const min = Number(input.min), max = input.max === "" ? 100 : Number(input.max);
 			const at = (input.value - min) / (max - min) * 100 || 0;
@@ -3932,13 +4088,14 @@
 					"color/danger",
 					"type/body",
 					"type/input-touch",
+					"weight/control",
 					"space/1",
 					"space/2",
 					"space/3",
 					"size/control",
 					"size/icon",
 					"radius/s",
-					"line/hair",
+					"line/edge",
 					"motion/fast"
 				],
 				wide: true,
@@ -3981,13 +4138,14 @@
 					"type/body",
 					"type/input-touch",
 					"type/small",
+					"weight/control",
 					"space/1",
 					"space/2",
 					"space/3",
 					"size/control",
 					"size/icon",
 					"radius/s",
-					"line/hair",
+					"line/edge",
 					"motion/fast"
 				],
 				wide: true,
@@ -4044,12 +4202,13 @@
 					"type/body",
 					"type/input-touch",
 					"type/small",
+					"weight/control",
 					"space/2",
 					"space/3",
 					"size/control",
 					"size/icon",
 					"radius/s",
-					"line/hair",
+					"line/edge",
 					"motion/fast"
 				],
 				wide: true,
@@ -4104,7 +4263,7 @@
 					"color/focus",
 					"space/2",
 					"radius/s",
-					"line/hair",
+					"line/edge",
 					"motion/fast"
 				],
 				render: (p) => checkbox(p),
@@ -4153,7 +4312,7 @@
 					"space/1",
 					"space/2",
 					"radius/pill",
-					"line/hair",
+					"line/edge",
 					"motion/fast"
 				],
 				render: (p) => radio(p, "가로", UI.uid("r")),
@@ -4237,22 +4396,25 @@
 				},
 				slots: {},
 				tokens: [
-					"color/surface",
-					"color/recessed",
 					"color/press",
+					"color/chosen-view",
+					"color/tray",
 					"color/ink",
 					"color/ink-3",
 					"color/line",
 					"color/focus",
 					"type/body",
 					"type/label",
+					"weight/control",
 					"space/3",
 					"size/control",
 					"size/control-s",
 					"size/hit-touch",
+					"size/tray",
 					"radius/s",
 					"radius/m",
 					"line/hair",
+					"line/edge",
 					"motion/fast"
 				],
 				render: (p) => `<div ${attrs$28("segmented-control", p)} role="radiogroup" aria-label="보기" data-ui="radios">${[
@@ -4309,6 +4471,7 @@
 					"color/danger",
 					"type/body",
 					"type/label",
+					"weight/control",
 					"space/3",
 					"radius/s",
 					"radius/pill",
@@ -4360,6 +4523,7 @@
 					"size/hit-touch",
 					"radius/s",
 					"line/hair",
+					"line/edge",
 					"motion/fast"
 				],
 				render: (p) => `<div ${attrs$28("number-stepper", p)} data-ui="number-stepper" data-min="1" data-max="20"><button type="button" aria-label="하나 줄이기"${off$1(p)}>${icon$30("minus")}</button><input inputmode="numeric" value="${p.state === "minimum" ? 1 : 2}" aria-label="부수"${off$1(p)}><button type="button" aria-label="하나 늘리기"${off$1(p)}>${icon$30("plus")}</button></div>`
@@ -4415,13 +4579,14 @@
 					"color/danger",
 					"type/body",
 					"type/input-touch",
+					"weight/control",
 					"space/1",
 					"space/2",
 					"space/3",
 					"size/control",
 					"size/icon",
 					"radius/s",
-					"line/hair",
+					"line/edge",
 					"motion/fast"
 				],
 				wide: true,
@@ -4480,6 +4645,7 @@
 					"color/focus",
 					"type/label",
 					"type/small",
+					"weight/control",
 					"space/1",
 					"space/2",
 					"space/3",
@@ -4488,7 +4654,7 @@
 					"size/hit-touch",
 					"radius/s",
 					"radius/m",
-					"line/hair",
+					"line/edge",
 					"motion/fast"
 				],
 				wide: true,
@@ -4558,6 +4724,7 @@
 					"type/body",
 					"type/label",
 					"type/small",
+					"weight/title",
 					"space/2",
 					"space/3",
 					"space/4",
@@ -4626,6 +4793,7 @@
 					"type/input-touch",
 					"type/label",
 					"type/small",
+					"weight/control",
 					"font/mono",
 					"space/1",
 					"space/2",
@@ -4635,6 +4803,7 @@
 					"radius/s",
 					"radius/pill",
 					"line/hair",
+					"line/edge",
 					"line/strong",
 					"motion/fast"
 				],
@@ -5225,10 +5394,23 @@
 		return `<div ${attrs$27("sort-control", p)}${open ? "" : " data-ui=\"menu sort-control\""} data-value="${cur}"><button type="button" class="ui-button ui-sort-control__button" data-variant="secondary" data-size="${p.size || "m"}" aria-haspopup="menu" aria-expanded="${open}">${icon$29("arrow-up-down")}<span class="ui-sort-control__value">${sorts.find((s) => s[0] === cur)[1]}</span>${icon$29("chevron-down", "s")}</button><div class="ui-float" role="menu" aria-label="정렬 기준"${o.align ? ` data-align="${o.align}"` : ""}${open ? " data-static" : " hidden"}>${sorts.map(([v, t]) => `<button type="button" class="ui-opt" role="menuitemradio" aria-checked="${v === cur}" data-value="${v}">${t}</button>`).join("")}</div></div>`;
 	};
 	var sorted = (by) => [...sheets$3].sort((a, b) => by === "recent" ? b.day.localeCompare(a.day) : by === "name" ? a.name.localeCompare(b.name, "ko") : a.code.localeCompare(b.code));
+	var foundLarge = (id, q) => {
+		const row = (n, lead, label, note, end) => `<div class="ui-opt" role="option" id="${id}-${n}" aria-selected="${n === 0}" data-active="${n === 0}">${lead}<span class="ui-command-palette__text"><b>${markMatches(label, q)}</b>${note ? `<span class="ui-command-palette__note">${markMatches(note, q)}</span>` : ""}</span><span class="ui-command-palette__end">${end}</span></div>`;
+		const group = (label, rows) => `<div role="group" aria-label="${label}"><p class="ui-command-palette__group" role="presentation">${label}<span class="ui-command-palette__count">${UI.countWords(rows.length)}</span></p>${rows.join("")}</div>`;
+		const lead = (status, category, word) => UI.statusTag(status, "", "sign", "pie") + UI.tag("neutral", word, "auto", "quiet", {
+			category,
+			width: "even"
+		});
+		return group("작업", [row(0, lead("doing", "1", "설계"), "1층 창호 도면", "창호 상세를 도면에 옮기기", "2026.12.18"), row(1, lead("ask", "5", "시공"), "창호 견적 비교", "세 곳 가운데 하나 고르기", "2026.12.22")]) + group("자료", [row(2, icon$29("file-text"), "창호 일람표", "", "PDF")]);
+	};
 	var findCommands = (q) => commands.filter((c) => has(c.label + " " + c.group, q));
-	var palette = (p, dialogId) => {
+	var palette = ({ size, ...p }, dialogId) => {
 		const id = UI.uid("cmd"), q = p.state === "filtered" ? "도면" : p.state === "empty" ? "인쇄" : "";
 		const inner = `<div class="ui-command-palette__field">${icon$29("search")}<input type="text" role="combobox" aria-expanded="true" aria-controls="${id}" aria-autocomplete="list" aria-label="명령 찾기" placeholder="할 일 찾기" value="${q}" autocomplete="off" spellcheck="false"><kbd>Esc</kbd></div><div class="ui-command-palette__list" id="${id}" role="listbox" aria-label="명령">${commandRows(findCommands(q), q, id)}</div><div class="ui-command-palette__foot"><span><kbd>↑</kbd><kbd>↓</kbd>이동</span><span><kbd>Enter</kbd>실행</span></div>`;
+		if (size === "l") return `<div ${attrs$27("command-palette", {
+			...p,
+			size
+		}, "ui-layer")} data-static role="dialog" aria-label="찾기" data-ui="command-palette"><div class="ui-command-palette__field">${icon$29("search")}<input type="text" role="combobox" aria-expanded="true" aria-controls="${id}" aria-autocomplete="list" aria-label="찾기" placeholder="작업, 자료" value="창호" autocomplete="off" spellcheck="false"><kbd>Esc</kbd></div><div class="ui-command-palette__list" id="${id}" role="listbox" aria-label="찾은 것">${foundLarge(id, "창호")}</div></div>`;
 		return dialogId ? `<dialog class="ui-layer ui-command-palette" id="${dialogId}" aria-label="명령 찾기" data-ui="command-palette">${inner}</dialog>` : `<div ${attrs$27("command-palette", p, "ui-layer")} data-static role="dialog" aria-label="명령 찾기" data-ui="command-palette">${inner}</div>`;
 	};
 	var count$1 = (scope, q) => (scope === "전체" ? Object.values(places$1).flat() : places$1[scope]).filter((t) => has(t, q)).length;
@@ -5396,6 +5578,7 @@
 					"color/ink-3",
 					"type/body",
 					"type/small",
+					"weight/control",
 					"space/1",
 					"space/2",
 					"space/4",
@@ -5450,6 +5633,7 @@
 					"type/body",
 					"type/label",
 					"type/small",
+					"weight/control",
 					"space/1",
 					"space/2",
 					"size/control-s",
@@ -5514,6 +5698,7 @@
 					"color/ink-3",
 					"type/label",
 					"type/small",
+					"weight/control",
 					"space/1",
 					"space/2",
 					"size/control-s",
@@ -5645,8 +5830,9 @@
 					underline: "밑줄"
 				},
 				tokens: [
+					"color/pen",
 					"color/ink",
-					"color/warn",
+					"weight/title",
 					"radius/s"
 				],
 				render: (p) => `<span>${markMatches("1층 평면도", "평면", p.type)}</span>`,
@@ -5677,12 +5863,18 @@
 					modal: "찾는 칸과 명령 목록만 있다",
 					autocomplete: "화면 가운데 창으로 뜬다"
 				},
-				props: { state: [
-					"default",
-					"filtered",
-					"empty"
-				] },
+				props: {
+					size: ["m", "l"],
+					state: [
+						"default",
+						"filtered",
+						"empty"
+					]
+				},
 				labels: {
+					size: "크기",
+					m: "명령 찾기",
+					l: "전체에서 찾기, 두 줄짜리 줄",
 					filtered: "거른 뒤",
 					empty: "맞는 것 없음"
 				},
@@ -5691,17 +5883,23 @@
 					"묶음 이름": "group-label",
 					명령: "command",
 					단축키: "shortcut",
+					"둘째 줄": "note",
+					"줄 끝": "end",
 					발: "footer-hint"
 				},
 				tokens: [
 					"color/hover",
 					"color/press",
+					"color/ink",
 					"color/ink-2",
 					"color/ink-3",
 					"color/line",
 					"type/body",
 					"type/input-touch",
+					"type/label",
 					"type/small",
+					"type/heading",
+					"weight/control",
 					"font/sans",
 					"space/1",
 					"space/2",
@@ -5712,6 +5910,7 @@
 					"size/hit-touch",
 					"radius/s",
 					"radius/m",
+					"radius/l",
 					"line/hair",
 					"motion/slow",
 					"motion/ease"
@@ -5765,6 +5964,8 @@
 					"color/line-control",
 					"type/body",
 					"type/small",
+					"weight/body",
+					"weight/control",
 					"space/1",
 					"space/2",
 					"space/3",
@@ -5773,6 +5974,7 @@
 					"size/hit-touch",
 					"radius/s",
 					"line/hair",
+					"line/edge",
 					"line/strong",
 					"motion/fast"
 				],
@@ -5916,6 +6118,8 @@
 		const d = parseDay(s);
 		return `${d.getMonth() + 1}월 ${d.getDate()}일 (${WEEKDAYS[d.getDay()]})`;
 	};
+	/** 2026.12.14: a day in figures, always as wide as another */
+	var numberDay = (s) => s.replaceAll("-", ".");
 	/** 2026년 12월 */
 	var monthTitle = (month) => {
 		const d = parseDay(month);
@@ -5929,12 +6133,17 @@
 		const weeks = Math.ceil((first.getDay() + new Date(y, m + 1, 0).getDate()) / 7);
 		return Array.from({ length: weeks * 7 }, (_, i) => iso(new Date(y, m, 1 - first.getDay() + i)));
 	};
+	var nameOf = (n) => typeof n === "string" ? n : n.label;
+	/** The words of a day's figure: 14; with `dates="numbers"` always two figures, and the first of a month, or of what is
+	shown, with its month (01.01, 12.27). */
+	var dateWords = (s, dates, first) => dates !== "numbers" ? String(parseDay(s).getDate()) : first || s.endsWith("-01") ? s.slice(5).replace("-", ".") : s.slice(8);
 	/** A day in words, as a screen reader hears its cell: the date, 오늘, every name (the ones the cell leaves out too), then
 	the counts. */
 	var dayWords = (s, entry = {}, o = {}) => [
 		longDay(s),
 		s === o.today && "오늘",
-		...entry.names ?? [],
+		entry.rest,
+		...(entry.names ?? []).map(nameOf),
 		entry.late && `${o.lateWord ?? "지연"} ${entry.late}건`,
 		entry.due && `${o.dueWord ?? "마감"} ${entry.due}건`
 	].filter(Boolean).join(", ");
@@ -6345,14 +6554,15 @@
 		});
 	}
 	// src/lib/ui/behaviours/date/month-view.ts
+	var viewName = (n) => `<span class="ui-month-view__name"${typeof n === "object" && n.category != null ? ` data-category="${esc$11(n.category)}"` : ""}>${typeof n === "object" && n.icon ? icon$32(n.icon) : ""}${esc$11(nameOf(n))}</span>`;
 	var countMark = (kind, n) => n ? `<span class="ui-month-view__count" data-kind="${kind}">${icon$32(kind === "late" ? "alert" : "clock")}<span class="ui-month-view__word">${kind === "late" ? "지연" : "마감"}</span>${esc$11(n)}</span>` : "";
-	var viewDay = (s, stop, { month, value, today, days }) => {
+	var viewDay = (s, at, stop, { month, value, today, days, dates }) => {
 		const e = days[s] ?? {}, names = e.names ?? [], more = names.length - 2;
-		return `<button type="button" class="ui-month-view__day" data-date="${s}"${s.slice(0, 7) !== month ? " data-outside" : ""}${s === today ? " data-today aria-current=\"date\"" : ""} aria-pressed="${s === value}" tabindex="${s === stop ? 0 : -1}" aria-label="${esc$11(dayWords(s, e, { today }))}"><span class="ui-month-view__date">${parseDay(s).getDate()}</span>${names.length ? `<span class="ui-month-view__names">${names.slice(0, 2).map((n) => `<span class="ui-month-view__name">${esc$11(n)}</span>`).join("")}</span>` : ""}${e.late || e.due || more > 0 ? `<span class="ui-month-view__counts">${more > 0 ? `<span class="ui-month-view__more">+${more}</span>` : ""}${countMark("late", e.late)}${countMark("due", e.due)}</span>` : ""}</button>`;
+		return `<button type="button" class="ui-month-view__day" data-date="${s}"${s.slice(0, 7) !== month ? " data-outside" : ""}${e.rest || dates === "numbers" && at % 7 === 0 ? " data-rest" : ""}${s === today ? " data-today aria-current=\"date\"" : ""} aria-pressed="${s === value}" tabindex="${s === stop ? 0 : -1}" aria-label="${esc$11(dayWords(s, e, { today }))}"><span class="ui-month-view__date">${dateWords(s, dates, at === 0)}</span>${e.rest ? `<span class="ui-month-view__rest">${esc$11(e.rest)}</span>` : ""}${names.length ? `<span class="ui-month-view__names">${names.slice(0, 2).map(viewName).join("")}</span>` : ""}${e.late || e.due || more > 0 ? `<span class="ui-month-view__counts">${more > 0 ? `<span class="ui-month-view__more">+${more}</span>` : ""}${countMark("late", e.late)}${countMark("due", e.due)}</span>` : ""}</button>`;
 	};
 	/** The inside of .ui-month-view. */
 	var viewInner = (o) => {
-		const { month, value, today } = o, shown = monthDays(month);
+		const { month, value, today } = o, shown = monthDays(month), title = o.dates === "numbers" ? numberDay(month) : monthTitle(month);
 		const stop = [
 			value,
 			today,
@@ -6360,7 +6570,7 @@
 		].find((s) => s && shown.includes(s));
 		const button = (kind, more, inside) => `<button type="button" class="ui-button" data-variant="${o.ground === "recessed" ? "ghost" : "secondary"}" data-size="s" data-icon="${kind}" data-state="default"${more}>${inside}</button>`;
 		const step = (n, glyph, label) => button("only", ` aria-label="${label}" data-step="${n}"`, icon$32(glyph));
-		return `<div class="ui-month-view__head"><h2 class="ui-month-view__title" aria-live="polite">${monthTitle(month)}</h2><div class="ui-month-view__steps">${button("none", " data-now", "오늘")}${step(-1, "chevron-left", "이전 달")}${step(1, "chevron-right", "다음 달")}</div></div><div class="ui-month-view__weekdays" aria-hidden="true">${WEEKDAYS.map((w) => `<span>${w}</span>`).join("")}</div><div class="ui-month-view__grid" role="group" aria-label="${monthTitle(month)}">${shown.map((s) => viewDay(s, stop, o)).join("")}</div>`;
+		return `<div class="ui-month-view__head"><h2 class="ui-month-view__title" aria-live="polite">${title}</h2><div class="ui-month-view__steps">${button("none", " data-now", "오늘")}${step(-1, "chevron-left", "이전 달")}${step(1, "chevron-right", "다음 달")}</div></div><div class="ui-month-view__weekdays" aria-hidden="true">${WEEKDAYS.map((w) => `<span>${w}</span>`).join("")}</div><div class="ui-month-view__grid" role="group" aria-label="${title}">${shown.map((s, i) => viewDay(s, i, stop, o)).join("")}</div>`;
 	};
 	function wireMonthView(el, { today, days = {} } = {}) {
 		const now = () => today ?? iso(/* @__PURE__ */ new Date());
@@ -6368,6 +6578,7 @@
 			el.dataset.month ||= (el.dataset.value || now()).slice(0, 7);
 			el.innerHTML = viewInner({
 				month: el.dataset.month,
+				dates: el.dataset.dates,
 				value: el.dataset.value,
 				today: now(),
 				days,
@@ -6559,6 +6770,89 @@
 			words: days > 330 ? `${due.getFullYear()}년 ${words}` : words
 		};
 	};
+	// src/lib/ui/schedule.ts
+	var DAY = 864e5;
+	var at = (s) => Date.parse(`${s}T00:00:00Z`) / DAY;
+	var day$1 = (n) => (/* @__PURE__ */ new Date(n * DAY)).toISOString().slice(0, 10);
+	/** From the first of today's month to two weeks past the last end, where the caller does not say. */
+	var spanOf = (ends, { from, to, today }) => ({
+		from: from ?? `${today.slice(0, 7)}-01`,
+		to: to ?? day$1(Math.max(at(today), ...ends.map(at)) + 13)
+	});
+	/** How far a day is from the left edge; `whole` is its end, `half` its middle. */
+	var place$2 = ({ from, to }, s, part = 0) => (at(s) - at(from) + part) / (at(to) - at(from) + 1) * 100;
+	/** A bar from the start of its first day to the end of its last, held inside what is shown; `cut` when it began before. */
+	var barPlace = (span, start, end) => {
+		const x = Math.min(100, Math.max(0, place$2(span, start)));
+		return {
+			x,
+			w: Math.min(100, Math.max(x, place$2(span, end, 1))) - x,
+			cut: at(start) < at(span.from)
+		};
+	};
+	/** Where the date of a bar stands: after its end, before its start where the end leaves no room, inside a bar that
+	leaves none on either side. `x` is the edge it hangs on. The room is that of a date in a lane of 25rem; a narrow
+	place keeps 2rem free beside its lanes (date.css). */
+	var dateSide = ({ x, w }) => x + w <= 80 ? {
+		side: "after",
+		x: x + w
+	} : x >= 28 ? {
+		side: "before",
+		x
+	} : {
+		side: "inside",
+		x: x + w
+	};
+	/** The first of each month with its year (2027.01), the 8th, 15th and 22nd, and today. */
+	var axisMarks = (span, today) => {
+		const out = [];
+		const now = at(today);
+		for (let n = at(span.from); n <= at(span.to); n++) {
+			const s = day$1(n);
+			const d = s.slice(8);
+			if (n === now) out.push({
+				x: place$2(span, s, .5),
+				words: d,
+				kind: "today"
+			});
+			else if (d === "01") {
+				const after = now - n;
+				if (after >= -2 && after <= 6) continue;
+				out.push({
+					x: place$2(span, s),
+					words: s.slice(0, 7).replace("-", "."),
+					kind: "month",
+					...after >= -4 && after <= 12 ? { close: true } : {}
+				});
+			} else if ([
+				"08",
+				"15",
+				"22"
+			].includes(d) && Math.abs(n - now) > 2) out.push({
+				x: place$2(span, s, .5),
+				words: d,
+				kind: "day"
+			});
+		}
+		return out;
+	};
+	/** The weekends shown, each from its Saturday to the end of its Sunday. */
+	var weekends = (span) => {
+		const out = [];
+		const u = place$2(span, span.from, 1);
+		for (let n = at(span.from); n <= at(span.to); n++) {
+			const wd = (/* @__PURE__ */ new Date(n * DAY)).getUTCDay();
+			if (wd === 6) out.push({
+				x: (n - at(span.from)) * u,
+				w: Math.min(2, at(span.to) - n + 1) * u
+			});
+			else if (wd === 0 && n === at(span.from)) out.push({
+				x: 0,
+				w: u
+			});
+		}
+		return out;
+	};
 	// src/lib/ui/topics/date.ts
 	var { icon: icon$28, attrs: attrs$26, $: $$27, on: on$26 } = UI;
 	var TODAY = "2026-12-10";
@@ -6597,10 +6891,11 @@
 		"2026-12-29": { due: 1 },
 		"2027-01-07": { names: ["모형 반입"] }
 	};
-	var monthView = ({ ground, "name-lines": lines, ...p }, month = "2026-12", value = "2026-12-14") => {
+	var monthView = ({ ground, "name-lines": lines, dates, ...p }, month = "2026-12", value = "2026-12-14") => {
 		const asked = {
 			ground: ground === "recessed" ? ground : void 0,
-			"name-lines": lines === "two" ? lines : void 0
+			"name-lines": lines === "two" ? lines : void 0,
+			dates: dates === "numbers" ? dates : void 0
 		};
 		return `<div ${attrs$26("month-view", {
 			...p,
@@ -6610,8 +6905,61 @@
 			value,
 			today: TODAY,
 			days: work,
-			ground
+			ground,
+			dates
 		})}</div>`;
+	};
+	var FIELDS$1 = {
+		"1": "설계",
+		"2": "구조",
+		"5": "시공"
+	};
+	var barRows = [
+		{
+			title: "구조 검토 의견 반영",
+			start: "2026-12-01",
+			end: "2026-12-11",
+			of: [2, 4],
+			category: "2",
+			status: "doing"
+		},
+		{
+			title: "1층 창호 도면",
+			start: "2026-11-20",
+			end: "2026-12-18",
+			of: [5, 8],
+			category: "1",
+			status: "review"
+		},
+		{
+			title: "외장재 견본 고르기",
+			start: "2026-12-09",
+			end: "2026-12-22",
+			of: [0, 5],
+			category: "1",
+			status: "ask"
+		},
+		{
+			title: "현장 가설 계획",
+			start: "2026-12-07",
+			end: "2027-01-08",
+			of: [9, 14],
+			category: "5",
+			status: "waiting"
+		}
+	];
+	var scheduleBars = (p) => {
+		const { events, ...v } = p;
+		const span = spanOf(barRows.map((r) => r.end), { today: TODAY });
+		const near = addDays(TODAY, 1);
+		const eventRow = `<li class="ui-schedule-bars__row" data-kind="events"><span class="ui-schedule-bars__label">${icon$28("flag")}<span class="ui-schedule-bars__title">제출</span></span><span class="ui-schedule-bars__lane"><span class="ui-schedule-bars__event" data-words="after" style="--_x:${place$2(span, "2026-12-04", .5)}%" title="기본설계 2026.12.04"><span class="ui-schedule-bars__name">기본설계</span><span class="ui-vh"> 2026.12.04</span></span></span></li>`;
+		return `<div ${attrs$26("schedule-bars", v)}><div class="ui-schedule-bars__head"><div class="ui-schedule-bars__heading"><b>일정</b><small>기한이 있는 일 ${barRows.length}건</small></div><div class="ui-schedule-bars__axis" aria-hidden="true">${axisMarks(span, TODAY).map((m) => `<span data-kind="${m.kind}"${m.close ? " data-close=\"\"" : ""} style="--_x:${m.x}%">${m.words}</span>`).join("")}</div></div><div class="ui-schedule-bars__body"><div class="ui-schedule-bars__ground" aria-hidden="true"><div class="ui-schedule-bars__days">${weekends(span).map((w) => `<i class="ui-schedule-bars__weekend" style="--_x:${w.x}%;--_w:${w.w}%"></i>`).join("")}<i class="ui-schedule-bars__now" style="--_x:${place$2(span, TODAY, .5)}%"></i></div></div><ul class="ui-schedule-bars__list">${events === "true" ? eventRow : ""}${barRows.map((r) => {
+			const b = barPlace(span, r.start, r.end), date = dateSide(b);
+			return `<li class="ui-schedule-bars__row" data-category="${r.category}"><span class="ui-schedule-bars__label">${UI.statusTag(r.status, "", "sign", "pie")}${UI.tag("neutral", FIELDS$1[r.category], "auto", "quiet", {
+				category: r.category,
+				width: "even"
+			})}<span class="ui-schedule-bars__title">${r.title}</span><span class="ui-schedule-bars__note">${r.of[0]} / ${r.of[1]}</span></span><span class="ui-schedule-bars__lane"><i class="ui-schedule-bars__bar" aria-hidden="true"${b.cut ? " data-cut=\"\"" : ""}${r.of[0] ? " data-done=\"\"" : ""} style="--_x:${b.x}%;--_w:${b.w}%;--_at:${r.of[0] / r.of[1] * 100}%"></i><time class="ui-schedule-bars__end" datetime="${r.end}"${r.end <= near ? " data-near=\"\"" : ""} data-side="${date.side}" style="--_x:${date.x}%"><span class="ui-vh">${numberDay(r.start)}부터 </span>${numberDay(r.end)}</time></span></li>`;
+		}).join("")}</ul></div></div>`;
 	};
 	var dateField = (p, value = "2026-12-14") => {
 		const d = parseDay(value), err = p.state === "error";
@@ -6839,6 +7187,7 @@
 					"color/ink-3",
 					"color/line",
 					"type/label",
+					"weight/body",
 					"space/1",
 					"space/2",
 					"space/3",
@@ -6874,6 +7223,7 @@
 					"color/cta-hover",
 					"color/on-cta",
 					"type/body",
+					"weight/control",
 					"size/hit-touch",
 					"radius/s",
 					"line/hair",
@@ -6944,6 +7294,7 @@
 					"color/ink",
 					"color/ink-3",
 					"type/body",
+					"weight/control",
 					"space/1",
 					"space/2",
 					"size/hit-touch",
@@ -7019,6 +7370,7 @@
 					"color/cta",
 					"color/on-cta",
 					"type/small",
+					"weight/control",
 					"radius/s",
 					"radius/pill",
 					"line/hair",
@@ -7069,6 +7421,7 @@
 					"color/on-cta",
 					"type/body",
 					"type/small",
+					"weight/control",
 					"space/1",
 					"space/2",
 					"size/control-s",
@@ -7119,7 +7472,8 @@
 				props: {
 					form: ["auto", "narrow"],
 					ground: ["page", "recessed"],
-					"name-lines": ["one", "two"]
+					"name-lines": ["one", "two"],
+					dates: ["words", "numbers"]
 				},
 				labels: {
 					form: "모양",
@@ -7130,7 +7484,10 @@
 					recessed: "회색 바탕 (고른 날은 흰 종이)",
 					"name-lines": "이름 줄 수",
 					one: "한 줄",
-					two: "두 줄까지"
+					two: "두 줄까지",
+					dates: "날짜 쓰기",
+					words: "2026년 12월",
+					numbers: "2026.12, 쉬는 날은 붉게"
 				},
 				parts: {
 					머리: "head",
@@ -7141,6 +7498,7 @@
 					날: "day",
 					날짜: "date",
 					"일정 이름": "name",
+					"쉬는 날 이름": "rest",
 					"더 있음": "more",
 					개수: "count"
 				},
@@ -7151,28 +7509,99 @@
 					"color/hover",
 					"color/press",
 					"color/selected",
+					"color/day",
+					"color/on-day",
+					"color/today",
+					"color/rest",
 					"color/ink",
 					"color/ink-2",
 					"color/ink-3",
 					"color/line",
 					"color/line-control",
-					"color/cta",
-					"color/on-cta",
 					"color/danger",
 					"type/title",
 					"type/label",
 					"type/small",
+					"weight/control",
+					"weight/title",
 					"space/1",
 					"space/2",
 					"radius/s",
 					"radius/m",
 					"radius/pill",
+					"radius/tag",
 					"line/hair",
+					"line/edge",
+					"line/mark",
+					"shadow/raised",
 					"motion/fast"
 				],
 				wide: true,
 				render: (p) => monthView(p),
 				stage: () => `<div class="demo-date-month">${monthView({ form: "narrow" })}</div>`
+			},
+			{
+				id: "schedule-bars",
+				ko: "일정 막대",
+				en: "Schedule bars",
+				also: [
+					"간트 차트",
+					"막대 일정표",
+					"기간 막대"
+				],
+				keywords: [
+					"날짜 축 위에 가로 막대가 여러 줄",
+					"일마다 시작과 끝을 잇는 막대",
+					"오늘을 가리키는 세로줄",
+					"주말에 옅은 띠"
+				],
+				use: "기한이 있는 일 여럿을 한 날짜 축에 놓고 언제까지 얼마나 했는지 볼 때.",
+				diff: {
+					timeline: "일어난 때가 아니라 기간과 기한",
+					"month-view": "한 달의 칸이 아니라 한 줄에 일 하나"
+				},
+				rules: ["날짜는 늘 2026.12.30 꼴로 적는다. 오늘과 내일, 지난 날만 붉게 쓴다."],
+				props: { events: ["false", "true"] },
+				labels: { events: "한 일 줄 (점)" },
+				parts: {
+					머리: "heading",
+					"날짜 축": "axis",
+					주말: "weekend",
+					오늘: "now",
+					줄: "row",
+					막대: "bar",
+					기한: "end",
+					"한 일": "event"
+				},
+				slots: { props: ["heading"] },
+				needs: ["basics"],
+				tokens: [
+					"color/surface",
+					"color/press",
+					"color/today",
+					"color/weekend",
+					"color/track",
+					"color/ink",
+					"color/ink-2",
+					"color/ink-3",
+					"color/line",
+					"color/cta",
+					"color/focus",
+					"color/danger",
+					"type/label",
+					"type/small",
+					"weight/control",
+					"weight/title",
+					"space/2",
+					"space/4",
+					"radius/pill",
+					"radius/tag",
+					"line/hair",
+					"line/mark"
+				],
+				wide: true,
+				render: (p) => scheduleBars(p),
+				stage: () => `<div class="demo-date-month"><section class="ui-box" data-content="text" data-ground="surface"><div class="ui-box__content">${scheduleBars({ events: "true" })}</div></section></div>`
 			},
 			{
 				id: "due-date",
@@ -7203,7 +7632,8 @@
 						"soon",
 						"later"
 					],
-					align: ["end", "start"]
+					align: ["end", "start"],
+					dates: ["words", "numbers"]
 				},
 				labels: {
 					when: "남은 날",
@@ -7213,14 +7643,19 @@
 					later: "그 뒤",
 					align: "맞춤",
 					end: "오른쪽",
-					start: "왼쪽"
+					start: "왼쪽",
+					dates: "쓰는 법",
+					words: "말로, 3일 뒤",
+					numbers: "날짜로, 2026.12.30"
 				},
 				slots: {},
 				tokens: [
 					"color/ink",
 					"color/ink-3",
 					"color/danger",
-					"type/body"
+					"type/body",
+					"type/label",
+					"weight/title"
 				],
 				render: (p) => dueDate(p),
 				stage: () => `<ul class="demo-date-due">${[
@@ -7242,7 +7677,12 @@
 			soon: 3,
 			later: 14
 		}[p.when]);
-		return `<time ${attrs$26("due-date", p)} datetime="${date}" title="${longDay(date)}">${dueWords(date, { today: TODAY }).words}</time>`;
+		const numbers = p.dates === "numbers";
+		const { when, words } = dueWords(date, { today: TODAY });
+		return `<time ${attrs$26("due-date", {
+			...p,
+			dates: numbers ? p.dates : void 0
+		})} datetime="${date}" title="${longDay(date)}">${numbers ? `${when === "later" ? "" : `<span class="ui-vh">${words}, </span>`}${numberDay(date)}` : words}</time>`;
 	}
 	function agenda(s) {
 		return `<b>${longDay(s)}</b>${events$1[s] ? `<span>${icon$28("clock", "s")}14:00 ${events$1[s]}</span>` : "<span class=\"demo-date-none\">일정 없음</span>"}`;
@@ -7447,10 +7887,11 @@
 					"color/ok",
 					"color/danger",
 					"type/label",
+					"weight/control",
 					"space/2",
 					"space/4",
 					"radius/m",
-					"line/hair",
+					"line/edge",
 					"shadow/float",
 					"motion/fast",
 					"motion/slow",
@@ -7495,13 +7936,14 @@
 					"color/on-cta",
 					"type/label",
 					"type/small",
+					"weight/control",
 					"space/2",
 					"space/3",
 					"space/4",
 					"space/5",
 					"radius/s",
 					"radius/m",
-					"line/hair",
+					"line/edge",
 					"shadow/float",
 					"motion/fast",
 					"motion/slow",
@@ -7582,11 +8024,12 @@
 					"color/warn-subtle",
 					"color/danger-subtle",
 					"color/info-subtle",
+					"weight/control",
 					"space/3",
 					"space/4",
 					"radius/s",
 					"radius/m",
-					"line/hair",
+					"line/edge",
 					"motion/fast"
 				],
 				wide: true,
@@ -7743,6 +8186,7 @@
 					"color/on-cta",
 					"color/danger",
 					"type/small",
+					"weight/control",
 					"radius/pill",
 					"line/hair"
 				],
@@ -7817,6 +8261,7 @@
 					"type/body",
 					"type/input-touch",
 					"type/label",
+					"weight/control",
 					"font/mono",
 					"space/2",
 					"space/3",
@@ -7868,6 +8313,7 @@
 					"color/line",
 					"color/scrim",
 					"type/title",
+					"weight/title",
 					"space/2",
 					"space/3",
 					"space/4",
@@ -7917,6 +8363,7 @@
 					"color/on-cta",
 					"color/danger",
 					"type/title",
+					"weight/title",
 					"space/2",
 					"space/4",
 					"space/5",
@@ -7967,6 +8414,7 @@
 					"type/title",
 					"type/body",
 					"type/tracking",
+					"weight/title",
 					"font/sans",
 					"space/1",
 					"space/2",
@@ -8018,13 +8466,14 @@
 					"color/accent",
 					"color/accent-muted",
 					"type/small",
+					"weight/title",
 					"space/1",
 					"space/2",
 					"space/3",
 					"space/4",
 					"radius/s",
 					"radius/m",
-					"line/hair",
+					"line/edge",
 					"shadow/float",
 					"motion/slow",
 					"motion/ease"
@@ -8167,7 +8616,7 @@
 		}, known = v.type === "determinate";
 		return `<div ${attrs$24("progress-bar", v)}><span class="ui-progress-bar__label">${label}</span>${known ? `<output class="ui-progress-bar__value">${value}%</output>` : ""}<progress${known ? ` max="100" value="${value}"` : ""} aria-label="${label}"></progress></div>`;
 	};
-	var ring$2 = (p, value = 60, label = "진행") => {
+	var ring$3 = (p, value = 60, label = "진행") => {
 		const v = {
 			size: "m",
 			state: "running",
@@ -8336,7 +8785,7 @@
 					"color/skeleton-sweep",
 					"radius/s",
 					"radius/pill",
-					"line/hair"
+					"line/edge"
 				],
 				wide: true,
 				render: (p) => `<span ${attrs$24("skeleton", p)} role="status" aria-label="불러오는 중"></span>`,
@@ -8388,6 +8837,7 @@
 					"color/ink-3",
 					"color/cta",
 					"type/label",
+					"weight/control",
 					"space/2",
 					"radius/pill",
 					"line/hair",
@@ -8442,10 +8892,11 @@
 					"color/ink",
 					"color/cta",
 					"type/label",
+					"weight/control",
 					"motion/slow"
 				],
-				render: (p) => ring$2(p, 60, "올리기"),
-				stage: () => `<div class="demo-loading-ring" data-ui="loading-ring">${ring$2({ size: "l" }, 60, "사진 올리기")}<span class="demo-loading-ring__text"><b>사진 올리는 중</b><span>29 / 48장</span></span>${btn$5({
+				render: (p) => ring$3(p, 60, "올리기"),
+				stage: () => `<div class="demo-loading-ring" data-ui="loading-ring">${ring$3({ size: "l" }, 60, "사진 올리기")}<span class="demo-loading-ring__text"><b>사진 올리는 중</b><span>29 / 48장</span></span>${btn$5({
 					variant: "ghost",
 					icon: "only",
 					glyph: "refresh",
@@ -8496,9 +8947,11 @@
 					"color/on-cta",
 					"type/label",
 					"type/small",
+					"weight/control",
 					"space/2",
 					"radius/pill",
 					"line/hair",
+					"line/edge",
 					"motion/fast",
 					"motion/slow"
 				],
@@ -8919,9 +9372,14 @@
 		const [x1, y1] = pt(36), [x2, y2] = pt(48);
 		return `<line class="ui-gauge__limit" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
 	};
+	var ring$2 = "M50 8a42 42 0 0 1 0 84a42 42 0 0 1 0-84";
 	var gauge = (p, v = 54, max = 60, name = "건폐율") => {
+		if (p.form === "ring") return `<div ${attrs$23("gauge", p)} role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${v}" aria-label="${name}" style="--_at:${v}"><svg viewBox="0 0 100 100" aria-hidden="true"><path class="ui-gauge__track" d="${ring$2}" pathLength="100"/><path class="ui-gauge__value" d="${ring$2}" pathLength="100"/></svg><span class="ui-gauge__read"><b class="ui-tabular" data-v>${v}<small>%</small></b></span></div>`;
 		const over = v > max;
-		return `<div ${attrs$23("gauge", p)} role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${v}" aria-label="${name}" style="--_at:${v};--_max:${max}"${over ? " data-over" : ""}>
+		return `<div ${attrs$23("gauge", {
+			...p,
+			form: void 0
+		})} role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${v}" aria-label="${name}" style="--_at:${v};--_max:${max}"${over ? " data-over" : ""}>
       <svg viewBox="0 0 100 56" aria-hidden="true"><path class="ui-gauge__track" d="M8 50a42 42 0 0 1 84 0" pathLength="100"/><path class="ui-gauge__value" d="M8 50a42 42 0 0 1 84 0" pathLength="100"/>${tick(max)}</svg>
       <span class="ui-gauge__read"><b class="ui-tabular" data-v>${v}%</b><small>${over ? `${icon$25("x-circle", "s")}한도 ${max}% 초과` : `한도 ${max}%`}</small></span></div>`;
 	};
@@ -8934,9 +9392,16 @@
 			state: "under",
 			...p
 		};
-		const over = m.state === "over";
+		const free = m.bound === "none", over = !free && m.state === "over";
+		const own = (x) => x && x !== "none" ? x : void 0;
 		const bound = groupNumber(max) + unit;
-		return `<div ${attrs$23("linear-meter", m)} role="meter" aria-valuemin="0" aria-valuemax="${scale}" aria-valuenow="${v}" aria-valuetext="${groupNumber(v)}${unit}, ${meterWords(m.bound, over, bound)}" aria-label="${name}" style="--_at:${Math.min(100, v / scale * 100)}%;--_max:${max / scale * 100}%"><span class="ui-linear-meter__label">${name}</span><span class="ui-linear-meter__track" aria-hidden="true"><i class="ui-linear-meter__fill"></i><i class="ui-linear-meter__limit"></i></span><b class="ui-linear-meter__value ui-tabular">${groupNumber(v)}${unit}</b><small class="ui-linear-meter__note">${meterNote(m.bound, over, bound)}</small></div>`;
+		return `<div ${attrs$23("linear-meter", {
+			layout: m.layout,
+			bound: m.bound,
+			state: free ? "under" : m.state,
+			status: own(m.status),
+			category: own(m.category)
+		})} role="meter" aria-valuemin="0" aria-valuemax="${scale}" aria-valuenow="${v}" aria-valuetext="${groupNumber(v)}${unit}${free ? "" : `, ${meterWords(m.bound, over, bound)}`}" aria-label="${name}" style="--_at:${Math.min(100, v / scale * 100)}%;--_max:${max / scale * 100}%"><span class="ui-linear-meter__label">${name}</span><span class="ui-linear-meter__track" aria-hidden="true"><i class="ui-linear-meter__fill"></i>${free ? "" : "<i class=\"ui-linear-meter__limit\"></i>"}</span><b class="ui-linear-meter__value ui-tabular">${groupNumber(v)}${unit}</b>${free ? "" : `<small class="ui-linear-meter__note">${meterNote(m.bound, over, bound)}</small>`}</div>`;
 	};
 	var meterRows = [
 		[
@@ -8963,7 +9428,8 @@
 	];
 	var meterList = (p, rows = meterRows) => `<ul ${attrs$23("meter-list", {
 		density: "regular",
-		...p
+		...p,
+		rules: p.rules === "none" ? p.rules : void 0
 	})}>${rows.map(([name, v, max, unit, scale]) => `<li>${linearMeter({
 		layout: "inline",
 		bound: "limit",
@@ -9109,11 +9575,13 @@
 					"color/ink",
 					"color/ink-2",
 					"color/ink-3",
+					"color/line",
 					"color/ok",
 					"color/warn",
 					"color/danger",
 					"type/label",
-					"radius/pill"
+					"radius/pill",
+					"line/mark"
 				],
 				render: (p) => statusDot(p),
 				stage: () => `<ul class="demo-ind-files" data-ui="ind-reconnect">${[
@@ -9198,6 +9666,7 @@
 					"color/ink-3",
 					"color/accent",
 					"type/label",
+					"weight/control",
 					"radius/pill"
 				],
 				render: (p) => live(p),
@@ -9227,8 +9696,14 @@
 					"progress-bar": "일의 진행이 아니라 값",
 					"completion-meter": "한도에 대한 값"
 				},
-				props: { state: ["within", "over"] },
+				props: {
+					form: ["half", "ring"],
+					state: ["within", "over"]
+				},
 				labels: {
+					form: "모양",
+					half: "반 고리, 한도와 견줌",
+					ring: "한 바퀴, 전체 가운데 몫",
 					within: "한도 안",
 					over: "넘음"
 				},
@@ -9240,13 +9715,19 @@
 				},
 				slots: {},
 				tokens: [
+					"color/surface",
+					"color/track",
 					"color/ink",
 					"color/ink-2",
 					"color/ink-3",
 					"color/cta",
 					"color/danger",
 					"type/display",
+					"type/label",
 					"type/small",
+					"type/tracking-display",
+					"weight/control",
+					"weight/display",
 					"space/1",
 					"motion/fast",
 					"motion/slow",
@@ -9287,8 +9768,37 @@
 				},
 				props: {
 					layout: ["stacked", "inline"],
-					bound: ["limit", "target"],
-					state: ["under", "over"]
+					bound: [
+						"limit",
+						"target",
+						"none"
+					],
+					state: ["under", "over"],
+					status: [
+						"none",
+						"todo",
+						"doing",
+						"review",
+						"ask",
+						"waiting",
+						"blocked",
+						"closed"
+					],
+					category: [
+						"none",
+						"1",
+						"2",
+						"3",
+						"4",
+						"5",
+						"6",
+						"7",
+						"8",
+						"9",
+						"10",
+						"11",
+						"12"
+					]
 				},
 				labels: {
 					stacked: "위아래",
@@ -9296,6 +9806,16 @@
 					bound: "기준",
 					limit: "한도",
 					target: "목표",
+					"bound.none": "없음, 값만",
+					status: "상태 색",
+					category: "분류 색",
+					todo: "할 일",
+					doing: "진행 중",
+					review: "검토 중",
+					ask: "확인 필요",
+					waiting: "외부 대기",
+					blocked: "막힘",
+					closed: "닫힘",
 					under: "기준 아래",
 					over: "기준 넘음"
 				},
@@ -9313,19 +9833,27 @@
 				},
 				tokens: [
 					"color/surface",
+					"color/track",
 					"color/ink",
 					"color/ink-2",
 					"color/ink-3",
+					"color/line",
 					"color/cta",
 					"color/ok",
 					"color/danger",
+					"color/info",
+					"color/review",
+					"color/ask",
 					"type/label",
 					"type/small",
+					"weight/control",
 					"space/1",
 					"space/2",
 					"space/3",
-					"radius/pill",
+					"size/meter",
+					"radius/meter",
 					"line/hair",
+					"line/mark",
 					"line/strong",
 					"motion/slow",
 					"motion/ease"
@@ -9377,10 +9905,16 @@
 					"linear-meter": "여러 개를 이름, 막대, 값 칸을 맞춰 놓는다",
 					table: "숫자 대신 막대로 견준다"
 				},
-				props: { density: ["regular", "compact"] },
+				props: {
+					density: ["regular", "compact"],
+					rules: ["hair", "none"]
+				},
 				labels: {
 					regular: "보통",
-					compact: "촘촘히"
+					compact: "촘촘히",
+					rules: "줄 사이 선",
+					hair: "있음",
+					none: "없음"
 				},
 				parts: {
 					줄: "row",
@@ -9471,6 +10005,7 @@
 					"color/ink",
 					"color/ink-3",
 					"color/line",
+					"weight/control",
 					"space/1",
 					"space/4",
 					"size/control",
@@ -9544,7 +10079,8 @@
 				tokens: [
 					"color/ink",
 					"color/ink-3",
-					"type/small"
+					"type/small",
+					"weight/body"
 				],
 				render: (p) => required(p),
 				stage: () => `<form class="demo-ind-form" data-ui="ind-required" novalidate><label class="ui-text-field">${required({ type: "asterisk" }, "도면 이름")}<input class="ui-input" type="text" required placeholder="예: 1층 평면도" autocomplete="off"><span class="ui-help" hidden></span></label>${btn$4({
@@ -9602,7 +10138,8 @@
 					"space/1",
 					"space/2",
 					"radius/s",
-					"line/hair"
+					"line/hair",
+					"line/edge"
 				],
 				render: (p) => swatch$1(p),
 				stage: () => `<dl class="demo-ind-swatches">${[
@@ -10659,6 +11196,7 @@
 					"color/ok",
 					"color/ok-subtle",
 					"type/title",
+					"weight/control",
 					"space/2",
 					"space/3",
 					"motion/slow",
@@ -10707,6 +11245,7 @@
 				tokens: [
 					"color/ink-3",
 					"type/title",
+					"weight/control",
 					"space/1",
 					"space/2",
 					"space/4"
@@ -10912,6 +11451,7 @@
 					"color/ok",
 					"type/body",
 					"type/small",
+					"weight/control",
 					"space/2",
 					"radius/pill",
 					"line/hair",
@@ -10959,10 +11499,11 @@
 					"color/cta",
 					"color/on-cta",
 					"type/small",
+					"weight/control",
 					"space/2",
 					"radius/s",
 					"radius/pill",
-					"line/hair",
+					"line/edge",
 					"motion/fast",
 					"motion/slow",
 					"motion/ease"
@@ -11009,6 +11550,7 @@
 					"color/line",
 					"color/ok",
 					"type/body",
+					"weight/title",
 					"space/1",
 					"space/2",
 					"space/3",
@@ -11017,6 +11559,7 @@
 					"radius/s",
 					"radius/m",
 					"line/hair",
+					"line/edge",
 					"motion/fast"
 				],
 				wide: true,
@@ -11490,7 +12033,7 @@
 		const skip = skipLink === "true";
 		const screen = skip ? UI.uid("screen") : "";
 		const parts = ["app-frame", live ? "navigation-frame" : ""].filter(Boolean).join(" ");
-		return `<div ${attrs$20("app-frame", v)}${fullBleed === "true" ? " data-full-bleed=\"true\"" : ""}${ground === "recessed" || sheet === "none" ? " data-ground=\"recessed\"" : ""}${sheet === "none" ? " data-sheet=\"none\"" : ""}${skip ? " data-skip-link=\"true\"" : ""} data-static${parts ? ` data-ui="${parts}"` : ""}>${skip ? `<a class="ui-app-frame__skip" href="#${screen}">${skipWords}</a>` : ""}${p.rail === "true" ? `<div class="ui-app-frame__rail">${tabBar({
+		return `<div ${attrs$20("app-frame", v)}${fullBleed === "true" ? " data-full-bleed=\"true\"" : ""}${ground === "recessed" || sheet === "none" ? " data-ground=\"recessed\"" : ground === "panels" ? " data-ground=\"panels\"" : ""}${sheet === "none" ? " data-sheet=\"none\"" : ""}${skip ? " data-skip-link=\"true\"" : ""} data-static${parts ? ` data-ui="${parts}"` : ""}>${skip ? `<a class="ui-app-frame__skip" href="#${screen}">${skipWords}</a>` : ""}${p.rail === "true" ? `<div class="ui-app-frame__rail">${tabBar({
 			labels: "false",
 			badge: "false",
 			side: "left"
@@ -11538,15 +12081,20 @@
 		]
 	];
 	var sideNav = (p, { places = sidePlaces.length, things = sideThings.length, ends = true } = {}) => {
-		const { "has-search": hasSearch, ...v } = {
+		const { "has-search": hasSearch, look, ...v } = {
 			lines: "one",
 			state: "default",
 			...p
 		};
 		const search = hasSearch === "true";
+		const framed = look === "framed";
+		const head = `<span class="ui-side-nav__mark">${icon$22("layers")}</span><span class="ui-side-nav__names"><b class="ui-side-nav__name">작업판</b><span class="ui-side-nav__note">설계 사무소</span></span>`;
 		const label = UI.uid("side-nav");
 		const shown = v.state !== "default" ? ` data-state="${v.state}"` : "";
-		return `<div ${attrs$20("side-nav", v)}${search ? " data-has-search=\"true\"" : ""}>${ends ? `<div class="ui-side-nav__head"><span class="ui-side-nav__mark">${icon$22("layers")}</span><span class="ui-side-nav__names"><b class="ui-side-nav__name">작업판</b><span class="ui-side-nav__note">설계 사무소</span></span></div>` : ""}${search ? `<div class="ui-side-nav__top"><button type="button" class="ui-side-nav__item ui-side-nav__search">${icon$22("search")}<span class="ui-side-nav__title">검색</span></button><span class="ui-side-nav__bell">${UI.button({
+		return `<div ${attrs$20("side-nav", {
+			...v,
+			look: framed ? look : void 0
+		})}${search ? " data-has-search=\"true\"" : ""}>${ends ? framed ? `<button type="button" class="ui-side-nav__head" aria-haspopup="true">${head}<span class="ui-side-nav__more">${icon$22("chevrons-up-down")}</span></button>` : `<div class="ui-side-nav__head">${head}</div>` : ""}${search ? `<div class="ui-side-nav__top"><button type="button" class="ui-side-nav__item ui-side-nav__search">${icon$22("search")}<span class="ui-side-nav__title">검색</span></button><span class="ui-side-nav__bell">${UI.button({
 			variant: "ghost",
 			size: "s",
 			icon: "only",
@@ -11692,11 +12240,13 @@
 					"color/ground-2",
 					"color/hover",
 					"color/press",
-					"color/selected",
+					"color/current",
+					"color/on-current",
 					"color/ink",
 					"color/ink-3",
 					"color/line",
 					"type/small",
+					"weight/control",
 					"space/1",
 					"space/2",
 					"size/control",
@@ -11747,10 +12297,14 @@
 						"focus",
 						"disabled"
 					],
-					"has-search": ["false", "true"]
+					"has-search": ["false", "true"],
+					look: ["plain", "framed"]
 				},
 				labels: {
 					"has-search": "검색과 알림 줄",
+					look: "모양",
+					plain: "테 없이",
+					framed: "머리와 검색에 테, 머리는 고르는 단추",
 					lines: "곁글 자리",
 					one: "제목 옆",
 					two: "제목 아래",
@@ -11786,26 +12340,37 @@
 				},
 				needs: ["basics", "feedback"],
 				tokens: [
+					"color/surface",
 					"color/ground-2",
 					"color/hover",
 					"color/press",
-					"color/selected",
+					"color/current",
+					"color/on-current",
+					"color/on-current-2",
 					"color/ink",
 					"color/ink-2",
 					"color/ink-3",
 					"color/line",
+					"color/line-filled",
 					"color/cta",
 					"color/on-cta",
 					"type/body",
 					"type/small",
+					"weight/body",
+					"weight/control",
+					"weight/title",
+					"font/sans",
 					"space/1",
 					"space/2",
 					"space/3",
 					"space/4",
+					"size/control",
 					"size/control-s",
 					"size/hit-touch",
 					"radius/s",
 					"line/hair",
+					"line/edge",
+					"shadow/control",
 					"motion/fast"
 				],
 				wide: true,
@@ -11895,6 +12460,8 @@
 					"type/body",
 					"type/label",
 					"type/small",
+					"weight/body",
+					"weight/control",
 					"space/1",
 					"space/2",
 					"space/3",
@@ -11951,6 +12518,7 @@
 					"color/selected",
 					"color/ink",
 					"type/title",
+					"weight/title",
 					"space/1",
 					"space/2",
 					"space/3",
@@ -12060,6 +12628,7 @@
 				tokens: [
 					"color/surface",
 					"color/line",
+					"weight/title",
 					"space/1",
 					"space/2",
 					"space/3",
@@ -12141,6 +12710,8 @@
 					"type/small",
 					"type/headline",
 					"type/heading",
+					"type/tracking-display",
+					"weight/display",
 					"space/1",
 					"space/2",
 					"space/4",
@@ -12204,6 +12775,7 @@
 					"color/cta-hover",
 					"color/on-cta",
 					"type/body",
+					"weight/control",
 					"space/2",
 					"space/4",
 					"space/5",
@@ -12262,12 +12834,13 @@
 					"color/ink-3",
 					"color/line",
 					"type/body",
+					"weight/control",
 					"space/1",
 					"space/3",
 					"size/control-s",
 					"size/hit-touch",
 					"radius/s",
-					"line/hair",
+					"line/edge",
 					"motion/fast"
 				],
 				wide: true,
@@ -12318,6 +12891,7 @@
 					"color/line",
 					"type/body",
 					"type/small",
+					"weight/control",
 					"font/mono",
 					"space/2",
 					"space/3",
@@ -12325,6 +12899,7 @@
 					"radius/s",
 					"radius/m",
 					"line/hair",
+					"line/edge",
 					"motion/slow"
 				],
 				wide: true,
@@ -12375,6 +12950,7 @@
 					"color/press",
 					"color/ink",
 					"type/body",
+					"weight/control",
 					"space/2",
 					"space/3",
 					"size/control",
@@ -12430,7 +13006,11 @@
 					rail: ["false", "true"],
 					"full-bleed": ["false", "true"],
 					"skip-link": ["false", "true"],
-					ground: ["page", "recessed"],
+					ground: [
+						"page",
+						"recessed",
+						"panels"
+					],
 					sheet: ["screen", "none"]
 				},
 				labels: {
@@ -12447,6 +13027,7 @@
 					ground: "바탕",
 					page: "흰 바탕과 선",
 					recessed: "선 없는 회색",
+					panels: "떨어진 판 여럿",
 					sheet: "회색 바탕의 흰 종이",
 					screen: "화면",
 					"sheet.none": "없음 (목록 화면)",
@@ -12486,6 +13067,7 @@
 					"color/on-cta",
 					"type/body",
 					"type/small",
+					"weight/control",
 					"space/1",
 					"space/2",
 					"space/3",
@@ -12497,7 +13079,9 @@
 					"radius/s",
 					"radius/l",
 					"line/hair",
+					"line/edge",
 					"line/strong",
+					"shadow/raised",
 					"screen/rail",
 					"screen/side",
 					"screen/aside",
@@ -12580,6 +13164,8 @@
 					"color/line",
 					"type/body",
 					"type/small",
+					"weight/control",
+					"weight/title",
 					"space/1",
 					"space/2",
 					"space/3",
@@ -13252,6 +13838,165 @@
 			if (e.target.closest("input[aria-disabled=\"true\"]")) e.preventDefault();
 		});
 	}
+	// src/lib/ui/dependency.ts
+	/** The size of a thing and the gaps between two, in 1/16 rem (the unit of the drawing). */
+	var MAP = {
+		w: 276,
+		h: 64,
+		x: 58,
+		y: 9
+	};
+	var ids = (links, id, way) => links.filter((l) => l[way] === id).map((l) => l[way === "from" ? "to" : "from"]);
+	var before = (links, id) => ids(links, id, "to");
+	var after = (links, id) => ids(links, id, "from");
+	/** A thing, all it waits for and all that waits for it, however far. */
+	var chainOf = (links, id) => {
+		const out = /* @__PURE__ */ new Set([id]);
+		for (const step of [before, after]) {
+			const seen = /* @__PURE__ */ new Set([id]);
+			const next = [id];
+			while (next.length) for (const n of step(links, next.pop())) if (!seen.has(n)) {
+				seen.add(n);
+				out.add(n);
+				next.push(n);
+			}
+		}
+		return out;
+	};
+	/** The place of every thing. A link to a thing that is not there, or one that closes a circle, is left out. */
+	var mapPlaces = (all, given) => {
+		const known = new Set(all);
+		const links = [];
+		for (const l of given) if (known.has(l.from) && known.has(l.to) && !(l.from === l.to) && !reaches(links, l.to, l.from)) links.push(l);
+		const col = /* @__PURE__ */ new Map();
+		const depth = (id) => {
+			if (!col.has(id)) col.set(id, Math.max(-1, ...before(links, id).map(depth)) + 1);
+			return col.get(id);
+		};
+		all.forEach(depth);
+		for (const id of all) if (!before(links, id).length && after(links, id).length) col.set(id, Math.min(...after(links, id).map((n) => col.get(n))) - 1);
+		const left = new Set(all);
+		const places = /* @__PURE__ */ new Map();
+		const taken = /* @__PURE__ */ new Set();
+		const groups = [];
+		for (const id of all) {
+			if (!left.has(id)) continue;
+			const group = [];
+			const next = [id];
+			left.delete(id);
+			while (next.length) {
+				const n = next.shift();
+				group.push(n);
+				for (const m of [...before(links, n), ...after(links, n)]) if (left.delete(m)) next.push(m);
+			}
+			groups.push(group);
+		}
+		const columns = Math.max(0, ...all.map((id) => col.get(id) + 1));
+		for (const group of groups.sort((a, b) => b.length - a.length)) {
+			const own = rowsOf(group, links, col);
+			const first = Math.min(...group.map((id) => col.get(id)));
+			const wide = Math.max(...group.map((id) => col.get(id))) - first + 1;
+			const high = Math.max(...own.values()) + 1;
+			const fits = (c, r) => {
+				for (let i = 0; i < wide; i++) for (let j = 0; j < high; j++) if (taken.has(`${c + i} ${r + j}`)) return false;
+				return true;
+			};
+			let c = 0, r = 0;
+			while (!fits(c, r)) if (++c > columns - wide) c = 0, r++;
+			for (let i = 0; i < wide; i++) for (let j = 0; j < high; j++) taken.add(`${c + i} ${r + j}`);
+			for (const id of group) places.set(id, {
+				col: col.get(id) - first + c,
+				row: r + own.get(id)
+			});
+		}
+		return places;
+	};
+	/** The rows of a group, from its own top: column by column, each thing as near as it can to the middle of what it waits
+	for. */
+	var rowsOf = (group, links, col) => {
+		const rows = /* @__PURE__ */ new Map();
+		const count = /* @__PURE__ */ new Map();
+		const put = (id) => {
+			if (rows.has(id)) return;
+			const c = col.get(id);
+			before(links, id).filter((n) => !rows.has(n)).forEach(put);
+			const own = before(links, id).map((n) => rows.get(n));
+			const want = own.length ? Math.floor((Math.min(...own) + Math.max(...own)) / 2) : 0;
+			const row = Math.max(want, count.get(c) ?? 0);
+			rows.set(id, row);
+			count.set(c, row + 1);
+		};
+		group.filter((id) => !after(links, id).length).sort((a, b) => col.get(b) - col.get(a)).forEach(put);
+		const top = Math.min(...rows.values());
+		return new Map([...rows].map(([id, r]) => [id, r - top]));
+	};
+	var reaches = (links, from, to) => from === to || after(links, from).some((n) => reaches(links, n, to));
+	/** Where a place's top left corner is, in the drawing's unit. */
+	var corner$1 = (p) => ({
+		x: p.col * (MAP.w + MAP.x),
+		y: p.row * (MAP.h + MAP.y)
+	});
+	/** The size of the whole drawing. */
+	var mapSize = (places) => {
+		let w = 0, h = 0;
+		for (const p of places) {
+			const c = corner$1(p);
+			w = Math.max(w, c.x + MAP.w);
+			h = Math.max(h, c.y + MAP.h);
+		}
+		return {
+			w,
+			h
+		};
+	};
+	/** The line between two things and the point of its arrow. One that passes a column runs in the gap between its rows. */
+	var linePath = (a, b) => {
+		const p = corner$1(a), q = corner$1(b);
+		const x1 = p.x + MAP.w, y1 = p.y + MAP.h / 2, x2 = q.x, y2 = q.y + MAP.h / 2;
+		const arrow = `M${x2 - 8} ${y2 - 4}L${x2 - 1} ${y2}L${x2 - 8} ${y2 + 4}Z`;
+		if (b.col - a.col === 1) {
+			const m = (x2 - x1) / 2;
+			return {
+				line: `M${x1} ${y1}C${x1 + m} ${y1} ${x2 - m - 6} ${y2} ${x2 - 7} ${y2}`,
+				arrow
+			};
+		}
+		const m = 26, y = y1 + (y2 >= y1 ? 1 : -1) * (MAP.h + MAP.y) * .5, in1 = corner$1({
+			col: a.col + 1,
+			row: 0
+		}).x, out = corner$1({
+			col: b.col - 1,
+			row: 0
+		}).x + MAP.w;
+		return {
+			line: `M${x1} ${y1}C${x1 + m} ${y1} ${in1 - m} ${y} ${in1} ${y}H${out}C${out + m} ${y} ${x2 - m} ${y2} ${x2 - 7} ${y2}`,
+			arrow
+		};
+	};
+	// src/lib/ui/behaviours/list-views/dependency-map.ts
+	function wireDependencyMap(el) {
+		const nodes = $$$26(".ui-dependency-map__node", el);
+		const lines = $$$26("[data-from][data-to]", el);
+		const links = lines.map((l) => ({
+			from: l.dataset.from,
+			to: l.dataset.to
+		}));
+		const look = (x, on, chain) => {
+			if (chain) x.dataset.chain = on ? "in" : "out";
+			else delete x.dataset.chain;
+		};
+		on$31(el, "click", (e) => {
+			const node = e.target.closest(".ui-dependency-map__node");
+			if (!node) return;
+			const chosen = node.getAttribute("aria-pressed") !== "true";
+			const chain = chainOf(links, node.dataset.id);
+			for (const n of nodes) {
+				n.setAttribute("aria-pressed", String(chosen && n === node));
+				look(n, chain.has(n.dataset.id), chosen);
+			}
+			for (const l of lines) look(l, chain.has(l.dataset.from) && chain.has(l.dataset.to), chosen);
+		});
+	}
 	// src/lib/ui/behaviours/list-views/grouped-list.ts
 	function wireGroupedList(el) {
 		if (el.dataset.header === "sticky") $$$26(".ui-grouped-list__group > :is(h2, h3, h4)", el).forEach(wireStickyHead);
@@ -13493,9 +14238,149 @@
 		size: "s",
 		state: "default"
 	})} aria-label="${t}: 칸 옮기기" popovertarget="${id}" aria-haspopup="menu" aria-expanded="false">${icon$20("more-vertical")}</button><div class="ui-float demo-mi-pop" id="${id}" popover role="menu" aria-label="칸" data-align="end">${lanes.map(([name], i) => `<button type="button" class="ui-opt" role="menuitemradio" aria-checked="${i === c}" data-lane="${i}">${name}</button>`).join("")}</div></span>`;
-	var kanban = (p) => {
+	var laneStatus = [
+		"todo",
+		"doing",
+		"closed"
+	];
+	var kanban = ({ look, ...p }) => {
+		const framed = look === "framed";
 		const hint = UI.uid("kanban-hint");
-		return `<div ${attrs$18("kanban-board", p)} data-ui="kanban"><div class="ui-kanban-board__lanes">${lanes.map(([name, cards], c) => `<section class="ui-kanban-board__lane" aria-label="${name}"><h3 class="ui-kanban-board__head">${name}${p.count === "false" ? "" : `<span class="ui-kanban-board__count">${cards.length}</span>`}</h3><div class="ui-kanban-board__cards">${cards.map(([t], k) => `<div class="ui-kanban-board__card" draggable="true"${p.state === "dragging" && c === 0 && k === 0 ? " data-state=\"dragging\"" : ""}><button type="button" class="ui-kanban-board__open" draggable="false" aria-describedby="${hint}" aria-keyshortcuts="Shift+ArrowLeft Shift+ArrowRight">${t}</button><span class="ui-kanban-board__action">${kanbanMenu(t, c)}</span></div>`).join("")}</div></section>`).join("")}</div><p class="ui-vh" id="${hint}">Shift와 왼쪽, 오른쪽 화살표로 칸을 옮깁니다.</p><p class="ui-vh" aria-live="polite"></p></div>`;
+		return `<div ${attrs$18("kanban-board", {
+			...p,
+			look: framed ? look : void 0
+		})} data-ui="kanban"><div class="ui-kanban-board__lanes">${lanes.map(([name, cards], c) => `<section class="ui-kanban-board__lane" aria-label="${name}"${framed ? ` data-status="${laneStatus[c]}"` : ""}><h3 class="ui-kanban-board__head">${name}${p.count === "false" ? "" : `<span class="ui-kanban-board__count">${cards.length}</span>`}</h3><div class="ui-kanban-board__cards">${cards.map(([t], k) => `<div class="ui-kanban-board__card" draggable="true"${p.state === "dragging" && c === 0 && k === 0 ? " data-state=\"dragging\"" : ""}><button type="button" class="ui-kanban-board__open" draggable="false" aria-describedby="${hint}" aria-keyshortcuts="Shift+ArrowLeft Shift+ArrowRight">${t}</button><span class="ui-kanban-board__action">${kanbanMenu(t, c)}</span></div>`).join("")}</div></section>`).join("")}</div><p class="ui-vh" id="${hint}">Shift와 왼쪽, 오른쪽 화살표로 칸을 옮깁니다.</p><p class="ui-vh" aria-live="polite"></p></div>`;
+	};
+	var taskFields = {
+		"1": "설계",
+		"2": "구조",
+		"5": "시공"
+	};
+	var tasks = [
+		{
+			no: "#42",
+			title: "계단실 방화문 위치를 소방 의견에 맞춰 옮기기",
+			category: "1",
+			comments: 3,
+			next: "옮길 자리 두 곳 가운데 고르기",
+			by: ["user", "담당"],
+			of: [2, 4],
+			due: "2026-12-29"
+		},
+		{
+			no: "#45",
+			title: "지하 옹벽 두께 확인",
+			category: "2",
+			comments: 0,
+			next: "구조 사무소의 회신 받기",
+			by: ["users", "협력사"],
+			of: [1, 3],
+			due: ""
+		},
+		{
+			no: "#51",
+			title: "외장재 견본 주문",
+			category: "5",
+			comments: 1,
+			next: "",
+			by: ["user", "담당"],
+			of: [0, 2],
+			due: "2027-01-08"
+		}
+	];
+	var taskTag = (c) => UI.tag("neutral", taskFields[c], "auto", "quiet", { category: c });
+	var taskCard = (p, t = tasks[0]) => {
+		const own = p.category === "none" ? void 0 : p.category ?? t.category;
+		return `<span ${attrs$18("task-card", { category: own })}><span class="ui-task-card__head">${own ? UI.tag("neutral", taskFields[own] ?? "설계", "auto", "quiet", { category: own }) : ""}<span class="ui-task-card__number">${t.no}</span>${t.comments ? `<span class="ui-task-card__comments">${icon$20("message")}${UI.countWords(t.comments, `댓글 ${t.comments}개`)}</span>` : ""}</span><span class="ui-task-card__title">${t.title}</span>${t.next ? `<span class="ui-task-card__next">${icon$20(t.by[0])}<span class="ui-task-card__words"><span class="ui-vh">${t.by[1]}: </span>${t.next}</span></span>` : ""}<span class="ui-task-card__foot"><span class="ui-task-card__steps"><i class="ui-task-card__bar" aria-hidden="true"${t.of[0] ? " data-done=\"\"" : ""} style="--_at:${t.of[0] / t.of[1] * 100}%"></i><span class="ui-vh">끝난 단계 </span>${t.of[0]} / ${t.of[1]}</span>${t.due ? `<time class="ui-due-date" data-when="later" data-align="end" data-dates="numbers" datetime="${t.due}" title="${longDay(t.due)}">${numberDay(t.due)}</time>` : ""}</span></span>`;
+	};
+	var taskBoard = () => `<div ${attrs$18("kanban-board", {
+		state: "default",
+		look: "framed",
+		count: "true",
+		action: "shown",
+		height: "content"
+	})}><div class="ui-kanban-board__lanes">${[
+		["doing", [0]],
+		["waiting", [1]],
+		["todo", [2]]
+	].map(([status, list]) => `<section class="ui-kanban-board__lane" data-status="${status}"><h3 class="ui-kanban-board__head">${UI.statusTag(status, "", "quiet", "pie")}<span class="ui-kanban-board__count">${list.length}</span></h3><div class="ui-kanban-board__cards">${list.map((n) => `<div class="ui-kanban-board__card"><button type="button" class="ui-kanban-board__open" aria-label="${tasks[n].title}">${taskCard({}, tasks[n])}</button></div>`).join("")}</div></section>`).join("")}</div></div>`;
+	var mapNodes = [
+		[
+			"a",
+			"지반 조사 결과 받기",
+			"2",
+			"waiting"
+		],
+		[
+			"b",
+			"평면 확정",
+			"1",
+			"ask"
+		],
+		[
+			"c",
+			"기초 도면",
+			"2",
+			"todo"
+		],
+		[
+			"d",
+			"창호 도면",
+			"1",
+			"doing"
+		],
+		[
+			"e",
+			"허가 도서 묶기",
+			"1",
+			"todo"
+		],
+		[
+			"f",
+			"견적 요청",
+			"5",
+			"todo"
+		]
+	];
+	var mapLinks = [
+		{
+			from: "a",
+			to: "c"
+		},
+		{
+			from: "b",
+			to: "c"
+		},
+		{
+			from: "b",
+			to: "d"
+		},
+		{
+			from: "c",
+			to: "e"
+		},
+		{
+			from: "d",
+			to: "e"
+		},
+		{
+			from: "d",
+			to: "f"
+		}
+	];
+	var dependencyMap = (p) => {
+		const places = mapPlaces(mapNodes.map((n) => n[0]), mapLinks);
+		const size = mapSize(places.values());
+		const chosen = p.selected === "one" ? "d" : void 0;
+		const chain = chosen ? chainOf(mapLinks, chosen) : void 0;
+		const look = (on) => chain ? ` data-chain="${on ? "in" : "out"}"` : "";
+		return `<div ${attrs$18("dependency-map", {})} data-ui="dependency-map"><div class="ui-dependency-map__field" style="width:${size.w / 16}rem;height:${size.h / 16}rem"><svg class="ui-dependency-map__lines" viewBox="0 0 ${size.w} ${size.h}" aria-hidden="true">${mapLinks.map((l) => {
+			const { line, arrow } = linePath(places.get(l.from), places.get(l.to));
+			return `<g data-from="${l.from}" data-to="${l.to}"${look(!!chain?.has(l.from) && chain.has(l.to))}><path class="ui-dependency-map__line" d="${line}"/><path class="ui-dependency-map__arrow" d="${arrow}"/></g>`;
+		}).join("")}</svg>${mapNodes.map(([id, title, category, status]) => {
+			const c = corner$1(places.get(id)), waits = before(mapLinks, id).length, next = after(mapLinks, id).length;
+			return `<button type="button" class="ui-dependency-map__node" data-id="${id}" data-category="${category}"${waits ? "" : " data-ready=\"\""}${look(!!chain?.has(id))} aria-pressed="${id === chosen}" style="left:${c.x / 16}rem;top:${c.y / 16}rem"><span class="ui-dependency-map__head">${UI.statusTag(status, "", "sign", "pie")}${taskTag(category)}${waits ? `<span class="ui-dependency-map__waits">${icon$20("hourglass")}앞 작업 ${waits}건</span>` : next ? `<span class="ui-dependency-map__waits">뒤 작업 ${next}건</span>` : ""}</span><span class="ui-dependency-map__title">${title}</span></button>`;
+		}).join("")}</div></div>`;
 	};
 	var events = [
 		[
@@ -13755,6 +14640,7 @@
 					"color/line",
 					"type/body",
 					"type/label",
+					"weight/control",
 					"font/mono",
 					"space/2",
 					"space/3",
@@ -13830,12 +14716,13 @@
 					"color/focus",
 					"type/label",
 					"type/small",
+					"weight/control",
 					"space/1",
 					"space/2",
 					"size/hit-touch",
 					"radius/s",
 					"radius/m",
-					"line/hair",
+					"line/edge",
 					"motion/fast"
 				],
 				wide: true,
@@ -13876,7 +14763,7 @@
 					"color/line",
 					"space/2",
 					"radius/m",
-					"line/hair",
+					"line/edge",
 					"motion/slow",
 					"motion/ease"
 				],
@@ -13924,12 +14811,14 @@
 					"color/line",
 					"color/line-control",
 					"type/label",
+					"weight/control",
 					"space/2",
 					"space/3",
 					"size/control-s",
 					"radius/m",
 					"radius/pill",
 					"line/hair",
+					"line/edge",
 					"motion/fast"
 				],
 				wide: true,
@@ -13960,12 +14849,16 @@
 				},
 				props: {
 					state: ["default", "dragging"],
+					look: ["plain", "framed"],
 					count: ["true", "false"],
 					action: ["shown", "hover"],
 					height: ["content", "fill"]
 				},
 				labels: {
 					dragging: "끄는 중",
+					look: "모양",
+					plain: "조용한 기둥",
+					framed: "테 있는 기둥, 상태 색 머리",
 					count: "머리의 수",
 					action: "카드 끝 버튼",
 					shown: "늘 보이기",
@@ -13994,20 +14887,171 @@
 					"color/ink-3",
 					"color/line",
 					"color/focus",
+					"color/info-face",
+					"color/review-face",
+					"color/ask-face",
+					"color/danger-face",
+					"color/ok-face",
+					"type/body",
 					"type/label",
 					"type/small",
+					"weight/body",
+					"weight/control",
+					"weight/title",
 					"space/1",
 					"space/2",
+					"space/3",
 					"size/control-s",
 					"radius/s",
 					"radius/m",
+					"radius/l",
 					"line/hair",
+					"line/edge",
+					"shadow/control",
 					"motion/fast",
 					"motion/slow",
 					"motion/ease"
 				],
 				wide: true,
 				render: (p) => kanban(p)
+			},
+			{
+				id: "task-card",
+				ko: "작업 카드",
+				en: "Task card",
+				also: [
+					"업무 카드",
+					"이슈 카드",
+					"티켓"
+				],
+				keywords: [
+					"보드 칸 속의 카드 내용",
+					"분류, 번호, 제목, 다음 할 일이 한 카드에",
+					"작은 막대와 2 / 4",
+					"카드 아래에 기한"
+				],
+				use: "보드의 카드에 제목만으로 모자랄 때. 카드의 제목 자리에 넣고, 카드에는 aria-label로 이름을 준다.",
+				diff: {
+					card: "누르는 것은 보드의 카드이고 이것은 그 내용이다",
+					"kanban-board": "칸이 아니라 칸 속 카드 하나의 내용"
+				},
+				rules: ["없는 것은 줄째 비운다. 댓글 0개, 기한 없음은 적지 않는다."],
+				props: { category: [
+					"none",
+					"1",
+					"2",
+					"3",
+					"4",
+					"5",
+					"6",
+					"7",
+					"8",
+					"9",
+					"10",
+					"11",
+					"12"
+				] },
+				labels: {
+					category: "분류",
+					none: "없음"
+				},
+				parts: {
+					머리: "head",
+					분류: "tag",
+					번호: "number",
+					댓글: "comments",
+					제목: "title",
+					"다음 할 일": "next",
+					"끝난 단계": "steps",
+					기한: "due"
+				},
+				slots: {
+					children: "title",
+					props: [
+						"tag",
+						"number",
+						"next",
+						"due"
+					]
+				},
+				needs: ["basics", "date"],
+				tokens: [
+					"color/track",
+					"color/ink",
+					"color/ink-2",
+					"color/ink-3",
+					"color/line",
+					"color/cta",
+					"type/body",
+					"type/label",
+					"weight/body",
+					"weight/title",
+					"space/1",
+					"space/2",
+					"space/3",
+					"line/hair",
+					"line/mark"
+				],
+				render: (p) => taskCard(p),
+				stage: () => `<div class="demo-list-views-frame" data-scroll>${taskBoard()}</div>`
+			},
+			{
+				id: "dependency-map",
+				ko: "관계도",
+				en: "Dependency map",
+				also: [
+					"선행 작업도",
+					"작업 흐름도",
+					"네트워크 공정표"
+				],
+				keywords: [
+					"상자들이 화살표로 이어짐",
+					"왼쪽부터 먼저 할 일",
+					"앞 작업을 기다리는 일",
+					"누르면 이어진 것만 진하게"
+				],
+				use: "무엇을 먼저 끝내야 무엇을 할 수 있는지 볼 때. 지금 시작할 수 있는 일은 분류 색으로, 앞 일을 기다리는 일은 흰 바탕으로 선다.",
+				diff: {
+					"tree-view": "한 줄기가 아니라 앞이 여럿일 수 있다",
+					"git-graph": "갈라지고 합쳐진 기록이 아니라 할 차례",
+					"schedule-bars": "날짜가 아니라 차례"
+				},
+				props: { selected: ["none", "one"] },
+				labels: {
+					selected: "고른 일",
+					none: "없음",
+					one: "하나, 이어진 것만 진하게"
+				},
+				parts: {
+					일: "node",
+					머리: "head",
+					제목: "title",
+					"앞뒤 수": "waits",
+					선: "line",
+					화살표: "arrow"
+				},
+				slots: {},
+				needs: ["basics"],
+				tokens: [
+					"color/surface",
+					"color/ground-2",
+					"color/press",
+					"color/ink",
+					"color/ink-2",
+					"color/ink-3",
+					"color/line",
+					"color/cta",
+					"type/label",
+					"weight/control",
+					"space/1",
+					"radius/s",
+					"line/edge",
+					"shadow/control",
+					"motion/fast"
+				],
+				wide: true,
+				render: (p) => dependencyMap(p),
+				stage: (p) => `<div class="demo-list-views-frame" data-scroll>${dependencyMap(p)}</div>`
 			},
 			{
 				id: "timeline",
@@ -14065,6 +15109,7 @@
 					"type/body",
 					"type/label",
 					"type/small",
+					"weight/control",
 					"space/1",
 					"space/2",
 					"space/3",
@@ -14073,6 +15118,7 @@
 					"radius/s",
 					"radius/pill",
 					"line/hair",
+					"line/edge",
 					"motion/fast",
 					"motion/slow",
 					"motion/ease"
@@ -14130,6 +15176,7 @@
 					"type/body",
 					"type/label",
 					"type/small",
+					"weight/control",
 					"font/mono",
 					"space/1",
 					"space/2",
@@ -14354,6 +15401,8 @@
 					"color/accent-subtle",
 					"type/body",
 					"type/small",
+					"weight/body",
+					"weight/control",
 					"space/1",
 					"space/2",
 					"space/3",
@@ -14448,6 +15497,7 @@
 					"color/ok",
 					"type/body",
 					"type/small",
+					"weight/title",
 					"space/1",
 					"space/2",
 					"radius/pill",
@@ -14512,6 +15562,8 @@
 					"color/line",
 					"type/body",
 					"type/label",
+					"weight/control",
+					"weight/title",
 					"space/1",
 					"size/control-s",
 					"line/hair"
@@ -14661,6 +15713,7 @@
 		});
 	});
 	UI.part("consent-list", wireConsentList);
+	UI.part("dependency-map", wireDependencyMap);
 	// src/lib/ui/behaviours/rating/emoji-reactions.ts
 	/** One reaction's chip: its sign, its word, its count, and whether one of them is yours. Its name is the hidden word and
 	the count's words (좋아요 4개); an aria-label would hide the count's words. */
@@ -14987,7 +16040,8 @@
 					"color/ink-3",
 					"color/line-control",
 					"type/label",
-					"type/small"
+					"type/small",
+					"weight/control"
 				],
 				render: (p) => shown$1(4.6, 128, p),
 				stage: () => `<div class="demo-rating-frame" data-ui="rating-sort"><div class="demo-rating-bar"><b>참고 자료</b><button type="button" class="ui-chip" data-type="filter" aria-pressed="false">평점순</button></div><ul class="demo-rating-rows">${[
@@ -15037,6 +16091,7 @@
 					"color/ink-3",
 					"type/display",
 					"type/small",
+					"weight/title",
 					"space/1",
 					"space/2",
 					"space/4",
@@ -15090,7 +16145,7 @@
 					"size/control",
 					"size/hit-touch",
 					"radius/s",
-					"line/hair",
+					"line/edge",
 					"motion/fast"
 				],
 				render: (p) => thumbs(p),
@@ -15137,11 +16192,13 @@
 					"color/ink-3",
 					"color/line",
 					"type/label",
+					"weight/body",
+					"weight/control",
 					"space/3",
 					"size/control-s",
 					"size/hit-touch",
 					"radius/pill",
-					"line/hair",
+					"line/edge",
 					"motion/fast",
 					"motion/slow",
 					"motion/ease"
@@ -15190,7 +16247,7 @@
 					"size/hit-touch",
 					"radius/s",
 					"radius/pill",
-					"line/hair",
+					"line/edge",
 					"motion/fast"
 				],
 				wide: true,
@@ -15240,11 +16297,12 @@
 					"color/line",
 					"type/label",
 					"type/small",
+					"weight/control",
 					"space/1",
 					"size/control-s",
 					"size/hit-touch",
 					"radius/s",
-					"line/hair",
+					"line/edge",
 					"motion/fast"
 				],
 				wide: true,
@@ -15290,12 +16348,13 @@
 					"type/body",
 					"type/label",
 					"type/small",
+					"weight/control",
 					"space/2",
 					"space/3",
 					"size/hit-touch",
 					"radius/m",
 					"radius/pill",
-					"line/hair"
+					"line/edge"
 				],
 				wide: true,
 				render: (p) => review(p)
@@ -15341,12 +16400,13 @@
 					"type/body",
 					"type/label",
 					"type/small",
+					"weight/title",
 					"space/1",
 					"space/2",
 					"space/3",
 					"radius/s",
 					"radius/m",
-					"line/hair",
+					"line/edge",
 					"shadow/float",
 					"motion/fast",
 					"motion/slow",
@@ -15930,12 +16990,15 @@
 					"color/line",
 					"type/label",
 					"type/small",
+					"weight/control",
+					"weight/title",
 					"space/1",
 					"space/2",
 					"space/3",
 					"radius/s",
 					"radius/pill",
 					"line/hair",
+					"line/edge",
 					"motion/fast"
 				],
 				render: (p) => `<div ${attrs$16("share-sheet", p, "ui-layer ui-bottom-sheet")} data-static role="dialog" aria-label="공유">${sheetInner(p, false)}</div>`,
@@ -15994,12 +17057,13 @@
 					"color/ok",
 					"type/input-touch",
 					"type/label",
+					"weight/control",
 					"font/mono",
 					"space/2",
 					"space/3",
 					"size/control",
 					"radius/s",
-					"line/hair",
+					"line/edge",
 					"motion/fast"
 				],
 				wide: true,
@@ -16044,7 +17108,7 @@
 					"font/mono",
 					"space/1",
 					"radius/s",
-					"line/hair",
+					"line/edge",
 					"motion/fast",
 					"motion/slow",
 					"motion/ease"
@@ -16104,7 +17168,7 @@
 					"space/2",
 					"size/control",
 					"radius/s",
-					"line/hair",
+					"line/edge",
 					"motion/fast"
 				],
 				wide: true,
@@ -16164,12 +17228,13 @@
 					"color/line",
 					"color/focus",
 					"type/label",
+					"weight/control",
 					"space/1",
 					"space/2",
 					"size/control-s",
 					"size/hit-touch",
 					"radius/s",
-					"line/hair",
+					"line/edge",
 					"motion/fast"
 				],
 				render: (p) => access(p),
@@ -16221,12 +17286,14 @@
 					"color/info",
 					"type/label",
 					"type/small",
+					"weight/control",
 					"font/mono",
 					"space/2",
 					"space/3",
 					"radius/s",
 					"radius/m",
 					"line/hair",
+					"line/edge",
 					"motion/fast"
 				],
 				wide: true,
@@ -16950,6 +18017,8 @@
 					"type/body",
 					"type/label",
 					"type/heading",
+					"weight/control",
+					"weight/title",
 					"font/mono",
 					"space/1",
 					"space/2",
@@ -16960,6 +18029,7 @@
 					"radius/s",
 					"radius/m",
 					"line/hair",
+					"line/edge",
 					"line/strong",
 					"motion/fast"
 				],
@@ -17060,12 +18130,13 @@
 					"type/body",
 					"type/label",
 					"type/small",
+					"weight/control",
 					"space/1",
 					"space/2",
 					"size/hit-touch",
 					"radius/s",
 					"radius/m",
-					"line/hair",
+					"line/edge",
 					"motion/fast"
 				],
 				wide: true,
@@ -17109,7 +18180,11 @@
 					children: "comment",
 					props: ["replies", "write"]
 				},
-				tokens: ["space/1", "space/2"],
+				tokens: [
+					"weight/body",
+					"space/1",
+					"space/2"
+				],
 				wide: true,
 				render: (p) => commentThread(p.look),
 				stage: () => `<div class="demo-content-thread">${commentThread()}</div>`
@@ -17182,6 +18257,7 @@
 					"size/hit-touch",
 					"radius/s",
 					"line/hair",
+					"line/edge",
 					"motion/fast"
 				],
 				wide: true,
@@ -17307,12 +18383,13 @@
 					"type/body",
 					"type/label",
 					"type/small",
+					"weight/control",
 					"space/2",
 					"space/3",
 					"size/control-s",
 					"radius/s",
 					"radius/m",
-					"line/hair"
+					"line/edge"
 				],
 				wide: true,
 				render: (p) => photoAttachment(p),
@@ -17374,6 +18451,8 @@
 					"type/title",
 					"type/body",
 					"type/small",
+					"weight/control",
+					"weight/title",
 					"space/1",
 					"space/2",
 					"space/3",
@@ -17450,9 +18529,10 @@
 					"color/ink-3",
 					"color/line",
 					"type/label",
+					"weight/control",
 					"space/2",
 					"radius/s",
-					"line/hair",
+					"line/edge",
 					"motion/fast"
 				],
 				wide: true,
@@ -17948,6 +19028,7 @@
 				"color/danger-subtle",
 				"type/label",
 				"type/small",
+				"weight/control",
 				"font/sans",
 				"font/mono",
 				"space/1",
@@ -17957,6 +19038,7 @@
 				"size/hit-touch",
 				"radius/m",
 				"line/hair",
+				"line/edge",
 				"motion/fast"
 			],
 			wide: true,
@@ -18022,6 +19104,7 @@
 				"color/category-12",
 				"type/label",
 				"type/small",
+				"weight/body",
 				"font/mono",
 				"space/2",
 				"radius/s",
@@ -18572,6 +19655,7 @@
 					"type/title",
 					"type/body",
 					"type/label",
+					"weight/title",
 					"space/1",
 					"space/2",
 					"space/3",
@@ -18582,6 +19666,7 @@
 					"radius/s",
 					"radius/l",
 					"line/hair",
+					"line/edge",
 					"line/strong",
 					"motion/fast",
 					"screen/pad",
@@ -19017,6 +20102,7 @@
 					"color/ink-3",
 					"color/line",
 					"type/label",
+					"weight/control",
 					"space/2",
 					"space/3",
 					"line/hair",
@@ -19064,6 +20150,7 @@
 					"color/line",
 					"type/label",
 					"type/small",
+					"weight/control",
 					"space/1",
 					"space/3",
 					"space/4",
@@ -19112,7 +20199,7 @@
 					children: "menu",
 					props: ["trigger"]
 				},
-				tokens: ["type/body"],
+				tokens: ["type/body", "weight/body"],
 				wide: true,
 				render: (p) => page(dropdown(p, false) + body(), p.state === "open" ? " data-open-float" : ""),
 				stage: (p) => page(dropdown(p, true) + body("자료"), " data-open-float")
@@ -19207,6 +20294,7 @@
 					"color/cta",
 					"color/on-cta",
 					"type/label",
+					"weight/control",
 					"space/2",
 					"radius/s",
 					"line/hair",
@@ -19258,6 +20346,7 @@
 					"color/ink-2",
 					"color/line",
 					"type/label",
+					"weight/control",
 					"space/1",
 					"space/2",
 					"space/3",
@@ -19312,6 +20401,7 @@
 					"color/ink-3",
 					"type/body",
 					"type/label",
+					"weight/control",
 					"space/2",
 					"size/control-s",
 					"size/hit-touch",
@@ -19390,6 +20480,7 @@
 					"color/selected",
 					"color/ink-3",
 					"type/title",
+					"weight/control",
 					"space/1",
 					"space/2",
 					"size/hit-touch",
@@ -19587,6 +20678,7 @@
 				tokens: [
 					"type/display",
 					"type/title",
+					"weight/title",
 					"motion/slow",
 					"motion/ease"
 				],
@@ -19667,7 +20759,7 @@
 					"type/small",
 					"space/2",
 					"radius/s",
-					"line/hair",
+					"line/edge",
 					"motion/slow"
 				],
 				wide: true,
@@ -19705,7 +20797,7 @@
 					"space/2",
 					"space/3",
 					"radius/s",
-					"line/hair"
+					"line/edge"
 				],
 				wide: true,
 				render: (p) => browser(site$1 + split$1(p)),
@@ -19755,7 +20847,7 @@
 					"space/4",
 					"radius/s",
 					"radius/m",
-					"line/hair",
+					"line/edge",
 					"motion/slow",
 					"motion/ease"
 				],
@@ -19799,7 +20891,7 @@
 					"space/2",
 					"radius/s",
 					"radius/pill",
-					"line/hair",
+					"line/edge",
 					"motion/fast"
 				],
 				wide: true,
@@ -19844,6 +20936,7 @@
 					"color/ink-3",
 					"color/line",
 					"type/small",
+					"weight/control",
 					"space/1",
 					"space/2",
 					"space/3",
@@ -20290,6 +21383,7 @@
 				tokens: [
 					"color/surface",
 					"type/body",
+					"weight/title",
 					"space/2",
 					"motion/slow",
 					"motion/ease"
@@ -20339,11 +21433,13 @@
 					"color/line-control",
 					"type/label",
 					"type/small",
+					"weight/control",
+					"weight/title",
 					"space/1",
 					"space/2",
 					"radius/s",
 					"radius/pill",
-					"line/hair",
+					"line/edge",
 					"motion/fast",
 					"motion/slow",
 					"motion/ease"
@@ -20387,6 +21483,7 @@
 					"color/line",
 					"type/display",
 					"type/body",
+					"weight/title",
 					"space/1",
 					"space/2",
 					"space/3",
@@ -20441,11 +21538,12 @@
 					"color/scrim",
 					"color/accent",
 					"type/small",
+					"weight/title",
 					"space/1",
 					"space/2",
 					"space/3",
 					"radius/m",
-					"line/hair",
+					"line/edge",
 					"shadow/float",
 					"motion/slow",
 					"motion/ease"
@@ -20496,13 +21594,15 @@
 					"color/ok",
 					"type/label",
 					"type/small",
+					"weight/control",
+					"weight/title",
 					"space/1",
 					"space/2",
 					"size/hit-touch",
 					"radius/s",
 					"radius/m",
 					"radius/pill",
-					"line/hair",
+					"line/edge",
 					"motion/fast",
 					"motion/slow"
 				],
@@ -20548,6 +21648,7 @@
 					"color/scrim",
 					"type/label",
 					"type/small",
+					"weight/title",
 					"space/2",
 					"space/3",
 					"size/control-s",
@@ -20597,6 +21698,7 @@
 					"color/ink-3",
 					"type/label",
 					"type/small",
+					"weight/title",
 					"space/1",
 					"space/2",
 					"space/3"
@@ -20642,12 +21744,13 @@
 					"color/ink-3",
 					"color/line",
 					"type/label",
+					"weight/control",
 					"space/1",
 					"space/2",
 					"space/3",
 					"radius/s",
 					"radius/m",
-					"line/hair"
+					"line/edge"
 				],
 				wide: true,
 				render: (p) => tpl(p)
@@ -20688,6 +21791,7 @@
 					"color/accent",
 					"color/accent-muted",
 					"type/label",
+					"weight/title",
 					"space/3",
 					"radius/pill"
 				],
@@ -20963,7 +22067,9 @@
 		let clock, copied;
 		const gone = () => ended.signal.aborted || !text.isConnected;
 		const word = (b, words) => {
-			if (b) $$32("[data-word]", b).textContent = words;
+			if (!b) return;
+			$$32("[data-word]", b).textContent = words;
+			b.toggleAttribute("data-done", words === "복사됨");
 		};
 		const set = (state, words, said) => {
 			clearTimeout(clock);
@@ -21270,12 +22376,17 @@
 	var masked = (p, name = "출입문 번호") => {
 		const shown = p.state === "shown", drawn = {
 			...p,
+			look: p.look === "line" ? "line" : void 0,
 			copyable: p.copyable === "false" ? "false" : void 0,
 			disabled: p.disabled === "true" ? "true" : void 0,
 			below: p.below === "true" ? "true" : void 0,
 			error: p.error === "true" ? "true" : void 0
 		};
-		const button = (hook, word) => `<button type="button" class="ui-button" data-variant="ghost" data-size="s" data-${hook}${p.disabled === "true" && word !== "가리기" ? " aria-disabled=\"true\"" : ""}><span class="ui-vh">${name} </span><span data-word>${word}</span></button>`;
+		const icons = {
+			show: icon$11("eye") + icon$11("eye-off"),
+			copy: icon$11("copy") + icon$11("check")
+		};
+		const button = (hook, word) => `<button type="button" class="ui-button" data-variant="ghost" data-size="s" data-${hook}${p.disabled === "true" && word !== "가리기" ? " aria-disabled=\"true\"" : ""}><span class="ui-vh">${name} </span>${p.look === "line" ? icons[hook] : ""}<span data-word>${word}</span></button>`;
 		return `<div ${attrs$9("masked-value", drawn)} data-ui="masked-value"><span class="ui-masked-value__name">${name}</span><span class="ui-masked-value__value"><span class="ui-masked-value__dots" aria-hidden="true">••••••••••</span><span class="ui-masked-value__said ui-vh">가려짐</span><span class="ui-masked-value__text">${shown ? "0427" : p.state === "failed" ? "가져오지 못했습니다" : ""}</span><span class="ui-masked-value__left" aria-hidden="true">${shown ? "18초 남음" : ""}</span></span><span class="ui-masked-value__tools">${p.reveal === "true" ? button("show", shown ? "가리기" : "보기") : ""}${p.copyable === "false" ? "" : button("copy", "복사")}</span>${p.below === "true" ? "<div class=\"ui-masked-value__below\">어제 바뀐 번호입니다</div>" : ""}${p.error === "true" ? "<p class=\"ui-masked-value__error\" role=\"alert\">지문을 확인하지 못했습니다. 다시 눌러 주세요.</p>" : ""}<span class="ui-vh" role="status"></span></div>`;
 	};
 	var login = {
@@ -21416,6 +22527,7 @@
 					"color/line",
 					"type/display",
 					"type/body",
+					"weight/title",
 					"space/2",
 					"space/3",
 					"space/4",
@@ -21423,7 +22535,7 @@
 					"size/hit-touch",
 					"size/logo",
 					"radius/s",
-					"line/hair",
+					"line/edge",
 					"screen/column",
 					"screen/phone"
 				],
@@ -21472,13 +22584,14 @@
 					"color/cta",
 					"color/on-cta",
 					"type/small",
+					"weight/title",
 					"space/2",
 					"space/3",
 					"size/control",
 					"size/hit-touch",
 					"radius/s",
 					"radius/pill",
-					"line/hair"
+					"line/edge"
 				],
 				wide: true,
 				render: (p) => socialGroup(p, p.layout === "icons" ? [
@@ -21591,11 +22704,14 @@
 					"color/cta",
 					"color/danger",
 					"type/label",
+					"weight/body",
+					"weight/control",
 					"space/1",
 					"space/2",
 					"space/3",
 					"radius/pill",
 					"line/hair",
+					"line/edge",
 					"motion/fast"
 				],
 				wide: true,
@@ -21649,6 +22765,7 @@
 					"color/line-control",
 					"type/title",
 					"type/input-touch",
+					"weight/control",
 					"space/2",
 					"size/control",
 					"size/hit-touch",
@@ -21720,7 +22837,8 @@
 					"color/ink",
 					"color/ink-2",
 					"color/line-control",
-					"type/label"
+					"type/label",
+					"weight/body"
 				],
 				render: (p) => `<a href="#" ${attrs$9("forgot-password-link", p, "ui-link")}>비밀번호를 잊으셨나요?</a>`,
 				stage: () => {
@@ -21779,6 +22897,7 @@
 					"color/ink-3",
 					"color/line",
 					"type/small",
+					"weight/control",
 					"space/1",
 					"space/2",
 					"size/control",
@@ -21848,13 +22967,14 @@
 					"color/danger",
 					"color/danger-subtle",
 					"type/title",
+					"weight/title",
 					"space/2",
 					"space/4",
 					"space/5",
 					"space/6",
 					"radius/m",
 					"radius/pill",
-					"line/hair",
+					"line/edge",
 					"line/strong",
 					"shadow/float",
 					"motion/fast",
@@ -21894,6 +23014,7 @@
 					"지문이나 기기 확인을 거쳐야 하면 화면이 열고 가린다(React는 onAsk 없이 value와 onPress, HTML은 wireMaskedValueByPage). 부품은 눌렸다고만 알린다.",
 					"보기 한 번으로 두 줄을 열 때는 화면이 두 줄의 값을 함께 준다. 보기는 첫 줄에만 두어도 된다.",
 					"열지 못했으면 까닭을 그 줄 아래에 적고, 지금 할 수 없으면 버튼을 흐리게 둔다.",
+					"표나 목록의 줄 안에서는 look=line으로 둔다: 바탕과 이름이 없고 버튼은 눈과 복사 그림이다. 이름은 줄이 이미 말하니 읽어 주기만 한다.",
 					"이름이 같은 줄이 한 화면에 둘이면 읽어 주는 이름을 다르게 준다(React는 label, HTML은 버튼 안의 ui-vh 글): 관리자 비밀번호 보기, 손님 비밀번호 보기.",
 					"화면이 세는 남은 시간이나 열기 전에 적어 넣는 칸은 줄 아래에 둔다(React는 below, HTML은 ui-masked-value__below). 그 자리는 바뀌어도 소리 내어 읽히지 않으니 aria-live를 붙이지 않는다. 칸에는 제 이름을 준다. 가려진 값을 그 안에 또 넣지 않는다: 안쪽 줄은 듣지 않는다.",
 					"화면이 열고 가리면 복사도 화면이 한다. navigator.clipboard.writeText로 바로 쓰고, 거절되면 복사하지 못했다고 적는다. 숨은 입력 칸을 거치는 copyText는 쓰지 않는다.",
@@ -21906,6 +23027,7 @@
 				props: {
 					reveal: ["true", "false"],
 					copyable: ["true", "false"],
+					look: ["box", "line"],
 					state: [
 						"masked",
 						"waiting",
@@ -21919,6 +23041,9 @@
 				labels: {
 					reveal: "보기 버튼",
 					copyable: "복사 버튼",
+					look: "모습",
+					box: "이름이 있는 줄",
+					line: "표의 한 칸",
 					disabled: "지금 할 수 없음",
 					below: "줄 아래의 글이나 칸",
 					error: "열지 못한 까닭",
@@ -21950,6 +23075,7 @@
 					"type/body",
 					"type/label",
 					"type/small",
+					"weight/control",
 					"font/mono",
 					"space/1",
 					"space/2",
@@ -22517,12 +23643,15 @@
 					"color/line",
 					"color/focus",
 					"type/small",
+					"weight/body",
+					"weight/control",
 					"space/1",
 					"space/2",
 					"radius/s",
 					"radius/m",
 					"radius/pill",
 					"line/hair",
+					"line/edge",
 					"motion/fast"
 				],
 				render: (p) => productCard(p),
@@ -22580,6 +23709,7 @@
 					"color/ink-4",
 					"color/line",
 					"type/label",
+					"weight/control",
 					"space/1",
 					"space/2",
 					"size/control-s",
@@ -22587,6 +23717,7 @@
 					"radius/s",
 					"radius/pill",
 					"line/hair",
+					"line/edge",
 					"line/strong",
 					"motion/fast"
 				],
@@ -22636,9 +23767,11 @@
 					"color/line",
 					"type/body",
 					"type/input-touch",
+					"weight/control",
 					"size/control",
 					"radius/s",
 					"line/hair",
+					"line/edge",
 					"motion/slow"
 				],
 				render: (p) => addToCart(p),
@@ -22690,11 +23823,13 @@
 					"color/ink-3",
 					"color/line",
 					"type/label",
+					"weight/control",
 					"space/1",
 					"space/2",
 					"size/control-s",
 					"radius/s",
 					"line/hair",
+					"line/edge",
 					"motion/slow"
 				],
 				wide: true,
@@ -22743,6 +23878,7 @@
 					"color/ink-3",
 					"color/line",
 					"type/body",
+					"weight/title",
 					"space/1",
 					"space/3",
 					"line/hair",
@@ -22795,6 +23931,7 @@
 					"color/ok",
 					"type/label",
 					"type/tracking",
+					"weight/control",
 					"font/sans",
 					"font/mono",
 					"space/1",
@@ -22803,7 +23940,7 @@
 					"size/control",
 					"size/hit-touch",
 					"radius/s",
-					"line/hair",
+					"line/edge",
 					"motion/slow"
 				],
 				wide: true,
@@ -22857,10 +23994,12 @@
 					"color/on-cta",
 					"type/label",
 					"type/small",
+					"weight/control",
 					"space/1",
 					"radius/s",
 					"radius/pill",
-					"line/hair"
+					"line/hair",
+					"line/edge"
 				],
 				wide: true,
 				render: (p) => checkoutSteps(p),
@@ -22933,12 +24072,14 @@
 					"color/cta",
 					"color/focus",
 					"type/small",
+					"weight/body",
+					"weight/control",
 					"space/3",
 					"size/row",
 					"size/hit-touch",
 					"radius/s",
 					"radius/pill",
-					"line/hair",
+					"line/edge",
 					"motion/fast"
 				],
 				wide: true,
@@ -22993,6 +24134,8 @@
 					"color/info",
 					"type/title",
 					"type/label",
+					"weight/control",
+					"weight/title",
 					"font/mono",
 					"space/1",
 					"space/3",
@@ -23000,7 +24143,7 @@
 					"radius/s",
 					"radius/m",
 					"radius/pill",
-					"line/hair"
+					"line/edge"
 				],
 				wide: true,
 				render: (p) => orderConfirmation(p)
@@ -23249,7 +24392,7 @@
 					"size/hit-touch",
 					"radius/s",
 					"radius/m",
-					"line/hair",
+					"line/edge",
 					"motion/fast"
 				],
 				wide: true,
@@ -23290,6 +24433,7 @@
 					"color/ink-3",
 					"color/line",
 					"type/label",
+					"weight/control",
 					"size/hit-touch",
 					"radius/s",
 					"radius/pill",
@@ -23339,11 +24483,12 @@
 					"color/ink",
 					"color/line",
 					"type/label",
+					"weight/control",
 					"space/1",
 					"space/2",
 					"size/control-s",
 					"radius/s",
-					"line/hair",
+					"line/edge",
 					"motion/fast"
 				],
 				wide: true,
@@ -23384,6 +24529,8 @@
 					"color/line",
 					"type/body",
 					"type/label",
+					"weight/body",
+					"weight/control",
 					"space/2",
 					"space/3",
 					"space/4",
@@ -23391,7 +24538,7 @@
 					"size/hit-touch",
 					"radius/s",
 					"radius/pill",
-					"line/hair",
+					"line/edge",
 					"motion/fast"
 				],
 				wide: true,
@@ -23478,12 +24625,14 @@
 					"color/line",
 					"type/label",
 					"type/small",
+					"weight/control",
 					"space/1",
 					"space/2",
 					"size/hit-touch",
 					"radius/s",
 					"radius/pill",
-					"line/hair"
+					"line/hair",
+					"line/edge"
 				],
 				wide: true,
 				render: (p) => citations(p),
@@ -23574,7 +24723,7 @@
 					"size/hit-touch",
 					"radius/s",
 					"radius/m",
-					"line/hair"
+					"line/edge"
 				],
 				wide: true,
 				render: (p) => editPrompt(p),
@@ -23625,12 +24774,13 @@
 					"color/line-control",
 					"type/label",
 					"type/small",
+					"weight/control",
 					"space/1",
 					"space/2",
 					"size/hit-touch",
 					"radius/s",
 					"radius/m",
-					"line/hair",
+					"line/edge",
 					"motion/ease"
 				],
 				wide: true,
@@ -23682,6 +24832,8 @@
 					"type/body",
 					"type/label",
 					"type/small",
+					"weight/control",
+					"weight/title",
 					"space/1",
 					"space/2",
 					"radius/pill"
