@@ -436,7 +436,11 @@ UI.part('web-nav-go', (el) =>
   }),
 );
 
-UI.part('utility-nav', wireUtilityNav);
+/* utility nav: the sample signs in and out at once */
+UI.part('utility-nav', (el) => {
+  const show = wireUtilityNav(el);
+  on(el, 'ui-sign', (e) => show(e.detail));
+});
 
 /* announcement: the cross folds the bar away; the page brings it back */
 UI.part('web-nav-announce', (el) => {

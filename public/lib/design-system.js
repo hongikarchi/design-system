@@ -21607,15 +21607,25 @@
 		});
 	}
 	// src/lib/ui/behaviours/web-nav/utility-nav.ts
+	/** Returns what shows the links of a person signed in or out: the page calls it once that is so, after its
+	sign-in dialog has closed and given the focus back. A sign-in that is broken off needs no call: nothing has changed. */
 	function wireUtilityNav(el) {
 		on$31(el, "click", (e) => {
-			const inn = e.target.closest("[data-login]"), out = e.target.closest("[data-logout]");
-			if (!inn && !out) return;
-			$$31("[data-when=\"out\"]", el).hidden = !!inn;
-			$$31("[data-when=\"in\"]", el).hidden = !out ? false : true;
-			el.dataset.signed = inn ? "in" : "out";
-			$$31(inn ? "[data-logout]" : "[data-login]", el).focus();
+			const link = e.target.closest("[data-login], [data-logout]");
+			if (!link) return;
+			const detail = link.matches("[data-login]") ? "in" : "out";
+			el.dispatchEvent(new CustomEvent("ui-sign", {
+				bubbles: true,
+				detail
+			}));
 		});
+		return (signed) => {
+			const here = el.contains(focused(el));
+			$$31("[data-when=\"out\"]", el).hidden = signed === "in";
+			$$31("[data-when=\"in\"]", el).hidden = signed === "out";
+			el.dataset.signed = signed;
+			if (here) $$31(signed === "in" ? "[data-logout]" : "[data-login]", el).focus();
+		};
 	}
 	// src/lib/ui/topics/web-nav.ts
 	var { icon: icon$14, attrs: attrs$12, $: $$13, $$: $$$11, on: on$14 } = UI;
@@ -22123,7 +22133,10 @@
 	UI.part("web-nav-go", (el) => on$14(el, "ui-pick", (e) => {
 		$$13(".demo-web-nav-body > b", el.closest(".demo-web-nav-page")).textContent = e.detail.textContent;
 	}));
-	UI.part("utility-nav", wireUtilityNav);
+	UI.part("utility-nav", (el) => {
+		const show = wireUtilityNav(el);
+		on$14(el, "ui-sign", (e) => show(e.detail));
+	});
 	UI.part("web-nav-announce", (el) => {
 		const bar = $$13(".ui-announcement-bar", el), again = $$13(".demo-web-nav-again", el);
 		on$14($$13(".ui-announcement-bar__close", el), "click", () => {
@@ -24932,9 +24945,11 @@
 		});
 	}
 	// src/lib/ui/behaviours/checkout/coupon-field.ts
-	function wireCouponField(el, { hint = "", applied = "쿠폰을 적용했습니다" } = {}) {
+	function wireCouponField(el, options) {
+		const { check, hint = "", applied = "쿠폰을 적용했습니다" } = options ?? {};
+		if (!check) console.error("UI: wireCouponField needs `check`; without it no code is taken");
 		const input = $$31("input", el), apply = $$31(".ui-coupon-field__row button", el), remove = $$31(".ui-coupon-field__applied button", el), help = $$31(".ui-help", el);
-		const code = (el.dataset.code || "").toUpperCase();
+		let asking = false;
 		const say = (state, text, glyph) => {
 			el.dataset.state = state;
 			help.innerHTML = (glyph ? icon$32(glyph, "s") : "") + esc$11(text);
@@ -24942,19 +24957,32 @@
 			input.setAttribute("aria-invalid", String(state === "error"));
 		};
 		if (!["error", "applied"].includes(el.dataset.state)) help.textContent = hint;
-		const tryCode = () => {
+		const tryCode = async () => {
+			if (asking) return;
 			const v = input.value.trim().toUpperCase();
 			if (!v) {
 				say("error", "코드를 넣어 주세요", "alert");
 				return input.focus();
 			}
-			if (v !== code) {
-				say("error", "쓸 수 없는 코드입니다", "alert");
-				input.focus();
-				return input.select();
+			asking = input.readOnly = true;
+			say("default", "확인하는 중");
+			let good = false, wrong = "쓸 수 없는 코드입니다";
+			try {
+				good = await check(v) === true;
+			} catch {
+				wrong = "코드를 확인하지 못했습니다";
 			}
+			asking = input.readOnly = false;
+			const here = document.activeElement === document.body || el.contains(focused(el));
+			if (!good) {
+				say("error", wrong, "alert");
+				if (here) input.focus();
+				if (here) input.select();
+				return;
+			}
+			$$31(".ui-coupon-field__applied b", el).textContent = v;
 			say("applied", applied, "check");
-			remove.focus();
+			if (here) remove.focus();
 			el.dispatchEvent(new CustomEvent("ui-coupon", {
 				bubbles: true,
 				detail: true
@@ -25185,7 +25213,7 @@
 			state: "default",
 			...p
 		}, id = UI.uid("coupon"), err = v.state === "error";
-		return `<div ${attrs$8("coupon-field", v)} data-ui="coupon-field" data-code="${CODE}"><label class="ui-label" for="${id}">쿠폰 코드</label><div class="ui-coupon-field__row"><input class="ui-input" id="${id}" type="text" placeholder="코드 넣기" autocomplete="off" spellcheck="false"${err ? " value=\"SPRING\" aria-invalid=\"true\"" : ""}><button type="button" class="ui-button">적용</button></div><div class="ui-coupon-field__applied">${icon$10("checkout-ticket")}<b>${CODE}</b><span>10% 할인</span><button type="button" aria-label="쿠폰 빼기">${icon$10("close", "s")}</button></div><span class="ui-help" aria-live="polite"${err ? " data-tone=\"error\"" : ""}>${err ? icon$10("alert", "s") + "쓸 수 없는 코드입니다" : v.state === "applied" ? icon$10("check", "s") + "10% 할인을 적용했습니다" : `견본 코드 ${CODE}`}</span></div>`;
+		return `<div ${attrs$8("coupon-field", v)} data-ui="coupon-field"><label class="ui-label" for="${id}">쿠폰 코드</label><div class="ui-coupon-field__row"><input class="ui-input" id="${id}" type="text" placeholder="코드 넣기" autocomplete="off" spellcheck="false"${err ? " value=\"SPRING\" aria-invalid=\"true\"" : ""}><button type="button" class="ui-button">적용</button></div><div class="ui-coupon-field__applied">${icon$10("checkout-ticket")}<b>${v.state === "applied" ? CODE : ""}</b><span>10% 할인</span><button type="button" aria-label="쿠폰 빼기">${icon$10("close", "s")}</button></div><span class="ui-help" aria-live="polite"${err ? " data-tone=\"error\"" : ""}>${err ? icon$10("alert", "s") + "쓸 수 없는 코드입니다" : v.state === "applied" ? icon$10("check", "s") + "10% 할인을 적용했습니다" : ""}</span></div>`;
 	};
 	var stepNames = [
 		["cart", "장바구니"],
@@ -25811,12 +25839,13 @@
 	UI.part("cart-item", wireCartItem);
 	UI.part("price-summary", (el) => wirePriceSummary(el, { bill }));
 	UI.part("coupon-field", (el) => {
-		const help = $$9(".ui-help", el), line = help.innerHTML;
+		const help = $$9(".ui-help", el), line = help.innerHTML, code = (el.dataset.code || CODE).toUpperCase();
 		wireCouponField(el, {
-			hint: `견본 코드 ${(el.dataset.code || "").toUpperCase()}`,
+			check: (typed) => typed === code,
+			hint: `견본 코드 ${code}`,
 			applied: "10% 할인을 적용했습니다"
 		});
-		help.innerHTML = line;
+		if (line) help.innerHTML = line;
 	});
 	UI.part("checkout-steps", wireCheckoutSteps);
 	UI.part("order-confirmation", (el) => wireOrderConfirmation(el, { say: (text, opt) => UI.toast(text, opt) }));

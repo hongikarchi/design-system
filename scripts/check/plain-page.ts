@@ -85,7 +85,7 @@ const HANDING: Record<string, [wire: string, handed?: string]> = {
   ],
   'checkout/coupon-field': [
     'wireCouponField',
-    "{ hint: '<i>메일</i>에 있는 코드', applied: '천 원을 뺐습니다' }",
+    "{ check: (code) => code === 'WELCOME10', hint: '<i>메일</i>에 있는 코드', applied: '천 원을 뺐습니다' }",
   ],
   'checkout/checkout-steps': ['wireCheckoutSteps'],
   'checkout/order-confirmation': ['wireOrderConfirmation', '{ say: (text) => said.push(text) }'],
@@ -358,7 +358,7 @@ const js = await build({
       const said = (window.said = []), works = (window.works = []), told = (window.told = []);
       for (const type of ['ui-save', 'ui-pick', 'ui-unavailable', 'ui-change', 'ui-coupon', 'ui-step', 'ui-rate',
         'ui-dismiss', 'ui-remove', 'ui-state', 'ui-filter', 'ui-sort', 'ui-scope', 'ui-page',
-        'ui-complete'])
+        'ui-complete', 'ui-sign'])
         document.addEventListener(type, ({ detail }) => told.push(type + ' ' +
           (detail instanceof Element ? detail.textContent.trim() : JSON.stringify(detail))));
       document.addEventListener('ui-more', ({ detail }) => (window.more = detail.done));
@@ -1445,12 +1445,6 @@ await ok(
   'mega menu: the pointer resting on it opens it too',
 );
 
-await part('utility-nav', '[data-login]').click();
-await ok(
-  holds('#utility-nav [data-logout]'),
-  'utility nav: 로그인 swaps the links, with the focus on 로그아웃',
-);
-
 await part('language-switcher', '.ui-language-switcher__button').click();
 await part('language-switcher', '[data-lang="en"]').click();
 await ok(
@@ -2189,7 +2183,7 @@ await ok(
   String(await rows('#put')) === '10,000원,무료,-0원,10,000원',
   'price summary without bill: the goods are the total',
 );
-const code = await put(markup('coupon-field'), 'wireCouponField(el)');
+const code = await put(markup('coupon-field'), 'wireCouponField(el, { check: () => false })');
 await ok(
   (await text('.ui-help')) === '',
   "coupon field without hint: from the start the sample's line is gone",
@@ -2649,6 +2643,67 @@ await gives(
   return words;`,
   '복사하지 못했습니다',
 );
+await gives(
+  'coupon field: the page is asked, and the field waits for its answer',
+  markup('coupon-field'),
+  `const help = of('.ui-help'), input = of('input'), button = of('.ui-coupon-field__row button'), asked = [], seen = [];
+  let give, refuse;
+  wireCouponField(el, { check: (code) => { asked.push(code); return new Promise((a, b) => { give = a; refuse = b; }); } });
+  const see = () => seen.push(el.dataset.state + ' ' + help.textContent + (input.readOnly ? ' -' : ''));
+  input.value = ' spring '; button.click(); button.click(); await wait(); see();
+  refuse?.(new Error('no net')); await wait(); see();
+  button.click(); give?.(false); await wait(); see();
+  button.click(); give?.(true); await wait(); see();
+  return [asked, seen.join(' / '), of('.ui-coupon-field__applied b').textContent];`,
+  'SPRING,SPRING,SPRING,default 확인하는 중 - / error 코드를 확인하지 못했습니다 / error 쓸 수 없는 코드입니다 / applied 쿠폰을 적용했습니다,SPRING',
+);
+for (const [how, options] of [
+  ['nothing', ''],
+  ['only a hint', ", { hint: '봄 쿠폰' }"],
+] as const)
+  await gives(
+    `coupon field: an older page that hands over ${how} goes on, takes no code, and its console says why`,
+    markup('coupon-field').replace('<div', '<div data-code="SPRING"'),
+    `const words = [], error = console.error;
+  console.error = (text) => words.push(text);
+  try { wireCouponField(el${options}); } finally { console.error = error; }
+  of('input').value = 'SPRING';
+  of('.ui-coupon-field__row button').click();
+  await wait();
+  return [el.dataset.state, of('.ui-help').textContent, words.length, words[0].includes('check')];`,
+    'error,코드를 확인하지 못했습니다,1,true',
+  );
+await gives(
+  'coupon field: only true takes a code, not an answer that was never read',
+  markup('coupon-field'),
+  `wireCouponField(el, { check: async () => new Response('', { status: 404 }) });
+  of('input').value = 'SPRING';
+  of('.ui-coupon-field__row button').click();
+  await wait();
+  return [el.dataset.state, of('.ui-help').textContent];`,
+  'error,쓸 수 없는 코드입니다',
+);
+await gives(
+  'coupon field: an answer that comes late does not take the focus from where the person has gone',
+  `<div>${markup('coupon-field')}<button type="button" id="next">다음</button></div>`,
+  `const field = of('.ui-coupon-field'), next = of('#next'), seen = [];
+  let give;
+  wireCouponField(field, { check: () => new Promise((a) => { give = a; }) });
+  for (const answer of [false, true]) {
+    of('input').value = 'SPRING';
+    of('.ui-coupon-field__row button').click();
+    next.focus();
+    give(answer);
+    await wait();
+    seen.push(field.dataset.state, document.activeElement === next);
+  }
+  return seen;`,
+  'error,true,applied,true',
+);
+await ok(
+  !DATA.find((c) => c.id === 'coupon-field')!.variants[0]!.html.includes('WELCOME10'),
+  'coupon field: no code stands in the HTML',
+);
 const priming = markup('permission-priming')
   .replace(/^<div[^>]*>/, '')
   .replace(/<\/div>$/, '');
@@ -2673,6 +2728,20 @@ await gives(
   await wait();
   return [of('.ui-permission-priming__system').hidden, of('.ui-permission-priming__said').textContent];`,
   'true,',
+);
+await gives(
+  'utility nav: a press tells the page, which shows the other links once the person is signed in',
+  markup('utility-nav').replace(/^<div[^>]*>/, ''),
+  `const show = wireUtilityNav(el), seen = [];
+  told.length = 0;
+  of('[data-login]').focus(); of('[data-login]').click();
+  seen.push(told.splice(0).join(), el.dataset.signed);
+  show('in');
+  seen.push(el.dataset.signed, document.activeElement === of('[data-logout]'));
+  of('[data-logout]').click();
+  seen.push(told.splice(0).join(), el.dataset.signed);
+  return seen;`,
+  'ui-sign "in",out,in,true,ui-sign "out",in',
 );
 await gives(
   'personalization: each press and 계속 tell the page what is picked',
@@ -2933,8 +3002,10 @@ await own.setContent(
   html(
     PARTS + TOPICS.map(topic).join('\n'),
     `<div class="ui-page">${markup('coupon-field')
-      .replace('data-code="WELCOME10"', 'data-code="spring"')
-      .replace('견본 코드 WELCOME10', '봄 쿠폰을 넣으세요')}${markup('mobile-menu').replace(
+      .replace('<div class="ui-coupon-field"', '$& data-code="spring"')
+      .replace(/(<span class="ui-help"[^>]*>)[^<]*/, '$1봄 쿠폰을 넣으세요')}${markup(
+      'mobile-menu',
+    ).replace(
       '<button',
       '<button type="button" aria-expanded="false">찾기</button><button',
     )}${markup('autocomplete').replace(/<li.*<\/li>/s, rowOf('우리 것'))}${markup(
