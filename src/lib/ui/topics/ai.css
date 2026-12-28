@@ -21,7 +21,7 @@
 .ui-prompt-input:has(textarea:focus-visible),
 .ui-file-attachment:has(textarea:focus-visible) {
   border-color: var(--color-focus);
-  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) 50%, transparent);
+  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) var(--focus-mix), transparent);
   outline-offset: 0;
 }
 .ui-prompt-input__targets {
@@ -628,7 +628,7 @@
 }
 .ui-edit-prompt__field:focus-visible {
   border-color: var(--color-focus);
-  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) 50%, transparent);
+  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) var(--focus-mix), transparent);
   outline-offset: 0;
 }
 /* under a finger: the field's touch size (type/input-touch, as the well of form.css), so iOS Safari does not zoom into it */

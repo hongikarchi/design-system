@@ -177,7 +177,7 @@ svg:where([class^='ui-'], [class*=' ui-'], [class^='ui-'] *, [class*=' ui-'] *) 
 
 :focus-visible:where([class^='ui-'], [class*=' ui-'], [class^='ui-'] *, [class*=' ui-'] *),
 [data-state='focus']:where([class^='ui-'], [class*=' ui-'], [class^='ui-'] *, [class*=' ui-'] *) {
-  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) 50%, transparent);
+  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) var(--focus-mix), transparent);
   outline-offset: 0;
 }
 

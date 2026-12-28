@@ -207,7 +207,7 @@
 } /* look: ok, the current-tab underline */
 .ui-top-tabs [role='tab']:focus-visible,
 .ui-top-tabs[data-state='focus'] [role='tab']:nth-child(2) {
-  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) 50%, transparent);
+  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) var(--focus-mix), transparent);
   outline-offset: 0;
 }
 .ui-top-tabs[data-state='focus'] {
@@ -1234,6 +1234,8 @@ dialog.ui-drawer[data-keyboard] {
 .ui-side-nav__item[aria-disabled='true'],
 .ui-side-nav__item:disabled,
 .ui-side-nav__item[data-state='disabled'] {
+  --color-on-current: var(--color-ink); /* also where it is the current place: its ground is gone */
+  --color-on-current-2: var(--color-ink-2);
   background: none;
   opacity: 0.5;
   cursor: not-allowed;
@@ -2129,9 +2131,11 @@ button.ui-side-nav__head {
 .ui-app-frame[data-ground='recessed']
   > .ui-app-frame__tab-bar
   .ui-tab-bar__item[aria-current]:not(:active) {
-  background: none;
+  background: var(--_here, none);
+  color: var(--_here-ink, var(--color-ink));
 }
-/* with no ground behind it the current place is told by its ink alone: the others step back for it */
+/* with no ground behind it the current place is told by its ink alone: the others step back for it. A look whose
+   quiet words are too near its ink keeps a ground there (--_here and --_here-ink) */
 .ui-app-frame[data-ground='recessed'] > .ui-app-frame__tab-bar {
   --_grey-quiet: var(--color-ink-quiet);
 }

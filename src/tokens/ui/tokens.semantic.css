@@ -66,6 +66,7 @@
   --color-accent-muted: color-mix(in srgb, var(--color-accent) 20%, transparent);
   --color-accent-subtle: color-mix(in srgb, var(--color-accent) 8%, transparent);
   --color-focus: var(--raw-light-ring); /* the ring of a focused control */
+  --focus-mix: 50%; /* how much of it lies in the band round the control */
   /* color: state, kept apart from the point colour and always paired with a sign */
   --color-ok: var(--raw-light-ok);
   --color-warn: var(--raw-light-warn);

@@ -17,6 +17,9 @@ export interface AxisMark {
   words: string;
   kind: 'month' | 'day' | 'today';
   close?: true;
+  /** The least width of the axis on which it stands clear of the marks that matter more, in em of the axis's words; on a
+      narrower one it is not shown (date.css). */
+  need: number;
 }
 
 /** From the first of today's month to two weeks past the last end, where the caller does not say. */
@@ -40,18 +43,39 @@ export const barPlace = (span: ScheduleSpan, start: string, end: string) => {
 };
 
 /** Where the date of a bar stands: after its end, before its start where the end leaves no room, inside a bar that
-    leaves none on either side. `x` is the edge it hangs on. The room is that of a date in a lane of 25rem; a narrow
+    leaves none on either side; `signed` when the sign of a day that is over stands before it. `x` is the edge it hangs on. The room is that of a date in a lane of 25rem; a narrow
     place keeps 2rem free beside its lanes (date.css). */
-export const dateSide = ({ x, w }: { x: number; w: number }) =>
-  x + w <= 80
+export const dateSide = ({ x, w }: { x: number; w: number }, signed = false) =>
+  x + w <= (signed ? 76 : 80)
     ? ({ side: 'after', x: x + w } as const)
-    : x >= 28
+    : x >= (signed ? 32 : 28)
       ? ({ side: 'before', x } as const)
       : ({ side: 'inside', x: x + w } as const);
 
+/** How far the words of a mark reach to the left and to the right of its place, in em, each with a little air. */
+const REACH = { month: [0, 4.4], day: [0.85, 0.85], today: [1.5, 1.5] } as const;
+/** Today matters most, then the months, then the 15th, then the 8th and the 22nd; of the same kind the earlier one. A
+    mark waits for the width at which it is clear of each of those before it, but for one that is itself only shown on
+    an axis wide enough for both. */
+const withNeeds = (marks: Omit<AxisMark, 'need'>[]): AxisMark[] => {
+  const rank = (m: Omit<AxisMark, 'need'>) =>
+    m.kind === 'today' ? 0 : m.kind === 'month' ? 1 : m.words === '15' ? 2 : 3;
+  const out = marks.map((m) => ({ ...m, need: 0 }));
+  const set: AxisMark[] = [];
+  for (const m of [...out].sort((a, b) => rank(a) - rank(b) || a.x - b.x)) {
+    for (const other of set) {
+      const [a, b] = m.x < other.x ? [m, other] : [other, m];
+      const clear = ((REACH[a.kind][1] + REACH[b.kind][0]) / (b.x - a.x)) * 100;
+      if (clear > other.need) m.need = Math.max(m.need, Math.ceil(clear * 10) / 10);
+    }
+    set.push(m);
+  }
+  return out;
+};
+
 /** The first of each month with its year (2027.01), the 8th, 15th and 22nd, and today. */
 export const axisMarks = (span: ScheduleSpan, today: string): AxisMark[] => {
-  const out: AxisMark[] = [];
+  const out: Omit<AxisMark, 'need'>[] = [];
   const now = at(today);
   for (let n = at(span.from); n <= at(span.to); n++) {
     const s = day(n);
@@ -69,7 +93,7 @@ export const axisMarks = (span: ScheduleSpan, today: string): AxisMark[] => {
     } else if (['08', '15', '22'].includes(d) && Math.abs(n - now) > 2)
       out.push({ x: place(span, s, 0.5), words: d, kind: 'day' });
   }
-  return out;
+  return withNeeds(out);
 };
 
 /** The weekends shown, each from its Saturday to the end of its Sunday. */

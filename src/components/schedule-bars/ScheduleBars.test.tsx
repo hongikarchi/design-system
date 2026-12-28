@@ -36,7 +36,7 @@ const rows = [
   row('외장재 견본 고르기', '2026-12-09', '2026-12-22', [0, 5], 1, 'ask'),
   row('현장 가설 계획', '2026-12-07', '2027-01-08', [9, 14], 5, 'waiting'),
 ];
-const sample = ({ events }: Record<string, any>) => (
+const sample = ({ events, passed }: Record<string, any>) => (
   <ScheduleBars
     today="2026-12-10"
     heading={
@@ -45,7 +45,7 @@ const sample = ({ events }: Record<string, any>) => (
         <small>기한이 있는 일 4건</small>
       </>
     }
-    rows={rows}
+    rows={rows.map((r, i) => (passed === 'true' && i === 0 ? { ...r, end: '2026-12-08' } : r))}
     eventsLabel="제출"
     eventsIcon={uiIcon('flag')}
     events={events === 'true' ? [{ date: '2026-12-04', label: '기본설계' }] : []}
@@ -83,4 +83,48 @@ test('today, what is past and as many days ahead as asked for take the danger co
     ).includes('data-near');
   expect([html('2026-12-09'), html('2026-12-11'), html('2026-12-12')]).toEqual([true, true, false]);
   expect([html('2026-12-10', 0), html('2026-12-11', 0)]).toEqual([true, false]);
+});
+
+test('a date that is over has a sign and a word, one that is near has neither', () => {
+  const end = (day: string) =>
+    /<time[^]*<\/time>/.exec(
+      renderToStaticMarkup(
+        <ScheduleBars
+          today="2026-12-10"
+          rows={[{ id: 'a', title: '도면', start: '2026-12-01', end: day }]}
+        />,
+      ),
+    )![0];
+  expect(end('2026-12-09')).toMatch(/<svg[^]*2026\.12\.09<span class="ui-vh"> 지남<\/span>/);
+  expect(end('2026-12-10')).not.toMatch(/<svg|지남/);
+});
+
+test('a name with no room beside its dot is still in the page and in its title', () => {
+  const html = renderToStaticMarkup(
+    <ScheduleBars
+      today="2026-12-10"
+      rows={[]}
+      events={[
+        { date: '2026-12-08', label: '중간 제출' },
+        { date: '2026-12-09', label: '모형 반입' },
+        { date: '2026-12-10', label: '심의' },
+      ]}
+    />,
+  );
+  expect(html).toMatch(
+    /data-words="none"[^>]*title="모형 반입 2026\.12\.09"><span[^>]*>모형 반입</,
+  );
+});
+
+test("a row's link or button takes a name of its own, and has none unless it is given", () => {
+  const one = { id: 'a', title: '도면', start: '2026-12-01', end: '2026-12-12' };
+  const html = (p: Partial<ScheduleRow>, onOpen?: () => void) =>
+    renderToStaticMarkup(
+      <ScheduleBars today="2026-12-10" rows={[{ ...one, ...p }]} onOpen={onOpen} />,
+    );
+  const label = '도면, 2026.12.12까지, 검토 중';
+  expect(html({ label, href: '/a' })).toContain(`aria-label="${label}"`);
+  expect(html({ label }, () => {})).toContain(`aria-label="${label}"`);
+  expect(html({ label })).not.toContain('aria-label');
+  expect(html({ href: '/a' }) + html({}, () => {})).not.toContain('aria-label');
 });

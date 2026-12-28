@@ -409,7 +409,7 @@ A theme is one file, `src/tokens/ui/themes/<name>.css`, with one rule:
 ```
 
 It may set roles only, never a component's class. The one selector beside the root a theme may have re-points roles
-again where a part or a page points them elsewhere (`.layout-page`, the month on a grey ground, an answer that is not the advised one). The editor on the page changes roles live and
+again where a part or a page points them elsewhere (`.layout-page`, the month on a grey ground, an answer that is not the advised one, what is chosen). The editor on the page changes roles live and
 writes this file ("테마 파일로 받기"). Figma variables come from `scripts/export-figma-variables.ts` (see Figma).
 
 ### The look `neobrutalism`
@@ -432,35 +432,36 @@ Its letters are not heavy: 450 for text, 530 for controls, 605 for titles, 640 f
 
 The forms made with it work in every look. Each is asked for with a property; left out, the part is as before:
 
-| For                        | Parts                                                                                                                                                                                |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| The window as panels       | `app-frame` `ground="panels"`; `side-nav` `look="framed"` with `choices` (the chooser and its list; `onSwitch` where the page opens a list of its own), `searchKeys` and `foot`      |
-| Panels and cards           | `box` `tone="highlight"`, `category`, `face`, `note`, `rule`; `stat-tile` `size="l"`, `frame="flush"`                                                                                |
-| Fields and states          | `tag` `category`, `width="even"`; `status-tag` `look="sign"` or `"quiet"`, `sign="pie"`; `linear-meter` and `meter-list` `bound="none"`, `status`, `category`; `gauge` `form="ring"` |
-| Figures                    | `line-chart`, `column-chart`, `rank-bars`, `split-bar`                                                                                                                               |
-| Rows with an amount        | `list` `leading="square"` (the icon in a small square), `lines="after"` (a short `meta` after the title), `amount`                                                                   |
-| A board                    | `kanban-board` `look="framed"` with a `status` per lane; `task-card`                                                                                                                 |
-| A schedule and a calendar  | `schedule-bars`; `month-view` `namesShown`                                                                                                                                           |
-| What waits for what        | `dependency-map`                                                                                                                                                                     |
-| Files and accounts         | `grid-view` and a compact `table`; `masked-value` `look="line"` in a cell                                                                                                            |
-| The search over the screen | `command-palette` `size="l"`                                                                                                                                                         |
-| Dates                      | `due-date`, `month-view` `dates="numbers"` (2026.12.30)                                                                                                                              |
-| Two panes side by side     | `split-view` `ground="panels"`: each pane is a panel                                                                                                                                 |
+| For                        | Parts                                                                                                                                                                                                                    |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| The window as panels       | `app-frame` `ground="panels"`; `side-nav` `look="framed"` with `choices` (the chooser and its list; `onSwitch` where the page opens a list of its own), `searchKeys` and `foot`                                          |
+| Panels and cards           | `box` `tone="highlight"`, `category`, `face`, `note`, `rule`; `stat-tile` `size="l"`, `frame="flush"`                                                                                                                    |
+| Fields and states          | `tag` `category`, `width="even"`; `status-tag` `look="sign"`, `"quiet"` or `"text"` (as the words of its row), `sign="pie"`; `linear-meter` and `meter-list` `bound="none"`, `status`, `category`; `gauge` `form="ring"` |
+| Figures                    | `line-chart`, `column-chart`, `rank-bars`, `split-bar`                                                                                                                                                                   |
+| Rows with an amount        | `list` `leading="square"` (the icon in a small square), `lines="after"` (a short `meta` after the title), `amount`                                                                                                       |
+| A board                    | `kanban-board` `look="framed"` with a `status` per lane; `task-card`                                                                                                                                                     |
+| A schedule and a calendar  | `schedule-bars`, with `label` for the name a row's link or button is read by; `month-view` `namesShown`                                                                                                                  |
+| What waits for what        | `dependency-map`                                                                                                                                                                                                         |
+| Files and accounts         | `grid-view` and a compact `table`; `masked-value` `look="line"` in a cell                                                                                                                                                |
+| The search over the screen | `command-palette` `size="l"`                                                                                                                                                                                             |
+| Dates                      | `due-date`, `month-view` `dates="numbers"` (2026.12.30)                                                                                                                                                                  |
+| Two panes side by side     | `split-view` `ground="panels"`: each pane is a panel                                                                                                                                                                     |
 
 ### Roles a look can move on its own
 
 Their defaults point at the older roles, so the default look does not know them apart.
 
-| Roles                                                                                                           | What they are                                                                                                    |
-| --------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `--color-current`, `--color-chosen`, `--color-chosen-view`, `--color-day`, `--color-today`, `--color-highlight` | the current place, a chosen filter, a chosen view, the chosen day, today, the one new card                       |
-| `--color-category-N-face`, `--color-info-face`, `-review-`, `-ask-`, `-danger-`, `-ok-`                         | the ground made of a category or a state, for ink on it; mixed by `--face-mix` unless the theme names the colour |
-| `--weight-body`, `-control`, `-title`, `-display`                                                               | the four weights; a part never writes a number                                                                   |
-| `--line-edge`, `--line-mark`, `--color-line-filled`                                                             | the edge round a thing, round a small mark, round what is filled                                                 |
-| `--color-bar`                                                                                                   | a column of a chart that is not the current one                                                                  |
-| `--shadow-drop`                                                                                                 | the shadow of the list under the head of the side menu                                                           |
-| `--shadow-raised`, `--shadow-control`                                                                           | the shadow of a panel and of a button; none by default                                                           |
-| `--radius-tag`, `-chip`, `-meter`, `--size-meter`, `--size-tray`                                                | the corners and sizes of small parts                                                                             |
+| Roles                                                                                                           | What they are                                                                                                           |
+| --------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `--color-current`, `--color-chosen`, `--color-chosen-view`, `--color-day`, `--color-today`, `--color-highlight` | the current place, a chosen filter, a chosen view, the chosen day, today, the one new card                              |
+| `--color-category-N-face`, `--color-info-face`, `-review-`, `-ask-`, `-danger-`, `-ok-`                         | the ground made of a category or a state, for ink on it; mixed by `--face-mix` unless the theme names the colour        |
+| `--weight-body`, `-control`, `-title`, `-display`                                                               | the four weights; a part never writes a number                                                                          |
+| `--line-edge`, `--line-mark`, `--color-line-filled`                                                             | the edge round a thing, round a small mark, round what is filled                                                        |
+| `--color-bar`                                                                                                   | a column of a chart that is not the current one                                                                         |
+| `--shadow-drop`                                                                                                 | the shadow of the list under the head of the side menu                                                                  |
+| `--shadow-raised`, `--shadow-control`                                                                           | the shadow of a panel and of a button; none by default                                                                  |
+| `--radius-tag`, `-chip`, `-meter`, `--size-meter`, `--size-tray`                                                | the corners and sizes of small parts                                                                                    |
+| `--focus-mix`                                                                                                   | how much of the focus colour lies in the band round what has the focus: half by default, all of it in a look with edges |
 
 A theme that re-points an older role on a part of a page (not on the root) re-points these there too: a `var()` resolves
 where it is declared.

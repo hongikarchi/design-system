@@ -1468,7 +1468,7 @@
             "열림 닫힘 표시",
             "일감 상태 글자"
           ],
-          "use": "작업 항목 하나가 어느 상태인지 붙여 보여 줄 때. 열린 상태 다섯과, 끝내고 닫은 닫힘. 막힘은 누가 풀어 주기를 기다리는 것이고, 보류는 일부러 쉬어 두는 것이다. 빽빽한 화면에서 상태별 묶음의 제목이 될 때는 조용한 모양으로 둔다.",
+          "use": "작업 항목 하나가 어느 상태인지 붙여 보여 줄 때. 열린 상태 다섯과, 끝내고 닫은 닫힘. 막힘은 누가 풀어 주기를 기다리는 것이고, 보류는 일부러 쉬어 두는 것이다. 빽빽한 화면에서 상태별 묶음의 제목이 될 때는 조용한 모양으로, 줄의 글자 사이에서 같은 굵기로 읽힐 때는 글자 모양(text)으로 둔다.",
           "diff": {
             "tag": "여덟 상태가 정해져 있고 상태마다 표지가 다르다",
             "status-dot": "작업 항목의 상태, 테 안의 표지와 낱말",
@@ -1490,6 +1490,7 @@
               "Look": [
                 "Default",
                 "Quiet",
+                "Text",
                 "Sign"
               ],
               "Sign": [
@@ -1514,6 +1515,7 @@
               "data-look": [
                 "default",
                 "quiet",
+                "text",
                 "sign"
               ],
               "data-sign": [
@@ -3082,6 +3084,7 @@
             "size/hit-touch",
             "radius/pill",
             "line/hair",
+            "line/mark",
             "motion/fast",
             "motion/ease"
           ]
@@ -3572,6 +3575,7 @@
             "space/3",
             "space/4",
             "radius/m",
+            "line/edge",
             "line/strong",
             "motion/fast",
             "motion/ease"
@@ -4825,9 +4829,11 @@
           },
           "slots": {},
           "tokens": [
-            "color/press",
+            "color/chosen",
             "color/ink",
-            "space/2"
+            "color/line-filled",
+            "space/2",
+            "shadow/control"
           ]
         },
         {
@@ -5104,6 +5110,10 @@
               "Events": [
                 "False",
                 "True"
+              ],
+              "Passed": [
+                "False",
+                "True"
               ]
             }
           },
@@ -5113,11 +5123,16 @@
               "data-events": [
                 "false",
                 "true"
+              ],
+              "data-passed": [
+                "false",
+                "true"
               ]
             }
           },
           "defaults": {
-            "events": "false"
+            "events": "false",
+            "passed": "false"
           },
           "parts": {
             "머리": "heading",
@@ -17798,6 +17813,7 @@
             "color/ink",
             "color/ink-2",
             "color/ink-3",
+            "color/line-filled",
             "color/danger",
             "type/body",
             "type/label",
@@ -17809,7 +17825,8 @@
             "space/3",
             "space/4",
             "size/control-s",
-            "radius/m"
+            "radius/m",
+            "line/edge"
           ]
         }
       ]
@@ -17989,6 +18006,7 @@
             "color/ink-3",
             "color/ink-4",
             "color/line",
+            "color/line-filled",
             "type/label",
             "weight/control",
             "space/1",

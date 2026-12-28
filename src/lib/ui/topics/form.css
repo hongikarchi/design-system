@@ -94,7 +94,7 @@
 [data-state='focus'] > .ui-input,
 [data-state='focus'] > .ui-number-field__box > .ui-input {
   border-color: var(--color-focus);
-  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) 50%, transparent);
+  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) var(--focus-mix), transparent);
   outline-offset: 0;
 }
 [data-state='focus']:has(> .ui-input, > .ui-number-field__box > .ui-input) {
@@ -251,7 +251,7 @@
 .ui-select[data-state='focus'] .ui-select__button {
   background: var(--color-surface);
   border-color: var(--color-focus);
-  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) 50%, transparent);
+  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) var(--focus-mix), transparent);
   outline-offset: 0;
 }
 .ui-select[data-state='focus'] {
@@ -350,7 +350,7 @@
 .ui-checkbox input:focus-visible + .ui-checkbox__box,
 .ui-checkbox[data-state='focus'] .ui-checkbox__box {
   border-color: var(--color-focus);
-  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) 50%, transparent);
+  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) var(--focus-mix), transparent);
   outline-offset: 0;
 }
 .ui-checkbox[data-state='focus'] {
@@ -420,7 +420,7 @@
 .ui-radio input:focus-visible + .ui-radio__dot,
 .ui-radio[data-state='focus'] .ui-radio__dot {
   border-color: var(--color-focus);
-  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) 50%, transparent);
+  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) var(--focus-mix), transparent);
   outline-offset: 0;
 }
 .ui-radio[data-state='focus'] {
@@ -454,7 +454,9 @@
    Figma: Form / Switch   Checked=False|True  State=Default|Hover|Focus|Disabled
    A pill track two thumbs wide with a round thumb a hairline inside it. Off, the track is a neutral fill, the
    control edge's grey, so the control stands off the ground it is on (3:1); on, it is the near-black of the primary
-   action. The thumb is the surface off and the action's text colour on, so it reads on either fill in both themes. */
+   action. The thumb is the surface off and the action's text colour on, so it reads on either fill in both themes.
+   A look whose control edge is as dark as its action empties the track that is off (--_off and the three with it): the
+   thumb is ink there, and the edge of a mark (--line-mark) is what stands off the ground. */
 .ui-switch {
   --_off: var(--color-line-control);
   position: relative;
@@ -481,6 +483,7 @@
   height: 1.125rem;
   background: var(--_off);
   border-radius: var(--radius-pill);
+  box-shadow: inset 0 0 0 var(--line-mark) var(--color-line-control);
   transition: background var(--motion-fast);
 }
 .ui-switch__track::after {
@@ -490,20 +493,22 @@
   left: 0.0625rem;
   width: 1rem;
   height: 1rem;
+  border: calc(2 * var(--line-mark)) solid transparent; /* clear of the track's edge */
   border-radius: var(--radius-pill);
-  background: var(--color-surface);
+  background-color: var(--_off-thumb, var(--color-surface));
+  background-clip: padding-box;
   transition: transform var(--motion-fast) var(--motion-ease);
 }
 .ui-switch[data-state='hover'] .ui-switch__track {
-  background: var(--color-ink-3);
+  background: var(--_off-hover, var(--color-ink-3));
 }
 @media (hover: hover) {
   .ui-switch:hover .ui-switch__track {
-    background: var(--color-ink-3);
+    background: var(--_off-hover, var(--color-ink-3));
   }
 }
 .ui-switch:active .ui-switch__track {
-  background: var(--color-ink-2);
+  background: var(--_off-press, var(--color-ink-2));
 }
 .ui-switch input:checked + .ui-switch__track {
   background: var(--color-cta);
@@ -520,12 +525,12 @@
   background: color-mix(in srgb, var(--color-cta) 80%, var(--color-surface));
 }
 .ui-switch input:checked + .ui-switch__track::after {
-  background: var(--color-on-cta);
+  background-color: var(--color-on-cta);
   transform: translateX(0.875rem);
 }
 .ui-switch input:focus-visible + .ui-switch__track,
 .ui-switch[data-state='focus'] .ui-switch__track {
-  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) 50%, transparent);
+  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) var(--focus-mix), transparent);
   outline-offset: 0;
 }
 .ui-switch[data-state='focus'] {
@@ -559,13 +564,13 @@
     outline-offset: calc(-1 * var(--line-hair));
   }
   .ui-switch__track::after {
-    background: CanvasText;
+    background-color: CanvasText;
   }
   .ui-switch input:checked + .ui-switch__track {
     background: Highlight !important;
   }
   .ui-switch input:checked + .ui-switch__track::after {
-    background: HighlightText;
+    background-color: HighlightText;
   }
 }
 
@@ -629,7 +634,7 @@
 .ui-segmented-control[data-state='focus'] [role='radio']:nth-child(2) {
   position: relative;
   z-index: 1;
-  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) 50%, transparent);
+  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) var(--focus-mix), transparent);
   outline-offset: 0;
 }
 .ui-segmented-control[data-state='focus'] {
@@ -741,7 +746,7 @@
 /* the focus band stands around the thumb, the thing the keys move */
 .ui-slider input:focus-visible,
 .ui-slider[data-state='focus'] input {
-  --_band: color-mix(in srgb, var(--color-focus) 50%, transparent);
+  --_band: color-mix(in srgb, var(--color-focus) var(--focus-mix), transparent);
   outline: 0;
 }
 .ui-slider[data-state='focus'] {
@@ -797,7 +802,7 @@
 }
 .ui-number-stepper:has(input:focus-visible) {
   border-color: var(--color-focus);
-  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) 50%, transparent);
+  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) var(--focus-mix), transparent);
 }
 .ui-number-stepper button {
   display: grid;
@@ -990,7 +995,7 @@
 }
 .ui-file-upload:has(input:focus-visible) {
   border-color: var(--color-focus);
-  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) 50%, transparent);
+  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) var(--focus-mix), transparent);
   outline-offset: 0;
 }
 .ui-file-upload__text {
@@ -1155,7 +1160,7 @@
 .ui-color-picker__field:has(.ui-color-picker__value:focus-visible),
 .ui-color-picker[data-state='focus'] .ui-color-picker__field {
   border-color: var(--color-focus);
-  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) 50%, transparent);
+  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) var(--focus-mix), transparent);
 }
 .ui-color-picker[data-state='focus'] {
   outline: 0;
@@ -1181,7 +1186,7 @@
   cursor: pointer;
 }
 .ui-color-picker__swatch:focus-visible {
-  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) 50%, transparent);
+  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) var(--focus-mix), transparent);
   outline-offset: 0;
 }
 .ui-color-picker__swatch:disabled {
@@ -1273,7 +1278,7 @@
   border-radius: var(--radius-pill);
 }
 .ui-color-picker__hue:focus-visible {
-  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) 50%, transparent);
+  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) var(--focus-mix), transparent);
   outline-offset: 0;
 }
 .ui-color-picker__panel > .ui-label {
@@ -1301,8 +1306,8 @@
    Figma: Form / Answer button   Recommended=False|True  Filled=False|True  State=Default|Hover|Pressed|Focus|Disabled|Sending
    An answer and, under it, what follows. The usual one is a pale ground without an edge; the advised one stands on the
    page's own ground inside a dark edge, and says 추천 at the end of its title's line. The edge is there in both, clear
-   in the usual one, so all answers of a group are laid out alike (and it shows where colours are forced); a look that
-   edges what is filled draws it. While an
+   in the usual one, so all answers of a group are laid out alike (and it shows where colours are forced). A look that
+   edges what is filled draws the edge of a quiet button in that room, thinner than the advised one's. While an
    answer is being sent the place of 추천 says so. An answer that is the only one is the screen's main button: filled as
    that is, at rest, pointed at and pressed. */
 .ui-answer-group {
@@ -1329,6 +1334,19 @@
   overflow-wrap: anywhere;
   cursor: pointer;
   transition: background-color var(--motion-fast) var(--motion-ease);
+}
+/* a thinner border would let the words move */
+.ui-answer-button:not([data-recommended='true'], [data-filled='true']) {
+  position: relative;
+  border-color: transparent;
+}
+.ui-answer-button:not([data-recommended='true'], [data-filled='true'])::before {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--line-strong));
+  border: var(--line-edge) solid var(--color-line-filled);
+  border-radius: inherit;
+  pointer-events: none;
 }
 .ui-answer-button__title {
   font-weight: var(--weight-title);

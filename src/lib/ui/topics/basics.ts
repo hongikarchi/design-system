@@ -104,7 +104,7 @@ const statusPies: Record<string, string> = {
 const statusTag = (status: string, word?: string, look?: string, sign?: string) => {
   const pie = sign === 'pie';
   const label = word || statusWords[status];
-  return `<span ${attrs('status-tag', { status, look: look === 'quiet' || look === 'sign' ? look : undefined, sign: pie ? sign : undefined })}>${icon((pie && statusPies[status]) || (statusSigns[status] ?? 'circle'))}${look === 'sign' ? `<span class="ui-vh">${label}</span>` : label}</span>`;
+  return `<span ${attrs('status-tag', { status, look: look === 'default' ? undefined : look, sign: pie ? sign : undefined })}>${icon((pie && statusPies[status]) || (statusSigns[status] ?? 'circle'))}${look === 'sign' ? `<span class="ui-vh">${label}</span>` : label}</span>`;
 };
 UI.statusTag = statusTag;
 
@@ -1133,7 +1133,7 @@ export const basics: Topic = {
       en: 'Status tag',
       also: ['작업 상태', '이슈 상태', '진행 상태'],
       keywords: ['할 일 진행 중 닫힘', '작업 상태 꼬리표', '열림 닫힘 표시', '일감 상태 글자'],
-      use: '작업 항목 하나가 어느 상태인지 붙여 보여 줄 때. 열린 상태 다섯과, 끝내고 닫은 닫힘. 막힘은 누가 풀어 주기를 기다리는 것이고, 보류는 일부러 쉬어 두는 것이다. 빽빽한 화면에서 상태별 묶음의 제목이 될 때는 조용한 모양으로 둔다.',
+      use: '작업 항목 하나가 어느 상태인지 붙여 보여 줄 때. 열린 상태 다섯과, 끝내고 닫은 닫힘. 막힘은 누가 풀어 주기를 기다리는 것이고, 보류는 일부러 쉬어 두는 것이다. 빽빽한 화면에서 상태별 묶음의 제목이 될 때는 조용한 모양으로, 줄의 글자 사이에서 같은 굵기로 읽힐 때는 글자 모양(text)으로 둔다.',
       diff: {
         tag: '여덟 상태가 정해져 있고 상태마다 표지가 다르다',
         'status-dot': '작업 항목의 상태, 테 안의 표지와 낱말',
@@ -1141,7 +1141,7 @@ export const basics: Topic = {
       },
       props: {
         status: ['todo', 'doing', 'review', 'ask', 'waiting', 'blocked', 'hold', 'closed'],
-        look: ['default', 'quiet', 'sign'],
+        look: ['default', 'quiet', 'text', 'sign'],
         sign: ['icon', 'pie'],
       },
       labels: {
@@ -1149,6 +1149,7 @@ export const basics: Topic = {
         look: '모양',
         'look.default': '테 있는 알약',
         quiet: '조용히, 테 없는 제목 글',
+        'look.text': '줄의 글자 그대로, 테 없이',
         'look.sign': '표지만, 빽빽한 줄에',
         sign: '표지',
         icon: '상태마다 다른 그림',

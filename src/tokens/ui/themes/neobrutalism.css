@@ -41,7 +41,8 @@
   --color-cta: #6647ee;
   --color-cta-hover: #5636dc;
   --color-on-cta: #ffffff;
-  --color-focus: #6647ee;
+  --color-focus: #5636dc; /* the button's violet is under 3:1 on the head of a coloured box */
+  --focus-mix: 100%; /* half of it is 2.2:1 on white */
   --color-accent: #ff7a3d;
   --color-accent-strong: #b3260b;
   --color-ok: #178a52;
@@ -120,4 +121,88 @@
 :root[data-theme='neobrutalism'] .ui-answer-button:not([data-recommended='true']),
 :root[data-mode='neobrutalism'] .ui-answer-button:not([data-recommended='true']) {
   --color-hover: var(--color-surface);
+}
+
+/* the current place of the bottom bar on a frame's grey ground keeps its violet: ink alone does not tell it apart here */
+:root[data-theme='neobrutalism'] .ui-app-frame[data-ground='recessed'] > .ui-app-frame__tab-bar,
+:root[data-mode='neobrutalism'] .ui-app-frame[data-ground='recessed'] > .ui-app-frame__tab-bar {
+  --_here: var(--color-current);
+  --_here-ink: var(--color-on-current);
+}
+
+/* a switch that is off is empty, its thumb in ink: filled with the black of the edges it looks on */
+:root[data-theme='neobrutalism'] .ui-switch,
+:root[data-mode='neobrutalism'] .ui-switch {
+  --_off: var(--color-surface);
+  --_off-hover: var(--color-hover);
+  --_off-press: var(--color-press);
+  --_off-thumb: var(--color-ink);
+}
+
+/* the ring on a violet ground is white; that of a wrong field is the whole red */
+:root[data-theme='neobrutalism']
+  :is(.ui-tab-bar__item[aria-current], .ui-announcement-bar[data-tone='strong']),
+:root[data-mode='neobrutalism']
+  :is(.ui-tab-bar__item[aria-current], .ui-announcement-bar[data-tone='strong']) {
+  --color-focus: var(--color-on-current);
+}
+:root[data-theme='neobrutalism']
+  .ui-invite-field[data-state='error']
+  .ui-invite-field__box:has(.ui-invite-field__input:focus-visible),
+:root[data-mode='neobrutalism']
+  .ui-invite-field[data-state='error']
+  .ui-invite-field__box:has(.ui-invite-field__input:focus-visible) {
+  outline-color: var(--color-danger);
+}
+
+/* what is chosen is yellow in every part; what is done (a tick) is not a choice */
+:root[data-theme='neobrutalism']
+  :is([aria-pressed='true'], [aria-checked='true'], .ui-state-selected[data-state='selected']):not(
+    .ui-grouped-list__check,
+    .ui-done-button
+  ),
+:root[data-mode='neobrutalism']
+  :is([aria-pressed='true'], [aria-checked='true'], .ui-state-selected[data-state='selected']):not(
+    .ui-grouped-list__check,
+    .ui-done-button
+  ) {
+  --color-press: var(--color-chosen);
+}
+:root[data-theme='neobrutalism'] .ui-inline-calendar__day[data-in],
+:root[data-mode='neobrutalism'] .ui-inline-calendar__day[data-in] {
+  --color-hover: var(--color-selected);
+  --color-press: var(--color-chosen);
+}
+:root[data-theme='neobrutalism'] .ui-wheel-picker__band,
+:root[data-mode='neobrutalism'] .ui-wheel-picker__band {
+  --color-hover: var(--color-chosen);
+}
+
+/* grey, or a scrollbar beside a panel is a second black line next to the panel's shadow */
+:root[data-theme='neobrutalism']
+  :is(
+    .ui-comment-box:not([data-state='rest']) > textarea,
+    .ui-split-view__body,
+    .ui-infinite-scroll,
+    .ui-side-nav__body,
+    .ui-detail-panel__body,
+    .ui-app-frame[data-ground='panels']
+  ),
+:root[data-mode='neobrutalism']
+  :is(
+    .ui-comment-box:not([data-state='rest']) > textarea,
+    .ui-split-view__body,
+    .ui-infinite-scroll,
+    .ui-side-nav__body,
+    .ui-detail-panel__body,
+    .ui-app-frame[data-ground='panels']
+  ) {
+  scrollbar-color: #7d7d84 transparent;
+}
+
+/* what a list says at its end, where the rows lie elsewhere: an edge round one line reads as a button */
+:root[data-theme='neobrutalism'] .ui-infinite-scroll:not(:has(.ui-infinite-scroll__list > *)),
+:root[data-mode='neobrutalism'] .ui-infinite-scroll:not(:has(.ui-infinite-scroll__list > *)) {
+  border-color: transparent;
+  background: none;
 }
