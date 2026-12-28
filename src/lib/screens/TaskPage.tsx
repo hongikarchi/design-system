@@ -68,7 +68,9 @@ export function TaskPage({ ground, onBack }: { ground: Ground; onBack?: () => vo
                 { label: '검토', value: <Person size="s">{opened.reviewer}</Person> },
                 {
                   label: '마감',
-                  value: <DueDate date={task.due} today={today} dates="numbers" align="start" />,
+                  value: (
+                    <DueDate date={task.due} today={today} soon={1} dates="numbers" align="start" />
+                  ),
                 },
               ]}
             />
@@ -91,7 +93,7 @@ export function TaskPage({ ground, onBack }: { ground: Ground; onBack?: () => vo
                 {next.map((t) => (
                   <ListItem
                     key={t.id}
-                    amount={<DueDate date={t.due} today={today} dates="numbers" />}
+                    amount={<DueDate date={t.due} today={today} soon={1} dates="numbers" />}
                     trailing={null}
                   >
                     {t.title}

@@ -38,7 +38,7 @@ export function Overview({
             <StatTile size="l" frame="flush" label="이번 달 쓴 시간" unit="시간">
               {String(last.value)}
             </StatTile>
-            <ColumnChart label="달마다 쓴 시간" unit="시간" axis points={hours} />
+            <ColumnChart label="달마다 쓴 시간" unit="시간" axis height="fill" points={hours} />
             <ScheduleBars
               heading="건물"
               today={today}
@@ -66,7 +66,7 @@ export function Overview({
                     key={t.id}
                     leadingContent={<Avatar size="s">{t.who[0]}</Avatar>}
                     meta={nameOf(t.building)}
-                    amount={<DueDate date={t.due} today={today} dates="numbers" />}
+                    amount={<DueDate date={t.due} today={today} soon={1} dates="numbers" />}
                     trailing={null}
                     onClick={() => onOpen?.(t.id)}
                   >

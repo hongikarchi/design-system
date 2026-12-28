@@ -30,7 +30,7 @@ export const taskViews = [
 export type TaskView = (typeof taskViews)[number]['id'];
 
 const at = (t: Task) => buildings.find((b) => b.id === t.building)!;
-const due = (t: Task) => <DueDate date={t.due} today={today} dates="numbers" />;
+const due = (t: Task) => <DueDate date={t.due} today={today} soon={1} dates="numbers" />;
 const byDue = [...tasks].sort((a, b) => a.due.localeCompare(b.due));
 
 function TaskTable({ onOpen }: { onOpen: (id: string) => void }) {
