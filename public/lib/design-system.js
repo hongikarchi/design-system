@@ -457,11 +457,11 @@
 	var zoomed = (view) => document.documentElement.clientWidth > view.width + 1;
 	var LAYER = ".ui-layer, dialog";
 	var FRAME$1 = ".ui-app-frame";
-	var HEAD = ".ui-modal__head, .ui-drawer__head";
+	var HEAD = ".ui-modal__head, .ui-bottom-sheet__head, .ui-drawer__head";
 	var FOOT$1 = ".ui-modal__foot, .ui-bottom-sheet__foot, .ui-drawer__foot";
-	var STAYS = ":is(.ui-modal__head, .ui-drawer__head)[data-stays]";
+	var STAYS = ":is(.ui-modal__head, .ui-bottom-sheet__head, .ui-drawer__head)[data-stays]";
 	/** A title with next to no space of its own under it, and what may scroll by itself there. The drawer's head has some. */
-	var TITLE = ".ui-modal__head, .ui-bottom-sheet__title";
+	var TITLE = ".ui-modal__head, .ui-bottom-sheet__head, .ui-bottom-sheet__title";
 	var BODY = ".ui-modal__body, .ui-bottom-sheet__body, .ui-bottom-sheet__text";
 	/** The head or the foot of the layer itself, not of a dialog that is written in it. */
 	var partOf = (layer, css, inside = layer) => [...inside.querySelectorAll(css)].find((part) => part.closest(LAYER) === layer);
@@ -6840,7 +6840,8 @@
 	};
 	/** Today matters most, then the months, then the 15th, then the 8th and the 22nd; of the same kind the earlier one. A
 	mark waits for the width at which it is clear of each of those before it, but for one that is itself only shown on
-	an axis wide enough for both. */
+	an axis wide enough for both. A month also waits for room for its words before the end of the axis; a day may stand
+	over the end by half its width. */
 	var withNeeds = (marks) => {
 		const rank = (m) => m.kind === "today" ? 0 : m.kind === "month" ? 1 : m.words === "15" ? 2 : 3;
 		const out = marks.map((m) => ({
@@ -6849,6 +6850,7 @@
 		}));
 		const set = [];
 		for (const m of [...out].sort((a, b) => rank(a) - rank(b) || a.x - b.x)) {
+			if (m.kind === "month") m.need = Math.ceil(REACH$1.month[1] / (100 - m.x) * 1e3) / 10;
 			for (const other of set) {
 				const [a, b] = m.x < other.x ? [m, other] : [other, m];
 				const clear = (REACH$1[a.kind][1] + REACH$1[b.kind][0]) / (b.x - a.x) * 100;
@@ -7904,7 +7906,7 @@
 	}) : `<button type="button" class="ui-button" data-close>취소</button><button type="button" class="ui-button" data-variant="primary" data-close data-toast="도면을 만들었습니다" data-toast-type="success">만들기</button>`}</footer>`;
 	var alertInner = (p, static_) => `<h2>${p.tone === "danger" ? "도면 3장을 지울까요?" : "바뀐 내용을 저장할까요?"}</h2><p>${p.tone === "danger" ? "지우면 되돌릴 수 없습니다." : "저장하지 않으면 사라집니다."}</p>
     <div class="ui-alert-dialog__foot"><button type="button" class="ui-button"${static_ ? "" : " data-close"}>취소</button><button type="button" class="ui-button" data-variant="${p.tone === "danger" ? "danger-filled" : "primary"}"${static_ ? "" : ` data-close data-toast="${p.tone === "danger" ? "도면 3장을 지웠습니다" : "저장했습니다"}"`}>${p.tone === "danger" ? "지우기" : "저장"}</button></div>`;
-	var sheetInner$1 = (p, static_) => `<span class="ui-bottom-sheet__handle"></span><p class="ui-bottom-sheet__title">${p.type === "content" ? "공유 범위" : "공유"}</p>${p.type === "content" ? `<p class="ui-bottom-sheet__text">링크를 아는 사람은 누구나 볼 수 있습니다.</p>` : [
+	var sheetInner$1 = (p, static_) => `<span class="ui-bottom-sheet__handle"></span>${p.closable === "true" ? "<header class=\"ui-bottom-sheet__head\">" : ""}<p class="ui-bottom-sheet__title">${p.type === "content" ? "공유 범위" : "공유"}</p>${p.closable === "true" ? `<button type="button" class="ui-button" data-variant="ghost" data-size="s" data-icon="only" aria-label="닫기"${static_ ? "" : " data-close"}>${icon$27("close")}</button></header>` : ""}${p.type === "content" ? `<p class="ui-bottom-sheet__text">링크를 아는 사람은 누구나 볼 수 있습니다.</p>` : [
 		[
 			"link",
 			"링크 복사",
@@ -8462,13 +8464,20 @@
 					drawer: "옆이 아니라 아래에서 올라온다",
 					modal: "화면 아래에 붙는다"
 				},
-				props: { type: ["actions", "content"] },
+				props: {
+					type: ["actions", "content"],
+					closable: ["false", "true"]
+				},
 				labels: {
 					actions: "할 일 목록",
-					content: "내용"
+					content: "내용",
+					closable: "닫기 버튼",
+					false: "없음",
+					true: "있음"
 				},
 				parts: {
 					손잡이: "handle",
+					머리: "head",
 					제목: "title",
 					몸: "body",
 					발: "foot",
@@ -8497,7 +8506,7 @@
 					"motion/slow",
 					"motion/ease"
 				],
-				render: (p) => `<div ${attrs$25("bottom-sheet", p, "ui-layer")} data-static role="dialog" aria-label="공유">${sheetInner$1(p, true)}</div>`,
+				render: (p) => `<div ${attrs$25("bottom-sheet", { type: p.type }, "ui-layer")}${p.closable === "true" ? " data-closable=\"true\"" : ""} data-static role="dialog" aria-label="공유">${sheetInner$1(p, true)}</div>`,
 				stage: (p) => {
 					const id = UI.uid("sheet");
 					return row$4(mini$3("바텀시트 열기", "<i data-is=\"scrim\"></i><i data-is=\"panel\" data-at=\"sheet\"></i><i data-at=\"sheet-handle\"></i>", `data-open="#${id}"`) + `<button type="button" class="ui-button" data-open="#${id}">${icon$27("share")}공유</button><dialog class="ui-layer ui-bottom-sheet demo-fb-sheet" id="${id}" aria-label="공유">${sheetInner$1(p, false)}</dialog>`);
@@ -10083,6 +10092,7 @@
 					"color/ink",
 					"color/ink-2",
 					"color/ink-3",
+					"color/line",
 					"color/cta",
 					"color/danger",
 					"type/display",
@@ -10092,6 +10102,7 @@
 					"weight/control",
 					"weight/display",
 					"space/1",
+					"line/mark",
 					"motion/fast",
 					"motion/slow",
 					"motion/ease"
@@ -12626,11 +12637,11 @@
 	];
 	var skipWords = "본문으로 건너뛰기";
 	var appFrame = (p, live = false) => {
-		const { "skip-link": skipLink, "full-bleed": fullBleed, ground, sheet, ...v } = p;
+		const { "skip-link": skipLink, "full-bleed": fullBleed, "top-bar-in": topBarIn, ground, sheet, ...v } = p;
 		const skip = skipLink === "true";
 		const screen = skip ? UI.uid("screen") : "";
 		const parts = ["app-frame", live ? "navigation-frame" : ""].filter(Boolean).join(" ");
-		return `<div ${attrs$20("app-frame", v)}${fullBleed === "true" ? " data-full-bleed=\"true\"" : ""}${ground === "recessed" || sheet === "none" ? " data-ground=\"recessed\"" : ground === "panels" ? " data-ground=\"panels\"" : ""}${sheet === "none" ? " data-sheet=\"none\"" : ""}${skip ? " data-skip-link=\"true\"" : ""} data-static${parts ? ` data-ui="${parts}"` : ""}>${skip ? `<a class="ui-app-frame__skip" href="#${screen}">${skipWords}</a>` : ""}${p.rail === "true" ? `<div class="ui-app-frame__rail">${tabBar({
+		return `<div ${attrs$20("app-frame", v)}${fullBleed === "true" ? " data-full-bleed=\"true\"" : ""}${ground === "recessed" || sheet === "none" ? " data-ground=\"recessed\"" : ground === "panels" ? " data-ground=\"panels\"" : ""}${sheet === "none" ? " data-sheet=\"none\"" : ""}${topBarIn === "phone" ? " data-top-bar-in=\"phone\"" : ""}${skip ? " data-skip-link=\"true\"" : ""} data-static${parts ? ` data-ui="${parts}"` : ""}>${skip ? `<a class="ui-app-frame__skip" href="#${screen}">${skipWords}</a>` : ""}${p.rail === "true" ? `<div class="ui-app-frame__rail">${tabBar({
 			labels: "false",
 			badge: "false",
 			side: "left"
@@ -12850,6 +12861,7 @@
 					"color/ink",
 					"color/ink-3",
 					"color/line",
+					"color/line-filled",
 					"type/small",
 					"weight/control",
 					"space/1",
@@ -12859,6 +12871,8 @@
 					"size/icon",
 					"radius/s",
 					"line/hair",
+					"line/edge",
+					"shadow/control",
 					"motion/fast",
 					"screen/rail"
 				],
@@ -13607,7 +13621,11 @@
 					"창이 좁아지면 휴대폰 모양이 되는 틀"
 				],
 				use: "프로그램 창이나 웹 화면의 바깥 틀을 세울 때. 넓은 화면은 아이콘 줄, 옆 기둥, 위 막대, 화면, 오른쪽 판이고, 휴대폰은 위 막대, 화면 하나, 아래 탭 막대다. 옆 기둥과 위 막대는 줄 때만 그리고, 주지 않으면 화면이 그 자리를 쓴다. 화면 안의 부품은 틀이 세로로 쌓고, 맨 앞의 스티키 헤더가 화면 제목 줄이 된다. 보드나 지도처럼 화면 끝까지 채울 때는 안쪽 여백과 화면 스크롤을 없앨 수 있다. 키보드로 쓰는 사람이 메뉴를 건너 바로 화면으로 가도록 \"본문으로 건너뛰기\" 링크를 켤 수 있다. 목록에서 하나를 열어 일하는 화면은 회색 바탕(ground=recessed)으로 두면 선이 없어지고 연 내용 하나만 흰 종이로 보인다.",
-				rules: ["회색 바탕에서 흰 종이는 한 화면에 하나다. 목록과 연 내용을 나란히 둘 때는 화면 자리에 같은 바탕의 스플릿 뷰를 넣는다: 그 안의 칸 하나가 흰 종이가 된다.", "휴대폰에서 연 것이 없는 화면(목록)은 흰 종이를 없음으로 둔다. 연 내용은 화면 전체가 흰색이 된다."],
+				rules: [
+					"회색 바탕에서 흰 종이는 한 화면에 하나다. 목록과 연 내용을 나란히 둘 때는 화면 자리에 같은 바탕의 스플릿 뷰를 넣는다: 그 안의 칸 하나가 흰 종이가 된다.",
+					"휴대폰에서 연 것이 없는 화면(목록)은 흰 종이를 없음으로 둔다. 연 내용은 화면 전체가 흰색이 된다.",
+					"옆 메뉴가 지금 자리를 이미 말하면 위 막대는 휴대폰에서만 세운다(top-bar-in=phone). 넓은 화면에서 눌러야 할 것은 그 막대에만 두지 않는다."
+				],
 				diff: {
 					"sidebar-layout": "그 모양을 쓰는 부품. 창을 채우고 화면만 스크롤된다",
 					drawer: "옆 기둥이 늘 서 있다",
@@ -13628,7 +13646,8 @@
 						"recessed",
 						"panels"
 					],
-					sheet: ["screen", "none"]
+					sheet: ["screen", "none"],
+					"top-bar-in": ["both", "phone"]
 				},
 				labels: {
 					form: "모양",
@@ -13648,6 +13667,9 @@
 					sheet: "회색 바탕의 흰 종이",
 					screen: "화면",
 					"sheet.none": "없음 (목록 화면)",
+					"top-bar-in": "위 막대가 서는 곳",
+					both: "늘",
+					"top-bar-in.phone": "휴대폰에서만",
 					false: "없음",
 					true: "있음"
 				},
