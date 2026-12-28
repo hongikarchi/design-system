@@ -70,8 +70,8 @@
   outline-offset: -0.1875rem;
 }
 .ui-tab-bar__item[aria-current] {
-  background: var(--color-selected);
-  color: var(--color-ink);
+  background: var(--color-current);
+  color: var(--color-on-current);
 }
 .ui-tab-bar__badge {
   position: absolute;
@@ -2261,12 +2261,24 @@ button.ui-side-nav__head {
   gap: 0;
 }
 /* panels: the parts of the window are panels that lie apart on one ground; the side column is one, and what the screen
-   holds (boxes, a board) are the others. No line is drawn between them, their own edges say where they end */
+   holds (boxes, a board) are the others. No line is drawn between them, their own edges say where they end. In the
+   phone's form the screen keeps its own margin, so the shadow of a panel ends before the edge */
+.ui-app-frame[data-ground='panels'] {
+  background: var(--color-recessed);
+}
+.ui-app-frame[data-ground='panels'] > :is(.ui-app-frame__screen, .ui-app-frame__top) {
+  background: none;
+}
+.ui-app-frame[data-ground='panels'] > .ui-app-frame__screen {
+  gap: var(--space-4);
+}
 @media (width >= 64rem) {
-  .ui-app-frame[data-ground='panels'] {
+  .ui-app-frame[data-ground='panels']:not([data-form='phone']) {
     --_apart: 1.125rem;
     padding: var(--_apart);
-    background: var(--color-recessed);
+  }
+  .ui-app-frame[data-ground='panels']:not([data-form='phone']) > .ui-app-frame__top {
+    border: 0;
   }
   .ui-app-frame[data-ground='panels'] > .ui-app-frame__side {
     border: var(--line-edge) solid var(--color-line);
@@ -2280,17 +2292,12 @@ button.ui-side-nav__head {
   .ui-app-frame[data-ground='panels'] > .ui-app-frame__aside {
     margin-left: var(--_apart);
   }
-}
-.ui-app-frame[data-ground='panels'] > :is(.ui-app-frame__screen, .ui-app-frame__top) {
-  border: 0;
-  background: none;
-}
-.ui-app-frame[data-ground='panels'] > .ui-app-frame__screen {
-  --_frame-inset: 0.375rem;
-  /* the shadows of the panels reach past the screen's edge */
-  --_frame-pad: var(--_frame-inset);
-  gap: var(--space-4);
-  margin: -0.375rem;
+  .ui-app-frame[data-ground='panels']:not([data-form='phone']) > .ui-app-frame__screen {
+    --_frame-inset: 0.375rem;
+    /* the shadows of the panels reach past the screen's edge */
+    --_frame-pad: var(--_frame-inset);
+    margin: -0.375rem;
+  }
 }
 /* what lies on a panel stands on white: what covers it while it scrolls is white too */
 .ui-app-frame[data-ground='panels']
