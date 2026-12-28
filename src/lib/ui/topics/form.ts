@@ -8,6 +8,7 @@ import { wireColorPicker } from '../behaviours/form/color-picker';
 import { wireFileUpload } from '../behaviours/form/file-upload';
 import { wireNumberField } from '../behaviours/form/number-field';
 import { wireNumberStepper } from '../behaviours/form/number-stepper';
+import { wireRadio } from '../behaviours/form/radio';
 import { wireSlider } from '../behaviours/form/slider';
 import { wireSelect } from '../select';
 
@@ -25,8 +26,8 @@ const options = (list: string[], picked?: string) =>
 
 const checkbox = (p: Props, text = '평면도') =>
   `<label ${attrs('checkbox', p)} data-ui="checkbox"><input type="checkbox"${p.checked === 'true' ? ' checked' : ''}${off(p)}><span class="ui-checkbox__box"></span><span>${text}</span></label>`;
-const radio = (p: Props, text: string, name: string) =>
-  `<label ${attrs('radio', p)}><input type="radio" name="${name}"${p.checked === 'true' ? ' checked' : ''}${off(p)}><span class="ui-radio__dot"></span><span>${text}</span></label>`;
+const radio = ({ arrows, ...p }: Props, text: string, name: string) =>
+  `<label ${attrs('radio', { ...p, arrows: arrows === 'move' ? arrows : undefined })}${arrows === 'move' ? ' data-ui="radio"' : ''}><input type="radio" name="${name}"${p.checked === 'true' ? ' checked' : ''}${off(p)}><span class="ui-radio__dot"></span><span>${text}</span></label>`;
 const toggle = (p: Props, text: string) =>
   `<label ${attrs('switch', p)}><input type="checkbox" role="switch"${p.checked === 'true' ? ' checked' : ''}${off(p)}><span class="ui-switch__track"></span><span>${text}</span></label>`;
 
@@ -246,8 +247,18 @@ export const form: Topic = {
       keywords: ['동그라미 안에 점', '하나만 고르기', '둘 중 하나'],
       use: '둘에서 다섯 개 가운데 하나만 고를 때.',
       diff: { checkbox: '하나만 고른다', select: '전부 펼쳐 보인다' },
-      props: { checked: ['false', 'true'], state: ['default', 'hover', 'focus', 'disabled'] },
-      labels: { false: '안 고름', true: '고름' },
+      props: {
+        checked: ['false', 'true'],
+        state: ['default', 'hover', 'focus', 'disabled'],
+        arrows: ['pick', 'move'],
+      },
+      labels: {
+        false: '안 고름',
+        true: '고름',
+        arrows: '화살표 키',
+        pick: '바로 고름',
+        move: '옮겨 가기만, 고르기는 스페이스',
+      },
       parts: { 점: 'dot', 글: 'label' },
       slots: { children: 'label' },
       tokens: [
@@ -660,6 +671,8 @@ const colorPicker = (p: Props) => {
 UI.part('select', wireSelect);
 
 UI.part('checkbox', wireCheckbox);
+
+UI.part('radio', wireRadio);
 
 UI.part('check-all', wireCheckAll);
 

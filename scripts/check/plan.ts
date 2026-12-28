@@ -109,6 +109,7 @@ export function plan(fast: boolean, only: System | undefined): Check[] {
   add('ui', 'split view banners, grouped list by keys', [...NODE, `${CHECK}/banner-list.ts`]);
   add('ui', 'tables and grouped lists on a dense screen', [...NODE, `${CHECK}/dense-tables.ts`]);
   add('ui', 'the window as panels, and a look with edges', [...NODE, `${CHECK}/panels.ts`]);
+  add('ui', 'a board of lanes, radios by keys', [...NODE, `${CHECK}/lanes-radios.ts`]);
   add('ui', 'open lists over a phone keyboard', [...NODE, `${CHECK}/open-lists.ts`]);
   add('ui', 'typed fields 16px under touch', [...NODE, `${CHECK}/touch-fields.ts`]);
   add('ui', 'looks on a phone', [...NODE, `${CHECK}/touch-look.ts`]);
@@ -250,7 +251,7 @@ export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
     ['a page with a look of its own'],
   ],
   [
-    /^src\/lib\/ui\/(beside-opener|copy|days|due|fold|git-lanes|hsv|login-rules|mention|number-text|pinned-names|press-focus|react|select|sticky-head|tabs-row|tree-keys|uncut-list)\.ts$/,
+    /^src\/lib\/ui\/(beside-opener|copy|days|due|fold|git-lanes|hsv|login-rules|mention|number-text|pinned-names|press-focus|radio-keys|react|select|sticky-head|tabs-row|tree-keys|uncut-list)\.ts$/,
     [...UI, 'open project presses'],
   ],
   [
@@ -280,6 +281,10 @@ export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
   [
     /^src\/lib\/ui\/topics\/(basics|form|layout|navigation)\.ts$/,
     ['the window as panels, and a look with edges'],
+  ],
+  [
+    /^src\/lib\/ui\/(topics\/(form|list-views)|radio-keys)\.ts$/,
+    ['a board of lanes, radios by keys'],
   ],
   [
     /^src\/lib\/ui\/(topics\/(date|feedback|form|menu-icons)|select)\.ts$/,
@@ -366,6 +371,7 @@ const PAGES: Record<string, string> = {
   'split view banners, grouped list by keys': `${CHECK}/banner-list.ts`,
   'tables and grouped lists on a dense screen': `${CHECK}/dense-tables.ts`,
   'the window as panels, and a look with edges': `${CHECK}/panels.ts`,
+  'a board of lanes, radios by keys': `${CHECK}/lanes-radios.ts`,
   'open lists over a phone keyboard': `${CHECK}/open-lists.ts`,
 };
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');

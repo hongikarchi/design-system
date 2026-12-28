@@ -44,6 +44,9 @@ export interface KanbanCard {
   /** Names the card for a screen reader (and in what is read out when it moves) when its `title` is not words alone:
       a title that holds a part (a `CompletionMeter`) is read as one name with the card's control, so give this. */
   'aria-label'?: string;
+  /** The card stays in its lane: it is not picked up, the keys do not move it and are not told, and `moveTo` does
+      nothing. It still opens. */
+  fixed?: boolean;
 }
 
 /** One lane (column): its key, its head, its name in words and its cards. The head is words (`title: string`, which
@@ -56,6 +59,8 @@ export type KanbanLane = {
   /** The status the lane stands for: with `look="framed"` its head wears that status's hue. The sign in the title is a
       `StatusTag` with `look="quiet"`. */
   status?: WorkStatus;
+  /** What stands under the lane's cards: a button that brings the rest (더 보기 (12)). A card can be dropped on it. */
+  foot?: ReactNode;
 } & ({ title: string; label?: string } | { title: ReactNode; label: string });
 
 /** 칸반 보드 (Kanban board): one lane per state, cards that move between them. Registry: `kanban-board` in
@@ -76,6 +81,10 @@ export interface KanbanBoardProps extends HTMLAttributes<HTMLDivElement> {
   /** Whether a lane's head has the number of its cards at its end. `false` where the number already stands elsewhere (on
       a filter, a tab). */
   count?: 'true' | 'false';
+  /** `sticky`: the lanes' heads stay at the top while a board longer than the window scrolls with the screen or pane it
+      stands in. On a board narrower than 32rem, where one lane is seen at a time, the lanes then scroll inside the
+      board, which is at most three quarters of the window high. */
+  header?: 'plain' | 'sticky';
   /** When a card's `action` shows: always, or (`hover`) while the pointer is on the card, the focus is in it or what
       the action opens is open. Where the main pointer is a finger (a phone, a tablet) it always shows. */
   action?: 'shown' | 'hover';
@@ -131,6 +140,7 @@ export function KanbanBoard({
   state = 'default',
   look = 'plain',
   count = 'true',
+  header = 'plain',
   action: shows = 'shown',
   height = 'content',
   lanes,
@@ -183,6 +193,7 @@ export function KanbanBoard({
         state,
         look: look === 'framed' ? look : undefined,
         count,
+        header: header === 'sticky' ? header : undefined,
         action: shows,
         height,
       })}
@@ -203,11 +214,12 @@ export function KanbanBoard({
             }}
             onDragLeave={() => setOver((o) => (o === lane.id ? null : o))}
             onDrop={(e: DragEvent<HTMLElement>) => {
+              if (!dragged) return; /* files, or what else the page takes: the drop is the page's */
               e.preventDefault();
               setOver(null);
               /* the card is drawn anew in its lane, so the dragend of the one taken away never comes */
               setDragged(null);
-              if (dragged) move(dragged, lane.id);
+              move(dragged, lane.id);
             }}
           >
             <h3 className="ui-kanban-board__head">
@@ -226,14 +238,16 @@ export function KanbanBoard({
                   className: 'ui-kanban-board__open',
                   draggable: false,
                   'aria-label': c['aria-label'],
-                  'aria-describedby': hint,
-                  'aria-keyshortcuts': 'Shift+ArrowLeft Shift+ArrowRight',
+                  ...(!c.fixed && {
+                    'aria-describedby': hint,
+                    'aria-keyshortcuts': 'Shift+ArrowLeft Shift+ArrowRight',
+                  }),
                   onClick: (e: MouseEvent<HTMLElement>) => {
                     c.onOpen?.(e);
                     onOpen?.(c.id, e);
                   },
                   onKeyDown: (e: KeyboardEvent<HTMLElement>) => {
-                    const step = laneStep(e);
+                    const step = c.fixed ? 0 : laneStep(e);
                     if (!step) return;
                     e.preventDefault();
                     const to = shown[li + step];
@@ -243,13 +257,19 @@ export function KanbanBoard({
                 };
                 const action =
                   typeof c.action === 'function'
-                    ? c.action({ lane, lanes: shown, moveTo: (to) => move(c.id, to) })
+                    ? c.action({
+                        lane,
+                        lanes: shown,
+                        moveTo: (to) => {
+                          if (!c.fixed) move(c.id, to);
+                        },
+                      })
                     : c.action;
                 return (
                   <div
                     key={c.id}
                     className={cx('ui-kanban-board__card', last === c.id && 'is-moved')}
-                    draggable="true"
+                    {...(c.fixed ? { 'data-fixed': '' } : { draggable: true })}
                     {...(dragged === c.id || (state === 'dragging' && li === 0 && ci === 0)
                       ? { 'data-state': 'dragging' }
                       : {})}
@@ -272,6 +292,7 @@ export function KanbanBoard({
                 );
               })}
             </div>
+            {lane.foot != null && <div className="ui-kanban-board__foot">{lane.foot}</div>}
           </section>
         ))}
       </div>

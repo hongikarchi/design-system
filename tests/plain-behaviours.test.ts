@@ -24,6 +24,7 @@ test.each([
   ['layer', 'wireLayers', ['above-keyboard', 'dom', 'refused-field', 'second-press']],
   ['messages', 'toast', ['dom', 'icons', 'over-tab-bar']],
   ['behaviours/form/checkbox', 'wireCheckbox', ['dom']],
+  ['behaviours/form/radio', 'wireRadio', ['dom', 'radio-keys']],
   ['behaviours/form/slider', 'wireSlider', ['dom']],
   ['behaviours/form/number-stepper', 'wireNumberStepper', ['dom']],
   ['behaviours/form/number-field', 'wireNumberField', ['dom', 'icons', 'number-text']],
