@@ -114,10 +114,13 @@
   border-radius: 6px;
   font-weight: 600;
 }
-/* high contrast paints a chosen button in the system's colours (ui.css): no gradient over them */
+/* in high contrast a pressed button wears the system's colours for what is chosen, as the parts do (ui.css, whose rule
+   does not reach a sample): no gradient over them */
 @media (forced-colors: active) {
   .demo-ds__btn[aria-pressed='true'] {
-    background-image: none !important;
+    forced-color-adjust: none;
+    background: Highlight !important;
+    color: HighlightText !important;
   }
 }
 
