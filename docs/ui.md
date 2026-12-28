@@ -157,6 +157,13 @@ on either needs no rule for it, as long as what it covers something with, or rin
 no fixed colour. What floats (a menu, a popover, a dialog) does not stand on the grey, also when it was opened there: it
 has the three values of the page around the grey part.
 
+A `grouped-list` on the grey is the screen's own list, so it also has a type of its own there: the title of the chosen
+and of the opened row, and the heads, in `--weight-title`; the heads and a second line in `--color-ink-2`; on a phone
+the titles in `--type-title`. On the other grounds it stays as quiet as before.
+
+A button that is a picture alone shows its name in a tooltip (`TooltipAnchor` round the button and the `Tooltip`). The
+name is the button's `aria-label`; where the tooltip says the same words it is `aria-hidden`, so they are read once.
+
 One value is written by a page on one part: `--number-field-unit`, the room of a number field's unit where neither the
 script nor React measures it, 1em a letter (`style="--number-field-unit: 4em"`).
 
