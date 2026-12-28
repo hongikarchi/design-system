@@ -4291,6 +4291,7 @@
                 "Filtered",
                 "Empty",
                 "Searching",
+                "Retry",
                 "Same name"
               ]
             }
@@ -4307,6 +4308,7 @@
                 "filtered",
                 "empty",
                 "searching",
+                "retry",
                 "same-name"
               ]
             }

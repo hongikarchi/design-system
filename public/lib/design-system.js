@@ -5050,8 +5050,9 @@
 	/** The rows of the list as markup, with what was typed in bold; `id` is the list's own. A group in `waiting` ends with a
 	line that says so, also when nothing of it was found. */
 	function commandRows(found, q, id, waiting = []) {
+		let retries = 0;
 		const headOf = (name) => `<p class="ui-command-palette__group" role="presentation">${esc$11(name)}</p>`;
-		const lineOf = (name) => waiting.filter((w) => w.group === name).map(({ status, text = status === "failed" ? "찾지 못했습니다" : "찾는 중" }) => `<p class="ui-command-palette__status" role="presentation" data-status="${status}">${icon$32(status === "failed" ? "alert" : "loader")}${esc$11(text)}</p>`).join("");
+		const lineOf = (name) => waiting.filter((w) => w.group === name).map(({ status, text = status === "failed" ? "찾지 못했습니다" : "찾는 중", retry }) => retry && status === "failed" ? `<div class="ui-opt ui-command-palette__status" role="option" id="${id}-retry-${retries}" aria-label="${esc$11(`${name}: ${text}, 다시 시도`)}" aria-selected="${!found.length && !retries}" data-active="${!found.length && !retries++}" data-status="failed" data-retry="">${icon$32("alert")}<span>${esc$11(text)}</span><span class="ui-command-palette__end">다시 시도</span></div>` : `<p class="ui-command-palette__status" role="presentation" data-status="${status}">${icon$32(status === "failed" ? "alert" : "loader")}${esc$11(text)}</p>`).join("");
 		const empty = [...new Set(waiting.map((w) => w.group))].filter((name) => !found.some((c) => c.group === name)).map((name) => headOf(name) + lineOf(name)).join("");
 		if (!found.length && empty) return empty;
 		if (!found.length) return `<p class="ui-command-palette__none">맞는 명령이 없습니다</p>`;
@@ -5062,25 +5063,35 @@
 			return head + `<div class="ui-opt" role="option" id="${id}-${n}" aria-selected="${n === 0}" data-active="${n === 0}" data-said="${esc$11(c.said)}"${c.id === void 0 ? "" : ` data-id="${esc$11(c.id)}"`}>${icon$32(c.glyph)}<span>${markMatches(c.label, q, "bold")}</span>${c.keys ? `<kbd>${esc$11(c.keys)}</kbd>` : ""}</div>` + (found[n + 1]?.group === c.group ? "" : lineOf(c.group));
 		}).join("") + empty;
 	}
-	function wireCommandPalette(el, { find, onRun } = {}) {
+	function wireCommandPalette(el, { find, onRun, onRetry } = {}) {
 		const input = $$31("input", el), list = $$31("[role=listbox]", el), dlg = el.matches("dialog") ? el : null;
-		let at = 0, held, ran;
+		let at = 0, none = false, held, ran;
 		const said = $$31("[role=status]", el) ?? document.createElement("p");
 		if (!said.isConnected || !el.contains(said)) {
 			said.className = "ui-vh";
 			said.setAttribute("role", "status");
 			el.append(said);
 		}
+		/** The name of the group a row or a line stands in. */
+		const groupOf = (x) => {
+			const named = x.closest("[role=group]")?.getAttribute("aria-label");
+			if (named) return named;
+			let head = x;
+			while (head && !head.matches(".ui-command-palette__group")) head = head.previousElementSibling;
+			return head?.textContent ?? "";
+		};
+		const isRetry = (x) => "retry" in x.dataset;
 		const say = () => {
-			let group = "";
-			const lines = [];
-			for (const x of $$$23(".ui-command-palette__group, .ui-command-palette__status", list)) if (x.matches(".ui-command-palette__group")) group = x.closest("[role=group]")?.getAttribute("aria-label") ?? x.textContent;
-			else lines.push(`${group}: ${x.textContent}`);
+			const lines = $$$23(".ui-command-palette__status", list).map((x) => `${groupOf(x)}: ${(isRetry(x) ? $$31("span", x) : x).textContent}`);
 			if (said.textContent !== lines.join(", ")) said.textContent = lines.join(", ");
 		};
 		const opts = () => $$$23("[role=option]", list);
+		const keyOf = (x) => x && (isRetry(x) ? `retry ${groupOf(x)}` : x.dataset.id && `item ${x.dataset.id}`);
+		/** The one marked at first: the first thing found, else the first line that can be taken. */
+		const first = () => Math.max(opts().findIndex((x) => !isRetry(x)), 0);
 		const point = (i) => {
 			const o = opts();
+			none = false;
 			if (!o.length) return input.removeAttribute("aria-activedescendant");
 			at = (i + o.length) % o.length;
 			o.forEach((x, n) => {
@@ -5090,20 +5101,32 @@
 			input.setAttribute("aria-activedescendant", o[at].id);
 			o[at].scrollIntoView({ block: "nearest" });
 		};
+		const unmark = () => {
+			none = true;
+			for (const x of opts()) {
+				x.setAttribute("aria-selected", "false");
+				x.dataset.active = "false";
+			}
+			input.removeAttribute("aria-activedescendant");
+		};
 		const rows = () => {
 			if (find) list.innerHTML = commandRows(find(input.value), input.value, list.id);
 		};
 		const draw = () => {
 			held = void 0;
-			if (!find) return point(0);
+			if (!find) return point(first());
 			rows();
 			at = 0;
-			const first = opts()[0];
-			first ? input.setAttribute("aria-activedescendant", first.id) : input.removeAttribute("aria-activedescendant");
+			const top = opts()[0];
+			top ? input.setAttribute("aria-activedescendant", top.id) : input.removeAttribute("aria-activedescendant");
 		};
 		const run = (o) => {
 			if (!o) return;
-			if (dlg) {
+			if (isRetry(o)) {
+				point(opts().indexOf(o));
+				held = keyOf(o);
+				onRetry?.(groupOf(o));
+			} else if (dlg) {
 				ran = o;
 				closeLayer(dlg);
 			} else onRun?.(o);
@@ -5112,11 +5135,11 @@
 		on$31(el, "keydown", (e) => {
 			if (e.key === "ArrowDown" || e.key === "ArrowUp") {
 				e.preventDefault();
-				point(at + (e.key === "ArrowDown" ? 1 : -1));
-				held = opts()[at]?.dataset.id;
+				point(e.key === "ArrowUp" ? at - 1 : none ? at : at + 1);
+				held = keyOf(opts()[at]);
 			} else if (e.key === "Enter") {
 				e.preventDefault();
-				run(opts()[at]);
+				if (!none) run(opts()[at]);
 			}
 		});
 		on$31(list, "pointerdown", (e) => e.preventDefault());
@@ -5134,10 +5157,16 @@
 		say();
 		if (!find) new MutationObserver(() => {
 			const o = opts();
-			const same = held === void 0 || o[at]?.dataset.id === held;
-			const kept = same ? -1 : o.findIndex((x) => x.dataset.id === held);
+			const same = held === void 0 || keyOf(o[at]) === held;
+			const kept = same ? -1 : o.findIndex((x) => keyOf(x) === held);
+			const again = !same && held.startsWith("retry ") ? held.slice(6) : void 0;
 			if (kept >= 0) point(kept);
-			else point(o[at]?.dataset.active === "true" || held !== void 0 && same ? at : 0);
+			else if (again === void 0) point(o[at]?.dataset.active === "true" || held !== void 0 && same ? at : first());
+			else if ($$$23("[data-status=searching]", list).some((x) => groupOf(x) === again)) unmark();
+			else {
+				const found = o.findIndex((x) => groupOf(x) === again);
+				point(found < 0 ? first() : found);
+			}
 			say();
 		}).observe(list, {
 			childList: true,
@@ -5556,10 +5585,22 @@
 		group: "메일",
 		status: "failed"
 	}]);
+	var retryRows = (q, id, mail) => commandRows([...findCommands(q), ...mail === "come" && has("도면 보냅니다 메일", q) ? [{
+		id: "mail",
+		group: "메일",
+		label: "도면 보냅니다",
+		glyph: "mail",
+		keys: "",
+		said: "메일을 엽니다"
+	}] : []], q, id, mail === "come" ? [] : [{
+		group: "메일",
+		status: mail,
+		retry: true
+	}]);
 	var palette = ({ size, ...p }, dialogId) => {
-		const id = UI.uid("cmd"), q = p.state === "filtered" || p.state === "searching" ? "도면" : p.state === "empty" ? "인쇄" : p.state === "same-name" ? "평면" : "";
-		const found = p.state === "searching" ? slowRows(q, id, false) : commandRows((p.state === "same-name" ? findSame : findCommands)(q), q, id);
-		const inner = `<div class="ui-command-palette__field">${icon$29("search")}<input type="text" role="combobox" aria-expanded="true" aria-controls="${id}" aria-autocomplete="list" aria-label="명령 찾기" placeholder="할 일 찾기" value="${q}" autocomplete="off" spellcheck="false"><kbd>Esc</kbd></div><div class="ui-command-palette__list" id="${id}" role="listbox" aria-label="명령">${found}</div><div class="ui-command-palette__foot"><span><kbd>↑</kbd><kbd>↓</kbd>이동</span><span><kbd>Enter</kbd>실행</span></div><p class="ui-vh" role="status">${p.state === "searching" ? "자료: 찾는 중, 메일: 찾지 못했습니다" : ""}</p>`;
+		const id = UI.uid("cmd"), q = p.state === "filtered" || p.state === "searching" || p.state === "retry" ? "도면" : p.state === "empty" ? "인쇄" : p.state === "same-name" ? "평면" : "";
+		const found = p.state === "searching" ? slowRows(q, id, false) : p.state === "retry" ? retryRows(q, id, "failed") : commandRows((p.state === "same-name" ? findSame : findCommands)(q), q, id);
+		const inner = `<div class="ui-command-palette__field">${icon$29("search")}<input type="text" role="combobox" aria-expanded="true" aria-controls="${id}" aria-autocomplete="list" aria-label="명령 찾기" placeholder="할 일 찾기" value="${q}" autocomplete="off" spellcheck="false"><kbd>Esc</kbd></div><div class="ui-command-palette__list" id="${id}" role="listbox" aria-label="명령">${found}</div><div class="ui-command-palette__foot"><span><kbd>↑</kbd><kbd>↓</kbd>이동</span><span><kbd>Enter</kbd>실행</span></div><p class="ui-vh" role="status">${p.state === "searching" ? "자료: 찾는 중, 메일: 찾지 못했습니다" : p.state === "retry" ? "메일: 찾지 못했습니다" : ""}</p>`;
 		if (size === "l") return `<div ${attrs$27("command-palette", {
 			...p,
 			size
@@ -6024,11 +6065,13 @@
 						"filtered",
 						"empty",
 						"searching",
+						"retry",
 						"same-name"
 					]
 				},
 				labels: {
 					searching: "한 묶음은 찾는 중, 한 묶음은 찾지 못함",
+					retry: "찾지 못한 묶음을 다시 시도",
 					"same-name": "이름이 같은 둘, 번호로 고름",
 					size: "크기",
 					m: "명령 찾기",
@@ -6158,12 +6201,27 @@
 	UI.part("sort-control", wireSortControl);
 	var ranCommand = (row) => row.dataset.said && UI.toast(row.dataset.said);
 	UI.part("command-palette", (el) => {
-		if (el.dataset.state !== "searching") return keep(el, () => wireCommandPalette(el, {
-			find: el.dataset.state === "same-name" ? findSame : findCommands,
+		const state = el.dataset.state;
+		if (state !== "searching" && state !== "retry") return keep(el, () => wireCommandPalette(el, {
+			find: state === "same-name" ? findSame : findCommands,
 			onRun: ranCommand
 		}));
 		const input = $$27("input", el), list = $$27("[role=listbox]", el);
 		let rest;
+		if (state === "retry") {
+			const show = (mail) => list.innerHTML = retryRows(input.value, list.id, mail);
+			on$27(input, "input", () => {
+				clearTimeout(rest);
+				show("failed");
+			});
+			return wireCommandPalette(el, {
+				onRun: ranCommand,
+				onRetry: () => {
+					show("searching");
+					rest = setTimeout(show, 1500, "come");
+				}
+			});
+		}
 		const write = (come) => list.innerHTML = slowRows(input.value, list.id, come);
 		on$27(input, "input", () => {
 			write(false);

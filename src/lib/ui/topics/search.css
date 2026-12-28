@@ -935,6 +935,11 @@ dialog.ui-command-palette[open]:where(:not(.is-closing)) {
   flex: none;
   margin-left: auto;
 }
+/* 다시 시도, at the end of the line of a group that could not be found */
+.ui-command-palette__status > .ui-command-palette__end {
+  font-weight: var(--weight-control);
+  color: var(--color-ink);
+}
 
 /* ===== search-scope · 검색 범위 =====
    Figma: Search / Search scope   Type=Prefix|Tabs
