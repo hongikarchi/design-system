@@ -10,13 +10,15 @@ export interface SplitPart {
   /** Kept across renders; the index when left out. */
   id?: string;
   label: string;
-  value: number;
+  /** `null` where it is not known: its row says 모름, and the shares are of what is known. */
+  value: number | null;
   /** The share it should have, in percent. */
   target?: number;
-  /** It is too far from its target, as the caller judges: the target takes the warning colour. */
+  /** It is too far from its target, as the caller judges: the target takes the colour of what is off its target. */
   off?: boolean;
-  /** Its step: 1 to 4 from strong to pale, 5 white, 6 grey; its place in the order when left out. */
-  tone?: 1 | 2 | 3 | 4 | 5 | 6;
+  /** Its step: 1 to 4 from strong to pale, 5 white, 6 grey, 7 to 12 the same with stripes; its place in the order when
+      left out. */
+  tone?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
 }
 
 /** 나눔 막대 (Split bar): how a whole is split: one bar in its parts, in one hue from strong to pale, then white and grey,
@@ -28,13 +30,19 @@ export interface SplitBarProps extends Omit<HTMLAttributes<HTMLDivElement>, 'chi
   parts: SplitPart[];
   /** After the amount (원, ㎡). */
   unit?: string;
+  /** `fill` takes the height of the place it stands in, a row an even part of it, down to what can be read. */
+  height?: 'own' | 'fill';
 }
 
-export function SplitBar({ label, parts, unit = '', className, ...rest }: SplitBarProps) {
+export function SplitBar({ label, parts, unit = '', height, className, ...rest }: SplitBarProps) {
   const shares = splitFigure(parts);
   const key = (i: number) => parts[i]!.id ?? String(i);
   return (
-    <div className={cx('ui-split-bar', className)} {...rest}>
+    <div
+      className={cx('ui-split-bar', className)}
+      {...dataProps({ height: height === 'fill' ? height : undefined })}
+      {...rest}
+    >
       <div className="ui-split-bar__bar" aria-hidden="true">
         {shares.map(
           (s, i) =>
@@ -55,7 +63,9 @@ export function SplitBar({ label, parts, unit = '', className, ...rest }: SplitB
           <li key={key(i)}>
             <i className="ui-split-bar__swatch" data-tone={shares[i]!.tone} aria-hidden="true" />
             <span className="ui-split-bar__name">{p.label}</span>
-            <span className="ui-split-bar__amount">{fullAmount(p.value, unit)}</span>
+            <span className="ui-split-bar__amount">
+              {p.value === null ? '모름' : fullAmount(p.value, unit)}
+            </span>
             <b className="ui-split-bar__share">{shares[i]!.words}</b>
             {p.target !== undefined && (
               <span

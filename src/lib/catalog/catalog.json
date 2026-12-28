@@ -7313,6 +7313,23 @@
               "Size": [
                 "M",
                 "L"
+              ],
+              "Height": [
+                "Own",
+                "Fill"
+              ],
+              "Forecast": [
+                "False",
+                "True"
+              ],
+              "Target": [
+                "False",
+                "True"
+              ],
+              "Span": [
+                "Year",
+                "Long",
+                "Days"
               ]
             }
           },
@@ -7322,11 +7339,32 @@
               "data-size": [
                 "m",
                 "l"
+              ],
+              "data-height": [
+                "own",
+                "fill"
+              ],
+              "data-forecast": [
+                "false",
+                "true"
+              ],
+              "data-target": [
+                "false",
+                "true"
+              ],
+              "data-span": [
+                "year",
+                "long",
+                "days"
               ]
             }
           },
           "defaults": {
-            "size": "m"
+            "size": "m",
+            "height": "own",
+            "forecast": "false",
+            "target": "false",
+            "span": "year"
           },
           "parts": {
             "값 축": "axis",
@@ -7334,19 +7372,25 @@
             "선": "line",
             "점": "dot",
             "이번 달 값": "end",
-            "달 이름": "months"
+            "목표 선": "target",
+            "달 이름": "months",
+            "해 이름": "periods"
           },
           "slots": {},
           "tokens": [
+            "color/surface",
             "color/ink",
+            "color/ink-2",
             "color/ink-3",
             "type/body",
             "type/small",
+            "weight/control",
             "weight/title",
             "space/2",
             "space/3",
             "radius/pill",
-            "line/hair"
+            "line/hair",
+            "line/mark"
           ]
         },
         {
@@ -7376,6 +7420,28 @@
               "Below zero": [
                 "False",
                 "True"
+              ],
+              "Height": [
+                "Own",
+                "Fill"
+              ],
+              "Series": [
+                "1",
+                "2",
+                "3"
+              ],
+              "Axis": [
+                "False",
+                "True"
+              ],
+              "Span": [
+                "Year",
+                "Long",
+                "Days"
+              ],
+              "Unknown": [
+                "False",
+                "True"
               ]
             }
           },
@@ -7385,24 +7451,60 @@
               "data-below-zero": [
                 "false",
                 "true"
+              ],
+              "data-height": [
+                "own",
+                "fill"
+              ],
+              "data-series": [
+                "1",
+                "2",
+                "3"
+              ],
+              "data-axis": [
+                "false",
+                "true"
+              ],
+              "data-span": [
+                "year",
+                "long",
+                "days"
+              ],
+              "data-unknown": [
+                "false",
+                "true"
               ]
             }
           },
           "defaults": {
-            "below-zero": "false"
+            "below-zero": "false",
+            "height": "own",
+            "series": "1",
+            "axis": "false",
+            "span": "year",
+            "unknown": "false"
           },
           "parts": {
             "기둥": "column",
+            "여러 기둥의 하나": "part",
+            "이름과 색": "legend",
+            "색 표시": "swatch",
+            "값 축": "axis",
+            "눈금선": "rules",
             "0 선": "plot",
-            "달 이름": "months"
+            "달 이름": "months",
+            "해 이름": "periods"
           },
           "slots": {},
           "tokens": [
+            "color/surface",
             "color/bar",
             "color/ink",
             "color/ink-3",
             "type/small",
+            "space/1",
             "space/2",
+            "space/3",
             "radius/meter",
             "line/hair",
             "line/mark"
@@ -7451,6 +7553,14 @@
                 "10",
                 "11",
                 "12"
+              ],
+              "Below zero": [
+                "False",
+                "True"
+              ],
+              "Height": [
+                "Own",
+                "Fill"
               ]
             }
           },
@@ -7475,12 +7585,22 @@
                 "10",
                 "11",
                 "12"
+              ],
+              "data-below-zero": [
+                "false",
+                "true"
+              ],
+              "data-height": [
+                "own",
+                "fill"
               ]
             }
           },
           "defaults": {
             "before": "true",
-            "category": "none"
+            "category": "none",
+            "below-zero": "false",
+            "height": "own"
           },
           "parts": {
             "이름": "name",
@@ -7532,6 +7652,18 @@
               "Targets": [
                 "True",
                 "False"
+              ],
+              "Height": [
+                "Own",
+                "Fill"
+              ],
+              "Many": [
+                "False",
+                "True"
+              ],
+              "Unknown": [
+                "False",
+                "True"
               ]
             }
           },
@@ -7541,11 +7673,26 @@
               "data-targets": [
                 "true",
                 "false"
+              ],
+              "data-height": [
+                "own",
+                "fill"
+              ],
+              "data-many": [
+                "false",
+                "true"
+              ],
+              "data-unknown": [
+                "false",
+                "true"
               ]
             }
           },
           "defaults": {
-            "targets": "true"
+            "targets": "true",
+            "height": "own",
+            "many": "false",
+            "unknown": "false"
           },
           "parts": {
             "막대": "bar",
@@ -7564,7 +7711,6 @@
             "color/ink-3",
             "color/line",
             "color/line-control",
-            "color/warn",
             "color/sequential-2",
             "color/sequential-3",
             "color/sequential-4",

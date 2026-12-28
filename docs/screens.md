@@ -87,15 +87,15 @@ recognition, so their contrast is approximate; the shares of area are read by ey
 
 The question picks the figure. One figure answers one question; two questions are two panels.
 
-| Question                                                    | Part                                                             |
-| ----------------------------------------------------------- | ---------------------------------------------------------------- |
-| How much is it now?                                         | `stat-tile`, no chart                                            |
-| How did a level (a balance, a stock) go over the months?    | `line-chart`: its scale need not start at zero                   |
-| How much was it each month, and in which months under zero? | `column-chart`, the total above it; several share one scale      |
-| Which are the largest, and are they more than last time?    | `rank-bars`, `RankBarsLegend` once in the panel's head           |
-| How is a whole divided, and is that as it was meant?        | `split-bar`                                                      |
-| How much of a limit or a goal is used?                      | `linear-meter`, several of them `meter-list`; one alone: `gauge` |
-| Which exact amounts?                                        | `table`; a few places with an amount each: `list` with `amount`  |
+| Question                                                                          | Part                                                                         |
+| --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| How much is it now?                                                               | `stat-tile`, no chart                                                        |
+| How did a level (a balance, a stock) go over the months, and where is it heading? | `line-chart`, with `forecast` and `target`: its scale need not start at zero |
+| How much was it each month, and in which months under zero?                       | `column-chart`, the total above it or `axis`; two or three amounts: `series` |
+| Which are the largest, and are they more than last time?                          | `rank-bars`, `RankBarsLegend` once in the panel's head                       |
+| How is a whole divided, and is that as it was meant?                              | `split-bar`                                                                  |
+| How much of a limit or a goal is used?                                            | `linear-meter`, several of them `meter-list`; one alone: `gauge`             |
+| Which exact amounts?                                                              | `table`; a few places with an amount each: `list` with `amount`              |
 
 ## An overview made of cards
 
@@ -170,7 +170,8 @@ Every date on a screen has one form (the user, 2026-12-28), so that dates line u
 - Tabular figures, one column width, right-aligned at the end of the row. Measured with Pretendard, a day needs 66px at 12,
   and its column 80px at 13 with the head.
 - A row without a date leaves the place empty. A tag before the name has one fixed width, so tag, name and date each line up.
-- On a narrow chart an axis date that would be cut is left out, not shortened.
+- On a narrow chart the names of the months lose their 월 but at the ends; an axis date that would be cut even so is left
+  out.
 - One place writes the form and the parts use it. Today's parts still write other forms: `src/lib/ui/due.ts` and `days.ts`
   (issue #625); `dates="numbers"` asks `due-date`, `month-view`, `inline-calendar` and
   `date-range-picker` for this form.

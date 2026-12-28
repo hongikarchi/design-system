@@ -48,6 +48,7 @@
   --color-ok: #178a52;
   --color-warn: #c2570c;
   --color-danger: #b3260b;
+  --color-off-target: #b3260b; /* the orange beside it is hardly over 4.5:1 on white */
   --color-info: #2f8fe6;
   --color-review: #8f6bff;
   --color-ask: #f0602a;

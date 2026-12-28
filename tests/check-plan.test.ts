@@ -15,6 +15,7 @@ const DENSE = 'tables and grouped lists on a dense screen';
 const PANELS = 'the window as panels, and a look with edges';
 const WIDE = 'the look with edges, phone to wide';
 const FOUND = 'what is found and what waits, by keys';
+const CHARTS = 'charts in the place they are given';
 const LANES = 'a board of lanes, radios by keys';
 const LISTS = 'open lists over a phone keyboard';
 const BUILT = ["the server's own checks", "the server's tests"];
@@ -128,7 +129,7 @@ test.each([
 
 test('several files ask for what each of them does, in the order of the plan', () => {
   const files = ['server/src/watch.ts', 'src/components/tooltip/Tooltip.tsx', 'docs/ui.md'];
-  expect(runs(...files)).toEqual([check, ...HELD, DRIVEN, LOOK, OVERLAYS, BANNERS]);
+  expect(runs(...files)).toEqual([check, ...HELD, DRIVEN, LOOK, OVERLAYS, BANNERS, CHARTS]);
   expect(choose(files, all).get(OVERLAYS)).toEqual(['src/components/tooltip/Tooltip.tsx']);
   expect(runs()).toEqual([check]);
 });
@@ -172,7 +173,7 @@ test('what a part on a page is made of asks for the check of that page', () => {
 // together they tell the pages apart: a page that cannot be read, or another one in its place, fails here
 test.each([
   ['text-field/TextField.tsx', [...SCREENS, WIDE]],
-  ['tooltip/Tooltip.tsx', [OVERLAYS, BANNERS]],
+  ['tooltip/Tooltip.tsx', [OVERLAYS, BANNERS, CHARTS]],
   ['date-field/DateField.tsx', [BANNERS]],
   ['avatar/Avatar.tsx', [DENSE]],
   ['sort-control/SortControl.tsx', [BANNERS, LISTS]],

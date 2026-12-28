@@ -109,6 +109,7 @@ export function plan(fast: boolean, only: System | undefined): Check[] {
   add('ui', 'split view banners, grouped list by keys', [...NODE, `${CHECK}/banner-list.ts`]);
   add('ui', 'tables and grouped lists on a dense screen', [...NODE, `${CHECK}/dense-tables.ts`]);
   add('ui', 'what is found and what waits, by keys', [...NODE, `${CHECK}/found-and-waiting.ts`]);
+  add('ui', 'charts in the place they are given', [...NODE, `${CHECK}/figures.ts`]);
   add('ui', 'the window as panels, and a look with edges', [...NODE, `${CHECK}/panels.ts`]);
   add('ui', 'every part, its rings and its edges', [...NODE, `${CHECK}/edges-look.ts`]);
   add('ui', 'the look with edges, phone to wide', [...NODE, `${CHECK}/phone-wide.ts`]);
@@ -170,6 +171,7 @@ export const SECONDS: Record<string, number> = {
   'overlays: focus, top layer': 318,
   'split view banners, grouped list by keys': 122,
   'tables and grouped lists on a dense screen': 28,
+  'charts in the place they are given': 5,
   'the window as panels, and a look with edges': 25,
   'every part, its rings and its edges': 50,
   'the look with edges, phone to wide': 40,
@@ -259,7 +261,7 @@ export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
     ['a page with a look of its own'],
   ],
   [
-    /^src\/lib\/ui\/(beside-opener|copy|days|due|fold|git-lanes|hsv|login-rules|mention|number-text|pinned-names|press-focus|radio-keys|react|select|sticky-head|tabs-row|tree-keys|uncut-list)\.ts$/,
+    /^src\/lib\/ui\/(beside-opener|copy|days|due|figures|fold|git-lanes|hsv|login-rules|mention|number-text|pinned-names|press-focus|radio-keys|react|select|sticky-head|tabs-row|tree-keys|uncut-list)\.ts$/,
     [...UI, 'open project presses'],
   ],
   [
@@ -290,6 +292,7 @@ export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
     /^src\/lib\/ui\/topics\/(list-views|navigation|search)\.ts$/,
     ['what is found and what waits, by keys'],
   ],
+  [/^src\/lib\/ui\/topics\/indicators\.ts$/, ['charts in the place they are given']],
   [
     /^src\/lib\/ui\/topics\/(basics|date|form|indicators|layout|login|navigation)\.ts$/,
     ['the window as panels, and a look with edges'],
@@ -383,6 +386,7 @@ const PAGES: Record<string, string> = {
   'split view banners, grouped list by keys': `${CHECK}/banner-list.ts`,
   'tables and grouped lists on a dense screen': `${CHECK}/dense-tables.ts`,
   'what is found and what waits, by keys': `${CHECK}/found-and-waiting.ts`,
+  'charts in the place they are given': `${CHECK}/figures.ts`,
   'the window as panels, and a look with edges': `${CHECK}/panels.ts`,
   'the look with edges, phone to wide': `${CHECK}/phone-wide.ts`,
   'a board of lanes, radios by keys': `${CHECK}/lanes-radios.ts`,
