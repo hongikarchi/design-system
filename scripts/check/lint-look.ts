@@ -43,7 +43,7 @@ const RULES: [RegExp, string][] = [
   ],
   [/text-shadow\s*:/, 'a glow or text shadow'],
   [
-    /box-shadow\s*:(?!\s*(var\(--shadow-(float|raised|control)\)|var\(--line-mark\) 0 0 var\(--color-line\)|none|(inset\s+)?-?[\d.]+(px|rem)?\s+(-?[\d.]+(px|rem)?|calc\([^)]*\))\s+0\s))/,
+    /box-shadow\s*:(?!\s*(var\(--shadow-(float|raised|control|drop)\)|var\(--line-mark\) 0 0 var\(--color-line\)|none|(inset\s+)?-?[\d.]+(px|rem)?\s+(-?[\d.]+(px|rem)?|calc\([^)]*\))\s+0\s))/,
     'a shadow other than the shadow roles (rings and offset lines are fine)',
   ],
 ];

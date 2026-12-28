@@ -633,6 +633,13 @@
     display: none;
   }
 }
+/* high contrast has one colour of text, and the weight alone is little: the current month is underlined */
+@media (forced-colors: active) {
+  :is(.ui-line-chart__months, .ui-column-chart__months) > span[data-now] {
+    text-decoration: underline;
+    text-underline-offset: 0.1875rem;
+  }
+}
 /* high contrast draws no grounds: a dot keeps its own, in the colour of the text */
 @media (forced-colors: active) {
   .ui-line-chart__plot .ui-line-chart__dot {
