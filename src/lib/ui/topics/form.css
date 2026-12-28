@@ -1403,6 +1403,7 @@
   --_note: color-mix(in srgb, var(--color-on-cta) 80%, transparent);
   background: var(--color-cta);
   color: var(--color-on-cta);
+  box-shadow: var(--shadow-control);
 }
 .ui-answer-button[data-filled='true'] .ui-spinner {
   color: inherit;

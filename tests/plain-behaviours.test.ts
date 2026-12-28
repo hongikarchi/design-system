@@ -97,7 +97,11 @@ test.each([
   ['behaviours/onboarding/setup-checklist', 'wireSetupChecklist', ['dom']],
   ['behaviours/onboarding/template-picker', 'wireTemplatePicker', ['dom']],
   ['behaviours/onboarding/walkthrough', 'wireWalkthrough', ['dom']],
-  ['behaviours/rating/emoji-reactions', 'wireEmojiReactions', [...FLOAT, 'count-words', 'icons']],
+  [
+    'behaviours/rating/emoji-reactions',
+    'wireEmojiReactions',
+    [...FLOAT, 'count-words', 'icons', 'menu-start'],
+  ],
   ['behaviours/rating/like-button', 'wireLikeButton', ['count-words', 'dom']],
   ['behaviours/rating/nps-scale', 'wireNpsScale', ['dom']],
   ['behaviours/rating/rating-distribution', 'wireRatingDistribution', ['dom']],

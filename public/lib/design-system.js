@@ -4825,6 +4825,7 @@
 					"radius/m",
 					"line/edge",
 					"line/strong",
+					"shadow/control",
 					"motion/fast",
 					"motion/ease"
 				],
@@ -17095,7 +17096,8 @@
 	var reaction = (g, t, n, mine) => `<button type="button" class="ui-emoji-reactions__chip" aria-pressed="${mine}" data-g="${esc$11(g)}" data-t="${esc$11(t)}">${icon$32(g)}<span class="ui-vh">${esc$11(t)}</span><span class="ui-emoji-reactions__count">${countWords(n)}</span></button>`;
 	function wireEmojiReactions(el) {
 		const add = $$32("[data-add]", el), pick = $$32(".ui-emoji-reactions__pick", el);
-		const f = float(add, pick, { onOpen: () => $$32("[role=menuitem]", pick).focus() });
+		let last = false;
+		const f = float(add, pick, { onOpen: () => menuStart(pick, last)?.focus() });
 		const drop = (chip) => {
 			if (chip.contains(document.activeElement)) (chip.nextElementSibling?.matches("button") && chip.nextElementSibling || add).focus();
 			chip.remove();
@@ -17115,6 +17117,13 @@
 			if (n.textContent === "0") drop(chip);
 		};
 		on$31(add, "click", f.toggle);
+		on$31(add, "keydown", (e) => {
+			if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+			e.preventDefault();
+			last = e.key === "ArrowUp";
+			f.open();
+			last = false;
+		});
 		on$31(pick, "keydown", (e) => rove(pick, "[role=menuitem]", e));
 		on$31(el, "click", (e) => {
 			const chip = e.target.closest(".ui-emoji-reactions__chip:not([data-add])");

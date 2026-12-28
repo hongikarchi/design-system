@@ -1198,11 +1198,14 @@
   color: var(--color-ink);
   font-weight: var(--weight-control);
 }
-/* the whole label side of a row opens it */
+/* the whole row opens it: the bar's side lies over the title's area, so it lets the press through */
 .ui-schedule-bars :is(a, button).ui-schedule-bars__title::after {
   content: '';
   position: absolute;
   inset: 0;
+}
+.ui-schedule-bars__row:has(> * > :is(a, button).ui-schedule-bars__title) > .ui-schedule-bars__lane {
+  pointer-events: none;
 }
 .ui-schedule-bars__row:has(> * > .ui-schedule-bars__title:focus-visible) {
   outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) var(--focus-mix), transparent);
