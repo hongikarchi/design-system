@@ -1144,6 +1144,13 @@ dialog.ui-photo-viewer[open]:where(:not(.is-closing)) {
     border-color: var(--color-ink-3);
   }
 }
+.ui-page-preview:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.ui-page-preview:disabled .ui-page-preview__page {
+  border-color: var(--color-line);
+}
 .ui-page-preview__page > img,
 .ui-page-preview__page > .ui-pic {
   display: block;

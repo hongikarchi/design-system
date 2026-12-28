@@ -29,7 +29,8 @@ export interface TreeNode {
   expanded?: boolean;
   /** The icon the row leads with; a folder for a branch and a file for a leaf when left out. */
   icon?: ReactNode;
-  /** More attributes for the row's button (data-*, aria-*), such as where a press leads. */
+  /** More attributes for the row's button (data-*, aria-*), such as where a press leads; `disabled` for a row that may
+      not be opened, which looks off and is passed over by the keys. */
   rowProps?: ButtonHTMLAttributes<HTMLButtonElement> & Record<`data-${string}`, string | undefined>;
 }
 
@@ -62,7 +63,7 @@ const openOf = (
 ) => open[key] ?? n.expanded ?? expanded === 'true';
 
 /** The key of the row that is the tree's one Tab stop: the row last reached while it is still shown, else the shown
-    current row, else the first row. Rows under a closed branch are not shown.
+    current row, else the first row. Rows under a closed branch are not shown, and a row that is off is none of them.
     @internal exported for tests */
 export function tabStop(
   items: TreeNode[],
@@ -74,7 +75,7 @@ export function tabStop(
   const walk = (list: TreeNode[], at: string) =>
     list.forEach((n, i) => {
       const key = keyOf(n, at, i);
-      shown.push([key, n]);
+      if (!n.rowProps?.disabled) shown.push([key, n]);
       if (n.children?.length && openOf(n, key, open, expanded)) walk(n.children, key);
     });
   walk(items, '');
@@ -178,7 +179,7 @@ export function TreeView({
     const r = (e.target as HTMLElement).closest<HTMLButtonElement>('.ui-tree-view__row');
     if (!r || e.defaultPrevented) return;
     const shown = [
-      ...e.currentTarget.querySelectorAll<HTMLButtonElement>('.ui-tree-view__row'),
+      ...e.currentTarget.querySelectorAll<HTMLButtonElement>('.ui-tree-view__row:not(:disabled)'),
     ].filter((x) => !x.closest('[hidden]'));
     const move = treeMove(
       e,

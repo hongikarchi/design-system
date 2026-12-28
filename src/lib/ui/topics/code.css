@@ -340,6 +340,7 @@
   height: 0.375rem;
   border-radius: var(--radius-pill);
   background: var(--_c);
+  box-shadow: 0 0 0 var(--line-mark) var(--color-line);
 }
 /* the colour says which line it is: high contrast leaves the lines theirs, and so the dot */
 @media (forced-colors: active) {

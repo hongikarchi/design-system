@@ -58,6 +58,7 @@
   width: 0.5rem;
   height: 0.5rem;
   border-radius: var(--radius-pill);
+  margin-inline-start: var(--line-mark); /* room for the edge where the line it stands in is cut */
   background: var(--color-ok);
   box-shadow: 0 0 0 var(--line-mark) var(--color-line);
 }
