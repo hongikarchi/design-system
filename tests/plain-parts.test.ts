@@ -68,3 +68,20 @@ test.each(['ui.css', 'parts.css', ...TOPICS.map((file) => `topics/${file}`)])(
 test.each(['above-keyboard.ts', 'icons.ts'])('%s imports nothing', (file) => {
   expect(read(file)).not.toMatch(/^\s*(import|export .* from) /m);
 });
+
+test('no markup of a part has a value that was never set, nor a tag with one attribute twice', () => {
+  const { components } = JSON.parse(fs.readFileSync('public/figma/components.json', 'utf8')) as {
+    components: { id: string; variants: { html: string }[] }[];
+  };
+  const bad = components.flatMap(({ id, variants }) =>
+    variants.flatMap(({ html }) =>
+      (html.match(/<[a-z][^<>]*>/g) ?? [])
+        .filter((tag) => {
+          const names = [...tag.matchAll(/\s([\w-]+)="[^"]*"/g)].map(([, name]) => name);
+          return tag.includes('="undefined"') || new Set(names).size < names.length;
+        })
+        .map((tag) => `${id}: ${tag}`),
+    ),
+  );
+  expect([...new Set(bad)]).toEqual([]);
+});

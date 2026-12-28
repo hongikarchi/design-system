@@ -1,4 +1,5 @@
-/* setup-checklist.ts: a press on a step does it; the first open one becomes current; all done says so */
+/* setup-checklist.ts: a press on a step does it; the first open one becomes current; all done says so. Says
+   ui-step with the step that was done as its detail: its data-step, or its name */
 import { $, $$, on, type El } from '../../dom';
 
 export function wireSetupChecklist(
@@ -28,8 +29,14 @@ export function wireSetupChecklist(
       $('button', nextUp).focus();
     }
     $('[data-count]', el).textContent = `${n}/${items.length}`;
+    if (n === items.length) el.dataset.state = 'done';
+    el.dispatchEvent(
+      new CustomEvent('ui-step', {
+        bubbles: true,
+        detail: li.dataset.step ?? $('.ui-setup-checklist__name', li).textContent!.trim(),
+      }),
+    );
     if (n === items.length) {
-      el.dataset.state = 'done';
       onDone?.();
     }
   });

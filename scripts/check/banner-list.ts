@@ -248,6 +248,18 @@ window.fields = (html, shadow) => {
   root = createRoot(host);
   flushSync(() => root.render(<><DateField label="제출일" defaultValue="2026-12-10" /><CopyLink url="https://share.example/a1b2" /></>));
 };
+/* what a copy link without an address says when it is pressed, with a clipboard that takes everything (#524) */
+window.copyNothing = async () => {
+  put('');
+  const said = [];
+  Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async () => {} } });
+  root = createRoot(document.querySelector('#app'));
+  flushSync(() => root.render(<CopyLink url="" onCopied={(ok) => said.push(ok)} />));
+  document.querySelector('.ui-copy-link__button').click();
+  await new Promise((done) => setTimeout(done, 50));
+  delete navigator.clipboard;
+  return said.join() + ' ' + document.querySelector('.ui-copy-link').dataset.state;
+};
 /* what is selected in the field that has the focus, if it is that one */
 window.chosen = (css) => {
   let el = document.activeElement;
@@ -839,6 +851,11 @@ const dated = () =>
   pg.evaluate<string>(
     "[...document.querySelectorAll('.ui-date-field input')].map((el) => el.value).join('-')",
   );
+const nothing = await pg.evaluate<string>('copyNothing()');
+await ok(
+  nothing === 'false default',
+  `copy-link, React: without an address it says that nothing was copied (#524): ${nothing}`,
+);
 for (const html of [false, true]) {
   const how = html ? 'plain page' : 'React';
   for (const held of [true, false])

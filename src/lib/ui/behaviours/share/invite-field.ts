@@ -1,6 +1,6 @@
 /* invite-field.ts: Enter, a comma or a space turns what was typed into a chip; Backspace on an
    empty input takes the last chip away; a pasted list is split; a wrong address stays in the
-   input with the reason under the field */
+   input with the reason under the field. While the page sends, the addresses stay */
 import { $, $$, esc, on, type El } from '../../dom';
 import { icon } from '../../icons';
 
@@ -13,8 +13,11 @@ export function wireInviteField(
   {
     onInvite,
   }: {
-    /** Called with the addresses: the page sends the invitations. Left out, nothing is sent and the addresses stay. */
-    onInvite?: (mails: string[]) => void;
+    /** Called with the addresses: the page sends the invitations. When it returns a promise, the addresses stay until it
+        is kept, and only then are the invitations said to be sent; refused, they stay to be sent again. When it returns
+        nothing the addresses go at once, and what became of them is the page's to say. Left out, nothing is sent and
+        the addresses stay. */
+    onInvite?: (mails: string[]) => unknown;
   } = {},
 ): void {
   const box = $('.ui-invite-field__box', el),
@@ -24,6 +27,7 @@ export function wireInviteField(
   if (input.disabled) return;
   const hint = 'Enter로 더합니다';
   const chips = () => $$('.ui-chip', box);
+  let sending = false;
   const tell = (text: string, error?: boolean) => {
     help.textContent = text;
     if (error) help.dataset.tone = 'error';
@@ -34,7 +38,7 @@ export function wireInviteField(
   };
   const sync = () => {
     const n = chips().length;
-    send.disabled = !n;
+    send.disabled = !n || sending;
     send.textContent = n ? `${n}명 초대` : '초대';
   };
   const add = (raw: string) => {
@@ -92,14 +96,27 @@ export function wireInviteField(
     }
     if (x || e.target === box) input.focus();
   });
-  on(send, 'click', () => {
-    const mails = chips().map((c) => c.dataset.value!);
-    if (!onInvite || !mails.length) return;
-    chips().forEach((c) => c.remove());
-    tell('초대를 보냈습니다');
-    sync();
+  on(send, 'click', async () => {
+    const sent = chips();
+    if (!onInvite || !sent.length) return;
     input.focus();
-    onInvite(mails);
+    const answer = onInvite(sent.map((c) => c.dataset.value!)),
+      waits = typeof (answer as PromiseLike<unknown> | undefined)?.then === 'function';
+    try {
+      if (waits) {
+        sending = true;
+        tell('초대를 보내는 중');
+        sync();
+        await answer;
+      }
+      sent.forEach((c) => c.remove());
+      tell(waits ? '초대를 보냈습니다' : hint);
+    } catch {
+      tell('초대를 보내지 못했습니다');
+      help.dataset.tone = 'error';
+    }
+    sending = false;
+    sync();
   });
   if (el.dataset.state !== 'error') sync();
 }

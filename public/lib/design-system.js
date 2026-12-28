@@ -14,6 +14,8 @@
 	var $$32 = (s, r = document) => r.querySelector(s);
 	var $$$26 = (s, r = document) => Array.from(r.querySelectorAll(s));
 	var on$31 = (el, ev, fn, o) => el.addEventListener(ev, fn, o);
+	/** What has the focus in the tree the element is in: in a shadow root the document knows only its host. */
+	var focused = (el) => el.getRootNode().activeElement;
 	var esc$11 = (s) => String(s).replace(/[&<>"]/g, (c) => ({
 		"&": "&amp;",
 		"<": "&lt;",
@@ -22,8 +24,12 @@
 	})[c]);
 	// src/lib/ui/count-words.ts
 	var countWords = (n, words = `${n}개`) => `<span class="ui-vh"> ${esc$11(words)}</span><span aria-hidden="true">${n}</span>`;
-	/** The number such a count shows; a plain number too, as markup drawn before the hidden words has it. */
-	var countShown = (el) => Number((el.querySelector("[aria-hidden]") ?? el).textContent);
+	/** What such a count shows once it has moved by `by`; a plain number too, as markup drawn before the hidden words has
+	it. Written as it was: 1,234 goes on to 1,235, and 1234 to 1235. */
+	var countMoved = (el, by) => {
+		const was = (el.querySelector("[aria-hidden]") ?? el).textContent, n = Number(was.replaceAll(",", "")) + by;
+		return /\d{4}/.test(was) ? String(n) : n.toLocaleString("en");
+	};
 	// src/lib/ui/icons.ts
 	var iconDefs = {
 		menu: "<path d=\"M4 5h16\"/><path d=\"M4 12h16\"/><path d=\"M4 19h16\"/>",
@@ -423,7 +429,7 @@
 	function rove(panel, selector, e) {
 		const list = $$$26(selector, panel).filter((i) => !i.hidden && i.getAttribute("aria-disabled") !== "true" && !i.disabled);
 		if (!list.length) return;
-		const i = list.indexOf(document.activeElement);
+		const i = list.indexOf(focused(panel));
 		const next = {
 			ArrowDown: list[(i + 1) % list.length],
 			ArrowUp: list[(i - 1 + list.length) % list.length],
@@ -3528,7 +3534,7 @@
 	function wireCharCount(el) {
 		const area = $$32("textarea", el), out = $$32(".ui-text-area__count", el), max = +area.getAttribute("maxlength") || 0;
 		const sync = () => {
-			out.textContent = `${area.value.length} / ${max}`;
+			out.textContent = max ? `${area.value.length} / ${max}` : `${area.value.length}`;
 			out.dataset.over = String(max > 0 && area.value.length >= max);
 		};
 		on$31(area, "input", sync);
@@ -3539,7 +3545,7 @@
 		const [all, ...rest] = $$$26("input[type=checkbox]", el);
 		const sync = () => {
 			const n = rest.filter((c) => c.checked).length;
-			all.checked = n === rest.length;
+			all.checked = n > 0 && n === rest.length;
 			all.indeterminate = n > 0 && n < rest.length;
 		};
 		on$31(all, "change", () => {
@@ -3559,31 +3565,64 @@
 			el.dataset.checked = String(input.checked);
 		});
 	}
+	// src/lib/ui/hsv.ts
+	/** `#rgb` or `#rrggbb` as hue, saturation and brightness; null for anything else. */
+	function hexToHsv(text) {
+		const m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(text.trim());
+		if (!m) return null;
+		const h = m[1].length === 3 ? [...m[1]].map((c) => c + c).join("") : m[1];
+		const [r, g, b] = [
+			0,
+			2,
+			4
+		].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+		const max = Math.max(r, g, b), d = max - Math.min(r, g, b);
+		const hue = !d ? 0 : max === r ? (g - b) / d % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+		return [
+			Math.round(hue * 60 + 360) % 360,
+			max ? d / max : 0,
+			max
+		];
+	}
+	/** Hue, saturation and brightness as `#RRGGBB`. */
+	function hsvToHex(h, s, v) {
+		const k = (n) => (n + h / 60) % 6;
+		const c = (n) => v - v * s * Math.max(0, Math.min(k(n), 4 - k(n), 1));
+		return "#" + [
+			5,
+			3,
+			1
+		].map((n) => Math.round(c(n) * 255).toString(16).padStart(2, "0")).join("").toUpperCase();
+	}
 	// src/lib/ui/behaviours/form/color-picker.ts
 	function wireColorPicker(el) {
 		const btn = $$32(".ui-color-picker__swatch", el), panel = $$32(".ui-color-picker__panel", el), input = $$32(".ui-color-picker__value", el), chip = $$32(".ui-value-swatch", btn), plane = $$32(".ui-color-picker__plane", el), thumb = $$32(".ui-color-picker__thumb", el), hue = $$32(".ui-color-picker__hue", el);
 		if (panel.hasAttribute("data-static")) return;
 		const f = float(btn, panel);
 		on$31(panel, "click", pressFocus);
-		const show = (v) => {
-			input.value = v;
-			chip.style.setProperty("--_v", v);
-		};
-		const hex = (h, s, v) => {
-			const k = (n) => (n + h / 60) % 6;
-			const c = (n) => v - v * s * Math.max(0, Math.min(k(n), 4 - k(n), 1));
-			return "#" + [
-				5,
-				3,
-				1
-			].map((n) => Math.round(c(n) * 255).toString(16).padStart(2, "0")).join("").toUpperCase();
-		};
-		let s = .66, v = .54;
-		const write = () => {
+		let s = 0, v = 0;
+		const draw = () => {
 			plane.style.backgroundColor = `hsl(${hue.value} 100% 50%)`;
 			thumb.style.left = s * 100 + "%";
 			thumb.style.top = (1 - v) * 100 + "%";
-			show(hex(+hue.value, s, v));
+		};
+		const follow = () => {
+			const name = /^var\((--[\w-]+)\)$/.exec(input.value.trim())?.[1], hsv = hexToHsv(name ? getComputedStyle(el).getPropertyValue(name) : input.value);
+			if (!hsv) return;
+			[hue.value, s, v] = hsv;
+			draw();
+		};
+		const show = (value) => {
+			input.value = value;
+			chip.style.setProperty("--_v", value);
+			el.dispatchEvent(new CustomEvent("ui-change", {
+				bubbles: true,
+				detail: { value }
+			}));
+		};
+		const write = () => {
+			draw();
+			show(hsvToHex(+hue.value, s, v));
 		};
 		on$31(btn, "click", f.toggle);
 		on$31(hue, "input", write);
@@ -3604,9 +3643,14 @@
 			if (!o) return;
 			$$$26("[role=option]", panel).forEach((x) => x.setAttribute("aria-selected", String(x === o)));
 			show(o.dataset.value);
+			follow();
 			f.close(true);
 		});
-		on$31(input, "input", () => chip.style.setProperty("--_v", input.value));
+		on$31(input, "input", () => {
+			show(input.value);
+			follow();
+		});
+		follow();
 	}
 	// src/lib/ui/dropped-files.ts
 	/** A list made of these files; null in a browser that makes none (Safari before 14.1). */
@@ -3881,6 +3925,26 @@
 		});
 		set(+input.value);
 	}
+	// src/lib/ui/radio-keys.ts
+	var STEP$2 = {
+		ArrowRight: 1,
+		ArrowDown: 1,
+		ArrowLeft: -1,
+		ArrowUp: -1
+	};
+	/** For the keydown of a radio's input: an arrow goes to the next or the last radio of the same name, round the ends. */
+	function moveAmongRadios(e) {
+		const step = STEP$2[e.key];
+		if (!step || e.shiftKey || e.altKey || e.ctrlKey || e.metaKey) return;
+		const input = e.currentTarget;
+		const group = [...input.getRootNode().querySelectorAll("input[type=radio]")].filter((x) => x === input || x.name && x.name === input.name && x.form === input.form && !x.disabled);
+		e.preventDefault();
+		group[(group.indexOf(input) + step + group.length) % group.length].focus();
+	}
+	// src/lib/ui/behaviours/form/radio.ts
+	function wireRadio(el) {
+		on$31($$32("input", el), "keydown", moveAmongRadios);
+	}
 	// src/lib/ui/behaviours/form/slider.ts
 	/** Where the number stands in the words beside the input: the one that is its value, the thousands set apart or not
 	(`1:100`, `1 200 kg`), or else the first; at the end where there is none. */
@@ -4016,7 +4080,10 @@
 	];
 	var options = (list, picked) => list.map((o) => `<li class="ui-opt" role="option" tabindex="-1" aria-selected="${o === picked}">${o}</li>`).join("");
 	var checkbox = (p, text = "평면도") => `<label ${attrs$28("checkbox", p)} data-ui="checkbox"><input type="checkbox"${p.checked === "true" ? " checked" : ""}${off$1(p)}><span class="ui-checkbox__box"></span><span>${text}</span></label>`;
-	var radio = (p, text, name) => `<label ${attrs$28("radio", p)}><input type="radio" name="${name}"${p.checked === "true" ? " checked" : ""}${off$1(p)}><span class="ui-radio__dot"></span><span>${text}</span></label>`;
+	var radio = ({ arrows, ...p }, text, name) => `<label ${attrs$28("radio", {
+		...p,
+		arrows: arrows === "move" ? arrows : void 0
+	})}${arrows === "move" ? " data-ui=\"radio\"" : ""}><input type="radio" name="${name}"${p.checked === "true" ? " checked" : ""}${off$1(p)}><span class="ui-radio__dot"></span><span>${text}</span></label>`;
 	var toggle = (p, text) => `<label ${attrs$28("switch", p)}><input type="checkbox" role="switch"${p.checked === "true" ? " checked" : ""}${off$1(p)}><span class="ui-switch__track"></span><span>${text}</span></label>`;
 	var numberField = (p) => {
 		const error = p.state === "error", note = "건축물대장에 적힌 연면적";
@@ -4307,11 +4374,15 @@
 						"hover",
 						"focus",
 						"disabled"
-					]
+					],
+					arrows: ["pick", "move"]
 				},
 				labels: {
 					false: "안 고름",
-					true: "고름"
+					true: "고름",
+					arrows: "화살표 키",
+					pick: "바로 고름",
+					move: "옮겨 가기만, 고르기는 스페이스"
 				},
 				parts: {
 					점: "dot",
@@ -4859,6 +4930,7 @@
 	};
 	UI.part("select", wireSelect);
 	UI.part("checkbox", wireCheckbox);
+	UI.part("radio", wireRadio);
 	UI.part("check-all", wireCheckAll);
 	UI.part("char-count", wireCharCount);
 	UI.part("slider", wireSlider);
@@ -6385,20 +6457,26 @@
 	}
 	// src/lib/ui/behaviours/date/date-pop.ts
 	var datePop = (el, onOpen) => {
-		const button = $$32("[popovertarget]", el), panel = button && document.getElementById(button.getAttribute("popovertarget"));
+		const button = $$32("[popovertarget]", el), panel = button && button.getRootNode().getElementById?.(button.getAttribute("popovertarget"));
 		if (!panel) return null;
 		let beside;
+		const end = () => {
+			beside?.end();
+			removeEventListener("resize", resized);
+		};
+		const resized = (e) => {
+			if (!panel.isConnected) return end();
+			if (!beside?.stays(e)) beside?.place();
+		};
 		on$31(panel, "toggle", (e) => {
 			const open = e.newState === "open";
 			button.setAttribute("aria-expanded", String(open));
-			beside?.end();
+			end();
 			if (open) {
 				beside = besideOpener(button, panel);
+				addEventListener("resize", resized);
 				if (onOpen) onOpen(panel);
 			}
-		});
-		addEventListener("resize", (e) => {
-			if (panel.matches(":popover-open") && !beside?.stays(e)) beside?.place();
 		});
 		return {
 			button,
@@ -6449,7 +6527,7 @@
 	}
 	// src/lib/ui/behaviours/date/first-draw.ts
 	function firstDraw(el, draw) {
-		const at = $$$26("button", el).indexOf(document.activeElement);
+		const at = $$$26("button", el).indexOf(focused(el));
 		draw();
 		$$$26("button", el)[at]?.focus({ preventScroll: true });
 	}
@@ -6570,6 +6648,10 @@
 			if (!b) return;
 			el.dataset.value = b.dataset.month;
 			$$$26("[data-month]", el).forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+			el.dispatchEvent(new CustomEvent("ui-change", {
+				bubbles: true,
+				detail: { value: b.dataset.month }
+			}));
 		});
 	}
 	// src/lib/ui/behaviours/date/month-view.ts
@@ -6651,6 +6733,10 @@
 			$$$26("[role=option]", pop.panel).forEach((x) => x.setAttribute("aria-selected", String(x === o)));
 			$$32(".ui-time-picker__value", el).textContent = o.dataset.time;
 			pop.close();
+			el.dispatchEvent(new CustomEvent("ui-change", {
+				bubbles: true,
+				detail: { value: o.dataset.time }
+			}));
 		};
 		on$31(pop.panel, "click", (e) => {
 			const o = e.target.closest("[role=option]");
@@ -6660,7 +6746,7 @@
 			rove(pop.panel, "[role=option]", e);
 			if (e.key === "Enter" || e.key === " ") {
 				e.preventDefault();
-				const o = document.activeElement.closest("[role=option]");
+				const o = e.target.closest("[role=option]");
 				if (o) pick(o);
 			}
 		});
@@ -6703,26 +6789,54 @@
 	}
 	// src/lib/ui/behaviours/date/wheel-picker.ts
 	function wireWheelPicker(el) {
-		const out = el.parentElement && $$32("[data-wheel-out]", el.parentElement);
+		const around = el.parentNode;
+		const out = around && $$$26("[data-wheel-out]", around)[$$$26(".ui-wheel-picker", around).indexOf(el)];
 		const cols = $$$26(".ui-wheel-picker__col", el);
 		const value = (c) => $$32("[aria-selected=\"true\"]", c).textContent;
+		const words = () => `${value(cols[0])} ${value(cols[1])}:${value(cols[2])}`;
+		let told = words();
 		const say = () => {
-			if (out) out.textContent = `${value(cols[0])} ${value(cols[1])}:${value(cols[2])}`;
+			const now = words();
+			if (out) out.textContent = now;
+			if (now === told) return;
+			told = now;
+			const detail = {
+				value: now,
+				values: cols.map(value)
+			};
+			el.dispatchEvent(new CustomEvent("ui-change", {
+				bubbles: true,
+				detail
+			}));
 		};
 		cols.forEach((c) => {
 			const opts = $$$26("[role=option]", c);
 			const h = () => opts[0].offsetHeight;
-			const jump = (o, smooth) => c.scrollTo({
-				top: o.offsetTop - opts[0].offsetTop,
-				behavior: smooth ? "smooth" : "auto"
-			});
+			let goal = null;
 			let t = 0;
+			const settle = () => {
+				clearTimeout(t);
+				t = window.setTimeout(() => {
+					goal = null;
+					say();
+				}, 120);
+			};
+			const jump = (o, smooth) => {
+				goal = o;
+				settle();
+				c.scrollTo({
+					top: o.offsetTop - opts[0].offsetTop,
+					behavior: smooth ? "smooth" : "auto"
+				});
+			};
+			const picked = () => $$32("[aria-selected=\"true\"]", c);
 			on$31(c, "scroll", () => {
+				if (!h()) return;
 				const i = Math.max(0, Math.min(opts.length - 1, Math.round(c.scrollTop / h())));
 				opts.forEach((o, j) => o.setAttribute("aria-selected", String(j === i)));
-				clearTimeout(t);
-				t = window.setTimeout(say, 60);
+				settle();
 			});
+			on$31(c, "wheel", () => goal = null, { passive: true });
 			on$31(c, "click", (e) => {
 				const o = e.target.closest("[role=option]");
 				if (o) jump(o, true);
@@ -6734,12 +6848,13 @@
 				}[e.key];
 				if (!k) return;
 				e.preventDefault();
-				const i = opts.findIndex((o) => o.getAttribute("aria-selected") === "true");
+				const i = opts.indexOf(goal ?? picked());
 				jump(opts[Math.max(0, Math.min(opts.length - 1, i + k))], true);
 			});
 			let y0 = null, s0 = 0;
 			on$31(c, "pointerdown", (e) => {
 				if (e.pointerType === "mouse" && e.button !== 0) return;
+				goal = null;
 				y0 = e.clientY;
 				s0 = c.scrollTop;
 				c.dataset.drag = "";
@@ -6757,7 +6872,7 @@
 			};
 			on$31(c, "pointerup", end);
 			on$31(c, "pointercancel", end);
-			requestAnimationFrame(() => jump($$32("[aria-selected=\"true\"]", c), false));
+			new ResizeObserver(() => h() && jump(picked(), false)).observe(c);
 		});
 	}
 	// src/lib/ui/due.ts
@@ -7806,7 +7921,12 @@
 			text: $$32("span", li).textContent
 		})).filter((s) => $$32(s.target));
 		let dlg, hole, card, i = 0, opener;
+		const end = () => {
+			removeEventListener("resize", place);
+			removeEventListener("scroll", place, true);
+		};
 		const place = () => {
+			if (!dlg.isConnected) return end();
 			const t = $$32(steps[i].target);
 			if (!t) return;
 			const r = t.getBoundingClientRect(), pad = 6, gap = 12;
@@ -7848,8 +7968,7 @@
 				else if (e.target.closest("[data-next]")) i < steps.length - 1 ? show(i + 1) : dlg.close();
 			});
 			on$31(dlg, "close", () => {
-				removeEventListener("resize", place);
-				removeEventListener("scroll", place, true);
+				end();
 				if (opener) opener.focus();
 			});
 		};
@@ -9420,10 +9539,11 @@
 			e.preventDefault();
 			pick(list[(i + k + list.length) % list.length], true);
 		});
-		requestAnimationFrame(() => {
+		new ResizeObserver(() => {
+			if (!el.offsetWidth) return;
 			el.dataset.ready = "";
 			put($$32("[aria-selected=\"true\"]", el) || list[0]);
-		});
+		}).observe(el);
 	}
 	// src/lib/ui/figures.ts
 	var tidy = (n) => Number(n.toPrecision(12)) || 0;
@@ -14407,9 +14527,10 @@
 	// src/lib/ui/behaviours/list-views/carousel.ts
 	function wireCarousel(el) {
 		const track = $$32(".ui-carousel__track", el), cards = $$$26(".ui-carousel__card", el), dots = $$$26(".ui-carousel__dots i", el);
-		const at = () => Math.round(track.scrollLeft / (cards[1].offsetLeft - cards[0].offsetLeft));
+		const width = () => cards[1] ? cards[1].offsetLeft - cards[0].offsetLeft : track.clientWidth;
 		const sync = () => {
-			const i = Math.min(at(), cards.length - 1);
+			if (!track.clientWidth) return;
+			const i = Math.min(Math.round(track.scrollLeft / width()), cards.length - 1);
 			dots.forEach((d, k) => d.toggleAttribute("data-on", k === i));
 			$$$26(".ui-carousel__step", el).forEach((b) => {
 				b.disabled = b.dataset.step === "-1" ? i === 0 : track.scrollLeft + track.clientWidth >= track.scrollWidth - 2;
@@ -14418,7 +14539,7 @@
 		on$31(el, "click", (e) => {
 			const b = e.target.closest(".ui-carousel__step");
 			if (b) track.scrollBy({
-				left: Number(b.dataset.step) * (cards[1].offsetLeft - cards[0].offsetLeft),
+				left: Number(b.dataset.step) * width(),
 				behavior: "smooth"
 			});
 		});
@@ -14431,12 +14552,12 @@
 			if (k) {
 				e.preventDefault();
 				track.scrollBy({
-					left: k * (cards[1].offsetLeft - cards[0].offsetLeft),
+					left: k * width(),
 					behavior: "smooth"
 				});
 			}
 		});
-		requestAnimationFrame(sync);
+		new ResizeObserver(sync).observe(track);
 	}
 	// src/lib/ui/behaviours/list-views/checklist.ts
 	function wireChecklist(el) {
@@ -14743,6 +14864,10 @@
 			if (r.hasAttribute("data-leaf")) {
 				$$$26(".ui-tree-view__row", el).forEach((x) => x.removeAttribute("aria-current"));
 				r.setAttribute("aria-current", "true");
+				el.dispatchEvent(new CustomEvent("ui-pick", {
+					bubbles: true,
+					detail: r
+				}));
 				return;
 			}
 			const open = r.getAttribute("aria-expanded") !== "true";
@@ -14861,12 +14986,13 @@
 		"doing",
 		"closed"
 	];
-	var kanban = ({ look, ...p }) => {
+	var kanban = ({ look, header, ...p }) => {
 		const framed = look === "framed";
 		const hint = UI.uid("kanban-hint");
 		return `<div ${attrs$18("kanban-board", {
 			...p,
-			look: framed ? look : void 0
+			look: framed ? look : void 0,
+			header: header === "sticky" ? header : void 0
 		})} data-ui="kanban"><div class="ui-kanban-board__lanes">${lanes.map(([name, cards], c) => `<section class="ui-kanban-board__lane" aria-label="${name}"${framed ? ` data-status="${laneStatus[c]}"` : ""}><h3 class="ui-kanban-board__head">${name}${p.count === "false" ? "" : `<span class="ui-kanban-board__count">${cards.length}</span>`}</h3><div class="ui-kanban-board__cards">${cards.map(([t], k) => `<div class="ui-kanban-board__card" draggable="true"${p.state === "dragging" && c === 0 && k === 0 ? " data-state=\"dragging\"" : ""}><button type="button" class="ui-kanban-board__open" draggable="false" aria-describedby="${hint}" aria-keyshortcuts="Shift+ArrowLeft Shift+ArrowRight">${t}</button><span class="ui-kanban-board__action">${kanbanMenu(t, c)}</span></div>`).join("")}</div></section>`).join("")}</div><p class="ui-vh" id="${hint}">Shift와 왼쪽, 오른쪽 화살표로 칸을 옮깁니다.</p><p class="ui-vh" aria-live="polite"></p></div>`;
 	};
 	var taskFields = {
@@ -15459,7 +15585,12 @@
 					"포스트잇 보드"
 				],
 				use: "일의 상태를 기둥으로 나눠 옮겨 가며 볼 때. 카드를 누르면 그 일이 열리고, 옮기기는 끌기, 키보드(Shift와 왼쪽, 오른쪽 화살표), 카드 끝 메뉴로 한다.",
-				rules: ["카드를 누르면 연다. 누르기로 옮기지 않는다.", "카드 끝 버튼은 카드의 주 버튼 옆에 둔다. 버튼 안에 버튼을 넣지 않는다."],
+				rules: [
+					"카드를 누르면 연다. 누르기로 옮기지 않는다.",
+					"카드 끝 버튼은 카드의 주 버튼 옆에 둔다. 버튼 안에 버튼을 넣지 않는다.",
+					"옮길 수 없는 카드(data-fixed)는 집히지 않고, 옮기는 키도 안내하지 않는다.",
+					"카드를 일부만 보일 때 \"더 보기\"는 기둥의 카드 아래(ui-kanban-board__foot)에 둔다."
+				],
 				diff: {
 					"list-view": "상태마다 기둥이 따로",
 					checklist: "끝남만이 아니라 여러 상태",
@@ -15469,15 +15600,18 @@
 					state: ["default", "dragging"],
 					look: ["plain", "framed"],
 					count: ["true", "false"],
+					header: ["plain", "sticky"],
 					action: ["shown", "hover"],
 					height: ["content", "fill"]
 				},
 				labels: {
 					dragging: "끄는 중",
 					look: "모양",
-					plain: "조용한 기둥",
+					plain: "기본",
 					framed: "테 있는 기둥, 상태 색 머리",
 					count: "머리의 수",
+					header: "기둥 머리",
+					sticky: "내려도 위에 남음",
 					action: "카드 끝 버튼",
 					shown: "늘 보이기",
 					hover: "가리키거나 초점이 갈 때만",
@@ -15528,7 +15662,9 @@
 					"shadow/control",
 					"motion/fast",
 					"motion/slow",
-					"motion/ease"
+					"motion/ease",
+					"screen/pad",
+					"screen/pad-top"
 				],
 				wide: true,
 				render: (p) => kanban(p)
@@ -16232,18 +16368,19 @@
 				ArrowRight: 1
 			}[e.key];
 			if (!step) return;
+			const card = open.closest(".ui-kanban-board__card:not([data-fixed])");
+			if (!card) return;
 			e.preventDefault();
-			const card = open.closest(".ui-kanban-board__card");
 			const to = lanes[lanes.indexOf(card.closest(".ui-kanban-board__lane")) + step];
 			if (to) move(card, to);
 		});
 		$$$16("[data-ui~=\"mi-pop\"]", el).forEach((m) => on$18(m, "mi-pick", (e) => {
 			const to = lanes[Number(e.detail.item.dataset.lane)];
-			const card = e.detail.button.closest(".ui-kanban-board__card");
+			const card = e.detail.button.closest(".ui-kanban-board__card:not([data-fixed])");
 			if (to && card && to !== card.closest(".ui-kanban-board__lane")) move(card, to);
 		}));
 		on$18(el, "dragstart", (e) => {
-			dragged = e.target.closest(".ui-kanban-board__card");
+			dragged = e.target.closest(".ui-kanban-board__card:not([data-fixed])");
 			if (dragged) {
 				dragged.dataset.state = "dragging";
 				e.dataTransfer.effectAllowed = "move";
@@ -16263,9 +16400,10 @@
 			});
 			on$18(l, "dragleave", () => delete l.dataset.over);
 			on$18(l, "drop", (e) => {
+				if (!dragged) return;
 				e.preventDefault();
 				delete l.dataset.over;
-				if (dragged && dragged.closest(".ui-kanban-board__lane") !== l) move(dragged, l);
+				if (dragged.closest(".ui-kanban-board__lane") !== l) move(dragged, l);
 			});
 		});
 	});
@@ -16347,13 +16485,13 @@
 			const mine = chip.getAttribute("aria-pressed") !== "true", c = $$32(".ui-emoji-reactions__count", chip);
 			chip.setAttribute("aria-pressed", String(mine));
 			if (c) {
-				const next = countShown(c) + (mine ? 1 : -1);
+				const next = countMoved(c, mine ? 1 : -1);
 				c.innerHTML = countWords(next);
-				if (next === 0) drop(chip);
+				if (next === "0") drop(chip);
 				return;
 			}
 			const n = $$32("span", chip);
-			n.textContent = Number(n.textContent) + (mine ? 1 : -1);
+			n.textContent = countMoved(n, mine ? 1 : -1);
 			chip.setAttribute("aria-label", `${chip.dataset.t} ${n.textContent}개`);
 			if (n.textContent === "0") drop(chip);
 		};
@@ -16378,7 +16516,7 @@
 		on$31(el, "click", () => {
 			const now = el.getAttribute("aria-pressed") !== "true", c = $$32(".ui-like-button__count", el);
 			el.setAttribute("aria-pressed", String(now));
-			if (c) c.innerHTML = countWords(countShown(c) + (now ? 1 : -1));
+			if (c) c.innerHTML = countWords(countMoved(c, now ? 1 : -1));
 			el.classList.remove("is-popped");
 			el.offsetWidth;
 			if (now) el.classList.add("is-popped");
@@ -16423,10 +16561,10 @@
 			if (h) {
 				const now = h.getAttribute("aria-pressed") !== "true", c = $$32(".ui-review-card__count", h);
 				h.setAttribute("aria-pressed", String(now));
-				if (c) c.innerHTML = countWords(countShown(c) + (now ? 1 : -1));
+				if (c) c.innerHTML = countWords(countMoved(c, now ? 1 : -1));
 				else {
 					const n = $$32("span", h);
-					n.textContent = Number(n.textContent) + (now ? 1 : -1);
+					n.textContent = countMoved(n, now ? 1 : -1);
 				}
 			}
 		});
@@ -16444,14 +16582,21 @@
 	function wireStarRating(el) {
 		const list = $$$26(".ui-star-rating__star", el), word = $$32(".ui-star-rating__word", el);
 		const paint = (n) => list.forEach((s, i) => s.toggleAttribute("data-on", i < n));
-		const set = (n) => {
-			el.dataset.value = n;
+		const rest = () => {
+			const v = Number(el.dataset.value);
+			paint(v);
+			word.textContent = v ? words$2[v] : "골라 주세요";
+		};
+		const mark = (n) => {
 			list.forEach((s, i) => {
 				s.setAttribute("aria-checked", String(i + 1 === n));
-				s.tabIndex = i + 1 === n ? 0 : -1;
+				s.tabIndex = i + 1 === (n || 1) ? 0 : -1;
 			});
-			paint(n);
-			word.textContent = words$2[n];
+			rest();
+		};
+		const set = (n) => {
+			el.dataset.value = n;
+			mark(n);
 			el.dispatchEvent(new CustomEvent("ui-rate", {
 				bubbles: true,
 				detail: n
@@ -16464,11 +16609,7 @@
 				word.textContent = words$2[i + 1];
 			});
 		});
-		on$31(el, "pointerleave", () => {
-			const v = Number(el.dataset.value);
-			paint(v);
-			word.textContent = v ? words$2[v] : "골라 주세요";
-		});
+		on$31(el, "pointerleave", rest);
 		on$31(el, "keydown", (e) => {
 			const v = Number(el.dataset.value) || 1, k = {
 				ArrowRight: 1,
@@ -16482,6 +16623,7 @@
 			set(n);
 			list[n - 1].focus();
 		});
+		mark(Number(el.dataset.value));
 	}
 	// src/lib/ui/behaviours/rating/thumbs-rating.ts
 	function wireThumbsRating(el) {
@@ -16500,7 +16642,7 @@
 	var { icon: icon$19, attrs: attrs$17, $: $$18, $$: $$$15, on: on$17 } = UI;
 	var stars = (p, name = "검토 평가") => {
 		const v = Number(p.value);
-		return `<span ${attrs$17("star-rating", p)} role="radiogroup" aria-label="${name}" data-ui="star-rating" data-value="${v}">${[
+		return `<span ${attrs$17("star-rating", p)} role="radiogroup" aria-label="${name}" data-ui="star-rating">${[
 			1,
 			2,
 			3,
@@ -17096,6 +17238,7 @@
 	Its hidden field goes into the open dialog around `from`, or the last open dialog, since all outside a modal
 	dialog is inert. Resolves to true only when something was copied. */
 	async function copyText(text, from) {
+		if (!text) return false;
 		const legacy = () => {
 			const last = document.activeElement;
 			const area = document.createElement("textarea");
@@ -17203,6 +17346,7 @@
 		if (input.disabled) return;
 		const hint = "Enter로 더합니다";
 		const chips = () => $$$26(".ui-chip", box);
+		let sending = false;
 		const tell = (text, error) => {
 			help.textContent = text;
 			if (error) help.dataset.tone = "error";
@@ -17213,7 +17357,7 @@
 		};
 		const sync = () => {
 			const n = chips().length;
-			send.disabled = !n;
+			send.disabled = !n || sending;
 			send.textContent = n ? `${n}명 초대` : "초대";
 		};
 		const add = (raw) => {
@@ -17267,14 +17411,26 @@
 			}
 			if (x || e.target === box) input.focus();
 		});
-		on$31(send, "click", () => {
-			const mails = chips().map((c) => c.dataset.value);
-			if (!onInvite || !mails.length) return;
-			chips().forEach((c) => c.remove());
-			tell("초대를 보냈습니다");
-			sync();
+		on$31(send, "click", async () => {
+			const sent = chips();
+			if (!onInvite || !sent.length) return;
 			input.focus();
-			onInvite(mails);
+			const answer = onInvite(sent.map((c) => c.dataset.value)), waits = typeof answer?.then === "function";
+			try {
+				if (waits) {
+					sending = true;
+					tell("초대를 보내는 중");
+					sync();
+					await answer;
+				}
+				sent.forEach((c) => c.remove());
+				tell(waits ? "초대를 보냈습니다" : hint);
+			} catch {
+				tell("초대를 보내지 못했습니다");
+				help.dataset.tone = "error";
+			}
+			sending = false;
+			sync();
 		});
 		if (el.dataset.state !== "error") sync();
 	}
@@ -17284,6 +17440,10 @@
 			const t = e.target.closest(".ui-share-sheet__target");
 			if (!t) return;
 			const did = t.dataset.target === "link" ? copyText(link ?? location.href) : Promise.resolve(true);
+			el.dispatchEvent(new CustomEvent("ui-pick", {
+				bubbles: true,
+				detail: t
+			}));
 			const closed = new Promise((res) => on$31(el, "close", res, { once: true }));
 			closeLayer(el);
 			Promise.all([did, closed]).then(([ok]) => say(ok ? t.dataset.said : "복사하지 못했습니다", { type: ok ? "success" : "danger" }));
@@ -17431,7 +17591,7 @@
 			...p
 		}, still = v.expanded === "true";
 		return `<div ${attrs$16("access-level", v)}${still ? "" : " data-ui=\"menu access-level\""}${who ? ` data-who="${esc$6(who)}"` : ""}>
-      <button type="button" class="ui-access-level__button" aria-haspopup="menu" aria-expanded="${v.open}"${who ? ` aria-label="${esc$6(who)} 권한: ${levelName(v.level)}"` : ""}${v.state === "disabled" ? " disabled" : ""}><span class="ui-access-level__value">${levelName(v.level)}</span>${icon$18("chevron-down", "s")}</button>
+      <button type="button" class="ui-access-level__button" aria-haspopup="menu" aria-expanded="${still}"${who ? ` aria-label="${esc$6(who)} 권한: ${levelName(v.level)}"` : ""}${v.state === "disabled" ? " disabled" : ""}><span class="ui-access-level__value">${levelName(v.level)}</span>${icon$18("chevron-down", "s")}</button>
       <div class="ui-float" role="menu" data-align="end"${still ? " data-static" : " hidden"}>${levels.map(([id, t, g]) => `<button type="button" class="ui-opt" role="menuitemradio" tabindex="-1" aria-checked="${id === v.level}" data-value="${id}">${icon$18(g)}${t}</button>`).join("")}${who ? `<hr class="ui-sep"><button type="button" class="ui-opt" role="menuitem" tabindex="-1" data-tone="danger" data-value="remove">${icon$18("close")}권한 없애기</button>` : ""}</div></div>`;
 	};
 	var embedLines = (w) => `<b>&lt;iframe</b>\n  src=<i>"//example.com/e/a1b2"</i>\n  width=<i>"${w === "fluid" ? "100%" : "640"}"</i> height=<i>"360"</i><b>&gt;</b>\n<b>&lt;/iframe&gt;</b>`;
@@ -17467,7 +17627,7 @@
 			...p
 		}, still = v.expanded === "true";
 		return `<div ${attrs$16("export-menu", v)}${still ? "" : " data-ui=\"menu\""}>
-      <button type="button" class="ui-button ui-export-menu__button" aria-haspopup="menu" aria-expanded="${v.open}"${["hover", "focus"].includes(v.state) ? ` data-state="${v.state}"` : ""}${v.state === "disabled" ? " disabled" : ""}>${icon$18("download")}내보내기${icon$18("chevron-down", "s")}</button>
+      <button type="button" class="ui-button ui-export-menu__button" aria-haspopup="menu" aria-expanded="${still}"${["hover", "focus"].includes(v.state) ? ` data-state="${v.state}"` : ""}${v.state === "disabled" ? " disabled" : ""}>${icon$18("download")}내보내기${icon$18("chevron-down", "s")}</button>
       <div class="ui-float" role="menu"${align ? ` data-align="${align}"` : ""}${still ? " data-static" : " hidden"}>${formats.map(([ext, t, g]) => `<button type="button" class="ui-opt" role="menuitem" tabindex="-1" data-ext="${ext}">${icon$18(g)}${t}<span class="ui-export-menu__ext">.${ext}</span></button>`).join("")}<hr class="ui-sep"><button type="button" class="ui-opt" role="menuitem" tabindex="-1" data-ext="print">${icon$18("print")}인쇄<span class="ui-export-menu__ext">Ctrl P</span></button></div></div>`;
 	};
 	var people = [
@@ -18157,7 +18317,7 @@
 		const attached = () => el.dataset.attached === "true";
 		const blocked = () => !!$$32(".ui-comment-box__reason", el);
 		const look = () => {
-			const open = field.value || attached() || el.contains(document.activeElement);
+			const open = field.value || attached() || el.contains(focused(el));
 			el.dataset.state = !open ? "rest" : blocked() ? "blocked" : "open";
 			send.disabled = !blocked() && !field.value.trim() && !attached();
 		};
@@ -18182,7 +18342,7 @@
 		on$31(el, "focusout", (e) => {
 			if (!el.contains(e.relatedTarget)) $$$26(".ui-comment-box__foot :enabled:active", el)[0]?.focus();
 			setTimeout(() => {
-				if (el.contains(document.activeElement)) return;
+				if (el.contains(focused(el))) return;
 				close();
 				look();
 			});
@@ -18347,16 +18507,34 @@
 		});
 	}
 	// src/lib/ui/behaviours/content/photo-attachment.ts
+	/** Puts the focus on what is no control, for as long as it stays there: Tab goes on from its place. */
+	var stay = (el) => {
+		if (!el.hasAttribute("tabindex")) {
+			el.tabIndex = -1;
+			el.style.outline = "none";
+			const leave = () => {
+				el.removeAttribute("tabindex");
+				el.style.outline = "";
+			};
+			on$31(el, "blur", leave, { once: true });
+		}
+		el.focus({ preventScroll: true });
+	};
 	function wirePhotoAttachment(el, { say = toast$1 } = {}) {
 		const name = $$32(".ui-photo-attachment__name", el)?.textContent || "사진";
 		on$31(el, "click", (e) => {
 			const b = e.target.closest(".ui-button");
 			if (!b) return;
 			if (b.dataset.icon === "only") {
-				const others = $$$26(".ui-photo-attachment", el.parentElement).filter((x) => x !== el && !x.hidden);
+				const list = el.parentNode;
+				const others = $$$26(".ui-photo-attachment", list).filter((x) => x !== el && !x.hidden);
 				const next = others.find((x) => el.compareDocumentPosition(x) & 4) || others.pop();
 				el.hidden = true;
-				$$32(".ui-button[data-icon=\"only\"]", next)?.focus();
+				if (next) $$32(".ui-button[data-icon=\"only\"]", next).focus();
+				else {
+					const left = el.parentElement ?? list.host;
+					if (left instanceof HTMLElement) stay(left);
+				}
 				say(`사진을 뺐습니다: ${name}`);
 				el.dispatchEvent(new CustomEvent("photo-attachment:remove", { bubbles: true }));
 			} else el.dispatchEvent(new CustomEvent("photo-attachment:retry", { bubbles: true }));
@@ -20603,7 +20781,8 @@
 		on$31(m, "click", (e) => {
 			const a = e.target.closest("a");
 			if (!a) return;
-			$$$26("a", m).forEach((x) => x.toggleAttribute("aria-current", x === a));
+			$$$26("a", m).forEach((x) => x.removeAttribute("aria-current"));
+			a.setAttribute("aria-current", "page");
 			set(false);
 			b.focus();
 		});
@@ -21701,9 +21880,25 @@
 		});
 	}
 	// src/lib/ui/behaviours/onboarding/permission-priming.ts
-	function wirePermissionPriming(el) {
-		const sys = $$32(".ui-permission-priming__system", el), said = $$32(".ui-permission-priming__said", el), main = $$32(".ui-permission-priming__foot .ui-button", el);
-		let t = 0;
+	/** The system's question as a picture of it, which stands in the element (.ui-permission-priming__system): brings it, and
+	gives what was pressed. It asks nobody, so nothing is on after it. */
+	var drawnQuestion = (el) => {
+		const sys = $$32(".ui-permission-priming__system", el);
+		sys.hidden = false;
+		$$32("[data-answer=\"yes\"]", sys).focus();
+		return new Promise((give) => {
+			sys.onclick = (e) => {
+				const b = e.target.closest("[data-answer]");
+				if (!b) return;
+				sys.hidden = true;
+				el.focus();
+				give(b.dataset.answer === "yes");
+			};
+		});
+	};
+	function wirePermissionPriming(el, { ask } = {}) {
+		const said = $$32(".ui-permission-priming__said", el), main = $$32(".ui-permission-priming__foot .ui-button", el);
+		let t = 0, asking = false;
 		const say = (text) => {
 			el.dataset.answered = "true";
 			said.hidden = false;
@@ -21714,31 +21909,40 @@
 				said.hidden = true;
 			}, 2400);
 		};
-		on$31(main, "click", () => {
-			sys.hidden = false;
-			$$32("[data-answer=\"yes\"]", sys).focus();
+		on$31(main, "click", async () => {
+			if (asking) return;
+			asking = true;
+			try {
+				if (!await (ask ? ask() : drawnQuestion(el))) say("꺼 두었습니다");
+				else if (ask) say("켰습니다");
+			} catch {
+				say("켜지 못했습니다");
+			}
+			asking = false;
 		});
 		on$31($$32("[data-later]", el), "click", () => say("설정에서 언제든 켤 수 있습니다"));
-		on$31(sys, "click", (e) => {
-			const b = e.target.closest("[data-answer]");
-			if (!b) return;
-			sys.hidden = true;
-			say(b.dataset.answer === "yes" ? "켰습니다" : "꺼 두었습니다");
-			el.focus();
-		});
 	}
 	// src/lib/ui/behaviours/onboarding/personalization.ts
 	function wirePersonalization(el) {
 		on$31(el, "click", (e) => {
 			const c = e.target.closest(".ui-chip");
 			if (c) c.setAttribute("aria-pressed", String(c.getAttribute("aria-pressed") !== "true"));
-			const n = $$$26(".ui-chip[aria-pressed=\"true\"]", el).length, go = $$32(".ui-personalization__q .ui-button", el), said = $$32(".ui-personalization__said", el);
+			const picked = $$$26(".ui-chip[aria-pressed=\"true\"]", el).map((x) => x.dataset.value ?? x.textContent.trim()), n = picked.length, go = $$32(".ui-personalization__q .ui-button", el), said = $$32(".ui-personalization__said", el);
 			$$32("[data-count]", el).textContent = `${n}개 고름`;
 			go.disabled = !n;
 			go.dataset.state = n ? "default" : "disabled";
 			el.dataset.state = n ? "picked" : "empty";
-			if (e.target.closest(".ui-personalization__q .ui-button") && n) said.textContent = `${n}개 분야로 맞췄습니다`;
-			else if (c) said.textContent = "";
+			const tell = (type) => el.dispatchEvent(new CustomEvent(type, {
+				bubbles: true,
+				detail: picked
+			}));
+			if (e.target.closest(".ui-personalization__q .ui-button") && n) {
+				said.textContent = `${n}개 분야로 맞췄습니다`;
+				tell("ui-complete");
+			} else if (c) {
+				said.textContent = "";
+				tell("ui-change");
+			}
 		});
 	}
 	// src/lib/ui/behaviours/onboarding/product-tour.ts
@@ -21798,10 +22002,12 @@
 				$$32("button", nextUp).focus();
 			}
 			$$32("[data-count]", el).textContent = `${n}/${items.length}`;
-			if (n === items.length) {
-				el.dataset.state = "done";
-				onDone?.();
-			}
+			if (n === items.length) el.dataset.state = "done";
+			el.dispatchEvent(new CustomEvent("ui-step", {
+				bubbles: true,
+				detail: li.dataset.step ?? $$32(".ui-setup-checklist__name", li).textContent.trim()
+			}));
+			if (n === items.length) onDone?.();
 		});
 	}
 	// src/lib/ui/behaviours/onboarding/template-picker.ts
@@ -22483,7 +22689,7 @@
 		$$12("[data-count]", el).textContent = `2/${items.length}`;
 		el.dataset.state = "in-progress";
 	}, 2400) }));
-	UI.part("permission-priming", wirePermissionPriming);
+	UI.part("permission-priming", (el) => wirePermissionPriming(el, { ask: () => drawnQuestion(el) }));
 	UI.part("personalization", wirePersonalization);
 	UI.part("template-picker", (el) => wireTemplatePicker(el, { onCreate: (name) => UI.toast(`'${name}' 틀로 새 문서를 만들었습니다`) }));
 	UI.part("hotspot", (el) => {
@@ -22836,7 +23042,7 @@
 	}
 	// src/lib/ui/behaviours/login/password-strength.ts
 	function wirePasswordStrength(el) {
-		const input = el.dataset.for && document.getElementById(el.dataset.for);
+		const input = el.dataset.for && el.getRootNode().getElementById?.(el.dataset.for);
 		if (!input) return;
 		const meter = $$32("[role=meter]", el), word = $$32(".ui-password-strength__word", el);
 		const sync = () => {
@@ -22888,9 +23094,10 @@
 		const all = $$32("[data-all]", el), rows = $$$26(".ui-terms-consent__row input", el), status = $$32(".ui-terms-consent__status", el);
 		const sync = () => {
 			const n = rows.filter((c) => c.checked).length, left = rows.filter((c) => c.hasAttribute("data-required") && !c.checked).length;
-			all.checked = n === rows.length;
+			const done = n > 0 && n === rows.length;
+			all.checked = done;
 			all.indeterminate = n > 0 && n < rows.length;
-			el.dataset.state = n === rows.length ? "all-done" : left ? "empty" : "required-done";
+			el.dataset.state = done ? "all-done" : left || !rows.length ? "empty" : "required-done";
 			el.dataset.ok = String(!left);
 			status.textContent = left ? `필수 ${left}개 남음` : "필수 완료";
 			el.dispatchEvent(new CustomEvent("ui-change", {
@@ -23852,26 +24059,30 @@
 	// src/lib/ui/behaviours/checkout/cart-item.ts
 	function wireCartItem(el) {
 		const price = +el.dataset.price || 0, out = $$32(".ui-cart-item__price", el), input = $$32(".ui-cart-item__qty input", el);
+		let gone = false;
+		const tell = (qty) => el.dispatchEvent(new CustomEvent("ui-change", {
+			bubbles: true,
+			detail: {
+				qty,
+				price
+			}
+		}));
 		const sync = () => {
 			if (el.dataset.state === "sold-out") return;
 			const n = +input.value || 1;
 			out.textContent = won$1(price * n);
-			el.dispatchEvent(new CustomEvent("ui-change", {
-				bubbles: true,
-				detail: {
-					qty: el.dataset.state === "removed" ? 0 : n,
-					price
-				}
-			}));
+			tell(n);
 		};
 		on$31(el, "click", (e) => {
 			if (e.target.closest(".ui-cart-item__remove")) {
+				gone = el.dataset.state === "sold-out";
 				el.dataset.state = "removed";
-				sync();
+				tell(0);
 				$$32(".ui-cart-item__undo button", el).focus();
 			} else if (e.target.closest(".ui-cart-item__undo button")) {
-				el.dataset.state = "default";
-				sync();
+				el.dataset.state = gone ? "sold-out" : "default";
+				if (gone) tell(0);
+				else sync();
 				$$32(".ui-cart-item__remove", el).focus();
 			} else if (e.target.closest(".ui-cart-item__qty")) sync();
 		});
@@ -23995,14 +24206,14 @@
 		const b = $$32(".ui-order-confirmation__no button", el), no = $$32(".ui-order-confirmation__no b", el);
 		if (!b) return;
 		on$31(b, "click", () => {
-			try {
-				if (navigator.clipboard) navigator.clipboard.writeText(no.textContent).catch(() => {});
-			} catch (err) {}
-			b.innerHTML = icon$32("check", "s");
-			setTimeout(() => {
-				b.innerHTML = icon$32("copy", "s");
-			}, 1200);
-			say("주문 번호를 복사했습니다", { type: "success" });
+			copyText(no.textContent, el).then((ok) => {
+				say(ok ? "주문 번호를 복사했습니다" : "복사하지 못했습니다", { type: ok ? "success" : "danger" });
+				if (!ok) return;
+				b.innerHTML = icon$32("check", "s");
+				setTimeout(() => {
+					b.innerHTML = icon$32("copy", "s");
+				}, 1200);
+			});
 		});
 	}
 	// src/lib/ui/behaviours/checkout/price-summary.ts
@@ -24019,15 +24230,19 @@
 		total: goods
 	}) } = {}) {
 		const cell = (row) => $$32(`[data-row="${row}"] dd`, el);
+		const write = (row, text) => {
+			const dd = cell(row);
+			if (dd) dd.textContent = text;
+		};
 		on$31(el, "ui-price", (e) => {
 			const b = bill(+e.detail.goods || 0, !!e.detail.discount);
 			el.dataset.discount = String(!!e.detail.discount);
 			el.dataset.shipping = b.ship ? "paid" : "free";
-			cell("goods").textContent = won$1(b.goods);
-			cell("shipping").textContent = b.ship ? won$1(b.ship) : "무료";
-			cell("discount").textContent = "-" + won$1(b.off);
+			write("goods", won$1(b.goods));
+			write("shipping", b.ship ? won$1(b.ship) : "무료");
+			write("discount", "-" + won$1(b.off));
 			const total = cell("total");
-			if (total.textContent !== won$1(b.total)) {
+			if (total && total.textContent !== won$1(b.total)) {
 				total.textContent = won$1(b.total);
 				bump(total);
 			}

@@ -1,6 +1,6 @@
 /* float.ts: what opens beside its button (a menu, a list, a popover): open and close, and the keys inside. Its look is
    .ui-float. No DOM at import. */
-import { $$, on, type El } from './dom';
+import { $$, focused, on, type El } from './dom';
 import { escapeOutside } from './press-focus';
 
 export interface FloatApi {
@@ -64,7 +64,7 @@ export function rove(panel: ParentNode, selector: string, e: KeyboardEvent): voi
     (i) => !i.hidden && i.getAttribute('aria-disabled') !== 'true' && !i.disabled,
   );
   if (!list.length) return;
-  const i = list.indexOf(document.activeElement as El);
+  const i = list.indexOf(focused(panel)!);
   const next = (
     {
       ArrowDown: list[(i + 1) % list.length],

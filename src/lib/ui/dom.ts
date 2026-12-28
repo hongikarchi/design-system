@@ -15,6 +15,10 @@ export const on = (
   o?: boolean | AddEventListenerOptions,
 ): void => el.addEventListener(ev, fn, o);
 
+/** What has the focus in the tree the element is in: in a shadow root the document knows only its host. */
+export const focused = (el: Node): El | null =>
+  (el.getRootNode() as Document | ShadowRoot).activeElement as El | null;
+
 export const esc = (s: unknown): string =>
   String(s).replace(
     /[&<>"]/g,

@@ -1,7 +1,7 @@
 /* comment-box.ts: the box grows when it is taken and goes back when it is left empty; an @ opens the names. A page
    that attached a photo or a file sets data-attached="true" on the box: it stays open and can be sent without text.
    While the box holds the line that says why (.ui-comment-box__reason) the text stays and nothing is sent */
-import { $, $$, esc, on, type El } from '../../dom';
+import { $, $$, esc, focused, on, type El } from '../../dom';
 import { askedName, matching, nobody, putName } from '../../mention';
 
 /** Counts the boxes: each list of names has an id of its own. */
@@ -57,7 +57,7 @@ export function wireCommentBox(
   const attached = () => el.dataset.attached === 'true';
   const blocked = () => !!$('.ui-comment-box__reason', el);
   const look = () => {
-    const open = field.value || attached() || el.contains(document.activeElement);
+    const open = field.value || attached() || el.contains(focused(el));
     el.dataset.state = !open ? 'rest' : blocked() ? 'blocked' : 'open';
     send.disabled = !blocked() && !field.value.trim() && !attached();
   };
@@ -83,7 +83,7 @@ export function wireCommentBox(
     /* Safari gives a pressed button no focus: folding now would take it from under the finger */
     if (!el.contains(e.relatedTarget)) $$('.ui-comment-box__foot :enabled:active', el)[0]?.focus();
     setTimeout(() => {
-      if (el.contains(document.activeElement)) return;
+      if (el.contains(focused(el))) return;
       close();
       look();
     });

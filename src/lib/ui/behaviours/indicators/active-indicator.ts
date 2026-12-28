@@ -1,4 +1,5 @@
-/* active-indicator.ts: the bar slides under the picked tab */
+/* active-indicator.ts: the bar slides under the picked tab. It is placed when the tabs are first seen: wired in a
+   closed panel they have no size yet */
 import { $, $$, on, type El } from '../../dom';
 
 export function wireActiveIndicator(el: El): void {
@@ -24,8 +25,9 @@ export function wireActiveIndicator(el: El): void {
     e.preventDefault();
     pick(list[(i + k + list.length) % list.length]!, true);
   });
-  requestAnimationFrame(() => {
+  new ResizeObserver(() => {
+    if (!el.offsetWidth) return;
     el.dataset.ready = '';
     put($('[aria-selected="true"]', el) || list[0]);
-  });
+  }).observe(el);
 }

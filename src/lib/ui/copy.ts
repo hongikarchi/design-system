@@ -5,6 +5,7 @@
     Its hidden field goes into the open dialog around `from`, or the last open dialog, since all outside a modal
     dialog is inert. Resolves to true only when something was copied. */
 export async function copyText(text: string, from?: Element | null): Promise<boolean> {
+  if (!text) return false; // no address on the element: nothing would be copied
   const legacy = () => {
     const last = document.activeElement as HTMLElement | null;
     const area = document.createElement('textarea');

@@ -47,9 +47,8 @@ export const cardSamples = (sheet: El, canvas: El, stage: (it: Item) => string) 
   });
 
   /* A card gets its sample when it comes near, one screen ahead: the samples of all cards are most of the page's
-     elements, and so of its memory and of the time it takes to open (#541). The card's own size does not depend on it,
-     but for the frames `due` names. All that come are written first and started then, so the page is laid out once for
-     them. */
+     elements, and so of its memory and of the time it takes to open (#541). The card's own size does not depend on it.
+     All that come are written first and started then, so the page is laid out once for them. */
   const fill = (cells: El[]) => {
     const bare = cells.filter((c) => !$('.cell__stage', c)!.firstChild);
     bare.forEach((c) => {
@@ -60,17 +59,8 @@ export const cardSamples = (sheet: El, canvas: El, stage: (it: Item) => string) 
     UI.lay?.watch(...bare); /* all together (#493) */
     bare.forEach((c) => zoomNotes(c));
   };
-  /* Where the page has one column for them, the cards of a frame with a wide drawing are as wide as their samples make
-     them (#535): such a frame is filled whole, or they would change under the reader. */
-  const due = (card: El): El[] => {
-    const frame = card.closest<HTMLElement>('.frame')!;
-    return $('.cell[data-wide]', frame) ? $$('.cell', frame) : [card];
-  };
   const near = new IntersectionObserver(
-    (cards) => {
-      const come = cards.filter((c) => c.isIntersecting).flatMap((c) => due(c.target as El));
-      fill([...new Set(come)]);
-    },
+    (cards) => fill(cards.filter((c) => c.isIntersecting).map((c) => c.target as El)),
     { root: canvas, rootMargin: '100% 0px' },
   );
   const fillAll = () => fill($$('.cell[data-id]', sheet));
