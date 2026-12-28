@@ -7,6 +7,8 @@
 //   the forecast: reached from the current month by the arrows and by a tap, and it says 예상 where it is pointed at;
 //     the amount of the current month stands clear of both lines, their dots, the target and the words at the end, in
 //     narrow and wide charts, with one month to come and with steep lines, or is left out and still said by its dot
+//   the words of the target stand clear of the lines, the dots and the other words too, also with no forecast; where no
+//     place is free they are there all the same, on the panel's ground, over what runs there
 //   several series: one mark a month, which says them all by the arrows and by a tap, and each has a pattern of its own,
 //     also in high contrast; the names of the months stand under a chart with a value axis
 //   a month that is not known has a dash, and says why; past twelve months the years stand under the names
@@ -98,6 +100,32 @@ window.into = () => {
   if (end && meets(box(end))) hit.push('the end');
   if (words.left < box(plot).left - 1 || words.right > box(plot.parentElement).right + 1) hit.push('the edge');
   return hit.join() || 'free';
+};
+/* what the words of the target run into, and whether they have a ground of their own, over whatever is there */
+window.goal = () => {
+  const plot = document.querySelector('.ui-line-chart__plot');
+  const target = plot.querySelector('.ui-line-chart__target');
+  const said = document.createRange();
+  said.selectNodeContents(target.querySelector('span') ?? target);
+  const r = box(said);
+  const words = { left: r.left, right: r.right, top: r.top + 3, bottom: r.bottom - 3 };
+  const meets = (b) => b.left < words.right && words.left < b.right && b.top < words.bottom && words.top < b.bottom;
+  const hit = [];
+  for (const path of plot.querySelectorAll('path')) {
+    const on = path.getScreenCTM();
+    const long = path.getTotalLength();
+    for (let i = 0; i <= 2000; i++) {
+      const p = path.getPointAtLength((long * i) / 2000).matrixTransform(on);
+      if (meets({ left: p.x - 1, right: p.x + 1, top: p.y - 1, bottom: p.y + 1 })) { hit.push('a line'); break; }
+    }
+  }
+  if ([...plot.querySelectorAll('[role=img]')].some((d) => meets(box(d)))) hit.push('a dot');
+  if ([...document.querySelectorAll('.ui-line-chart__end')].some((e) => getComputedStyle(e).visibility !== 'hidden' && meets(box(e)))) hit.push('an amount');
+  if (words.left < box(plot).left - 1 || words.right > box(plot).right + 1) hit.push('the edge');
+  const own = target.querySelector('span');
+  const ground = own && getComputedStyle(own).backgroundColor;
+  const shown = !!r.width && getComputedStyle(target).visibility === 'visible';
+  return { shown, hit: hit.join(), ground: !!own && ground === getComputedStyle(document.querySelector('.ui-box')).backgroundColor };
 };
 /* each month pointed at near the head and at the foot of the chart: how many say another month, or nothing */
 window.missed = () => {
@@ -206,6 +234,7 @@ for (const [what, values, ahead, leftOut] of [
   ['up and down', [900, 1500, 900, 1500, 900, 1500, 900, 1500, 1200, 900, 1500, 900], 3, 3],
 ] as const) {
   let out = 0;
+  let over = 0;
   for (const [width, high] of [
     [240, 0],
     [358, 0],
@@ -221,7 +250,21 @@ for (const [what, values, ahead, leftOut] of [
       into === 'free' || into === 'left out',
       `${what}, ${width} by ${high || 'its own'}: the amount of the current month runs into nothing (${into})`,
     );
+    for (const to of [0, ahead]) {
+      await page.evaluate(`show('ahead', ${width}, ${high}, ${JSON.stringify(values)}, ${to})`);
+      await painted();
+      const goal = await page.evaluate<{ shown: boolean; hit: string; ground: boolean }>('goal()');
+      if (goal.ground) over++;
+      await ok(
+        goal.shown && (!goal.hit || (goal.ground && goal.hit === 'a line')),
+        `${what}, ${width} by ${high || 'its own'}, ${to} to come: the words of the target can be read (${JSON.stringify(goal)})`,
+      );
+    }
   }
+  await ok(
+    over <= (what === 'up and down' ? 8 : 2), // at 240 the plot is hardly wider than the words
+    `${what}: they lie over a line only where no place is free (${over} of 10)`,
+  );
   await ok(out <= leftOut, `${what}: it is left out only where no place is free (${out} of 5)`);
 }
 const spoken = await page.evaluate<string>(

@@ -391,7 +391,8 @@ and a disabled row, and tells the states of a mark apart; what may be lost has i
   - A month still to come has `forecast: true`: `line-chart` goes on to it dashed, with hollow dots and the word 예상. The
     amount of the current month stands where neither line runs (`src/lib/ui/amount-place.ts`), and is left out where no
     place is free: its dot says it. A
-    `target` is one line across with its words. A chart has one scale, never two.
+    `target` is one line across with its words, which are placed the same way but never left out: with no free place they
+    stand on the panel's ground. A chart has one scale, never two.
   - Two or three amounts a month are `series` of a `column-chart`, in the first categories' colours, each with a pattern of
     its own and its name over the chart; more are a table. `axis` gives it a value axis, for a panel whose head has no
     total.
