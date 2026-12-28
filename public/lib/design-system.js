@@ -6331,6 +6331,36 @@
 		if (key in steps) return addDays(s, steps[key]);
 		return key === "PageUp" ? sameDay(s, -1) : key === "PageDown" ? sameDay(s, 1) : null;
 	};
+	// src/lib/ui/press-keeps.ts
+	/** What the four events of such a field do. One for a part whose fields get the focus one from another. `byMouse`: the
+	first press of a mouse on a field that had the focus keeps the selection too, while all of it is selected. */
+	function pressKeeps(byMouse = false) {
+		let pressed = null;
+		let keep = false;
+		let mouse = false;
+		return {
+			pointerDown(e) {
+				const field = e.currentTarget;
+				const all = byMouse && field.selectionEnd - field.selectionStart === field.value.length;
+				keep = !field.matches(":focus") || pressed !== field && (e.pointerType === "touch" || all);
+				pressed = field;
+				mouse = e.pointerType === "mouse";
+			},
+			/** A mouse that moves as it presses would select a part or drag the text away, and the end of a press puts the caret
+			where it was: Safari's after a finger, every browser's where a press before had put one. */
+			mouseDown(e) {
+				if (!keep || !mouse) return;
+				e.preventDefault();
+				e.currentTarget.focus({ preventScroll: true });
+			},
+			mouseUp(e) {
+				if (keep) e.preventDefault();
+			},
+			blur(e) {
+				if (pressed === e.currentTarget) pressed = null;
+			}
+		};
+	}
 	// src/lib/ui/behaviours/date/date-field.ts
 	function wireDateField(el) {
 		const [y, m, d] = $$$26("input", el), box = $$32(".ui-date-field__box", el), wd = $$32(".ui-date-field__wd", el), help = $$32(".ui-help", el);
@@ -6401,26 +6431,17 @@
 				}
 				check();
 			});
-			let pressed = false, keep = false, mouse = false;
+			const press = pressKeeps(true);
 			on$31(inp, "focus", () => {
 				inp.select();
 				queueMicrotask(() => inp.selectionEnd || inp.select());
 			});
-			on$31(inp, "pointerdown", (e) => {
-				const all = inp.selectionEnd - inp.selectionStart === inp.value.length;
-				keep = !inp.matches(":focus") || !pressed && (e.pointerType === "touch" || all);
-				pressed = true;
-				mouse = e.pointerType === "mouse";
-			});
-			on$31(inp, "mousedown", (e) => {
-				if (!keep || !mouse) return;
-				e.preventDefault();
-				inp.focus({ preventScroll: true });
-			});
-			on$31(inp, "mouseup", (e) => keep && e.preventDefault());
+			on$31(inp, "pointerdown", press.pointerDown);
+			on$31(inp, "mousedown", press.mouseDown);
+			on$31(inp, "mouseup", press.mouseUp);
 			on$31(inp, "dragstart", (e) => e.preventDefault());
-			on$31(inp, "blur", () => {
-				pressed = false;
+			on$31(inp, "blur", (e) => {
+				press.blur(e);
 				if (inp.dataset.seg !== "y" && inp.value.length === 1) {
 					inp.value = pad(inp.value);
 					check();
@@ -18030,23 +18051,15 @@
 		const glyph = b.innerHTML, done = icon$32("check") + "<span class=\"ui-copy-link__label\">복사됨</span>";
 		let timer;
 		if (field) {
-			let pressed = false, keep = false, mouse = false;
+			const press = pressKeeps();
 			on$31(field, "focus", () => {
 				field.select();
 				queueMicrotask(() => field.selectionEnd || field.select());
 			});
-			on$31(field, "pointerdown", (e) => {
-				keep = !field.matches(":focus") || !pressed && e.pointerType === "touch";
-				pressed = true;
-				mouse = e.pointerType === "mouse";
-			});
-			on$31(field, "blur", () => pressed = false);
-			on$31(field, "mousedown", (e) => {
-				if (!keep || !mouse) return;
-				e.preventDefault();
-				field.focus({ preventScroll: true });
-			});
-			on$31(field, "mouseup", (e) => keep && e.preventDefault());
+			on$31(field, "pointerdown", press.pointerDown);
+			on$31(field, "mousedown", press.mouseDown);
+			on$31(field, "mouseup", press.mouseUp);
+			on$31(field, "blur", press.blur);
 		}
 		on$31(b, "click", () => {
 			copyText(el.dataset.link).then((ok) => {

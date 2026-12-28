@@ -30,7 +30,7 @@ test.each([
   ['behaviours/form/number-field', 'wireNumberField', ['dom', 'icons', 'number-text']],
   ['behaviours/form/file-upload', 'wireFileUpload', ['dom', 'dropped-files', 'icons']],
   ['behaviours/form/color-picker', 'wireColorPicker', [...FLOAT, 'hsv']],
-  ['behaviours/date/date-field', 'wireDateField', ['days', 'dom', 'icons']],
+  ['behaviours/date/date-field', 'wireDateField', ['days', 'dom', 'icons', 'press-keeps']],
   ['behaviours/date/date-picker', 'wireDatePicker', [...DATE_POP, 'days', 'dom']],
   ['behaviours/date/date-range-picker', 'wireDateRangePicker', [...DATE_POP, 'days', 'dom']],
   ['behaviours/date/inline-calendar', 'wireInlineCalendar', CALENDAR],
@@ -123,7 +123,7 @@ test.each([
   ['behaviours/search/sort-control', 'wireSortControl', ['dom']],
   ['behaviours/share/access-level', 'wireAccessLevel', ['dom']],
   ['behaviours/share/collaborator-avatars', 'wireCollaboratorAvatars', FLOAT],
-  ['behaviours/share/copy-link', 'wireCopyLink', ['copy', ...SAYS]],
+  ['behaviours/share/copy-link', 'wireCopyLink', ['copy', 'press-keeps', ...SAYS]],
   ['behaviours/share/embed-code', 'wireEmbedCode', ['copy', ...SAYS]],
   ['behaviours/share/invite-field', 'wireInviteField', ['dom', 'icons']],
   [
