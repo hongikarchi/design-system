@@ -5,6 +5,12 @@
 //   what is chosen, and the page or the place where one is, is never grey, which reads as switched off
 //   the scrollbar beside a panel is told from the panel's black shadow, and from the ground
 //   the last line of a list, alone in its place, has no edge: it is not a button
+//   a tag of any kind and the track of a linear meter have an edge that shows on the page (issue #649)
+//   the chevron of an accordion is as strong as an icon: ink, two pixels
+//   a line parts two segments of a segmented control that are not chosen
+// and under a finger a segment takes a press over 44 px; a number field without a unit keeps no room for one;
+// the line of a timeline runs on beside what is opened under an entry; four figures stay on one line in a narrow
+// box when the row says so (issue #649)
 //
 // node scripts/check/edges-look.ts        (about 30 s)
 import fs from 'node:fs';
@@ -127,6 +133,111 @@ await ok(
   list === 1 && alone === 0,
   `the last line of a list without its rows has no edge, the list has (${alone}, ${list})`,
 );
+
+const of = (id: string) => components.find((c) => c.id === id)!.variants.map((v) => v.html);
+const bare = (await pg.evaluate(`(() => { const out = [];
+  const edged = (e, c) => measure.ratio(measure.rgba(c), measure.ground(e.parentElement)) >= 3 && measure.rgba(c)[3] === 1;
+  for (const html of ${JSON.stringify([...of('tag'), ...of('linear-meter')])}) {
+    document.querySelector('#app').innerHTML = html;
+    for (const e of document.querySelectorAll('.ui-tag')) {
+      const s = getComputedStyle(e);
+      if (!(parseFloat(s.borderTopWidth) >= 1 && edged(e, s.borderTopColor))) out.push(e.outerHTML.slice(0, 80)); }
+    for (const e of document.querySelectorAll('.ui-linear-meter__track')) {
+      const m = /^(.*\\)) 0px 0px 0px ([\\d.]+)px/.exec(getComputedStyle(e).boxShadow);
+      if (!(m && Number(m[2]) >= 1 && edged(e, m[1]))) out.push('linear-meter'); } }
+  return out; })()`)) as string[];
+await ok(!bare.length, `tags and tracks have an edge ${[...new Set(bare)].join('; ')}`);
+
+const mark = (await pg.evaluate(`(() => {
+  document.querySelector('#app').innerHTML = ${JSON.stringify(of('accordion')[0])};
+  const s = getComputedStyle(document.querySelector('.ui-accordion summary'), '::after');
+  return [parseFloat(s.borderRightWidth), measure.ratio(measure.rgba(s.borderRightColor), measure.rgba('#111111'))]; })()`)) as number[];
+await ok(
+  mark[0]! >= 2 && mark[1] === 1,
+  `the chevron of an accordion is two pixels of ink (${mark})`,
+);
+
+// the line is looked for in the picture, pixel by pixel, from the first dot to the last
+for (const row of ['plain', 'button']) {
+  const html = of('timeline').find(
+    (h) => h.includes('data-orientation="vertical"') && h.includes(`data-row="${row}"`),
+  )!;
+  await pg.evaluate(`(() => { const app = document.querySelector('#app');
+    app.innerHTML = ${JSON.stringify(html)};
+    for (const li of app.querySelectorAll('li')) li.insertAdjacentHTML('beforeend', '<div class="ui-timeline__detail">1<br>2<br>3</div>'); })()`);
+  const [x, top, foot] = (await pg.evaluate(`(() => {
+    const r = [...document.querySelectorAll('.ui-timeline__dot')].map((d) => d.getBoundingClientRect());
+    return [r[0].x, r[0].bottom, r.at(-1).top, r[0].width]; })()`)) as number[];
+  const shot = await pg.screenshot({
+    clip: { x: Math.floor(x!), y: Math.ceil(top!), width: 9, height: Math.floor(foot! - top!) },
+  });
+  const gaps = (await pg.evaluate(`(async () => {
+    const img = await createImageBitmap(await (await fetch('data:image/png;base64,${shot.toString('base64')}')).blob());
+    const c = new OffscreenCanvas(img.width, img.height).getContext('2d'); c.drawImage(img, 0, 0);
+    const d = c.getImageData(0, 0, img.width, img.height).data; let gaps = 0;
+    for (let y = 0; y < img.height; y++) { let dark = false;
+      for (let i = 0; i < img.width; i++) dark ||= d[(y * img.width + i) * 4] < 128;
+      if (!dark) gaps++; }
+    return gaps; })()`)) as number;
+  await ok(
+    gaps === 0,
+    `timeline, ${row}: the line runs on beside what is opened (${gaps} px bare)`,
+  );
+}
+
+const strip = of('stat-row').find((h) => h.includes('data-type="strip"'))!;
+for (const width of [300, 360]) {
+  const [rows, over] = (await pg.evaluate(`(() => { const app = document.querySelector('#app');
+    app.innerHTML = '<div style="width:${width}px">' + ${JSON.stringify(strip)} + '</div>';
+    const e = app.querySelector('.ui-stat-row'); e.dataset.columns = '4';
+    while (e.children.length < 4) e.append(e.firstElementChild.cloneNode(true));
+    return [new Set([...e.children].map((t) => Math.round(t.getBoundingClientRect().top))).size, e.scrollWidth - e.clientWidth]; })()`)) as number[];
+  await ok(
+    rows === 1 && over! <= 0,
+    `stat-row, ${width} wide, four a row: ${rows} line, ${over} px over`,
+  );
+}
+
+const segments = of('segmented-control').filter((h) => !h.includes('disabled'));
+const parted =
+  (await pg.evaluate(`(() => { document.querySelector('#app').innerHTML = ${JSON.stringify(segments[0])};
+  return [...document.querySelectorAll('[role=radio]')].map((e) => getComputedStyle(e).backgroundImage !== 'none'); })()`)) as boolean[];
+await ok(
+  String(parted) === 'false,false,true',
+  `a line stands between two segments that are not chosen, and there alone (${parted})`,
+);
+
+const ends = (await pg.evaluate(`(() => { const app = document.querySelector('#app'), out = [];
+  for (const cut of [(u) => {}, (u) => u.remove(), (u) => (u.textContent = '')]) {
+    app.innerHTML = ${JSON.stringify(of('number-field')[0])}; cut(app.querySelector('.ui-number-field__unit'));
+    out.push(parseFloat(getComputedStyle(app.querySelector('input')).paddingRight)); }
+  app.innerHTML = '<input class="ui-input">'; out.push(parseFloat(getComputedStyle(app.firstElementChild).paddingRight));
+  return out; })()`)) as number[];
+await ok(
+  ends[0]! > ends[3]! && ends[1] === ends[3] && ends[2] === ends[3],
+  `number field: room for a unit only where there is one (with, without, empty; a text field: ${ends})`,
+);
+
+const finger = await b.newPage({
+  viewport: { width: 390, height: 800 },
+  hasTouch: true,
+  isMobile: true,
+});
+await finger.setContent(
+  '<!doctype html><meta name="viewport" content="width=device-width"><div id="app" style="padding: 20px"></div>',
+);
+await finger.addStyleTag({ content: css });
+for (const theme of ['', THEME]) {
+  const high = (await finger.evaluate(`(() => { document.documentElement.dataset.theme = '${theme}';
+    return ${JSON.stringify(segments)}.map((html) => { const app = document.querySelector('#app'); app.innerHTML = html;
+      return Math.min(...[...app.querySelectorAll('[role=radio]')].map((e) => { const r = e.getBoundingClientRect(), x = (r.left + r.right) / 2; let n = 0;
+        for (let y = r.top - 10; y < r.bottom + 10; y += 0.25) if (document.elementFromPoint(x, y)?.closest('[role=radio]') === e) n++;
+        return n / 4; })); }); })()`)) as number[];
+  await ok(
+    Math.min(...high) >= 43.75,
+    `${theme || 'light'}: a segment takes a finger's press over 44 px (${[...new Set(high)]})`,
+  );
+}
 
 await b.close();
 process.exit(end() ? 0 : 1);

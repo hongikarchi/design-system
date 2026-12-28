@@ -277,3 +277,31 @@
 :root[data-mode='neobrutalism'] .ui-tag:has(+ .ui-tag) {
   margin-inline-end: var(--space-1);
 }
+
+/* a neutral or a tinted tag has the edge too: its ground alone is not told from the page's */
+:root[data-theme='neobrutalism'] .ui-tag:is([data-tone='neutral'], [data-ground='tinted']),
+:root[data-mode='neobrutalism'] .ui-tag:is([data-tone='neutral'], [data-ground='tinted']) {
+  border-color: var(--color-line);
+}
+
+/* the accordion's chevron is as strong as an icon: a width of 1.5px is drawn as one pixel */
+:root[data-theme='neobrutalism'] .ui-accordion summary::after,
+:root[data-mode='neobrutalism'] .ui-accordion summary::after {
+  border-width: 0 2px 2px 0;
+  border-color: var(--color-ink);
+}
+
+/* a line between two segments that are not chosen; the chosen one has its own ground and edge */
+:root[data-theme='neobrutalism']
+  .ui-segmented-control
+  [role='radio']:not([aria-checked='true'])
+  + [role='radio']:not([aria-checked='true']),
+:root[data-mode='neobrutalism']
+  .ui-segmented-control
+  [role='radio']:not([aria-checked='true'])
+  + [role='radio']:not([aria-checked='true']) {
+  background-image: linear-gradient(var(--color-line), var(--color-line));
+  background-position: 0 50%;
+  background-size: var(--line-mark) 50%;
+  background-repeat: no-repeat;
+}
