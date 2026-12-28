@@ -197,11 +197,18 @@ const back = (p: Props, more = '') =>
 const framePlaces = ['개요', '값', '부품', '활동'];
 const skipWords = '본문으로 건너뛰기';
 const appFrame = (p: Props, live = false) => {
-  const { 'skip-link': skipLink, 'full-bleed': fullBleed, ground, sheet, ...v } = p;
+  const {
+    'skip-link': skipLink,
+    'full-bleed': fullBleed,
+    'top-bar-in': topBarIn,
+    ground,
+    sheet,
+    ...v
+  } = p;
   const skip = skipLink === 'true';
   const screen = skip ? UI.uid('screen') : '';
   const parts = ['app-frame', live ? 'navigation-frame' : ''].filter(Boolean).join(' ');
-  return `<div ${attrs('app-frame', v)}${fullBleed === 'true' ? ' data-full-bleed="true"' : ''}${ground === 'recessed' || sheet === 'none' ? ' data-ground="recessed"' : ground === 'panels' ? ' data-ground="panels"' : ''}${sheet === 'none' ? ' data-sheet="none"' : ''}${skip ? ' data-skip-link="true"' : ''} data-static${parts ? ` data-ui="${parts}"` : ''}>${skip ? `<a class="ui-app-frame__skip" href="#${screen}">${skipWords}</a>` : ''}${p.rail === 'true' ? `<div class="ui-app-frame__rail">${tabBar({ labels: 'false', badge: 'false', side: 'left' })}</div>` : ''}
+  return `<div ${attrs('app-frame', v)}${fullBleed === 'true' ? ' data-full-bleed="true"' : ''}${ground === 'recessed' || sheet === 'none' ? ' data-ground="recessed"' : ground === 'panels' ? ' data-ground="panels"' : ''}${sheet === 'none' ? ' data-sheet="none"' : ''}${topBarIn === 'phone' ? ' data-top-bar-in="phone"' : ''}${skip ? ' data-skip-link="true"' : ''} data-static${parts ? ` data-ui="${parts}"` : ''}>${skip ? `<a class="ui-app-frame__skip" href="#${screen}">${skipWords}</a>` : ''}${p.rail === 'true' ? `<div class="ui-app-frame__rail">${tabBar({ labels: 'false', badge: 'false', side: 'left' })}</div>` : ''}
     <nav class="ui-app-frame__side" aria-label="곳" data-ui="pick">${framePlaces.map((t, i) => `<button type="button" class="ui-opt" data-pick${i === 1 ? ' aria-current="page"' : ''}>${t}</button>`).join('')}</nav>
     <header class="ui-app-frame__top">${p.form === 'phone' ? back({ type: 'arrow', state: 'default' }) : ''}<b>${framePlaces[1]}</b></header>
     <main class="ui-app-frame__screen"${skip ? ` id="${screen}" tabindex="-1"` : ''}>${fullBleed === 'true' ? '<div class="demo-navigation-lanes"><i></i><i></i><i></i></div>' : '<i class="demo-lines"></i>'}</main>${p.aside === 'right' ? '<aside class="ui-app-frame__aside" aria-label="자세히"><i class="demo-lines"></i></aside>' : ''}${p.form === 'pc' ? '' : `<div class="ui-app-frame__tab-bar">${tabBar({ labels: 'true', badge: 'false', side: 'bottom' })}</div>`}
@@ -382,6 +389,7 @@ export const navigation: Topic = {
         'color/ink',
         'color/ink-3',
         'color/line',
+        'color/line-filled',
         'type/small',
         'weight/control',
         'space/1',
@@ -391,6 +399,8 @@ export const navigation: Topic = {
         'size/icon',
         'radius/s',
         'line/hair',
+        'line/edge',
+        'shadow/control',
         'motion/fast',
         'screen/rail',
       ],
@@ -979,6 +989,7 @@ export const navigation: Topic = {
       rules: [
         '회색 바탕에서 흰 종이는 한 화면에 하나다. 목록과 연 내용을 나란히 둘 때는 화면 자리에 같은 바탕의 스플릿 뷰를 넣는다: 그 안의 칸 하나가 흰 종이가 된다.',
         '휴대폰에서 연 것이 없는 화면(목록)은 흰 종이를 없음으로 둔다. 연 내용은 화면 전체가 흰색이 된다.',
+        '옆 메뉴가 지금 자리를 이미 말하면 위 막대는 휴대폰에서만 세운다(top-bar-in=phone). 넓은 화면에서 눌러야 할 것은 그 막대에만 두지 않는다.',
       ],
       diff: {
         'sidebar-layout': '그 모양을 쓰는 부품. 창을 채우고 화면만 스크롤된다',
@@ -993,6 +1004,7 @@ export const navigation: Topic = {
         'skip-link': ['false', 'true'],
         ground: ['page', 'recessed', 'panels'],
         sheet: ['screen', 'none'],
+        'top-bar-in': ['both', 'phone'],
       },
       labels: {
         form: '모양',
@@ -1012,6 +1024,9 @@ export const navigation: Topic = {
         sheet: '회색 바탕의 흰 종이',
         screen: '화면',
         'sheet.none': '없음 (목록 화면)',
+        'top-bar-in': '위 막대가 서는 곳',
+        both: '늘',
+        'top-bar-in.phone': '휴대폰에서만',
         false: '없음',
         true: '있음',
       },

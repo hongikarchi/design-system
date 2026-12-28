@@ -40,11 +40,11 @@ const zoomed = (view: VisualViewport) => document.documentElement.clientWidth > 
 
 const LAYER = '.ui-layer, dialog';
 const FRAME = '.ui-app-frame';
-const HEAD = '.ui-modal__head, .ui-drawer__head';
+const HEAD = '.ui-modal__head, .ui-bottom-sheet__head, .ui-drawer__head';
 const FOOT = '.ui-modal__foot, .ui-bottom-sheet__foot, .ui-drawer__foot';
-const STAYS = ':is(.ui-modal__head, .ui-drawer__head)[data-stays]';
+const STAYS = ':is(.ui-modal__head, .ui-bottom-sheet__head, .ui-drawer__head)[data-stays]';
 /** A title with next to no space of its own under it, and what may scroll by itself there. The drawer's head has some. */
-const TITLE = '.ui-modal__head, .ui-bottom-sheet__title';
+const TITLE = '.ui-modal__head, .ui-bottom-sheet__head, .ui-bottom-sheet__title';
 const BODY = '.ui-modal__body, .ui-bottom-sheet__body, .ui-bottom-sheet__text';
 /** The head or the foot of the layer itself, not of a dialog that is written in it. */
 const partOf = (layer: Element, css: string, inside = layer) =>

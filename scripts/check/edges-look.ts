@@ -1,11 +1,12 @@
-// Every part of the catalogue in the look with edges, `neobrutalism` (issue #642), as the plain markup of
-// public/figma/components.json:
-//   the ring of the focus reaches 3:1 on what it stands on: each thing the keys reach is focused, one after another
-//   what is chosen is never grey, which reads as switched off
+// Every part of the catalogue as the plain markup of public/figma/components.json. In every look (issue #645):
+//   the ring of the focus, that of a wrong field too, reaches 3:1 on what it stands on: each thing the keys reach is
+//   focused, one after another
+// and in the look with edges, `neobrutalism` (issue #642):
+//   what is chosen, and the page or the place where one is, is never grey, which reads as switched off
 //   the scrollbar beside a panel is told from the panel's black shadow, and from the ground
 //   the last line of a list, alone in its place, has no edge: it is not a button
 //
-// node scripts/check/edges-look.ts        (about 15 s)
+// node scripts/check/edges-look.ts        (about 30 s)
 import fs from 'node:fs';
 import path from 'node:path';
 import { build } from 'esbuild';
@@ -73,28 +74,36 @@ window.rings = (html) => { const app = put(html), seen = [];
     seen.push([who.className || who.tagName, Math.round(ratio(over(rgba(s.outlineColor), on), on) * 100) / 100]);
   }
   return seen; };
-/* chosen things whose ground is a grey between the page's and the ink; a done one's tick is not a choice */
-window.greys = (html) => [...put(html).querySelectorAll(":is([aria-pressed='true'], [aria-checked='true'], [data-in]):not(.ui-grouped-list__check, .ui-done-button)")]
+/* chosen things whose ground is a grey between the page's and the ink; a done one's tick is not a choice, nor is today */
+window.greys = (html) => [...put(html).querySelectorAll(":is([aria-pressed='true'], [aria-checked='true'], [data-in], [aria-current]:not([aria-current='date'])):not(.ui-grouped-list__check, .ui-done-button)")]
   .filter((e) => { const [r, g, b, a] = rgba(getComputedStyle(e).backgroundColor); return a === 1 && r === g && g === b && r > 32 && r < 255; }).map((e) => e.className || e.tagName);
 window.measure = { rgba, ratio, ground };
 `,
 });
 
 const { ok, end } = checks();
-const faint: string[] = [];
 const grey: string[] = [];
-let rings = 0;
-for (const { id, variants } of components)
-  for (const { html } of variants) {
-    const seen = (await pg.evaluate(`rings(${JSON.stringify(html)})`)) as [string, number][];
-    rings += seen.length;
-    for (const [who, r] of seen)
-      if (r < 3 && !(r === 0 && NO_OUTLINE.includes(id))) faint.push(`${id} ${who}: ${r}`);
-    for (const who of (await pg.evaluate(`greys(${JSON.stringify(html)})`)) as string[])
-      grey.push(`${id} ${who}`);
-  }
-await ok(rings > 2000, `things the keys reach: ${rings}`);
-await ok(!faint.length, `the ring of the focus is 3:1 or more ${[...new Set(faint)].join('; ')}`);
+for (const theme of ['', 'dark', THEME]) {
+  await pg.evaluate(`document.documentElement.dataset.theme = '${theme}'`);
+  const faint: string[] = [];
+  let rings = 0;
+  for (const { id, variants } of components)
+    for (const { html } of variants) {
+      const seen = (await pg.evaluate(`rings(${JSON.stringify(html)})`)) as [string, number][];
+      rings += seen.length;
+      for (const [who, r] of seen)
+        if (r < 3 && !(r === 0 && NO_OUTLINE.includes(id))) faint.push(`${id} ${who}: ${r}`);
+      if (theme === THEME)
+        for (const who of (await pg.evaluate(`greys(${JSON.stringify(html)})`)) as string[])
+          grey.push(`${id} ${who}`);
+    }
+  const look = theme || 'light';
+  await ok(rings > 2000, `${look}, things the keys reach: ${rings}`);
+  await ok(
+    !faint.length,
+    `${look}: the ring of the focus is 3:1 or more ${[...new Set(faint)].join('; ')}`,
+  );
+}
 await ok(!grey.length, `what is chosen is not grey ${[...new Set(grey)].join('; ')}`);
 
 const bar = (await pg.evaluate(`(() => {

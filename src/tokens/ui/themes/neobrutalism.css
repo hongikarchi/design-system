@@ -139,33 +139,29 @@
   --_off-thumb: var(--color-ink);
 }
 
-/* the ring on a violet ground is white; that of a wrong field is the whole red */
-:root[data-theme='neobrutalism']
-  :is(.ui-tab-bar__item[aria-current], .ui-announcement-bar[data-tone='strong']),
-:root[data-mode='neobrutalism']
-  :is(.ui-tab-bar__item[aria-current], .ui-announcement-bar[data-tone='strong']) {
+/* the ring on a violet ground is white */
+:root[data-theme='neobrutalism'] .ui-tab-bar__item[aria-current],
+:root[data-mode='neobrutalism'] .ui-tab-bar__item[aria-current] {
   --color-focus: var(--color-on-current);
-}
-:root[data-theme='neobrutalism']
-  .ui-invite-field[data-state='error']
-  .ui-invite-field__box:has(.ui-invite-field__input:focus-visible),
-:root[data-mode='neobrutalism']
-  .ui-invite-field[data-state='error']
-  .ui-invite-field__box:has(.ui-invite-field__input:focus-visible) {
-  outline-color: var(--color-danger);
 }
 
 /* what is chosen is yellow in every part; what is done (a tick) is not a choice */
 :root[data-theme='neobrutalism']
-  :is([aria-pressed='true'], [aria-checked='true'], .ui-state-selected[data-state='selected']):not(
-    .ui-grouped-list__check,
-    .ui-done-button
-  ),
+  :is(
+    [aria-pressed='true'],
+    [aria-checked='true'],
+    .ui-state-selected[data-state='selected'],
+    .ui-pagination__page[aria-current],
+    .ui-sub-navigation__item[aria-current]
+  ):not(.ui-grouped-list__check, .ui-done-button),
 :root[data-mode='neobrutalism']
-  :is([aria-pressed='true'], [aria-checked='true'], .ui-state-selected[data-state='selected']):not(
-    .ui-grouped-list__check,
-    .ui-done-button
-  ) {
+  :is(
+    [aria-pressed='true'],
+    [aria-checked='true'],
+    .ui-state-selected[data-state='selected'],
+    .ui-pagination__page[aria-current],
+    .ui-sub-navigation__item[aria-current]
+  ):not(.ui-grouped-list__check, .ui-done-button) {
   --color-press: var(--color-chosen);
 }
 :root[data-theme='neobrutalism'] .ui-inline-calendar__day[data-in],
@@ -205,4 +201,79 @@
 :root[data-mode='neobrutalism'] .ui-infinite-scroll:not(:has(.ui-infinite-scroll__list > *)) {
   border-color: transparent;
   background: none;
+}
+
+/* the bottom bar: room round the edge and the shadow of the current place, under a line as thick as the other edges */
+:root[data-theme='neobrutalism'] .ui-tab-bar:not([data-side='left']),
+:root[data-mode='neobrutalism'] .ui-tab-bar:not([data-side='left']) {
+  gap: var(--space-2);
+  height: 4rem;
+  padding: var(--space-2);
+  border-top-width: var(--line-edge);
+}
+:root[data-theme='neobrutalism'] .ui-tab-bar:not([data-side='left'])[data-labels='false'],
+:root[data-mode='neobrutalism'] .ui-tab-bar:not([data-side='left'])[data-labels='false'] {
+  height: 3.875rem;
+}
+
+/* the side menu: nothing is cut, a long name goes on under itself */
+:root[data-theme='neobrutalism']
+  .ui-side-nav
+  :is(.ui-side-nav__name, .ui-side-nav__note, .ui-side-nav__title, .ui-side-nav__meta),
+:root[data-mode='neobrutalism']
+  .ui-side-nav
+  :is(.ui-side-nav__name, .ui-side-nav__note, .ui-side-nav__title, .ui-side-nav__meta) {
+  overflow: visible;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+:root[data-theme='neobrutalism'] .ui-side-nav__label > span:first-child,
+:root[data-mode='neobrutalism'] .ui-side-nav__label > span:first-child {
+  min-width: 0;
+  padding-block: var(--space-1);
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+:root[data-theme='neobrutalism'] .ui-side-nav__item,
+:root[data-mode='neobrutalism'] .ui-side-nav__item {
+  line-height: 1.3;
+}
+:root[data-theme='neobrutalism'] .ui-side-nav__item > .ui-side-nav__title,
+:root[data-theme='neobrutalism'] .ui-side-nav:not([data-lines='two']) .ui-side-nav__text,
+:root[data-mode='neobrutalism'] .ui-side-nav__item > .ui-side-nav__title,
+:root[data-mode='neobrutalism'] .ui-side-nav:not([data-lines='two']) .ui-side-nav__text {
+  padding-block: var(--space-1);
+}
+:root[data-theme='neobrutalism'] .ui-side-nav:not([data-lines='two']) .ui-side-nav__text,
+:root[data-mode='neobrutalism'] .ui-side-nav:not([data-lines='two']) .ui-side-nav__text {
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+:root[data-theme='neobrutalism']
+  .ui-side-nav:not([data-lines='two'])
+  .ui-side-nav__text
+  > .ui-side-nav__meta,
+:root[data-mode='neobrutalism']
+  .ui-side-nav:not([data-lines='two'])
+  .ui-side-nav__text
+  > .ui-side-nav__meta {
+  flex: 0 1 auto;
+}
+
+/* rows keep clear of the thick edge of their box */
+:root[data-theme='neobrutalism'] .ui-box[data-content='rows'] > .ui-box__content,
+:root[data-mode='neobrutalism'] .ui-box[data-content='rows'] > .ui-box__content {
+  padding: var(--space-2);
+}
+
+/* tags side by side, or under each other where a line is full, stand apart: their edges would read as one */
+:root[data-theme='neobrutalism'] .ui-tag:has(+ .ui-tag),
+:root[data-theme='neobrutalism'] .ui-tag + .ui-tag,
+:root[data-mode='neobrutalism'] .ui-tag:has(+ .ui-tag),
+:root[data-mode='neobrutalism'] .ui-tag + .ui-tag {
+  margin-block: 0.125rem;
+}
+:root[data-theme='neobrutalism'] .ui-tag:has(+ .ui-tag),
+:root[data-mode='neobrutalism'] .ui-tag:has(+ .ui-tag) {
+  margin-inline-end: var(--space-1);
 }

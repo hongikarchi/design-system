@@ -5954,6 +5954,10 @@
               "Type": [
                 "Actions",
                 "Content"
+              ],
+              "Closable": [
+                "False",
+                "True"
               ]
             }
           },
@@ -5963,14 +5967,20 @@
               "data-type": [
                 "actions",
                 "content"
+              ],
+              "data-closable": [
+                "false",
+                "true"
               ]
             }
           },
           "defaults": {
-            "type": "actions"
+            "type": "actions",
+            "closable": "false"
           },
           "parts": {
             "손잡이": "handle",
+            "머리": "head",
             "제목": "title",
             "몸": "body",
             "발": "foot",
@@ -6996,6 +7006,7 @@
             "color/ink",
             "color/ink-2",
             "color/ink-3",
+            "color/line",
             "color/cta",
             "color/danger",
             "type/display",
@@ -7005,6 +7016,7 @@
             "weight/control",
             "weight/display",
             "space/1",
+            "line/mark",
             "motion/fast",
             "motion/slow",
             "motion/ease"
@@ -9235,6 +9247,7 @@
             "color/ink",
             "color/ink-3",
             "color/line",
+            "color/line-filled",
             "type/small",
             "weight/control",
             "space/1",
@@ -9244,6 +9257,8 @@
             "size/icon",
             "radius/s",
             "line/hair",
+            "line/edge",
+            "shadow/control",
             "motion/fast",
             "screen/rail"
           ]
@@ -10216,6 +10231,10 @@
               "Sheet": [
                 "Screen",
                 "None"
+              ],
+              "Top bar in": [
+                "Both",
+                "Phone"
               ]
             }
           },
@@ -10251,6 +10270,10 @@
               "data-sheet": [
                 "screen",
                 "none"
+              ],
+              "data-top-bar-in": [
+                "both",
+                "phone"
               ]
             }
           },
@@ -10261,7 +10284,8 @@
             "full-bleed": "false",
             "skip-link": "false",
             "ground": "page",
-            "sheet": "screen"
+            "sheet": "screen",
+            "top-bar-in": "both"
           },
           "parts": {
             "아이콘 줄": "rail",

@@ -109,7 +109,8 @@ export function plan(fast: boolean, only: System | undefined): Check[] {
   add('ui', 'split view banners, grouped list by keys', [...NODE, `${CHECK}/banner-list.ts`]);
   add('ui', 'tables and grouped lists on a dense screen', [...NODE, `${CHECK}/dense-tables.ts`]);
   add('ui', 'the window as panels, and a look with edges', [...NODE, `${CHECK}/panels.ts`]);
-  add('ui', 'every part in the look with edges', [...NODE, `${CHECK}/edges-look.ts`]);
+  add('ui', 'every part, its rings and its edges', [...NODE, `${CHECK}/edges-look.ts`]);
+  add('ui', 'the look with edges, phone to wide', [...NODE, `${CHECK}/phone-wide.ts`]);
   add('ui', 'open lists over a phone keyboard', [...NODE, `${CHECK}/open-lists.ts`]);
   add('ui', 'typed fields 16px under touch', [...NODE, `${CHECK}/touch-fields.ts`]);
   add('ui', 'looks on a phone', [...NODE, `${CHECK}/touch-look.ts`]);
@@ -168,7 +169,8 @@ export const SECONDS: Record<string, number> = {
   'split view banners, grouped list by keys': 122,
   'tables and grouped lists on a dense screen': 28,
   'the window as panels, and a look with edges': 25,
-  'every part in the look with edges': 20,
+  'every part, its rings and its edges': 50,
+  'the look with edges, phone to wide': 40,
   'open lists over a phone keyboard': 41,
   'looks on a phone': 21,
   'what is chosen in high contrast': 18,
@@ -219,7 +221,8 @@ const UI = [
   'looks on a phone',
   'what is chosen in high contrast',
   'marks in high contrast',
-  'every part in the look with edges',
+  'every part, its rings and its edges',
+  'the look with edges, phone to wide',
   'sample theme, every topic',
 ];
 const TEMPLATE = [
@@ -370,6 +373,7 @@ const PAGES: Record<string, string> = {
   'split view banners, grouped list by keys': `${CHECK}/banner-list.ts`,
   'tables and grouped lists on a dense screen': `${CHECK}/dense-tables.ts`,
   'the window as panels, and a look with edges': `${CHECK}/panels.ts`,
+  'the look with edges, phone to wide': `${CHECK}/phone-wide.ts`,
   'open lists over a phone keyboard': `${CHECK}/open-lists.ts`,
 };
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
