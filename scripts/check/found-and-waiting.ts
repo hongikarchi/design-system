@@ -3,6 +3,8 @@
 //   command palette: of two rows with the same words the one that is marked is run, told by its id; the row the arrows
 //     marked stays marked when more is found over it, and typing marks the first again; a group still looked for and one
 //     that could not be are said to a screen reader outside the list, and no more once all is there
+//   a group to try again: its line is the last row, for the arrows, Enter and a press; the palette stays open, nothing is
+//     marked while it is looked for, then its first row, or its line again
 //   dependency map: Tab enters it once, the arrows go from one thing to the next and Tab leaves; it comes back to the
 //     same thing, one that is pressed stays in the map's one way in, and Alt with an arrow is the browser's; what waits
 //     for something hidden or on each other cannot be started, says so by name, and its lines are dashed and stay in the
@@ -36,6 +38,15 @@ const Palette = () => {
   if (come === 'early') groups.push({ label: '자료', items: [], status: 'searching' }, { label: '메일', items: [], status: 'failed' });
   return <CommandPalette open groups={groups} onRun={(id) => ran.push(id)} />;
 };
+const Retry = () => {
+  const [mail, setMail] = useState('failed');
+  window.mail = (to) => flushSync(() => setMail(to));
+  return <CommandPalette open onRun={(id) => ran.push(id)} groups={[
+    { label: '작업', items: [{ id: 'work', label: '도면' }] },
+    mail === 'come' ? { label: '메일', items: [{ id: 'mail', label: '답장' }] }
+      : { label: '메일', items: [], status: mail, onRetry: () => { ran.push('again'); setMail('searching'); } },
+  ]} />;
+};
 const nodes = [['a', '지반 조사'], ['b', '평면 확정', 1], ['c', '기초 도면'], ['d', '창호 도면'], ['e', '허가 도서'], ['f', '견적 요청']].map(([id, title, waits]) => ({ id, title, waits }));
 const links = ['ac', 'bc', 'bd', 'ce', 'de', 'df', 'fd'].map(([from, to]) => ({ from, to }));
 const Head = () => {
@@ -44,6 +55,7 @@ const Head = () => {
 };
 const scenes = {
   palette: () => <Palette />,
+  retry: () => <Retry />,
   map: () => <><button>앞</button><DependencyMap circles nodes={nodes} links={links} /><button>뒤</button></>,
   head: () => <Head />,
 };
@@ -56,6 +68,16 @@ const plain = {
     write(all.early, [{ group: '자료', status: 'searching' }, { group: '메일', status: 'failed' }]);
     window.come = () => write(all.late);
     wireCommandPalette(el, { onRun: (row) => ran.push(row.dataset.id) });
+    el.showModal();
+  },
+  retry: (host) => {
+    host.innerHTML = variant('command-palette', 'state', 'retry').replace(' data-ui="command-palette"', '').replace(/^<div ([^>]*?)data-static role="dialog"/, '<dialog $1').replace(/<\\/div>$/, '</dialog>');
+    const el = host.firstElementChild, list = el.querySelector('[role=listbox]');
+    const row = (id, group, label) => ({ id, group, label, glyph: 'file', keys: '', said: '' });
+    window.mail = (to) => (list.innerHTML = commandRows([row('work', '작업', '도면'), ...(to === 'come' ? [row('mail', '메일', '답장')] : [])], '', list.id,
+      to === 'come' ? [] : [{ group: '메일', status: to, retry: true }]));
+    mail('failed');
+    wireCommandPalette(el, { onRun: (r) => ran.push(r.dataset.id), onRetry: (group) => { ran.push('again'); mail('searching'); } });
     el.showModal();
   },
   map: (host) => {
@@ -97,7 +119,7 @@ for (const still of [false, true]) {
   const marked = () =>
     pg.evaluate<string>(`(() => {
       const on = [...document.querySelectorAll('[role=option]')], at = on.findIndex((x) => x.ariaSelected === 'true');
-      const tied = document.querySelector('[role=combobox]').getAttribute('aria-activedescendant') === on[at]?.id;
+      const tied = document.querySelector('[role=combobox]').getAttribute('aria-activedescendant') === (on[at]?.id ?? null);
       return at + 1 + ' of ' + on.length + (tied ? '' : ', the field names another');
     })()`);
   const told = () => pg.locator('dialog [role=status]').textContent();
@@ -133,6 +155,50 @@ for (const still of [false, true]) {
     async () => (await marked()) === '1 of 3',
     `${how}, palette: and the first it stays while nobody moved it (${await marked()})`,
   );
+
+  const again = async (what: string, want: string) => {
+    const now = `${await ran()} | ${await marked()} | ${await told()}`;
+    await ok(now === want, `${how}, try again: ${what} (${now})`);
+  };
+  await show('retry');
+  await pg.locator('dialog input').focus();
+  await ok(
+    (await marked()).startsWith('1 of 2'),
+    `${how}, try again: the first row found is marked (${await marked()})`,
+  );
+  const named = pg.getByRole('option', { name: '메일: 찾지 못했습니다, 다시 시도', exact: true });
+  await ok((await named.count()) === 1, `${how}, try again: the row says what it does, of which`);
+  await key('ArrowDown');
+  await settled(pg);
+  await again('the arrow reaches it', ' | 2 of 2 | 메일: 찾지 못했습니다');
+  await key('Enter');
+  await settled(pg);
+  await again('Enter tries, and nothing is marked', 'again | 0 of 1 | 메일: 찾는 중');
+  await key('Enter');
+  await settled(pg);
+  await again('a second Enter runs nothing else', 'again | 0 of 1 | 메일: 찾는 중');
+  await pg.evaluate("mail('failed')");
+  await settled(pg);
+  await again('failed anew, its line is marked', 'again | 2 of 2 | 메일: 찾지 못했습니다');
+  await named.click();
+  await settled(pg);
+  await again('a press tries too', 'again,again | 0 of 1 | 메일: 찾는 중');
+  await ok(
+    await pg.evaluate(
+      "document.querySelector('dialog').open && document.activeElement.matches('input')",
+    ),
+    `${how}, try again: the palette stays open, with the focus in its field`,
+  );
+  await pg.evaluate("mail('come')");
+  await settled(pg);
+  await again('found, its first row is marked', 'again,again | 2 of 2 | ');
+  await key('Enter');
+  await ok(async () => (await ran()) === 'again,again,mail', `${how}, try again: and run`);
+  await show('retry');
+  await pg.locator('dialog input').focus();
+  await key('ArrowUp', 'Enter', 'ArrowDown');
+  await settled(pg);
+  await again('the arrows go on from none', 'again | 1 of 1 | 메일: 찾는 중');
 
   const at = () =>
     pg.evaluate<string>(
