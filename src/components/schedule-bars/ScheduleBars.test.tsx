@@ -2,6 +2,7 @@ import { expect, test } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { matchRegistry, normalizeMarkup, registryVariants } from '../../lib/catalog/markup';
 import { uiIcon } from '../../lib/ui/react';
+import { DueDate } from '../due-date/DueDate';
 import { StatusTag, type StatusTagProps } from '../status-tag/StatusTag';
 import { Tag, type TagProps } from '../tag/Tag';
 import { ScheduleBars, type ScheduleRow } from './ScheduleBars';
@@ -83,6 +84,31 @@ test('today, what is past and as many days ahead as asked for take the danger co
     ).includes('data-near');
   expect([html('2026-12-09'), html('2026-12-11'), html('2026-12-12')]).toEqual([true, true, false]);
   expect([html('2026-12-10', 0), html('2026-12-11', 0)]).toEqual([true, false]);
+});
+
+test('given the same soon, a day is red in the bars when it is red as a due date', () => {
+  for (let d = 0; d < 26; d++) {
+    const soon = d % 2 ? 1 : 3;
+    const date = `2026-12-${String(8 + (d >> 1)).padStart(2, '0')}`;
+    const bars = renderToStaticMarkup(
+      <ScheduleBars
+        today="2026-12-10"
+        soon={soon}
+        rows={[{ id: 'a', title: '도면', start: '2026-12-01', end: date }]}
+      />,
+    );
+    const due = renderToStaticMarkup(
+      <DueDate date={date} today="2026-12-10" soon={soon} dates="numbers" />,
+    );
+    expect(bars.includes('data-near'), date).toBe(!due.includes('data-when="later"'));
+  }
+});
+
+test('the row of the events has a name that fits any screen', () => {
+  const html = renderToStaticMarkup(
+    <ScheduleBars today="2026-12-10" rows={[]} events={[{ date: '2026-12-12', label: '심의' }]} />,
+  );
+  expect(html).toContain('<span class="ui-schedule-bars__title">일정</span>');
 });
 
 test('a date that is over has a sign and a word, one that is near has neither', () => {

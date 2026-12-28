@@ -95,6 +95,6 @@ test('a month gives way to today where it stands just before it', () => {
 test('the date of a bar stands where there is room for it', () => {
   expect(dateSide({ x: 10, w: 40 })).toEqual({ side: 'after', x: 50 });
   expect(dateSide({ x: 60, w: 30 })).toEqual({ side: 'before', x: 60 });
-  expect(dateSide({ x: 5, w: 90 })).toEqual({ side: 'inside', x: 95 });
+  expect(dateSide({ x: 5, w: 90 })).toEqual({ side: 'below', x: 95 });
   expect(dateSide({ x: 38, w: 40 }, true)).toEqual({ side: 'before', x: 38 }); // the sign needs room too
 });

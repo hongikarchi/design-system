@@ -924,6 +924,10 @@
               "Scroll": [
                 "Own",
                 "Page"
+              ],
+              "Frame": [
+                "Box",
+                "None"
               ]
             }
           },
@@ -954,6 +958,10 @@
               "data-scroll": [
                 "own",
                 "page"
+              ],
+              "data-frame": [
+                "box",
+                "none"
               ]
             }
           },
@@ -963,7 +971,8 @@
             "total": "false",
             "pin": "none",
             "name-width": "fixed",
-            "scroll": "own"
+            "scroll": "own",
+            "frame": "box"
           },
           "parts": {
             "머리줄": "header-row",
@@ -1432,11 +1441,11 @@
           },
           "tokens": [
             "color/hover",
+            "color/tag-accent",
             "color/ink",
             "color/ink-3",
             "color/line",
             "color/line-filled",
-            "color/accent-strong",
             "color/accent-muted",
             "color/ok",
             "color/warn",
@@ -5199,7 +5208,7 @@
             "줄": "row",
             "막대": "bar",
             "기한": "end",
-            "한 일": "event"
+            "일정의 점": "event"
           },
           "slots": {
             "props": [
@@ -5775,6 +5784,7 @@
             "color/on-cta",
             "type/small",
             "type/tracking",
+            "weight/body",
             "font/sans",
             "space/3",
             "radius/s",
@@ -6060,6 +6070,7 @@
             "type/title",
             "type/body",
             "type/tracking",
+            "weight/body",
             "weight/title",
             "font/sans",
             "space/1",
@@ -9761,11 +9772,11 @@
             "color/surface",
             "color/recessed",
             "color/press",
+            "color/news",
             "color/ink",
             "color/ink-2",
             "color/ink-3",
             "color/line",
-            "color/accent",
             "color/focus",
             "type/body",
             "type/label",
@@ -15258,6 +15269,10 @@
                 "Default",
                 "Page"
               ],
+              "Scale": [
+                "Default",
+                "Large"
+              ],
               "Tabs place": [
                 "Below",
                 "Beside"
@@ -15303,6 +15318,10 @@
                 "default",
                 "page"
               ],
+              "data-scale": [
+                "default",
+                "large"
+              ],
               "data-tabs-place": [
                 "below",
                 "beside"
@@ -15326,6 +15345,7 @@
             "form": "auto",
             "show": "start",
             "bar": "default",
+            "scale": "default",
             "tabs-place": "below",
             "ground": "page",
             "sheet": "end"
@@ -15363,7 +15383,9 @@
             "type/title",
             "type/body",
             "type/label",
+            "type/headline",
             "weight/title",
+            "weight/display",
             "space/1",
             "space/2",
             "space/3",
@@ -30139,6 +30161,24 @@
       "group": "color",
       "system": "shared",
       "ko": "수 뱃지의 숫자",
+      "derived": false
+    },
+    {
+      "path": "color/news",
+      "css": "--color-news",
+      "type": "color",
+      "group": "color",
+      "system": "shared",
+      "ko": "탭의 새 소식 점",
+      "derived": false
+    },
+    {
+      "path": "color/tag-accent",
+      "css": "--color-tag-accent",
+      "type": "color",
+      "group": "color",
+      "system": "shared",
+      "ko": "강조 태그의 기호",
       "derived": false
     },
     {

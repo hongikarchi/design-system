@@ -2,7 +2,8 @@ import type { CSSProperties, HTMLAttributes, MouseEvent, ReactNode } from 'react
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/basics.css';
 import '../../lib/ui/topics/date.css';
-import { addDays, iso, numberDay } from '../../lib/ui/days';
+import { iso, numberDay } from '../../lib/ui/days';
+import { dueWords } from '../../lib/ui/due';
 import { cx, dataProps, uiIcon, type Category } from '../../lib/ui/react';
 import { axisMarks, barPlace, dateSide, place, spanOf, weekends } from '../../lib/ui/schedule';
 
@@ -43,7 +44,7 @@ export interface ScheduleBarsProps extends HTMLAttributes<HTMLDivElement> {
   heading?: ReactNode;
   rows: ScheduleRow[];
   events?: ScheduleEvent[];
-  /** What the row of the events is called, with its sign before it. */
+  /** What the row of the events is called (일정 when left out), with its sign before it. */
   eventsLabel?: string;
   eventsIcon?: ReactNode;
   /** The first and the last day shown; from the first of today's month to two weeks past the last end when left out. */
@@ -51,7 +52,8 @@ export interface ScheduleBarsProps extends HTMLAttributes<HTMLDivElement> {
   to?: string;
   /** Today, `YYYY-MM-DD`; the reader's own day when left out. */
   today?: string;
-  /** How many days ahead a date takes the danger colour (0: today and past ones only). */
+  /** How many days ahead a date takes the danger colour (0: today and past ones only). A screen that shows a DueDate
+      too gives both the same `soon`. */
   soon?: number;
   /** Called with the id of the row pressed. */
   onOpen?: (id: string, e: MouseEvent<HTMLElement>) => void;
@@ -66,7 +68,7 @@ export function ScheduleBars({
   heading,
   rows,
   events = [],
-  eventsLabel = '한 일',
+  eventsLabel = '일정',
   eventsIcon,
   from,
   to,
@@ -81,7 +83,6 @@ export function ScheduleBars({
     { from, to, today },
   );
   const now = place(span, today, 0.5);
-  const near = addDays(today, soon);
   const shown = events.map((e) => ({ ...e, x: place(span, e.date, 0.5) }));
   const dots = shown.filter((e) => e.x >= 0 && e.x <= 100).sort((a, b) => a.x - b.x);
   return (
@@ -181,7 +182,7 @@ export function ScheduleBars({
                   <time
                     className="ui-schedule-bars__end"
                     dateTime={r.end}
-                    data-near={r.end <= near ? '' : undefined}
+                    data-near={dueWords(r.end, { today, soon }).when !== 'later' ? '' : undefined}
                     data-side={date.side}
                     style={at(date.x)}
                   >

@@ -1218,6 +1218,11 @@
 .ui-box[data-ground='quiet'] > .ui-box__content > .ui-table-wrap {
   --_ground: var(--color-ground-2);
 }
+/* Frame=None: in a place that is a sheet or a panel already, whose edge is enough */
+.ui-table-wrap:has(> .ui-table[data-frame='none']) {
+  border: 0;
+  border-radius: 0;
+}
 /* Scroll=Page: the frame does not scroll down, so the heads go by the page: a table that fits (its script says so)
    does not scroll at all, and a wider one scrolls sideways only. Where a browser cannot scroll one side alone (Safari,
    Firefox, older Chrome and Edge) the wider one scrolls as any other, and its heads go up with it */
@@ -2132,9 +2137,9 @@
   --_c: var(--color-danger);
 }
 .ui-tag[data-tone='accent'] {
-  --_c: var(--color-accent-strong);
+  --_c: var(--color-tag-accent);
   font-weight: var(--weight-control);
-} /* look: ok, the accent kind of a tag (issue #293) */
+}
 .ui-tag[data-tone='info'],
 .ui-status-tag[data-status='doing'] {
   --_c: var(--color-info);
