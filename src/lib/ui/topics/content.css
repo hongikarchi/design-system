@@ -1002,39 +1002,32 @@ dialog.ui-photo-viewer[open]:where(:not(.is-closing)) {
   max-width: 100%;
 }
 /* a phone: the close button, the last of them, stands beside the name, and the others go under it. Two buttons have room
-   beside the name down to a narrower frame than three do */
+   beside the name down to a narrower frame than three do. The buttons are counted among themselves: a :has() on the head,
+   inside a container query, made every change of a page with many parts take four times as long */
 @container (width < 26rem) {
-  .ui-photo-viewer__head:has(> .ui-photo-viewer__actions > :nth-child(3)) {
+  .ui-photo-viewer__head {
     justify-content: flex-end;
-    gap: var(--space-1);
+    gap: 0 var(--space-1);
   }
-  .ui-photo-viewer__head:has(> .ui-photo-viewer__actions > :nth-child(3))
-    > .ui-photo-viewer__title {
-    flex-basis: calc(100% - var(--size-control-s) - var(--space-1));
+  /* the end of the first line */
+  .ui-photo-viewer__head::after {
+    content: '';
+    order: 1;
+    flex: 0 0 100%;
   }
-  .ui-photo-viewer__head:has(> .ui-photo-viewer__actions > :nth-child(3))
-    > .ui-photo-viewer__actions {
+  .ui-photo-viewer__actions {
     display: contents;
   }
-  .ui-photo-viewer__head:has(> .ui-photo-viewer__actions > :nth-child(3))
-    > .ui-photo-viewer__actions
-    > :not(:last-child) {
-    order: 1;
+  .ui-photo-viewer__actions > :nth-last-child(n + 3),
+  .ui-photo-viewer__actions > :nth-last-child(n + 3) ~ :not(:last-child) {
+    order: 2;
+    margin-top: var(--space-1);
   }
 }
 @container (width < 19rem) {
-  .ui-photo-viewer__head {
-    justify-content: flex-end;
-    gap: var(--space-1);
-  }
-  .ui-photo-viewer__head > .ui-photo-viewer__title {
-    flex-basis: calc(100% - var(--size-control-s) - var(--space-1));
-  }
-  .ui-photo-viewer__head > .ui-photo-viewer__actions {
-    display: contents;
-  }
-  .ui-photo-viewer__head > .ui-photo-viewer__actions > :not(:last-child) {
-    order: 1;
+  .ui-photo-viewer__actions > :not(:last-child) {
+    order: 2;
+    margin-top: var(--space-1);
   }
 }
 /* the toggle that stays down is a ground, not a heavier word, so the buttons beside it do not move */
