@@ -1,5 +1,6 @@
-/* unsaved.ts: whether the person has typed or chosen something here that is not saved. The program's window is told, and
-   does not update the program by itself meanwhile (docs/SPEC.md, "Installing and running"). */
+/* unsaved.ts: whether the person has typed or chosen something here that is not saved. The program's window is told: it
+   neither updates the program by itself nor ends a page nobody sees meanwhile (docs/SPEC.md, "Installing and
+   running"). */
 import { useEffect } from 'react';
 import { getSession, subscribe } from './session';
 import { inWindow, tellUnsaved, type Unsaved } from './shell';

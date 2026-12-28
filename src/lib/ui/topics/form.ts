@@ -551,6 +551,7 @@ export const form: Topic = {
         'color/ink',
         'color/ink-2',
         'color/ink-3',
+        'color/line-filled',
         'color/cta',
         'color/cta-hover',
         'color/on-cta',

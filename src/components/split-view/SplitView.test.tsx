@@ -51,6 +51,8 @@ test('the grey ground and the pane that is the sheet are written on the root onl
     expect(root({ ground: 'recessed', sheet })).toContain(
       ` data-ground="recessed" data-sheet="${sheet}"`,
     );
+  // the panels are told by the ground alone: neither pane is a sheet there
+  expect(root({ ground: 'panels', sheet: 'start' })).toContain(' data-ground="panels" style=');
 });
 
 test('the divider says its width and limits, and is not there for two equal panes', () => {
