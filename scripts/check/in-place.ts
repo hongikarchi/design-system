@@ -84,14 +84,14 @@ for (const theme of ['', 'neobrutalism']) {
   const look = theme || 'light';
   await pg.evaluate(`document.documentElement.dataset.theme = '${theme}'`);
 
-  const title = `const s = (e) => parseFloat(getComputedStyle(document.querySelector(e)).fontSize); return [s('h1'), s('h1') / s('p')];`;
+  const title = `const s = (e) => parseFloat(getComputedStyle(document.querySelector(e)).fontSize); return [s('h1'), s('h1') / s('p'), getComputedStyle(document.querySelector('h1')).fontWeight - getComputedStyle(document.documentElement).getPropertyValue('--weight-display')];`;
   await show('title');
   const [plain] = await read<number[]>(title);
   await show('title', { scale: 'large' });
-  const [, times] = await read<number[]>(title);
+  const [, times, lighter] = await read<number[]>(title);
   await ok(
-    plain === 16 && times! >= 1.7,
-    `split view, ${look}: a large title is ${times!.toFixed(2)} times the body, and it is ${plain}px without`,
+    plain === 16 && times! >= 1.7 && lighter === 0,
+    `split view, ${look}: a large title is ${times!.toFixed(2)} times the body, in the weight of a screen's title, and it is ${plain}px without`,
   );
 
   await show('table', { frame: 'none' });

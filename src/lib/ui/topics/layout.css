@@ -555,6 +555,7 @@
 }
 .ui-split-view[data-scale='large'][data-bar] > .ui-split-view__bar > .ui-split-view__heading {
   font-size: var(--type-headline);
+  font-weight: var(--weight-display);
   line-height: 1.25;
 }
 .ui-split-view__banner {
