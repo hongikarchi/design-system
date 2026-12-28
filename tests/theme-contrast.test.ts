@@ -82,6 +82,7 @@ test('neobrutalism: the words on its grounds and its filled faces', () => {
     ['on-current', ['current']],
     ['danger', ['ground', 'surface', 'hover', 'weekend', 'selected']],
     ['rest', ['surface', 'weekend']],
+    ['warn', ['surface']],
   ];
   const low = pairs.flatMap(([ink, grounds]) =>
     grounds

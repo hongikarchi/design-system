@@ -455,6 +455,26 @@ svg {
   height: 1rem;
   color: var(--color-ink-3);
 }
+/* the icon that leads a row in a small square: of a list that asks for it, and of the list under the side menu's head */
+.ui-list[data-leading='square'] .ui-list__row > .ui-icon:first-child,
+.ui-side-nav__switch > .ui-float > .ui-opt > .ui-icon:first-child {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0.1875rem;
+  border: max(var(--line-mark), var(--line-hair)) solid var(--color-line);
+  border-radius: min(var(--radius-s), 0.375rem);
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+@media (forced-colors: active) {
+  .ui-list[data-leading='square'] .ui-list__row > .ui-icon:first-child,
+  .ui-side-nav__switch > .ui-float > .ui-opt > .ui-icon:first-child {
+    border-color: currentColor;
+    background: none;
+    color: inherit;
+  }
+}
 .ui-opt[data-state='hover'],
 .ui-opt[data-active='true'] {
   background: var(--color-hover);

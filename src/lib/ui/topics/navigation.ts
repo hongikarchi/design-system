@@ -224,17 +224,33 @@ const sideThings: [string, string, string, number][] = [
   ['주택 신축', 'P-02', '계획설계', 6],
   ['전시장 개보수', 'P-03', '준공', 0],
 ];
+const sideChoices: [string, string][] = [
+  ['layers', '작업판'],
+  ['calendar', '정원 돌보기'],
+  ['folder', '자료실'],
+];
 const sideNav = (
   p: Props,
   { places = sidePlaces.length, things = sideThings.length, ends = true } = {},
 ) => {
-  const { 'has-search': hasSearch, look, ...v }: Props = { lines: 'one', state: 'default', ...p };
+  const {
+    'has-search': hasSearch,
+    look,
+    choices = 'none',
+    ...v
+  }: Props = { lines: 'one', state: 'default', ...p };
   const search = hasSearch === 'true';
   const framed = look === 'framed';
   const head = `<span class="ui-side-nav__mark">${icon('layers')}</span><span class="ui-side-nav__names"><b class="ui-side-nav__name">작업판</b><span class="ui-side-nav__note">설계 사무소</span></span>`;
+  const switches = framed || choices !== 'none';
+  const button = `<button type="button" class="ui-side-nav__head" ${choices === 'none' ? 'aria-haspopup="true"' : `aria-haspopup="menu" aria-expanded="${choices === 'open'}"`}>${head}<span class="ui-side-nav__more">${icon('chevrons-up-down')}</span></button>`;
+  const chooser =
+    choices === 'none'
+      ? button
+      : `<span class="ui-dropdown-menu ui-side-nav__switch" data-state="${choices}" data-ui="menu">${button}<span class="ui-float" role="menu" aria-label="프로젝트"${choices === 'open' ? '' : ' hidden'}>${sideChoices.map(([g, t], i) => `<button type="button" class="ui-opt" role="menuitemradio" tabindex="-1" aria-checked="${i === 0}">${icon(g)}<span class="ui-side-nav__title">${t}</span></button>`).join('')}</span></span>`;
   const label = UI.uid('side-nav');
   const shown = v.state !== 'default' ? ` data-state="${v.state}"` : '';
-  return `<div ${attrs('side-nav', { ...v, look: framed ? look : undefined })}${search ? ' data-has-search="true"' : ''}>${ends ? (framed ? `<button type="button" class="ui-side-nav__head" aria-haspopup="true">${head}<span class="ui-side-nav__more">${icon('chevrons-up-down')}</span></button>` : `<div class="ui-side-nav__head">${head}</div>`) : ''}${search ? `<div class="ui-side-nav__top"><button type="button" class="ui-side-nav__item ui-side-nav__search">${icon('search')}<span class="ui-side-nav__title">검색</span></button><span class="ui-side-nav__bell">${UI.button({ variant: 'ghost', size: 's', icon: 'only', glyph: 'bell', label: '알림 3개' })}<span class="ui-badge" data-type="count" data-tone="strong">3</span></span></div>` : ''}<div class="ui-side-nav__body"><div class="ui-side-nav__group" role="group" aria-label="주 메뉴"><ul class="ui-side-nav__list" data-ui="pick">${sidePlaces
+  return `<div ${attrs('side-nav', { ...v, look: framed ? look : undefined })}${search ? ' data-has-search="true"' : ''}>${ends ? (switches ? chooser : `<div class="ui-side-nav__head">${head}</div>`) : ''}${search ? `<div class="ui-side-nav__top"><button type="button" class="ui-side-nav__item ui-side-nav__search">${icon('search')}<span class="ui-side-nav__title">검색</span></button><span class="ui-side-nav__bell">${UI.button({ variant: 'ghost', size: 's', icon: 'only', glyph: 'bell', label: '알림 3개' })}<span class="ui-badge" data-type="count" data-tone="strong">3</span></span></div>` : ''}<div class="ui-side-nav__body"><div class="ui-side-nav__group" role="group" aria-label="주 메뉴"><ul class="ui-side-nav__list" data-ui="pick">${sidePlaces
     .slice(0, places)
     .map(
       ([g, t, n], i) =>
@@ -411,8 +427,13 @@ export const navigation: Topic = {
         state: ['default', 'hover', 'pressed', 'focus', 'disabled'],
         'has-search': ['false', 'true'],
         look: ['plain', 'framed'],
+        choices: ['none', 'closed', 'open'],
       },
       labels: {
+        choices: '머리에서 고르는 목록',
+        'choices.none': '없음',
+        closed: '닫힘',
+        open: '열림',
         'has-search': '검색과 알림 줄',
         look: '모양',
         plain: '테 없이',
@@ -427,6 +448,7 @@ export const navigation: Topic = {
         표지: 'mark',
         이름: 'name',
         '이름 아래 한 줄': 'note',
+        '고르는 목록': 'switch',
         '맨 위 줄': 'top',
         검색: 'search',
         알림: 'bell',
@@ -468,11 +490,13 @@ export const navigation: Topic = {
         'space/4',
         'size/control',
         'size/control-s',
+        'size/row',
         'size/hit-touch',
         'radius/s',
         'line/hair',
         'line/edge',
         'shadow/control',
+        'shadow/drop',
         'motion/fast',
       ],
       wide: true,

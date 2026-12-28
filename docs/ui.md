@@ -363,8 +363,17 @@ and a disabled row, and tells the states of a mark apart; what may be lost has i
   (`refused-field.ts`); a page that sets no `aria-invalid`, or has neither a foot (`…__foot`) nor a `<form>`, does so itself.
 - `inline-error` takes a text button after its message: `ui-inline-error__action`, the message then in
   `ui-inline-error__message`; React `action`, `onAction`.
-- Shares of a whole (비율, 구성비) are a `meter-list`, one row per part: `value` the share, `max={100}`, `unit="%"`, `note`
-  the amount (left out, the row says 한도 100%). Not for counts that a filter, a tab or a tile already shows.
+- Shares of a whole (비율, 구성비), at most six, are a `split-bar`; more of them, or shares that need no picture of the
+  whole, a `meter-list`, one row per part: `value` the share, `max={100}`, `unit="%"`, `note` the amount (left out, the row
+  says 한도 100%). Not for counts that a filter, a tab or a tile already shows.
+- Which figure answers which question is `docs/screens.md`, "Figures". What the figure parts have in common:
+  - They have no edge and no ground: put them in a `box` with `content="text"`, on a `category` face where the panel has a colour. They are as
+    wide as their place and leave out every other month where it is narrow.
+  - A month is `{ month: '2026-12', value }`, `null` where there is no figure yet; the last month with one is the current
+    one. Amounts are full in what a mark says and short (922만, 1.2억) on an axis (`src/lib/ui/figures.ts`).
+  - Each month, and each mark of `rank-bars`, is named with its amount and shows it in a tooltip on hover, focus and tap.
+    The marks of a chart are one stop of the Tab key; the arrows, Home and End go through them.
+  - Column charts side by side take one scale: `sharedScale(a, b, c)` gives the `min` and `max` for all of them.
 - A sample whose subject is movement sits inside `[data-demo-motion]`; it replays when pressed and
   does not loop forever.
 - Under reduced motion a transition takes 1 ms, not 0, so that `transitionend` still comes (`ui.css`). A size read right
@@ -425,9 +434,11 @@ The forms made with it work in every look. Each is asked for with a property; le
 
 | For                        | Parts                                                                                                                                                                                |
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| The window as panels       | `app-frame` `ground="panels"`; `side-nav` `look="framed"` with `onSwitch` (the chooser), `searchKeys` and `foot`                                                                     |
+| The window as panels       | `app-frame` `ground="panels"`; `side-nav` `look="framed"` with `choices` (the chooser and its list; `onSwitch` where the page opens a list of its own), `searchKeys` and `foot`      |
 | Panels and cards           | `box` `tone="highlight"`, `category`, `face`, `note`, `rule`; `stat-tile` `size="l"`, `frame="flush"`                                                                                |
 | Fields and states          | `tag` `category`, `width="even"`; `status-tag` `look="sign"` or `"quiet"`, `sign="pie"`; `linear-meter` and `meter-list` `bound="none"`, `status`, `category`; `gauge` `form="ring"` |
+| Figures                    | `line-chart`, `column-chart`, `rank-bars`, `split-bar`                                                                                                                               |
+| Rows with an amount        | `list` `leading="square"` (the icon in a small square), `lines="after"` (a short `meta` after the title), `amount`                                                                   |
 | A board                    | `kanban-board` `look="framed"` with a `status` per lane; `task-card`                                                                                                                 |
 | A schedule and a calendar  | `schedule-bars`; `month-view` `namesShown`                                                                                                                                           |
 | What waits for what        | `dependency-map`                                                                                                                                                                     |
@@ -446,6 +457,8 @@ Their defaults point at the older roles, so the default look does not know them 
 | `--color-category-N-face`, `--color-info-face`, `-review-`, `-ask-`, `-danger-`, `-ok-`                         | the ground made of a category or a state, for ink on it; mixed by `--face-mix` unless the theme names the colour |
 | `--weight-body`, `-control`, `-title`, `-display`                                                               | the four weights; a part never writes a number                                                                   |
 | `--line-edge`, `--line-mark`, `--color-line-filled`                                                             | the edge round a thing, round a small mark, round what is filled                                                 |
+| `--color-bar`                                                                                                   | a column of a chart that is not the current one                                                                  |
+| `--shadow-drop`                                                                                                 | the shadow of the list under the head of the side menu                                                           |
 | `--shadow-raised`, `--shadow-control`                                                                           | the shadow of a panel and of a button; none by default                                                           |
 | `--radius-tag`, `-chip`, `-meter`, `--size-meter`, `--size-tray`                                                | the corners and sizes of small parts                                                                             |
 | `--color-answer`                                                                                                | the ground of an answer that is not the advised one; not set by default: it is `--color-hover` then              |

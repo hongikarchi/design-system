@@ -237,3 +237,33 @@
   font-size: var(--type-small);
   color: var(--color-ink-3);
 }
+/* the charts are lower in the cell than in a panel */
+.demo-ind-chart {
+  display: flex;
+  gap: var(--space-4);
+  width: 100%;
+}
+.demo-ind-chart > .ui-line-chart {
+  --_h: 4.25rem;
+}
+.demo-ind-chart > .ui-column-chart {
+  --_h: 4.5rem;
+  min-width: 0;
+}
+.demo-ind-rank {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  width: 100%;
+}
+.demo-ind-rank > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+/* the bar and its first row, cut off below */
+.demo-ind-split {
+  width: 100%;
+  height: 6.25rem;
+  overflow: hidden;
+}

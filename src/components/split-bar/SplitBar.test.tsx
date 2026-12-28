@@ -1,0 +1,45 @@
+import { expect, test } from 'vitest';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { matchRegistry, normalizeMarkup, registryVariants } from '../../lib/catalog/markup';
+import { SplitBar, type SplitPart } from './SplitBar';
+
+const parts: SplitPart[] = [
+  { label: '나무', value: 5200000, target: 40, off: true },
+  { label: '꽃', value: 2500000, target: 25 },
+  { label: '텃밭', value: 1300000, target: 15 },
+  { label: '연못', value: 600000, target: 10 },
+  { label: '길', value: 300000, target: 5 },
+  { label: '남겨 둔 돈', value: 100000, target: 5 },
+];
+const sample = ({ targets }: Record<string, any>) => (
+  <SplitBar
+    label="정원 예산"
+    unit="원"
+    parts={targets === 'false' ? parts.map(({ label, value }) => ({ label, value })) : parts}
+  />
+);
+
+test('the root matches the registry for the defaults and every single-prop variant', () => {
+  expect(matchRegistry('split-bar', sample)).toEqual([]);
+});
+
+test('every variant is the registry markup', () => {
+  for (const v of registryVariants('split-bar'))
+    expect(normalizeMarkup(renderToStaticMarkup(sample(v.changed)))).toBe(normalizeMarkup(v.html));
+});
+
+test('a target that is off says so in words too; a part of nothing has a row and no place in the bar', () => {
+  const html = renderToStaticMarkup(sample({}));
+  expect(html).toContain('목표 40%<span class="ui-vh"> 벗어남</span>');
+  const none = renderToStaticMarkup(
+    <SplitBar
+      label="예산"
+      parts={[
+        { label: '꽃', value: 3 },
+        { label: '길', value: 0 },
+      ]}
+    />,
+  );
+  expect(none.match(/ui-split-bar__part/g)).toHaveLength(1);
+  expect(none.match(/<li>/g)).toHaveLength(2);
+});
