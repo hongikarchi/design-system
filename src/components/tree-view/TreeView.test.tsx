@@ -33,10 +33,24 @@ test('the root matches the registry for the defaults and every single-prop varia
 test('a branch opens by the tree or by its node, and the selected row is current', () => {
   const html = renderToStaticMarkup(<TreeView items={items} />);
   expect(html).toContain('aria-expanded="true"');
-  expect(html).toMatch(/aria-expanded="false"[^]*<ul role="group" hidden="">/);
+  expect(html).toMatch(/aria-expanded="false"[^]*<ul role="group" id="[^"]+" hidden="">/);
   expect(html).toMatch(/aria-current="true"[^>]*>.*?1층 평면도/);
   const closed = renderToStaticMarkup(<TreeView items={items} expanded="false" />);
   expect(closed).not.toContain('aria-expanded="true"');
+});
+
+test("a branch's row owns the group after it, each its own", () => {
+  const html = renderToStaticMarkup(
+    <>
+      <TreeView items={items} />
+      <TreeView items={items} />
+    </>,
+  );
+  const owns = [...html.matchAll(/aria-owns="([^"]+)".*?<ul role="group" id="([^"]+)"/g)];
+  expect(owns).toHaveLength(6);
+  for (const [, row, group] of owns) expect(row).toBe(group);
+  expect(new Set(owns.map((m) => m[1])).size).toBe(6);
+  expect(html.match(/aria-expanded/g)).toHaveLength(6);
 });
 
 test('a row that is off is never the Tab stop', () => {
@@ -87,7 +101,13 @@ test('every variant is the registry tree: treeitems with their level, one Tab st
     const got = renderToStaticMarkup(
       <TreeView items={registryItems} aria-label="파일" {...props} />,
     );
-    expect(normalizeMarkup(got)).toBe(normalizeMarkup(v.html.replace(' data-ui="tree-view"', '')));
+    // the plain tree's behaviour writes these two (ownGroup)
+    const plain = got
+      .replace(/ aria-owns="[^"]+"/g, '')
+      .replace(/(role="group") id="[^"]+"/g, '$1');
+    expect(normalizeMarkup(plain)).toBe(
+      normalizeMarkup(v.html.replace(' data-ui="tree-view"', '')),
+    );
   }
   const html = renderToStaticMarkup(<TreeView items={registryItems} />);
   expect(html.match(/tabindex="0"/g)).toHaveLength(1);

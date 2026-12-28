@@ -290,7 +290,8 @@ const changeEntry = (
    One row is the tree's Tab stop (tabindex 0, the first at the start); the arrow keys move among the rows, and a
    letter goes to the next row whose name starts with it. A tree is named (aria-label). It navigates rather than
    selects: the picked leaf is aria-current. Each row says its place among its siblings (aria-posinset of
-   aria-setsize), since its group is a sibling of the row, not inside it, and a screen reader is not left to count. */
+   aria-setsize), so a screen reader is not left to count, and the behaviour makes the group after a row the row's own
+   (aria-owns). */
 const node = (
   name: string,
   depth: number,

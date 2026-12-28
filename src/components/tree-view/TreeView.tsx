@@ -1,5 +1,6 @@
 import {
   type ButtonHTMLAttributes,
+  useId,
   useRef,
   useState,
   type CSSProperties,
@@ -112,12 +113,15 @@ export function TreeView({
   const toggles = useRef(new Map<Element, () => void>());
   const marked = state !== 'default' ? stateRow(items) : undefined;
   const stop = tabStop(items, open, expanded, last);
+  const base = useId();
+  let groups = 0; // counted in this render: a branch's row owns the group after it (aria-owns)
 
   const rows = (list: TreeNode[], depth: number, at: string, path: TreeNode[]): ReactNode =>
     list.map((n, i) => {
       const key = keyOf(n, at, i);
       const branch = !!n.children?.length;
       const isOpen = openOf(n, key, open, expanded);
+      const group = branch ? `${base}-g${groups++}` : undefined;
       const toggle = () => {
         setOpen((o) => ({ ...o, [key]: !isOpen }));
         // closing a branch can hide the row last reached; the branch takes the Tab stop
@@ -135,7 +139,7 @@ export function TreeView({
             aria-posinset={i + 1}
             tabIndex={key === stop ? 0 : -1}
             style={{ ...n.rowProps?.style, '--_depth': depth } as CSSProperties}
-            {...(branch ? { 'aria-expanded': isOpen } : { 'data-leaf': '' })}
+            {...(branch ? { 'aria-expanded': isOpen, 'aria-owns': group } : { 'data-leaf': '' })}
             {...(n.selected ? { 'aria-current': 'true' as const } : {})}
             {...(n === marked ? { 'data-state': state } : {})}
             ref={(el) => {
@@ -164,7 +168,7 @@ export function TreeView({
             )}
           </button>
           {branch && (
-            <ul role="group" hidden={!isOpen}>
+            <ul role="group" id={group} hidden={!isOpen}>
               {rows(n.children!, depth + 1, key, [...path, n])}
             </ul>
           )}

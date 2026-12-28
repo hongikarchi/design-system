@@ -76,6 +76,19 @@ test('a letter goes to the next row whose name starts with it, round again; a Ko
   );
 });
 
+test('a name whose syllables come taken apart (macOS file names) is found as well', () => {
+  expect(startsWith('도면'.normalize('NFD'), 'ㄷ')).toBe(true);
+  expect(startsWith('도면'.normalize('NFD'), '도')).toBe(true);
+});
+
+test("a key typed into a field in the row is the field's", () => {
+  const at = (field: boolean) => ({ matches: () => field }) as unknown as EventTarget;
+  for (const key of ['ㄷ', 'ArrowLeft', 'Home']) {
+    expect(treeMove({ key, target: at(true) }, floor, shown, () => '도면')).toBeNull();
+    expect(treeMove({ key, target: at(false) }, floor, shown, () => '도면')).not.toBeNull();
+  }
+});
+
 test('a letter key also stands for the Korean initial it types (Windows sends the key, not the jamo)', () => {
   const nameOf = (r: HTMLElement) => (r as unknown as { name: string }).name;
   const go = (k: { key: string; code: string; shiftKey?: boolean }, r: HTMLElement) =>

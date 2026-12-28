@@ -256,6 +256,29 @@ await ok(
   async () => await page.locator('.tree__row[data-topic="values"]').isVisible(),
   'the values row is a top row',
 );
+/* what a screen reader is given: each group shown inside the branch it belongs to, a level deeper */
+const cdp = await page.context().newCDPSession(page);
+const groupsOf = async (css: string) => {
+  const { root } = await cdp.send('DOM.getDocument');
+  const { nodeId } = await cdp.send('DOM.querySelector', { nodeId: root.nodeId, selector: css });
+  const { nodes } = await cdp.send('Accessibility.queryAXTree', { nodeId, role: 'group' });
+  const all = new Map(
+    (await cdp.send('Accessibility.getFullAXTree')).nodes.map((n) => [n.nodeId, n]),
+  );
+  const inside = nodes.filter((n) => {
+    let up = all.get(all.get(n.nodeId)?.parentId ?? '');
+    while (up?.ignored) up = all.get(up.parentId ?? '');
+    return up?.role?.value === 'treeitem';
+  });
+  return [nodes.filter((n) => !n.ignored).length, inside.length];
+};
+const eachInside = async (css: string) => {
+  const [groups, inside] = await groupsOf(css);
+  await ok(
+    groups! > 0 && inside === groups,
+    `${css}: a screen reader finds each group inside its own row (${inside} of ${groups})`,
+  );
+};
 // the catalogue's tree: levels a system 1, a group 2, a topic 3, an element 4; the shared keys of a tree
 await ok(
   async () =>
@@ -362,6 +385,7 @@ await ok(
     (await page.locator('.tree__row[data-topic="all"]').getAttribute('aria-posinset')) === '1',
   'the catalogue tree: each row says its place among its siblings',
 );
+await eachInside('#tree');
 await page.click('.tree__row[data-leaf="switch"]');
 await settled(page);
 await ok(
@@ -938,6 +962,7 @@ await ok(
     (await tv.locator('[role=treeitem][aria-level="2"]').count()) > 0,
   'tree view: a named tree of treeitems with their levels, one Tab stop',
 );
+await eachInside('[data-ui="tree-view"]');
 await tv.locator('.ui-tree-view__row[tabindex="0"]').focus();
 const tvKeys: [string, string, string][] = [];
 const tvSteps: [string, string][] = [

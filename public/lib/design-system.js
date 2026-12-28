@@ -15010,11 +15010,27 @@
 	var INITIALS = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
 	/** Whether a name starts with a typed letter: the same letter in any case, or a Hangul syllable the consonant begins. */
 	function startsWith(name, letter) {
-		const first = name.trim()[0];
+		const first = name.normalize("NFC").trim()[0];
 		if (!first) return false;
 		if (first.toLowerCase() === letter.toLowerCase()) return true;
 		const code = first.charCodeAt(0) - 44032;
 		return code >= 0 && code < 11172 && INITIALS[Math.floor(code / 588)] === letter;
+	}
+	var FIELD = "input:not([type=checkbox], [type=radio]), textarea, select, [contenteditable]:not([contenteditable=false])";
+	var groups$1 = 0;
+	/** Says that the group after a branch's row is the row's own (`aria-owns`), so a screen reader finds its rows inside
+	the branch and not beside it. A group without an id is given one; a row that says it already is left as it is. */
+	function ownGroup(row) {
+		const group = row.nextElementSibling;
+		if (group?.getAttribute("role") !== "group" || row.hasAttribute("aria-owns")) return;
+		if (!group.id) {
+			let id;
+			do
+				id = `tree-group-${++groups$1}`;
+			while (row.ownerDocument.getElementById(id));
+			group.id = id;
+		}
+		row.setAttribute("aria-owns", group.id);
 	}
 	var KOREAN = {
 		KeyR: "ㄱ",
@@ -15040,15 +15056,15 @@
 		KeyW: "ㅉ"
 	};
 	/** What `key` does on `row` among the rows shown: null when it is not a key of the tree (a key held with Alt, Ctrl or
-	Cmd is the browser's, such as Alt+Left for Back); an empty move when it is one
+	Cmd is the browser's, such as Alt+Left for Back, and one typed into a field in the row is the field's); an empty move when it is one
 	with nothing to do (the first row and ArrowUp), so the page does not scroll. Down and Up move one row; Home and End
 	go to the first and last; Right opens a closed branch or moves into an open one; Left closes an open branch or moves
 	to the row above it in the tree. With `nameOf`, a letter goes to the next shown row whose name starts with it, from
 	the row after this one and round again (a Korean initial consonant matches the syllables it begins: ㄷ finds 도면,
 	typed as "ㄷ" or, with its `code`, as the E key it sits on);
 	no such row is an empty move. Space is not a letter: it presses the row. */
-	function treeMove({ key, code, shiftKey, altKey, ctrlKey, metaKey }, row, shown, nameOf) {
-		if (altKey || ctrlKey || metaKey) return null;
+	function treeMove({ key, code, shiftKey, altKey, ctrlKey, metaKey, target }, row, shown, nameOf) {
+		if (altKey || ctrlKey || metaKey || target?.matches(FIELD)) return null;
 		const i = shown.indexOf(row);
 		if (nameOf && [...key].length === 1 && key.trim()) {
 			const after = [...shown.slice(i + 1), ...shown.slice(0, i + 1)];
@@ -15079,7 +15095,10 @@
 	function wireTreeView(el) {
 		const rows = () => $$$26(".ui-tree-view__row:not(:disabled)", el).filter((r) => !r.closest("[hidden]"));
 		const stop = (r) => $$$26(".ui-tree-view__row", el).forEach((x) => x.setAttribute("tabindex", x === r ? "0" : "-1"));
+		const own = () => $$$26(".ui-tree-view__row", el).forEach(ownGroup);
+		own();
 		on$31(el, "focusin", (e) => {
+			own();
 			const r = e.target.closest(".ui-tree-view__row");
 			if (r) stop(r);
 		});

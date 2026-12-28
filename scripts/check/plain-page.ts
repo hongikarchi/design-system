@@ -2692,6 +2692,34 @@ await gives(
   'true',
 );
 await gives(
+  "tree view: markup without aria-owns has each branch own the group after it, also one added later; the page's own ids stay",
+  markup('tree-view').replace('<ul role="group"', '<ul id="mine" role="group"'),
+  `wireTreeView(el);
+  const owned = () => [...el.querySelectorAll('.ui-tree-view__row[aria-expanded]')].map((r) => r.getAttribute('aria-owns') === r.nextElementSibling.id && r.nextElementSibling.id !== '');
+  const branch = of('.ui-tree-view__row[aria-expanded]'), leaf = of('.ui-tree-view__row[data-leaf]');
+  const first = [branch.getAttribute('aria-owns'), owned().every(Boolean), leaf.hasAttribute('aria-owns')];
+  const more = branch.parentElement.cloneNode(true);
+  more.querySelectorAll('*').forEach((e) => { e.removeAttribute('aria-owns'); e.removeAttribute('id'); });
+  el.append(more);
+  branch.focus();
+  const ids = [...el.querySelectorAll('[role=group]')].map((g) => g.id);
+  return [...first, owned().every(Boolean), new Set(ids).size === ids.length].join();`,
+  'mine,true,false,true,true',
+);
+await gives(
+  'tree view: a letter and an arrow typed into a field in a row stay in the field',
+  markup('tree-view'),
+  `wireTreeView(el);
+  const row = document.createElement('div');
+  row.className = 'ui-tree-view__row'; row.innerHTML = '<span class="ui-tree-view__name"></span><input>';
+  el.append(row);
+  const field = row.querySelector('input');
+  field.focus();
+  const left = ['ㄷ', 'Home'].map((key) => field.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })));
+  return [...left, document.activeElement === field].join();`,
+  'true,true,true',
+);
+await gives(
   'share sheet: the pressed target is told to the page',
   specimen('share-sheet'),
   `wireShareSheet(el, { say: () => {} });
