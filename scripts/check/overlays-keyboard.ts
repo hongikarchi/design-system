@@ -23,6 +23,9 @@
 //   every layer over the page, on a phone whose safe areas the page is told of (viewport-fit=cover), upright and on its
 //     side, with the keyboard up and without: its title, its close button and its answers stand clear of the clock, the
 //     camera and the home bar, and an app-frame in it, which does so by itself, does not get the space twice (#675)
+//   bottom-sheet, modal, alert-dialog and photo-viewer in a browser whose bars are out, where 100vh is higher than what is
+//     seen: the whole of a long one is in sight; and one that does not know dvh keeps a height of its window (#699).
+//     The higher 100vh is played
 //   toast, snackbar, as components and as plain HTML: over the tab bar of an app-frame and the foot a panel pins there, also
 //     when the bar goes for a keyboard or a wide window and comes back; without one they stand as on any page (#572)
 //   bottom-sheet, drawer and modal: after a save that is refused, at once or a moment later, the first refused field is
@@ -503,6 +506,41 @@ for (const { width, height, top, bottom, sides, keyboard } of [
     await cover.evaluate('said()');
   }
   await cover.close();
+}
+/* a phone's browser with its bars out: 100vh is the window without them, 80 higher than what is seen */
+for (const [how, css, most] of [
+  ['the bars out', (s: string) => s.replaceAll('100vh', 'calc(100vh + 80px)'), 750],
+  ['a browser without dvh', (s: string) => s.replaceAll('dvh', 'nodvh'), 750],
+] as const) {
+  const bars = await b.newPage({ viewport: { width: 390, height: 750 } });
+  bars.on('pageerror', (e) => errs.push(e.message));
+  await bars.setContent('<!doctype html><div id="app"></div>');
+  await bars.addStyleTag({ content: css(phoneFile('.css')) });
+  await bars.addScriptTag({ content: phoneFile('.js') });
+  for (const id of [
+    'sheet',
+    'modal',
+    'modal l',
+    'alert dialog',
+    'photo viewer',
+    'React sheet, footer',
+  ]) {
+    await bars.evaluate(`show(${JSON.stringify(id)})`);
+    if (id === 'alert dialog')
+      await bars.evaluate(
+        "document.querySelector('.ui-layer h2').insertAdjacentHTML('afterend', '<p>지웁니다</p>'.repeat(40))",
+      );
+    await settled(bars);
+    const [top, bottom] = await bars.evaluate<[number, number]>(
+      "(({ top, bottom }) => [top, bottom])(document.querySelector('.ui-layer').getBoundingClientRect())",
+    );
+    await ok(
+      top >= 0 && bottom <= most && bottom - top > 600,
+      `${id}, ${how}: a long one is in sight from end to end (#699) ${top} to ${bottom} of ${most}`,
+    );
+    await bars.evaluate('gone()');
+  }
+  await bars.close();
 }
 /* the same phone on its side, 844 x 390, under a finger: over the keyboard there is less room than the title, a field
    and the answers need, and it is the title that gives way. 181: under a keyboard of 209; 152: lower still. (An

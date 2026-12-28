@@ -975,7 +975,7 @@
   flex-direction: column;
   container-type: inline-size;
   width: calc(100vw - 2 * var(--space-6));
-  height: calc(100vh - 2 * var(--space-6));
+  height: calc(var(--_window, 100vh) - 2 * var(--space-6));
   overflow: hidden;
   border-radius: var(--radius-m);
 }
