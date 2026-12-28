@@ -1199,6 +1199,10 @@
 .ui-schedule-bars__row:has(> * > :is(a, button).ui-schedule-bars__title):active {
   background: color-mix(in srgb, var(--color-press) 60%, transparent);
 }
+.ui-schedule-bars__row > * > :is(a, button).ui-schedule-bars__title:hover:where(:active) {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
 @media (hover: hover) {
   .ui-schedule-bars__row > * > :is(a, button).ui-schedule-bars__title:hover {
     text-decoration: underline;

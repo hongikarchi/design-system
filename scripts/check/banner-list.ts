@@ -956,7 +956,8 @@ const chosenCard = await pg.evaluate<string[]>(`(() => {
 })()`);
 await ok(
   chosenCard[0] !== 'none' &&
-    chosenCard[1] === chosenCard[0] &&
+    chosenCard[1] !== 'none' &&
+    chosenCard[0].startsWith(chosenCard[1]!) && // after it the card's own shadow, which the picture does not cover
     chosenCard[2] === '0px' &&
     chosenCard[3] === 'none',
   `card, chosen, with a picture: its inner hairline lies over the picture too: ${chosenCard}`,

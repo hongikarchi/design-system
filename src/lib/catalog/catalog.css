@@ -1781,6 +1781,25 @@ html[data-print] .rail {
   .rows.rows--figma td:first-child {
     white-space: nowrap;
   }
+  /* nor does the name another value points to push the table out of its frame */
+  .rows--figma .screen__value {
+    flex-wrap: nowrap;
+    padding-block: var(--space-1);
+  }
+  .rows--figma .screen__value > :is(.ui-tag, code) {
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .rows--figma .screen__value > .ui-tag {
+    height: auto;
+    padding: 0;
+    border: 0;
+    line-height: 1.3;
+    & > .ui-icon {
+      display: none;
+    }
+  }
   .rows--values :is(th, td):last-child,
   .rows--parts :is(th, td):last-child,
   .rows--figma :is(th, td):nth-child(2) {

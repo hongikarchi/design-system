@@ -270,6 +270,7 @@ svg:where([class^='ui-'], [class*=' ui-'], [class^='ui-'] *, [class*=' ui-'] *) 
     --color-highlight: var(--chosen-ground);
     --color-pen: var(--chosen-ground);
     --color-weekend: var(--chosen-ground);
+    --color-track: var(--chosen-ground);
     --color-category-1-face: var(--chosen-ground);
     --color-category-2-face: var(--chosen-ground);
     --color-category-3-face: var(--chosen-ground);
@@ -312,7 +313,6 @@ svg:where([class^='ui-'], [class*=' ui-'], [class^='ui-'] *, [class*=' ui-'] *) 
     --color-on-current-2: var(--chosen-ink);
     --color-day: var(--chosen-ink);
     --color-rest: var(--chosen-ink);
-    --color-track: var(--chosen-ink);
     --color-line-filled: var(--chosen-ink);
     --color-review: var(--chosen-ink);
     --color-ask: var(--chosen-ink);
