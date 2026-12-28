@@ -704,7 +704,9 @@
    An entry's icon (what kind of thing it was) stands in a small round node on the line, which runs on from node to
    node; an entry without one keeps its dot, in the middle of the nodes' column.
    Row=Button: the entry is a button that fills its row (.ui-timeline__row), with a list row's height, inner margin,
-   grounds and ring; the chosen one is aria-current. The line runs over the row's ground, so the button draws it. */
+   grounds and ring; the chosen one is aria-current. The line runs over the row's ground, so the button draws it.
+   What is opened under an entry (__detail, after its text or its button) stands in the text's column, and the line
+   runs on beside it to the next dot. */
 .ui-timeline {
   --_dot: 0.5rem;
   --_mark: var(--_dot); /* the largest mark on the line: a dot, or a node with an icon */
@@ -789,6 +791,29 @@
 }
 .ui-timeline li:has(> .ui-timeline__row) {
   padding: 0;
+}
+.ui-timeline__detail {
+  grid-column: 3;
+  min-width: 0;
+  padding-bottom: var(--space-2);
+}
+.ui-timeline__row ~ .ui-timeline__detail {
+  padding-right: var(--space-3);
+}
+/* the line beside what stands under an entry: from the end of the entry's own line to the foot of the li */
+.ui-timeline:not([data-orientation='horizontal'])
+  li:not(:last-child):has(> :is(.ui-timeline__text, .ui-timeline__row) + *)::after {
+  content: '';
+  position: absolute;
+  grid-area: 2 / 2 / auto / 3;
+  justify-self: center;
+  top: var(--_pad);
+  bottom: 0;
+  border-left: var(--line-hair) solid var(--color-line);
+}
+.ui-timeline:not([data-orientation='horizontal'])
+  li:not(:last-child):has(> .ui-timeline__row + *)::after {
+  top: 0;
 }
 .ui-timeline__time {
   grid-area: 1 / 1;

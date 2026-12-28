@@ -154,7 +154,7 @@ export function NumberField({
     <label
       className="ui-number-field"
       {...dataProps({
-        state,
+        state: disabled ? 'disabled' : state,
         decimals: decimals ? String(decimals) : undefined,
         min: min === undefined ? undefined : String(min),
         max: max === undefined ? undefined : String(max),

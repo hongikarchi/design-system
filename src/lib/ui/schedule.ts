@@ -17,7 +17,7 @@ export interface AxisMark {
   words: string;
   kind: 'month' | 'day' | 'today';
   close?: true;
-  /** The least width of the axis on which it stands clear of the marks that matter more, in em of the axis's words; on a
+  /** The least width of the axis on which it stands clear of the marks that matter more and a month ends inside it, in em of the axis's words; on a
       narrower one it is not shown (date.css). */
   need: number;
 }
@@ -56,13 +56,15 @@ export const dateSide = ({ x, w }: { x: number; w: number }, signed = false) =>
 const REACH = { month: [0, 4.4], day: [0.85, 0.85], today: [1.5, 1.5] } as const;
 /** Today matters most, then the months, then the 15th, then the 8th and the 22nd; of the same kind the earlier one. A
     mark waits for the width at which it is clear of each of those before it, but for one that is itself only shown on
-    an axis wide enough for both. */
+    an axis wide enough for both. A month also waits for room for its words before the end of the axis; a day may stand
+    over the end by half its width. */
 const withNeeds = (marks: Omit<AxisMark, 'need'>[]): AxisMark[] => {
   const rank = (m: Omit<AxisMark, 'need'>) =>
     m.kind === 'today' ? 0 : m.kind === 'month' ? 1 : m.words === '15' ? 2 : 3;
   const out = marks.map((m) => ({ ...m, need: 0 }));
   const set: AxisMark[] = [];
   for (const m of [...out].sort((a, b) => rank(a) - rank(b) || a.x - b.x)) {
+    if (m.kind === 'month') m.need = Math.ceil((REACH.month[1] / (100 - m.x)) * 1000) / 10;
     for (const other of set) {
       const [a, b] = m.x < other.x ? [m, other] : [other, m];
       const clear = ((REACH[a.kind][1] + REACH[b.kind][0]) / (b.x - a.x)) * 100;

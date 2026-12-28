@@ -50,6 +50,9 @@ export interface AppFrameProps extends HTMLAttributes<HTMLDivElement> {
   /** The top bar over the screen; on a phone, the screen's sticky header. Not drawn when not given; the screen then
       reaches the top. */
   topBar?: ReactNode;
+  /** Where the top bar stands: in `both` forms (the default), or in the phone form alone (`phone`), where the side column
+      says the same on a wide window. What a wide window needs is then not put in the bar alone. */
+  topBarIn?: 'both' | 'phone';
   /** The column at the right, shown with `aside="right"`. */
   asideContent?: ReactNode;
   /** The icon rail, shown with `rail="true"`. */
@@ -82,6 +85,7 @@ export function AppFrame({
   sheet = 'screen',
   side,
   topBar,
+  topBarIn = 'both',
   asideContent,
   railContent,
   tabBar,
@@ -105,6 +109,7 @@ export function AppFrame({
       {...(fullBleed === 'true' ? { 'data-full-bleed': 'true' } : {})}
       {...(ground === 'page' ? {} : { 'data-ground': ground })}
       {...(ground === 'recessed' && sheet === 'none' ? { 'data-sheet': sheet } : {})}
+      {...(topBarIn === 'phone' ? { 'data-top-bar-in': topBarIn } : {})}
       {...(skip ? { 'data-skip-link': 'true' } : {})}
       {...rest}
     >

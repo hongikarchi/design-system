@@ -670,7 +670,7 @@
             "가는 선으로 나뉜 숫자 띠",
             "좁으면 두 칸씩"
           ],
-          "use": "큰 숫자 칸 여럿을 한 줄에 나란히 둘 때. 자리가 넉넉하면 한 줄, 좁으면 두 칸씩 놓이고 셋은 셋 그대로다. 화면 머리의 숫자는 따로 선 칸(tiles), 연 것 하나에 딸린 숫자는 테두리 하나에 가는 선으로 나뉜 띠(strip)로. 띠에서 칸보다 긴 숫자는 쉼표 뒤에서 줄이 바뀐다. 직접 쓴 페이지는 숫자의 쉼표 뒤마다 <wbr>를 넣는다.",
+          "use": "큰 숫자 칸 여럿을 한 줄에 나란히 둘 때. 자리가 넉넉하면 한 줄, 좁으면 두 칸씩 놓이고 셋은 셋 그대로다. 좁은 상자에서도 넷을 한 줄에 두려면 한 줄에 넷(columns=4)으로 정한다. 화면 머리의 숫자는 따로 선 칸(tiles), 연 것 하나에 딸린 숫자는 테두리 하나에 가는 선으로 나뉜 띠(strip)로. 띠에서 칸보다 긴 숫자는 쉼표 뒤에서 줄이 바뀐다. 직접 쓴 페이지는 숫자의 쉼표 뒤마다 <wbr>를 넣는다.",
           "diff": {
             "stat-tile": "칸 하나가 아니라 여러 칸의 자리",
             "key-value-list": "필드가 아니라 견주는 숫자",
@@ -5986,6 +5986,10 @@
               "Type": [
                 "Actions",
                 "Content"
+              ],
+              "Closable": [
+                "False",
+                "True"
               ]
             }
           },
@@ -5995,14 +5999,20 @@
               "data-type": [
                 "actions",
                 "content"
+              ],
+              "data-closable": [
+                "false",
+                "true"
               ]
             }
           },
           "defaults": {
-            "type": "actions"
+            "type": "actions",
+            "closable": "false"
           },
           "parts": {
             "손잡이": "handle",
+            "머리": "head",
             "제목": "title",
             "몸": "body",
             "발": "foot",
@@ -7028,6 +7038,7 @@
             "color/ink",
             "color/ink-2",
             "color/ink-3",
+            "color/line",
             "color/cta",
             "color/danger",
             "type/display",
@@ -7037,6 +7048,7 @@
             "weight/control",
             "weight/display",
             "space/1",
+            "line/mark",
             "motion/fast",
             "motion/slow",
             "motion/ease"
@@ -9267,6 +9279,7 @@
             "color/ink",
             "color/ink-3",
             "color/line",
+            "color/line-filled",
             "type/small",
             "weight/control",
             "space/1",
@@ -9276,6 +9289,8 @@
             "size/icon",
             "radius/s",
             "line/hair",
+            "line/edge",
+            "shadow/control",
             "motion/fast",
             "screen/rail"
           ]
@@ -10259,6 +10274,10 @@
               "Sheet": [
                 "Screen",
                 "None"
+              ],
+              "Top bar in": [
+                "Both",
+                "Phone"
               ]
             }
           },
@@ -10294,6 +10313,10 @@
               "data-sheet": [
                 "screen",
                 "none"
+              ],
+              "data-top-bar-in": [
+                "both",
+                "phone"
               ]
             }
           },
@@ -10304,7 +10327,8 @@
             "full-bleed": "false",
             "skip-link": "false",
             "ground": "page",
-            "sheet": "screen"
+            "sheet": "screen",
+            "top-bar-in": "both"
           },
           "parts": {
             "아이콘 줄": "rail",
@@ -11743,7 +11767,7 @@
             "언제 무엇을 했나",
             "연혁 표"
           ],
-          "use": "일어난 일을 시간 순으로 보일 때. 일의 종류가 여럿이면 점 자리에 아이콘을 두고, 일을 눌러 자세히 볼 수 있으면 누르는 줄로 쓴다. 하루 일정처럼 가장 최근인 일이 없는 목록에서는 data-latest를 빼서(React에서는 latest={false}) 어느 점도 채우지 않는다.",
+          "use": "일어난 일을 시간 순으로 보일 때. 일의 종류가 여럿이면 점 자리에 아이콘을 두고, 일을 눌러 자세히 볼 수 있으면 누르는 줄로 쓴다. 하루 일정처럼 가장 최근인 일이 없는 목록에서는 data-latest를 빼서(React에서는 latest={false}) 어느 점도 채우지 않는다. 일 아래에 펼치는 내용은 그 일의 글이나 누르는 줄 바로 뒤에 ui-timeline__detail로 둔다(React에서는 detail). 점을 잇는 선이 그 옆으로 이어진다.",
           "diff": {
             "step-indicator": "앞으로 할 단계가 아니라 지난 일",
             "list-view": "시간이 줄을 잇는다"
