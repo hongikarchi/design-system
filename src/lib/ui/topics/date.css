@@ -196,6 +196,21 @@
     border-block: var(--line-strong) solid Highlight;
   }
 }
+/* under a finger a day is a finger high and wide; where seven do not fit side by side (320 wide) it is as wide as
+   there is room */
+@media (pointer: coarse) {
+  .ui-inline-calendar {
+    --_cell: var(--size-hit-touch);
+    max-width: 100%;
+  }
+  .ui-inline-calendar__grid {
+    grid-template-columns: repeat(7, minmax(0, var(--_cell)));
+  }
+  .ui-inline-calendar__step {
+    width: var(--size-hit-touch);
+    height: var(--size-hit-touch);
+  }
+}
 
 /* ===== date-picker · 데이트 피커 =====
    Figma: Date and time / Date picker   Expanded=False|True
@@ -298,6 +313,7 @@
 @media (pointer: coarse) {
   .ui-date-field__box input {
     width: 1.625rem;
+    height: 100%;
     font-size: var(--type-input-touch);
   }
 }
@@ -457,10 +473,6 @@
 @media (pointer: coarse) {
   .ui-month-picker {
     width: 18rem;
-  }
-  .ui-month-picker .ui-inline-calendar__step {
-    width: var(--size-hit-touch);
-    height: var(--size-hit-touch);
   }
   .ui-month-picker__grid button {
     height: var(--size-hit-touch);
@@ -691,6 +703,15 @@
 @media (forced-colors: active) {
   .ui-week-strip__day[data-dot]::after {
     border: 0.125rem solid var(--color-ink);
+  }
+}
+/* under a finger the nine share the row alike; where they do not fit, each is as wide as there is room */
+@media (pointer: coarse) {
+  .ui-week-strip__days {
+    flex-basis: calc(7 * var(--size-hit-touch));
+  }
+  .ui-week-strip .ui-inline-calendar__step {
+    flex: 0 1 var(--size-hit-touch);
   }
 }
 

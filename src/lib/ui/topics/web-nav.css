@@ -70,6 +70,12 @@
   bottom: 0;
   border-bottom: var(--line-strong) solid var(--color-ink);
 }
+@media (pointer: coarse) {
+  .ui-gnb__item {
+    justify-content: center;
+    min-width: var(--size-hit-touch);
+  }
+}
 
 /* ===== mega-menu · 메가 메뉴 =====
    Figma: Web navigation / Mega menu   State=Closed|Open

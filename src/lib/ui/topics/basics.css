@@ -162,6 +162,17 @@
 .ui-button:not([data-size='s'], [data-variant='ghost']) {
   box-shadow: var(--shadow-control);
 }
+/* under a finger either size is a finger high, to stand level with the fields and rows beside it (#191) */
+@media (pointer: coarse) {
+  .ui-button,
+  .ui-button[data-size='s'] {
+    min-height: var(--size-hit-touch);
+  }
+  .ui-button[data-icon='only'],
+  .ui-button[data-size='s'][data-icon='only'] {
+    width: var(--size-hit-touch);
+  }
+}
 
 /* ===== link · 링크 =====
    Figma: Basics / Link   Type=Inline|External|Standalone  State=Default|Hover|Visited|Focus
@@ -214,6 +225,12 @@
 .ui-link:visited,
 .ui-link[data-state='visited'] {
   color: var(--color-ink-3);
+}
+/* under a finger a link that is a control of its own keeps a finger's room; one in running text does not grow */
+@media (pointer: coarse) {
+  .ui-link[data-type='standalone']:not(:is(p, .ui-text) *) {
+    min-height: var(--size-hit-touch);
+  }
 }
 
 /* ===== card · 카드 =====
@@ -1133,6 +1150,13 @@
 .ui-list__row:is([aria-current], [data-state='selected']) {
   box-shadow: inset 0 0 0 var(--line-mark) var(--color-line);
 }
+/* under a finger a row that is pressed is a finger high in either density */
+@media (pointer: coarse) {
+  .ui-list[class] :is(a, button).ui-list__row,
+  .ui-list[data-density='compact'] :is(a, button).ui-list__row {
+    min-height: var(--size-hit-touch);
+  }
+}
 
 /* ===== table · 테이블 =====
    Figma: Basics / Table   Density=Regular|Compact  State=Default|Hover|Selected (of the second row)  Total=False|True
@@ -1506,6 +1530,54 @@
   inset: 0 0 0 auto;
   width: var(--line-hair);
   background: var(--color-line);
+}
+/* under a finger a table whose rows hold a control has rows, and a head, a finger high: the areas of two rows do not meet */
+@media (pointer: coarse) {
+  :is(.ui-table-wrap, .ui-table):has(
+    :is(tbody, tfoot)
+      :is(
+        button,
+        a[href],
+        input,
+        select,
+        textarea,
+        summary,
+        label,
+        [role='button'],
+        [role='radio'],
+        [role='switch'],
+        [role='checkbox'],
+        [tabindex]:not([tabindex='-1'])
+      )
+  ) {
+    --_row: var(--size-hit-touch);
+  }
+  .ui-table td .ui-kebab {
+    width: var(--size-hit-touch);
+    height: var(--size-hit-touch);
+  }
+  /* what stands alone in its cell, a link or the name that opens the row, keeps the size of its words and is pressed
+     over the row's height */
+  .ui-table
+    tbody
+    :is(td, th[scope='row']):not([data-wrap])
+    > :is(a, button:not([class])):only-child {
+    position: relative;
+    will-change: position !important;
+  }
+  .ui-table
+    tbody
+    :is(td, th[scope='row']):not([data-wrap])
+    > :is(a, button:not([class])):only-child::after {
+    content: '';
+    position: absolute;
+    inset: calc((100% - var(--size-hit-touch)) / 2)
+      min(0px, calc((100% - var(--size-hit-touch)) / 2));
+    width: auto;
+    height: auto;
+    border: 0;
+    transform: none;
+  }
 }
 
 /* ===== key-value-list · 이름-값 목록 =====
@@ -1969,6 +2041,15 @@
   .ui-status-count[data-size='s'] {
     min-height: var(--size-hit-touch);
     padding: 0 0.625rem;
+  }
+  /* what is typed in: its cross is a finger's size, at the chip's own end */
+  .ui-chip[data-type='input']:has(> .ui-chip__remove) {
+    min-height: var(--size-hit-touch);
+    padding: 0 0 0 var(--space-3);
+  }
+  .ui-chip__remove {
+    width: var(--size-hit-touch);
+    height: var(--size-hit-touch);
   }
 }
 .ui-app-frame[data-form='phone']:not([data-static])

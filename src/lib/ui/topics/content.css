@@ -711,6 +711,12 @@
   outline: 0;
   overflow: hidden;
 }
+@media (pointer: coarse) {
+  .ui-comment-box > textarea {
+    min-height: calc(var(--size-hit-touch) - 2 * var(--line-hair));
+    padding-block: 0.5625rem;
+  }
+}
 .ui-comment-box > textarea::placeholder {
   color: var(--color-ink-3);
 }
@@ -935,6 +941,11 @@
 .ui-photo-attachment > .ui-button {
   margin: 0 0 0 calc(-1 * var(--space-2));
   color: var(--color-ink-3);
+}
+@media (pointer: coarse) {
+  .ui-photo-attachment__head {
+    min-height: var(--size-hit-touch);
+  }
 }
 .ui-photo-attachment > .ui-button:hover:where(:active) {
   color: var(--color-ink);

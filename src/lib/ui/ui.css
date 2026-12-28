@@ -450,6 +450,11 @@ svg {
   white-space: nowrap;
   cursor: pointer;
 }
+@media (pointer: coarse) {
+  .ui-opt {
+    min-height: var(--size-hit-touch);
+  }
+}
 .ui-opt > .ui-icon {
   width: 1rem;
   height: 1rem;
@@ -776,7 +781,7 @@ button.demo-mini:hover:where(:active) {
         .ui-payment-method,
         .ui-hotspot__dot,
         .ui-forgot-password-link,
-        .ui-accordion *,
+        .ui-accordion summary,
         .ui-recent-searches *,
         .ui-month-picker *,
         .ui-inline-calendar *,
@@ -906,7 +911,7 @@ button.demo-mini:hover:where(:active) {
         .ui-payment-method,
         .ui-hotspot__dot,
         .ui-forgot-password-link,
-        .ui-accordion *,
+        .ui-accordion summary,
         .ui-recent-searches *,
         .ui-month-picker *,
         .ui-inline-calendar *,
