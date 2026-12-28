@@ -2,7 +2,8 @@
    scrolls there cuts it (in a short sheet one row was left), and a card cuts what reaches over its round corners. One
    that is cut goes into the browser's top layer, at the same place and as wide, or over the field where there is more
    room, and is no higher than that room; it goes along with its field while a phone's keyboard, a scroll or the sheet's
-   opening moves that. One that is seen whole stays in its box, and so does every list outside these. No DOM at import. */
+   opening moves that. One that is seen whole stays in its box, and so does every list outside these. The names of a
+   comment stay in their box and are fitted to what is seen around it (`roomFor`). No DOM at import. */
 
 import { fixedTop } from './above-keyboard';
 
@@ -60,4 +61,23 @@ export function uncutList(button: HTMLElement, list: HTMLElement): () => void {
     cancelAnimationFrame(frame);
     lower();
   };
+}
+
+/** Where the list that opens from `field`, against the edge of `box`, has room in whatever scrolls or cuts around it:
+    under the box, or over it when little is left under the field and there is more above; and how high it may be, two
+    names at least. */
+export function roomFor(field: HTMLElement, box: HTMLElement): { above: boolean; height: number } {
+  let start = 0,
+    end = window.innerHeight;
+  for (let p = box.parentElement; p; p = p.parentElement)
+    if (getComputedStyle(p).overflowY !== 'visible') {
+      const { top, bottom } = p.getBoundingClientRect();
+      start = Math.max(start, top);
+      end = Math.min(end, bottom);
+    }
+  const at = box.getBoundingClientRect();
+  const over = at.top - start,
+    under = end - at.bottom;
+  const above = end - field.getBoundingClientRect().bottom < 220 && over > under;
+  return { above, height: Math.max((above ? over : under) - 2 * EDGE, 96) };
 }

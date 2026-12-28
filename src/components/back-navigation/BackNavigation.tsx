@@ -34,7 +34,7 @@ export function BackNavigation({
       {...rest}
     >
       {uiIcon(glyphs[type])}
-      {named && children}
+      {named && <span className="ui-back-navigation__name">{children}</span>}
     </button>
   );
 }

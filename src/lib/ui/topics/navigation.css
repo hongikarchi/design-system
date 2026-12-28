@@ -82,10 +82,14 @@
   left: calc(50% + 0.375rem);
   box-shadow: 0 0 0 0.125rem var(--color-surface);
 }
-/* a count sits higher than the dot and starts nearer the icon's middle */
+/* a count sits higher than the dot and starts where the icon's drawing ends, 2px in from its box. In the last place of
+   a crowded row it moves back as far as "99+" needs to stay in the bar */
 .ui-tab-bar__badge[data-type='count'] {
   top: 0;
-  left: calc(50% + 0.1875rem);
+  left: calc(50% + 0.5rem);
+}
+.ui-tab-bar__item:last-child > .ui-tab-bar__badge[data-type='count'] {
+  left: min(calc(50% + 0.5rem), calc(100% - 1.625rem));
 }
 .ui-tab-bar[data-side='left'] {
   flex-direction: column;
@@ -112,9 +116,9 @@
   inset: -0.125rem -0.375rem;
 }
 .ui-tab-bar[data-side='left'] .ui-tab-bar__badge[data-type='count'] {
-  top: -0.25rem;
+  top: -0.5rem; /* over the icon, not on it: beside it the narrow rail has no room */
   left: auto;
-  right: -0.25rem; /* a count of two digits stays inside the narrow rail, and off most of the icon */
+  right: -0.25rem;
 }
 .ui-tab-bar[data-side='left'] .ui-tab-bar__badge {
   box-shadow: 0 0 0 0.125rem var(--color-ground-2);
@@ -138,12 +142,18 @@
 .ui-tab-bar[data-side='left'][data-labels='true'] .ui-tab-bar__item::after {
   inset: -0.125rem -0.25rem;
 }
-/* the dot sits by the icon, as on the row; a count keeps to the place's end, off the rail's edge */
+/* the dot sits by the icon, as on the row; a count keeps to the place's end, off the rail's edge, and over the icon,
+   which stands a little lower under it */
 .ui-tab-bar[data-side='left'][data-labels='true'] .ui-tab-bar__badge {
   top: 0.125rem;
 }
+.ui-tab-bar[data-side='left'][data-labels='true']
+  .ui-tab-bar__item:has(> .ui-tab-bar__badge[data-type='count']) {
+  justify-content: flex-end;
+  padding-bottom: 0.125rem;
+}
 .ui-tab-bar[data-side='left'][data-labels='true'] .ui-tab-bar__badge[data-type='count'] {
-  top: 0;
+  top: -0.5rem;
   left: auto;
   right: 0;
 }
@@ -946,7 +956,9 @@ dialog.ui-drawer[data-keyboard] {
 /* ===== back-navigation · 뒤로 가기 =====
    Figma: Navigation / Back navigation   Type=Arrow|Arrow label|Close  State=Default|Hover|Pressed|Focus
    A ghost button: a control-high square without a border at the small radius, or the arrow with the name of where
-   it leads at weight 500; its target is finger-high even where the square is smaller. */
+   it leads at weight 500; its target is finger-high even where the square is smaller. A name longer than its place
+   ends in an ellipsis. In a row it gives way only down to 10rem, so a short name stays whole beside a long title;
+   a browser without calc-size() keeps it as wide as the row at most. */
 .ui-back-navigation {
   position: relative;
   flex: none;
@@ -955,6 +967,7 @@ dialog.ui-drawer[data-keyboard] {
   justify-content: center;
   gap: 0.375rem;
   min-width: var(--size-control);
+  max-width: 100%;
   height: var(--size-control);
   padding: 0;
   border-radius: var(--radius-s);
@@ -994,7 +1007,20 @@ dialog.ui-drawer[data-keyboard] {
 .ui-back-navigation[data-type='arrow-label'] {
   padding: 0 var(--space-3) 0 var(--space-2);
 }
+@supports (min-width: calc-size(min-content, size)) {
+  .ui-back-navigation[data-type='arrow-label'] {
+    flex-shrink: 1;
+    min-width: calc-size(min-content, min(size, 10rem));
+  }
+}
+.ui-back-navigation__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.4; /* its line is cut at the sides only, not through a letter's foot */
+}
 .ui-back-navigation > .ui-icon {
+  flex: none;
   width: 1rem;
   height: 1rem;
 }

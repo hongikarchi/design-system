@@ -234,6 +234,7 @@ export const feedback: Topic = {
         'type/body',
         'space/1',
         'space/2',
+        'size/hit-touch',
       ],
       render: (p) => {
         const act = p['has-action'] === 'true';

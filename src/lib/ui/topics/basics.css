@@ -433,6 +433,7 @@
    margin to the edge, and rows have a hairline between them; a text has the card's margin. Quiet: on the quiet
    ground, for what stands back from the page. */
 .ui-box {
+  position: relative; /* words only a screen reader gets stay in it where it scrolls */
   display: flex;
   flex-direction: column;
   width: 100%;
@@ -910,6 +911,7 @@
    ellipsis, so a long meta never narrows the title.
    The meta is in the text face with tabular digits; a code in it carries .ui-mono in the markup. */
 .ui-list {
+  position: relative; /* words only a screen reader gets stay in it where it scrolls */
   display: flex;
   flex-direction: column;
   gap: 0.0625rem;
@@ -945,6 +947,44 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+/* a link with an arrow in the title: a name longer than the line ends in an ellipsis and the arrow stands after it */
+.ui-list__title > .ui-link:is([data-type='external'], [data-type='standalone']) {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  padding-right: calc(0.875rem + var(--space-1));
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: bottom;
+}
+.ui-list__title > .ui-link > .ui-icon {
+  position: absolute;
+  top: calc(50% - 0.4375rem);
+  right: 0;
+}
+/* under a finger a link in the title is a finger high and wide; the title makes room for it that
+   its neighbours do not see */
+@media (pointer: coarse) {
+  .ui-list .ui-list__row:has(> .ui-list__title > .ui-link) {
+    min-height: var(--size-hit-touch);
+  }
+  .ui-list__title:has(> .ui-link) {
+    --_room: calc((var(--size-hit-touch) - 1lh) / 2);
+    padding-block: var(--_room);
+    margin-block: calc(-1 * var(--_room));
+  }
+  .ui-list__title > .ui-link[class] {
+    display: inline-block;
+    min-width: var(--size-hit-touch);
+    max-width: 100%;
+    min-height: 0;
+    padding-block: var(--_room);
+    margin-block: calc(-1 * var(--_room));
+    overflow: hidden;
+    text-overflow: ellipsis;
+    vertical-align: bottom;
+  }
 }
 /* the part a search matched: the match highlight's pen (search.css), the found word in the title's own ink. The
    third grey falls under 4.5:1 on the pen, so in a meta the word is in ink */
@@ -1643,6 +1683,13 @@
 }
 .ui-key-value-list[data-align='end'] .ui-key-value-list__value {
   text-align: right;
+}
+/* a due date that holds a name as well breaks as the name does; a date beside a name keeps its line */
+.ui-key-value-list__value .ui-due-date {
+  white-space: normal;
+}
+.ui-key-value-list[data-layout='strip'] .ui-key-value-list__value > time {
+  min-width: fit-content;
 }
 .ui-key-value-list__value[data-empty] {
   color: var(--color-ink-3);

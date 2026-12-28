@@ -123,6 +123,7 @@ export function plan(fast: boolean, only: System | undefined): Check[] {
   add('ui', 'what is chosen in high contrast', [...NODE, `${CHECK}/forced-colors.ts`]);
   add('ui', 'marks in high contrast', [...NODE, `${CHECK}/forced-marks.ts`]);
   add('ui', 'a page with a look of its own', [...NODE, `${CHECK}/plain-page.ts`]);
+  add('ui', 'long words, low windows, unseen words', [...NODE, `${CHECK}/long-words.ts`]);
   add('ui', 'file upload in a form', [...NODE, `${CHECK}/file-upload.ts`]);
   add('ui', 'asked and sent once', [...NODE, `${CHECK}/asked-once.ts`]);
   add('drawing', 'drawing marks per property', [...NODE, `${CHECK}/draw-props-probe.ts`]);
@@ -187,6 +188,7 @@ export const SECONDS: Record<string, number> = {
   'what is chosen in high contrast': 18,
   'marks in high contrast': 170,
   'a page with a look of its own': 55,
+  'long words, low windows, unseen words': 15,
   'drawing preview fits': 22,
 };
 /** What a check without a time counts for. */
@@ -321,6 +323,11 @@ export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
     ['open lists over a phone keyboard'],
   ],
 
+  [
+    /^src\/lib\/ui\/(mention|uncut-list|behaviours\/content\/comment-box)\.ts$/,
+    ['long words, low windows, unseen words'],
+  ],
+
   // the React components, and what the dialogs share: the pages that show them ask for them (PAGES)
   [
     /^src\/(components\/|lib\/ui\/(above-keyboard|dialog-tab|over-tab-bar|refused-field|second-press)\.ts$)/,
@@ -409,6 +416,7 @@ const PAGES: Record<string, string> = {
   'the look with edges, phone to wide': `${CHECK}/phone-wide.ts`,
   'a board of lanes, radios by keys': `${CHECK}/lanes-radios.ts`,
   'open lists over a phone keyboard': `${CHECK}/open-lists.ts`,
+  'long words, low windows, unseen words': `${CHECK}/long-words.ts`,
 };
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 /** The files that a file of the repository imports. A check writes its page's imports from the root, and its own from
