@@ -15107,7 +15107,7 @@
 	var mapPlaces = (all, given) => {
 		const known = new Set(all);
 		const links = [];
-		for (const l of given) if (known.has(l.from) && known.has(l.to) && !(l.from === l.to) && !reaches(links, l.to, l.from)) links.push(l);
+		for (const l of given) if (known.has(l.from) && known.has(l.to) && !far(links, l.to, after).has(l.from)) links.push(l);
 		const col = /* @__PURE__ */ new Map();
 		const depth = (id) => {
 			if (!col.has(id)) col.set(id, Math.max(-1, ...before(links, id).map(depth)) + 1);
@@ -15170,7 +15170,6 @@
 		const top = Math.min(...rows.values());
 		return new Map([...rows].map(([id, r]) => [id, r - top]));
 	};
-	var reaches = (links, from, to) => from === to || after(links, from).some((n) => reaches(links, n, to));
 	/** Where a place's top left corner is, in the drawing's unit. */
 	var corner$1 = (p) => ({
 		x: p.col * (MAP.w + MAP.x),

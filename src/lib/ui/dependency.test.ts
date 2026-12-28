@@ -35,6 +35,12 @@ test('a circle, a link to itself and one to an unknown thing are left out, and n
   expect(p.c).toBe('2 0');
 });
 
+test('forty things that all hang together are placed at once, not after every way through them', () => {
+  const all = Array.from({ length: 40 }, (_, i) => `n${i}`);
+  const l = all.flatMap((from, i) => all.slice(i + 1).map((to) => ({ from, to })));
+  expect(mapPlaces(all, l).get('n39')!.col).toBe(39);
+});
+
 test('a chain holds all before and all after, and not what only shares a neighbour', () => {
   const l = links('ab', 'bc', 'ad', 'xc');
   expect([...chainOf(l, 'b')].sort()).toEqual(['a', 'b', 'c']);
