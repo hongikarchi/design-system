@@ -13,7 +13,8 @@ import { Tooltip } from '../tooltip/Tooltip';
 export interface LineChartProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
   /** What the line is, for a screen reader (달마다 남은 돈). */
   label: string;
-  /** The months in order, usually twelve: `month` is `YYYY-MM`, `value` null where there is none. */
+  /** The months in order, usually twelve: `month` is `YYYY-MM`, or `YYYY-MM-DD` for days; `value` null where there is
+      none. Past twelve months the years stand under their names. */
   points: MonthFigure[];
   /** After the amount in full (원, ㎡). */
   unit?: string;
@@ -40,7 +41,8 @@ export function LineChart({
   onKeyDown,
   ...rest
 }: LineChartProps) {
-  const { lines, path, marks, end, forecast, target: goal } = lineFigure(points, unit, target);
+  const figure = lineFigure(points, unit, target);
+  const { lines, path, marks, periods, end, forecast, target: goal } = figure;
   const endOf = (e: NonNullable<typeof end>, ahead = false) => (
     <b
       className="ui-line-chart__end"
@@ -134,10 +136,19 @@ export function LineChart({
             style={{ '--_x': m.x, '--_room': m.room } as CSSProperties}
           >
             {m.name}
-            <i>월</i>
+            <i>{m.suffix}</i>
           </span>
         ))}
       </div>
+      {periods.length > 0 && (
+        <div className="ui-line-chart__periods" aria-hidden="true">
+          {periods.map((p) => (
+            <span key={p.x} style={{ '--_x': p.x } as CSSProperties}>
+              {p.words}
+            </span>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

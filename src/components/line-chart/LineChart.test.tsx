@@ -7,11 +7,30 @@ const points = [641, 655, 702, 688, 731, 764, 752, 801, 836, 829, 878, 922].map(
   month: `2026-${String(i + 1).padStart(2, '0')}`,
   value: n * 1e4,
 }));
-const sample = ({ forecast, target, ...p }: Record<string, any>) => (
+const at = (year: number, month: number, day?: number) =>
+  [year, month, day].flatMap((n) => (n ? [String(n).padStart(2, '0')] : [])).join('-');
+const long = [
+  97, 105, 88, 112, 120, 143, 131, 118, 126, 109, 135, 148, 122, 98, 117, 129, 140, 126,
+];
+const days = [12, 9, 14, 0, 7, 18, 16, 11, 13, 8, 0, 15, 19, 10];
+const spans: Record<string, { month: string; value: number }[]> = {
+  long: long.map((n, i) => ({
+    month: at(i < 6 ? 2025 : 2026, ((i + 6) % 12) + 1),
+    value: n * 1e4,
+  })),
+  days: days.map((n, i) => ({
+    month: i < 5 ? at(2026, 11, 26 + i) : at(2026, 12, i - 4),
+    value: n * 1e4,
+  })),
+};
+const sample = ({ forecast, target, span, ...p }: Record<string, any>) => (
   <LineChart
     label="달마다 모은 돈"
     unit="원"
-    points={forecast === 'true' ? points.map((m, i) => ({ ...m, forecast: i > 8 })) : points}
+    points={
+      spans[span] ??
+      (forecast === 'true' ? points.map((m, i) => ({ ...m, forecast: i > 8 })) : points)
+    }
     target={target === 'true' ? 1e7 : undefined}
     {...p}
   />

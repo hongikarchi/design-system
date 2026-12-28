@@ -1,14 +1,22 @@
 /* figures.ts: where the marks of the figure parts stand (`line-chart`, `column-chart`, `rank-bars`, `split-bar`) and how
    their amounts are written. The registry and the React components draw from the same answers. Places are in percent.
-   Months are `YYYY-MM`. No DOM. */
+   Months are `YYYY-MM`, days `YYYY-MM-DD`. No DOM. */
 import { groupNumber } from './number-text';
 
-/** One month's figure; `null` where there is none yet. */
+/** One month's figure; `null` where there is none yet, or where it is not known. */
 export interface MonthFigure {
+  /** `YYYY-MM`, or `YYYY-MM-DD` for a figure a day. */
   month: string;
   value: number | null;
+  /** Why the figure is not known. A column says it, and has a dash in its place. */
+  reason?: string;
   /** What is expected, not what was: a line draws it dashed and says 예상. */
   forecast?: boolean;
+}
+/** One of several amounts a month: what it is, and its months. */
+export interface MonthSeries {
+  name: string;
+  points: MonthFigure[];
 }
 export interface FigureScale {
   min: number;
@@ -76,16 +84,44 @@ export function sharedScale(...series: { value: number | null; before?: number }
 const currentOf = (points: MonthFigure[]) =>
   points.map((p) => p.value !== null && !p.forecast).lastIndexOf(true);
 
+const amountWords = (p: MonthFigure, unit: string) =>
+  p.value === null
+    ? p.reason
+      ? `모름: ${p.reason}`
+      : '없음'
+    : `${p.forecast ? '예상 ' : ''}${fullAmount(p.value, unit)}`;
+const dateWords = (month: string) => month.replaceAll('-', '.');
+/** The number a month or a day is named by. */
+const nameOf = (month: string) => String(Number(month.slice(-2)));
+
+/** What stands once under the names, where it begins: the year when there are more than twelve months, and with days
+    their month. The first is left out when the next one follows so soon that they would touch. */
+const periodsOf = (points: MonthFigure[], x: (i: number) => number) => {
+  const days = points.some((p) => p.month.length > 7);
+  if (!days && points.length <= 12) return [];
+  const heads = points
+    .map((p, i) => ({
+      begins: i === 0 || nameOf(p.month) === '1',
+      i,
+      x: x(i),
+      words: days ? `${Number(p.month.slice(5, 7))}월` : p.month.slice(0, 4),
+    }))
+    .filter((p) => p.begins);
+  if (heads[1] && heads[1].i < points.length / 8) heads.shift();
+  return heads.map(({ x, words }) => ({ x, words }));
+};
+
 /** What a chart says of a month, and beside its mark on which side: at the ends of the chart, away from its edge. */
 const monthMark = (p: MonthFigure, i: number, n: number, now: number, unit: string) => ({
   key: p.month,
-  name: String(Number(p.month.slice(5))),
+  name: nameOf(p.month),
+  suffix: p.month.length > 7 ? '일' : '월',
   now: i === now,
   /* narrow, a name stands without its 월, and only at the ends with it (1월 2 3 … 12월), if the next one leaves room */
-  whole: i === n - 1 || (i === 0 && Number(p.month.slice(5)) < 10),
+  whole: i === n - 1 || (i === 0 && nameOf(p.month).length < 2),
   /* narrower still every other name from the current one is left out, then three of four: how many places it has */
   room: i === now ? 64 : (now - i) & (i - now),
-  words: `${p.month.replace('-', '.')} ${p.forecast ? '예상 ' : ''}${p.value === null ? '없음' : fullAmount(p.value, unit)}`,
+  words: `${dateWords(p.month)} ${amountWords(p, unit)}`,
   side:
     n > 4 && i < 2 ? ('right' as const) : n > 4 && i > n - 3 ? ('left' as const) : ('top' as const),
 });
@@ -145,6 +181,7 @@ export function lineFigure(points: MonthFigure[], unit = '', target?: number) {
     lines: lines.map((v) => ({ y: y(v), words: shortAmount(v, lines[1]! - low) })),
     path: pathOf((i) => !points[i]!.forecast),
     marks,
+    periods: periodsOf(points, (i) => marks[i]!.x),
     end: endAt(now),
     /* the forecast goes on from the current month */
     forecast:
@@ -163,24 +200,58 @@ export function lineFigure(points: MonthFigure[], unit = '', target?: number) {
   };
 }
 
-export function columnFigure(points: MonthFigure[], scale: Partial<FigureScale> = {}, unit = '') {
-  const own = sharedScale(points);
-  const min = Math.min(0, scale.min ?? own.min);
-  const max = Math.max(0, scale.max ?? own.max);
+/** One column a month, or with several series as many side by side in one mark. With `axis` the scale runs from line to
+    line of a value axis. */
+export function columnFigure(
+  given: MonthFigure[] | MonthSeries[],
+  scale: Partial<FigureScale> & { axis?: boolean } = {},
+  unit = '',
+) {
+  const series = given.filter((s): s is MonthSeries => 'points' in s);
+  const own = sharedScale(
+    ...(series.length ? series.map((s) => s.points) : [given as MonthFigure[]]),
+  );
+  let min = Math.min(0, scale.min ?? own.min);
+  let max = Math.max(0, scale.max ?? own.max);
+  const lines = scale.axis ? axisLines([min, max]) : [];
+  if (lines.length) [min, max] = [lines[0]!, lines[lines.length - 1]!];
   const size = max - min || 1;
+  /* the months of them all, each with its figure in every series */
+  const rows = [...new Set(series.flatMap((s) => s.points.map((p) => p.month)))]
+    .sort()
+    .map((month) =>
+      series.map((s) => s.points.find((p) => p.month === month) ?? { month, value: null }),
+    );
+  const points = series.length
+    ? rows.map((row) => row.find((p) => p.value !== null && !p.forecast) ?? row[0]!)
+    : (given as MonthFigure[]);
   const now = currentOf(points);
   const y = (v: number) => tidy(((max - Math.min(max, Math.max(min, v))) / size) * 100);
   const zero = max || min ? y(0) : 100;
+  const columnOf = (p: MonthFigure) => {
+    const at = p.value ? y(p.value) : zero;
+    return {
+      empty: !p.value,
+      unknown: p.value === null && !!p.reason,
+      below: (p.value ?? 0) < 0,
+      top: Math.min(at, zero),
+      height: tidy(Math.abs(zero - at)),
+    };
+  };
   return {
     zero,
+    lines: lines.map((v) => ({ y: y(v), words: shortAmount(v, lines[1]! - lines[0]!) })),
+    periods: periodsOf(points, (i) => tidy(((i + 0.5) / points.length) * 100)),
     marks: points.map((p, i) => {
-      const at = p.value ? y(p.value) : zero;
+      const mark = { ...monthMark(p, i, points.length, now, unit), ...columnOf(p) };
+      const row = rows[i];
+      if (!row) return { ...mark, tip: mark.words, columns: undefined };
+      const said = row.map((q, k) => `${series[k]!.name} ${amountWords(q, unit)}`);
       return {
-        ...monthMark(p, i, points.length, now, unit),
-        empty: !p.value,
-        below: (p.value ?? 0) < 0,
-        top: Math.min(at, zero),
-        height: tidy(Math.abs(zero - at)),
+        ...mark,
+        words: `${dateWords(p.month)} ${said.join(', ')}`,
+        tip: [dateWords(p.month), ...said].join('\n'),
+        columns: row.map(columnOf),
       };
     }),
   };
@@ -207,16 +278,18 @@ export function rankFigure(
   };
 }
 
-/** The share of each part in words, and its step of the ramp: 1 to 4 from strong to pale, 5 white, 6 grey, as which
-    every further part is drawn too. */
-export function splitFigure(parts: { value: number; tone?: number }[]) {
-  const sum = parts.reduce((all, p) => all + Math.max(0, p.value), 0) || 1;
+/** The share of each part in words, and its step of the ramp: 1 to 4 from strong to pale, 5 white, 6 grey, 7 to 12 the
+    same again with stripes, as the last of which every further part is drawn too. A part that is not known has no share;
+    the others are shares of what is known. */
+export function splitFigure(parts: { value: number | null; tone?: number }[]) {
+  const sum = parts.reduce((all, p) => all + Math.max(0, p.value ?? 0), 0) || 1;
   return parts.map((p, i) => {
+    if (p.value === null) return { share: 0, words: '', tone: 'none' };
     const share = (Math.max(0, p.value) / sum) * 100;
     return {
       share: tidy(share),
       words: share > 0 && share < 0.5 ? '1% 미만' : `${Math.round(share)}%`,
-      tone: String(p.tone ?? Math.min(6, i + 1)),
+      tone: String(p.tone ?? Math.min(12, i + 1)),
     };
   });
 }

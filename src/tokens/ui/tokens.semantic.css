@@ -72,6 +72,7 @@
   --color-warn: var(--raw-light-warn);
   --color-danger: var(--raw-light-ng);
   --color-info: var(--raw-light-info);
+  --color-off-target: var(--color-warn); /* a share that is not what it should be */
   --color-review: var(--color-warn); /* work that is being checked */
   --color-ask: var(--color-accent-strong); /* work that waits for a person to answer */
   --color-na: var(--raw-light-na);
