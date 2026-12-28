@@ -9692,6 +9692,15 @@
 		}
 		return from < to;
 	};
+	/** Whether the box meets a dot of the line, but for the one that is `own`. */
+	var onDot = (box, line, own) => line.some((p, i) => i !== own && meet({
+		left: p.x,
+		top: p.y,
+		right: p.x,
+		bottom: p.y
+	}, grown(box, DOT)));
+	var onLine = (box, line) => line.some((p, i) => i > 0 && runsThrough(line[i - 1], p, grown(box, GAP$1)));
+	var onOther = (box, within, others) => box.left < within.left || box.top < within.top || box.right > within.right || box.bottom > within.bottom || others.some((o) => meet(o, grown(box, GAP$1)));
 	/** The middle of the words, from the dot, in px; nothing where no place is free. `line` is all the dots in order, `now`
 	the current one, `within` what the words stay in, `others` what else they keep clear of. */
 	function freePlace(line, now, words, within, others) {
@@ -9718,22 +9727,42 @@
 				right: dot.x + x + half,
 				bottom: dot.y + y + words.height / 2
 			};
-			return box.left >= within.left && box.top >= within.top && box.right <= within.right && box.bottom <= within.bottom && !others.some((o) => meet(o, grown(box, GAP$1))) && !line.some((p, i) => {
-				if (i === now) return false;
-				return meet({
-					left: p.x,
-					top: p.y,
-					right: p.x,
-					bottom: p.y
-				}, grown(box, DOT));
-			}) && !line.some((p, i) => i > 0 && runsThrough(line[i - 1], p, grown(box, GAP$1)));
+			return !onOther(box, within, others) && !onDot(box, line, now) && !onLine(box, line);
 		});
 	}
-	/** Puts the amount in its place, now and whenever the chart or the words change their size. Gives back what ends it. */
-	function placeAmount(chart) {
+	/** Where the words of the target stand: their left edge and the middle of their height, in px, and whether they lie over
+	a line there. `own` is where the look puts them, `over` the other side of the target's line; along the line they keep
+	to the ends as long as one is free. */
+	function freeTarget(line, words, own, over, within, others) {
+		const far = within.right - words.width;
+		const steps = Array.from({ length: 19 }, (_, i) => far * (i + 1) / 20);
+		const places = [[own.x, far - own.x], steps].flatMap((xs) => [own.y, over].flatMap((y) => xs.map((x) => ({
+			x,
+			y
+		}))));
+		const boxOf = ({ x, y }) => ({
+			left: x,
+			top: y - words.height / 2,
+			right: x + words.width,
+			bottom: y + words.height / 2
+		});
+		const open = places.filter((at) => {
+			const box = boxOf(at);
+			return !onOther(box, within, others) && !onDot(box, line);
+		});
+		const free = open.find((at) => !onLine(boxOf(at), line));
+		return {
+			...free ?? open[0] ?? own,
+			crossed: !free
+		};
+	}
+	/** Puts the words in their places, now and whenever the chart or the words change their size. Gives back what ends it. */
+	function placeWords(chart) {
 		const plot = chart.querySelector(".ui-line-chart__plot");
 		const amount = plot?.querySelector(":scope > .ui-line-chart__end[data-side]");
-		if (!plot || !amount || typeof ResizeObserver === "undefined") return;
+		const target = plot?.querySelector(".ui-line-chart__target");
+		const said = target?.querySelector("span");
+		if (!plot || !amount && !said || typeof ResizeObserver === "undefined") return;
 		const place = () => {
 			const origin = plot.getBoundingClientRect();
 			const scale = origin.width / plot.offsetWidth;
@@ -9756,26 +9785,38 @@
 				};
 			});
 			const others = [...chart.querySelectorAll(".ui-line-chart__end[data-forecast]")].map(boxOf);
-			const target = plot.querySelector(".ui-line-chart__target");
-			if (target) {
-				const words = document.createRange();
-				words.selectNodeContents(target);
-				const [across, said] = [boxOf(target), boxOf(words)];
-				const y = target.matches("[data-side=above]") ? across.bottom : across.top;
-				others.push(said, {
-					...across,
+			const within = {
+				left: 0,
+				top: -8,
+				right: plot.offsetWidth,
+				bottom: plot.offsetHeight
+			};
+			const sizeOf = (words) => ({
+				width: words.offsetWidth,
+				height: parseFloat(getComputedStyle(words).fontSize)
+			});
+			if (target && said) {
+				const high = target.offsetHeight;
+				const own = {
+					x: said.offsetLeft,
+					y: target.offsetTop + said.offsetTop + said.offsetHeight / 2
+				};
+				const over = target.dataset.side === "above" ? high : -high;
+				const at = freeTarget(line, sizeOf(said), own, own.y + over, within, others);
+				said.style.setProperty("--_dx", `${at.x - own.x}px`);
+				said.style.setProperty("--_dy", `${at.y - own.y}px`);
+				said.toggleAttribute("data-crossed", at.crossed);
+				const y = target.offsetTop + (over > 0 ? high : 0);
+				others.push(boxOf(said), {
+					...within,
 					top: y,
 					bottom: y
 				});
 			}
-			const free = freePlace(line, dots.findIndex((dot) => dot.matches("[data-now]")), {
-				width: amount.offsetWidth,
-				height: parseFloat(getComputedStyle(amount).fontSize)
-			}, {
-				left: 0,
-				top: -8,
-				right: boxOf(chart).right,
-				bottom: plot.offsetHeight
+			if (!amount) return;
+			const free = freePlace(line, dots.findIndex((dot) => dot.matches("[data-now]")), sizeOf(amount), {
+				...within,
+				right: boxOf(chart).right
 			}, others);
 			amount.style.setProperty("--_dx", `${free ? free.x - amount.offsetWidth / 2 : 0}px`);
 			amount.style.setProperty("--_dy", `${free?.y ?? 0}px`);
@@ -9783,7 +9824,7 @@
 		};
 		const watch = new ResizeObserver(place);
 		watch.observe(plot);
-		watch.observe(amount);
+		for (const words of [amount, said]) if (words) watch.observe(words);
 		return () => watch.disconnect();
 	}
 	// src/lib/ui/figures.ts
@@ -10049,7 +10090,7 @@
 	// src/lib/ui/behaviours/indicators/figure-marks.ts
 	function wireFigureMarks(el) {
 		on$31(el, "keydown", moveMark);
-		placeAmount(el);
+		placeWords(el);
 	}
 	// src/lib/ui/topics/indicators.ts
 	var { icon: icon$25, attrs: attrs$23, $: $$24, $$: $$$21, on: on$23 } = UI;
@@ -10214,7 +10255,7 @@
 		return `<div ${attrs$23("line-chart", {
 			size: p.size,
 			height: filled$1(p)
-		})} style="--_n:${points.length}" data-ui="line-chart"><div class="ui-line-chart__axis" aria-hidden="true">${lines.map((l) => `<span style="--_y:${l.y}">${l.words}</span>`).join("")}</div><div class="ui-line-chart__plot">${lines.map((l) => `<i class="ui-line-chart__rule" style="--_y:${l.y}"></i>`).join("")}<svg class="ui-line-chart__line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${path}"></path>${forecast ? `<path d="${forecast.path}" data-forecast="true"></path>` : ""}</svg>${target ? `<span class="ui-line-chart__target" aria-hidden="true" data-at="${target.at}" data-side="${target.side}" style="--_y:${target.y}">${target.words}</span>` : ""}<ul aria-label="${label}${target ? `, ${target.full}` : ""}">${marks.map((m, i) => m.y === null ? "" : `<li>${markOf("ui-line-chart__dot", m.words, m.now, `--_y:${m.y};--_x:${m.x}`, m.side, flag("now", m.now) + flag("forecast", !!points[i].forecast))}</li>`).join("")}</ul>${last(true)}</div>${last(false)}<div class="ui-line-chart__months" aria-hidden="true">${marks.map((m) => `<span${flag("now", m.now)}${flag("whole", m.whole)} style="--_x:${m.x};--_room:${m.room}">${m.name}<i>${m.suffix}</i></span>`).join("")}</div>${periodRow("line-chart", periods)}</div>`;
+		})} style="--_n:${points.length}" data-ui="line-chart"><div class="ui-line-chart__axis" aria-hidden="true">${lines.map((l) => `<span style="--_y:${l.y}">${l.words}</span>`).join("")}</div><div class="ui-line-chart__plot">${lines.map((l) => `<i class="ui-line-chart__rule" style="--_y:${l.y}"></i>`).join("")}<svg class="ui-line-chart__line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${path}"></path>${forecast ? `<path d="${forecast.path}" data-forecast="true"></path>` : ""}</svg>${target ? `<span class="ui-line-chart__target" aria-hidden="true" data-at="${target.at}" data-side="${target.side}" style="--_y:${target.y}"><span>${target.words}</span></span>` : ""}<ul aria-label="${label}${target ? `, ${target.full}` : ""}">${marks.map((m, i) => m.y === null ? "" : `<li>${markOf("ui-line-chart__dot", m.words, m.now, `--_y:${m.y};--_x:${m.x}`, m.side, flag("now", m.now) + flag("forecast", !!points[i].forecast))}</li>`).join("")}</ul>${last(true)}</div>${last(false)}<div class="ui-line-chart__months" aria-hidden="true">${marks.map((m) => `<span${flag("now", m.now)}${flag("whole", m.whole)} style="--_x:${m.x};--_room:${m.room}">${m.name}<i>${m.suffix}</i></span>`).join("")}</div>${periodRow("line-chart", periods)}</div>`;
 	};
 	var filled$1 = (p) => p.height === "fill" ? p.height : void 0;
 	var spent = months(...[
