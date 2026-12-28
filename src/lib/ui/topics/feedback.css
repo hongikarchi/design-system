@@ -952,10 +952,8 @@ dialog.ui-bottom-sheet.is-closing {
    next to nothing is left, on a phone held on its side: then the sheet scrolls as a whole */
 .ui-bottom-sheet[data-keyboard] {
   --_least-high: 4.5rem;
-  --_clock: max(
-    0px,
-    env(safe-area-inset-top, 0px) - 2 * var(--space-2)
-  ); /* as the modal's, above; here all the space is over it */
+  /* as the modal's, above; here all the space is over it */
+  --_clock: max(0px, env(safe-area-inset-top, 0px) - 2 * var(--space-2));
   --_low: var(--space-2); /* the home bar is behind the keyboard */
   bottom: calc(100% - var(--_over) - var(--_seen));
   max-height: max(var(--_seen) - 2 * var(--space-2) - var(--_clock), min(var(--_seen), 3.25rem));
