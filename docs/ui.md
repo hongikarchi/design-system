@@ -400,7 +400,7 @@ A theme is one file, `src/tokens/ui/themes/<name>.css`, with one rule:
 ```
 
 It may set roles only, never a component's class. The one selector beside the root a theme may have re-points roles
-again where a part or a page points them elsewhere (`.layout-page`, the month on a grey ground). The editor on the page changes roles live and
+again where a part or a page points them elsewhere (`.layout-page`, the month on a grey ground, an answer that is not the advised one). The editor on the page changes roles live and
 writes this file ("테마 파일로 받기"). Figma variables come from `scripts/export-figma-variables.ts` (see Figma).
 
 ### The look `neobrutalism`
@@ -448,7 +448,6 @@ Their defaults point at the older roles, so the default look does not know them 
 | `--line-edge`, `--line-mark`, `--color-line-filled`                                                             | the edge round a thing, round a small mark, round what is filled                                                 |
 | `--shadow-raised`, `--shadow-control`                                                                           | the shadow of a panel and of a button; none by default                                                           |
 | `--radius-tag`, `-chip`, `-meter`, `--size-meter`, `--size-tray`                                                | the corners and sizes of small parts                                                                             |
-| `--color-answer`                                                                                                | the ground of an answer that is not the advised one; not set by default: it is `--color-hover` then              |
 
 A theme that re-points an older role on a part of a page (not on the root) re-points these there too: a `var()` resolves
 where it is declared.

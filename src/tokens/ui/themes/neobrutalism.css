@@ -13,7 +13,6 @@
   --color-recessed: #efefef;
   --color-hover: #f2f2f2;
   --color-press: #e4e4e4;
-  --color-answer: var(--color-surface); /* an answer that is not the advised one */
   --color-selected: #ffe98a;
   --color-current: #6647ee;
   --color-on-current: #ffffff;
@@ -106,4 +105,10 @@
 :root[data-theme='neobrutalism'] .ui-month-view[data-ground='recessed'] > *,
 :root[data-mode='neobrutalism'] .ui-month-view[data-ground='recessed'] > * {
   --color-today: #ffd93b;
+}
+
+/* an answer that is not the advised one lies on the hover ground at rest; here it is as white as the other buttons */
+:root[data-theme='neobrutalism'] .ui-answer-button:not([data-recommended='true']),
+:root[data-mode='neobrutalism'] .ui-answer-button:not([data-recommended='true']) {
+  --color-hover: var(--color-surface);
 }

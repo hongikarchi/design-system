@@ -1302,7 +1302,7 @@
    An answer and, under it, what follows. The usual one is a pale ground without an edge; the advised one stands on the
    page's own ground inside a dark edge, and says 추천 at the end of its title's line. The edge is there in both, clear
    in the usual one, so all answers of a group are laid out alike (and it shows where colours are forced); a look that
-   edges what is filled draws it, and may give the usual one another ground (--color-answer). While an
+   edges what is filled draws it. While an
    answer is being sent the place of 추천 says so. An answer that is the only one is the screen's main button: filled as
    that is, at rest, pointed at and pressed. */
 .ui-answer-group {
@@ -1321,7 +1321,7 @@
   padding: var(--space-3) var(--space-4);
   border: var(--line-strong) solid var(--color-line-filled);
   border-radius: var(--radius-m);
-  background: var(--color-answer, var(--color-hover));
+  background: var(--color-hover);
   color: var(--color-ink);
   font-size: var(--type-body);
   line-height: 1.5;
