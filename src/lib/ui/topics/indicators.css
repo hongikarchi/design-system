@@ -262,6 +262,10 @@
   stroke-width: 11;
   stroke-linecap: butt;
 }
+/* a hair past the value: an end exactly where two pieces of the curve meet (25%, 50%) is cut askew */
+.ui-gauge[data-form='ring'] .ui-gauge__value {
+  stroke-dasharray: calc(var(--_at) * 1.0004) 100;
+}
 .ui-gauge[data-form='ring'] .ui-gauge__read {
   position: absolute;
   inset: 0;

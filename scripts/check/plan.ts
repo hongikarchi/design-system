@@ -110,6 +110,7 @@ export function plan(fast: boolean, only: System | undefined): Check[] {
   add('ui', 'tables and grouped lists on a dense screen', [...NODE, `${CHECK}/dense-tables.ts`]);
   add('ui', 'the window as panels, and a look with edges', [...NODE, `${CHECK}/panels.ts`]);
   add('ui', 'a board of lanes, radios by keys', [...NODE, `${CHECK}/lanes-radios.ts`]);
+  add('ui', 'every part in the look with edges', [...NODE, `${CHECK}/edges-look.ts`]);
   add('ui', 'open lists over a phone keyboard', [...NODE, `${CHECK}/open-lists.ts`]);
   add('ui', 'typed fields 16px under touch', [...NODE, `${CHECK}/touch-fields.ts`]);
   add('ui', 'looks on a phone', [...NODE, `${CHECK}/touch-look.ts`]);
@@ -167,6 +168,8 @@ export const SECONDS: Record<string, number> = {
   'overlays: focus, top layer': 318,
   'split view banners, grouped list by keys': 122,
   'tables and grouped lists on a dense screen': 28,
+  'the window as panels, and a look with edges': 25,
+  'every part in the look with edges': 20,
   'open lists over a phone keyboard': 41,
   'looks on a phone': 21,
   'what is chosen in high contrast': 18,
@@ -217,6 +220,7 @@ const UI = [
   'looks on a phone',
   'what is chosen in high contrast',
   'marks in high contrast',
+  'every part in the look with edges',
   'sample theme, every topic',
 ];
 const TEMPLATE = [
@@ -279,7 +283,7 @@ export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
     ['tables and grouped lists on a dense screen'],
   ],
   [
-    /^src\/lib\/ui\/topics\/(basics|form|layout|navigation)\.ts$/,
+    /^src\/lib\/ui\/topics\/(basics|date|form|indicators|layout|login|navigation)\.ts$/,
     ['the window as panels, and a look with edges'],
   ],
   [

@@ -117,9 +117,12 @@ const barRows: BarRow[] = [
   },
 ];
 const scheduleBars = (p: Props) => {
-  const { events, ...v } = p;
+  const { events, passed, ...v } = p;
+  const rows = barRows.map((r, i) =>
+    passed === 'true' && i === 0 ? { ...r, end: '2026-12-08' } : r,
+  );
   const span = spanOf(
-    barRows.map((r) => r.end),
+    rows.map((r) => r.end),
     { today: TODAY },
   );
   const near = addDays(TODAY, 1);
@@ -130,7 +133,7 @@ const scheduleBars = (p: Props) => {
   )
     .map(
       (m) =>
-        `<span data-kind="${m.kind}"${m.close ? ' data-close=""' : ''} style="--_x:${m.x}%">${m.words}</span>`,
+        `<span data-kind="${m.kind}"${m.close ? ' data-close=""' : ''} style="--_x:${m.x}%;--_need:${m.need}">${m.words}</span>`,
     )
     .join(
       '',
@@ -140,11 +143,12 @@ const scheduleBars = (p: Props) => {
     .map((w) => `<i class="ui-schedule-bars__weekend" style="--_x:${w.x}%;--_w:${w.w}%"></i>`)
     .join(
       '',
-    )}<i class="ui-schedule-bars__now" style="--_x:${place(span, TODAY, 0.5)}%"></i></div></div><ul class="ui-schedule-bars__list">${events === 'true' ? eventRow : ''}${barRows
+    )}<i class="ui-schedule-bars__now" style="--_x:${place(span, TODAY, 0.5)}%"></i></div></div><ul class="ui-schedule-bars__list">${events === 'true' ? eventRow : ''}${rows
     .map((r) => {
       const b = barPlace(span, r.start, r.end),
-        date = dateSide(b);
-      return `<li class="ui-schedule-bars__row" data-category="${r.category}"><span class="ui-schedule-bars__label">${UI.statusTag(r.status, '', 'sign', 'pie')}${UI.tag('neutral', FIELDS[r.category], 'auto', 'quiet', { category: r.category, width: 'even' })}<span class="ui-schedule-bars__title">${r.title}</span><span class="ui-schedule-bars__note">${r.of[0]} / ${r.of[1]}</span></span><span class="ui-schedule-bars__lane"><i class="ui-schedule-bars__bar" aria-hidden="true"${b.cut ? ' data-cut=""' : ''}${r.of[0] ? ' data-done=""' : ''} style="--_x:${b.x}%;--_w:${b.w}%;--_at:${(r.of[0] / r.of[1]) * 100}%"></i><time class="ui-schedule-bars__end" datetime="${r.end}"${r.end <= near ? ' data-near=""' : ''} data-side="${date.side}" style="--_x:${date.x}%"><span class="ui-vh">${numberDay(r.start)}부터 </span>${numberDay(r.end)}</time></span></li>`;
+        over = r.end < TODAY,
+        date = dateSide(b, over);
+      return `<li class="ui-schedule-bars__row" data-category="${r.category}"><span class="ui-schedule-bars__label">${UI.statusTag(r.status, '', 'sign', 'pie')}${UI.tag('neutral', FIELDS[r.category], 'auto', 'quiet', { category: r.category, width: 'even' })}<span class="ui-schedule-bars__title">${r.title}</span><span class="ui-schedule-bars__note">${r.of[0]} / ${r.of[1]}</span></span><span class="ui-schedule-bars__lane"><i class="ui-schedule-bars__bar" aria-hidden="true"${b.cut ? ' data-cut=""' : ''}${r.of[0] ? ' data-done=""' : ''} style="--_x:${b.x}%;--_w:${b.w}%;--_at:${(r.of[0] / r.of[1]) * 100}%"></i><time class="ui-schedule-bars__end" datetime="${r.end}"${r.end <= near ? ' data-near=""' : ''} data-side="${date.side}" style="--_x:${date.x}%"><span class="ui-vh">${numberDay(r.start)}부터 </span>${over ? icon('alert') : ''}${numberDay(r.end)}${over ? '<span class="ui-vh"> 지남</span>' : ''}</time></span></li>`;
     })
     .join('')}</ul></div></div>`;
 };
@@ -408,7 +412,7 @@ export const date: Topic = {
       parts: { '기간 알약': 'preset-chip', '고른 기간': 'range-readout' },
       /* slots: none; the chips come from a data prop, and the readout of the dates is the caller's own line */
       slots: {},
-      tokens: ['color/press', 'color/ink', 'space/2'],
+      tokens: ['color/chosen', 'color/ink', 'color/line-filled', 'space/2', 'shadow/control'],
       wide: true,
       render: (p) => presetChips(p),
       stage: () =>
@@ -595,9 +599,13 @@ export const date: Topic = {
         timeline: '일어난 때가 아니라 기간과 기한',
         'month-view': '한 달의 칸이 아니라 한 줄에 일 하나',
       },
-      rules: ['날짜는 늘 2026.12.30 꼴로 적는다. 오늘과 내일, 지난 날만 붉게 쓴다.'],
-      props: { events: ['false', 'true'] },
-      labels: { events: '한 일 줄 (점)' },
+      rules: [
+        '날짜는 늘 2026.12.30 꼴로 적는다. 오늘과 내일, 지난 날만 붉게 쓴다.',
+        '지난 날짜 앞에는 표지를 두고, 화면 읽기 프로그램에는 "지남"이라고 읽힌다.',
+        '줄의 단추에 이름을 따로 줄 때는 aria-label에 제목부터 적고 날짜와 단계를 잇는다.',
+      ],
+      props: { events: ['false', 'true'], passed: ['false', 'true'] },
+      labels: { events: '한 일 줄 (점)', passed: '기한이 지난 일' },
       parts: {
         머리: 'heading',
         '날짜 축': 'axis',

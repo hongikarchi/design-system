@@ -237,6 +237,7 @@ export const checkout: Topic = {
         'color/ink-3',
         'color/ink-4',
         'color/line',
+        'color/line-filled',
         'type/label',
         'weight/control',
         'space/1',

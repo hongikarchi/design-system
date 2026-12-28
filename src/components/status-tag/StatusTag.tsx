@@ -63,8 +63,9 @@ export const useStatusWord = (status: WorkStatus): string =>
 export interface StatusTagProps extends HTMLAttributes<HTMLSpanElement> {
   status?: WorkStatus;
   /** The pill by default. `quiet`: the heading of a group of items on a dense screen, the sign and the word at a
-      title's weight with no pill round them. `sign`: the sign alone, for a dense row; its word is still read. */
-  look?: 'default' | 'quiet' | 'sign';
+      title's weight with no pill round them. `text`: in a row of text, the sign and the word as the row's own words are,
+      in their size, weight and colour. `sign`: the sign alone, for a dense row; its word is still read. */
+  look?: 'default' | 'quiet' | 'text' | 'sign';
   /** The sign: the status's own `icon`, or a `pie` that fills as the work goes on. Left out, what `StatusSigns` says. */
   sign?: 'icon' | 'pie';
   /** The label; by default (or when empty) the status word, the project's own where `StatusWords` gives one. */
