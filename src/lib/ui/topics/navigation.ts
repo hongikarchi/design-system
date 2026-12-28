@@ -245,13 +245,14 @@ const sideNav = (
     look,
     choices = 'none',
     'switch-open': switchOpen = 'none',
+    'switch-popup': switchPopup = 'none',
     ...v
   }: Props = { lines: 'one', state: 'default', ...p };
   const search = hasSearch === 'true';
   const framed = look === 'framed';
   const head = `<span class="ui-side-nav__mark">${icon('layers')}</span><span class="ui-side-nav__names"><b class="ui-side-nav__name">작업판</b><span class="ui-side-nav__note">설계 사무소</span></span>`;
-  const switches = framed || choices !== 'none' || switchOpen !== 'none';
-  const button = `<button type="button" class="ui-side-nav__head" ${choices === 'none' ? `aria-haspopup="true"${switchOpen === 'none' ? '' : ` aria-expanded="${switchOpen}" data-ui="side-nav-switch"`}` : `aria-haspopup="menu" aria-expanded="${choices === 'open'}"`}>${head}<span class="ui-side-nav__more">${icon('chevrons-up-down')}</span></button>`;
+  const switches = framed || choices !== 'none' || switchOpen !== 'none' || switchPopup !== 'none';
+  const button = `<button type="button" class="ui-side-nav__head" ${choices === 'none' ? `${switchPopup === 'none' ? '' : `aria-haspopup="${switchPopup}"`}${switchOpen === 'none' ? '' : ` aria-expanded="${switchOpen}" data-ui="side-nav-switch"`}` : `aria-haspopup="menu" aria-expanded="${choices === 'open'}"`}>${head}<span class="ui-side-nav__more">${icon('chevrons-up-down')}</span></button>`;
   const chooser =
     choices === 'none'
       ? button
@@ -440,12 +441,18 @@ export const navigation: Topic = {
         look: ['plain', 'framed'],
         choices: ['none', 'closed', 'open'],
         'switch-open': ['none', 'false', 'true'],
+        'switch-popup': ['none', 'dialog', 'listbox', 'menu'],
       },
       labels: {
         'switch-open': '화면이 스스로 여는 목록',
         'switch-open.none': '없음',
         'switch-open.false': '닫힘을 읽어 줌',
         'switch-open.true': '열림을 읽어 줌',
+        'switch-popup': '화면이 스스로 여는 것',
+        'switch-popup.none': '말하지 않음',
+        'switch-popup.dialog': '대화 상자',
+        'switch-popup.listbox': '고르는 목록',
+        'switch-popup.menu': '메뉴',
         choices: '머리에서 고르는 목록',
         'choices.none': '없음',
         closed: '닫힘',
@@ -723,6 +730,7 @@ export const navigation: Topic = {
         'space/2',
         'space/3',
         'size/row',
+        'size/hit-touch',
         'line/hair',
         'motion/fast',
       ],
@@ -796,6 +804,7 @@ export const navigation: Topic = {
         'space/4',
         'space/5',
         'size/control-s',
+        'size/hit-touch',
       ],
       wide: true,
       render: (p) => pageHeader(p),

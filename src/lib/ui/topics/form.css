@@ -70,6 +70,7 @@
    the body size, since a list is not typed into. */
 @media (pointer: coarse) {
   .ui-input {
+    min-height: var(--size-hit-touch);
     font-size: var(--type-input-touch);
   }
 }
@@ -360,6 +361,12 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
+@media (pointer: coarse) {
+  .ui-checkbox {
+    min-width: var(--size-hit-touch);
+    min-height: var(--size-hit-touch);
+  }
+}
 
 /* ===== radio · 라디오 버튼 =====
    Figma: Form / Radio   Checked=False|True  State=Default|Hover|Focus|Disabled
@@ -448,6 +455,15 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
+}
+@media (pointer: coarse) {
+  .ui-radio {
+    min-width: var(--size-hit-touch);
+    min-height: var(--size-hit-touch);
+  }
+  .ui-radio-group {
+    gap: 0;
+  }
 }
 
 /* ===== switch · 스위치 =====
@@ -571,6 +587,12 @@
   }
   .ui-switch input:checked + .ui-switch__track::after {
     background-color: HighlightText;
+  }
+}
+@media (pointer: coarse) {
+  .ui-switch {
+    min-width: var(--size-hit-touch);
+    min-height: var(--size-hit-touch);
   }
 }
 
@@ -786,6 +808,11 @@
   font-weight: var(--weight-control);
   font-variant-numeric: tabular-nums;
   color: var(--color-ink);
+}
+@media (pointer: coarse) {
+  .ui-slider input {
+    height: var(--size-hit-touch);
+  }
 }
 
 /* ===== number-stepper · 수량 스테퍼 =====
@@ -1211,6 +1238,15 @@
 }
 /* under a finger: the field's touch size (type/input-touch, as the well of form.css), so iOS Safari does not zoom into it */
 @media (pointer: coarse) {
+  .ui-color-picker__field {
+    gap: 0;
+    height: var(--size-hit-touch);
+    padding-left: 0;
+  }
+  .ui-color-picker__swatch {
+    align-self: stretch;
+    width: var(--size-hit-touch);
+  }
   .ui-color-picker__value {
     font-size: var(--type-input-touch);
   }

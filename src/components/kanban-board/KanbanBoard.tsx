@@ -19,7 +19,8 @@ import type { WorkStatus } from '../status-tag/StatusTag';
 export interface KanbanCardContext {
   /** The lane the card is in. */
   lane: KanbanLane;
-  /** All the lanes, in order (for a menu of lanes). */
+  /** The lanes, in order (for a menu of lanes): all but those that take no card (`refuses`), the card's own always
+      among them. */
   lanes: KanbanLane[];
   /** Moves the card to that lane as a drag or the keys do: it is read out, keeps the focus and rises into its lane;
       on an uncontrolled board the board moves it, on a controlled one `onMove` is called. */
@@ -44,8 +45,8 @@ export interface KanbanCard {
   /** Names the card for a screen reader (and in what is read out when it moves) when its `title` is not words alone:
       a title that holds a part (a `CompletionMeter`) is read as one name with the card's control, so give this. */
   'aria-label'?: string;
-  /** The card stays in its lane: it is not picked up, the keys do not move it and are not told, and `moveTo` does
-      nothing. It still opens. */
+  /** The card stays in its lane: it is not picked up, nor are its words when they are selected, the keys do not move it
+      and are not told, and `moveTo` does nothing. It still opens. */
   fixed?: boolean;
 }
 
@@ -61,6 +62,9 @@ export type KanbanLane = {
   status?: WorkStatus;
   /** What stands under the lane's cards: a button that brings the rest (더 보기 (12)). A card can be dropped on it. */
   foot?: ReactNode;
+  /** The lane takes no card: it is no place to drop one, the keys pass over it, it is not among the lanes a card's
+      `action` is handed, and `moveTo` it does nothing. Its own cards can leave it, unless they are `fixed`. */
+  refuses?: boolean;
 } & ({ title: string; label?: string } | { title: ReactNode; label: string });
 
 /** 칸반 보드 (Kanban board): one lane per state, cards that move between them. Registry: `kanban-board` in
@@ -126,6 +130,13 @@ export const laneStep = (
         ? 1
         : 0;
 
+/** The lane a card goes to from `at` with a step of -1 or 1: the next one that takes cards, if there is any. */
+export const laneAt = (lanes: KanbanLane[], at: number, step: number) => {
+  let to = at + step;
+  while (lanes[to]?.refuses) to += step;
+  return lanes[to];
+};
+
 /** The lane's name in words: its `label`, its words, or (a part given without a label) its place. */
 export const laneName = (l: KanbanLane, index: number) =>
   l.label ?? (typeof l.title === 'string' ? l.title : `${index + 1}번째 칸`);
@@ -181,6 +192,7 @@ export function KanbanBoard({
     });
   });
   const move = (cardId: string, laneId: string) => {
+    if (shown.find((l) => l.id === laneId)?.refuses) return;
     if (moved(shown, cardId, laneId) === shown) return; /* already there, or no such card or lane */
     pending.current = { card: cardId, lane: laneId };
     if (lanes === undefined) setOwn((l) => moved(l, cardId, laneId));
@@ -206,9 +218,10 @@ export function KanbanBoard({
             className="ui-kanban-board__lane"
             aria-label={laneName(lane, li)}
             data-status={lane.status}
+            {...(lane.refuses ? { 'data-refuses': '' } : {})}
             {...(over === lane.id ? { 'data-over': 'true' } : {})}
             onDragOver={(e: DragEvent<HTMLElement>) => {
-              if (!dragged) return;
+              if (!dragged || lane.refuses) return;
               e.preventDefault();
               setOver(lane.id);
             }}
@@ -250,7 +263,7 @@ export function KanbanBoard({
                     const step = c.fixed ? 0 : laneStep(e);
                     if (!step) return;
                     e.preventDefault();
-                    const to = shown[li + step];
+                    const to = laneAt(shown, li, step);
                     if (to) move(c.id, to.id);
                   },
                   children: c.title,
@@ -259,7 +272,7 @@ export function KanbanBoard({
                   typeof c.action === 'function'
                     ? c.action({
                         lane,
-                        lanes: shown,
+                        lanes: shown.filter((l) => !l.refuses || l === lane),
                         moveTo: (to) => {
                           if (!c.fixed) move(c.id, to);
                         },
@@ -274,6 +287,8 @@ export function KanbanBoard({
                       ? { 'data-state': 'dragging' }
                       : {})}
                     onDragStart={(e: DragEvent<HTMLDivElement>) => {
+                      /* its words, once selected, a link or a picture in it would be dragged by themselves */
+                      if (c.fixed) return e.preventDefault();
                       setDragged(c.id);
                       e.dataTransfer.effectAllowed = 'move';
                     }}

@@ -336,6 +336,7 @@ export const indicators: Topic = {
         'color/ink-2',
         'color/line-control',
         'space/2',
+        'size/hit-touch',
         'radius/pill',
         'motion/fast',
         'motion/slow',

@@ -698,6 +698,16 @@
     margin-block: 0;
   }
 }
+/* under a finger the card, and its menu, are a finger high */
+@media (pointer: coarse) {
+  .ui-kanban-board__card {
+    min-height: var(--size-hit-touch);
+  }
+  .ui-kanban-board__action .ui-kebab {
+    width: var(--size-hit-touch);
+    height: var(--size-hit-touch);
+  }
+}
 
 /* ===== timeline · 타임라인 =====
    Figma: List views / Timeline   Orientation=Vertical|Horizontal  Row=Plain|Button  Has icon=False|True
@@ -2006,6 +2016,11 @@ button.ui-grouped-list__head:active {
 .ui-consent-list__desc {
   font-size: var(--type-label);
   color: var(--color-ink-3);
+}
+@media (pointer: coarse) {
+  .ui-consent-list .ui-consent-list__all {
+    min-height: var(--size-hit-touch);
+  }
 }
 
 /* ===== task-card · 작업 카드 =====

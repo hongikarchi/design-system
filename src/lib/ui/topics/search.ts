@@ -216,10 +216,32 @@ const slowRows = (q: string, id: string, come: boolean) =>
       { group: '메일', status: 'failed' },
     ],
   );
+/* the mail could not be had, and can be asked for again: it comes then */
+const retryRows = (q: string, id: string, mail: 'failed' | 'searching' | 'come') =>
+  commandRows(
+    [
+      ...findCommands(q),
+      ...(mail === 'come' && has('도면 보냅니다 메일', q)
+        ? [
+            {
+              id: 'mail',
+              group: '메일',
+              label: '도면 보냅니다',
+              glyph: 'mail',
+              keys: '',
+              said: '메일을 엽니다',
+            },
+          ]
+        : []),
+    ],
+    q,
+    id,
+    mail === 'come' ? [] : [{ group: '메일', status: mail, retry: true }],
+  );
 const palette = ({ size, ...p }: Props, dialogId?: string) => {
   const id = UI.uid('cmd'),
     q =
-      p.state === 'filtered' || p.state === 'searching'
+      p.state === 'filtered' || p.state === 'searching' || p.state === 'retry'
         ? '도면'
         : p.state === 'empty'
           ? '인쇄'
@@ -229,8 +251,10 @@ const palette = ({ size, ...p }: Props, dialogId?: string) => {
   const found =
     p.state === 'searching'
       ? slowRows(q, id, false)
-      : commandRows((p.state === 'same-name' ? findSame : findCommands)(q), q, id);
-  const inner = `<div class="ui-command-palette__field">${icon('search')}<input type="text" role="combobox" aria-expanded="true" aria-controls="${id}" aria-autocomplete="list" aria-label="명령 찾기" placeholder="할 일 찾기" value="${q}" autocomplete="off" spellcheck="false"><kbd>Esc</kbd></div><div class="ui-command-palette__list" id="${id}" role="listbox" aria-label="명령">${found}</div><div class="ui-command-palette__foot"><span><kbd>↑</kbd><kbd>↓</kbd>이동</span><span><kbd>Enter</kbd>실행</span></div><p class="ui-vh" role="status">${p.state === 'searching' ? '자료: 찾는 중, 메일: 찾지 못했습니다' : ''}</p>`;
+      : p.state === 'retry'
+        ? retryRows(q, id, 'failed')
+        : commandRows((p.state === 'same-name' ? findSame : findCommands)(q), q, id);
+  const inner = `<div class="ui-command-palette__field">${icon('search')}<input type="text" role="combobox" aria-expanded="true" aria-controls="${id}" aria-autocomplete="list" aria-label="명령 찾기" placeholder="할 일 찾기" value="${q}" autocomplete="off" spellcheck="false"><kbd>Esc</kbd></div><div class="ui-command-palette__list" id="${id}" role="listbox" aria-label="명령">${found}</div><div class="ui-command-palette__foot"><span><kbd>↑</kbd><kbd>↓</kbd>이동</span><span><kbd>Enter</kbd>실행</span></div><p class="ui-vh" role="status">${p.state === 'searching' ? '자료: 찾는 중, 메일: 찾지 못했습니다' : p.state === 'retry' ? '메일: 찾지 못했습니다' : ''}</p>`;
   if (size === 'l')
     return `<div ${attrs('command-palette', { ...p, size }, 'ui-layer')} data-static role="dialog" aria-label="찾기" data-ui="command-palette"><div class="ui-command-palette__field">${icon('search')}<input type="text" role="combobox" aria-expanded="true" aria-controls="${id}" aria-autocomplete="list" aria-label="찾기" placeholder="작업, 자료" value="창호" autocomplete="off" spellcheck="false"><kbd>Esc</kbd></div><div class="ui-command-palette__list" id="${id}" role="listbox" aria-label="찾은 것">${foundLarge(id, '창호')}</div><p class="ui-vh" role="status"></p></div>`;
   return dialogId
@@ -286,6 +310,7 @@ export const search: Topic = {
         'color/ink-3',
         'color/ink-4',
         'type/small',
+        'size/hit-touch',
         'radius/s',
         'radius/pill',
         'motion/fast',
@@ -550,10 +575,11 @@ export const search: Topic = {
       },
       props: {
         size: ['m', 'l'],
-        state: ['default', 'filtered', 'empty', 'searching', 'same-name'],
+        state: ['default', 'filtered', 'empty', 'searching', 'retry', 'same-name'],
       },
       labels: {
         searching: '한 묶음은 찾는 중, 한 묶음은 찾지 못함',
+        retry: '찾지 못한 묶음을 다시 시도',
         'same-name': '이름이 같은 둘, 번호로 고름',
         size: '크기',
         m: '명령 찾기',
@@ -688,10 +714,11 @@ UI.part('sort-control', wireSortControl);
 /* a command says what it did */
 const ranCommand = (row: El) => row.dataset.said && UI.toast(row.dataset.said);
 UI.part('command-palette', (el) => {
-  if (el.dataset.state !== 'searching')
+  const state = el.dataset.state;
+  if (state !== 'searching' && state !== 'retry')
     return keep(el, () =>
       wireCommandPalette(el, {
-        find: el.dataset.state === 'same-name' ? findSame : findCommands,
+        find: state === 'same-name' ? findSame : findCommands,
         onRun: ranCommand,
       }),
     );
@@ -699,6 +726,21 @@ UI.part('command-palette', (el) => {
   const input = $('input', el),
     list = $('[role=listbox]', el);
   let rest: ReturnType<typeof setTimeout>;
+  if (state === 'retry') {
+    const show = (mail: 'failed' | 'searching' | 'come') =>
+      (list.innerHTML = retryRows(input.value, list.id, mail));
+    on(input, 'input', () => {
+      clearTimeout(rest);
+      show('failed');
+    });
+    return wireCommandPalette(el, {
+      onRun: ranCommand,
+      onRetry: () => {
+        show('searching');
+        rest = setTimeout(show, 1500, 'come');
+      },
+    });
+  }
   const write = (come: boolean) => (list.innerHTML = slowRows(input.value, list.id, come));
   on(input, 'input', () => {
     write(false);

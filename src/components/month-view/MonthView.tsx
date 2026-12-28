@@ -48,6 +48,9 @@ export interface MonthViewProps extends Omit<HTMLAttributes<HTMLDivElement>, 'on
   /** How many lines a day's name runs to before it is cut, where names are shown. With `two` a week is as high as its
       fullest day. */
   nameLines?: 'one' | 'two';
+  /** How high the month is: as its days need, or (`fill`) at least what is left of the column it stands in, shared out
+      among the weeks. The column is a flex one that has a height: a SplitPane, an AppFrame's screen. */
+  height?: 'content' | 'fill';
   /** `numbers` writes the month as 2026.12 and every day in two figures, the first of a month with its month (01.01); a
       Sunday's figure and a day off's take their colour, but for the days of another month. A screen reader hears
       2026.12.30. */
@@ -81,6 +84,7 @@ export function MonthView({
   form = 'auto',
   ground = 'page',
   nameLines = 'one',
+  height = 'content',
   dates = 'words',
   namesShown = NAMES_SHOWN,
   days = {},
@@ -180,6 +184,7 @@ export function MonthView({
         form,
         ground: ground === 'recessed' ? ground : undefined,
         'name-lines': nameLines === 'two' ? nameLines : undefined,
+        height: height === 'fill' ? height : undefined,
         dates: numbers ? dates : undefined,
         month: shown,
         value: chosen,

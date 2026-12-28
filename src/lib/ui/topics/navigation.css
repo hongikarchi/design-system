@@ -673,11 +673,18 @@ dialog.ui-drawer[data-keyboard] {
   justify-content: space-between;
   gap: var(--space-2);
   width: 100%;
-  min-height: var(--size-row);
+  min-height: var(--_head-high, var(--size-row));
   padding: 0 var(--space-1) 0 var(--space-3);
   background: var(--color-surface);
   border-bottom: var(--line-hair) solid transparent;
   transition: border-color var(--motion-fast);
+}
+/* under a finger it holds a button a finger high with the same room over and under it, and what stays under it in a
+   frame counts with that */
+@media (pointer: coarse) {
+  :is(.ui-sticky-header, .ui-app-frame) {
+    --_head-high: calc(var(--size-hit-touch) + 2 * var(--space-1));
+  }
 }
 .ui-sticky-header[data-scrolled='true'] {
   border-bottom-color: var(--color-line);
@@ -1572,6 +1579,11 @@ button.ui-side-nav__head {
 .ui-page-header[data-size='s'][data-scale='large'] .ui-page-header__title {
   font-size: var(--type-heading);
 }
+@media (pointer: coarse) {
+  .ui-page-header[data-size='s'][data-actions-place='beside'] .ui-page-header__title {
+    line-height: var(--size-hit-touch);
+  }
+}
 
 /* ===== detail-panel · 자세히 칸 =====
    Figma: Navigation / Detail panel   Foot=None|Pinned  Rules=None|Hair  Write line=Foot|End
@@ -1899,7 +1911,7 @@ button.ui-side-nav__head {
 }
 /* a row that stays in the screen stays under a sticky header put first in it */
 .ui-app-frame__screen:has(> .ui-sticky-header:first-child) {
-  --screen-pad-top: calc(var(--_frame-pad) - var(--size-row));
+  --screen-pad-top: calc(var(--_frame-pad) - var(--_head-high, var(--size-row)));
 }
 /* what stands in the screen keeps its height and the screen scrolls: a child that clips its own content (a card)
    would otherwise be squeezed, its words cut, once the screen holds more than the window is high. A child that
@@ -1982,7 +1994,7 @@ button.ui-side-nav__head {
     > .ui-sticky-header:first-child
   ) {
   --screen-pad-top: calc(
-    var(--screen-pad) - var(--size-row)
+    var(--screen-pad) - var(--_head-high, var(--size-row))
   ); /* a row that stays, stays under it */
 }
 :is(.ui-app-frame__side, .ui-app-frame__aside):not(:has(> .ui-side-nav, > .ui-detail-panel))
