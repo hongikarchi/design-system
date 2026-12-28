@@ -5,8 +5,12 @@ import { $, on, type El } from '../../dom';
 
 /** Returns what ends it. Wired again, it looks at the field anew: for a page that sets the word itself. */
 export function wireSearchRow(el: El): () => void {
-  // the row's own, not those of a filter that has a search in it
-  const button = $(':is(:scope, :scope > .ui-tooltip-anchor) > .ui-search-row__open', el),
+  // the row's own, not those of a filter that has a search in it. Two plain paths: happy-dom finds nothing for a :scope
+  // inside :is()
+  const button = $(
+      ':scope > .ui-search-row__open, :scope > .ui-tooltip-anchor > .ui-search-row__open',
+      el,
+    ),
     bar = $(':scope > .ui-search-bar', el),
     input = $('input', bar),
     tip = button.closest('.ui-tooltip-anchor') as HTMLElement | null,

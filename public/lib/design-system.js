@@ -5237,7 +5237,7 @@
 	// src/lib/ui/behaviours/search/search-row.ts
 	/** Returns what ends it. Wired again, it looks at the field anew: for a page that sets the word itself. */
 	function wireSearchRow(el) {
-		const button = $$31(":is(:scope, :scope > .ui-tooltip-anchor) > .ui-search-row__open", el), bar = $$31(":scope > .ui-search-bar", el), input = $$31("input", bar), tip = button.closest(".ui-tooltip-anchor"), ended = new AbortController(), { signal } = ended;
+		const button = $$31(":scope > .ui-search-row__open, :scope > .ui-tooltip-anchor > .ui-search-row__open", el), bar = $$31(":scope > .ui-search-bar", el), input = $$31("input", bar), tip = button.closest(".ui-tooltip-anchor"), ended = new AbortController(), { signal } = ended;
 		const open = (is) => {
 			el.dataset.expanded = String(is);
 			if (is) document.addEventListener("pointerdown", outside, {
