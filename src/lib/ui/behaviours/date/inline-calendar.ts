@@ -1,9 +1,18 @@
 /* inline-calendar.ts: the month grid: its arrows turn the month, a press or the arrow keys go among the days, and a
    press picks one (data-mode="range": the first press starts, the second ends). Says ui-date with { value, from, to }
-   as its detail. The root holds data-month, data-value, data-from, data-to and data-dots, which marks the days that
-   have an event; without data-month it starts at the month of the value, of the start or of today */
+   as its detail. The root holds data-month, data-value, data-from, data-to, data-dots, which marks the days that
+   have an event, and data-dates="numbers", which writes them in figures (2026.12, 04); without data-month it starts at the month of the value, of the start or of today */
 import { $, esc, on, type El } from '../../dom';
-import { addDays, iso, longDay as long, parseDay as parse, WEEKDAYS as WD } from '../../days';
+import {
+  addDays,
+  iso,
+  longDay as long,
+  monthTitle,
+  numberDay,
+  pad,
+  parseDay as parse,
+  WEEKDAYS as WD,
+} from '../../days';
 import { icon } from '../../icons';
 import { firstDraw } from './first-draw';
 
@@ -14,10 +23,13 @@ export const gridHTML = (o: {
   from?: string;
   to?: string;
   dots?: boolean;
+  dates?: string;
   today: string;
   events: Record<string, string>;
 }): string => {
   const { today, events } = o;
+  const numbers = o.dates === 'numbers';
+  const title = numbers ? numberDay(o.month) : monthTitle(o.month);
   const first = parse(o.month + '-01'),
     y = first.getFullYear(),
     m = first.getMonth();
@@ -31,10 +43,10 @@ export const gridHTML = (o: {
       out = d.getMonth() !== m;
     const inRange = o.from && o.to && s >= o.from && s <= o.to;
     const edge = o.from && s === o.from ? 'start' : o.to && s === o.to ? 'end' : '';
-    days += `<button type="button" class="ui-inline-calendar__day" data-date="${s}"${out ? ' data-outside' : ''}${s === today ? ' data-today aria-current="date"' : ''}${inRange ? ' data-in' : ''}${edge ? ` data-edge="${edge}"` : ''}${o.dots && events[s] ? ` data-dot title="${esc(events[s])}"` : ''} aria-pressed="${s === o.value || !!edge}" aria-label="${long(s)}${events[s] && o.dots ? ', ' + esc(events[s]) : ''}"><span>${d.getDate()}</span></button>`;
+    days += `<button type="button" class="ui-inline-calendar__day" data-date="${s}"${out ? ' data-outside' : ''}${s === today ? ' data-today aria-current="date"' : ''}${inRange ? ' data-in' : ''}${edge ? ` data-edge="${edge}"` : ''}${o.dots && events[s] ? ` data-dot title="${esc(events[s])}"` : ''} aria-pressed="${s === o.value || !!edge}" aria-label="${numbers ? numberDay(s) : long(s)}${events[s] && o.dots ? ', ' + esc(events[s]) : ''}"><span>${numbers ? pad(d.getDate()) : d.getDate()}</span></button>`;
   }
-  return `<div class="ui-inline-calendar__head"><button type="button" class="ui-inline-calendar__step" data-step="-1" aria-label="이전 달">${icon('chevron-left')}</button><b class="ui-inline-calendar__title">${y}년 ${m + 1}월</b><button type="button" class="ui-inline-calendar__step" data-step="1" aria-label="다음 달">${icon('chevron-right')}</button></div>
-      <div class="ui-inline-calendar__grid" role="group" aria-label="${y}년 ${m + 1}월">${WD.map((w) => `<span class="ui-inline-calendar__wd" aria-hidden="true">${w}</span>`).join('')}${days}</div>`;
+  return `<div class="ui-inline-calendar__head"><button type="button" class="ui-inline-calendar__step" data-step="-1" aria-label="이전 달">${icon('chevron-left')}</button><b class="ui-inline-calendar__title">${title}</b><button type="button" class="ui-inline-calendar__step" data-step="1" aria-label="다음 달">${icon('chevron-right')}</button></div>
+      <div class="ui-inline-calendar__grid" role="group" aria-label="${title}">${WD.map((w) => `<span class="ui-inline-calendar__wd" aria-hidden="true">${w}</span>`).join('')}${days}</div>`;
 };
 
 export function wireInlineCalendar(
@@ -58,6 +70,7 @@ export function wireInlineCalendar(
       from: el.dataset.from,
       to: el.dataset.to,
       dots: 'dots' in el.dataset,
+      dates: el.dataset.dates,
       today: now,
       events,
     });

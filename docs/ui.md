@@ -444,7 +444,7 @@ The forms made with it work in every look. Each is asked for with a property; le
 | What waits for what        | `dependency-map`                                                                                                                                                                                                         |
 | Files and accounts         | `grid-view` and a compact `table`; `masked-value` `look="line"` in a cell                                                                                                                                                |
 | The search over the screen | `command-palette` `size="l"`                                                                                                                                                                                             |
-| Dates                      | `due-date`, `month-view` `dates="numbers"` (2026.12.30)                                                                                                                                                                  |
+| Dates                      | `due-date`, `month-view`, `inline-calendar`, `date-range-picker` `dates="numbers"` (2026.12.30)                                                                                                                          |
 | Two panes side by side     | `split-view` `ground="panels"`: each pane is a panel                                                                                                                                                                     |
 
 ### Roles a look can move on its own

@@ -40,7 +40,7 @@ const events: Record<string, string> = {
 /* ---------- the month grid (inline-calendar) ---------- */
 
 const calendar = (o: Props, more = '') =>
-  `<div class="ui-inline-calendar" data-ui="calendar" data-month="${o.month}"${o.value ? ` data-value="${o.value}"` : ''}${o.mode ? ` data-mode="${o.mode}"` : ''}${o.from ? ` data-from="${o.from}"` : ''}${o.to ? ` data-to="${o.to}"` : ''}${o.dots ? ' data-dots' : ''}${more}>${gridHTML({ ...o, month: o.month, today: TODAY, events })}</div>`;
+  `<div class="ui-inline-calendar" data-ui="calendar" data-month="${o.month}"${o.value ? ` data-value="${o.value}"` : ''}${o.mode ? ` data-mode="${o.mode}"` : ''}${o.from ? ` data-from="${o.from}"` : ''}${o.to ? ` data-to="${o.to}"` : ''}${o.dots ? ' data-dots' : ''}${o.dates === 'numbers' ? ' data-dates="numbers"' : ''}${more}>${gridHTML({ ...o, month: o.month, today: TODAY, events })}</div>`;
 
 /* ---------- the month of a schedule (month-view) ---------- */
 
@@ -172,12 +172,15 @@ const pickerField = (value: string, open: boolean) => {
   }</div>`;
 };
 
-const rangeField = (from: string, to: string, open: boolean) => {
+const rangeField = (from: string, to: string, { expanded, dates }: Props) => {
+  const open = expanded === 'true';
+  const numbers = dates === 'numbers';
+  const day = numbers ? numberDay : short;
   const id = UI.uid('dr');
-  const cal = calendar({ month: from.slice(0, 7), from, to, mode: 'range' });
-  return `<div ${attrs('date-range-picker', { expanded: String(open) })} data-ui="date-range-picker"><span class="ui-label">전시 기간</span><button type="button" class="ui-input ui-date-picker__button" aria-haspopup="dialog" aria-expanded="${open}"${open ? '' : ` popovertarget="${id}"`}><span class="ui-date-range-picker__value"><b>${short(from)}</b><i>–</i><b>${short(to)}</b><em>${dayCount(from, to)}일</em></span>${icon('calendar')}</button>${
+  const cal = calendar({ month: from.slice(0, 7), from, to, mode: 'range', dates });
+  return `<div ${attrs('date-range-picker', { expanded, dates: numbers ? dates : undefined })} data-ui="date-range-picker"><span class="ui-label">전시 기간</span><button type="button" class="ui-input ui-date-picker__button" aria-haspopup="dialog" aria-expanded="${open}"${open ? '' : ` popovertarget="${id}"`}><span class="ui-date-range-picker__value"><b>${day(from)}</b><i>–</i><b>${day(to)}</b><em>${dayCount(from, to)}일</em></span>${icon('calendar')}</button>${
     open
-      ? `<div class="ui-float ui-date-picker__pop" data-static>${cal}<p class="ui-date-range-picker__note">${short(from)} – ${short(to)} · ${dayCount(from, to)}일</p></div>`
+      ? `<div class="ui-float ui-date-picker__pop" data-static>${cal}<p class="ui-date-range-picker__note">${day(from)} – ${day(to)} · ${dayCount(from, to)}일</p></div>`
       : `<div class="ui-float ui-date-picker__pop" id="${id}" popover role="dialog" aria-label="기간 고르기">${cal}<p class="ui-date-range-picker__note">시작일을 고른 뒤 끝날을 고르세요</p></div>`
   }</div>`;
 };
@@ -308,7 +311,8 @@ export const date: Topic = {
       use: '시작일과 끝날을 함께 고를 때.',
       diff: { 'date-picker': '두 날짜와 그 사이', 'date-presets': '달력에서 직접 고른다' },
       needs: ['form'],
-      props: { expanded: ['false', 'true'] },
+      props: { expanded: ['false', 'true'], dates: ['words', 'numbers'] },
+      labels: { dates: '날짜 쓰기', words: '12.14', numbers: '2026.12.14' },
       parts: { 라벨: 'label', 시작: 'start', 끝: 'end', 사이: 'range' },
       /* the start, the end and the days between come from the value; the label is the caller's */
       slots: { props: ['label'] },
@@ -324,7 +328,7 @@ export const date: Topic = {
         'line/hair',
       ],
       wide: true,
-      render: (p) => rangeField('2026-12-14', '2026-12-18', p.expanded === 'true'),
+      render: (p) => rangeField('2026-12-14', '2026-12-18', p),
     },
     {
       id: 'month-picker',
@@ -456,8 +460,8 @@ export const date: Topic = {
       keywords: ['화면에 펼쳐 둔 달력', '한 달이 다 보이는 칸', '일정 점이 찍힌 달력'],
       use: '한 달을 펼쳐 두고 날짜와 일정을 볼 때.',
       diff: { 'date-picker': '늘 펼쳐져 있다', 'week-strip': '한 달을 다 본다' },
-      props: { dots: ['true', 'false'] },
-      labels: { dots: '일정 점' },
+      props: { dots: ['true', 'false'], dates: ['words', 'numbers'] },
+      labels: { dots: '일정 점', dates: '날짜 쓰기', words: '2026년 12월', numbers: '2026.12' },
       parts: { 머리: 'header', 요일: 'weekday', 날: 'day', 오늘: 'today', '일정 점': 'event-dot' },
       /* slots: none; the month, the chosen day and the event days are data props */
       slots: {},
@@ -484,7 +488,13 @@ export const date: Topic = {
         'motion/fast',
       ],
       wide: true,
-      render: (p) => calendar({ month: '2026-12', value: '2026-12-14', dots: p.dots === 'true' }),
+      render: (p) =>
+        calendar({
+          month: '2026-12',
+          value: '2026-12-14',
+          dots: p.dots === 'true',
+          dates: p.dates,
+        }),
       stage: () =>
         `<div class="demo-screen demo-date-cal" data-ui="calendar-agenda"><div class="demo-date-cal__scroll">${calendar({ month: '2026-12', value: TODAY, dots: true })}</div><p class="demo-date-agenda" data-agenda>${agenda(TODAY)}</p></div>`,
     },
