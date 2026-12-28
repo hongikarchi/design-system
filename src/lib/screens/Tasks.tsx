@@ -36,6 +36,7 @@ const byDue = [...tasks].sort((a, b) => a.due.localeCompare(b.due));
 function TaskTable({ onOpen }: { onOpen: (id: string) => void }) {
   return (
     <Table
+      frame="none"
       scroll="page"
       aria-label="할 일"
       headerRow={
@@ -113,8 +114,6 @@ const schedule = (onOpen: (id: string) => void) => (
     from="2026-12-21"
     to="2027-01-20"
     events={events}
-    soon={2}
-    eventsLabel="일정"
     onOpen={onOpen}
     rows={byDue.map((t) => ({
       id: t.id,
@@ -199,6 +198,7 @@ export function Tasks({
         bar="page"
         heading="할 일"
         headingLevel={1}
+        scale="large"
         ground={ground}
         sheet="start"
         panes={view === 'calendar' ? 'two' : 'one'}

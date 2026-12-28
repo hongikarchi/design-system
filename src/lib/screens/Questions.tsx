@@ -28,6 +28,7 @@ export function Questions({ ground }: { ground: Ground }) {
         bar="page"
         heading="문의"
         headingLevel={1}
+        scale="large"
         ground={ground}
         panes={one ? 'two' : 'one'}
         narrow="start"
@@ -66,7 +67,6 @@ export function Questions({ ground }: { ground: Ground }) {
                 aria-label={one.title}
                 where={place(one)}
                 onClose={() => setOpen(undefined)}
-                writeLine="end"
                 write={<CommentBox label="답" placeholder="답 쓰기" />}
               >
                 <PageHeader size="s">{one.title}</PageHeader>

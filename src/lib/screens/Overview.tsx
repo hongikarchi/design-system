@@ -28,6 +28,7 @@ export function Overview({
         bar="page"
         heading="개요"
         headingLevel={1}
+        scale="large"
         ground={ground}
         sheet="start"
         narrow="end"
@@ -37,7 +38,7 @@ export function Overview({
             <StatTile size="l" frame="flush" label="이번 달 쓴 시간" unit="시간">
               {String(last.value)}
             </StatTile>
-            <ColumnChart label="달마다 쓴 시간" unit="시간" axis height="fill" points={hours} />
+            <ColumnChart label="달마다 쓴 시간" unit="시간" axis points={hours} />
             <ScheduleBars
               heading="건물"
               today={today}

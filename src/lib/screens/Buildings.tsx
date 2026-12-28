@@ -27,6 +27,7 @@ export function Buildings({
         bar="page"
         heading="건물"
         headingLevel={1}
+        scale="large"
         ground={ground}
         narrow="start"
         width={300}

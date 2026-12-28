@@ -28,6 +28,7 @@ export function TaskPage({ ground, onBack }: { ground: Ground; onBack?: () => vo
         leading={<BackNavigation aria-label="할 일로 돌아가기" onClick={onBack} />}
         heading="할 일"
         headingLevel={1}
+        scale="large"
         ground={ground}
         sheet="start"
         narrow="end"
