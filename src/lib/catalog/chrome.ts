@@ -24,6 +24,7 @@ export const GROUPS = [
 export const THEMES = [
   { id: 'default', ko: '밝게', glyph: 'sun' },
   { id: 'dark', ko: '어둡게', glyph: 'moon' },
+  { id: 'neobrutalism', ko: '네오 브루탈리즘', glyph: 'shapes' },
 ];
 
 export const groupOf = (t: { group?: string }) =>

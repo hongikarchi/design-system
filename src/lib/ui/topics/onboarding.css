@@ -18,7 +18,7 @@
 }
 .ui-splash-screen__name {
   font-size: var(--type-body);
-  font-weight: 600;
+  font-weight: var(--weight-title);
 }
 .ui-splash-screen:not([data-static]) {
   animation: ui-fade var(--motion-slow);
@@ -77,12 +77,12 @@
   flex: 1;
   min-height: 0;
   overflow: hidden;
-  border: var(--line-hair) solid var(--color-line);
+  border: var(--line-edge) solid var(--color-line);
   border-radius: var(--radius-s);
 }
 .ui-walkthrough__page b {
   font-size: var(--type-label);
-  font-weight: 600;
+  font-weight: var(--weight-title);
   white-space: nowrap;
 }
 .ui-walkthrough__skip {
@@ -96,8 +96,8 @@
   color: var(--color-ink);
   cursor: pointer;
   min-height: 1.5rem;
-  border: var(--line-hair) solid var(--color-line);
-  font-weight: 500;
+  border: var(--line-edge) solid var(--color-line);
+  font-weight: var(--weight-control);
 }
 .ui-walkthrough__skip:hover:where(:active) {
   background: var(--color-hover);
@@ -147,7 +147,7 @@
   justify-content: center;
   gap: var(--space-1);
   background: var(--color-surface);
-  font-weight: 600;
+  font-weight: var(--weight-title);
   animation: ui-fade var(--motion-slow);
 }
 .ui-walkthrough__done[hidden] {
@@ -181,7 +181,7 @@ dialog.ui-welcome-modal[open]:where(:not(.is-closing)) {
 .ui-welcome-modal h2 {
   margin: var(--space-4) 0 var(--space-1);
   font-size: var(--type-display);
-  font-weight: 600;
+  font-weight: var(--weight-title);
   line-height: 1.25;
 }
 .ui-welcome-modal__lead {
@@ -233,7 +233,7 @@ dialog.ui-welcome-modal[open]:where(:not(.is-closing)) {
   );
   padding: var(--space-2) var(--space-3);
   background: var(--color-surface);
-  border: var(--line-hair) solid var(--color-line);
+  border: var(--line-edge) solid var(--color-line);
   border-radius: var(--radius-m);
   box-shadow: var(--shadow-float);
   transition: left var(--motion-slow) var(--motion-ease);
@@ -247,7 +247,7 @@ dialog.ui-welcome-modal[open]:where(:not(.is-closing)) {
   text-overflow: ellipsis;
 }
 .ui-product-tour__text b {
-  font-weight: 600;
+  font-weight: var(--weight-title);
 }
 .ui-product-tour__text span {
   color: var(--color-ink-3);
@@ -288,7 +288,7 @@ dialog.ui-welcome-modal[open]:where(:not(.is-closing)) {
   max-width: 24rem;
   padding: var(--space-2);
   background: var(--color-surface);
-  border: var(--line-hair) solid var(--color-line);
+  border: var(--line-edge) solid var(--color-line);
   border-radius: var(--radius-m);
 }
 .ui-setup-checklist__head {
@@ -298,7 +298,7 @@ dialog.ui-welcome-modal[open]:where(:not(.is-closing)) {
   margin: 0 var(--space-1) var(--space-1);
 }
 .ui-setup-checklist__head b {
-  font-weight: 600;
+  font-weight: var(--weight-title);
 }
 .ui-setup-checklist__count {
   display: flex;
@@ -318,7 +318,7 @@ dialog.ui-welcome-modal[open]:where(:not(.is-closing)) {
   gap: var(--space-1);
   margin-left: auto;
   font-size: var(--type-label);
-  font-weight: 500;
+  font-weight: var(--weight-control);
   white-space: nowrap;
 }
 .ui-setup-checklist__all .ui-icon {
@@ -389,11 +389,11 @@ dialog.ui-welcome-modal[open]:where(:not(.is-closing)) {
   width: 0.5rem;
   height: 0.5rem;
   border-radius: var(--radius-pill);
-  border: var(--line-hair) solid var(--color-line-control);
+  border: var(--line-edge) solid var(--color-line-control);
 }
 [data-step-state='current'] > .ui-setup-checklist__row {
   background: var(--color-selected);
-  font-weight: 500;
+  font-weight: var(--weight-control);
 }
 [data-step-state='current'] .ui-setup-checklist__mark::before {
   border-color: var(--color-accent);
@@ -468,7 +468,7 @@ dialog.ui-welcome-modal[open]:where(:not(.is-closing)) {
 }
 .ui-permission-priming__why b {
   font-size: var(--type-label);
-  font-weight: 600;
+  font-weight: var(--weight-title);
   color: var(--color-ink);
 }
 .ui-permission-priming__foot {
@@ -530,7 +530,7 @@ dialog.ui-welcome-modal[open]:where(:not(.is-closing)) {
 }
 .ui-permission-priming__system button + button {
   border-left: var(--line-hair) solid var(--color-line);
-  font-weight: 600;
+  font-weight: var(--weight-title);
 }
 .ui-permission-priming__system button:hover:where(:active) {
   background: var(--color-hover);
@@ -561,7 +561,7 @@ dialog.ui-welcome-modal[open]:where(:not(.is-closing)) {
   flex-wrap: wrap;
 }
 .ui-personalization__q b {
-  font-weight: 600;
+  font-weight: var(--weight-title);
   white-space: nowrap;
 }
 .ui-personalization__q .ui-button {
@@ -620,7 +620,7 @@ dialog.ui-welcome-modal[open]:where(:not(.is-closing)) {
   text-align: left;
   text-decoration: none; /* a card may be a link */
   cursor: pointer;
-  font-weight: 500;
+  font-weight: var(--weight-control);
 }
 .ui-template-picker__card:hover:where(:active) {
   background: var(--color-hover);
@@ -639,7 +639,7 @@ dialog.ui-welcome-modal[open]:where(:not(.is-closing)) {
   height: 3.25rem;
   overflow: hidden;
   background: var(--color-surface);
-  border: var(--line-hair) solid var(--color-line);
+  border: var(--line-edge) solid var(--color-line);
   border-radius: var(--radius-s);
   color: var(--color-ink-3);
 }
@@ -746,7 +746,7 @@ dialog.ui-welcome-modal[open]:where(:not(.is-closing)) {
   flex: 1;
 }
 .ui-hotspot__text b {
-  font-weight: 600;
+  font-weight: var(--weight-title);
 }
 .ui-hotspot__text span {
   font-size: var(--type-label);

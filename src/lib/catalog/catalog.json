@@ -184,18 +184,21 @@
             "color/press",
             "color/ink",
             "color/line",
+            "color/line-filled",
             "color/cta",
             "color/cta-hover",
             "color/on-cta",
             "color/danger",
             "type/body",
+            "weight/control",
             "space/2",
             "space/3",
             "space/4",
             "size/control",
             "size/control-s",
             "radius/s",
-            "line/hair",
+            "line/edge",
+            "shadow/control",
             "motion/fast"
           ]
         },
@@ -258,6 +261,7 @@
           "tokens": [
             "color/ink",
             "color/ink-3",
+            "weight/control",
             "space/1",
             "line/hair",
             "line/strong"
@@ -345,12 +349,15 @@
             "color/line",
             "color/focus",
             "type/label",
+            "weight/title",
             "space/1",
             "space/2",
             "space/3",
             "space/4",
             "radius/l",
             "line/hair",
+            "line/edge",
+            "shadow/raised",
             "motion/fast"
           ]
         },
@@ -387,6 +394,33 @@
               "Ground": [
                 "Surface",
                 "Quiet"
+              ],
+              "Tone": [
+                "Default",
+                "Highlight"
+              ],
+              "Category": [
+                "None",
+                "1",
+                "2",
+                "3",
+                "4",
+                "5",
+                "6",
+                "7",
+                "8",
+                "9",
+                "10",
+                "11",
+                "12"
+              ],
+              "Face": [
+                "Box",
+                "Head"
+              ],
+              "Rule": [
+                "Hair",
+                "None"
               ]
             }
           },
@@ -400,16 +434,48 @@
               "data-ground": [
                 "surface",
                 "quiet"
+              ],
+              "data-tone": [
+                "default",
+                "highlight"
+              ],
+              "data-category": [
+                "none",
+                "1",
+                "2",
+                "3",
+                "4",
+                "5",
+                "6",
+                "7",
+                "8",
+                "9",
+                "10",
+                "11",
+                "12"
+              ],
+              "data-face": [
+                "box",
+                "head"
+              ],
+              "data-rule": [
+                "hair",
+                "none"
               ]
             }
           },
           "defaults": {
             "content": "rows",
-            "ground": "surface"
+            "ground": "surface",
+            "tone": "default",
+            "category": "none",
+            "face": "box",
+            "rule": "hair"
           },
           "parts": {
             "머리": "head",
             "제목": "heading",
+            "제목 옆 글": "note",
             "동작": "action",
             "속": "body",
             "발": "foot"
@@ -418,6 +484,7 @@
             "children": "body",
             "props": [
               "heading",
+              "note",
               "action",
               "foot"
             ]
@@ -425,16 +492,21 @@
           "tokens": [
             "color/surface",
             "color/ground-2",
+            "color/highlight",
             "color/ink",
+            "color/ink-2",
             "color/ink-3",
             "color/line",
             "type/label",
+            "weight/title",
             "space/1",
             "space/2",
             "space/3",
             "space/4",
             "radius/l",
-            "line/hair"
+            "line/hair",
+            "line/edge",
+            "shadow/raised"
           ]
         },
         {
@@ -476,7 +548,8 @@
               ],
               "Size": [
                 "M",
-                "S"
+                "S",
+                "L"
               ],
               "State": [
                 "Default",
@@ -484,7 +557,8 @@
               ],
               "Frame": [
                 "Box",
-                "None"
+                "None",
+                "Flush"
               ],
               "Icon": [
                 "False",
@@ -508,7 +582,8 @@
               ],
               "data-size": [
                 "m",
-                "s"
+                "s",
+                "l"
               ],
               "data-state": [
                 "default",
@@ -516,7 +591,8 @@
               ],
               "data-frame": [
                 "box",
-                "none"
+                "none",
+                "flush"
               ],
               "data-icon": [
                 "false",
@@ -564,12 +640,16 @@
             "type/label",
             "type/small",
             "type/figure",
+            "type/tracking-display",
+            "weight/control",
+            "weight/display",
             "space/1",
             "space/2",
             "space/3",
             "space/4",
             "radius/l",
-            "line/hair"
+            "line/edge",
+            "shadow/raised"
           ]
         },
         {
@@ -643,7 +723,8 @@
             "space/3",
             "space/4",
             "radius/m",
-            "line/hair"
+            "line/hair",
+            "line/edge"
           ]
         },
         {
@@ -772,18 +853,21 @@
             "color/hover",
             "color/press",
             "color/selected",
+            "color/pen",
             "color/ink",
             "color/ink-2",
             "color/ink-3",
             "color/ink-4",
-            "color/warn",
+            "color/line",
             "type/small",
+            "weight/control",
             "space/1",
             "space/2",
             "space/3",
             "size/control-s",
             "size/row",
             "radius/s",
+            "line/mark",
             "motion/fast"
           ]
         },
@@ -898,6 +982,7 @@
             "color/line",
             "type/body",
             "type/label",
+            "weight/control",
             "space/1",
             "space/3",
             "size/control-s",
@@ -906,6 +991,7 @@
             "radius/s",
             "radius/m",
             "line/hair",
+            "line/edge",
             "motion/fast",
             "screen/pad",
             "screen/pad-top"
@@ -1007,6 +1093,7 @@
             "color/line",
             "type/body",
             "type/small",
+            "weight/title",
             "space/2",
             "space/3",
             "space/4",
@@ -1084,6 +1171,7 @@
             "color/ink-3",
             "color/line",
             "type/body",
+            "weight/control",
             "space/2",
             "space/3",
             "size/row",
@@ -1186,12 +1274,16 @@
             "color/surface",
             "color/hover",
             "color/press",
+            "color/chosen",
             "color/ink",
             "color/ink-2",
             "color/ink-3",
             "color/line",
+            "color/line-filled",
             "type/label",
             "type/small",
+            "weight/body",
+            "weight/control",
             "space/1",
             "space/2",
             "space/3",
@@ -1199,8 +1291,9 @@
             "size/control-s",
             "size/hit-touch",
             "radius/s",
-            "radius/pill",
-            "line/hair",
+            "radius/chip",
+            "line/edge",
+            "shadow/control",
             "motion/fast"
           ]
         },
@@ -1248,6 +1341,25 @@
               "Ground": [
                 "Quiet",
                 "Tinted"
+              ],
+              "Category": [
+                "None",
+                "1",
+                "2",
+                "3",
+                "4",
+                "5",
+                "6",
+                "7",
+                "8",
+                "9",
+                "10",
+                "11",
+                "12"
+              ],
+              "Width": [
+                "Content",
+                "Even"
               ]
             }
           },
@@ -1273,13 +1385,34 @@
               "data-ground": [
                 "quiet",
                 "tinted"
+              ],
+              "data-category": [
+                "none",
+                "1",
+                "2",
+                "3",
+                "4",
+                "5",
+                "6",
+                "7",
+                "8",
+                "9",
+                "10",
+                "11",
+                "12"
+              ],
+              "data-width": [
+                "content",
+                "even"
               ]
             }
           },
           "defaults": {
             "tone": "neutral",
             "sign": "auto",
-            "ground": "quiet"
+            "ground": "quiet",
+            "category": "none",
+            "width": "content"
           },
           "parts": {
             "표지": "sign",
@@ -1293,6 +1426,7 @@
             "color/ink",
             "color/ink-3",
             "color/line",
+            "color/line-filled",
             "color/accent-strong",
             "color/accent-muted",
             "color/ok",
@@ -1304,10 +1438,11 @@
             "color/danger-subtle",
             "color/info-subtle",
             "type/small",
+            "weight/control",
             "space/1",
             "space/2",
-            "radius/pill",
-            "line/hair"
+            "radius/tag",
+            "line/edge"
           ]
         },
         {
@@ -1329,7 +1464,7 @@
           ],
           "use": "작업 항목 하나가 어느 상태인지 붙여 보여 줄 때. 열린 상태 다섯과, 끝내고 닫은 닫힘. 막힘은 누가 풀어 주기를 기다리는 것이고, 보류는 일부러 쉬어 두는 것이다. 빽빽한 화면에서 상태별 묶음의 제목이 될 때는 조용한 모양으로 둔다.",
           "diff": {
-            "tag": "여섯 상태가 정해져 있고 상태마다 표지가 다르다",
+            "tag": "여덟 상태가 정해져 있고 상태마다 표지가 다르다",
             "status-dot": "작업 항목의 상태, 테 안의 표지와 낱말",
             "status-count": "누르지 않는다, 항목 하나의 상태"
           },
@@ -1340,13 +1475,20 @@
                 "Todo",
                 "Doing",
                 "Review",
+                "Ask",
+                "Waiting",
                 "Blocked",
                 "Hold",
                 "Closed"
               ],
               "Look": [
                 "Default",
-                "Quiet"
+                "Quiet",
+                "Sign"
+              ],
+              "Sign": [
+                "Icon",
+                "Pie"
               ]
             }
           },
@@ -1357,19 +1499,27 @@
                 "todo",
                 "doing",
                 "review",
+                "ask",
+                "waiting",
                 "blocked",
                 "hold",
                 "closed"
               ],
               "data-look": [
                 "default",
-                "quiet"
+                "quiet",
+                "sign"
+              ],
+              "data-sign": [
+                "icon",
+                "pie"
               ]
             }
           },
           "defaults": {
             "status": "todo",
-            "look": "default"
+            "look": "default",
+            "sign": "icon"
           },
           "parts": {
             "표지": "sign",
@@ -1386,12 +1536,15 @@
             "color/warn",
             "color/danger",
             "color/info",
+            "color/review",
+            "color/ask",
             "type/body",
             "type/small",
+            "weight/title",
             "space/1",
             "space/2",
-            "radius/pill",
-            "line/hair"
+            "radius/tag",
+            "line/edge"
           ]
         },
         {
@@ -1502,24 +1655,29 @@
             "color/surface",
             "color/hover",
             "color/press",
+            "color/chosen",
             "color/ink",
             "color/ink-2",
             "color/ink-3",
             "color/line",
+            "color/line-filled",
             "color/ok",
             "color/warn",
             "color/danger",
             "color/info",
             "type/label",
             "type/small",
+            "weight/body",
+            "weight/control",
             "space/1",
             "space/2",
             "space/3",
             "space/4",
             "size/control-s",
             "size/hit-touch",
-            "radius/pill",
-            "line/hair",
+            "radius/chip",
+            "line/edge",
+            "shadow/control",
             "motion/fast"
           ]
         },
@@ -1656,9 +1814,10 @@
             "type/title",
             "type/body",
             "type/small",
+            "weight/control",
             "space/1",
             "radius/pill",
-            "line/hair"
+            "line/edge"
           ]
         },
         {
@@ -1744,6 +1903,7 @@
             "type/body",
             "type/label",
             "type/small",
+            "weight/control",
             "space/1",
             "space/2",
             "space/3"
@@ -1814,9 +1974,10 @@
             "type/title",
             "type/label",
             "type/small",
+            "weight/title",
             "radius/s",
             "radius/m",
-            "line/hair"
+            "line/edge"
           ]
         },
         {
@@ -2497,13 +2658,14 @@
             "color/danger",
             "type/body",
             "type/input-touch",
+            "weight/control",
             "space/1",
             "space/2",
             "space/3",
             "size/control",
             "size/icon",
             "radius/s",
-            "line/hair",
+            "line/edge",
             "motion/fast"
           ]
         },
@@ -2575,13 +2737,14 @@
             "type/body",
             "type/input-touch",
             "type/small",
+            "weight/control",
             "space/1",
             "space/2",
             "space/3",
             "size/control",
             "size/icon",
             "radius/s",
-            "line/hair",
+            "line/edge",
             "motion/fast"
           ]
         },
@@ -2676,12 +2839,13 @@
             "type/body",
             "type/input-touch",
             "type/small",
+            "weight/control",
             "space/2",
             "space/3",
             "size/control",
             "size/icon",
             "radius/s",
-            "line/hair",
+            "line/edge",
             "motion/fast"
           ]
         },
@@ -2758,7 +2922,7 @@
             "color/focus",
             "space/2",
             "radius/s",
-            "line/hair",
+            "line/edge",
             "motion/fast"
           ]
         },
@@ -2833,7 +2997,7 @@
             "space/1",
             "space/2",
             "radius/pill",
-            "line/hair",
+            "line/edge",
             "motion/fast"
           ]
         },
@@ -2973,22 +3137,25 @@
           "parts": {},
           "slots": {},
           "tokens": [
-            "color/surface",
-            "color/recessed",
             "color/press",
+            "color/chosen-view",
+            "color/tray",
             "color/ink",
             "color/ink-3",
             "color/line",
             "color/focus",
             "type/body",
             "type/label",
+            "weight/control",
             "space/3",
             "size/control",
             "size/control-s",
             "size/hit-touch",
+            "size/tray",
             "radius/s",
             "radius/m",
             "line/hair",
+            "line/edge",
             "motion/fast"
           ]
         },
@@ -3048,6 +3215,7 @@
             "color/danger",
             "type/body",
             "type/label",
+            "weight/control",
             "space/3",
             "radius/s",
             "radius/pill",
@@ -3116,6 +3284,7 @@
             "size/hit-touch",
             "radius/s",
             "line/hair",
+            "line/edge",
             "motion/fast"
           ]
         },
@@ -3195,13 +3364,14 @@
             "color/danger",
             "type/body",
             "type/input-touch",
+            "weight/control",
             "space/1",
             "space/2",
             "space/3",
             "size/control",
             "size/icon",
             "radius/s",
-            "line/hair",
+            "line/edge",
             "motion/fast"
           ]
         },
@@ -3283,6 +3453,7 @@
             "color/focus",
             "type/label",
             "type/small",
+            "weight/control",
             "space/1",
             "space/2",
             "space/3",
@@ -3291,7 +3462,7 @@
             "size/hit-touch",
             "radius/s",
             "radius/m",
-            "line/hair",
+            "line/edge",
             "motion/fast"
           ]
         },
@@ -3389,6 +3560,7 @@
             "type/body",
             "type/label",
             "type/small",
+            "weight/title",
             "space/2",
             "space/3",
             "space/4",
@@ -3483,6 +3655,7 @@
             "type/input-touch",
             "type/label",
             "type/small",
+            "weight/control",
             "font/mono",
             "space/1",
             "space/2",
@@ -3492,6 +3665,7 @@
             "radius/s",
             "radius/pill",
             "line/hair",
+            "line/edge",
             "line/strong",
             "motion/fast"
           ]
@@ -3722,6 +3896,7 @@
             "color/ink-3",
             "type/body",
             "type/small",
+            "weight/control",
             "space/1",
             "space/2",
             "space/4",
@@ -3788,6 +3963,7 @@
             "type/body",
             "type/label",
             "type/small",
+            "weight/control",
             "space/1",
             "space/2",
             "size/control-s",
@@ -3868,6 +4044,7 @@
             "color/ink-3",
             "type/label",
             "type/small",
+            "weight/control",
             "space/1",
             "space/2",
             "size/control-s",
@@ -4051,8 +4228,9 @@
           },
           "parts": {},
           "tokens": [
+            "color/pen",
             "color/ink",
-            "color/warn",
+            "weight/title",
             "radius/s"
           ]
         },
@@ -4083,6 +4261,10 @@
           "figma": {
             "component": "Search / Command palette",
             "properties": {
+              "Size": [
+                "M",
+                "L"
+              ],
               "State": [
                 "Default",
                 "Filtered",
@@ -4093,6 +4275,10 @@
           "html": {
             "class": "ui-command-palette",
             "attributes": {
+              "data-size": [
+                "m",
+                "l"
+              ],
               "data-state": [
                 "default",
                 "filtered",
@@ -4101,6 +4287,7 @@
             }
           },
           "defaults": {
+            "size": "m",
             "state": "default"
           },
           "parts": {
@@ -4108,17 +4295,23 @@
             "묶음 이름": "group-label",
             "명령": "command",
             "단축키": "shortcut",
+            "둘째 줄": "note",
+            "줄 끝": "end",
             "발": "footer-hint"
           },
           "tokens": [
             "color/hover",
             "color/press",
+            "color/ink",
             "color/ink-2",
             "color/ink-3",
             "color/line",
             "type/body",
             "type/input-touch",
+            "type/label",
             "type/small",
+            "type/heading",
+            "weight/control",
             "font/sans",
             "space/1",
             "space/2",
@@ -4129,6 +4322,7 @@
             "size/hit-touch",
             "radius/s",
             "radius/m",
+            "radius/l",
             "line/hair",
             "motion/slow",
             "motion/ease"
@@ -4195,6 +4389,8 @@
             "color/line-control",
             "type/body",
             "type/small",
+            "weight/body",
+            "weight/control",
             "space/1",
             "space/2",
             "space/3",
@@ -4203,6 +4399,7 @@
             "size/hit-touch",
             "radius/s",
             "line/hair",
+            "line/edge",
             "line/strong",
             "motion/fast"
           ]
@@ -4407,6 +4604,7 @@
             "color/ink-3",
             "color/line",
             "type/label",
+            "weight/body",
             "space/1",
             "space/2",
             "space/3",
@@ -4467,6 +4665,7 @@
             "color/cta-hover",
             "color/on-cta",
             "type/body",
+            "weight/control",
             "size/hit-touch",
             "radius/s",
             "line/hair",
@@ -4575,6 +4774,7 @@
             "color/ink",
             "color/ink-3",
             "type/body",
+            "weight/control",
             "space/1",
             "space/2",
             "size/hit-touch",
@@ -4667,6 +4867,7 @@
             "color/cta",
             "color/on-cta",
             "type/small",
+            "weight/control",
             "radius/s",
             "radius/pill",
             "line/hair",
@@ -4735,6 +4936,7 @@
             "color/on-cta",
             "type/body",
             "type/small",
+            "weight/control",
             "space/1",
             "space/2",
             "size/control-s",
@@ -4781,6 +4983,10 @@
               "Name lines": [
                 "One",
                 "Two"
+              ],
+              "Dates": [
+                "Words",
+                "Numbers"
               ]
             }
           },
@@ -4798,13 +5004,18 @@
               "data-name-lines": [
                 "one",
                 "two"
+              ],
+              "data-dates": [
+                "words",
+                "numbers"
               ]
             }
           },
           "defaults": {
             "form": "auto",
             "ground": "page",
-            "name-lines": "one"
+            "name-lines": "one",
+            "dates": "words"
           },
           "parts": {
             "머리": "head",
@@ -4815,6 +5026,7 @@
             "날": "day",
             "날짜": "date",
             "일정 이름": "name",
+            "쉬는 날 이름": "rest",
             "더 있음": "more",
             "개수": "count"
           },
@@ -4829,24 +5041,114 @@
             "color/hover",
             "color/press",
             "color/selected",
+            "color/day",
+            "color/on-day",
+            "color/today",
+            "color/rest",
             "color/ink",
             "color/ink-2",
             "color/ink-3",
             "color/line",
             "color/line-control",
-            "color/cta",
-            "color/on-cta",
             "color/danger",
             "type/title",
             "type/label",
             "type/small",
+            "weight/control",
+            "weight/title",
             "space/1",
             "space/2",
             "radius/s",
             "radius/m",
             "radius/pill",
+            "radius/tag",
             "line/hair",
+            "line/edge",
+            "line/mark",
+            "shadow/raised",
             "motion/fast"
+          ]
+        },
+        {
+          "id": "schedule-bars",
+          "ko": "일정 막대",
+          "en": "Schedule bars",
+          "also": [
+            "간트 차트",
+            "막대 일정표",
+            "기간 막대"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "날짜 축 위에 가로 막대가 여러 줄",
+            "일마다 시작과 끝을 잇는 막대",
+            "오늘을 가리키는 세로줄",
+            "주말에 옅은 띠"
+          ],
+          "use": "기한이 있는 일 여럿을 한 날짜 축에 놓고 언제까지 얼마나 했는지 볼 때.",
+          "diff": {
+            "timeline": "일어난 때가 아니라 기간과 기한",
+            "month-view": "한 달의 칸이 아니라 한 줄에 일 하나"
+          },
+          "figma": {
+            "component": "Date and time / Schedule bars",
+            "properties": {
+              "Events": [
+                "False",
+                "True"
+              ]
+            }
+          },
+          "html": {
+            "class": "ui-schedule-bars",
+            "attributes": {
+              "data-events": [
+                "false",
+                "true"
+              ]
+            }
+          },
+          "defaults": {
+            "events": "false"
+          },
+          "parts": {
+            "머리": "heading",
+            "날짜 축": "axis",
+            "주말": "weekend",
+            "오늘": "now",
+            "줄": "row",
+            "막대": "bar",
+            "기한": "end",
+            "한 일": "event"
+          },
+          "slots": {
+            "props": [
+              "heading"
+            ]
+          },
+          "tokens": [
+            "color/press",
+            "color/today",
+            "color/weekend",
+            "color/track",
+            "color/ink",
+            "color/ink-2",
+            "color/ink-3",
+            "color/line",
+            "color/cta",
+            "color/focus",
+            "color/danger",
+            "type/label",
+            "type/small",
+            "weight/control",
+            "weight/title",
+            "space/2",
+            "space/4",
+            "radius/pill",
+            "radius/tag",
+            "line/hair",
+            "line/mark"
           ]
         },
         {
@@ -4882,6 +5184,10 @@
               "Align": [
                 "End",
                 "Start"
+              ],
+              "Dates": [
+                "Words",
+                "Numbers"
               ]
             }
           },
@@ -4897,12 +5203,17 @@
               "data-align": [
                 "end",
                 "start"
+              ],
+              "data-dates": [
+                "words",
+                "numbers"
               ]
             }
           },
           "defaults": {
             "when": "late",
-            "align": "end"
+            "align": "end",
+            "dates": "words"
           },
           "parts": {},
           "slots": {},
@@ -4910,7 +5221,9 @@
             "color/ink",
             "color/ink-3",
             "color/danger",
-            "type/body"
+            "type/body",
+            "type/label",
+            "weight/title"
           ]
         }
       ]
@@ -4981,10 +5294,11 @@
             "color/ok",
             "color/danger",
             "type/label",
+            "weight/control",
             "space/2",
             "space/4",
             "radius/m",
-            "line/hair",
+            "line/edge",
             "shadow/float",
             "motion/fast",
             "motion/slow",
@@ -5050,13 +5364,14 @@
             "color/on-cta",
             "type/label",
             "type/small",
+            "weight/control",
             "space/2",
             "space/3",
             "space/4",
             "space/5",
             "radius/s",
             "radius/m",
-            "line/hair",
+            "line/edge",
             "shadow/float",
             "motion/fast",
             "motion/slow",
@@ -5166,11 +5481,12 @@
             "color/warn-subtle",
             "color/danger-subtle",
             "color/info-subtle",
+            "weight/control",
             "space/3",
             "space/4",
             "radius/s",
             "radius/m",
-            "line/hair",
+            "line/edge",
             "motion/fast"
           ]
         },
@@ -5317,6 +5633,7 @@
             "color/on-cta",
             "color/danger",
             "type/small",
+            "weight/control",
             "radius/pill",
             "line/hair"
           ]
@@ -5435,6 +5752,7 @@
             "type/body",
             "type/input-touch",
             "type/label",
+            "weight/control",
             "font/mono",
             "space/2",
             "space/3",
@@ -5507,6 +5825,7 @@
             "color/line",
             "color/scrim",
             "type/title",
+            "weight/title",
             "space/2",
             "space/3",
             "space/4",
@@ -5578,6 +5897,7 @@
             "color/on-cta",
             "color/danger",
             "type/title",
+            "weight/title",
             "space/2",
             "space/4",
             "space/5",
@@ -5647,6 +5967,7 @@
             "type/title",
             "type/body",
             "type/tracking",
+            "weight/title",
             "font/sans",
             "space/1",
             "space/2",
@@ -5717,13 +6038,14 @@
             "color/accent",
             "color/accent-muted",
             "type/small",
+            "weight/title",
             "space/1",
             "space/2",
             "space/3",
             "space/4",
             "radius/s",
             "radius/m",
-            "line/hair",
+            "line/edge",
             "shadow/float",
             "motion/slow",
             "motion/ease"
@@ -5873,7 +6195,7 @@
             "color/skeleton-sweep",
             "radius/s",
             "radius/pill",
-            "line/hair"
+            "line/edge"
           ]
         },
         {
@@ -5943,6 +6265,7 @@
             "color/ink-3",
             "color/cta",
             "type/label",
+            "weight/control",
             "space/2",
             "radius/pill",
             "line/hair",
@@ -6014,6 +6337,7 @@
             "color/ink",
             "color/cta",
             "type/label",
+            "weight/control",
             "motion/slow"
           ]
         },
@@ -6086,9 +6410,11 @@
             "color/on-cta",
             "type/label",
             "type/small",
+            "weight/control",
             "space/2",
             "radius/pill",
             "line/hair",
+            "line/edge",
             "motion/fast",
             "motion/slow"
           ]
@@ -6468,11 +6794,13 @@
             "color/ink",
             "color/ink-2",
             "color/ink-3",
+            "color/line",
             "color/ok",
             "color/warn",
             "color/danger",
             "type/label",
-            "radius/pill"
+            "radius/pill",
+            "line/mark"
           ]
         },
         {
@@ -6577,6 +6905,7 @@
             "color/ink-3",
             "color/accent",
             "type/label",
+            "weight/control",
             "radius/pill"
           ]
         },
@@ -6604,6 +6933,10 @@
           "figma": {
             "component": "Indicators / Gauge",
             "properties": {
+              "Form": [
+                "Half",
+                "Ring"
+              ],
               "State": [
                 "Within",
                 "Over"
@@ -6613,6 +6946,10 @@
           "html": {
             "class": "ui-gauge",
             "attributes": {
+              "data-form": [
+                "half",
+                "ring"
+              ],
               "data-state": [
                 "within",
                 "over"
@@ -6620,6 +6957,7 @@
             }
           },
           "defaults": {
+            "form": "half",
             "state": "within"
           },
           "parts": {
@@ -6630,13 +6968,19 @@
           },
           "slots": {},
           "tokens": [
+            "color/surface",
+            "color/track",
             "color/ink",
             "color/ink-2",
             "color/ink-3",
             "color/cta",
             "color/danger",
             "type/display",
+            "type/label",
             "type/small",
+            "type/tracking-display",
+            "weight/control",
+            "weight/display",
             "space/1",
             "motion/fast",
             "motion/slow",
@@ -6674,11 +7018,37 @@
               ],
               "Bound": [
                 "Limit",
-                "Target"
+                "Target",
+                "None"
               ],
               "State": [
                 "Under",
                 "Over"
+              ],
+              "Status": [
+                "None",
+                "Todo",
+                "Doing",
+                "Review",
+                "Ask",
+                "Waiting",
+                "Blocked",
+                "Closed"
+              ],
+              "Category": [
+                "None",
+                "1",
+                "2",
+                "3",
+                "4",
+                "5",
+                "6",
+                "7",
+                "8",
+                "9",
+                "10",
+                "11",
+                "12"
               ]
             }
           },
@@ -6691,18 +7061,46 @@
               ],
               "data-bound": [
                 "limit",
-                "target"
+                "target",
+                "none"
               ],
               "data-state": [
                 "under",
                 "over"
+              ],
+              "data-status": [
+                "none",
+                "todo",
+                "doing",
+                "review",
+                "ask",
+                "waiting",
+                "blocked",
+                "closed"
+              ],
+              "data-category": [
+                "none",
+                "1",
+                "2",
+                "3",
+                "4",
+                "5",
+                "6",
+                "7",
+                "8",
+                "9",
+                "10",
+                "11",
+                "12"
               ]
             }
           },
           "defaults": {
             "layout": "stacked",
             "bound": "limit",
-            "state": "under"
+            "state": "under",
+            "status": "none",
+            "category": "none"
           },
           "parts": {
             "이름": "label",
@@ -6720,19 +7118,27 @@
           },
           "tokens": [
             "color/surface",
+            "color/track",
             "color/ink",
             "color/ink-2",
             "color/ink-3",
+            "color/line",
             "color/cta",
             "color/ok",
             "color/danger",
+            "color/info",
+            "color/review",
+            "color/ask",
             "type/label",
             "type/small",
+            "weight/control",
             "space/1",
             "space/2",
             "space/3",
-            "radius/pill",
+            "size/meter",
+            "radius/meter",
             "line/hair",
+            "line/mark",
             "line/strong",
             "motion/slow",
             "motion/ease"
@@ -6768,6 +7174,10 @@
               "Density": [
                 "Regular",
                 "Compact"
+              ],
+              "Rules": [
+                "Hair",
+                "None"
               ]
             }
           },
@@ -6777,11 +7187,16 @@
               "data-density": [
                 "regular",
                 "compact"
+              ],
+              "data-rules": [
+                "hair",
+                "none"
               ]
             }
           },
           "defaults": {
-            "density": "regular"
+            "density": "regular",
+            "rules": "hair"
           },
           "parts": {
             "줄": "row",
@@ -6909,6 +7324,7 @@
             "color/ink",
             "color/ink-3",
             "color/line",
+            "weight/control",
             "space/1",
             "space/4",
             "size/control",
@@ -7017,7 +7433,8 @@
           "tokens": [
             "color/ink",
             "color/ink-3",
-            "type/small"
+            "type/small",
+            "weight/body"
           ]
         },
         {
@@ -7091,7 +7508,8 @@
             "space/1",
             "space/2",
             "radius/s",
-            "line/hair"
+            "line/hair",
+            "line/edge"
           ]
         }
       ]
@@ -7924,6 +8342,7 @@
             "color/ok",
             "color/ok-subtle",
             "type/title",
+            "weight/control",
             "space/2",
             "space/3",
             "motion/slow",
@@ -7981,6 +8400,7 @@
           "tokens": [
             "color/ink-3",
             "type/title",
+            "weight/control",
             "space/1",
             "space/2",
             "space/4"
@@ -8259,6 +8679,7 @@
             "color/ok",
             "type/body",
             "type/small",
+            "weight/control",
             "space/2",
             "radius/pill",
             "line/hair",
@@ -8322,10 +8743,11 @@
             "color/cta",
             "color/on-cta",
             "type/small",
+            "weight/control",
             "space/2",
             "radius/s",
             "radius/pill",
-            "line/hair",
+            "line/edge",
             "motion/fast",
             "motion/slow",
             "motion/ease"
@@ -8388,6 +8810,7 @@
             "color/line",
             "color/ok",
             "type/body",
+            "weight/title",
             "space/1",
             "space/2",
             "space/3",
@@ -8396,6 +8819,7 @@
             "radius/s",
             "radius/m",
             "line/hair",
+            "line/edge",
             "motion/fast"
           ]
         }
@@ -8494,6 +8918,7 @@
             "color/ink-3",
             "color/line",
             "type/small",
+            "weight/control",
             "space/1",
             "space/2",
             "size/control",
@@ -8547,6 +8972,10 @@
               "Has search": [
                 "False",
                 "True"
+              ],
+              "Look": [
+                "Plain",
+                "Framed"
               ]
             }
           },
@@ -8567,13 +8996,18 @@
               "data-has-search": [
                 "false",
                 "true"
+              ],
+              "data-look": [
+                "plain",
+                "framed"
               ]
             }
           },
           "defaults": {
             "lines": "one",
             "state": "default",
-            "has-search": "false"
+            "has-search": "false",
+            "look": "plain"
           },
           "parts": {
             "머리": "head",
@@ -8604,26 +9038,37 @@
             ]
           },
           "tokens": [
+            "color/surface",
             "color/ground-2",
             "color/hover",
             "color/press",
-            "color/selected",
+            "color/current",
+            "color/on-current",
+            "color/on-current-2",
             "color/ink",
             "color/ink-2",
             "color/ink-3",
             "color/line",
+            "color/line-filled",
             "color/cta",
             "color/on-cta",
             "type/body",
             "type/small",
+            "weight/body",
+            "weight/control",
+            "weight/title",
+            "font/sans",
             "space/1",
             "space/2",
             "space/3",
             "space/4",
+            "size/control",
             "size/control-s",
             "size/hit-touch",
             "radius/s",
             "line/hair",
+            "line/edge",
+            "shadow/control",
             "motion/fast"
           ]
         },
@@ -8746,6 +9191,8 @@
             "type/body",
             "type/label",
             "type/small",
+            "weight/body",
+            "weight/control",
             "space/1",
             "space/2",
             "space/3",
@@ -8821,6 +9268,7 @@
             "color/selected",
             "color/ink",
             "type/title",
+            "weight/title",
             "space/1",
             "space/2",
             "space/3",
@@ -8959,6 +9407,7 @@
           "tokens": [
             "color/surface",
             "color/line",
+            "weight/title",
             "space/1",
             "space/2",
             "space/3",
@@ -9066,6 +9515,8 @@
             "type/small",
             "type/headline",
             "type/heading",
+            "type/tracking-display",
+            "weight/display",
             "space/1",
             "space/2",
             "space/4",
@@ -9138,6 +9589,7 @@
             "color/cta-hover",
             "color/on-cta",
             "type/body",
+            "weight/control",
             "space/2",
             "space/4",
             "space/5",
@@ -9215,12 +9667,13 @@
             "color/ink-3",
             "color/line",
             "type/body",
+            "weight/control",
             "space/1",
             "space/3",
             "size/control-s",
             "size/hit-touch",
             "radius/s",
-            "line/hair",
+            "line/edge",
             "motion/fast"
           ]
         },
@@ -9281,6 +9734,7 @@
             "color/line",
             "type/body",
             "type/small",
+            "weight/control",
             "font/mono",
             "space/2",
             "space/3",
@@ -9288,6 +9742,7 @@
             "radius/s",
             "radius/m",
             "line/hair",
+            "line/edge",
             "motion/slow"
           ]
         },
@@ -9360,6 +9815,7 @@
             "color/press",
             "color/ink",
             "type/body",
+            "weight/control",
             "space/2",
             "space/3",
             "size/control",
@@ -9422,7 +9878,8 @@
               ],
               "Ground": [
                 "Page",
-                "Recessed"
+                "Recessed",
+                "Panels"
               ],
               "Sheet": [
                 "Screen",
@@ -9456,7 +9913,8 @@
               ],
               "data-ground": [
                 "page",
-                "recessed"
+                "recessed",
+                "panels"
               ],
               "data-sheet": [
                 "screen",
@@ -9506,6 +9964,7 @@
             "color/on-cta",
             "type/body",
             "type/small",
+            "weight/control",
             "space/1",
             "space/2",
             "space/3",
@@ -9517,7 +9976,9 @@
             "radius/s",
             "radius/l",
             "line/hair",
+            "line/edge",
             "line/strong",
+            "shadow/raised",
             "screen/rail",
             "screen/side",
             "screen/aside",
@@ -9620,6 +10081,8 @@
             "color/line",
             "type/body",
             "type/small",
+            "weight/control",
+            "weight/title",
             "space/1",
             "space/2",
             "space/3",
@@ -10319,6 +10782,7 @@
             "color/line",
             "type/body",
             "type/label",
+            "weight/control",
             "font/mono",
             "space/2",
             "space/3",
@@ -10422,12 +10886,13 @@
             "color/focus",
             "type/label",
             "type/small",
+            "weight/control",
             "space/1",
             "space/2",
             "size/hit-touch",
             "radius/s",
             "radius/m",
-            "line/hair",
+            "line/edge",
             "motion/fast"
           ]
         },
@@ -10482,7 +10947,7 @@
             "color/line",
             "space/2",
             "radius/m",
-            "line/hair",
+            "line/edge",
             "motion/slow",
             "motion/ease"
           ]
@@ -10544,12 +11009,14 @@
             "color/line",
             "color/line-control",
             "type/label",
+            "weight/control",
             "space/2",
             "space/3",
             "size/control-s",
             "radius/m",
             "radius/pill",
             "line/hair",
+            "line/edge",
             "motion/fast"
           ]
         },
@@ -10584,6 +11051,10 @@
                 "Default",
                 "Dragging"
               ],
+              "Look": [
+                "Plain",
+                "Framed"
+              ],
               "Count": [
                 "True",
                 "False"
@@ -10605,6 +11076,10 @@
                 "default",
                 "dragging"
               ],
+              "data-look": [
+                "plain",
+                "framed"
+              ],
               "data-count": [
                 "true",
                 "false"
@@ -10621,6 +11096,7 @@
           },
           "defaults": {
             "state": "default",
+            "look": "plain",
             "count": "true",
             "action": "shown",
             "height": "content"
@@ -10644,17 +11120,203 @@
             "color/ink-3",
             "color/line",
             "color/focus",
+            "color/info-face",
+            "color/review-face",
+            "color/ask-face",
+            "color/danger-face",
+            "color/ok-face",
+            "type/body",
             "type/label",
             "type/small",
+            "weight/body",
+            "weight/control",
+            "weight/title",
             "space/1",
             "space/2",
+            "space/3",
             "size/control-s",
             "radius/s",
             "radius/m",
+            "radius/l",
             "line/hair",
+            "line/edge",
+            "shadow/control",
             "motion/fast",
             "motion/slow",
             "motion/ease"
+          ]
+        },
+        {
+          "id": "task-card",
+          "ko": "작업 카드",
+          "en": "Task card",
+          "also": [
+            "업무 카드",
+            "이슈 카드",
+            "티켓"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "보드 칸 속의 카드 내용",
+            "분류, 번호, 제목, 다음 할 일이 한 카드에",
+            "작은 막대와 2 / 4",
+            "카드 아래에 기한"
+          ],
+          "use": "보드의 카드에 제목만으로 모자랄 때. 카드의 제목 자리에 넣고, 카드에는 aria-label로 이름을 준다.",
+          "diff": {
+            "card": "누르는 것은 보드의 카드이고 이것은 그 내용이다",
+            "kanban-board": "칸이 아니라 칸 속 카드 하나의 내용"
+          },
+          "figma": {
+            "component": "List views / Task card",
+            "properties": {
+              "Category": [
+                "None",
+                "1",
+                "2",
+                "3",
+                "4",
+                "5",
+                "6",
+                "7",
+                "8",
+                "9",
+                "10",
+                "11",
+                "12"
+              ]
+            }
+          },
+          "html": {
+            "class": "ui-task-card",
+            "attributes": {
+              "data-category": [
+                "none",
+                "1",
+                "2",
+                "3",
+                "4",
+                "5",
+                "6",
+                "7",
+                "8",
+                "9",
+                "10",
+                "11",
+                "12"
+              ]
+            }
+          },
+          "defaults": {
+            "category": "none"
+          },
+          "parts": {
+            "머리": "head",
+            "분류": "tag",
+            "번호": "number",
+            "댓글": "comments",
+            "제목": "title",
+            "다음 할 일": "next",
+            "끝난 단계": "steps",
+            "기한": "due"
+          },
+          "slots": {
+            "children": "title",
+            "props": [
+              "tag",
+              "number",
+              "next",
+              "due"
+            ]
+          },
+          "tokens": [
+            "color/track",
+            "color/ink",
+            "color/ink-2",
+            "color/ink-3",
+            "color/line",
+            "color/cta",
+            "type/body",
+            "type/label",
+            "weight/body",
+            "weight/title",
+            "space/1",
+            "space/2",
+            "space/3",
+            "line/hair",
+            "line/mark"
+          ]
+        },
+        {
+          "id": "dependency-map",
+          "ko": "관계도",
+          "en": "Dependency map",
+          "also": [
+            "선행 작업도",
+            "작업 흐름도",
+            "네트워크 공정표"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "상자들이 화살표로 이어짐",
+            "왼쪽부터 먼저 할 일",
+            "앞 작업을 기다리는 일",
+            "누르면 이어진 것만 진하게"
+          ],
+          "use": "무엇을 먼저 끝내야 무엇을 할 수 있는지 볼 때. 지금 시작할 수 있는 일은 분류 색으로, 앞 일을 기다리는 일은 흰 바탕으로 선다.",
+          "diff": {
+            "tree-view": "한 줄기가 아니라 앞이 여럿일 수 있다",
+            "git-graph": "갈라지고 합쳐진 기록이 아니라 할 차례",
+            "schedule-bars": "날짜가 아니라 차례"
+          },
+          "figma": {
+            "component": "List views / Dependency map",
+            "properties": {
+              "Selected": [
+                "None",
+                "One"
+              ]
+            }
+          },
+          "html": {
+            "class": "ui-dependency-map",
+            "attributes": {
+              "data-selected": [
+                "none",
+                "one"
+              ]
+            }
+          },
+          "defaults": {
+            "selected": "none"
+          },
+          "parts": {
+            "일": "node",
+            "머리": "head",
+            "제목": "title",
+            "앞뒤 수": "waits",
+            "선": "line",
+            "화살표": "arrow"
+          },
+          "slots": {},
+          "tokens": [
+            "color/surface",
+            "color/ground-2",
+            "color/press",
+            "color/ink",
+            "color/ink-2",
+            "color/ink-3",
+            "color/line",
+            "color/cta",
+            "type/label",
+            "weight/control",
+            "space/1",
+            "radius/s",
+            "line/edge",
+            "shadow/control",
+            "motion/fast"
           ]
         },
         {
@@ -10741,6 +11403,7 @@
             "type/body",
             "type/label",
             "type/small",
+            "weight/control",
             "space/1",
             "space/2",
             "space/3",
@@ -10749,6 +11412,7 @@
             "radius/s",
             "radius/pill",
             "line/hair",
+            "line/edge",
             "motion/fast",
             "motion/slow",
             "motion/ease"
@@ -10840,6 +11504,7 @@
             "type/body",
             "type/label",
             "type/small",
+            "weight/control",
             "font/mono",
             "space/1",
             "space/2",
@@ -11181,6 +11846,8 @@
             "color/accent-subtle",
             "type/body",
             "type/small",
+            "weight/body",
+            "weight/control",
             "space/1",
             "space/2",
             "space/3",
@@ -11271,6 +11938,7 @@
             "color/ok",
             "type/body",
             "type/small",
+            "weight/title",
             "space/1",
             "space/2",
             "radius/pill",
@@ -11357,6 +12025,8 @@
             "color/line",
             "type/body",
             "type/label",
+            "weight/control",
+            "weight/title",
             "space/1",
             "size/control-s",
             "line/hair"
@@ -11505,7 +12175,8 @@
             "color/ink-3",
             "color/line-control",
             "type/label",
-            "type/small"
+            "type/small",
+            "weight/control"
           ]
         },
         {
@@ -11563,6 +12234,7 @@
             "color/ink-3",
             "type/display",
             "type/small",
+            "weight/title",
             "space/1",
             "space/2",
             "space/4",
@@ -11631,7 +12303,7 @@
             "size/control",
             "size/hit-touch",
             "radius/s",
-            "line/hair",
+            "line/edge",
             "motion/fast"
           ]
         },
@@ -11700,11 +12372,13 @@
             "color/ink-3",
             "color/line",
             "type/label",
+            "weight/body",
+            "weight/control",
             "space/3",
             "size/control-s",
             "size/hit-touch",
             "radius/pill",
-            "line/hair",
+            "line/edge",
             "motion/fast",
             "motion/slow",
             "motion/ease"
@@ -11772,7 +12446,7 @@
             "size/hit-touch",
             "radius/s",
             "radius/pill",
-            "line/hair",
+            "line/edge",
             "motion/fast"
           ]
         },
@@ -11835,11 +12509,12 @@
             "color/line",
             "type/label",
             "type/small",
+            "weight/control",
             "space/1",
             "size/control-s",
             "size/hit-touch",
             "radius/s",
-            "line/hair",
+            "line/edge",
             "motion/fast"
           ]
         },
@@ -11902,12 +12577,13 @@
             "type/body",
             "type/label",
             "type/small",
+            "weight/control",
             "space/2",
             "space/3",
             "size/hit-touch",
             "radius/m",
             "radius/pill",
-            "line/hair"
+            "line/edge"
           ]
         },
         {
@@ -11969,12 +12645,13 @@
             "type/body",
             "type/label",
             "type/small",
+            "weight/title",
             "space/1",
             "space/2",
             "space/3",
             "radius/s",
             "radius/m",
-            "line/hair",
+            "line/edge",
             "shadow/float",
             "motion/fast",
             "motion/slow",
@@ -12127,12 +12804,15 @@
             "color/line",
             "type/label",
             "type/small",
+            "weight/control",
+            "weight/title",
             "space/1",
             "space/2",
             "space/3",
             "radius/s",
             "radius/pill",
             "line/hair",
+            "line/edge",
             "motion/fast"
           ]
         },
@@ -12206,12 +12886,13 @@
             "color/ok",
             "type/input-touch",
             "type/label",
+            "weight/control",
             "font/mono",
             "space/2",
             "space/3",
             "size/control",
             "radius/s",
-            "line/hair",
+            "line/edge",
             "motion/fast"
           ]
         },
@@ -12282,7 +12963,7 @@
             "font/mono",
             "space/1",
             "radius/s",
-            "line/hair",
+            "line/edge",
             "motion/fast",
             "motion/slow",
             "motion/ease"
@@ -12356,7 +13037,7 @@
             "space/2",
             "size/control",
             "radius/s",
-            "line/hair",
+            "line/edge",
             "motion/fast"
           ]
         },
@@ -12441,12 +13122,13 @@
             "color/line",
             "color/focus",
             "type/label",
+            "weight/control",
             "space/1",
             "space/2",
             "size/control-s",
             "size/hit-touch",
             "radius/s",
-            "line/hair",
+            "line/edge",
             "motion/fast"
           ]
         },
@@ -12517,12 +13199,14 @@
             "color/info",
             "type/label",
             "type/small",
+            "weight/control",
             "font/mono",
             "space/2",
             "space/3",
             "radius/s",
             "radius/m",
             "line/hair",
+            "line/edge",
             "motion/fast"
           ]
         },
@@ -12772,6 +13456,8 @@
             "type/body",
             "type/label",
             "type/heading",
+            "weight/control",
+            "weight/title",
             "font/mono",
             "space/1",
             "space/2",
@@ -12782,6 +13468,7 @@
             "radius/s",
             "radius/m",
             "line/hair",
+            "line/edge",
             "line/strong",
             "motion/fast"
           ]
@@ -12911,12 +13598,13 @@
             "type/body",
             "type/label",
             "type/small",
+            "weight/control",
             "space/1",
             "space/2",
             "size/hit-touch",
             "radius/s",
             "radius/m",
-            "line/hair",
+            "line/edge",
             "motion/fast"
           ]
         },
@@ -12975,6 +13663,7 @@
             ]
           },
           "tokens": [
+            "weight/body",
             "space/1",
             "space/2"
           ]
@@ -13063,6 +13752,7 @@
             "size/hit-touch",
             "radius/s",
             "line/hair",
+            "line/edge",
             "motion/fast"
           ]
         },
@@ -13222,12 +13912,13 @@
             "type/body",
             "type/label",
             "type/small",
+            "weight/control",
             "space/2",
             "space/3",
             "size/control-s",
             "radius/s",
             "radius/m",
-            "line/hair"
+            "line/edge"
           ]
         },
         {
@@ -13300,6 +13991,8 @@
             "type/title",
             "type/body",
             "type/small",
+            "weight/control",
+            "weight/title",
             "space/1",
             "space/2",
             "space/3",
@@ -13392,9 +14085,10 @@
             "color/ink-3",
             "color/line",
             "type/label",
+            "weight/control",
             "space/2",
             "radius/s",
-            "line/hair",
+            "line/edge",
             "motion/fast"
           ]
         }
@@ -13491,6 +14185,7 @@
             "color/danger-subtle",
             "type/label",
             "type/small",
+            "weight/control",
             "font/sans",
             "font/mono",
             "space/1",
@@ -13500,6 +14195,7 @@
             "size/hit-touch",
             "radius/m",
             "line/hair",
+            "line/edge",
             "motion/fast"
           ]
         },
@@ -13584,6 +14280,7 @@
             "color/category-12",
             "type/label",
             "type/small",
+            "weight/body",
             "font/mono",
             "space/2",
             "radius/s",
@@ -14005,6 +14702,7 @@
             "type/title",
             "type/body",
             "type/label",
+            "weight/title",
             "space/1",
             "space/2",
             "space/3",
@@ -14015,6 +14713,7 @@
             "radius/s",
             "radius/l",
             "line/hair",
+            "line/edge",
             "line/strong",
             "motion/fast",
             "screen/pad",
@@ -14235,6 +14934,7 @@
             "color/ink-3",
             "color/line",
             "type/label",
+            "weight/control",
             "space/2",
             "space/3",
             "line/hair",
@@ -14297,6 +14997,7 @@
             "color/line",
             "type/label",
             "type/small",
+            "weight/control",
             "space/1",
             "space/3",
             "space/4",
@@ -14363,7 +15064,8 @@
             ]
           },
           "tokens": [
-            "type/body"
+            "type/body",
+            "weight/body"
           ]
         },
         {
@@ -14492,6 +15194,7 @@
             "color/cta",
             "color/on-cta",
             "type/label",
+            "weight/control",
             "space/2",
             "radius/s",
             "line/hair",
@@ -14557,6 +15260,7 @@
             "color/ink-2",
             "color/line",
             "type/label",
+            "weight/control",
             "space/1",
             "space/2",
             "space/3",
@@ -14629,6 +15333,7 @@
             "color/ink-3",
             "type/body",
             "type/label",
+            "weight/control",
             "space/2",
             "size/control-s",
             "size/hit-touch",
@@ -14741,6 +15446,7 @@
             "color/selected",
             "color/ink-3",
             "type/title",
+            "weight/control",
             "space/1",
             "space/2",
             "size/hit-touch",
@@ -14863,6 +15569,7 @@
           "tokens": [
             "type/display",
             "type/title",
+            "weight/title",
             "motion/slow",
             "motion/ease"
           ]
@@ -14973,7 +15680,7 @@
             "type/small",
             "space/2",
             "radius/s",
-            "line/hair",
+            "line/edge",
             "motion/slow"
           ]
         },
@@ -15028,7 +15735,7 @@
             "space/2",
             "space/3",
             "radius/s",
-            "line/hair"
+            "line/edge"
           ]
         },
         {
@@ -15089,7 +15796,7 @@
             "space/4",
             "radius/s",
             "radius/m",
-            "line/hair",
+            "line/edge",
             "motion/slow",
             "motion/ease"
           ]
@@ -15148,7 +15855,7 @@
             "space/2",
             "radius/s",
             "radius/pill",
-            "line/hair",
+            "line/edge",
             "motion/fast"
           ]
         },
@@ -15204,6 +15911,7 @@
             "color/ink-3",
             "color/line",
             "type/small",
+            "weight/control",
             "space/1",
             "space/2",
             "space/3",
@@ -15334,6 +16042,7 @@
           "tokens": [
             "color/surface",
             "type/body",
+            "weight/title",
             "space/2",
             "motion/slow",
             "motion/ease"
@@ -15398,11 +16107,13 @@
             "color/line-control",
             "type/label",
             "type/small",
+            "weight/control",
+            "weight/title",
             "space/1",
             "space/2",
             "radius/s",
             "radius/pill",
-            "line/hair",
+            "line/edge",
             "motion/fast",
             "motion/slow",
             "motion/ease"
@@ -15463,6 +16174,7 @@
             "color/line",
             "type/display",
             "type/body",
+            "weight/title",
             "space/1",
             "space/2",
             "space/3",
@@ -15530,11 +16242,12 @@
             "color/scrim",
             "color/accent",
             "type/small",
+            "weight/title",
             "space/1",
             "space/2",
             "space/3",
             "radius/m",
-            "line/hair",
+            "line/edge",
             "shadow/float",
             "motion/slow",
             "motion/ease"
@@ -15601,13 +16314,15 @@
             "color/ok",
             "type/label",
             "type/small",
+            "weight/control",
+            "weight/title",
             "space/1",
             "space/2",
             "size/hit-touch",
             "radius/s",
             "radius/m",
             "radius/pill",
-            "line/hair",
+            "line/edge",
             "motion/fast",
             "motion/slow"
           ]
@@ -15670,6 +16385,7 @@
             "color/scrim",
             "type/label",
             "type/small",
+            "weight/title",
             "space/2",
             "space/3",
             "size/control-s",
@@ -15736,6 +16452,7 @@
             "color/ink-3",
             "type/label",
             "type/small",
+            "weight/title",
             "space/1",
             "space/2",
             "space/3"
@@ -15796,12 +16513,13 @@
             "color/ink-3",
             "color/line",
             "type/label",
+            "weight/control",
             "space/1",
             "space/2",
             "space/3",
             "radius/s",
             "radius/m",
-            "line/hair"
+            "line/edge"
           ]
         },
         {
@@ -15858,6 +16576,7 @@
             "color/accent",
             "color/accent-muted",
             "type/label",
+            "weight/title",
             "space/3",
             "radius/pill"
           ]
@@ -16045,6 +16764,7 @@
             "color/line",
             "type/display",
             "type/body",
+            "weight/title",
             "space/2",
             "space/3",
             "space/4",
@@ -16052,7 +16772,7 @@
             "size/hit-touch",
             "size/logo",
             "radius/s",
-            "line/hair",
+            "line/edge",
             "screen/column",
             "screen/phone"
           ]
@@ -16122,13 +16842,14 @@
             "color/cta",
             "color/on-cta",
             "type/small",
+            "weight/title",
             "space/2",
             "space/3",
             "size/control",
             "size/hit-touch",
             "radius/s",
             "radius/pill",
-            "line/hair"
+            "line/edge"
           ]
         },
         {
@@ -16273,11 +16994,14 @@
             "color/cta",
             "color/danger",
             "type/label",
+            "weight/body",
+            "weight/control",
             "space/1",
             "space/2",
             "space/3",
             "radius/pill",
             "line/hair",
+            "line/edge",
             "motion/fast"
           ]
         },
@@ -16340,6 +17064,7 @@
             "color/line-control",
             "type/title",
             "type/input-touch",
+            "weight/control",
             "space/2",
             "size/control",
             "size/hit-touch",
@@ -16462,7 +17187,8 @@
             "color/ink",
             "color/ink-2",
             "color/line-control",
-            "type/label"
+            "type/label",
+            "weight/body"
           ]
         },
         {
@@ -16526,6 +17252,7 @@
             "color/ink-3",
             "color/line",
             "type/small",
+            "weight/control",
             "space/1",
             "space/2",
             "size/control",
@@ -16616,13 +17343,14 @@
             "color/danger",
             "color/danger-subtle",
             "type/title",
+            "weight/title",
             "space/2",
             "space/4",
             "space/5",
             "space/6",
             "radius/m",
             "radius/pill",
-            "line/hair",
+            "line/edge",
             "line/strong",
             "shadow/float",
             "motion/fast",
@@ -16663,6 +17391,10 @@
                 "True",
                 "False"
               ],
+              "Look": [
+                "Box",
+                "Line"
+              ],
               "State": [
                 "Masked",
                 "Waiting",
@@ -16694,6 +17426,10 @@
                 "true",
                 "false"
               ],
+              "data-look": [
+                "box",
+                "line"
+              ],
               "data-state": [
                 "masked",
                 "waiting",
@@ -16717,6 +17453,7 @@
           "defaults": {
             "reveal": "true",
             "copyable": "true",
+            "look": "box",
             "state": "masked",
             "disabled": "false",
             "below": "false",
@@ -16744,6 +17481,7 @@
             "type/body",
             "type/label",
             "type/small",
+            "weight/control",
             "font/mono",
             "space/1",
             "space/2",
@@ -16845,12 +17583,15 @@
             "color/line",
             "color/focus",
             "type/small",
+            "weight/body",
+            "weight/control",
             "space/1",
             "space/2",
             "radius/s",
             "radius/m",
             "radius/pill",
             "line/hair",
+            "line/edge",
             "motion/fast"
           ]
         },
@@ -16928,6 +17669,7 @@
             "color/ink-4",
             "color/line",
             "type/label",
+            "weight/control",
             "space/1",
             "space/2",
             "size/control-s",
@@ -16935,6 +17677,7 @@
             "radius/s",
             "radius/pill",
             "line/hair",
+            "line/edge",
             "line/strong",
             "motion/fast"
           ]
@@ -16999,9 +17742,11 @@
             "color/line",
             "type/body",
             "type/input-touch",
+            "weight/control",
             "size/control",
             "radius/s",
             "line/hair",
+            "line/edge",
             "motion/slow"
           ]
         },
@@ -17067,11 +17812,13 @@
             "color/ink-3",
             "color/line",
             "type/label",
+            "weight/control",
             "space/1",
             "space/2",
             "size/control-s",
             "radius/s",
             "line/hair",
+            "line/edge",
             "motion/slow"
           ]
         },
@@ -17139,6 +17886,7 @@
             "color/ink-3",
             "color/line",
             "type/body",
+            "weight/title",
             "space/1",
             "space/3",
             "line/hair",
@@ -17207,6 +17955,7 @@
             "color/ok",
             "type/label",
             "type/tracking",
+            "weight/control",
             "font/sans",
             "font/mono",
             "space/1",
@@ -17215,7 +17964,7 @@
             "size/control",
             "size/hit-touch",
             "radius/s",
-            "line/hair",
+            "line/edge",
             "motion/slow"
           ]
         },
@@ -17281,10 +18030,12 @@
             "color/on-cta",
             "type/label",
             "type/small",
+            "weight/control",
             "space/1",
             "radius/s",
             "radius/pill",
-            "line/hair"
+            "line/hair",
+            "line/edge"
           ]
         },
         {
@@ -17372,12 +18123,14 @@
             "color/cta",
             "color/focus",
             "type/small",
+            "weight/body",
+            "weight/control",
             "space/3",
             "size/row",
             "size/hit-touch",
             "radius/s",
             "radius/pill",
-            "line/hair",
+            "line/edge",
             "motion/fast"
           ]
         },
@@ -17441,6 +18194,8 @@
             "color/info",
             "type/title",
             "type/label",
+            "weight/control",
+            "weight/title",
             "font/mono",
             "space/1",
             "space/3",
@@ -17448,7 +18203,7 @@
             "radius/s",
             "radius/m",
             "radius/pill",
-            "line/hair"
+            "line/edge"
           ]
         }
       ]
@@ -17542,7 +18297,7 @@
             "size/hit-touch",
             "radius/s",
             "radius/m",
-            "line/hair",
+            "line/edge",
             "motion/fast"
           ]
         },
@@ -17596,6 +18351,7 @@
             "color/ink-3",
             "color/line",
             "type/label",
+            "weight/control",
             "size/hit-touch",
             "radius/s",
             "radius/pill",
@@ -17657,11 +18413,12 @@
             "color/ink",
             "color/line",
             "type/label",
+            "weight/control",
             "space/1",
             "space/2",
             "size/control-s",
             "radius/s",
-            "line/hair",
+            "line/edge",
             "motion/fast"
           ]
         },
@@ -17718,6 +18475,8 @@
             "color/line",
             "type/body",
             "type/label",
+            "weight/body",
+            "weight/control",
             "space/2",
             "space/3",
             "space/4",
@@ -17725,7 +18484,7 @@
             "size/hit-touch",
             "radius/s",
             "radius/pill",
-            "line/hair",
+            "line/edge",
             "motion/fast"
           ]
         },
@@ -17842,12 +18601,14 @@
             "color/line",
             "type/label",
             "type/small",
+            "weight/control",
             "space/1",
             "space/2",
             "size/hit-touch",
             "radius/s",
             "radius/pill",
-            "line/hair"
+            "line/hair",
+            "line/edge"
           ]
         },
         {
@@ -17963,7 +18724,7 @@
             "size/hit-touch",
             "radius/s",
             "radius/m",
-            "line/hair"
+            "line/edge"
           ]
         },
         {
@@ -18026,12 +18787,13 @@
             "color/line-control",
             "type/label",
             "type/small",
+            "weight/control",
             "space/1",
             "space/2",
             "size/hit-touch",
             "radius/s",
             "radius/m",
-            "line/hair",
+            "line/edge",
             "motion/ease"
           ]
         },
@@ -18095,6 +18857,8 @@
             "type/body",
             "type/label",
             "type/small",
+            "weight/control",
+            "weight/title",
             "space/1",
             "space/2",
             "radius/pill"
@@ -27948,6 +28712,132 @@
       "derived": false
     },
     {
+      "path": "color/current",
+      "css": "--color-current",
+      "type": "color",
+      "group": "color",
+      "system": "shared",
+      "ko": "지금 있는 메뉴",
+      "derived": false
+    },
+    {
+      "path": "color/on-current",
+      "css": "--color-on-current",
+      "type": "color",
+      "group": "color",
+      "system": "shared",
+      "ko": "지금 있는 메뉴의 글자",
+      "derived": false
+    },
+    {
+      "path": "color/on-current-2",
+      "css": "--color-on-current-2",
+      "type": "color",
+      "group": "color",
+      "system": "shared",
+      "ko": "지금 있는 메뉴의 둘째 글자",
+      "derived": false
+    },
+    {
+      "path": "color/chosen",
+      "css": "--color-chosen",
+      "type": "color",
+      "group": "color",
+      "system": "shared",
+      "ko": "고른 거르기",
+      "derived": false
+    },
+    {
+      "path": "color/chosen-view",
+      "css": "--color-chosen-view",
+      "type": "color",
+      "group": "color",
+      "system": "shared",
+      "ko": "고른 보기",
+      "derived": false
+    },
+    {
+      "path": "color/tray",
+      "css": "--color-tray",
+      "type": "color",
+      "group": "color",
+      "system": "shared",
+      "ko": "보기 전환의 바탕",
+      "derived": false
+    },
+    {
+      "path": "color/day",
+      "css": "--color-day",
+      "type": "color",
+      "group": "color",
+      "system": "shared",
+      "ko": "달력에서 고른 날",
+      "derived": false
+    },
+    {
+      "path": "color/on-day",
+      "css": "--color-on-day",
+      "type": "color",
+      "group": "color",
+      "system": "shared",
+      "ko": "고른 날의 숫자",
+      "derived": false
+    },
+    {
+      "path": "color/today",
+      "css": "--color-today",
+      "type": "color",
+      "group": "color",
+      "system": "shared",
+      "ko": "오늘",
+      "derived": false
+    },
+    {
+      "path": "color/highlight",
+      "css": "--color-highlight",
+      "type": "color",
+      "group": "color",
+      "system": "shared",
+      "ko": "새것인 카드",
+      "derived": false
+    },
+    {
+      "path": "color/pen",
+      "css": "--color-pen",
+      "type": "color",
+      "group": "color",
+      "system": "shared",
+      "ko": "찾은 글자의 형광펜",
+      "derived": false
+    },
+    {
+      "path": "color/weekend",
+      "css": "--color-weekend",
+      "type": "color",
+      "group": "color",
+      "system": "shared",
+      "ko": "시간 축의 쉬는 날",
+      "derived": false
+    },
+    {
+      "path": "color/rest",
+      "css": "--color-rest",
+      "type": "color",
+      "group": "color",
+      "system": "shared",
+      "ko": "달력의 쉬는 날 숫자",
+      "derived": false
+    },
+    {
+      "path": "color/track",
+      "css": "--color-track",
+      "type": "color",
+      "group": "color",
+      "system": "shared",
+      "ko": "막대의 빈 자리",
+      "derived": false
+    },
+    {
       "path": "color/ink",
       "css": "--color-ink",
       "type": "color",
@@ -28017,6 +28907,15 @@
       "group": "color",
       "system": "shared",
       "ko": "입력 칸과 체크 칸의 테두리",
+      "derived": false
+    },
+    {
+      "path": "color/line-filled",
+      "css": "--color-line-filled",
+      "type": "color",
+      "group": "color",
+      "system": "shared",
+      "ko": "채운 것의 테두리",
       "derived": false
     },
     {
@@ -28152,6 +29051,24 @@
       "group": "color",
       "system": "shared",
       "ko": "정보, 링크",
+      "derived": false
+    },
+    {
+      "path": "color/review",
+      "css": "--color-review",
+      "type": "color",
+      "group": "color",
+      "system": "shared",
+      "ko": "검토 중",
+      "derived": false
+    },
+    {
+      "path": "color/ask",
+      "css": "--color-ask",
+      "type": "color",
+      "group": "color",
+      "system": "shared",
+      "ko": "확인 필요",
       "derived": false
     },
     {
@@ -28306,6 +29223,168 @@
       "system": "shared",
       "ko": "범주 12",
       "derived": false
+    },
+    {
+      "path": "face/mix",
+      "css": "--face-mix",
+      "type": "text",
+      "group": "color",
+      "system": "shared",
+      "ko": "범주와 상태 색이 바탕에 드는 정도",
+      "derived": false
+    },
+    {
+      "path": "color/category-1-face",
+      "css": "--color-category-1-face",
+      "type": "color",
+      "group": "color",
+      "system": "shared",
+      "ko": "범주 1의 바탕",
+      "derived": true
+    },
+    {
+      "path": "color/category-2-face",
+      "css": "--color-category-2-face",
+      "type": "color",
+      "group": "color",
+      "system": "shared",
+      "ko": "범주 2의 바탕",
+      "derived": true
+    },
+    {
+      "path": "color/category-3-face",
+      "css": "--color-category-3-face",
+      "type": "color",
+      "group": "color",
+      "system": "shared",
+      "ko": "범주 3의 바탕",
+      "derived": true
+    },
+    {
+      "path": "color/category-4-face",
+      "css": "--color-category-4-face",
+      "type": "color",
+      "group": "color",
+      "system": "shared",
+      "ko": "범주 4의 바탕",
+      "derived": true
+    },
+    {
+      "path": "color/category-5-face",
+      "css": "--color-category-5-face",
+      "type": "color",
+      "group": "color",
+      "system": "shared",
+      "ko": "범주 5의 바탕",
+      "derived": true
+    },
+    {
+      "path": "color/category-6-face",
+      "css": "--color-category-6-face",
+      "type": "color",
+      "group": "color",
+      "system": "shared",
+      "ko": "범주 6의 바탕",
+      "derived": true
+    },
+    {
+      "path": "color/category-7-face",
+      "css": "--color-category-7-face",
+      "type": "color",
+      "group": "color",
+      "system": "shared",
+      "ko": "범주 7의 바탕",
+      "derived": true
+    },
+    {
+      "path": "color/category-8-face",
+      "css": "--color-category-8-face",
+      "type": "color",
+      "group": "color",
+      "system": "shared",
+      "ko": "범주 8의 바탕",
+      "derived": true
+    },
+    {
+      "path": "color/category-9-face",
+      "css": "--color-category-9-face",
+      "type": "color",
+      "group": "color",
+      "system": "shared",
+      "ko": "범주 9의 바탕",
+      "derived": true
+    },
+    {
+      "path": "color/category-10-face",
+      "css": "--color-category-10-face",
+      "type": "color",
+      "group": "color",
+      "system": "shared",
+      "ko": "범주 10의 바탕",
+      "derived": true
+    },
+    {
+      "path": "color/category-11-face",
+      "css": "--color-category-11-face",
+      "type": "color",
+      "group": "color",
+      "system": "shared",
+      "ko": "범주 11의 바탕",
+      "derived": true
+    },
+    {
+      "path": "color/category-12-face",
+      "css": "--color-category-12-face",
+      "type": "color",
+      "group": "color",
+      "system": "shared",
+      "ko": "범주 12의 바탕",
+      "derived": true
+    },
+    {
+      "path": "color/info-face",
+      "css": "--color-info-face",
+      "type": "color",
+      "group": "color",
+      "system": "shared",
+      "ko": "하는 중 상태의 바탕",
+      "derived": true
+    },
+    {
+      "path": "color/review-face",
+      "css": "--color-review-face",
+      "type": "color",
+      "group": "color",
+      "system": "shared",
+      "ko": "검토 중 상태의 바탕",
+      "derived": true
+    },
+    {
+      "path": "color/ask-face",
+      "css": "--color-ask-face",
+      "type": "color",
+      "group": "color",
+      "system": "shared",
+      "ko": "확인 필요 상태의 바탕",
+      "derived": true
+    },
+    {
+      "path": "color/danger-face",
+      "css": "--color-danger-face",
+      "type": "color",
+      "group": "color",
+      "system": "shared",
+      "ko": "막힘 상태의 바탕",
+      "derived": true
+    },
+    {
+      "path": "color/ok-face",
+      "css": "--color-ok-face",
+      "type": "color",
+      "group": "color",
+      "system": "shared",
+      "ko": "끝남 상태의 바탕",
+      "derived": true
     },
     {
       "path": "color/sequential-1",
@@ -28488,6 +29567,51 @@
       "derived": false
     },
     {
+      "path": "type/tracking-display",
+      "css": "--type-tracking-display",
+      "type": "size",
+      "group": "type",
+      "system": "shared",
+      "ko": "큰 제목의 글자 사이",
+      "derived": false
+    },
+    {
+      "path": "weight/body",
+      "css": "--weight-body",
+      "type": "number",
+      "group": "type",
+      "system": "shared",
+      "ko": "본문 굵기",
+      "derived": false
+    },
+    {
+      "path": "weight/control",
+      "css": "--weight-control",
+      "type": "number",
+      "group": "type",
+      "system": "shared",
+      "ko": "버튼과 라벨 굵기",
+      "derived": false
+    },
+    {
+      "path": "weight/title",
+      "css": "--weight-title",
+      "type": "number",
+      "group": "type",
+      "system": "shared",
+      "ko": "제목 굵기",
+      "derived": false
+    },
+    {
+      "path": "weight/display",
+      "css": "--weight-display",
+      "type": "number",
+      "group": "type",
+      "system": "shared",
+      "ko": "화면 제목과 큰 숫자 굵기",
+      "derived": false
+    },
+    {
       "path": "font/sans",
       "css": "--font-sans",
       "type": "text",
@@ -28632,6 +29756,24 @@
       "derived": false
     },
     {
+      "path": "size/meter",
+      "css": "--size-meter",
+      "type": "size",
+      "group": "size, radius, line",
+      "system": "shared",
+      "ko": "막대의 두께",
+      "derived": false
+    },
+    {
+      "path": "size/tray",
+      "css": "--size-tray",
+      "type": "size",
+      "group": "size, radius, line",
+      "system": "shared",
+      "ko": "보기 전환의 안쪽 자리",
+      "derived": false
+    },
+    {
       "path": "radius/s",
       "css": "--radius-s",
       "type": "size",
@@ -28668,12 +29810,57 @@
       "derived": false
     },
     {
+      "path": "radius/tag",
+      "css": "--radius-tag",
+      "type": "size",
+      "group": "size, radius, line",
+      "system": "shared",
+      "ko": "태그",
+      "derived": false
+    },
+    {
+      "path": "radius/meter",
+      "css": "--radius-meter",
+      "type": "size",
+      "group": "size, radius, line",
+      "system": "shared",
+      "ko": "막대의 모서리",
+      "derived": false
+    },
+    {
+      "path": "radius/chip",
+      "css": "--radius-chip",
+      "type": "size",
+      "group": "size, radius, line",
+      "system": "shared",
+      "ko": "거르기 칩",
+      "derived": false
+    },
+    {
       "path": "line/hair",
       "css": "--line-hair",
       "type": "size",
       "group": "size, radius, line",
       "system": "shared",
-      "ko": "모든 테두리",
+      "ko": "나누는 선",
+      "derived": false
+    },
+    {
+      "path": "line/edge",
+      "css": "--line-edge",
+      "type": "size",
+      "group": "size, radius, line",
+      "system": "shared",
+      "ko": "카드, 버튼, 입력 칸의 테두리",
+      "derived": false
+    },
+    {
+      "path": "line/mark",
+      "css": "--line-mark",
+      "type": "size",
+      "group": "size, radius, line",
+      "system": "shared",
+      "ko": "막대와 점의 테두리",
       "derived": false
     },
     {
@@ -28692,6 +29879,24 @@
       "group": "size, radius, line",
       "system": "shared",
       "ko": "떠 있는 것의 그림자",
+      "derived": false
+    },
+    {
+      "path": "shadow/raised",
+      "css": "--shadow-raised",
+      "type": "text",
+      "group": "size, radius, line",
+      "system": "shared",
+      "ko": "카드와 판의 그림자",
+      "derived": false
+    },
+    {
+      "path": "shadow/control",
+      "css": "--shadow-control",
+      "type": "text",
+      "group": "size, radius, line",
+      "system": "shared",
+      "ko": "버튼의 그림자",
       "derived": false
     },
     {
@@ -31177,6 +32382,62 @@
       "file-x": {
         "figma": "Icons / File x",
         "body": "<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"m14.5 12.5-5 5\"/><path d=\"m9.5 12.5 5 5\"/>"
+      },
+      "hourglass": {
+        "figma": "Icons / Hourglass",
+        "body": "<path d=\"M5 22h14\"/><path d=\"M5 2h14\"/><path d=\"M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22\"/><path d=\"M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2\"/>"
+      },
+      "rocket": {
+        "figma": "Icons / Rocket",
+        "body": "<path d=\"M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5\"/><path d=\"M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09\"/><path d=\"M9 12a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.4 22.4 0 0 1-4 2z\"/><path d=\"M9 12H4s.55-3.03 2-4c1.62-1.08 5 .05 5 .05\"/>"
+      },
+      "circle-dashed": {
+        "figma": "Icons / Circle dashed",
+        "body": "<path d=\"M10.1 2.182a10 10 0 0 1 3.8 0\"/><path d=\"M13.9 21.818a10 10 0 0 1-3.8 0\"/><path d=\"M17.609 3.721a10 10 0 0 1 2.69 2.7\"/><path d=\"M2.182 13.9a10 10 0 0 1 0-3.8\"/><path d=\"M20.279 17.609a10 10 0 0 1-2.7 2.69\"/><path d=\"M21.818 10.1a10 10 0 0 1 0 3.8\"/><path d=\"M3.721 6.391a10 10 0 0 1 2.7-2.69\"/><path d=\"M6.391 20.279a10 10 0 0 1-2.69-2.7\"/>"
+      },
+      "calendar-days": {
+        "figma": "Icons / Calendar days",
+        "body": "<path d=\"M8 2v3\"/><path d=\"M16 2v3\"/><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M3 9h18\"/><path d=\"M8 13h.01\"/><path d=\"M12 13h.01\"/><path d=\"M16 13h.01\"/><path d=\"M8 17h.01\"/><path d=\"M12 17h.01\"/><path d=\"M16 17h.01\"/>"
+      },
+      "dashboard": {
+        "figma": "Icons / Dashboard",
+        "body": "<rect width=\"7\" height=\"9\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"5\" x=\"14\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"9\" x=\"14\" y=\"12\" rx=\"1\"/><rect width=\"7\" height=\"5\" x=\"3\" y=\"16\" rx=\"1\"/>"
+      },
+      "workflow": {
+        "figma": "Icons / Workflow",
+        "body": "<rect width=\"8\" height=\"8\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M7 11v4a2 2 0 0 0 2 2h4\"/><rect width=\"8\" height=\"8\" x=\"13\" y=\"13\" rx=\"2\"/>"
+      },
+      "shapes": {
+        "figma": "Icons / Shapes",
+        "body": "<path d=\"M8.3 10a.7.7 0 0 1-.626-1.079L11.4 3a.7.7 0 0 1 1.198-.043L16.3 8.9a.7.7 0 0 1-.572 1.1Z\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/><circle cx=\"17.5\" cy=\"17.5\" r=\"3.5\"/>"
+      },
+      "flask": {
+        "figma": "Icons / Flask",
+        "body": "<path d=\"M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2\"/><path d=\"M6.453 15h11.094\"/><path d=\"M8.5 2h7\"/>"
+      },
+      "file-key": {
+        "figma": "Icons / File key",
+        "body": "<path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M4 12v6\"/><path d=\"M4 14h2\"/><path d=\"M9.65 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v4\"/><circle cx=\"4\" cy=\"20\" r=\"2\"/>"
+      },
+      "pie-empty": {
+        "figma": "Icons / Pie empty",
+        "body": "<circle cx=\"12\" cy=\"12\" r=\"9.5\" stroke-dasharray=\"3.3 2.67\" stroke-linecap=\"butt\"/>"
+      },
+      "pie-quarter": {
+        "figma": "Icons / Pie quarter",
+        "body": "<circle cx=\"12\" cy=\"12\" r=\"9.5\"/><path d=\"M12 12V6a6 6 0 0 1 6 6Z\" fill=\"currentColor\" stroke=\"none\"/>"
+      },
+      "pie-half": {
+        "figma": "Icons / Pie half",
+        "body": "<circle cx=\"12\" cy=\"12\" r=\"9.5\"/><path d=\"M12 6a6 6 0 0 1 0 12Z\" fill=\"currentColor\" stroke=\"none\"/>"
+      },
+      "pie-three-quarters": {
+        "figma": "Icons / Pie three quarters",
+        "body": "<circle cx=\"12\" cy=\"12\" r=\"9.5\"/><path d=\"M12 12V6a6 6 0 1 1-6 6Z\" fill=\"currentColor\" stroke=\"none\"/>"
+      },
+      "pie-dot": {
+        "figma": "Icons / Pie dot",
+        "body": "<circle cx=\"12\" cy=\"12\" r=\"9.5\"/><circle cx=\"12\" cy=\"12\" r=\"5.4\" fill=\"currentColor\" stroke=\"none\"/>"
       }
     }
   }

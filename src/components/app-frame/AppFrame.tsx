@@ -37,8 +37,9 @@ export interface AppFrameProps extends HTMLAttributes<HTMLDivElement> {
       over the screen (a dialog, a toast) may be written after it. */
   fullBleed?: 'false' | 'true';
   /** What the window lies on: `page` (the default), the white page with hairlines between its parts; `recessed`, one grey
-      ground without lines, on which only what is open is a sheet. */
-  ground?: 'page' | 'recessed';
+      ground without lines, on which only what is open is a sheet; `panels`, the same ground, where the side column and
+      what the screen holds (Boxes, a framed KanbanBoard) are panels that lie apart. */
+  ground?: 'page' | 'recessed' | 'panels';
   /** On the recessed ground, whether the screen is the sheet (`screen`, the default) or lies on the grey (`none`: a list
       screen, nothing open). A screen that holds a SplitView with `ground="recessed"` needs neither: the pane that one
       names is the sheet. */
@@ -102,7 +103,7 @@ export function AppFrame({
       className={cx('ui-app-frame', className)}
       {...dataProps({ form, aside, rail })}
       {...(fullBleed === 'true' ? { 'data-full-bleed': 'true' } : {})}
-      {...(ground === 'recessed' ? { 'data-ground': ground } : {})}
+      {...(ground === 'page' ? {} : { 'data-ground': ground })}
       {...(ground === 'recessed' && sheet === 'none' ? { 'data-sheet': sheet } : {})}
       {...(skip ? { 'data-skip-link': 'true' } : {})}
       {...rest}

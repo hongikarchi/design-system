@@ -13,6 +13,7 @@ import {
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/list-views.css';
 import { cx, dataProps } from '../../lib/ui/react';
+import type { WorkStatus } from '../status-tag/StatusTag';
 
 /** What a card's `action`, given as a function, is handed: where the card is, and the board's own move. */
 export interface KanbanCardContext {
@@ -52,6 +53,9 @@ export interface KanbanCard {
 export type KanbanLane = {
   id: string;
   cards: KanbanCard[];
+  /** The status the lane stands for: with `look="framed"` its head wears that status's hue. The sign in the title is a
+      `StatusTag` with `look="quiet"`. */
+  status?: WorkStatus;
 } & ({ title: string; label?: string } | { title: ReactNode; label: string });
 
 /** 칸반 보드 (Kanban board): one lane per state, cards that move between them. Registry: `kanban-board` in
@@ -66,6 +70,9 @@ export type KanbanLane = {
 export interface KanbanBoardProps extends HTMLAttributes<HTMLDivElement> {
   /** A shown state, for pictures: `dragging` draws the first card as being dragged. */
   state?: 'default' | 'dragging';
+  /** `plain`: quiet lanes with small cards of a line. `framed`: every lane is a panel with an edge and a head of its
+      own colour, for cards that hold more (a `TaskCard`) on a screen that is a board only. */
+  look?: 'plain' | 'framed';
   /** Whether a lane's head has the number of its cards at its end. `false` where the number already stands elsewhere (on
       a filter, a tab). */
   count?: 'true' | 'false';
@@ -122,6 +129,7 @@ const nameOf = (c: KanbanCard) =>
 
 export function KanbanBoard({
   state = 'default',
+  look = 'plain',
   count = 'true',
   action: shows = 'shown',
   height = 'content',
@@ -171,7 +179,13 @@ export function KanbanBoard({
   return (
     <div
       className={cx('ui-kanban-board', className)}
-      {...dataProps({ state, count, action: shows, height })}
+      {...dataProps({
+        state,
+        look: look === 'framed' ? look : undefined,
+        count,
+        action: shows,
+        height,
+      })}
       {...rest}
     >
       <div className="ui-kanban-board__lanes">
@@ -180,6 +194,7 @@ export function KanbanBoard({
             key={lane.id}
             className="ui-kanban-board__lane"
             aria-label={laneName(lane, li)}
+            data-status={lane.status}
             {...(over === lane.id ? { 'data-over': 'true' } : {})}
             onDragOver={(e: DragEvent<HTMLElement>) => {
               if (!dragged) return;

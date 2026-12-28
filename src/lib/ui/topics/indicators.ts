@@ -34,9 +34,12 @@ const tick = (max: number) => {
     [x2, y2] = pt(48);
   return `<line class="ui-gauge__limit" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
 };
+const ring = 'M50 8a42 42 0 0 1 0 84a42 42 0 0 1 0-84';
 const gauge = (p: Props, v = 54, max = 60, name = '건폐율') => {
+  if (p.form === 'ring')
+    return `<div ${attrs('gauge', p)} role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${v}" aria-label="${name}" style="--_at:${v}"><svg viewBox="0 0 100 100" aria-hidden="true"><path class="ui-gauge__track" d="${ring}" pathLength="100"/><path class="ui-gauge__value" d="${ring}" pathLength="100"/></svg><span class="ui-gauge__read"><b class="ui-tabular" data-v>${v}<small>%</small></b></span></div>`;
   const over = v > max;
-  return `<div ${attrs('gauge', p)} role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${v}" aria-label="${name}" style="--_at:${v};--_max:${max}"${over ? ' data-over' : ''}>
+  return `<div ${attrs('gauge', { ...p, form: undefined })} role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${v}" aria-label="${name}" style="--_at:${v};--_max:${max}"${over ? ' data-over' : ''}>
       <svg viewBox="0 0 100 56" aria-hidden="true"><path class="ui-gauge__track" d="M8 50a42 42 0 0 1 84 0" pathLength="100"/><path class="ui-gauge__value" d="M8 50a42 42 0 0 1 84 0" pathLength="100"/>${tick(max)}</svg>
       <span class="ui-gauge__read"><b class="ui-tabular" data-v>${v}%</b><small>${over ? `${icon('x-circle', 's')}한도 ${max}% 초과` : `한도 ${max}%`}</small></span></div>`;
 };
@@ -54,10 +57,12 @@ const linearMeter = (
   p: Props,
   { name = '건폐율', v = 54, max = 60, unit = '%', scale = 100 } = {},
 ) => {
-  const m = { layout: 'stacked', bound: 'limit', state: 'under', ...p };
-  const over = m.state === 'over';
+  const m: Props = { layout: 'stacked', bound: 'limit', state: 'under', ...p };
+  const free = m.bound === 'none',
+    over = !free && m.state === 'over';
+  const own = (x?: string) => (x && x !== 'none' ? x : undefined);
   const bound = groupNumber(max) + unit;
-  return `<div ${attrs('linear-meter', m)} role="meter" aria-valuemin="0" aria-valuemax="${scale}" aria-valuenow="${v}" aria-valuetext="${groupNumber(v)}${unit}, ${meterWords(m.bound, over, bound)}" aria-label="${name}" style="--_at:${Math.min(100, (v / scale) * 100)}%;--_max:${(max / scale) * 100}%"><span class="ui-linear-meter__label">${name}</span><span class="ui-linear-meter__track" aria-hidden="true"><i class="ui-linear-meter__fill"></i><i class="ui-linear-meter__limit"></i></span><b class="ui-linear-meter__value ui-tabular">${groupNumber(v)}${unit}</b><small class="ui-linear-meter__note">${meterNote(m.bound, over, bound)}</small></div>`;
+  return `<div ${attrs('linear-meter', { layout: m.layout, bound: m.bound, state: free ? 'under' : m.state, status: own(m.status), category: own(m.category) })} role="meter" aria-valuemin="0" aria-valuemax="${scale}" aria-valuenow="${v}" aria-valuetext="${groupNumber(v)}${unit}${free ? '' : `, ${meterWords(m.bound, over, bound)}`}" aria-label="${name}" style="--_at:${Math.min(100, (v / scale) * 100)}%;--_max:${(max / scale) * 100}%"><span class="ui-linear-meter__label">${name}</span><span class="ui-linear-meter__track" aria-hidden="true"><i class="ui-linear-meter__fill"></i>${free ? '' : '<i class="ui-linear-meter__limit"></i>'}</span><b class="ui-linear-meter__value ui-tabular">${groupNumber(v)}${unit}</b>${free ? '' : `<small class="ui-linear-meter__note">${meterNote(m.bound, over, bound)}</small>`}</div>`;
 };
 const meterRows: [string, number, number, string, number][] = [
   ['건폐율', 54, 60, '%', 100],
@@ -67,7 +72,7 @@ const meterRows: [string, number, number, string, number][] = [
 /* the rows are not pressed here; a row the caller makes a link is an <a class="ui-meter-list__link"> around its
    meter, inside the <li>, which also takes the row's data-* (the React component) */
 const meterList = (p: Props, rows = meterRows) =>
-  `<ul ${attrs('meter-list', { density: 'regular', ...p })}>${rows
+  `<ul ${attrs('meter-list', { density: 'regular', ...p, rules: p.rules === 'none' ? p.rules : undefined })}>${rows
     .map(
       ([name, v, max, unit, scale]) =>
         `<li>${linearMeter({ layout: 'inline', bound: 'limit', state: v > max ? 'over' : 'under' }, { name, v, max, unit, scale })}</li>`,
@@ -164,11 +169,13 @@ export const indicators: Topic = {
         'color/ink',
         'color/ink-2',
         'color/ink-3',
+        'color/line',
         'color/ok',
         'color/warn',
         'color/danger',
         'type/label',
         'radius/pill',
+        'line/mark',
       ],
       render: (p) => statusDot(p),
       stage: () =>
@@ -209,7 +216,14 @@ export const indicators: Topic = {
       props: { state: ['live', 'paused'] },
       labels: { live: '실시간', paused: '멈춤' },
       parts: { 점: 'dot', 낱말: 'label' },
-      tokens: ['color/ink', 'color/ink-3', 'color/accent', 'type/label', 'radius/pill'],
+      tokens: [
+        'color/ink',
+        'color/ink-3',
+        'color/accent',
+        'type/label',
+        'weight/control',
+        'radius/pill',
+      ],
       render: (p) => live(p),
       stage: () =>
         `<div class="demo-screen demo-ind-live" data-ui="ind-live"><header>${live({ state: 'live' })}<span class="demo-ind-live__who">2명 보는 중</span>${btn({ size: 's', icon: 'only', glyph: 'pause', label: '멈추기' })}</header><div class="demo-ind-live__view">${UI.pic('site')}</div></div>`,
@@ -222,19 +236,31 @@ export const indicators: Topic = {
       keywords: ['반원 계기판', '바늘 대신 차오르는 호', '한도 눈금이 있는 반원'],
       use: '한 값이 한도에 얼마나 가까운지 볼 때.',
       diff: { 'progress-bar': '일의 진행이 아니라 값', 'completion-meter': '한도에 대한 값' },
-      props: { state: ['within', 'over'] },
-      labels: { within: '한도 안', over: '넘음' },
+      props: { form: ['half', 'ring'], state: ['within', 'over'] },
+      labels: {
+        form: '모양',
+        half: '반 고리, 한도와 견줌',
+        ring: '한 바퀴, 전체 가운데 몫',
+        within: '한도 안',
+        over: '넘음',
+      },
       parts: { 호: 'track', 값: 'value', '한도 눈금': 'limit', 읽기: 'readout' },
       /* slots: none; the value, the limit and the name are data props */
       slots: {},
       tokens: [
+        'color/surface',
+        'color/track',
         'color/ink',
         'color/ink-2',
         'color/ink-3',
         'color/cta',
         'color/danger',
         'type/display',
+        'type/label',
         'type/small',
+        'type/tracking-display',
+        'weight/control',
+        'weight/display',
         'space/1',
         'motion/fast',
         'motion/slow',
@@ -262,8 +288,10 @@ export const indicators: Topic = {
       },
       props: {
         layout: ['stacked', 'inline'],
-        bound: ['limit', 'target'],
+        bound: ['limit', 'target', 'none'],
         state: ['under', 'over'],
+        status: ['none', 'todo', 'doing', 'review', 'ask', 'waiting', 'blocked', 'closed'],
+        category: ['none', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'],
       },
       labels: {
         stacked: '위아래',
@@ -271,6 +299,16 @@ export const indicators: Topic = {
         bound: '기준',
         limit: '한도',
         target: '목표',
+        'bound.none': '없음, 값만',
+        status: '상태 색',
+        category: '분류 색',
+        todo: '할 일',
+        doing: '진행 중',
+        review: '검토 중',
+        ask: '확인 필요',
+        waiting: '외부 대기',
+        blocked: '막힘',
+        closed: '닫힘',
         under: '기준 아래',
         over: '기준 넘음',
       },
@@ -278,19 +316,27 @@ export const indicators: Topic = {
       slots: { children: 'label', props: ['note'] },
       tokens: [
         'color/surface',
+        'color/track',
         'color/ink',
         'color/ink-2',
         'color/ink-3',
+        'color/line',
         'color/cta',
         'color/ok',
         'color/danger',
+        'color/info',
+        'color/review',
+        'color/ask',
         'type/label',
         'type/small',
+        'weight/control',
         'space/1',
         'space/2',
         'space/3',
-        'radius/pill',
+        'size/meter',
+        'radius/meter',
         'line/hair',
+        'line/mark',
         'line/strong',
         'motion/slow',
         'motion/ease',
@@ -327,8 +373,14 @@ export const indicators: Topic = {
         'linear-meter': '여러 개를 이름, 막대, 값 칸을 맞춰 놓는다',
         table: '숫자 대신 막대로 견준다',
       },
-      props: { density: ['regular', 'compact'] },
-      labels: { regular: '보통', compact: '촘촘히' },
+      props: { density: ['regular', 'compact'], rules: ['hair', 'none'] },
+      labels: {
+        regular: '보통',
+        compact: '촘촘히',
+        rules: '줄 사이 선',
+        hair: '있음',
+        none: '없음',
+      },
       parts: { 줄: 'row', '가로 막대 측정기': 'linear-meter', 링크: 'link' },
       /* slots: none; the rows come from a data prop, each a linear meter's name and values, and its link and data-* */
       slots: {},
@@ -384,6 +436,7 @@ export const indicators: Topic = {
         'color/ink',
         'color/ink-3',
         'color/line',
+        'weight/control',
         'space/1',
         'space/4',
         'size/control',
@@ -442,7 +495,7 @@ export const indicators: Topic = {
       props: { type: ['asterisk', 'word'] },
       labels: { asterisk: '별표', word: '낱말' },
       slots: {},
-      tokens: ['color/ink', 'color/ink-3', 'type/small'],
+      tokens: ['color/ink', 'color/ink-3', 'type/small', 'weight/body'],
       render: (p) => required(p),
       stage: () =>
         `<form class="demo-ind-form" data-ui="ind-required" novalidate><label class="ui-text-field">${required({ type: 'asterisk' }, '도면 이름')}<input class="ui-input" type="text" required placeholder="예: 1층 평면도" autocomplete="off"><span class="ui-help" hidden></span></label>${btn({ variant: 'primary', size: 's', label: '올리기' }).replace('type="button"', 'type="submit"')}</form>`,
@@ -478,6 +531,7 @@ export const indicators: Topic = {
         'space/2',
         'radius/s',
         'line/hair',
+        'line/edge',
       ],
       render: (p) => swatch(p),
       stage: () =>

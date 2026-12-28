@@ -3,18 +3,39 @@ import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/basics.css';
 import { cx, dataProps, uiIcon } from '../../lib/ui/react';
 
-/** The status of a work item: five open ones and closed. `blocked` waits for someone to clear it; `hold` was set
-    aside on purpose, so it has no hue. */
-export type WorkStatus = 'todo' | 'doing' | 'review' | 'blocked' | 'hold' | 'closed';
+/** The status of a work item: seven open ones and closed. `ask` waits for the answer of the one looking, `waiting` for
+    someone outside; `blocked` waits for someone to clear it; `hold` was set aside on purpose, so it has no hue. */
+export type WorkStatus =
+  'todo' | 'doing' | 'review' | 'ask' | 'waiting' | 'blocked' | 'hold' | 'closed';
 
 /** The sign of each status, as the registry's status tag draws it. */
 export const statusSigns: Record<WorkStatus, string> = {
   todo: 'circle',
   doing: 'clock',
   review: 'eye',
+  ask: 'help',
+  waiting: 'hourglass',
   blocked: 'x-circle',
   hold: 'pause',
   closed: 'check-circle',
+};
+
+/** The signs as pies that fill as the work goes on, for the statuses that are a step of it; the others keep theirs. */
+export const statusPies: Partial<Record<WorkStatus, string>> = {
+  todo: 'pie-empty',
+  doing: 'pie-quarter',
+  review: 'pie-half',
+  waiting: 'pie-three-quarters',
+  ask: 'pie-dot',
+};
+
+/** Which signs the statuses under it have, given once around a project's screens: `icon` (the default) or `pie`. */
+export const StatusSigns = createContext<'icon' | 'pie'>('icon');
+
+/** The name of a status's icon where it is drawn. */
+export const useStatusSign = (status: WorkStatus, sign?: 'icon' | 'pie'): string => {
+  const all = useContext(StatusSigns);
+  return ((sign ?? all) === 'pie' && statusPies[status]) || (statusSigns[status] ?? 'circle');
 };
 
 /** The word of each status, as the registry writes it. */
@@ -22,6 +43,8 @@ export const statusWords: Record<WorkStatus, string> = {
   todo: '할 일',
   doing: '진행 중',
   review: '검토 중',
+  ask: '확인 필요',
+  waiting: '외부 대기',
   blocked: '막힘',
   hold: '보류',
   closed: '닫힘',
@@ -40,8 +63,10 @@ export const useStatusWord = (status: WorkStatus): string =>
 export interface StatusTagProps extends HTMLAttributes<HTMLSpanElement> {
   status?: WorkStatus;
   /** The pill by default. `quiet`: the heading of a group of items on a dense screen, the sign and the word at a
-      title's weight with no pill round them. */
-  look?: 'default' | 'quiet';
+      title's weight with no pill round them. `sign`: the sign alone, for a dense row; its word is still read. */
+  look?: 'default' | 'quiet' | 'sign';
+  /** The sign: the status's own `icon`, or a `pie` that fills as the work goes on. Left out, what `StatusSigns` says. */
+  sign?: 'icon' | 'pie';
   /** The label; by default (or when empty) the status word, the project's own where `StatusWords` gives one. */
   children?: ReactNode;
 }
@@ -49,19 +74,26 @@ export interface StatusTagProps extends HTMLAttributes<HTMLSpanElement> {
 export function StatusTag({
   status = 'todo',
   look = 'default',
+  sign,
   children,
   className,
   ...rest
 }: StatusTagProps) {
   const word = useStatusWord(status);
+  const drawn = useStatusSign(status, sign);
+  const label = children === '' || children == null ? word : children;
   return (
     <span
       className={cx('ui-status-tag', className)}
-      {...dataProps({ status, look: look === 'default' ? undefined : look })}
+      {...dataProps({
+        status,
+        look: look === 'default' ? undefined : look,
+        sign: sign === 'pie' ? sign : undefined,
+      })}
       {...rest}
     >
-      {uiIcon(statusSigns[status] ?? 'circle')}
-      {children === '' || children == null ? word : children}
+      {uiIcon(drawn)}
+      {look === 'sign' ? <span className="ui-vh">{label}</span> : label}
     </span>
   );
 }

@@ -22,7 +22,7 @@ test('every variant is the registry markup; past the limit it says so', () => {
           <Gauge
             {...v.changed}
             value={v.changed.state === 'over' ? 64 : 54}
-            limit={60}
+            limit={v.changed.form === 'ring' ? undefined : 60}
             label="건폐율"
           />,
         ).replace(/<\/(path|line)>/g, ''),

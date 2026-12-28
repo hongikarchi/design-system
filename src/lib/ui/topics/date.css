@@ -67,7 +67,7 @@
 }
 .ui-inline-calendar__title {
   font-size: var(--type-body);
-  font-weight: 500;
+  font-weight: var(--weight-control);
   font-variant-numeric: tabular-nums;
 }
 .ui-inline-calendar__grid {
@@ -115,7 +115,7 @@
 .ui-inline-calendar__day[data-today] {
   background: var(--color-hover);
   box-shadow: inset 0 0 0 var(--line-hair) var(--color-line-control);
-  font-weight: 500;
+  font-weight: var(--weight-control);
 }
 .ui-inline-calendar__day[data-today]:hover:where(:active) {
   background: var(--color-press);
@@ -350,7 +350,7 @@
   white-space: nowrap; /* a field narrower than its value (below about 12rem) clips it; the icon never moves down */
 }
 .ui-date-range-picker__value b {
-  font-weight: 400;
+  font-weight: var(--weight-body);
 }
 .ui-date-range-picker__value i {
   font-style: normal;
@@ -394,7 +394,7 @@
   justify-content: space-between;
 }
 .ui-month-picker__head b {
-  font-weight: 500;
+  font-weight: var(--weight-control);
 }
 .ui-month-picker__grid {
   display: grid;
@@ -428,7 +428,7 @@
 .ui-month-picker__grid button[data-now] {
   background: var(--color-hover);
   box-shadow: inset 0 0 0 var(--line-hair) var(--color-line-control);
-  font-weight: 500;
+  font-weight: var(--weight-control);
 }
 .ui-month-picker__grid button[data-now]:hover:where(:active) {
   background: var(--color-press);
@@ -574,7 +574,7 @@
   transition: color var(--motion-fast);
 }
 .ui-wheel-picker__col [role='option'][aria-selected='true'] {
-  font-weight: 500;
+  font-weight: var(--weight-control);
   color: var(--color-ink);
 }
 @media (pointer: coarse) {
@@ -652,7 +652,7 @@
 .ui-week-strip__day[data-today] > span {
   background: var(--color-hover);
   box-shadow: inset 0 0 0 var(--line-hair) var(--color-line-control);
-  font-weight: 500;
+  font-weight: var(--weight-control);
 }
 .ui-week-strip__day[data-today]:hover:where(:active) > span {
   background: var(--color-press);
@@ -730,7 +730,7 @@
 }
 .ui-month-view__title {
   font-size: var(--type-title);
-  font-weight: 600;
+  font-weight: var(--weight-title);
   font-variant-numeric: tabular-nums;
 }
 .ui-month-view__steps {
@@ -745,15 +745,20 @@
 .ui-month-view__weekdays {
   padding: var(--space-1) 0;
   font-size: var(--type-small);
-  font-weight: 500;
+  font-weight: var(--weight-control);
   color: var(--color-ink-3);
   text-align: center;
 }
 .ui-month-view__grid {
   overflow: hidden;
-  border: var(--line-hair) solid var(--color-line);
+  border: var(--line-edge) solid var(--color-line);
   border-radius: var(--radius-m);
   background: var(--color-surface);
+  box-shadow: var(--shadow-raised);
+}
+/* in a box, which has the shadow, the grid has none */
+.ui-box .ui-month-view__grid {
+  box-shadow: none;
 }
 .ui-month-view__day {
   display: flex;
@@ -802,15 +807,15 @@
   color: var(--color-ink-2);
 }
 .ui-month-view__day[data-today] .ui-month-view__date {
-  background: var(--_grey-name, var(--color-hover));
+  background: var(--_grey-name, var(--color-today));
   box-shadow: inset 0 0 0 var(--line-hair) var(--color-line-control);
   color: var(--color-ink);
-  font-weight: 500;
+  font-weight: var(--weight-control);
 }
 .ui-month-view__day[aria-pressed='true'] .ui-month-view__date {
-  background: var(--color-cta);
+  background: var(--color-day);
   box-shadow: none;
-  color: var(--color-on-cta);
+  color: var(--color-on-day);
 }
 /* high contrast drops the ground and the shadow that say today, here and in the calendars above: an edge does */
 @media (forced-colors: active) {
@@ -818,7 +823,7 @@
   .ui-month-picker__grid button[data-now],
   .ui-week-strip__day[data-today] > span,
   .ui-month-view__day[data-today] .ui-month-view__date {
-    border: var(--line-hair) solid;
+    border: var(--line-edge) solid;
   }
 }
 /* on the grey ground: what stands on it reads the ground roles as the grey, as in the grouped list. The month's pieces
@@ -827,12 +832,14 @@
   --color-ground: var(--color-recessed);
   --color-ground-2: var(--color-recessed);
   --color-hover: color-mix(in srgb, var(--color-press) 50%, var(--color-recessed));
+  --color-today: var(--color-hover);
 }
 .ui-month-view[data-ground='recessed'] .ui-month-view__grid {
   row-gap: calc(0.25rem + var(--line-hair));
   border: 0;
   border-radius: 0;
   background: none;
+  box-shadow: none;
 }
 .ui-month-view[data-ground='recessed'] .ui-month-view__day {
   position: relative;
@@ -923,7 +930,7 @@
   color: var(--color-ink-3);
 }
 .ui-month-view__count[data-kind='late'] {
-  font-weight: 500;
+  font-weight: var(--weight-control);
 }
 .ui-month-view__count[data-kind='late'] > .ui-icon {
   color: var(--color-danger);
@@ -997,6 +1004,45 @@
     display: none;
   }
 }
+/* a name that belongs to a category wears its face; one with a sign (a release) stands on no ground */
+@container (width >= 35rem) {
+  .ui-month-view:not([data-form='narrow']) .ui-month-view__name[data-category] {
+    border: var(--line-mark) solid var(--color-line);
+    border-radius: var(--radius-tag);
+    background: var(--_face);
+  }
+  .ui-month-view:not([data-form='narrow']) .ui-month-view__name:has(> .ui-icon) {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    background: none;
+  }
+}
+/* the name of a day off, beside its figure */
+.ui-month-view__rest {
+  display: none;
+  font-size: var(--type-small);
+  color: var(--color-rest);
+}
+@container (width >= 35rem) {
+  .ui-month-view:not([data-form='narrow']) .ui-month-view__rest {
+    display: block;
+    position: absolute;
+    top: 0.375rem;
+    right: 0.5rem;
+    line-height: 1.5rem;
+  }
+  .ui-month-view:not([data-form='narrow']) .ui-month-view__day:has(> .ui-month-view__rest) {
+    position: relative;
+  }
+}
+.ui-month-view__name > .ui-icon {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+.ui-month-view__day[data-rest]:not([data-today], [aria-pressed='true']) .ui-month-view__date {
+  color: var(--color-rest);
+}
 
 /* ===== due-date · 마감일 =====
    Figma: Date / Due date   When=Late|Today|Soon|Later  Align=End|Start
@@ -1015,11 +1061,253 @@
   text-align: start;
 }
 .ui-due-date:is([data-when='late'], [data-when='today']) {
-  font-weight: 600;
+  font-weight: var(--weight-title);
 }
 .ui-due-date[data-when='late'] {
   color: var(--color-danger);
 }
 .ui-due-date[data-when='later'] {
   color: var(--color-ink-3);
+}
+/* the date itself, 2026.12.30: colour says that it is past, today or near, and the words are read */
+.ui-due-date[data-dates='numbers']:not([data-when='later']) {
+  font-weight: var(--weight-title);
+  color: var(--color-danger);
+}
+.ui-due-date[data-dates='numbers'] {
+  font-size: var(--type-label);
+}
+
+/* ===== schedule-bars · 일정 막대 =====
+   Figma: Date / Schedule bars   Events=False|True
+   Two columns: what the work is, and one axis of days. A row is a small control high under a hairline; its bar has the
+   mark's edge and a flat track, filled in the category's hue as far as the work is done. Weekends are stripes of the
+   quiet ground, today is a line in ink down all the rows and its date on the today ground. */
+.ui-schedule-bars {
+  --_cols: minmax(0, 4fr) minmax(0, 5fr);
+  container-type: inline-size;
+  position: relative;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+.ui-schedule-bars :is(.ui-schedule-bars__head, .ui-schedule-bars__row, .ui-schedule-bars__ground) {
+  display: grid;
+  grid-template-columns: var(--_cols);
+  gap: var(--space-4);
+}
+.ui-schedule-bars__head {
+  align-items: center;
+  min-height: 2.25rem;
+}
+.ui-schedule-bars__heading {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.ui-schedule-bars__axis {
+  position: relative;
+  height: 1.375rem;
+  font-size: var(--type-small);
+  line-height: 1.375rem;
+  color: var(--color-ink-3);
+}
+.ui-schedule-bars__axis > span {
+  position: absolute;
+  left: var(--_x);
+  translate: -50%;
+  white-space: nowrap;
+}
+.ui-schedule-bars__axis > [data-kind='month'] {
+  translate: 0;
+  font-weight: var(--weight-title);
+  color: var(--color-ink);
+}
+.ui-schedule-bars__axis > [data-kind='today'] {
+  z-index: 1;
+  padding: 0 0.4375rem;
+  border-radius: var(--radius-tag);
+  background: var(--color-today);
+  box-shadow: inset 0 0 0 max(var(--line-mark), var(--line-hair)) var(--color-line);
+  font-weight: var(--weight-title);
+  color: var(--color-ink);
+}
+.ui-schedule-bars__body {
+  position: relative;
+}
+.ui-schedule-bars__ground {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.ui-schedule-bars__days {
+  grid-column: 2;
+  position: relative;
+  overflow: hidden;
+}
+.ui-schedule-bars__days > i {
+  position: absolute;
+  inset-block: 0;
+  left: var(--_x);
+}
+.ui-schedule-bars__weekend {
+  width: var(--_w);
+  background: var(--color-weekend);
+}
+.ui-schedule-bars__now {
+  width: 2px;
+  margin-left: -1px;
+  background: var(--color-ink);
+}
+.ui-schedule-bars__row {
+  position: relative;
+  min-height: 2.125rem;
+  border-top: var(--line-hair) solid var(--color-line);
+}
+.ui-schedule-bars__label {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-width: 0;
+}
+.ui-schedule-bars__label > :is(.ui-icon, .ui-tag, .ui-status-tag) {
+  flex: none;
+}
+.ui-schedule-bars__title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+  text-decoration: none;
+  color: var(--color-ink);
+  font-weight: var(--weight-control);
+}
+/* the whole label side of a row opens it */
+.ui-schedule-bars :is(a, button).ui-schedule-bars__title::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.ui-schedule-bars__row:has(> * > .ui-schedule-bars__title:focus-visible) {
+  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) 50%, transparent);
+  outline-offset: -0.1875rem;
+}
+.ui-schedule-bars__title:focus-visible {
+  outline: 0;
+}
+.ui-schedule-bars__row:has(> * > :is(a, button).ui-schedule-bars__title):active {
+  background: color-mix(in srgb, var(--color-press) 60%, transparent);
+}
+@media (hover: hover) {
+  .ui-schedule-bars__row > * > :is(a, button).ui-schedule-bars__title:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+}
+.ui-schedule-bars__note {
+  flex: none;
+  margin-left: auto;
+  font-size: var(--type-label);
+  color: var(--color-ink-3);
+}
+.ui-schedule-bars__lane {
+  position: relative;
+  min-width: 0;
+}
+.ui-schedule-bars__bar {
+  position: absolute;
+  top: calc(50% - 0.4375rem);
+  left: var(--_x);
+  width: max(0.375rem, var(--_w));
+  height: 0.875rem;
+  overflow: hidden;
+  border: max(var(--line-mark), var(--line-hair)) solid var(--color-line);
+  border-radius: 0.25rem;
+  background: var(--color-track);
+}
+.ui-schedule-bars__bar[data-cut] {
+  border-left: 0;
+  border-radius: 0 0.25rem 0.25rem 0;
+}
+.ui-schedule-bars__bar[data-done]::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--_at);
+  background: var(--_cat, var(--color-cta));
+  box-shadow: var(--line-mark) 0 0 var(--color-line);
+}
+.ui-schedule-bars__end,
+.ui-schedule-bars__name {
+  font-size: var(--type-label);
+  line-height: 1;
+  white-space: nowrap;
+}
+.ui-schedule-bars__end {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--_x) + 0.5625rem);
+  translate: 0 -50%;
+  color: var(--color-ink-2);
+}
+.ui-schedule-bars__end[data-side='before'] {
+  left: auto;
+  right: calc(100% - var(--_x) + 0.5625rem);
+}
+.ui-schedule-bars__end[data-near] {
+  font-weight: var(--weight-title);
+  color: var(--color-danger);
+}
+/* what happened on a day: a dot, its name where there is room */
+.ui-schedule-bars__row[data-kind='events'] .ui-schedule-bars__title {
+  font-weight: var(--weight-title);
+}
+.ui-schedule-bars__event {
+  position: absolute;
+  top: calc(50% - 0.375rem);
+  left: calc(var(--_x) - 0.375rem);
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-ink);
+}
+.ui-schedule-bars__name {
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 0.4375rem);
+  translate: 0 -50%;
+  font-weight: var(--weight-title);
+}
+.ui-schedule-bars__event[data-words='before'] .ui-schedule-bars__name {
+  left: auto;
+  right: calc(100% + 0.4375rem);
+}
+.ui-schedule-bars__event[data-words='none'] .ui-schedule-bars__name {
+  display: none;
+}
+/* a narrow place: what the work is over its bar */
+@container (width < 45rem) {
+  .ui-schedule-bars__head,
+  .ui-schedule-bars__row,
+  .ui-schedule-bars__ground {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .ui-schedule-bars__days {
+    grid-column: 1;
+  }
+  .ui-schedule-bars__label {
+    min-height: 2rem;
+  }
+  .ui-schedule-bars__lane {
+    min-height: 1.625rem;
+  }
+}
+@media (forced-colors: active) {
+  .ui-schedule-bars__bar[data-done]::before,
+  .ui-schedule-bars__event,
+  .ui-schedule-bars__now {
+    background: CanvasText;
+  }
 }

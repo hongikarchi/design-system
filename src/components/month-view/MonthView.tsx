@@ -12,20 +12,23 @@ import '../../lib/ui/topics/basics.css';
 import '../../lib/ui/topics/date.css';
 import {
   addMonths,
+  dateWords,
   dayKey,
   dayWords,
   iso,
   monthDays,
   monthTitle,
+  nameOf,
   NAMES_SHOWN,
-  parseDay,
+  numberDay,
   WEEKDAYS,
   type DayEntry,
+  type DayName,
 } from '../../lib/ui/days';
 import { cx, dataProps, uiIcon } from '../../lib/ui/react';
 import { Button } from '../button/Button';
 
-export type { DayEntry };
+export type { DayEntry, DayName };
 
 /** 월 일정 (Month view): a month that fills its place and says in each day's cell what the day holds: the names of its
     dated things (two, then how many more) and how many pieces of work are late or due. Registry: `month-view` in
@@ -45,6 +48,11 @@ export interface MonthViewProps extends Omit<HTMLAttributes<HTMLDivElement>, 'on
   /** How many lines a day's name runs to before it is cut, where names are shown. With `two` a week is as high as its
       fullest day. */
   nameLines?: 'one' | 'two';
+  /** `numbers` writes the month as 2026.12 and every day in two figures, the first of a month with its month (01.01); a
+      Sunday's figure and a day off's take their colour. */
+  dates?: 'words' | 'numbers';
+  /** How many names a day shows before it says how many more there are. */
+  namesShown?: number;
   /** What each day holds, by day. */
   days?: Record<string, DayEntry>;
   /** The chosen day. Given, it is controlled; left out, the view keeps its own from `defaultValue`. */
@@ -72,6 +80,8 @@ export function MonthView({
   form = 'auto',
   ground = 'page',
   nameLines = 'one',
+  dates = 'words',
+  namesShown = NAMES_SHOWN,
   days = {},
   value,
   defaultValue,
@@ -160,7 +170,8 @@ export function MonthView({
       }}
     />
   );
-  const title = monthTitle(shown);
+  const numbers = dates === 'numbers';
+  const title = numbers ? numberDay(shown) : monthTitle(shown);
   return (
     <div
       className={cx('ui-month-view', className)}
@@ -168,6 +179,7 @@ export function MonthView({
         form,
         ground: ground === 'recessed' ? ground : undefined,
         'name-lines': nameLines === 'two' ? nameLines : undefined,
+        dates: numbers ? dates : undefined,
         month: shown,
         value: chosen,
       })}
@@ -192,10 +204,10 @@ export function MonthView({
         ))}
       </div>
       <div ref={grid} className="ui-month-view__grid" role="group" aria-label={title}>
-        {cells.map((s) => {
+        {cells.map((s, at) => {
           const entry = days[s] ?? {};
           const names = entry.names ?? [];
-          const more = names.length - NAMES_SHOWN;
+          const more = names.length - namesShown;
           return (
             <button
               key={s}
@@ -203,6 +215,7 @@ export function MonthView({
               className="ui-month-view__day"
               data-date={s}
               {...(s.slice(0, 7) !== shown ? { 'data-outside': '' } : {})}
+              {...(entry.rest || (numbers && at % 7 === 0) ? { 'data-rest': '' } : {})}
               {...(s === today ? { 'data-today': '', 'aria-current': 'date' as const } : {})}
               aria-pressed={s === chosen}
               tabIndex={s === stop ? 0 : -1}
@@ -210,12 +223,20 @@ export function MonthView({
               onClick={() => choose(s)}
               onKeyDown={keys}
             >
-              <span className="ui-month-view__date">{parseDay(s).getDate()}</span>
+              <span className="ui-month-view__date">{dateWords(s, dates, at === 0)}</span>
+              {entry.rest && <span className="ui-month-view__rest">{entry.rest}</span>}
               {names.length > 0 && (
                 <span className="ui-month-view__names">
-                  {names.slice(0, NAMES_SHOWN).map((n, i) => (
-                    <span key={i} className="ui-month-view__name">
-                      {n}
+                  {names.slice(0, namesShown).map((n, i) => (
+                    <span
+                      key={i}
+                      className="ui-month-view__name"
+                      {...(typeof n === 'object' && n.category != null
+                        ? { 'data-category': String(n.category) }
+                        : {})}
+                    >
+                      {typeof n === 'object' && n.icon && uiIcon(n.icon)}
+                      {nameOf(n)}
                     </span>
                   ))}
                 </span>

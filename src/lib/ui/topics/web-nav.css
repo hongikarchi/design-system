@@ -36,7 +36,7 @@
   text-decoration: none;
   white-space: nowrap;
   transition: color var(--motion-fast);
-  font-weight: 500;
+  font-weight: var(--weight-control);
 }
 .ui-gnb__item .ui-icon {
   width: 0.875rem;
@@ -96,7 +96,7 @@
   margin-bottom: var(--space-1);
   font-size: var(--type-small);
   color: var(--color-ink-3);
-  font-weight: 500;
+  font-weight: var(--weight-control);
 }
 .ui-mega-menu__col a {
   display: block;
@@ -129,7 +129,7 @@
 .ui-dropdown-menu > .ui-float {
   min-width: 8rem;
   font-size: var(--type-body);
-  font-weight: 400;
+  font-weight: var(--weight-body);
   line-height: 1.4;
 }
 .ui-dropdown-menu > .ui-float[data-static] {
@@ -214,7 +214,7 @@
 .ui-announcement-bar__text a {
   margin-left: var(--space-2);
   color: inherit;
-  font-weight: 500;
+  font-weight: var(--weight-control);
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
@@ -281,7 +281,7 @@
   color: var(--color-ink-2);
   text-decoration: none;
   transition: background var(--motion-fast);
-  font-weight: 500;
+  font-weight: var(--weight-control);
 }
 .ui-sub-navigation__item:hover:where(:active) {
   background: var(--color-hover);
@@ -322,7 +322,7 @@
   font-size: var(--type-label);
   color: var(--color-ink);
   transition: background var(--motion-fast);
-  font-weight: 500;
+  font-weight: var(--weight-control);
 }
 .ui-language-switcher__button .ui-icon {
   width: 1rem;
@@ -409,7 +409,7 @@
   text-decoration: none;
   padding: 0 var(--space-2);
   border-radius: var(--radius-s);
-  font-weight: 500;
+  font-weight: var(--weight-control);
 }
 .ui-mobile-menu__item .ui-icon {
   width: 1rem;

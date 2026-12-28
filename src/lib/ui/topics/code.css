@@ -21,7 +21,7 @@
   min-width: 0;
   overflow: hidden;
   background: var(--color-surface);
-  border: var(--line-hair) solid var(--color-line);
+  border: var(--line-edge) solid var(--color-line);
   border-radius: var(--radius-m);
 }
 .ui-diff-view__head {
@@ -85,11 +85,11 @@
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
-  font-weight: 500;
+  font-weight: var(--weight-control);
 }
 .ui-diff-view__count {
   flex: none;
-  font-weight: 500;
+  font-weight: var(--weight-control);
   font-variant-numeric: tabular-nums;
 }
 .ui-diff-view__count > [data-kind='add'] {
@@ -333,7 +333,7 @@
 }
 .ui-git-graph__ref {
   flex: none;
-  font-weight: 400;
+  font-weight: var(--weight-body);
 }
 .ui-git-graph__dot {
   width: 0.375rem;

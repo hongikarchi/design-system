@@ -36,6 +36,7 @@ const sample = ({ hasSearch, ...p }: SideNavProps & { hasSearch?: string }) => (
         김설계
       </Person>
     }
+    {...(p.look === 'framed' ? { onSwitch: () => {} } : {})}
     {...(hasSearch === 'true' ? { search: '검색', bell } : {})}
     {...p}
   >

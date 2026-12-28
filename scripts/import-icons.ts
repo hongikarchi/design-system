@@ -41,6 +41,7 @@ bold italic underline type align-left:text-align-start align-center:text-align-c
 table columns:columns-2 rows:rows-2 kanban:square-kanban gallery:gallery-horizontal
 phone monitor tablet bell-off volume:volume-2 camera map shield:shield-check
 share-nodes:share-2 print:printer smartphone align-justify:text-align-justify lock-open file-x
+hourglass rocket circle-dashed calendar-days dashboard:layout-dashboard workflow shapes flask:flask-conical file-key
 `
   .trim()
   .split(/\s+/)
@@ -78,6 +79,21 @@ for (const [name, source] of MAP) {
   lines.push(`  ${/^[a-z]+$/.test(name) ? name : `'${name}'`}: '${svg}'`);
 }
 
+/* the system's own, not lucide's: the pie of a work status (the status tag's sign=pie), fuller as the work goes on */
+const ring = '<circle cx="12" cy="12" r="9.5"/>';
+const filled = (d: string) => `<path d="${d}" fill="currentColor" stroke="none"/>`;
+const OWN: [name: string, svg: string][] = [
+  [
+    'pie-empty',
+    '<circle cx="12" cy="12" r="9.5" stroke-dasharray="3.3 2.67" stroke-linecap="butt"/>',
+  ],
+  ['pie-quarter', ring + filled('M12 12V6a6 6 0 0 1 6 6Z')],
+  ['pie-half', ring + filled('M12 6a6 6 0 0 1 0 12Z')],
+  ['pie-three-quarters', ring + filled('M12 12V6a6 6 0 1 1-6 6Z')],
+  ['pie-dot', ring + '<circle cx="12" cy="12" r="5.4" fill="currentColor" stroke="none"/>'],
+];
+for (const [name, svg] of OWN) lines.push(`  '${name}': '${svg}'`);
+
 const file = path.join(dir, 'icons.ts');
 const src = fs.readFileSync(file, 'utf8');
 const open = 'export const iconDefs: Record<string, string> = {';
@@ -90,5 +106,5 @@ fs.writeFileSync(
   file,
   await prettier.format(text, { ...(await prettier.resolveConfig(file)), filepath: file }),
 );
-console.log(`icons.ts: ${lines.length} icons from lucide`);
+console.log(`icons.ts: ${lines.length} icons, ${OWN.length} of them the system's own`);
 if (missing.length) console.log('not found: ' + missing.join(', '));

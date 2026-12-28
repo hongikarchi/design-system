@@ -11,7 +11,7 @@
   align-items: center;
   gap: var(--space-2);
   color: var(--color-ok);
-  font-weight: 500;
+  font-weight: var(--weight-control);
   white-space: nowrap;
 }
 .ui-success-check[data-size='l'] {
@@ -86,7 +86,7 @@
 }
 .ui-success-screen__title {
   font-size: var(--type-title);
-  font-weight: 500;
+  font-weight: var(--weight-control);
   line-height: 1.4;
 }
 .ui-success-screen__text {
@@ -314,7 +314,7 @@
   flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
-  font-weight: 500;
+  font-weight: var(--weight-control);
   font-size: var(--type-body);
 }
 .ui-completion-meter__count {
@@ -397,7 +397,7 @@
   place-items: center;
   width: 2.5rem;
   height: 2.5rem;
-  border: var(--line-hair) solid transparent;
+  border: var(--line-edge) solid transparent;
   border-radius: var(--radius-pill);
   background: var(--color-cta);
   color: var(--color-on-cta);
@@ -408,13 +408,13 @@
 }
 .ui-achievement-badge__name {
   font-size: var(--type-small);
-  font-weight: 500;
+  font-weight: var(--weight-control);
   line-height: 1.3;
   color: var(--color-ink);
   white-space: nowrap;
 }
 .ui-achievement-badge[data-state='locked'] .ui-achievement-badge__medal {
-  border: var(--line-hair) dashed var(--color-line-control);
+  border: var(--line-edge) dashed var(--color-line-control);
   background: none;
   color: var(--color-ink-3);
 }
@@ -440,7 +440,7 @@
    figures of the text face. */
 .ui-receipt-summary {
   width: 100%;
-  border: var(--line-hair) solid var(--color-line);
+  border: var(--line-edge) solid var(--color-line);
   border-radius: var(--radius-m);
   background: var(--color-surface);
   font-size: var(--type-body);
@@ -455,7 +455,7 @@
   border-bottom: var(--line-hair) solid var(--color-line);
 }
 .ui-receipt-summary header b {
-  font-weight: 600;
+  font-weight: var(--weight-title);
 }
 .ui-receipt-summary dl {
   display: flex;

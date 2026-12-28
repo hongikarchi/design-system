@@ -1,0 +1,105 @@
+/* Theme "neobrutalism" (네오 브루탈리즘): a flat grey page, white panels with a black edge and a hard shadow that is not
+   blurred. The user picked it for the office's work board on 2026-12-28 (issue #626), with two rules: the letters are
+   not heavy (nothing over 640), and the ground has no colour. Colour stands only where it says something: the main
+   button and the current place (violet), what is chosen, today and the newest (yellow), a category, a state.
+   Light only: it has no dark counterpart. Text on every face is #111, 7:1 or more; tests/theme-contrast.test.ts
+   measures it. In Figma this is the variable mode "neobrutalism". */
+:root[data-theme='neobrutalism'],
+:root[data-mode='neobrutalism'] {
+  color-scheme: light;
+  --color-ground: #efefef;
+  --color-surface: #ffffff;
+  --color-ground-2: #ffffff;
+  --color-recessed: #efefef;
+  --color-hover: #f2f2f2;
+  --color-press: #e4e4e4;
+  --color-selected: #ffe98a;
+  --color-current: #6647ee;
+  --color-on-current: #ffffff;
+  --color-on-current-2: #ffffff;
+  --color-chosen: #ffd93b;
+  --color-chosen-view: #ffd93b;
+  --color-tray: #ffffff;
+  --color-day: #111111;
+  --color-on-day: #ffffff;
+  --color-today: #ffd93b;
+  --color-highlight: #ffd93b;
+  --color-pen: #ffd93b;
+  --color-weekend: #f2f2f2;
+  --color-rest: #b3260b;
+  --color-track: #ffffff;
+  --color-scrim: #11111166;
+  --color-ink: #111111;
+  --color-ink-2: #222222;
+  --color-ink-3: #3c3c42;
+  --color-ink-4: #8a8a90; /* a sign or a disabled word only */
+  --color-line: #111111;
+  --color-line-2: #111111;
+  --color-line-control: #111111;
+  --color-line-filled: #111111;
+  --color-cta: #6647ee;
+  --color-cta-hover: #5636dc;
+  --color-on-cta: #ffffff;
+  --color-focus: #6647ee;
+  --color-accent: #ff7a3d;
+  --color-accent-strong: #b3260b;
+  --color-ok: #178a52;
+  --color-warn: #c2570c;
+  --color-danger: #b3260b;
+  --color-info: #2f8fe6;
+  --color-review: #8f6bff;
+  --color-ask: #f0602a;
+  --color-na: #3c3c42;
+
+  /* the first six are the ones the picked board shows side by side; 7 to 12 stay the default's */
+  --color-category-1: #3d9df2;
+  --color-category-2: #f266ab;
+  --color-category-3: #14b8c4;
+  --color-category-4: #ff7a3d;
+  --color-category-5: #23b56d;
+  --color-category-6: #8f6bff;
+  --color-category-1-face: #8ecbff;
+  --color-category-2-face: #ff9fcb;
+  --color-category-3-face: #83dde4;
+  --color-category-4-face: #ff9d6e;
+  --color-category-5-face: #7fe0a8;
+  --color-category-6-face: #c3b1ff;
+  --color-info-face: #8ecbff;
+  --color-review-face: #c3b1ff;
+  --color-ask-face: #ffb08a;
+  --color-ok-face: #7fe0a8;
+  --face-mix: 58%; /* of the others */
+
+  --font-sans: 'Pretendard Variable', 'Noto Sans KR Variable', 'Malgun Gothic', sans-serif;
+  --type-body: 13.5px;
+  --type-headline: 32px;
+  --type-figure: 34px;
+  --type-tracking: -0.01em;
+  --type-tracking-display: -0.035em;
+  --weight-body: 450;
+  --weight-control: 530;
+  --weight-title: 605;
+  --weight-display: 640;
+
+  --radius-s: 7px;
+  --radius-m: 9px;
+  --radius-l: 9px;
+  --radius-tag: 5px;
+  --radius-chip: 7px;
+  --radius-meter: 2.5px;
+  --size-meter: 10px;
+  --size-tray: 1.75px;
+
+  --line-edge: 1.75px;
+  --line-mark: 1.5px;
+
+  --shadow-raised: 4px 4px 0 #111111;
+  --shadow-control: 2px 2px 0 #111111;
+  --shadow-float: 5px 5px 0 #111111;
+}
+
+/* a month on the grey ground takes today's face from its own grey; this look keeps the yellow */
+:root[data-theme='neobrutalism'] .ui-month-view[data-ground='recessed'] > *,
+:root[data-mode='neobrutalism'] .ui-month-view[data-ground='recessed'] > * {
+  --color-today: #ffd93b;
+}

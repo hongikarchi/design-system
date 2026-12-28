@@ -139,6 +139,7 @@ export async function writeNotices(folder: string, more: Notice[]): Promise<void
       ['Inter', 'inter'],
       ['JetBrains Mono', 'jetbrains-mono'],
       ['Noto Sans KR', 'noto-sans-kr'],
+      ['Pretendard', 'pretendard'],
     ].map(([name, at]) => ({ name: `${name} (font)`, text: read(`public/fonts/${at}/LICENSE`) })),
   ];
   const line = '='.repeat(80);

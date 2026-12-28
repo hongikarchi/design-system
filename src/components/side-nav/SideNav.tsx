@@ -21,6 +21,11 @@ export interface SideNavProps extends HTMLAttributes<HTMLDivElement> {
   lines?: 'one' | 'two';
   /** A shown state, for pictures; a row takes its own `state`. */
   state?: 'default' | 'hover' | 'pressed' | 'focus' | 'disabled';
+  /** `framed`: the head and the search stand in boxes with an edge and the rows are a control high, for a window whose
+      panels lie apart (AppFrame's `ground="panels"`). */
+  look?: 'plain' | 'framed';
+  /** Given, the head is a button that opens the list of what can be switched to (projects). */
+  onSwitch?: (e: MouseEvent<HTMLButtonElement>) => void;
   /** The product's mark: an icon, drawn on the action ground. */
   mark?: ReactNode;
   /** The product's name. */
@@ -31,6 +36,8 @@ export interface SideNavProps extends HTMLAttributes<HTMLDivElement> {
       press calls `onSearch`, which opens the page's search. */
   search?: ReactNode;
   onSearch?: () => void;
+  /** The keys that open the search too ('⌘K'), at the end of its row. */
+  searchKeys?: string;
   /** At the end of that line: a bell, an icon-only ghost Button of size `s` with its name and count in `aria-label`, and
       after it a Badge with the count (or a dot), in no other element. */
   bell?: ReactNode;
@@ -45,11 +52,14 @@ export interface SideNavProps extends HTMLAttributes<HTMLDivElement> {
 export function SideNav({
   lines = 'one',
   state = 'default',
+  look = 'plain',
+  onSwitch,
   mark,
   name,
   note,
   search,
   onSearch,
+  searchKeys,
   bell,
   back,
   foot,
@@ -58,22 +68,36 @@ export function SideNav({
   ...rest
 }: SideNavProps) {
   const top = search != null || bell != null;
+  const head = (
+    <>
+      {mark != null && <span className="ui-side-nav__mark">{mark}</span>}
+      <span className="ui-side-nav__names">
+        {name != null && <b className="ui-side-nav__name">{name}</b>}
+        {note != null && <span className="ui-side-nav__note">{note}</span>}
+      </span>
+    </>
+  );
   return (
     <div
       className={cx('ui-side-nav', className)}
-      {...dataProps({ lines, state })}
+      {...dataProps({ lines, state, look: look === 'framed' ? look : undefined })}
       {...(top ? { 'data-has-search': 'true' } : {})}
       {...rest}
     >
-      {(mark != null || name != null || note != null) && (
-        <div className="ui-side-nav__head">
-          {mark != null && <span className="ui-side-nav__mark">{mark}</span>}
-          <span className="ui-side-nav__names">
-            {name != null && <b className="ui-side-nav__name">{name}</b>}
-            {note != null && <span className="ui-side-nav__note">{note}</span>}
-          </span>
-        </div>
-      )}
+      {(mark != null || name != null || note != null) &&
+        (onSwitch ? (
+          <button
+            type="button"
+            className="ui-side-nav__head"
+            aria-haspopup="true"
+            onClick={onSwitch}
+          >
+            {head}
+            <span className="ui-side-nav__more">{uiIcon('chevrons-up-down')}</span>
+          </button>
+        ) : (
+          <div className="ui-side-nav__head">{head}</div>
+        ))}
       {top && (
         <div className="ui-side-nav__top">
           {search != null && (
@@ -84,6 +108,7 @@ export function SideNav({
             >
               {uiIcon('search')}
               <span className="ui-side-nav__title">{search}</span>
+              {searchKeys && <kbd className="ui-side-nav__keys">{searchKeys}</kbd>}
             </button>
           )}
           {bell != null && <span className="ui-side-nav__bell">{bell}</span>}
