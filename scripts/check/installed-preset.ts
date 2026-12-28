@@ -130,6 +130,27 @@ try {
     after.replace(value, '$1') === valuesNow.replace(value, '$1'),
     'and the file around it is the one of now',
   );
+  // every family the project had is still brought by the one stylesheet it loads, and no line was added for its parts
+  const families = (folder: string, file = 'fonts.css'): string[] => {
+    const css = fs.readFileSync(path.join(folder, file), 'utf8');
+    const own = [...css.matchAll(/font-family: '([^']+)'/g)].map((one) => one[1]!);
+    const brought = [...css.matchAll(/@import '([^']+)'/g)];
+    return [...new Set([...own, ...brought.flatMap((one) => families(folder, one[1]))])].sort();
+  };
+  const [had, has] = [path.join(was, 'public/fonts'), at('public/fonts')].map((one) =>
+    families(one),
+  );
+  ok(
+    had!.length && had!.every((one) => has!.includes(one)),
+    `the fonts are kept: ${has!.join(', ')}`,
+  );
+  const lines = fs
+    .readFileSync(at('src/tokens/tokens.css'), 'utf8')
+    .match(/^@import '\/fonts\/.*$/gm);
+  ok(
+    lines?.join() === "@import '/fonts/fonts.css';",
+    `and loaded by one line: ${lines?.join(' ')}`,
+  );
   const held = JSON.parse(fs.readFileSync(at('design-system.json'), 'utf8')) as typeof record;
   ok(held.source.commit === now, 'the project is at the version of now');
   ok(

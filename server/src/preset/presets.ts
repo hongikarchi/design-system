@@ -34,6 +34,9 @@ export interface Sent {
   from: string;
   to: string;
 }
+/** Whether a page loads this stylesheet of fonts itself. One in a family's own folder is brought in by it. */
+export const isFontSheet = ({ kind, to }: Sent): boolean =>
+  kind === 'fonts' && to.endsWith('.css') && path.posix.dirname(to) === WEB_PLACES.fonts;
 export interface PresetPart {
   id: string;
   /** The folder it lands in. */

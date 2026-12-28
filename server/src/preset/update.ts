@@ -40,7 +40,14 @@ import { needsOf, textAt } from './closure.ts';
 import { contentOfOld, key, partsAt, plain, valuesAt, type Old } from './history.ts';
 import { isLoaded, usesVite, withImport } from './load-fonts.ts';
 import { mergeValues } from './merge-values.ts';
-import { needHistory, versionOf, type OpenPreset, type PresetPart, type Sent } from './presets.ts';
+import {
+  isFontSheet,
+  needHistory,
+  versionOf,
+  type OpenPreset,
+  type PresetPart,
+  type Sent,
+} from './presets.ts';
 import {
   entriesOf,
   fontsTwice,
@@ -451,7 +458,7 @@ export async function planUpdate(
   }
   const page = await Promise.all(
     [...wanted]
-      .filter((file) => file.kind === 'fonts' && file.to.endsWith('.css') && !there(file.to))
+      .filter((file) => isFontSheet(file) && !there(file.to))
       .map((file) => file.to.replace(/^public/, ''))
       .map(async (sheet) => ((await isLoaded(root, sheet)) ? null : sheet)),
   );
