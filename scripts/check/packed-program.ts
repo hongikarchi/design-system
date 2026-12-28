@@ -5,7 +5,8 @@
 // Ports and settings are the check's own, so that the person's program is not touched.
 // Also: its window without Node on the PC, a part written, what an older preset held, its page resting in the tray
 // and up to date afterwards (#576), what draws its page ended half an hour after it was closed and back with the
-// window, also when it hangs (#612), a port taken by another program.
+// window, also when it hangs (#612), a port taken by another program, and the same page again after its server (#619) or
+// what draws it (#621) ended by itself.
 //
 //   node scripts/program/build-windows.ts
 //   node scripts/check/packed-program.ts [<DesignSystem.exe>] [--shots]
@@ -138,6 +139,47 @@ const cross = () =>
     $w = (Get-Process -Id ${program.pid}).MainWindowHandle
     [void][Win.Close]::PostMessage($w, 0x0112, [IntPtr]0xF060, [IntPtr]::Zero)
   `);
+/** Ends one kind of the program's own processes, by number, as a crash would; gives how many. */
+const crash = (what: 'server' | 'browser' | 'renderer'): number =>
+  Number(
+    powershell(`
+      $all = Get-CimInstance Win32_Process
+      $own = @($all | Where-Object { $_.ParentProcessId -eq ${program.pid} })
+      $browser = @($own | Where-Object { $_.Name -eq 'msedgewebview2.exe' })
+      $gone = @(switch ('${what}') {
+        'server' { $own | Where-Object { $_.Name -eq 'design-system-server.exe' } }
+        'browser' { $browser }
+        'renderer' { $all | Where-Object { $_.ParentProcessId -in $browser.ProcessId -and $_.CommandLine -like '*--type=renderer*' } }
+      })
+      $gone | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+      $gone.Count
+    `),
+  );
+/** What the window itself says around or over its page. Escaped on its way, since a console may not have the letters.
+    `press`: also presses the button among it. */
+const says = (press = false): string =>
+  decodeURIComponent(
+    powershell(`
+      Add-Type -Namespace Win -Name Says -MemberDefinition @'
+        [DllImport("user32.dll")] public static extern IntPtr GetWindow(IntPtr window, int which);
+        [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr window);
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern int GetWindowText(IntPtr window, System.Text.StringBuilder text, int size);
+        [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr window, int message, IntPtr w, IntPtr l);
+'@
+      $said = ''
+      $part = [Win.Says]::GetWindow((Get-Process -Id ${program.pid}).MainWindowHandle, 5)
+      while ($part -ne [IntPtr]::Zero) {
+        $text = New-Object System.Text.StringBuilder 500
+        [void][Win.Says]::GetWindowText($part, $text, 500)
+        if ([Win.Says]::IsWindowVisible($part)) {
+          $said += $text.ToString()
+          if ($${press} -and $text.ToString().Contains('[')) { [void][Win.Says]::PostMessage($part, 0x00F5, [IntPtr]::Zero, [IntPtr]::Zero) }
+        }
+        $part = [Win.Says]::GetWindow($part, 2)
+      }
+      [Uri]::EscapeDataString($said)
+    `),
+  );
 /** The whole screen of the CI machine when something failed: a window that never came has no page to take a picture of. */
 function screen(): void {
   if (!process.env.GITHUB_ACTIONS) return;
@@ -403,6 +445,91 @@ try {
       (await until(async () => (await accent().inputValue()) === '#225577', 5000)),
     'with its page read anew',
   );
+
+  // what the window runs on ends by itself, and the same page of the same project is there again
+  const type = async () => {
+    await page.click('#projMenu [aria-haspopup]');
+    await page.click('#projMenu [data-ask="link"]');
+    await page.locator('#dialogs input').fill('아직 연결하지 않은 폴더');
+    await wait(500); // the page tells the window
+  };
+  const LOST = '저장하지 않은 내용은 사라졌습니다';
+  const answers = () =>
+    fetch(`http://127.0.0.1:${port}/api/v1/quiet`).then(
+      (r) => r.ok,
+      () => false,
+    );
+  // its server (issue #619)
+  await type();
+  ok(crash('server') === 1 && (await until(answers)), 'its server ended, it is started again');
+  await wait(2000); // a window that went elsewhere would do so now
+  ok(
+    page.url() === place &&
+      (await page.locator('#dialogs input').inputValue()) === '아직 연결하지 않은 폴더',
+    `and the window is where it was, with what was typed: ${page.url()}`,
+  );
+  // the part of the browser that draws the page, with that still typed (issue #621)
+  await browser.close();
+  ok(crash('renderer') > 0, 'what draws its page ended');
+  ({ browser, page } = await attach());
+  ok(page.url() === place, `the page is there again: ${page.url()}`);
+  ok(
+    await until(() => says().includes(LOST), 5000),
+    `and what was typed is said to be lost: ${says()}`,
+  );
+  says(true);
+  ok(await until(() => !says().includes(LOST), 5000), 'until that is pressed away');
+  // the whole browser, with a changed value: that is kept, so nothing is said to be lost
+  await accent().fill('#884422');
+  await accent().press('Enter');
+  await wait(8000); // the browser writes it to the disk after some seconds
+  await browser.close();
+  ok(crash('browser') === 1, 'its whole browser ended, with a value changed');
+  ({ browser, page } = await attach());
+  ok(
+    page.url() === place &&
+      (await until(async () => (await accent().inputValue()) === '#884422', 5000)),
+    `the page is there again with that value: ${await accent().inputValue()}`,
+  );
+  await wait(1000);
+  ok(!says(), `and nothing is said to be lost: ${says()}`);
+  await accent().fill('#225577');
+  await accent().press('Enter');
+  // both at once
+  await wait(8000);
+  await browser.close();
+  ok(crash('browser') === 1 && crash('server') === 1, 'its browser and its server ended');
+  ({ browser, page } = await attach());
+  ok(page.url() === place, `the page is there again: ${page.url()}`);
+  await browser.close();
+  // again and again: it stops trying, and says what the person can do
+  let times = 0;
+  const STOPPED = '이 창을 닫고 다시 열어 보세요';
+  await until(() => {
+    times += crash('browser');
+    return says().includes(STOPPED);
+  });
+  ok(says().includes(STOPPED), `it dies again and again, ${times} times more: ${says()}`);
+  await wait(3000);
+  ok(!draws(), 'and it is not started any more');
+  cross();
+  await wait(1000);
+  open();
+  ({ browser, page } = await attach());
+  ok(page.url() === place, `closed and opened, the page is there again: ${page.url()}`);
+  // in the tray: only the next opening starts it
+  await type();
+  await browser.close();
+  cross();
+  await wait(1000);
+  ok(crash('browser') === 1, 'its browser ended in the tray');
+  await wait(3000);
+  ok(!draws() && program.exitCode === null, 'where it stays ended, and the program runs on');
+  open();
+  ({ browser, page } = await attach());
+  ok(page.url() === place, `opened, the page is there again: ${page.url()}`);
+  ok(await until(() => says().includes(LOST), 5000), `and says what was lost: ${says()}`);
+
   await browser.close();
   open('--quit');
   ok(await until(() => program.exitCode !== null, 20000), "its tray menu's 종료 ends it");
