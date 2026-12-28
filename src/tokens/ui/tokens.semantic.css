@@ -18,6 +18,8 @@
   --color-tray: var(--color-recessed); /* the tray the segments lie in */
   --color-day: var(--color-cta); /* the figure of the chosen day in a month that is read */
   --color-on-day: var(--color-on-cta);
+  --color-badge: var(--color-cta); /* a count in a pill, and the dot */
+  --color-on-badge: var(--color-on-cta);
   --color-today: var(--color-hover); /* today in a calendar and on a time axis */
   --color-highlight: var(
     --color-accent-subtle

@@ -273,10 +273,11 @@ export const feedback: Topic = {
       tokens: [
         'color/surface',
         'color/hover',
+        'color/badge',
+        'color/on-badge',
         'color/ink',
         'color/ink-2',
         'color/ink-3',
-        'color/cta',
         'color/on-cta',
         'color/danger',
         'type/small',

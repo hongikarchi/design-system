@@ -12,25 +12,25 @@
   color: #2c3e50;
 }
 .ui-flat-design__val {
-  color: #e67e22;
+  color: #a84f00;
   font-weight: 700;
 }
 .ui-flat-design__btn {
-  background: #e74c3c;
+  background: #c0392b;
   color: #ffffff;
   border-radius: 3px;
   font-weight: 700;
 }
 .ui-flat-design__btn:hover:where(:active) {
-  background: #c0392b;
+  background: #a93226;
 }
 @media (hover: hover) {
   .ui-flat-design__btn:hover {
-    background: #c0392b;
+    background: #a93226;
   }
 }
 .ui-flat-design__btn[aria-pressed='true'] {
-  background: #27ae60;
+  background: #1c7c43;
 }
 
 /* ===== material-design · 머티리얼 디자인 =====
@@ -140,7 +140,7 @@
     -6px -6px 12px #ffffff;
 }
 .ui-neumorphism__val {
-  color: #8a93a3;
+  color: #5d6675;
 }
 .ui-neumorphism__btn {
   background: #e0e5ec;
@@ -152,14 +152,14 @@
     -4px -4px 8px #ffffff;
 }
 .ui-neumorphism__btn[aria-pressed='true'] {
-  color: #3f6fd1;
+  color: #274f9f;
   box-shadow:
     inset 4px 4px 8px #b8bec7,
     inset -4px -4px 8px #ffffff;
 }
 
 /* ===== glassmorphism · 글래스모피즘 =====
-   Bright shapes behind a frosted, half-clear pane with a thin light edge. A press moves the shapes. */
+   Bright shapes behind a frosted, half-clear pane, dark enough for white words, with a thin light edge. A press moves the shapes. */
 .ui-glassmorphism__blob {
   position: absolute;
   z-index: 0;
@@ -188,7 +188,7 @@
   background: #facc15;
 }
 .ui-glassmorphism {
-  background: rgba(255, 255, 255, 0.16);
+  background: rgba(24, 12, 80, 0.48);
   border: 1px solid rgba(255, 255, 255, 0.45);
   border-radius: 12px;
   color: #ffffff;
@@ -196,10 +196,10 @@
   backdrop-filter: blur(10px) saturate(1.4);
 }
 .ui-glassmorphism__val {
-  color: rgba(255, 255, 255, 0.8);
+  color: #ffffff;
 }
 .ui-glassmorphism__btn {
-  background: rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.1);
   color: #ffffff;
   border: 1px solid rgba(255, 255, 255, 0.5);
   border-radius: 8px;
@@ -222,7 +222,7 @@
     inset 6px 6px 12px rgba(255, 255, 255, 0.75);
 }
 .ui-claymorphism__val {
-  color: #a05580;
+  color: #8a3f6a;
   font-weight: 700;
 }
 .ui-claymorphism__btn {
@@ -305,8 +305,8 @@
   display: none;
 }
 .ui-minimalism__btn[aria-pressed='true'] {
-  color: #9a9a9a;
-  border-bottom-color: #9a9a9a;
+  color: #6b6b6b;
+  border-bottom-color: #6b6b6b;
 }
 /* in high contrast the ring of a chosen thing stands inside it (ui.css): here it would cut the letters */
 @media (forced-colors: active) {

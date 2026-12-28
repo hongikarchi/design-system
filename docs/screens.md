@@ -59,7 +59,9 @@ recognition, so their contrast is approximate; the shares of area are read by ey
 3. **Unequal columns.** 2/3 and 1/3, the large thing in the wide one, what must be done today in the narrow one. A grid of
    equal boxes says nothing leads.
 4. **Three layers, by ground**: shell `--color-recessed`, sheet `--color-surface`, inner panel `--color-ground-2`
-   (`app-frame` with `data-ground="recessed"`). What floats is the only thing with a shadow.
+   (`app-frame` with `data-ground="recessed"`). What floats is the only thing with a shadow. Each layer is one plain
+   colour: no pattern, no gradient and no picture as a ground (the user, 2026-12-29). A picture is content, in a frame of
+   its own.
 5. **A line between rows, a ground around a group, a space between sections.** A box with an outline is for a thing that can
    be picked up, opened or moved. No box in a box; no table in a box that holds only the table ([Polaris]).
 6. **Navigation steps back.** Other places in `--color-ink-3`, only the current one in ink on a ground ([Linear]). Every place has its name beside its
@@ -67,10 +69,14 @@ recognition, so their contrast is approximate; the shares of area are read by ey
 7. **Three text greys**: `--color-ink` for names and values, `--color-ink-2` for running text and quiet text on a pressed
    ground, `--color-ink-3` for what explains. `--color-ink-4` only for what is disabled. Grey is never thinned to make room.
 8. **Colour says something**: a state, "now", or what a person must do. One filled button per screen. A chart of one series
-   is grey with the current mark in the point colour. The other colour comes from the pictures.
+   is grey with the current mark in the point colour. The other colour comes from the pictures. A count badge says how
+   many, not how urgent, so it is black and white (the user, 2026-12-29): `badge` in its strong or neutral tone; the
+   danger tone only where what is counted has failed.
 9. **Real pictures before icons.** A row about a person, a company, a product or a project carries its face, logo or picture
    (24 in a one-line row, 32 to 40 in a two-line row). Without one: the initial in `avatar`. An icon stands for a kind of
-   thing or an action, never for one particular thing, and has no coloured plate behind it.
+   thing or an action, never for one particular thing, and has no coloured plate behind it. It wears the colour of the
+   text beside it, never the point colour (the user, 2026-12-29); the sign of a state may wear the state's colour. The
+   logo of a company or a product keeps its own colours.
 10. **Spacing has four steps by nearness**: 4 inside a pair of texts, 12 between a picture and its text, at most 16 between a title
     and its content, 24 to 32 between sections and columns. The space around a group is larger than any space inside it.
 11. **Density**: dense inside a section, open between them. A one-line row 40 (compact 32), a two-line row with a picture 52
@@ -153,6 +159,10 @@ One plain word per state and place, the same on every screen.
 
 A task is named by a noun phrase (카드 결제 오픈), and has one name and one date wherever it stands.
 
+The title of a screen is the screen's name, the same as in the menu (개요, 할 일). No invented sentence stands in its place or
+above it: no greeting, no slogan, no advice (the user, 2026-12-29). The first page of a public website is no such screen:
+its headline is the owner's own sentence.
+
 ## Dates
 
 Every date on a screen has one form (the user, 2026-12-28), so that dates line up in lists, tables, schedules and on chart axes.
@@ -204,6 +214,10 @@ Each line is passed or failed at 1440×900 with real content.
 | 20  | Hues that mean two things                                                            | 0                                                          |
 | 21  | Blocks side by side, not counting small cards of one anatomy                         | ≤ 3                                                        |
 | 22  | Dates in another form than "Dates", or not on one right edge in their column         | 0                                                          |
+| 23  | Grounds with a pattern, a gradient or a picture                                      | 0                                                          |
+| 24  | Screen titles that are not the screen's name in the menu; invented sentences as one  | 0                                                          |
+| 25  | Count badges in a colour, not counting a count of what has failed                    | 0                                                          |
+| 26  | Icons in the point colour or on a coloured plate, not counting logos                 | 0                                                          |
 
 ## Values that should change
 

@@ -1,8 +1,10 @@
-/* The frames the samples of design-styles.css stand in: only the catalogue and the Figma export load this file.
+/* The frames the samples of design-styles.css stand in, and the whole look of the styles that have no class of their
+   own there: only the catalogue and the Figma export load this file, so no product carries them.
    lint: raw-values-allowed (the foreign styles' own, as in design-styles.css) */
 
 /* the same card structure in every style: name and value on the left, a switch on the right */
-.demo-ds > div[class^='ui-']:not(.ui-bento-style) {
+.demo-ds > div[class^='ui-']:not(.ui-bento-style),
+.demo-ds__card {
   position: relative;
   z-index: 1;
   display: flex;
@@ -95,4 +97,767 @@
   border: var(--line-hair) solid var(--color-line);
   border-radius: var(--radius-s);
   font-family: var(--font-sans);
+}
+
+/* the styles drawn here alone: `.demo-ds__card` with the head and the button above. Each has its own ground, card,
+   button and pressed button; `i` is a drawn thing behind the card. Every word is at least 4.5:1 on what is under it. */
+.demo-ds__card {
+  border-radius: 8px;
+}
+.demo-ds > i {
+  position: absolute;
+}
+.demo-ds .demo-ds__val {
+  font-size: 12px;
+}
+.demo-ds__btn {
+  border-radius: 6px;
+  font-weight: 600;
+}
+/* in high contrast a pressed button wears the system's colours for what is chosen, as the parts do (ui.css, whose rule
+   does not reach a sample): no gradient over them */
+@media (forced-colors: active) {
+  .demo-ds__btn[aria-pressed='true'] {
+    forced-color-adjust: none;
+    background: Highlight !important;
+    color: HighlightText !important;
+  }
+}
+
+/* ===== default-look · 기본 모습 =====
+   The two modes side by side, from the raw values: the roles would follow the theme the catalogue shows. */
+.demo-ds[data-style='default-look'] > .demo-ds__card {
+  align-self: stretch;
+  align-items: stretch;
+  gap: 0;
+  width: 100%;
+  padding: 0;
+  border-radius: 0;
+}
+.demo-ds__half {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  background: var(--raw-light-bg);
+  color: var(--raw-light-text-1);
+}
+.demo-ds__half .demo-ds__head {
+  align-items: center;
+}
+.demo-ds__half .demo-ds__val {
+  color: var(--raw-light-text-3);
+}
+.demo-ds__half .demo-ds__btn {
+  background: var(--raw-light-cta-bg);
+  color: var(--raw-light-cta-text);
+}
+.demo-ds__half .demo-ds__btn[aria-pressed='true'] {
+  background: var(--raw-light-bg-active);
+  color: var(--raw-light-text-1);
+}
+.demo-ds__half[data-mode='dark'] {
+  background: var(--raw-dark-bg);
+  color: var(--raw-dark-text-1);
+}
+.demo-ds__half[data-mode='dark'] .demo-ds__val {
+  color: var(--raw-dark-text-3);
+}
+.demo-ds__half[data-mode='dark'] .demo-ds__btn {
+  background: var(--raw-dark-cta-bg);
+  color: var(--raw-dark-cta-text);
+}
+.demo-ds__half[data-mode='dark'] .demo-ds__btn[aria-pressed='true'] {
+  background: var(--raw-dark-bg-active);
+  color: var(--raw-dark-text-1);
+}
+
+/* ===== neobrutalism · 네오 브루탈리즘 =====
+   The values of src/tokens/ui/themes/neobrutalism.css, which reach only a page that wears the theme. */
+.demo-ds[data-style='neobrutalism'] {
+  background: #efefef;
+  color: #111111;
+}
+.demo-ds[data-style='neobrutalism'] > .demo-ds__card {
+  background: #ffffff;
+  border: 1.75px solid #111111;
+  border-radius: 9px;
+  box-shadow: 4px 4px 0 #111111;
+}
+.demo-ds[data-style='neobrutalism'] .demo-ds__val {
+  align-self: flex-start;
+  margin-top: 3px;
+  padding: 2px 5px;
+  background: #8ecbff;
+  border: 1.5px solid #111111;
+  border-radius: 5px;
+  line-height: 1;
+}
+.demo-ds[data-style='neobrutalism'] .demo-ds__btn {
+  background: #6647ee;
+  color: #ffffff;
+  border: 1.75px solid #111111;
+  border-radius: 7px;
+  box-shadow: 2px 2px 0 #111111;
+}
+.demo-ds[data-style='neobrutalism'] .demo-ds__btn[aria-pressed='true'] {
+  background: #ffd93b;
+  color: #111111;
+}
+
+/* ===== soft-layers · 부드러운 층 =====
+   White sheets one behind the other, each a little narrower, under a wide pale shadow. */
+.demo-ds[data-style='soft-layers'] {
+  background: #eef0f6;
+  color: #2b2f3a;
+}
+.demo-ds[data-style='soft-layers'] > :is(i, .demo-ds__card) {
+  background: #ffffff;
+  border-radius: 14px;
+  box-shadow: 0 8px 20px rgba(60, 70, 110, 0.12);
+}
+.demo-ds[data-style='soft-layers'] > .demo-ds__card {
+  translate: 0 -8px;
+}
+.demo-ds[data-style='soft-layers'] > i {
+  bottom: 13px;
+  width: 72%;
+  height: 40px;
+  background: #f9faff;
+}
+.demo-ds[data-style='soft-layers'] > i:first-child {
+  bottom: 7px;
+  width: 64%;
+  background: #f4f5fc;
+}
+.demo-ds[data-style='soft-layers'] .demo-ds__val {
+  color: #5f6577;
+}
+.demo-ds[data-style='soft-layers'] .demo-ds__btn {
+  background: #e6e9fb;
+  color: #3a4596;
+  border-radius: 10px;
+}
+.demo-ds[data-style='soft-layers'] .demo-ds__btn[aria-pressed='true'] {
+  background: #4c58b8;
+  color: #ffffff;
+}
+
+/* ===== liquid-glass · 리퀴드 글래스 =====
+   A clear drop: what is behind stays sharp, and the light gathers at the bent edge. */
+.demo-ds[data-style='liquid-glass'] {
+  background: repeating-linear-gradient(
+    115deg,
+    #0b4a6f 0 22px,
+    #14607f 22px 44px,
+    #2a3f8f 44px 66px
+  );
+  color: #ffffff;
+}
+.demo-ds[data-style='liquid-glass'] > .demo-ds__card {
+  background: rgba(255, 255, 255, 0.07);
+  border-radius: 26px;
+  padding: 10px 10px 10px 20px;
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.85),
+    inset 0 -1.5px 1px rgba(255, 255, 255, 0.45),
+    inset 0 0 14px rgba(255, 255, 255, 0.28),
+    0 6px 16px rgba(0, 10, 30, 0.35);
+}
+.demo-ds[data-style='liquid-glass'] .demo-ds__btn {
+  padding: 9px 13px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  border-radius: 999px;
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.9),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.4);
+}
+.demo-ds[data-style='liquid-glass'] .demo-ds__btn[aria-pressed='true'] {
+  background: rgba(255, 255, 255, 0.92);
+  color: #0b3f5e;
+}
+
+/* ===== aurora · 오로라 =====
+   Bands of light that run into each other on a night ground; the card has no edge of its own. */
+.demo-ds[data-style='aurora'] {
+  background:
+    radial-gradient(60% 90% at 15% 0%, #0d7a5f, transparent 75%),
+    radial-gradient(55% 100% at 60% 0%, #5b3fb5, transparent 75%),
+    radial-gradient(45% 90% at 95% 25%, #a02c7d, transparent 75%), #0a1030;
+  color: #ffffff;
+}
+.demo-ds[data-style='aurora'] .demo-ds__btn {
+  background: #ffffff;
+  color: #2a1f66;
+  border-radius: 999px;
+}
+.demo-ds[data-style='aurora'] .demo-ds__btn[aria-pressed='true'] {
+  background: #b8ffe2;
+  color: #0a4636;
+}
+
+/* ===== editorial-style · 에디토리얼 =====
+   A page of a magazine: a large serif title, a thin rule, the text in a column beside it. */
+.demo-ds[data-style='editorial-style'] {
+  background: #fbfaf6;
+  color: #1c1a17;
+  font-family: 'Noto Serif KR', 'Nanum Myeongjo', Batang, serif;
+}
+.demo-ds[data-style='editorial-style'] > .demo-ds__card {
+  align-self: start;
+  align-items: flex-start;
+  width: 90%;
+  margin-top: 7px;
+  padding: 6px 0 0;
+  border-top: 2px solid #1c1a17;
+  border-radius: 0;
+}
+.demo-ds[data-style='editorial-style'] .demo-ds__head b {
+  font-size: 20px;
+  letter-spacing: -0.03em;
+}
+.demo-ds[data-style='editorial-style'] .demo-ds__val {
+  color: #8a2f1d;
+}
+.demo-ds[data-style='editorial-style'] p {
+  flex: 1;
+  margin: 0;
+  padding-left: 10px;
+  border-left: 1px solid #b9b3a6;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.demo-ds[data-style='editorial-style'] .demo-ds__btn {
+  position: absolute;
+  top: 56px;
+  left: 0;
+  padding: 0;
+  color: #1c1a17;
+  border-radius: 0;
+  font-family: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.demo-ds[data-style='editorial-style'] .demo-ds__btn[aria-pressed='true'] {
+  color: #8a2f1d;
+}
+.demo-ds[data-style='editorial-style'] .demo-ds__btn .ui-icon {
+  display: none;
+}
+
+/* ===== dense-data · 데이터 밀집형 =====
+   Rows as close as they can be read, figures in one column, no space spent. */
+.demo-ds[data-style='dense-data'] {
+  background: #ffffff;
+  color: #16202b;
+}
+.demo-ds[data-style='dense-data'] > .demo-ds__card {
+  align-self: stretch;
+  align-items: stretch;
+  gap: 0;
+  width: 100%;
+  padding: 0;
+  border-radius: 0;
+}
+.demo-ds[data-style='dense-data'] table {
+  flex: 1;
+  border-collapse: collapse;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+.demo-ds[data-style='dense-data'] td {
+  padding: 0 6px;
+  border: 1px solid #c9d1d9;
+  text-align: right;
+}
+.demo-ds[data-style='dense-data'] td:first-child {
+  background: #eef2f5;
+  text-align: left;
+}
+.demo-ds[data-style='dense-data'] tr:first-child td:nth-child(2) {
+  background: #fff1c2;
+}
+.demo-ds[data-style='dense-data'] .demo-ds__btn {
+  align-self: stretch;
+  background: #16202b;
+  color: #ffffff;
+  border-radius: 0;
+}
+.demo-ds[data-style='dense-data'] .demo-ds__btn[aria-pressed='true'] {
+  background: #fff1c2;
+  color: #16202b;
+}
+
+/* ===== dark-minimal · 다크 미니멀 =====
+   Near black, a thin grey edge, grey words and one colour that is lit. */
+.demo-ds[data-style='dark-minimal'] {
+  background: #08090a;
+  color: #f0f1f3;
+}
+.demo-ds[data-style='dark-minimal'] > .demo-ds__card {
+  background: #101113;
+  border: 1px solid #26282c;
+}
+.demo-ds[data-style='dark-minimal'] .demo-ds__head b {
+  font-weight: 500;
+}
+.demo-ds[data-style='dark-minimal'] .demo-ds__val {
+  color: #8f949c;
+}
+.demo-ds[data-style='dark-minimal'] .demo-ds__btn {
+  background: transparent;
+  color: #d3d6db;
+  border: 1px solid #34373d;
+  font-weight: 500;
+}
+.demo-ds[data-style='dark-minimal'] .demo-ds__btn[aria-pressed='true'] {
+  color: #b9f27c;
+  border-color: #b9f27c;
+}
+
+/* ===== spatial-ui · 공간형 =====
+   A room with a floor; the window floats in it, turned a little, its shadow far below on the floor. */
+.demo-ds[data-style='spatial-ui'] {
+  perspective: 420px;
+  background: linear-gradient(#b9b1a6 0 62%, #8d8274 62% 100%);
+  color: #ffffff;
+}
+.demo-ds[data-style='spatial-ui'] > i {
+  bottom: 3px;
+  width: 66%;
+  height: 14px;
+  border-radius: 50%;
+  background: rgba(40, 30, 20, 0.45);
+  filter: blur(6px);
+}
+.demo-ds[data-style='spatial-ui'] > .demo-ds__card {
+  width: 74%;
+  background: rgba(52, 46, 40, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 18px;
+  transform: translateY(-8px) rotateY(-16deg);
+  box-shadow: -6px 4px 0 -1px rgba(30, 24, 18, 0.35);
+}
+.demo-ds[data-style='spatial-ui'] .demo-ds__btn {
+  background: #ffffff;
+  color: #2e2923;
+  border-radius: 999px;
+}
+.demo-ds[data-style='spatial-ui'] .demo-ds__btn[aria-pressed='true'] {
+  background: #ffe2a8;
+}
+
+/* ===== chrome-style · 크롬 =====
+   A mirror of metal: hard bands of light and dark that show a horizon that is not there. */
+.demo-ds[data-style='chrome-style'] {
+  background: #17181b;
+  color: #0c0d0f;
+}
+.demo-ds[data-style='chrome-style'] > .demo-ds__card {
+  background: linear-gradient(#ffffff, #c9ced6 38%, #f7f9fb 52%, #a9b0bb 56%, #e8ebef 100%);
+  border: 1px solid #ffffff;
+  border-radius: 999px;
+  padding: 10px 12px 10px 22px;
+  box-shadow:
+    0 0 0 2px #6f7681,
+    0 0 14px rgba(190, 205, 230, 0.45);
+}
+.demo-ds[data-style='chrome-style'] .demo-ds__btn {
+  background: linear-gradient(#5c636e, #23262b 50%, #0c0d0f 52%, #3a3f47);
+  color: #ffffff;
+  border-radius: 999px;
+  box-shadow: 0 0 0 1.5px #eef1f5;
+}
+.demo-ds[data-style='chrome-style'] .demo-ds__btn[aria-pressed='true'] {
+  background: linear-gradient(#ffffff, #d5dae1 50%, #b4bbc6 52%, #f2f4f7);
+  color: #0c0d0f;
+  box-shadow: 0 0 0 1.5px #23262b;
+}
+
+/* ===== type-led · 글자 중심 =====
+   One figure as large as the frame lets it be; nothing else is drawn. */
+.demo-ds[data-style='type-led'] {
+  background: #f04e23;
+  color: #140a06;
+}
+.demo-ds[data-style='type-led'] > .demo-ds__card {
+  align-self: stretch;
+  gap: 8px;
+  width: 100%;
+  padding: 0 12px 0 4px;
+}
+.demo-ds__big {
+  font-size: 88px;
+  font-weight: 900;
+  letter-spacing: -0.08em;
+  line-height: 0.8;
+}
+.demo-ds[data-style='type-led'] .demo-ds__head {
+  gap: 4px;
+  align-items: flex-start;
+}
+.demo-ds[data-style='type-led'] .demo-ds__btn {
+  margin-left: -4px;
+  padding: 4px;
+  color: inherit;
+  border-radius: 0;
+  font-weight: 900;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+.demo-ds[data-style='type-led'] .demo-ds__btn .ui-icon {
+  display: none;
+}
+.demo-ds[data-style='type-led'] .demo-ds__btn[aria-pressed='true'] {
+  background: #140a06;
+  color: #ff6a40;
+}
+
+/* ===== hand-drawn · 손그림 =====
+   Lines of a pen: no corner like another, a second line that misses the first, hatching for a filled face. */
+.demo-ds[data-style='hand-drawn'] {
+  background: #fdfcf7;
+  color: #2b2b33;
+  font-family: 'Nanum Pen Script', 'Segoe Print', 'Malgun Gothic', cursive;
+}
+.demo-ds[data-style='hand-drawn'] > .demo-ds__card {
+  border: 1.5px solid #2b2b33;
+  border-radius: 240px 14px 200px 12px / 14px 210px 12px 230px;
+  rotate: -0.8deg;
+}
+.demo-ds[data-style='hand-drawn'] > .demo-ds__card::before {
+  content: '';
+  position: absolute;
+  inset: 1px -3px -4px 2px;
+  border: 1px solid #2b2b3380;
+  border-radius: 14px 220px 12px 240px / 200px 12px 230px 14px;
+  pointer-events: none;
+}
+.demo-ds[data-style='hand-drawn'] .demo-ds__btn {
+  background: #fdfcf7;
+  color: inherit;
+  border: 1.5px solid #2b2b33;
+  border-radius: 14px 90px 12px 80px / 80px 12px 90px 14px;
+  font-family: inherit;
+  rotate: 1.6deg;
+}
+.demo-ds[data-style='hand-drawn'] .demo-ds__btn[aria-pressed='true'] {
+  background: repeating-linear-gradient(-48deg, #ffe58a 0 3px, #fdf3c4 3px 6px);
+}
+
+/* ===== scrapbook · 스크랩북 =====
+   Papers laid over each other and held with tape; a dot sticker for the button. */
+.demo-ds[data-style='scrapbook'] {
+  background: #b98d62;
+  color: #3a2c20;
+}
+.demo-ds[data-style='scrapbook'] > i {
+  top: 8px;
+  left: 6%;
+  width: 46%;
+  height: 74px;
+  background: repeating-linear-gradient(#f4f7fb 0 11px, #b7cbe2 11px 12px);
+  box-shadow: 0 2px 4px rgba(50, 30, 10, 0.35);
+  rotate: -6deg;
+}
+.demo-ds[data-style='scrapbook'] > i:nth-of-type(2) {
+  left: auto;
+  right: 5%;
+  background: #f2b8b5;
+  rotate: 5deg;
+}
+.demo-ds[data-style='scrapbook'] > .demo-ds__card {
+  width: 76%;
+  background: #fffdf6;
+  border-radius: 1px;
+  box-shadow: 0 2px 5px rgba(50, 30, 10, 0.4);
+  rotate: 1.2deg;
+}
+.demo-ds[data-style='scrapbook'] > .demo-ds__card::before {
+  content: '';
+  position: absolute;
+  top: -8px;
+  left: 38%;
+  width: 52px;
+  height: 15px;
+  background: rgba(240, 214, 130, 0.82);
+  rotate: -3deg;
+}
+.demo-ds[data-style='scrapbook'] .demo-ds__btn {
+  background: #2f6f62;
+  color: #ffffff;
+  border: 2px solid #ffffff;
+  border-radius: 999px;
+  box-shadow: 0 1px 3px rgba(50, 30, 10, 0.45);
+  rotate: -5deg;
+}
+.demo-ds[data-style='scrapbook'] .demo-ds__btn[aria-pressed='true'] {
+  background: #ffd34d;
+  color: #3a2c20;
+}
+
+/* ===== y2k-style · Y2K =====
+   Candy: pink and sky blue, bubbles, and a white shine over the upper half of everything. */
+.demo-ds[data-style='y2k-style'] {
+  background: linear-gradient(135deg, #ffb8e6, #b9e6ff);
+  color: #6a1360;
+}
+.demo-ds[data-style='y2k-style'] > i {
+  width: 34px;
+  height: 34px;
+  top: 4px;
+  left: 4%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 32% 28%,
+    #ffffff 0 12%,
+    #ffffff66 30%,
+    #ff8fd866 70%,
+    #ffffffcc
+  );
+}
+.demo-ds[data-style='y2k-style'] > i:nth-of-type(2) {
+  width: 46px;
+  height: 46px;
+  top: auto;
+  bottom: -8px;
+  left: auto;
+  right: 3%;
+}
+.demo-ds[data-style='y2k-style'] > .demo-ds__card {
+  background: linear-gradient(#ffffffeb 0 48%, #ffe3f6e0 52%);
+  border: 2px solid #ffffff;
+  border-radius: 18px;
+  box-shadow: 0 3px 10px rgba(180, 60, 150, 0.35);
+}
+.demo-ds[data-style='y2k-style'] .demo-ds__btn {
+  background: linear-gradient(#b92f93 0 48%, #b01e86 52%);
+  color: #ffffff;
+  border: 1px solid #8c0f69;
+  border-radius: 999px;
+  box-shadow: inset 0 2px 1px rgba(255, 255, 255, 0.55);
+}
+.demo-ds[data-style='y2k-style'] .demo-ds__btn[aria-pressed='true'] {
+  background: linear-gradient(#e2f6ff 0 48%, #a9e0ff 52%);
+  color: #0b3f6b;
+  border-color: #3a8fc4;
+}
+
+/* ===== biophilic · 바이오필릭 =====
+   Leaves, earth and a card like a pebble, by daylight. */
+.demo-ds[data-style='biophilic'] {
+  background: #e4ead6;
+  color: #26351f;
+}
+.demo-ds[data-style='biophilic'] > i {
+  bottom: -10px;
+  left: 2%;
+  width: 34px;
+  height: 66px;
+  border-radius: 100% 0;
+  background: linear-gradient(118deg, #6f9a58 49%, #557f42 50%);
+  rotate: 18deg;
+}
+.demo-ds[data-style='biophilic'] > i:nth-of-type(2) {
+  left: 13%;
+  height: 44px;
+  background: linear-gradient(118deg, #93b475 49%, #7a9f5e 50%);
+  rotate: 58deg;
+}
+.demo-ds[data-style='biophilic'] > i:nth-of-type(3) {
+  top: -14px;
+  bottom: auto;
+  right: 2%;
+  left: auto;
+  rotate: 200deg;
+}
+.demo-ds[data-style='biophilic'] > .demo-ds__card {
+  width: 76%;
+  padding: 12px 18px 12px 22px;
+  background: #fbf8ee;
+  border-radius: 58% 42% 52% 48% / 62% 54% 46% 38%;
+}
+.demo-ds[data-style='biophilic'] .demo-ds__val {
+  color: #6b4f32;
+}
+.demo-ds[data-style='biophilic'] .demo-ds__btn {
+  background: #3f6b35;
+  color: #ffffff;
+  border-radius: 18px 6px;
+}
+.demo-ds[data-style='biophilic'] .demo-ds__btn[aria-pressed='true'] {
+  background: #f0cf7a;
+  color: #26351f;
+}
+
+/* ===== y2k-machine · Y2K 기계 =====
+   A device of the year 2000: a matt grey shell with screws, the value on a green liquid crystal. */
+.demo-ds[data-style='y2k-machine'] {
+  background: #3b4047;
+  color: #1d2126;
+}
+.demo-ds[data-style='y2k-machine'] > .demo-ds__card {
+  width: 86%;
+  padding: 12px 18px;
+  background:
+    radial-gradient(circle at 8px 8px, #6d747d 0 2.5px, transparent 3px),
+    radial-gradient(circle at calc(100% - 8px) 8px, #6d747d 0 2.5px, transparent 3px),
+    radial-gradient(circle at 8px calc(100% - 8px), #6d747d 0 2.5px, transparent 3px),
+    radial-gradient(circle at calc(100% - 8px) calc(100% - 8px), #6d747d 0 2.5px, transparent 3px),
+    #c3c8ce;
+  border-radius: 14px 14px 30px 14px;
+  box-shadow:
+    inset 0 1px 0 #eceff2,
+    inset 0 -3px 0 #8d949d;
+}
+.demo-ds[data-style='y2k-machine'] .demo-ds__val {
+  margin-top: 3px;
+  padding: 2px 6px;
+  background: #a9c48a;
+  color: #16240c;
+  border: 1px solid #59614f;
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+.demo-ds[data-style='y2k-machine'] .demo-ds__btn {
+  background: #ff8a1f;
+  color: #1d2126;
+  border: 1px solid #6d747d;
+  border-radius: 5px 5px 14px 5px;
+  box-shadow: 0 3px 0 #6d747d;
+}
+.demo-ds[data-style='y2k-machine'] .demo-ds__btn[aria-pressed='true'] {
+  background: #a9c48a;
+  box-shadow: none;
+  translate: 0 3px;
+}
+
+/* ===== old-document · 고문서 =====
+   One sheet of old paper, browned at its edges, ruled in columns, with a red seal. */
+.demo-ds[data-style='old-document'] {
+  background: #5a4632;
+  color: #2f2317;
+  font-family: Gungsuh, 'Nanum Myeongjo', Batang, serif;
+}
+.demo-ds[data-style='old-document'] > .demo-ds__card {
+  width: 88%;
+  padding: 14px 18px;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 25px, #b3483a55 25px 26px),
+    radial-gradient(ellipse at center, #f0e2c0 55%, #d6bd8d);
+  border-radius: 2px 5px 3px 6px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+.demo-ds[data-style='old-document'] > .demo-ds__card > i {
+  position: absolute;
+  right: 42%;
+  bottom: 8px;
+  width: 20px;
+  height: 20px;
+  background:
+    linear-gradient(#f0e2c0, #f0e2c0) 50% 4px / 10px 2px no-repeat,
+    linear-gradient(#f0e2c0, #f0e2c0) 50% 8px / 10px 2px no-repeat,
+    linear-gradient(#f0e2c0, #f0e2c0) 4px 50% / 2px 12px no-repeat,
+    #a92a1c;
+  border: 2px solid #a92a1c;
+  outline: 1px solid #a92a1c;
+  outline-offset: 1px;
+  rotate: -5deg;
+}
+.demo-ds[data-style='old-document'] .demo-ds__btn {
+  background: #f0e2c0;
+  color: inherit;
+  border: 1px solid #2f2317;
+  border-radius: 1px;
+  font-family: inherit;
+}
+.demo-ds[data-style='old-document'] .demo-ds__btn[aria-pressed='true'] {
+  background: #2f2317;
+  color: #f0e2c0;
+}
+
+/* ===== solid-wood · 원목 =====
+   Planks of pale wood with their grain, and a peg to press. */
+.demo-ds[data-style='solid-wood'] {
+  background:
+    repeating-linear-gradient(transparent 0 29px, #8f6538 29px 30px),
+    repeating-linear-gradient(2deg, #d9b27c 0 3px, #d3aa72 3px 5px, #dcb783 5px 9px);
+  color: #3a2410;
+}
+.demo-ds[data-style='solid-wood'] > .demo-ds__card {
+  background: repeating-linear-gradient(-1.5deg, #efd3a5 0 4px, #ebcc9a 4px 6px, #f1d8ae 6px 11px);
+  border-radius: 5px;
+  box-shadow:
+    inset 0 1px 0 #fbeacb,
+    inset 0 -2px 0 #c4975c,
+    0 3px 6px rgba(70, 40, 10, 0.45);
+}
+.demo-ds[data-style='solid-wood'] .demo-ds__btn {
+  background: repeating-linear-gradient(1.5deg, #7a4a22 0 3px, #714319 3px 5px);
+  color: #fff3df;
+  border-radius: 999px;
+  box-shadow:
+    inset 0 1px 0 #a87443,
+    0 2px 3px rgba(70, 40, 10, 0.5);
+}
+.demo-ds[data-style='solid-wood'] .demo-ds__btn[aria-pressed='true'] {
+  background: #ffe9a6;
+  color: #3a2410;
+}
+
+/* ===== glowing-nature · 빛나는 자연 =====
+   A dark wood at night in which living things give the light: spores, and the edge of the card. */
+.demo-ds[data-style='glowing-nature'] {
+  background: linear-gradient(#04141a, #06281f);
+  color: #dffcf2;
+}
+.demo-ds[data-style='glowing-nature'] > i {
+  width: 7px;
+  height: 7px;
+  top: 12px;
+  left: 6%;
+  border-radius: 50%;
+  background: #7dffd8;
+  box-shadow: 0 0 12px 5px #24d6a788;
+}
+.demo-ds[data-style='glowing-nature'] > i:nth-of-type(2) {
+  top: auto;
+  bottom: 9px;
+  left: 30%;
+}
+.demo-ds[data-style='glowing-nature'] > i:nth-of-type(3) {
+  top: 7px;
+  left: 64%;
+  scale: 0.7;
+}
+.demo-ds[data-style='glowing-nature'] > i:nth-of-type(4) {
+  bottom: 18px;
+  top: auto;
+  left: 94%;
+}
+.demo-ds[data-style='glowing-nature'] > .demo-ds__card {
+  background: #07231f;
+  border: 1px solid #2fbf9b;
+  border-radius: 16px;
+  box-shadow: 0 0 16px #1fae8a77;
+}
+.demo-ds[data-style='glowing-nature'] .demo-ds__val {
+  color: #7dffd8;
+}
+.demo-ds[data-style='glowing-nature'] .demo-ds__btn {
+  background: #0d3b33;
+  color: #a8ffe6;
+  border-radius: 999px;
+}
+.demo-ds[data-style='glowing-nature'] .demo-ds__btn[aria-pressed='true'] {
+  background: #7dffd8;
+  color: #04211b;
+  box-shadow: 0 0 14px 3px #24d6a7aa;
 }

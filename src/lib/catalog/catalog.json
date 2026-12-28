@@ -5706,10 +5706,11 @@
           "tokens": [
             "color/surface",
             "color/hover",
+            "color/badge",
+            "color/on-badge",
             "color/ink",
             "color/ink-2",
             "color/ink-3",
-            "color/cta",
             "color/on-cta",
             "color/danger",
             "type/small",
@@ -21465,6 +21466,81 @@
       "note": "화면 전체의 겉모양을 부르는 이름",
       "items": [
         {
+          "id": "default-look",
+          "ko": "기본 모습",
+          "en": "Default look",
+          "also": [
+            "기본 테마",
+            "밝게와 어둡게"
+          ],
+          "kind": "term",
+          "avoid": false,
+          "themes": [
+            "default",
+            "dark"
+          ],
+          "keywords": [
+            "흰 바탕에 검은 단추",
+            "가는 회색 선",
+            "어두운 화면",
+            "조용한 업무 화면"
+          ],
+          "use": "업무 화면을 조용하고 또렷하게 짤 때.",
+          "diff": {
+            "neobrutalism": "굵은 선도 원색도 없다",
+            "minimalism": "여백보다 정보가 먼저",
+            "dark-minimal": "밝은 화면과 짝을 이룬다"
+          },
+          "figma": {
+            "component": "Design styles / Default look",
+            "properties": {}
+          },
+          "html": {
+            "class": "ui-default-look",
+            "attributes": {}
+          },
+          "defaults": {},
+          "parts": {},
+          "tokens": []
+        },
+        {
+          "id": "neobrutalism",
+          "ko": "네오 브루탈리즘",
+          "en": "Neobrutalism",
+          "also": [
+            "네오브루탈리즘",
+            "뉴브루탈리즘"
+          ],
+          "kind": "term",
+          "avoid": false,
+          "themes": [
+            "neobrutalism"
+          ],
+          "keywords": [
+            "검은 테두리에 둥근 모서리",
+            "번지지 않는 검은 그림자",
+            "노랑과 보라 단추",
+            "원색 이름표"
+          ],
+          "use": "굵은 선과 원색으로 상태를 한눈에 읽히게 할 때.",
+          "diff": {
+            "brutalism": "선이 가늘고 모서리가 둥글며 바탕이 차분하다",
+            "flat-design": "검은 테와 그림자가 있다",
+            "default-look": "선이 검고 원색을 쓴다"
+          },
+          "figma": {
+            "component": "Design styles / Neobrutalism",
+            "properties": {}
+          },
+          "html": {
+            "class": "ui-neobrutalism",
+            "attributes": {}
+          },
+          "defaults": {},
+          "parts": {},
+          "tokens": []
+        },
+        {
           "id": "flat-design",
           "ko": "플랫 디자인",
           "en": "Flat design",
@@ -21474,6 +21550,7 @@
           ],
           "kind": "term",
           "avoid": false,
+          "themes": [],
           "keywords": [
             "그림자 없는 납작한 화면",
             "단색 면",
@@ -21507,6 +21584,7 @@
           ],
           "kind": "term",
           "avoid": false,
+          "themes": [],
           "keywords": [
             "종이가 겹친 듯한 그림자",
             "떠 있는 둥근 단추",
@@ -21540,6 +21618,7 @@
           ],
           "kind": "term",
           "avoid": false,
+          "themes": [],
           "keywords": [
             "진짜 물건처럼 그림",
             "가죽과 나무 질감",
@@ -21573,6 +21652,7 @@
           ],
           "kind": "term",
           "avoid": false,
+          "themes": [],
           "keywords": [
             "바탕에서 볼록 솟은 단추",
             "같은 색에 빛과 그림자",
@@ -21606,6 +21686,7 @@
           ],
           "kind": "term",
           "avoid": false,
+          "themes": [],
           "keywords": [
             "뿌연 유리판",
             "뒤가 비치는 반투명",
@@ -21614,7 +21695,8 @@
           ],
           "use": "뒤 그림 위에 흐린 유리판을 얹을 때.",
           "diff": {
-            "neumorphism": "판이 반투명하고 뒤가 흐리다"
+            "neumorphism": "판이 반투명하고 뒤가 흐리다",
+            "liquid-glass": "맑지 않고 뿌옇다"
           },
           "figma": {
             "component": "Design styles / Glassmorphism",
@@ -21637,6 +21719,7 @@
           ],
           "kind": "term",
           "avoid": false,
+          "themes": [],
           "keywords": [
             "찰흙처럼 통통함",
             "둥글고 말랑한 입체",
@@ -21664,11 +21747,12 @@
           "ko": "브루탈리즘",
           "en": "Brutalism",
           "also": [
-            "네오 브루탈리즘",
-            "브루탈"
+            "브루탈",
+            "웹 브루탈리즘"
           ],
           "kind": "term",
           "avoid": false,
+          "themes": [],
           "keywords": [
             "굵은 검은 테두리",
             "거칠고 날것",
@@ -21677,6 +21761,7 @@
           ],
           "use": "거칠고 눈에 띄는 날것의 화면을 만들 때.",
           "diff": {
+            "neobrutalism": "더 거칠고 모서리가 각지다",
             "flat-design": "굵은 테와 딱딱한 그림자",
             "minimalism": "꾸밈을 오히려 드러낸다"
           },
@@ -21702,6 +21787,7 @@
           ],
           "kind": "term",
           "avoid": false,
+          "themes": [],
           "keywords": [
             "여백이 많음",
             "꼭 필요한 것만",
@@ -21735,6 +21821,7 @@
           ],
           "kind": "term",
           "avoid": false,
+          "themes": [],
           "keywords": [
             "도시락 칸처럼 나눈 소개 화면",
             "둥근 네모 타일 모음",
@@ -21752,6 +21839,585 @@
           },
           "html": {
             "class": "ui-bento-style",
+            "attributes": {}
+          },
+          "defaults": {},
+          "parts": {},
+          "tokens": []
+        },
+        {
+          "id": "soft-layers",
+          "ko": "부드러운 층",
+          "en": "Soft layers",
+          "also": [
+            "소프트 레이어",
+            "레이어드 UI"
+          ],
+          "kind": "term",
+          "avoid": false,
+          "themes": [],
+          "keywords": [
+            "겹쳐 놓은 흰 판",
+            "넓고 옅은 그림자",
+            "둥근 모서리의 연한 화면",
+            "살짝 뜬 카드"
+          ],
+          "use": "흰 판을 겹쳐 순서를 은은하게 보일 때.",
+          "diff": {
+            "material-design": "그림자가 넓고 옅어 높이를 재지 않는다",
+            "neumorphism": "판이 바탕과 한 몸이 아니다"
+          },
+          "figma": {
+            "component": "Design styles / Soft layers",
+            "properties": {}
+          },
+          "html": {
+            "class": "ui-soft-layers",
+            "attributes": {}
+          },
+          "defaults": {},
+          "parts": {},
+          "tokens": []
+        },
+        {
+          "id": "liquid-glass",
+          "ko": "리퀴드 글래스",
+          "en": "Liquid glass",
+          "also": [
+            "액체 유리",
+            "리퀴드 글라스"
+          ],
+          "kind": "term",
+          "avoid": false,
+          "themes": [],
+          "keywords": [
+            "물방울 같은 유리",
+            "가장자리에서 휘는 빛",
+            "맑고 두꺼운 유리 단추",
+            "뒤가 또렷이 비침"
+          ],
+          "use": "두꺼운 유리 방울처럼 뒤를 비추며 띄울 때.",
+          "diff": {
+            "glassmorphism": "뿌옇지 않고 가장자리가 빛난다",
+            "chrome-style": "비추기만 하고 속이 비친다"
+          },
+          "figma": {
+            "component": "Design styles / Liquid glass",
+            "properties": {}
+          },
+          "html": {
+            "class": "ui-liquid-glass",
+            "attributes": {}
+          },
+          "defaults": {},
+          "parts": {},
+          "tokens": []
+        },
+        {
+          "id": "aurora",
+          "ko": "오로라",
+          "en": "Aurora",
+          "also": [
+            "오로라 UI",
+            "메시 그라데이션"
+          ],
+          "kind": "term",
+          "avoid": false,
+          "themes": [],
+          "keywords": [
+            "번지는 색 빛",
+            "보라와 초록이 섞인 바탕",
+            "흐릿한 그라데이션",
+            "밤하늘 빛 띠"
+          ],
+          "use": "첫 화면의 분위기를 번지는 빛으로 낼 때.",
+          "diff": {
+            "glassmorphism": "유리판이 아니라 바탕의 빛이 주인공",
+            "glowing-nature": "모양 없이 빛만 번진다"
+          },
+          "figma": {
+            "component": "Design styles / Aurora",
+            "properties": {}
+          },
+          "html": {
+            "class": "ui-aurora",
+            "attributes": {}
+          },
+          "defaults": {},
+          "parts": {},
+          "tokens": []
+        },
+        {
+          "id": "editorial-style",
+          "ko": "에디토리얼",
+          "en": "Editorial",
+          "also": [
+            "매거진 스타일",
+            "잡지 디자인"
+          ],
+          "kind": "term",
+          "avoid": false,
+          "themes": [],
+          "keywords": [
+            "잡지 같은 지면",
+            "큰 명조 제목",
+            "단으로 나눈 글",
+            "가는 줄로 나눈 칸"
+          ],
+          "use": "긴 글과 제목을 잡지처럼 읽힐 때.",
+          "diff": {
+            "type-led": "제목과 본문이 단으로 짜인다",
+            "old-document": "깨끗한 새 지면이다"
+          },
+          "figma": {
+            "component": "Design styles / Editorial",
+            "properties": {}
+          },
+          "html": {
+            "class": "ui-editorial-style",
+            "attributes": {}
+          },
+          "defaults": {},
+          "parts": {},
+          "tokens": []
+        },
+        {
+          "id": "dense-data",
+          "ko": "데이터 밀집형",
+          "en": "Data-dense",
+          "also": [
+            "고밀도 UI",
+            "대시보드 밀집형"
+          ],
+          "kind": "term",
+          "avoid": false,
+          "themes": [],
+          "keywords": [
+            "작은 글자 가득한 표",
+            "증권 단말기 같은 화면",
+            "한 화면에 많은 숫자",
+            "좁은 줄 간격"
+          ],
+          "use": "많은 값을 한눈에 견줘야 할 때.",
+          "diff": {
+            "minimalism": "여백 대신 값으로 채운다",
+            "bento-style": "칸이 작고 고르다"
+          },
+          "figma": {
+            "component": "Design styles / Data-dense",
+            "properties": {}
+          },
+          "html": {
+            "class": "ui-dense-data",
+            "attributes": {}
+          },
+          "defaults": {},
+          "parts": {},
+          "tokens": []
+        },
+        {
+          "id": "dark-minimal",
+          "ko": "다크 미니멀",
+          "en": "Dark minimal",
+          "also": [
+            "다크 미니멀리즘",
+            "어두운 미니멀"
+          ],
+          "kind": "term",
+          "avoid": false,
+          "themes": [],
+          "keywords": [
+            "거의 검은 화면",
+            "가는 회색 테두리",
+            "색 하나만 빛남",
+            "개발 도구 같은 화면"
+          ],
+          "use": "어두운 바탕에 꼭 필요한 것만 둘 때.",
+          "diff": {
+            "minimalism": "바탕이 어둡고 가는 선으로 나눈다",
+            "default-look": "밝은 짝 없이 처음부터 어둡다"
+          },
+          "figma": {
+            "component": "Design styles / Dark minimal",
+            "properties": {}
+          },
+          "html": {
+            "class": "ui-dark-minimal",
+            "attributes": {}
+          },
+          "defaults": {},
+          "parts": {},
+          "tokens": []
+        },
+        {
+          "id": "spatial-ui",
+          "ko": "공간형",
+          "en": "Spatial",
+          "also": [
+            "공간 UI",
+            "스페이셜 디자인"
+          ],
+          "kind": "term",
+          "avoid": false,
+          "themes": [],
+          "keywords": [
+            "방 안에 떠 있는 창",
+            "비스듬한 입체 판",
+            "앞뒤 깊이",
+            "가상현실 화면"
+          ],
+          "use": "화면을 방 안에 떠 있는 판으로 보일 때.",
+          "diff": {
+            "glassmorphism": "판이 방 안에서 기울고 거리가 있다",
+            "material-design": "종이의 높이가 아니라 방의 깊이"
+          },
+          "figma": {
+            "component": "Design styles / Spatial",
+            "properties": {}
+          },
+          "html": {
+            "class": "ui-spatial-ui",
+            "attributes": {}
+          },
+          "defaults": {},
+          "parts": {},
+          "tokens": []
+        },
+        {
+          "id": "chrome-style",
+          "ko": "크롬",
+          "en": "Chrome",
+          "also": [
+            "크롬 메탈",
+            "리퀴드 메탈"
+          ],
+          "kind": "term",
+          "avoid": false,
+          "themes": [],
+          "keywords": [
+            "번쩍이는 은색 금속",
+            "거울처럼 비치는 글자판",
+            "매끈한 자동차 장식",
+            "은빛 물결"
+          ],
+          "use": "번쩍이는 금속으로 눈길을 끌 때.",
+          "diff": {
+            "skeuomorphism": "물건이 아니라 금속의 광만 쓴다",
+            "y2k-style": "색 없이 은빛뿐이다"
+          },
+          "figma": {
+            "component": "Design styles / Chrome",
+            "properties": {}
+          },
+          "html": {
+            "class": "ui-chrome-style",
+            "attributes": {}
+          },
+          "defaults": {},
+          "parts": {},
+          "tokens": []
+        },
+        {
+          "id": "type-led",
+          "ko": "글자 중심",
+          "en": "Type-led",
+          "also": [
+            "타이포그래피 중심",
+            "타이포 디자인"
+          ],
+          "kind": "term",
+          "avoid": false,
+          "themes": [],
+          "keywords": [
+            "화면 가득한 큰 글자",
+            "그림 없이 글자만",
+            "두꺼운 고딕 제목",
+            "포스터 같은 화면"
+          ],
+          "use": "그림 없이 큰 글자만으로 말할 때.",
+          "diff": {
+            "editorial-style": "본문 없이 한마디가 화면을 채운다",
+            "minimalism": "비우지 않고 글자로 채운다"
+          },
+          "figma": {
+            "component": "Design styles / Type-led",
+            "properties": {}
+          },
+          "html": {
+            "class": "ui-type-led",
+            "attributes": {}
+          },
+          "defaults": {},
+          "parts": {},
+          "tokens": []
+        },
+        {
+          "id": "hand-drawn",
+          "ko": "손그림",
+          "en": "Hand-drawn",
+          "also": [
+            "핸드드로잉",
+            "스케치 스타일"
+          ],
+          "kind": "term",
+          "avoid": false,
+          "themes": [],
+          "keywords": [
+            "펜으로 그은 삐뚤한 선",
+            "연필 낙서",
+            "종이에 그린 듯한 단추",
+            "빗금으로 칠함"
+          ],
+          "use": "초안이나 이야기를 손으로 그린 듯 보일 때.",
+          "diff": {
+            "scrapbook": "붙이지 않고 그린다",
+            "neobrutalism": "선이 고르지 않다"
+          },
+          "figma": {
+            "component": "Design styles / Hand-drawn",
+            "properties": {}
+          },
+          "html": {
+            "class": "ui-hand-drawn",
+            "attributes": {}
+          },
+          "defaults": {},
+          "parts": {},
+          "tokens": []
+        },
+        {
+          "id": "scrapbook",
+          "ko": "스크랩북",
+          "en": "Scrapbook",
+          "also": [
+            "콜라주",
+            "다이어리 꾸미기"
+          ],
+          "kind": "term",
+          "avoid": false,
+          "themes": [],
+          "keywords": [
+            "테이프로 붙인 종이",
+            "찢은 종이 조각",
+            "사진과 메모를 겹침",
+            "스티커"
+          ],
+          "use": "종이와 메모를 붙인 듯 모아 보일 때.",
+          "diff": {
+            "hand-drawn": "그리지 않고 붙인다",
+            "old-document": "새 종이를 여러 장 겹친다"
+          },
+          "figma": {
+            "component": "Design styles / Scrapbook",
+            "properties": {}
+          },
+          "html": {
+            "class": "ui-scrapbook",
+            "attributes": {}
+          },
+          "defaults": {},
+          "parts": {},
+          "tokens": []
+        },
+        {
+          "id": "y2k-style",
+          "ko": "Y2K",
+          "en": "Y2K",
+          "also": [
+            "와이투케이",
+            "2000년대 스타일"
+          ],
+          "kind": "term",
+          "avoid": false,
+          "themes": [],
+          "keywords": [
+            "반짝이는 사탕 같은 단추",
+            "분홍과 하늘색",
+            "둥근 거품과 별",
+            "2000년대 누리집"
+          ],
+          "use": "2000년 무렵의 밝고 반짝이는 느낌을 낼 때.",
+          "diff": {
+            "y2k-machine": "기계가 아니라 사탕처럼 밝다",
+            "claymorphism": "말랑하지 않고 반들거린다"
+          },
+          "figma": {
+            "component": "Design styles / Y2K",
+            "properties": {}
+          },
+          "html": {
+            "class": "ui-y2k-style",
+            "attributes": {}
+          },
+          "defaults": {},
+          "parts": {},
+          "tokens": []
+        },
+        {
+          "id": "biophilic",
+          "ko": "바이오필릭",
+          "en": "Biophilic",
+          "also": [
+            "바이오필릭 디자인",
+            "자연 친화 디자인"
+          ],
+          "kind": "term",
+          "avoid": false,
+          "themes": [],
+          "keywords": [
+            "잎사귀 모양",
+            "초록과 흙색",
+            "둥글고 고르지 않은 모양",
+            "숲 같은 화면"
+          ],
+          "use": "잎과 흙의 색으로 편안하게 보일 때.",
+          "diff": {
+            "glowing-nature": "한낮의 자연이라 빛나지 않는다",
+            "solid-wood": "재료가 아니라 살아 있는 잎이다"
+          },
+          "figma": {
+            "component": "Design styles / Biophilic",
+            "properties": {}
+          },
+          "html": {
+            "class": "ui-biophilic",
+            "attributes": {}
+          },
+          "defaults": {},
+          "parts": {},
+          "tokens": []
+        },
+        {
+          "id": "y2k-machine",
+          "ko": "Y2K 기계",
+          "en": "Y2K machine",
+          "also": [
+            "Y2K 테크",
+            "레트로 퓨처 기기"
+          ],
+          "kind": "term",
+          "avoid": false,
+          "themes": [],
+          "keywords": [
+            "은색 플라스틱 기계",
+            "초록 액정 숫자",
+            "나사와 홈",
+            "옛 음악 재생기"
+          ],
+          "use": "옛 전자 기기를 만지는 느낌을 낼 때.",
+          "diff": {
+            "y2k-style": "사탕색 대신 회색 기계와 액정",
+            "skeuomorphism": "실제 물건이 아니라 상상 속 기기",
+            "chrome-style": "거울 광이 없는 무광 판"
+          },
+          "figma": {
+            "component": "Design styles / Y2K machine",
+            "properties": {}
+          },
+          "html": {
+            "class": "ui-y2k-machine",
+            "attributes": {}
+          },
+          "defaults": {},
+          "parts": {},
+          "tokens": []
+        },
+        {
+          "id": "old-document",
+          "ko": "고문서",
+          "en": "Old document",
+          "also": [
+            "고서 스타일",
+            "빈티지 문서"
+          ],
+          "kind": "term",
+          "avoid": false,
+          "themes": [],
+          "keywords": [
+            "누렇게 바랜 종이",
+            "붉은 도장",
+            "세로줄이 있는 옛 책",
+            "먹으로 쓴 글씨"
+          ],
+          "use": "오래된 기록의 무게를 보일 때.",
+          "diff": {
+            "editorial-style": "바랜 종이와 도장이 있다",
+            "scrapbook": "한 장의 오래된 종이다"
+          },
+          "figma": {
+            "component": "Design styles / Old document",
+            "properties": {}
+          },
+          "html": {
+            "class": "ui-old-document",
+            "attributes": {}
+          },
+          "defaults": {},
+          "parts": {},
+          "tokens": []
+        },
+        {
+          "id": "solid-wood",
+          "ko": "원목",
+          "en": "Solid wood",
+          "also": [
+            "우드 스타일",
+            "나무 질감"
+          ],
+          "kind": "term",
+          "avoid": false,
+          "themes": [],
+          "keywords": [
+            "밝은 나무판",
+            "나뭇결",
+            "가구 같은 화면",
+            "나무 단추"
+          ],
+          "use": "나무 가구처럼 따뜻하게 보일 때.",
+          "diff": {
+            "skeuomorphism": "가죽과 금속 없이 나무만 쓴다",
+            "biophilic": "잎이 아니라 다듬은 재료다"
+          },
+          "figma": {
+            "component": "Design styles / Solid wood",
+            "properties": {}
+          },
+          "html": {
+            "class": "ui-solid-wood",
+            "attributes": {}
+          },
+          "defaults": {},
+          "parts": {},
+          "tokens": []
+        },
+        {
+          "id": "glowing-nature",
+          "ko": "빛나는 자연",
+          "en": "Glowing nature",
+          "also": [
+            "바이오루미네선스",
+            "생체 발광"
+          ],
+          "kind": "term",
+          "avoid": false,
+          "themes": [],
+          "keywords": [
+            "어두운 숲의 빛",
+            "반딧불",
+            "빛나는 버섯과 해파리",
+            "청록색 빛무리"
+          ],
+          "use": "어두운 자연 속 빛으로 신비롭게 보일 때.",
+          "diff": {
+            "aurora": "띠가 아니라 살아 있는 점이 빛난다",
+            "biophilic": "밤이라 스스로 빛난다"
+          },
+          "figma": {
+            "component": "Design styles / Glowing nature",
+            "properties": {}
+          },
+          "html": {
+            "class": "ui-glowing-nature",
             "attributes": {}
           },
           "defaults": {},
@@ -29455,6 +30121,24 @@
       "group": "color",
       "system": "shared",
       "ko": "고른 날의 숫자",
+      "derived": false
+    },
+    {
+      "path": "color/badge",
+      "css": "--color-badge",
+      "type": "color",
+      "group": "color",
+      "system": "shared",
+      "ko": "수 뱃지와 점",
+      "derived": false
+    },
+    {
+      "path": "color/on-badge",
+      "css": "--color-on-badge",
+      "type": "color",
+      "group": "color",
+      "system": "shared",
+      "ko": "수 뱃지의 숫자",
       "derived": false
     },
     {

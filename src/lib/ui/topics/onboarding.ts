@@ -36,7 +36,7 @@ const walk = (p: Props) =>
 
 /* welcome modal: one card that greets, says three things and offers a start */
 const welcomeInner = (live: boolean) =>
-  `${mark}<h2>처음 오셨군요</h2><p class="ui-welcome-modal__lead">세 가지만 알면 바로 쓸 수 있습니다.</p><ul class="ui-welcome-modal__points">${[
+  `${mark}<h2>도면함 시작하기</h2><p class="ui-welcome-modal__lead">세 가지만 알면 바로 쓸 수 있습니다.</p><ul class="ui-welcome-modal__points">${[
     ['folder', '도면을 폴더째 올립니다'],
     ['edit', '고친 곳에 메모를 남깁니다'],
     ['share', '링크로 함께 봅니다'],
@@ -90,7 +90,7 @@ const priming = (p: Props) => {
 const fields = ['주거', '문화', '업무', '조경', '실내', '도시'];
 const personal = (p: Props) => {
   const picked = p.state === 'picked';
-  return `<div ${attrs('personalization', p)} data-ui="personalization"><div class="ui-personalization__q"><b>관심 분야를 고르세요</b><span class="ui-personalization__count" data-count>${picked ? 2 : 0}개 고름</span><span class="ui-personalization__said" aria-live="polite"></span>${btn({ variant: 'primary', size: 's', label: '계속', state: picked ? 'default' : 'disabled' })}</div><div class="ui-personalization__chips">${fields.map((t, i) => `<button type="button" class="ui-chip" data-type="filter" aria-pressed="${picked && i < 2}">${t}</button>`).join('')}</div></div>`;
+  return `<div ${attrs('personalization', p)} data-ui="personalization"><div class="ui-personalization__q"><b>관심 분야</b><span class="ui-personalization__count" data-count>${picked ? 2 : 0}개 고름</span><span class="ui-personalization__said" aria-live="polite"></span>${btn({ variant: 'primary', size: 's', label: '계속', state: picked ? 'default' : 'disabled' })}</div><div class="ui-personalization__chips">${fields.map((t, i) => `<button type="button" class="ui-chip" data-type="filter" aria-pressed="${picked && i < 2}">${t}</button>`).join('')}</div></div>`;
 };
 
 /* template picker: start from a shape, not from nothing */

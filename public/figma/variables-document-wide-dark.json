@@ -14,6 +14,8 @@
   "color/tray": "#d9d8d4",
   "color/day": "#eef1f6",
   "color/on-day": "#05070c",
+  "color/badge": "#eef1f6",
+  "color/on-badge": "#05070c",
   "color/today": "#f4f4f5",
   "color/highlight": "#ff4d1a14",
   "color/pen": "#92600b38",
