@@ -13,7 +13,8 @@
 // and under a finger a segment takes a press over 44 px, and a row of the side menu and its head that is a button are
 // as high, in either look of the menu; a number field without a unit keeps no room for one;
 // the line of a timeline runs on beside what is opened under an entry; four figures stay on one line in a narrow
-// box when the row says so (issue #649)
+// box when the row says so (issue #649); a title that opens its whole row or card does so under a finger too, and a filled
+// answer has the shadow of a button (issue #669)
 //
 // node scripts/check/edges-look.ts        (about 30 s)
 import fs from 'node:fs';
@@ -289,6 +290,69 @@ for (const theme of ['', THEME]) {
   await ok(
     Math.min(...high) >= 43.75,
     `${theme || 'light'}: a segment takes a finger's press over 44 px (${[...new Set(high)]})`,
+  );
+}
+
+// a row or a card that one title opens: with the mouse the title's own ::after lies over all of it, and the touch block of
+// ui.css must leave that title where it stands (issue #669)
+const opens = of('schedule-bars').map((html) =>
+  html.replace(
+    /<span class="ui-schedule-bars__title">([^<]*)<\/span>(?=<span class="ui-schedule-bars__note">)/g,
+    '<button type="button" class="ui-schedule-bars__title">$1</button>',
+  ),
+);
+const COVERS = `((all) => all.flatMap(([id, html]) => { document.querySelector('#app').innerHTML = html;
+  return [...document.querySelectorAll('#app :is(a, button, summary, label)')].map((e) => {
+    const s = getComputedStyle(e, '::after');
+    return [id + ' ' + e.className, s.content !== 'none' && s.position === 'absolute' && getComputedStyle(e).position === 'static']; }); }))`;
+const every = [
+  ...components.flatMap((c) => c.variants.map((v) => [c.id, v.html])),
+  ...opens.map((html) => ['schedule-bars', html]),
+];
+const [mouse, touch] = (await Promise.all(
+  [pg, finger].map((p) => p.evaluate(`${COVERS}(${JSON.stringify(every)})`)),
+)) as [string, boolean][][];
+const covering = mouse!.filter(([, over]) => over).map(([who]) => who);
+const moved = mouse!.filter(([, over], i) => over && !touch![i]![1]).map(([who]) => who);
+await ok(
+  new Set(covering).size >= 3 && !moved.length,
+  `a title that opens its whole row or card does so under a finger too (${[...new Set(moved)].join('; ') || [...new Set(covering)].join('; ')})`,
+);
+await pg.setViewportSize({ width: 390, height: 800 });
+const [byMouse, byFinger] = (await Promise.all(
+  [pg, finger].map((p) =>
+    p.evaluate(`(() => { document.documentElement.dataset.theme = ''; const app = document.querySelector('#app'); app.innerHTML = ${JSON.stringify(opens[0])};
+    return [...app.querySelectorAll('.ui-schedule-bars__row:has(button)')].map((row) => { const r = row.getBoundingClientRect(); let all = 0, open = 0;
+      for (let x = r.left + 2; x < r.right; x += 6) for (let y = r.top + 2; y < r.bottom - 1; y += 4) { all++;
+        if (document.elementFromPoint(x, y)?.closest('button')?.parentElement.parentElement === row) open++; }
+      return [r.height, Math.round((open / all) * 100)]; }); })()`),
+  ),
+)) as [number, number][][];
+await pg.setViewportSize({ width: 1200, height: 800 });
+await ok(
+  byFinger!.length > 1 && [...byMouse!, ...byFinger!].every(([, open]) => open === 100),
+  `schedule bars at 390: a press anywhere on a row opens it (% of the row, mouse ${byMouse!.map((r) => r[1])}, finger ${byFinger!.map((r) => r[1])})`,
+);
+await ok(
+  String(byMouse!.map((r) => r[0])) === String(byFinger!.map((r) => r[0])),
+  `schedule bars: a row is as high under a finger (${byMouse!.map((r) => r[0])}; ${byFinger!.map((r) => r[0])})`,
+);
+
+// the one answer of a card, filled, is the main button: it has the shadow of the button beside it, pressed and switched
+// off too, and none where the look has none (issue #669)
+for (const theme of ['', 'dark', THEME]) {
+  const [button, answers] =
+    (await pg.evaluate(`(() => { document.documentElement.dataset.theme = '${theme}'; const app = document.querySelector('#app');
+    const shadow = (html) => { app.innerHTML = html; return getComputedStyle(app.firstElementChild).boxShadow; };
+    return [shadow('<button class="ui-button" data-variant="primary">가</button>'), ['default', 'hover', 'focus', 'pressed', 'disabled', 'sending'].flatMap((state) => ['true', 'false'].map((advised) =>
+      [state + (advised === 'true' ? ', advised' : ''), shadow('<button class="ui-answer-button" data-filled="true" data-recommended="' + advised + '" data-state="' + state + '"' + (state === 'disabled' ? ' disabled' : '') + '>가</button>')]))]; })()`)) as [
+      string,
+      [string, string][],
+    ];
+  const other = answers.filter(([, shadow]) => shadow !== button).map(([which]) => which);
+  await ok(
+    button.startsWith('rgba(0, 0, 0, 0)') === (theme !== THEME) && !other.length,
+    `${theme || 'light'}: a filled answer has the shadow of a button in every state (${button}) ${other.join('; ')}`,
   );
 }
 

@@ -4825,6 +4825,7 @@
 					"radius/m",
 					"line/edge",
 					"line/strong",
+					"shadow/control",
 					"motion/fast",
 					"motion/ease"
 				],
