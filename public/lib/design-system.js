@@ -296,6 +296,7 @@
 				also: it.also || [],
 				kind: it.kind,
 				avoid: !!it.avoid,
+				...it.themes && { themes: it.themes },
 				keywords: it.keywords || [],
 				use: it.use || "",
 				diff: it.diff || {},
@@ -8500,10 +8501,11 @@
 				tokens: [
 					"color/surface",
 					"color/hover",
+					"color/badge",
+					"color/on-badge",
 					"color/ink",
 					"color/ink-2",
 					"color/ink-3",
-					"color/cta",
 					"color/on-cta",
 					"color/danger",
 					"type/small",
@@ -11836,7 +11838,7 @@
 	var row$3 = (d, glyph = "file", tail = "") => `<li class="demo-empty-row">${icon$24(glyph, "s")}<span>${d.t}</span><i>${d.m}</i>${tail}</li>`;
 	var rowBtn = (glyph, label) => `<button type="button" aria-label="${label}" title="${label}">${icon$24(glyph, "s")}</button>`;
 	var headBtn = (glyph, label) => `<button type="button" class="ui-button" data-variant="ghost" data-size="s" data-icon="only" aria-label="${label}" title="${label}">${icon$24(glyph)}</button>`;
-	var head = (title, n, control = "") => `<div class="demo-empty-head"><b>${title}</b><i>${n}</i>${control}</div>`;
+	var head$1 = (title, n, control = "") => `<div class="demo-empty-head"><b>${title}</b><i>${n}</i>${control}</div>`;
 	var filled = (headHTML, rows = "") => `<div class="demo-empty-filled">${headHTML}<ul class="demo-empty-list">${rows}</ul></div>`;
 	var screen = (name, inner) => `<div class="demo-empty-screen" data-ui="empty-${name}" data-view="empty" aria-live="polite">${inner}</div>`;
 	var ORDER = [
@@ -11923,7 +11925,7 @@
 				},
 				tokens: roles$2(),
 				render: firstUse,
-				stage: () => screen("first-use", firstUse({ layout: "stack" }) + filled(head("도면", "0", headBtn("plus", "도면 올리기"))))
+				stage: () => screen("first-use", firstUse({ layout: "stack" }) + filled(head$1("도면", "0", headBtn("plus", "도면 올리기"))))
 			},
 			{
 				id: "no-search-results",
@@ -12030,7 +12032,7 @@
 				stage: () => screen("offline", offline({
 					layout: "stack",
 					state: "default"
-				}) + filled(head("도면", "3", headBtn("wifi", "연결 끊어 보기")), docs.map((d) => row$3(d)).join("")))
+				}) + filled(head$1("도면", "3", headBtn("wifi", "연결 끊어 보기")), docs.map((d) => row$3(d)).join("")))
 			},
 			{
 				id: "permission-request",
@@ -12069,7 +12071,7 @@
 				stage: () => screen("permission", permission({
 					layout: "row",
 					state: "default"
-				}) + filled(head("주변 현장", "3", headBtn("lock", "권한 다시 끄기")), [
+				}) + filled(head$1("주변 현장", "3", headBtn("lock", "권한 다시 끄기")), [
 					{
 						t: "1공구 현장",
 						m: "0.4km"
@@ -12112,7 +12114,7 @@
 				},
 				tokens: roles$2(),
 				render: allDone,
-				stage: () => screen("all-done", allDone({ layout: "stack" }) + filled(head("오늘 할 일", "0", headBtn("plus", "할 일 더하기"))))
+				stage: () => screen("all-done", allDone({ layout: "stack" }) + filled(head$1("오늘 할 일", "0", headBtn("plus", "할 일 더하기"))))
 			},
 			{
 				id: "after-delete",
@@ -12140,7 +12142,7 @@
 				},
 				tokens: roles$2(),
 				render: afterDelete,
-				stage: () => screen("after-delete", afterDelete({ layout: "stack" }) + filled(head("도면", "1"), row$3(docs[0], "file", rowBtn("trash", "배치도 지우기"))))
+				stage: () => screen("after-delete", afterDelete({ layout: "stack" }) + filled(head$1("도면", "1"), row$3(docs[0], "file", rowBtn("trash", "배치도 지우기"))))
 			},
 			{
 				id: "error-state",
@@ -12180,7 +12182,7 @@
 				stage: () => screen("error", error({
 					layout: "row",
 					state: "default"
-				}) + filled(head("도면", "3", headBtn("refresh", "새로 고침")), docs.map((d) => row$3(d)).join("")))
+				}) + filled(head$1("도면", "3", headBtn("refresh", "새로 고침")), docs.map((d) => row$3(d)).join("")))
 			},
 			{
 				id: "gone-state",
@@ -12235,7 +12237,7 @@
 				stage: () => screen("gone", gone({
 					reason: "broken-link",
 					layout: "stack"
-				}) + filled(head("도면", "2", headBtn("link", "옛 주소 다시 열기")), [docs[0], docs[2]].map((d) => row$3(d)).join("")))
+				}) + filled(head$1("도면", "2", headBtn("link", "옛 주소 다시 열기")), [docs[0], docs[2]].map((d) => row$3(d)).join("")))
 			},
 			{
 				id: "locked-state",
@@ -12276,7 +12278,7 @@
 				stage: () => screen("locked", locked({
 					layout: "row",
 					state: "locked"
-				}) + filled(head("심사평", "2", headBtn("lock", "다시 잠그기")), [{
+				}) + filled(head$1("심사평", "2", headBtn("lock", "다시 잠그기")), [{
 					t: "배치와 동선",
 					m: "심사 1"
 				}, {
@@ -20435,8 +20437,8 @@
 		}
 		return rows;
 	};
-	var half = (l, side) => l ? `<span class="ui-diff-view__half" data-kind="${l.kind}">${n(l[side])}${sign(l.kind)}${text$2(l.text)}</span>` : `<span class="ui-diff-view__half" data-kind="none"></span>`;
-	var split$2 = (lines) => splitRows(lines).map((r) => Array.isArray(r) ? `<div class="ui-diff-view__row">${half(r[0], "old")}${half(r[1], "new")}</div>` : gap(r)).join("");
+	var half$1 = (l, side) => l ? `<span class="ui-diff-view__half" data-kind="${l.kind}">${n(l[side])}${sign(l.kind)}${text$2(l.text)}</span>` : `<span class="ui-diff-view__half" data-kind="none"></span>`;
+	var split$2 = (lines) => splitRows(lines).map((r) => Array.isArray(r) ? `<div class="ui-diff-view__row">${half$1(r[0], "old")}${half$1(r[1], "new")}</div>` : gap(r)).join("");
 	var path = (p) => {
 		const at = p.lastIndexOf("/") + 1;
 		return `<span class="ui-diff-view__path">${at ? `<span class="ui-diff-view__folder">${esc$4(p.slice(0, at))}</span>` : ""}<span class="ui-diff-view__name">${esc$4(p.slice(at))}</span></span>`;
@@ -22923,7 +22925,7 @@
 		size: "s",
 		label: "다음"
 	}) : "<span class=\"ui-walkthrough__hint\">밀어서 넘기기</span>"}</div><p class="ui-walkthrough__done" hidden>${icon$12("check")}앱을 시작합니다</p></div>`;
-	var welcomeInner = (live) => `${mark}<h2>처음 오셨군요</h2><p class="ui-welcome-modal__lead">세 가지만 알면 바로 쓸 수 있습니다.</p><ul class="ui-welcome-modal__points">${[
+	var welcomeInner = (live) => `${mark}<h2>도면함 시작하기</h2><p class="ui-welcome-modal__lead">세 가지만 알면 바로 쓸 수 있습니다.</p><ul class="ui-welcome-modal__points">${[
 		["folder", "도면을 폴더째 올립니다"],
 		["edit", "고친 곳에 메모를 남깁니다"],
 		["share", "링크로 함께 봅니다"]
@@ -22969,7 +22971,7 @@
 	];
 	var personal = (p) => {
 		const picked = p.state === "picked";
-		return `<div ${attrs$10("personalization", p)} data-ui="personalization"><div class="ui-personalization__q"><b>관심 분야를 고르세요</b><span class="ui-personalization__count" data-count>${picked ? 2 : 0}개 고름</span><span class="ui-personalization__said" aria-live="polite"></span>${btn$1({
+		return `<div ${attrs$10("personalization", p)} data-ui="personalization"><div class="ui-personalization__q"><b>관심 분야</b><span class="ui-personalization__count" data-count>${picked ? 2 : 0}개 고름</span><span class="ui-personalization__said" aria-live="polite"></span>${btn$1({
 			variant: "primary",
 			size: "s",
 			label: "계속",
@@ -29438,6 +29440,10 @@
       <span class="ui-${id}__head"><b>거실 조명</b><span class="ui-${id}__val">70%</span></span>
       <button type="button" class="ui-${id}__btn" data-toggle aria-pressed="false" data-ui="design-styles-press">${icon$2("sun")}<span>켜기</span></button>
     </div></div>`;
+	var press = `<button type="button" class="demo-ds__btn" data-toggle aria-pressed="false" data-ui="design-styles-press">${icon$2("sun")}<span>켜기</span></button>`;
+	var head = "<span class=\"demo-ds__head\"><b>거실 조명</b><span class=\"demo-ds__val\">70%</span></span>";
+	var look = (id, inner = "", behind = "", on = "") => `<div class="demo-ds" data-style="${id}">${behind}<div class="demo-ds__card">${inner || head + press}${on}</div></div>`;
+	var half = (mode) => `<span class="demo-ds__half" data-mode="${mode}">${head}${press}</span>`;
 	var designStyles = {
 		id: "design-styles",
 		ko: "디자인 스타일",
@@ -29446,6 +29452,52 @@
 		kind: "term",
 		note: "화면 전체의 겉모양을 부르는 이름",
 		items: [
+			{
+				id: "default-look",
+				ko: "기본 모습",
+				en: "Default look",
+				also: ["기본 테마", "밝게와 어둡게"],
+				keywords: [
+					"흰 바탕에 검은 단추",
+					"가는 회색 선",
+					"어두운 화면",
+					"조용한 업무 화면"
+				],
+				use: "업무 화면을 조용하고 또렷하게 짤 때.",
+				more: "제품 전체에 입히는 모습이고, 밝은 화면과 어두운 화면이 있습니다.",
+				diff: {
+					neobrutalism: "굵은 선도 원색도 없다",
+					minimalism: "여백보다 정보가 먼저",
+					"dark-minimal": "밝은 화면과 짝을 이룬다"
+				},
+				themes: ["default", "dark"],
+				tokens: [],
+				wide: true,
+				stage: () => look("default-look", half("light") + half("dark"))
+			},
+			{
+				id: "neobrutalism",
+				ko: "네오 브루탈리즘",
+				en: "Neobrutalism",
+				also: ["네오브루탈리즘", "뉴브루탈리즘"],
+				keywords: [
+					"검은 테두리에 둥근 모서리",
+					"번지지 않는 검은 그림자",
+					"노랑과 보라 단추",
+					"원색 이름표"
+				],
+				use: "굵은 선과 원색으로 상태를 한눈에 읽히게 할 때.",
+				more: "제품 전체에 입히는 모습이고, 테마 neobrutalism을 고르면 됩니다.",
+				diff: {
+					brutalism: "선이 가늘고 모서리가 둥글며 바탕이 차분하다",
+					"flat-design": "검은 테와 그림자가 있다",
+					"default-look": "선이 검고 원색을 쓴다"
+				},
+				themes: ["neobrutalism"],
+				tokens: [],
+				wide: true,
+				stage: () => look("neobrutalism")
+			},
 			{
 				id: "flat-design",
 				ko: "플랫 디자인",
@@ -29462,6 +29514,7 @@
 					"material-design": "그림자로 높이를 주지 않는다",
 					minimalism: "색 면이 강하다"
 				},
+				themes: [],
 				tokens: [],
 				wide: true,
 				stage: () => card("flat-design")
@@ -29482,6 +29535,7 @@
 					"flat-design": "그림자로 높이를 준다",
 					neumorphism: "바탕과 다른 색의 판이 뜬다"
 				},
+				themes: [],
 				tokens: [],
 				wide: true,
 				stage: () => card("material-design")
@@ -29502,6 +29556,7 @@
 					neumorphism: "재질과 질감까지 본뜬다",
 					"flat-design": "반대로 질감을 다 뺐다"
 				},
+				themes: [],
 				tokens: [],
 				wide: true,
 				stage: () => card("skeuomorphism")
@@ -29522,6 +29577,7 @@
 					claymorphism: "바탕과 한 몸이다",
 					skeuomorphism: "재질 없이 빛만 쓴다"
 				},
+				themes: [],
 				tokens: [],
 				wide: true,
 				stage: () => card("neumorphism")
@@ -29538,7 +29594,11 @@
 					"색 덩어리 위 유리"
 				],
 				use: "뒤 그림 위에 흐린 유리판을 얹을 때.",
-				diff: { neumorphism: "판이 반투명하고 뒤가 흐리다" },
+				diff: {
+					neumorphism: "판이 반투명하고 뒤가 흐리다",
+					"liquid-glass": "맑지 않고 뿌옇다"
+				},
+				themes: [],
 				tokens: [],
 				wide: true,
 				stage: () => `<div class="demo-ds" data-style="glassmorphism" data-ui="design-styles-glass"><i class="ui-glassmorphism__blob" data-n="1"></i><i class="ui-glassmorphism__blob" data-n="2"></i><i class="ui-glassmorphism__blob" data-n="3"></i>${card("glassmorphism").replace(/^<div class="demo-ds" data-style="glassmorphism">/, "").replace(/<\/div>$/, "")}</div>`
@@ -29556,6 +29616,7 @@
 				],
 				use: "친근하고 통통한 느낌의 판을 띄울 때.",
 				diff: { neumorphism: "바탕 위에 떠 있고 색이 있다" },
+				themes: [],
 				tokens: [],
 				wide: true,
 				stage: () => card("claymorphism")
@@ -29564,7 +29625,7 @@
 				id: "brutalism",
 				ko: "브루탈리즘",
 				en: "Brutalism",
-				also: ["네오 브루탈리즘", "브루탈"],
+				also: ["브루탈", "웹 브루탈리즘"],
 				keywords: [
 					"굵은 검은 테두리",
 					"거칠고 날것",
@@ -29573,9 +29634,11 @@
 				],
 				use: "거칠고 눈에 띄는 날것의 화면을 만들 때.",
 				diff: {
+					neobrutalism: "더 거칠고 모서리가 각지다",
 					"flat-design": "굵은 테와 딱딱한 그림자",
 					minimalism: "꾸밈을 오히려 드러낸다"
 				},
+				themes: [],
 				tokens: [],
 				wide: true,
 				stage: () => card("brutalism")
@@ -29596,6 +29659,7 @@
 					"flat-design": "색 면도 거의 없다",
 					brutalism: "꾸밈을 빼서 조용하다"
 				},
+				themes: [],
 				tokens: [],
 				wide: true,
 				stage: () => card("minimalism")
@@ -29616,6 +29680,7 @@
 					"bento-grid": "배치가 아니라 겉모양",
 					"grid-view": "칸마다 크기와 색이 다르다"
 				},
+				themes: [],
 				tokens: [],
 				wide: true,
 				stage: () => `<div class="demo-ds" data-style="bento-style"><div class="ui-bento-style">
@@ -29624,6 +29689,380 @@
           <span class="ui-bento-style__tile" data-k="tint"><b>3</b><span>방</span></span>
           <span class="ui-bento-style__tile" data-k="wide"><span>오늘 4시간</span></span>
         </div></div>`
+			},
+			{
+				id: "soft-layers",
+				ko: "부드러운 층",
+				en: "Soft layers",
+				also: ["소프트 레이어", "레이어드 UI"],
+				keywords: [
+					"겹쳐 놓은 흰 판",
+					"넓고 옅은 그림자",
+					"둥근 모서리의 연한 화면",
+					"살짝 뜬 카드"
+				],
+				use: "흰 판을 겹쳐 순서를 은은하게 보일 때.",
+				diff: {
+					"material-design": "그림자가 넓고 옅어 높이를 재지 않는다",
+					neumorphism: "판이 바탕과 한 몸이 아니다"
+				},
+				themes: [],
+				tokens: [],
+				wide: true,
+				stage: () => look("soft-layers", "", "<i></i><i></i>")
+			},
+			{
+				id: "liquid-glass",
+				ko: "리퀴드 글래스",
+				en: "Liquid glass",
+				also: ["액체 유리", "리퀴드 글라스"],
+				keywords: [
+					"물방울 같은 유리",
+					"가장자리에서 휘는 빛",
+					"맑고 두꺼운 유리 단추",
+					"뒤가 또렷이 비침"
+				],
+				use: "두꺼운 유리 방울처럼 뒤를 비추며 띄울 때.",
+				diff: {
+					glassmorphism: "뿌옇지 않고 가장자리가 빛난다",
+					"chrome-style": "비추기만 하고 속이 비친다"
+				},
+				themes: [],
+				tokens: [],
+				wide: true,
+				stage: () => look("liquid-glass")
+			},
+			{
+				id: "aurora",
+				ko: "오로라",
+				en: "Aurora",
+				also: ["오로라 UI", "메시 그라데이션"],
+				keywords: [
+					"번지는 색 빛",
+					"보라와 초록이 섞인 바탕",
+					"흐릿한 그라데이션",
+					"밤하늘 빛 띠"
+				],
+				use: "첫 화면의 분위기를 번지는 빛으로 낼 때.",
+				diff: {
+					glassmorphism: "유리판이 아니라 바탕의 빛이 주인공",
+					"glowing-nature": "모양 없이 빛만 번진다"
+				},
+				themes: [],
+				tokens: [],
+				wide: true,
+				stage: () => look("aurora")
+			},
+			{
+				id: "editorial-style",
+				ko: "에디토리얼",
+				en: "Editorial",
+				also: ["매거진 스타일", "잡지 디자인"],
+				keywords: [
+					"잡지 같은 지면",
+					"큰 명조 제목",
+					"단으로 나눈 글",
+					"가는 줄로 나눈 칸"
+				],
+				use: "긴 글과 제목을 잡지처럼 읽힐 때.",
+				diff: {
+					"type-led": "제목과 본문이 단으로 짜인다",
+					"old-document": "깨끗한 새 지면이다"
+				},
+				themes: [],
+				tokens: [],
+				wide: true,
+				stage: () => look("editorial-style", `<span class="demo-ds__head"><b>저녁의 빛</b><span class="demo-ds__val">거실 조명 70%</span></span><p>해가 지면 조명을 낮춘다. 눈이 쉬고 방이 넓어 보인다.</p>${press}`)
+			},
+			{
+				id: "dense-data",
+				ko: "데이터 밀집형",
+				en: "Data-dense",
+				also: ["고밀도 UI", "대시보드 밀집형"],
+				keywords: [
+					"작은 글자 가득한 표",
+					"증권 단말기 같은 화면",
+					"한 화면에 많은 숫자",
+					"좁은 줄 간격"
+				],
+				use: "많은 값을 한눈에 견줘야 할 때.",
+				diff: {
+					minimalism: "여백 대신 값으로 채운다",
+					"bento-style": "칸이 작고 고르다"
+				},
+				themes: [],
+				tokens: [],
+				wide: true,
+				stage: () => look("dense-data", `<table><tbody>${[
+					[
+						"거실",
+						"70%",
+						"4.0"
+					],
+					[
+						"주방",
+						"35%",
+						"2.5"
+					],
+					[
+						"침실",
+						"10%",
+						"0.5"
+					]
+				].map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table>${press}`)
+			},
+			{
+				id: "dark-minimal",
+				ko: "다크 미니멀",
+				en: "Dark minimal",
+				also: ["다크 미니멀리즘", "어두운 미니멀"],
+				keywords: [
+					"거의 검은 화면",
+					"가는 회색 테두리",
+					"색 하나만 빛남",
+					"개발 도구 같은 화면"
+				],
+				use: "어두운 바탕에 꼭 필요한 것만 둘 때.",
+				diff: {
+					minimalism: "바탕이 어둡고 가는 선으로 나눈다",
+					"default-look": "밝은 짝 없이 처음부터 어둡다"
+				},
+				themes: [],
+				tokens: [],
+				wide: true,
+				stage: () => look("dark-minimal")
+			},
+			{
+				id: "spatial-ui",
+				ko: "공간형",
+				en: "Spatial",
+				also: ["공간 UI", "스페이셜 디자인"],
+				keywords: [
+					"방 안에 떠 있는 창",
+					"비스듬한 입체 판",
+					"앞뒤 깊이",
+					"가상현실 화면"
+				],
+				use: "화면을 방 안에 떠 있는 판으로 보일 때.",
+				diff: {
+					glassmorphism: "판이 방 안에서 기울고 거리가 있다",
+					"material-design": "종이의 높이가 아니라 방의 깊이"
+				},
+				themes: [],
+				tokens: [],
+				wide: true,
+				stage: () => look("spatial-ui", "", "<i></i>")
+			},
+			{
+				id: "chrome-style",
+				ko: "크롬",
+				en: "Chrome",
+				also: ["크롬 메탈", "리퀴드 메탈"],
+				keywords: [
+					"번쩍이는 은색 금속",
+					"거울처럼 비치는 글자판",
+					"매끈한 자동차 장식",
+					"은빛 물결"
+				],
+				use: "번쩍이는 금속으로 눈길을 끌 때.",
+				diff: {
+					skeuomorphism: "물건이 아니라 금속의 광만 쓴다",
+					"y2k-style": "색 없이 은빛뿐이다"
+				},
+				themes: [],
+				tokens: [],
+				wide: true,
+				stage: () => look("chrome-style")
+			},
+			{
+				id: "type-led",
+				ko: "글자 중심",
+				en: "Type-led",
+				also: ["타이포그래피 중심", "타이포 디자인"],
+				keywords: [
+					"화면 가득한 큰 글자",
+					"그림 없이 글자만",
+					"두꺼운 고딕 제목",
+					"포스터 같은 화면"
+				],
+				use: "그림 없이 큰 글자만으로 말할 때.",
+				diff: {
+					"editorial-style": "본문 없이 한마디가 화면을 채운다",
+					minimalism: "비우지 않고 글자로 채운다"
+				},
+				themes: [],
+				tokens: [],
+				wide: true,
+				stage: () => look("type-led", `<b class="demo-ds__big">70%</b><span class="demo-ds__head"><b>거실 조명</b>${press}</span>`)
+			},
+			{
+				id: "hand-drawn",
+				ko: "손그림",
+				en: "Hand-drawn",
+				also: ["핸드드로잉", "스케치 스타일"],
+				keywords: [
+					"펜으로 그은 삐뚤한 선",
+					"연필 낙서",
+					"종이에 그린 듯한 단추",
+					"빗금으로 칠함"
+				],
+				use: "초안이나 이야기를 손으로 그린 듯 보일 때.",
+				diff: {
+					scrapbook: "붙이지 않고 그린다",
+					neobrutalism: "선이 고르지 않다"
+				},
+				themes: [],
+				tokens: [],
+				wide: true,
+				stage: () => look("hand-drawn")
+			},
+			{
+				id: "scrapbook",
+				ko: "스크랩북",
+				en: "Scrapbook",
+				also: ["콜라주", "다이어리 꾸미기"],
+				keywords: [
+					"테이프로 붙인 종이",
+					"찢은 종이 조각",
+					"사진과 메모를 겹침",
+					"스티커"
+				],
+				use: "종이와 메모를 붙인 듯 모아 보일 때.",
+				diff: {
+					"hand-drawn": "그리지 않고 붙인다",
+					"old-document": "새 종이를 여러 장 겹친다"
+				},
+				themes: [],
+				tokens: [],
+				wide: true,
+				stage: () => look("scrapbook", "", "<i></i><i></i>")
+			},
+			{
+				id: "y2k-style",
+				ko: "Y2K",
+				en: "Y2K",
+				also: ["와이투케이", "2000년대 스타일"],
+				keywords: [
+					"반짝이는 사탕 같은 단추",
+					"분홍과 하늘색",
+					"둥근 거품과 별",
+					"2000년대 누리집"
+				],
+				use: "2000년 무렵의 밝고 반짝이는 느낌을 낼 때.",
+				diff: {
+					"y2k-machine": "기계가 아니라 사탕처럼 밝다",
+					claymorphism: "말랑하지 않고 반들거린다"
+				},
+				themes: [],
+				tokens: [],
+				wide: true,
+				stage: () => look("y2k-style", "", "<i></i><i></i>")
+			},
+			{
+				id: "biophilic",
+				ko: "바이오필릭",
+				en: "Biophilic",
+				also: ["바이오필릭 디자인", "자연 친화 디자인"],
+				keywords: [
+					"잎사귀 모양",
+					"초록과 흙색",
+					"둥글고 고르지 않은 모양",
+					"숲 같은 화면"
+				],
+				use: "잎과 흙의 색으로 편안하게 보일 때.",
+				diff: {
+					"glowing-nature": "한낮의 자연이라 빛나지 않는다",
+					"solid-wood": "재료가 아니라 살아 있는 잎이다"
+				},
+				themes: [],
+				tokens: [],
+				wide: true,
+				stage: () => look("biophilic", "", "<i></i><i></i><i></i>")
+			},
+			{
+				id: "y2k-machine",
+				ko: "Y2K 기계",
+				en: "Y2K machine",
+				also: ["Y2K 테크", "레트로 퓨처 기기"],
+				keywords: [
+					"은색 플라스틱 기계",
+					"초록 액정 숫자",
+					"나사와 홈",
+					"옛 음악 재생기"
+				],
+				use: "옛 전자 기기를 만지는 느낌을 낼 때.",
+				diff: {
+					"y2k-style": "사탕색 대신 회색 기계와 액정",
+					skeuomorphism: "실제 물건이 아니라 상상 속 기기",
+					"chrome-style": "거울 광이 없는 무광 판"
+				},
+				themes: [],
+				tokens: [],
+				wide: true,
+				stage: () => look("y2k-machine")
+			},
+			{
+				id: "old-document",
+				ko: "고문서",
+				en: "Old document",
+				also: ["고서 스타일", "빈티지 문서"],
+				keywords: [
+					"누렇게 바랜 종이",
+					"붉은 도장",
+					"세로줄이 있는 옛 책",
+					"먹으로 쓴 글씨"
+				],
+				use: "오래된 기록의 무게를 보일 때.",
+				diff: {
+					"editorial-style": "바랜 종이와 도장이 있다",
+					scrapbook: "한 장의 오래된 종이다"
+				},
+				themes: [],
+				tokens: [],
+				wide: true,
+				stage: () => look("old-document", "", "", "<i></i>")
+			},
+			{
+				id: "solid-wood",
+				ko: "원목",
+				en: "Solid wood",
+				also: ["우드 스타일", "나무 질감"],
+				keywords: [
+					"밝은 나무판",
+					"나뭇결",
+					"가구 같은 화면",
+					"나무 단추"
+				],
+				use: "나무 가구처럼 따뜻하게 보일 때.",
+				diff: {
+					skeuomorphism: "가죽과 금속 없이 나무만 쓴다",
+					biophilic: "잎이 아니라 다듬은 재료다"
+				},
+				themes: [],
+				tokens: [],
+				wide: true,
+				stage: () => look("solid-wood")
+			},
+			{
+				id: "glowing-nature",
+				ko: "빛나는 자연",
+				en: "Glowing nature",
+				also: ["바이오루미네선스", "생체 발광"],
+				keywords: [
+					"어두운 숲의 빛",
+					"반딧불",
+					"빛나는 버섯과 해파리",
+					"청록색 빛무리"
+				],
+				use: "어두운 자연 속 빛으로 신비롭게 보일 때.",
+				diff: {
+					aurora: "띠가 아니라 살아 있는 점이 빛난다",
+					biophilic: "밤이라 스스로 빛난다"
+				},
+				themes: [],
+				tokens: [],
+				wide: true,
+				stage: () => look("glowing-nature", "", "<i></i><i></i><i></i><i></i>")
 			}
 		]
 	};

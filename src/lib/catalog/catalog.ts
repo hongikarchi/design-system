@@ -177,11 +177,15 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
   const mark = (it: Item) =>
     it.avoid
       ? '<span class="mark" data-tone="avoid">피할 것</span>'
-      : it.kind === 'term'
-        ? '<span class="mark">용어</span>'
-        : it.firm
-          ? '<span class="mark" title="사무소 CAD 블록을 따른 기호">CAD 블록</span>'
-          : '';
+      : it.themes
+        ? it.themes.length
+          ? '<span class="mark" data-tone="wears" title="제품 전체에 입힐 수 있는 모습">제품에 입힘</span>'
+          : '<span class="mark" title="이름과 생김새를 알아보는 견본">견본만</span>'
+        : it.kind === 'term'
+          ? '<span class="mark">용어</span>'
+          : it.firm
+            ? '<span class="mark" title="사무소 CAD 블록을 따른 기호">CAD 블록</span>'
+            : '';
 
   /* ---------- canvas: frames of cells ---------- */
 
@@ -560,6 +564,18 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
         <h2>${esc(it.ko)}${mark(it)}</h2>
         <p class="insp__en"><span class="ui-mono">${esc(it.en)}</span>${(it.also || []).length ? `<span>${esc(it.also!.join(', '))}</span>` : ''}</p>
         <p class="insp__use">${esc(it.use || '')}${it.more ? ' ' + esc(it.more) : ''}</p>
+        ${
+          (it.themes || []).length
+            ? `<p class="insp__wear">${THEMES.filter((t) => it.themes!.includes(t.id))
+                .map((t) =>
+                  UI.button({ label: `테마: ${t.ko}`, size: 's' }).replace(
+                    '<button',
+                    `<button data-wear="${t.id}"`,
+                  ),
+                )
+                .join('')}</p>`
+            : ''
+        }
         ${inProject ? partHTML(it) : ''}
       </header>
       <div class="insp__view" data-wide="${!!it.wide}"><div class="insp__box" id="pv">${preview(it)}</div></div>
@@ -1252,6 +1268,8 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
     if (t.closest<HTMLElement>('#big')) return large.press(t);
     const bg = t.closest<HTMLElement>('[data-big]');
     if (bg) return openBig(bg.dataset.big!);
+    const worn = t.closest<HTMLElement>('[data-wear]');
+    if (worn) return setTheme(worn.dataset.wear!);
     /* a press inside a sample belongs to the sample; the page only notes which cell it was in */
     if (t.closest<HTMLElement>('.cell__stage, .v__box, .insp__box')) {
       const c = t.closest<HTMLElement>('.cell[data-id]');

@@ -43,6 +43,8 @@ export interface Item {
   also?: string[];
   kind?: string;
   avoid?: boolean;
+  /** Of a visual style: the themes that dress a whole product in it (docs/ui.md); an empty list: a sample only. */
+  themes?: string[];
   keywords?: string[];
   use?: string;
   diff?: Record<string, string>;
@@ -247,6 +249,7 @@ UI.catalog = () => ({
       also: it.also || [],
       kind: it.kind,
       avoid: !!it.avoid,
+      ...(it.themes && { themes: it.themes }),
       keywords: it.keywords || [],
       use: it.use || '',
       diff: it.diff || {},

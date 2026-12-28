@@ -75,6 +75,10 @@ body {
   color: var(--color-ink-2);
   white-space: nowrap;
 }
+.mark[data-tone='wears'] {
+  background: var(--color-ink);
+  color: var(--color-surface);
+}
 .mark[data-tone='avoid'] {
   background: var(--color-danger-subtle);
   color: var(--color-danger);
@@ -978,6 +982,12 @@ html:not([data-print]) [data-moving] .cell[data-away] {
   margin-top: var(--space-2);
   color: var(--color-ink-2);
   text-wrap: pretty;
+}
+.insp__wear {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
 }
 .insp__view {
   position: relative;

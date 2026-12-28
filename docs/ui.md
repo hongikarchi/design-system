@@ -171,7 +171,8 @@ Sizes that belong to one component's own geometry (a 0.5rem dot, a 2.25rem track
 `rem`. Borders use `--line-hair` or `--line-strong`. No `px` above 2.
 
 The one exception is the topic 디자인 스타일 (design styles): each tile shows a foreign look on
-purpose. Such a stylesheet carries the comment `lint: raw-values-allowed`.
+purpose. Such a stylesheet carries the comment `lint: raw-values-allowed`. The look of a new style is drawn in
+`design-styles.samples.css`, so that no product carries it.
 
 ## Where the look comes from
 
@@ -275,7 +276,8 @@ standard every other topic is held to: `basics` (plain parts), `form` (controls 
   when pressed. If it is missing, `render(defaults)` is shown.
 - `kind: 'term'` marks vocabulary that is not a part to reuse (a gesture, an easing, a law of
   psychology). A term still gets a small demo. `avoid: true` marks a pattern shown so that people
-  recognise it and do not build it.
+  recognise it and do not build it. `themes`, on a visual style, names the themes that dress a whole product in it;
+  an empty list says that it is a sample only.
 - Sample text is in plain Korean and names no project, client or person.
 
 ### States
@@ -483,6 +485,7 @@ Their defaults point at the older roles, so the default look does not know them 
 | Roles                                                                                                           | What they are                                                                                                           |
 | --------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
 | `--color-current`, `--color-chosen`, `--color-chosen-view`, `--color-day`, `--color-today`, `--color-highlight` | the current place, a chosen filter, a chosen view, the chosen day, today, the one new card                              |
+| `--color-badge`, `--color-on-badge`                                                                             | the count in a pill and the dot, and its figure: the primary button's pair, or ink on white where a look says so        |
 | `--color-category-N-face`, `--color-info-face`, `-review-`, `-ask-`, `-danger-`, `-ok-`                         | the ground made of a category or a state, for ink on it; mixed by `--face-mix` unless the theme names the colour        |
 | `--weight-body`, `-control`, `-title`, `-display`                                                               | the four weights; a part never writes a number                                                                          |
 | `--line-edge`, `--line-mark`, `--color-line-filled`                                                             | the edge round a thing, round a small mark, round what is filled                                                        |
