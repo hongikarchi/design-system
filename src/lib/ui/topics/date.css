@@ -1238,8 +1238,11 @@
   background: var(--_cat, var(--color-cta));
   box-shadow: var(--line-mark) 0 0 var(--color-line);
 }
+/* words keep the line of today off themselves */
 .ui-schedule-bars__end,
 .ui-schedule-bars__name {
+  padding: 0.125rem 0.1875rem;
+  background: var(--color-surface);
   font-size: var(--type-label);
   line-height: 1;
   white-space: nowrap;
@@ -1247,13 +1250,13 @@
 .ui-schedule-bars__end {
   position: absolute;
   top: 50%;
-  left: calc(var(--_x) + 0.5625rem);
+  left: calc(var(--_x) + 0.375rem);
   translate: 0 -50%;
   color: var(--color-ink-2);
 }
-.ui-schedule-bars__end[data-side='before'] {
+.ui-schedule-bars__end:is([data-side='before'], [data-side='inside']) {
   left: auto;
-  right: calc(100% - var(--_x) + 0.5625rem);
+  right: calc(100% - var(--_x) + 0.375rem);
 }
 .ui-schedule-bars__end[data-near] {
   font-weight: var(--weight-title);
@@ -1275,33 +1278,39 @@
 .ui-schedule-bars__name {
   position: absolute;
   top: 50%;
-  left: calc(100% + 0.4375rem);
+  left: calc(100% + 0.25rem);
   translate: 0 -50%;
   font-weight: var(--weight-title);
 }
 .ui-schedule-bars__event[data-words='before'] .ui-schedule-bars__name {
   left: auto;
-  right: calc(100% + 0.4375rem);
+  right: calc(100% + 0.25rem);
 }
 .ui-schedule-bars__event[data-words='none'] .ui-schedule-bars__name {
   display: none;
 }
 /* a narrow place: what the work is over its bar */
 @container (width < 45rem) {
-  .ui-schedule-bars__head,
-  .ui-schedule-bars__row,
-  .ui-schedule-bars__ground {
+  .ui-schedule-bars
+    :is(.ui-schedule-bars__head, .ui-schedule-bars__row, .ui-schedule-bars__ground) {
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
+  }
+  .ui-schedule-bars__axis > :is([data-kind='day'], [data-close]) {
+    display: none;
   }
   .ui-schedule-bars__days {
     grid-column: 1;
   }
   .ui-schedule-bars__label {
     min-height: 2rem;
+    background: var(--color-surface);
   }
   .ui-schedule-bars__lane {
     min-height: 1.625rem;
+  }
+  .ui-schedule-bars :is(.ui-schedule-bars__axis, .ui-schedule-bars__lane, .ui-schedule-bars__days) {
+    margin-right: 2rem;
   }
 }
 @media (forced-colors: active) {

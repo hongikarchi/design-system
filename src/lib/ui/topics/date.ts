@@ -24,7 +24,7 @@ import {
   type DayEntry,
 } from '../days';
 import { dueWords } from '../due';
-import { axisMarks, barPlace, place, spanOf, weekends } from '../schedule';
+import { axisMarks, barPlace, dateSide, place, spanOf, weekends } from '../schedule';
 
 const { icon, attrs, $, on } = UI;
 
@@ -128,7 +128,10 @@ const scheduleBars = (p: Props) => {
     span,
     TODAY,
   )
-    .map((m) => `<span data-kind="${m.kind}" style="--_x:${m.x}%">${m.words}</span>`)
+    .map(
+      (m) =>
+        `<span data-kind="${m.kind}"${m.close ? ' data-close=""' : ''} style="--_x:${m.x}%">${m.words}</span>`,
+    )
     .join(
       '',
     )}</div></div><div class="ui-schedule-bars__body"><div class="ui-schedule-bars__ground" aria-hidden="true"><div class="ui-schedule-bars__days">${weekends(
@@ -140,9 +143,8 @@ const scheduleBars = (p: Props) => {
     )}<i class="ui-schedule-bars__now" style="--_x:${place(span, TODAY, 0.5)}%"></i></div></div><ul class="ui-schedule-bars__list">${events === 'true' ? eventRow : ''}${barRows
     .map((r) => {
       const b = barPlace(span, r.start, r.end),
-        end = b.x + b.w,
-        side = end > 86;
-      return `<li class="ui-schedule-bars__row" data-category="${r.category}"><span class="ui-schedule-bars__label">${UI.statusTag(r.status, '', 'sign', 'pie')}${UI.tag('neutral', FIELDS[r.category], 'auto', 'quiet', { category: r.category, width: 'even' })}<span class="ui-schedule-bars__title">${r.title}</span><span class="ui-schedule-bars__note">${r.of[0]} / ${r.of[1]}</span></span><span class="ui-schedule-bars__lane"><i class="ui-schedule-bars__bar" aria-hidden="true"${b.cut ? ' data-cut=""' : ''}${r.of[0] ? ' data-done=""' : ''} style="--_x:${b.x}%;--_w:${b.w}%;--_at:${(r.of[0] / r.of[1]) * 100}%"></i><time class="ui-schedule-bars__end" datetime="${r.end}"${r.end <= near ? ' data-near=""' : ''}${side ? ' data-side="before"' : ''} style="--_x:${side ? b.x : end}%"><span class="ui-vh">${numberDay(r.start)}부터 </span>${numberDay(r.end)}</time></span></li>`;
+        date = dateSide(b);
+      return `<li class="ui-schedule-bars__row" data-category="${r.category}"><span class="ui-schedule-bars__label">${UI.statusTag(r.status, '', 'sign', 'pie')}${UI.tag('neutral', FIELDS[r.category], 'auto', 'quiet', { category: r.category, width: 'even' })}<span class="ui-schedule-bars__title">${r.title}</span><span class="ui-schedule-bars__note">${r.of[0]} / ${r.of[1]}</span></span><span class="ui-schedule-bars__lane"><i class="ui-schedule-bars__bar" aria-hidden="true"${b.cut ? ' data-cut=""' : ''}${r.of[0] ? ' data-done=""' : ''} style="--_x:${b.x}%;--_w:${b.w}%;--_at:${(r.of[0] / r.of[1]) * 100}%"></i><time class="ui-schedule-bars__end" datetime="${r.end}"${r.end <= near ? ' data-near=""' : ''} data-side="${date.side}" style="--_x:${date.x}%"><span class="ui-vh">${numberDay(r.start)}부터 </span>${numberDay(r.end)}</time></span></li>`;
     })
     .join('')}</ul></div></div>`;
 };
@@ -610,6 +612,7 @@ export const date: Topic = {
       slots: { props: ['heading'] },
       needs: ['basics'],
       tokens: [
+        'color/surface',
         'color/press',
         'color/today',
         'color/weekend',

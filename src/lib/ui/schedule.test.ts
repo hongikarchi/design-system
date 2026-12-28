@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { axisMarks, barPlace, place, spanOf, weekends } from './schedule';
+import { axisMarks, barPlace, dateSide, place, spanOf, weekends } from './schedule';
 
 const span = { from: '2026-12-01', to: '2026-12-10' };
 
@@ -42,4 +42,18 @@ test('the free days are Saturday with Sunday, or the half that is shown', () => 
   const from = weekends({ from: '2026-12-06', to: '2026-12-12' });
   expect(from[0]!.x).toBe(0);
   expect(from.map((w) => Math.round(w.w))).toEqual([14, 14]);
+});
+
+test('a month gives way to today where it stands just before it', () => {
+  const months = (today: string) =>
+    axisMarks({ from: '2026-12-01', to: '2027-01-02' }, today).filter((m) => m.kind === 'month');
+  expect(months('2026-12-04').map((m) => m.words)).toEqual(['2027.01']);
+  expect(months('2026-12-10')[0]).toMatchObject({ words: '2026.12', close: true });
+  expect(months('2026-12-20')[0]).not.toHaveProperty('close');
+});
+
+test('the date of a bar stands where there is room for it', () => {
+  expect(dateSide({ x: 10, w: 40 })).toEqual({ side: 'after', x: 50 });
+  expect(dateSide({ x: 60, w: 30 })).toEqual({ side: 'before', x: 60 });
+  expect(dateSide({ x: 5, w: 90 })).toEqual({ side: 'inside', x: 95 });
 });

@@ -5128,6 +5128,7 @@
             ]
           },
           "tokens": [
+            "color/surface",
             "color/press",
             "color/today",
             "color/weekend",

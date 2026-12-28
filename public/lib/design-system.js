@@ -6790,6 +6790,19 @@
 			cut: at(start) < at(span.from)
 		};
 	};
+	/** Where the date of a bar stands: after its end, before its start where the end leaves no room, inside a bar that
+	leaves none on either side. `x` is the edge it hangs on. The room is that of a date in a lane of 25rem; a narrow
+	place keeps 2rem free beside its lanes (date.css). */
+	var dateSide = ({ x, w }) => x + w <= 80 ? {
+		side: "after",
+		x: x + w
+	} : x >= 28 ? {
+		side: "before",
+		x
+	} : {
+		side: "inside",
+		x: x + w
+	};
 	/** The first of each month with its year (2027.01), the 8th, 15th and 22nd, and today. */
 	var axisMarks = (span, today) => {
 		const out = [];
@@ -6802,12 +6815,16 @@
 				words: d,
 				kind: "today"
 			});
-			else if (d === "01") out.push({
-				x: place$2(span, s),
-				words: s.slice(0, 7).replace("-", "."),
-				kind: "month"
-			});
-			else if ([
+			else if (d === "01") {
+				const after = now - n;
+				if (after >= -2 && after <= 6) continue;
+				out.push({
+					x: place$2(span, s),
+					words: s.slice(0, 7).replace("-", "."),
+					kind: "month",
+					...after >= -4 && after <= 12 ? { close: true } : {}
+				});
+			} else if ([
 				"08",
 				"15",
 				"22"
@@ -6936,12 +6953,12 @@
 		const span = spanOf(barRows.map((r) => r.end), { today: TODAY });
 		const near = addDays(TODAY, 1);
 		const eventRow = `<li class="ui-schedule-bars__row" data-kind="events"><span class="ui-schedule-bars__label">${icon$28("flag")}<span class="ui-schedule-bars__title">제출</span></span><span class="ui-schedule-bars__lane"><span class="ui-schedule-bars__event" data-words="after" style="--_x:${place$2(span, "2026-12-04", .5)}%" title="기본설계 2026.12.04"><span class="ui-schedule-bars__name">기본설계</span><span class="ui-vh"> 2026.12.04</span></span></span></li>`;
-		return `<div ${attrs$26("schedule-bars", v)}><div class="ui-schedule-bars__head"><div class="ui-schedule-bars__heading"><b>일정</b><small>기한이 있는 일 ${barRows.length}건</small></div><div class="ui-schedule-bars__axis" aria-hidden="true">${axisMarks(span, TODAY).map((m) => `<span data-kind="${m.kind}" style="--_x:${m.x}%">${m.words}</span>`).join("")}</div></div><div class="ui-schedule-bars__body"><div class="ui-schedule-bars__ground" aria-hidden="true"><div class="ui-schedule-bars__days">${weekends(span).map((w) => `<i class="ui-schedule-bars__weekend" style="--_x:${w.x}%;--_w:${w.w}%"></i>`).join("")}<i class="ui-schedule-bars__now" style="--_x:${place$2(span, TODAY, .5)}%"></i></div></div><ul class="ui-schedule-bars__list">${events === "true" ? eventRow : ""}${barRows.map((r) => {
-			const b = barPlace(span, r.start, r.end), end = b.x + b.w, side = end > 86;
+		return `<div ${attrs$26("schedule-bars", v)}><div class="ui-schedule-bars__head"><div class="ui-schedule-bars__heading"><b>일정</b><small>기한이 있는 일 ${barRows.length}건</small></div><div class="ui-schedule-bars__axis" aria-hidden="true">${axisMarks(span, TODAY).map((m) => `<span data-kind="${m.kind}"${m.close ? " data-close=\"\"" : ""} style="--_x:${m.x}%">${m.words}</span>`).join("")}</div></div><div class="ui-schedule-bars__body"><div class="ui-schedule-bars__ground" aria-hidden="true"><div class="ui-schedule-bars__days">${weekends(span).map((w) => `<i class="ui-schedule-bars__weekend" style="--_x:${w.x}%;--_w:${w.w}%"></i>`).join("")}<i class="ui-schedule-bars__now" style="--_x:${place$2(span, TODAY, .5)}%"></i></div></div><ul class="ui-schedule-bars__list">${events === "true" ? eventRow : ""}${barRows.map((r) => {
+			const b = barPlace(span, r.start, r.end), date = dateSide(b);
 			return `<li class="ui-schedule-bars__row" data-category="${r.category}"><span class="ui-schedule-bars__label">${UI.statusTag(r.status, "", "sign", "pie")}${UI.tag("neutral", FIELDS$1[r.category], "auto", "quiet", {
 				category: r.category,
 				width: "even"
-			})}<span class="ui-schedule-bars__title">${r.title}</span><span class="ui-schedule-bars__note">${r.of[0]} / ${r.of[1]}</span></span><span class="ui-schedule-bars__lane"><i class="ui-schedule-bars__bar" aria-hidden="true"${b.cut ? " data-cut=\"\"" : ""}${r.of[0] ? " data-done=\"\"" : ""} style="--_x:${b.x}%;--_w:${b.w}%;--_at:${r.of[0] / r.of[1] * 100}%"></i><time class="ui-schedule-bars__end" datetime="${r.end}"${r.end <= near ? " data-near=\"\"" : ""}${side ? " data-side=\"before\"" : ""} style="--_x:${side ? b.x : end}%"><span class="ui-vh">${numberDay(r.start)}부터 </span>${numberDay(r.end)}</time></span></li>`;
+			})}<span class="ui-schedule-bars__title">${r.title}</span><span class="ui-schedule-bars__note">${r.of[0]} / ${r.of[1]}</span></span><span class="ui-schedule-bars__lane"><i class="ui-schedule-bars__bar" aria-hidden="true"${b.cut ? " data-cut=\"\"" : ""}${r.of[0] ? " data-done=\"\"" : ""} style="--_x:${b.x}%;--_w:${b.w}%;--_at:${r.of[0] / r.of[1] * 100}%"></i><time class="ui-schedule-bars__end" datetime="${r.end}"${r.end <= near ? " data-near=\"\"" : ""} data-side="${date.side}" style="--_x:${date.x}%"><span class="ui-vh">${numberDay(r.start)}부터 </span>${numberDay(r.end)}</time></span></li>`;
 		}).join("")}</ul></div></div>`;
 	};
 	var dateField = (p, value = "2026-12-14") => {
@@ -7559,6 +7576,7 @@
 				slots: { props: ["heading"] },
 				needs: ["basics"],
 				tokens: [
+					"color/surface",
 					"color/press",
 					"color/today",
 					"color/weekend",

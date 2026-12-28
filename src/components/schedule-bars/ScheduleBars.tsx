@@ -4,7 +4,7 @@ import '../../lib/ui/topics/basics.css';
 import '../../lib/ui/topics/date.css';
 import { addDays, iso, numberDay } from '../../lib/ui/days';
 import { cx, dataProps, type Category } from '../../lib/ui/react';
-import { axisMarks, barPlace, place, spanOf, weekends } from '../../lib/ui/schedule';
+import { axisMarks, barPlace, dateSide, place, spanOf, weekends } from '../../lib/ui/schedule';
 
 /** One row: a piece of work with the day it began and the day it is due. */
 export interface ScheduleRow {
@@ -84,7 +84,12 @@ export function ScheduleBars({
         <div className="ui-schedule-bars__heading">{heading}</div>
         <div className="ui-schedule-bars__axis" aria-hidden="true">
           {axisMarks(span, today).map((m) => (
-            <span key={`${m.kind}${m.x}`} data-kind={m.kind} style={at(m.x)}>
+            <span
+              key={`${m.kind}${m.x}`}
+              data-kind={m.kind}
+              data-close={m.close && ''}
+              style={at(m.x)}
+            >
               {m.words}
             </span>
           ))}
@@ -110,7 +115,7 @@ export function ScheduleBars({
                 {dots.map((e, i) => {
                   const room = (dots[i + 1]?.x ?? 100) - e.x;
                   const words =
-                    room > 8 ? 'after' : e.x - (dots[i - 1]?.x ?? 0) > 8 ? 'before' : 'none';
+                    room > 14 ? 'after' : e.x - (dots[i - 1]?.x ?? 0) > 14 ? 'before' : 'none';
                   return (
                     <span
                       key={`${e.date}${e.label}`}
@@ -129,7 +134,7 @@ export function ScheduleBars({
           )}
           {rows.map((r) => {
             const b = barPlace(span, r.start, r.end);
-            const end = b.x + b.w;
+            const date = dateSide(b);
             const title = { className: 'ui-schedule-bars__title', children: r.title };
             return (
               <li
@@ -160,8 +165,8 @@ export function ScheduleBars({
                     className="ui-schedule-bars__end"
                     dateTime={r.end}
                     data-near={r.end <= near ? '' : undefined}
-                    data-side={end > 86 ? 'before' : undefined}
-                    style={at(end > 86 ? b.x : end)}
+                    data-side={date.side}
+                    style={at(date.x)}
                   >
                     <span className="ui-vh">{numberDay(r.start)}부터 </span>
                     {numberDay(r.end)}

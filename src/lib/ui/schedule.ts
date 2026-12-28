@@ -10,11 +10,13 @@ export interface ScheduleSpan {
   from: string;
   to: string;
 }
-/** One mark of the axis. `month` is the first of a month, `today` today; a day beside today's gives way to it. */
+/** One mark of the axis. `month` is the first of a month, `today` today; a day or a month beside today's gives way to
+    it. A month is `close` where only a wide axis has room for both. */
 export interface AxisMark {
   x: number;
   words: string;
   kind: 'month' | 'day' | 'today';
+  close?: true;
 }
 
 /** From the first of today's month to two weeks past the last end, where the caller does not say. */
@@ -37,6 +39,16 @@ export const barPlace = (span: ScheduleSpan, start: string, end: string) => {
   return { x, w: e - x, cut: at(start) < at(span.from) };
 };
 
+/** Where the date of a bar stands: after its end, before its start where the end leaves no room, inside a bar that
+    leaves none on either side. `x` is the edge it hangs on. The room is that of a date in a lane of 25rem; a narrow
+    place keeps 2rem free beside its lanes (date.css). */
+export const dateSide = ({ x, w }: { x: number; w: number }) =>
+  x + w <= 80
+    ? ({ side: 'after', x: x + w } as const)
+    : x >= 28
+      ? ({ side: 'before', x } as const)
+      : ({ side: 'inside', x: x + w } as const);
+
 /** The first of each month with its year (2027.01), the 8th, 15th and 22nd, and today. */
 export const axisMarks = (span: ScheduleSpan, today: string): AxisMark[] => {
   const out: AxisMark[] = [];
@@ -45,9 +57,16 @@ export const axisMarks = (span: ScheduleSpan, today: string): AxisMark[] => {
     const s = day(n);
     const d = s.slice(8);
     if (n === now) out.push({ x: place(span, s, 0.5), words: d, kind: 'today' });
-    else if (d === '01')
-      out.push({ x: place(span, s), words: s.slice(0, 7).replace('-', '.'), kind: 'month' });
-    else if (['08', '15', '22'].includes(d) && Math.abs(n - now) > 2)
+    else if (d === '01') {
+      const after = now - n;
+      if (after >= -2 && after <= 6) continue;
+      out.push({
+        x: place(span, s),
+        words: s.slice(0, 7).replace('-', '.'),
+        kind: 'month',
+        ...(after >= -4 && after <= 12 ? { close: true as const } : {}),
+      });
+    } else if (['08', '15', '22'].includes(d) && Math.abs(n - now) > 2)
       out.push({ x: place(span, s, 0.5), words: d, kind: 'day' });
   }
   return out;
