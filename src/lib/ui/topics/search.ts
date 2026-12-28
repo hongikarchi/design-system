@@ -135,7 +135,7 @@ const filterChips = (
 
 /* the filters and the search in one row; the search is a button until it is pressed */
 const searchRow = (p: Props, kinds?: string[], picked?: string[]) =>
-  `<div ${attrs('search-row', p)} data-ui="search-row"><div class="ui-search-row__filters">${filterChips({ selection: 'multi', overflow: 'scroll' }, kinds, picked)}</div><button type="button" class="ui-button ui-search-row__open" data-variant="ghost" data-size="m" data-icon="only" aria-label="도면 찾기">${icon('search')}</button>${bar({ value: p.expanded === 'true' ? '평면' : '', landmark: true })}</div>`;
+  `<div ${attrs('search-row', p)} data-ui="search-row"><div class="ui-search-row__filters">${filterChips({ selection: 'multi', overflow: 'scroll' }, kinds, picked)}</div><span class="ui-tooltip-anchor"><button type="button" class="ui-button ui-search-row__open" data-variant="ghost" data-size="m" data-icon="only" aria-label="도면 찾기">${icon('search')}</button><span class="ui-tooltip" data-side="left" aria-hidden="true">도면 찾기</span></span>${bar({ value: p.expanded === 'true' ? '평면' : '', landmark: true })}</div>`;
 
 /* overflow columns: status counts, and before them a chip that carries a number of its own, all in the small size.
    Where the place is narrow each is a tile: the sign and the number over the name (search.css) */
@@ -504,6 +504,7 @@ export const search: Topic = {
       props: { expanded: ['false', 'true'] },
       parts: { 필터: 'filters', 돋보기: 'search-button', 검색창: 'search-bar' },
       slots: { children: 'filter-chips' },
+      needs: ['feedback'],
       tokens: ['space/2', 'size/control', 'size/hit-touch', 'motion/fast', 'motion/ease'],
       wide: true,
       render: (p) => searchRow(p),

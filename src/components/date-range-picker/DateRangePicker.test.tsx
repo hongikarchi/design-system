@@ -29,8 +29,16 @@ const strip = (html: string) =>
   );
 
 test('closed, it is the registry field: label, start, end, day count, and the range grid in its panel', () => {
-  const closed = registryVariants('date-range-picker').find((v) => !v.changed.expanded)!;
-  expect(strip(renderToStaticMarkup(sample({})))).toBe(strip(closed.html));
+  for (const v of registryVariants('date-range-picker').filter((v) => !v.changed.expanded))
+    expect(strip(renderToStaticMarkup(sample(v.changed)))).toBe(strip(v.html));
+});
+
+test('in numbers the days are written whole, in the component and in the HTML', () => {
+  const plain = registryVariants('date-range-picker').find((v) => v.changed.dates)!.html;
+  for (const html of [renderToStaticMarkup(sample({ dates: 'numbers' })), plain]) {
+    expect(html).toContain('<b>2026.12.14</b><i>–</i><b>2026.12.18</b><em>5일</em>');
+    expect(html).toContain('__title">2026.12</b>');
+  }
 });
 
 test('without a range the field says so', () => {

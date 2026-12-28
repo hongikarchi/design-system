@@ -417,9 +417,16 @@ const groupLong: Record<string, string> = {
 /* what the opened row holds (has-card=true) */
 const groupCard = '<p>계단 폭을 1.2m로 넓혔습니다. 기둥 위치는 그대로입니다.</p>';
 /* what came after the others: written on the root only when it is on */
-const groupLate = ['check', 'date', 'card', 'action', 'new-window', 'plain', 'drop'].map(
-  (k) => `has-${k}`,
-);
+const groupLate = [
+  'check',
+  'date',
+  'card',
+  'action',
+  'new-window',
+  'plain',
+  'drop',
+  'untitled',
+].map((k) => `has-${k}`);
 /* row=button: each row is a button (it opens the thing; a row the caller gives a place to is an <a> instead, drawn by
    the React component). row=plain: the row is a div, and what is pressed is the button part in __action at its end,
    so no button sits inside another. fold names what the head can do (expanded is the state of one group): with
@@ -447,7 +454,9 @@ const groupLate = ['check', 'date', 'card', 'action', 'new-window', 'plain', 'dr
    __trailing and hidden words in its title; without data-pick, since the list stays as it is. has-plain: a row that is
    only read among those that are pressed, a div. has-drop: rows that take files, data-drop="true" on the __item, or on
    the row where there is none; the list writes "over" while files are over it and says ui-files with { files }.
-   These from has-check on, and title-lines, are written only when they are not the first value, so a list drawn before
+   has-untitled: a group with no title is its rows alone, with no heading element at all; the list then has its name from
+   aria-label. density=compact: lower rows, a finger high under a finger.
+   These from has-check on, title-lines and density, are written only when they are not the first value, so a list drawn before
    them keeps its markup. */
 const groupedList = (
   p: Props,
@@ -468,7 +477,10 @@ const groupedList = (
   const values = opt.values || (p['has-value'] === 'true' ? groupValues : {});
   const marks = p['has-trailing'] === 'true' ? groupMarks : {};
   const empty = p['has-empty'] === 'true' ? groupEmpty : {};
-  const [check, date, card, beside, away, still, drop] = groupLate.map((k) => p[k] === 'true');
+  const [check, date, card, beside, away, still, drop, untitled] = groupLate.map(
+    (k) => p[k] === 'true',
+  );
+  if (untitled) data = [['', data.flatMap(([, rows]) => rows)]];
   const first = data[0]?.[1][0]?.[0];
   const row = (t: string, m: string, k: number) => {
     const at = p.ground === 'recessed' && t === first ? ' aria-current="true"' : '';
@@ -519,12 +531,13 @@ const groupedList = (
   };
   for (const k of groupLate) if (p[k] !== 'true') delete drawn[k];
   if (p['title-lines'] !== 'two') delete drawn['title-lines'];
+  if (p.density !== 'compact') delete drawn.density;
   const own = p.scroll !== 'page';
   return `<div ${attrs('grouped-list', drawn)} data-ui="grouped-list${plain ? '' : ' pick'}"${plain ? '' : ' data-current="true"'}${own ? ' tabindex="0"' : ''} role="region" aria-label="최근 연 도면">${data
     .map(([h, all]) => {
       const rows = empty[h] ? [] : all;
       const note = notes[h] ? UI.uid('grouped-note') : '';
-      return `<section class="ui-grouped-list__group"><h3>${head(h, rows.length, note)}</h3>${note ? `<p class="ui-grouped-list__note" id="${note}">${notes[h]}</p>` : ''}<div class="ui-grouped-list__rows">${empty[h] ? `<p class="ui-grouped-list__empty">${empty[h]}</p>` : rows.map(([t, m], k) => row(t, m, k)).join('')}</div></section>`;
+      return `<section class="ui-grouped-list__group">${h ? `<h3>${head(h, rows.length, note)}</h3>` : ''}${note ? `<p class="ui-grouped-list__note" id="${note}">${notes[h]}</p>` : ''}<div class="ui-grouped-list__rows">${empty[h] ? `<p class="ui-grouped-list__empty">${empty[h]}</p>` : rows.map(([t, m], k) => row(t, m, k)).join('')}</div></section>`;
     })
     .join('')}</div>`;
 };
@@ -1108,11 +1121,14 @@ export const listViews: Topic = {
          a head that does not fold fold=false, the meta under the title lines=two, the note has-note, the value at
          the row's end has-value, the mark after it has-trailing, the line of an empty group has-empty, what scrolls
          scroll, the longer title title-lines, the button beside a pressed row has-action, the row that leaves
-         has-new-window, the row that is only read has-plain, the row that takes files has-drop */
+         has-new-window, the row that is only read has-plain, the row that takes files has-drop, the group with no
+         heading has-untitled, the lower rows density */
       use: '긴 목록을 날짜나 종류로 묶어 보일 때. 묶음마다 머리 아래에 짧은 설명을 둘 수 있다.',
       rules: [
         '줄 끝에 따로 누를 단추는 작은 아이콘 단추나 글자 단추로 둔다. 누르는 줄에서는 줄 안이 아니라 줄 옆에 놓여, 줄과 단추가 따로 눌린다.',
         '접을 까닭이 없는 묶음의 머리는 접지 않는 제목으로 둔다.',
+        '화면 제목 아래 목록이 하나뿐이면 묶음 제목 없이 줄만 둔다.',
+        '훑어보는 긴 목록은 줄을 촘촘히 둔다: 손가락으로 누르는 기기에서는 누를 만큼 높아진다.',
         '제목이나 곁글이 길거나 폭이 좁으면 곁글을 제목 아래 둘째 줄로 내린다.',
         '휴대폰에서 비슷한 이름을 구별해야 하면 제목을 두 줄까지 보인다.',
         '다른 창으로 나가는 줄은 새 창 줄로 둔다: 끝에 화살표가 붙고 새 창에서 열린다고 읽힌다.',
@@ -1149,6 +1165,8 @@ export const listViews: Topic = {
         'has-new-window': ['false', 'true'],
         'has-plain': ['false', 'true'],
         'has-drop': ['false', 'true'],
+        'has-untitled': ['false', 'true'],
+        density: ['regular', 'compact'],
       },
       needs: ['basics'],
       labels: {
@@ -1171,6 +1189,10 @@ export const listViews: Topic = {
         'has-new-window': '새 창으로 나가는 줄',
         'has-plain': '읽기만 하는 줄',
         'has-drop': '파일을 놓는 줄',
+        'has-untitled': '제목 없는 묶음',
+        density: '줄 높이',
+        regular: '보통',
+        compact: '촘촘히',
         one: '제목 옆',
         two: '제목 아래',
         'has-note': '묶음 설명',
@@ -1224,10 +1246,12 @@ export const listViews: Topic = {
         'color/line-control',
         'color/accent',
         'color/accent-subtle',
+        'type/title',
         'type/body',
         'type/small',
         'weight/body',
         'weight/control',
+        'weight/title',
         'space/1',
         'space/2',
         'space/3',

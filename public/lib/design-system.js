@@ -5229,7 +5229,7 @@
 	// src/lib/ui/behaviours/search/search-row.ts
 	/** Returns what ends it. Wired again, it looks at the field anew: for a page that sets the word itself. */
 	function wireSearchRow(el) {
-		const button = $$32(":scope > .ui-search-row__open", el), bar = $$32(":scope > .ui-search-bar", el), input = $$32("input", bar), ended = new AbortController(), { signal } = ended;
+		const button = $$32(":is(:scope, :scope > .ui-tooltip-anchor) > .ui-search-row__open", el), bar = $$32(":scope > .ui-search-bar", el), input = $$32("input", bar), tip = button.closest(".ui-tooltip-anchor"), ended = new AbortController(), { signal } = ended;
 		const open = (is) => {
 			el.dataset.expanded = String(is);
 			if (is) document.addEventListener("pointerdown", outside, {
@@ -5257,6 +5257,7 @@
 		const back = () => {
 			el.crossed = false;
 			open(false);
+			if (tip) tip.dataset.off = "true";
 			button.focus();
 		};
 		const outside = (e) => {
@@ -5270,6 +5271,7 @@
 			input.focus();
 		};
 		on$31(button, "click", press, { signal });
+		on$31(button, "blur", () => tip && delete tip.dataset.off, { signal });
 		on$31(input, "input", anew, { signal });
 		on$31(input, "blur", anew, { signal });
 		on$31(bar, "click", (e) => {
@@ -5498,7 +5500,7 @@
 	var searchRow = (p, kinds, picked) => `<div ${attrs$27("search-row", p)} data-ui="search-row"><div class="ui-search-row__filters">${filterChips({
 		selection: "multi",
 		overflow: "scroll"
-	}, kinds, picked)}</div><button type="button" class="ui-button ui-search-row__open" data-variant="ghost" data-size="m" data-icon="only" aria-label="도면 찾기">${icon$29("search")}</button>${bar$2({
+	}, kinds, picked)}</div><span class="ui-tooltip-anchor"><button type="button" class="ui-button ui-search-row__open" data-variant="ghost" data-size="m" data-icon="only" aria-label="도면 찾기">${icon$29("search")}</button><span class="ui-tooltip" data-side="left" aria-hidden="true">도면 찾기</span></span>${bar$2({
 		value: p.expanded === "true" ? "평면" : "",
 		landmark: true
 	})}</div>`;
@@ -5934,6 +5936,7 @@
 					검색창: "search-bar"
 				},
 				slots: { children: "filter-chips" },
+				needs: ["feedback"],
 				tokens: [
 					"space/2",
 					"size/control",
@@ -6582,15 +6585,16 @@
 			if (d) d.focus();
 		});
 		if (!pop) return;
+		const day = el.dataset.dates === "numbers" ? numberDay : short$2;
 		const note = $$32(".ui-date-range-picker__note", pop.panel);
 		on$31(pop.panel, "ui-date", (e) => {
 			const { from, to } = e.detail;
 			if (!to) {
-				note.textContent = `${short$2(from)} 부터, 끝날을 고르세요`;
+				note.textContent = `${day(from)} 부터, 끝날을 고르세요`;
 				return;
 			}
-			note.textContent = `${short$2(from)} – ${short$2(to)} · ${dayCount(from, to)}일`;
-			$$32(".ui-date-range-picker__value", el).innerHTML = `<b>${short$2(from)}</b><i>–</i><b>${short$2(to)}</b><em>${dayCount(from, to)}일</em>`;
+			note.textContent = `${day(from)} – ${day(to)} · ${dayCount(from, to)}일`;
+			$$32(".ui-date-range-picker__value", el).innerHTML = `<b>${day(from)}</b><i>–</i><b>${day(to)}</b><em>${dayCount(from, to)}일</em>`;
 			setTimeout(pop.close, 300);
 		});
 	}
@@ -6604,6 +6608,8 @@
 	/** The inside of .ui-inline-calendar. */
 	var gridHTML = (o) => {
 		const { today, events } = o;
+		const numbers = o.dates === "numbers";
+		const title = numbers ? numberDay(o.month) : monthTitle(o.month);
 		const first = parseDay(o.month + "-01"), y = first.getFullYear(), m = first.getMonth();
 		const start = new Date(y, m, 1 - first.getDay());
 		const weeks = Math.ceil((first.getDay() + new Date(y, m + 1, 0).getDate()) / 7);
@@ -6614,10 +6620,10 @@
 			const s = iso(d), out = d.getMonth() !== m;
 			const inRange = o.from && o.to && s >= o.from && s <= o.to;
 			const edge = o.from && s === o.from ? "start" : o.to && s === o.to ? "end" : "";
-			days += `<button type="button" class="ui-inline-calendar__day" data-date="${s}"${out ? " data-outside" : ""}${s === today ? " data-today aria-current=\"date\"" : ""}${inRange ? " data-in" : ""}${edge ? ` data-edge="${edge}"` : ""}${o.dots && events[s] ? ` data-dot title="${esc$11(events[s])}"` : ""} aria-pressed="${s === o.value || !!edge}" aria-label="${longDay(s)}${events[s] && o.dots ? ", " + esc$11(events[s]) : ""}"><span>${d.getDate()}</span></button>`;
+			days += `<button type="button" class="ui-inline-calendar__day" data-date="${s}"${out ? " data-outside" : ""}${s === today ? " data-today aria-current=\"date\"" : ""}${inRange ? " data-in" : ""}${edge ? ` data-edge="${edge}"` : ""}${o.dots && events[s] ? ` data-dot title="${esc$11(events[s])}"` : ""} aria-pressed="${s === o.value || !!edge}" aria-label="${numbers ? numberDay(s) : longDay(s)}${events[s] && o.dots ? ", " + esc$11(events[s]) : ""}"><span>${numbers ? pad(d.getDate()) : d.getDate()}</span></button>`;
 		}
-		return `<div class="ui-inline-calendar__head"><button type="button" class="ui-inline-calendar__step" data-step="-1" aria-label="이전 달">${icon$32("chevron-left")}</button><b class="ui-inline-calendar__title">${y}년 ${m + 1}월</b><button type="button" class="ui-inline-calendar__step" data-step="1" aria-label="다음 달">${icon$32("chevron-right")}</button></div>
-      <div class="ui-inline-calendar__grid" role="group" aria-label="${y}년 ${m + 1}월">${WEEKDAYS.map((w) => `<span class="ui-inline-calendar__wd" aria-hidden="true">${w}</span>`).join("")}${days}</div>`;
+		return `<div class="ui-inline-calendar__head"><button type="button" class="ui-inline-calendar__step" data-step="-1" aria-label="이전 달">${icon$32("chevron-left")}</button><b class="ui-inline-calendar__title">${title}</b><button type="button" class="ui-inline-calendar__step" data-step="1" aria-label="다음 달">${icon$32("chevron-right")}</button></div>
+      <div class="ui-inline-calendar__grid" role="group" aria-label="${title}">${WEEKDAYS.map((w) => `<span class="ui-inline-calendar__wd" aria-hidden="true">${w}</span>`).join("")}${days}</div>`;
 	};
 	function wireInlineCalendar(el, { today, events = {} } = {}) {
 		const draw = () => {
@@ -6629,6 +6635,7 @@
 				from: el.dataset.from,
 				to: el.dataset.to,
 				dots: "dots" in el.dataset,
+				dates: el.dataset.dates,
 				today: now,
 				events
 			});
@@ -7104,7 +7111,7 @@
 		"2026-12-22": "현장 답사",
 		"2027-01-07": "모형 반입"
 	};
-	var calendar = (o, more = "") => `<div class="ui-inline-calendar" data-ui="calendar" data-month="${o.month}"${o.value ? ` data-value="${o.value}"` : ""}${o.mode ? ` data-mode="${o.mode}"` : ""}${o.from ? ` data-from="${o.from}"` : ""}${o.to ? ` data-to="${o.to}"` : ""}${o.dots ? " data-dots" : ""}${more}>${gridHTML({
+	var calendar = (o, more = "") => `<div class="ui-inline-calendar" data-ui="calendar" data-month="${o.month}"${o.value ? ` data-value="${o.value}"` : ""}${o.mode ? ` data-mode="${o.mode}"` : ""}${o.from ? ` data-from="${o.from}"` : ""}${o.to ? ` data-to="${o.to}"` : ""}${o.dots ? " data-dots" : ""}${o.dates === "numbers" ? " data-dates=\"numbers\"" : ""}${more}>${gridHTML({
 		...o,
 		month: o.month,
 		today: TODAY,
@@ -7230,15 +7237,22 @@
 			value
 		})}</div>`}</div>`;
 	};
-	var rangeField = (from, to, open) => {
+	var rangeField = (from, to, { expanded, dates }) => {
+		const open = expanded === "true";
+		const numbers = dates === "numbers";
+		const day = numbers ? numberDay : short$2;
 		const id = UI.uid("dr");
 		const cal = calendar({
 			month: from.slice(0, 7),
 			from,
 			to,
-			mode: "range"
+			mode: "range",
+			dates
 		});
-		return `<div ${attrs$26("date-range-picker", { expanded: String(open) })} data-ui="date-range-picker"><span class="ui-label">전시 기간</span><button type="button" class="ui-input ui-date-picker__button" aria-haspopup="dialog" aria-expanded="${open}"${open ? "" : ` popovertarget="${id}"`}><span class="ui-date-range-picker__value"><b>${short$2(from)}</b><i>–</i><b>${short$2(to)}</b><em>${dayCount(from, to)}일</em></span>${icon$28("calendar")}</button>${open ? `<div class="ui-float ui-date-picker__pop" data-static>${cal}<p class="ui-date-range-picker__note">${short$2(from)} – ${short$2(to)} · ${dayCount(from, to)}일</p></div>` : `<div class="ui-float ui-date-picker__pop" id="${id}" popover role="dialog" aria-label="기간 고르기">${cal}<p class="ui-date-range-picker__note">시작일을 고른 뒤 끝날을 고르세요</p></div>`}</div>`;
+		return `<div ${attrs$26("date-range-picker", {
+			expanded,
+			dates: numbers ? dates : void 0
+		})} data-ui="date-range-picker"><span class="ui-label">전시 기간</span><button type="button" class="ui-input ui-date-picker__button" aria-haspopup="dialog" aria-expanded="${open}"${open ? "" : ` popovertarget="${id}"`}><span class="ui-date-range-picker__value"><b>${day(from)}</b><i>–</i><b>${day(to)}</b><em>${dayCount(from, to)}일</em></span>${icon$28("calendar")}</button>${open ? `<div class="ui-float ui-date-picker__pop" data-static>${cal}<p class="ui-date-range-picker__note">${day(from)} – ${day(to)} · ${dayCount(from, to)}일</p></div>` : `<div class="ui-float ui-date-picker__pop" id="${id}" popover role="dialog" aria-label="기간 고르기">${cal}<p class="ui-date-range-picker__note">시작일을 고른 뒤 끝날을 고르세요</p></div>`}</div>`;
 	};
 	var monthPicker = (p, value = "2026-12") => {
 		const y = +value.slice(0, 4);
@@ -7419,7 +7433,15 @@
 					"date-presets": "달력에서 직접 고른다"
 				},
 				needs: ["form"],
-				props: { expanded: ["false", "true"] },
+				props: {
+					expanded: ["false", "true"],
+					dates: ["words", "numbers"]
+				},
+				labels: {
+					dates: "날짜 쓰기",
+					words: "12.14",
+					numbers: "2026.12.14"
+				},
 				parts: {
 					라벨: "label",
 					시작: "start",
@@ -7439,7 +7461,7 @@
 					"line/hair"
 				],
 				wide: true,
-				render: (p) => rangeField("2026-12-14", "2026-12-18", p.expanded === "true")
+				render: (p) => rangeField("2026-12-14", "2026-12-18", p)
 			},
 			{
 				id: "month-picker",
@@ -7646,8 +7668,16 @@
 					"date-picker": "늘 펼쳐져 있다",
 					"week-strip": "한 달을 다 본다"
 				},
-				props: { dots: ["true", "false"] },
-				labels: { dots: "일정 점" },
+				props: {
+					dots: ["true", "false"],
+					dates: ["words", "numbers"]
+				},
+				labels: {
+					dots: "일정 점",
+					dates: "날짜 쓰기",
+					words: "2026년 12월",
+					numbers: "2026.12"
+				},
 				parts: {
 					머리: "header",
 					요일: "weekday",
@@ -7682,7 +7712,8 @@
 				render: (p) => calendar({
 					month: "2026-12",
 					value: "2026-12-14",
-					dots: p.dots === "true"
+					dots: p.dots === "true",
+					dates: p.dates
 				}),
 				stage: () => `<div class="demo-screen demo-date-cal" data-ui="calendar-agenda"><div class="demo-date-cal__scroll">${calendar({
 					month: "2026-12",
@@ -15440,7 +15471,8 @@
 		"action",
 		"new-window",
 		"plain",
-		"drop"
+		"drop",
+		"untitled"
 	].map((k) => `has-${k}`);
 	var groupedList = (p, data = groups, opt = {}) => {
 		const plain = p.row === "plain";
@@ -15451,7 +15483,8 @@
 		const values = opt.values || (p["has-value"] === "true" ? groupValues : {});
 		const marks = p["has-trailing"] === "true" ? groupMarks : {};
 		const empty = p["has-empty"] === "true" ? groupEmpty : {};
-		const [check, date, card, beside, away, still, drop] = groupLate.map((k) => p[k] === "true");
+		const [check, date, card, beside, away, still, drop, untitled] = groupLate.map((k) => p[k] === "true");
+		if (untitled) data = [["", data.flatMap(([, rows]) => rows)]];
 		const first = data[0]?.[1][0]?.[0];
 		const row = (t, m, k) => {
 			const at = p.ground === "recessed" && t === first ? " aria-current=\"true\"" : "";
@@ -15490,11 +15523,12 @@
 		};
 		for (const k of groupLate) if (p[k] !== "true") delete drawn[k];
 		if (p["title-lines"] !== "two") delete drawn["title-lines"];
+		if (p.density !== "compact") delete drawn.density;
 		const own = p.scroll !== "page";
 		return `<div ${attrs$18("grouped-list", drawn)} data-ui="grouped-list${plain ? "" : " pick"}"${plain ? "" : " data-current=\"true\""}${own ? " tabindex=\"0\"" : ""} role="region" aria-label="최근 연 도면">${data.map(([h, all]) => {
 			const rows = empty[h] ? [] : all;
 			const note = notes[h] ? UI.uid("grouped-note") : "";
-			return `<section class="ui-grouped-list__group"><h3>${head(h, rows.length, note)}</h3>${note ? `<p class="ui-grouped-list__note" id="${note}">${notes[h]}</p>` : ""}<div class="ui-grouped-list__rows">${empty[h] ? `<p class="ui-grouped-list__empty">${empty[h]}</p>` : rows.map(([t, m], k) => row(t, m, k)).join("")}</div></section>`;
+			return `<section class="ui-grouped-list__group">${h ? `<h3>${head(h, rows.length, note)}</h3>` : ""}${note ? `<p class="ui-grouped-list__note" id="${note}">${notes[h]}</p>` : ""}<div class="ui-grouped-list__rows">${empty[h] ? `<p class="ui-grouped-list__empty">${empty[h]}</p>` : rows.map(([t, m], k) => row(t, m, k)).join("")}</div></section>`;
 		}).join("")}</div>`;
 	};
 	var todo = [
@@ -16227,6 +16261,8 @@
 				rules: [
 					"줄 끝에 따로 누를 단추는 작은 아이콘 단추나 글자 단추로 둔다. 누르는 줄에서는 줄 안이 아니라 줄 옆에 놓여, 줄과 단추가 따로 눌린다.",
 					"접을 까닭이 없는 묶음의 머리는 접지 않는 제목으로 둔다.",
+					"화면 제목 아래 목록이 하나뿐이면 묶음 제목 없이 줄만 둔다.",
+					"훑어보는 긴 목록은 줄을 촘촘히 둔다: 손가락으로 누르는 기기에서는 누를 만큼 높아진다.",
 					"제목이나 곁글이 길거나 폭이 좁으면 곁글을 제목 아래 둘째 줄로 내린다.",
 					"휴대폰에서 비슷한 이름을 구별해야 하면 제목을 두 줄까지 보인다.",
 					"다른 창으로 나가는 줄은 새 창 줄로 둔다: 끝에 화살표가 붙고 새 창에서 열린다고 읽힌다.",
@@ -16273,7 +16309,9 @@
 					"has-action": ["false", "true"],
 					"has-new-window": ["false", "true"],
 					"has-plain": ["false", "true"],
-					"has-drop": ["false", "true"]
+					"has-drop": ["false", "true"],
+					"has-untitled": ["false", "true"],
+					density: ["regular", "compact"]
 				},
 				needs: ["basics"],
 				labels: {
@@ -16296,6 +16334,10 @@
 					"has-new-window": "새 창으로 나가는 줄",
 					"has-plain": "읽기만 하는 줄",
 					"has-drop": "파일을 놓는 줄",
+					"has-untitled": "제목 없는 묶음",
+					density: "줄 높이",
+					regular: "보통",
+					compact: "촘촘히",
 					one: "제목 옆",
 					two: "제목 아래",
 					"has-note": "묶음 설명",
@@ -16347,10 +16389,12 @@
 					"color/line-control",
 					"color/accent",
 					"color/accent-subtle",
+					"type/title",
 					"type/body",
 					"type/small",
 					"weight/body",
 					"weight/control",
+					"weight/title",
 					"space/1",
 					"space/2",
 					"space/3",

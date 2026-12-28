@@ -157,6 +157,13 @@ on either needs no rule for it, as long as what it covers something with, or rin
 no fixed colour. What floats (a menu, a popover, a dialog) does not stand on the grey, also when it was opened there: it
 has the three values of the page around the grey part.
 
+A `grouped-list` on the grey is the screen's own list, so it also has a type of its own there: the title of the chosen
+and of the opened row, and the heads, in `--weight-title`; the heads and a second line in `--color-ink-2`; on a phone
+the titles in `--type-title`. On the other grounds it stays as quiet as before.
+
+A button that is a picture alone shows its name in a tooltip (`TooltipAnchor` round the button and the `Tooltip`). The
+name is the button's `aria-label`; where the tooltip says the same words it is `aria-hidden`, so they are read once.
+
 One value is written by a page on one part: `--number-field-unit`, the room of a number field's unit where neither the
 script nor React measures it, 1em a letter (`style="--number-field-unit: 4em"`).
 
@@ -428,25 +435,29 @@ What its colours say, and nothing else may wear them:
 | A category's face | the category: its tag, its card, its bar                                         |
 | A state's face    | the state: the head of a lane, its bar                                           |
 
+It is set in Pretendard, whose rules `public/fonts/fonts.css` brings with those of the other families (92 rules, 13 KB
+compressed; the font files are loaded only where the look is on). A project that does not use the look may take the line
+of `pretendard.css` out of its `fonts.css`: 프리셋 새 버전 받기 leaves it out, and copying `public/fonts/` by hand brings it back.
+
 Its letters are not heavy: 450 for text, 530 for controls, 605 for titles, 640 for the largest and nothing above.
 
 The forms made with it work in every look. Each is asked for with a property; left out, the part is as before:
 
-| For                        | Parts                                                                                                                                                                                                                    |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| For                        | Parts                                                                                                                                                                                                                        |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | The window as panels       | `app-frame` `ground="panels"`; `side-nav` `look="framed"` with `choices` (the chooser and its list; `onSwitch` where the page opens a list of its own), `searchKeys` and `foot`; `switchOpen` says whether that list is open |
-| Panels and cards           | `box` `tone="highlight"`, `category`, `face`, `note`, `rule`; `stat-tile` `size="l"`, `frame="flush"`                                                                                                                    |
-| Fields and states          | `tag` `category`, `width="even"`; `status-tag` `look="sign"`, `"quiet"` or `"text"` (as the words of its row), `sign="pie"`; `linear-meter` and `meter-list` `bound="none"`, `status`, `category`; `gauge` `form="ring"` |
-| Figures                    | `line-chart`, `column-chart`, `rank-bars`, `split-bar`                                                                                                                                                                   |
-| Rows with an amount        | `list` `leading="square"` (the icon in a small square), `lines="after"` (a short `meta` after the title), `amount`                                                                                                       |
-| A board                    | `kanban-board` `look="framed"` with a `status` per lane; `task-card`                                                                                                                                                     |
-| A schedule and a calendar  | `schedule-bars`, with `label` for the name a row's link or button is read by; `month-view` `namesShown`                                                                                                                  |
-| What waits for what        | `dependency-map`; `waits` on a thing whose links do not say what it waits for, `circles` where things may wait on each other                                                                                             |
-| Files and accounts         | `grid-view` and a compact `table`; `masked-value` `look="line"` in a cell                                                                                                                                                |
-| The search over the screen | `command-palette` `size="l"`; `status` on a group that is still looked for or could not be                                                                                                                               |
-| Dates                      | `due-date`, `month-view` `dates="numbers"` (2026.12.30)                                                                                                                                                                  |
-| A phone and a wide window  | `app-frame` `topBarIn="phone"` (in plain HTML `data-top-bar-in`): the top bar in the phone form alone, where the side column says the same; `bottom-sheet` `closable="true"`: a button that closes it beside the title   |
-| Two panes side by side     | `split-view` `ground="panels"`: each pane is a panel                                                                                                                                                                     |
+| Panels and cards           | `box` `tone="highlight"`, `category`, `face`, `note`, `rule`; `stat-tile` `size="l"`, `frame="flush"`                                                                                                                        |
+| Fields and states          | `tag` `category`, `width="even"`; `status-tag` `look="sign"`, `"quiet"` or `"text"` (as the words of its row), `sign="pie"`; `linear-meter` and `meter-list` `bound="none"`, `status`, `category`; `gauge` `form="ring"`     |
+| Figures                    | `line-chart`, `column-chart`, `rank-bars`, `split-bar`                                                                                                                                                                       |
+| Rows with an amount        | `list` `leading="square"` (the icon in a small square), `lines="after"` (a short `meta` after the title), `amount`                                                                                                           |
+| A board                    | `kanban-board` `look="framed"` with a `status` per lane; `task-card`                                                                                                                                                         |
+| A schedule and a calendar  | `schedule-bars`, with `label` for the name a row's link or button is read by; `month-view` `namesShown`                                                                                                                      |
+| What waits for what        | `dependency-map`; `waits` on a thing whose links do not say what it waits for, `circles` where things may wait on each other                                                                                                 |
+| Files and accounts         | `grid-view` and a compact `table`; `masked-value` `look="line"` in a cell                                                                                                                                                    |
+| The search over the screen | `command-palette` `size="l"`; `status` on a group that is still looked for or could not be                                                                                                                                   |
+| Dates                      | `due-date`, `month-view`, `inline-calendar`, `date-range-picker` `dates="numbers"` (2026.12.30)                                                                                                                              |
+| A phone and a wide window  | `app-frame` `topBarIn="phone"` (in plain HTML `data-top-bar-in`): the top bar in the phone form alone, where the side column says the same; `bottom-sheet` `closable="true"`: a button that closes it beside the title       |
+| Two panes side by side     | `split-view` `ground="panels"`: each pane is a panel                                                                                                                                                                         |
 
 ### Roles a look can move on its own
 

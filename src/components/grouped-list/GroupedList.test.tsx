@@ -105,10 +105,14 @@ const sample = ({
   'has-new-window': away,
   'has-plain': still,
   'has-drop': drop,
+  'has-untitled': untitled,
   ...p
 }: Record<string, any>) => (
   <GroupedList
-    groups={groups.map((g) => ({
+    groups={(untitled === 'true'
+      ? [{ id: 'all', rows: groups.flatMap((g) => g.rows) }]
+      : groups
+    ).map((g) => ({
       ...g,
       ...(p['has-note'] === 'true' ? { note: notes[g.id] } : {}),
       empty: nothing,
@@ -300,6 +304,18 @@ test('a count is shown as digits and read with its words, which the caller may c
     expect(
       renderToStaticMarkup(<GroupedList groups={[groups[0]!]} fold={fold} countLabel={label} />),
     ).toContain(count('도면 2장', 2));
+});
+
+test('a group with no title is its rows alone, open whatever it is asked; the others keep their headings', () => {
+  const html = renderToStaticMarkup(
+    <GroupedList groups={[{ ...groups[0]!, title: '', expanded: false }, groups[1]!]} />,
+  );
+  expect(html).toContain('data-has-untitled="true"');
+  expect(html).toContain(
+    '<section class="ui-grouped-list__group"><div class="ui-grouped-list__rows"><button',
+  );
+  expect(html.match(/<h3/g)).toHaveLength(1);
+  expect(renderToStaticMarkup(<GroupedList groups={groups} />)).not.toContain('untitled');
 });
 
 test('count="false" leaves a heading its title alone, folding or not', () => {

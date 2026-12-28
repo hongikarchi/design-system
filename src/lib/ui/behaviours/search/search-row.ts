@@ -6,9 +6,10 @@ import { $, on, type El } from '../../dom';
 /** Returns what ends it. Wired again, it looks at the field anew: for a page that sets the word itself. */
 export function wireSearchRow(el: El): () => void {
   // the row's own, not those of a filter that has a search in it
-  const button = $(':scope > .ui-search-row__open', el),
+  const button = $(':is(:scope, :scope > .ui-tooltip-anchor) > .ui-search-row__open', el),
     bar = $(':scope > .ui-search-bar', el),
     input = $('input', bar),
+    tip = button.closest('.ui-tooltip-anchor') as HTMLElement | null,
     ended = new AbortController(),
     { signal } = ended;
   const open = (is: boolean) => {
@@ -36,6 +37,8 @@ export function wireSearchRow(el: El): () => void {
   const back = () => {
     el.crossed = false;
     open(false);
+    // who comes back from the field knows the button: its name does not lie over the filters till the focus goes on
+    if (tip) tip.dataset.off = 'true';
     button.focus();
   };
   // a press on what takes no focus may leave it in the field; and a form or the page may have emptied it unsaid
@@ -50,6 +53,7 @@ export function wireSearchRow(el: El): () => void {
     input.focus(); // in the press itself, or a phone shows no keyboard
   };
   on(button, 'click', press, { signal });
+  on(button, 'blur', () => tip && delete tip.dataset.off, { signal });
   on(input, 'input', anew, { signal });
   on(input, 'blur', anew, { signal });
   on(

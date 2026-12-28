@@ -76,6 +76,7 @@ test('a part comes with what it needs: parts, values to the end, themes, fonts, 
     'design-system.json',
     'public/fonts/.gitkeep',
     'public/fonts/fonts.css',
+    'public/fonts/inter/inter.css',
     'public/fonts/inter/inter.woff2',
     'src/components/button/Button.css',
     'src/components/button/Button.test.tsx',
@@ -109,7 +110,7 @@ test('a part comes with what it needs: parts, values to the end, themes, fonts, 
     from: 'public/fonts/inter/inter.woff2',
     sha256: sha(fs.readFileSync(path.join(presetRoot, 'public/fonts/inter/inter.woff2'))),
   });
-  expect(Object.keys(record.files)).toHaveLength(7);
+  expect(Object.keys(record.files)).toHaveLength(8);
   expect(await ask('get_project')).toMatchObject({
     preset: { id: 'office', name: BUILT_IN[0]!.name, version },
   });

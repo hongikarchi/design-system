@@ -255,13 +255,17 @@ function cssInline(cssPath: string): string {
       .map((u) => path.resolve(dir, strip(u, '\'" ')));
     return files.some((f) => usedFonts.has(f)) ? m0 : '';
   });
-  return css.replace(/url\(([^)]+)\)/g, (m0, g1: string) => {
+  css = css.replace(/url\(([^)]+)\)/g, (m0, g1: string) => {
     const u = strip(g1, '\'" ');
     if (['data:', '#', 'http:', 'https:'].some((p) => u.startsWith(p))) return m0;
     const f = path.resolve(dir, u);
     if (!fs.existsSync(f)) die(`${path.basename(cssPath)}: url(${u}) is not there`);
     return `url("${dataUrl(f)}")`;
   });
+  // fonts.css brings a stylesheet per family
+  return css.replace(/@import '(\.[^']+)';/g, (_, file: string) =>
+    cssInline(path.resolve(dir, file)),
+  );
 }
 
 const sizes = { code: 0, fonts: 0, pictures: 0, 'other images': 0 };

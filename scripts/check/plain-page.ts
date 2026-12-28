@@ -2080,6 +2080,30 @@ await ok(
   'month picker: past the last midnight of a month the new one is marked',
 );
 
+/* a range written in figures */
+await put(
+  markup('date-range-picker', 'data-dates="numbers"'),
+  "wireInlineCalendar(el.querySelector('.ui-inline-calendar')); wireDateRangePicker(el);",
+);
+const figures = (selector: string) => tab.locator(`#put .ui-date-range-picker ${selector}`);
+await figures('.ui-date-picker__button').click();
+await figures('[data-step="1"]').click();
+await figures('[data-date="2027-01-04"]').click();
+await ok(
+  async () =>
+    (await figures('.ui-inline-calendar__title').textContent()) === '2027.01' &&
+    (await figures('[data-date="2027-01-04"]').textContent()) === '04' &&
+    (await figures('.ui-date-range-picker__note').textContent()) ===
+      '2027.01.04 부터, 끝날을 고르세요',
+  'date range picker in numbers: its month and its start are written in figures',
+);
+await figures('[data-date="2027-01-06"]').click();
+await ok(
+  async () =>
+    (await figures('.ui-date-range-picker__value').textContent()) === '2027.01.04–2027.01.063일',
+  'date range picker in numbers: both days are written whole',
+);
+
 /* the comment box with no names and nobody to send to, in a dialog */
 const alone = await put(
   `<dialog>${markup('comment-box')}</dialog>`,
