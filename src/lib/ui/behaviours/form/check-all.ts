@@ -5,7 +5,7 @@ export function wireCheckAll(el: El): void {
   const [all, ...rest] = $$('input[type=checkbox]', el) as [El, ...El[]];
   const sync = () => {
     const n = rest.filter((c) => c.checked).length;
-    all.checked = n === rest.length;
+    all.checked = n > 0 && n === rest.length;
     all.indeterminate = n > 0 && n < rest.length;
   };
   on(all, 'change', () => {
