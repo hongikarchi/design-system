@@ -40,12 +40,12 @@ export function Overview({
             <ColumnChart label="달마다 쓴 시간" unit="시간" axis height="fill" points={hours} />
             <ScheduleBars
               heading="건물"
-              headingLevel={1}
               today={today}
               from="2026-12-01"
               to="2027-01-31"
               rows={buildings.map((b) => ({
                 id: b.id,
+                title: b.name,
                 start: b.start,
                 end: b.end,
                 done: b.done / b.total,
