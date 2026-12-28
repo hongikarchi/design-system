@@ -253,7 +253,8 @@ function checkCss(f: string, drawing: string, layout: string): string[] {
   const sem = path.join(ROOT, 'src', 'tokens', 'ui', 'tokens.semantic.css');
   const roles = new Set(findall(/^\s*(--[a-z][a-z0-9-]*)\s*:/m, fs.readFileSync(sem, 'utf-8')));
   for (const r of findall(/(--_[a-z0-9-]+)/, text)) roles.add(r);
-  roles.add('--number-field-unit'); // no role: a page writes it on the one part that reads it
+  // no roles: a page writes them on the one part that reads them
+  for (const r of ['--number-field-unit', '--pane-edge']) roles.add(r);
   for (const r of ['--chosen-ground', '--chosen-ink']) roles.add(r); // the pair of a chosen thing in high contrast (ui.css)
   // drawing roles (tokens.draw.css, draw.css) and layout roles (tokens.semantic.css there) are roles too; their raw level is not
   for (const extra of [
