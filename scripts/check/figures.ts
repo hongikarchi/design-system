@@ -13,9 +13,8 @@
 //   split-bar: no two of twelve parts look alike, and what is off its target is as red as the look's danger (#657)
 //   an amount below zero runs to the left of the line at zero, and the others from it to the right
 //   node scripts/check/figures.ts
-import path from 'node:path';
-import { build } from 'esbuild';
-import { ROOT, launch } from './edge.ts';
+import { launch } from './edge.ts';
+import { bundled } from './bundled.ts';
 import { checks, settled } from './wait.ts';
 
 const app = `
@@ -123,17 +122,7 @@ window.names = () => {
   return { words: seen.map((s) => s.words).join(' '), room: Math.min(...seen.slice(1).map((s, i) => s.box.left - seen[i].box.right)) };
 };
 `;
-const out = await build({
-  stdin: { contents: app, resolveDir: ROOT, loader: 'tsx' },
-  bundle: true,
-  write: false,
-  outdir: path.join(ROOT, '.scratch'),
-  jsx: 'automatic',
-  loader: { '.woff2': 'empty' },
-  external: ['/fonts/*'],
-  logLevel: 'error',
-});
-const file = (end: string) => out.outputFiles.find((f) => f.path.endsWith(end))!.text;
+const file = await bundled(app);
 
 const { ok, end } = checks();
 const b = await launch();

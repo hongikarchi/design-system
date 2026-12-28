@@ -10,6 +10,8 @@ const every = all.map(([name]) => name);
 const check = every[0]!; // npm run check
 const SCREENS = ['catalogue presses 1920', 'open project presses'];
 const OVERLAYS = 'overlays: focus, top layer';
+const KEYBOARD = 'overlays: a phone keyboard, low windows';
+const TOUCH = 'overlays: a finger, a mouse, on the way out';
 const BANNERS = 'split view banners, grouped list by keys';
 const DENSE = 'tables and grouped lists on a dense screen';
 const PANELS = 'the window as panels, and a look with edges';
@@ -52,7 +54,8 @@ test('a topic asks for what looks at the UI parts, and for what mounts its own',
       ...look,
       'open project presses',
       'app frame sticky header 1440, 390',
-      OVERLAYS,
+      KEYBOARD,
+      TOUCH,
       BANNERS,
       DENSE,
       FOUND,
@@ -75,6 +78,8 @@ test('a component asks for the checks whose pages hold it', () => {
     check,
     ...SCREENS,
     OVERLAYS,
+    KEYBOARD,
+    TOUCH,
     BANNERS,
     DENSE,
     PANELS,
@@ -155,6 +160,8 @@ test('what a part on a page is made of asks for the check of that page', () => {
     check,
     ...SCREENS,
     OVERLAYS,
+    KEYBOARD,
+    TOUCH,
     BANNERS,
     DENSE,
     WIDE,
@@ -167,7 +174,7 @@ test('what a part on a page is made of asks for the check of that page', () => {
     BANNERS,
     LISTS,
   ]);
-  expect(runs('src/lib/ui/topics/onboarding.css')).toContain(OVERLAYS); // a stylesheet its page names
+  expect(runs('src/lib/ui/topics/onboarding.css')).toContain(TOUCH); // a stylesheet its page names
 });
 
 // together they tell the pages apart: a page that cannot be read, or another one in its place, fails here

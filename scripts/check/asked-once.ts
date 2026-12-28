@@ -21,10 +21,9 @@
 //   An answer that is the only one stands on the main button's own ground, light and dark, at rest, pointed at and
 //     pressed, and its note is read there at 4.5:1 or more (#546)
 //   node scripts/check/asked-once.ts
-import path from 'node:path';
-import { build } from 'esbuild';
 import type { Locator } from 'playwright';
-import { ROOT, call, launch } from './edge.ts';
+import { call, launch } from './edge.ts';
+import { bundled } from './bundled.ts';
 import { checks } from './wait.ts';
 
 const LONG = '사무실 뒤쪽 출입문을 여는 번호 (주말과 공휴일)';
@@ -174,17 +173,7 @@ window.filled = (theme, state) => {
 };
 `;
 
-const built = await build({
-  stdin: { contents: app, resolveDir: ROOT, loader: 'tsx' },
-  bundle: true,
-  write: false,
-  outdir: ROOT,
-  jsx: 'automatic',
-  external: ['/fonts/*'],
-  define: { 'process.env.NODE_ENV': '"production"' },
-  logLevel: 'error',
-});
-const code = (ext: string) => built.outputFiles.find((f) => path.extname(f.path) === ext)!.text;
+const code = await bundled(app);
 
 const { ok, end } = checks();
 const browser = await launch();

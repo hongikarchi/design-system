@@ -8,6 +8,9 @@
 // - every word that is read in the ordinary look is read there, at 3:1;
 // - nothing moves.
 // The marks are drawn in a chosen and in a disabled row as well, and two states of one mark are told apart (PAIRS).
+// A disabled mark needs 1.5:1. Two values of a bar or a dial are told apart too. What may be lost stands in LEFT
+// with its reason, and a row there that nothing needs any more fails; --only names the parts, --list says what is
+// left, and why.
 //   node scripts/check/forced-marks.ts [--only status-dot] [--list]
 import { parseArgs } from 'node:util';
 import type { Page } from 'playwright';

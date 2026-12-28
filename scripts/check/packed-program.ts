@@ -3,6 +3,9 @@
 // taken port, an end that leaves nothing running, also when the window is killed, a window that starts minimised, and
 // one whose browser ends in the tray and comes back, and the menu of a program that started in the tray.
 // Ports and settings are the check's own, so that the person's program is not touched.
+// Also: its window without Node on the PC, a part written, what an older preset held, its page resting in the tray
+// and up to date afterwards (#576), what draws its page ended half an hour after it was closed and back with the
+// window, also when it hangs (#612), a port taken by another program.
 //
 //   node scripts/program/build-windows.ts
 //   node scripts/check/packed-program.ts [<DesignSystem.exe>] [--shots]

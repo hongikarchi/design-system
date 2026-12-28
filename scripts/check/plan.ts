@@ -106,6 +106,8 @@ export function plan(fast: boolean, only: System | undefined): Check[] {
     `${CHECK}/single-column-height.ts`,
   ]);
   add('ui', 'overlays: focus, top layer', [...NODE, `${CHECK}/overlays.ts`]);
+  add('ui', 'overlays: a phone keyboard, low windows', [...NODE, `${CHECK}/overlays-keyboard.ts`]);
+  add('ui', 'overlays: a finger, a mouse, on the way out', [...NODE, `${CHECK}/overlays-touch.ts`]);
   add('ui', 'split view banners, grouped list by keys', [...NODE, `${CHECK}/banner-list.ts`]);
   add('ui', 'tables and grouped lists on a dense screen', [...NODE, `${CHECK}/dense-tables.ts`]);
   add('ui', 'what is found and what waits, by keys', [...NODE, `${CHECK}/found-and-waiting.ts`]);
@@ -154,32 +156,35 @@ export function plan(fast: boolean, only: System | undefined): Check[] {
   return c;
 }
 
-/** Seconds each check takes on a machine of GitHub's, the build of the server left out: runs of 2026-12-27. Only the
+/** Seconds each check takes on a machine of GitHub's, the build of the server left out: runs of 2026-12-28. Only the
     balance of the shares hangs on them, so a check that is not here, or whose time has changed, still runs. */
 export const SECONDS: Record<string, number> = {
-  'npm run check (types, tests, format, structure)': 150,
+  'npm run check (types, tests, format, structure)': 127,
   'touch targets 390': 50,
   'touch targets 320': 50,
   'catalogue presses 1920': 100,
   'catalogue presses 1600 dark': 105,
-  'open project presses': 280,
-  "the server's own checks": 105,
-  "the server's tests": 85,
+  'open project presses': 263,
+  "the server's own checks": 115,
+  "the server's tests": 139,
   'every answer, beside the Node server': 114,
-  'every answer and file, against the Node server': 171,
+  'every answer and file, against the Node server': 195,
   'a real folder through the server': 47,
-  'overlays: focus, top layer': 318,
+  'overlays: focus, top layer': 110,
+  'overlays: a phone keyboard, low windows': 140,
+  'overlays: a finger, a mouse, on the way out': 70,
   'split view banners, grouped list by keys': 122,
   'tables and grouped lists on a dense screen': 28,
   'charts in the place they are given': 5,
   'the window as panels, and a look with edges': 25,
-  'every part, its rings and its edges': 50,
-  'the look with edges, phone to wide': 40,
+  'every part, its rings and its edges': 14,
+  'the look with edges, phone to wide': 15,
+  'a board of lanes, radios by keys': 26,
   'open lists over a phone keyboard': 41,
   'looks on a phone': 21,
   'what is chosen in high contrast': 18,
-  'marks in high contrast': 150,
-  'a page with a look of its own': 40,
+  'marks in high contrast': 170,
+  'a page with a look of its own': 55,
   'drawing preview fits': 22,
 };
 /** What a check without a time counts for. */
@@ -257,11 +262,11 @@ export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
   [/^src\/lib\/ui\/topics\/index\.ts$/, 'all'],
   [/^src\/lib\/ui\/topics\/[a-z-]+(\.samples)?\.(css|ts)$/, UI],
   [
-    /^src\/lib\/ui\/(parts\.css|topics\/[a-z-]+\.css|(press-focus|select)\.ts|behaviours\/[a-z-]+\/[a-z-]+\.ts)$/,
+    /^src\/lib\/ui\/(parts\.css|topics\/[a-z-]+\.css|(press-(focus|keeps)|select)\.ts|behaviours\/[a-z-]+\/[a-z-]+\.ts)$/,
     ['a page with a look of its own'],
   ],
   [
-    /^src\/lib\/ui\/(amount-place|beside-opener|copy|days|due|figures|fold|git-lanes|hsv|login-rules|mention|number-text|pinned-names|press-focus|radio-keys|react|select|sticky-head|tabs-row|tree-keys|uncut-list)\.ts$/,
+    /^src\/lib\/ui\/(amount-place|beside-opener|copy|days|due|figures|fold|git-lanes|hsv|login-rules|mention|number-text|pinned-names|press-(focus|keeps)|radio-keys|react|select|sticky-head|tabs-row|tree-keys|uncut-list)\.ts$/,
     [...UI, 'open project presses'],
   ],
   [
@@ -278,7 +283,11 @@ export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
   ],
   [
     /^src\/lib\/ui\/topics\/(content|navigation)\.ts$/, // here and below: the plain parts that the check's page draws
-    ['overlays: focus, top layer'],
+    [
+      'overlays: focus, top layer',
+      'overlays: a phone keyboard, low windows',
+      'overlays: a finger, a mouse, on the way out',
+    ],
   ],
   [
     /^src\/lib\/ui\/(topics\/(basics|content|date|feedback|form|layout|list-views|navigation|search|share)|select)\.ts$/,
@@ -383,6 +392,8 @@ const PAGES: Record<string, string> = {
   'catalogue presses 1920': 'src/pages/Catalog.tsx',
   'open project presses': 'src/pages/Catalog.tsx',
   'overlays: focus, top layer': `${CHECK}/overlays.ts`,
+  'overlays: a phone keyboard, low windows': `${CHECK}/overlays-keyboard.ts`,
+  'overlays: a finger, a mouse, on the way out': `${CHECK}/overlays-touch.ts`,
   'split view banners, grouped list by keys': `${CHECK}/banner-list.ts`,
   'tables and grouped lists on a dense screen': `${CHECK}/dense-tables.ts`,
   'what is found and what waits, by keys': `${CHECK}/found-and-waiting.ts`,

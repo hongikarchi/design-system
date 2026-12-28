@@ -15,12 +15,13 @@
 // the line of a timeline runs on beside what is opened under an entry; four figures stay on one line in a narrow
 // box when the row says so (issue #649); a title that opens its whole row or card does so under a finger too, and a filled
 // answer has the shadow of a button (issue #669)
+// A row of the schedule bars is pressed anywhere (issue #669).
 //
 // node scripts/check/edges-look.ts        (about 30 s)
 import fs from 'node:fs';
 import path from 'node:path';
-import { build } from 'esbuild';
 import { ROOT, launch } from './edge.ts';
+import { bundled } from './bundled.ts';
 import { checks } from './wait.ts';
 
 const THEME = 'neobrutalism';
@@ -36,15 +37,7 @@ const styles = [
     .filter((f) => f.endsWith('.css'))
     .map((f) => `src/lib/ui/topics/${f}`),
 ];
-const built = await build({
-  stdin: { contents: styles.map((f) => `import './${f}';`).join('\n'), resolveDir: ROOT },
-  bundle: true,
-  write: false,
-  outdir: ROOT,
-  external: ['/fonts/*'],
-  logLevel: 'error',
-});
-const css = built.outputFiles.find((f) => f.path.endsWith('.css'))!.text;
+const css = (await bundled(styles.map((f) => `import './${f}';`).join('\n')))('.css');
 const { components } = JSON.parse(
   fs.readFileSync(path.join(ROOT, 'public/figma/components.json'), 'utf8'),
 ) as { components: { id: string; variants: { html: string }[] }[] };

@@ -2,6 +2,7 @@
 // the program, out of the zip or off the disk image. A project that took the office preset at an earlier version, with one
 // value of its own, has to be told what is new and be brought up to date. (A build folder passing says nothing of these:
 // an installer left out an empty folder, and no installed copy could read its preset's history, issue #284.)
+// Run by release.yml on what is given out.
 //
 //   node scripts/check/installed-preset.ts <design-system-server(.exe)> [<version the project took, v0.1.0 when left out>]
 import { execFileSync, spawn } from 'node:child_process';

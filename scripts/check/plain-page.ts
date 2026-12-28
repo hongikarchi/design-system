@@ -5,6 +5,7 @@
 //   Both are used by press and by keys with the files of their behaviour alone: wireSelect and wireLayers, no UI, no React
 //   So are the parts of behaviours/, each by the one thing its file is for
 //   A coupon field, a mobile menu and the search parts on a page with the registry keep what that page wrote itself
+//   The slider follows the reset of its form too
 //   node scripts/check/plain-page.ts
 import fs from 'node:fs';
 import path from 'node:path';

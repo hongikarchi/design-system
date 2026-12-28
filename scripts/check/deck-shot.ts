@@ -10,6 +10,7 @@
 // nothing is wrong.
 // Past the content area is allowed where the layout README allows it (the 16:9 line under a page, legend, side panel):
 // up to 66 px; --allow-under raises or lowers that.
+// Pressed too: the mark, and an address with a page's name.
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
