@@ -278,7 +278,7 @@ export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
     ['tables and grouped lists on a dense screen'],
   ],
   [
-    /^src\/lib\/ui\/topics\/(basics|form|layout|navigation)\.ts$/,
+    /^src\/lib\/ui\/topics\/(basics|date|form|indicators|layout|login|navigation)\.ts$/,
     ['the window as panels, and a look with edges'],
   ],
   [

@@ -100,3 +100,22 @@ test('neobrutalism: no letter is heavier than 640', () => {
   for (const w of ['body', 'control', 'title', 'display'])
     expect(Number(of('neobrutalism', `--weight-${w}`))).toBeLessThanOrEqual(640);
 });
+
+test('a switch that is off: its edge stands off its ground, which is not the ground of one that is on', () => {
+  expect(
+    ratio(color('neobrutalism', '--color-line-control'), color('neobrutalism', '--color-switch')),
+  ).toBeGreaterThan(3);
+  expect(
+    ratio(color('neobrutalism', '--color-switch'), color('neobrutalism', '--color-cta')),
+  ).toBeGreaterThan(3);
+});
+
+test('the current place of a bar on the grey ground reads on what it stands on', () => {
+  for (const theme of Object.keys(themes)) {
+    const own = '--color-current-bar' in themes[theme]!;
+    const [ink, ground] = own
+      ? ['--color-on-current-bar', '--color-current-bar']
+      : ['--color-ink', '--color-recessed'];
+    expect(ratio(color(theme, ink), color(theme, ground))).toBeGreaterThan(4.5);
+  }
+});

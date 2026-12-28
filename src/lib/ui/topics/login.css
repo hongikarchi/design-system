@@ -863,6 +863,7 @@ dialog.ui-biometric-prompt.is-closing {
 .ui-masked-value-group {
   border-radius: var(--radius-m);
   background: var(--color-hover);
+  box-shadow: inset 0 0 0 var(--line-edge) var(--color-line-filled); /* a look that edges what is filled draws it */
 }
 .ui-masked-value-group {
   padding: var(--space-1) 0;
@@ -870,6 +871,7 @@ dialog.ui-biometric-prompt.is-closing {
 .ui-masked-value-group > .ui-masked-value {
   border-radius: 0;
   background: transparent;
+  box-shadow: none;
 }
 .ui-masked-value {
   position: relative; /* the words only a screen reader gets stay in it */
@@ -983,6 +985,7 @@ dialog.ui-biometric-prompt.is-closing {
   padding: 0;
   border-radius: 0;
   background: none;
+  box-shadow: none;
 }
 .ui-masked-value[data-look='line'] > .ui-masked-value__name,
 .ui-masked-value[data-look='line'] [data-word] {

@@ -3,13 +3,17 @@ import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/basics.css';
 import '../../lib/ui/topics/date.css';
 import { addDays, iso, numberDay } from '../../lib/ui/days';
-import { cx, dataProps, type Category } from '../../lib/ui/react';
+import { cx, dataProps, uiIcon, type Category } from '../../lib/ui/react';
 import { axisMarks, barPlace, dateSide, place, spanOf, weekends } from '../../lib/ui/schedule';
 
 /** One row: a piece of work with the day it began and the day it is due. */
 export interface ScheduleRow {
   id: string;
   title: string;
+  /** What a screen reader calls the row's link or button, where the title alone does not say enough: the title with the
+      date and the step (1층 창호 도면, 2026.12.18까지, 검토 중). Begin with the title, which is what is seen. Left out,
+      the title. A row that is words alone does not use it. */
+  label?: string;
   /** `YYYY-MM-DD`, both. */
   start: string;
   end: string;
@@ -31,7 +35,7 @@ export interface ScheduleEvent {
 }
 
 /** 일정 막대 (Schedule bars): the work that has a due date, a row each, on one axis of days: a bar from its first day to its
-    last, filled as far as it is done, with the date it ends. Weekends are striped and today is a line down all the rows.
+    last, filled as far as it is done, with the date it ends; a date that is over has a sign, and is read as such. Weekends are striped and today is a line down all the rows.
     What happened on a day (a release) stands on a row of its own as dots. The day itself is always written 2026.12.30.
     Registry: `schedule-bars` in src/lib/ui/topics/date.ts. */
 export interface ScheduleBarsProps extends HTMLAttributes<HTMLDivElement> {
@@ -53,6 +57,8 @@ export interface ScheduleBarsProps extends HTMLAttributes<HTMLDivElement> {
   onOpen?: (id: string, e: MouseEvent<HTMLElement>) => void;
 }
 
+/** The place of a mark, and the least width of the axis with room for it. */
+const markAt = (x: number, need: number) => ({ '--_x': `${x}%`, '--_need': need }) as CSSProperties;
 const at = (x: number, w?: number) =>
   ({ '--_x': `${x}%`, ...(w === undefined ? {} : { '--_w': `${w}%` }) }) as CSSProperties;
 
@@ -88,7 +94,7 @@ export function ScheduleBars({
               key={`${m.kind}${m.x}`}
               data-kind={m.kind}
               data-close={m.close && ''}
-              style={at(m.x)}
+              style={markAt(m.x, m.need)}
             >
               {m.words}
             </span>
@@ -134,7 +140,8 @@ export function ScheduleBars({
           )}
           {rows.map((r) => {
             const b = barPlace(span, r.start, r.end);
-            const date = dateSide(b);
+            const over = r.end < today;
+            const date = dateSide(b, over);
             const title = { className: 'ui-schedule-bars__title', children: r.title };
             return (
               <li
@@ -145,9 +152,19 @@ export function ScheduleBars({
                 <span className="ui-schedule-bars__label">
                   {r.lead}
                   {r.href !== undefined ? (
-                    <a {...title} href={r.href} onClick={(e) => onOpen?.(r.id, e)} />
+                    <a
+                      {...title}
+                      aria-label={r.label}
+                      href={r.href}
+                      onClick={(e) => onOpen?.(r.id, e)}
+                    />
                   ) : onOpen ? (
-                    <button type="button" {...title} onClick={(e) => onOpen(r.id, e)} />
+                    <button
+                      type="button"
+                      {...title}
+                      aria-label={r.label}
+                      onClick={(e) => onOpen(r.id, e)}
+                    />
                   ) : (
                     <span {...title} />
                   )}
@@ -169,7 +186,9 @@ export function ScheduleBars({
                     style={at(date.x)}
                   >
                     <span className="ui-vh">{numberDay(r.start)}부터 </span>
+                    {over && uiIcon('alert')}
                     {numberDay(r.end)}
+                    {over && <span className="ui-vh"> 지남</span>}
                   </time>
                 </span>
               </li>

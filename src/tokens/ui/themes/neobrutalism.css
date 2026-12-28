@@ -18,6 +18,9 @@
   --color-current: #6647ee;
   --color-on-current: #ffffff;
   --color-on-current-2: #ffffff;
+  --color-current-bar: var(--color-current); /* in the bottom bar on a frame's grey ground */
+  --color-on-current-bar: var(--color-on-current);
+  --color-switch: var(--color-surface); /* a switch that is off: empty, its thumb in ink */
   --color-chosen: #ffd93b;
   --color-chosen-view: #ffd93b;
   --color-tray: #ffffff;

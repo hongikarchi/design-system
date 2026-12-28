@@ -1994,7 +1994,7 @@
 
 /* ===== tag · 태그, status-tag · 작업 상태 태그 =====
    Figma: Basics / Tag   Tone=Neutral|Ok|Warn|Danger|Info|Accent  Sign=Auto|None|At sign|Eye|User|Alert  Ground=Quiet|Tinted
-   Figma: Basics / Status tag   Status=Todo|Doing|Review|Blocked|Hold|Closed  Look=Default|Quiet
+   Figma: Basics / Status tag   Status=Todo|Doing|Review|Blocked|Hold|Closed  Look=Default|Quiet|Text
    A low pill with a hairline, the word in ink at the small size. A state colour never stands
    alone and never colours the word: the tag carries a sign, and only the sign takes the hue. A neutral tag has no
    sign and no state, so it is the quiet filled pill (a secondary badge). A status tag is the same tag with its
@@ -2065,6 +2065,20 @@
   line-height: 1.5;
 }
 .ui-status-tag[data-look='quiet'] .ui-icon {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+/* look text: in a row of text, the sign and the word as the row's own words are: their size, weight and colour. */
+.ui-status-tag[data-look='text'] {
+  gap: 0.375rem;
+  height: auto;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+.ui-status-tag[data-look='text'] .ui-icon {
   width: 0.875rem;
   height: 0.875rem;
 }

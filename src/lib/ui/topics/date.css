@@ -1090,7 +1090,7 @@
 }
 
 /* ===== schedule-bars · 일정 막대 =====
-   Figma: Date / Schedule bars   Events=False|True
+   Figma: Date / Schedule bars   Events=False|True  Passed=False|True
    Two columns: what the work is, and one axis of days. A row is a small control high under a hairline; its bar has the
    mark's edge and a flat track, filled in the category's hue as far as the work is done. Weekends are stripes of the
    quiet ground, today is a line in ink down all the rows and its date on the today ground. */
@@ -1123,10 +1123,14 @@
   line-height: 1.375rem;
   color: var(--color-ink-3);
 }
+/* a mark whose neighbour would stand under it on an axis as narrow as this has no width: --_need is the least width of
+   the axis with room for it, in em (schedule.ts) */
 .ui-schedule-bars__axis > span {
   position: absolute;
   left: var(--_x);
   translate: -50%;
+  overflow: hidden;
+  max-width: max(0px, (100% - var(--_need, 0) * 1em) * 999);
   white-space: nowrap;
 }
 .ui-schedule-bars__axis > [data-kind='month'] {
@@ -1277,6 +1281,14 @@
   font-weight: var(--weight-title);
   color: var(--color-danger);
 }
+/* a day that is over is told by its sign too */
+.ui-schedule-bars__end > .ui-icon {
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.75rem;
+  margin-right: 0.1875rem;
+  vertical-align: -0.125rem;
+}
 /* what happened on a day: a dot, its name where there is room */
 .ui-schedule-bars__row[data-kind='events'] .ui-schedule-bars__title {
   font-weight: var(--weight-title);
@@ -1301,8 +1313,13 @@
   left: auto;
   right: calc(100% + 0.25rem);
 }
+/* no room for it: it is still read, and stands in the title under the pointer */
 .ui-schedule-bars__event[data-words='none'] .ui-schedule-bars__name {
-  display: none;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 /* a narrow place: what the work is over its bar */
 @container (width < 45rem) {

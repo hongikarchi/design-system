@@ -454,9 +454,15 @@
    Figma: Form / Switch   Checked=False|True  State=Default|Hover|Focus|Disabled
    A pill track two thumbs wide with a round thumb a hairline inside it. Off, the track is a neutral fill, the
    control edge's grey, so the control stands off the ground it is on (3:1); on, it is the near-black of the primary
-   action. The thumb is the surface off and the action's text colour on, so it reads on either fill in both themes. */
+   action. The thumb is the surface off and the action's text colour on, so it reads on either fill in both themes.
+   A look whose control edge is as dark as its action gives the track off a ground of its own (--color-switch): the thumb
+   is ink there, and the edge of a mark (--line-mark) is what stands off the ground. */
 .ui-switch {
-  --_off: var(--color-line-control);
+  --_off: var(--color-switch, var(--color-line-control));
+  /* these three are nothing where a look has no --color-switch, and what they are read with stands in */
+  --_off-hover: color-mix(in srgb, var(--color-switch) 94%, var(--color-ink));
+  --_off-press: color-mix(in srgb, var(--color-switch) 86%, var(--color-ink));
+  --_off-thumb: color-mix(in srgb, var(--color-switch) 0%, var(--color-ink));
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -481,6 +487,7 @@
   height: 1.125rem;
   background: var(--_off);
   border-radius: var(--radius-pill);
+  box-shadow: inset 0 0 0 var(--line-mark) var(--color-line-control);
   transition: background var(--motion-fast);
 }
 .ui-switch__track::after {
@@ -490,20 +497,22 @@
   left: 0.0625rem;
   width: 1rem;
   height: 1rem;
+  border: calc(2 * var(--line-mark)) solid transparent; /* clear of the track's edge */
   border-radius: var(--radius-pill);
-  background: var(--color-surface);
+  background-color: var(--_off-thumb, var(--color-surface));
+  background-clip: padding-box;
   transition: transform var(--motion-fast) var(--motion-ease);
 }
 .ui-switch[data-state='hover'] .ui-switch__track {
-  background: var(--color-ink-3);
+  background: var(--_off-hover, var(--color-ink-3));
 }
 @media (hover: hover) {
   .ui-switch:hover .ui-switch__track {
-    background: var(--color-ink-3);
+    background: var(--_off-hover, var(--color-ink-3));
   }
 }
 .ui-switch:active .ui-switch__track {
-  background: var(--color-ink-2);
+  background: var(--_off-press, var(--color-ink-2));
 }
 .ui-switch input:checked + .ui-switch__track {
   background: var(--color-cta);
@@ -520,7 +529,7 @@
   background: color-mix(in srgb, var(--color-cta) 80%, var(--color-surface));
 }
 .ui-switch input:checked + .ui-switch__track::after {
-  background: var(--color-on-cta);
+  background-color: var(--color-on-cta);
   transform: translateX(0.875rem);
 }
 .ui-switch input:focus-visible + .ui-switch__track,
@@ -559,13 +568,13 @@
     outline-offset: calc(-1 * var(--line-hair));
   }
   .ui-switch__track::after {
-    background: CanvasText;
+    background-color: CanvasText;
   }
   .ui-switch input:checked + .ui-switch__track {
     background: Highlight !important;
   }
   .ui-switch input:checked + .ui-switch__track::after {
-    background: HighlightText;
+    background-color: HighlightText;
   }
 }
 
@@ -1301,8 +1310,9 @@
    Figma: Form / Answer button   Recommended=False|True  Filled=False|True  State=Default|Hover|Pressed|Focus|Disabled|Sending
    An answer and, under it, what follows. The usual one is a pale ground without an edge; the advised one stands on the
    page's own ground inside a dark edge, and says 추천 at the end of its title's line. The edge is there in both, clear
-   in the usual one, so all answers of a group are laid out alike (and it shows where colours are forced); a look that
-   edges what is filled draws it, and may give the usual one another ground (--color-answer). While an
+   in the usual one, so all answers of a group are laid out alike (and it shows where colours are forced). A look that
+   edges what is filled draws the edge of a quiet button in that room, thinner than the advised one's, and may give the
+   usual one another ground (--color-answer). While an
    answer is being sent the place of 추천 says so. An answer that is the only one is the screen's main button: filled as
    that is, at rest, pointed at and pressed. */
 .ui-answer-group {
@@ -1329,6 +1339,19 @@
   overflow-wrap: anywhere;
   cursor: pointer;
   transition: background-color var(--motion-fast) var(--motion-ease);
+}
+/* a thinner border would let the words move */
+.ui-answer-button:not([data-recommended='true'], [data-filled='true']) {
+  position: relative;
+  border-color: transparent;
+}
+.ui-answer-button:not([data-recommended='true'], [data-filled='true'])::before {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--line-strong));
+  border: var(--line-edge) solid var(--color-line-filled);
+  border-radius: inherit;
+  pointer-events: none;
 }
 .ui-answer-button__title {
   font-weight: var(--weight-title);

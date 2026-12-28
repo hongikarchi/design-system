@@ -35,6 +35,41 @@ test('the axis names a month with its year and leaves out a day beside today', (
   ]);
 });
 
+test('on an axis of any width no mark stands on another, and today is always there', () => {
+  // the ink of the words in em, without the air: a month's seven signs, two figures, today's with its padding
+  const reach = { month: [0, 4.1], day: [0.65, 0.65], today: [1.3, 1.3] };
+  const spans = [
+    ['2026-12-01', '2026-12-23', '2026-12-10'],
+    ['2026-12-01', '2027-01-21', '2026-12-10'],
+    ['2026-09-20', '2027-06-30', '2026-12-28'],
+    ['2026-01-01', '2028-12-31', '2027-02-04'],
+    ['2026-12-05', '2027-02-20', '2027-06-01'],
+  ] as const;
+  for (const [from, to, today] of spans) {
+    const marks = axisMarks({ from, to }, today);
+    for (let em = 4; em <= 200; em += 0.5) {
+      const shown = marks.filter((m) => em > m.need).sort((a, b) => a.x - b.x);
+      const over = shown.slice(1).filter((m, i) => {
+        const before = shown[i]!;
+        const end = (before.x / 100) * em + reach[before.kind][1]!;
+        return end > (m.x / 100) * em - reach[m.kind][0]!;
+      });
+      expect(over, `${from} to ${to}, ${em} em`).toEqual([]);
+      if (today <= to) expect(shown.some((m) => m.kind === 'today')).toBe(true);
+      expect(shown.length).toBeGreaterThan(0);
+    }
+  }
+});
+
+test('an axis with room for all shows all, and a narrow one the months that have room', () => {
+  const marks = axisMarks({ from: '2026-01-01', to: '2026-12-31' }, '2027-06-01');
+  expect(marks.filter((m) => 400 > m.need)).toHaveLength(marks.length);
+  const narrow = marks.filter((m) => 30 > m.need);
+  expect(narrow[0]!.words).toBe('2026.01');
+  expect(narrow.length).toBeGreaterThan(4);
+  expect(narrow.every((m) => m.kind === 'month')).toBe(true);
+});
+
 test('the free days are Saturday with Sunday, or the half that is shown', () => {
   expect(weekends(span)).toHaveLength(1);
   expect(weekends(span)[0]!.x).toBeCloseTo(40);
@@ -56,4 +91,5 @@ test('the date of a bar stands where there is room for it', () => {
   expect(dateSide({ x: 10, w: 40 })).toEqual({ side: 'after', x: 50 });
   expect(dateSide({ x: 60, w: 30 })).toEqual({ side: 'before', x: 60 });
   expect(dateSide({ x: 5, w: 90 })).toEqual({ side: 'inside', x: 95 });
+  expect(dateSide({ x: 38, w: 40 }, true)).toEqual({ side: 'before', x: 38 }); // the sign needs room too
 });

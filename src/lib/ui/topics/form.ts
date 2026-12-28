@@ -283,6 +283,7 @@ export const form: Topic = {
       slots: { children: 'label' },
       tokens: [
         'color/surface',
+        'color/ink',
         'color/ink-2',
         'color/ink-3',
         'color/line-control',
@@ -294,6 +295,7 @@ export const form: Topic = {
         'size/hit-touch',
         'radius/pill',
         'line/hair',
+        'line/mark',
         'motion/fast',
         'motion/ease',
       ],
@@ -563,6 +565,7 @@ export const form: Topic = {
         'space/3',
         'space/4',
         'radius/m',
+        'line/edge',
         'line/strong',
         'motion/fast',
         'motion/ease',
