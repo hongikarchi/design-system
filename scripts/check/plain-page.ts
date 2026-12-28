@@ -1326,6 +1326,18 @@ for (const [key, face] of [
 }
 await part('emoji-reactions', '[data-add]').click();
 await ok(holds('#emoji-reactions [data-g="smile"]'), 'emoji reactions: the plus opens more faces');
+for (const [key, face] of [
+  ['ArrowRight', 'meh'],
+  ['ArrowLeft', 'smile'],
+  ['ArrowLeft', 'sparkle'],
+  ['ArrowRight', 'smile'],
+] as const) {
+  await tab.keyboard.press(key);
+  await ok(
+    holds(`#emoji-reactions [data-g="${face}"]`),
+    `emoji reactions: ${key} goes along the faces, round the ends too (${face})`,
+  );
+}
 await tab.keyboard.press('ArrowDown');
 await tab.keyboard.press('Enter');
 await ok(

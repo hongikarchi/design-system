@@ -643,6 +643,7 @@ export const content: Topic = {
         'space/4',
         'space/5',
         'space/6',
+        'size/control-s',
         'radius/m',
         'motion/slow',
         'motion/ease',

@@ -426,13 +426,19 @@
 		return api;
 	}
 	/** The arrow keys, Home and End move the focus among the panel's matches. */
-	function rove(panel, selector, e) {
+	function rove(panel, selector, e, row = false) {
 		const list = $$$26(selector, panel).filter((i) => !i.hidden && i.getAttribute("aria-disabled") !== "true" && !i.disabled);
 		if (!list.length) return;
 		const i = list.indexOf(focused(panel));
+		const on = list[(i + 1) % list.length];
+		const back = list[(i - 1 + list.length) % list.length];
 		const next = {
-			ArrowDown: list[(i + 1) % list.length],
-			ArrowUp: list[(i - 1 + list.length) % list.length],
+			ArrowDown: on,
+			ArrowUp: back,
+			...row && !e.altKey && !e.ctrlKey && !e.metaKey && {
+				ArrowRight: on,
+				ArrowLeft: back
+			},
 			Home: list[0],
 			End: list[list.length - 1]
 		}[e.key];
@@ -7145,10 +7151,11 @@
 		"2026-12-29": { due: 1 },
 		"2027-01-07": { names: ["모형 반입"] }
 	};
-	var monthView = ({ ground, "name-lines": lines, dates, ...p }, month = "2026-12", value = "2026-12-14") => {
+	var monthView = ({ ground, "name-lines": lines, height, dates, ...p }, month = "2026-12", value = "2026-12-14") => {
 		const asked = {
 			ground: ground === "recessed" ? ground : void 0,
 			"name-lines": lines === "two" ? lines : void 0,
+			height: height === "fill" ? height : void 0,
 			dates: dates === "numbers" ? dates : void 0
 		};
 		return `<div ${attrs$26("month-view", {
@@ -7757,6 +7764,7 @@
 					form: ["auto", "narrow"],
 					ground: ["page", "recessed"],
 					"name-lines": ["one", "two"],
+					height: ["content", "fill"],
 					dates: ["words", "numbers"]
 				},
 				labels: {
@@ -7769,6 +7777,9 @@
 					"name-lines": "이름 줄 수",
 					one: "한 줄",
 					two: "두 줄까지",
+					height: "높이",
+					content: "내용만큼",
+					fill: "남은 자리를 채움",
 					dates: "날짜 쓰기",
 					words: "2026년 12월",
 					numbers: "2026.12, 쉬는 날은 붉게"
@@ -17124,7 +17135,7 @@
 			f.open();
 			last = false;
 		});
-		on$31(pick, "keydown", (e) => rove(pick, "[role=menuitem]", e));
+		on$31(pick, "keydown", (e) => rove(pick, "[role=menuitem]", e, true));
 		on$31(el, "click", (e) => {
 			const chip = e.target.closest(".ui-emoji-reactions__chip:not([data-add])");
 			if (chip) return flip(chip);
@@ -18125,11 +18136,12 @@
 	var sheetInner = (p, live) => `<span class="ui-bottom-sheet__handle"></span>
     <div class="ui-share-sheet__head"><span class="ui-share-sheet__pic">${pic$7("plan")}</span><span class="ui-share-sheet__what"><b>1층 평면도</b><span>A-101 / PDF 2.4MB</span></span>${live ? `<button type="button" class="ui-button" data-variant="ghost" data-size="s" data-icon="only" aria-label="닫기" data-close>${icon$18("close")}</button>` : ""}</div>
     <ul class="ui-share-sheet__targets">${targets.map(([g, t, said]) => p.layout === "list" ? `<li><button type="button" class="ui-opt ui-share-sheet__target" data-target="${g}" data-said="${said}">${icon$18(g)}${t}</button></li>` : `<li><button type="button" class="ui-share-sheet__target" data-target="${g}" data-said="${said}"><span class="ui-share-sheet__glyph">${icon$18(g)}</span><span>${t}</span></button></li>`).join("")}</ul>`;
-	var copyLink = (p = {}, code = "a1b2") => {
+	var copyLink = ({ variant, ...p } = {}, code = "a1b2") => {
 		const v = {
 			type: "field",
 			state: "default",
-			...p
+			...p,
+			variant: p.type === "button" && variant === "ghost" ? variant : void 0
 		}, done = v.state === "copied";
 		return v.type === "button" ? `<button type="button" ${attrs$16("copy-link", v, "ui-button")} data-ui="copy-link" data-link="${link(code)}">${icon$18(done ? "check" : "link")}<span class="ui-copy-link__label">${done ? "복사됨" : "링크 복사"}</span></button>` : `<div ${attrs$16("copy-link", v)} data-ui="copy-link" data-link="${link(code)}"><input class="ui-copy-link__url" readonly value="${shown(code)}" aria-label="공유 링크"><button type="button" class="ui-copy-link__button">${icon$18(done ? "check" : "copy")}<span class="ui-copy-link__label">${done ? "복사됨" : "복사"}</span></button></div>`;
 	};
@@ -18436,6 +18448,7 @@
 				},
 				props: {
 					type: ["field", "button"],
+					variant: ["secondary", "ghost"],
 					state: [
 						"default",
 						"hover",
@@ -18446,6 +18459,9 @@
 				labels: {
 					field: "주소와 함께",
 					button: "단추만",
+					variant: "단추만일 때의 모양",
+					secondary: "테두리",
+					ghost: "글자만",
 					copied: "복사됨"
 				},
 				parts: {
@@ -19883,6 +19899,7 @@
 					"space/4",
 					"space/5",
 					"space/6",
+					"size/control-s",
 					"radius/m",
 					"motion/slow",
 					"motion/ease"

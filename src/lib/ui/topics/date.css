@@ -695,7 +695,7 @@
 }
 
 /* ===== month-view · 월 일정 =====
-   Figma: Date and time / Month view   Form=Auto|Narrow  Ground=Page|Recessed  Name lines=One|Two
+   Figma: Date and time / Month view   Form=Auto|Narrow  Ground=Page|Recessed  Name lines=One|Two  Height=Content|Fill
    A month that is read, not a box a date is picked from (that is inline-calendar): it fills the width it stands in, and
    each day's cell says what the day holds. A head (the month at weight 600, then 오늘 and the two steps as small
    outlined buttons), the weekdays small and quiet, and one hairline box of days parted by hairlines; a month has four
@@ -720,6 +720,16 @@
   width: 100%;
   min-width: 0;
   color: var(--color-ink);
+}
+/* Height=Fill: in a column with height to spare (a split view's body, an app frame's screen) the month takes what the
+   others in it leave, shared out among the weeks. A longer month keeps its own height, and the column scrolls */
+.ui-month-view[data-height='fill'] {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+.ui-month-view[data-height='fill'] > .ui-month-view__grid {
+  flex: 1 0 auto;
 }
 .ui-month-view__head {
   display: flex;

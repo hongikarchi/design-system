@@ -113,7 +113,7 @@
 }
 
 /* ===== copy-link · 링크 복사 =====
-   Figma: Share / Copy link   Type=Field|Button  State=Default|Hover|Focus|Copied
+   Figma: Share / Copy link   Type=Field|Button  Variant=Secondary|Ghost  State=Default|Hover|Focus|Copied
    Type=Field is a read-only field with its button inside it: the well of a field that is not typed into (the quiet
    fill, a plain hairline), the address in mono (it is an identifier), and at its end a small ghost button set in from
    the edge. The address is a text field: focused, the well takes the field's focus edge and ring; the forced focus

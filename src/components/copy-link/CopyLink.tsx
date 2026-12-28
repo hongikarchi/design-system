@@ -11,6 +11,9 @@ import { cx, dataProps, uiIcon } from '../../lib/ui/react';
     `onCopied(false)` is called and the field's address is selected, so it can be copied by hand. */
 export interface CopyLinkProps extends Omit<HTMLAttributes<HTMLElement>, 'children'> {
   type?: 'field' | 'button';
+  /** The look of the button alone (`button`), as `Button`'s: with its edge, or (`ghost`) words alone, as among a phone's
+      quiet buttons. */
+  variant?: 'secondary' | 'ghost';
   /** A shown state, for pictures (`copied` draws the 복사됨 look); on a live screen hover and focus come from CSS,
       and 복사됨 is shown for a moment after a press. */
   state?: 'default' | 'hover' | 'focus' | 'copied';
@@ -28,6 +31,7 @@ export interface CopyLinkProps extends Omit<HTMLAttributes<HTMLElement>, 'childr
 
 export function CopyLink({
   type = 'field',
+  variant = 'secondary',
   state = 'default',
   url,
   onCopied,
@@ -70,7 +74,7 @@ export function CopyLink({
       <button
         type="button"
         className={cx('ui-copy-link ui-button', className)}
-        {...dataProps({ type, state: shown })}
+        {...dataProps({ type, variant: variant === 'ghost' ? variant : undefined, state: shown })}
         data-link={url}
         onClick={press}
         {...rest}
