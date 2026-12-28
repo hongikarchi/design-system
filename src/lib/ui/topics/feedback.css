@@ -73,7 +73,7 @@
 .ui-snackbar-region {
   position: fixed;
   z-index: 60;
-  left: var(--space-5);
+  left: max(var(--space-5), env(safe-area-inset-left, 0px));
   bottom: calc(2.375rem + var(--_under, 0px)); /* over a tab bar: over-tab-bar.ts */
   display: flex;
   flex-direction: column-reverse;
@@ -633,13 +633,15 @@ dialog.ui-alert-dialog[open]:where(:not(.is-closing)) {
   padding-top: var(--space-3);
   border-top: var(--line-hair) solid var(--color-line);
 }
-/* while a phone's keyboard is up (above-keyboard.ts) it stands in the middle of what is seen */
+/* while a phone's keyboard is up (above-keyboard.ts) it stands in the middle of what is seen, below the phone's clock:
+   --_clock is what that takes over the space around the layer */
 :is(.ui-modal, .ui-alert-dialog)[data-keyboard] {
   --_least-high: 4.5rem; /* as the sheet's body, below */
-  top: var(--_over);
+  --_clock: max(0px, env(safe-area-inset-top, 0px) - var(--space-2));
+  top: calc(var(--_over) + var(--_clock));
   bottom: calc(100% - var(--_over) - var(--_seen));
   /* the space around it gives way to a field's height: an iPhone on its side leaves 50px (issue #545) */
-  max-height: max(var(--_seen) - 2 * var(--space-2), min(var(--_seen), 3.25rem));
+  max-height: max(var(--_seen) - 2 * var(--space-2) - var(--_clock), min(var(--_seen), 3.25rem));
 }
 /* on a phone held on its side that is less than the title, a field and the answers need: the title gives way. The layer
    scrolls as a whole, and the answers stay at its foot as long as they (--_answers, from above-keyboard.ts) leave a
@@ -649,7 +651,7 @@ dialog.ui-alert-dialog[open]:where(:not(.is-closing)) {
   /* the space under the head (data-over, below) gives way before anything else: what a field's height leaves of it */
   --_space: clamp(
     0px,
-    var(--_seen) - 2 * var(--space-2) - var(--_head) - var(--_answers) - 3.25rem,
+    var(--_seen) - 2 * var(--space-2) - var(--_clock) - var(--_head) - var(--_answers) - 3.25rem,
     var(--space-4)
   );
 }
@@ -788,11 +790,13 @@ dialog.ui-alert-dialog[open]:where(:not(.is-closing)) {
    A phone's whole width: no width of its own and none of .ui-layer's window margin. The catalogue's samples give
    it a phone's width (the frames at the end of this file). The dialog's surface standing on the bottom edge: the
    middle radius on its two top corners, a short quiet handle, the title at weight 600 as a dialog's, a quiet line
-   or a column of rows a finger high under it. Its text starts at the left, as the dialog's does. */
+   or a column of rows a finger high under it. Its text starts at the left, as the dialog's does. On a phone it keeps
+   clear of the safe areas: what it holds of the home bar, the whole of it of the clock, and of the camera on a side. */
 .ui-bottom-sheet {
   width: 100%;
-  max-width: none;
-  padding: 0 var(--space-2) var(--space-2);
+  max-width: var(--_most, none);
+  max-height: calc(100vh - max(2 * var(--space-6), env(safe-area-inset-top, 0px)));
+  padding: 0 var(--space-2) var(--_low, max(var(--space-2), env(safe-area-inset-bottom, 0px)));
   border-bottom: 0;
   border-radius: var(--radius-m) var(--radius-m) 0 0;
   /* the page's own type (ui.css, body), whatever the spot it is written in has: a bold card, a row kept to one line */
@@ -804,6 +808,7 @@ dialog.ui-alert-dialog[open]:where(:not(.is-closing)) {
 /* a <dialog> opened by UI.init, or a <div> drawn in place by a React component over its sibling __scrim */
 dialog.ui-bottom-sheet,
 .ui-bottom-sheet:not(dialog, [data-static]) {
+  --_most: calc(100% - 2 * max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)));
   position: fixed;
   inset: auto 0 0 0;
   margin: 0 auto;
@@ -947,8 +952,13 @@ dialog.ui-bottom-sheet.is-closing {
    next to nothing is left, on a phone held on its side: then the sheet scrolls as a whole */
 .ui-bottom-sheet[data-keyboard] {
   --_least-high: 4.5rem;
+  --_clock: max(
+    0px,
+    env(safe-area-inset-top, 0px) - 2 * var(--space-2)
+  ); /* as the modal's, above; here all the space is over it */
+  --_low: var(--space-2); /* the home bar is behind the keyboard */
   bottom: calc(100% - var(--_over) - var(--_seen));
-  max-height: max(var(--_seen) - 2 * var(--space-2), min(var(--_seen), 3.25rem));
+  max-height: max(var(--_seen) - 2 * var(--space-2) - var(--_clock), min(var(--_seen), 3.25rem));
 }
 
 /* ===== coach-mark · 코치마크 =====
