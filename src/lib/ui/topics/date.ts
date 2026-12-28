@@ -23,7 +23,7 @@ import {
   WEEKDAYS as WD,
   type DayEntry,
 } from '../days';
-import { dueWords } from '../due';
+import { dueTitle, dueWords } from '../due';
 import { axisMarks, barPlace, dateSide, place, spanOf, weekends } from '../schedule';
 
 const { icon, attrs, $, on } = UI;
@@ -702,7 +702,7 @@ function dueDate(p: Props) {
   const date = addDays(TODAY, days[p.when]!);
   const numbers = p.dates === 'numbers';
   const { when, words } = dueWords(date, { today: TODAY });
-  return `<time ${attrs('due-date', { ...p, dates: numbers ? p.dates : undefined })} datetime="${date}" title="${long(date)}">${numbers ? `${when === 'later' ? '' : `<span class="ui-vh">${words}, </span>`}${numberDay(date)}` : words}</time>`;
+  return `<time ${attrs('due-date', { ...p, dates: numbers ? p.dates : undefined })} datetime="${date}" title="${dueTitle(date, p.dates)}">${numbers ? `${when === 'later' ? '' : `<span class="ui-vh">${words}, </span>`}${numberDay(date)}` : words}</time>`;
 }
 
 function agenda(s: string) {

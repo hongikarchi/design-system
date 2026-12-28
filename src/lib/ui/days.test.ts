@@ -28,4 +28,7 @@ test('a day is read with everything it holds, the names its cell leaves out too'
     dayWords('2026-12-10', { names: ['가', '나', '다'], due: 2, late: 1 }, { today: '2026-12-10' }),
   ).toBe('12월 10일 (목), 오늘, 가, 나, 다, 지연 1건, 마감 2건');
   expect(dayWords('2026-12-11')).toBe('12월 11일 (금)');
+  expect(
+    dayWords('2026-12-10', { names: ['가'], late: 1 }, { today: '2026-12-10', dates: 'numbers' }),
+  ).toBe('2026.12.10, 오늘, 가, 지연 1건');
 });

@@ -77,15 +77,15 @@ export const dateWords = (s: string, dates: string | undefined, first: boolean):
       : s.slice(8);
 /** The names a cell shows before it says how many more there are. */
 export const NAMES_SHOWN = 2;
-/** A day in words, as a screen reader hears its cell: the date, 오늘, every name (the ones the cell leaves out too), then
+/** A day in words, as a screen reader hears its cell: the date (in figures with `dates="numbers"`), 오늘, every name (the ones the cell leaves out too), then
     the counts. */
 export const dayWords = (
   s: string,
   entry: DayEntry = {},
-  o: { today?: string; lateWord?: string; dueWord?: string } = {},
+  o: { today?: string; lateWord?: string; dueWord?: string; dates?: string } = {},
 ): string =>
   [
-    longDay(s),
+    o.dates === 'numbers' ? numberDay(s) : longDay(s),
     s === o.today && '오늘',
     entry.rest,
     ...(entry.names ?? []).map(nameOf),

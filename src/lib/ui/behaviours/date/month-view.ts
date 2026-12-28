@@ -49,7 +49,7 @@ const viewDay = (
   const e = days[s] ?? {},
     names = e.names ?? [],
     more = names.length - NAMES_SHOWN;
-  return `<button type="button" class="ui-month-view__day" data-date="${s}"${s.slice(0, 7) !== month ? ' data-outside' : ''}${e.rest || (dates === 'numbers' && at % 7 === 0) ? ' data-rest' : ''}${s === today ? ' data-today aria-current="date"' : ''} aria-pressed="${s === value}" tabindex="${s === stop ? 0 : -1}" aria-label="${esc(dayWords(s, e, { today }))}"><span class="ui-month-view__date">${dateWords(s, dates, at === 0)}</span>${e.rest ? `<span class="ui-month-view__rest">${esc(e.rest)}</span>` : ''}${
+  return `<button type="button" class="ui-month-view__day" data-date="${s}"${s.slice(0, 7) !== month ? ' data-outside' : ''}${e.rest || (dates === 'numbers' && at % 7 === 0) ? ' data-rest' : ''}${s === today ? ' data-today aria-current="date"' : ''} aria-pressed="${s === value}" tabindex="${s === stop ? 0 : -1}" aria-label="${esc(dayWords(s, e, { today, dates }))}"><span class="ui-month-view__date">${dateWords(s, dates, at === 0)}</span>${e.rest ? `<span class="ui-month-view__rest">${esc(e.rest)}</span>` : ''}${
     names.length
       ? `<span class="ui-month-view__names">${names
           .slice(0, NAMES_SHOWN)

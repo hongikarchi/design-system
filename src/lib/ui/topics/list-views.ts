@@ -19,7 +19,7 @@ import {
   mapSize,
   type DependencyLink,
 } from '../dependency';
-import { longDay, numberDay } from '../days';
+import { numberDay } from '../days';
 
 const { icon, attrs, pic, $, $$, on } = UI;
 
@@ -177,7 +177,7 @@ const tasks: Task[] = [
 const taskTag = (c: string) => UI.tag('neutral', taskFields[c], 'auto', 'quiet', { category: c });
 const taskCard = (p: Props, t: Task = tasks[0]!) => {
   const own = p.category === 'none' ? undefined : (p.category ?? t.category);
-  return `<span ${attrs('task-card', { category: own })}><span class="ui-task-card__head">${own ? UI.tag('neutral', taskFields[own] ?? '설계', 'auto', 'quiet', { category: own }) : ''}<span class="ui-task-card__number">${t.no}</span>${t.comments ? `<span class="ui-task-card__comments">${icon('message')}${UI.countWords(t.comments, `댓글 ${t.comments}개`)}</span>` : ''}</span><span class="ui-task-card__title">${t.title}</span>${t.next ? `<span class="ui-task-card__next">${icon(t.by[0])}<span class="ui-task-card__words"><span class="ui-vh">${t.by[1]}: </span>${t.next}</span></span>` : ''}<span class="ui-task-card__foot"><span class="ui-task-card__steps"><i class="ui-task-card__bar" aria-hidden="true"${t.of[0] ? ' data-done=""' : ''} style="--_at:${(t.of[0] / t.of[1]) * 100}%"></i><span class="ui-vh">끝난 단계 </span>${t.of[0]} / ${t.of[1]}</span>${t.due ? `<time class="ui-due-date" data-when="later" data-align="end" data-dates="numbers" datetime="${t.due}" title="${longDay(t.due)}">${numberDay(t.due)}</time>` : ''}</span></span>`;
+  return `<span ${attrs('task-card', { category: own })}><span class="ui-task-card__head">${own ? UI.tag('neutral', taskFields[own] ?? '설계', 'auto', 'quiet', { category: own }) : ''}<span class="ui-task-card__number">${t.no}</span>${t.comments ? `<span class="ui-task-card__comments">${icon('message')}${UI.countWords(t.comments, `댓글 ${t.comments}개`)}</span>` : ''}</span><span class="ui-task-card__title">${t.title}</span>${t.next ? `<span class="ui-task-card__next">${icon(t.by[0])}<span class="ui-task-card__words"><span class="ui-vh">${t.by[1]}: </span>${t.next}</span></span>` : ''}<span class="ui-task-card__foot"><span class="ui-task-card__steps"><i class="ui-task-card__bar" aria-hidden="true"${t.of[0] ? ' data-done=""' : ''} style="--_at:${(t.of[0] / t.of[1]) * 100}%"></i><span class="ui-vh">끝난 단계 </span>${t.of[0]} / ${t.of[1]}</span>${t.due ? `<time class="ui-due-date" data-when="later" data-align="end" data-dates="numbers" datetime="${t.due}" title="${numberDay(t.due)}">${numberDay(t.due)}</time>` : ''}</span></span>`;
 };
 /* the board the card stands in: framed lanes, each with its status's sign */
 const taskBoard = () =>
