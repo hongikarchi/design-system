@@ -207,7 +207,7 @@
 } /* look: ok, the current-tab underline */
 .ui-top-tabs [role='tab']:focus-visible,
 .ui-top-tabs[data-state='focus'] [role='tab']:nth-child(2) {
-  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) 50%, transparent);
+  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) var(--focus-mix), transparent);
   outline-offset: 0;
 }
 .ui-top-tabs[data-state='focus'] {
@@ -2131,11 +2131,11 @@ button.ui-side-nav__head {
 .ui-app-frame[data-ground='recessed']
   > .ui-app-frame__tab-bar
   .ui-tab-bar__item[aria-current]:not(:active) {
-  background: var(--color-current-bar, none);
-  color: var(--color-on-current-bar, var(--color-ink));
+  background: var(--_here, none);
+  color: var(--_here-ink, var(--color-ink));
 }
 /* with no ground behind it the current place is told by its ink alone: the others step back for it. A look whose
-   quiet words are too near its ink keeps a ground there (--color-current-bar and --color-on-current-bar) */
+   quiet words are too near its ink keeps a ground there (--_here and --_here-ink) */
 .ui-app-frame[data-ground='recessed'] > .ui-app-frame__tab-bar {
   --_grey-quiet: var(--color-ink-quiet);
 }

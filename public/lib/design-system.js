@@ -4371,7 +4371,6 @@
 				slots: { children: "label" },
 				tokens: [
 					"color/surface",
-					"color/ink",
 					"color/ink-2",
 					"color/ink-3",
 					"color/line-control",
@@ -7389,9 +7388,11 @@
 				},
 				slots: {},
 				tokens: [
-					"color/press",
+					"color/chosen",
 					"color/ink",
-					"space/2"
+					"color/line-filled",
+					"space/2",
+					"shadow/control"
 				],
 				wide: true,
 				render: (p) => presetChips(p),
@@ -24333,6 +24334,7 @@
 					"color/ink-3",
 					"color/ink-4",
 					"color/line",
+					"color/line-filled",
 					"type/label",
 					"weight/control",
 					"space/1",

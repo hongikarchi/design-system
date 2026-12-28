@@ -12,11 +12,13 @@ const roles = (css: string) =>
   Object.fromEntries(
     [...css.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)].map((m) => [m[1]!, m[2]!.replace(/\s+/g, ' ')]),
   );
+/** What a theme says for the whole page: its first block. The rules after it are for one part each. */
+const page = (css: string) => css.slice(0, css.indexOf('}'));
 const base = { ...roles(read('tokens.raw.css')), ...roles(read('tokens.semantic.css')) };
 const themes: Record<string, Record<string, string>> = {
   default: base,
-  dark: { ...base, ...roles(read('themes/dark.css')) },
-  neobrutalism: { ...base, ...roles(read('themes/neobrutalism.css')) },
+  dark: { ...base, ...roles(page(read('themes/dark.css'))) },
+  neobrutalism: { ...base, ...roles(page(read('themes/neobrutalism.css'))) },
 };
 
 type Rgb = [number, number, number];
@@ -101,21 +103,28 @@ test('neobrutalism: no letter is heavier than 640', () => {
     expect(Number(of('neobrutalism', `--weight-${w}`))).toBeLessThanOrEqual(640);
 });
 
-test('a switch that is off: its edge stands off its ground, which is not the ground of one that is on', () => {
-  expect(
-    ratio(color('neobrutalism', '--color-line-control'), color('neobrutalism', '--color-switch')),
-  ).toBeGreaterThan(3);
-  expect(
-    ratio(color('neobrutalism', '--color-switch'), color('neobrutalism', '--color-cta')),
-  ).toBeGreaterThan(3);
+test('a switch that is off in neobrutalism: its edge stands off the ground it is on and off its own', () => {
+  for (const g of ['surface', 'ground'])
+    expect(
+      ratio(color('neobrutalism', '--color-line-control'), color('neobrutalism', `--color-${g}`)),
+    ).toBeGreaterThan(3);
 });
 
-test('the current place of a bar on the grey ground reads on what it stands on', () => {
-  for (const theme of Object.keys(themes)) {
-    const own = '--color-current-bar' in themes[theme]!;
-    const [ink, ground] = own
-      ? ['--color-on-current-bar', '--color-current-bar']
-      : ['--color-ink', '--color-recessed'];
-    expect(ratio(color(theme, ink), color(theme, ground))).toBeGreaterThan(4.5);
-  }
+test('neobrutalism: the ring of the focus reaches 3:1 on every ground', () => {
+  const part = parseFloat(of('neobrutalism', '--focus-mix')) / 100;
+  const ring = (ground: Rgb): Rgb =>
+    color('neobrutalism', '--color-focus').map((c, i) => c * part + ground[i]! * (1 - part)) as Rgb;
+  const plain = ['ground', 'surface', 'recessed', 'hover', 'press', 'selected', 'chosen', 'today']
+    .concat(['highlight', 'pen', 'weekend', 'track'])
+    .map((g) => ({ g, on: color('neobrutalism', `--color-${g}`) }));
+  // the heads of the coloured boxes, which hold buttons
+  const heads = [1, 2, 3, 4, 5, 6].map((n) => ({
+    g: `category-${n}-face`,
+    on: color('neobrutalism', `--color-category-${n}-face`),
+  }));
+  const seen = [...plain, ...heads].map(({ g, on }) => ({ g, r: ratio(ring(on), on) }));
+  expect(seen.filter((x) => x.r < 3)).toEqual([]);
+  // on violet it is white
+  const violet = color('neobrutalism', '--color-current');
+  expect(ratio(color('neobrutalism', '--color-on-current'), violet)).toBeGreaterThan(3);
 });

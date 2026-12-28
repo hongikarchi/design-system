@@ -152,7 +152,7 @@
   }
 }
 .ui-product-card:has(.ui-product-card__name:focus-visible) {
-  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) 50%, transparent);
+  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) var(--focus-mix), transparent);
   outline-offset: 0;
 }
 .ui-product-card__name:focus-visible {
@@ -210,7 +210,7 @@
   background: var(--color-press);
 }
 .ui-option-picker [role='radio'][aria-checked='true'] {
-  border-color: transparent;
+  border-color: var(--color-line-filled);
   background: var(--color-press);
 }
 .ui-option-picker [role='radio'][aria-disabled='true'] {
@@ -832,7 +832,7 @@
 }
 .ui-payment-method:has(input:focus-visible),
 .ui-payment-method[data-state='focus'] {
-  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) 50%, transparent);
+  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) var(--focus-mix), transparent);
   outline-offset: -0.1875rem;
 }
 .ui-payment-method:has(input:disabled) {

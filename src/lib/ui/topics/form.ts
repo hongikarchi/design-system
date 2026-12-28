@@ -283,7 +283,6 @@ export const form: Topic = {
       slots: { children: 'label' },
       tokens: [
         'color/surface',
-        'color/ink',
         'color/ink-2',
         'color/ink-3',
         'color/line-control',

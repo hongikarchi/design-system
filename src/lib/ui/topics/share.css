@@ -143,7 +143,7 @@
 .ui-copy-link[data-type='field']:has(.ui-copy-link__url:focus-visible),
 .ui-copy-link[data-type='field'][data-state='focus'] {
   border-color: var(--color-focus);
-  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) 50%, transparent);
+  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) var(--focus-mix), transparent);
   outline-offset: 0;
 }
 .ui-copy-link__url {
@@ -306,7 +306,7 @@ button.ui-qr-code:hover:where(:active) .ui-qr-code__tile {
 .ui-invite-field__box:has(.ui-invite-field__input:focus-visible),
 .ui-invite-field[data-state='focus'] .ui-invite-field__box {
   border-color: var(--color-focus);
-  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) 50%, transparent);
+  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) var(--focus-mix), transparent);
   outline-offset: 0;
 }
 .ui-invite-field[data-state='error'] .ui-invite-field__box {
@@ -404,11 +404,11 @@ button.ui-qr-code:hover:where(:active) .ui-qr-code__tile {
 .ui-access-level__button[aria-expanded='true'] {
   background: var(--color-surface);
   border-color: var(--color-focus);
-  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) 50%, transparent);
+  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) var(--focus-mix), transparent);
   outline-offset: 0;
 }
 .ui-access-level[data-state='focus'] .ui-access-level__button {
-  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) 50%, transparent);
+  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) var(--focus-mix), transparent);
   outline-offset: 0;
 }
 .ui-access-level__button:disabled {

@@ -232,7 +232,7 @@
 .ui-input.ui-date-picker__button[aria-expanded='true'] {
   background: var(--color-surface);
   border-color: var(--color-focus);
-  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) 50%, transparent);
+  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) var(--focus-mix), transparent);
 }
 .ui-date-picker__pop {
   padding: var(--space-3);
@@ -273,7 +273,7 @@
 }
 .ui-date-field__box.ui-input:focus-within {
   border-color: var(--color-focus);
-  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) 50%, transparent);
+  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) var(--focus-mix), transparent);
 }
 .ui-date-field__box.ui-input[aria-invalid='true'] {
   border-color: var(--color-danger);
@@ -498,7 +498,7 @@
 .ui-input.ui-time-picker__button[aria-expanded='true'] {
   background: var(--color-surface);
   border-color: var(--color-focus);
-  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) 50%, transparent);
+  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) var(--focus-mix), transparent);
 }
 .ui-input.ui-time-picker__button:disabled {
   background: var(--color-surface);
@@ -585,17 +585,17 @@
 
 /* ===== date-presets · 빠른 기간 =====
    Figma: Date and time / Date presets
-   Filter chips of which one is on: the chosen one is filled with the press ground and its word is ink, as a chosen
-   chip is. */
+   Filter chips of which one is on: the chosen one has the ground, the edge and the ink of a chosen chip. */
 .ui-date-presets {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
 }
 .ui-date-presets .ui-chip[aria-checked='true'] {
-  border-color: transparent;
-  background: var(--color-press);
+  border-color: var(--color-line-filled);
+  background: var(--color-chosen);
   color: var(--color-ink);
+  box-shadow: var(--shadow-control);
 }
 
 /* ===== week-strip · 주간 띠 =====
@@ -1205,7 +1205,7 @@
   inset: 0;
 }
 .ui-schedule-bars__row:has(> * > .ui-schedule-bars__title:focus-visible) {
-  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) 50%, transparent);
+  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) var(--focus-mix), transparent);
   outline-offset: -0.1875rem;
 }
 .ui-schedule-bars__title:focus-visible {

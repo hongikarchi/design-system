@@ -412,7 +412,7 @@ export const date: Topic = {
       parts: { '기간 알약': 'preset-chip', '고른 기간': 'range-readout' },
       /* slots: none; the chips come from a data prop, and the readout of the dates is the caller's own line */
       slots: {},
-      tokens: ['color/press', 'color/ink', 'space/2'],
+      tokens: ['color/chosen', 'color/ink', 'color/line-filled', 'space/2', 'shadow/control'],
       wide: true,
       render: (p) => presetChips(p),
       stage: () =>
