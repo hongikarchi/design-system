@@ -49,7 +49,8 @@ export interface MonthViewProps extends Omit<HTMLAttributes<HTMLDivElement>, 'on
       fullest day. */
   nameLines?: 'one' | 'two';
   /** `numbers` writes the month as 2026.12 and every day in two figures, the first of a month with its month (01.01); a
-      Sunday's figure and a day off's take their colour. */
+      Sunday's figure and a day off's take their colour, but for the days of another month. A screen reader hears
+      2026.12.30. */
   dates?: 'words' | 'numbers';
   /** How many names a day shows before it says how many more there are. */
   namesShown?: number;
@@ -219,7 +220,7 @@ export function MonthView({
               {...(s === today ? { 'data-today': '', 'aria-current': 'date' as const } : {})}
               aria-pressed={s === chosen}
               tabIndex={s === stop ? 0 : -1}
-              aria-label={dayWords(s, entry, { today, lateWord, dueWord })}
+              aria-label={dayWords(s, entry, { today, lateWord, dueWord, dates })}
               onClick={() => choose(s)}
               onKeyDown={keys}
             >

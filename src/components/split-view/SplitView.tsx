@@ -24,6 +24,7 @@ import { wireTabsRow } from '../../lib/ui/tabs-row';
     divided and when it is not.
     With `ground="recessed"`, in an AppFrame that has it too, the bar and the panes lie on one grey ground without lines
     and only the opened thing's pane (`sheet`) is a white sheet; on a phone that pane is the whole screen in white.
+    With `ground="panels"`, as an AppFrame's of the same name, each pane is a panel with its own edge on the grey ground.
     Registry: `split-view` in src/lib/ui/topics/layout.ts. */
 export interface SplitViewProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
   /** How many panes there are: `two` (the default), or `one`, where `start` takes the whole width, `end` is not drawn
@@ -45,8 +46,9 @@ export interface SplitViewProps extends Omit<HTMLAttributes<HTMLDivElement>, 'ch
       Buttons with words leave little of a phone's line: give them an icon alone there. */
   tabsPlace?: 'below' | 'beside';
   /** What the bar and the panes lie on: `page` (the default), the white page with hairlines; `recessed`, one grey ground
-      without lines, as an AppFrame's of the same name. */
-  ground?: 'page' | 'recessed';
+      without lines, as an AppFrame's of the same name; `panels`, the same ground, on which each pane is a panel with an
+      edge, apart from the other. */
+  ground?: 'page' | 'recessed' | 'panels';
   /** On the recessed ground, the pane that is the white sheet: the one with what is open. `none` where nothing is. With
       `panes="one"` the one pane is, unless `none`. */
   sheet?: 'end' | 'start' | 'none';
@@ -133,7 +135,9 @@ export function SplitView({
         .width ?? live.current.moved;
     const set = (v: number) => {
       const l = live.current;
-      const room = (root.current?.clientWidth ?? Infinity) - l.otherLeast;
+      const sides = root.current?.querySelectorAll(':scope > [data-side]') ?? [];
+      const both = [...sides].reduce((sum, e) => sum + e.getBoundingClientRect().width, 0);
+      const room = both - l.otherLeast;
       const to = Math.round(Math.max(l.least, Math.min(l.most, room, v)));
       l.moved = to;
       setAsked((a) => ({ ...a, width: to }));
@@ -159,7 +163,7 @@ export function SplitView({
       ref={root}
       className={cx('ui-split-view', className)}
       {...dataProps({ panes, narrow, resizable, form, show, bar, 'tabs-place': tabsPlace })}
-      {...(ground === 'recessed' ? { 'data-ground': ground } : {})}
+      {...(ground !== 'page' ? { 'data-ground': ground } : {})}
       {...(ground === 'recessed' && sheet !== 'end' ? { 'data-sheet': sheet } : {})}
       style={
         {

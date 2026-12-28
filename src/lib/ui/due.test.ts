@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { dueWords } from './due';
+import { dueTitle, dueWords } from './due';
 
 const at = (date: string, soon?: number) => {
   const { when, words } = dueWords(date, { today: '2026-12-26', soon });
@@ -29,4 +29,15 @@ test('what is no day is given back, with nothing wrong said of it', () => {
   for (const no of ['2026-12-25T09:00:00Z', '2026-02-30', '2026-12', ''])
     expect(dueWords(no, { today: '2026-12-26' })).toEqual({ when: 'later', words: no });
   expect(dueWords('2026-12-25', { today: '' }).words).toBe('2026-12-25');
+});
+
+test('the title is the day in words, or in figures where figures are asked for, with the time it has', () => {
+  expect(dueTitle('2026-12-30')).toBe('12월 30일 (수)');
+  expect(dueTitle('2026-12-30', 'numbers')).toBe('2026.12.30');
+  expect(dueTitle('2026-12-30T06:30', 'numbers')).toBe('2026.12.30 06:30');
+  expect(dueTitle('2026-12-30 06:30:00', 'numbers')).toBe('2026.12.30 06:30');
+  // the day of a time with a zone is not known here
+  for (const no of ['2026-12-30T06:30:00Z', '2026-12-30T06:30+09:00', '2026-02-30', ''])
+    expect(dueTitle(no, 'numbers')).toBeUndefined();
+  expect(dueTitle('2026-12-30T06:30')).toBeUndefined();
 });

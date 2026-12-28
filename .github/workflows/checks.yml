@@ -2,7 +2,7 @@ name: Checks
 
 # The common check set (scripts/check/README.md, "On GitHub"): what `npm run check:all` runs on a PC, on a machine of
 # GitHub's. A push of a batch branch runs the checks that cover what the branch changed; started by hand it runs those or
-# the full set.
+# the full set. The checks are split over the machines of the matrix; the job `result` says what came of all of them.
 on:
   push:
     branches: ['design-system_batch-*', 'design-system_checks-on-github']
@@ -23,6 +23,13 @@ concurrency:
 
 jobs:
   checks:
+    name: share ${{ matrix.share }}
+    strategy:
+      # a red share leaves the others running: one run shows every failure
+      fail-fast: false
+      matrix:
+        # 1 to as many as there are machines; which check is in which share: `shares` in scripts/check/plan.ts
+        share: [1, 2, 3, 4]
     runs-on: windows-latest
     timeout-minutes: 60
     steps:
@@ -49,21 +56,55 @@ jobs:
           curl -fsSLo "$RUNNER_TEMP/media_to_web.py" "$SKILL"
           echo "MEDIA_TO_WEB=$RUNNER_TEMP/media_to_web.py" >> "$GITHUB_ENV"
       # the branch of this file itself has the full set: no check covers a workflow
-      - run: npm run check:all -- $SET
-        shell: bash # an empty $SET is no word there
+      - run: |
+          mkdir -p _check_shots/logs
+          npm run check:all -- $SET --share "$SHARE" | tee _check_shots/logs/share.txt
+        shell: bash # an empty $SET is no word there, and a pipe fails with its first command
         env:
+          SHARE: ${{ matrix.share }}/${{ strategy.job-total }}
           SET: ${{ (inputs.set || github.ref_name == 'design-system_checks-on-github' && 'full') != 'full' && '--changed' || '' }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: logs
+          name: logs-${{ matrix.share }}
           path: _check_shots/logs/
           retention-days: 5
           if-no-files-found: ignore
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: pictures
+          name: pictures-${{ matrix.share }}
           path: _check_shots/**/*.png
           retention-days: 5
           if-no-files-found: ignore
+
+  # the one job that says whether the run passed: a merge rule names this one, whatever the number of shares
+  result:
+    needs: checks
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v4
+        continue-on-error: true # no share came as far as its checks
+        with:
+          pattern: logs-*
+          path: logs
+      - name: What came of every share
+        env:
+          RESULT: ${{ needs.checks.result }}
+        run: |
+          {
+            echo "the shares together: $RESULT"
+            grep -h '^FAIL' logs/*/share.txt || true
+            for f in logs/*/share.txt; do
+              [ -f "$f" ] || continue
+              echo
+              grep -E '^(share |ok  |FAIL|all passed|turn:|[0-9]+ (failed|min))' "$f" || true
+            done
+            echo
+            echo 'A share that is not here ended before its checks: its own job says why.'
+          } > result.txt
+          cat result.txt
+          { echo '```'; cat result.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          [ "$RESULT" = success ]

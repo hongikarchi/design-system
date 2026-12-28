@@ -3554,6 +3554,7 @@
             "color/ink",
             "color/ink-2",
             "color/ink-3",
+            "color/line-filled",
             "color/cta",
             "color/cta-hover",
             "color/on-cta",
@@ -9962,6 +9963,7 @@
             "color/ink-3",
             "color/ink-quiet",
             "color/line",
+            "color/line-control",
             "color/cta",
             "color/on-cta",
             "type/body",
@@ -14566,7 +14568,7 @@
             "둘을 나란히 견줌",
             "칸마다 따로 스크롤"
           ],
-          "use": "넓은 화면을 두 칸으로 나누고 칸마다 따로 스크롤하게 할 때. 나누지 않은 화면(전체 너비 보드, 빈 화면)에 같은 위 막대를 둘 때는 칸을 하나로 한다(panes=one). 앱 틀이 회색 바탕이면 같은 바탕(ground=recessed)으로 두어, 연 내용의 칸 하나만 흰 종이로 보인다.",
+          "use": "넓은 화면을 두 칸으로 나누고 칸마다 따로 스크롤하게 할 때. 나누지 않은 화면(전체 너비 보드, 빈 화면)에 같은 위 막대를 둘 때는 칸을 하나로 한다(panes=one). 앱 틀이 회색 바탕이면 같은 바탕(ground=recessed)으로 두어, 연 내용의 칸 하나만 흰 종이로 보인다. 앱 틀이 떨어진 판 여럿이면(ground=panels) 여기도 그렇게 두어, 칸마다 테두리 있는 판이 된다.",
           "diff": {
             "master-detail": "칸의 너비, 머리와 발, 위의 한 줄까지 갖춘 틀",
             "sidebar-layout": "옆 칸이 메뉴가 아니라 내용이다",
@@ -14607,7 +14609,8 @@
               ],
               "Ground": [
                 "Page",
-                "Recessed"
+                "Recessed",
+                "Panels"
               ],
               "Sheet": [
                 "End",
@@ -14651,7 +14654,8 @@
               ],
               "data-ground": [
                 "page",
-                "recessed"
+                "recessed",
+                "panels"
               ],
               "data-sheet": [
                 "end",
@@ -14717,6 +14721,7 @@
             "line/hair",
             "line/edge",
             "line/strong",
+            "shadow/raised",
             "motion/fast",
             "screen/pad",
             "screen/pad-top"

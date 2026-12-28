@@ -1,8 +1,8 @@
 import type { HTMLAttributes } from 'react';
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/date.css';
-import { iso, longDay, numberDay } from '../../lib/ui/days';
-import { dueWords, isDay, type DueWhen } from '../../lib/ui/due';
+import { iso, numberDay } from '../../lib/ui/days';
+import { dueTitle, dueWords, isDay, type DueWhen } from '../../lib/ui/due';
 import { cx, dataProps } from '../../lib/ui/react';
 
 /** 마감일 (Due date): how near a due date is, in one short line: 1일 지연, 오늘, 내일, 1월 12일. Registry: `due-date` in
@@ -20,7 +20,7 @@ export interface DueDateProps extends HTMLAttributes<HTMLTimeElement> {
   when?: DueWhen;
   /** `words` (the default) says how near it is: 1일 지연, 오늘, 1월 12일. `numbers` always writes the day itself, 2026.12.30,
       so that dates under each other line up; from `soon` days ahead on it is in the danger colour, and how near it is
-      is read before it. */
+      is read before it. The title under the pointer has the same form. */
   dates?: 'words' | 'numbers';
   /** `end` (the default) sets it on the right edge, one under another in a list; `start` stands under a name. */
   align?: 'end' | 'start';
@@ -47,7 +47,7 @@ export function DueDate({
         dates: dates === 'numbers' ? dates : undefined,
       })}
       dateTime={date || undefined}
-      title={isDay(date) ? longDay(date) : undefined}
+      title={dueTitle(date, dates)}
       {...rest}
     >
       {children ??

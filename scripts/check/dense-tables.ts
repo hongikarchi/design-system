@@ -139,7 +139,7 @@ window.show = (name, plain, p = {}) => {
     .replaceAll('class="ui-table"', 'class="ui-table" data-ui="table-sort"')
     .replaceAll('class="ui-sticky-header"', '$& data-ui="sticky-header"');
   UI.init(host);
-  for (const e of host.querySelectorAll('.ui-month-view:not(:has(.ui-float))')) wireMonthView(e, { today: '2026-12-10', days: work }); // it draws its inside anew
+  for (const e of host.querySelectorAll('.ui-month-view:not(:has(.ui-float))')) wireMonthView(e, { today: '2026-12-10', days: p.days ?? work }); // it draws its inside anew
 };
 window.at = (e) => e.getBoundingClientRect();
 window.words = (e) => { const r = document.createRange(); r.selectNodeContents(e); return at(r); };
@@ -523,6 +523,26 @@ for (const plain of [false, true]) {
           `${where}, ${ground}: a name runs to a second line where asked for (${one}; ${two})`,
         );
       }
+    }
+  /* a day of the month before or after, in numbers: a Sunday and a day off are as faint as any other (#625) */
+  for (const theme of ['', 'dark', 'neobrutalism'])
+    for (const ground of ['page', 'recessed']) {
+      await pg.evaluate(`document.documentElement.dataset.theme = '${theme}'`);
+      const inks = async (dates: string) => {
+        await show('month', { ground, dates, days: { '2026-11-30': { rest: '쉬는 날' } } });
+        return (await pg.evaluate(`(() => {
+          const ink = (day, part = 'date') => getComputedStyle(document.querySelector('[data-date="' + day + '"] .ui-month-view__' + part)).color;
+          return { friday: ink('2027-01-01'), saturday: ink('2027-01-02'), sunday: ink('2026-11-29'), off: ink('2026-11-30'), word: ink('2026-11-30', 'rest'), inside: ink('2026-12-06') };
+        })()`)) as Record<'friday' | 'saturday' | 'sunday' | 'off' | 'word' | 'inside', string>;
+      };
+      const [n, w] = [await inks('numbers'), await inks('words')];
+      await ok(
+        new Set([n.friday, n.saturday, n.sunday, n.off, n.word]).size === 1 &&
+          n.inside !== n.friday &&
+          w.off === n.inside &&
+          w.sunday === w.friday,
+        `month view, ${how}, ${theme || 'light'}, ${ground}: in numbers a Sunday and a day off of another month are faint ${JSON.stringify([n, w])}`,
+      );
     }
   await pg.evaluate(`delete document.documentElement.dataset.theme`);
   await pg.setViewportSize({ width: 1440, height: 800 });
