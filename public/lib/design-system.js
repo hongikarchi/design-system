@@ -7561,7 +7561,9 @@
 					"color/focus",
 					"space/1",
 					"space/2",
-					"space/3"
+					"space/3",
+					"size/hit-touch",
+					"line/edge"
 				],
 				wide: true,
 				render: (p) => pickerField("2026-12-14", p.expanded === "true")
