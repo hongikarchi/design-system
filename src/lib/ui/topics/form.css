@@ -266,14 +266,21 @@
   cursor: not-allowed;
 }
 .ui-select .ui-float {
+  width: max-content; /* as wide as its longest row; hang-side.ts keeps it in what is seen, and there a row wraps */
   max-height: 12rem;
   overflow: auto;
+}
+.ui-select .ui-opt {
+  padding-block: var(--space-1);
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .ui-select__value[data-empty='true'],
 .ui-select__note {
   color: var(--color-ink-3);
 }
 .ui-select__note {
+  overflow-wrap: normal; /* beside a long row it keeps its words whole */
   font-size: var(--type-small);
 }
 /* on the chosen and the pressed ground the third grey falls under 4.5:1 */

@@ -11,13 +11,11 @@ export function wireSelect(el: El): void {
     val = $('.ui-select__value', el);
   if (list.hasAttribute('data-static')) return;
   const opts = () => $$('[role=option]', list);
-  let inPlace: () => void;
   const f = float(btn, list, {
+    hang: () => uncutList(btn, list),
     onOpen: () => {
-      inPlace = uncutList(btn, list);
       (opts().find((o) => o.getAttribute('aria-selected') === 'true') || opts()[0]!).focus();
     },
-    onClose: () => inPlace(),
   });
   const pick = (o: El) => {
     if (el.dataset.many === 'true') {

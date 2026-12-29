@@ -9,6 +9,9 @@
 //     mouse, also after a button
 //   dropdown-menu, sort-control, select, color-picker, and the plain sort control and select: opened at the foot of the
 //     window the panel is wholly in it, over its button; higher up it hangs under it
+//   the same six, and a select in a card and a dialog, at 390 and 320 under a finger, in the left and the right half of a
+//     row: what opens is wholly in the window; a select's long rows wrap and are read to their end, a short one stays on
+//     one line. With a mouse and room all start at their field, each row on one line. A side the page gave stays (#720)
 //   masked-value in neobrutalism: no box, a line between two rows
 //   column-chart: every weight on it is one of the look's four
 //   task-card: the steps done stay on one line, and nothing reaches out of the card
@@ -28,6 +31,7 @@ import './src/tokens/tokens.css';
 import { Avatar } from './src/components/avatar/Avatar';
 import { BottomSheet } from './src/components/bottom-sheet/BottomSheet';
 import { Button } from './src/components/button/Button';
+import { Card } from './src/components/card/Card';
 import { Checkbox } from './src/components/checkbox/Checkbox';
 import { ColorPicker } from './src/components/color-picker/ColorPicker';
 import { ColumnChart } from './src/components/column-chart/ColumnChart';
@@ -92,6 +96,18 @@ const scenes = {
     <List {...p}><ListItem trailing={null}>평면도</ListItem></List></DetailPanelSection></div>,
   signs: () => <><Tag tone="accent">새것</Tag><TopTabs panel="none" listLabel="보기" tabs={[{ id: 'a', label: '목록', dot: true }]} /></>,
 };
+const LONG = '구조 검토 회신을 기다리는 실시설계 변경 협의 회의록과 붙임 도면 묶음 ';
+const names = ['1층', '실시설계 변경 협의록 1', LONG + 1, LONG + 2, 'a'.repeat(70) + '.pdf', '2층', '3층', '4층'];
+const items = ['이름을 바꾸어 다른 묶음으로 옮기기', '지우기'];
+const long = {
+  select: <Select aria-label="자료" options={names} defaultValue={LONG + 2} />,
+  'dropdown-menu': <DropdownMenu trigger="자료">{items.map((x) => <DropdownMenuItem key={x}>{x}</DropdownMenuItem>)}</DropdownMenu>,
+  'menu at its end': <DropdownMenu align="end" trigger="자료">{items.map((x) => <DropdownMenuItem key={x}>{x}</DropdownMenuItem>)}</DropdownMenu>,
+  'sort-control': <SortControl options={items} />, 'color-picker': <ColorPicker />, 'plain sort-control': plain('sort-control'), 'plain select': plain('select'),
+};
+const half = (id, right) => <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 12 }}>{right && <i />}<div id="at">{long[id]}</div></div>;
+scenes.half = ({ id, right, inside }) => inside === 'dialog' ? <Modal open header="자료">{half(id, right)}</Modal>
+  : <div style={{ padding: 16 }}>{inside === 'card' ? <Card>{half(id, right)}</Card> : half(id, right)}</div>;
 let root;
 window.show = (name, p = {}) => { root?.unmount(); flushSync(() => (root = createRoot(document.querySelector('#app'))).render(scenes[name](p))); UI.init(document.querySelector('#app')); };
 window.at = (e) => e.getBoundingClientRect();
@@ -290,6 +306,49 @@ for (const hasTouch of [false, true]) {
       `${id}, ${by}: opened at the foot of the window and higher up: ${placed.join(' | ')}`,
     );
   }
+  await ctx.close();
+}
+
+/* a panel wider than its opener, in either half of a row */
+for (const [width, hasTouch] of [
+  [390, true],
+  [320, true],
+  [1200, false],
+] as const) {
+  const ctx = await b.newContext({ viewport: { width, height: 800 }, hasTouch });
+  pg = await ctx.newPage();
+  await load();
+  for (const [id, inside] of [
+    ['select', 'page'],
+    ['select', 'card'],
+    ['select', 'dialog'],
+    ['dropdown-menu', 'page'],
+    ['menu at its end', 'page'],
+    ['sort-control', 'page'],
+    ['color-picker', 'page'],
+    ['plain sort-control', 'page'],
+    ['plain select', 'page'],
+  ] as const)
+    for (const right of [false, true]) {
+      await show('half', { id, right, inside });
+      await pg.locator('#at [aria-haspopup]').first().click();
+      await settled(pg);
+      const p = await read<Record<string, number | string>>(
+        `const panel = [...document.querySelectorAll('#at .ui-float')].find((e) => e.checkVisibility()), p = at(panel), box = at(document.querySelector('#at .ui-select__box') ?? panel.offsetParent);
+         const rows = [...panel.querySelectorAll('.ui-opt')], lines = (e) => { const r = document.createRange(); r.selectNodeContents(e); return new Set([...r.getClientRects()].map((c) => Math.round(c.top))).size; };
+         const cut = rows.filter((e) => { const r = document.createRange(); r.selectNodeContents(e); const w = r.getBoundingClientRect(), pad = e.getAttribute('aria-selected') === 'true' ? 18 : 0; return e.scrollWidth > e.clientWidth || w.right > at(e).right - 8 - pad + 1 || at(e).right > p.right; }).length;
+         return { left: p.left, right: innerWidth - p.right, start: p.left - box.left, end: p.right - box.right, cut, lines: Math.max(1, ...rows.map(lines)), first: rows.length ? lines(rows[0]) : 1, scrolls: panel.scrollWidth - panel.clientWidth };`,
+      );
+      const fixed = id === 'menu at its end'; // the page's own side
+      const seen =
+        Math.min(+p.left!, +p.right!) >= 7.5 && p.cut === 0 && p.first === 1 && +p.scrolls! <= 0;
+      const kept = Math.abs(+p[fixed ? 'end' : 'start']!) < 1;
+      const beside = kept || Math.abs(+p.end!) < 1 || !id.includes('select');
+      await ok(
+        (fixed ? kept : seen && beside) && (width < 768 || (kept && p.lines === 1)),
+        `${id} in a ${inside}, ${width}, ${right ? 'right' : 'left'} half: ${JSON.stringify(p)}`,
+      );
+    }
   await ctx.close();
 }
 

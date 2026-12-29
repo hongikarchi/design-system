@@ -170,7 +170,8 @@
    Icon=True: a line icon before the title, in its colour.
    Place: where the row alone stands. Sticky: it stays at the top of what scrolls, a row high on the page's ground, its
    hairline from edge to edge. Bar: in a bar that draws its own line, as high as the bar, so the current tab's underline
-   lies on that line and there are not two. */
+   lies on that line and there are not two.
+   Under a finger a tab of one letter is wider, so that each has a finger's width with its half of the gap. */
 .ui-top-tabs {
   display: flex;
   flex-direction: column;
@@ -388,7 +389,29 @@
   right: 0;
   left: auto;
 }
-/* as high as a finger: what scrolls cuts the reach ui.css gives a tab. The last one's ends with it: it is nothing to
+/* a finger wide, words that need more as wide as they are: a track as wide as its words at least grows to a finger only
+   while the row has the room, so many short tabs take what there is */
+@media (pointer: coarse) {
+  .ui-top-tabs__list {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(min-content, calc(var(--size-hit-touch) - var(--space-4) / 2));
+    justify-content: start;
+  }
+  .ui-top-tabs[data-type='boxed'] .ui-top-tabs__list {
+    grid-auto-columns: minmax(min-content, var(--size-hit-touch));
+  }
+  /* they touch: where they are narrower than a finger, one takes nothing of the next */
+  .ui-top-tabs[data-type='boxed'] [role='tab']::after {
+    left: 0;
+    right: 0;
+  }
+  .ui-top-tabs [role='tab'] {
+    justify-content: center;
+  }
+}
+/* as high as a finger: what scrolls cuts the reach ui.css gives a tab. There the tabs keep their width, for they scroll;
+   the first one's reach goes inwards, and the last one's has the room of its own at the end, or it would be something to
    scroll to */
 @media (pointer: coarse) {
   :has(> .ui-top-tabs[data-place='sticky'][data-type='underline']) {
@@ -397,8 +420,18 @@
   .ui-top-tabs[data-place='bar'][data-type='underline'] {
     min-height: var(--size-hit-touch);
   }
-  .ui-top-tabs[data-place][data-type='underline'] [role='tab']:last-child::after {
-    right: 0;
+  .ui-top-tabs[data-place][data-type='underline'] > .ui-top-tabs__list {
+    grid-auto-columns: minmax(calc(var(--size-hit-touch) - var(--space-4) / 2), max-content);
+  }
+  .ui-top-tabs[data-place='bar'][data-type='underline'] > .ui-top-tabs__list {
+    padding-right: calc(var(--space-4) / 4);
+  }
+  .ui-top-tabs[data-place][data-type='underline'] [role='tab']:first-child::after {
+    left: 0;
+    right: min(0px, 100% - var(--size-hit-touch));
+  }
+  .ui-top-tabs[data-place][data-type='underline'] [role='tab']:only-child {
+    min-width: var(--size-hit-touch);
   }
 }
 .ui-top-tabs__panel {
@@ -610,6 +643,15 @@ dialog.ui-drawer[data-keyboard] {
   border: 0;
   transform: none;
   color: var(--color-ink-3);
+}
+/* the row is as high as a finger, and the mark between two steps leaves a press to the step beside it */
+@media (pointer: coarse) {
+  .ui-breadcrumb ol {
+    min-height: var(--size-hit-touch);
+  }
+  .ui-breadcrumb li + li::before {
+    pointer-events: none;
+  }
 }
 .ui-breadcrumb a {
   border-radius: var(--radius-s);

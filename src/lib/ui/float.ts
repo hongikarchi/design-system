@@ -15,7 +15,12 @@ export interface FloatApi {
 export function float(
   trigger: HTMLElement,
   panel: HTMLElement,
-  opt: { onOpen?: () => void; onClose?: () => void } = {},
+  opt: {
+    onOpen?: () => void;
+    onClose?: () => void;
+    /** What places the panel once it is shown, in place of hangWhereRoom; returns what ends it. */
+    hang?: (panel: HTMLElement) => () => void;
+  } = {},
 ): FloatApi {
   let endEscape: (() => void) | undefined, endSide: (() => void) | undefined;
   const outside = (e: PointerEvent) => {
@@ -29,7 +34,7 @@ export function float(
     open() {
       if (!panel.hidden) return;
       panel.hidden = false;
-      endSide = hangWhereRoom(panel);
+      endSide = opt.hang ? opt.hang(panel) : hangWhereRoom(panel);
       trigger.setAttribute('aria-expanded', 'true');
       document.addEventListener('pointerdown', outside, true);
       endEscape?.(); // still there where a page hid the panel itself

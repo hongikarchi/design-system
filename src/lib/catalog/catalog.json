@@ -2862,6 +2862,7 @@
             "type/input-touch",
             "type/small",
             "weight/control",
+            "space/1",
             "space/2",
             "space/3",
             "size/control",
@@ -15814,6 +15815,7 @@
             "type/small",
             "space/1",
             "space/2",
+            "size/hit-touch",
             "radius/s",
             "line/hair"
           ]
@@ -15954,6 +15956,7 @@
             "space/1",
             "space/2",
             "space/3",
+            "size/hit-touch",
             "radius/s",
             "line/hair",
             "motion/fast"
@@ -16936,6 +16939,7 @@
             "space/1",
             "space/2",
             "space/3",
+            "size/hit-touch",
             "radius/m",
             "line/edge",
             "shadow/float",

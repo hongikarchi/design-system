@@ -14,6 +14,8 @@
 // a tick and a switch at the end of a list's rows, alone and with a button or a menu, a menu alone in the rows of either
 // density, the values of a compact key-value list that are pressed, and the date field where the month and the day have
 // the room to be a finger wide,
+// tabs of one letter, in every place and type (each a finger both ways, and seven of them no wider than their place),
+// the breadcrumb and the two thin menus of a web page between two buttons (each link a finger high, the buttons whole),
 // the tiles of a grid view with a menu each, in both sizes (a ray of the menu that stops on the tile under it says
 // nothing, and what the menu takes of its own tile is no steal; its own area is a finger both ways where half the tile
 // holds that and 8px more, and on every tile the middle of the picture, and 8px from there to the menu or as far as its
@@ -61,15 +63,7 @@ const width = parseInt(a.width, 10);
 
 /** Targets that are smaller than a finger and wait for a decision or for work of their own, as `item|target`. The check
     fails on any other short target, and on one of these once it passes. */
-const WAITING: Record<string, 'covered'> = {
-  // the hit area lies under a neighbouring box that is drawn above it (the next crumb, the bar above or below, the
-  // tour's own card); lifting the control would draw it over its neighbours, so only a visibly larger control helps
-  // (the last part of issue #191: not decided yet)
-  'breadcrumb|a': 'covered',
-  'utility-nav|a': 'covered',
-  'sub-navigation|a.ui-sub-navigation__item': 'covered',
-  'product-tour|button.ui-button': 'covered',
-};
+const WAITING: Record<string, 'covered'> = {};
 
 /** Parts whose own sample draws them smaller than they are. Each is measured at its own size among the extras. */
 const SMALL = new Set([
@@ -90,13 +84,15 @@ const NARROW: Record<string, number> = {
   'cart-item|input': 22,
   'price-summary|input': 32,
   'otp-input|input.ui-input': 40,
+  'top-tabs (seven)|button[tab]': 40,
   'month-view|button.ui-month-view__day': 38,
   'month-view (on the grey, auto)|button.ui-month-view__day': 32,
   'month-view (on the grey, narrow)|button.ui-month-view__day': 32,
 };
 
-/** How many whole areas are measured: 5 back buttons, 10 kebabs (2 of its own sample), 47 task boxes (2 of its own). */
-const WHOLE = 5 + 10 + 47;
+/** How many whole areas are measured: 5 back buttons, 10 kebabs (2 of its own sample), 47 task boxes (2 of its own),
+    18 tabs of one letter, 14 links and buttons of thin rows (their height). */
+const WHOLE = 5 + 10 + 47 + 18 + 14;
 
 interface Found {
   id: string;
@@ -109,7 +105,7 @@ interface Found {
   stolen: boolean;
   /** its centre lies under something that is not a target */
   covered: boolean;
-  /** the box one sees, wide and high, in px; null where an unseen area of a finger's size lies round it */
+  /** the box one sees, wide, and as high as what is pressed, in px; null where an unseen area of a finger's size lies round it */
   seen: [number, number] | null;
 }
 
@@ -274,6 +270,34 @@ const MEASURE = `(w) => {
     box.innerHTML = tabs.render({ type: 'underline', state: 'default', panel: 'shown', badge: 'true', icon: 'true', place });
     host.append(box);
   }
+  // tabs of one letter: the width is the row's to give
+  for (const type of ['underline', 'boxed']) for (const place of ['none', 'sticky', 'bar']) {
+    const box = document.createElement('section');
+    box.dataset.id = 'top-tabs';
+    box.dataset.extra = 'one letter, ' + type + ', ' + place;
+    box.style.cssText = 'display:block;padding:1rem';
+    box.innerHTML = tabs.render({ ...UI.defaults(tabs), type, panel: 'none', place });
+    box.querySelectorAll('[role=tab]').forEach((t, i) => (t.textContent = i + 1));
+    host.append(box);
+  }
+  const seven = document.createElement('section');
+  seven.dataset.id = 'top-tabs';
+  seven.dataset.extra = 'seven';
+  seven.style.cssText = 'display:block;padding:1rem';
+  seven.innerHTML = tabs.render({ ...UI.defaults(tabs), type: 'boxed', panel: 'none' });
+  seven.querySelector('[role=tablist]').innerHTML = [...'월화수목금토일'].map((t, i) => '<button type="button" role="tab" aria-selected="' + !i + '">' + t + '</button>').join('');
+  host.append(seven);
+  // thin rows of links with a button close over and under them
+  for (const [id, props] of [['breadcrumb', { type: 'full' }], ['breadcrumb', { type: 'collapsed', separator: 'slash' }], ['utility-nav', {}], ['sub-navigation', {}]]) {
+    const box = document.createElement('section');
+    box.dataset.id = id;
+    box.dataset.extra = 'between two buttons, ' + Object.values(props).join(' ');
+    box.style.cssText = 'display:block;padding:1rem';
+    const part = document.createElement('div');
+    part.innerHTML = item(id).render({ ...UI.defaults(item(id)), ...props });
+    box.innerHTML = '<div style="display:grid">' + beside('위') + part.querySelector('.ui-' + id).outerHTML + beside('아래') + '</div>';
+    host.append(box);
+  }
   // the back button where it stands: its sample shows it only once a row was pressed
   const nav = [...UI.items.values()].find((it) => it.id === 'back-navigation');
   const back = (type) => nav.render({ type, state: 'default' });
@@ -413,12 +437,11 @@ const MEASURE = `(w) => {
       const mine = (x, y) => { const h = document.elementFromPoint(x, y); return !!h && (h === owner || owner.contains(h)); };
       const f = { id: sec.dataset.id + (sec.dataset.extra ? ' (' + sec.dataset.extra + ')' : ''), what: desc(owner), reach: [0, 0, 0, 0], short: [], stolen: false, covered: false, seen: null };
       out.push(f);
-      const area = ['::after', '::before'].some((p) => {
-        const o = getComputedStyle(owner, p);
-        return o.content !== 'none' && o.position === 'absolute' && Math.min(parseFloat(o.width), parseFloat(o.height)) >= 2 * half + 2;
-      });
+      const areas = ['::after', '::before'].map((p) => getComputedStyle(owner, p))
+        .filter((o) => o.content !== 'none' && o.position === 'absolute').map((o) => [parseFloat(o.width), parseFloat(o.height)]);
+      const area = areas.some((o) => Math.min(...o) >= 2 * half + 2);
       // a link among words needs no finger's size
-      f.seen = area || owner.matches(':is(p, .ui-text, .ui-markdown-view) :is(a, label, input)') ? null : [r.width, r.height];
+      f.seen = area || owner.matches(':is(p, .ui-text, .ui-markdown-view) :is(a, label, input)') ? null : [r.width, Math.max(r.height, ...areas.map((o) => o[1]))];
       if (!mine(cx, cy)) {
         const by = document.elementFromPoint(cx, cy);
         f.covered = !isTarget(by);
@@ -469,7 +492,7 @@ const MEASURE = `(w) => {
     }
   }
   const high = Object.entries(heads).map(([k, e]) => [k, e.getBoundingClientRect().height]);
-  const rows = [...host.querySelectorAll('.ui-top-tabs[data-place] > .ui-top-tabs__list')].map((e) => [e.parentElement.dataset.place, e.getBoundingClientRect().height]);
+  const rows = [...host.querySelectorAll('.ui-top-tabs[data-place][data-type=underline] > .ui-top-tabs__list')].map((e) => [e.parentElement.dataset.place, e.getBoundingClientRect().height]);
   const menus = [...host.querySelectorAll('.ui-grid-view__menu > .ui-kebab')].map((e) => {
     e.scrollIntoView({ block: 'center' });
     const a = getComputedStyle(e, '::after');
@@ -513,8 +536,8 @@ const MEASURE = `(w) => {
     return [month.closest('section[data-id]').dataset.extra, days.length, new Set(lost).size];
   });
   // the whole area of the back button, a kebab and a task's box, across and down through its middle
-  const WHOLE = '[data-id="back-navigation"][data-extra] .ui-back-navigation, [data-id="kebab"] .ui-kebab, [data-id="markdown-view"] input:enabled';
-  const areas = [...host.querySelectorAll(WHOLE)].map((e) => {
+  const WHOLE = '[data-id="back-navigation"][data-extra] .ui-back-navigation, [data-id="kebab"] .ui-kebab, [data-id="markdown-view"] input:enabled, [data-extra^="one letter"] [role=tab], [data-extra^="between two buttons, "]:not([data-id="kebab"]) nav :is(a, button:not(.ui-opt))';
+  const areas = [...host.querySelectorAll(WHOLE)].filter((e) => e.checkVisibility()).map((e) => {
     e.scrollIntoView({ block: 'center' });
     const r = e.getBoundingClientRect();
     const reach = (dx, dy) => {
@@ -525,8 +548,11 @@ const MEASURE = `(w) => {
     // the area is the button's own; its icon is in the way of the points
     e.querySelectorAll('svg').forEach((icon) => (icon.style.pointerEvents = 'none'));
     const { id, extra } = e.closest('section[data-id]').dataset; // a pane is a section too
-    return [id + (extra ? ' (' + extra + ')' : ''), reach(-1, 0) + reach(1, 0), reach(0, -1) + reach(0, 1)];
+    const across = e.matches('nav *') ? Infinity : reach(-1, 0) + reach(1, 0); // a link of a row is as wide as its words
+    return [id + (extra ? ' (' + extra + ')' : ''), across, reach(0, -1) + reach(0, 1)];
   });
+  const week = host.querySelector('[data-extra="seven"]');
+  const spill = week.querySelector('[role=tab]:last-child').getBoundingClientRect().right - week.getBoundingClientRect().right + 16;
   // renderers write a task's box disabled, and the part enables it once the text is drawn: nothing may move then
   const pitch = Object.fromEntries([...host.querySelectorAll('[data-extra="read-only"], [data-extra^="unmarked"]')].map((s) => {
     const [a, b] = [...s.querySelectorAll('li')].map((li) => li.querySelector('input').getBoundingClientRect().top);
@@ -579,7 +605,7 @@ const MEASURE = `(w) => {
     e.style.position = 'static';
     return [e.localName, kept, high()];
   });
-  return { half, out, high, rows, menus, switches, rooms, between, areas, pitch, still, taken, inline };
+  return { half, out, spill, high, rows, menus, switches, rooms, between, areas, pitch, still, taken, inline };
 }`;
 
 const b = await launch();
@@ -596,6 +622,7 @@ if (a['no-rule']) await page.evaluate(call(DROP_RULE));
 const {
   half,
   out: found,
+  spill,
   high,
   rows,
   menus,
@@ -610,6 +637,7 @@ const {
 }: {
   half: number;
   out: Found[];
+  spill: number;
   high: [string, number][];
   rows: [string, number][];
   menus: [string, number, number, boolean, boolean][];
@@ -712,10 +740,12 @@ const thin = [
       ([k, days, lost]) => `month-view (${k}): the gap over ${lost} of ${days} days is not theirs`,
     ),
 ];
-// a quarter of a pixel less: the points fall between pixels
+// half a pixel less: the points fall between pixels, a quarter at either end
 for (const [place, w, h] of areas)
-  if (Math.min(w, h) < 2 * (half + 2) - 0.25)
+  if (Math.min(w, h) < 2 * (half + 2) - 0.5)
     thin.push(`${place} is pressed at ${w} x ${h}px, less than a finger`);
+if (spill > 0.5)
+  thin.push(`top-tabs: seven tabs of one letter reach ${spill}px out of their place`);
 if (!still) thin.push('markdown-view: the tasks move when their boxes are enabled');
 if (pitch['unmarked, locked'] !== pitch['read-only'] || !(pitch.unmarked! >= 2 * (half + 2)))
   thin.push(`markdown-view without data-tasks: its tasks stand apart ${JSON.stringify(pitch)}`);
@@ -736,7 +766,7 @@ if (taken.length !== 24) console.log(`FAIL ${taken.length} rows of own controls 
 if (between.length !== 2) console.log(`FAIL ${between.length} months on the grey measured, not 2`);
 if (switches.length !== 3)
   console.log(`FAIL ${switches.length} switches by a text measured, not 3`);
-if (rows.length !== 2) console.log(`FAIL ${rows.length} placed tab rows measured, not 2`);
+if (rows.length !== 4) console.log(`FAIL ${rows.length} placed tab rows measured, not 4`);
 if (
   !by.size &&
   !healed.length &&
@@ -744,7 +774,7 @@ if (
   !tall.length &&
   !thin.length &&
   switches.length === 3 &&
-  rows.length === 2 &&
+  rows.length === 4 &&
   between.length === 2 &&
   areas.length === WHOLE &&
   taken.length === 24

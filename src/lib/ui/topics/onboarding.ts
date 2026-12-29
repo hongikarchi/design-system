@@ -265,6 +265,7 @@ export const onboarding: Topic = {
         'space/1',
         'space/2',
         'space/3',
+        'size/hit-touch',
         'radius/m',
         'line/edge',
         'shadow/float',
