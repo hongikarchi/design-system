@@ -11,8 +11,8 @@
 //     and at a row's end, also after a button, stand where they do with a mouse, and so does the title; each is pressed 22px
 //     to every side, but where the screen or something else that is pressed begins, and takes nothing of that; none makes
 //     its list scroll sideways (#726, #729)
-//   date-field, under a finger, at 1, 2 and 3 pixels a px: the ground of the chosen number ends where the edge of the well
-//     begins, whatever the look's edge, and each number is pressed 44px high (#727)
+//   date-field, under a finger, at 1, 2 and 3 pixels a px: the ground of the focused number is drawn up to the edge of the
+//     well and not over it, whatever the look's edge, and each number is pressed 44px high (#727)
 //   dropdown-menu, sort-control, select, color-picker, and the plain sort control and select: opened at the foot of the
 //     window the panel is wholly in it, over its button; higher up it hangs under it
 //   the same six, and a select in a card and a dialog, at 390 and 320 under a finger, in the left and the right half of a
@@ -510,15 +510,47 @@ const wells = async (deviceScaleFactor: number) => {
       `document.documentElement.dataset.theme = '${look}'; document.documentElement.style.setProperty('--line-edge', '${edge}')`,
     );
     await show('dates', { id: 'date-field' });
-    const [over, high, lost] = await read<number[]>(
-      `const inner = (e) => { const r = at(e), s = getComputedStyle(e); return [r.top + parseFloat(s.borderTopWidth), r.bottom - parseFloat(s.borderBottomWidth)]; };
-       const [top, foot] = inner(document.querySelector('#at .ui-date-field__box')), all = [...document.querySelectorAll('#at input')];
-       return [Math.max(...all.flatMap((e) => { const [t, b] = inner(e); return [top - t, b - foot]; })), Math.min(...all.map((e) => at(e).height)),
+    const [high, lost] = await read<number[]>(
+      `const all = [...document.querySelectorAll('#at input')];
+       return [Math.min(...all.map((e) => at(e).height)),
          all.filter((e) => { const r = at(e); return [r.top + 0.5, r.bottom - 0.5].some((y) => document.elementFromPoint((r.left + r.right) / 2, y) !== e); }).length];`,
     );
+    // what is drawn: down the middle of the focused number, and down the space between two numbers beside it
+    const covered: number[] = [];
+    const box = pg.locator('#at .ui-date-field__box');
+    for (const input of await box.locator('input').all()) {
+      await input.focus();
+      await settled(pg);
+      const png = (await box.screenshot()).toString('base64');
+      covered.push(
+        await pg.evaluate<number>(`(async () => {
+          const img = new Image();
+          img.src = 'data:image/png;base64,${png}';
+          await img.decode();
+          const { width, height } = img;
+          const g = Object.assign(document.createElement('canvas'), { width, height }).getContext('2d');
+          g.drawImage(img, 0, 0);
+          const well = document.querySelector('#at .ui-date-field__box'), left = well.getBoundingClientRect().left;
+          const down = (e) => {
+            const r = e.getBoundingClientRect(), x = Math.floor(((r.left + r.right) / 2 - left) * devicePixelRatio);
+            const d = g.getImageData(x, 0, 1, height).data;
+            return Array.from({ length: height }, (_, y) => d.slice(4 * y, 4 * y + 4).join());
+          };
+          const on = down(document.activeElement), beside = down(well.querySelector('i'));
+          const deep = 6 * devicePixelRatio; // inside the well, over the numbers
+          if (on[deep] === beside[deep]) return NaN; // no ground is drawn: nothing was judged
+          const edge = (from, step) => {
+            let n = 0, other = 0;
+            for (let y = from; beside[y] !== beside[deep]; y += step, n++) if (on[y] !== beside[y]) other++;
+            return n ? other : NaN;
+          };
+          return edge(0, 1) + edge(height - 1, -1);
+        })()`),
+      );
+    }
     await ok(
-      over! < 0.02 && high! > 43.9 && lost === 0,
-      `date-field, ${look || 'light'}${edge && `, edge ${edge}`}, ${deviceScaleFactor} pixels a px: the ground ${over}px over the edge, ${high}px high to press`,
+      covered.length === 3 && covered.every((n) => n === 0) && high! > 43.9 && lost === 0,
+      `date-field, ${look || 'light'}${edge && `, edge ${edge}`}, ${deviceScaleFactor} pixels a px: the ground of the focused year, month and day covers ${covered.join(', ')} pixels of the well's edge, ${high}px high to press`,
     );
   }
   await ctx.close();

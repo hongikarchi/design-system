@@ -356,7 +356,7 @@
   }
 }
 .ui-date-field__box input:focus {
-  background: var(--color-press);
+  background-color: var(--color-press);
 }
 .ui-date-field__box i {
   font-style: normal;
