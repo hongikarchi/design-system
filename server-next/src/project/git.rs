@@ -20,11 +20,23 @@ use std::{env, fs};
 /// A git that has not answered by then never will: it waits for something nobody gives it.
 const LONGEST: Duration = Duration::from_secs(30);
 
-/// What git prints, or nothing when it fails. No optional locks: a read must not disturb the person's own git.
+/// What every question to git begins with. No optional locks: a read must not disturb the person's own git. And a read
+/// is git's own work alone, without hooks and a file monitor.
+const READING: [&str; 6] = [
+    "--no-optional-locks",
+    "--no-pager",
+    "-c",
+    "core.fsmonitor=false",
+    "-c",
+    "core.hooksPath=/dev/null",
+];
+
+/// What git prints, or nothing when it fails.
 fn git(folder: &str, asked: &[&str]) -> Result<Option<Vec<u8>>, Refusal> {
     let mut command = Command::new("git");
     command
-        .args(["--no-optional-locks", "-c", "core.fsmonitor=false", "-C"])
+        .args(READING)
+        .arg("-C")
         .arg(folder)
         .args(asked)
         .stdin(Stdio::null())
@@ -37,6 +49,9 @@ fn git(folder: &str, asked: &[&str]) -> Result<Option<Vec<u8>>, Refusal> {
             command.env_remove(name);
         }
     }
+    // an object that is not on this PC is not fetched
+    command.env("GIT_NO_LAZY_FETCH", "1");
+    command.env("GIT_ALLOW_PROTOCOL", "none");
     #[cfg(windows)]
     std::os::windows::process::CommandExt::creation_flags(&mut command, 0x0800_0000); // no window
     let mut running = match command.spawn() {
@@ -140,13 +155,51 @@ pub fn has_commit(folder: &str, commit: &str) -> Result<bool, Refusal> {
     Ok(is.as_deref() == Some(kind))
 }
 
+/// How git is told to compare the files as they lie on the disk: its settings with every filter they name left empty.
+/// Nothing when a filter has a name that cannot be handed over. `settings` are the names of all that git reads.
+fn unfiltered(settings: &[u8]) -> Option<Vec<String>> {
+    let mut asked = Vec::new();
+    let mut seen = HashSet::new();
+    for setting in settings.split(|&byte| byte == 0) {
+        let Some(named) = setting.strip_prefix(b"filter.") else {
+            continue;
+        };
+        let end = named.iter().rposition(|&byte| byte == b'.');
+        let name = &named[..end.unwrap_or(0)];
+        if !seen.insert(name) {
+            continue;
+        }
+        // git takes what stands before the first `=` for the whole name
+        let name = str::from_utf8(name).ok()?;
+        if name.contains(|char: char| char == '=' || char.is_control()) {
+            return None;
+        }
+        for off in ["clean=", "process=", "required=false"] {
+            asked.extend(["-c".into(), format!("filter.{name}.{off}")]);
+        }
+    }
+    Some(asked)
+}
+
 /// Which of the files have changes not yet committed (a new file is one).
 pub fn uncommitted(root: &str, files: &[&str]) -> Result<HashSet<String>, Refusal> {
     if files.is_empty() {
         return Ok(HashSet::new());
     }
-    let mut asked = vec!["--literal-pathspecs", "status", "--porcelain", "-z"];
-    asked.extend(["--no-renames", "--untracked-files=all"]);
+    let Some(settings) = git(root, &["config", "--list", "--name-only", "-z"])? else {
+        return Ok(HashSet::new());
+    };
+    let Some(unfiltered) = unfiltered(&settings) else {
+        return Ok(files.iter().map(|file| (*file).to_owned()).collect()); // not known, so not promised
+    };
+    let mut asked: Vec<&str> = unfiltered.iter().map(String::as_str).collect();
+    asked.extend(["--literal-pathspecs", "status", "--porcelain", "-z"]);
+    // a repository inside this one has files and settings of its own
+    asked.extend([
+        "--no-renames",
+        "--untracked-files=all",
+        "--ignore-submodules=all",
+    ]);
     // a few files are looked up by name; a command line has no room for hundreds
     if files.len() <= 50 {
         asked.push("--");

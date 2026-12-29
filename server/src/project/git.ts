@@ -8,10 +8,20 @@ import { checkedOut, commitAt, gitFolder } from './repository.ts';
 
 /* Git is only read here: the program does not create branches, commit or push (docs/SPEC.md, "Writing"). */
 
-/** The environment without git's own variables: a program started from a git hook would else answer for that repository. */
-const env = Object.fromEntries(
-  Object.entries(process.env).filter(([name]) => !/^GIT_/i.test(name)),
-);
+/** The environment without git's own variables: a program started from a git hook would else answer for that repository.
+    An object that is not on this PC is not fetched. */
+const env = {
+  ...Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^GIT_/i.test(name))),
+  GIT_NO_LAZY_FETCH: '1',
+  GIT_ALLOW_PROTOCOL: 'none',
+};
+
+/** What every question to git begins with. No optional locks: a read must not disturb the person's own git. And a read
+    is git's own work alone, without hooks and a file monitor. */
+const READING = [
+  ...['--no-optional-locks', '--no-pager'],
+  ...['-c', 'core.fsmonitor=false', '-c', 'core.hooksPath=/dev/null'],
+];
 
 /** A git that has not answered by then never will: it waits for something nobody gives it. */
 const LONGEST = 30_000;
@@ -19,12 +29,12 @@ const LONGEST = 30_000;
 const noGit = (): Error =>
   refuse('git_missing', 'Git is not on this PC, or not where programs are looked for.');
 
-/** What git prints, or null when it fails. No optional locks: a read must not disturb the person's own git. */
+/** What git prints, or null when it fails. */
 function git(folder: string, ...args: string[]): Promise<string | null> {
   return new Promise((done, failed) => {
     execFile(
       'git',
-      ['--no-optional-locks', '-c', 'core.fsmonitor=false', '-C', folder, ...args],
+      [...READING, '-C', folder, ...args],
       { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, env, windowsHide: true, timeout: LONGEST },
       (error, out) => {
         if ((error as NodeJS.ErrnoException | null)?.code === 'ENOENT') failed(noGit());
@@ -74,7 +84,7 @@ export const contentAt = (folder: string, commit: string, file: string): Promise
     if (!/^[\da-f]{7,64}$/i.test(commit)) return done(null);
     execFile(
       'git',
-      ['--no-optional-locks', '-C', folder, 'show', `${nameOf(folder, commit)}:./${file}`],
+      [...READING, '-C', folder, 'show', `${nameOf(folder, commit)}:./${file}`],
       { encoding: 'buffer', maxBuffer: 256 * 1024 * 1024, env, windowsHide: true },
       (error, out) => done(error ? null : out),
     );
@@ -129,19 +139,39 @@ async function list(root: string): Promise<Listing> {
   return listing;
 }
 
+/** How git is told to compare the files as they lie on the disk: its settings with every filter they name left empty.
+    Null when a filter has a name that cannot be handed over. `settings` are the names of all that git reads. */
+function unfiltered(settings: string): string[] | null {
+  const named = settings.split('\0').filter((setting) => setting.startsWith('filter.'));
+  const names = new Set(
+    named.map((setting) => setting.slice(7, Math.max(7, setting.lastIndexOf('.')))),
+  );
+  // git takes what stands before the first `=` for the whole name
+  if ([...names].some((name) => /[=\p{Cc}\uFFFD]/u.test(name))) return null;
+  return [...names].flatMap((name) =>
+    ['clean=', 'process=', 'required=false'].flatMap((off) => ['-c', `filter.${name}.${off}`]),
+  );
+}
+
 /** Which of the files have changes not yet committed (a new file is one). */
 export async function uncommitted(root: string, files: string[]): Promise<Set<string>> {
   if (!files.length) return new Set();
-  const [status, prefix] = await Promise.all([
-    git(
-      root,
-      '--literal-pathspecs',
-      ...['status', '--porcelain', '-z', '--no-renames', '--untracked-files=all'],
-      // a few files are looked up by name; a command line has no room for hundreds
-      ...(files.length <= 50 ? ['--', ...files] : []),
-    ),
+  const [settings, prefix] = await Promise.all([
+    git(root, 'config', '--list', '--name-only', '-z'),
     git(root, 'rev-parse', '--show-prefix'),
   ]);
+  if (settings === null) return new Set();
+  const asked = unfiltered(settings);
+  if (!asked) return new Set(files); // not known, so not promised
+  const status = await git(
+    root,
+    ...asked,
+    '--literal-pathspecs',
+    ...['status', '--porcelain', '-z', '--no-renames', '--untracked-files=all'],
+    '--ignore-submodules=all', // a repository inside this one has files and settings of its own
+    // a few files are looked up by name; a command line has no room for hundreds
+    ...(files.length <= 50 ? ['--', ...files] : []),
+  );
   // the paths are from the repository's top folder, whatever folder git was asked in
   const base = (prefix ?? '').trim();
   const changed = new Set(
