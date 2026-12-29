@@ -177,7 +177,7 @@ const ALL_RESOLVED: usize = 20_000_000;
 /// references each, under four themes, take. A long one counts for more (`LONG`).
 pub const ALL_FOLLOWED: usize = 1_000_000;
 /// For every so many characters of its text a reference counts once more: it is read to its closing bracket, also through
-/// a fallback that is not used.
+/// a fallback that is not used. So does the text it takes in, which is copied.
 const LONG: usize = 200;
 
 /// Follows every reference of a value. `declared` gives what a name stands for. A reference to nothing without a
@@ -251,6 +251,7 @@ fn follow<'a>(
             declared(name)
         };
         if let Some(to) = to {
+            *taken.left = taken.left.saturating_sub(length(to) / LONG);
             if !taken.names.insert(name.into()) {
                 taken.repeated += length(to) + 1; // an empty one takes its time too
                 if taken.repeated > REPEATED {

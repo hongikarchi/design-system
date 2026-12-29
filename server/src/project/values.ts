@@ -81,7 +81,7 @@ const ALL_RESOLVED = 20_000_000;
     references each, under four themes, take. A long one counts for more (`LONG`). */
 const ALL_FOLLOWED = 1_000_000;
 /** For every so many characters of its text a reference counts once more: it is read to its closing bracket, also through
-    a fallback that is not used. */
+    a fallback that is not used. So does the text it takes in, which is copied. */
 const LONG = 200;
 
 /** Follows every reference of a value. `declared` gives what a name stands for. A reference to nothing without a
@@ -126,6 +126,7 @@ function follow(
     out += value.slice(i, start);
     let part: string | null = value.slice(start, end);
     if (to !== undefined) {
+      taken.left.references -= Math.floor(to.length / LONG);
       if (taken.names.has(name)) taken.repeated += to.length + 1; // an empty one takes its time too
       taken.names.add(name);
       if (taken.repeated > REPEATED) return null;

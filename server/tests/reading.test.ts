@@ -298,6 +298,29 @@ test('a long reference counts for more, in any language', async () => {
   expect(followed.length * 91 * 100).toBeLessThan(1_000_000);
   // a letter that takes more bytes counts as one too
   expect(await followedWith('한')).toEqual(followed);
+
+  // a long value without references, taken in twice and then left as written, counts by its length
+  const short = Array.from({ length: 1100 }, (_, at) => `--s${at}`);
+  const followedBeside = async (letter: string): Promise<string[]> => {
+    const { read } = linked({
+      'src/tokens/tokens.css': cssOf([
+        ['--a', '1px'],
+        ['--b', letter.repeat(100_000)],
+        ...short.flatMap((name, at): [string, string][] => [
+          [`--u${at}`, 'var(--b) var(--b)'],
+          [name, refTo('--a')],
+        ]),
+      ]),
+    });
+    const values = new Map((await read('list_values')).map((value) => [value.name, value]));
+    expect(values.get('--u0')!.resolved).toBe('var(--b) var(--b)');
+    return short.filter((name) => values.get(name)!.resolved === '1px');
+  };
+  const beside = await followedBeside('x');
+  expect(beside).toEqual(short.slice(0, beside.length));
+  expect(beside.length).toBeGreaterThan(900);
+  expect(beside.length * 1000).toBeLessThan(1_000_000);
+  expect(await followedBeside('한')).toEqual(beside);
 });
 
 test('what changes with a value is found by reading each value once', async () => {
