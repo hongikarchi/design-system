@@ -677,9 +677,11 @@ dialog.ui-alert-dialog[open]:where(:not(.is-closing)) {
 :is(.ui-modal, .ui-bottom-sheet)[data-keyboard] {
   --_stays: calc((100% - var(--_head) - var(--_answers) - 3.25rem) * 1000);
   /* the space under the head (data-over, below) gives way before anything else: what a field's height leaves of it */
+  --_rim: 0px;
   --_space: clamp(
     0px,
-    var(--_seen) - 2 * var(--space-2) - var(--_clock) - var(--_head) - var(--_answers) - 3.25rem,
+    var(--_seen) - 2 * var(--space-2) - var(--_clock) - var(--_rim) - var(--_head) -
+      var(--_answers) - 3.25rem,
     var(--space-4)
   );
 }
@@ -997,6 +999,10 @@ dialog.ui-bottom-sheet.is-closing {
   --_low: var(--space-2); /* the home bar is behind the keyboard */
   bottom: calc(100% - var(--_over) - var(--_seen));
   max-height: max(var(--_seen) - 2 * var(--space-2) - var(--_clock), min(var(--_seen), 3.25rem));
+}
+/* where the head stays, what the sheet's own padding and edge take from the room under it (issue #739) */
+.ui-bottom-sheet[data-keyboard][data-stays] {
+  --_rim: calc(var(--_low) + var(--line-edge));
 }
 
 /* ===== coach-mark · 코치마크 =====

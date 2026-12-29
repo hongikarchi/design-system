@@ -9,6 +9,7 @@
 //     colour on the foot is kept (#545)
 //     With two buttons that both save the head goes too, unless the layer says that none leaves (data-footer-exit,
 //     footerExit): then the title and the close button stay, at 667 x 375 under a keyboard of 210, in both looks (#736)
+//     At the heights where the head and the foot just both stay in a sheet, neither covers the field's edge (#739)
 //   modal: in a low window on a computer the answers stay in sight at every size, and no field that gets the focus is
 //     behind them, by Tab too; in a very low one they leave half of it to the rest. What hangs from the last field of a
 //     short one is cut by nothing but the modal's own edge. Content put into it without a body is laid out as on any
@@ -226,6 +227,7 @@ const unled = {
   'modal, one answer, form around all': ['ui-modal', form(oneAnswer('ui-modal'))],
   'modal l, one answer': ['ui-modal', oneAnswer('ui-modal'), large],
   'drawer, one answer': ['ui-drawer', oneAnswer('ui-drawer')],
+  'sheet, one answer': ['ui-bottom-sheet', '<span class="ui-bottom-sheet__handle"></span>' + oneAnswer('ui-bottom-sheet')],
   'modal, one answer, a form that scrolls': ['ui-modal', scrolling(oneAnswer('ui-modal'))],
   'modal l, one answer, a form that scrolls': ['ui-modal', scrolling(oneAnswer('ui-modal')), large],
   'drawer, one answer, a form that scrolls': ['ui-drawer', scrolling(oneAnswer('ui-drawer'))],
@@ -273,6 +275,7 @@ const save = <Button variant="primary" data-save="">저장</Button>;
 const unledScenes = {
   'React modal without a foot': (p) => <Modal header="새 도면" {...p}>{fields}</Modal>,
   'React modal, one answer': (p) => <Modal header="새 도면" footer={save} {...p}>{fields}</Modal>,
+  'React sheet, one answer': (p) => <BottomSheet type="content" closable="true" title="새 도면" footer={save} {...p}>{fields}</BottomSheet>,
 };
 window.framed = [...Object.keys(others).filter((name) => name.includes('frame')), ...Object.keys(framePages)];
 framePages['a frame that grows with its page'] = framePage(inputs, ' grows');
@@ -715,6 +718,48 @@ for (const look of ['', 'neobrutalism']) {
     await low.evaluate('see(), gone()');
   }
 }
+/* a sheet at the heights where its head and its foot just both stay: neither covers the field, its edge included. The
+   keyboard comes after the frames in which the part looks at a field that has got the focus, as on a phone */
+for (const [page, keyboards] of [
+  [side, [210, 213, 216]],
+  [low, [195, 198, 201]],
+] as const)
+  for (const look of ['', 'neobrutalism']) {
+    await page.evaluate(`document.documentElement.dataset.theme = '${look}'`);
+    for (const id of [
+      'sheet, one answer',
+      'React sheet, one answer',
+      'both save, React sheet, none leaves',
+    ]) {
+      await page.evaluate(`show(${JSON.stringify(id)})`);
+      await settled(page);
+      const covered = await page.evaluate<string[]>(`(async () => {
+        const part = (name) => document.querySelector('.ui-bottom-sheet__' + name), out = [];
+        const all = [...document.querySelectorAll('.ui-layer input')];
+        for (const keyboard of ${JSON.stringify(keyboards)})
+          for (const i of [all.length >> 1, all.length - 1]) {
+            document.activeElement.blur();
+            see();
+            all[i].focus();
+            await frames(3);
+            see({ height: document.documentElement.clientHeight - keyboard });
+            await frames(3);
+            const [field, head, foot] = [all[i], part('head'), part('foot')].map((el) => el.getBoundingClientRect());
+            const by = Math.max(head.bottom - field.top, field.bottom - foot.top);
+            if (by > 0.1) out.push('the field ' + i + ' by ' + by.toFixed(1) + ' at ' + keyboard);
+            if (!part('head').matches('[data-stays]') || foot.bottom > visualViewport.height) out.push('not both stay at ' + keyboard);
+          }
+        see();
+        return out;
+      })()`);
+      await ok(
+        !covered.length,
+        `${id}, ${look || 'default'}: between a head and a foot that both stay the field is seen whole (#739) ${covered.join(', ')}`,
+      );
+      await page.evaluate('gone()');
+    }
+    await page.evaluate("document.documentElement.dataset.theme = ''");
+  }
 await low.close();
 /* a foot that is written anew while the keyboard is up, and then says why a save is refused */
 for (const id of ['sheet', 'modal', 'drawer']) {

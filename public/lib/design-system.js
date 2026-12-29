@@ -705,16 +705,21 @@
 	/** What is left between the field and an edge, in px: its focus band is seen too. */
 	var ROOM = 8;
 	/** What is seen of a scroller for a field in it: up to its own edges, or as far as the layer's head, with the space under
-	it (its scroll-padding), and answers stay over what scrolls (feedback.css, navigation.css). */
-	function seenIn(el, field) {
+	it (its scroll-padding), and answers stay over what scrolls (feedback.css, navigation.css).
+	`scrolled`: with the head where it comes to stand as `el` scrolls: a sheet's first goes up by the height of its
+	handle (issue #739). */
+	function seenIn(el, field, scrolled = false) {
 		const { top, bottom } = el.getBoundingClientRect();
+		const { scrollPaddingTop, paddingTop } = getComputedStyle(el);
 		const layer = field.closest(LAYER);
 		const over = (css) => {
 			const part = layer && partOf(layer, css, el);
 			return part && !part.contains(field) ? part.getBoundingClientRect() : null;
 		};
+		const head = over(STAYS);
+		const stands = scrolled ? top + el.clientTop + parseFloat(paddingTop) : 1e400;
 		return {
-			top: Math.max(top + (parseFloat(getComputedStyle(el).scrollPaddingTop) || 0), over(STAYS)?.bottom ?? top),
+			top: Math.max(top + (parseFloat(scrollPaddingTop) || 0), head ? Math.min(head.top, stands) + head.height : top),
 			bottom: Math.min(bottom, over(FOOT$1)?.top ?? bottom)
 		};
 	}
@@ -722,7 +727,7 @@
 	not where the field is higher than the room, which would take the line typed in out of sight. */
 	function show$1(field, box, whole = false) {
 		for (let el = field.parentElement; el && box.contains(el); el = el.parentElement) {
-			const [it, room] = [field.getBoundingClientRect(), seenIn(el, field)];
+			const [it, room] = [field.getBoundingClientRect(), seenIn(el, field, true)];
 			const under = Math.max(it.bottom + ROOM - room.bottom, 0);
 			if (whole && it.height + ROOM > room.bottom - room.top) continue;
 			el.scrollTop += Math.min(it.top - ROOM - room.top, under);
@@ -8947,6 +8952,7 @@
 					"size/hit-touch",
 					"radius/m",
 					"radius/pill",
+					"line/edge",
 					"motion/fast",
 					"motion/slow",
 					"motion/ease"
