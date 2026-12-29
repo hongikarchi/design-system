@@ -221,10 +221,12 @@ test('values that use each other many times over stay short', async () => {
   expect(all.map((v) => v.resolved).join('').length).toBeLessThan(100_000);
 });
 
+// Each length is past where a reading that goes one call deeper at every step ends, on both servers: 3,100 to 4,000
+// files, 4,000 to 6,000 values, 4,300 to 6,000 fallbacks. The files take nearly all of the test's time.
 test('long chains of values and of imports are read to their end', async () => {
   const many = Array.from({ length: 6000 }, (_, at) => at);
   const chain = many.map((at) => `--v${at}: ${at ? `var(--v${at - 1})` : '1px'};`).join('\n');
-  const nested = `${'var(--none, '.repeat(6000)}1px${')'.repeat(6000)}`;
+  const nested = `${'var(--none, '.repeat(8000)}1px${')'.repeat(8000)}`;
   const { root, read } = linked({
     'src/tokens/tokens.css': `:root {\n${chain}\n--nested: ${nested};\n}`,
   });
@@ -236,11 +238,15 @@ test('long chains of values and of imports are read to their end', async () => {
   expect(resolved('--nested')).toBe(nested);
 
   fs.mkdirSync(path.join(root, 'src/tokens/all'));
-  for (const at of many)
-    fs.writeFileSync(
-      path.join(root, `src/tokens/all/${at}.css`),
-      at < 5999 ? `@import './${at + 1}.css';` : ':root { --last: 1px; }',
-    );
+  const files = many.slice(0, 4500);
+  await Promise.all(
+    files.map((at) =>
+      fs.promises.writeFile(
+        path.join(root, `src/tokens/all/${at}.css`),
+        at < files.length - 1 ? `@import './${at + 1}.css';` : ':root { --last: 1px; }',
+      ),
+    ),
+  );
   write(root, { 'src/tokens/tokens.css': `@import './all/0.css';` });
   expect((await read('list_values')).map((v) => v.name)).toEqual(['--last']);
 });
