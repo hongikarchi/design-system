@@ -482,6 +482,7 @@ export const feedback: Topic = {
         'space/2',
         'space/3',
         'space/6',
+        'size/control-s',
         'size/hit-touch',
         'radius/m',
         'radius/pill',
