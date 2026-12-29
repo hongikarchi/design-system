@@ -2,7 +2,13 @@
 // place. As React components, in the default look and in `neobrutalism`:
 //   split-view scale="large": the title is 1.7 times the body or more; without it as large as before
 //   table frame="none": no edge of its own, and its words start on the line of the text above; without it, its edge
-//   neobrutalism, in a panel: a framed lane and the month have no edge of their own; on the ground they keep it
+//   neobrutalism, in a panel: a framed lane and the month have no edge of their own; on the ground they keep it, and the
+//     lane also in a pane whose edge is taken off (--pane-edge: 0px)
+//   bottom-sheet, modal: the close button stands on the first line of the title, with a mouse and under a finger
+//   list, grouped-list, key-value-list, under a finger: a tick or a switch without words ends where its row does, as with a
+//     mouse, also after a button
+//   dropdown-menu, sort-control, select, color-picker, and the plain sort control and select: opened at the foot of the
+//     window the panel is wholly in it, over its button; higher up it hangs under it
 //   masked-value in neobrutalism: no box, a line between two rows
 //   column-chart: every weight on it is one of the look's four
 //   task-card: the steps done stay on one line, and nothing reaches out of the card
@@ -20,28 +26,58 @@ import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import './src/tokens/tokens.css';
 import { Avatar } from './src/components/avatar/Avatar';
+import { BottomSheet } from './src/components/bottom-sheet/BottomSheet';
+import { Button } from './src/components/button/Button';
+import { Checkbox } from './src/components/checkbox/Checkbox';
+import { ColorPicker } from './src/components/color-picker/ColorPicker';
 import { ColumnChart } from './src/components/column-chart/ColumnChart';
 import { DetailPanelSection } from './src/components/detail-panel/DetailPanel';
+import { DropdownMenu, DropdownMenuItem } from './src/components/dropdown-menu/DropdownMenu';
 import { DueDate } from './src/components/due-date/DueDate';
+import { GroupedList } from './src/components/grouped-list/GroupedList';
 import { KanbanBoard } from './src/components/kanban-board/KanbanBoard';
+import { KeyValueList } from './src/components/key-value-list/KeyValueList';
 import { List, ListItem } from './src/components/list/List';
 import { MaskedValue, MaskedValueGroup } from './src/components/masked-value/MaskedValue';
+import { Modal } from './src/components/modal/Modal';
 import { MonthView } from './src/components/month-view/MonthView';
 import { ScheduleBars } from './src/components/schedule-bars/ScheduleBars';
+import { Select } from './src/components/select/Select';
+import { SortControl } from './src/components/sort-control/SortControl';
 import { SplitPane, SplitView } from './src/components/split-view/SplitView';
+import { Switch } from './src/components/switch/Switch';
 import { Table, TableCell, TableHead, TableRow } from './src/components/table/Table';
 import { Tag } from './src/components/tag/Tag';
 import { TaskCard } from './src/components/task-card/TaskCard';
 import { TopTabs } from './src/components/top-tabs/TopTabs';
+import { UI } from './src/lib/ui/ui';
+import './src/lib/ui/topics';
 
 const card = (due) => <TaskCard category={1} tag={<Tag category={1}>설계</Tag>} done={3} total={4}
   due={<DueDate date={due} today="2026-12-10" dates="numbers" />}>1층 창호 도면</TaskCard>;
 const board = <KanbanBoard look="framed" aria-label="보드" defaultLanes={[{ id: 'a', label: '진행', status: 'doing', cards: [{ id: '1', title: card('2026-12-11') }] }]} />;
 const month = <MonthView today="2026-12-10" value="2026-12-10" />;
 const bars = [['2026-11-20', '2027-01-08'], ['2026-12-01', '2026-12-08'], ['2026-12-05', '2026-12-28'], ['2026-12-28', '2027-01-20'], ['2026-12-02', '2027-01-21']];
+const marks = [<Switch aria-label="알림" />, <Checkbox aria-label="고르기" />];
+const ends = (el) => <><List row="plain"><ListItem action={el}>가</ListItem><ListItem trailing={el}>나</ListItem></List>
+  <List row="plain" density="compact"><ListItem action={<><Button size="s">고치기</Button>{el}</>}>다</ListItem></List>
+  <GroupedList row="plain" scroll="page" header="plain" groups={[{ id: 'g', title: '묶음', rows: [{ id: 'a', title: '라', action: el }] }]} />
+  <KeyValueList align="end" items={[{ label: '마', value: el }]} /></>;
+const four = ['하나', '둘', '셋', '넷'];
+const plain = (id) => { const item = UI.items.get(id); return <div dangerouslySetInnerHTML={{ __html: item.render({ ...UI.defaults(item), expanded: 'false' }) }} />; };
+const openers = {
+  'dropdown-menu': <DropdownMenu trigger="자료">{four.map((x) => <DropdownMenuItem key={x}>{x}</DropdownMenuItem>)}</DropdownMenu>,
+  'sort-control': <SortControl options={four} />, select: <Select aria-label="층" options={four} />, 'color-picker': <ColorPicker />,
+  'plain sort-control': plain('sort-control'), 'plain select': plain('select'),
+};
 const scenes = {
-  pane: ({ ground, children, ...p }) => <div style={{ height: 700 }}><SplitView form="pc" panes="one" bar="page" heading="할 일" headingLevel={1} ground={ground} {...p}
-    start={<SplitPane side="start" aria-label="칸">{children}</SplitPane>} /></div>,
+  sheet: () => <BottomSheet open closable="true" type="content" title="보기 바꾸기">글</BottomSheet>,
+  modal: () => <Modal open header="보기 바꾸기">글</Modal>,
+  ends: () => <div style={{ padding: 20 }}>{marks.map((el, i) => <div key={i}>{ends(el)}</div>)}</div>,
+  opener: ({ id, bottom }) => <div id="at" style={{ position: 'fixed', left: 40, bottom, width: 200 }}>{openers[id]}</div>,
+  bareEdge: () => scenes.pane({ ground: 'panels', style: { '--pane-edge': '0px' }, children: board }),
+  pane: ({ ground, style, children, ...p }) => <div style={{ height: 700 }}><SplitView form="pc" panes="one" bar="page" heading="할 일" headingLevel={1} ground={ground} {...p}
+    start={<SplitPane side="start" aria-label="칸" style={style}>{children}</SplitPane>} /></div>,
   title: (p) => scenes.pane({ ground: 'recessed', children: <p>본문</p>, ...p }),
   table: ({ frame }) => scenes.pane({ ground: 'recessed', children: <><p><span id="line">글</span></p>
     <Table frame={frame} headerRow={<TableHead plain>이름</TableHead>}><TableRow><TableCell header>도면</TableCell></TableRow></Table></> }),
@@ -57,7 +93,7 @@ const scenes = {
   signs: () => <><Tag tone="accent">새것</Tag><TopTabs panel="none" listLabel="보기" tabs={[{ id: 'a', label: '목록', dot: true }]} /></>,
 };
 let root;
-window.show = (name, p = {}) => { root?.unmount(); flushSync(() => (root = createRoot(document.querySelector('#app'))).render(scenes[name](p))); };
+window.show = (name, p = {}) => { root?.unmount(); flushSync(() => (root = createRoot(document.querySelector('#app'))).render(scenes[name](p))); UI.init(document.querySelector('#app')); };
 window.at = (e) => e.getBoundingClientRect();
 /** Where the first letter of an element's text stands. */
 window.letter = (e) => { const r = document.createRange(), t = document.createTreeWalker(e, 4).nextNode(); r.setStart(t, 0); r.setEnd(t, 1); return at(r).left; };
@@ -67,12 +103,15 @@ window.edge = (s) => { const c = getComputedStyle(document.querySelector(s)); re
 const file = await bundled(app);
 const { ok, end } = checks();
 const b = await launch();
-const pg = await b.newPage({ viewport: { width: 1200, height: 800 } });
+let pg = await b.newPage({ viewport: { width: 1200, height: 800 } });
 const errs: string[] = [];
-pg.on('pageerror', (e) => errs.push(e.message));
-await pg.setContent('<!doctype html><div id="app"></div>');
-await pg.addStyleTag({ content: file('.css') });
-await pg.addScriptTag({ content: file('.js') });
+const load = async () => {
+  pg.on('pageerror', (e) => errs.push(e.message));
+  await pg.setContent('<!doctype html><div id="app"></div>');
+  await pg.addStyleTag({ content: file('.css') });
+  await pg.addScriptTag({ content: file('.js') });
+};
+await load();
 const show = async (name: string, p = {}) => {
   await pg.evaluate(`show('${name}', ${JSON.stringify(p)})`);
   await settled(pg);
@@ -116,6 +155,15 @@ for (const theme of ['', 'neobrutalism']) {
       (!edged || panel.every((e) => e === '0,0,0')) &&
       (edged || String(panel) === String(ground)),
     `lanes and month, ${look}: the edge in a panel ${panel.join(' | ')}, on the ground ${ground.join(' | ')}`,
+  );
+
+  await show('bareEdge');
+  const kept = await read<string[]>(
+    `return [edge('.ui-split-view__pane'), edge('.ui-kanban-board__lane')];`,
+  );
+  await ok(
+    kept[0] === '0,0,0' && kept[1] === ground[0],
+    `lanes, ${look}: in a pane without an edge (${kept[0]}) they keep their own (${kept[1]})`,
   );
 
   await show('masked');
@@ -187,6 +235,62 @@ for (const theme of ['', 'neobrutalism']) {
     signs.every((c) => (c === 'rgb(17, 17, 17)') === edged),
     `accent tag and the dot of something new, ${look}: ${signs.join(' | ')}`,
   );
+}
+
+/* with a mouse and under a finger */
+let byMouse: number[] | undefined;
+for (const hasTouch of [false, true]) {
+  const by = hasTouch ? 'a finger' : 'a mouse';
+  const ctx = await b.newContext({ viewport: { width: 1024, height: 768 }, hasTouch });
+  pg = await ctx.newPage();
+  await load();
+
+  for (const id of ['sheet', 'modal']) {
+    await show(id);
+    const off = await read<number>(
+      `const mid = (r) => (r.top + r.bottom) / 2, line = document.createRange(); line.selectNodeContents(document.querySelector('.ui-bottom-sheet__title, .ui-modal__head h2'));
+       return mid(at(document.querySelector('[aria-label="닫기"]'))) - mid(at(line));`,
+    );
+    await ok(Math.abs(off) <= 1, `${id}, ${by}: the close button is on the title's line (${off})`);
+  }
+
+  await show('ends');
+  const short = await read<number[]>(
+    `return [...document.querySelectorAll('.ui-switch__track, .ui-checkbox__box')].map((e) => { const row = e.closest('.ui-list__row, .ui-grouped-list__row, .ui-key-value-list__row');
+      return at(row).right - parseFloat(getComputedStyle(row).paddingRight) - at(e).right; });`,
+  );
+  byMouse ??= short;
+  await ok(
+    short.length === 10 && short.every((n, i) => Math.abs(n - byMouse![i]!) < 0.6),
+    `a tick or a switch at a row's end, ${by}: as far from the end as with a mouse (${short})`,
+  );
+
+  for (const id of [
+    'dropdown-menu',
+    'sort-control',
+    'select',
+    'color-picker',
+    'plain sort-control',
+    'plain select',
+  ]) {
+    const placed: string[] = [];
+    for (const bottom of [40, 500]) {
+      await show('opener', { id, bottom });
+      await pg.locator('#at [aria-haspopup]').first().click();
+      await settled(pg);
+      placed.push(
+        await read<string>(
+          `const p = at([...document.querySelectorAll('#at .ui-float')].find((e) => e.checkVisibility())), o = at(document.querySelector('#at [aria-haspopup]'));
+           return (p.top >= 0 && p.bottom <= innerHeight ? 'in the window, ' : 'cut, ') + (p.bottom <= o.top ? 'over' : p.top >= o.bottom ? 'under' : 'on it');`,
+        ),
+      );
+    }
+    await ok(
+      String(placed) === 'in the window, over,in the window, under',
+      `${id}, ${by}: opened at the foot of the window and higher up: ${placed.join(' | ')}`,
+    );
+  }
+  await ctx.close();
 }
 
 await ok(!errs.length, `no script error ${errs.join('; ')}`);

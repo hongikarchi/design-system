@@ -214,7 +214,9 @@
    ground at the text weight, the focus ring inside. The message is ink; the short id is a code, so it is mono, and
    the date stands in tabular figures of the text face, both quiet. Narrower than 24rem (a phone) the short id
    gives way; the message is cut, never the graph. code.ts draws the graph in the same units: a row 1.75rem, a column
-   1rem, half a column at each side. */
+   1rem, half a column at each side. Under a finger a row is a finger high and its slice is drawn out to it (the svg keeps
+   no ratio), so the lines still meet at the rows' edges; the node keeps its size, and the ring grows with the lines that
+   end on it. */
 .ui-git-graph {
   position: relative; /* words only a screen reader gets (.ui-vh) stay inside what scrolls, and do not widen the page */
   container-type: inline-size;
@@ -270,6 +272,20 @@
   width: calc((var(--_lanes, 1) + 0.5) * 1rem);
   height: 1.75rem;
   overflow: hidden;
+}
+@media (pointer: coarse) {
+  .ui-git-graph__row,
+  .ui-git-graph__graph {
+    height: var(--size-hit-touch);
+  }
+  .ui-git-graph :is(.ui-git-graph__node, .ui-git-graph__ring) {
+    transform: scaleY(calc(28 / 44)); /* a row's height by a finger's */
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .ui-git-graph .ui-git-graph__ring {
+    transform: scaleX(calc(44 / 28));
+  }
 }
 .ui-git-graph [data-cat='1'] {
   --_c: var(--color-category-1);

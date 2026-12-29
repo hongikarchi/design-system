@@ -2,6 +2,7 @@
    .ui-float. No DOM at import. */
 import { $$, focused, on, type El } from './dom';
 import { escapeOutside } from './press-focus';
+import { hangWhereRoom } from './hang-side';
 
 export interface FloatApi {
   readonly isOpen: boolean;
@@ -10,13 +11,13 @@ export interface FloatApi {
   toggle(): void;
 }
 
-/** Opens the panel (a .ui-float, `hidden` at first) under its trigger; a press outside and Escape close it. */
+/** Opens the panel (a .ui-float, `hidden` at first) under its trigger, or over it where only there is room; a press outside and Escape close it. */
 export function float(
   trigger: HTMLElement,
   panel: HTMLElement,
   opt: { onOpen?: () => void; onClose?: () => void } = {},
 ): FloatApi {
-  let endEscape: (() => void) | undefined;
+  let endEscape: (() => void) | undefined, endSide: (() => void) | undefined;
   const outside = (e: PointerEvent) => {
     const path = e.composedPath(); // in a shadow root the target is its host
     if (!path.includes(panel) && !path.includes(trigger)) api.close(false);
@@ -28,6 +29,7 @@ export function float(
     open() {
       if (!panel.hidden) return;
       panel.hidden = false;
+      endSide = hangWhereRoom(panel);
       trigger.setAttribute('aria-expanded', 'true');
       document.addEventListener('pointerdown', outside, true);
       endEscape?.(); // still there where a page hid the panel itself
@@ -40,6 +42,7 @@ export function float(
       trigger.setAttribute('aria-expanded', 'false');
       document.removeEventListener('pointerdown', outside, true);
       endEscape?.();
+      endSide?.();
       if (opt.onClose) opt.onClose();
       if (refocus) trigger.focus();
     },

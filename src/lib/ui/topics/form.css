@@ -366,6 +366,22 @@
     min-width: var(--size-hit-touch);
     min-height: var(--size-hit-touch);
   }
+  /* without words, in what ends a row: the box stands in the middle of its area, and as the last thing there it ends
+     where the row does, the rest of the area going on past that */
+  :is(
+    .ui-list__row > * ~ .ui-checkbox,
+    .ui-list__action > .ui-checkbox,
+    .ui-grouped-list__action > .ui-checkbox,
+    .ui-key-value-list[data-align='end'] .ui-key-value-list__value > .ui-checkbox
+  ):not(:has(> .ui-checkbox__box + :not(:empty))) {
+    justify-content: center;
+    &:last-child {
+      margin-inline-end: calc((1rem - var(--size-hit-touch)) / 2);
+    }
+    > input {
+      left: calc(50% - 0.5rem);
+    }
+  }
 }
 
 /* ===== radio · 라디오 버튼 =====
@@ -599,13 +615,40 @@
     position: absolute;
     inset: 0 calc((100% - var(--size-hit-touch)) / 2);
   }
-  /* right beside something else that is pressed the area would lie on it, so there the room is the switch's */
+  /* right beside something else that is pressed the area would lie on it, so there the room is the switch's; after the
+     last such thing the track still ends where the row does */
   .ui-switch:not(:has(> .ui-switch__track + :not(:empty))):is(
-      :is(a, button, input, select, textarea, .ui-switch, label:has(input), [role='button']) + *,
-      :has(+ :is(a, button, input, select, textarea, .ui-switch, label:has(input), [role='button']))
+      :is(
+          a,
+          button,
+          input,
+          select,
+          textarea,
+          .ui-switch,
+          .ui-dropdown-menu,
+          label:has(input),
+          [role='button']
+        )
+        + *,
+      :has(
+        + :is(
+          a,
+          button,
+          input,
+          select,
+          textarea,
+          .ui-switch,
+          .ui-checkbox,
+          .ui-dropdown-menu,
+          [role='button']
+        )
+      )
     ) {
     justify-content: center;
     min-width: var(--size-hit-touch);
+    &:last-child {
+      margin-inline-end: calc((2rem - var(--size-hit-touch)) / 2);
+    }
   }
   .ui-switch:not(:has(> .ui-switch__track + :not(:empty))) input {
     left: calc(50% - 1rem);

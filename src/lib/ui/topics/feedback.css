@@ -543,9 +543,19 @@ dialog.ui-alert-dialog[open]:where(:not(.is-closing)) {
   font-weight: var(--weight-title);
   line-height: 1.3;
 }
-/* the close button sits in the corner, outside the title's line */
+/* the close button shares the first line of the title: half that line down, half of itself up, 32px or a finger's 44
+   (the sheet's too) */
+:is(.ui-modal__head, .ui-bottom-sheet__head) > .ui-button {
+  flex: none; /* a long title takes nothing from it */
+  --_rise: calc(0.65 * var(--type-title) - var(--size-control-s) / 2);
+}
+@media (pointer: coarse) {
+  :is(.ui-modal__head, .ui-bottom-sheet__head) > .ui-button {
+    --_rise: calc(0.65 * var(--type-title) - var(--size-hit-touch) / 2);
+  }
+}
 .ui-modal__head > .ui-button {
-  margin: calc(-1 * var(--space-2)) calc(-1 * var(--space-2)) calc(-1 * var(--space-2)) 0;
+  margin: var(--_rise) calc(-1 * var(--space-2)) var(--_rise) 0;
   color: var(--color-ink-3);
 }
 .ui-modal__head > .ui-button:hover:where(:active) {
@@ -893,7 +903,7 @@ dialog.ui-bottom-sheet.is-closing {
   min-width: 0;
 }
 .ui-bottom-sheet__head > .ui-button {
-  margin: 0.125rem 0 0 auto;
+  margin: calc(var(--space-2) + var(--_rise)) 0 0 auto;
   color: var(--color-ink-3);
 }
 .ui-bottom-sheet .ui-opt {

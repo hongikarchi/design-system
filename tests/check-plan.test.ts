@@ -170,6 +170,7 @@ test('what a part on a page is made of asks for the check of that page', () => {
     TOUCH,
     BANNERS,
     DENSE,
+    PLACES,
     WIDE,
     LISTS,
   ]);
@@ -178,6 +179,7 @@ test('what a part on a page is made of asks for the check of that page', () => {
     check,
     ...SCREENS,
     BANNERS,
+    PLACES,
     LISTS,
   ]);
   expect(runs('src/lib/ui/topics/onboarding.css')).toContain(TOUCH); // a stylesheet its page names
@@ -189,7 +191,7 @@ test.each([
   ['tooltip/Tooltip.tsx', [OVERLAYS, BANNERS, CHARTS, PLACES]],
   ['date-field/DateField.tsx', [BANNERS]],
   ['avatar/Avatar.tsx', [DENSE, PLACES]],
-  ['sort-control/SortControl.tsx', [BANNERS, LISTS]],
+  ['sort-control/SortControl.tsx', [BANNERS, PLACES, LISTS]],
   ['kebab/Kebab.tsx', [DENSE, LISTS]],
 ])('%s asks for the pages that show it, and no other', (part, pages) =>
   expect(runs(`src/components/${part}`)).toEqual([check, ...pages]),

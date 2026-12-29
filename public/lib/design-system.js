@@ -382,10 +382,37 @@
 		document.addEventListener("keydown", escape, true);
 		return end;
 	}
+	/** What is seen over and under `box`, in whatever scrolls or cuts around it. */
+	function roomAround(box) {
+		let start = 0, end = window.innerHeight;
+		for (let p = box.parentElement; p; p = p.parentElement) if (getComputedStyle(p).overflowY !== "visible") {
+			const { top, bottom } = p.getBoundingClientRect();
+			start = Math.max(start, top);
+			end = Math.min(end, bottom);
+		}
+		const at = box.getBoundingClientRect();
+		return {
+			over: at.top - start,
+			under: end - at.bottom,
+			end
+		};
+	}
+	/** Once per opened panel (a .ui-float in its opener's box), when it is shown: over the box where it does not fit under it
+	and does over it. A side the page gave it stays. Returns what ends it. */
+	function hangWhereRoom(panel) {
+		const box = panel.offsetParent;
+		if (!box || panel.dataset.side || getComputedStyle(panel).position !== "absolute") return () => {};
+		const { over, under } = roomAround(box);
+		const high = panel.offsetTop - box.offsetHeight + panel.offsetHeight + 8;
+		if (high > under && high <= over) panel.dataset.side = "top";
+		return () => {
+			delete panel.dataset.side;
+		};
+	}
 	// src/lib/ui/float.ts
-	/** Opens the panel (a .ui-float, `hidden` at first) under its trigger; a press outside and Escape close it. */
+	/** Opens the panel (a .ui-float, `hidden` at first) under its trigger, or over it where only there is room; a press outside and Escape close it. */
 	function float(trigger, panel, opt = {}) {
-		let endEscape;
+		let endEscape, endSide;
 		const outside = (e) => {
 			const path = e.composedPath();
 			if (!path.includes(panel) && !path.includes(trigger)) api.close(false);
@@ -397,6 +424,7 @@
 			open() {
 				if (!panel.hidden) return;
 				panel.hidden = false;
+				endSide = hangWhereRoom(panel);
 				trigger.setAttribute("aria-expanded", "true");
 				document.addEventListener("pointerdown", outside, true);
 				endEscape?.();
@@ -409,6 +437,7 @@
 				trigger.setAttribute("aria-expanded", "false");
 				document.removeEventListener("pointerdown", outside, true);
 				endEscape?.();
+				endSide?.();
 				if (opt.onClose) opt.onClose();
 				if (refocus) trigger.focus();
 			},
@@ -660,7 +689,7 @@
 	/** How long an answer from a server is waited for, in ms. */
 	var WAIT = 1e4;
 	/** What is left between the field and an edge, in px. */
-	var EDGE$2 = 8;
+	var EDGE$1 = 8;
 	var refusedIn = (layer) => [...layer.querySelectorAll("[aria-invalid=\"true\"]")].find((field) => field.getClientRects().length);
 	/** What scrolls around the field, no further out than the layer. */
 	var scrollerOf = (field, layer) => {
@@ -686,9 +715,9 @@
 		const { top, bottom: end } = seenIn(el, field);
 		let place = placeOf(field);
 		if (place.bottom - place.top > end - top - 16) place = field.getBoundingClientRect();
-		const under = Math.max(place.bottom + EDGE$2 - end, 0);
+		const under = Math.max(place.bottom + EDGE$1 - end, 0);
 		el.scrollBy({
-			top: Math.min(place.top - EDGE$2 - top, under),
+			top: Math.min(place.top - EDGE$1 - top, under),
 			behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth"
 		});
 	};
@@ -3988,13 +4017,13 @@
 		sync();
 	}
 	// src/lib/ui/uncut-list.ts
-	/** What stays free between the list and the edge of what is seen, in px. */
-	var EDGE$1 = 8;
 	/** Once per opened list, when it is shown and before the focus moves into it. Returns what ends it. */
 	function uncutList(button, list) {
+		delete list.dataset.side;
 		const whole = list.getBoundingClientRect();
 		const lowest = document.elementFromPoint(whole.left + whole.width / 2, whole.bottom - 2);
-		if (!list.showPopover || !list.closest(".ui-layer, .ui-card") || list.contains(lowest)) return () => {};
+		if (!list.closest(".ui-layer, .ui-card")) return hangWhereRoom(list);
+		if (!list.showPopover || list.contains(lowest)) return () => {};
 		const box = list.offsetParent;
 		const high = list.offsetHeight;
 		const gap = list.offsetTop - box.offsetHeight;
@@ -4020,8 +4049,8 @@
 				offsetTop: 0,
 				height: window.innerHeight
 			};
-			const above = top - gap - seen.offsetTop - EDGE$1;
-			const below = seen.offsetTop + seen.height - EDGE$1 - bottom - gap;
+			const above = top - gap - seen.offsetTop - 8;
+			const below = seen.offsetTop + seen.height - 8 - bottom - gap;
 			const under = below >= Math.min(high, above);
 			const height = Math.min(high, under ? below : above);
 			Object.assign(list.style, {
@@ -4029,7 +4058,7 @@
 				inset: `${under ? bottom + gap : top - gap - height}px auto auto ${left}px`,
 				margin: "0",
 				minWidth: `${width}px`,
-				maxWidth: `${document.documentElement.clientWidth - left - EDGE$1}px`,
+				maxWidth: `${document.documentElement.clientWidth - left - 8}px`,
 				maxHeight: `${height}px`
 			});
 		};
@@ -4039,18 +4068,10 @@
 			lower();
 		};
 	}
-	/** Where the list that opens from `field`, against the edge of `box`, has room in whatever scrolls or cuts around it:
-	under the box, or over it when little is left under the field and there is more above; and how high it may be, two
-	names at least. */
+	/** Where the list that opens from `field`, against the edge of `box`, has room: under the box, or over it when little
+	is left under the field and there is more above; and how high it may be, two names at least. */
 	function roomFor(field, box) {
-		let start = 0, end = window.innerHeight;
-		for (let p = box.parentElement; p; p = p.parentElement) if (getComputedStyle(p).overflowY !== "visible") {
-			const { top, bottom } = p.getBoundingClientRect();
-			start = Math.max(start, top);
-			end = Math.min(end, bottom);
-		}
-		const at = box.getBoundingClientRect();
-		const over = at.top - start, under = end - at.bottom;
+		const { over, under, end } = roomAround(box);
 		const above = end - field.getBoundingClientRect().bottom < 220 && over > under;
 		return {
 			above,
@@ -7539,7 +7560,9 @@
 					"type/input-touch",
 					"space/1",
 					"space/2",
-					"radius/s"
+					"size/hit-touch",
+					"radius/s",
+					"line/edge"
 				],
 				wide: true,
 				render: (p) => dateField(p)
@@ -8753,6 +8776,7 @@
 					"space/5",
 					"size/control",
 					"size/control-s",
+					"size/hit-touch",
 					"radius/m",
 					"line/hair",
 					"motion/slow",
@@ -20623,7 +20647,7 @@
 		const open = p.state !== "collapsed";
 		return `<section class="ui-diff-view__file"><button type="button" class="ui-diff-view__head" aria-expanded="${open}">${icon$16("chevron-right")}${path(f.path)}${count(f.lines)}${f.uncommitted ? UI.tag("warn", "커밋 안 됨") : ""}</button><div class="ui-diff-view__lines"${open ? "" : " hidden"}>${p.layout === "split" ? split$2(f.lines) : unified(f.lines)}</div></section>`;
 	}).join("")}</div>`;
-	var slice = (mk) => `<svg class="ui-git-graph__graph" viewBox="${mk.viewBox}" aria-hidden="true" focusable="false">${mk.lines.map((l) => `<path class="ui-git-graph__line" data-cat="${l.cat}" d="${l.d}"></path>`).join("")}${mk.ring ? `<path class="ui-git-graph__ring" data-cat="${mk.ring.cat}" d="${mk.ring.d}"></path>` : ""}<path class="ui-git-graph__node" data-cat="${mk.node.cat}" d="${mk.node.d}"></path></svg>`;
+	var slice = (mk) => `<svg class="ui-git-graph__graph" viewBox="${mk.viewBox}" preserveAspectRatio="none" aria-hidden="true" focusable="false">${mk.lines.map((l) => `<path class="ui-git-graph__line" data-cat="${l.cat}" d="${l.d}"></path>`).join("")}${mk.ring ? `<path class="ui-git-graph__ring" data-cat="${mk.ring.cat}" d="${mk.ring.d}"></path>` : ""}<path class="ui-git-graph__node" data-cat="${mk.node.cat}" d="${mk.node.d}"></path></svg>`;
 	var gitGraph = (commits, p = {}) => {
 		const { label = "커밋 기록", selected = null, ...v } = {
 			state: "default",
@@ -20889,6 +20913,7 @@
 				"weight/body",
 				"font/mono",
 				"space/2",
+				"size/hit-touch",
 				"radius/s",
 				"radius/pill",
 				"line/mark",
