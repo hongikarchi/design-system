@@ -116,7 +116,7 @@ Where the values, parts and fonts are depends on how the project is laid out. Th
   - without a `preview` id (`preview_required`);
   - with a `preview` id the program does not hold, or one made for other input (`preview_unknown`);
   - when any file of the diff changed after the preview, or another branch was checked out (`preview_stale`);
-  - when a path of the change leaves the project's root, by `..` or by a link, or lies outside the places its layout names (`outside_project`). This is asked at the preview and again right before the write.
+  - when a path of the change leaves the project's root, by `..` or by a link, lies in git's own folder, whatever name the path gives it, or lies outside the places its layout names (`outside_project`). This is asked at the preview and again right before the write.
 - A preview is held in memory until it is written, for 10 minutes, or until the program closes, whichever comes first. Several previews of the same files may be held; once one is written, the others become stale.
 - Every preview and write since the program started is kept in memory with its diff, its source and its state (previewed, written, expired, stale, refused) until the program closes, for `list_activity`; an expired preview's diff can be read there but not written.
 - **Every preview and every write is shown on the program's screen** as it happens, with its diff and where it came from (the screen or an agent), whoever made it. The screen writes on the person's confirmation. An agent shows the diff in the conversation before the second step (the `design-system` skill, ADR-004). Whether the agent waits for the person's yes is the person's own permission mode in Claude Code or Codex; the program does not wait for a yes on an agent's write.
@@ -457,7 +457,7 @@ Every error is returned as a code, a sentence that says what happened, and the o
 | `preview_required` | a write came without a `preview` id | the same operation with `dry_run` |
 | `preview_unknown` | the `preview` id is not held, or was made for other input | the same operation with `dry_run` |
 | `preview_stale` | a file of the diff changed after the preview, or while it was worked out, so that none is made (the message names the files); or another branch was checked out | the same operation with `dry_run` |
-| `outside_project` | a write would leave the project's root, by `..` or by a link, or the places its layout names; the message names the path | |
+| `outside_project` | a write would leave the project's root, by `..` or by a link, or the places its layout names, or go into git's own folder; the message names the path | |
 | `write_failed` | the system refused to write a file; what was already written is put back, and the message names a file that could not be | |
 | `invalid_input` | the input is not what the operation takes; the message names the fields | |
 | `failed` | the program itself failed | |

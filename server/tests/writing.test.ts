@@ -387,3 +387,13 @@ test('a repository inside the project is not looked into, and a missing object n
   await preview('update_value', ONE);
   expect(fs.existsSync(marker)).toBe(false);
 });
+
+test("git's own folder is known by its name on the disk", async () => {
+  const { root, preview } = linked({ 'a.css': '' });
+  const short = fs.existsSync(path.join(root, 'GIT~1'));
+  for (const name of short ? ['GIT~1', 'git~1', '.GIT'] : ['.git']) {
+    write(root, { 'design-system.map.json': JSON.stringify({ components: { [name]: 'old' } }) });
+    expect(await codeOf(() => preview('delete_part', { part: 'old' }))).toBe('outside_project');
+    expect(fs.existsSync(path.join(root, '.git', 'HEAD'))).toBe(true);
+  }
+});
