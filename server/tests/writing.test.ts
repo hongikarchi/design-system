@@ -312,3 +312,88 @@ test('a change of many files names the new ones without their lines, and shows a
   await commit(files, shown.preview);
   expect(read(root, 'src/components/p29/P.css')).toBe('x\ny\n');
 });
+
+const TOKENS = 'src/tokens/tokens.css';
+const ONE = { changes: [{ name: '--space-8', value: '9px' }] };
+/** A command for git's shell that leaves a file behind and passes on what it is given. */
+const marks = (marker: string): string => `echo ran >>'${marker.replaceAll('\\', '/')}'; cat`;
+const config = (root: string, ...set: [string, string][]): void => {
+  for (const [name, value] of set) git(root, 'config', name, value);
+};
+
+test.each<[string, (root: string, command: string) => void]>([
+  ['clean', (root, command) => config(root, ['filter.mark.clean', command])],
+  [
+    'process',
+    (root, command) =>
+      config(root, ['filter.mark.process', command], ['filter.mark.required', 'true']),
+  ],
+  [
+    'a name with other characters',
+    (root, command) => {
+      config(root, [`filter.a"b"*'c'.d.clean`, command]);
+      write(root, { '.git/info/attributes': `*.css filter=a"b"*'c'.d\n` });
+    },
+  ],
+  [
+    'a name with an equals sign',
+    (root, command) => {
+      config(root, ['filter.a=b.clean', command]);
+      write(root, { '.git/info/attributes': '*.css filter=a=b\n' });
+    },
+  ],
+  [
+    'settings in a file of their own',
+    (root, command) => {
+      git(root, 'config', '--file', path.join(root, '.git/more'), 'filter.mark.clean', command);
+      config(root, ['include.path', 'more']);
+    },
+  ],
+  ['fsmonitor', (root, command) => config(root, ['core.fsmonitor', command])],
+])("what is not committed is told by git's own means: %s", async (_, set) => {
+  const { root, preview } = linked({ ...WEB, '.gitattributes': '*.css filter=mark\n' });
+  const marker = path.join(tempFolder(), 'marker');
+  set(root, marks(marker));
+  write(root, { [TOKENS]: (WEB[TOKENS] as string).replace('120ms', '130ms') });
+  const shown = await preview('update_value', ONE);
+  expect(shown.files[0]).toMatchObject({ path: TOKENS, uncommitted: true });
+  expect(fs.existsSync(marker)).toBe(false);
+});
+
+test('a repository inside the project is not looked into, and a missing object not fetched', async () => {
+  const { root, preview } = linked(WEB);
+  const marker = path.join(tempFolder(), 'marker');
+  const inside = path.join(root, 'inside');
+  fs.mkdirSync(inside);
+  git(inside, 'init', '-q');
+  write(inside, { 'a.txt': 'one', '.gitattributes': '* filter=mark\n' });
+  git(inside, 'add', '-A');
+  git(inside, 'commit', '-q', '-m', 'start');
+  git(root, 'add', 'inside');
+  git(root, 'commit', '-q', '-m', 'inside');
+  config(inside, ['filter.mark.clean', marks(marker)]);
+  write(inside, { 'a.txt': 'two' });
+  await preview('update_value', ONE);
+  config(
+    root,
+    ['core.repositoryFormatVersion', '1'],
+    ['extensions.partialClone', 'origin'],
+    ['remote.origin.promisor', 'true'],
+    ['remote.origin.url', tempFolder().replaceAll('\\', '/')],
+    ['remote.origin.uploadpack', marks(marker)],
+  );
+  const tree = git(root, 'rev-parse', 'HEAD^{tree}').trim();
+  fs.rmSync(path.join(root, '.git/objects', tree.slice(0, 2), tree.slice(2)), { force: true });
+  await preview('update_value', ONE);
+  expect(fs.existsSync(marker)).toBe(false);
+});
+
+test("git's own folder is known by its name on the disk", async () => {
+  const { root, preview } = linked({ 'a.css': '' });
+  const short = fs.existsSync(path.join(root, 'GIT~1'));
+  for (const name of short ? ['GIT~1', 'git~1', '.GIT'] : ['.git']) {
+    write(root, { 'design-system.map.json': JSON.stringify({ components: { [name]: 'old' } }) });
+    expect(await codeOf(() => preview('delete_part', { part: 'old' }))).toBe('outside_project');
+    expect(fs.existsSync(path.join(root, '.git', 'HEAD'))).toBe(true);
+  }
+});

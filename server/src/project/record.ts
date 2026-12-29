@@ -1,6 +1,6 @@
 import path from 'node:path';
 import type { MapKind } from '../../../contracts/operations.ts';
-import { isUnder, readJson, readText } from './files.ts';
+import { isUnder, readJson, readText, staysInside } from './files.ts';
 import { MAP_FILE, RECORD_FILE, WEB_PLACES } from './layout.ts';
 
 /* What is written down about a project's parts: `design-system.json`, what came from a preset, in the format of
@@ -103,11 +103,14 @@ export interface DesignRecord {
   map: Entries;
   files: Record<string, RecordedFile>;
 }
-/** What a project took from a preset; null when it took nothing, or the record does not say what. */
+/** What a project took from a preset; null when it took nothing, or the record does not say what. A file it places
+    outside the project is none of the project's. */
 export function readRecord(root: string): DesignRecord | null {
   const json = readJson(root, RECORD_FILE) as Partial<DesignRecord> | null;
-  if (!json?.source?.commit || !json.files || !Object.keys(json.files).length) return null;
-  return { ...json, source: json.source, files: json.files, map: json.map ?? {} };
+  if (!json?.source?.commit || !json.files) return null;
+  const inside = Object.entries(json.files).filter(([to]) => staysInside(to));
+  if (!inside.length) return null;
+  return { ...json, source: json.source, files: Object.fromEntries(inside), map: json.map ?? {} };
 }
 
 /** The project's own map with entries added. */

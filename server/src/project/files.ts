@@ -17,6 +17,10 @@ export function staysInside(file: string): boolean {
   );
 }
 
+/** A path as the disk tells it from another: Windows and macOS do so without case. */
+export const asOnDisk = (file: string): string =>
+  ['win32', 'darwin'].includes(process.platform) ? file.toLowerCase() : file;
+
 /** Null for an error that says there is no such file (a folder is not a file); any other is thrown again. */
 function noFile(error: unknown): null {
   if (['ENOENT', 'ENOTDIR', 'EISDIR'].includes((error as NodeJS.ErrnoException).code ?? ''))

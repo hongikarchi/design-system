@@ -5,6 +5,7 @@ import { contentOf, readAhead } from '../project/contents.ts';
 import { readCss, withoutComments } from '../project/css.ts';
 import { applyEdits, removal, type Edit } from '../project/edit-css.ts';
 import {
+  asOnDisk,
   filesUnder,
   isUnder,
   READ,
@@ -186,6 +187,9 @@ export async function planUpdate(
   const there = (file: string): Buffer | null => onDisk.get(file) ?? contentOf(root, file);
   const isThere = new Set(recorded.map(([to]) => to).filter((to) => there(to)));
   const unchanged = (to: string, file: RecordedFile): boolean => sha(there(to)!) === file.sha256;
+  /** What the record tells of the file that lies where `to` does: the preset may have changed a letter's case. */
+  const recordOf = (to: string): RecordedFile | undefined =>
+    record.files[to] ?? recorded.find(([other]) => asOnDisk(other) === asOnDisk(to))?.[1];
   const commitOf = (file: RecordedFile): string => file.commit ?? record.source.commit;
 
   const { partial, selected } = selection(root, record, preset);
@@ -231,7 +235,7 @@ export async function planUpdate(
   const bring = async (file: Sent, needed = false): Promise<void> => {
     const bytes = now.get(file.from)!;
     const mine = there(file.to);
-    const one = record.files[file.to];
+    const one = recordOf(file.to);
     const origin = byOrigin.get(file.from);
     if (mine?.equals(bytes)) return write(file);
     if (!mine) {
@@ -297,14 +301,21 @@ export async function planUpdate(
   const parts = new Set(preset.parts.filter((part) => part.files.some((file) => want.has(file))));
 
   // what the preset no longer has goes, unless something of the project's own still uses it
-  const lands = new Set(preset.files.map((file) => file.to));
+  const exactly = new Set(preset.files.map((file) => file.to));
+  const lands = new Set([...exactly].map(asOnDisk));
+  const told = new Set(Object.keys(files).map(asOnDisk));
+  const written = new Set([...changes.keys()].map(asOnDisk));
   const places = [...project.places, ...Object.values(WEB_PLACES)];
-  const gone = recorded.filter(
-    ([to]) => isThere.has(to) && !lands.has(to) && places.some((place) => isUnder(to, place)),
+  const inPlace = recorded.filter(
+    ([to]) => isThere.has(to) && places.some((place) => isUnder(to, place)),
   );
+  const gone = inPlace.filter(([to]) => !lands.has(asOnDisk(to)));
+  // under another letter case, and not brought
+  for (const [to, file] of inPlace)
+    if (lands.has(asOnDisk(to)) && !exactly.has(to) && !told.has(asOnDisk(to))) stays(to, file);
   const going = new Set(gone.filter(([to, file]) => unchanged(to, file)).map(([to]) => to));
   const own = present.filter(
-    (file) => READ.test(file) && !changes.has(file) && !going.has(file) && there(file),
+    (file) => READ.test(file) && !written.has(asOnDisk(file)) && !going.has(file) && there(file),
   );
   const imports = readImports(root, [...new Set([...present, ...isThere])]);
   const reach = [...own];

@@ -11,12 +11,13 @@ What the program is, and why it works on repository folders on this PC, is ADR-0
   - Given a repository's top folder with a `structure.json` (code-manager's list of parts), the root is the one part whose `template` is `web`; when several are, `create_project` asks for one of them (`part`) and refuses without it (`part_required`, listing them). With no such part, the root is the top folder.
   - Given a folder inside a repository (a part's folder, such as `web/`), that folder is the root.
   - Without a `structure.json`, the root is the folder given.
-- Every path below (`src/tokens/`, `design-system.json`, `design-system.map.json`, `tsconfig.json`) is from the project's root. The branch, the uncommitted changes and the files git tracks are those of the repository that holds the root. Two parts of one repository are two projects; one root is linked once.
+- Every path below (`src/tokens/`, `design-system.json`, `design-system.map.json`, `tsconfig.json`) is from the project's root. The branch, the uncommitted changes and the files git tracks are those of the repository that holds the root. A path that a file of the project names (an import, a key of `design-system.json`, an entry of git's list) is read only inside the root; one that leads out of it is passed over. Two parts of one repository are two projects; one root is linked once.
 
 ### Values and parts
 
 - A project's design system is its **values**, its **parts** and its **fonts**.
 - A value is a CSS custom property (`--name: value;`) declared in one of the project's value files. Value files are read with the local files they `@import`, which are value files too.
+  - What a value comes to is its references followed to the end. One that goes more than 100 references deep, or takes in more than 20,000 characters again of values it took in before, is shown as it is written, and so is every further one once all together come to 20 million characters.
   - Its name is its role. The program gives a name no meaning beyond its group: which value is a project's point colour is what the project's own names say.
   - Its group is the first word of its name that names one (`color`, `type` or `font`, `space`, `radius`, `line`), else the form of its value (a colour is `color`, a length `space`), else `other`.
   - A value is a literal or a reference to another value (`var(--other)`). `update_value` writes what it is given at the declaration it names: changing a reference to a literal, or a literal to a reference, is the caller's choice. The preview lists every value and part that changes with it, through references.
@@ -81,6 +82,7 @@ Where the values, parts and fonts are depends on how the project is laid out. Th
 | What | What happens |
 |---|---|
 | A file the project has not changed (its hash is the recorded one) | moves to the new version |
+| A file the preset renamed in letter case only | is one file on Windows and macOS, and moves to the new version under its new name in the record; the disk may keep the old letters |
 | A new file under a folder taken whole | comes with that folder unless the project made a file selection |
 | A new part | does not come by itself; `create_part` adds it. `get_project` (`preset.new_parts`) and a note of the preview name those the project does not have. One that the new version of a part in the project needs comes with it |
 | A file the project changed | stays; `kept` in the preview holds its difference from the preset's, which is shown and not written. Nothing is told when the preset did not change it since |
@@ -116,14 +118,14 @@ Where the values, parts and fonts are depends on how the project is laid out. Th
   - without a `preview` id (`preview_required`);
   - with a `preview` id the program does not hold, or one made for other input (`preview_unknown`);
   - when any file of the diff changed after the preview, or another branch was checked out (`preview_stale`);
-  - when a path of the change leaves the project's root, by `..` or by a link, or lies outside the places its layout names (`outside_project`). This is asked at the preview and again right before the write.
+  - when a path of the change leaves the project's root, by `..` or by a link, lies in git's own folder, whatever name the path gives it, or lies outside the places its layout names (`outside_project`). This is asked at the preview and again right before the write.
 - A preview is held in memory until it is written, for 10 minutes, or until the program closes, whichever comes first. Several previews of the same files may be held; once one is written, the others become stale.
 - Every preview and write since the program started is kept in memory with its diff, its source and its state (previewed, written, expired, stale, refused) until the program closes, for `list_activity`; an expired preview's diff can be read there but not written.
 - **Every preview and every write is shown on the program's screen** as it happens, with its diff and where it came from (the screen or an agent), whoever made it. The screen writes on the person's confirmation. An agent shows the diff in the conversation before the second step (the `design-system` skill, ADR-004). Whether the agent waits for the person's yes is the person's own permission mode in Claude Code or Codex; the program does not wait for a yes on an agent's write.
 - A write changes all its files or none.
 - Writes to one project run one at a time, whether they come from the screen or an agent; a write that comes while another is running waits for it.
 - The program writes into the folder on the branch that is checked out. It does not create branches, commit, push or open pull requests: the person or the agent does that, in the way chosen for that change (ADR-003). Whether the program should do it itself: issue #55.
-- Uncommitted changes in the project do not stop a write; the preview says which of the files to be written have them.
+- Uncommitted changes in the project do not stop a write; the preview says which of the files to be written have them. The files are compared as they lie on the disk, without the filters the repository's settings name: a file git keeps in another form (Git LFS) may be told as uncommitted once it was written again with the same content.
 - Use git to undo a write, with two exceptions decided by the user: `create_values_from_code` (2026-12-15, #321) and `update_design_system` (2026-12-16, #345). For 24 hours after the write by the PC's clock (less than 24 hours before it too, when the clock was set back), or until the program closes, whichever comes first (2026-12-27, #613), 저장 전으로 되돌리기 calls `undo_write` through the change dialog. After that the files as they were are let go, `undo_write` is refused as for a write the program does not hold, and a screen that is open takes the button back by itself; a preview of the undo made before the end is held for its 10 minutes as any other. It restores changed and deleted files, including the preset record, and removes files the write added. Any difference since the write, including a recreated or missing file, makes the undo stale.
 
 ## Building a design system back from code
@@ -457,7 +459,7 @@ Every error is returned as a code, a sentence that says what happened, and the o
 | `preview_required` | a write came without a `preview` id | the same operation with `dry_run` |
 | `preview_unknown` | the `preview` id is not held, or was made for other input | the same operation with `dry_run` |
 | `preview_stale` | a file of the diff changed after the preview, or while it was worked out, so that none is made (the message names the files); or another branch was checked out | the same operation with `dry_run` |
-| `outside_project` | a write would leave the project's root, by `..` or by a link, or the places its layout names; the message names the path | |
+| `outside_project` | a write would leave the project's root, by `..` or by a link, or the places its layout names, or go into git's own folder; the message names the path | |
 | `write_failed` | the system refused to write a file; what was already written is put back, and the message names a file that could not be | |
 | `invalid_input` | the input is not what the operation takes; the message names the fields | |
 | `failed` | the program itself failed | |

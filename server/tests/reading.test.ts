@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { expect, test } from 'vitest';
 import type { Part } from '../../contracts/operations.ts';
 import { readImports } from '../src/project/imports.ts';
@@ -165,4 +167,80 @@ test('a file git ignores uses nothing, and one not yet added does', async () => 
   git(root, 'status');
   const { card } = byId(await read('list_parts'));
   expect(card!.used_by).toEqual(['src/new.ts', 'src/pages/Home.tsx']);
+});
+
+/** A stylesheet in a folder beside the project; gives its whole path. */
+function beside(root: string): string {
+  const away = path.join(path.dirname(root), 'away');
+  write(away, { 'away.css': ':root { --away: 1px; }' });
+  return `${away.replaceAll('\\', '/')}/away.css`;
+}
+
+test('an import is read only inside the project, however its path is written', async () => {
+  const { root, read } = linked({ 'src/tokens/tokens.css': ':root { --here: 1px; }' });
+  const whole = beside(root);
+  const ways = ['../../../away/away.css', '..\\..\\..\\away\\away.css', `../../${whole}`];
+  for (const to of ways) {
+    write(root, { 'src/tokens/tokens.css': `@import "${to}";\n:root { --here: 1px; }` });
+    if (to.includes('//')) {
+      // without a drive's letter this is a path below the root, and no file is there
+      expect(await codeOf(() => read('list_values'))).toBe('unreadable_file');
+      continue;
+    }
+    expect((await read('list_values')).map((v) => v.name)).toEqual(['--here']);
+    expect((await read('get_project')).value_files).toEqual(['src/tokens/tokens.css']);
+  }
+});
+
+test('a file the record tells of is looked for only inside the project', async () => {
+  const { root, read } = linked(WEB);
+  const whole = beside(root);
+  const files = {
+    'src/lib/..\\..\\..\\away/away.css': {},
+    'src/lib/../../../away/away.css': {},
+    [`src/lib/../../${whole}`]: {},
+    [whole]: {},
+  };
+  write(root, { 'design-system.json': JSON.stringify({ files }) });
+  expect(Object.keys(byId(await read('list_parts')))).toEqual(['button', 'card']);
+});
+
+test('values that use each other many times over stay short', async () => {
+  const value = (at: number): string =>
+    at ? `--v${at}: var(--v${at - 1}) var(--v${at - 1});` : '--v0: 1px;';
+  const twice = Array.from({ length: 19 }, (_, at) => value(at)).join('\n');
+  const long = `url("data:,${'x'.repeat(60_000)}")`;
+  const { read } = linked({
+    'src/tokens/tokens.css': `:root {\n${twice}\n--long: ${long};\n--uses: var(--long);\n}`,
+  });
+  const values = Object.fromEntries((await read('list_values')).map((v) => [v.name, v]));
+  expect(values['--v3']!.resolved).toBe(Array(8).fill('1px').join(' '));
+  expect(values['--v18']!.resolved).toBe('var(--v17) var(--v17)');
+  expect(values['--uses']!.resolved).toBe(long);
+  const all = Object.values(values).filter((v) => v.name.startsWith('--v'));
+  expect(all.map((v) => v.resolved).join('').length).toBeLessThan(100_000);
+});
+
+test('long chains of values and of imports are read to their end', async () => {
+  const many = Array.from({ length: 6000 }, (_, at) => at);
+  const chain = many.map((at) => `--v${at}: ${at ? `var(--v${at - 1})` : '1px'};`).join('\n');
+  const nested = `${'var(--none, '.repeat(6000)}1px${')'.repeat(6000)}`;
+  const { root, read } = linked({
+    'src/tokens/tokens.css': `:root {\n${chain}\n--nested: ${nested};\n}`,
+  });
+  const values = await read('list_values');
+  const resolved = (name: string) => values.find((v) => v.name === name)!.resolved;
+  expect(values).toHaveLength(6001);
+  expect(resolved('--v50')).toBe('1px');
+  expect(resolved('--v5999')).toBe('var(--v5998)');
+  expect(resolved('--nested')).toBe(nested);
+
+  fs.mkdirSync(path.join(root, 'src/tokens/all'));
+  for (const at of many)
+    fs.writeFileSync(
+      path.join(root, `src/tokens/all/${at}.css`),
+      at < 5999 ? `@import './${at + 1}.css';` : ':root { --last: 1px; }',
+    );
+  write(root, { 'src/tokens/tokens.css': `@import './all/0.css';` });
+  expect((await read('list_values')).map((v) => v.name)).toEqual(['--last']);
 });
