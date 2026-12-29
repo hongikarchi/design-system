@@ -78,8 +78,11 @@ const REPEATED = 20_000;
 /** How many characters all the values of a project come to together. */
 const ALL_RESOLVED = 20_000_000;
 /** How many references are followed for all the values of a project together: five times what 10,000 values with five
-    references each, under four themes, take. */
+    references each, under four themes, take. A long one counts for more (`LONG`). */
 const ALL_FOLLOWED = 1_000_000;
+/** For every so many characters of its text a reference counts once more: it is read to its closing bracket, also through
+    a fallback that is not used. */
+const LONG = 200;
 
 /** Follows every reference of a value. `declared` gives what a name stands for. A reference to nothing without a
     fallback, or to itself, stays as written. Null when the value goes deeper or grows longer than any that a person
@@ -110,12 +113,12 @@ function follow(
       i = to;
       continue;
     }
-    // also one that leads nowhere, or in a value that goes past another limit: each takes its time
-    if (!taken.left.references) return null;
-    taken.left.references -= 1;
+    if (taken.left.references <= 0) return null;
     let end = start + 4;
     for (let depth = 1; end < value.length && depth; end += 1)
       depth += value[end] === '(' ? 1 : value[end] === ')' ? -1 : 0;
+    // also one that leads nowhere, or in a value that goes past another limit: each takes its time
+    taken.left.references -= 1 + Math.floor((end - start) / LONG);
     const inside = value.slice(start + 4, end - 1);
     const comma = inside.indexOf(',');
     const name = (comma < 0 ? inside : inside.slice(0, comma)).trim();

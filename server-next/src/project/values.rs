@@ -174,8 +174,11 @@ const REPEATED: usize = 20_000;
 /// How many characters all the values of a project come to together.
 const ALL_RESOLVED: usize = 20_000_000;
 /// How many references are followed for all the values of a project together: five times what 10,000 values with five
-/// references each, under four themes, take.
+/// references each, under four themes, take. A long one counts for more (`LONG`).
 pub const ALL_FOLLOWED: usize = 1_000_000;
+/// For every so many characters of its text a reference counts once more: it is read to its closing bracket, also through
+/// a fallback that is not used.
+const LONG: usize = 200;
 
 /// Follows every reference of a value. `declared` gives what a name stands for. A reference to nothing without a
 /// fallback, or to itself, stays as written. Nothing when the value goes deeper or grows longer than any that a person
@@ -221,8 +224,9 @@ fn follow<'a>(
             from = open;
             continue;
         }
-        // also one that leads nowhere, or in a value that goes past another limit: each takes its time
-        *taken.left = taken.left.checked_sub(1)?;
+        if *taken.left == 0 {
+            return None;
+        }
         let (mut end, mut depth) = (open, 1);
         while depth > 0 && end < value.len() {
             depth += match value.as_bytes()[end] {
@@ -232,6 +236,9 @@ fn follow<'a>(
             };
             end += 1;
         }
+        // also one that leads nowhere, or in a value that goes past another limit: each takes its time
+        let counts = 1 + length(&value[start..end]) / LONG;
+        *taken.left = taken.left.saturating_sub(counts);
         // a bracket that is not closed, as in a string, loses its last character
         let inside = &value[open..value.floor_char_boundary(end - 1).max(open)];
         let (name, fallback) = match inside.split_once(',') {

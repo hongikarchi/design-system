@@ -276,6 +276,30 @@ test('the references followed for a whole project have a limit', async () => {
   expect(also!.values).toEqual(['--all', ...users]);
 });
 
+test('a long reference counts for more, in any language', async () => {
+  const users = Array.from({ length: 1000 }, (_, at) => `--u${at}`);
+  const followedWith = async (letter: string): Promise<string[]> => {
+    const long = `${'var(--none, '.repeat(90)}var(--a, ${letter.repeat(20_000)})${')'.repeat(90)}`;
+    const { read } = linked({
+      'src/tokens/tokens.css': cssOf([
+        ['--a', '1px'],
+        ['--b', long],
+        ...users.map((name): [string, string] => [name, refTo('--b')]),
+      ]),
+    });
+    const values = new Map((await read('list_values')).map((value) => [value.name, value]));
+    expect(values.get('--b')!.resolved).toBe('1px');
+    expect(values.get('--u999')!.resolved).toBe('var(--b)');
+    return users.filter((name) => values.get(name)!.resolved === '1px');
+  };
+  const followed = await followedWith('x');
+  // 91 references of 20,000 characters and more in each
+  expect(followed.length).toBeGreaterThan(50);
+  expect(followed.length * 91 * 100).toBeLessThan(1_000_000);
+  // a letter that takes more bytes counts as one too
+  expect(await followedWith('한')).toEqual(followed);
+});
+
 test('what changes with a value is found by reading each value once', async () => {
   const names = Array.from({ length: 3000 }, (_, at) => `--v${at}`);
   const { root, preview } = linked({
