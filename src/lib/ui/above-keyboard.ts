@@ -235,18 +235,27 @@ const transitions = (box: HTMLElement) =>
 const ROOM = 8;
 
 /** What is seen of a scroller for a field in it: up to its own edges, or as far as the layer's head, with the space under
-    it (its scroll-padding), and answers stay over what scrolls (feedback.css, navigation.css). */
-export function seenIn(el: Element, field: Element): { top: number; bottom: number } {
+    it (its scroll-padding), and answers stay over what scrolls (feedback.css, navigation.css).
+    `scrolled`: with the head where it comes to stand as `el` scrolls: a sheet's first goes up by the height of its
+    handle (issue #739). */
+export function seenIn(
+  el: Element,
+  field: Element,
+  scrolled = false,
+): { top: number; bottom: number } {
   const { top, bottom } = el.getBoundingClientRect();
+  const { scrollPaddingTop, paddingTop } = getComputedStyle(el);
   const layer = field.closest(LAYER);
   const over = (css: string) => {
     const part = layer && partOf(layer, css, el);
     return part && !part.contains(field) ? part.getBoundingClientRect() : null;
   };
+  const head = over(STAYS);
+  const stands = scrolled ? top + el.clientTop + parseFloat(paddingTop) : Infinity;
   return {
     top: Math.max(
-      top + (parseFloat(getComputedStyle(el).scrollPaddingTop) || 0),
-      over(STAYS)?.bottom ?? top,
+      top + (parseFloat(scrollPaddingTop) || 0),
+      head ? Math.min(head.top, stands) + head.height : top,
     ),
     bottom: Math.min(bottom, over(FOOT)?.top ?? bottom),
   };
@@ -256,7 +265,7 @@ export function seenIn(el: Element, field: Element): { top: number; bottom: numb
     not where the field is higher than the room, which would take the line typed in out of sight. */
 function show(field: Element, box: HTMLElement, whole = false) {
   for (let el = field.parentElement; el && box.contains(el); el = el.parentElement) {
-    const [it, room] = [field.getBoundingClientRect(), seenIn(el, field)];
+    const [it, room] = [field.getBoundingClientRect(), seenIn(el, field, true)];
     const under = Math.max(it.bottom + ROOM - room.bottom, 0);
     if (whole && it.height + ROOM > room.bottom - room.top) continue;
     // from below its edge up to it, but never so far that the field's own top leaves

@@ -486,6 +486,7 @@ export const feedback: Topic = {
         'size/hit-touch',
         'radius/m',
         'radius/pill',
+        'line/edge',
         'motion/fast',
         'motion/slow',
         'motion/ease',
