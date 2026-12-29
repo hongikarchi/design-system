@@ -244,3 +244,87 @@ test('long chains of values and of imports are read to their end', async () => {
   write(root, { 'src/tokens/tokens.css': `@import './all/0.css';` });
   expect((await read('list_values')).map((v) => v.name)).toEqual(['--last']);
 });
+
+/** `:root` with these values, in their order. */
+const cssOf = (values: [name: string, value: string][]): string =>
+  `:root {\n${values.map(([name, value]) => `  ${name}: ${value};`).join('\n')}\n}\n`;
+const refTo = (name: string): string => `var(${name})`;
+
+test('the references followed for a whole project have a limit', async () => {
+  const each = Array.from({ length: 1000 }, (_, at) => `--a${at}`);
+  const users = Array.from({ length: 10_000 }, (_, at) => `--u${at}`);
+  const { read, preview } = linked({
+    'src/tokens/tokens.css': cssOf([
+      ...each.map((name): [string, string] => [name, '1px']),
+      ['--all', each.map(refTo).join(' ')],
+      ...users.map((name): [string, string] => [name, refTo('--all')]),
+      ['--last', '2px'],
+    ]),
+  });
+  const values = await read('list_values');
+  const resolved = new Map(values.map((value) => [value.name, value.resolved]));
+  const whole = Array(1000).fill('1px').join(' ');
+  // each one shown followed to the end took 1,001 references
+  const followed = users.filter((name) => resolved.get(name) === whole);
+  expect(followed).toEqual(users.slice(0, followed.length));
+  expect(followed.length).toBeGreaterThan(900);
+  expect(followed.length * 1001).toBeLessThan(1_000_000);
+  expect(resolved.get('--u9999')).toBe('var(--all)');
+  expect(resolved.get('--last')).toBe('2px');
+
+  const { also } = await preview('update_value', { changes: [{ name: '--a0', value: '3px' }] });
+  expect(also!.values).toEqual(['--all', ...users]);
+});
+
+test('what changes with a value is found by reading each value once', async () => {
+  const names = Array.from({ length: 3000 }, (_, at) => `--v${at}`);
+  const { root, preview } = linked({
+    'src/tokens/tokens.css': cssOf(
+      names.map((name, at) => [name, at < 2999 ? refTo(names[at + 1]!) : '1px']),
+    ),
+  });
+  const others = names.slice(0, -1).reverse();
+  const { also } = await preview('update_value', { changes: [{ name: '--v2999', value: '2px' }] });
+  expect(also!.values).toEqual(others);
+
+  let reads = 0;
+  const counted = readValues(readValueFiles(detectLayout(root))).map((value) => ({
+    ...value,
+    get atRoot() {
+      reads += 1;
+      return value.atRoot;
+    },
+  }));
+  expect(changedWith(counted, ['--v2999'])).toEqual(others);
+  expect(reads).toBe(names.length);
+});
+
+test('what changes with a value is listed in the order of the files, round by round', async () => {
+  const { preview } = linked({
+    'src/tokens/tokens.css': cssOf([
+      ['--far', refTo('--late')],
+      ['--early', refTo('--a')],
+      ['--a', '1px'],
+      ['--late', refTo('--after')],
+      ['--after', refTo('--early')],
+      ['--end', `${refTo('--late')} ${refTo('--a')}`],
+    ]),
+  });
+  const { also } = await preview('update_value', { changes: [{ name: '--a', value: '2px' }] });
+  expect(also!.values).toEqual(['--early', '--after', '--end', '--late', '--far']);
+});
+
+test('a reference may lead far, and not back to itself', async () => {
+  const names = Array.from({ length: 300 }, (_, at) => `--v${at}`);
+  const { preview } = linked({
+    'src/tokens/tokens.css': cssOf([
+      ...names.map((name, at): [string, string] => [name, at ? refTo(names[at - 1]!) : '1px']),
+      ['--w', '1px'],
+    ]),
+  });
+  const change = (name: string, value: string) =>
+    preview('update_value', { changes: [{ name, value }] });
+  expect((await change('--w', 'var(--v299)')).also!.values).toEqual([]);
+  await expect(change('--v0', 'var(--v299)')).rejects.toMatchObject({ reason: 'refers_to_itself' });
+  await expect(change('--v0', 'var(--v9)')).rejects.toMatchObject({ reason: 'refers_to_itself' });
+});

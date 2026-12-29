@@ -199,9 +199,10 @@ export const updateValue = defineWrite({
     const touched = new Set([...names, ...also]);
     const parts = await readParts(layout);
     // at the root only: the mirror has no themes
+    const was = new Map(before.map((one) => [one.name, one.resolved]));
     const mirrored = after
       .filter((one) => touched.has(one.name) && one.resolved !== null)
-      .filter((one) => one.resolved !== before.find((old) => old.name === one.name)!.resolved)
+      .filter((one) => one.resolved !== was.get(one.name))
       .map(({ name, resolved }) => ({ name, resolved, add: names.includes(name) }));
     return {
       ...plan(layout, files, texts, mirrored),

@@ -77,15 +77,20 @@ const DEEPEST = 100;
 const REPEATED = 20_000;
 /** How many characters all the values of a project come to together. */
 const ALL_RESOLVED = 20_000_000;
+/** How many references are followed for all the values of a project together: five times what 10,000 values with five
+    references each, under four themes, take. */
+const ALL_FOLLOWED = 1_000_000;
 
 /** Follows every reference of a value. `declared` gives what a name stands for. A reference to nothing without a
-    fallback, or to itself, stays as written; so does the whole value when it goes deeper or grows longer than any that
-    a person writes. */
+    fallback, or to itself, stays as written. Null when the value goes deeper or grows longer than any that a person
+    writes, or when no reference is left to follow: `left` is counted down, for all the values it is given with. */
 export const resolve = (
   value: string,
   declared: (name: string) => string | undefined,
-  through: readonly string[] = [],
-): string => follow(value, declared, through, DEEPEST, { names: new Set(), repeated: 0 }) ?? value;
+  through: readonly string[],
+  left = { references: ALL_FOLLOWED },
+): string | null =>
+  follow(value, declared, through, DEEPEST, { names: new Set(), repeated: 0, left });
 
 /** A value with its references followed, or null past a limit. `taken` is what it took in so far. */
 function follow(
@@ -93,7 +98,7 @@ function follow(
   declared: (name: string) => string | undefined,
   through: readonly string[],
   deeper: number,
-  taken: { names: Set<string>; repeated: number },
+  taken: { names: Set<string>; repeated: number; left: { references: number } },
 ): string | null {
   if (!deeper) return null;
   let out = '';
@@ -105,6 +110,9 @@ function follow(
       i = to;
       continue;
     }
+    // also one that leads nowhere, or in a value that goes past another limit: each takes its time
+    if (!taken.left.references) return null;
+    taken.left.references -= 1;
     let end = start + 4;
     for (let depth = 1; end < value.length && depth; end += 1)
       depth += value[end] === '(' ? 1 : value[end] === ')' ? -1 : 0;
@@ -141,14 +149,14 @@ function shortName(selector: string): string | null {
 /** The name of every theme, by its selector: the short one, or the selector itself when there is no short one or two
     selectors would share it. */
 function themeNames(selectors: Iterable<string>): Map<string, string> {
-  const all = [...new Set(selectors)];
-  const short = new Map(all.map((selector) => [selector, shortName(selector)]));
-  const count = (name: string | null): number => all.filter((s) => short.get(s) === name).length;
+  const short = new Map([...new Set(selectors)].map((selector) => [selector, shortName(selector)]));
+  const many = new Map<string | null, number>();
+  for (const name of short.values()) many.set(name, (many.get(name) ?? 0) + 1);
   return new Map(
-    all.map((selector) => {
-      const name = short.get(selector)!;
-      return [selector, name && count(name) === 1 ? name : selector];
-    }),
+    [...short].map(([selector, name]) => [
+      selector,
+      name && many.get(name) === 1 ? name : selector,
+    ]),
   );
 }
 
@@ -169,7 +177,13 @@ export function readValues(files: ValueFile[]): ReadValue[] {
     }
   }
   let room = ALL_RESOLVED;
-  const inRoom = (value: string, resolved: string): string => {
+  const left = { references: ALL_FOLLOWED };
+  const comesTo = (
+    value: string,
+    declared: (name: string) => string | undefined,
+    name: string,
+  ): string => {
+    const resolved = resolve(value, declared, [name], left) ?? value;
     if (resolved.length > room) return value;
     room -= resolved.length;
     return resolved;
@@ -182,11 +196,11 @@ export function readValues(files: ValueFile[]): ReadValue[] {
     const themes = Object.fromEntries(
       [...value.themes].map(([theme, all]): [string, Declared] => {
         const d = all.at(-1)!;
-        const resolved = inRoom(d.value, resolve(d.value, declaredIn(theme), [name]));
+        const resolved = comesTo(d.value, declaredIn(theme), name);
         return [theme, { value: d.value, resolved, file: d.file, line: d.line }];
       }),
     );
-    const resolved = root ? inRoom(root.value, resolve(root.value, atRoot, [name])) : null;
+    const resolved = root ? comesTo(root.value, atRoot, name) : null;
     const first = Object.values(themes)[0];
     return {
       name,
@@ -210,18 +224,35 @@ export function toValue({ atRoot: _root, atThemes: _themes, ...value }: ReadValu
 
 /** The values that change when the named ones do, through references to the end, themes included; not the named ones. */
 export function changedWith(values: ReadValue[], names: string[]): string[] {
-  const reached = new Set(names);
-  for (let grew = true; grew;) {
-    grew = false;
-    for (const value of values) {
-      if (reached.has(value.name)) continue;
-      const written = [...value.atRoot.slice(-1), ...[...value.atThemes.values()].flat()];
-      if (!written.some((d) => refsOf(d.value).some((ref) => reached.has(ref)))) continue;
-      reached.add(value.name);
-      grew = true;
+  /** Where the values that refer to a name stand in the list. */
+  const users = new Map<string, number[]>();
+  for (const [at, value] of values.entries()) {
+    const written = [...value.atRoot.slice(-1), ...[...value.atThemes.values()].flat()];
+    for (const ref of new Set(written.flatMap((d) => refsOf(d.value)))) {
+      const all = users.get(ref);
+      if (all) all.push(at);
+      else users.set(ref, [at]);
     }
   }
-  return [...reached].filter((name) => !names.includes(name));
+  const reached = new Set(names);
+  const also: string[][] = [];
+  // round by round, each in the order of the list: a value that stands before the one it refers to is of the next round
+  let next = names.flatMap((name) => users.get(name) ?? []);
+  while (next.length) {
+    const now = next;
+    next = [];
+    const round: number[] = [];
+    // grows while it is walked
+    for (const at of now) {
+      const { name } = values[at]!;
+      if (reached.has(name)) continue;
+      reached.add(name);
+      round.push(at);
+      for (const user of users.get(name) ?? []) (user > at ? now : next).push(user);
+    }
+    also.push(round.sort((a, b) => a - b).map((at) => values[at]!.name));
+  }
+  return also.flat();
 }
 
 /** The colour names of CSS, with the two words that stand where a colour does. */

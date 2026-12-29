@@ -173,24 +173,32 @@ const DEEPEST: usize = 100;
 const REPEATED: usize = 20_000;
 /// How many characters all the values of a project come to together.
 const ALL_RESOLVED: usize = 20_000_000;
+/// How many references are followed for all the values of a project together: five times what 10,000 values with five
+/// references each, under four themes, take.
+pub const ALL_FOLLOWED: usize = 1_000_000;
 
 /// Follows every reference of a value. `declared` gives what a name stands for. A reference to nothing without a
-/// fallback, or to itself, stays as written; so does the whole value when it goes deeper or grows longer than any that
-/// a person writes.
+/// fallback, or to itself, stays as written. Nothing when the value goes deeper or grows longer than any that a person
+/// writes, or when no reference is left to follow: `left` is counted down, for all the values it is given with.
 pub fn resolve<'a>(
     value: &'a str,
     declared: &impl Fn(&str) -> Option<&'a str>,
     through: &[&str],
-) -> String {
-    let followed = follow(value, declared, through, DEEPEST, &mut Taken::default());
-    followed.unwrap_or_else(|| value.into())
+    left: &mut usize,
+) -> Option<String> {
+    let mut taken = Taken {
+        names: HashSet::new(),
+        repeated: 0,
+        left,
+    };
+    follow(value, declared, through, DEEPEST, &mut taken)
 }
 
-/// What a value took in so far.
-#[derive(Default)]
-struct Taken {
+/// What a value took in so far, and how many references are left to follow.
+struct Taken<'l> {
     names: HashSet<String>,
     repeated: usize,
+    left: &'l mut usize,
 }
 
 /// A value with its references followed, or nothing past a limit.
@@ -213,6 +221,8 @@ fn follow<'a>(
             from = open;
             continue;
         }
+        // also one that leads nowhere, or in a value that goes past another limit: each takes its time
+        *taken.left = taken.left.checked_sub(1)?;
         let (mut end, mut depth) = (open, 1);
         while depth > 0 && end < value.len() {
             depth += match value.as_bytes()[end] {
@@ -323,13 +333,17 @@ pub fn read_values<'a>(files: impl IntoIterator<Item = &'a ValueFile> + Clone) -
     }
     let at_root = |name: &str| Some(&*by_name.get(name)?.root.last()?.1.value);
     let mut room = ALL_RESOLVED;
-    let mut in_room = |value: &str, resolved: String| match room.checked_sub(length(&resolved)) {
-        Some(left) => {
-            room = left;
-            resolved
+    let mut in_room = |value: &str, resolved: Option<String>| {
+        let resolved = resolved.unwrap_or_else(|| value.into());
+        match room.checked_sub(length(&resolved)) {
+            Some(left) => {
+                room = left;
+                resolved
+            }
+            None => value.into(),
         }
-        None => value.into(),
     };
+    let mut left = ALL_FOLLOWED;
     let value = |name| {
         let places = &by_name[name];
         let mut themes = Object::default();
@@ -345,15 +359,22 @@ pub fn read_values<'a>(files: impl IntoIterator<Item = &'a ValueFile> + Clone) -
             };
             let declared = Declared {
                 value: &one.value,
-                resolved: in_room(&one.value, resolve(&one.value, &in_theme, &[name])),
+                resolved: in_room(
+                    &one.value,
+                    resolve(&one.value, &in_theme, &[name], &mut left),
+                ),
                 file,
                 line: one.line,
             };
             themes.set((*theme).into(), declared);
         }
         let root = places.root.last();
-        let resolved =
-            root.map(|(_, one)| in_room(&one.value, resolve(&one.value, &at_root, &[name])));
+        let resolved = root.map(|(_, one)| {
+            in_room(
+                &one.value,
+                resolve(&one.value, &at_root, &[name], &mut left),
+            )
+        });
         let first = themes.iter().next().map(|(_, first)| first);
         let comes_to = resolved.as_ref().or(first.map(|first| &first.resolved));
         let at = root.map(|(file, one)| (*file, one.line));
@@ -378,21 +399,37 @@ pub fn read_values<'a>(files: impl IntoIterator<Item = &'a ValueFile> + Clone) -
 
 /// The values that change when the named ones do, through references to the end, themes included; not the named ones.
 pub fn changed_with<'a>(values: &[Value<'a>], names: &[&str]) -> Vec<&'a str> {
-    let mut reached: HashSet<&str> = names.iter().copied().collect();
-    let mut also = Vec::new();
-    loop {
-        let before = also.len();
-        for value in values {
-            let at_themes = value.at_themes.iter().flat_map(|(_, all)| all);
-            let mut written = value.at_root.last().into_iter().chain(at_themes);
-            let refers = |text: &str| refs_of(text).iter().any(|name| reached.contains(name));
-            if !reached.contains(value.name) && written.any(|(_, one)| refers(&one.value)) {
-                reached.insert(value.name);
-                also.push(value.name);
-            }
-        }
-        if also.len() == before {
-            return also;
+    // where the values that refer to a name stand in the list
+    let mut users: HashMap<&str, Vec<usize>> = HashMap::new();
+    for (at, value) in values.iter().enumerate() {
+        let at_themes = value.at_themes.iter().flat_map(|(_, all)| all);
+        let written = value.at_root.last().into_iter().chain(at_themes);
+        let refs: HashSet<&str> = written.flat_map(|(_, one)| refs_of(&one.value)).collect();
+        for name in refs {
+            users.entry(name).or_default().push(at);
         }
     }
+    let users_of = |name: &str| users.get(name).into_iter().flatten().copied();
+    let mut reached: HashSet<&str> = names.iter().copied().collect();
+    let mut also = Vec::new();
+    // round by round, each in the order of the list: a value that stands before the one it refers to is of the next
+    // round
+    let mut next: Vec<usize> = names.iter().flat_map(|name| users_of(name)).collect();
+    while !next.is_empty() {
+        let mut now = std::mem::take(&mut next);
+        let mut round = Vec::new();
+        while let Some(at) = now.pop() {
+            let name = values[at].name;
+            if !reached.insert(name) {
+                continue;
+            }
+            round.push(at);
+            for user in users_of(name) {
+                if user > at { &mut now } else { &mut next }.push(user);
+            }
+        }
+        round.sort_unstable();
+        also.extend(round.into_iter().map(|at| values[at].name));
+    }
+    also
 }

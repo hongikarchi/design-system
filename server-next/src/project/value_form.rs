@@ -1,13 +1,13 @@
 //! Whether a value may be written: it must be one CSS value that cannot end its declaration, and fit its group.
 
 use super::css::read_css;
-use super::values::{Group, Value, group_of, is_color, refs_of, resolve};
+use super::values::{ALL_FOLLOWED, Group, Value, group_of, is_color, refs_of, resolve};
 use crate::errors::{Refusal, refuse_all};
 use crate::js::number;
 use crate::js::pattern::{any_case, pattern};
 use crate::js::text::trim;
 use regex::Regex;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::sync::LazyLock;
 
 pub fn invalid(name: &str, message: String, reason: &'static str) -> Refusal {
@@ -130,11 +130,26 @@ pub fn check_references<'a>(
         let value = by_name.get(other)?;
         in_theme(value).or(value.value)
     };
-    let resolved = resolve(written, &declared, &[name]);
-    if refs_of(&resolved)
-        .into_iter()
-        .any(|to| declared(to).is_some())
-    {
+    let leads_back = || {
+        let mut seen = HashSet::new();
+        let mut refs = refs_of(written);
+        while let Some(to) = refs.pop() {
+            if seen.insert(to) {
+                refs.extend(declared(to).map(refs_of).unwrap_or_default());
+            }
+        }
+        seen.contains(name)
+    };
+    let mut left = ALL_FOLLOWED;
+    // past a limit no text is left to tell a circle from a long way
+    let circle = match resolve(written, &declared, &[name], &mut left) {
+        Some(resolved) => {
+            let mut refs = refs_of(&resolved).into_iter();
+            refs.any(|to| declared(to).is_some())
+        }
+        None => leads_back(),
+    };
+    if circle {
         let why = "its references lead back to itself";
         return Err(not_written(name, written, "refers_to_itself", why));
     }

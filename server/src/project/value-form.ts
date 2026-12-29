@@ -1,7 +1,7 @@
 import { ApiError, type Group, type InvalidReason } from '../../../contracts/operations.ts';
 import { refuse } from '../errors.ts';
 import { readCss } from './css.ts';
-import { groupOf, isColor, resolve, type ReadValue } from './values.ts';
+import { groupOf, isColor, refsOf, resolve, type ReadValue } from './values.ts';
 
 /* Whether a value may be written: it must be one CSS value that cannot end its declaration, and fit its group. */
 
@@ -73,8 +73,16 @@ export function checkReferences(values: ReadValue[], changed: ReadValue, theme?:
     return (theme ? value?.themes[theme]?.value : undefined) ?? value?.value ?? undefined;
   };
   const resolved = resolve(written, declared, [name]);
-  const left = [...resolved.matchAll(/var\(\s*(--[^\s,)]+)/g)].map((m) => m[1]!);
-  if (left.some((ref) => declared(ref) !== undefined))
+  const leadsBack = (): boolean => {
+    const refs = new Set(refsOf(written));
+    // grows while it is walked
+    for (const ref of refs) for (const to of refsOf(declared(ref) ?? '')) refs.add(to);
+    return refs.has(name);
+  };
+  // past a limit no text is left to tell a circle from a long way
+  const circle =
+    resolved === null ? leadsBack() : refsOf(resolved).some((ref) => declared(ref) !== undefined);
+  if (circle)
     throw invalid(name, written, 'refers_to_itself', 'its references lead back to itself');
 }
 
