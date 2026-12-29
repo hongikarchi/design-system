@@ -262,6 +262,30 @@ test('a mirror can be read after a change, however its last value, comma and com
   );
 });
 
+test('changes of the mirror made together come to what they come to one by one', () => {
+  const text = `export const tokens = {\n  a: { b: 1, c: 'x' },\n  aB: 2,\n  d: 3, // three\n  e: "4",\n};\n`;
+  const changes = [
+    { name: '--d', resolved: '10000px' },
+    { name: '--a-b', resolved: '"long" text' },
+    { name: '--none', resolved: '1px' },
+    { name: '--a-n', resolved: '5px', add: true },
+    { name: '--a-n', resolved: '6px' },
+    { name: '--e', resolved: null },
+    { name: '--none', resolved: null },
+    { name: '--a', resolved: '7px', add: true },
+    { name: '--a-c', resolved: '8px' },
+    { name: '--d', resolved: '9px' },
+  ];
+  const left: string[] = [];
+  const last = changes.reduce((now, change) => {
+    const next = changeMirror(now, [change])!;
+    left.push(...next.left);
+    return next.text;
+  }, text);
+  expect(changeMirror(text, changes)).toEqual({ text: last, left });
+  expect(left).toEqual(['--a']);
+});
+
 test('a name finds its place in the mirror whatever is there', () => {
   const add = (text: string, name: string) =>
     changeMirror(`export const tokens = ${text};`, [{ name, resolved: '4px', add: true }])!;
