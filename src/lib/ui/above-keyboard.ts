@@ -92,13 +92,15 @@ export function aboveKeyboard(box: HTMLElement): () => void {
     if (frame && box.contains(field.closest(LAYER))) return null;
     return box.contains(field) && field !== box && !field.matches('a, button') ? field : null;
   };
-  /** The head stays where nothing else leads out (a foot with two buttons has one to leave by), as long as a field
-      (3.25rem) has room under it. `seen`: how high the keyboard leaves the layer; there the answers give way first, and
-      a phone's clock takes from it, by the layer's limit or the drawer's own space at its top. */
+  /** The head stays where nothing else leads out (a foot with two buttons has one to leave by, unless the layer
+      says `data-footer-exit="none"`), as long as a field (3.25rem) has room under it. `seen`: how high the keyboard
+      leaves the layer; there the answers give way first, and a phone's clock takes from it, by the layer's limit or the
+      drawer's own space at its top. */
   const lead = (seen?: number) => {
     const [head, foot] = [partOf(box, HEAD), partOf(box, FOOT)];
     const ways = foot?.querySelectorAll('button, a.ui-button').length ?? 0;
-    const high = head?.querySelector('button') && ways < 2 ? head.offsetHeight : 0;
+    const out = ways > 1 && box.dataset.footerExit !== 'none';
+    const high = head?.querySelector('button') && !out ? head.offsetHeight : 0;
     const { maxHeight, paddingTop } = getComputedStyle(box);
     const room = seen
       ? Math.min(seen, parseFloat(maxHeight) + 2 * ROOM || seen - parseFloat(paddingTop))

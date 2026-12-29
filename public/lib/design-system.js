@@ -590,13 +590,14 @@
 			if (frame && box.contains(field.closest(LAYER))) return null;
 			return box.contains(field) && field !== box && !field.matches("a, button") ? field : null;
 		};
-		/** The head stays where nothing else leads out (a foot with two buttons has one to leave by), as long as a field
-		(3.25rem) has room under it. `seen`: how high the keyboard leaves the layer; there the answers give way first, and
-		a phone's clock takes from it, by the layer's limit or the drawer's own space at its top. */
+		/** The head stays where nothing else leads out (a foot with two buttons has one to leave by, unless the layer
+		says `data-footer-exit="none"`), as long as a field (3.25rem) has room under it. `seen`: how high the keyboard
+		leaves the layer; there the answers give way first, and a phone's clock takes from it, by the layer's limit or the
+		drawer's own space at its top. */
 		const lead = (seen) => {
 			const [head, foot] = [partOf(box, HEAD), partOf(box, FOOT$1)];
-			const ways = foot?.querySelectorAll("button, a.ui-button").length ?? 0;
-			const high = head?.querySelector("button") && ways < 2 ? head.offsetHeight : 0;
+			const out = (foot?.querySelectorAll("button, a.ui-button").length ?? 0) > 1 && box.dataset.footerExit !== "none";
+			const high = head?.querySelector("button") && !out ? head.offsetHeight : 0;
 			const { maxHeight, paddingTop } = getComputedStyle(box);
 			const room = seen ? Math.min(seen, parseFloat(maxHeight) + 2 * ROOM || seen - parseFloat(paddingTop)) : box.clientHeight - (foot?.offsetHeight ?? 0);
 			const stays = high > 0 && room - high >= 52 + 2 * ROOM;
@@ -8796,7 +8797,7 @@
 					"팝업 창",
 					"닫아야 넘어가는 창"
 				],
-				use: "뒤 화면을 막고 한 가지 일에 붙잡아 둘 때. 큰 것(l)은 바뀐 내용을 담는다. 본문이 길거나 휴대폰을 눕혀 글을 쓰면 머리가 밀려 올라가고, 발에 버튼이 둘보다 적으면 닫기가 있는 머리가 남는다. 큰 것은 본문이 길어도 머리가 남는다.",
+				use: "뒤 화면을 막고 한 가지 일에 붙잡아 둘 때. 큰 것(l)은 바뀐 내용을 담는다. 본문이 길거나 휴대폰을 눕혀 글을 쓰면 머리가 밀려 올라가고, 발에 버튼이 둘보다 적으면 닫기가 있는 머리가 남는다. 버튼이 둘이어도 나가는 버튼이 없으면 footer-exit=none을 적어 머리를 남긴다. 큰 것은 본문이 길어도 머리가 남는다.",
 				diff: {
 					popover: "뒤 화면을 막는다",
 					"alert-dialog": "안에서 일을 한다 (입력, 고르기)"
@@ -8900,7 +8901,7 @@
 					"손잡이 달린 판",
 					"휴대폰 아래 메뉴"
 				],
-				use: "모바일에서 아래에서 올라오는 판.",
+				use: "모바일에서 아래에서 올라오는 판. 발의 버튼이 둘이어도 나가는 버튼이 없으면 footer-exit=none을 적어, 휴대폰을 눕혀 글을 쓸 때도 닫기가 있는 머리를 남긴다.",
 				diff: {
 					drawer: "옆이 아니라 아래에서 올라온다",
 					modal: "화면 아래에 붙는다"
@@ -14114,7 +14115,7 @@
 					"화면 옆을 덮는 서랍",
 					"뒤가 어두워지는 옆 판"
 				],
-				use: "메뉴나 필터를 옆에 숨겼다가 꺼낼 때. 휴대폰을 눕혀 글을 쓰면 자리가 모자라 머리가 밀려 올라가고, 발에 버튼이 둘보다 적으면 닫기가 있는 머리가 남는다.",
+				use: "메뉴나 필터를 옆에 숨겼다가 꺼낼 때. 휴대폰을 눕혀 글을 쓰면 자리가 모자라 머리가 밀려 올라가고, 발에 버튼이 둘보다 적으면 닫기가 있는 머리가 남는다. 버튼이 둘이어도 나가는 버튼이 없으면 footer-exit=none을 적어 머리를 남긴다.",
 				diff: {
 					"bottom-sheet": "아래가 아니라 옆에서 나온다",
 					"mobile-menu": "화면 한쪽만 덮는다",

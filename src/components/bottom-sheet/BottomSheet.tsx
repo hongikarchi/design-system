@@ -38,6 +38,9 @@ export interface BottomSheetProps extends Omit<HTMLAttributes<HTMLDivElement>, '
   closable?: 'true' | 'false';
   /** The answers, usually a secondary and a primary `Button`, at the end of the foot. */
   footer?: ReactNode;
+  /** `none`: no button of the foot leaves without saving ("넣고 하나 더" and "넣기"), so with `closable` the head with the
+      close button stays with two of them too. Left out, two buttons are taken to have one to leave by. */
+  footerExit?: 'none';
   /** The body: `BottomSheetOption`s for `actions`, the text for `content`. */
   children?: ReactNode;
   ref?: Ref<HTMLDivElement>;
@@ -51,6 +54,7 @@ export function BottomSheet({
   title,
   closable = 'false',
   footer,
+  footerExit,
   children,
   className,
   onKeyDown,
@@ -110,7 +114,11 @@ export function BottomSheet({
           else if (ref) ref.current = el;
         }}
         className={cx('ui-bottom-sheet ui-layer', className)}
-        {...dataProps({ type, closable: closable === 'true' ? closable : undefined })}
+        {...dataProps({
+          type,
+          closable: closable === 'true' ? closable : undefined,
+          'footer-exit': footerExit,
+        })}
         role="dialog"
         aria-modal="true"
         aria-labelledby={title !== undefined ? titleId : undefined}
