@@ -4,9 +4,15 @@
 //   table frame="none": no edge of its own, and its words start on the line of the text above; without it, its edge
 //   neobrutalism, in a panel: a framed lane and the month have no edge of their own; on the ground they keep it, and the
 //     lane also in a pane whose edge is taken off (--pane-edge: 0px)
-//   bottom-sheet, modal: the close button stands on the first line of the title, with a mouse and under a finger
-//   list, grouped-list, key-value-list, under a finger: a tick or a switch without words ends where its row does, as with a
-//     mouse, also after a button
+//   bottom-sheet, modal: the close button stands on the first line of the title, with a mouse and under a finger, on a
+//     phone on its side with the keyboard up too, where it is as small as with a mouse (#730)
+//     it stays there, whole and with the ring of its focus, while a long one is scrolled to its end, 500 and 300 high (#728)
+//   list, grouped-list, key-value-list, table, under a finger: a tick, a radio and a switch without words, before a title
+//     and at a row's end, also after a button, stand where they do with a mouse, and so does the title; each is pressed 22px
+//     to every side, but where the screen or something else that is pressed begins, and takes nothing of that; none makes
+//     its list scroll sideways (#726, #729)
+//   date-field, under a finger, at 1, 2 and 3 pixels a px: the ground of the chosen number ends where the edge of the well
+//     begins, whatever the look's edge, and each number is pressed 44px high (#727)
 //   dropdown-menu, sort-control, select, color-picker, and the plain sort control and select: opened at the foot of the
 //     window the panel is wholly in it, over its button; higher up it hangs under it
 //   the same six, and a select in a card and a dialog, at 390 and 320 under a finger, in the left and the right half of a
@@ -23,7 +29,8 @@
 //   list under the title of a section: its rows start on the title's line
 //   the sign of an accent tag and the dot of something new are ink in neobrutalism
 //
-// node scripts/check/in-place.ts        (about 40 s)
+// node scripts/check/in-place.ts        (about 20 s)
+import type { BrowserContextOptions } from 'playwright';
 import { launch } from './edge.ts';
 import { bundled } from './bundled.ts';
 import { checks, settled } from './wait.ts';
@@ -50,6 +57,7 @@ import { KeyValueList } from './src/components/key-value-list/KeyValueList';
 import { List, ListItem } from './src/components/list/List';
 import { MaskedValue, MaskedValueGroup } from './src/components/masked-value/MaskedValue';
 import { Modal } from './src/components/modal/Modal';
+import { Radio } from './src/components/radio/Radio';
 import { MonthView } from './src/components/month-view/MonthView';
 import { ScheduleBars } from './src/components/schedule-bars/ScheduleBars';
 import { Select } from './src/components/select/Select';
@@ -68,8 +76,17 @@ const card = (due) => <TaskCard category={1} tag={<Tag category={1}>설계</Tag>
 const board = <KanbanBoard look="framed" aria-label="보드" defaultLanes={[{ id: 'a', label: '진행', status: 'doing', cards: [{ id: '1', title: card('2026-12-11') }] }]} />;
 const month = <MonthView today="2026-12-10" value="2026-12-10" />;
 const bars = [['2026-11-20', '2027-01-08'], ['2026-12-01', '2026-12-08'], ['2026-12-05', '2026-12-28'], ['2026-12-28', '2027-01-20'], ['2026-12-02', '2027-01-21']];
-const marks = [<Switch aria-label="알림" />, <Checkbox aria-label="고르기" />];
-const ends = (el) => <><List row="plain"><ListItem action={el}>가</ListItem><ListItem trailing={el}>나</ListItem></List>
+const marks = { tick: <Checkbox aria-label="고르기" />, radio: <Radio aria-label="고르기" />, switch: <Switch aria-label="알림" /> };
+const words = '줄의 끝까지 이어져 잘리는 아주 긴 이름의 실시설계 변경 협의 도면';
+const before = (el) => <>{['regular', 'compact'].map((d) => <List key={d} row="plain" density={d}>
+    <ListItem leadingContent={el}>{words}</ListItem><ListItem leadingContent={el}><a href="#">{words}</a></ListItem>
+    <ListItem leadingContent={el}><a className="ui-link" data-type="standalone" href="#">{words}</a></ListItem>
+    <ListItem leadingContent={<>{el}<Avatar name="가" /></>}>{words}</ListItem></List>)}
+  {['fixed', 'longest'].map((w) => <List key={w} row="field" nameWidth={w}><ListItem leadingContent={el} field={<input className="ui-input" aria-label="이름" />}>이름</ListItem></List>)}
+  <KeyValueList items={[{ label: '가', value: el }, { label: '나', value: el }]} />
+  <Table headerRow={<><TableHead plain>{el}</TableHead><TableHead plain>이름</TableHead><TableHead plain>끝</TableHead></>}>
+    {['가', '나'].map((x) => <TableRow key={x}><TableCell>{el}</TableCell><TableCell header><a href="#">{x}</a></TableCell><TableCell>{el}</TableCell></TableRow>)}</Table></>;
+const ends = (el) => <><List row="plain"><ListItem action={el}>가</ListItem><ListItem trailing={el}><a href="#">{words}</a></ListItem></List>
   <List row="plain" density="compact"><ListItem action={<><Button size="s">고치기</Button>{el}</>}>다</ListItem></List>
   <GroupedList row="plain" scroll="page" header="plain" groups={[{ id: 'g', title: '묶음', rows: [{ id: 'a', title: '라', action: el }] }]} />
   <KeyValueList align="end" items={[{ label: '마', value: el }]} /></>;
@@ -83,7 +100,9 @@ const openers = {
 const scenes = {
   sheet: () => <BottomSheet open closable="true" type="content" title="보기 바꾸기">글</BottomSheet>,
   modal: () => <Modal open header="보기 바꾸기">글</Modal>,
-  ends: () => <div style={{ padding: 20 }}>{marks.map((el, i) => <div key={i}>{ends(el)}</div>)}</div>,
+  row: ({ sign, at, room }) => <div id="holds" style={{ width: 358, padding: room, overflow: 'auto' }}>{(at === 'end' ? ends : before)(marks[sign])}</div>,
+  long: ({ id }) => { const text = <div style={{ height: 1500 }}>글</div>;
+    return id === 'sheet' ? <BottomSheet open closable="true" type="content" title="보기 바꾸기">{text}</BottomSheet> : <Modal open header="보기 바꾸기" size={id === 'modal l' ? 'l' : 'm'}>{text}</Modal>; },
   opener: ({ id, bottom }) => <div id="at" style={{ position: 'fixed', left: 40, bottom, width: 200 }}>{openers[id]}</div>,
   bareEdge: () => scenes.pane({ ground: 'panels', style: { '--pane-edge': '0px' }, children: board }),
   pane: ({ ground, style, children, ...p }) => <div style={{ height: 700 }}><SplitView form="pc" panes="one" bar="page" heading="할 일" headingLevel={1} ground={ground} {...p}
@@ -134,22 +153,25 @@ window.edge = (s) => { const c = getComputedStyle(document.querySelector(s)); re
 const file = await bundled(app);
 const { ok, end } = checks();
 const b = await launch();
-let pg = await b.newPage({ viewport: { width: 1200, height: 800 } });
 const errs: string[] = [];
-const load = async () => {
+/** A page of its own, so that what does not depend on another part is measured at the same time. */
+const open = async (options: BrowserContextOptions) => {
+  const ctx = await b.newContext(options);
+  const pg = await ctx.newPage();
   pg.on('pageerror', (e) => errs.push(e.message));
   await pg.setContent('<!doctype html><div id="app"></div>');
   await pg.addStyleTag({ content: file('.css') });
   await pg.addScriptTag({ content: file('.js') });
+  const show = async (name: string, p = {}) => {
+    await pg.evaluate(`show('${name}', ${JSON.stringify(p)})`);
+    await settled(pg);
+  };
+  const read = async <T>(js: string) => (await pg.evaluate(`(() => { ${js} })()`)) as T;
+  return { ctx, pg, show, read };
 };
-await load();
-const show = async (name: string, p = {}) => {
-  await pg.evaluate(`show('${name}', ${JSON.stringify(p)})`);
-  await settled(pg);
-};
-const read = async <T>(js: string) => (await pg.evaluate(`(() => { ${js} })()`)) as T;
 
-for (const theme of ['', 'neobrutalism']) {
+const looks = async (theme: string) => {
+  const { ctx, pg, show, read } = await open({ viewport: { width: 1200, height: 800 } });
   const edged = theme === 'neobrutalism';
   const look = theme || 'light';
   await pg.evaluate(`document.documentElement.dataset.theme = '${theme}'`);
@@ -266,35 +288,93 @@ for (const theme of ['', 'neobrutalism']) {
     signs.every((c) => (c === 'rgb(17, 17, 17)') === edged),
     `accent tag and the dot of something new, ${look}: ${signs.join(' | ')}`,
   );
-}
+  await ctx.close();
+};
 
 /* with a mouse and under a finger */
-let byMouse: number[] | undefined;
-for (const hasTouch of [false, true]) {
+const byMouse = new Map<string, number[]>();
+const byPointer = async (hasTouch: boolean) => {
   const by = hasTouch ? 'a finger' : 'a mouse';
-  const ctx = await b.newContext({ viewport: { width: 1024, height: 768 }, hasTouch });
-  pg = await ctx.newPage();
-  await load();
+  const { ctx, pg, show, read } = await open({ viewport: { width: 1024, height: 768 }, hasTouch });
 
-  for (const id of ['sheet', 'modal']) {
+  for (const [id, keyboard] of [
+    ['sheet', false],
+    ['modal', false],
+    ['sheet', true],
+    ['modal', true],
+  ] as const) {
+    await pg.setViewportSize(keyboard ? { width: 740, height: 360 } : { width: 1024, height: 768 });
     await show(id);
     const off = await read<number>(
-      `const mid = (r) => (r.top + r.bottom) / 2, line = document.createRange(); line.selectNodeContents(document.querySelector('.ui-bottom-sheet__title, .ui-modal__head h2'));
+      `document.querySelector('.ui-layer').toggleAttribute('data-keyboard', ${keyboard});
+       const mid = (r) => (r.top + r.bottom) / 2, line = document.createRange(); line.selectNodeContents(document.querySelector('.ui-bottom-sheet__title, .ui-modal__head h2'));
        return mid(at(document.querySelector('[aria-label="닫기"]'))) - mid(at(line));`,
     );
-    await ok(Math.abs(off) <= 1, `${id}, ${by}: the close button is on the title's line (${off})`);
+    await ok(
+      Math.abs(off) <= 1,
+      `${id}, ${by}${keyboard ? ', on its side with the keyboard up' : ''}: the close button is on the title's line (${off})`,
+    );
   }
 
-  await show('ends');
-  const short = await read<number[]>(
-    `return [...document.querySelectorAll('.ui-switch__track, .ui-checkbox__box')].map((e) => { const row = e.closest('.ui-list__row, .ui-grouped-list__row, .ui-key-value-list__row');
-      return at(row).right - parseFloat(getComputedStyle(row).paddingRight) - at(e).right; });`,
-  );
-  byMouse ??= short;
-  await ok(
-    short.length === 10 && short.every((n, i) => Math.abs(n - byMouse![i]!) < 0.6),
-    `a tick or a switch at a row's end, ${by}: as far from the end as with a mouse (${short})`,
-  );
+  for (const height of [500, 300]) {
+    await pg.setViewportSize({ width: 390, height });
+    for (const id of ['sheet', 'modal', 'modal l']) {
+      await show('long', { id });
+      await pg.locator('[aria-label="닫기"]').focus();
+      for (const down of [0, 40, 5000]) {
+        await pg.evaluate(
+          `document.querySelectorAll('.ui-layer, .ui-modal__body').forEach((e) => (e.scrollTop = ${down}))`,
+        );
+        await settled(pg);
+        const [cut, off, lost] = await read<number[]>(
+          `const layer = document.querySelector('.ui-layer'), l = at(layer), top = l.top + layer.clientTop, b = document.querySelector('[aria-label="닫기"]'), r = at(b), ring = 3;
+           const line = document.createRange(); line.selectNodeContents(document.querySelector('.ui-bottom-sheet__title, .ui-modal__head h2'));
+           const t = line.getBoundingClientRect(), x = (r.left + r.right) / 2; let lost = 0;
+           for (let y = r.top + 0.5; y < r.bottom; y++) if (!b.contains(document.elementFromPoint(x, y))) lost++;
+           return [Math.max(top - (r.top - ring), r.right + ring - (l.left + layer.clientLeft + layer.clientWidth), 0), (r.top + r.bottom - t.top - t.bottom) / 2, lost];`,
+        );
+        await ok(
+          cut! < 0.1 && Math.abs(off!) <= 1 && lost === 0,
+          `${id}, ${by}, 390x${height}, scrolled ${down}: ${cut}px of the close button and its ring cut, ${lost} not pressed, ${off} off the title's line`,
+        );
+      }
+    }
+  }
+  await pg.setViewportSize({ width: 1024, height: 768 });
+
+  for (const at of ['before', 'end'])
+    for (const sign of ['tick', 'radio', 'switch'])
+      for (const room of [0, 20]) {
+        await show('row', { sign, at, room });
+        const p = await read<{ places: number[]; over: number; short: string[] }>(
+          `const holds = document.querySelector('#holds'), h = at(holds), places = [], short = [], pressed = 'a, button, input, select, label';
+           const wrap = holds.querySelector('.ui-table-wrap');
+           for (const e of holds.querySelectorAll('.ui-checkbox__box, .ui-radio__dot, .ui-switch__track')) {
+             const label = e.closest('label'), r = at(e), row = e.closest('.ui-list__row, .ui-grouped-list__row, .ui-key-value-list__row, tr'), title = row.querySelector('.ui-list__title, .ui-grouped-list__title, th a');
+             places.push(r.left - h.left);
+             if (title && ${at === 'before'}) places.push(at(title).left - h.left);
+             if (!${hasTouch}) continue;
+             e.scrollIntoView({ block: 'center' });
+             const q = at(e), x = (q.left + q.right) / 2, y = (q.top + q.bottom) / 2, clip = at(e.closest('.ui-table-wrap') ?? holds);
+             for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) { let n = 0;
+               while (n < 21 && label.contains(document.elementFromPoint(x + dx * (n + 1), y + dy * (n + 1)))) n++;
+               const px = x + dx * (n + 1), there = document.elementFromPoint(px, y + dy * (n + 1));
+               if (n < 21 && px > clip.left + 1.5 && px < clip.right - 1.5 && !there?.closest(pressed)) short.push(row.textContent.slice(0, 3) + [dx, dy] + ' ' + n); }
+             for (const o of row.querySelectorAll('a, button, input')) { if (label.contains(o) || o.closest('label')) continue;
+               const box = at(o), cut = at(o.closest('.ui-list__title') ?? o), right = Math.min(box.right, cut.right);
+               for (const px of [box.left + 1.5, right - 1.5]) if (label.contains(document.elementFromPoint(px, (box.top + box.bottom) / 2))) short.push('takes from ' + o.localName); }
+           }
+           return { places, short, over: Math.max(holds.scrollWidth - holds.clientWidth, wrap ? wrap.scrollWidth - wrap.clientWidth : 0) };`,
+        );
+        const key = `${at} ${sign} ${room}`;
+        const mouse = byMouse.get(key) ?? p.places;
+        byMouse.set(key, mouse);
+        const moved = Math.max(...p.places.map((n, i) => Math.abs(n - mouse[i]!)));
+        await ok(
+          p.places.length >= 5 && moved < 0.6 && p.over === 0 && !p.short.length,
+          `a ${sign}, ${at === 'end' ? "at a row's end" : 'before a title'}, ${room}px around the list, ${by}: ${moved}px from where it is with a mouse, scrolls ${p.over}px sideways ${[...new Set(p.short)]}`,
+        );
+      }
 
   for (const id of [
     'dropdown-menu',
@@ -322,17 +402,11 @@ for (const hasTouch of [false, true]) {
     );
   }
   await ctx.close();
-}
+};
 
 /* a panel wider than its opener, in either half of a row */
-for (const [width, hasTouch] of [
-  [390, true],
-  [320, true],
-  [1200, false],
-] as const) {
-  const ctx = await b.newContext({ viewport: { width, height: 800 }, hasTouch });
-  pg = await ctx.newPage();
-  await load();
+const halves = async (width: number, hasTouch: boolean) => {
+  const { ctx, pg, show, read } = await open({ viewport: { width, height: 800 }, hasTouch });
   for (const [id, inside] of [
     ['select', 'page'],
     ['select', 'card'],
@@ -365,18 +439,11 @@ for (const [width, hasTouch] of [
       );
     }
   await ctx.close();
-}
+};
 
 /* a calendar on a narrow phone */
-for (const [width, hasTouch] of [
-  [320, true],
-  [360, true],
-  [390, true],
-  [1200, false],
-] as const) {
-  const ctx = await b.newContext({ viewport: { width, height: 800 }, hasTouch });
-  pg = await ctx.newPage();
-  await load();
+const calendars = async (width: number, hasTouch: boolean) => {
+  const { ctx, pg, show, read } = await open({ viewport: { width, height: 800 }, hasTouch });
   for (const theme of ['', 'neobrutalism']) {
     await pg.evaluate(`document.documentElement.dataset.theme = '${theme}'`);
     const look = theme || 'light';
@@ -425,7 +492,52 @@ for (const [width, hasTouch] of [
     }
   }
   await ctx.close();
-}
+};
+
+/* the ground of a chosen number and the edge of its well, which the browser draws as thin as the screen has it */
+const wells = async (deviceScaleFactor: number) => {
+  const { ctx, pg, show, read } = await open({
+    viewport: { width: 390, height: 800 },
+    hasTouch: true,
+    deviceScaleFactor,
+  });
+  for (const [look, edge] of [
+    ['', ''],
+    ['neobrutalism', ''],
+    ['', '2.6px'],
+  ] as const) {
+    await pg.evaluate(
+      `document.documentElement.dataset.theme = '${look}'; document.documentElement.style.setProperty('--line-edge', '${edge}')`,
+    );
+    await show('dates', { id: 'date-field' });
+    const [over, high, lost] = await read<number[]>(
+      `const inner = (e) => { const r = at(e), s = getComputedStyle(e); return [r.top + parseFloat(s.borderTopWidth), r.bottom - parseFloat(s.borderBottomWidth)]; };
+       const [top, foot] = inner(document.querySelector('#at .ui-date-field__box')), all = [...document.querySelectorAll('#at input')];
+       return [Math.max(...all.flatMap((e) => { const [t, b] = inner(e); return [top - t, b - foot]; })), Math.min(...all.map((e) => at(e).height)),
+         all.filter((e) => { const r = at(e); return [r.top + 0.5, r.bottom - 0.5].some((y) => document.elementFromPoint((r.left + r.right) / 2, y) !== e); }).length];`,
+    );
+    await ok(
+      over! < 0.02 && high! > 43.9 && lost === 0,
+      `date-field, ${look || 'light'}${edge && `, edge ${edge}`}, ${deviceScaleFactor} pixels a px: the ground ${over}px over the edge, ${high}px high to press`,
+    );
+  }
+  await ctx.close();
+};
+
+/** One after another in a line, the lines side by side. */
+const lines: (() => Promise<void>)[][] = [
+  [() => byPointer(false), () => byPointer(true)], // the finger's places are held against the mouse's
+  [() => looks(''), () => wells(1), () => wells(2), () => wells(3)],
+  [() => looks('neobrutalism'), () => halves(390, true)],
+  [() => calendars(320, true), () => calendars(360, true)],
+  [() => calendars(390, true), () => calendars(1200, false)],
+  [() => halves(320, true), () => halves(1200, false)],
+];
+await Promise.all(
+  lines.map(async (line) => {
+    for (const part of line) await part();
+  }),
+);
 
 await ok(!errs.length, `no script error ${errs.join('; ')}`);
 await b.close();
