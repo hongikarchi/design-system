@@ -7,6 +7,8 @@
 //     foot higher and with a closed dialog written before it; with no button in the foot to leave by, or no foot, it is the
 //     close button that stays with the field, unless the title is so long that no field fits under it; a page's own
 //     colour on the foot is kept (#545)
+//     With two buttons that both save the head goes too, unless the layer says that none leaves (data-footer-exit,
+//     footerExit): then the title and the close button stay, at 667 x 375 under a keyboard of 210, in both looks (#736)
 //   modal: in a low window on a computer the answers stay in sight at every size, and no field that gets the focus is
 //     behind them, by Tab too; in a very low one they leave half of it to the rest. What hangs from the last field of a
 //     short one is cut by nothing but the modal's own edge. Content put into it without a body is laid out as on any
@@ -252,6 +254,21 @@ const atEdges = {
   'drawer on the left, one answer': ['ui-drawer', oneAnswer('ui-drawer'), 'data-side="left"'],
   'photo viewer': ['ui-photo-viewer', named('ui-photo-viewer') + '<div class="ui-photo-viewer__stage"></div><footer class="ui-photo-viewer__foot"><p class="ui-photo-viewer__caption">설명</p></footer>'],
 };
+// two buttons that both save: as written, and with the word that none of them leaves
+const none = { footerExit: 'none' }, both = <><Button>넣고 하나 더</Button><Button variant="primary" data-save="">넣기</Button></>;
+const bothPage = (name, more = '') => ['ui-' + name, crossed('ui-' + name) + part('ui-' + name)('').replace('취소', '넣고 하나 더').replace('저장', '넣기'), more];
+const saving = {}, savingScenes = {};
+for (const [name, more] of [['modal', ''], ['modal', 'data-size="l"'], ['bottom-sheet', ''], ['drawer', '']]) {
+  const id = 'both save, ' + name + (more && ' l');
+  saving[id] = bothPage(name, more);
+  saving[id + ', none leaves'] = bothPage(name, more + ' data-footer-exit="none"');
+}
+for (const [id, more] of [['', {}], [', none leaves', none]]) {
+  savingScenes['both save, React modal' + id] = (p) => <Modal header="새 도면" footer={both} {...more} {...p}>{fields}</Modal>;
+  savingScenes['both save, React modal l' + id] = (p) => <Modal size="l" header="새 도면" footer={both} {...more} {...p}>{fields}</Modal>;
+  savingScenes['both save, React sheet' + id] = (p) => <BottomSheet type="content" closable="true" title="새 도면" footer={both} {...more} {...p}>{fields}</BottomSheet>;
+}
+window.saving = [...Object.keys(saving), ...Object.keys(savingScenes)];
 const save = <Button variant="primary" data-save="">저장</Button>;
 const unledScenes = {
   'React modal without a foot': (p) => <Modal header="새 도면" {...p}>{fields}</Modal>,
@@ -278,8 +295,8 @@ window.layers = [...Object.keys(scenes), ...Object.keys(pages)];
 window.onSide = [...layers.filter((id) => !/one column|itself/.test(id)), ...Object.keys(inPages)];
 window.unled = [...Object.keys(unledScenes), ...Object.keys(unled)];
 window.titled = [...Object.keys(titled)];
-Object.assign(others, unledScenes);
-Object.assign(pages, inPages, unled, titled, bars, twoAnswers, atEdges);
+Object.assign(others, unledScenes, savingScenes);
+Object.assign(pages, saving, inPages, unled, titled, bars, twoAnswers, atEdges);
 window.atEdges = [...Object.keys(atEdges), 'React sheet, footer', 'sheet without a foot, parts of the drawer', 'React modal, one answer', 'modal l, one answer', 'React alert dialog', 'drawer, one answer', 'a frame in a drawer'];
 window.show = (name) => {
   window.gone?.();
@@ -545,18 +562,22 @@ for (const [how, css, most] of [
 /* the same phone on its side, 844 x 390, under a finger: over the keyboard there is less room than the title, a field
    and the answers need, and it is the title that gives way. 181: under a keyboard of 209; 152: lower still. (An
    alert dialog asks one question and has no such foot: a field of the page's own in it is looked at in the first alone.) */
-const side = await b.newPage({ viewport: { width: 844, height: 390 }, hasTouch: true });
-side.on('pageerror', (e) => errs.push(e.message));
-await side.setContent('<!doctype html><div id="app"></div>');
-await side.addStyleTag({ content: phoneFile('.css') });
-await side.addScriptTag({ content: phoneFile('.js') });
-await side.evaluate(`{
+const onItsSide = async (width: number, height: number) => {
+  const side = await b.newPage({ viewport: { width, height }, hasTouch: true });
+  side.on('pageerror', (e) => errs.push(e.message));
+  await side.setContent('<!doctype html><div id="app"></div>');
+  await side.addStyleTag({ content: phoneFile('.css') });
+  await side.addScriptTag({ content: phoneFile('.js') });
+  await side.evaluate(`{
   window.whole = (el) => {
     const { left, right, top, bottom } = el.getBoundingClientRect();
     return top >= 0 && bottom <= visualViewport.height && [top + 2, bottom - 2].every((y) => el.contains(document.elementFromPoint((left + right) / 2, y)));
   };
   window.frames = (n) => new Promise((done) => { const next = () => (n-- ? requestAnimationFrame(next) : done()); next(); });
 }`);
+  return side;
+};
+const side = await onItsSide(844, 390);
 for (const id of await side.evaluate<string[]>('onSide')) {
   await side.evaluate(`show(${JSON.stringify(id)})`);
   await settled(side);
@@ -662,6 +683,39 @@ for (const id of await side.evaluate<string[]>('[...unled, ...titled]')) {
   );
   await side.evaluate('gone()');
 }
+/* a foot whose two buttons both save: only the layer can say that none of them leaves */
+const low = await onItsSide(667, 375);
+for (const look of ['', 'neobrutalism']) {
+  await low.evaluate(`document.documentElement.dataset.theme = '${look}'`);
+  for (const id of await low.evaluate<string[]>('saving')) {
+    await low.evaluate(`show(${JSON.stringify(id)})`);
+    await settled(low);
+    const wrong = await low.evaluate<string[]>(`(async () => {
+      const layer = document.querySelector('.ui-layer'), close = layer.querySelector('[aria-label="닫기"]'), all = [...layer.querySelectorAll('input')];
+      const title = close.parentElement.firstElementChild, stays = ${id.includes('none leaves')}, out = [];
+      for (const i of [all.length >> 1, all.length - 1]) {
+        document.activeElement.blur();
+        see();
+        all[i].focus();
+        see({ height: 165 });
+        await frames(3);
+        if (!whole(all[i])) out.push('the field ' + i);
+        if (close.parentElement.matches('[data-stays]') !== stays) out.push('the mark of the head at ' + i);
+        // the drawer has so little to scroll here that its head leaves only in part
+        if (!stays && layer.matches('.ui-drawer')) continue;
+        if (whole(close) !== stays) out.push('the close button at ' + i);
+        if (whole(title) !== stays) out.push('the title at ' + i);
+      }
+      return out;
+    })()`);
+    await ok(
+      !wrong.length,
+      `${id}, ${look || 'default'}: over the keyboard the title and the close button ${id.includes('none leaves') ? 'stay' : 'go as before'} (#736) ${wrong.join(', ')}`,
+    );
+    await low.evaluate('see(), gone()');
+  }
+}
+await low.close();
 /* a foot that is written anew while the keyboard is up, and then says why a save is refused */
 for (const id of ['sheet', 'modal', 'drawer']) {
   await side.evaluate(`show(${JSON.stringify(id)})`);
