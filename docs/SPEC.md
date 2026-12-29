@@ -17,6 +17,7 @@ What the program is, and why it works on repository folders on this PC, is ADR-0
 
 - A project's design system is its **values**, its **parts** and its **fonts**.
 - A value is a CSS custom property (`--name: value;`) declared in one of the project's value files. Value files are read with the local files they `@import`, which are value files too.
+  - What a value comes to is its references followed to the end. One that goes more than 100 references deep, or takes in more than 20,000 characters again of values it took in before, is shown as it is written, and so is every further one once all together come to 20 million characters.
   - Its name is its role. The program gives a name no meaning beyond its group: which value is a project's point colour is what the project's own names say.
   - Its group is the first word of its name that names one (`color`, `type` or `font`, `space`, `radius`, `line`), else the form of its value (a colour is `color`, a length `space`), else `other`.
   - A value is a literal or a reference to another value (`var(--other)`). `update_value` writes what it is given at the declaration it names: changing a reference to a literal, or a literal to a reference, is the caller's choice. The preview lists every value and part that changes with it, through references.
