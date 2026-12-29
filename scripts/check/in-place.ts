@@ -12,6 +12,10 @@
 //   the same six, and a select in a card and a dialog, at 390 and 320 under a finger, in the left and the right half of a
 //     row: what opens is wholly in the window; a select's long rows wrap and are read to their end, a short one stays on
 //     one line. With a mouse and room all start at their field, each row on one line. A side the page gave stays (#720)
+//   date-range-picker, date-picker, at 320, 360 and 390 under a finger, in either half of a row, and drawn open in the page:
+//     the calendar is wholly in the window and in its panel, no day lies on another, each day and step is pressed on its
+//     own box, and a day is 42px wide or more; from 360 up 44, with a mouse 32 (#724)
+//   date-field in half a row there: its numbers are in its box, and the weekday is seen whole or not at all
 //   masked-value in neobrutalism: no box, a line between two rows
 //   column-chart: every weight on it is one of the look's four
 //   task-card: the steps done stay on one line, and nothing reaches out of the card
@@ -19,7 +23,7 @@
 //   list under the title of a section: its rows start on the title's line
 //   the sign of an accent tag and the dot of something new are ink in neobrutalism
 //
-// node scripts/check/in-place.ts        (about 10 s)
+// node scripts/check/in-place.ts        (about 40 s)
 import { launch } from './edge.ts';
 import { bundled } from './bundled.ts';
 import { checks, settled } from './wait.ts';
@@ -35,6 +39,8 @@ import { Card } from './src/components/card/Card';
 import { Checkbox } from './src/components/checkbox/Checkbox';
 import { ColorPicker } from './src/components/color-picker/ColorPicker';
 import { ColumnChart } from './src/components/column-chart/ColumnChart';
+import { DateField } from './src/components/date-field/DateField';
+import { DateRangePicker } from './src/components/date-range-picker/DateRangePicker';
 import { DetailPanelSection } from './src/components/detail-panel/DetailPanel';
 import { DropdownMenu, DropdownMenuItem } from './src/components/dropdown-menu/DropdownMenu';
 import { DueDate } from './src/components/due-date/DueDate';
@@ -108,6 +114,15 @@ const long = {
 const half = (id, right) => <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 12 }}>{right && <i />}<div id="at">{long[id]}</div></div>;
 scenes.half = ({ id, right, inside }) => inside === 'dialog' ? <Modal open header="자료">{half(id, right)}</Modal>
   : <div style={{ padding: 16 }}>{inside === 'card' ? <Card>{half(id, right)}</Card> : half(id, right)}</div>;
+const range = { from: '2026-12-14', to: '2026-12-18' };
+const dates = {
+  'date-range-picker': <DateRangePicker label="기간" defaultValue={range} today="2026-12-10" />,
+  'date-range-picker in figures': <DateRangePicker dates="numbers" label="기간" defaultValue={range} today="2026-12-10" />,
+  'plain date-range-picker': plain('date-range-picker'), 'plain date-picker': plain('date-picker'),
+  'date-field': <DateField label="날짜" defaultValue="2026-12-14" />,
+  'drawn open': <div dangerouslySetInnerHTML={{ __html: UI.items.get('date-range-picker').render({ expanded: 'true' }) }} />,
+};
+scenes.dates = ({ id, right }) => <div style={{ padding: 16, display: 'grid', gridTemplateColumns: id === 'drawn open' ? 'minmax(0, 1fr)' : 'repeat(2, minmax(0, 1fr))', gap: 12 }}>{right && <i />}<div id="at">{dates[id]}</div></div>;
 let root;
 window.show = (name, p = {}) => { root?.unmount(); flushSync(() => (root = createRoot(document.querySelector('#app'))).render(scenes[name](p))); UI.init(document.querySelector('#app')); };
 window.at = (e) => e.getBoundingClientRect();
@@ -349,6 +364,66 @@ for (const [width, hasTouch] of [
         `${id} in a ${inside}, ${width}, ${right ? 'right' : 'left'} half: ${JSON.stringify(p)}`,
       );
     }
+  await ctx.close();
+}
+
+/* a calendar on a narrow phone */
+for (const [width, hasTouch] of [
+  [320, true],
+  [360, true],
+  [390, true],
+  [1200, false],
+] as const) {
+  const ctx = await b.newContext({ viewport: { width, height: 800 }, hasTouch });
+  pg = await ctx.newPage();
+  await load();
+  for (const theme of ['', 'neobrutalism']) {
+    await pg.evaluate(`document.documentElement.dataset.theme = '${theme}'`);
+    const look = theme || 'light';
+    for (const id of [
+      'date-range-picker',
+      'date-range-picker in figures',
+      'plain date-range-picker',
+      'plain date-picker',
+      'drawn open',
+    ])
+      for (const right of id === 'drawn open' ? [false] : [false, true]) {
+        await show('dates', { id, right });
+        if (id !== 'drawn open') await pg.locator('#at [aria-haspopup]').click();
+        await settled(pg);
+        const p = await read<Record<'left' | 'right' | 'out' | 'day' | 'over' | 'lost', number>>(
+          `const panel = [...document.querySelectorAll('#at .ui-float')].find((e) => e.checkVisibility()), p = at(panel), all = [...panel.querySelectorAll('*')].map(at);
+           const days = [...panel.querySelectorAll('.ui-inline-calendar__day')], boxes = days.map(at);
+           const mine = (e) => { const r = at(e); return [r.left + 1, (r.left + r.right) / 2, r.right - 1].every((x) => e.contains(document.elementFromPoint(x, (r.top + r.bottom) / 2))); };
+           return { left: p.left, right: innerWidth - p.right, out: Math.max(p.left - Math.min(...all.map((r) => r.left)), Math.max(...all.map((r) => r.right)) - p.right, panel.scrollWidth - panel.clientWidth),
+             day: Math.min(...boxes.map((r) => r.width)), over: Math.max(...boxes.map((r, i) => (i % 7 ? boxes[i - 1].right - r.left : 0))),
+             lost: [...days, ...panel.querySelectorAll('.ui-inline-calendar__step')].filter((e) => !mine(e)).length };`,
+        );
+        const day = !hasTouch ? 32 : width >= 360 ? 44 : id === 'drawn open' ? 40 : 42;
+        await ok(
+          Math.min(p.left, p.right) >= 7.5 &&
+            p.out <= 0 &&
+            p.over < 0.1 &&
+            p.lost === 0 &&
+            (day >= 44 || !hasTouch
+              ? Math.abs(p.day - (id === 'drawn open' && width === 360 ? 43 : day)) < 1
+              : p.day >= day),
+          `${id}, ${look}, ${width}, ${right ? 'right' : 'left'} half: ${JSON.stringify(p)}`,
+        );
+      }
+    for (const right of [false, true]) {
+      await show('dates', { id: 'date-field', right });
+      const [out, weekday, cut] = await read<[number, string, number]>(
+        `const box = at(document.querySelector('#at .ui-date-field__box')), wd = document.querySelector('#at .ui-date-field__wd'), w = at(wd), r = document.createRange(); r.selectNodeContents(wd);
+         const t = r.getBoundingClientRect(), whole = t.right <= w.right + 0.5 && t.bottom <= w.bottom + 0.5;
+         return [Math.max(...[...document.querySelectorAll('#at input')].map((e) => at(e).right), w.right) - box.right, whole ? 'whole' : t.top >= w.bottom - 0.5 ? 'not seen' : 'cut', Math.max(...[...document.querySelectorAll('#at input')].map((e) => e.scrollWidth - e.clientWidth))];`,
+      );
+      await ok(
+        out <= 0 && cut <= 0 && weekday === (width === 320 ? 'not seen' : 'whole'),
+        `date-field, ${look}, ${width}, ${right ? 'right' : 'left'} half: ${out} out of its box, ${cut} of a number cut, the weekday ${weekday}`,
+      );
+    }
+  }
   await ctx.close();
 }
 

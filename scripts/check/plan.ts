@@ -179,7 +179,7 @@ export const SECONDS: Record<string, number> = {
   'tables and grouped lists on a dense screen': 28,
   'charts in the place they are given': 5,
   'the window as panels, and a look with edges': 25,
-  'the parts where they stand': 10,
+  'the parts where they stand': 40,
   'every part, its rings and its edges': 14,
   'the look with edges, phone to wide': 15,
   'a board of lanes, radios by keys': 26,
@@ -311,7 +311,7 @@ export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
     ['the window as panels, and a look with edges'],
   ],
   [
-    /^src\/lib\/ui\/(topics\/(basics|date|feedback|form|indicators|layout|list-views|login|navigation|search|web-nav)\.css|(float|hang-side|menu|select|uncut-list)\.ts)$/,
+    /^src\/lib\/ui\/(topics\/(basics|date|feedback|form|indicators|layout|list-views|login|navigation|search|web-nav)\.css|topics\/date\.ts|(beside-opener|float|hang-side|menu|select|uncut-list)\.ts)$/,
     ['the parts where they stand'],
   ],
   [

@@ -250,10 +250,26 @@
   outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) var(--focus-mix), transparent);
 }
 .ui-date-picker__pop {
-  padding: var(--space-3);
+  --_side: var(--space-3);
+  padding: var(--space-3) var(--_side);
 }
 .ui-date-picker__pop[data-static] {
   align-self: flex-start;
+}
+/* under a finger seven days with their room are wider than a narrow phone (320 wide), where 0.5rem stays free on either
+   side: the room beside the days goes first, down to what the ring of a day needs, then the days share the width */
+@media (pointer: coarse) {
+  .ui-date-picker__pop {
+    --_side: clamp(
+      0.125rem,
+      (100vw - 1rem - 2 * var(--line-edge) - 7 * var(--size-hit-touch)) / 2,
+      var(--space-3)
+    );
+    max-width: calc(100vw - 1rem);
+  }
+  .ui-date-picker__pop:not([popover]) {
+    max-width: 100%;
+  }
 }
 
 /* ===== date-field · 날짜 입력 칸 =====
@@ -313,8 +329,8 @@
    form.css), each is as high as the well with its edges, and the month and the day are a finger wide where there is room */
 @media (pointer: coarse) {
   .ui-date-field__box input {
-    flex: 0 1 var(--size-hit-touch);
-    min-width: 1.625rem;
+    flex: 1 0 1.625rem;
+    max-width: var(--size-hit-touch);
     height: calc(100% + 2 * var(--line-edge));
     margin-block: calc(-1 * var(--line-edge));
     border-block: var(--line-edge) solid transparent;
@@ -329,11 +345,11 @@
   ); /* with the well's own padding the year starts where a text field's words do */
   text-align: left;
 }
-/* four digits at the touch size */
+/* four digits at the touch size; the year has its whole width before the month and the day grow */
 @media (pointer: coarse) {
   .ui-date-field__box input[data-seg='y'] {
-    flex: none;
-    width: 3.125rem;
+    flex: 100 0 2.625rem;
+    max-width: 3.125rem;
   }
 }
 .ui-date-field__box input:focus {
@@ -346,6 +362,19 @@
 .ui-date-field__wd {
   margin-left: var(--space-1);
   color: var(--color-ink-3);
+}
+/* in half a row of a narrow phone the weekday has no room beside the numbers: it goes whole, to a second line that is
+   not seen */
+@media (pointer: coarse) {
+  .ui-date-field__wd {
+    min-width: 0;
+    height: 1lh;
+    overflow: hidden;
+  }
+  .ui-date-field__wd::before {
+    content: '';
+    display: inline-block; /* the line may break after it */
+  }
 }
 .ui-date-field[data-state='disabled'] .ui-date-field__box.ui-input {
   border-color: var(--color-line);
@@ -386,7 +415,7 @@
 }
 .ui-date-range-picker__note {
   margin-top: var(--space-3);
-  padding-top: var(--space-3);
+  padding: var(--space-3) calc(var(--space-3) - var(--_side, var(--space-3))) 0; /* its words keep their place where the room beside the days is less */
   border-top: var(--line-hair) solid var(--color-line);
   font-size: var(--type-label);
   font-variant-numeric: tabular-nums;
