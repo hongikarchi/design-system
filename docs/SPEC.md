@@ -82,6 +82,7 @@ Where the values, parts and fonts are depends on how the project is laid out. Th
 | What | What happens |
 |---|---|
 | A file the project has not changed (its hash is the recorded one) | moves to the new version |
+| A file the preset renamed in letter case only | is one file on Windows and macOS, and moves to the new version under its new name in the record; the disk may keep the old letters |
 | A new file under a folder taken whole | comes with that folder unless the project made a file selection |
 | A new part | does not come by itself; `create_part` adds it. `get_project` (`preset.new_parts`) and a note of the preview name those the project does not have. One that the new version of a part in the project needs comes with it |
 | A file the project changed | stays; `kept` in the preview holds its difference from the preset's, which is shown and not written. Nothing is told when the preset did not change it since |
