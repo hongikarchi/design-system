@@ -141,22 +141,45 @@ export function changeMirror(
 ): { text: string; left: string[] } | null {
   const left: string[] = [];
   let now = text;
+  // The leaves of `now` by name, and the new texts of some by place. They wait: a new text moves no other leaf's key.
+  let places: ReturnType<typeof placesOf> = null;
+  let edits = new Map<number, Edit>();
   for (const { name, resolved, add = false } of changes) {
+    places ??= placesOf(now);
+    if (!places) return null;
+    const found = places.get(name);
+    if (found && resolved !== null) {
+      const { start, end } = found.leaf;
+      edits.set(start, { start, end, text: literal(resolved) });
+      continue;
+    }
+    if (!found && (resolved === null || !add)) continue;
+    now = applyEdits(now, [...edits.values()]);
+    edits = new Map();
+    places = null;
     const tree = readMirror(now);
     if (!tree) return null;
-    const found = leaves(tree).find(({ keys }) => nameOf(keys) === name);
-    if (found && resolved !== null)
-      now = applyEdits(now, [
-        { start: found.leaf.start, end: found.leaf.end, text: literal(resolved) },
-      ]);
-    else if (found) now = applyEdits(now, [removeKeys(now, tree, found.keys)]);
-    else if (resolved !== null && add) {
-      const edit = addKeys(now, tree, pathsOf(name), literal(resolved));
-      if (edit) now = applyEdits(now, [edit]);
-      else left.push(name);
-    }
+    const edit =
+      resolved === null
+        ? removeKeys(now, tree, found!.keys)
+        : addKeys(now, tree, pathsOf(name), literal(resolved));
+    if (edit) now = applyEdits(now, [edit]);
+    else left.push(name);
   }
-  return { text: now, left };
+  return { text: applyEdits(now, [...edits.values()]), left };
+}
+
+/** The leaves of a mirror by the value each stands for, the first one of each; null when the text is not a mirror. */
+function placesOf(text: string): Map<string, { keys: string[]; leaf: Leaf }> | null {
+  const tree = readMirror(text);
+  return (
+    tree &&
+    new Map(
+      leaves(tree)
+        .reverse()
+        .map((one) => [nameOf(one.keys), one]),
+    )
+  );
 }
 
 function addKeys(text: string, tree: Branch, paths: string[][], value: string): Edit | null {
