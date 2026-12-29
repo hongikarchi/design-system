@@ -11,7 +11,7 @@ What the program is, and why it works on repository folders on this PC, is ADR-0
   - Given a repository's top folder with a `structure.json` (code-manager's list of parts), the root is the one part whose `template` is `web`; when several are, `create_project` asks for one of them (`part`) and refuses without it (`part_required`, listing them). With no such part, the root is the top folder.
   - Given a folder inside a repository (a part's folder, such as `web/`), that folder is the root.
   - Without a `structure.json`, the root is the folder given.
-- Every path below (`src/tokens/`, `design-system.json`, `design-system.map.json`, `tsconfig.json`) is from the project's root. The branch, the uncommitted changes and the files git tracks are those of the repository that holds the root. Two parts of one repository are two projects; one root is linked once.
+- Every path below (`src/tokens/`, `design-system.json`, `design-system.map.json`, `tsconfig.json`) is from the project's root. The branch, the uncommitted changes and the files git tracks are those of the repository that holds the root. A path that a file of the project names (an import, a key of `design-system.json`, an entry of git's list) is read only inside the root; one that leads out of it is passed over. Two parts of one repository are two projects; one root is linked once.
 
 ### Values and parts
 

@@ -1,7 +1,7 @@
 //! What a repository says of itself in files that are quick to read: git itself is a program to start, which takes a
 //! tenth of a second and more each time. What the files do not say plainly is left open, and git is asked (git.rs).
 
-use super::files::if_there;
+use super::files::{if_there, stays_inside};
 use crate::js::{path, pattern::pattern, text::trim};
 use regex::Regex;
 use std::fs;
@@ -53,6 +53,9 @@ pub fn commit_at(folder: &str) -> io::Result<Option<String>> {
     let Some(named) = REF.captures(&head).map(|named| named[1].to_owned()) else {
         return Ok(commit(Some(head)));
     };
+    if !stays_inside(&named) {
+        return Ok(None); // no name of a branch
+    }
     // a worktree shares its branches with the repository it belongs to
     let shared = text_at(&git, "commondir").unwrap_or_default();
     let shared = path::resolve(&git, trim(&shared));

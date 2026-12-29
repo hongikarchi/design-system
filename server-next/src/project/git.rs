@@ -1,5 +1,6 @@
 //! Git is only read here: the program does not create branches, commit or push (docs/SPEC.md, "Writing").
 
+use super::files::stays_inside;
 use super::listing::{self, Listing};
 pub use super::repository::git_folder;
 use super::repository::{CheckedOut, checked_out, commit_at};
@@ -171,6 +172,11 @@ pub fn uncommitted(root: &str, files: &[&str]) -> Result<HashSet<String>, Refusa
     Ok(of_files.map(|file| (*file).to_owned()).collect())
 }
 
+/// Whether a file git lists is one below the folder. A name may hold `:` and `\` where they part nothing.
+fn lies_below(file: &str) -> bool {
+    stays_inside(file) || cfg!(not(windows)) && stays_inside(&file.replace([':', '\\'], "_"))
+}
+
 /// The files of the project under its root, from it: those git tracks and those it would (not the ignored ones). A file
 /// may be listed and gone from disk.
 pub fn project_files(root: &str) -> Result<Arc<Listing>, Refusal> {
@@ -186,7 +192,7 @@ pub fn project_files(root: &str) -> Result<Arc<Listing>, Refusal> {
     let lines = printed.split(|&byte| byte == 0);
     let files = lines.filter_map(|line| {
         let file = String::from_utf8_lossy(line.get(2..)?).into_owned();
-        Some((line[0] != b'?', file))
+        lies_below(&file).then_some((line[0] != b'?', file))
     });
     let (tracked, others): (Vec<_>, Vec<_>) = files.partition(|(tracked, _)| *tracked);
     let names = |all: Vec<(bool, String)>| all.into_iter().map(|(_, file)| file);

@@ -2,6 +2,7 @@ import { execFile } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { refuse } from '../errors.ts';
+import { staysInside } from './files.ts';
 import { keepListing, keptListing, type Listing } from './listing.ts';
 import { checkedOut, commitAt, gitFolder } from './repository.ts';
 
@@ -101,6 +102,11 @@ export const hasCommit = async (folder: string, commit: string): Promise<boolean
   (await git(folder, 'cat-file', '-t', nameOf(folder, commit)))?.trim() ===
     (packedVersion(folder) ? 'tree' : 'commit');
 
+/** Whether a file git lists is one below the folder. A name may hold `:` and `\` where they part nothing. */
+const liesBelow = (file: string): boolean =>
+  staysInside(file) ||
+  (process.platform !== 'win32' && staysInside(file.replaceAll(/[:\\]/g, '_')));
+
 /** The files of the project under its root, from it: those git tracks and those it would (not the ignored ones), or
     with `tracked` the first only. A file may be listed and gone from disk. */
 export async function projectFiles(root: string, { tracked = false } = {}): Promise<string[]> {
@@ -114,7 +120,7 @@ async function list(root: string): Promise<Listing> {
   const out = await git(root, 'ls-files', '-z', '-t', ...kinds);
   // an empty list would say that nothing uses a part, and let it be deleted
   if (out === null) throw new Error(`git did not list the files of ${root}`);
-  const lines = out.split('\0').filter(Boolean);
+  const lines = out.split('\0').filter((line) => liesBelow(line.slice(2)));
   const names = (some: string[]): string[] =>
     [...new Set(some.map((line) => line.slice(2)))].sort();
   const tracked = names(lines.filter((line) => !line.startsWith('?')));

@@ -1,3 +1,4 @@
+import path from 'node:path';
 import { expect, test } from 'vitest';
 import type { Part } from '../../contracts/operations.ts';
 import { readImports } from '../src/project/imports.ts';
@@ -165,4 +166,35 @@ test('a file git ignores uses nothing, and one not yet added does', async () => 
   git(root, 'status');
   const { card } = byId(await read('list_parts'));
   expect(card!.used_by).toEqual(['src/new.ts', 'src/pages/Home.tsx']);
+});
+
+/** A stylesheet in a folder beside the project; gives its whole path. */
+function beside(root: string): string {
+  const away = path.join(path.dirname(root), 'away');
+  write(away, { 'away.css': ':root { --away: 1px; }' });
+  return `${away.replaceAll('\\', '/')}/away.css`;
+}
+
+test('an import is read only inside the project, however its path is written', async () => {
+  const { root, read } = linked({ 'src/tokens/tokens.css': ':root { --here: 1px; }' });
+  const whole = beside(root);
+  const ways = ['../../../away/away.css', '..\\..\\..\\away\\away.css', `../../${whole}`];
+  for (const to of ways) {
+    write(root, { 'src/tokens/tokens.css': `@import "${to}";\n:root { --here: 1px; }` });
+    expect((await read('list_values')).map((v) => v.name)).toEqual(['--here']);
+    expect((await read('get_project')).value_files).toEqual(['src/tokens/tokens.css']);
+  }
+});
+
+test('a file the record tells of is looked for only inside the project', async () => {
+  const { root, read } = linked(WEB);
+  const whole = beside(root);
+  const files = {
+    'src/lib/..\\..\\..\\away/away.css': {},
+    'src/lib/../../../away/away.css': {},
+    [`src/lib/../../${whole}`]: {},
+    [whole]: {},
+  };
+  write(root, { 'design-system.json': JSON.stringify({ files }) });
+  expect(Object.keys(byId(await read('list_parts')))).toEqual(['button', 'card']);
 });

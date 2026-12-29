@@ -81,25 +81,37 @@ function withImports(root: string, entries: string[]): string[] {
   const order: string[] = [];
   const seen = new Set<string>();
   const imported = new Set<string>();
-  const visit = (file: string): void => {
-    if (seen.has(file)) return;
+  /** A file whose imports are to be followed; none when it was visited already or is not there. */
+  const open = (file: string) => {
+    if (seen.has(file)) return [];
     seen.add(file);
     const text = readText(root, file);
-    if (text === null) return;
-    for (const { path: to, line } of readCss(text, file).imports) {
+    return text === null ? [] : [{ file, imports: readCss(text, file).imports.values() }];
+  };
+  const visit = (file: string): void => {
+    // the files on the way are kept in a list, not on the stack: a chain of imports may be of any length
+    const way = open(file);
+    for (let here = way.at(-1); here; here = way.at(-1)) {
+      const { file, imports } = here;
+      const { done, value } = imports.next();
+      if (done) {
+        order.push(file);
+        way.pop();
+        continue;
+      }
+      const { path: to, line } = value;
       if (/^([a-z]+:)?\/\//i.test(to) || to.startsWith('/')) continue; // another site's file, or a served one
       const at = path.posix.join(path.posix.dirname(file), to.replace(/[?#].*$/, ''));
-      if (at.startsWith('..')) continue; // outside the project
+      if (!staysInside(at)) continue; // outside the project
       if (kindOf(root, at) === 'file') {
         if (!at.endsWith('.css')) continue;
         imported.add(at);
-        visit(at);
+        way.push(...open(at));
       } else if (to.startsWith('.'))
         throw refuse('unreadable_file', `${file}:${line} imports ${to}, which is not there.`, [
           `${file}:${line}`,
         ]);
     }
-    order.push(file);
   };
   // a file that another one imports takes its place from that import, so the files nobody imports lead
   for (const file of entries) visit(file);
@@ -160,7 +172,9 @@ export function broughtLib(root: string): string[] {
   const files = readJson(root, RECORD_FILE)?.files;
   if (!files || typeof files !== 'object') return [];
   const folders = Object.keys(files)
-    .filter((file) => isUnder(file, WEB_PLACES.lib) && file.split('/').length > 3)
+    .filter(
+      (file) => staysInside(file) && isUnder(file, WEB_PLACES.lib) && file.split('/').length > 3,
+    )
     .map((file) => file.split('/').slice(0, 3).join('/'));
   return [...new Set(folders)].sort();
 }
