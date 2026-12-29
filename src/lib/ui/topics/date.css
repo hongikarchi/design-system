@@ -326,13 +326,15 @@
   color: var(--color-ink);
 }
 /* the number boxes are typed into: under a finger they take the field's touch size (type/input-touch, as the well of
-   form.css), each is as high as the well with its edges, and the month and the day are a finger wide where there is room */
+   form.css), each is as high as the well with its edges, and the month and the day are a finger wide where there is room.
+   As high as the well inside, with edges of its own over the well's: the browser draws both as thin as the screen has
+   them, so the ground of the chosen one ends where the well's edge begins (issue #727) */
 @media (pointer: coarse) {
   .ui-date-field__box input {
     flex: 1 0 1.625rem;
     max-width: var(--size-hit-touch);
-    height: calc(100% + 2 * var(--line-edge));
-    margin-block: calc(-1 * var(--line-edge));
+    box-sizing: content-box;
+    height: 100%;
     border-block: var(--line-edge) solid transparent;
     background-clip: padding-box;
     font-size: var(--type-input-touch);
@@ -348,12 +350,13 @@
 /* four digits at the touch size; the year has its whole width before the month and the day grow */
 @media (pointer: coarse) {
   .ui-date-field__box input[data-seg='y'] {
-    flex: 100 0 2.625rem;
-    max-width: 3.125rem;
+    flex: 100 0 calc(2.625rem - var(--space-1));
+    width: calc(2.75rem - var(--space-1));
+    max-width: calc(3.125rem - var(--space-1));
   }
 }
 .ui-date-field__box input:focus {
-  background: var(--color-press);
+  background-color: var(--color-press);
 }
 .ui-date-field__box i {
   font-style: normal;

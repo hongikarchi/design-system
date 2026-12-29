@@ -373,22 +373,6 @@
     min-width: var(--size-hit-touch);
     min-height: var(--size-hit-touch);
   }
-  /* without words, in what ends a row: the box stands in the middle of its area, and as the last thing there it ends
-     where the row does, the rest of the area going on past that */
-  :is(
-    .ui-list__row > * ~ .ui-checkbox,
-    .ui-list__action > .ui-checkbox,
-    .ui-grouped-list__action > .ui-checkbox,
-    .ui-key-value-list[data-align='end'] .ui-key-value-list__value > .ui-checkbox
-  ):not(:has(> .ui-checkbox__box + :not(:empty))) {
-    justify-content: center;
-    &:last-child {
-      margin-inline-end: calc((1rem - var(--size-hit-touch)) / 2);
-    }
-    > input {
-      left: calc(50% - 0.5rem);
-    }
-  }
 }
 
 /* ===== radio · 라디오 버튼 =====
@@ -486,6 +470,61 @@
   }
   .ui-radio-group {
     gap: 0;
+  }
+  /* A tick or a radio without words, in a part's row: the sign stands where it does with a mouse, and the area lies
+     around it, unseen. Containment keeps what hangs over the row's end from being something to scroll to; it also takes
+     the line it stands on among words, the foot of the mark in it (--_mark high), which vertical-align gives back */
+  :is(
+      .ui-list__row,
+      .ui-list__action,
+      .ui-grouped-list__action,
+      .ui-key-value-list__value,
+      .ui-table *
+    )
+    > :is(.ui-checkbox, .ui-radio):not(
+      :has(> :is(.ui-checkbox__box, .ui-radio__dot) + :not(:empty))
+    ) {
+    --_over: calc((1rem - var(--size-hit-touch)) / 2);
+    --_mark: 0.3125rem;
+    min-width: 0;
+    contain: layout;
+    vertical-align: calc((var(--_mark) - var(--size-hit-touch)) / 2);
+    &.ui-radio {
+      --_mark: 0.5rem;
+    }
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0 var(--_over);
+    }
+    /* beside something else that is pressed, and before the end of a title, the room is its own */
+    &:is(
+      .ui-list__action > *,
+      .ui-grouped-list__action > *,
+      .ui-list__row > :is(.ui-list__title, .ui-list__text, .ui-list__field) ~ *,
+      .ui-key-value-list__value > :not(:first-child),
+      :is(a, button, input, select, textarea, label, .ui-dropdown-menu, [role='button']) + *
+    ) {
+      margin-inline-start: calc(-1 * var(--_over));
+    }
+    &:is(
+      .ui-list__action > :not(:last-child),
+      .ui-grouped-list__action > :not(:last-child),
+      .ui-list__row > :is(.ui-list__title, .ui-list__text, .ui-list__field) ~ :not(:last-child),
+      .ui-key-value-list__value > :not(:last-child),
+      :has(+ :is(a, button, input, select, textarea, label, .ui-dropdown-menu, [role='button'])),
+      :has(+ :not(.ui-list__title, .ui-list__text) :is(a, button, input, select, textarea))
+    ) {
+      margin-inline-end: calc(-1 * var(--_over));
+    }
+    /* a title that is pressed keeps its beginning: it lies over the area. A face that is not pressed takes nothing */
+    & + .ui-list__title:has(a, button),
+    & + .ui-list__text > .ui-list__title:has(a, button) {
+      position: relative;
+    }
+    & + .ui-avatar:not(a, button) {
+      pointer-events: none;
+    }
   }
 }
 
@@ -623,8 +662,9 @@
     inset: 0 calc((100% - var(--size-hit-touch)) / 2);
   }
   /* right beside something else that is pressed the area would lie on it, so there the room is the switch's; after the
-     last such thing the track still ends where the row does */
+     last such thing the track still ends where the row does, and so it does after a row that is pressed */
   .ui-switch:not(:has(> .ui-switch__track + :not(:empty))):is(
+      .ui-grouped-list__item > .ui-grouped-list__action > :first-child,
       :is(
           a,
           button,
@@ -651,14 +691,15 @@
         )
       )
     ) {
-    justify-content: center;
-    min-width: var(--size-hit-touch);
+    margin-inline: calc((var(--size-hit-touch) - 2rem) / 2);
     &:last-child {
-      margin-inline-end: calc((2rem - var(--size-hit-touch)) / 2);
+      margin-inline-end: 0;
     }
   }
-  .ui-switch:not(:has(> .ui-switch__track + :not(:empty))) input {
-    left: calc(50% - 1rem);
+  /* a value ends where its list does: what hangs over that is nothing to scroll to (as the tick's, above) */
+  .ui-key-value-list__value > .ui-switch:not(:has(> .ui-switch__track + :not(:empty))) {
+    contain: layout;
+    vertical-align: calc((1.125rem - var(--size-hit-touch)) / 2);
   }
 }
 
