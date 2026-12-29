@@ -12,6 +12,12 @@
   border: var(--line-hair) solid var(--color-line);
   border-radius: var(--radius-s);
 }
+/* the bars in it are higher under a finger */
+@media (pointer: coarse) {
+  .demo-web-nav-page {
+    height: 8.5rem;
+  }
+}
 .demo-web-nav-page[data-open-float] {
   overflow: visible;
 }

@@ -121,6 +121,12 @@
   border: var(--line-hair) solid var(--color-line);
   border-radius: var(--radius-s);
 }
+/* the tour's card stands lower under a finger, and its buttons are higher */
+@media (pointer: coarse) {
+  .demo-onboarding-screen[data-ui='product-tour'] {
+    height: 9rem;
+  }
+}
 .demo-onboarding-screen[data-has-float] {
   overflow: visible;
 }

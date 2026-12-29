@@ -238,6 +238,12 @@ dialog.ui-welcome-modal[open]:where(:not(.is-closing)) {
   box-shadow: var(--shadow-float);
   transition: left var(--motion-slow) var(--motion-ease);
 }
+/* under a finger the small buttons it points at are a finger high, and it stands clear of them */
+@media (pointer: coarse) {
+  .ui-product-tour {
+    top: calc(var(--size-hit-touch) + var(--space-1));
+  }
+}
 .ui-product-tour[hidden] {
   display: none;
 }

@@ -382,31 +382,73 @@
 		document.addEventListener("keydown", escape, true);
 		return end;
 	}
-	/** What is seen over and under `box`, in whatever scrolls or cuts around it. */
+	/** What is seen over and under `box`, and from `left` to `right`, in whatever scrolls or cuts around it. */
 	function roomAround(box) {
-		let start = 0, end = window.innerHeight;
+		let start = 0, end = window.innerHeight, left = 0, right = document.documentElement.clientWidth;
 		for (let p = box.parentElement; p; p = p.parentElement) if (getComputedStyle(p).overflowY !== "visible") {
-			const { top, bottom } = p.getBoundingClientRect();
+			const { top, bottom, left: from } = p.getBoundingClientRect();
 			start = Math.max(start, top);
 			end = Math.min(end, bottom);
+			left = Math.max(left, from + p.clientLeft);
+			right = Math.min(right, from + p.clientLeft + p.clientWidth);
 		}
 		const at = box.getBoundingClientRect();
 		return {
 			over: at.top - start,
 			under: end - at.bottom,
-			end
+			end,
+			left,
+			right
+		};
+	}
+	/** Where a panel `wide` px across starts beside `box`, between `left` and `right` of what is seen, and the widest it may
+	be there: from the box's start, else up to its end. Where neither has the room, one whose rows wrap takes the side
+	with more of it, and another stands as near its start as it is seen whole. `end`: the page lines it up with the box's
+	end. A panel as wide as its box stays on it, however near the edge that is. */
+	function placeAcross(box, wide, { left, right }, { end = false, wraps = false } = {}) {
+		const at = box.getBoundingClientRect();
+		const first = Math.min(left + 8, at.left), last = Math.max(right - 8, at.right);
+		const after = last - at.left, before = at.right - first;
+		const fits = (room) => wide <= room + 1;
+		const back = end || !fits(after) && (fits(before) || wraps && before > after);
+		const most = back ? before : after;
+		if (!end && !wraps && !fits(most)) return {
+			from: Math.max(first, last - wide),
+			most: last - first
+		};
+		return {
+			from: back ? at.right - Math.min(wide, most) : at.left,
+			most
 		};
 	}
 	/** Once per opened panel (a .ui-float in its opener's box), when it is shown: over the box where it does not fit under it
-	and does over it. A side the page gave it stays. Returns what ends it. */
-	function hangWhereRoom(panel) {
+	and does over it, and across where it is seen whole. `wraps`: its rows take a second line where there is no room for
+	one. A side the page gave it (data-side, data-align) stays. Returns what ends it. */
+	function hangWhereRoom(panel, wraps = false) {
 		const box = panel.offsetParent;
-		if (!box || panel.dataset.side || getComputedStyle(panel).position !== "absolute") return () => {};
-		const { over, under } = roomAround(box);
+		if (!box || getComputedStyle(panel).position !== "absolute") return () => {};
+		const { side, align } = panel.dataset;
+		const { left, maxWidth, right } = panel.style;
+		const room = roomAround(box);
+		const now = panel.getBoundingClientRect();
+		const { from, most } = placeAcross(box, now.width, room, {
+			end: align === "end",
+			wraps
+		});
+		if (wraps && now.width > most) panel.style.maxWidth = `${most}px`;
+		if (!align && Math.abs(from - now.left) > 1) Object.assign(panel.style, {
+			left: `${panel.offsetLeft + from - now.left}px`,
+			right: "auto"
+		});
 		const high = panel.offsetTop - box.offsetHeight + panel.offsetHeight + 8;
-		if (high > under && high <= over) panel.dataset.side = "top";
+		if (!side && high > room.under && high <= room.over) panel.dataset.side = "top";
 		return () => {
-			delete panel.dataset.side;
+			if (!side) delete panel.dataset.side;
+			Object.assign(panel.style, {
+				left,
+				maxWidth,
+				right
+			});
 		};
 	}
 	// src/lib/ui/float.ts
@@ -424,7 +466,7 @@
 			open() {
 				if (!panel.hidden) return;
 				panel.hidden = false;
-				endSide = hangWhereRoom(panel);
+				endSide = opt.hang ? opt.hang(panel) : hangWhereRoom(panel);
 				trigger.setAttribute("aria-expanded", "true");
 				document.addEventListener("pointerdown", outside, true);
 				endEscape?.();
@@ -4019,15 +4061,26 @@
 	// src/lib/ui/uncut-list.ts
 	/** Once per opened list, when it is shown and before the focus moves into it. Returns what ends it. */
 	function uncutList(button, list) {
-		delete list.dataset.side;
-		const whole = list.getBoundingClientRect();
-		const lowest = document.elementFromPoint(whole.left + whole.width / 2, whole.bottom - 2);
-		if (!list.closest(".ui-layer, .ui-card")) return hangWhereRoom(list);
-		if (!list.showPopover || list.contains(lowest)) return () => {};
+		if (!list.closest(".ui-layer, .ui-card")) return hangWhereRoom(list, true);
+		const { left, right, bottom, width: wide, height } = list.getBoundingClientRect();
+		const whole = [
+			[left + wide / 2, bottom - 2],
+			[left + 2, bottom - height / 2],
+			[right - 2, bottom - height / 2]
+		].every(([x, y]) => list.contains(document.elementFromPoint(x, y)));
+		if (!list.showPopover || whole) return () => {};
 		const box = list.offsetParent;
+		const own = list.style.cssText;
+		const across = () => placeAcross(box, wide, {
+			left: 0,
+			right: document.documentElement.clientWidth
+		}, {
+			end: list.dataset.align === "end",
+			wraps: true
+		});
+		list.style.maxWidth = `${across().most}px`;
 		const high = list.offsetHeight;
 		const gap = list.offsetTop - box.offsetHeight;
-		const own = list.style.cssText;
 		let frame = 0;
 		const lower = () => {
 			list.removeAttribute("popover");
@@ -4052,13 +4105,14 @@
 			const above = top - gap - seen.offsetTop - 8;
 			const below = seen.offsetTop + seen.height - 8 - bottom - gap;
 			const under = below >= Math.min(high, above);
+			const { from, most } = across();
 			const height = Math.min(high, under ? below : above);
 			Object.assign(list.style, {
 				position: "fixed",
-				inset: `${under ? bottom + gap : top - gap - height}px auto auto ${left}px`,
+				inset: `${under ? bottom + gap : top - gap - height}px auto auto ${from}px`,
 				margin: "0",
 				minWidth: `${width}px`,
-				maxWidth: `${document.documentElement.clientWidth - left - 8}px`,
+				maxWidth: `${most}px`,
 				maxHeight: `${height}px`
 			});
 		};
@@ -4083,13 +4137,11 @@
 		const btn = $$31(".ui-select__button", el), list = $$31("[role=listbox]", el), val = $$31(".ui-select__value", el);
 		if (list.hasAttribute("data-static")) return;
 		const opts = () => $$$23("[role=option]", list);
-		let inPlace;
 		const f = float(btn, list, {
+			hang: () => uncutList(btn, list),
 			onOpen: () => {
-				inPlace = uncutList(btn, list);
 				(opts().find((o) => o.getAttribute("aria-selected") === "true") || opts()[0]).focus();
-			},
-			onClose: () => inPlace()
+			}
 		});
 		const pick = (o) => {
 			if (el.dataset.many === "true") {
@@ -4348,6 +4400,7 @@
 					"type/input-touch",
 					"type/small",
 					"weight/control",
+					"space/1",
 					"space/2",
 					"space/3",
 					"size/control",
@@ -22074,6 +22127,7 @@
 					"type/small",
 					"space/1",
 					"space/2",
+					"size/hit-touch",
 					"radius/s",
 					"line/hair"
 				],
@@ -22181,6 +22235,7 @@
 					"space/1",
 					"space/2",
 					"space/3",
+					"size/hit-touch",
 					"radius/s",
 					"line/hair",
 					"motion/fast"
@@ -23403,6 +23458,7 @@
 					"space/1",
 					"space/2",
 					"space/3",
+					"size/hit-touch",
 					"radius/m",
 					"line/edge",
 					"shadow/float",
