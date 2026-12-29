@@ -19,7 +19,8 @@ use crate::js::text::length;
 use crate::project::css::{Declaration, read_css, without_comments};
 use crate::project::edit_css::{Edit, apply_edits, removal};
 use crate::project::files::{
-    below, each, files_under, is_read, is_under, read_bytes, read_text, text_in as text_of_bytes,
+    below, each, files_under, is_read, is_under, on_disk, read_bytes, read_text,
+    text_in as text_of_bytes,
 };
 use crate::project::git::{project_files, uncommitted};
 use crate::project::imports::Imports;
@@ -81,6 +82,18 @@ impl<'a> Before<'a> {
 
     fn commit_of<'b>(&'b self, file: &RecordedFile<'b>) -> &'b str {
         file.commit.unwrap_or(&self.record.commit)
+    }
+
+    /// What the record tells of the file that lies where `to` does: the preset may have changed a letter's case.
+    fn record_of(&self, to: &str) -> Option<&'a Json> {
+        let files = &self.record.files;
+        files.get(to).or_else(|| {
+            let at = on_disk(to);
+            let mut others = files.iter();
+            others
+                .find(|(other, _)| on_disk(other) == at)
+                .map(|(_, file)| file)
+        })
     }
 
     fn known(&self) -> impl Iterator<Item = &Old> + Clone {
@@ -180,7 +193,7 @@ impl<'a> Update<'a> {
             self.write(at, None);
             return Ok(());
         }
-        let Some(entry) = before.record.files.get(&file.to) else {
+        let Some(entry) = before.record_of(&file.to) else {
             if is_scaffold(&mine) {
                 self.write(at, None);
             } else {
@@ -770,12 +783,27 @@ fn leaving<'a>(
     places: &[String],
 ) -> Result<Leaving<'a>, Refusal> {
     let before = update.before;
-    let lands: HashSet<&str> = before.preset.files.iter().map(|file| &*file.to).collect();
+    let named: HashSet<&str> = before.preset.files.iter().map(|file| &*file.to).collect();
+    let lands: HashSet<String> = named.iter().map(|to| on_disk(to)).collect();
+    let told: HashSet<String> = update.files.keys().map(|to| on_disk(to)).collect();
+    let written: HashSet<String> = update
+        .changes
+        .iter()
+        .map(|one| on_disk(&one.path))
+        .collect();
     let mut gone: Vec<&String> = Vec::new();
     let mut going: Vec<&str> = Vec::new();
     for (to, file) in before.recorded() {
         let is_in_place = places.iter().any(|place| is_under(to, place));
-        if is_in_place && before.is_there.contains(&**to) && !lands.contains(&**to) {
+        if !is_in_place || !before.is_there.contains(&**to) {
+            continue;
+        }
+        if lands.contains(&on_disk(to)) {
+            // under another letter case, and not brought
+            if !named.contains(&**to) && !told.contains(&on_disk(to)) {
+                update.stays(to, &json_map(&before.record.files[to]));
+            }
+        } else {
             gone.push(to);
             if before.is_unchanged(to, &file)? {
                 going.push(to);
@@ -783,7 +811,7 @@ fn leaving<'a>(
         }
     }
     let own = present.iter().filter(|file| is_read(file));
-    let own = own.filter(|file| update.changes.get(file).is_none() && !going.contains(file));
+    let own = own.filter(|file| !written.contains(&on_disk(file)) && !going.contains(file));
     let own: Vec<&str> = own.copied().collect();
     let read = each(&own, |file| -> io::Result<Option<Named>> {
         let there = before.there(file)?;

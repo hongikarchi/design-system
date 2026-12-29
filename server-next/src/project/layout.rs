@@ -1,7 +1,7 @@
 //! Where a project keeps its values, parts and fonts (docs/SPEC.md, "Layouts"). Everything here takes a folder, not a
 //! linked project, so that a preset's folder is read the same way. Nothing is kept between calls.
 
-use super::css::read_css;
+use super::css::{Import, read_css};
 use super::files::{
     Kind, files_under, is_under, kind_of, line_of, read_json, read_text, stays_inside,
 };
@@ -212,6 +212,12 @@ fn with_imports(root: &str, entries: &[String]) -> Result<Vec<String>, Refusal> 
     Ok(Visits::of(root, roots.into_iter().chain(entries))?.order)
 }
 
+/// A file on the way, and those of its imports that are still to be followed.
+struct Open {
+    file: String,
+    imports: std::vec::IntoIter<Import>,
+}
+
 #[derive(Default)]
 struct Visits {
     order: Vec<String>,
@@ -228,26 +234,41 @@ impl Visits {
         Ok(visits)
     }
 
-    fn visit(&mut self, root: &str, file: &str) -> Result<(), Refusal> {
-        static ELSEWHERE: LazyLock<Regex> = LazyLock::new(|| any_case(r"^([a-z]+:)?\/\/"));
+    /// A file whose imports are to be followed; nothing when it was visited already or is not there.
+    fn open(&mut self, root: &str, file: &str) -> Result<Option<Open>, Refusal> {
         if !self.seen.insert(file.into()) {
-            return Ok(());
+            return Ok(None);
         }
         let Some(text) = read_text(root, file)? else {
-            return Ok(());
+            return Ok(None);
         };
-        for import in read_css(&text, file)?.imports {
+        Ok(Some(Open {
+            file: file.into(),
+            imports: read_css(&text, file)?.imports.into_iter(),
+        }))
+    }
+
+    /// The files on the way are kept in a list, not on the stack: a chain of imports may be of any length.
+    fn visit(&mut self, root: &str, file: &str) -> Result<(), Refusal> {
+        static ELSEWHERE: LazyLock<Regex> = LazyLock::new(|| any_case(r"^([a-z]+:)?\/\/"));
+        let mut way: Vec<Open> = self.open(root, file)?.into_iter().collect();
+        while let Some(Open { file, imports }) = way.last_mut() {
+            let Some(import) = imports.next() else {
+                self.order.push(std::mem::take(file));
+                way.pop();
+                continue;
+            };
             let to = &import.path;
             if ELSEWHERE.is_match(to) || to.starts_with('/') {
                 continue; // another site's file, or a served one
             }
             let at = path::join(path::folder_of(file), file_named(to));
-            if at.starts_with("..") {
+            if !stays_inside(&at) {
                 continue; // outside the project
             }
             if kind_of(root, &at)? == Some(Kind::File) {
                 if at.ends_with(".css") {
-                    self.visit(root, &at)?;
+                    way.extend(self.open(root, &at)?);
                     self.imported.insert(at);
                 }
             } else if to.starts_with('.') {
@@ -258,7 +279,6 @@ impl Visits {
                 ));
             }
         }
-        self.order.push(file.into());
         Ok(())
     }
 }
@@ -306,7 +326,8 @@ pub fn brought_lib(root: &str) -> Result<Vec<String>, Refusal> {
     };
     let of_folder = |file: &String| -> Option<String> {
         let parts: Vec<&str> = file.split('/').collect();
-        (is_under(file, WEB_LIB) && parts.len() > 3).then(|| parts[..3].join("/"))
+        (stays_inside(file) && is_under(file, WEB_LIB) && parts.len() > 3)
+            .then(|| parts[..3].join("/"))
     };
     Ok(text::sorted_once(
         files.keys().filter_map(of_folder).collect(),

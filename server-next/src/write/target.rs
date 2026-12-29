@@ -7,17 +7,36 @@ use crate::project::layout::{MAP_FILE, RECORD_FILE};
 use std::collections::HashMap;
 use std::fs;
 
-/// Where a path really leads: the links on the way followed, of a file that is not there yet those of the folders that
-/// are. A link that leads nowhere is not followed, so it is refused.
-fn real_path(whole: &str) -> Option<String> {
+/// Where a path really leads.
+struct Real {
+    whole: String,
+    /// The same with its names as the disk has them: Windows knows a folder by a short name too.
+    on_disk: String,
+}
+
+impl Real {
+    fn below(&self, rest: &str) -> Self {
+        Real {
+            whole: path::resolve(&self.whole, rest),
+            on_disk: path::resolve(&self.on_disk, rest),
+        }
+    }
+}
+
+/// The links on the way followed, of a file that is not there yet those of the folders that are. A link that leads
+/// nowhere is not followed, so it is refused.
+fn real_path(whole: &str) -> Option<Real> {
     let mut here = whole.to_owned();
     let mut missing = Vec::new();
     loop {
         let there = if_there(fs::symlink_metadata(path::at(&here, ""))).ok()?;
         if there.is_some() {
-            let real = path::real(&here).ok()?;
+            let real = Real {
+                whole: path::real(&here).ok()?,
+                on_disk: path::real_on_disk(&here).ok()?,
+            };
             missing.reverse();
-            return Some(path::resolve(&real, &missing.join("/")));
+            return Some(real.below(&missing.join("/")));
         }
         let above = path::resolve(&here, "..");
         if above == here {
@@ -30,20 +49,21 @@ fn real_path(whole: &str) -> Option<String> {
 
 /// Where folders really lead, as found for the files of one change: many lie in the same.
 #[derive(Default)]
-struct Folders(HashMap<String, Option<String>>);
+struct Folders(HashMap<String, Option<Real>>);
 
 impl Folders {
     /// As `real_path`, of a file.
-    fn real_path_of(&mut self, whole: &str) -> Option<String> {
+    fn real_path_of(&mut self, whole: &str) -> Option<Real> {
         let there = if_there(fs::symlink_metadata(path::at(whole, ""))).ok()?;
-        if there.is_some_and(|held| held.file_type().is_symlink()) {
-            return real_path(whole);
-        }
         let folder = path::resolve(whole, "..");
         let name = path::relative(&folder, whole);
+        // every short name has a `~` in it
+        if there.is_some_and(|held| held.file_type().is_symlink() || name.contains('~')) {
+            return real_path(whole);
+        }
         let known = self.0.entry(folder);
         let real = known.or_insert_with_key(|folder| real_path(folder));
-        Some(path::resolve(real.as_deref()?, &name))
+        Some(real.as_ref()?.below(&name))
     }
 }
 
@@ -59,7 +79,7 @@ pub fn targets_of<'a>(
     let mut folders = Folders::default();
     files
         .map(|file| {
-            target_of(root, real_root.as_deref(), &mut folders, places, file).map_err(|why| {
+            target_of(root, real_root.as_ref(), &mut folders, places, file).map_err(|why| {
                 let message = format!("{file} is not written: {why}.");
                 refuse_all("outside_project", message, vec![file.into()])
             })
@@ -69,7 +89,7 @@ pub fn targets_of<'a>(
 
 fn target_of(
     root: &str,
-    real_root: Option<&str>,
+    real_root: Option<&Real>,
     folders: &mut Folders,
     places: &[String],
     file: &str,
@@ -86,13 +106,13 @@ fn target_of(
     let (Some(real_root), Some(real)) = (real_root, real) else {
         return Err("a link on its way leads nowhere");
     };
-    let within = path::relative(real_root, &real);
-    let mut parts = within.split('/');
+    let within = path::relative(&real_root.whole, &real.whole);
     if within.is_empty() || path::is_whole(&within) || within.split('/').next() == Some("..") {
         return Err("a link on its way leads out of the project's root");
     }
-    if parts.any(|part| part.to_lowercase() == ".git") {
+    let named = path::relative(&real_root.on_disk, &real.on_disk);
+    if named.split('/').any(|part| part.to_lowercase() == ".git") {
         return Err("it lies in git's own folder");
     }
-    Ok(real)
+    Ok(real.whole)
 }

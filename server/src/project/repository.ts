@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { staysInside } from './files.ts';
 
 /* What a repository says of itself in files that are quick to read: git itself is a program to start, which takes a
    tenth of a second and more each time. What the files do not say plainly is null, and git is asked (git.ts). */
@@ -48,6 +49,7 @@ export function commitAt(folder: string): string | undefined {
     /^([\da-f]{40,64})\s*$/.exec(text ?? '')?.[1];
   const ref = refOf(git);
   if (!ref) return commit(textAt(path.join(git, 'HEAD')));
+  if (!staysInside(ref)) return undefined; // no name of a branch
   // a worktree shares its branches with the repository it belongs to
   const shared = path.resolve(git, textAt(path.join(git, 'commondir'))?.trim() ?? '.');
   return (

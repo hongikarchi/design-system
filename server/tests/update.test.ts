@@ -606,3 +606,21 @@ test('undo restores a preset update byte for byte and refuses intervening edits'
   expect(has(root, added)).toBe(false);
   expect(await codeOf(() => preview('undo_write', input))).toBe('preview_unknown');
 });
+
+test.each(['.chip { gap: 1px; }', '.chip { gap: 2px; }'])(
+  'a file the preset renamed in letter case only stays in the project: %s',
+  async (now) => {
+    const [old, renamed] = ['src/lib/ui/chip.css', 'src/lib/ui/Chip.css'];
+    const files = { ...PRESET, [old]: '.chip { gap: 1px; }' };
+    const { root, presetRoot, read: ask, commit } = setUp(FRESH, files);
+    await commit('create_design_system', UPDATE);
+    fs.rmSync(path.join(presetRoot, old));
+    release(presetRoot, { [renamed]: now, 'src/lib/ui/cx.ts': 'export const cx = 1;\n' });
+    await commit('update_design_system', UPDATE);
+    expect(read(root, renamed)).toBe(now);
+    const { files: recorded } = JSON.parse(read(root, 'design-system.json'));
+    expect(recorded[renamed]).toEqual({ from: renamed, sha256: sha(now) });
+    expect(recorded[old]).toBeUndefined();
+    expect((await ask('get_project')).preset).toMatchObject({ update: false });
+  },
+);

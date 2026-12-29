@@ -7,7 +7,7 @@ use super::layout::ProjectLayout;
 use crate::errors::Refusal;
 use crate::js::json::Object;
 use crate::js::pattern::{any_case, pattern};
-use crate::js::text::trim;
+use crate::js::text::{length, trim};
 use regex::Regex;
 use serde::Serialize;
 use std::collections::{HashMap, HashSet};
@@ -167,13 +167,41 @@ pub fn group_of(name: &str, resolved: &str) -> Group {
     })
 }
 
+/// How many references and fallbacks are followed one inside the other.
+const DEEPEST: usize = 100;
+/// How many characters a value takes in again of values it took in before: what each uses twice doubles at every step.
+const REPEATED: usize = 20_000;
+/// How many characters all the values of a project come to together.
+const ALL_RESOLVED: usize = 20_000_000;
+
 /// Follows every reference of a value. `declared` gives what a name stands for. A reference to nothing without a
-/// fallback, or to itself, stays as written.
+/// fallback, or to itself, stays as written; so does the whole value when it goes deeper or grows longer than any that
+/// a person writes.
 pub fn resolve<'a>(
     value: &'a str,
     declared: &impl Fn(&str) -> Option<&'a str>,
     through: &[&str],
 ) -> String {
+    let followed = follow(value, declared, through, DEEPEST, &mut Taken::default());
+    followed.unwrap_or_else(|| value.into())
+}
+
+/// What a value took in so far.
+#[derive(Default)]
+struct Taken {
+    names: HashSet<String>,
+    repeated: usize,
+}
+
+/// A value with its references followed, or nothing past a limit.
+fn follow<'a>(
+    value: &'a str,
+    declared: &impl Fn(&str) -> Option<&'a str>,
+    through: &[&str],
+    deeper: usize,
+    taken: &mut Taken,
+) -> Option<String> {
+    let deeper = deeper.checked_sub(1)?;
     let mut out = String::new();
     let mut from = 0;
     while let Some(found) = value[from..].find("var(") {
@@ -206,15 +234,21 @@ pub fn resolve<'a>(
             declared(name)
         };
         if let Some(to) = to {
-            out += &resolve(to, declared, &[through, &[name]].concat());
+            if !taken.names.insert(name.into()) {
+                taken.repeated += length(to) + 1; // an empty one takes its time too
+                if taken.repeated > REPEATED {
+                    return None;
+                }
+            }
+            out += &follow(to, declared, &[through, &[name]].concat(), deeper, taken)?;
         } else if let Some(fallback) = fallback {
-            out += &resolve(fallback, declared, through);
+            out += &follow(fallback, declared, through, deeper, taken)?;
         } else {
             out += &value[start..end];
         }
         from = end;
     }
-    out + &value[from..]
+    Some(out + &value[from..])
 }
 
 /// The short name of a theme: what its selectors all set an attribute to (`:root[data-theme='dark'],
@@ -288,6 +322,14 @@ pub fn read_values<'a>(files: impl IntoIterator<Item = &'a ValueFile> + Clone) -
         }
     }
     let at_root = |name: &str| Some(&*by_name.get(name)?.root.last()?.1.value);
+    let mut room = ALL_RESOLVED;
+    let mut in_room = |value: &str, resolved: String| match room.checked_sub(length(&resolved)) {
+        Some(left) => {
+            room = left;
+            resolved
+        }
+        None => value.into(),
+    };
     let value = |name| {
         let places = &by_name[name];
         let mut themes = Object::default();
@@ -303,14 +345,15 @@ pub fn read_values<'a>(files: impl IntoIterator<Item = &'a ValueFile> + Clone) -
             };
             let declared = Declared {
                 value: &one.value,
-                resolved: resolve(&one.value, &in_theme, &[name]),
+                resolved: in_room(&one.value, resolve(&one.value, &in_theme, &[name])),
                 file,
                 line: one.line,
             };
             themes.set((*theme).into(), declared);
         }
         let root = places.root.last();
-        let resolved = root.map(|(_, one)| resolve(&one.value, &at_root, &[name]));
+        let resolved =
+            root.map(|(_, one)| in_room(&one.value, resolve(&one.value, &at_root, &[name])));
         let first = themes.iter().next().map(|(_, first)| first);
         let comes_to = resolved.as_ref().or(first.map(|first| &first.resolved));
         let at = root.map(|(file, one)| (*file, one.line));

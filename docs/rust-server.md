@@ -81,7 +81,7 @@ Where it is not the same, on purpose, and only for what no client sends:
 | git's own: `HEAD`, `commondir`, `packed-refs`, `refs/heads`, `index`, `info/exclude` | yes, to see a change without starting git | never | `project/git.ts`, `watch.ts` |
 | the preset: its files, its map, its earlier versions | yes | never | `preset/presets.ts`, `history.ts`; how it is packed: ADR-010 |
 
-Git is started as a program, never linked: the same commands with the same options as `project/git.ts` gives them, without a window, without the caller's `GIT_*` variables.
+Git is started as a program, never linked: the same commands with the same options as `project/git.ts` gives them, without a window, without the caller's `GIT_*` variables. A question to git is answered by git alone: filters, hooks and a file monitor are left out, and nothing is fetched.
 
 ## How the two are compared
 

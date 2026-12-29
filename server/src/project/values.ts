@@ -71,13 +71,31 @@ export const isLength = (value: string): boolean =>
 export const groupOf = (name: string, resolved: string): Group =>
   groupOfName(name) ?? (isColor(resolved) ? 'color' : isLength(resolved) ? 'space' : 'other');
 
+/** How many references and fallbacks are followed one inside the other. */
+const DEEPEST = 100;
+/** How many characters a value takes in again of values it took in before: what each uses twice doubles at every step. */
+const REPEATED = 20_000;
+/** How many characters all the values of a project come to together. */
+const ALL_RESOLVED = 20_000_000;
+
 /** Follows every reference of a value. `declared` gives what a name stands for. A reference to nothing without a
-    fallback, or to itself, stays as written. */
-export function resolve(
+    fallback, or to itself, stays as written; so does the whole value when it goes deeper or grows longer than any that
+    a person writes. */
+export const resolve = (
   value: string,
   declared: (name: string) => string | undefined,
   through: readonly string[] = [],
-): string {
+): string => follow(value, declared, through, DEEPEST, { names: new Set(), repeated: 0 }) ?? value;
+
+/** A value with its references followed, or null past a limit. `taken` is what it took in so far. */
+function follow(
+  value: string,
+  declared: (name: string) => string | undefined,
+  through: readonly string[],
+  deeper: number,
+  taken: { names: Set<string>; repeated: number },
+): string | null {
+  if (!deeper) return null;
   let out = '';
   for (let i = 0; i < value.length;) {
     const start = value.indexOf('var(', i);
@@ -95,9 +113,16 @@ export function resolve(
     const name = (comma < 0 ? inside : inside.slice(0, comma)).trim();
     const to = through.includes(name) ? undefined : declared(name);
     out += value.slice(i, start);
-    if (to !== undefined) out += resolve(to, declared, [...through, name]);
-    else if (comma >= 0) out += resolve(inside.slice(comma + 1).trim(), declared, through);
-    else out += value.slice(start, end);
+    let part: string | null = value.slice(start, end);
+    if (to !== undefined) {
+      if (taken.names.has(name)) taken.repeated += to.length + 1; // an empty one takes its time too
+      taken.names.add(name);
+      if (taken.repeated > REPEATED) return null;
+      part = follow(to, declared, [...through, name], deeper - 1, taken);
+    } else if (comma >= 0)
+      part = follow(inside.slice(comma + 1).trim(), declared, through, deeper - 1, taken);
+    if (part === null) return null;
+    out += part;
     i = end;
   }
   return out;
@@ -143,6 +168,12 @@ export function readValues(files: ValueFile[]): ReadValue[] {
       value.themes.set(theme, [...(value.themes.get(theme) ?? []), d]);
     }
   }
+  let room = ALL_RESOLVED;
+  const inRoom = (value: string, resolved: string): string => {
+    if (resolved.length > room) return value;
+    room -= resolved.length;
+    return resolved;
+  };
   const atRoot = (name: string): string | undefined => byName.get(name)?.root.at(-1)?.value;
   const declaredIn = (theme: string) => (name: string) =>
     byName.get(name)?.themes.get(theme)?.at(-1)?.value ?? atRoot(name);
@@ -151,11 +182,11 @@ export function readValues(files: ValueFile[]): ReadValue[] {
     const themes = Object.fromEntries(
       [...value.themes].map(([theme, all]): [string, Declared] => {
         const d = all.at(-1)!;
-        const resolved = resolve(d.value, declaredIn(theme), [name]);
+        const resolved = inRoom(d.value, resolve(d.value, declaredIn(theme), [name]));
         return [theme, { value: d.value, resolved, file: d.file, line: d.line }];
       }),
     );
-    const resolved = root ? resolve(root.value, atRoot, [name]) : null;
+    const resolved = root ? inRoom(root.value, resolve(root.value, atRoot, [name])) : null;
     const first = Object.values(themes)[0];
     return {
       name,
