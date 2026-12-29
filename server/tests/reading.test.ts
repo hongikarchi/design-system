@@ -182,6 +182,11 @@ test('an import is read only inside the project, however its path is written', a
   const ways = ['../../../away/away.css', '..\\..\\..\\away\\away.css', `../../${whole}`];
   for (const to of ways) {
     write(root, { 'src/tokens/tokens.css': `@import "${to}";\n:root { --here: 1px; }` });
+    if (to.includes('//')) {
+      // without a drive's letter this is a path below the root, and no file is there
+      expect(await codeOf(() => read('list_values'))).toBe('unreadable_file');
+      continue;
+    }
     expect((await read('list_values')).map((v) => v.name)).toEqual(['--here']);
     expect((await read('get_project')).value_files).toEqual(['src/tokens/tokens.css']);
   }
