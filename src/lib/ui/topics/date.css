@@ -273,9 +273,10 @@
 }
 
 /* ===== date-field · 날짜 입력 칸 =====
-   Figma: Date and time / Date field   State=Default|Error|Disabled
+   Figma: Date and time / Date field   State=Default|Error|Disabled   Calendar=True|False
    One well with the field's edges and states holding three number boxes in tabular figures of the text face; the box
-   being typed into stands on the press ground, and the weekday, quiet, follows what is typed. */
+   being typed into stands on the press ground, and the weekday, quiet, follows what is typed. At its end a quiet button opens the same date in a calendar,
+   which fills the width of its sheet. */
 .ui-date-field {
   display: flex;
   flex-direction: column;
@@ -379,6 +380,67 @@
     display: inline-block; /* the line may break after it */
   }
 }
+.ui-date-field__box:has(> .ui-date-field__open) {
+  container-type: inline-size;
+  contain-intrinsic-inline-size: 12rem; /* where the field is as wide as what it holds */
+}
+.ui-date-field__open {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin: 0 calc(var(--space-1) - var(--space-2)) 0 auto;
+  border-radius: calc(var(--radius-s) - 1px);
+  color: var(--color-ink-3);
+  transition:
+    background var(--motion-fast),
+    color var(--motion-fast);
+}
+.ui-date-field__open > .ui-icon {
+  width: 1rem;
+  height: 1rem;
+}
+@media (hover: hover) {
+  .ui-date-field__open:hover {
+    background: var(--color-hover);
+    color: var(--color-ink);
+  }
+}
+.ui-date-field__open:active {
+  background: var(--color-press);
+  color: var(--color-ink);
+}
+.ui-date-field__open:focus-visible {
+  outline-offset: -0.0625rem;
+}
+.ui-date-field__open:disabled {
+  background: transparent;
+  color: var(--color-ink-4);
+  cursor: not-allowed;
+}
+@media (pointer: coarse) {
+  .ui-date-field__open {
+    align-self: stretch;
+    width: var(--size-hit-touch);
+    height: auto;
+    margin-right: calc(-1 * var(--space-2));
+  }
+}
+/* half a row of a phone: no room for it beside the numbers and the weekday */
+@container (width < 10.5rem) {
+  .ui-date-field__open {
+    display: none;
+  }
+}
+.ui-date-field__days {
+  width: 100%;
+  max-width: 26rem;
+  margin-inline: auto;
+}
+.ui-date-field__days > .ui-inline-calendar__grid {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
 .ui-date-field[data-state='disabled'] .ui-date-field__box.ui-input {
   border-color: var(--color-line);
 }
@@ -431,10 +493,12 @@
 }
 
 /* ===== month-picker · 월 선택 =====
-   Figma: Date and time / Month picker   State=Default|Hover
+   Figma: Date and time / Month picker   State=Default|Hover   Form=Grid|Row   Dates=Words|Numbers
    The month grid's look for a year: the year at weight 500 between two small steps, twelve months in four columns. The
    picked month is filled with the action colour; the current one, when it is not picked, is the quiet ground inside a
-   hairline, as today is in the month grid. */
+   hairline, as today is in the month grid.
+   As a row: the month in the title's size between two ghost arrows, the first on the text's edge, and at the end of
+   the line a small button back to this month. */
 .ui-month-picker {
   display: flex;
   flex-direction: column;
@@ -515,6 +579,21 @@
   .ui-month-picker__grid button {
     height: var(--size-hit-touch);
   }
+}
+.ui-month-picker[data-form='row'] {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-1);
+  width: 100%;
+}
+.ui-month-picker__month {
+  font-size: var(--type-title);
+  font-weight: var(--weight-title);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.ui-month-picker > [data-now] {
+  margin-left: auto;
 }
 
 /* ===== time-picker · 시간 선택 =====

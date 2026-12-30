@@ -1,5 +1,6 @@
 import {
   Fragment,
+  useEffect,
   useId,
   useRef,
   useState,
@@ -12,7 +13,10 @@ import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/form.css'; /* .ui-input and .ui-label of the field */
 import '../../lib/ui/topics/date.css';
 import { pressKeeps } from '../../lib/ui/press-keeps';
+import { iso } from '../../lib/ui/days';
 import { cx, dataProps, uiIcon } from '../../lib/ui/react';
+import { InlineCalendar } from '../inline-calendar/InlineCalendar';
+import { ResponsiveModal } from '../responsive-modal/ResponsiveModal';
 
 const WD = ['일', '월', '화', '수', '목', '금', '토'];
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -52,13 +56,16 @@ const check = ({ y, m, d }: Record<Seg, string>): { date?: Date; wrong?: string 
 /** 날짜 입력 칸 (Date field): year, month and day in three number boxes, the weekday after them. Registry:
     `date-field` in src/lib/ui/topics/date.ts. The arrow keys up and down step a box round its range, left and right
     move between boxes at their ends, a full box moves on; a date that does not exist marks the field invalid and
-    says why in the help line. `className` and the root's attributes go to the root. */
+    says why in the help line. The button at the well's end opens a calendar for the same date, in a ResponsiveModal; a
+    well narrower than 12rem (half a row of a phone) has no room for it and keeps the boxes alone. `className` and the root's attributes go to the root. */
 export interface DateFieldProps extends Omit<
   HTMLAttributes<HTMLDivElement>,
   'onChange' | 'defaultValue'
 > {
   /** A shown state, for pictures. `error` marks the field invalid, `disabled` disables the boxes. */
   state?: 'default' | 'error' | 'disabled';
+  /** `false` leaves the calendar button out: for a date that is known by heart, such as a birthday. */
+  calendar?: 'true' | 'false';
   /** The name above the field. */
   label?: ReactNode;
   /** The line below the field; a date that does not exist replaces it with what is wrong. */
@@ -72,6 +79,7 @@ export interface DateFieldProps extends Omit<
 
 export function DateField({
   state = 'default',
+  calendar = 'true',
   label,
   helperText,
   value,
@@ -86,11 +94,19 @@ export function DateField({
   const [press] = useState(() => pressKeeps(true));
   const off = state === 'disabled';
   const labelId = useId();
-  const set = (seg: Seg, v: string) => {
-    const next = `${seg === 'y' ? v : parts.y}-${seg === 'm' ? v : parts.m}-${seg === 'd' ? v : parts.d}`;
+  const [open, setOpen] = useState(false);
+  const days = useRef<HTMLDivElement>(null);
+  /* after the sheet has put the focus on its first control: on the chosen day, or on today */
+  useEffect(() => {
+    if (open)
+      days.current?.querySelector<HTMLElement>('[aria-pressed="true"], [data-today]')?.focus();
+  }, [open]);
+  const put = (next: string) => {
     if (value === undefined) setOwn(next);
     onChange?.(next);
   };
+  const set = (seg: Seg, v: string) =>
+    put(`${seg === 'y' ? v : parts.y}-${seg === 'm' ? v : parts.m}-${seg === 'd' ? v : parts.d}`);
   const go = (i: number) => {
     const el = boxes.current[i];
     el?.focus();
@@ -128,7 +144,7 @@ export function DateField({
   return (
     <div
       className={cx('ui-date-field', className)}
-      {...dataProps({ state })}
+      {...dataProps({ state, calendar: calendar === 'false' ? calendar : undefined })}
       role="group"
       aria-labelledby={label !== undefined ? labelId : undefined}
       {...rest}
@@ -167,12 +183,43 @@ export function DateField({
         <span className="ui-date-field__wd">
           {found?.date && state !== 'error' ? `(${WD[found.date.getDay()]})` : ''}
         </span>
+        {calendar === 'true' && (
+          <button
+            type="button"
+            className="ui-date-field__open"
+            aria-haspopup="dialog"
+            aria-label="달력 열기"
+            disabled={off}
+            onClick={() => setOpen(true)}
+          >
+            {uiIcon('calendar')}
+          </button>
+        )}
       </div>
       {/* always there, so a screen reader hears the error when it comes */}
       <span className="ui-help" aria-live="polite" {...(wrong ? { 'data-tone': 'error' } : {})}>
         {wrong && uiIcon('alert', 's')}
         {found?.wrong ?? helperText}
       </span>
+      <ResponsiveModal
+        size="s"
+        topLayer
+        title={label ?? '날짜'}
+        open={open}
+        onClose={() => setOpen(false)}
+      >
+        <InlineCalendar
+          ref={days}
+          className="ui-date-field__days"
+          dots="false"
+          dates="numbers"
+          defaultValue={found?.date && iso(found.date)}
+          onChange={(day) => {
+            put(day);
+            setOpen(false);
+          }}
+        />
+      </ResponsiveModal>
     </div>
   );
 }

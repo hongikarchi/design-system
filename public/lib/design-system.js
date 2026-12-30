@@ -1544,6 +1544,7 @@
 		["문서", "4,170"],
 		["합계", "14,089"]
 	].map(([k, v]) => `<li><span>${k}</span><span>${v}</span></li>`).join("")}</ul>`;
+	var folded = (name, value) => `<span class="ui-accordion__name">${name}</span> <span class="ui-accordion__value">${value}</span>`;
 	var basics = {
 		id: "basics",
 		ko: "기본 부품",
@@ -2371,21 +2372,26 @@
 				keywords: [
 					"누르면 펼쳐지는 줄",
 					"접었다 폈다",
-					"화살표가 돌아가는 줄"
+					"화살표가 돌아가는 줄",
+					"접힌 줄에 지금 값이 보임"
 				],
-				use: "긴 내용을 접어 두고 하나씩 펼칠 때.",
+				use: "긴 내용을 접어 두고 하나씩 펼칠 때. 대개 그대로 두는 설정이면 접힌 줄에 지금 값을 함께 보인다(value).",
 				props: {
 					expanded: ["false", "true"],
-					state: ["default", "hover"]
+					state: ["default", "hover"],
+					"has-value": ["false", "true"]
 				},
+				labels: { "has-value": "지금 값" },
 				parts: {
 					머리: "header",
+					이름: "name",
+					값: "value",
 					화살표: "chevron",
 					속: "panel"
 				},
 				slots: {
 					children: "panel",
-					props: ["header"]
+					props: ["header", "value"]
 				},
 				tokens: [
 					"color/hover",
@@ -2405,10 +2411,21 @@
 					"motion/fast"
 				],
 				wide: true,
-				render: (p) => `<div ${attrs$29("accordion", p)}><details${p.expanded === "true" ? " open" : ""}><summary${p.state === "hover" ? " data-state=\"hover\"" : ""}>제출물</summary><p class="ui-accordion__panel">패널 2장, 설명서 1부.</p></details></div>`,
+				render: (p) => `<div ${attrs$29("accordion", {
+					...p,
+					"has-value": p["has-value"] === "true" ? "true" : void 0
+				})}><details${p.expanded === "true" ? " open" : ""}><summary${p.state === "hover" ? " data-state=\"hover\"" : ""}>${p["has-value"] === "true" ? folded("제출물", "패널 2장") : "제출물"}</summary><p class="ui-accordion__panel">패널 2장, 설명서 1부.</p></details></div>`,
 				stage: () => {
 					const n = UI.uid("acc");
-					return `<div class="ui-accordion"><details name="${n}" open><summary>제출물</summary><p class="ui-accordion__panel">패널 2장, 설명서 1부.</p></details><details name="${n}"><summary>일정</summary><p class="ui-accordion__panel">접수는 금요일 17시까지.</p></details></div>`;
+					return `<div class="ui-accordion"><details name="${n}" open><summary>제출물</summary><p class="ui-accordion__panel">패널 2장, 설명서 1부.</p></details><details name="${n}"><summary>일정</summary><p class="ui-accordion__panel">접수는 금요일 17시까지.</p></details></div><div class="ui-accordion" data-has-value="true">${[[
+						"장소",
+						"작은 회의실",
+						"1층 작은 회의실, 여섯 자리."
+					], [
+						"알림",
+						"30분 전",
+						"시작하기 30분 전에 알립니다."
+					]].map(([name, value, more]) => `<details><summary>${folded(name, value)}</summary><p class="ui-accordion__panel">${more}</p></details>`).join("")}</div>`;
 				}
 			},
 			{
@@ -6593,8 +6610,9 @@
 	}
 	// src/lib/ui/behaviours/date/date-field.ts
 	function wireDateField(el) {
-		const [y, m, d] = $$$23("input", el), box = $$31(".ui-date-field__box", el), wd = $$31(".ui-date-field__wd", el), help = $$31(".ui-help", el);
+		const [y, m, d] = $$$23(".ui-date-field__box input", el), box = $$31(".ui-date-field__box", el), wd = $$31(".ui-date-field__wd", el), help = $$31(".ui-help", el);
 		const hint = help.innerHTML;
+		/** Marks what the boxes hold; gives the date when it is one. */
 		const check = () => {
 			const Y = +y.value, M = +m.value, D = +d.value, dt = new Date(Y, M - 1, D);
 			const ok = y.value.length === 4 && M >= 1 && M <= 12 && D >= 1 && dt.getMonth() === M - 1 && dt.getDate() === D;
@@ -6613,6 +6631,7 @@
 				help.dataset.tone = "error";
 				help.innerHTML = icon$32("alert", "s") + (M < 1 || M > 12 ? "월은 1부터 12까지입니다" : `${M}월에는 ${D}일이 없습니다`);
 			}
+			return ok ? `${y.value}-${pad(M)}-${pad(D)}` : "";
 		};
 		const lim = {
 			y: [1900, 2100],
@@ -6678,6 +6697,21 @@
 				}
 			});
 		});
+		const layer = $$31("dialog", el), days = layer && $$31(".ui-inline-calendar", layer);
+		if (days) {
+			on$31($$31(".ui-date-field__open", el), "click", () => {
+				const day = check();
+				days.dataset.value = day;
+				days.dataset.month = day.slice(0, 7);
+				days.dispatchEvent(new Event("ui-draw"));
+				$$31("[aria-pressed=\"true\"], [data-today]", days).autofocus = true;
+			});
+			on$31(days, "ui-date", (e) => {
+				[y.value, m.value, d.value] = e.detail.value.split("-");
+				check();
+				closeLayer(layer);
+			});
+		}
 		on$31(box, "click", (e) => {
 			if (e.target === box && !box.matches(":focus-within")) y.focus();
 		});
@@ -6898,6 +6932,7 @@
 			});
 		};
 		firstDraw(el, draw);
+		on$31(el, "ui-draw", draw);
 		on$31(el, "click", (e) => {
 			const step = e.target.closest("[data-step]");
 			if (step) {
@@ -6957,8 +6992,33 @@
 		const v = `${year}-${pad(i + 1)}`;
 		return `<button type="button" data-month="${v}" aria-pressed="${v === value}"${v === now ? " data-now" : ""}>${i + 1}월</button>`;
 	}).join("")}</div>`;
+	var monthWords = (month, dates) => dates === "numbers" ? numberDay(month) : monthTitle(month);
+	/** The inside of .ui-month-picker[data-form='row']. */
+	var monthRowInner = (month, dates) => {
+		const turn = (k) => `<button type="button" class="ui-button" data-variant="ghost" data-size="m" data-icon="only" data-state="default"${k < 0 ? " data-flush=\"start\"" : ""} data-step="${k}" aria-label="${k < 0 ? "이전 달" : "다음 달"}">${icon$32(k < 0 ? "chevron-left" : "chevron-right")}</button>`;
+		return `${turn(-1)}<b class="ui-month-picker__month" aria-live="polite">${monthWords(month, dates)}</b>${turn(1)}<button type="button" class="ui-button" data-variant="secondary" data-size="s" data-icon="none" data-state="default" data-now>이번 달</button>`;
+	};
 	function wireMonthPicker(el, { now } = {}) {
 		const thisMonth = () => now ?? iso(/* @__PURE__ */ new Date()).slice(0, 7);
+		const tell = (value) => el.dispatchEvent(new CustomEvent("ui-change", {
+			bubbles: true,
+			detail: { value }
+		}));
+		if (el.dataset.form === "row") {
+			firstDraw(el, () => {
+				el.dataset.value ||= thisMonth();
+				el.innerHTML = monthRowInner(el.dataset.value, el.dataset.dates);
+			});
+			on$31(el, "click", (e) => {
+				const button = e.target.closest("button");
+				if (!button) return;
+				const { step } = button.dataset;
+				el.dataset.value = step ? addMonths(el.dataset.value, +step) : thisMonth();
+				$$31(".ui-month-picker__month", el).textContent = monthWords(el.dataset.value, el.dataset.dates);
+				tell(el.dataset.value);
+			});
+			return;
+		}
 		firstDraw(el, () => {
 			el.dataset.year ||= (el.dataset.value || thisMonth()).slice(0, 4);
 			el.innerHTML = yearInner(+el.dataset.year, el.dataset.value, thisMonth());
@@ -6981,10 +7041,7 @@
 			if (!b) return;
 			el.dataset.value = b.dataset.month;
 			$$$23("[data-month]", el).forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
-			el.dispatchEvent(new CustomEvent("ui-change", {
-				bubbles: true,
-				detail: { value: b.dataset.month }
-			}));
+			tell(b.dataset.month);
 		});
 	}
 	// src/lib/ui/behaviours/date/month-view.ts
@@ -7486,7 +7543,12 @@
 			pad(d.getDate())
 		];
 		const id = UI.uid("df");
-		return `<div ${attrs$26("date-field", p)} data-ui="date-field" role="group" aria-labelledby="${id}"><span class="ui-label" id="${id}">제출일</span><div class="ui-input ui-date-field__box"${err ? " aria-invalid=\"true\"" : ""}><input data-seg="y" inputmode="numeric" maxlength="4" value="${y}" aria-label="년"${err ? " aria-invalid=\"true\"" : ""}${p.state === "disabled" ? " disabled" : ""}><i>.</i><input data-seg="m" inputmode="numeric" maxlength="2" value="${m}" aria-label="월"${err ? " aria-invalid=\"true\"" : ""}${p.state === "disabled" ? " disabled" : ""}><i>.</i><input data-seg="d" inputmode="numeric" maxlength="2" value="${dd}" aria-label="일"${err ? " aria-invalid=\"true\"" : ""}${p.state === "disabled" ? " disabled" : ""}><span class="ui-date-field__wd">${err ? "" : `(${WEEKDAYS[d.getDay()]})`}</span></div><span class="ui-help" aria-live="polite"${err ? " data-tone=\"error\"" : ""}>${err ? icon$28("alert", "s") + "2월에는 30일이 없습니다" : "↑ ↓ 키로 하나씩 바꿉니다"}</span></div>`;
+		const off = p.state === "disabled" ? " disabled" : "";
+		const [opener, layer] = p.calendar === "false" ? ["", ""] : [`<button type="button" class="ui-date-field__open" data-open="#${id}-days" aria-haspopup="dialog" aria-label="달력 열기"${off}>${icon$28("calendar")}</button>`, `<dialog class="ui-layer ui-bottom-sheet ui-responsive-modal" data-type="content" data-closable="true" data-size="s" id="${id}-days" aria-labelledby="${id}"><span class="ui-bottom-sheet__handle"></span><header class="ui-bottom-sheet__head"><p class="ui-bottom-sheet__title">제출일</p><button type="button" class="ui-button" data-variant="ghost" data-size="s" data-icon="only" aria-label="닫기" data-close>${icon$28("close")}</button></header><div class="ui-bottom-sheet__text"><div class="ui-inline-calendar ui-date-field__days" data-ui="calendar" data-dates="numbers"></div></div></dialog>`];
+		return `<div ${attrs$26("date-field", {
+			state: p.state,
+			calendar: p.calendar === "false" ? "false" : void 0
+		})} data-ui="date-field" role="group" aria-labelledby="${id}"><span class="ui-label" id="${id}">제출일</span><div class="ui-input ui-date-field__box"${err ? " aria-invalid=\"true\"" : ""}><input data-seg="y" inputmode="numeric" maxlength="4" value="${y}" aria-label="년"${err ? " aria-invalid=\"true\"" : ""}${p.state === "disabled" ? " disabled" : ""}><i>.</i><input data-seg="m" inputmode="numeric" maxlength="2" value="${m}" aria-label="월"${err ? " aria-invalid=\"true\"" : ""}${p.state === "disabled" ? " disabled" : ""}><i>.</i><input data-seg="d" inputmode="numeric" maxlength="2" value="${dd}" aria-label="일"${err ? " aria-invalid=\"true\"" : ""}${p.state === "disabled" ? " disabled" : ""}><span class="ui-date-field__wd">${err ? "" : `(${WEEKDAYS[d.getDay()]})`}</span>${opener}</div><span class="ui-help" aria-live="polite"${err ? " data-tone=\"error\"" : ""}>${err ? icon$28("alert", "s") + "2월에는 30일이 없습니다" : "↑ ↓ 키로 하나씩 바꿉니다"}</span>${layer}</div>`;
 	};
 	var pickerField = (value, open) => {
 		const id = UI.uid("dp");
@@ -7517,7 +7579,12 @@
 	};
 	var monthPicker = (p, value = "2026-12") => {
 		const y = +value.slice(0, 4);
-		return `<div ${attrs$26("month-picker", p)} data-ui="month-picker" data-year="${y}" data-value="${value}">${yearInner(y, value, TODAY.slice(0, 7))}</div>`;
+		if (p.form === "row") return `<div ${attrs$26("month-picker", {
+			state: p.state,
+			form: "row",
+			dates: p.dates === "numbers" ? p.dates : void 0
+		})} data-ui="month-picker" data-value="${value}" role="group" aria-label="달">${monthRowInner(value, p.dates)}</div>`;
+		return `<div ${attrs$26("month-picker", { state: p.state })} data-ui="month-picker" data-year="${y}" data-value="${value}">${yearInner(y, value, TODAY.slice(0, 7))}</div>`;
 	};
 	var times = Array.from({ length: 19 }, (_, i) => `${pad(9 + Math.floor(i / 2))}:${i % 2 ? "30" : "00"}`);
 	var timePicker = (p, value = "14:30") => {
@@ -7601,7 +7668,7 @@
 				use: "날짜 하나를 달력에서 골라 넣을 때. 휴대폰의 기본 달력이 나은 화면에서는 브라우저의 <input type=\"date\">에 ui-input 클래스를 붙인다. 모양은 이 칸과 같다.",
 				diff: {
 					"inline-calendar": "칸을 눌러야 달력이 뜬다",
-					"date-field": "달력에서 고른다"
+					"date-field": "달력에서만 고른다"
 				},
 				needs: ["form"],
 				props: { expanded: ["false", "true"] },
@@ -7638,31 +7705,42 @@
 					"숫자로 날짜 넣기",
 					"화살표 키로 날짜 바꾸기"
 				],
-				use: "아는 날짜를 키보드로 빨리 넣을 때.",
+				use: "날짜를 숫자로 빨리 치거나, 칸 끝의 버튼으로 달력을 열어 고를 때. 생일처럼 외우는 날짜는 달력 버튼을 뺀다.",
 				diff: {
-					"date-picker": "달력 없이 숫자로 친다",
+					"date-picker": "숫자로도 친다. 달력은 버튼으로 연다",
 					"text-field": "연월일 칸이 나뉜다"
 				},
-				needs: ["form"],
-				props: { state: [
-					"default",
-					"error",
-					"disabled"
-				] },
+				needs: [
+					"form",
+					"basics",
+					"feedback"
+				],
+				props: {
+					state: [
+						"default",
+						"error",
+						"disabled"
+					],
+					calendar: ["true", "false"]
+				},
+				labels: { calendar: "달력 버튼" },
 				parts: {
 					라벨: "label",
 					연: "year",
 					월: "month",
 					일: "day",
 					요일: "weekday",
+					"달력 버튼": "open",
 					도움말: "helper-text"
 				},
 				slots: { props: ["label", "helper-text"] },
 				tokens: [
 					"color/surface",
+					"color/hover",
 					"color/press",
 					"color/ink",
 					"color/ink-3",
+					"color/ink-4",
 					"color/line",
 					"color/line-control",
 					"color/focus",
@@ -7673,7 +7751,8 @@
 					"space/2",
 					"size/hit-touch",
 					"radius/s",
-					"line/edge"
+					"line/edge",
+					"motion/fast"
 				],
 				wide: true,
 				render: (p) => dateField(p)
@@ -7736,11 +7815,26 @@
 				keywords: [
 					"열두 달 네모 판",
 					"날짜 말고 달만 고르기",
-					"연도 넘기며 달 고르기"
+					"연도 넘기며 달 고르기",
+					"한 달씩 앞뒤로 넘기는 줄",
+					"이번 달 버튼"
 				],
-				use: "날까지는 필요 없고 달만 고를 때.",
+				use: "날까지는 필요 없고 달만 고를 때. 한 달 치 내용(가계부, 근무표) 위에서는 한 줄(form=\"row\")로 놓고 앞뒤로 넘긴다.",
 				diff: { "date-picker": "날이 아니라 달을 고른다" },
-				props: { state: ["default", "hover"] },
+				needs: ["basics"],
+				props: {
+					state: ["default", "hover"],
+					form: ["grid", "row"],
+					dates: ["words", "numbers"]
+				},
+				labels: {
+					form: "모양",
+					grid: "열두 달",
+					row: "한 줄",
+					dates: "줄의 달 쓰기",
+					words: "2026년 12월",
+					numbers: "2026.12"
+				},
 				parts: {
 					해: "year",
 					달: "month"
@@ -7754,8 +7848,11 @@
 					"color/cta",
 					"color/cta-hover",
 					"color/on-cta",
+					"type/title",
 					"type/body",
 					"weight/control",
+					"weight/title",
+					"space/1",
 					"size/hit-touch",
 					"radius/s",
 					"line/hair",
@@ -10303,6 +10400,33 @@
 			}
 		};
 	}
+	/** The months of several series, each with its figure in every one of them. */
+	var monthRows = (series) => [...new Set(series.flatMap((s) => s.points.map((p) => p.month)))].sort().map((month) => series.map((s) => s.points.find((p) => p.month === month) ?? {
+		month,
+		value: null
+	}));
+	/** The figures of a line or column chart as a table: a row a month, a column a series, every amount in full, one that is
+	expected or not known in the words the chart says it with. The amount to reach is a last row. */
+	function tableFigure(given, unit = "", target) {
+		const series = given.filter((s) => "points" in s);
+		const rows = series.length ? monthRows(series) : given.map((p) => [p]);
+		return {
+			heads: [rows.some(([p]) => p.month.length > 7) ? "날" : "달", ...series.length ? series.map((s) => s.name) : ["값"]],
+			rows: [...rows.map((row) => ({
+				name: dateWords(row[0].month),
+				cells: row.map((p) => ({
+					words: amountWords(p, unit),
+					long: p.value === null && !!p.reason
+				}))
+			})), ...target === void 0 ? [] : [{
+				name: "목표",
+				cells: [{
+					words: fullAmount(target, unit),
+					long: false
+				}]
+			}]]
+		};
+	}
 	/** One column a month, or with several series as many side by side in one mark. With `axis` the scale runs from line to
 	line of a value axis. */
 	function columnFigure(given, scale = {}, unit = "") {
@@ -10313,10 +10437,7 @@
 		const lines = scale.axis ? axisLines([min, max]) : [];
 		if (lines.length) [min, max] = [lines[0], lines[lines.length - 1]];
 		const size = max - min || 1;
-		const rows = [...new Set(series.flatMap((s) => s.points.map((p) => p.month)))].sort().map((month) => series.map((s) => s.points.find((p) => p.month === month) ?? {
-			month,
-			value: null
-		}));
+		const rows = monthRows(series);
 		const points = series.length ? rows.map((row) => row.find((p) => p.value !== null && !p.forecast) ?? row[0]) : given;
 		const now = currentOf(points);
 		const y = (v) => tidy((max - Math.min(max, Math.max(min, v))) / size * 100);
@@ -10577,8 +10698,23 @@
 		}))
 	};
 	var periodRow = (id, periods) => periods.length ? `<div class="ui-${id}__periods" aria-hidden="true">${periods.map((p) => `<span style="--_x:${p.x}">${p.words}</span>`).join("")}</div>` : "";
+	var figureTable = (root, label, { heads, rows }) => `<div ${root}><div class="ui-table-wrap" data-ui="table-scroll"><table ${attrs$23("table", {
+		density: "compact",
+		state: "default",
+		total: "false",
+		pin: "none",
+		"name-width": "fixed",
+		scroll: "own",
+		frame: "none"
+	})} tabindex="0" aria-label="${label}"><thead><tr>${heads.map((h, i) => `<th${i ? " data-type=\"num\"" : ""}><span class="ui-table__label">${h}</span></th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr><th scope="row">${r.name}</th>${r.cells.map((c) => `<td data-type="num"${c.long ? " data-wrap=\"\"" : ""}>${c.words}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>`;
 	var lineChart = (p, points = spans$2[p.span] ?? (p.forecast === "true" ? expected : savings), label = "달마다 모은 돈") => {
-		const { lines, path, marks, periods, end, forecast, target } = lineFigure(points, "원", p.target === "true" ? 1e7 : void 0);
+		const goal = p.target === "true" ? 1e7 : void 0;
+		if (p.view === "table") return figureTable(attrs$23("line-chart", {
+			size: p.size,
+			height: filled$1(p),
+			view: p.view
+		}), label, tableFigure(points, "원", goal));
+		const { lines, path, marks, periods, end, forecast, target } = lineFigure(points, "원", goal);
 		const last = (inPlot) => [end, forecast?.end].map((e, i) => e && e.x < 100 === inPlot ? `<b class="ui-line-chart__end" aria-hidden="true"${e.side ? ` data-side="${e.side}"` : ""}${flag("forecast", i === 1)} style="--_y:${e.y}${inPlot ? `;--_x:${e.x}` : ""}">${e.words}${i === 1 ? "<small>예상</small>" : ""}</b>` : "").join("");
 		return `<div ${attrs$23("line-chart", {
 			size: p.size,
@@ -10641,6 +10777,10 @@
 	];
 	var columnState = (c) => flag("below", c.below) + flag("empty", c.empty) + flag("unknown", c.unknown);
 	var columnChart = (p, points = Number(p.series) > 1 ? several.slice(0, Number(p.series)) : spans$2[p.span] ?? (p.unknown === "true" ? gaps : p["below-zero"] === "true" ? left : spent), scale = {}, label = p["below-zero"] === "true" ? "달마다 남은 돈" : "달마다 쓴 돈") => {
+		if (p.view === "table") return figureTable(attrs$23("column-chart", {
+			height: filled$1(p),
+			view: p.view
+		}), label, tableFigure(points, "원"));
 		const axis = p.axis === "true";
 		const { zero, lines, marks, periods } = columnFigure(points, {
 			...scale,
@@ -11314,7 +11454,8 @@
 					"선은 하나만 긋는다. 둘을 견주려면 그래프를 둘로 나눈다.",
 					"값이 있는 마지막 달이 이번 달이다. 그 값만 그래프에 적히고, 나머지는 가리키거나 누르면 나온다.",
 					"같은 값을 판의 머리에 크게 적었으면 그 옆에 또 적지 않는다.",
-					"예상은 끊어진 선으로 잇고 목표는 가로선 하나로 긋는다. 눈금은 하나를 함께 쓴다."
+					"예상은 끊어진 선으로 잇고 목표는 가로선 하나로 긋는다. 눈금은 하나를 함께 쓴다.",
+					"정확한 숫자가 필요한 사람을 위해 판의 머리에 세그먼트(차트, 표)를 두고 같은 숫자를 표로 바꿔 보인다(view)."
 				],
 				diff: {
 					"column-chart": "달마다 따로 선 양이 아니라 이어지는 값",
@@ -11329,9 +11470,13 @@
 						"year",
 						"long",
 						"days"
-					]
+					],
+					view: ["chart", "table"]
 				},
 				labels: {
+					view: "보기",
+					chart: "그래프",
+					table: "표",
 					size: "크기",
 					m: "보통",
 					l: "화면에서 가장 큰 그래프",
@@ -11356,7 +11501,7 @@
 					"해 이름": "periods"
 				},
 				slots: {},
-				needs: ["feedback"],
+				needs: ["basics", "feedback"],
 				tokens: [
 					"color/surface",
 					"color/ink",
@@ -11395,7 +11540,8 @@
 					"나란히 놓은 그래프는 눈금 하나를 함께 쓴다(sharedScale). 그래야 기둥의 높이를 서로 견줄 수 있다.",
 					"값 축이 없으면 합계나 이번 달 값을 판의 머리에 적는다.",
 					"한 달에 기둥은 셋까지 세운다. 넷부터는 표가 낫다.",
-					"값을 모르는 달은 비워 두지 말고 까닭을 적는다."
+					"값을 모르는 달은 비워 두지 말고 까닭을 적는다.",
+					"정확한 숫자가 필요한 사람을 위해 판의 머리에 세그먼트(차트, 표)를 두고 같은 숫자를 표로 바꿔 보인다(view)."
 				],
 				diff: {
 					"line-chart": "이어지는 값이 아니라 달마다 따로 센 양",
@@ -11415,9 +11561,13 @@
 						"long",
 						"days"
 					],
-					unknown: ["false", "true"]
+					unknown: ["false", "true"],
+					view: ["chart", "table"]
 				},
 				labels: {
+					view: "보기",
+					chart: "그래프",
+					table: "표",
 					"below-zero": "0 아래로 내려간 달",
 					series: "한 달의 기둥 수",
 					axis: "값 축",
@@ -11442,7 +11592,11 @@
 					"해 이름": "periods"
 				},
 				slots: {},
-				needs: ["feedback"],
+				needs: [
+					"basics",
+					"feedback",
+					"form"
+				],
 				tokens: [
 					"color/surface",
 					"color/bar",
@@ -11461,7 +11615,8 @@
 				stage: () => {
 					const [out, rest] = [spent.slice(6), left.slice(6)];
 					const scale = sharedScale(out, rest);
-					return `<div class="demo-ind-chart">${columnChart({}, out, scale, "달마다 쓴 돈")}${columnChart({}, rest, scale, "달마다 남은 돈")}</div>`;
+					const pair = (view) => `<div class="demo-ind-chart"${view === "table" ? " hidden" : ""}>${columnChart({ view }, out, scale, "달마다 쓴 돈")}${columnChart({ view }, rest, scale, "달마다 남은 돈")}</div>`;
+					return `<div class="demo-ind-view" data-ui="ind-view"><div class="ui-segmented-control" data-size="s" role="radiogroup" aria-label="보기" data-ui="radios">${["차트", "표"].map((t, i) => `<button type="button" role="radio" aria-checked="${!i}" tabindex="${-i}">${t}</button>`).join("")}</div>${pair("chart")}${pair("table")}</div>`;
 				}
 			},
 			{
@@ -11942,6 +12097,13 @@
 	UI.part("line-chart", wireFigureMarks);
 	UI.part("column-chart", wireFigureMarks);
 	UI.part("rank-bars", wireFigureMarks);
+	UI.part("ind-view", (el) => {
+		const views = $$$19(".demo-ind-chart", el);
+		on$23(el, "ui-pick", (e) => {
+			const at = $$23("[role=radio]", el).indexOf(e.detail);
+			views.forEach((v, i) => v.hidden = i !== at);
+		});
+	});
 	UI.part("ind-sort", (el) => {
 		const ul = $$23("ul", el), heads = $$$19("[data-key]", el);
 		on$23(el, "click", (e) => {
@@ -13451,18 +13613,30 @@
 	function wireInfiniteScroll(el) {
 		const list = () => el.firstElementChild ?? el, rows = () => list().childElementCount;
 		let busy = false, end = false, had = 0;
-		const look = () => {
-			if (busy || ["end", "loading"].includes(el.dataset.state) || el.scrollTop + el.clientHeight < el.scrollHeight - 4) return;
+		const ask = () => {
 			busy = true;
 			had = rows();
 			el.dataset.state = "loading";
 			el.dispatchEvent(new CustomEvent("ui-more", {
 				bubbles: true,
-				detail: { done: (end) => {
-					busy = false;
-					el.dataset.state = end ? "end" : "idle";
-				} }
+				detail: {
+					done: (end) => {
+						busy = false;
+						el.dataset.state = end ? "end" : "idle";
+					},
+					failed: () => {
+						busy = false;
+						el.dataset.state = "failed";
+					}
+				}
 			}));
+		};
+		const look = () => {
+			if (!busy && ![
+				"end",
+				"loading",
+				"failed"
+			].includes(el.dataset.state) && el.scrollTop + el.clientHeight >= el.scrollHeight - 4) ask();
 		};
 		const seen = new IntersectionObserver((told) => {
 			end = told.at(-1).isIntersecting;
@@ -13500,6 +13674,10 @@
 			if (begins && end && rows()) look();
 		}, { passive: true });
 		on$31(el, "click", (e) => {
+			if (e.target.closest(".ui-infinite-scroll__retry")) {
+				el.focus({ preventScroll: true });
+				ask();
+			}
 			if (!e.target.closest(".ui-infinite-scroll__again")) return;
 			list().firstElementChild?.scrollIntoView({ block: "nearest" });
 			el.focus({ preventScroll: true });
@@ -13709,7 +13887,10 @@
 		"전개도",
 		"상세도"
 	][i % 4]}</span><span>A-${101 + i}</span></li>`;
-	var feed = (p) => `<div ${attrs$20("infinite-scroll", p)}${p.state === "idle" ? " data-ui=\"infinite-scroll navigation-feed\"" : ""} tabindex="0" role="region" aria-label="도면 목록"><ul class="ui-infinite-scroll__list">${range(0, p.state === "idle" ? 6 : 2).map(feedRow).join("")}</ul><p class="ui-infinite-scroll__status" role="status"><span data-when="idle">${icon$22("arrow-down", "s")}내리면 더 불러옵니다</span><span data-when="loading"><i class="ui-infinite-scroll__spin"></i>불러오는 중</span><span data-when="end">20장을 모두 불러왔습니다<button type="button" class="ui-infinite-scroll__again">처음으로</button></span></p></div>`;
+	var feed = (p) => `<div ${attrs$20("infinite-scroll", {
+		...p,
+		frame: p.frame === "none" ? "none" : void 0
+	})}${p.state === "idle" ? " data-ui=\"infinite-scroll navigation-feed\"" : ""} tabindex="${p.frame === "none" ? -1 : 0}" role="region" aria-label="도면 목록"><ul class="ui-infinite-scroll__list">${range(0, p.state === "idle" ? 6 : 2).map(feedRow).join("")}</ul><p class="ui-infinite-scroll__status" role="status"><span data-when="idle">${icon$22("arrow-down", "s")}내리면 더 불러옵니다</span><span data-when="loading"><i class="ui-infinite-scroll__spin"></i>불러오는 중</span><span data-when="failed"><span class="ui-inline-error" data-type="error">${icon$22("alert", "s")}더 불러오지 못했습니다.</span><button type="button" class="ui-button ui-infinite-scroll__retry" data-variant="secondary" data-size="s">다시 시도</button></span><span data-when="end">20장을 모두 불러왔습니다${p.frame === "none" ? "" : "<button type=\"button\" class=\"ui-infinite-scroll__again\">처음으로</button>"}</span></p></div>`;
 	var back = (p, more = "") => `<button type="button" ${attrs$20("back-navigation", {
 		...p,
 		flush: p.flush === "none" ? void 0 : p.flush
@@ -14612,18 +14793,30 @@
 					"내리면 계속 나오는 목록",
 					"끝에 닿으면 더 불러옴",
 					"쪽 번호가 없는 긴 목록",
-					"아래에서 빙글 돌고 이어짐"
+					"아래에서 빙글 돌고 이어짐",
+					"더 불러오지 못했을 때 다시 시도",
+					"목록 끝의 모두 보았습니다"
 				],
-				use: "끝에 닿으면 다음 것을 이어 붙일 때.",
+				use: "끝에 닿으면 다음 것을 이어 붙일 때. 화면 전체가 목록이면 상자 없이(frame=\"none\") 화면이 그대로 굴러가고, 화면 한쪽의 목록이면 제 상자 안에서 굴러간다.",
+				rules: ["못 불러오면 저절로 다시 묻지 않는다. 무엇이 안 됐는지 쓰고 다시 시도 버튼을 둔다.", "더 없으면 끝이라고 쓴다. 몇 개인지 알면 함께 쓴다(10권을 모두 보았습니다)."],
 				diff: { pagination: "번호 없이 끝에서 이어진다" },
-				props: { state: [
-					"idle",
-					"loading",
-					"end"
-				] },
+				needs: ["basics", "feedback"],
+				props: {
+					frame: ["box", "none"],
+					state: [
+						"idle",
+						"loading",
+						"failed",
+						"end"
+					]
+				},
 				labels: {
+					frame: "상자",
+					box: "제 상자 안에서",
+					none: "화면에서 그대로",
 					idle: "기다림",
 					loading: "불러오는 중",
+					failed: "못 불러옴",
 					end: "끝"
 				},
 				parts: {
@@ -14635,15 +14828,18 @@
 				tokens: [
 					"color/surface",
 					"color/ink",
+					"color/ink-2",
 					"color/ink-3",
 					"color/line",
 					"type/body",
 					"type/small",
 					"weight/control",
 					"font/mono",
+					"space/1",
 					"space/2",
 					"space/3",
 					"size/control-s",
+					"size/hit-touch",
 					"radius/s",
 					"radius/m",
 					"line/hair",
@@ -19744,20 +19940,84 @@
 			} else el.dispatchEvent(new CustomEvent("photo-attachment:retry", { bubbles: true }));
 		});
 	}
+	// src/lib/ui/photo-steps.ts
+	/** Where a key goes, -1 or 1; 0 for any other. A picture at its actual size keeps the arrows while it has the focus: they
+	scroll it. */
+	function keyStep(e) {
+		const step = {
+			ArrowLeft: -1,
+			ArrowRight: 1
+		}[e.key] ?? 0;
+		return e.target.closest("input, textarea, select, [contenteditable], [tabindex=\"0\"]") || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey ? 0 : step;
+	}
+	/** One finger across the picture: to the left the next, to the right the one before. Not at actual size, where a finger
+	moves the picture, nor while the page is pinched larger. Returns what ends it. */
+	function onSwipe(stage, step) {
+		let from;
+		const start = (e) => {
+			from = stage.tabIndex < 0 && (window.visualViewport?.scale ?? 1) < 1.01 && e.touches.length === 1 ? e.touches[0] : void 0;
+		};
+		const end = (e) => {
+			if (!from) return;
+			const to = e.changedTouches[0];
+			const [x, y] = [to.clientX - from.clientX, to.clientY - from.clientY];
+			from = void 0;
+			if (Math.abs(x) > 48 && Math.abs(x) > 2 * Math.abs(y)) step(x < 0 ? 1 : -1);
+		};
+		const drop = () => from = void 0;
+		stage.addEventListener("touchstart", start, { passive: true });
+		stage.addEventListener("touchend", end);
+		stage.addEventListener("touchcancel", drop);
+		return () => {
+			stage.removeEventListener("touchstart", start);
+			stage.removeEventListener("touchend", end);
+			stage.removeEventListener("touchcancel", drop);
+		};
+	}
 	// src/lib/ui/behaviours/content/photo-viewer.ts
 	function wirePhotoViewer(el) {
-		on$31(el, "click", (e) => {
-			const b = e.target.closest("[data-fit-toggle]");
-			if (!b) return;
-			const actual = el.dataset.fit !== "actual";
+		const first = el.dataset.fit === "actual";
+		const fitTo = (actual) => {
 			el.dataset.fit = actual ? "actual" : "contain";
-			b.setAttribute("aria-pressed", String(actual));
+			$$31("[data-fit-toggle]", el)?.setAttribute("aria-pressed", String(actual));
 			const stage = $$31(".ui-photo-viewer__stage", el);
 			if (!stage) return;
 			stage.setAttribute("aria-label", `사진, ${actual ? "실제 크기" : "창에 맞춤"}`);
 			if (actual) stage.setAttribute("tabindex", "0");
 			else stage.removeAttribute("tabindex");
+		};
+		on$31(el, "click", (e) => {
+			if (e.target.closest("[data-fit-toggle]")) fitTo(el.dataset.fit !== "actual");
 		});
+		const buttons = $$$23(".ui-photo-viewer__step", el);
+		if (!buttons.length) return;
+		const stage = $$31(".ui-photo-viewer__stage", el);
+		const step = (k) => {
+			const all = [...stage.children];
+			const at = all.findIndex((x) => !x.hidden);
+			const index = at + k;
+			const next = all[index];
+			if (!k || !next) return;
+			all[at].hidden = true;
+			next.hidden = false;
+			fitTo(first);
+			stage.scrollTo(0, 0);
+			for (const part of ["title", "caption"]) {
+				const words = $$31(`.ui-photo-viewer__${part}`, el);
+				if (words && next.dataset[part] !== void 0) words.textContent = next.dataset[part];
+			}
+			for (const b of buttons) if (all[index + +b.dataset.step]) b.removeAttribute("aria-disabled");
+			else b.setAttribute("aria-disabled", "true");
+			$$31(".ui-photo-viewer__place", el).textContent = `${index + 1} / ${all.length}`;
+			$$31("[role=status]", el).textContent = `${$$31(".ui-photo-viewer__title", el).textContent}, ${all.length}장 중 ${index + 1}번째`;
+			el.dispatchEvent(new CustomEvent("ui-step", {
+				bubbles: true,
+				detail: { index }
+			}));
+		};
+		for (const b of buttons) on$31(b, "click", () => step(+b.dataset.step));
+		on$31(el, "keydown", (e) => step(keyStep(e)));
+		onSwipe(stage, step);
 	}
 	// src/lib/ui/topics/content.ts
 	var { attrs: attrs$15, icon: icon$17, pic: pic$6, esc: esc$5, $: $$15 } = UI;
@@ -19904,7 +20164,23 @@
 		alt: "남쪽 입면 사진",
 		caption: "둘째 층 창 위치를 봐 주세요."
 	};
+	var photoOthers = [{
+		...photoShown,
+		title: "동쪽 입면.jpg",
+		alt: "동쪽 입면 사진",
+		caption: "계단 옆 난간입니다."
+	}, {
+		...photoShown,
+		title: "옥상.jpg",
+		alt: "옥상 사진",
+		caption: "물이 고이는 자리입니다."
+	}];
 	var photoViewerInner = (p, live, titleId, c = photoShown) => {
+		const several = p.count === "3";
+		const shots = several ? [c, ...photoOthers] : [c];
+		const step = (k) => `<button type="button" class="ui-photo-viewer__step" data-step="${k}" aria-label="${k < 0 ? "이전 사진" : "다음 사진"}"${k < 0 ? " aria-disabled=\"true\"" : ""}>${icon$17(k < 0 ? "chevron-left" : "chevron-right")}</button>`;
+		const view = (stage) => several ? `<div class="ui-photo-viewer__view">${stage}${step(-1)}${step(1)}</div>` : stage;
+		const place = several ? `<span class="ui-photo-viewer__place" aria-hidden="true">1 / 3</span><span class="ui-vh" role="status">${esc$5(c.title)}, 3장 중 1번째</span>` : "";
 		const actual = p.fit === "actual";
 		const fitButton = UI.button({
 			variant: "ghost",
@@ -19927,7 +20203,7 @@
 			glyph: "close",
 			label: "닫기"
 		});
-		return `<header class="ui-photo-viewer__head"><h2 class="ui-photo-viewer__title" id="${titleId}">${esc$5(c.title)}</h2><span class="ui-photo-viewer__actions">${fitButton}${download}${live ? close.replace("<button ", "<button data-close autofocus ") : close}</span></header><div class="ui-photo-viewer__stage" role="region"${actual ? " tabindex=\"0\"" : ""} aria-label="사진, ${actual ? "실제 크기" : "창에 맞춤"}"><span class="${c.photo}" role="img" aria-label="${esc$5(c.alt)}">${pic$6()}</span></div><footer class="ui-photo-viewer__foot"><p class="ui-photo-viewer__caption">${esc$5(c.caption)}</p><span class="ui-photo-viewer__by"><span class="ui-avatar" data-size="s" aria-hidden="true">김</span><b>김설계</b><time datetime="2026-12-14T09:20">12월 14일 09:20</time></span></footer>`;
+		return `<header class="ui-photo-viewer__head"><h2 class="ui-photo-viewer__title" id="${titleId}">${esc$5(c.title)}</h2><span class="ui-photo-viewer__actions">${fitButton}${download}${live ? close.replace("<button ", "<button data-close autofocus ") : close}</span></header>${view(`<div class="ui-photo-viewer__stage" role="region"${actual ? " tabindex=\"0\"" : ""} aria-label="사진, ${actual ? "실제 크기" : "창에 맞춤"}">${shots.map((s, i) => `<span class="${s.photo}" role="img" aria-label="${esc$5(s.alt)}"${several ? ` data-title="${esc$5(s.title)}" data-caption="${esc$5(s.caption)}"` : ""}${i ? " hidden" : ""}>${pic$6()}</span>`).join("")}</div>`)}<footer class="ui-photo-viewer__foot"><p class="ui-photo-viewer__caption">${esc$5(c.caption)}</p><span class="ui-photo-viewer__by"><span class="ui-avatar" data-size="s" aria-hidden="true">김</span><b>김설계</b><time datetime="2026-12-14T09:20">12월 14일 09:20</time>${place}</span></footer>`;
 	};
 	var pagePreview = (p, name = "계약서.pdf", pages = 3, open = "") => {
 		const meta = p.size === "s" ? "" : `<span class="ui-page-preview__meta"><span class="ui-page-preview__name">${esc$5(name)}</span><span class="ui-page-preview__pages">${pages}쪽</span></span>`;
@@ -20412,18 +20688,24 @@
 					"사진 한 장을 크게",
 					"창 가득 뜨는 사진",
 					"설명과 올린 사람",
-					"실제 크기로 보기"
+					"실제 크기로 보기",
+					"크게 본 채로 다음 사진",
+					"몇 번째 사진인지"
 				],
-				use: "작은 사진을 눌러 한 장을 크게 보고, 설명과 올린 사람을 함께 보일 때.",
+				use: "작은 사진을 눌러 한 장을 크게 보고, 설명과 올린 사람을 함께 보일 때. 사진이 여러 장이면 닫지 않고 다음 장으로 넘긴다(count).",
 				diff: {
 					modal: "일이 아니라 사진 한 장을 본다",
 					"progressive-image": "불러오는 방식이 아니라 크게 보는 창"
 				},
-				props: { fit: ["contain", "actual"] },
+				props: {
+					fit: ["contain", "actual"],
+					count: ["1", "3"]
+				},
 				labels: {
 					fit: "크기",
 					contain: "창에 맞춤",
-					actual: "실제 크기"
+					actual: "실제 크기",
+					count: "사진 수"
 				},
 				parts: {
 					사진: "photo",
@@ -20432,7 +20714,9 @@
 					닫기: "close",
 					설명: "caption",
 					"올린 사람": "uploader",
-					때: "time"
+					때: "time",
+					"넘기는 버튼": "step",
+					"몇 번째": "place"
 				},
 				slots: {
 					children: "photo",
@@ -20445,9 +20729,14 @@
 					]
 				},
 				tokens: [
+					"color/surface",
 					"color/recessed",
+					"color/hover",
+					"color/press",
 					"color/ink",
 					"color/ink-3",
+					"color/ink-4",
+					"color/line",
 					"color/scrim",
 					"type/title",
 					"type/body",
@@ -20460,18 +20749,31 @@
 					"space/4",
 					"space/5",
 					"space/6",
+					"size/hit-touch",
 					"radius/m",
+					"radius/pill",
+					"line/edge",
+					"motion/fast",
 					"motion/slow",
 					"motion/ease"
 				],
 				wide: true,
 				render: (p) => {
 					const title = UI.uid("photo-title");
-					return `<div ${attrs$15("photo-viewer", p, "ui-layer")} data-static data-ui="photo-viewer" role="dialog" aria-labelledby="${title}">${photoViewerInner(p, false, title)}</div>`;
+					return `<div ${attrs$15("photo-viewer", {
+						...p,
+						count: p.count === "1" ? void 0 : p.count
+					}, "ui-layer")} data-static data-ui="photo-viewer" role="dialog" aria-labelledby="${title}">${photoViewerInner(p, false, title)}</div>`;
 				},
 				stage: () => {
 					const id = UI.uid("photo");
-					return `<div class="demo-content-open"><button type="button" class="demo-content-thumb" data-open="#${id}" aria-label="남쪽 입면.jpg 크게 보기">${pic$6()}</button><span>사진을 눌러 크게 봅니다</span></div><dialog ${attrs$15("photo-viewer", { fit: "contain" }, "ui-layer")} id="${id}" data-ui="photo-viewer" aria-labelledby="${id}-title">${photoViewerInner({ fit: "contain" }, true, `${id}-title`)}</dialog>`;
+					return `<div class="demo-content-open"><button type="button" class="demo-content-thumb" data-open="#${id}" aria-label="남쪽 입면.jpg 크게 보기">${pic$6()}</button><span>사진을 눌러 크게 봅니다</span></div><dialog ${attrs$15("photo-viewer", {
+						fit: "contain",
+						count: "3"
+					}, "ui-layer")} id="${id}" data-ui="photo-viewer" aria-labelledby="${id}-title">${photoViewerInner({
+						fit: "contain",
+						count: "3"
+					}, true, `${id}-title`)}</dialog>`;
 				}
 			},
 			{

@@ -383,6 +383,10 @@ const tabularList = (on: boolean) =>
     .map(([k, v]) => `<li><span>${k}</span><span>${v}</span></li>`)
     .join('')}</ul>`;
 
+/* the header of an accordion that shows what is set in it */
+const folded = (name: string, value: string) =>
+  `<span class="ui-accordion__name">${name}</span> <span class="ui-accordion__value">${value}</span>`;
+
 export const basics: Topic = {
   id: 'basics',
   ko: '기본 부품',
@@ -1015,11 +1019,21 @@ export const basics: Topic = {
       ko: '아코디언',
       en: 'Accordion',
       also: ['접기 펼치기', '디스클로저', 'FAQ'],
-      keywords: ['누르면 펼쳐지는 줄', '접었다 폈다', '화살표가 돌아가는 줄'],
-      use: '긴 내용을 접어 두고 하나씩 펼칠 때.',
-      props: { expanded: ['false', 'true'], state: ['default', 'hover'] },
-      parts: { 머리: 'header', 화살표: 'chevron', 속: 'panel' },
-      slots: { children: 'panel', props: ['header'] },
+      keywords: [
+        '누르면 펼쳐지는 줄',
+        '접었다 폈다',
+        '화살표가 돌아가는 줄',
+        '접힌 줄에 지금 값이 보임',
+      ],
+      use: '긴 내용을 접어 두고 하나씩 펼칠 때. 대개 그대로 두는 설정이면 접힌 줄에 지금 값을 함께 보인다(value).',
+      props: {
+        expanded: ['false', 'true'],
+        state: ['default', 'hover'],
+        'has-value': ['false', 'true'],
+      },
+      labels: { 'has-value': '지금 값' },
+      parts: { 머리: 'header', 이름: 'name', 값: 'value', 화살표: 'chevron', 속: 'panel' },
+      slots: { children: 'panel', props: ['header', 'value'] },
       tokens: [
         'color/hover',
         'color/press',
@@ -1039,10 +1053,18 @@ export const basics: Topic = {
       ],
       wide: true,
       render: (p) =>
-        `<div ${attrs('accordion', p)}><details${p.expanded === 'true' ? ' open' : ''}><summary${p.state === 'hover' ? ' data-state="hover"' : ''}>제출물</summary><p class="ui-accordion__panel">패널 2장, 설명서 1부.</p></details></div>`,
+        `<div ${attrs('accordion', { ...p, 'has-value': p['has-value'] === 'true' ? 'true' : undefined })}><details${p.expanded === 'true' ? ' open' : ''}><summary${p.state === 'hover' ? ' data-state="hover"' : ''}>${p['has-value'] === 'true' ? folded('제출물', '패널 2장') : '제출물'}</summary><p class="ui-accordion__panel">패널 2장, 설명서 1부.</p></details></div>`,
       stage: () => {
         const n = UI.uid('acc');
-        return `<div class="ui-accordion"><details name="${n}" open><summary>제출물</summary><p class="ui-accordion__panel">패널 2장, 설명서 1부.</p></details><details name="${n}"><summary>일정</summary><p class="ui-accordion__panel">접수는 금요일 17시까지.</p></details></div>`;
+        return `<div class="ui-accordion"><details name="${n}" open><summary>제출물</summary><p class="ui-accordion__panel">패널 2장, 설명서 1부.</p></details><details name="${n}"><summary>일정</summary><p class="ui-accordion__panel">접수는 금요일 17시까지.</p></details></div><div class="ui-accordion" data-has-value="true">${[
+          ['장소', '작은 회의실', '1층 작은 회의실, 여섯 자리.'],
+          ['알림', '30분 전', '시작하기 30분 전에 알립니다.'],
+        ]
+          .map(
+            ([name, value, more]) =>
+              `<details><summary>${folded(name!, value!)}</summary><p class="ui-accordion__panel">${more}</p></details>`,
+          )
+          .join('')}</div>`;
       },
     },
     {

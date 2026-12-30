@@ -1,15 +1,19 @@
-/* date-field.ts: three number boxes; arrows step a box, two digits move on, the weekday follows */
+/* date-field.ts: three number boxes; arrows step a box, two digits move on, the weekday follows. The button in the well,
+   where there is one, opens the <dialog> in the field (layer.ts) on the date typed; its calendar, wired on its own
+   (inline-calendar.ts), says ui-date and the boxes take the day */
 import { pad, WEEKDAYS as WD } from '../../days';
 import { $, $$, on, type El } from '../../dom';
 import { icon } from '../../icons';
+import { closeLayer } from '../../layer';
 import { pressKeeps } from '../../press-keeps';
 
 export function wireDateField(el: El): void {
-  const [y, m, d] = $$('input', el) as [El, El, El],
+  const [y, m, d] = $$('.ui-date-field__box input', el) as [El, El, El],
     box = $('.ui-date-field__box', el),
     wd = $('.ui-date-field__wd', el),
     help = $('.ui-help', el);
   const hint = help.innerHTML;
+  /** Marks what the boxes hold; gives the date when it is one. */
   const check = () => {
     const Y = +y.value,
       M = +m.value,
@@ -35,6 +39,7 @@ export function wireDateField(el: El): void {
         icon('alert', 's') +
         (M < 1 || M > 12 ? '월은 1부터 12까지입니다' : `${M}월에는 ${D}일이 없습니다`);
     }
+    return ok ? `${y.value}-${pad(M)}-${pad(D)}` : '';
   };
   const lim: Record<string, [number, number]> = { y: [1900, 2100], m: [1, 12], d: [1, 31] };
   [y, m, d].forEach((inp, i, all) => {
@@ -91,6 +96,23 @@ export function wireDateField(el: El): void {
       }
     });
   });
+  const layer = $<HTMLDialogElement>('dialog', el),
+    days = layer && $('.ui-inline-calendar', layer);
+  if (days) {
+    /* before the press reaches the document, where layer.ts opens the dialog: the focus goes to the day it marks */
+    on($('.ui-date-field__open', el), 'click', () => {
+      const day = check();
+      days.dataset.value = day;
+      days.dataset.month = day.slice(0, 7);
+      days.dispatchEvent(new Event('ui-draw'));
+      $('[aria-pressed="true"], [data-today]', days).autofocus = true;
+    });
+    on(days, 'ui-date', (e) => {
+      [y.value, m.value, d.value] = e.detail.value.split('-');
+      check();
+      closeLayer(layer);
+    });
+  }
   on(box, 'click', (e) => {
     if (e.target === box && !box.matches(':focus-within')) y.focus(); // not a press that began in a box of it
   });

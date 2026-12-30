@@ -8,7 +8,7 @@ import { wireDateField } from '../behaviours/date/date-field';
 import { wireDatePicker } from '../behaviours/date/date-picker';
 import { dayCount, short, wireDateRangePicker } from '../behaviours/date/date-range-picker';
 import { gridHTML, wireInlineCalendar } from '../behaviours/date/inline-calendar';
-import { wireMonthPicker, yearInner } from '../behaviours/date/month-picker';
+import { monthRowInner, wireMonthPicker, yearInner } from '../behaviours/date/month-picker';
 import { viewInner, wireMonthView } from '../behaviours/date/month-view';
 import { wireTimePicker } from '../behaviours/date/time-picker';
 import { weekInner, wireWeekStrip } from '../behaviours/date/week-strip';
@@ -160,7 +160,15 @@ const dateField = (p: Props, value = '2026-12-14') => {
     ? ['2026', '02', '30']
     : [String(d.getFullYear()), pad(d.getMonth() + 1), pad(d.getDate())];
   const id = UI.uid('df');
-  return `<div ${attrs('date-field', p)} data-ui="date-field" role="group" aria-labelledby="${id}"><span class="ui-label" id="${id}">제출일</span><div class="ui-input ui-date-field__box"${err ? ' aria-invalid="true"' : ''}><input data-seg="y" inputmode="numeric" maxlength="4" value="${y}" aria-label="년"${err ? ' aria-invalid="true"' : ''}${p.state === 'disabled' ? ' disabled' : ''}><i>.</i><input data-seg="m" inputmode="numeric" maxlength="2" value="${m}" aria-label="월"${err ? ' aria-invalid="true"' : ''}${p.state === 'disabled' ? ' disabled' : ''}><i>.</i><input data-seg="d" inputmode="numeric" maxlength="2" value="${dd}" aria-label="일"${err ? ' aria-invalid="true"' : ''}${p.state === 'disabled' ? ' disabled' : ''}><span class="ui-date-field__wd">${err ? '' : `(${WD[d.getDay()]})`}</span></div><span class="ui-help" aria-live="polite"${err ? ' data-tone="error"' : ''}>${err ? icon('alert', 's') + '2월에는 30일이 없습니다' : '↑ ↓ 키로 하나씩 바꿉니다'}</span></div>`;
+  const off = p.state === 'disabled' ? ' disabled' : '';
+  const [opener, layer] =
+    p.calendar === 'false'
+      ? ['', '']
+      : [
+          `<button type="button" class="ui-date-field__open" data-open="#${id}-days" aria-haspopup="dialog" aria-label="달력 열기"${off}>${icon('calendar')}</button>`,
+          `<dialog class="ui-layer ui-bottom-sheet ui-responsive-modal" data-type="content" data-closable="true" data-size="s" id="${id}-days" aria-labelledby="${id}"><span class="ui-bottom-sheet__handle"></span><header class="ui-bottom-sheet__head"><p class="ui-bottom-sheet__title">제출일</p><button type="button" class="ui-button" data-variant="ghost" data-size="s" data-icon="only" aria-label="닫기" data-close>${icon('close')}</button></header><div class="ui-bottom-sheet__text"><div class="ui-inline-calendar ui-date-field__days" data-ui="calendar" data-dates="numbers"></div></div></dialog>`,
+        ];
+  return `<div ${attrs('date-field', { state: p.state, calendar: p.calendar === 'false' ? 'false' : undefined })} data-ui="date-field" role="group" aria-labelledby="${id}"><span class="ui-label" id="${id}">제출일</span><div class="ui-input ui-date-field__box"${err ? ' aria-invalid="true"' : ''}><input data-seg="y" inputmode="numeric" maxlength="4" value="${y}" aria-label="년"${err ? ' aria-invalid="true"' : ''}${p.state === 'disabled' ? ' disabled' : ''}><i>.</i><input data-seg="m" inputmode="numeric" maxlength="2" value="${m}" aria-label="월"${err ? ' aria-invalid="true"' : ''}${p.state === 'disabled' ? ' disabled' : ''}><i>.</i><input data-seg="d" inputmode="numeric" maxlength="2" value="${dd}" aria-label="일"${err ? ' aria-invalid="true"' : ''}${p.state === 'disabled' ? ' disabled' : ''}><span class="ui-date-field__wd">${err ? '' : `(${WD[d.getDay()]})`}</span>${opener}</div><span class="ui-help" aria-live="polite"${err ? ' data-tone="error"' : ''}>${err ? icon('alert', 's') + '2월에는 30일이 없습니다' : '↑ ↓ 키로 하나씩 바꿉니다'}</span>${layer}</div>`;
 };
 
 const pickerField = (value: string, open: boolean) => {
@@ -187,7 +195,9 @@ const rangeField = (from: string, to: string, { expanded, dates }: Props) => {
 
 const monthPicker = (p: Props, value = '2026-12') => {
   const y = +value.slice(0, 4);
-  return `<div ${attrs('month-picker', p)} data-ui="month-picker" data-year="${y}" data-value="${value}">${yearInner(y, value, TODAY.slice(0, 7))}</div>`;
+  if (p.form === 'row')
+    return `<div ${attrs('month-picker', { state: p.state, form: 'row', dates: p.dates === 'numbers' ? p.dates : undefined })} data-ui="month-picker" data-value="${value}" role="group" aria-label="달">${monthRowInner(value, p.dates)}</div>`;
+  return `<div ${attrs('month-picker', { state: p.state })} data-ui="month-picker" data-year="${y}" data-value="${value}">${yearInner(y, value, TODAY.slice(0, 7))}</div>`;
 };
 
 const times = Array.from(
@@ -249,7 +259,7 @@ export const date: Topic = {
       also: ['날짜 선택', '달력 팝업', '캘린더 피커'],
       keywords: ['누르면 달력이 뜨는 칸', '달력에서 날짜 고르기', '달력 아이콘 칸'],
       use: '날짜 하나를 달력에서 골라 넣을 때. 휴대폰의 기본 달력이 나은 화면에서는 브라우저의 <input type="date">에 ui-input 클래스를 붙인다. 모양은 이 칸과 같다.',
-      diff: { 'inline-calendar': '칸을 눌러야 달력이 뜬다', 'date-field': '달력에서 고른다' },
+      diff: { 'inline-calendar': '칸을 눌러야 달력이 뜬다', 'date-field': '달력에서만 고른다' },
       needs: ['form'],
       props: { expanded: ['false', 'true'] },
       parts: { 칸: 'field', '달력 판': 'popover', 달력: 'calendar' },
@@ -273,24 +283,31 @@ export const date: Topic = {
       en: 'Date field',
       also: ['날짜 인풋', '연월일 칸', '세그먼트 날짜'],
       keywords: ['연 월 일을 나눠 치는 칸', '숫자로 날짜 넣기', '화살표 키로 날짜 바꾸기'],
-      use: '아는 날짜를 키보드로 빨리 넣을 때.',
-      diff: { 'date-picker': '달력 없이 숫자로 친다', 'text-field': '연월일 칸이 나뉜다' },
-      needs: ['form'],
-      props: { state: ['default', 'error', 'disabled'] },
+      use: '날짜를 숫자로 빨리 치거나, 칸 끝의 버튼으로 달력을 열어 고를 때. 생일처럼 외우는 날짜는 달력 버튼을 뺀다.',
+      diff: {
+        'date-picker': '숫자로도 친다. 달력은 버튼으로 연다',
+        'text-field': '연월일 칸이 나뉜다',
+      },
+      needs: ['form', 'basics', 'feedback'],
+      props: { state: ['default', 'error', 'disabled'], calendar: ['true', 'false'] },
+      labels: { calendar: '달력 버튼' },
       parts: {
         라벨: 'label',
         연: 'year',
         월: 'month',
         일: 'day',
         요일: 'weekday',
+        '달력 버튼': 'open',
         도움말: 'helper-text',
       },
       slots: { props: ['label', 'helper-text'] },
       tokens: [
         'color/surface',
+        'color/hover',
         'color/press',
         'color/ink',
         'color/ink-3',
+        'color/ink-4',
         'color/line',
         'color/line-control',
         'color/focus',
@@ -302,6 +319,7 @@ export const date: Topic = {
         'size/hit-touch',
         'radius/s',
         'line/edge',
+        'motion/fast',
       ],
       wide: true,
       render: (p) => dateField(p),
@@ -339,10 +357,29 @@ export const date: Topic = {
       ko: '월 선택',
       en: 'Month picker',
       also: ['월 피커', '연월 선택'],
-      keywords: ['열두 달 네모 판', '날짜 말고 달만 고르기', '연도 넘기며 달 고르기'],
-      use: '날까지는 필요 없고 달만 고를 때.',
+      keywords: [
+        '열두 달 네모 판',
+        '날짜 말고 달만 고르기',
+        '연도 넘기며 달 고르기',
+        '한 달씩 앞뒤로 넘기는 줄',
+        '이번 달 버튼',
+      ],
+      use: '날까지는 필요 없고 달만 고를 때. 한 달 치 내용(가계부, 근무표) 위에서는 한 줄(form="row")로 놓고 앞뒤로 넘긴다.',
       diff: { 'date-picker': '날이 아니라 달을 고른다' },
-      props: { state: ['default', 'hover'] },
+      needs: ['basics'],
+      props: {
+        state: ['default', 'hover'],
+        form: ['grid', 'row'],
+        dates: ['words', 'numbers'],
+      },
+      labels: {
+        form: '모양',
+        grid: '열두 달',
+        row: '한 줄',
+        dates: '줄의 달 쓰기',
+        words: '2026년 12월',
+        numbers: '2026.12',
+      },
       parts: { 해: 'year', 달: 'month' },
       /* slots: none; the year and the twelve months are drawn from the value */
       slots: {},
@@ -354,8 +391,11 @@ export const date: Topic = {
         'color/cta',
         'color/cta-hover',
         'color/on-cta',
+        'type/title',
         'type/body',
         'weight/control',
+        'weight/title',
+        'space/1',
         'size/hit-touch',
         'radius/s',
         'line/hair',

@@ -1,8 +1,15 @@
 import type { CSSProperties, HTMLAttributes } from 'react';
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/indicators.css';
-import { columnFigure, moveMark, type MonthFigure, type MonthSeries } from '../../lib/ui/figures';
+import {
+  columnFigure,
+  moveMark,
+  tableFigure,
+  type MonthFigure,
+  type MonthSeries,
+} from '../../lib/ui/figures';
 import { cx, dataProps } from '../../lib/ui/react';
+import { FigureTable } from '../table/FigureTable';
 import { Tooltip } from '../tooltip/Tooltip';
 
 export { sharedScale } from '../../lib/ui/figures';
@@ -31,6 +38,9 @@ export interface ColumnChartProps extends Omit<HTMLAttributes<HTMLDivElement>, '
   axis?: boolean;
   /** `fill` takes the height of the place it stands in, down to what can be read. */
   height?: 'own' | 'fill';
+  /** `table`: the same figures as a table, every one of them in full. A page puts a SegmentedControl (차트, 표) in the
+      panel's head and gives its value here. */
+  view?: 'chart' | 'table';
 }
 
 type Column = Pick<
@@ -53,11 +63,24 @@ export function ColumnChart({
   max,
   axis,
   height,
+  view = 'chart',
   className,
   style,
   onKeyDown,
   ...rest
 }: ColumnChartProps) {
+  if (view === 'table')
+    return (
+      <div
+        className={cx('ui-column-chart', className)}
+        {...dataProps({ height: height === 'fill' ? height : undefined, view })}
+        style={style}
+        onKeyDown={onKeyDown}
+        {...rest}
+      >
+        <FigureTable label={label} {...tableFigure(series ?? points, unit)} />
+      </div>
+    );
   const { zero, lines, marks, periods } = columnFigure(series ?? points, { min, max, axis }, unit);
   return (
     <div

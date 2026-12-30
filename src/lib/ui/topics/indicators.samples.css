@@ -238,6 +238,13 @@
   color: var(--color-ink-3);
 }
 /* the charts are lower in the cell than in a panel */
+.demo-ind-view {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-3);
+  width: 100%;
+}
 .demo-ind-chart {
   display: flex;
   gap: var(--space-4);

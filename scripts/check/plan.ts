@@ -269,7 +269,7 @@ export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
     ['a page with a look of its own'],
   ],
   [
-    /^src\/lib\/ui\/(amount-place|beside-opener|copy|days|due|figures|fold|git-lanes|hang-side|hsv|login-rules|mention|number-text|pinned-names|press-(focus|keeps)|radio-keys|react|select|sticky-head|tabs-row|tree-keys|uncut-list)\.ts$/,
+    /^src\/lib\/ui\/(amount-place|beside-opener|copy|days|due|figures|fold|git-lanes|hang-side|hsv|login-rules|mention|number-text|photo-steps|pinned-names|press-(focus|keeps)|radio-keys|react|select|sticky-head|tabs-row|tree-keys|uncut-list)\.ts$/,
     [...UI, 'open project presses'],
   ],
   [

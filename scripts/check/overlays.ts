@@ -16,6 +16,10 @@
 //   bottom-sheet, tooltip: put in a spot with a type of its own (large, bold, centred), they look as anywhere else (#388)
 //   responsive-modal: a sheet in a narrow window, in the middle of a wide one; what was typed and the focus stay when the
 //     window changes; an answer that does not fit beside the other has a line of its own, and none is cut (#749)
+//   date-field: its button opens a calendar on the date typed; a day pressed is written and closes it, Escape only
+//     closes; the focus goes back to the button; in a narrow well there is no button (#749)
+//   photo-viewer: from one photo to the next by the buttons, the arrow keys and a swipe, the focus inside; at actual size
+//     neither the keys on the photo nor a swipe goes on (#749)
 //   tooltip: on each side, a frame that clips does not cut it, by hover and by keys, where in the open it stands at the
 //     same place as the stylesheet alone puts it; it goes along with a scroll until its anchor leaves the frame or is
 //     covered by a dialog, and leaves with the pointer (#370)
@@ -34,6 +38,7 @@ import { AlertDialog } from './src/components/alert-dialog/AlertDialog';
 import { BiometricPrompt } from './src/components/biometric-prompt/BiometricPrompt';
 import { BottomSheet, BottomSheetOption } from './src/components/bottom-sheet/BottomSheet';
 import { Button } from './src/components/button/Button';
+import { DateField } from './src/components/date-field/DateField';
 import { Modal } from './src/components/modal/Modal';
 import { PhotoViewer } from './src/components/photo-viewer/PhotoViewer';
 import { Popover, PopoverAnchor } from './src/components/popover/Popover';
@@ -167,6 +172,10 @@ function Late() {
 const Tip = ({ side, id, show }) => <TooltipAnchor id={id}>
   <Button size="s">가</Button><Tooltip side={side} show={show}>내려받기</Tooltip>
 </TooltipAnchor>;
+function Album() {
+  const [at, setAt] = useState(0);
+  return <Busy id="album" of={PhotoViewer} title={'사진 ' + (at + 1)} count={3} index={at} onIndexChange={setAt}><div style={{ width: 2000, height: 1500 }} /></Busy>;
+}
 const sides = ['top', 'bottom', 'right', 'left'];
 createRoot(document.querySelector('#app')).render(<>
   <Ask />
@@ -206,7 +215,9 @@ createRoot(document.querySelector('#app')).render(<>
   <div id="list" style={{ height: 80, width: 300, overflow: 'auto' }}>
     {[0, 1, 2, 3, 4, 5].map((i) => <div key={i} style={{ height: 60, overflow: 'hidden' }}><Tip side="right" id={'row-' + i} /></div>)}
   </div>
-  <input id="behind" aria-label="뒤 화면" />
+  <input id="behind" aria-label="뒤 화면" /><Album />
+  <div id="day" style={{ width: 300 }}><DateField label="시작하는 날" defaultValue="2026-12-31" /></div>
+  <div id="half-day" style={{ width: 160 }}><DateField label="끝나는 날" defaultValue="2026-12-31" /></div>
   <dialog id="native"><button id="off" onClick={(e) => { e.currentTarget.disabled = true; }}>저장</button></dialog>
 </>);`;
 
@@ -289,6 +300,70 @@ for (const [id, css] of [
     );
   await ok(async () => (await focused()) === id, `${id}: the focus goes back`);
 }
+
+/* date-field: the calendar its button opens */
+const day = pg.locator('#day');
+const typed = () =>
+  day
+    .locator('.ui-date-field__box input')
+    .evaluateAll((all) => (all as unknown as { value: string }[]).map((x) => x.value).join('.'));
+const on = (css: string) => () => pg.evaluate<boolean>(`document.activeElement.matches('${css}')`);
+const calendar = day.getByRole('button', { name: '달력 열기' });
+await ok(
+  async () => (await pg.locator('.ui-date-field__open:visible').count()) === 1,
+  'date-field: a narrow well has no button for the calendar',
+);
+await calendar.click();
+await settled(pg);
+await ok(on('[role=dialog] [data-date="2026-12-31"]'), 'date-field: it opens on the date typed');
+await pg.keyboard.press('Escape');
+await ok(gone('[role=dialog]'), 'date-field: Escape closes the calendar');
+await ok(on('.ui-date-field__open'), 'date-field: the focus goes back to its button');
+await ok((await typed()) === '2026.12.31', 'date-field: and the date stays');
+await calendar.press('Enter');
+await settled(pg);
+await pg.locator('[role=dialog] [data-date="2026-12-24"]').click();
+await ok(gone('[role=dialog]'), 'date-field: a day pressed closes the calendar');
+await ok(async () => (await typed()) === '2026.12.24', 'date-field: and is written in the boxes');
+await ok(on('.ui-date-field__open'), 'date-field: then too the focus goes back to its button');
+
+/* photo-viewer: from one photo to the next */
+await press('album');
+const photo = () => pg.locator('.ui-photo-viewer__place').innerText();
+const swipe = (by: number) =>
+  pg.evaluate(`{
+    const el = document.querySelector('.ui-photo-viewer__stage');
+    const send = (type, x) => { const t = new Touch({ identifier: 1, target: el, clientX: x, clientY: 300 });
+      el.dispatchEvent(new TouchEvent(type, { bubbles: true, touches: type === 'touchstart' ? [t] : [], changedTouches: [t] })); };
+    send('touchstart', 500); send('touchend', 500 + ${by});
+  }`);
+await pg.keyboard.press('ArrowRight');
+await ok(async () => (await photo()) === '2 / 3', 'photo-viewer: Right goes on to the next photo');
+await swipe(-120);
+await ok(async () => (await photo()) === '3 / 3', 'photo-viewer: so does a swipe to the left');
+const next = pg.getByRole('button', { name: '다음 사진' });
+await next.click({ force: true }); // it can still be pressed: aria-disabled, not disabled
+await ok(
+  async () => (await photo()) === '3 / 3' && (await next.getAttribute('aria-disabled')) === 'true',
+  'photo-viewer: at the last it stays',
+);
+await ok(on('[role=dialog] .ui-photo-viewer__step'), 'photo-viewer: the focus stays on the button');
+await swipe(20);
+await ok(async () => (await photo()) === '3 / 3', 'photo-viewer: a small movement is no swipe');
+await swipe(120);
+await ok(async () => (await photo()) === '2 / 3', 'photo-viewer: a swipe to the right goes back');
+await pg.getByRole('button', { name: '실제 크기' }).click();
+await pg.locator('.ui-photo-viewer__stage').press('ArrowRight');
+await swipe(-120);
+await settled(pg);
+await ok(
+  async () =>
+    (await photo()) === '2 / 3' &&
+    (await pg.evaluate<number>("document.querySelector('.ui-photo-viewer__stage').scrollLeft")) > 0,
+  'photo-viewer: at actual size the arrow keys scroll the photo, and a finger moves it',
+);
+await pg.keyboard.press('Escape');
+await ok(async () => (await focused()) === 'album', 'photo-viewer: closed, the focus goes back');
 
 /* the five as Safari has them, played here: when the mouse button is let go the dialog has the focus, not the button */
 await pg.evaluate(`{

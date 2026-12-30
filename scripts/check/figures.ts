@@ -13,6 +13,8 @@
 //     also in high contrast; the names of the months stand under a chart with a value axis
 //   a month that is not known has a dash, and says why; past twelve months the years stand under the names
 //   split-bar: no two of twelve parts look alike, and what is off its target is as red as the look's danger (#657)
+//   view="table": every month and every amount of the chart in it, reached by Tab, in a narrow place too; it scrolls by
+//     the arrow keys where it is higher or wider than that (#749)
 //   an amount below zero runs to the left of the line at zero, and the others from it to the right
 //   node scripts/check/figures.ts
 import { launch } from './edge.ts';
@@ -44,6 +46,7 @@ const charts = {
   several: (p, n = 12) => <ColumnChart label="돈" axis series={['묘목', '흙', '호스'].map((name, k) => ({ name, points: months(n).map((m, i) => (k === 2 && i === 3 ? { ...m, value: null, reason: '영수증을 잃어버림' } : { ...m, value: (m.value * (i === 5 ? -1 : 1)) / (k + 1) })) }))} {...p} />,
   twelve: () => <SplitBar label="돈" parts={Array.from({ length: 12 }, (_, i) => ({ label: '몫 ' + i, value: 5, target: 10, off: i === 0 }))} />,
   column: (p, n = 12, from = 0) => <ColumnChart label="돈" points={months(n, from)} {...p} />,
+  tableOf: (p, name) => charts[name]({ ...p, view: 'table' }),
   rank: (p) => <RankBars rows={rows} {...p} />,
   split: (p) => <SplitBar label="돈" parts={rows.slice(0, 2)} {...p} />,
 };
@@ -394,7 +397,44 @@ for (const [theme, role] of [
   })()`);
   await ok(is === wants, `${theme || 'default'}: what is off its target has ${role} (${is})`);
 }
-await page.evaluate("document.documentElement.dataset.theme = ''; show('rank', 420)");
+await page.evaluate("document.documentElement.dataset.theme = ''");
+for (const [name, series] of [
+  ['line', 1],
+  ['column', 1],
+  ['several', 3],
+] as const) {
+  await page.evaluate(`show('${name}', 358)`);
+  const said = await page
+    .locator('.ui-box [role=img]')
+    .evaluateAll((all) => all.map((x) => x.getAttribute('aria-label') ?? ''));
+  await page.evaluate(`show('tableOf', 358, 0, '${name}')`);
+  await page.evaluate('document.activeElement.blur()');
+  await page.keyboard.press('Tab');
+  const at = await page.evaluate<{
+    rows: string[][];
+    held: boolean;
+    name: string;
+    out: number;
+  }>(`(() => {
+    const table = document.querySelector('.ui-box table');
+    const held = document.activeElement.contains(table) || document.activeElement === table;
+    return { held, name: document.activeElement.getAttribute('aria-label') ?? '',
+      out: document.documentElement.scrollWidth - innerWidth,
+      rows: [...table.querySelectorAll('tbody tr')].map((r) => [...r.cells].map((c) => c.textContent.trim())) };
+  })()`);
+  const months = at.rows.slice(0, 12);
+  const lost = months.filter((row, i) => row.some((words) => !said[i]?.includes(words)));
+  await ok(
+    at.held && at.name.startsWith('돈'),
+    `${name} as a table: Tab reaches it, named as the chart (${at.name})`,
+  );
+  await ok(
+    said.length === 12 && !lost.length && months.every((row) => row.length === series + 1),
+    `${name} as a table: it has what the mark of each month says (${JSON.stringify(lost)})`,
+  );
+  await ok(at.out <= 0, `${name} as a table: it stays inside a narrow place`);
+}
+await page.evaluate("show('rank', 420)");
 const sides = await page.evaluate<string>(`(() => {
   const bars = [...document.querySelectorAll('.ui-rank-bars__bar')].map((x) => x.getBoundingClientRect());
   const zero = bars[0].left;

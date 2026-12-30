@@ -1,5 +1,6 @@
 /* infinite-scroll.ts: at its end it turns to "loading" and says ui-more; whoever listens adds rows and calls
-   detail.done(true when nothing is left). Rows that do not fill the pane leave nothing to scroll: it goes on by itself
+   detail.done(true when nothing is left), or detail.failed() when they did not come: then nothing is asked for until
+   its button is pressed. Rows that do not fill the pane leave nothing to scroll: it goes on by itself
    as long as its end is seen and the calls bring rows. After one that brought none it waits until its end comes into
    sight anew or someone scrolls, whatever the page drew in the list meanwhile: a row put in while it reads and taken out
    again would have a server that fails asked at every frame. The first rows are the page's: an empty list, and one that
@@ -12,13 +13,7 @@ export function wireInfiniteScroll(el: El): void {
   let busy = false,
     end = false, // its end is seen
     had = 0; // the rows there were at the last call, until it has brought some
-  const look = () => {
-    if (
-      busy ||
-      ['end', 'loading'].includes(el.dataset.state!) ||
-      el.scrollTop + el.clientHeight < el.scrollHeight - 4
-    )
-      return;
+  const ask = () => {
     busy = true;
     had = rows();
     el.dataset.state = 'loading';
@@ -30,9 +25,21 @@ export function wireInfiniteScroll(el: El): void {
             busy = false;
             el.dataset.state = end ? 'end' : 'idle';
           },
+          failed: () => {
+            busy = false;
+            el.dataset.state = 'failed';
+          },
         },
       }),
     );
+  };
+  const look = () => {
+    if (
+      !busy &&
+      !['end', 'loading', 'failed'].includes(el.dataset.state!) &&
+      el.scrollTop + el.clientHeight >= el.scrollHeight - 4
+    )
+      ask();
   };
   const seen = new IntersectionObserver((told) => {
     end = told.at(-1)!.isIntersecting;
@@ -69,6 +76,10 @@ export function wireInfiniteScroll(el: El): void {
       { passive: true },
     );
   on(el, 'click', (e) => {
+    if (e.target.closest('.ui-infinite-scroll__retry')) {
+      el.focus({ preventScroll: true }); // the button goes away
+      ask();
+    }
     if (!e.target.closest('.ui-infinite-scroll__again')) return;
     // the row, not the pane's own scroll: a pane without a height of its own scrolls with the page
     list().firstElementChild?.scrollIntoView({ block: 'nearest' });

@@ -2,8 +2,9 @@ import { useLayoutEffect, useRef, type CSSProperties, type HTMLAttributes } from
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/indicators.css';
 import { placeWords } from '../../lib/ui/amount-place';
-import { lineFigure, moveMark, type MonthFigure } from '../../lib/ui/figures';
+import { lineFigure, moveMark, tableFigure, type MonthFigure } from '../../lib/ui/figures';
 import { cx, dataProps } from '../../lib/ui/react';
+import { FigureTable } from '../table/FigureTable';
 import { Tooltip } from '../tooltip/Tooltip';
 
 /** 선 그래프 (Line chart): how one amount went from month to month. The last month that has a figure is the current one: its
@@ -25,12 +26,29 @@ export interface LineChartProps extends Omit<HTMLAttributes<HTMLDivElement>, 'ch
   height?: 'own' | 'fill';
   /** The amount to reach: a line across, with its words (목표 1,000만). */
   target?: number;
+  /** `table`: the same figures as a table, every one of them in full. A page puts a SegmentedControl (차트, 표) in the
+      panel's head and gives its value here. */
+  view?: 'chart' | 'table';
 }
 
 const at = (y: number, x?: number) =>
   ({ '--_y': y, ...(x === undefined ? {} : { '--_x': x }) }) as CSSProperties;
 
-export function LineChart({
+export function LineChart({ view = 'chart', ...props }: LineChartProps) {
+  if (view === 'chart') return <Lines {...props} />;
+  const { label, points, unit, size = 'm', height, target, className, ...rest } = props;
+  return (
+    <div
+      className={cx('ui-line-chart', className)}
+      {...dataProps({ size, height: height === 'fill' ? height : undefined, view })}
+      {...rest}
+    >
+      <FigureTable label={label} {...tableFigure(points, unit, target)} />
+    </div>
+  );
+}
+
+function Lines({
   label,
   points,
   unit = '',
@@ -41,7 +59,7 @@ export function LineChart({
   style,
   onKeyDown,
   ...rest
-}: LineChartProps) {
+}: Omit<LineChartProps, 'view'>) {
   const figure = lineFigure(points, unit, target);
   const { lines, path, marks, periods, end, forecast, target: goal } = figure;
   const plot = useRef<HTMLDivElement>(null);

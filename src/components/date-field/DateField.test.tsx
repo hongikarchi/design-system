@@ -17,15 +17,25 @@ test('the root matches the registry for the defaults and every single-prop varia
   expect(matchRegistry('date-field', sample, { ignoreData: ['ui'] })).toEqual([]);
 });
 
-test('the markup is the registry field, but its hook and the label id', () => {
+test('the markup is the registry field, but its hook, the ids and the layer that is drawn once it opens', () => {
   // The label's id is made per field (useId here, UI.uid in the registry): compared as one name.
   const ids = (h: string) => h.replace(/(aria-labelledby|id)="[^"]*"/g, '$1="label"');
   for (const v of registryVariants('date-field')) {
-    const want = v.html.replace(' data-ui="date-field"', '');
+    const want = v.html
+      .replace(' data-ui="date-field"', '')
+      .replace(/ data-open="[^"]*"/, '')
+      .replace(/<dialog.*<\/dialog>/s, '');
     expect(ids(normalizeMarkup(renderToStaticMarkup(sample(v.changed))))).toBe(
       ids(normalizeMarkup(want)),
     );
   }
+});
+
+test('the calendar button can be left out, and is off with the field', () => {
+  expect(renderToStaticMarkup(<DateField calendar="false" />)).not.toContain('달력 열기');
+  expect(renderToStaticMarkup(<DateField state="disabled" />)).toMatch(
+    /aria-label="달력 열기" disabled=""/,
+  );
 });
 
 test('a date that does not exist marks the field invalid and says why; a whole date shows its weekday', () => {
