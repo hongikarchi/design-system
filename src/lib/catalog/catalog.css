@@ -2114,6 +2114,7 @@ html[data-print] .rail {
   align-items: center;
 }
 .look__bar .screen__acts {
+  flex: 0 1 auto;
   flex-wrap: wrap;
 }
 .look__grid {
@@ -2182,6 +2183,15 @@ html[data-print] .rail {
   .look__grid,
   .look__grid[data-pair] {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .look__bar .screen__acts {
+    flex: 1 0 100%;
+  }
+  .look__bar .screen__acts > button {
+    flex: 1 0 auto;
+  }
+  .look__bar .screen__acts > [data-variant='primary'] {
+    flex-basis: 100%;
   }
 }
 /* 화면 비교: before and after side by side */

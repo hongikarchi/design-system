@@ -1,7 +1,8 @@
 // 모습, where a project's look is picked (issue #750): the four steps on sample content.
 //   every look on the same example screen; the samples that dress no project have no button; one large; before saving
 //   nothing is written, and what changes is told; after saving the project has the look, and it is taken back; a page
-//   the program does not write into is said with what to do by hand, and there is nothing to save with
+//   the program does not write into is said with what to do by hand, and there is nothing to save with; at 390 wide
+//   no step has anything cut
 // What is written into the files is held by server/tests/look.test.ts, that the pictures stand in the project's own
 // values by server-drive.ts.
 //
@@ -39,6 +40,16 @@ const open = async (sample = '') => {
   await shots.first().waitFor();
 };
 const large = () => page.locator('[data-look="neobrutalism"] button').click();
+/** The step on a phone: nothing of it reaches past the window. */
+const fits = async (step: string) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const cut = () =>
+    page.evaluate<string[]>(`[...document.querySelectorAll('.canvas *:not(iframe, [inert] *)')]
+      .filter((el) => { const { left, right, width } = el.getBoundingClientRect(); return width && !el.closest('.ui-vh') && (left < 0 || right > innerWidth + 0.5); })
+      .map((el) => el.className || el.tagName)`);
+  await ok(async () => !(await cut()).length, `nothing is cut at 390: ${step}`);
+  await page.setViewportSize({ width: 1440, height: 1000 });
+};
 const NOW = '[data-look]:has(.ui-tag)';
 
 await open();
@@ -59,6 +70,7 @@ await ok(
   show('questions default', 'questions dark', 'questions neobrutalism'),
   'another example screen, in every look',
 );
+await fits('choose');
 
 await large();
 await ok(show('questions neobrutalism'), 'one large, on the screen that was chosen');
@@ -66,6 +78,7 @@ await ok(
   () => page.evaluate(`document.activeElement?.textContent === '크게 보기: 네오 브루탈리즘'`),
   'the keyboard goes on from the title of the step',
 );
+await fits('large');
 
 await press('내 프로젝트에서 미리 보기');
 await ok(
@@ -74,6 +87,7 @@ await ok(
 );
 await ok(sees('아직 저장하지 않았습니다.'), 'it says that nothing is written yet');
 await ok(sees('첫머리 한 줄에 모습의 이름을 적습니다.'), 'and what is done to the page');
+await fits('before saving');
 await press('취소');
 await press('모든 모습');
 await ok(
@@ -85,6 +99,7 @@ await large();
 await press('내 프로젝트에서 미리 보기');
 await press('프로젝트에 저장');
 await ok(sees('모습을 바꿨습니다: 네오 브루탈리즘.'), 'after saving: it says what was done');
+await fits('after saving');
 await press('다른 모습 보기');
 await ok(
   () => page.locator(`${NOW}[data-look="neobrutalism"]`).isVisible(),
