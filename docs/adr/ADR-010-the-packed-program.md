@@ -1,6 +1,6 @@
 # ADR-010 How the program is packed
 
-Status: accepted, 2026-12-14. From the swap on (ADR-011) the server's executable holds no Node. It carries out ADR-003 (a desktop program, built as AccountSwitch is) and ADR-006 (files on GitHub Releases, no paid signing). The name, the first release and the updates on macOS are the user's decisions of the same day (issue #68).
+Status: accepted, 2026-12-14. The server's executable is the one Cargo builds since ADR-011; at first it was Node's single executable application. It carries out ADR-003 (a desktop program, built as AccountSwitch is) and ADR-006 (files on GitHub Releases, no paid signing). The name, the first release and the updates on macOS are the user's decisions of the same day (issue #68).
 
 ## Context
 
@@ -10,7 +10,7 @@ Status: accepted, 2026-12-14. From the swap on (ADR-011) the server's executable
 ## Decision
 
 - **Name: "Design System".** It is the window's title, the shortcut and the entry in the list of programs. The files are `DesignSystem.exe` and `Design System.app`. The name of the MCP server stays `design-system` (ADR-004).
-- **Two programs, one thing.** The server is one executable with Node inside (Node's single executable application). A small window program around it shows the server's page in the system's own browser view, starts the server and ends it. `desktop/windows/` is C# on .NET Framework 4.8 with WebView2, both of which come with Windows 10 and 11; `desktop/mac/` is Swift with WKWebView. Both languages are AccountSwitch's, chosen with ADR-003.
+- **Two programs, one thing.** The server is one executable, which Cargo builds (ADR-011). A small window program around it shows the server's page in the system's own browser view, starts the server and ends it. `desktop/windows/` is C# on .NET Framework 4.8 with WebView2, both of which come with Windows 10 and 11; `desktop/mac/` is Swift with WKWebView. Both languages are AccountSwitch's, chosen with ADR-003.
 - **The program lives in the tray, or the menu bar** (the user, 2026-12-15, issue #316; first decided otherwise). Closing the window keeps it and its server, so that agents reach it while no window shows; 종료 in its menu (끝내기 on macOS) ends it. The menu and the update follow AccountSwitch's on Windows (issue #331). Starting with the computer is a switch in 설정, off at first as in AccountSwitch, which this follows. An agent that finds the program not running asks the person to open it (SPEC, "Installing and running").
 - **One copy per settings folder**; a second start brings the first one's window forward.
 - **The server ends with the window, however that ends.** It stops when its input closes, which the system also does for a killed window, and first finishes a write that has begun.
