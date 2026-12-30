@@ -563,6 +563,7 @@
 
 /* ===== line-chart · 선 그래프 =====
    Figma: Indicators / Line chart   Size=M|L  Height=Own|Fill  Forecast=False|True  Target=False|True  Span=Year|Long|Days
+   View=Chart|Table
    One line in ink over months, on any ground: a dot on each month, a larger one on the current month, whose amount
    stands beside it. Four or five thin lines carry the amounts at the left; the months stand under their dots, short
    where the chart is narrow (below). The months run from edge to edge of the plot: --_x and --_y are places
@@ -582,6 +583,17 @@
 }
 .ui-line-chart[data-size='l'] {
   --_h: 17rem;
+}
+/* The same figures as a table: the chart's room and nothing of its grid. In the height of a place the table scrolls. */
+:is(.ui-line-chart, .ui-column-chart)[data-view='table'] {
+  display: block;
+  padding-top: 0;
+}
+:is(.ui-line-chart, .ui-column-chart)[data-view='table'][data-height='fill'] > .ui-table-wrap {
+  height: 100%;
+}
+:is(.ui-line-chart, .ui-column-chart)[data-view='table'] .ui-table:focus-visible {
+  outline-offset: -0.1875rem;
 }
 /* The four charts in the height of their place. The marks of the first two stand by --_h, so it is what the place leaves
    over the names of the months; a query unit is worked out where it is used, in the plot. The other two are rows, which
@@ -838,7 +850,7 @@
 
 /* ===== column-chart · 달 기둥 =====
    Figma: Indicators / Column chart   Below zero=False|True  Height=Own|Fill  Series=1|2|3  Axis=False|True
-   Span=Year|Long|Days  Unknown=False|True
+   Span=Year|Long|Days  Unknown=False|True  View=Chart|Table
    A column a month, 22 wide at most, in the quiet bar colour with the look's mark edge; the current month is ink. A line
    in ink stands at zero, under the feet of the columns; a negative column hangs from it. --_top and --_run are the
    column's place and height in the plot, --_zero the line's, in percent. With a value axis its lines run behind the

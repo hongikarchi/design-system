@@ -1,7 +1,8 @@
 /* inline-calendar.ts: the month grid: its arrows turn the month, a press or the arrow keys go among the days, and a
    press picks one (data-mode="range": the first press starts, the second ends). Says ui-date with { value, from, to }
    as its detail. The root holds data-month, data-value, data-from, data-to, data-dots, which marks the days that
-   have an event, and data-dates="numbers", which writes them in figures (2026.12, 04); without data-month it starts at the month of the value, of the start or of today */
+   have an event, and data-dates="numbers", which writes them in figures (2026.12, 04); without data-month it starts at the month of the value, of the start or of today.
+   Told ui-draw, it draws itself again from them */
 import { $, esc, on, type El } from '../../dom';
 import {
   addDays,
@@ -76,6 +77,7 @@ export function wireInlineCalendar(
     });
   };
   firstDraw(el, draw);
+  on(el, 'ui-draw', draw);
   on(el, 'click', (e) => {
     const step = e.target.closest('[data-step]');
     if (step) {

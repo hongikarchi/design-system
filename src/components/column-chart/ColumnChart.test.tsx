@@ -61,7 +61,7 @@ test('the root matches the registry for the defaults and every single-prop varia
 test('every variant is the registry markup', () => {
   for (const v of registryVariants('column-chart'))
     expect(normalizeMarkup(renderToStaticMarkup(sample(v.changed)))).toBe(
-      normalizeMarkup(v.html.replace(' data-ui="column-chart"', '')),
+      normalizeMarkup(v.html.replaceAll(/ data-ui="[^"]*"/g, '')),
     );
 });
 
@@ -73,4 +73,13 @@ test('on a shared scale the same amount is as high in every chart', () => {
       renderToStaticMarkup(<ColumnChart label="견줌" points={points} {...scale} />),
     )![1];
   expect(run(same)).toBe(run([{ month: '2026-11', value: -6e5 }, ...same]));
+});
+
+test('as a table it has a column a series, and says why a month is not known', () => {
+  const html = renderToStaticMarkup(sample({ view: 'table', series: '3' }));
+  expect(html.match(/<th data-type="num">/g)).toHaveLength(3);
+  expect(html.match(/<td/g)).toHaveLength(18);
+  expect(renderToStaticMarkup(sample({ view: 'table', unknown: 'true' }))).toContain(
+    '모름: 영수증을 잃어버림',
+  );
 });

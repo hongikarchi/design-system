@@ -16,6 +16,9 @@ export interface AccordionProps extends Omit<HTMLAttributes<HTMLDivElement>, 'on
   state?: 'default' | 'hover';
   /** The header line. */
   header?: ReactNode;
+  /** What is set in the panel, in short, shown in the header line after its name: a form's settings that keep their
+      value folded. Rows under each other then read as names and values. */
+  value?: ReactNode;
   /** The panel. It is a div, so it may hold a table or a list. */
   children?: ReactNode;
 }
@@ -26,6 +29,7 @@ export function Accordion({
   onExpandedChange,
   state = 'default',
   header,
+  value,
   children,
   className,
   ...rest
@@ -35,7 +39,11 @@ export function Accordion({
   return (
     <div
       className={cx('ui-accordion', className)}
-      {...dataProps({ expanded: open, state })}
+      {...dataProps({
+        expanded: open,
+        state,
+        'has-value': value === undefined ? undefined : 'true',
+      })}
       {...rest}
     >
       <details open={open === 'true'}>
@@ -49,7 +57,14 @@ export function Accordion({
             onExpandedChange?.(next);
           }}
         >
-          {header}
+          {value === undefined ? (
+            header
+          ) : (
+            <>
+              <span className="ui-accordion__name">{header}</span>{' '}
+              <span className="ui-accordion__value">{value}</span>
+            </>
+          )}
         </summary>
         <div className="ui-accordion__panel">{children}</div>
       </details>

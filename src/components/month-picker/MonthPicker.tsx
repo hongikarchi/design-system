@@ -1,7 +1,9 @@
 import { useState, type HTMLAttributes } from 'react';
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/date.css';
+import { addMonths, monthTitle, numberDay } from '../../lib/ui/days';
 import { cx, dataProps, uiIcon } from '../../lib/ui/react';
+import { Button } from '../button/Button';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const thisMonth = () => {
@@ -9,8 +11,9 @@ const thisMonth = () => {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
 };
 
-/** 월 선택 (Month picker): a year with its twelve months; the arrows step the year, a press chooses a month. Registry:
-    `month-picker` in src/lib/ui/topics/date.ts. Months are `YYYY-MM`. `className` and the root's attributes go to the
+/** 월 선택 (Month picker): a year with its twelve months; the arrows step the year, a press chooses a month. As a
+    row (`form="row"`) it is the month chosen between two arrows that go to the one before and after, and a button back
+    to this month: over what one month holds. Registry: `month-picker` in src/lib/ui/topics/date.ts. Months are `YYYY-MM`. `className` and the root's attributes go to the
     root. */
 export interface MonthPickerProps extends Omit<
   HTMLAttributes<HTMLDivElement>,
@@ -18,6 +21,10 @@ export interface MonthPickerProps extends Omit<
 > {
   /** A shown state, for pictures; on a live screen hover comes from CSS. */
   state?: 'default' | 'hover';
+  /** `row`: one line that goes a month back and forth; without a value it stands on this month. */
+  form?: 'grid' | 'row';
+  /** Of the row: `numbers` writes the month as 2026.12. */
+  dates?: 'words' | 'numbers';
   /** The chosen month. Given, it is controlled; left out, the picker keeps its own from `defaultValue`. */
   value?: string;
   defaultValue?: string;
@@ -35,6 +42,8 @@ export interface MonthPickerProps extends Omit<
 
 export function MonthPicker({
   state = 'default',
+  form = 'grid',
+  dates,
   value,
   defaultValue,
   onChange,
@@ -65,6 +74,43 @@ export function MonthPicker({
     if (value === undefined) setOwnValue(m);
     onChange?.(m);
   };
+  if (form === 'row') {
+    const month = chosen ?? now;
+    const turn = (k: number) => (
+      <Button
+        variant="ghost"
+        icon="only"
+        flush={k < 0 ? 'start' : 'none'}
+        iconContent={uiIcon(k < 0 ? 'chevron-left' : 'chevron-right')}
+        data-step={k}
+        aria-label={k < 0 ? '이전 달' : '다음 달'}
+        onClick={() => choose(addMonths(month, k))}
+      />
+    );
+    return (
+      <div
+        className={cx('ui-month-picker', className)}
+        {...dataProps({
+          state,
+          form,
+          dates: dates === 'numbers' ? dates : undefined,
+          value: month,
+        })}
+        role="group"
+        aria-label="달"
+        {...rest}
+      >
+        {turn(-1)}
+        <b className="ui-month-picker__month" aria-live="polite">
+          {dates === 'numbers' ? numberDay(month) : monthTitle(month)}
+        </b>
+        {turn(1)}
+        <Button variant="secondary" size="s" data-now="" onClick={() => choose(now)}>
+          이번 달
+        </Button>
+      </div>
+    );
+  }
   return (
     <div
       className={cx('ui-month-picker', className)}

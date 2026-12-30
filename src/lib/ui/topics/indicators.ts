@@ -10,6 +10,7 @@ import {
   lineFigure,
   rankFigure,
   sharedScale,
+  tableFigure,
   splitFigure,
   type FigureScale,
   type MonthFigure,
@@ -131,16 +132,31 @@ const periodRow = (id: string, periods: { x: number; words: string }[]) =>
   periods.length
     ? `<div class="ui-${id}__periods" aria-hidden="true">${periods.map((p) => `<span style="--_x:${p.x}">${p.words}</span>`).join('')}</div>`
     : '';
+/* the same figures as a table; data-view is written only when asked for */
+const figureTable = (
+  root: string,
+  label: string,
+  { heads, rows }: ReturnType<typeof tableFigure>,
+) =>
+  `<div ${root}><div class="ui-table-wrap" data-ui="table-scroll"><table ${attrs('table', { density: 'compact', state: 'default', total: 'false', pin: 'none', 'name-width': 'fixed', scroll: 'own', frame: 'none' })} tabindex="0" aria-label="${label}"><thead><tr>${heads.map((h, i) => `<th${i ? ' data-type="num"' : ''}><span class="ui-table__label">${h}</span></th>`).join('')}</tr></thead><tbody>${rows
+    .map(
+      (r) =>
+        `<tr><th scope="row">${r.name}</th>${r.cells.map((c) => `<td data-type="num"${c.long ? ' data-wrap=""' : ''}>${c.words}</td>`).join('')}</tr>`,
+    )
+    .join('')}</tbody></table></div></div>`;
 const lineChart = (
   p: Props,
   points = spans[p.span!] ?? (p.forecast === 'true' ? expected : savings),
   label = '달마다 모은 돈',
 ) => {
-  const { lines, path, marks, periods, end, forecast, target } = lineFigure(
-    points,
-    '원',
-    p.target === 'true' ? 1e7 : undefined,
-  );
+  const goal = p.target === 'true' ? 1e7 : undefined;
+  if (p.view === 'table')
+    return figureTable(
+      attrs('line-chart', { size: p.size, height: filled(p), view: p.view }),
+      label,
+      tableFigure(points, '원', goal),
+    );
+  const { lines, path, marks, periods, end, forecast, target } = lineFigure(points, '원', goal);
   const last = (inPlot: boolean) =>
     [end, forecast?.end]
       .map((e, i) =>
@@ -186,6 +202,12 @@ const columnChart = (
   scale: Partial<FigureScale> = {},
   label = p['below-zero'] === 'true' ? '달마다 남은 돈' : '달마다 쓴 돈',
 ) => {
+  if (p.view === 'table')
+    return figureTable(
+      attrs('column-chart', { height: filled(p), view: p.view }),
+      label,
+      tableFigure(points, '원'),
+    );
   const axis = p.axis === 'true';
   const { zero, lines, marks, periods } = columnFigure(points, { ...scale, axis }, '원');
   const names = points.flatMap((s) => ('name' in s ? [s.name] : []));
@@ -615,6 +637,7 @@ export const indicators: Topic = {
         '값이 있는 마지막 달이 이번 달이다. 그 값만 그래프에 적히고, 나머지는 가리키거나 누르면 나온다.',
         '같은 값을 판의 머리에 크게 적었으면 그 옆에 또 적지 않는다.',
         '예상은 끊어진 선으로 잇고 목표는 가로선 하나로 긋는다. 눈금은 하나를 함께 쓴다.',
+        '정확한 숫자가 필요한 사람을 위해 판의 머리에 세그먼트(차트, 표)를 두고 같은 숫자를 표로 바꿔 보인다(view).',
       ],
       diff: {
         'column-chart': '달마다 따로 선 양이 아니라 이어지는 값',
@@ -626,8 +649,12 @@ export const indicators: Topic = {
         forecast: ['false', 'true'],
         target: ['false', 'true'],
         span: ['year', 'long', 'days'],
+        view: ['chart', 'table'],
       },
       labels: {
+        view: '보기',
+        chart: '그래프',
+        table: '표',
         size: '크기',
         m: '보통',
         l: '화면에서 가장 큰 그래프',
@@ -653,7 +680,7 @@ export const indicators: Topic = {
       },
       /* slots: none; the months come from a data prop */
       slots: {},
-      needs: ['feedback'],
+      needs: ['basics', 'feedback'],
       tokens: [
         'color/surface',
         'color/ink',
@@ -685,6 +712,7 @@ export const indicators: Topic = {
         '값 축이 없으면 합계나 이번 달 값을 판의 머리에 적는다.',
         '한 달에 기둥은 셋까지 세운다. 넷부터는 표가 낫다.',
         '값을 모르는 달은 비워 두지 말고 까닭을 적는다.',
+        '정확한 숫자가 필요한 사람을 위해 판의 머리에 세그먼트(차트, 표)를 두고 같은 숫자를 표로 바꿔 보인다(view).',
       ],
       diff: {
         'line-chart': '이어지는 값이 아니라 달마다 따로 센 양',
@@ -697,8 +725,12 @@ export const indicators: Topic = {
         axis: ['false', 'true'],
         span: ['year', 'long', 'days'],
         unknown: ['false', 'true'],
+        view: ['chart', 'table'],
       },
       labels: {
+        view: '보기',
+        chart: '그래프',
+        table: '표',
         'below-zero': '0 아래로 내려간 달',
         series: '한 달의 기둥 수',
         axis: '값 축',
@@ -723,7 +755,7 @@ export const indicators: Topic = {
         '해 이름': 'periods',
       },
       slots: {},
-      needs: ['feedback'],
+      needs: ['basics', 'feedback', 'form'],
       tokens: [
         'color/surface',
         'color/bar',
@@ -743,7 +775,9 @@ export const indicators: Topic = {
         /* the last six months of each: a cell is half a panel wide */
         const [out, rest] = [spent.slice(6), left.slice(6)];
         const scale = sharedScale(out, rest);
-        return `<div class="demo-ind-chart">${columnChart({}, out, scale, '달마다 쓴 돈')}${columnChart({}, rest, scale, '달마다 남은 돈')}</div>`;
+        const pair = (view: string) =>
+          `<div class="demo-ind-chart"${view === 'table' ? ' hidden' : ''}>${columnChart({ view }, out, scale, '달마다 쓴 돈')}${columnChart({ view }, rest, scale, '달마다 남은 돈')}</div>`;
+        return `<div class="demo-ind-view" data-ui="ind-view"><div class="ui-segmented-control" data-size="s" role="radiogroup" aria-label="보기" data-ui="radios">${['차트', '표'].map((t, i) => `<button type="button" role="radio" aria-checked="${!i}" tabindex="${-i}">${t}</button>`).join('')}</div>${pair('chart')}${pair('table')}</div>`;
       },
     },
     {
@@ -1146,6 +1180,15 @@ UI.part('active-indicator', wireActiveIndicator);
 UI.part('line-chart', wireFigureMarks);
 UI.part('column-chart', wireFigureMarks);
 UI.part('rank-bars', wireFigureMarks);
+
+/* ind-view (sample): 차트 or 표 */
+UI.part('ind-view', (el) => {
+  const views = $$('.demo-ind-chart', el);
+  on(el, 'ui-pick', (e) => {
+    const at = $('[role=radio]', el).indexOf(e.detail);
+    views.forEach((v, i) => (v.hidden = i !== at));
+  });
+});
 
 /* ind-sort (sample): a header press sorts by it; a second press turns the order round */
 UI.part('ind-sort', (el) => {

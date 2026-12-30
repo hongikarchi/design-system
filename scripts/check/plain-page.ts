@@ -48,9 +48,11 @@ const html = (css: string, main: string) =>
   <main>${main}</main>`;
 
 /* the two parts, as the system's own data has their markup: the first specimen, or the first that holds these words */
-const DATA: { id: string; variants: { html: string }[] }[] = JSON.parse(
-  read('public/figma/components.json'),
-).components;
+type Shown = { id: string; variants: { html: string }[] }[];
+/* markup.json first: it is written again with every change of a part, the Figma data only at times (#749) */
+const DATA = ['src/lib/catalog/markup.json', 'public/figma/components.json'].flatMap(
+  (file): Shown => JSON.parse(read(file)).components,
+);
 const markup = (id: string, having = ''): string =>
   DATA.find((c) => c.id === id)!.variants.find((v) => v.html.includes(having))!.html;
 const dialog = markup('modal')
@@ -228,6 +230,7 @@ const SPECIMEN: Record<string, [id: string, having?: string]> = {
   'char-count': ['text-area'],
   'comment-fold': ['comment-item', 'ui-comment-item__more'],
   tooltips: ['collaborator-avatars'],
+  'photo-viewer': ['photo-viewer', 'ui-photo-viewer__step'],
   'coach-tour': ['coach-mark'],
   'answer-group': ['answer-button'],
 };
@@ -235,6 +238,7 @@ const SPECIMEN: Record<string, [id: string, having?: string]> = {
 const BESIDE: Record<string, string> = {
   'date-picker': "wireInlineCalendar(el.querySelector('.ui-inline-calendar'));",
   'date-range-picker': "wireInlineCalendar(el.querySelector('.ui-inline-calendar'));",
+  'date-field': "wireInlineCalendar(el.querySelector('.ui-inline-calendar'));",
   'cart-item': "wireNumberStepper(el.querySelector('.ui-number-stepper'));",
   'consent-list': 'wireCheckAll(el);',
   'nps-scale': 'wireRadios(el);',
@@ -361,7 +365,7 @@ const js = await build({
         'ui-complete', 'ui-sign'])
         document.addEventListener(type, ({ detail }) => told.push(type + ' ' +
           (detail instanceof Element ? detail.textContent.trim() : JSON.stringify(detail))));
-      document.addEventListener('ui-more', ({ detail }) => (window.more = detail.done));
+      document.addEventListener('ui-more', ({ detail }) => Object.assign(window, { more: detail.done, none: detail.failed }));
       const people = [{ name: '김<i>가람', meta: '설계' }, { name: '이나래' }];
       ${Object.entries(HANDING)
         .map(([file, [wire, handed = '{}']]) => {
@@ -663,6 +667,43 @@ await ok(
     (await part('date-field', '.ui-date-field__wd').innerText()) === '(화)',
   'date field: Up adds a day, and the weekday follows',
 );
+const opener = part('date-field', '.ui-date-field__open');
+const written = () =>
+  part('date-field', '.ui-date-field__box input').evaluateAll((all) =>
+    (all as unknown as { value: string }[]).map((x) => x.value).join('.'),
+  );
+const typedDay = (await written()).replaceAll('.', '-');
+await opener.click();
+await ok(
+  holds(`#date-field dialog[open] [data-date="${typedDay}"][aria-pressed="true"]`),
+  'date field: its button opens the calendar, the focus on the day that was typed',
+);
+await tab.keyboard.press('Escape');
+await ok(
+  async () =>
+    (await holds('#date-field .ui-date-field__open')()) &&
+    (await part('date-field', 'dialog[open]').count()) === 0 &&
+    (await written()).replaceAll('.', '-') === typedDay,
+  'date field: Escape closes the calendar, the date stays and the focus is back on the button',
+);
+await opener.click();
+await part('date-field', `[data-date="${typedDay.slice(0, 8)}21"]`).click();
+await ok(
+  async () =>
+    (await written()) === typedDay.slice(0, 8).replaceAll('-', '.') + '21' &&
+    (await part('date-field', 'dialog[open]').count()) === 0 &&
+    (await holds('#date-field .ui-date-field__open')()),
+  'date field: a day pressed there is written in the boxes, and the calendar closes',
+);
+await part('date-field', '[data-seg="y"]').fill('2027');
+await part('date-field', '[data-seg="m"]').fill('01');
+await part('date-field', '[data-seg="d"]').fill('15');
+await opener.click();
+await ok(
+  holds('#date-field [data-date="2027-01-15"]'),
+  'date field: a date typed later is the one the calendar opens on, also after today in its month',
+);
+await tab.keyboard.press('Escape');
 
 await part('time-picker', '.ui-time-picker__button').click();
 await ok(holds('#time-picker [data-time="14:30"]'), 'time picker: it opens at the chosen time');
@@ -729,6 +770,40 @@ await part('photo-viewer', '[data-fit-toggle]').click();
 await ok(
   async () => (await part('photo-viewer').getAttribute('data-fit')) === 'actual',
   'photo viewer: the fit button shows the actual size',
+);
+await told();
+/** The place it says, the photo it shows, its fit. */
+const photo = () =>
+  tab.evaluate<string>(`(() => {
+    const el = document.querySelector('#photo-viewer .ui-photo-viewer');
+    const shots = [...el.querySelector('.ui-photo-viewer__stage').children];
+    return [el.querySelector('.ui-photo-viewer__place').textContent, shots.findIndex((x) => !x.hidden) + 1, el.dataset.fit].join(' ');
+  })()`);
+const started = await photo();
+await part('photo-viewer', '.ui-photo-viewer__stage').press('ArrowLeft');
+await ok(
+  async () => (await photo()) === started && (await told()) === '',
+  `photo viewer: at the actual size the arrow keys scroll the photo (${started})`,
+);
+await part('photo-viewer', '[data-fit-toggle]').click();
+const turn = (k: number) => part('photo-viewer', `[data-step="${k}"]`);
+for (let i = 0; i < 3; i++) await tab.keyboard.press('ArrowLeft');
+await ok(
+  async () =>
+    (await photo()) === '1 / 3 1 contain' &&
+    (await turn(-1).getAttribute('aria-disabled')) === 'true',
+  `photo viewer: Left goes back to the first photo and no further (${await photo()})`,
+);
+await told();
+await turn(1).click();
+await turn(1).click();
+await turn(1).click({ force: true }); // aria-disabled there, not disabled
+await ok(
+  async () =>
+    (await photo()) === '3 / 3 3 contain' &&
+    (await told()) === 'ui-step {"index":1} / ui-step {"index":2}' &&
+    (await holds('#photo-viewer [data-step="1"]')()),
+  `photo viewer: the button goes on to the last, the page is told, the focus stays on it (${await photo()})`,
 );
 
 await part('banner', '.ui-banner__close').click();
@@ -1713,6 +1788,16 @@ await tab.evaluate('more(false)');
 await ok(feeding('idle'), 'infinite scroll: with more to come it waits again');
 await down();
 await ok(feeding('loading'), 'infinite scroll: and asks again');
+await tab.evaluate('window.more = null, none()');
+await ok(feeding('failed'), 'infinite scroll: told that the rows did not come it says so');
+await down();
+await tab.waitForTimeout(200);
+await ok(feeding('failed'), 'infinite scroll: and does not ask by itself');
+await feed.locator('.ui-infinite-scroll__retry').click();
+await ok(
+  async () => (await feeding('loading')()) && (await tab.evaluate<boolean>('!!more')),
+  'infinite scroll: its button asks again',
+);
 await tab.evaluate('more(true)');
 await ok(feeding('end'), 'infinite scroll: with nothing left it says so');
 
