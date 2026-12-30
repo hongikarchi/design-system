@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { matchRegistry, registryVariants, rootOf } from '../../lib/catalog/markup';
+import { registryVariants, rootOf } from '../../lib/catalog/markup';
 import { Kebab } from '../kebab/Kebab';
 import { DropdownMenu, DropdownMenuDivider, DropdownMenuItem } from './DropdownMenu';
 
@@ -15,18 +15,6 @@ const sample = (p: Record<string, any>) => (
 );
 /** The registry's dropdown menu inside its demo page, from its own root on. */
 const own = (html: string) => html.slice(html.indexOf('<span class="ui-dropdown-menu"'));
-
-test('the root matches the registry for the defaults and every single-prop variant', () => {
-  // The registry draws the menu inside a demo page (div.demo-web-nav-page, with a menu bar around it), so its root
-  // is that page; every variant is compared from the menu's own root in the next test.
-  const all = registryVariants('dropdown-menu').map(
-    (v) =>
-      Object.entries(v.changed)
-        .map(([k, x]) => `${k}=${x}`)
-        .join(',') || 'defaults',
-  );
-  expect(matchRegistry('dropdown-menu', sample, { skip: all })).toEqual([]);
-});
 
 test('every variant matches the registry menu inside its demo page, root and inner markup', () => {
   for (const v of registryVariants('dropdown-menu')) {

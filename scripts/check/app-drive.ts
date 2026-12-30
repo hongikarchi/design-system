@@ -44,7 +44,7 @@ await page.addInitScript(`(() => {
   Element.prototype.getBoundingClientRect = function () { if (wrote) { wrote = false; window.fittings++; } return box.call(this); };
 })()`);
 await page.goto(await served('catalog', a.theme ? `?theme=${a.theme}` : ''));
-await drawn(page);
+await drawn(page, false);
 await page.evaluate("localStorage.removeItem('ui-system.overrides')");
 await page.reload();
 await drawn(page);
@@ -227,7 +227,7 @@ const measured = (p: typeof page) =>
   })`);
 const calm = await b.newPage({ viewport: { width: w, height: h }, reducedMotion: 'reduce' });
 await calm.goto(page.url());
-await drawn(calm);
+await drawn(calm, false);
 const [usual, reduced] = [await measured(page), await measured(calm)];
 await ok(
   usual === reduced && new Set(JSON.parse(usual).colours).size > 10,
@@ -417,7 +417,7 @@ await settled(page);
 await page.keyboard.press('Escape');
 // a link to an element opens only the path to it
 await page.goto(await served('catalog', '?visit=link#open=bottom-sheet'));
-await drawn(page);
+await drawn(page, false);
 await ok(
   async () => await page.locator('.tree__row[data-leaf="bottom-sheet"]').isVisible(),
   'a link opens the path to its element',

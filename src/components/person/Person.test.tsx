@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { matchRegistry, registryVariants } from '../../lib/catalog/markup';
+import { registryVariants } from '../../lib/catalog/markup';
 import { Avatar } from '../avatar/Avatar';
 import { Person, PersonGroup, type PersonProps } from './Person';
 
@@ -9,10 +9,6 @@ const sample = (p: PersonProps) => (
     김설계
   </Person>
 );
-
-test('the root matches the registry for the defaults and every single-prop variant', () => {
-  expect(matchRegistry('person', sample)).toEqual([]);
-});
 
 test('every variant is the registry markup: the face, the name, the role where it shows', () => {
   for (const v of registryVariants('person'))

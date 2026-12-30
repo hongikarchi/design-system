@@ -82,12 +82,12 @@ export const unhurried = (page: Page): Promise<void> => page.waitForTimeout(400)
 /** The served page is there: its script has run and drawn it, its fonts are in, its layout pages are fitted to their
     frames, and nothing moves. The pages are loaded by a script of their own, so the browser's load event is too early.
     The catalogue puts a card's sample in it when it comes near (#541); here all get theirs, for the checks that go
-    through all cards. */
-export async function drawn(page: Page): Promise<void> {
+    through all cards, unless `all` is false: a check that does not is several times faster without them. */
+export async function drawn(page: Page, all = true): Promise<void> {
   await page.waitForFunction(
     `!!document.querySelector('.cell, .tv-item, #open .layout-page, .wf-index, .wf-frame')`,
   );
-  await page.evaluate('globalThis.UI?.fillAll?.()');
+  if (all) await page.evaluate('globalThis.UI?.fillAll?.()');
   await page.evaluate('document.fonts.ready.then(() => true)');
   await page.waitForFunction(
     `[...document.querySelectorAll('.layout-stage > .layout-page')].every((p) => !p.checkVisibility() || parseFloat(p.style.getPropertyValue('--_k')) > 0)`,

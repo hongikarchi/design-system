@@ -27,5 +27,9 @@ export const BUILT = path.join(
   process.platform === 'win32' ? 'design-system-server.exe' : 'design-system-server',
 );
 
+/** Set where the executable of this very source is there already, as on GitHub, which keeps it from run to run
+    (.github/workflows/checks.yml): the checks then do not have it built once more. */
+export const KEPT = process.env.DESIGN_SYSTEM_BUILT === 'true';
+
 export const MISSING =
   'Cargo is missing: install Rust with rustup (docs/rust-server.md, "A developer\'s PC")';

@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { matchRegistry, normalizeMarkup, registryVariants } from '../../lib/catalog/markup';
+import { normalizeMarkup, registryVariants } from '../../lib/catalog/markup';
 import { AnswerButton, AnswerGroup } from './AnswerButton';
 
 const sample = (p: Record<string, any>) => (
@@ -8,10 +8,6 @@ const sample = (p: Record<string, any>) => (
     남쪽에 둔다
   </AnswerButton>
 );
-
-test('the root matches the registry for the defaults and every single-prop variant', () => {
-  expect(matchRegistry('answer-button', sample)).toEqual([]);
-});
 
 test('the markup is the registry render of every variant', () => {
   for (const v of registryVariants('answer-button'))

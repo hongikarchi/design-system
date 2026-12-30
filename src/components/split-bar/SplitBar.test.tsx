@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { matchRegistry, normalizeMarkup, registryVariants } from '../../lib/catalog/markup';
+import { normalizeMarkup, registryVariants } from '../../lib/catalog/markup';
 import { SplitBar, type SplitPart } from './SplitBar';
 
 const parts: SplitPart[] = [
@@ -29,10 +29,6 @@ const sample = ({ targets, many, unknown, ...p }: Record<string, any>) => (
     {...p}
   />
 );
-
-test('the root matches the registry for the defaults and every single-prop variant', () => {
-  expect(matchRegistry('split-bar', sample)).toEqual([]);
-});
 
 test('every variant is the registry markup', () => {
   for (const v of registryVariants('split-bar'))

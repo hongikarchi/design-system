@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { matchRegistry, registryVariants } from '../../lib/catalog/markup';
+import { registryVariants } from '../../lib/catalog/markup';
 import { StatTile, type StatTileProps } from '../stat-tile/StatTile';
 import { StatRow, type StatRowProps } from './StatRow';
 import basicsCss from '../../lib/ui/topics/basics.css?raw';
@@ -39,10 +39,6 @@ const sample = (p: StatRowProps) => {
     </StatRow>
   );
 };
-
-test('the root matches the registry for the defaults and every single-prop variant', () => {
-  expect(matchRegistry('stat-row', sample)).toEqual([]);
-});
 
 test('with the sample tiles, every variant is the registry markup', () => {
   for (const v of registryVariants('stat-row'))

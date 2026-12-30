@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { matchRegistry, normalizeMarkup, registryVariants } from '../../lib/catalog/markup';
+import { normalizeMarkup, registryVariants } from '../../lib/catalog/markup';
 import { DueDate } from './DueDate';
 
 /** The registry's day of each kind; its today is 2026-12-10. */
@@ -13,10 +13,6 @@ const days: Record<string, string> = {
 const sample = ({ when = 'late', ...p }: Record<string, any>) => (
   <DueDate date={days[when]!} today="2026-12-10" {...p} />
 );
-
-test('the root matches the registry for the defaults and every single-prop variant', () => {
-  expect(matchRegistry('due-date', sample)).toEqual([]);
-});
 
 test('the words worked out from the date are the registry’s', () => {
   for (const v of registryVariants('due-date'))

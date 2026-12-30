@@ -12,7 +12,7 @@ import { a3Parts } from './a3-parts';
 import { deckParts } from './deck-parts';
 import { templatesTopic } from './templates';
 
-export const layoutTopics: Topic[] = [
+const layoutTopics: Topic[] = [
   pageFrame,
   typeRoles,
   furnitureTopic,

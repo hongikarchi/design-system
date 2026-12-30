@@ -6,7 +6,7 @@ import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 export const ROOT = path.resolve(import.meta.dirname, '../../..');
-export const EXE =
+const EXE =
   process.env.EXE ??
   path.join(ROOT, '.build/cargo/release/design-system-server') +
     (process.platform === 'win32' ? '.exe' : '');

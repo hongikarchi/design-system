@@ -12,7 +12,7 @@ import { asApiError, getSession, groups } from '../lib/program/session';
 import type { DialogProps } from './dialog';
 
 /** The colours of the open project, for a field that takes a colour or a reference to one. */
-export const projectColours = () =>
+const projectColours = () =>
   (getSession().open?.values ?? [])
     .filter((v) => v.group === 'color')
     /* with what each comes to: the program around the field does not know the project's values */
