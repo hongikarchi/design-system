@@ -1,7 +1,4 @@
 import { expect, test } from 'vitest';
-import { addDeclaration } from '../src/project/edit-css.ts';
-import { readCss } from '../src/project/css.ts';
-import { changeMirror } from '../src/project/mirror.ts';
 import { codeOf, git, linked, PLACEHOLDER, read, WEB } from './fixture.ts';
 
 const CSS = 'src/tokens/tokens.css';
@@ -135,22 +132,6 @@ test('a new value goes to the end of :root and into the mirror', async () => {
   expect(await code({ ...add('--space-9', '9px', 'space'), file: 'x.css' })).toBe('file_required');
 });
 
-test.each([
-  [':root { --a: 1px }\n', ':root { --a: 1px; --b: 2px; }\n'],
-  [
-    ':root {\r\n\t--a: 1px; /* x */\r\n}\r\n',
-    ':root {\r\n\t--a: 1px; /* x */\r\n\t--b: 2px;\r\n}\r\n',
-  ],
-  [':root {}\n', ':root {\n  --b: 2px;\n}\n'],
-  ["@import './a.css';\n", "@import './a.css';\n\n:root {\n  --b: 2px;\n}\n"],
-  [':root {\n  --a: 1px /* x */\n}', ':root {\n  --a: 1px; /* x */\n  --b: 2px;\n}'],
-  [':root{--a:{x:1}}', ':root{--a:{x:1}; --b: 2px;}'],
-  [':root {\n  .x { --a: 1px }\n}', ':root {\n  .x { --a: 1px }\n  --b: 2px;\n}'],
-])('a declaration is added in the form of %j', (text, want) => {
-  const file = { file: 'a.css', text, sheet: readCss(text, 'a.css') };
-  expect(addDeclaration(file, '--b', '2px')).toBe(want);
-});
-
 test('a project with several value files has to be told which', async () => {
   const { root, preview, commit } = linked({
     'design-system.map.json': '{"tokens": {"a.css": "a.css", "b.css": "b.css"}}',
@@ -216,84 +197,9 @@ test('placeholders and projects without a layout take no value', async () => {
 });
 
 test('a tokens.ts of another shape is left alone', async () => {
-  for (const text of [
-    'export const ui = [];',
-    "export const tokens = { color: { accent: pick('x') } };",
-    'export const tokens = { ...base };',
-  ])
-    expect(changeMirror(text, [{ name: '--color-accent', resolved: 'red', add: true }])).toBeNull();
-});
-
-test('a mirror can be read after a change, however its last value, comma and comments stand', () => {
-  const read = (text: string) => new Function(text.replace('export const tokens =', 'return'))();
-  const change = (object: string, resolved: string | null) =>
-    changeMirror(`export const tokens = ${object};\n`, [{ name: '--b-c', resolved, add: true }])!;
-  for (const last of [
-    '1',
-    '1,',
-    '1 /* n */',
-    '1 /* n */,',
-    '1, /* n */',
-    '1 /* n\n , */',
-    '1, /*\n*/',
-  ])
-    for (const [open, close] of [
-      ['', ''],
-      [' ', ' '],
-      ['\n', '\n'],
-      ['\n', ''],
-      ['\r\n', '\r\n'],
-    ])
-      for (const [object, value] of [
-        [`{${open}a: ${last}${close}}`, { a: 1, b: { c: 2 } }],
-        [`{${open}b: {a: ${last}${close}}}`, { b: { a: 1, c: 2 } }],
-        [`{${open}b: {a: ${last} // n, m\n}${close}}`, { b: { a: 1, c: 2 } }],
-      ] as const)
-        expect(read(change(object, '2').text), object).toEqual(value);
-  for (const gap of ['', ' ', ' /* n */', ' // n, m\n', ' /* n\n */ '])
-    for (const [object, value] of [
-      [`{b: {c: 2${gap}, a: 1}}`, { b: { a: 1 } }],
-      [`{\n  b: {c: 2}${gap},\n  a: 1${gap}}`, { a: 1 }],
-    ] as const)
-      expect(read(change(object, null).text), object).toEqual(value);
-  // what is not changed stays as it is
-  expect(change('{a: 1 /* one */}', '2').text).toBe(
-    'export const tokens = {a: 1, /* one */\n  b: {\n    c: 2,\n  },\n};\n',
-  );
-});
-
-test('changes of the mirror made together come to what they come to one by one', () => {
-  const text = `export const tokens = {\n  a: { b: 1, c: 'x' },\n  aB: 2,\n  d: 3, // three\n  e: "4",\n};\n`;
-  const changes = [
-    { name: '--d', resolved: '10000px' },
-    { name: '--a-b', resolved: '"long" text' },
-    { name: '--none', resolved: '1px' },
-    { name: '--a-n', resolved: '5px', add: true },
-    { name: '--a-n', resolved: '6px' },
-    { name: '--e', resolved: null },
-    { name: '--none', resolved: null },
-    { name: '--a', resolved: '7px', add: true },
-    { name: '--a-c', resolved: '8px' },
-    { name: '--d', resolved: '9px' },
-  ];
-  const left: string[] = [];
-  const last = changes.reduce((now, change) => {
-    const next = changeMirror(now, [change])!;
-    left.push(...next.left);
-    return next.text;
-  }, text);
-  expect(changeMirror(text, changes)).toEqual({ text: last, left });
-  expect(left).toEqual(['--a']);
-});
-
-test('a name finds its place in the mirror whatever is there', () => {
-  const add = (text: string, name: string) =>
-    changeMirror(`export const tokens = ${text};`, [{ name, resolved: '4px', add: true }])!;
-  expect(add('{}', '--type-body-font-size').text).toContain(
-    '{\n  type: {\n    body: {\n      fontSize: 4,\n    },\n  },\n}',
-  );
-  expect(add("{\n  color: {\n    ink: 'a',\n  },\n}", '--color-ink-2').text).toContain(
-    "'ink-2': 4,",
-  );
-  expect(add('{ a: { b: { c: 1 } } }', '--a-b')).toMatchObject({ left: ['--a-b'] });
+  const other = 'export const tokens = { ...base };\n';
+  const { root, commit } = linked({ ...WEB, [MIRROR]: other });
+  const changes = [{ name: '--color-accent', value: '#123456' }];
+  expect((await commit('update_value', { changes })).written).toEqual([CSS]);
+  expect(read(root, MIRROR)).toBe(other);
 });

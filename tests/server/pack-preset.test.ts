@@ -5,9 +5,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterAll, expect, test } from 'vitest';
 import { packPreset } from '../../scripts/program/pack-preset.ts';
-import { contentOfOld, valuesAt } from '../src/preset/history.ts';
-import { codeOf, linked } from './fixture.ts';
-import { BUILT_IN, presetOf, versionOf } from '../src/preset/presets.ts';
+import { codeOf, linked, read, write } from './fixture.ts';
+import { OFFICE } from './preset-fixture.ts';
 
 const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'design-system-preset-'));
 afterAll(() => fs.rmSync(temp, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }));
@@ -63,35 +62,37 @@ test('a packed preset tells what its versions held, and nothing of who made them
     .filter((folder) => !fs.readdirSync(folder).length);
   expect(empty).toEqual([]);
 
-  const preset = { ...BUILT_IN[0]!, root: packed };
-  expect(await versionOf(preset)).toBe(last);
-  expect(await presetOf([preset], first)).toBe(preset);
-  expect(await presetOf([preset], before)).toBe(preset);
-  expect(await presetOf([preset], first, 'another')).toBeNull();
   // A project with a mapping of its own could take files before the preset had a map.
-  const { program, read } = linked({
-    [file]: original,
-    'design-system.map.json': JSON.stringify({ tokens: map.tokens }),
-    'design-system.json': JSON.stringify({
+  const recorded = (commit: string, content: string, more: object = {}): string =>
+    JSON.stringify({
       version: 1,
-      source: { commit: before },
+      source: { commit, ...more },
       map: { tokens: { [file]: 'ui/a.css' } },
       files: {
-        [file]: { from: file, sha256: createHash('sha256').update(original).digest('hex') },
+        [file]: { from: file, sha256: createHash('sha256').update(content).digest('hex') },
       },
-    }),
+    });
+  const site = linked(
+    {
+      [file]: original,
+      'design-system.map.json': JSON.stringify({ tokens: map.tokens }),
+      'design-system.json': recorded(before, original),
+    },
+    { preset: packed },
+  );
+  expect(await site.call('list_presets')).toMatchObject([{ id: 'office', version: last }]);
+  const known = { id: 'office', name: OFFICE, update: true, new_parts: [] };
+  expect((await site.read('get_project')).preset).toEqual({ ...known, version: before });
+  write(site.root, { 'design-system.json': recorded(first, old, { preset: 'another' }) });
+  expect((await site.read('get_project')).preset).toMatchObject({ id: null, version: first });
+  // what the first version held is still there to tell the project's own values by
+  write(site.root, {
+    [file]: old.replace('--a: 1;', '--a: 1; --mine: 3;'),
+    'design-system.json': recorded(first, old),
   });
-  program.presets = [preset];
-  expect((await read('get_project')).preset).toEqual({
-    id: 'office',
-    name: preset.name,
-    version: before,
-    update: true,
-    new_parts: [],
-  });
-  expect((await valuesAt(preset, first))?.texts.get('src/tokens/ui/a.css')).toBe(old);
-  const sha256 = createHash('sha256').update(old).digest('hex');
-  expect(await contentOfOld(preset, first, { from: 'src/tokens/ui/a.css', sha256 })).toBe(old);
+  expect((await site.read('get_project')).preset).toEqual({ ...known, version: first });
+  await site.commit('update_design_system', { preset: 'office' });
+  expect(read(site.root, file)).toMatch(/--a: 2;[^]*--mine: 3;/);
   expect(fs.readFileSync(path.join(packed, 'src/components/link/Link.tsx'), 'utf8')).toBe(
     'new part',
   );
@@ -102,7 +103,6 @@ test('a packed preset tells what its versions held, and nothing of who made them
 });
 
 test('a program that cannot read what its preset held says so, and updates nothing', async () => {
-  const { program, commit, read: ask, preview, root } = linked({ 'tsconfig.json': '{}\n' });
   const map = { tokens: { 'src/tokens/tokens.css': 'tokens.css' } };
   release(
     {
@@ -114,7 +114,8 @@ test('a program that cannot read what its preset held says so, and updates nothi
   const damaged = path.join(temp, 'damaged');
   fs.mkdirSync(damaged);
   packPreset(source, damaged);
-  program.presets = [{ ...BUILT_IN[0]!, root: damaged }];
+  const site = linked({ 'tsconfig.json': '{}\n' }, { preset: damaged });
+  const { commit, read: ask, preview, root } = site;
   await commit('create_design_system', { preset: 'office' });
   // the file that makes it a repository to git
   fs.rmSync(path.join(damaged, '.git', 'HEAD'));

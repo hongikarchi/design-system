@@ -1,19 +1,18 @@
-import { once } from 'node:events';
+import { spawn } from 'node:child_process';
+import fs from 'node:fs';
 import { request } from 'node:http';
-import { connect } from 'node:net';
+import { createServer, type AddressInfo } from 'node:net';
+import path from 'node:path';
+import { setTimeout as wait } from 'node:timers/promises';
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
-import { expect, onTestFinished, test, vi } from 'vitest';
-import { API_PATH, MCP_PATH, UNDO_FOR } from '../../contracts/operations.ts';
-import { startScreenOnly, startServer } from '../src/http.ts';
-import { operations } from '../src/operations/index.ts';
-import { linked, makeProgram, makeProject, tempFolder, WEB, write } from './fixture.ts';
+import { expect, onTestFinished, test } from 'vitest';
+import { API_PATH, MCP_PATH } from '../../contracts/operations.ts';
+import { linked, ROOT, tempFolder, WEB, write } from './fixture.ts';
+import { SERVER, startServer } from './running-server.ts';
 
 async function setUp() {
-  const { program } = makeProgram();
-  const { id } = program.projects.add('Site', makeProject(WEB));
-  const server = await startServer(program, 0);
-  onTestFinished(() => server.close());
-  return { ...server, id };
+  const { id, start } = linked(WEB);
+  return { ...(await start()), id };
 }
 
 /** A request as a browser or a program sends it: fetch does not let a test set these headers. */
@@ -58,23 +57,6 @@ test('an operation is a POST of its name', async () => {
   });
 });
 
-test('what the MCP tools stand on is loaded anew when loading it failed', async () => {
-  const { port } = await setUp();
-  const headers = { accept: 'application/json, text/event-stream' };
-  const list = JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' });
-  onTestFinished(() => void vi.doUnmock('../src/mcp.ts'));
-  vi.doMock('../src/mcp.ts', () => {
-    throw new Error('not read');
-  });
-  const failed = await ask(port, MCP_PATH, headers, list);
-  expect(failed.status).toBe(500);
-  expect(JSON.parse(failed.body)).toMatchObject({ code: 'failed' });
-  vi.doUnmock('../src/mcp.ts');
-  const answered = await ask(port, MCP_PATH, headers, list);
-  expect(answered.status).toBe(200);
-  expect(answered.body).toContain('list_projects');
-});
-
 test.each([API_PATH + '/list_projects', MCP_PATH])(
   '%s answers no other page, no other name, and nothing but JSON',
   async (path) => {
@@ -97,30 +79,19 @@ test('an agent finds a tool per operation, marked as it reads or writes, and cal
   await client.connect(new StreamableHTTPClientTransport(new URL(url + MCP_PATH)));
   onTestFinished(() => client.close());
   const { tools } = await client.listTools();
-  expect(tools.map((tool) => [tool.name, tool.annotations?.readOnlyHint])).toEqual(
-    operations.map((operation) => [operation.name, operation.readOnly]),
+  const file = path.join(ROOT, 'contracts/tools.json');
+  expect(tools).toEqual(JSON.parse(fs.readFileSync(file, 'utf8')));
+  // what asks for a preview first writes, and nothing that reads does
+  for (const { name, inputSchema, annotations } of tools)
+    if (inputSchema.properties?.dry_run) expect(annotations?.readOnlyHint, name).toBe(false);
+  expect(tools.filter((tool) => tool.annotations?.readOnlyHint).map((tool) => tool.name)).toEqual(
+    tools.map((tool) => tool.name).filter((name) => /^(list|get)_/.test(name)),
   );
-  expect(tools.find((tool) => tool.name === 'list_values')!.inputSchema).toMatchObject({
-    required: ['project'],
-  });
   const answer = await client.callTool({ name: 'list_parts', arguments: { project: id } });
   expect(JSON.stringify(answer.content)).toContain('src/components/button');
   const refused = await client.callTool({ name: 'list_parts', arguments: { project: 'none' } });
   expect(refused.isError).toBe(true);
   expect(JSON.stringify(refused.content)).toContain('project_not_found');
-});
-
-// the server in Rust sends that file and checks by it (docs/rust-server.md); a change here goes into it with
-// `npm test -- http -u` in server/
-test('contracts/tools.json is what the tools say of themselves', async () => {
-  const { port } = await setUp();
-  const accept = { accept: 'application/json, text/event-stream' };
-  const list = JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' });
-  const { body } = await ask(port, MCP_PATH, accept, list);
-  const { tools } = JSON.parse(/^data: (.*)$/m.exec(body)![1]!).result;
-  await expect(`${JSON.stringify(tools, null, 2)}\n`).toMatchFileSnapshot(
-    '../../contracts/tools.json',
-  );
 });
 
 test("agents' first calls are answered, two at the same time and right after the start", async () => {
@@ -136,11 +107,28 @@ test("agents' first calls are answered, two at the same time and right after the
   expect(parts).toMatchObject({ status: 200, body: expect.stringContaining('components/button') });
 });
 
-test('a taken port is told, not shared', async () => {
-  const { port } = await setUp();
-  await expect(startServer(makeProgram().program, port)).rejects.toMatchObject({
-    code: 'EADDRINUSE',
+/** A program that has a port already. */
+const taken = (): Promise<number> =>
+  new Promise((done) => {
+    const other = createServer().listen(0, '127.0.0.1', () => {
+      onTestFinished(() => void other.close());
+      done((other.address() as AddressInfo).port);
+    });
   });
+
+test('a taken port is told, not shared', async () => {
+  const port = await taken();
+  const env = { DESIGN_SYSTEM_PORT: String(port), DESIGN_SYSTEM_DATA: tempFolder() };
+  const second = spawn(SERVER, {
+    env: { ...process.env, ...env },
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  let said = '';
+  second.stdout.on('data', () => (said += 'started'));
+  second.stderr.on('data', (text) => (said += text));
+  expect(await new Promise((done) => second.once('close', done))).toBe(1);
+  expect(said).toContain(`Port ${port} is taken`);
+  expect(said).not.toContain('started');
 });
 
 test('the screen hears of previews and writes as they happen', async () => {
@@ -174,10 +162,10 @@ test('the screen hears of previews and writes as they happen', async () => {
 test('a file of a compared page is found as the page asks for it, also with a % it did not escape', async () => {
   const css = '.sale { color: #d0664a }\n';
   const files = { 'a.css': css, '100%.txt': 'one', 'img/할인 1+1 100% a.txt': 'two' };
-  const { id, serve, commit } = linked(files);
+  const { id, start, commit } = linked(files);
   const values = [{ kind: 'color', value: '#d0664a', name: '--color-clay', group: 'color' }];
   const { preview } = await commit('create_values_from_code', { values });
-  const url = await serve();
+  const { url } = await start();
   // fetch leaves such a % as it stands, as a browser does with the address of a picture
   const get = async (path: string) => {
     const answer = await fetch(`${url}${API_PATH}/pages/${path}`);
@@ -199,8 +187,10 @@ test('the page is served beside the API, and nothing outside its folder', async 
   const page = tempFolder();
   write(page, { 'site/index.html': '<p>page</p>', 'site/assets/a.js': '1', 'secret.txt': 'no' });
   const folder = page + '/site';
-  const server = await startServer(makeProgram().program, 0, folder);
-  onTestFinished(() => server.close());
+  const server = await startServer({
+    DESIGN_SYSTEM_DATA: tempFolder(),
+    DESIGN_SYSTEM_PAGE: folder,
+  });
   const get = async (path: string) => {
     const answer = await new Promise<{ status: number; text: string; policy?: string }>((done) => {
       request({ host: '127.0.0.1', port: server.port, path }, (got) => {
@@ -222,58 +212,45 @@ test('the page is served beside the API, and nothing outside its folder', async 
 });
 
 test('it says how long no call has run, and how many writes can be undone', async () => {
-  const { id, program, clock } = linked({ 'a.css': '.sale { color: #d0664a }\n' });
-  const server = await startServer(program, 0);
-  onTestFinished(() => server.close());
-  const quiet = async () => (await fetch(`${server.url}${API_PATH}/quiet`)).json();
+  const { id, start, commit } = linked({ 'a.css': '.sale { color: #d0664a }\n' });
+  const { url, port } = await start();
+  const quiet = async () =>
+    (await (await fetch(`${url}${API_PATH}/quiet`)).json()) as { seconds: number; undo: number };
   // a page that listens and an agent that is connected are no work
   const heard = new AbortController();
   onTestFinished(() => heard.abort());
-  await fetch(server.url + API_PATH + '/events', { signal: heard.signal });
+  await fetch(url + API_PATH + '/events', { signal: heard.signal });
   const client = new Client({ name: 'test', version: '0' });
-  await client.connect(new StreamableHTTPClientTransport(new URL(server.url + MCP_PATH)));
+  await client.connect(new StreamableHTTPClientTransport(new URL(url + MCP_PATH)));
   onTestFinished(() => client.close());
-  clock.now += 700_000;
-  await client.listTools();
-  expect(await quiet()).toEqual({ seconds: 700, undo: 0 });
+  const pause = async () => {
+    await wait(1_100);
+    await client.listTools();
+    const { seconds, undo } = await quiet();
+    expect(seconds).toBeGreaterThanOrEqual(1);
+    expect(undo).toBe(0);
+  };
+  await pause();
   // a call from either side is, also one that is refused, and so is a file of a compared page
   await client.callTool({ name: 'list_projects', arguments: {} });
   expect(await quiet()).toEqual({ seconds: 0, undo: 0 });
-  clock.now += 5_000;
-  await ask(server.port, `${API_PATH}/list_parts`, {}, '{}');
+  await pause();
+  await ask(port, `${API_PATH}/list_parts`, {}, '{}');
   expect(await quiet()).toEqual({ seconds: 0, undo: 0 });
-  clock.now += 5_000;
-  await fetch(`${server.url}${API_PATH}/pages/${id}/none/now/a.css`);
+  await pause();
+  await fetch(`${url}${API_PATH}/pages/${id}/none/now/a.css`);
   expect(await quiet()).toEqual({ seconds: 0, undo: 0 });
-  // and one that runs, for as long as it runs
-  let end = () => {};
-  const running = program.work.during(() => new Promise<void>((done) => (end = done)));
-  clock.now += 700_000;
-  expect(await quiet()).toEqual({ seconds: 0, undo: 0 });
-  end();
-  await running;
-  clock.now += 60_000;
-  expect(await quiet()).toEqual({ seconds: 60, undo: 0 });
   const values = [{ kind: 'color', value: '#d0664a', name: '--color-clay', group: 'color' }];
-  // asked of this server too: `commit` may ask another one (other-server.ts)
-  const create = async (step: object) => {
-    const body = JSON.stringify({ project: id, values, ...step });
-    return JSON.parse(
-      (await ask(server.port, `${API_PATH}/create_values_from_code`, {}, body)).body,
-    );
-  };
-  const { preview } = await create({ dry_run: true });
-  await create({ preview });
+  await commit('create_values_from_code', { values });
   expect(await quiet()).toMatchObject({ undo: 1 });
-  clock.now += UNDO_FOR;
-  expect(await quiet()).toMatchObject({ undo: 0 });
 });
 
-test('a call that has come in is answered when the server ends, and a stream does not hold the end', async () => {
-  const { id, program } = linked(WEB);
-  const server = await startServer(program, 0);
+// that the end waits for a call that runs, and answers what still comes in, is held to the moment in
+// server/src/http.rs
+test('calls that have come in are answered when the server ends, and a stream does not hold the end', async () => {
+  const { id, start } = linked(WEB);
+  const server = await start();
   await fetch(server.url + API_PATH + '/events');
-  const begun = vi.spyOn(program.work, 'during');
   const body = JSON.stringify({
     ...{ jsonrpc: '2.0', id: 1, method: 'tools/call' },
     params: { name: 'list_code_values', arguments: { project: id } },
@@ -282,47 +259,30 @@ test('a call that has come in is answered when the server ends, and a stream doe
     ask(server.port, MCP_PATH, { accept: 'application/json, text/event-stream' }, body),
     ask(server.port, `${API_PATH}/list_code_values`, {}, JSON.stringify({ project: id })),
   ];
-  // both have come in: what the tools stand on is loaded for the agent's, and each runs its operation
-  await vi.waitFor(() => expect(begun).toHaveBeenCalledTimes(3), { interval: 1, timeout: 10_000 });
+  // connected after them, so the server has all three
+  await fetch(`${server.url}${API_PATH}/quiet`, { headers: { connection: 'close' } });
   const from = Date.now();
-  await server.close();
+  expect(await server.end()).toBe(0);
   expect(Date.now() - from).toBeLessThan(8_000);
   for (const answer of await Promise.all(calls)) {
     expect(answer.status).toBe(200);
     expect(answer.body).toContain('values');
   }
-});
-
-test('a call that comes in on an open connection while the server ends is answered too', async () => {
-  const { id, program } = linked(WEB);
-  const server = await startServer(program, 0);
-  const late = connect(server.port, '127.0.0.1');
-  await once(late, 'connect');
-  // Node 26 closes a connection nothing has come in on as soon as the server ends: its first line is there before
-  late.write(`POST ${API_PATH}/list_code_values HTTP/1.1\r\n`);
-  await ask(server.port, `${API_PATH}/list_projects`); // connected after it, so the server has both
-  let finish!: () => void;
-  const running = program.work.during(() => new Promise<void>((done) => (finish = done)));
-  const ended = server.close();
-  const body = JSON.stringify({ project: id });
-  late.write(
-    `Host: 127.0.0.1:${server.port}\r\n` +
-      `Content-Type: application/json\r\nContent-Length: ${body.length}\r\n\r\n${body}`,
-  );
-  const [answer] = (await once(late, 'data')) as [Buffer];
-  expect(answer.toString()).toContain('HTTP/1.1 200 OK');
-  finish();
-  await Promise.all([running, ended]);
   await expect(ask(server.port, `${API_PATH}/list_projects`)).rejects.toThrow('ECONNREFUSED');
 });
 
 test('with the port taken the screen alone is served, and says why', async () => {
   const page = tempFolder();
   write(page, { 'index.html': '<p>page</p>' });
-  const server = await startScreenOnly(page, 47180);
-  onTestFinished(() => server.close());
+  const port = await taken();
+  const server = await startServer({
+    DESIGN_SYSTEM_DATA: tempFolder(),
+    DESIGN_SYSTEM_PAGE: page,
+    DESIGN_SYSTEM_PORT: String(port),
+  });
+  expect(server.port).not.toBe(port);
   const access = await fetch(server.url + API_PATH + '/ai_access');
-  expect(await access.json()).toEqual({ on: false, port: 47180, why: 'port_taken' });
+  expect(await access.json()).toEqual({ on: false, port, why: 'port_taken' });
   expect((await ask(server.port, API_PATH + '/list_projects')).status).toBe(503);
   expect((await fetch(server.url + API_PATH + '/quiet')).status).toBe(503);
   expect(await (await fetch(server.url + '/')).text()).toBe('<p>page</p>');

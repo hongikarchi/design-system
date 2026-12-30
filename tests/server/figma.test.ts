@@ -1,11 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { expect, test } from 'vitest';
-import { hexOf } from '../src/figma/colors.ts';
-import { figmaVariables } from '../src/figma/variables.ts';
-import { detectLayout } from '../src/project/layout.ts';
-import { readValueFiles, readValues } from '../src/project/values.ts';
-import { linked } from './fixture.ts';
+import { link, linked, ROOT } from './fixture.ts';
 
 test('each value is a variable of its group: typed, with a reference as an alias', async () => {
   const { read } = linked({
@@ -60,35 +56,16 @@ test('each value is a variable of its group: typed, with a reference as an alias
   ]);
 });
 
-test.each([
-  ['#FFF', '#ffffff'],
-  ['rebeccapurple', '#663399'],
-  ['transparent', '#00000000'],
-  ['hsl(120deg 100% 25%)', '#008000'],
-  // as Edge 159 gives them, rounded
-  ['oklch(62.8% 0.2577 29.23)', '#ff0000'],
-  ['oklab(100% 0 0 / 0.5)', '#ffffff80'],
-  ['color-mix(in srgb, red, blue)', '#800080'],
-  ['color-mix(in srgb, #ff0000 25%, #0000ff)', '#4000bf'],
-  ['color-mix(in srgb, rgb(255 0 0 / 50%) 50%, #0000ff)', '#5500aabf'],
-  ['color-mix(in srgb, #fff 20%, #fff 20%)', '#ffffff66'],
-  ['color-mix(in oklch, red, blue)', null],
-  ['16px', null],
-  ['none', null],
-])('%s is %s', (css, hex) => expect(hexOf(css)).toBe(hex));
-
-test("this repository's values come out as its own export for Figma has them", () => {
-  const root = path.resolve(import.meta.dirname, '../..');
+test("this repository's values come out as its own export for Figma has them", async () => {
+  const groups = await link(ROOT).read('get_figma_variables');
   const given = new Map(
-    figmaVariables(readValues(readValueFiles(detectLayout(root)))).flatMap(({ variables }) =>
-      variables.map((one) => [one.name, one] as const),
-    ),
+    groups.flatMap(({ variables }) => variables.map((one) => [one.name, one] as const)),
   );
   const different: string[] = [];
   let compared = 0;
   for (const file of ['variables.json', 'variables-layout.json', 'variables-draw.json']) {
     const exported = JSON.parse(
-      fs.readFileSync(path.join(root, 'public/figma', file), 'utf8'),
+      fs.readFileSync(path.join(ROOT, 'public/figma', file), 'utf8'),
     ) as Record<string, string>;
     for (const [name, value] of Object.entries(exported)) {
       // Figma has no variable for a shadow: the export says it as an effect

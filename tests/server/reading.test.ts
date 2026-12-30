@@ -2,15 +2,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { expect, test } from 'vitest';
 import type { Part } from '../../contracts/operations.ts';
-import { readImports } from '../src/project/imports.ts';
-import { detectLayout } from '../src/project/layout.ts';
-import { changedWith, readValueFiles, readValues } from '../src/project/values.ts';
 import { codeOf, git, linked, PLACEHOLDER, WEB, write } from './fixture.ts';
 
 const byId = (parts: Part[]) => Object.fromEntries(parts.map((part) => [part.id, part]));
 
 test('the web template: its values, by group, with references, themes and places', async () => {
-  const { root, read } = linked(WEB);
+  const { read, preview } = linked(WEB);
   expect(await read('get_project')).toMatchObject({ layout: 'web', design_system: true });
   const values = await read('list_values');
   const value = (name: string) => values.find((v) => v.name === name)!;
@@ -34,8 +31,9 @@ test('the web template: its values, by group, with references, themes and places
     refs: ['--color-focus'],
     resolved: 'color-mix(in srgb, #d0664a 20%, transparent)',
   });
-  const all = readValues(readValueFiles(detectLayout(root)));
-  expect(changedWith(all, ['--color-accent'])).toEqual(['--color-focus', '--color-veil']);
+  const changes = [{ name: '--color-accent', value: '#111111' }];
+  const { also } = await preview('update_value', { changes });
+  expect(also!.values).toEqual(['--color-focus', '--color-veil']);
 });
 
 test('the web template: its parts, what they use and who uses them', async () => {
@@ -87,14 +85,11 @@ test('built addresses use the longest matching tail, with every match in doubt',
     'src/page/theme.css': '@import "/assets/css/base.css#main";',
     'scripts/build.ts': "copy('font.css'); copy('src/lib/tags/base.css');",
   };
-  const { root, read } = linked(files);
+  const { read } = linked(files);
   const parts = byId(await read('list_parts'));
   expect(parts['lib/cards']!.used_by).toEqual(['src/page/index.html', 'src/page/theme.css']);
   expect(parts['lib/tags']!.used_by).toEqual(['scripts/build.ts', 'src/page/theme.css']);
   expect(parts['lib/icons']!.used_by).toEqual(['scripts/build.ts']);
-  const sure = readImports(root, Object.keys(files), { sure: true });
-  for (const file of ['src/page/index.html', 'src/page/theme.css', 'scripts/build.ts'])
-    expect(sure(file)).toEqual([]);
 });
 
 test('a mapped project: its own places, one part per destination folder', async () => {
@@ -221,8 +216,7 @@ test('values that use each other many times over stay short', async () => {
   expect(all.map((v) => v.resolved).join('').length).toBeLessThan(100_000);
 });
 
-// Each length is past where a reading that goes one call deeper at every step ends, on both servers: 3,100 to 4,000
-// files, 4,000 to 6,000 values, 4,300 to 6,000 fallbacks. The files take nearly all of the test's time.
+// Each length is past where a reading that goes one call deeper at every step ends. The files take nearly all of the test's time.
 test('long chains of values and of imports are read to their end', async () => {
   const many = Array.from({ length: 6000 }, (_, at) => at);
   const chain = many.map((at) => `--v${at}: ${at ? `var(--v${at - 1})` : '1px'};`).join('\n');
@@ -329,9 +323,9 @@ test('a long reference counts for more, in any language', async () => {
   expect(await followedBeside('한')).toEqual(beside);
 });
 
-test('what changes with a value is found by reading each value once', async () => {
+test('what changes with a value is found along a long chain', async () => {
   const names = Array.from({ length: 3000 }, (_, at) => `--v${at}`);
-  const { root, preview } = linked({
+  const { preview } = linked({
     'src/tokens/tokens.css': cssOf(
       names.map((name, at) => [name, at < 2999 ? refTo(names[at + 1]!) : '1px']),
     ),
@@ -339,17 +333,6 @@ test('what changes with a value is found by reading each value once', async () =
   const others = names.slice(0, -1).reverse();
   const { also } = await preview('update_value', { changes: [{ name: '--v2999', value: '2px' }] });
   expect(also!.values).toEqual(others);
-
-  let reads = 0;
-  const counted = readValues(readValueFiles(detectLayout(root))).map((value) => ({
-    ...value,
-    get atRoot() {
-      reads += 1;
-      return value.atRoot;
-    },
-  }));
-  expect(changedWith(counted, ['--v2999'])).toEqual(others);
-  expect(reads).toBe(names.length);
 });
 
 test('what changes with a value is listed in the order of the files, round by round', async () => {

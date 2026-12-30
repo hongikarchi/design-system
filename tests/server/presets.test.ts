@@ -3,10 +3,8 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { expect, test } from 'vitest';
-import { withImport } from '../src/preset/load-fonts.ts';
-import { BUILT_IN, openPreset } from '../src/preset/presets.ts';
 import { codeOf, git, linked, read, write } from './fixture.ts';
-import { FRESH, SCAFFOLD_CSS, setUp } from './preset-fixture.ts';
+import { FRESH, OFFICE, SCAFFOLD_CSS, setUp } from './preset-fixture.ts';
 
 const PART = { preset: 'office', part: 'button' };
 
@@ -17,7 +15,7 @@ const said = (notes: Note[]): string => notes.map((note) => note.message).join('
 
 test('a preset says what it holds and which part brings each item', async () => {
   const { call, version } = setUp();
-  const small = { id: 'office', name: BUILT_IN[0]!.name, version, values: 8, parts: 4 };
+  const small = { id: 'office', name: OFFICE, version, values: 8, parts: 4 };
   expect(await call('list_presets')).toEqual([small]);
   expect(await call('get_preset', { preset: 'office' })).toEqual({
     ...small,
@@ -33,8 +31,7 @@ test('a preset says what it holds and which part brings each item', async () => 
 });
 
 test('the office preset can be read, and every item is brought by a part it offers', async () => {
-  const { call, program } = linked(FRESH);
-  expect(program.presets).toBe(BUILT_IN);
+  const { call, preview } = linked({ 'README.md': 'a site\n' });
   const office = await call('get_preset', { preset: 'office' });
   const offered = new Set(office.offers.map((part) => part.id));
   expect(office.offers.filter((part) => part.whole).map((part) => part.id)).toEqual([
@@ -46,7 +43,8 @@ test('the office preset can be read, and every item is brought by a part it offe
   expect(Object.keys(office.items).length).toBeGreaterThan(300);
   expect(Object.values(office.items).filter((part) => !offered.has(part))).toEqual([]);
   expect(office.items).toMatchObject({ button: 'button', page: 'layout-page' });
-  expect(openPreset(BUILT_IN[0]!).files.length).toBeGreaterThan(400);
+  const whole = await preview('create_design_system', { preset: 'office' });
+  expect(whole.files.length).toBeGreaterThan(400);
 });
 
 test('a project with placeholders gets an empty design system first, then a part', async () => {
@@ -112,7 +110,7 @@ test('a part comes with what it needs: parts, values to the end, themes, fonts, 
   });
   expect(Object.keys(record.files)).toHaveLength(8);
   expect(await ask('get_project')).toMatchObject({
-    preset: { id: 'office', name: BUILT_IN[0]!.name, version },
+    preset: { id: 'office', name: OFFICE, version },
   });
   expect((await ask('list_parts')).map((part) => part.id)).toContain('lib/ui');
 });
@@ -269,17 +267,6 @@ test('fonts a page loads already are not loaded twice', async () => {
   const { notes } = await commit('create_part', PART);
   expect(read(root, 'src/tokens/tokens.css')).not.toContain('@import');
   expect(notes.map((note) => note.code)).toEqual(['comes_with']);
-});
-
-test('the import stands before every rule, whatever the file begins with', () => {
-  const css = (text: string): string => withImport(text, '/fonts/fonts.css');
-  expect(css(':root {}\n')).toBe(`${IMPORT}\n\n:root {}\n`);
-  expect(css("@charset 'utf-8';\n/* a */\n\n:root {}\n")).toBe(
-    `@charset 'utf-8';\n/* a */\n${IMPORT}\n\n:root {}\n`,
-  );
-  expect(css("/* a */\r\n@import './b.css';\r\n")).toBe(
-    `/* a */\r\n${IMPORT}\r\n@import './b.css';\r\n`,
-  );
 });
 
 test('a part is refused when the project has another version of what it reads', async () => {

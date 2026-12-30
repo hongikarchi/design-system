@@ -5,12 +5,12 @@ import { linked, read, tempFolder, write } from './fixture.ts';
 
 test('a project is connected at the top of its repository, and what its files held stays', async () => {
   const home = tempFolder();
-  process.env.DESIGN_SYSTEM_HOME = home;
   write(home, { '.claude/skills/design-system/SKILL.md': 'skill', '.codex/config.toml': '' });
-  const { root, call, commit } = linked({
+  const held = {
     '.mcp.json': '{\r\n  "mcpServers": {\r\n    "rhino": { "type": "stdio" }\r\n  }\r\n}\r\n',
     'web/src/tokens/tokens.css': ':root {\n}\n',
-  });
+  };
+  const { root, call, commit } = linked(held, { home });
   expect(await call('get_ai_connection', {})).toMatchObject({
     claude: { installed: true, skill: true },
     codex: { installed: true, skill: false },
@@ -31,7 +31,6 @@ test('a project is connected at the top of its repository, and what its files he
     { claude: true, codex: true },
   ]);
   expect((await commit('connect_ai', {})).files).toEqual([]);
-  delete process.env.DESIGN_SYSTEM_HOME;
 });
 
 test.each([
@@ -67,12 +66,12 @@ test('a .mcp.json with a byte order mark is read, and keeps it', async () => {
 });
 
 test('a project whose root lies below the top of its repository is connected at the top', async () => {
-  const { root, program, call } = linked({ 'web/src/tokens/tokens.css': ':root {\n}\n' });
-  const web = program.projects.add('Web', path.join(root, 'web'));
-  const shown = (await call('connect_ai', { project: web.id, dry_run: true })) as unknown as {
+  const { root, add, call } = linked({ 'web/src/tokens/tokens.css': ':root {\n}\n' });
+  add('web', path.join(root, 'web'));
+  const shown = (await call('connect_ai', { project: 'web', dry_run: true })) as unknown as {
     preview: string;
   };
-  await call('connect_ai', { project: web.id, preview: shown.preview });
+  await call('connect_ai', { project: 'web', preview: shown.preview });
   expect(fs.existsSync(path.join(root, '.mcp.json'))).toBe(true);
   expect(fs.existsSync(path.join(root, 'web', '.mcp.json'))).toBe(false);
 });

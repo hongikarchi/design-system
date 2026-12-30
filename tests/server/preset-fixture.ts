@@ -1,4 +1,3 @@
-import { BUILT_IN } from '../src/preset/presets.ts';
 import { git, linked, makeProject, PLACEHOLDER, type Files } from './fixture.ts';
 
 /** A small preset with what the office's has: systems taken whole, a theme, fonts, a picture, a helper for tests. */
@@ -75,10 +74,12 @@ export const FRESH: Files = {
   'tsconfig.json': '{}\n',
 };
 
+/** How the program names its one preset. */
+export const OFFICE = '사무실 기본';
+
 /** A linked project beside the small preset, which stands where the office's does. */
 export function setUp(files: Files = FRESH, preset: Files = PRESET) {
-  const project = linked(files);
   const root = makeProject(preset);
-  project.program.presets = [{ ...BUILT_IN[0]!, root }];
+  const project = linked(files, { preset: root });
   return { ...project, presetRoot: root, version: git(root, 'rev-parse', 'HEAD').trim() };
 }

@@ -18,8 +18,9 @@
     "vite-lib.config.ts",
     "scripts/*.ts",
     "scripts/check/*.ts",
-    "scripts/check/port/*.ts",
     "scripts/pack/*.ts",
-    "scripts/program/*.ts"
+    "scripts/program/*.ts",
+    "contracts/*.ts",
+    "tests/server/*.ts"
   ]
 }

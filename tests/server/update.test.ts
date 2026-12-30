@@ -1,9 +1,9 @@
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { expect, test } from 'vitest';
-import type { Note } from '../../contracts/operations.ts';
+import { API_PATH, type Note } from '../../contracts/operations.ts';
 import { git, read, write, codeOf, type Files } from './fixture.ts';
-import { sha } from '../src/preset/taking.ts';
 import { FRESH, PRESET, setUp } from './preset-fixture.ts';
 
 /** The preset's next version: the repository of the preset moves on by one commit. */
@@ -14,6 +14,7 @@ function release(root: string, files: Files, gone: string[] = []): string {
   git(root, 'commit', '-q', '-m', 'next');
   return git(root, 'rev-parse', 'HEAD').trim();
 }
+const sha = (text: string | Buffer): string => createHash('sha256').update(text).digest('hex');
 const has = (root: string, file: string): boolean => fs.existsSync(path.join(root, file));
 const told = (notes: Note[]) => Object.fromEntries(notes.map(({ code, list }) => [code, list]));
 const UPDATE = { preset: 'office' };
@@ -564,7 +565,7 @@ test('a value file an update left whole for want of the old version is offered a
 });
 
 test('undo restores a preset update byte for byte and refuses intervening edits', async () => {
-  const { root, presetRoot, commit, preview, call, id, program } = await whole();
+  const { root, presetRoot, commit, preview, call, id, start } = await whole();
   const gone = 'src/lib/ui/old.css';
   const added = 'src/lib/ui/new.css';
   const sheet = 'src/lib/ui/ui.css';
@@ -580,7 +581,8 @@ test('undo restores a preset update byte for byte and refuses intervening edits'
   expect(read(root, added)).toBe('.new {}');
   expect(read(root, sheet)).toBe('.changed {}');
   expect(read(root, record)).not.toBe(original);
-  expect(() => program.writes.before(id, writeId, sheet)).toThrow();
+  const page = `${(await start()).url}${API_PATH}/pages/${id}/${writeId}/before/${sheet}`;
+  expect((await fetch(page)).ok).toBe(false);
   const undo = await preview('undo_write', input);
   expect(Object.fromEntries(undo.files.map((f) => [f.path, f.change]))).toEqual({
     [record]: 'changed',
