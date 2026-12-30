@@ -1033,10 +1033,14 @@ dialog.ui-bottom-sheet.is-closing {
    its widths, margins and movement, without the handle. It is the sheet's own markup with this class beside
    (ui-bottom-sheet ui-responsive-modal), so what it holds stays as it is while the window changes its width. The body is
    the modal's in both: a column, its text in ink, a bare paragraph in the third.
-   Place=Bottom: from 40rem on it stands at the foot of the page, so that what is chosen is seen on the page behind it. Of
-   the window it keeps the widths and margins; the edge it stands on, the corners, the height, the movement and the place
-   over a keyboard are the sheet's. Its scrim has no colour there: the page is read as it is, and a press on it still
-   closes the window. */
+   Place=Bottom: the page behind is watched while one chooses. Its scrim has no colour, at any width: the page is read as
+   it is, and a press on it still closes the window. From 40rem on it stands at the foot of the page too. Of the window it
+   keeps the widths and margins; the edge it stands on, the corners, the height, the movement and the place over a
+   keyboard are the sheet's. */
+.ui-responsive-modal[data-place='bottom'] + .ui-bottom-sheet__scrim,
+.ui-responsive-modal[data-place='bottom']::backdrop {
+  background: none;
+}
 .ui-responsive-modal > .ui-bottom-sheet__text {
   display: flex;
   flex-direction: column;
@@ -1071,10 +1075,6 @@ dialog.ui-bottom-sheet.is-closing {
   }
   .ui-responsive-modal[data-place='bottom']:not([data-keyboard]) {
     --_low: env(safe-area-inset-bottom, 0px); /* under a keyboard the home bar is behind it */
-  }
-  .ui-responsive-modal[data-place='bottom'] + .ui-bottom-sheet__scrim,
-  .ui-responsive-modal[data-place='bottom']::backdrop {
-    background: none;
   }
   .ui-bottom-sheet.ui-responsive-modal[data-size='s'] {
     width: 20rem;

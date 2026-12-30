@@ -9187,7 +9187,7 @@
 					"화면 폭에 따라 바뀌는 창",
 					"시트와 모달을 한 번에"
 				],
-				use: "휴대폰과 PC에서 같은 일을 하는 창. 좁은 화면에서는 아래에서 올라오는 판, 넓은 화면에서는 가운데 뜨는 창이다. 내용은 하나라서 여는 동안 화면 폭이 바뀌어도 적던 글이 남는다. 달력처럼 좁은 것은 작게(size=s), 달력 두 개를 나란히 놓을 때는 크게(size=l). 차트의 기간처럼 뒤의 화면이 바뀌는 것을 보면서 고르는 창은 아래에(place=bottom) 붙인다. 넓은 화면에서 뒤를 어둡게 하지 않고, 바깥을 누르면 닫히는 것은 같다. 발의 버튼이 둘이어도 나가는 버튼이 없으면 footer-exit=none을 적어 닫기가 있는 머리를 남긴다.",
+				use: "휴대폰과 PC에서 같은 일을 하는 창. 좁은 화면에서는 아래에서 올라오는 판, 넓은 화면에서는 가운데 뜨는 창이다. 내용은 하나라서 여는 동안 화면 폭이 바뀌어도 적던 글이 남는다. 달력처럼 좁은 것은 작게(size=s), 달력 두 개를 나란히 놓을 때는 크게(size=l). 차트의 기간처럼 뒤의 화면이 바뀌는 것을 보면서 고르는 창은 아래에(place=bottom) 붙인다. 휴대폰에서도 뒤를 어둡게 하지 않고, 바깥을 누르면 닫히는 것은 같다. 발의 버튼이 둘이어도 나가는 버튼이 없으면 footer-exit=none을 적어 닫기가 있는 머리를 남긴다.",
 				diff: {
 					modal: "휴대폰에서는 아래에서 올라온다",
 					"bottom-sheet": "넓은 화면에서는 가운데에 뜬다"
@@ -9230,7 +9230,7 @@
 				render: (p) => `<div ${either(p)} data-type="content" data-closable="true" data-static role="dialog" aria-label="새 도면">${eitherInner(true)}</div>`,
 				stage: (p) => {
 					const id = UI.uid("responsive-modal");
-					return row$4(mini$3("반응형 모달 열기, 휴대폰에서 보이는 모양", "<i data-is=\"scrim\"></i><i data-is=\"panel\" data-at=\"sheet\"></i><i data-at=\"sheet-handle\"></i>", `data-open="#${id}"`) + mini$3("반응형 모달 열기, PC에서 보이는 모양", p.place === "bottom" ? "<i data-is=\"panel\" data-at=\"sheet\"></i>" : "<i data-is=\"scrim\"></i><i data-is=\"panel\" data-at=\"modal\"></i><i data-is=\"ink\" data-at=\"modal-button\"></i>", `data-open="#${id}"`) + `<dialog ${either(p)} id="${id}" aria-label="새 도면">${eitherInner(false)}</dialog>`);
+					return row$4(mini$3("반응형 모달 열기, 휴대폰에서 보이는 모양", `${p.place === "bottom" ? "" : "<i data-is=\"scrim\"></i>"}<i data-is="panel" data-at="sheet"></i><i data-at="sheet-handle"></i>`, `data-open="#${id}"`) + mini$3("반응형 모달 열기, PC에서 보이는 모양", p.place === "bottom" ? "<i data-is=\"panel\" data-at=\"sheet\"></i>" : "<i data-is=\"scrim\"></i><i data-is=\"panel\" data-at=\"modal\"></i><i data-is=\"ink\" data-at=\"modal-button\"></i>", `data-open="#${id}"`) + `<dialog ${either(p)} id="${id}" aria-label="새 도면">${eitherInner(false)}</dialog>`);
 				}
 			},
 			{

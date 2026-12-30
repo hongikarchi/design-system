@@ -10,9 +10,9 @@ export interface ResponsiveModalProps extends Omit<BottomSheetProps, 'type' | 'c
   /** The width of the window form: `m` for a few fields, `s` for something narrow (a calendar), `l` for two
       calendars side by side. */
   size?: 'm' | 's' | 'l';
-  /** Where the window form stands. `bottom`: at the foot of the page, which stays in its own colours behind it, for a
-      choice whose effect is watched there (the period of a chart). A press on the page still closes the window. On a
-      phone nothing changes. */
+  /** Where the window form stands. `bottom`: at the foot of the page, as the sheet on a phone does. The page behind stays
+      in its own colours, on a phone too, for a choice whose effect is watched there (the period of a chart). A press on
+      the page still closes the window. */
   place?: 'middle' | 'bottom';
 }
 

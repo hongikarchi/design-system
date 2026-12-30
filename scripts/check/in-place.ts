@@ -25,8 +25,9 @@
 //     mouse; going back with Shift+Tab no field stops under its title; its title is a heading, as the bottom sheet's; two
 //     calendars stand side by side in size l, with as much beside them on the right as on the left, and nothing is over the
 //     first row of the select but the list's own padding (#774); on a phone on its side it shows no fewer rows of a list than the sheet (#769)
-//     place="bottom": from 640 on it stands on the foot of the window, as wide as without it, and the page behind is not
-//     dimmed; a press there closes it. Without it the window is in the middle over its scrim; at 390 both are one (#775)
+//     place="bottom": from 640 on it stands on the foot of the window, as wide as without it; at 390 it is the same sheet in
+//     the same place. The page behind is not dimmed at any width, and a press there closes it. Without it the window is in
+//     the middle, and over its scrim (#775)
 //   a calendar in it and in a small modal, and that of a date field: a day is 44px wide under a finger, also on a phone
 //     held upright, where the sheet stays as wide as the window; with a mouse the small window is as it was (#770)
 //   date-field in half a row there: its numbers are in its box, and the weekday is seen whole or not at all
@@ -672,13 +673,11 @@ const windows = async (width: number, height: number, hasTouch: boolean) => {
     const foot = await read<Stands>(stands);
     const clear = 'rgba(0, 0, 0, 0)';
     await ok(
-      wide
-        ? Math.abs(middle.top - middle.under) < 1 &&
-            middle.scrim !== clear &&
-            Math.abs(foot.under) < 0.5 &&
-            foot.wide === middle.wide &&
-            foot.scrim === clear
-        : JSON.stringify(foot) === JSON.stringify(middle),
+      middle.scrim !== clear &&
+        foot.scrim === clear &&
+        foot.wide === middle.wide &&
+        Math.abs(foot.under) < 0.5 &&
+        (wide ? Math.abs(middle.top - middle.under) < 1 : foot.top === middle.top),
       `responsive-modal, ${look}: ${JSON.stringify(middle)}, with place="bottom" ${JSON.stringify(foot)}`,
     );
     await unhurried(pg);
