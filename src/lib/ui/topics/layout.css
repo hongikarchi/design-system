@@ -1111,7 +1111,7 @@
 /* panels: each pane is one, apart from the other and from the edges, so nothing cuts its shadow. In a frame of the same
    ground it is the frame that keeps the edges clear */
 .ui-split-view[data-ground='panels'] {
-  --_between: 1.125rem;
+  --_between: var(--panel-gap, 1.125rem);
   column-gap: var(--_between);
   padding: var(--_between);
   background: var(--color-recessed);
@@ -1162,7 +1162,8 @@
 .ui-split-view[data-ground='panels'][data-ground] > .ui-split-view__pane {
   --color-ground: var(--color-surface);
   overflow: hidden; /* what it holds is cut to its corners */
-  /* --pane-edge: 0px on a pane takes its edge off, and what stands in it then keeps its own (themes/neobrutalism.css) */
+  /* --pane-edge: 0px on a pane takes its edge off, and what stands in it then keeps its own (themes/neobrutalism.css);
+     --panel-gap, which a look sets, is how far the panels of a window lie apart (themes/bento.css) */
   border: var(--pane-edge, var(--line-edge)) solid var(--color-line);
   border-radius: var(--radius-l);
   background: var(--color-surface);

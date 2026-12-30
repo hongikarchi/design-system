@@ -20,6 +20,7 @@ const PANELS = 'the window as panels, and a look with edges';
 const PLACES = 'the parts where they stand';
 const WIDE = 'the look with edges, phone to wide';
 const UNASKED = 'the look with edges, nothing asked for';
+const BENTO = 'the look bento, phone to PC';
 const FOUND = 'what is found and what waits, by keys';
 const CHARTS = 'charts in the place they are given';
 const LANES = 'a board of lanes, radios by keys';
@@ -46,6 +47,7 @@ test('a topic asks for what looks at the UI parts, and for what mounts its own',
     'every part, its rings and its edges',
     WIDE,
     UNASKED,
+    BENTO,
     SIZES,
     'typed fields 16px under touch',
     'looks on a phone',
@@ -82,7 +84,7 @@ test("a part's behaviour asks for what its topic's script does, and for the page
 });
 
 test('a component asks for the checks whose pages hold it', () => {
-  expect(runs('src/components/comment-item/CommentItem.tsx')).toEqual([check, WHOLE]);
+  expect(runs('src/components/comment-item/CommentItem.tsx')).toEqual([check, BENTO, WHOLE]);
   expect(runs('src/components/button/Button.tsx')).toEqual([
     check,
     ...SCREENS,
@@ -95,6 +97,7 @@ test('a component asks for the checks whose pages hold it', () => {
     PLACES,
     WIDE,
     UNASKED,
+    BENTO,
     SIZES,
     WHOLE,
     LISTS,
@@ -167,6 +170,7 @@ test('several files ask for what each of them does, in the order of the plan', (
     BANNERS,
     CHARTS,
     PLACES,
+    BENTO,
     WHOLE,
   ]);
   expect(choose(files, all).get(OVERLAYS)).toEqual(['src/components/tooltip/Tooltip.tsx']);
@@ -200,6 +204,7 @@ test('what a part on a page is made of asks for the check of that page', () => {
     DENSE,
     PLACES,
     WIDE,
+    BENTO,
     WHOLE,
     LISTS,
   ]);
@@ -216,10 +221,10 @@ test('what a part on a page is made of asks for the check of that page', () => {
 
 // together they tell the pages apart: a page that cannot be read, or another one in its place, fails here
 test.each([
-  ['text-field/TextField.tsx', [...SCREENS, WIDE, SIZES, WHOLE]],
-  ['tooltip/Tooltip.tsx', [OVERLAYS, BANNERS, CHARTS, PLACES, WHOLE]],
-  ['date-field/DateField.tsx', [OVERLAYS, BANNERS, PLACES, WHOLE]],
-  ['avatar/Avatar.tsx', [DENSE, PLACES, WHOLE]],
+  ['text-field/TextField.tsx', [...SCREENS, WIDE, BENTO, SIZES, WHOLE]],
+  ['tooltip/Tooltip.tsx', [OVERLAYS, BANNERS, CHARTS, PLACES, BENTO, WHOLE]],
+  ['date-field/DateField.tsx', [OVERLAYS, BANNERS, PLACES, BENTO, WHOLE]],
+  ['avatar/Avatar.tsx', [DENSE, PLACES, BENTO, WHOLE]],
   ['sort-control/SortControl.tsx', [BANNERS, PLACES, LISTS]],
   ['kebab/Kebab.tsx', [DENSE, LISTS]],
 ])('%s asks for the pages that show it, and no other', (part, pages) =>

@@ -26,6 +26,7 @@ const lines: Record<string, string> = {
   default: '흰 판과 가는 회색 선',
   dark: '어두운 바탕에 밝은 글자',
   neobrutalism: '검은 테두리와 번지지 않는 그림자. 밝은 화면만 있음',
+  bento: '회색 바탕의 둥근 칸과 검은 칸 하나. 밝은 화면만 있음',
 };
 const nameOf = (look: string) => THEMES.find((t) => t.id === look)?.ko ?? look;
 const beside = (look: string, by: number) =>

@@ -372,8 +372,8 @@ if (piece(1)) {
   await ok(
     async () =>
       (await page.locator('#themes [role=menuitemradio]').allInnerTexts()).join() ===
-      '밝게,어둡게,네오 브루탈리즘',
-    'the theme menu offers light, dark and the look',
+      '밝게,어둡게,네오 브루탈리즘,벤토',
+    'the theme menu offers light, dark and the two looks',
   );
   await page.keyboard.press('Escape');
 }

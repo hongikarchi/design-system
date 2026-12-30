@@ -92,7 +92,7 @@ The question picks the figure. One figure answers one question; two questions ar
 
 For a screen that shows several fields of work at once (the user, 2026-12-28: graphics rather than text only, sections in a
 clear order). Rules 1 and 6 are for the default look; in `neobrutalism`, which the user picked for such a screen, the lead is
-the one yellow card, and a field and a state wear their own colour.
+the one yellow card, and a field and a state wear their own colour. `bento` draws the lead of rule 1 by itself.
 
 1. **The lead is dark.** One block, first at the top left, is the darkest of the screen and the largest of its row: what the
    person must do now. Detail grows downward: now, then the fields, then dates and lists ([Carbon]).
@@ -206,8 +206,8 @@ Each is passed or failed at 1440×900 with real content. "Cards" is an overview 
 `src/lib/screens` has six product screens made of parts alone, with made-up content: 개요, 할 일 (one set of tasks as a list, a
 board, a schedule, a calendar and a map), 할 일 하나, 새 할 일 (a form), 문의 (a list with what is opened beside it) and 건물
 (facts, and values that stay masked). `npm run dev:sample` shows them at `/screens/overview`, `/screens/tasks?view=board`,
-`/screens/task`, `/screens/new`, `/screens/questions` and `/screens/buildings`; `theme=neobrutalism` in the address shows the
-other look.
+`/screens/task`, `/screens/new`, `/screens/questions` and `/screens/buildings`; `theme=neobrutalism` or `theme=bento`
+in the address shows another look.
 
 A product copies the folder once and replaces `content.ts`. It leaves `ground` out: the look its page names then decides what
 the parts lie on; with `ground` it keeps one in every look (`recessed` or `panels`). From then on the screens are the

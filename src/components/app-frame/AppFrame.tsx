@@ -40,8 +40,8 @@ export interface AppFrameProps extends HTMLAttributes<HTMLDivElement> {
   fullBleed?: 'false' | 'true';
   /** What the window lies on: `page`, the white page with hairlines between its parts; `recessed`, one grey
       ground without lines, on which only what is open is a sheet; `panels`, the same ground, where the side column and
-      what the screen holds (Boxes, a framed KanbanBoard) are panels that lie apart. Left out, the look decides: the one
-      with edges (`neobrutalism`) draws the panels, every other the page. */
+      what the screen holds (Boxes, a framed KanbanBoard) are panels that lie apart. Left out, the look decides:
+      `neobrutalism` and `bento` draw the panels, every other the page. */
   ground?: 'page' | 'recessed' | 'panels';
   /** On the recessed ground, whether the screen is the sheet (`screen`, the default) or lies on the grey (`none`: a list
       screen, nothing open). A screen that holds a SplitView with `ground="recessed"` needs neither: the pane that one

@@ -49,6 +49,10 @@ A PC runs one check at a time, whichever worktree it is started from: two beside
 - What checks share: `edge.ts` (the repository root, starting the browser), `served.ts` (the catalogue and the template viewer, built and served; `DESIGN_SYSTEM_URL` names another address, such as the dev server's), `bundled.ts` (a page of components made for one check), `phone-keyboard.ts` (the keyboard that is played), `own-server.ts` (the program's server for one script).
 - Its head says what it holds, with the issues it came from, how it is called and when it passes.
 
+## Which look a check reads
+
+`bento` is read by `bento.ts`, `panels.ts` and `dense-tables.ts`. These read `neobrutalism` and not `bento`: `device-parts.ts`, `device-screens.ts`, `edges-look.ts`, `figures.ts`, `in-place.ts`, `long-words.ts`, `overlays-keyboard.ts`, `panels-unasked.ts` and `phone-wide.ts` (but for its side menu). `forced-marks.ts` reads neither; with `bento` it counts the grey of a field as part of the icon in it. To try one with `bento`, run a copy of it beside it with the name changed; what it says of black edges, hard shadows and yellow does not hold for `bento`.
+
 ## Token lists
 
 A pull request that changes a topic's stylesheet or an item's `tokens` list runs `node scripts/sync-tokens.ts` first; the rule is in `docs/ui.md`, "Checks".

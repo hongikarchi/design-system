@@ -51,7 +51,7 @@ test('in every theme the sizes of body, label and small are equal or a pixel or 
     ['md', 14],
   ])
     expect(raw).toContain(`--raw-fs-${step}: ${px}px`);
-  for (const theme of ['dark', 'neobrutalism', 'sample']) {
+  for (const theme of ['dark', 'neobrutalism', 'bento', 'sample']) {
     const { body, label, small } = { ...base, ...sizes(files[`./ui/themes/${theme}.css`]!) };
     expect(small, theme).toBeGreaterThanOrEqual(12);
     for (const gap of [body - label, label - small])

@@ -54,7 +54,7 @@ const NOW = '[data-look]:has(.ui-tag)';
 
 await open();
 await ok(
-  show('overview default', 'overview dark', 'overview neobrutalism'),
+  show('overview default', 'overview dark', 'overview neobrutalism', 'overview bento'),
   'every look is drawn on the same screen',
 );
 await ok(
@@ -67,7 +67,7 @@ await ok(
 );
 await page.getByRole('radio', { name: '문의' }).click();
 await ok(
-  show('questions default', 'questions dark', 'questions neobrutalism'),
+  show('questions default', 'questions dark', 'questions neobrutalism', 'questions bento'),
   'another example screen, in every look',
 );
 await fits('choose');
