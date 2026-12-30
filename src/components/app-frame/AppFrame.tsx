@@ -30,8 +30,10 @@ export interface AppFrameProps extends HTMLAttributes<HTMLDivElement> {
   /** A column at the right, `--screen-aside` wide, filled with `asideContent`. PC form only. */
   aside?: 'none' | 'right';
   /** An icon rail at the far left, filled with `railContent` (a TabBar with `side="left"`): `--screen-rail` wide, wider
-      for a rail with names (`labels="true"`). PC form only. */
-  rail?: 'false' | 'true';
+      for a rail with names (`labels="true"`). PC form only. With `tablet` it is the tablet's form of the navigation: in
+      the `auto` form it stands from 600 to 1279px of the window in place of the side column and the aside; below is the
+      phone form, above the side column without a rail. Give it the places of the `tabBar`, with names. */
+  rail?: 'false' | 'true' | 'tablet';
   /** A screen that fills the frame to its edges (a board, a map, a column that scrolls by itself): no inner margin, no
       gap, and the screen holds still. What stands last in it takes the height that is left and scrolls; what floats
       over the screen (a dialog, a toast) may be written after it. */
@@ -56,7 +58,7 @@ export interface AppFrameProps extends HTMLAttributes<HTMLDivElement> {
   topBarIn?: 'both' | 'phone';
   /** The column at the right, shown with `aside="right"`. */
   asideContent?: ReactNode;
-  /** The icon rail, shown with `rail="true"`. */
+  /** The icon rail, shown with `rail` `true` or `tablet`. */
   railContent?: ReactNode;
   /** What a screen reader calls the side column; by default '곳', the catalogue's name. */
   sideLabel?: string;
@@ -127,7 +129,7 @@ export function AppFrame({
           {skipLabel}
         </a>
       )}
-      {rail === 'true' && <div className="ui-app-frame__rail">{railContent}</div>}
+      {rail !== 'false' && <div className="ui-app-frame__rail">{railContent}</div>}
       {given(side) && (
         <nav className="ui-app-frame__side" aria-label={sideLabel || undefined}>
           {side}
