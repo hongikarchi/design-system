@@ -10,7 +10,7 @@ import { Questions } from '../lib/screens/Questions';
 import type { Ground } from '../lib/screens/Shell';
 import { TaskPage } from '../lib/screens/TaskPage';
 import { Tasks, taskViews, type TaskView } from '../lib/screens/Tasks';
-import { api, type Value } from '../lib/program/api';
+import type { Value } from '../lib/program/api';
 
 const query = new URLSearchParams(location.search);
 const theme = query.get('theme') ?? 'default';
@@ -47,8 +47,8 @@ export default function Screens() {
   useEffect(() => {
     if (!project) return;
     /* without them the screen stands in the preset's own */
-    void api
-      .list_values({ project })
+    void import('../lib/program/api')
+      .then(({ api }) => api.list_values({ project }))
       .then(wear, () => {})
       .then(() => setDressed(true));
   }, []);
