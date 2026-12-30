@@ -109,7 +109,7 @@ Each part is done when `--beside` and `DESIGN_SYSTEM_BESIDE` find no difference 
 | 1b. Reading a project | `project/` without `edit-css` and `value-form`, `figma/`, `watch` | 2,500 | `create_project`, `get_project` (`not_there` for a project with a preset), `list_values`, `list_parts`, `get_figma_variables`, `get_ai_connection`, the events of a change made outside |
 | 2. Code | `code/` without `edit-code` | 1,700 | `list_code_values`, `list_code_parts` |
 | 3. Writing | `write/`, `project/edit-css`, `value-form`, `code/edit-code`, the writes in `operations/` | 1,600, and the diff (some 700 of jsdiff) | `create_value`, `update_value`, `delete_value`, `delete_part`, `update_project_map`, `create_values_from_code`, `undo_write`, `connect_ai`, `get_preview`, `list_activity`, the files of a page comparison |
-| 4. Preset | `preset/` | 1,800 | `list_presets`, `get_preset`, `create_part`, `create_design_system`, `update_design_system`, and `get_project` in full |
+| 4. Preset | `preset/` | 1,800 | `list_presets`, `get_preset`, `create_part`, `create_design_system`, `update_design_system`, `update_look`, and `get_project` in full |
 | 5. The rest | what is outside `server/` ("The swap") | | the packed program |
 
 - **After 1a the server is measured at rest.** Above 10 MB the work stops and the coordinator is told.

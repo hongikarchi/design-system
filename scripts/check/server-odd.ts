@@ -251,6 +251,7 @@ export const WRONG: readonly Wrong[] = [
     'update_design_system',
     { preset: 'office', dry_run: true },
   ],
+  ['a look for what came from no preset', {}, 'update_look', { look: 'dark', dry_run: true }],
   ...(['create_value', 'create_part', 'create_values_from_code', 'get_project'] as const).flatMap(
     (name) =>
       (

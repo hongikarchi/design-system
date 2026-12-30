@@ -13,6 +13,7 @@ import { getSession, readAgain, type OpenProject } from '../lib/program/session'
 import Activity from './Activity';
 import FigmaVariables from './FigmaVariables';
 import FromCode, { kinds } from './FromCode';
+import Looks from './Looks';
 import ProjectMap from './ProjectMap';
 
 export interface ScreenProps {
@@ -238,5 +239,6 @@ export default function ProgramScreen({
   if (screen === 'map') return <ProjectMap {...props} />;
   if (screen === 'activity') return <Activity {...props} />;
   if (open.state === 'locked') return <WaysIn {...props} />;
+  if (screen === 'looks') return <Looks {...props} />;
   return screen === 'figma' ? <FigmaVariables {...props} /> : null;
 }

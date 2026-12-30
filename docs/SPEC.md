@@ -98,6 +98,25 @@ Where the values, parts and fonts are depends on how the project is laid out. Th
 - The record then holds the new version; a file that stays keeps the version and hash it was taken at (`commit` at the file), so that the next update knows it as changed. `source.preset` names the preset.
 - An update broken off by the program or the PC ending is finished by running it again: files that already hold the new content are taken as they are.
 
+## The look of a project
+
+A look is a theme file of the preset (`docs/ui.md`, "Themes"). A page wears it when its `<html>` tag names it, `data-theme="<look>"`, and its stylesheets hold the look's file. `update_look` sees to both in one preview and one write (user, 2026-12-31, #750). The looks are the preset's theme files but for `sample`, which is for a check of the parts, and `default`, which has no file and is no name on the tag. `get_project` says the look of now (`look`): its name, or why the program cannot tell.
+
+- **The page** is `index.html` at the project's root, and no other. Only `data-theme` of its `<html>` tag is set, changed or, for `default`, taken away; every other byte stays, line ends and encoding too.
+- **What the look needs** comes with it: its file where the project lacks it or has it as an earlier version brought it, the values it names that the project has not, the line that imports it, and the entry in `design-system.json`, so that a newer version of the preset brings the file later. A look's file the project changed itself stays, and a note says so (`kept`).
+- **Nothing is written, and `page_by_hand` says why** (`reason`), where the program could not be sure of what it writes:
+
+| Reason | The page |
+|---|---|
+| `no_page` | there is no `index.html` at the root |
+| `no_tag` | it has no `<html>` tag, or one that cannot be read |
+| `several_tags` | it has more than one |
+| `templated` | the tag, or what stands before it, is filled in by a template |
+| `other_value` | the tag has a `data-theme` that is none of the looks, or two, or a `data-mode` |
+
+- A project whose own code sets `data-theme` as it runs overrides what the page says; the program does not see that.
+- `undo_write` takes the write back ("Writing").
+
 ## Watching projects
 
 - Every API operation reads the project's files from disk when it is called; nothing is answered from a copy that can be stale. What was worked out of a file is kept only while the file on disk has the same time and size, which is looked at each time. A project of some hundred files so opens in under 3 seconds, and again in about one: its values first, then its parts with who uses them.
@@ -108,6 +127,7 @@ Where the values, parts and fonts are depends on how the project is laid out. Th
 
 - The program writes only inside a linked project's root, and only into the places its layout names, `design-system.json` and `design-system.map.json`. It never writes outside the root, not even elsewhere in the same repository.
 - One operation writes into the project's own code besides: `create_values_from_code` ("Building a design system back from code") replaces, in files git tracks under the root, the literals it found with the values that take their place, and adds the one line that loads the value file. It changes nothing else in those files, and only the files its preview lists; a file it is told to leave out stays as it is (user, 2026-12-15, #321).
+- One more writes one attribute into the project's page: `update_look`, into the root `index.html` ("The look of a project"; why: ADR-012).
 - **Every write is shown before it is written.** Each operation that writes into a project's root runs in two steps:
   1. With `dry_run: true` it returns the change as a diff, the branch it would be written on, which of those files have changes not yet committed, and a `preview` id. Nothing is written.
      A change of more than 20 files (a whole preset) names its wholly new and deleted files with how many lines each has, without the lines; the files that change are shown with their lines, up to 3,000 in all, and the rest like the new ones.
@@ -126,7 +146,7 @@ Where the values, parts and fonts are depends on how the project is laid out. Th
 - Writes to one project run one at a time, whether they come from the screen or an agent; a write that comes while another is running waits for it.
 - The program writes into the folder on the branch that is checked out. It does not create branches, commit, push or open pull requests: the person or the agent does that, in the way chosen for that change (ADR-003). Whether the program should do it itself: issue #55.
 - Uncommitted changes in the project do not stop a write; the preview says which of the files to be written have them. The files are compared as they lie on the disk, without the filters the repository's settings name: a file git keeps in another form (Git LFS) may be told as uncommitted once it was written again with the same content.
-- Use git to undo a write, with two exceptions decided by the user: `create_values_from_code` (2026-12-15, #321) and `update_design_system` (2026-12-16, #345). For 24 hours after the write by the PC's clock (less than 24 hours before it too, when the clock was set back), or until the program closes, whichever comes first (2026-12-27, #613), 저장 전으로 되돌리기 calls `undo_write` through the change dialog. After that the files as they were are let go, `undo_write` is refused as for a write the program does not hold, and a screen that is open takes the button back by itself; a preview of the undo made before the end is held for its 10 minutes as any other. It restores changed and deleted files, including the preset record, and removes files the write added. Any difference since the write, including a recreated or missing file, makes the undo stale.
+- Use git to undo a write, with three exceptions decided by the user: `create_values_from_code` (2026-12-15, #321), `update_design_system` (2026-12-16, #345) and `update_look` (2026-12-31, #750). For 24 hours after the write by the PC's clock (less than 24 hours before it too, when the clock was set back), or until the program closes, whichever comes first (2026-12-27, #613), 저장 전으로 되돌리기 calls `undo_write` through the change dialog. After that the files as they were are let go, `undo_write` is refused as for a write the program does not hold, and a screen that is open takes the button back by itself; a preview of the undo made before the end is held for its 10 minutes as any other. It restores changed and deleted files, including the preset record, and removes files the write added. Any difference since the write, including a recreated or missing file, makes the undo stale.
 
 ## Building a design system back from code
 
@@ -186,10 +206,11 @@ The program's screen and its MCP server use the same API, served on this PC only
 | `list_presets` | the presets: id, name, version, how many values and parts | no |
 | `get_preset` | a preset's values and parts | no |
 | `update_design_system` | brings a preset's version of now into a project that took an earlier one (`preset`, and `file` where "Where a new value goes" asks for it): "A newer version of a preset" | parts, value files, fonts, pictures, `design-system.json`, and in a mapped project `design-system.map.json` |
+| `update_look` | puts a look on the project's page, or takes it away with `default` (`look`, and `file` where "Where a new value goes" asks for it): "The look of a project" | `data-theme` in the root `index.html`, the look's file, value files, `design-system.json` |
 | `create_design_system` | gives a project with no design system the web template's places, filled with a whole preset (`preset`) or empty without one | value files, parts, fonts, `design-system.json` |
 | `list_code_values` | the literal values in a project's code, near ones together, each with its use and a suggested name ("Building a design system back from code") | no |
 | `create_values_from_code` | puts chosen values in and changes the code to use them (`values`, `leave_out`, and `file` where "Where a new value goes" asks for it); gives a project with no design system one in the same change | value files, `tokens.ts`, the code files of the change |
-| `undo_write` | writes back the files of a write of `create_values_from_code` or `update_design_system` as they were before it (`write`), for 24 hours after it | the files of that write |
+| `undo_write` | writes back the files of a write of `create_values_from_code`, `update_design_system` or `update_look` as they were before it (`write`), for 24 hours after it | the files of that write |
 | `list_code_parts` | the components in a project's code outside its parts | no |
 | `get_figma_variables` | a project's values as Figma variables ("Figma") | no |
 | `get_ai_connection` | whether Claude Code and Codex are on this PC with the program's skill, and which linked projects name the program in their own files ("설정") | no |
@@ -218,7 +239,7 @@ Each screen is described by what leads (the one thing seen first), what comes ne
 - A card draws its sample once it is within one screen of what is seen, and keeps it; its place and size do not change. One exception: where the page has a single column for the cards of a frame with a wide drawing (a window about 360 to 520 or 1024 to 1180 px wide), three to five cards take their width from their samples, before they are seen. So the browser's own search in the page finds the name of every card, and the words inside a sample only once it is drawn. Printing draws them all, each as it stands when its movement has ended.
 - The catalogue's layout system links to /templates, a viewer for document and presentation layouts. A way back to the catalogue remains available in the program window.
 - **설정**, at the foot of the rail above the theme button, opens with or without a project ("설정").
-- **The rail leads to four screens of the project:** 코드에서 찾기, 디자인 파일 위치, Figma 변수 and 활동. Each takes the middle in place of the cards, and the right column where it has something to say of the chosen row; a press in the tree, a search or 탐색 brings the cards back.
+- **The rail leads to five screens of the project:** 모습, 코드에서 찾기, 디자인 파일 위치, Figma 변수 and 활동. Each takes the middle in place of the cards, and the right column where it has something to say of the chosen row; a press in the tree, a search or 탐색 brings the cards back.
 - The address names the open project, the screen, the place in the tree and the search; opening it again opens the same.
 - **변경** in the rail collects the values changed on the page, per project, with their count on its icon. A change made while the dark theme is shown is the dark value's when the value has one, and says so; otherwise it is the `:root` value's. A value that does not fit (`invalid_value`) is said over 미리보기. They stay until they are written or taken back, also when the page is closed. 저장 전 미리보기 opens the change dialog for all of them at once; 되돌리기 takes one back, 전부 되돌리기 all.
 - Narrower than `--screen-pc-from`, the cards take the window, the rail lies at the bottom, and the left and right columns lie over the cards one at a time, opened from the bar. A press in the tree shows the cards again; a pressed card or row opens the right column.
@@ -358,6 +379,17 @@ Opens after a write of `create_values_from_code`, and from that write's entry in
 - **On press:** a page shows it. 마치기 goes back to 코드에서 찾기. 저장 전으로 되돌리기 calls `undo_write` through the change dialog. The dialog summarizes restored and removed files and confirms with 이전 상태로 되돌리기.
 - **Left out:** pages the write did not touch.
 
+### 모습 (Looks)
+
+Four steps in one place ("The look of a project"). Every picture is an example screen of a product (`docs/screens.md`, "Whole screens to start from") with the project's own values; no page of the project is run. Which of the five example screens is shown is chosen above the pictures and stays through the steps.
+
+- **Leads:** every look a project can wear, each on the same example screen; the one the project has now says so. The small samples that dress no project stand apart below, with no button.
+- **On press:** a picture shows that look **large**, with the look before and after it and 내 프로젝트에서 미리 보기.
+- **Before saving:** the look of now beside the new one, that nothing is written yet, and what changes in each file; the differences below. 프로젝트에 저장 writes; 취소 goes back.
+- **After saving:** what was done, the branch, and that it is not committed. 저장 전으로 되돌리기 calls `undo_write` through the change dialog, as long as it can be undone ("Writing"); the same button is at the entry in 활동.
+- **Refused:** `page_by_hand` says why and what to write by hand, with no save button. `file_required` asks for the value file in its place. A stale or expired preview offers 다시 미리보기.
+- **Already so:** the look is on and its files are current: nothing to save.
+
 ### 디자인 파일 위치 (Map)
 
 - **Leads:** the project's `design-system.map.json` (its entries from `get_project`) as rows by kind (`tokens`, `components`, `lib`, `fonts`, `images`, `public`): the project's path and its 기준 위치 in the standard layout. A new map starts with an empty value row and an example destination. Mapping records positions without moving files. A one-line note per kind says what it is.
@@ -382,7 +414,7 @@ Not a screen of its own (ADR-008): its items are the cards of 부품, its name a
 
 - **Leads:** a table of every preview and write since the program started (`list_activity`), of every linked project, newest first: time, operation, what it was asked to change, where it came from (the screen, or an agent), project and its state (previewed, written, expired, stale, refused).
 - **On a phone** an entry is three lines: what was done and its state, what it changed, then the project, where it came from and the time.
-- **On press:** an entry shows its diff in the right column, with a sentence on what its state means. A saved preset update offers 저장 전으로 되돌리기 here while it can be undone ("Writing"). The activity spans all projects during this run. A stale preview is 다시 미리보기 필요 and a completed save is 저장됨. An agent's preview is shown here as it is made; the person does not confirm an agent's write on the screen ("Writing").
+- **On press:** an entry shows its diff in the right column, with a sentence on what its state means. A saved preset update or look offers 저장 전으로 되돌리기 here while it can be undone ("Writing"). The activity spans all projects during this run. A stale preview is 다시 미리보기 필요 and a completed save is 저장됨. An agent's preview is shown here as it is made; the person does not confirm an agent's write on the screen ("Writing").
 - **Empty:** nothing previewed or written since the program started.
 - **Left out:** anything from before the program started; the history of a project's files is in git.
 
@@ -415,7 +447,8 @@ Not a screen of its own (ADR-008): its items are the cards of 부품, its name a
 | `list_values` | 값 |
 | `create_value` | 값 |
 | `create_values_from_code` | 코드에서 찾기 |
-| `undo_write` | 화면 비교, 개요, 활동 |
+| `undo_write` | 화면 비교, 개요, 모습, 활동 |
+| `update_look` | 모습 |
 | `update_value` | 값 and 부품, through 변경 |
 | `delete_value` | 값 |
 | `list_parts` | 부품 |
@@ -445,7 +478,7 @@ Every error is returned as a code, a sentence that says what happened, and the o
 | `part_required` | `create_project` is given a repository whose `structure.json` names several web parts and no `part`; the message lists them | `create_project` with `part` |
 | `already_linked` | `create_project` is given a root that is already linked | `list_projects` |
 | `no_layout` | a write other than `create_design_system` or `update_project_map` is asked of a project with no layout, or with the web template's placeholders only ("Layouts") | `create_design_system`; with no layout also `update_project_map` |
-| `file_required` | `create_value` or `create_part` in a mapped project with several value files, without `file`; the message lists them | the same operation with `file` |
+| `file_required` | `create_value`, `create_part` or `update_look` in a mapped project with several value files, without `file`; the message lists them | the same operation with `file` |
 | `unreadable_file` | a value file or the map cannot be parsed; the message names the file and line | |
 | `value_not_found`, `part_not_found`, `preset_not_found` | the name or id does not exist | the matching `list_` operation; for a part of a preset `get_preset` |
 | `value_exists`, `part_exists` | `create_value` or `create_part` is given a name the project already has | `update_value`, `list_parts` |
@@ -454,7 +487,9 @@ Every error is returned as a code, a sentence that says what happened, and the o
 | `preset_unreadable` | the program's own copy of a preset does not give what its earlier versions held; `get_project` then says it as `preset.problem`, and `update_design_system` is refused, since it would take everything in doubt for the project's. The program has to be installed again | |
 | `preset_version_unknown` | the recorded commit is absent from the matching preset history. `get_project` gives this in `preset.problem` with the commit, leaving the project readable | |
 | `older_version` | `create_part` in a project that took another version of the preset, when a file the part reads differs; the message names the files | `update_design_system` |
-| `not_from_preset` | `update_design_system` in a project that took nothing from a preset | `create_part` |
+| `look_not_found` | the preset has no look of that name; the message lists them | `update_look` |
+| `page_by_hand` | `update_look` could not be sure of what it writes into the page; `reason` says why ("The look of a project") | |
+| `not_from_preset` | `update_design_system` or `update_look` in a project that took nothing from a preset | `create_part` |
 | `has_design_system` | `create_design_system` is given a project that has a design system ("Layouts") | `create_part` |
 | `preview_required` | a write came without a `preview` id | the same operation with `dry_run` |
 | `preview_unknown` | the `preview` id is not held, or was made for other input | the same operation with `dry_run` |

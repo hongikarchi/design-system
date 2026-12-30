@@ -23,6 +23,8 @@ export interface FrameGroup {
 const office = 'project=office-site';
 const MENU = '#projMenu [aria-haspopup]';
 const PREVIEW = ['[data-screen-go="map"]', '.screen tbody button', '.screen__head button'];
+const LOOK = ['[data-look="neobrutalism"] button'];
+const LAST = '.look__bar .screen__acts button:last-of-type';
 const frame = (id: string, ko: string, at = office, more: Partial<Frame> = {}): Frame => ({
   id,
   ko,
@@ -83,6 +85,21 @@ export const frameGroups: FrameGroup[] = [
         press: ['#values .trow[data-path="color/accent"] .trow__v'],
       }),
       frame('values-add', '값 추가', `${office}&topic=values`, { press: ['[data-value-add]'] }),
+    ],
+  },
+  {
+    ko: '모습',
+    frames: [
+      frame('looks', '모든 모습', `${office}&screen=looks`),
+      frame('looks-large', '하나를 크게', `${office}&screen=looks`, { press: LOOK }),
+      frame('looks-before', '저장 전', `${office}&screen=looks`, { press: [...LOOK, LAST] }),
+      frame('looks-after', '저장한 뒤', `${office}&screen=looks`, {
+        press: [...LOOK, LAST, '[data-write]'],
+      }),
+      frame('looks-by-hand', '직접 적어야 함', `${office}&screen=looks`, {
+        sample: 'page-by-hand',
+        press: [...LOOK, LAST],
+      }),
     ],
   },
   {

@@ -18,7 +18,7 @@ const POLICY: &str = "default-src 'self'; \
     font-src 'self' data:; \
     object-src 'none'; \
     base-uri 'none'; \
-    frame-ancestors 'none'";
+    frame-ancestors 'self'";
 
 fn kind(extension: &str) -> &'static str {
     match extension {
