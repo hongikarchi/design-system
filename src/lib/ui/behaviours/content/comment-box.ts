@@ -3,6 +3,7 @@
    While the box holds the line that says why (.ui-comment-box__reason) the text stays and nothing is sent */
 import { $, $$, esc, focused, on, type El } from '../../dom';
 import { askedName, matching, nobody, putName } from '../../mention';
+import { roomFor } from '../../uncut-list';
 
 /** Counts the boxes: each list of names has an id of its own. */
 let lists = 0;
@@ -54,6 +55,19 @@ export function wireCommentBox(
     draw();
     none.remove();
   };
+  /** Both boxes open where there is room, and are no higher than it. */
+  const place = () => {
+    const { above, height } = roomFor(field, el);
+    for (const box of [list, none]) {
+      if (above) box.dataset.side = 'top';
+      else delete box.dataset.side;
+      box.style.maxHeight = `min(12.5rem, ${height}px)`;
+    }
+  };
+  // the box grows with the text, and a moment late where movement is reduced
+  new ResizeObserver(() => {
+    if (list.isConnected || none.isConnected) place();
+  }).observe(el);
   const attached = () => el.dataset.attached === 'true';
   const blocked = () => !!$('.ui-comment-box__reason', el);
   const look = () => {
@@ -90,6 +104,7 @@ export function wireCommentBox(
   });
   on(field, 'input', () => {
     const typed = askedName(field.value, field.selectionStart);
+    if (typed !== null && !list.isConnected && !none.isConnected) place();
     found = typed === null ? [] : matching(names, typed);
     at = 0;
     draw();

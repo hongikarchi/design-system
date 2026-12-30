@@ -433,6 +433,7 @@
    margin to the edge, and rows have a hairline between them; a text has the card's margin. Quiet: on the quiet
    ground, for what stands back from the page. */
 .ui-box {
+  position: relative; /* words only a screen reader gets stay in it where it scrolls */
   display: flex;
   flex-direction: column;
   width: 100%;
@@ -891,7 +892,7 @@
 }
 
 /* ===== list · 리스트 =====
-   Figma: Basics / List   Leading=None|Icon|Avatar|Square  Density=Regular|Compact  State=Default|Hover|Selected|Disabled (of the second row)  Row=Button|Plain|Field  Lines=One|Two|After  Has match=False|True  Name width=Fixed|Longest
+   Figma: Basics / List   Leading=None|Icon|Avatar|Square  Density=Regular|Compact  State=Default|Hover|Selected|Disabled (of the second row)  Row=Button|Plain|Field  Lines=One|Two|After  Has match=False|True  Name width=Fixed|Longest  Title lines=One|Two
    Rounded rows a row high without rules between them, the leading mark, the title, a quiet
    meta, and what ends the row. The current row is the selected ground at the text weight: no side bar, no heavier
    title. A title that stands over a second line (Lines=Two, or a reason) is weight 500, as an item's title is.
@@ -908,8 +909,11 @@
    Has match=True: the part of a title that a search matched is a bare <mark>, drawn as the match highlight.
    Lines=Two: the meta goes under the title, inside .ui-list__text, running to two lines and cut there with an
    ellipsis, so a long meta never narrows the title.
+   Title lines=Two: a title longer than its line goes on in a second one and is cut there; one that is a link stays on one
+   line. A completion meter in the meta of such a row stands in the line of the facts.
    The meta is in the text face with tabular digits; a code in it carries .ui-mono in the markup. */
 .ui-list {
+  position: relative; /* words only a screen reader gets stay in it where it scrolls */
   display: flex;
   flex-direction: column;
   gap: 0.0625rem;
@@ -945,6 +949,66 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+/* a long title goes on in a second line, as in a grouped list: the room over and under it is a margin, as a clamped text
+   would show its third line in a padding */
+.ui-list[data-title-lines='two'] .ui-list__title:not(:has(> .ui-link)) {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+}
+.ui-list[data-title-lines='two'] .ui-list__row > .ui-list__title:not(:has(> .ui-link)) {
+  margin-block: var(--space-2);
+}
+.ui-list[data-title-lines='two'][data-density='compact']
+  .ui-list__row
+  > .ui-list__title:not(:has(> .ui-link)) {
+  margin-block: var(--space-1);
+}
+.ui-list[data-title-lines='two'] .ui-list__meta > .ui-completion-meter {
+  display: inline-flex;
+}
+/* a link with an arrow in the title: a name longer than the line ends in an ellipsis and the arrow stands after it */
+.ui-list__title > .ui-link:is([data-type='external'], [data-type='standalone']) {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  padding-right: calc(0.875rem + var(--space-1));
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: bottom;
+}
+.ui-list__title > .ui-link > .ui-icon {
+  position: absolute;
+  top: calc(50% - 0.4375rem);
+  right: 0;
+}
+/* under a finger a link in the title is a finger high and wide; the title makes room for it that
+   its neighbours do not see */
+@media (pointer: coarse) {
+  .ui-list .ui-list__row:has(> .ui-list__title > .ui-link) {
+    min-height: var(--size-hit-touch);
+  }
+  .ui-list__title:has(> .ui-link) {
+    --_room: calc((var(--size-hit-touch) - 1lh) / 2);
+    padding-block: var(--_room);
+    margin-block: calc(-1 * var(--_room));
+  }
+  .ui-list__title > .ui-link[class] {
+    display: inline-block;
+    min-width: var(--size-hit-touch);
+    max-width: 100%;
+    min-height: 0;
+    padding-block: var(--_room);
+    margin-block: calc(-1 * var(--_room));
+    overflow: hidden;
+    text-overflow: ellipsis;
+    vertical-align: bottom;
+  }
 }
 /* the part a search matched: the match highlight's pen (search.css), the found word in the title's own ink. The
    third grey falls under 4.5:1 on the pen, so in a meta the word is in ink */
@@ -1150,8 +1214,13 @@
 .ui-list__row:is([aria-current], [data-state='selected']) {
   box-shadow: inset 0 0 0 var(--line-mark) var(--color-line);
 }
-/* under a finger a row that is pressed is a finger high in either density */
+/* under a finger a row that is pressed is a finger high in either density, and so is one that holds something pressed:
+   the next row's would take the end of its area. Between two at a row's end there is room for both areas */
 @media (pointer: coarse) {
+  .ui-list__action {
+    gap: 0.375rem;
+  }
+  .ui-list[class] .ui-list__row:has(a, button, input),
   .ui-list[class] :is(a, button).ui-list__row,
   .ui-list[data-density='compact'] :is(a, button).ui-list__row {
     min-height: var(--size-hit-touch);
@@ -1561,11 +1630,6 @@
     width: var(--size-hit-touch);
     height: var(--size-hit-touch);
   }
-  /* a tick without words is pressed over its cell's padding: the box stays where it is, and the column as wide */
-  .ui-table .ui-checkbox:has(> .ui-checkbox__box:last-child) {
-    justify-content: center;
-    margin-inline: calc((1rem - var(--size-hit-touch)) / 2);
-  }
   /* what stands alone in its cell, a link or the name that opens the row, keeps the size of its words and is pressed
      over the row's height */
   .ui-table
@@ -1592,10 +1656,11 @@
 
 /* ===== key-value-list · 이름-값 목록 =====
    Figma: Basics / Key-value list   Align=Start|End  Rules=Hair|None  Density=Regular|Compact  Columns=1|2
-                                    Layout=Rows|Strip
+                                    Layout=Rows|Strip  Has icon=False|True
    The document's facts list in the UI's roles: a <dl> whose keys share one column, so every value starts
    (or, aligned to the end, ends) on one line; keys in the quiet ink, values in ink with tabular figures,
    hairlines between the rows. Keys take at most 40% and wrap; a key sits on its value's first line.
+   Has icon=True: an icon stands before the name, on its first line; the name's further lines start under its first.
    An empty value is a dash in the quiet ink, written in the markup (ink-4 is for disabled marks only).
    Columns=2: the pairs stand in two columns where the list itself is at least --_two wide (its own width, not the
    window's), and in one column, in the same order, where it is narrower. They read down the first column, then
@@ -1635,6 +1700,19 @@
   color: var(--color-ink-3);
   overflow-wrap: anywhere;
 }
+.ui-key-value-list__key:has(> .ui-icon) {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+.ui-key-value-list__key > .ui-icon {
+  align-self: flex-start;
+  width: 1rem;
+  height: 1lh; /* the drawing stands in the middle of the first line */
+}
+.ui-key-value-list__key > .ui-icon + span {
+  min-width: 0;
+}
 .ui-key-value-list__value {
   min-width: 0;
   margin: 0;
@@ -1643,6 +1721,13 @@
 }
 .ui-key-value-list[data-align='end'] .ui-key-value-list__value {
   text-align: right;
+}
+/* a due date that holds a name as well breaks as the name does; a date beside a name keeps its line */
+.ui-key-value-list__value .ui-due-date {
+  white-space: normal;
+}
+.ui-key-value-list[data-layout='strip'] .ui-key-value-list__value > time {
+  min-width: fit-content;
 }
 .ui-key-value-list__value[data-empty] {
   color: var(--color-ink-3);
@@ -1777,6 +1862,13 @@
 }
 .ui-key-value-list__button:active {
   background: var(--color-press);
+}
+/* under a finger the rows of a compact list that hold one stand as far apart as a regular list's: the next row's would
+   take the end of its area */
+@media (pointer: coarse) {
+  .ui-key-value-list[data-density='compact'] .ui-key-value-list__row:has(button) {
+    padding-block: 0.375rem;
+  }
 }
 /* nothing hovers under a finger: the arrow says it at rest */
 @media (hover: none) {

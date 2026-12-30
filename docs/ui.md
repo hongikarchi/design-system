@@ -259,7 +259,7 @@ one yet has its own issue, named there.
 
 **Checks for a redrawn part**, one at a time, the browser ones last: `npm run check`; `node scripts/sync-tokens.ts --check`;
 `npm run build:lib` and `npm run check:lib`; `lint-look.ts`; `check.ts --app --topic sys:ui --size 1920x1080` and with
-`--size 1600x900 --theme dark`; `touch-targets.ts`; `touch-fields.ts`; `touch-look.ts`; `forced-colors.ts`; `forced-marks.ts`; `plain-page.ts`; `app-drive.ts`;
+`--size 1600x900 --theme dark`; `touch-targets.ts`; `touch-fields.ts`; `touch-look.ts`; `forced-colors.ts`; `forced-marks.ts`; `long-words.ts`; `plain-page.ts`; `app-drive.ts`;
 `program-drive.ts`; `frame-sticky.ts` when the frame or a header changed; `single-column-height.ts` when the
 single-column frame changed. A check that expected the old look of the part is edited by the smallest line; one that
 guards a rule is kept, and the part is fixed. Before the merge, the checks of the change run once (`AGENTS.md`, "Rules").
@@ -358,11 +358,12 @@ and a disabled row, and tells the states of a mark apart; what may be lost has i
   such a frame stands in what is still seen as any other. A frame in a frame or in a layer goes along with what it stands in.
   On a phone on its side the title of a layer gives way: the layer scrolls under its foot (`…__foot`), so that the
   answers stay in sight with the field typed in where both fit; else the answers give way too. Where the foot has fewer
-  than two buttons, so none to leave by, the head with its close button stays in sight before the answers do, unless its
-  title is so long that no field fits under it. The foot and the head stand there on the layer's own ground; a colour of
-  the page's own on them wins. With such a foot, or none, the head stays without a keyboard too, however long the body of
-  the modal or the sheet is, and a sticky header put into the modal's body stops under it. Under a title that stays, what
-  passes ends where the body began, in the large modal and a sheet with a foot too: the space there is kept clear once
+  than two buttons, so none to leave by, or the layer says that none of them leaves (`data-footer-exit="none"` beside its
+  `ui-layer`; React `footerExit="none"` on `BottomSheet` and `Modal`), as where both save, the head with its close button
+  stays in sight before the answers do, unless its title is so long that no field fits under it. The foot and the head
+  stand there on the layer's own ground; a colour of the page's own on them wins. With such a foot, or none, the head
+  stays without a keyboard too, however long the body of the modal or the sheet is, and a sticky header put into the
+  modal's body stops under it. Under a title that stays, what passes ends where the body began, in the large modal and a sheet with a foot too: the space there is kept clear once
   something has gone under it (`data-over`), and nothing is drawn at the top.
   A menu, a date list or a popover open in one of them goes along with the control that opened it (`beside-opener.ts`).
   Escape closes such an open panel first, wherever the focus is in the same layer, the innermost first, and the next one
@@ -476,7 +477,7 @@ The forms made with it work in every look. Each is asked for with a property; le
 | The search over the screen | `command-palette` `size="l"`; `status` on a group that is still looked for or could not be, `onRetry` where it can be tried again                                                                                            |
 | Dates                      | `due-date`, `month-view`, `inline-calendar`, `date-range-picker` `dates="numbers"` (2026.12.30)                                                                                                                              |
 | A phone and a wide window  | `app-frame` `topBarIn="phone"` (in plain HTML `data-top-bar-in`): the top bar in the phone form alone, where the side column says the same; `bottom-sheet` `closable="true"`: a button that closes it beside the title       |
-| Two panes side by side     | `split-view` `ground="panels"`: each pane is a panel, in which the lanes of a board and a month draw no edge of their own                                                                                                    |
+| Two panes side by side     | `split-view` `ground="panels"`: each pane is a panel, in which the lanes of a board and a month draw no edge of their own; a page that takes a pane's edge off sets `--pane-edge: 0px` on it, and the lanes keep theirs      |
 | A screen's title           | `split-view` `scale="large"`: the name at the headline size, 1.7 times the text or more                                                                                                                                      |
 | A table on a sheet         | `table` `frame="none"`: no edge of its own; in a pane its words start on the line of the others                                                                                                                              |
 
@@ -526,13 +527,13 @@ without such a class gets none, wherever it stands: give it the size of a finger
 A page without React that has a look of its own takes the files of one part and leaves the rest. The project builds with
 Vite and TypeScript, as the files are not built here.
 
-| What                 | Files                                                                                                                                                                                                                                                                                                                 |
-| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The values           | `src/tokens/ui/tokens.raw.css`, `tokens.semantic.css`                                                                                                                                                                                                                                                                 |
-| What all parts share | `src/lib/ui/parts.css` in place of `ui.css`                                                                                                                                                                                                                                                                           |
-| The part's look      | `topics/<topic>.css` of the part and of each part inside it: a dialog with buttons and a field takes `feedback`, `basics` and `form`                                                                                                                                                                                  |
-| The part's behaviour | its file ("Files") and the files that one imports: a select `select.ts`, `float.ts`, `dom.ts`, `press-focus.ts`, `uncut-list.ts`; a dialog `layer.ts`, `dom.ts`, `above-keyboard.ts`, `refused-field.ts`, `second-press.ts`; a number field `behaviours/form/number-field.ts`, `number-text.ts`, `icons.ts`, `dom.ts` |
-| Its HTML             | `public/figma/components.json`, copied into the page                                                                                                                                                                                                                                                                  |
+| What                 | Files                                                                                                                                                                                                                                                                                                                                 |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The values           | `src/tokens/ui/tokens.raw.css`, `tokens.semantic.css`                                                                                                                                                                                                                                                                                 |
+| What all parts share | `src/lib/ui/parts.css` in place of `ui.css`                                                                                                                                                                                                                                                                                           |
+| The part's look      | `topics/<topic>.css` of the part and of each part inside it: a dialog with buttons and a field takes `feedback`, `basics` and `form`                                                                                                                                                                                                  |
+| The part's behaviour | its file ("Files") and the files that one imports: a select `select.ts`, `float.ts`, `dom.ts`, `press-focus.ts`, `hang-side.ts`, `uncut-list.ts`; a dialog `layer.ts`, `dom.ts`, `above-keyboard.ts`, `refused-field.ts`, `second-press.ts`; a number field `behaviours/form/number-field.ts`, `number-text.ts`, `icons.ts`, `dom.ts` |
+| Its HTML             | `public/figma/components.json`, copied into the page                                                                                                                                                                                                                                                                                  |
 
 As a mapping for `code-manager`'s `design-system add --map <file>`:
 
@@ -547,6 +548,7 @@ As a mapping for `code-manager`'s `design-system add --map <file>`:
     "src/lib/ui/dom.ts": "ui/dom.ts",
     "src/lib/ui/float.ts": "ui/float.ts",
     "src/lib/ui/press-focus.ts": "ui/press-focus.ts",
+    "src/lib/ui/hang-side.ts": "ui/hang-side.ts",
     "src/lib/ui/uncut-list.ts": "ui/uncut-list.ts",
     "src/lib/ui/select.ts": "ui/select.ts",
     "src/lib/ui/layer.ts": "ui/layer.ts",

@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type HTMLAttributes,
@@ -12,6 +13,7 @@ import '../../lib/ui/topics/search.css';
 import { menuStart } from '../../lib/ui/menu-start';
 import { closesOutside } from '../../lib/ui/press-focus';
 import { cx, dataProps, uiIcon } from '../../lib/ui/react';
+import { hangWhereRoom } from '../../lib/ui/hang-side';
 
 /** One order: a value, and what is shown for it (the value itself when left out). */
 export type SortOption = string | { value: string; label?: ReactNode };
@@ -85,6 +87,7 @@ export function SortControl({
     ...(menu.current?.querySelectorAll<HTMLElement>('[role=menuitemradio]') ?? []),
   ];
 
+  useLayoutEffect(() => (open === 'true' ? hangWhereRoom(menu.current!) : undefined), [open]);
   // on opening, focus the current order; a press outside closes, and Escape wherever the focus is
   useEffect(() => {
     if (open !== 'true') return;

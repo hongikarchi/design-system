@@ -382,10 +382,79 @@
 		document.addEventListener("keydown", escape, true);
 		return end;
 	}
+	/** What is seen over and under `box`, and from `left` to `right`, in whatever scrolls or cuts around it. */
+	function roomAround(box) {
+		let start = 0, end = window.innerHeight, left = 0, right = document.documentElement.clientWidth;
+		for (let p = box.parentElement; p; p = p.parentElement) if (getComputedStyle(p).overflowY !== "visible") {
+			const { top, bottom, left: from } = p.getBoundingClientRect();
+			start = Math.max(start, top);
+			end = Math.min(end, bottom);
+			left = Math.max(left, from + p.clientLeft);
+			right = Math.min(right, from + p.clientLeft + p.clientWidth);
+		}
+		const at = box.getBoundingClientRect();
+		return {
+			over: at.top - start,
+			under: end - at.bottom,
+			end,
+			left,
+			right
+		};
+	}
+	/** Where a panel `wide` px across starts beside `box`, between `left` and `right` of what is seen, and the widest it may
+	be there: from the box's start, else up to its end. Where neither has the room, one whose rows wrap takes the side
+	with more of it, and another stands as near its start as it is seen whole. `end`: the page lines it up with the box's
+	end. A panel as wide as its box stays on it, however near the edge that is. */
+	function placeAcross(box, wide, { left, right }, { end = false, wraps = false } = {}) {
+		const at = box.getBoundingClientRect();
+		const first = Math.min(left + 8, at.left), last = Math.max(right - 8, at.right);
+		const after = last - at.left, before = at.right - first;
+		const fits = (room) => wide <= room + 1;
+		const back = end || !fits(after) && (fits(before) || wraps && before > after);
+		const most = back ? before : after;
+		if (!end && !wraps && !fits(most)) return {
+			from: Math.max(first, last - wide),
+			most: last - first
+		};
+		return {
+			from: back ? at.right - Math.min(wide, most) : at.left,
+			most
+		};
+	}
+	/** Once per opened panel (a .ui-float in its opener's box), when it is shown: over the box where it does not fit under it
+	and does over it, and across where it is seen whole. `wraps`: its rows take a second line where there is no room for
+	one. A side the page gave it (data-side, data-align) stays. Returns what ends it. */
+	function hangWhereRoom(panel, wraps = false) {
+		const box = panel.offsetParent;
+		if (!box || getComputedStyle(panel).position !== "absolute") return () => {};
+		const { side, align } = panel.dataset;
+		const { left, maxWidth, right } = panel.style;
+		const room = roomAround(box);
+		const now = panel.getBoundingClientRect();
+		const { from, most } = placeAcross(box, now.width, room, {
+			end: align === "end",
+			wraps
+		});
+		if (wraps && now.width > most) panel.style.maxWidth = `${most}px`;
+		if (!align && Math.abs(from - now.left) > 1) Object.assign(panel.style, {
+			left: `${panel.offsetLeft + from - now.left}px`,
+			right: "auto"
+		});
+		const high = panel.offsetTop - box.offsetHeight + panel.offsetHeight + 8;
+		if (!side && high > room.under && high <= room.over) panel.dataset.side = "top";
+		return () => {
+			if (!side) delete panel.dataset.side;
+			Object.assign(panel.style, {
+				left,
+				maxWidth,
+				right
+			});
+		};
+	}
 	// src/lib/ui/float.ts
-	/** Opens the panel (a .ui-float, `hidden` at first) under its trigger; a press outside and Escape close it. */
+	/** Opens the panel (a .ui-float, `hidden` at first) under its trigger, or over it where only there is room; a press outside and Escape close it. */
 	function float(trigger, panel, opt = {}) {
-		let endEscape;
+		let endEscape, endSide;
 		const outside = (e) => {
 			const path = e.composedPath();
 			if (!path.includes(panel) && !path.includes(trigger)) api.close(false);
@@ -397,6 +466,7 @@
 			open() {
 				if (!panel.hidden) return;
 				panel.hidden = false;
+				endSide = opt.hang ? opt.hang(panel) : hangWhereRoom(panel);
 				trigger.setAttribute("aria-expanded", "true");
 				document.addEventListener("pointerdown", outside, true);
 				endEscape?.();
@@ -409,6 +479,7 @@
 				trigger.setAttribute("aria-expanded", "false");
 				document.removeEventListener("pointerdown", outside, true);
 				endEscape?.();
+				endSide?.();
 				if (opt.onClose) opt.onClose();
 				if (refocus) trigger.focus();
 			},
@@ -519,13 +590,14 @@
 			if (frame && box.contains(field.closest(LAYER))) return null;
 			return box.contains(field) && field !== box && !field.matches("a, button") ? field : null;
 		};
-		/** The head stays where nothing else leads out (a foot with two buttons has one to leave by), as long as a field
-		(3.25rem) has room under it. `seen`: how high the keyboard leaves the layer; there the answers give way first, and
-		a phone's clock takes from it, by the layer's limit or the drawer's own space at its top. */
+		/** The head stays where nothing else leads out (a foot with two buttons has one to leave by, unless the layer
+		says `data-footer-exit="none"`), as long as a field (3.25rem) has room under it. `seen`: how high the keyboard
+		leaves the layer; there the answers give way first, and a phone's clock takes from it, by the layer's limit or the
+		drawer's own space at its top. */
 		const lead = (seen) => {
 			const [head, foot] = [partOf(box, HEAD), partOf(box, FOOT$1)];
-			const ways = foot?.querySelectorAll("button, a.ui-button").length ?? 0;
-			const high = head?.querySelector("button") && ways < 2 ? head.offsetHeight : 0;
+			const out = (foot?.querySelectorAll("button, a.ui-button").length ?? 0) > 1 && box.dataset.footerExit !== "none";
+			const high = head?.querySelector("button") && !out ? head.offsetHeight : 0;
 			const { maxHeight, paddingTop } = getComputedStyle(box);
 			const room = seen ? Math.min(seen, parseFloat(maxHeight) + 2 * ROOM || seen - parseFloat(paddingTop)) : box.clientHeight - (foot?.offsetHeight ?? 0);
 			const stays = high > 0 && room - high >= 52 + 2 * ROOM;
@@ -633,16 +705,21 @@
 	/** What is left between the field and an edge, in px: its focus band is seen too. */
 	var ROOM = 8;
 	/** What is seen of a scroller for a field in it: up to its own edges, or as far as the layer's head, with the space under
-	it (its scroll-padding), and answers stay over what scrolls (feedback.css, navigation.css). */
-	function seenIn(el, field) {
+	it (its scroll-padding), and answers stay over what scrolls (feedback.css, navigation.css).
+	`scrolled`: with the head where it comes to stand as `el` scrolls: a sheet's first goes up by the height of its
+	handle (issue #739). */
+	function seenIn(el, field, scrolled = false) {
 		const { top, bottom } = el.getBoundingClientRect();
+		const { scrollPaddingTop, paddingTop } = getComputedStyle(el);
 		const layer = field.closest(LAYER);
 		const over = (css) => {
 			const part = layer && partOf(layer, css, el);
 			return part && !part.contains(field) ? part.getBoundingClientRect() : null;
 		};
+		const head = over(STAYS);
+		const stands = scrolled ? top + el.clientTop + parseFloat(paddingTop) : 1e400;
 		return {
-			top: Math.max(top + (parseFloat(getComputedStyle(el).scrollPaddingTop) || 0), over(STAYS)?.bottom ?? top),
+			top: Math.max(top + (parseFloat(scrollPaddingTop) || 0), head ? Math.min(head.top, stands) + head.height : top),
 			bottom: Math.min(bottom, over(FOOT$1)?.top ?? bottom)
 		};
 	}
@@ -650,7 +727,7 @@
 	not where the field is higher than the room, which would take the line typed in out of sight. */
 	function show$1(field, box, whole = false) {
 		for (let el = field.parentElement; el && box.contains(el); el = el.parentElement) {
-			const [it, room] = [field.getBoundingClientRect(), seenIn(el, field)];
+			const [it, room] = [field.getBoundingClientRect(), seenIn(el, field, true)];
 			const under = Math.max(it.bottom + ROOM - room.bottom, 0);
 			if (whole && it.height + ROOM > room.bottom - room.top) continue;
 			el.scrollTop += Math.min(it.top - ROOM - room.top, under);
@@ -660,7 +737,7 @@
 	/** How long an answer from a server is waited for, in ms. */
 	var WAIT = 1e4;
 	/** What is left between the field and an edge, in px. */
-	var EDGE$2 = 8;
+	var EDGE$1 = 8;
 	var refusedIn = (layer) => [...layer.querySelectorAll("[aria-invalid=\"true\"]")].find((field) => field.getClientRects().length);
 	/** What scrolls around the field, no further out than the layer. */
 	var scrollerOf = (field, layer) => {
@@ -686,9 +763,9 @@
 		const { top, bottom: end } = seenIn(el, field);
 		let place = placeOf(field);
 		if (place.bottom - place.top > end - top - 16) place = field.getBoundingClientRect();
-		const under = Math.max(place.bottom + EDGE$2 - end, 0);
+		const under = Math.max(place.bottom + EDGE$1 - end, 0);
 		el.scrollBy({
-			top: Math.min(place.top - EDGE$2 - top, under),
+			top: Math.min(place.top - EDGE$1 - top, under),
 			behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth"
 		});
 	};
@@ -1333,14 +1410,21 @@
 		["고친 날", "2026.12.14"],
 		["검토 의견", ""]
 	];
+	var kvIcons = [
+		"file-text",
+		"maximize",
+		"calendar",
+		"message"
+	];
 	var keyValueList = (p, rows = kvRows) => `<dl ${attrs$29("key-value-list", {
 		align: "start",
 		rules: "hair",
 		density: "regular",
 		columns: "1",
 		...p,
-		layout: p.layout === "strip" ? p.layout : void 0
-	})}>${rows.map(([k, v, mono], i) => `<div class="ui-key-value-list__row"${p.columns === "2" && i >= Math.ceil(rows.length / 2) ? " data-column=\"2\"" : ""}><dt class="ui-key-value-list__key">${k}</dt><dd class="ui-key-value-list__value${mono && v ? " ui-mono" : ""}"${v ? "" : " data-empty"}>${v || "–"}</dd></div>`).join("")}</dl>`;
+		layout: p.layout === "strip" ? p.layout : void 0,
+		"has-icon": p["has-icon"] === "true" ? "true" : void 0
+	})}>${rows.map(([k, v, mono], i) => `<div class="ui-key-value-list__row"${p.columns === "2" && i >= Math.ceil(rows.length / 2) ? " data-column=\"2\"" : ""}><dt class="ui-key-value-list__key">${p["has-icon"] === "true" ? `${icon$31(kvIcons[i])}<span>${k}</span>` : k}</dt><dd class="ui-key-value-list__value${mono && v ? " ui-mono" : ""}"${v ? "" : " data-empty"}>${v || "–"}</dd></div>`).join("")}</dl>`;
 	var strip$1 = (count = 3) => {
 		return keyValueList({ layout: "strip" }, [
 			["상태", `<button type="button" class="ui-key-value-list__button"><span class="ui-vh">상태 바꾸기 </span>진행 중${icon$31("chevron-down", "s")}</button>`],
@@ -1357,6 +1441,7 @@
 		["1층 평면도", "A-101"],
 		["단면도", "A-201"]
 	];
+	var longTitle = "1층 평면도와 천장 평면도, 방화 구획과 피난 거리를 함께 적은 도면";
 	var listWho = [
 		"설계팀이 오늘 고침",
 		"구조팀이 3일 전 고침, 기둥 위치를 옮기고 계단 폭을 넓힘",
@@ -1424,9 +1509,12 @@
 	var list = (p, rows = p.row === "field" ? listFields : listRows) => {
 		const field = p.row === "field";
 		const plain = p.row === "plain" || field;
-		return `<ul ${attrs$29("list", p)}${plain ? "" : " data-ui=\"pick\" data-current=\"true\""}>${rows.map(([t, m], i) => {
+		return `<ul ${attrs$29("list", {
+			...p,
+			"title-lines": p["title-lines"] === "two" ? "two" : void 0
+		})}${plain ? "" : " data-ui=\"pick\" data-current=\"true\""}>${rows.map(([t, m], i) => {
 			const off = i === 1 && p.state === "disabled";
-			const words = p["has-match"] === "true" ? t.replace("평면", "<mark>평면</mark>") : t;
+			const words = p["has-match"] === "true" ? t.replace("평면", "<mark>평면</mark>") : i === 1 && p["title-lines"] === "two" ? longTitle : t;
 			const lead = p.leading === "icon" || p.leading === "square" ? icon$31("file") : p.leading === "avatar" ? `<span class="ui-avatar" data-size="s">${t[0]}</span>` : "";
 			const two = p.lines === "two";
 			const code = `<span class="ui-mono">${m}</span>`;
@@ -1961,6 +2049,7 @@
 					"오른쪽 화살표가 있는 줄"
 				],
 				use: "같은 종류를 한 줄씩 세워 보여 줄 때. 줄 끝에 따로 누를 단추가 있으면 줄은 누르지 않는 줄(row=plain)로. 곁글이 길면 제목 아래 둘째 줄(lines=two)로, 짧은 곁글 뒤에 금액이 오면 제목 바로 뒤(lines=after)로. 줄에서 바로 고쳐 쓰는 값은 이름 뒤에 입력 칸을 둔 줄(row=field)로 두고, 이름이 짧으면 이름 칸을 가장 긴 이름만큼(name-width=longest) 좁힌다. 고를 수 없는 줄은 aria-disabled로 두고 그 까닭을 제목 아래 한 줄로 붙인다.",
+				rules: ["휴대폰처럼 좁은 곳에서 긴 제목은 두 줄까지 보이고(title-lines=two), 그 아래 둘째 줄(lines=two)에는 꼭 필요한 사실만 적는다. 링크인 제목은 한 줄로 남는다.", "여럿 가운데 얼마나 끝났는지가 있는 줄은 그 사실 뒤에 완료 비율을 둔다. 같은 수를 글로 또 적지 않는다."],
 				props: {
 					leading: [
 						"none",
@@ -1986,7 +2075,8 @@
 						"after"
 					],
 					"has-match": ["false", "true"],
-					"name-width": ["fixed", "longest"]
+					"name-width": ["fixed", "longest"],
+					"title-lines": ["one", "two"]
 				},
 				needs: ["form"],
 				labels: {
@@ -2007,7 +2097,10 @@
 					"has-match": "검색어와 맞는 곳",
 					"name-width": "이름 칸 너비",
 					fixed: "정해진 너비",
-					longest: "가장 긴 이름만큼"
+					longest: "가장 긴 이름만큼",
+					"title-lines": "제목 줄",
+					"title-lines.one": "한 줄",
+					"title-lines.two": "두 줄까지"
 				},
 				parts: {
 					앞머리: "leading",
@@ -2179,7 +2272,11 @@
 					"작은 이름 아래 굵은 값이 옆으로"
 				],
 				use: "한 가지의 여러 필드를 이름과 값으로 보일 때. 필드가 많고 자리가 넓으면 두 단으로(columns=2): 첫 단을 위에서 아래로 읽고 다음 단으로 넘어가며, 목록이 좁아지면 같은 순서의 한 단이 된다. 서로 이어지는 필드(사람끼리, 사실끼리)를 순서대로 두면 한 단에 모인다. 화면 제목 아래 서너 가지는 이름 아래 값이 오게 옆으로 늘어놓는다(layout=strip).",
-				rules: ["옆으로 늘어놓을 때는 상자나 선을 긋지 않고 사이를 넓게 둔다. 네 가지를 넘으면 줄마다 하나씩 보인다.", "바꿀 수 있는 값은 버튼(ui-key-value-list__button)으로 둔다. 올리거나 초점이 가면 드러난다."],
+				rules: [
+					"옆으로 늘어놓을 때는 상자나 선을 긋지 않고 사이를 넓게 둔다. 네 가지를 넘으면 줄마다 하나씩 보인다.",
+					"바꿀 수 있는 값은 버튼(ui-key-value-list__button)으로 둔다. 올리거나 초점이 가면 드러난다.",
+					"긴 설명은 아이콘과 이름이 있는 짧은 목록으로 바꾸면 빨리 읽힌다. 아이콘은 모든 이름 앞에 두거나 아무 데도 두지 않는다."
+				],
 				diff: {
 					table: "여러 가지가 아니라 한 가지의 필드",
 					list: "누르는 줄이 아니라 읽는 값",
@@ -2190,12 +2287,14 @@
 					rules: ["hair", "none"],
 					density: ["regular", "compact"],
 					columns: ["1", "2"],
-					layout: ["rows", "strip"]
+					layout: ["rows", "strip"],
+					"has-icon": ["false", "true"]
 				},
 				labels: {
 					layout: "놓임",
 					rows: "줄마다 하나",
 					strip: "옆으로 나란히",
+					"has-icon": "이름 앞 아이콘",
 					rules: "구분선",
 					hair: "가는 선",
 					regular: "보통",
@@ -2206,6 +2305,7 @@
 				},
 				parts: {
 					줄: "row",
+					아이콘: "icon",
 					이름: "key",
 					값: "value",
 					"바꾸는 값": "button"
@@ -3988,17 +4088,28 @@
 		sync();
 	}
 	// src/lib/ui/uncut-list.ts
-	/** What stays free between the list and the edge of what is seen, in px. */
-	var EDGE$1 = 8;
 	/** Once per opened list, when it is shown and before the focus moves into it. Returns what ends it. */
 	function uncutList(button, list) {
-		const whole = list.getBoundingClientRect();
-		const lowest = document.elementFromPoint(whole.left + whole.width / 2, whole.bottom - 2);
-		if (!list.showPopover || !list.closest(".ui-layer, .ui-card") || list.contains(lowest)) return () => {};
+		if (!list.closest(".ui-layer, .ui-card")) return hangWhereRoom(list, true);
+		const { left, right, bottom, width: wide, height } = list.getBoundingClientRect();
+		const whole = [
+			[left + wide / 2, bottom - 2],
+			[left + 2, bottom - height / 2],
+			[right - 2, bottom - height / 2]
+		].every(([x, y]) => list.contains(document.elementFromPoint(x, y)));
+		if (!list.showPopover || whole) return () => {};
 		const box = list.offsetParent;
+		const own = list.style.cssText;
+		const across = () => placeAcross(box, wide, {
+			left: 0,
+			right: document.documentElement.clientWidth
+		}, {
+			end: list.dataset.align === "end",
+			wraps: true
+		});
+		list.style.maxWidth = `${across().most}px`;
 		const high = list.offsetHeight;
 		const gap = list.offsetTop - box.offsetHeight;
-		const own = list.style.cssText;
 		let frame = 0;
 		const lower = () => {
 			list.removeAttribute("popover");
@@ -4020,16 +4131,17 @@
 				offsetTop: 0,
 				height: window.innerHeight
 			};
-			const above = top - gap - seen.offsetTop - EDGE$1;
-			const below = seen.offsetTop + seen.height - EDGE$1 - bottom - gap;
+			const above = top - gap - seen.offsetTop - 8;
+			const below = seen.offsetTop + seen.height - 8 - bottom - gap;
 			const under = below >= Math.min(high, above);
+			const { from, most } = across();
 			const height = Math.min(high, under ? below : above);
 			Object.assign(list.style, {
 				position: "fixed",
-				inset: `${under ? bottom + gap : top - gap - height}px auto auto ${left}px`,
+				inset: `${under ? bottom + gap : top - gap - height}px auto auto ${from}px`,
 				margin: "0",
 				minWidth: `${width}px`,
-				maxWidth: `${document.documentElement.clientWidth - left - EDGE$1}px`,
+				maxWidth: `${most}px`,
 				maxHeight: `${height}px`
 			});
 		};
@@ -4039,18 +4151,26 @@
 			lower();
 		};
 	}
+	/** Where the list that opens from `field`, against the edge of `box`, has room: under the box, or over it when little
+	is left under the field and there is more above; and how high it may be, two names at least. */
+	function roomFor(field, box) {
+		const { over, under, end } = roomAround(box);
+		const above = end - field.getBoundingClientRect().bottom < 220 && over > under;
+		return {
+			above,
+			height: Math.max((above ? over : under) - 16, 96)
+		};
+	}
 	// src/lib/ui/select.ts
 	function wireSelect(el) {
 		const btn = $$31(".ui-select__button", el), list = $$31("[role=listbox]", el), val = $$31(".ui-select__value", el);
 		if (list.hasAttribute("data-static")) return;
 		const opts = () => $$$23("[role=option]", list);
-		let inPlace;
 		const f = float(btn, list, {
+			hang: () => uncutList(btn, list),
 			onOpen: () => {
-				inPlace = uncutList(btn, list);
 				(opts().find((o) => o.getAttribute("aria-selected") === "true") || opts()[0]).focus();
-			},
-			onClose: () => inPlace()
+			}
 		});
 		const pick = (o) => {
 			if (el.dataset.many === "true") {
@@ -4309,6 +4429,7 @@
 					"type/input-touch",
 					"type/small",
 					"weight/control",
+					"space/1",
 					"space/2",
 					"space/3",
 					"size/control",
@@ -7469,7 +7590,9 @@
 					"color/focus",
 					"space/1",
 					"space/2",
-					"space/3"
+					"space/3",
+					"size/hit-touch",
+					"line/edge"
 				],
 				wide: true,
 				render: (p) => pickerField("2026-12-14", p.expanded === "true")
@@ -7521,7 +7644,9 @@
 					"type/input-touch",
 					"space/1",
 					"space/2",
-					"radius/s"
+					"size/hit-touch",
+					"radius/s",
+					"line/edge"
 				],
 				wide: true,
 				render: (p) => dateField(p)
@@ -8522,7 +8647,8 @@
 					"color/danger",
 					"type/body",
 					"space/1",
-					"space/2"
+					"space/2",
+					"size/hit-touch"
 				],
 				render: (p) => {
 					const act = p["has-action"] === "true";
@@ -8699,7 +8825,7 @@
 					"팝업 창",
 					"닫아야 넘어가는 창"
 				],
-				use: "뒤 화면을 막고 한 가지 일에 붙잡아 둘 때. 큰 것(l)은 바뀐 내용을 담는다. 본문이 길거나 휴대폰을 눕혀 글을 쓰면 머리가 밀려 올라가고, 발에 버튼이 둘보다 적으면 닫기가 있는 머리가 남는다. 큰 것은 본문이 길어도 머리가 남는다.",
+				use: "뒤 화면을 막고 한 가지 일에 붙잡아 둘 때. 큰 것(l)은 바뀐 내용을 담는다. 본문이 길거나 휴대폰을 눕혀 글을 쓰면 머리가 밀려 올라가고, 발에 버튼이 둘보다 적으면 닫기가 있는 머리가 남는다. 버튼이 둘이어도 나가는 버튼이 없으면 footer-exit=none을 적어 머리를 남긴다. 큰 것은 본문이 길어도 머리가 남는다.",
 				diff: {
 					popover: "뒤 화면을 막는다",
 					"alert-dialog": "안에서 일을 한다 (입력, 고르기)"
@@ -8734,6 +8860,7 @@
 					"space/5",
 					"size/control",
 					"size/control-s",
+					"size/hit-touch",
 					"radius/m",
 					"line/hair",
 					"motion/slow",
@@ -8802,7 +8929,7 @@
 					"손잡이 달린 판",
 					"휴대폰 아래 메뉴"
 				],
-				use: "모바일에서 아래에서 올라오는 판.",
+				use: "모바일에서 아래에서 올라오는 판. 발의 버튼이 둘이어도 나가는 버튼이 없으면 footer-exit=none을 적어, 휴대폰을 눕혀 글을 쓸 때도 닫기가 있는 머리를 남긴다.",
 				diff: {
 					drawer: "옆이 아니라 아래에서 올라온다",
 					modal: "화면 아래에 붙는다"
@@ -8844,9 +8971,11 @@
 					"space/2",
 					"space/3",
 					"space/6",
+					"size/control-s",
 					"size/hit-touch",
 					"radius/m",
 					"radius/pill",
+					"line/edge",
 					"motion/fast",
 					"motion/slow",
 					"motion/ease"
@@ -11861,8 +11990,8 @@
 	var error = (p) => empty("error-state", p, {
 		icon: "alert",
 		text: "도면을 열지 못했습니다",
-		note: "서버 응답 없음 <code>503</code>",
-		action: act(p.state === "retrying" ? "불러오는 중" : "다시 시도", {
+		note: p.layout === "line" ? "" : "서버 응답 없음 <code>503</code>",
+		action: act(p.state === "retrying" ? "불러오는 중" : "다시 시도", p.layout === "line" ? { variant: "ghost" } : {
 			icon: "start",
 			glyph: "refresh"
 		})
@@ -11945,11 +12074,15 @@
 		"color/danger",
 		"type/title",
 		"type/body",
+		"type/label",
 		"type/small",
+		"weight/body",
 		"font/mono",
 		"space/1",
 		"space/2",
 		"space/3",
+		"size/control",
+		"size/hit-touch",
 		"radius/s",
 		"radius/m",
 		"motion/slow"
@@ -12250,18 +12383,23 @@
 					"다시 시도 버튼",
 					"빨간 세모 느낌표"
 				],
-				use: "불러오다 실패했을 때.",
+				use: "불러오다 실패했을 때. 화면의 일부만 못 불러왔으면 회색 한 줄로(layout=line) 두어, 잘 나온 내용보다 눈에 띄지 않게 한다.",
 				diff: {
 					"offline-state": "연결은 되는데 서버 탓",
 					"inline-error": "칸 하나가 아니라 화면이 못 뜸",
 					"gone-state": "없어진 게 아니라 못 불러옴, 다시 하면 된다"
 				},
 				props: {
-					layout: ["row", "stack"],
+					layout: [
+						"row",
+						"stack",
+						"line"
+					],
 					state: ["default", "retrying"]
 				},
 				labels: {
 					...layout$2,
+					line: "한 줄",
 					retrying: "다시 시도 중"
 				},
 				parts: {
@@ -12272,7 +12410,7 @@
 					children: "message",
 					props: ["cause", "action"]
 				},
-				tokens: roles$2("color/danger", "font/mono"),
+				tokens: roles$2("color/danger", "type/label", "font/mono", "weight/body", "size/control", "size/hit-touch"),
 				render: error,
 				stage: () => screen("error", error({
 					layout: "row",
@@ -13493,7 +13631,7 @@
 		"상세도"
 	][i % 4]}</span><span>A-${101 + i}</span></li>`;
 	var feed = (p) => `<div ${attrs$20("infinite-scroll", p)}${p.state === "idle" ? " data-ui=\"infinite-scroll navigation-feed\"" : ""} tabindex="0" role="region" aria-label="도면 목록"><ul class="ui-infinite-scroll__list">${range(0, p.state === "idle" ? 6 : 2).map(feedRow).join("")}</ul><p class="ui-infinite-scroll__status" role="status"><span data-when="idle">${icon$22("arrow-down", "s")}내리면 더 불러옵니다</span><span data-when="loading"><i class="ui-infinite-scroll__spin"></i>불러오는 중</span><span data-when="end">20장을 모두 불러왔습니다<button type="button" class="ui-infinite-scroll__again">처음으로</button></span></p></div>`;
-	var back = (p, more = "") => `<button type="button" ${attrs$20("back-navigation", p)} aria-label="${p.type === "close" ? "닫기" : p.type === "arrow-label" ? "도면으로 돌아가기" : "뒤로"}"${more}>${icon$22(p.type === "close" ? "close" : p.type === "arrow-label" ? "chevron-left" : "arrow-left")}${p.type === "arrow-label" ? "도면" : ""}</button>`;
+	var back = (p, more = "") => `<button type="button" ${attrs$20("back-navigation", p)} aria-label="${p.type === "close" ? "닫기" : p.type === "arrow-label" ? "도면으로 돌아가기" : "뒤로"}"${more}>${icon$22(p.type === "close" ? "close" : p.type === "arrow-label" ? "chevron-left" : "arrow-left")}${p.type === "arrow-label" ? "<span class=\"ui-back-navigation__name\">도면</span>" : ""}</button>`;
 	var framePlaces = [
 		"개요",
 		"값",
@@ -14015,7 +14153,7 @@
 					"화면 옆을 덮는 서랍",
 					"뒤가 어두워지는 옆 판"
 				],
-				use: "메뉴나 필터를 옆에 숨겼다가 꺼낼 때. 휴대폰을 눕혀 글을 쓰면 자리가 모자라 머리가 밀려 올라가고, 발에 버튼이 둘보다 적으면 닫기가 있는 머리가 남는다.",
+				use: "메뉴나 필터를 옆에 숨겼다가 꺼낼 때. 휴대폰을 눕혀 글을 쓰면 자리가 모자라 머리가 밀려 올라가고, 발에 버튼이 둘보다 적으면 닫기가 있는 머리가 남는다. 버튼이 둘이어도 나가는 버튼이 없으면 footer-exit=none을 적어 머리를 남긴다.",
 				diff: {
 					"bottom-sheet": "아래가 아니라 옆에서 나온다",
 					"mobile-menu": "화면 한쪽만 덮는다",
@@ -19266,6 +19404,18 @@
 			draw();
 			none.remove();
 		};
+		/** Both boxes open where there is room, and are no higher than it. */
+		const place = () => {
+			const { above, height } = roomFor(field, el);
+			for (const box of [list, none]) {
+				if (above) box.dataset.side = "top";
+				else delete box.dataset.side;
+				box.style.maxHeight = `min(12.5rem, ${height}px)`;
+			}
+		};
+		new ResizeObserver(() => {
+			if (list.isConnected || none.isConnected) place();
+		}).observe(el);
 		const attached = () => el.dataset.attached === "true";
 		const blocked = () => !!$$31(".ui-comment-box__reason", el);
 		const look = () => {
@@ -19301,6 +19451,7 @@
 		});
 		on$31(field, "input", () => {
 			const typed = askedName(field.value, field.selectionStart);
+			if (typed !== null && !list.isConnected && !none.isConnected) place();
 			found = typed === null ? [] : matching(names, typed);
 			at = 0;
 			draw();
@@ -20591,7 +20742,7 @@
 		const open = p.state !== "collapsed";
 		return `<section class="ui-diff-view__file"><button type="button" class="ui-diff-view__head" aria-expanded="${open}">${icon$16("chevron-right")}${path(f.path)}${count(f.lines)}${f.uncommitted ? UI.tag("warn", "커밋 안 됨") : ""}</button><div class="ui-diff-view__lines"${open ? "" : " hidden"}>${p.layout === "split" ? split$2(f.lines) : unified(f.lines)}</div></section>`;
 	}).join("")}</div>`;
-	var slice = (mk) => `<svg class="ui-git-graph__graph" viewBox="${mk.viewBox}" aria-hidden="true" focusable="false">${mk.lines.map((l) => `<path class="ui-git-graph__line" data-cat="${l.cat}" d="${l.d}"></path>`).join("")}${mk.ring ? `<path class="ui-git-graph__ring" data-cat="${mk.ring.cat}" d="${mk.ring.d}"></path>` : ""}<path class="ui-git-graph__node" data-cat="${mk.node.cat}" d="${mk.node.d}"></path></svg>`;
+	var slice = (mk) => `<svg class="ui-git-graph__graph" viewBox="${mk.viewBox}" preserveAspectRatio="none" aria-hidden="true" focusable="false">${mk.lines.map((l) => `<path class="ui-git-graph__line" data-cat="${l.cat}" d="${l.d}"></path>`).join("")}${mk.ring ? `<path class="ui-git-graph__ring" data-cat="${mk.ring.cat}" d="${mk.ring.d}"></path>` : ""}<path class="ui-git-graph__node" data-cat="${mk.node.cat}" d="${mk.node.d}"></path></svg>`;
 	var gitGraph = (commits, p = {}) => {
 		const { label = "커밋 기록", selected = null, ...v } = {
 			state: "default",
@@ -20857,6 +21008,7 @@
 				"weight/body",
 				"font/mono",
 				"space/2",
+				"size/hit-touch",
 				"radius/s",
 				"radius/pill",
 				"line/mark",
@@ -22017,6 +22169,7 @@
 					"type/small",
 					"space/1",
 					"space/2",
+					"size/hit-touch",
 					"radius/s",
 					"line/hair"
 				],
@@ -22124,6 +22277,7 @@
 					"space/1",
 					"space/2",
 					"space/3",
+					"size/hit-touch",
 					"radius/s",
 					"line/hair",
 					"motion/fast"
@@ -23346,6 +23500,7 @@
 					"space/1",
 					"space/2",
 					"space/3",
+					"size/hit-touch",
 					"radius/m",
 					"line/edge",
 					"shadow/float",

@@ -71,12 +71,15 @@ recognition, so their contrast is approximate; the shares of area are read by ey
 8. **Colour says something**: a state, "now", or what a person must do. One filled button per screen. A chart of one series
    is grey with the current mark in the point colour. The other colour comes from the pictures. A count badge says how
    many, not how urgent, so it is black and white (the user, 2026-12-29): `badge` in its strong or neutral tone; the
-   danger tone only where what is counted has failed.
+   danger tone only where what is counted has failed. In one row only the most urgent thing wears a colour (the default look
+   only: in `neobrutalism` a field and a state each have theirs).
 9. **Real pictures before icons.** A row about a person, a company, a product or a project carries its face, logo or picture
    (24 in a one-line row, 32 to 40 in a two-line row). Without one: the initial in `avatar`. An icon stands for a kind of
    thing or an action, never for one particular thing, and has no coloured plate behind it. It wears the colour of the
    text beside it, never the point colour (the user, 2026-12-29); the sign of a state may wear the state's colour. The
-   logo of a company or a product keeps its own colours.
+   logo of a company or a product keeps its own colours. In a row or a list of facts an icon stands beside its word, never in
+   its place; alone stand only the buttons everyone knows (close, back, the three dots). On an overview made of cards, its
+   rule 4 holds instead.
 10. **Spacing has four steps by nearness**: 4 inside a pair of texts, 12 between a picture and its text, at most 16 between a title
     and its content, 24 to 32 between sections and columns. The space around a group is larger than any space inside it.
 11. **Density**: dense inside a section, open between them. A one-line row 40 (compact 32), a two-line row with a picture 52
@@ -88,6 +91,10 @@ recognition, so their contrast is approximate; the shares of area are read by ey
       inbox, not "see all" above and below one list.
     - An item stands once: what is lifted to the top leaves its list.
     - A fact has one sign: not a colour, a tag and a face for the same thing. For words, see "Said once" in `docs/ui.md`.
+13. **What stands in for content stands in its place.** Loading, nothing there, no permission and failed take the place and the
+    margins of the content they stand for, so nothing around them moves when it comes.
+14. **Five rows, then the rest.** On a screen that shows several things together a list ends after five rows with a button that
+    says how many more there are (외 12건) and opens them. A list that must be seen whole is not shortened.
 
 ### Figures
 
@@ -162,6 +169,9 @@ A task is named by a noun phrase (카드 결제 오픈), and has one name and on
 The title of a screen is the screen's name, the same as in the menu (개요, 할 일). No invented sentence stands in its place or
 above it: no greeting, no slogan, no advice (the user, 2026-12-29). The first page of a public website is no such screen:
 its headline is the owner's own sentence.
+
+A button and the screen or window it opens have the same name: 도면 추가 opens 도면 추가. A window that only asks for a yes has
+its question as the title.
 
 ## Dates
 

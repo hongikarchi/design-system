@@ -193,6 +193,7 @@ export const form: Topic = {
         'type/input-touch',
         'type/small',
         'weight/control',
+        'space/1',
         'space/2',
         'space/3',
         'size/control',

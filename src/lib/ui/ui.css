@@ -554,16 +554,25 @@ svg {
   border: var(--line-edge) solid var(--color-line);
   border-radius: var(--radius-l);
   box-shadow: var(--shadow-float);
+  /* what is seen of the window: 100vh counts the room under a phone's browser bars too. Not two declarations after one
+     another: with a var() or an env() in it an unknown unit would leave an older browser none of the two */
+  --_window: 100vh;
   /* in the middle of the window, clear of a phone's clock, camera and home bar (the safe areas) on every side */
   max-width: calc(
     100vw - 2 * max(var(--space-6), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px))
   );
   max-height: calc(
-    100vh - 2 * max(var(--space-6), env(safe-area-inset-top, 0px), env(safe-area-inset-bottom, 0px))
+    var(--_window) - 2 *
+      max(var(--space-6), env(safe-area-inset-top, 0px), env(safe-area-inset-bottom, 0px))
   );
   /* written in a frame's screen it is still no part of what scrolls there */
   --screen-pad: 0px;
   --screen-pad-top: 0px;
+}
+@supports (height: 100dvh) {
+  .ui-layer {
+    --_window: 100dvh;
+  }
 }
 .ui-layer::backdrop {
   background: var(--color-scrim);
@@ -768,7 +777,6 @@ button.demo-mini:hover:where(:active) {
             .ui-search-scope__tabs,
             .ui-segmented-control,
             .ui-sneak-into-basket__sneak,
-            .ui-switch,
             .ui-thinking-indicator,
             .ui-top-tabs__list
           )
@@ -819,7 +827,6 @@ button.demo-mini:hover:where(:active) {
         .ui-number-stepper *,
         .ui-cart-item *,
         .ui-utility-nav *,
-        .ui-sub-navigation *,
         .ui-gauge *,
         .ui-status-count,
         .ui-personalization *,
@@ -898,7 +905,6 @@ button.demo-mini:hover:where(:active) {
             .ui-search-scope__tabs,
             .ui-segmented-control,
             .ui-sneak-into-basket__sneak,
-            .ui-switch,
             .ui-thinking-indicator,
             .ui-top-tabs__list
           )
@@ -949,7 +955,6 @@ button.demo-mini:hover:where(:active) {
         .ui-number-stepper *,
         .ui-cart-item *,
         .ui-utility-nav *,
-        .ui-sub-navigation *,
         .ui-gauge *,
         .ui-status-count,
         .ui-personalization *,

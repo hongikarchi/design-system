@@ -426,6 +426,7 @@
   }
 }
 .ui-kanban-board__lane {
+  position: relative; /* words only a screen reader gets stay in it where it scrolls */
   flex: 1 1 0;
   min-width: 0;
   display: flex;

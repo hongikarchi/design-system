@@ -186,6 +186,17 @@
   width: 0.875rem;
   height: 0.875rem;
 }
+/* the row is a finger high, and its links fill it */
+@media (pointer: coarse) {
+  .ui-utility-nav {
+    height: calc(var(--size-hit-touch) + var(--line-hair));
+  }
+  .ui-utility-nav a {
+    justify-content: center;
+    min-width: var(--size-hit-touch);
+    height: var(--size-hit-touch);
+  }
+}
 
 /* ===== announcement-bar · 공지 띠 =====
    Figma: Web navigation / Announcement bar   Has action=True|False  Tone=Quiet|Strong
@@ -309,6 +320,16 @@
 .ui-sub-navigation__item[aria-current] {
   background: var(--color-press);
   color: var(--color-ink);
+}
+/* the items stay as they are; the room over and under them, a finger high with them, is theirs to press (ui.css) */
+@media (pointer: coarse) {
+  .ui-sub-navigation {
+    padding-block: calc((var(--size-hit-touch) - 1.75rem) / 2);
+  }
+  .ui-sub-navigation__item {
+    justify-content: center;
+    min-width: var(--size-hit-touch);
+  }
 }
 
 /* ===== language-switcher · 언어 선택 =====

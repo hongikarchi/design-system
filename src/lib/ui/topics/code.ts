@@ -134,7 +134,7 @@ const diffView = (p: Props, files = change) =>
 
 /* one row's slice of the graph, as markup */
 const slice = (mk: RowMarks) =>
-  `<svg class="ui-git-graph__graph" viewBox="${mk.viewBox}" aria-hidden="true" focusable="false">${mk.lines.map((l) => `<path class="ui-git-graph__line" data-cat="${l.cat}" d="${l.d}"></path>`).join('')}${mk.ring ? `<path class="ui-git-graph__ring" data-cat="${mk.ring.cat}" d="${mk.ring.d}"></path>` : ''}<path class="ui-git-graph__node" data-cat="${mk.node.cat}" d="${mk.node.d}"></path></svg>`;
+  `<svg class="ui-git-graph__graph" viewBox="${mk.viewBox}" preserveAspectRatio="none" aria-hidden="true" focusable="false">${mk.lines.map((l) => `<path class="ui-git-graph__line" data-cat="${l.cat}" d="${l.d}"></path>`).join('')}${mk.ring ? `<path class="ui-git-graph__ring" data-cat="${mk.ring.cat}" d="${mk.ring.d}"></path>` : ''}<path class="ui-git-graph__node" data-cat="${mk.node.cat}" d="${mk.node.d}"></path></svg>`;
 
 const gitGraph = (commits: Commit[], p: Props = {}) => {
   const { label = '커밋 기록', selected = null, ...v } = { state: 'default', ...p };
@@ -355,6 +355,7 @@ export const code: Topic = {
         'weight/body',
         'font/mono',
         'space/2',
+        'size/hit-touch',
         'radius/s',
         'radius/pill',
         'line/mark',

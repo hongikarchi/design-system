@@ -16,7 +16,7 @@ use crate::project::values::{
 };
 use crate::write::writes::{Also, Change, Note, Plan};
 use serde_json::Value as Json;
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 /// What a project's values and their files are, for a write.
 fn read_for_write(root: &str) -> Result<(ProjectLayout, Vec<ValueFile>), Refusal> {
@@ -267,11 +267,12 @@ pub fn update(root: &str, changes: &[ValueChange]) -> Result<Plan, Refusal> {
         values.any(|value| touched.contains(&**value))
     });
     // at the root only: the mirror has no themes
+    let was = before.iter().map(|one| (one.name, &one.resolved));
+    let was: HashMap<&str, &Option<String>> = was.collect();
     let mirrored = after.iter().filter(|one| {
-        let was = before.iter().find(|old| old.name == one.name);
         touched.contains(one.name)
             && one.resolved.is_some()
-            && was.is_none_or(|was| was.resolved != one.resolved)
+            && was.get(one.name) != Some(&&one.resolved)
     });
     let mirrored = mirrored.map(|one| MirrorChange {
         name: one.name,

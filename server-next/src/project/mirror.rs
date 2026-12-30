@@ -7,6 +7,7 @@ use crate::js::number;
 use crate::js::pattern::pattern;
 use crate::js::text::trim;
 use regex::{Captures, Regex};
+use std::collections::HashMap;
 use std::ops::Range;
 use std::sync::LazyLock;
 
@@ -234,23 +235,51 @@ pub struct MirrorChange<'a> {
 pub fn change_mirror(text: &str, changes: &[MirrorChange]) -> Option<(String, Vec<String>)> {
     let mut left = Vec::new();
     let mut now = text.to_owned();
+    // The leaves of `now` by name, and the new texts of some by place. They wait: a new text moves no other leaf's key.
+    let mut places = None;
+    let mut edits: HashMap<usize, Edit> = HashMap::new();
     for change in changes {
+        if places.is_none() {
+            let mut all = HashMap::new();
+            put_places(&read_mirror(&now)?, &[], &mut all);
+            places = Some(all);
+        }
+        let at = places.as_ref().and_then(|places| places.get(change.name));
+        if let (Some(at), Some(resolved)) = (at, &change.resolved) {
+            edits.insert(at.start, Edit::new(at.clone(), literal(resolved)));
+            continue;
+        }
+        if at.is_none() && (change.resolved.is_none() || !change.add) {
+            continue;
+        }
+        now = apply_edits(&now, edits.drain().map(|(_, edit)| edit).collect());
+        places = None;
         let tree = read_mirror(&now)?;
-        let edits = match (leaf_of(&tree, change.name, &[]), &change.resolved) {
-            (Some((_, at)), Some(resolved)) => vec![Edit::new(at.clone(), literal(resolved))],
-            (Some((keys, _)), None) => vec![remove_keys(&now, &tree, &keys)],
-            (None, Some(resolved)) if change.add => {
-                let added = add_keys(&now, &tree, &paths_of(change.name), &literal(resolved));
-                if added.is_none() {
-                    left.push(change.name.into());
-                }
-                added.into_iter().collect()
+        let edit = match &change.resolved {
+            Some(resolved) => add_keys(&now, &tree, &paths_of(change.name), &literal(resolved)),
+            None => {
+                leaf_of(&tree, change.name, &[]).map(|(keys, _)| remove_keys(&now, &tree, &keys))
             }
-            _ => continue,
         };
-        now = apply_edits(&now, edits);
+        match edit {
+            Some(edit) => now = apply_edits(&now, vec![edit]),
+            None => left.push(change.name.into()),
+        }
     }
-    Some((now, left))
+    Some((apply_edits(&now, edits.into_values().collect()), left))
+}
+
+/// Puts down where the leaves of a mirror stand, by the value each stands for: the first one of each.
+fn put_places<'a>(branch: &'a Branch, above: &[&'a str], all: &mut HashMap<String, Range<usize>>) {
+    for entry in &branch.entries {
+        let keys = [above, &[&*entry.key]].concat();
+        match &entry.node {
+            Node::Branch(inner) => put_places(inner, &keys, all),
+            Node::Leaf(at) => {
+                all.entry(name_of(&keys)).or_insert_with(|| at.clone());
+            }
+        }
+    }
 }
 
 fn add_keys(text: &str, tree: &Branch, paths: &[Vec<String>], value: &str) -> Option<Edit> {

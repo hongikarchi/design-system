@@ -19,6 +19,7 @@ import { besideOpener, type Beside } from '../../lib/ui/beside-opener';
 import { menuStart } from '../../lib/ui/menu-start';
 import { escapeOutside } from '../../lib/ui/press-focus';
 import { cx, dataProps, uiIcon } from '../../lib/ui/react';
+import { hangWhereRoom } from '../../lib/ui/hang-side';
 
 type State = 'closed' | 'open';
 
@@ -102,9 +103,11 @@ export function DropdownMenu({
     };
   });
 
-  /* a list in the top layer: shown and hidden with the state, and placed under its trigger (as mi-pop places it) */
+  /* a list in the top layer: shown and hidden with the state, and placed under its trigger (as mi-pop places it); one in
+     its trigger's box opens over it where only there is room */
   useLayoutEffect(() => {
     const el = panel.current;
+    if (!custom && open) return hangWhereRoom(el!);
     if (!custom || !el?.showPopover) return;
     if (!open) {
       if (el.matches(':popover-open')) el.hidePopover();

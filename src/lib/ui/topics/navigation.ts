@@ -184,7 +184,7 @@ const feed = (p: Props) =>
 
 /* back navigation */
 const back = (p: Props, more = '') =>
-  `<button type="button" ${attrs('back-navigation', p)} aria-label="${p.type === 'close' ? '닫기' : p.type === 'arrow-label' ? '도면으로 돌아가기' : '뒤로'}"${more}>${icon(p.type === 'close' ? 'close' : p.type === 'arrow-label' ? 'chevron-left' : 'arrow-left')}${p.type === 'arrow-label' ? '도면' : ''}</button>`;
+  `<button type="button" ${attrs('back-navigation', p)} aria-label="${p.type === 'close' ? '닫기' : p.type === 'arrow-label' ? '도면으로 돌아가기' : '뒤로'}"${more}>${icon(p.type === 'close' ? 'close' : p.type === 'arrow-label' ? 'chevron-left' : 'arrow-left')}${p.type === 'arrow-label' ? '<span class="ui-back-navigation__name">도면</span>' : ''}</button>`;
 
 /* app frame: the window of a program or a web screen, in its PC or phone form. On a screen it fills the window and only
    the screen scrolls; the specimen (data-static) is the same frame at 0.4 of its size, so it fits a cell. In the sample
@@ -631,7 +631,7 @@ export const navigation: Topic = {
         '화면 옆을 덮는 서랍',
         '뒤가 어두워지는 옆 판',
       ],
-      use: '메뉴나 필터를 옆에 숨겼다가 꺼낼 때. 휴대폰을 눕혀 글을 쓰면 자리가 모자라 머리가 밀려 올라가고, 발에 버튼이 둘보다 적으면 닫기가 있는 머리가 남는다.',
+      use: '메뉴나 필터를 옆에 숨겼다가 꺼낼 때. 휴대폰을 눕혀 글을 쓰면 자리가 모자라 머리가 밀려 올라가고, 발에 버튼이 둘보다 적으면 닫기가 있는 머리가 남는다. 버튼이 둘이어도 나가는 버튼이 없으면 footer-exit=none을 적어 머리를 남긴다.',
       diff: {
         'bottom-sheet': '아래가 아니라 옆에서 나온다',
         'mobile-menu': '화면 한쪽만 덮는다',

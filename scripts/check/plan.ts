@@ -123,6 +123,7 @@ export function plan(fast: boolean, only: System | undefined): Check[] {
   add('ui', 'what is chosen in high contrast', [...NODE, `${CHECK}/forced-colors.ts`]);
   add('ui', 'marks in high contrast', [...NODE, `${CHECK}/forced-marks.ts`]);
   add('ui', 'a page with a look of its own', [...NODE, `${CHECK}/plain-page.ts`]);
+  add('ui', 'long words, low windows, unseen words', [...NODE, `${CHECK}/long-words.ts`]);
   add('ui', 'file upload in a form', [...NODE, `${CHECK}/file-upload.ts`]);
   add('ui', 'asked and sent once', [...NODE, `${CHECK}/asked-once.ts`]);
   add('drawing', 'drawing marks per property', [...NODE, `${CHECK}/draw-props-probe.ts`]);
@@ -178,7 +179,7 @@ export const SECONDS: Record<string, number> = {
   'tables and grouped lists on a dense screen': 28,
   'charts in the place they are given': 5,
   'the window as panels, and a look with edges': 25,
-  'the parts where they stand': 10,
+  'the parts where they stand': 40,
   'every part, its rings and its edges': 14,
   'the look with edges, phone to wide': 15,
   'a board of lanes, radios by keys': 26,
@@ -187,6 +188,7 @@ export const SECONDS: Record<string, number> = {
   'what is chosen in high contrast': 18,
   'marks in high contrast': 170,
   'a page with a look of its own': 55,
+  'long words, low windows, unseen words': 15,
   'drawing preview fits': 22,
 };
 /** What a check without a time counts for. */
@@ -268,7 +270,7 @@ export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
     ['a page with a look of its own'],
   ],
   [
-    /^src\/lib\/ui\/(amount-place|beside-opener|copy|days|due|figures|fold|git-lanes|hsv|login-rules|mention|number-text|pinned-names|press-(focus|keeps)|radio-keys|react|select|sticky-head|tabs-row|tree-keys|uncut-list)\.ts$/,
+    /^src\/lib\/ui\/(amount-place|beside-opener|copy|days|due|figures|fold|git-lanes|hang-side|hsv|login-rules|mention|number-text|pinned-names|press-(focus|keeps)|radio-keys|react|select|sticky-head|tabs-row|tree-keys|uncut-list)\.ts$/,
     [...UI, 'open project presses'],
   ],
   [
@@ -309,7 +311,7 @@ export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
     ['the window as panels, and a look with edges'],
   ],
   [
-    /^src\/lib\/ui\/topics\/(basics|date|feedback|indicators|layout|list-views|login|navigation)\.css$/,
+    /^src\/lib\/ui\/(topics\/(basics|date|feedback|form|indicators|layout|list-views|login|navigation|search|web-nav)\.css|topics\/date\.ts|(beside-opener|float|hang-side|menu|select|uncut-list)\.ts)$/,
     ['the parts where they stand'],
   ],
   [
@@ -319,6 +321,11 @@ export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
   [
     /^src\/lib\/ui\/(topics\/(date|feedback|form|menu-icons)|select)\.ts$/,
     ['open lists over a phone keyboard'],
+  ],
+
+  [
+    /^src\/lib\/ui\/(mention|uncut-list|behaviours\/content\/comment-box)\.ts$/,
+    ['long words, low windows, unseen words'],
   ],
 
   // the React components, and what the dialogs share: the pages that show them ask for them (PAGES)
@@ -409,6 +416,7 @@ const PAGES: Record<string, string> = {
   'the look with edges, phone to wide': `${CHECK}/phone-wide.ts`,
   'a board of lanes, radios by keys': `${CHECK}/lanes-radios.ts`,
   'open lists over a phone keyboard': `${CHECK}/open-lists.ts`,
+  'long words, low windows, unseen words': `${CHECK}/long-words.ts`,
 };
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 /** The files that a file of the repository imports. A check writes its page's imports from the root, and its own from

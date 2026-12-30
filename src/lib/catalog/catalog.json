@@ -782,6 +782,10 @@
               "Name width": [
                 "Fixed",
                 "Longest"
+              ],
+              "Title lines": [
+                "One",
+                "Two"
               ]
             }
           },
@@ -821,6 +825,10 @@
               "data-name-width": [
                 "fixed",
                 "longest"
+              ],
+              "data-title-lines": [
+                "one",
+                "two"
               ]
             }
           },
@@ -831,7 +839,8 @@
             "row": "button",
             "lines": "one",
             "has-match": "false",
-            "name-width": "fixed"
+            "name-width": "fixed",
+            "title-lines": "one"
           },
           "parts": {
             "앞머리": "leading",
@@ -1061,6 +1070,10 @@
               "Layout": [
                 "Rows",
                 "Strip"
+              ],
+              "Has icon": [
+                "False",
+                "True"
               ]
             }
           },
@@ -1086,6 +1099,10 @@
               "data-layout": [
                 "rows",
                 "strip"
+              ],
+              "data-has-icon": [
+                "false",
+                "true"
               ]
             }
           },
@@ -1094,10 +1111,12 @@
             "rules": "hair",
             "density": "regular",
             "columns": "1",
-            "layout": "rows"
+            "layout": "rows",
+            "has-icon": "false"
           },
           "parts": {
             "줄": "row",
+            "아이콘": "icon",
             "이름": "key",
             "값": "value",
             "바꾸는 값": "button"
@@ -2862,6 +2881,7 @@
             "type/input-touch",
             "type/small",
             "weight/control",
+            "space/1",
             "space/2",
             "space/3",
             "size/control",
@@ -4517,7 +4537,9 @@
             "color/focus",
             "space/1",
             "space/2",
-            "space/3"
+            "space/3",
+            "size/hit-touch",
+            "line/edge"
           ]
         },
         {
@@ -4591,7 +4613,9 @@
             "type/input-touch",
             "space/1",
             "space/2",
-            "radius/s"
+            "size/hit-touch",
+            "radius/s",
+            "line/edge"
           ]
         },
         {
@@ -5648,7 +5672,8 @@
             "color/danger",
             "type/body",
             "space/1",
-            "space/2"
+            "space/2",
+            "size/hit-touch"
           ]
         },
         {
@@ -5867,7 +5892,7 @@
             "팝업 창",
             "닫아야 넘어가는 창"
           ],
-          "use": "뒤 화면을 막고 한 가지 일에 붙잡아 둘 때. 큰 것(l)은 바뀐 내용을 담는다. 본문이 길거나 휴대폰을 눕혀 글을 쓰면 머리가 밀려 올라가고, 발에 버튼이 둘보다 적으면 닫기가 있는 머리가 남는다. 큰 것은 본문이 길어도 머리가 남는다.",
+          "use": "뒤 화면을 막고 한 가지 일에 붙잡아 둘 때. 큰 것(l)은 바뀐 내용을 담는다. 본문이 길거나 휴대폰을 눕혀 글을 쓰면 머리가 밀려 올라가고, 발에 버튼이 둘보다 적으면 닫기가 있는 머리가 남는다. 버튼이 둘이어도 나가는 버튼이 없으면 footer-exit=none을 적어 머리를 남긴다. 큰 것은 본문이 길어도 머리가 남는다.",
           "diff": {
             "popover": "뒤 화면을 막는다",
             "alert-dialog": "안에서 일을 한다 (입력, 고르기)"
@@ -5923,6 +5948,7 @@
             "space/5",
             "size/control",
             "size/control-s",
+            "size/hit-touch",
             "radius/m",
             "line/hair",
             "motion/slow",
@@ -6013,7 +6039,7 @@
             "손잡이 달린 판",
             "휴대폰 아래 메뉴"
           ],
-          "use": "모바일에서 아래에서 올라오는 판.",
+          "use": "모바일에서 아래에서 올라오는 판. 발의 버튼이 둘이어도 나가는 버튼이 없으면 footer-exit=none을 적어, 휴대폰을 눕혀 글을 쓸 때도 닫기가 있는 머리를 남긴다.",
           "diff": {
             "drawer": "옆이 아니라 아래에서 올라온다",
             "modal": "화면 아래에 붙는다"
@@ -6077,9 +6103,11 @@
             "space/2",
             "space/3",
             "space/6",
+            "size/control-s",
             "size/hit-touch",
             "radius/m",
             "radius/pill",
+            "line/edge",
             "motion/fast",
             "motion/slow",
             "motion/ease"
@@ -8587,7 +8615,7 @@
             "다시 시도 버튼",
             "빨간 세모 느낌표"
           ],
-          "use": "불러오다 실패했을 때.",
+          "use": "불러오다 실패했을 때. 화면의 일부만 못 불러왔으면 회색 한 줄로(layout=line) 두어, 잘 나온 내용보다 눈에 띄지 않게 한다.",
           "diff": {
             "offline-state": "연결은 되는데 서버 탓",
             "inline-error": "칸 하나가 아니라 화면이 못 뜸",
@@ -8598,7 +8626,8 @@
             "properties": {
               "Layout": [
                 "Row",
-                "Stack"
+                "Stack",
+                "Line"
               ],
               "State": [
                 "Default",
@@ -8611,7 +8640,8 @@
             "attributes": {
               "data-layout": [
                 "row",
-                "stack"
+                "stack",
+                "line"
               ],
               "data-state": [
                 "default",
@@ -8643,11 +8673,15 @@
             "color/danger",
             "type/title",
             "type/body",
+            "type/label",
             "type/small",
+            "weight/body",
             "font/mono",
             "space/1",
             "space/2",
             "space/3",
+            "size/control",
+            "size/hit-touch",
             "radius/s",
             "radius/m"
           ]
@@ -9819,7 +9853,7 @@
             "화면 옆을 덮는 서랍",
             "뒤가 어두워지는 옆 판"
           ],
-          "use": "메뉴나 필터를 옆에 숨겼다가 꺼낼 때. 휴대폰을 눕혀 글을 쓰면 자리가 모자라 머리가 밀려 올라가고, 발에 버튼이 둘보다 적으면 닫기가 있는 머리가 남는다.",
+          "use": "메뉴나 필터를 옆에 숨겼다가 꺼낼 때. 휴대폰을 눕혀 글을 쓰면 자리가 모자라 머리가 밀려 올라가고, 발에 버튼이 둘보다 적으면 닫기가 있는 머리가 남는다. 버튼이 둘이어도 나가는 버튼이 없으면 footer-exit=none을 적어 머리를 남긴다.",
           "diff": {
             "bottom-sheet": "아래가 아니라 옆에서 나온다",
             "mobile-menu": "화면 한쪽만 덮는다",
@@ -14952,6 +14986,7 @@
             "weight/body",
             "font/mono",
             "space/2",
+            "size/hit-touch",
             "radius/s",
             "radius/pill",
             "line/mark",
@@ -15809,6 +15844,7 @@
             "type/small",
             "space/1",
             "space/2",
+            "size/hit-touch",
             "radius/s",
             "line/hair"
           ]
@@ -15949,6 +15985,7 @@
             "space/1",
             "space/2",
             "space/3",
+            "size/hit-touch",
             "radius/s",
             "line/hair",
             "motion/fast"
@@ -16931,6 +16968,7 @@
             "space/1",
             "space/2",
             "space/3",
+            "size/hit-touch",
             "radius/m",
             "line/edge",
             "shadow/float",

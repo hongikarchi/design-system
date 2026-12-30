@@ -21,6 +21,7 @@ const FOUND = 'what is found and what waits, by keys';
 const CHARTS = 'charts in the place they are given';
 const LANES = 'a board of lanes, radios by keys';
 const LISTS = 'open lists over a phone keyboard';
+const LONG = 'long words, low windows, unseen words';
 const BUILT = ["the server's own checks", "the server's tests"];
 const HELD = [
   'every answer, beside the Node server',
@@ -63,6 +64,7 @@ test('a topic asks for what looks at the UI parts, and for what mounts its own',
       PANELS,
       PLACES,
       LANES,
+      LONG,
     ]),
   );
 });
@@ -88,6 +90,7 @@ test('a component asks for the checks whose pages hold it', () => {
     PLACES,
     WIDE,
     LISTS,
+    LONG,
   ]);
   expect(runs('src/components/button/Button.test.tsx')).toEqual([check]);
 });
@@ -167,6 +170,7 @@ test('what a part on a page is made of asks for the check of that page', () => {
     TOUCH,
     BANNERS,
     DENSE,
+    PLACES,
     WIDE,
     LISTS,
   ]);
@@ -175,6 +179,7 @@ test('what a part on a page is made of asks for the check of that page', () => {
     check,
     ...SCREENS,
     BANNERS,
+    PLACES,
     LISTS,
   ]);
   expect(runs('src/lib/ui/topics/onboarding.css')).toContain(TOUCH); // a stylesheet its page names
@@ -184,9 +189,9 @@ test('what a part on a page is made of asks for the check of that page', () => {
 test.each([
   ['text-field/TextField.tsx', [...SCREENS, WIDE]],
   ['tooltip/Tooltip.tsx', [OVERLAYS, BANNERS, CHARTS, PLACES]],
-  ['date-field/DateField.tsx', [BANNERS]],
+  ['date-field/DateField.tsx', [BANNERS, PLACES]],
   ['avatar/Avatar.tsx', [DENSE, PLACES]],
-  ['sort-control/SortControl.tsx', [BANNERS, LISTS]],
+  ['sort-control/SortControl.tsx', [BANNERS, PLACES, LISTS]],
   ['kebab/Kebab.tsx', [DENSE, LISTS]],
 ])('%s asks for the pages that show it, and no other', (part, pages) =>
   expect(runs(`src/components/${part}`)).toEqual([check, ...pages]),

@@ -89,5 +89,6 @@ test('closable, a button that closes it stands beside the title; left out, nothi
     /<header class="ui-bottom-sheet__head"><p class="ui-bottom-sheet__title"[^>]*>공유<\/p><button [^>]*aria-label="닫기"/,
   );
   expect(html({ closable: 'false' })).toBe(html());
-  expect(html()).not.toMatch(/__head|닫기|data-closable/);
+  expect(html()).not.toMatch(/__head|닫기|data-closable|data-footer-exit/);
+  expect(html({ footerExit: 'none' })).toContain('data-footer-exit="none"');
 });

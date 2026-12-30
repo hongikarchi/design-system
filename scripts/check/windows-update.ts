@@ -118,6 +118,28 @@ function packed(version: string, folder: string): string {
 }
 const newer = packed(NEW, temp);
 
+/** A git that waits before it answers what has changed (`status`): as many seconds as the file `seconds` beside it says,
+    none without one. Then, and for all else, it is the real git, with the same arguments, streams and exit code. */
+const waitingGit = path.join(temp, 'git.exe');
+powershell(`
+  $real = (Get-Command git -CommandType Application)[0].Source
+  Add-Type -OutputType ConsoleApplication -OutputAssembly '${waitingGit}' -TypeDefinition ('
+    using System; using System.Diagnostics; using System.IO; using System.Text.RegularExpressions; using System.Threading;
+    static class Git {
+      static int Main(string[] asked) {
+        var seconds = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "seconds");
+        if (Array.IndexOf(asked, "status") >= 0 && File.Exists(seconds))
+          Thread.Sleep((int)(double.Parse(File.ReadAllText(seconds), System.Globalization.CultureInfo.InvariantCulture) * 1000));
+        // the line as it was given, without the name of the program: no argument is quoted anew
+        var line = Regex.Replace(Environment.CommandLine, "^(\\"[^\\"]*\\"|\\\\S+)\\\\s*", "");
+        using (var git = Process.Start(new ProcessStartInfo(@"REAL", line) { UseShellExecute = false })) {
+          git.WaitForExit();
+          return git.ExitCode;
+        }
+      }
+    }'.Replace('REAL', $real))
+`);
+
 /** A copy out of the portable zip that has fetched the newer version. Its files come while the check goes on: a copy that
     was opened before it would else stand unused, and update itself. */
 async function copy(name: string, own: NodeJS.ProcessEnv = {}) {
@@ -297,7 +319,7 @@ async function byItself(): Promise<void> {
   await Promise.all([
     (async () => {
       const site = slow('worked-site');
-      const one = await unused('worked', { Unsaved: false });
+      const one = await unused('worked', { Unsaved: false }, { more: site.git });
       // the same file under another name: what is written over it changes there too, what takes its place does not
       const first = fs.readFileSync(one.said, 'utf8');
       fs.linkSync(one.said, one.said + '.first');
@@ -433,7 +455,7 @@ async function byItself(): Promise<void> {
     })(),
     (async () => {
       const site = slow('ended-site');
-      const one = await unused('ended', { Unsaved: false });
+      const one = await unused('ended', { Unsaved: false }, { more: site.git });
       const { change, preview } = await site.changed(one.api);
       // longer than the 10 seconds the server waits for a call, and than the 15 after which it was once killed
       site.slowBy(20);
@@ -491,13 +513,12 @@ async function byItself(): Promise<void> {
     })(),
   ]);
 }
-/** A project that git can be made slow over, once its filter takes its time. */
+/** A project, and a git of its own that can be made slow, for the copy that is opened with `git`. */
 function slow(name: string) {
   const root = path.join(temp, name);
   const css = path.join(root, 'src', 'tokens', 'tokens.css');
   fs.mkdirSync(path.dirname(css), { recursive: true });
   fs.writeFileSync(path.join(root, 'package.json'), '{ "devDependencies": { "vite": "8" } }\n');
-  fs.writeFileSync(path.join(root, '.gitattributes'), '*.css filter=slow\n');
   fs.writeFileSync(css, ':root {\n  --space-1: 4px;\n}\n');
   const git = (...args: string[]) =>
     execFileSync('git', [
@@ -507,7 +528,12 @@ function slow(name: string) {
   git('init', '-q', '-b', 'main');
   git('add', '-A');
   git('commit', '-q', '-m', 'start');
+  const own = path.join(temp, `${name}-git`);
+  fs.mkdirSync(own);
+  fs.copyFileSync(waitingGit, path.join(own, 'git.exe'));
   return {
+    /** First on the way of the copy, and of the newer version it starts. */
+    git: { PATH: `${own};${process.env.PATH}` },
     /** Links it, and previews a change of its value. */
     changed: async (api: ReturnType<typeof apiAt>) => {
       const { id } = await api('create_project', { path: root });
@@ -515,10 +541,7 @@ function slow(name: string) {
       const { preview } = await api('update_value', { ...change, dry_run: true });
       return { change, preview };
     },
-    slowBy: (seconds: number) => {
-      git('config', 'filter.slow.clean', `sleep ${seconds}; cat`);
-      fs.utimesSync(css, new Date(), new Date());
-    },
+    slowBy: (seconds: number) => fs.writeFileSync(path.join(own, 'seconds'), String(seconds)),
     held: () => fs.readFileSync(css, 'utf8').replace(/\s+/g, ' '),
   };
 }

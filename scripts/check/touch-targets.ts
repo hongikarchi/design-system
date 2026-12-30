@@ -10,6 +10,12 @@
 // wide as the phone, so nothing of the catalogue's own panes lies over them; a compact and a regular table with two
 // buttons in every row are added, as a page's tables hold them and the table's own sample does not, and the small page
 // header with a menu alone, in both places of its actions (it must also be no higher than without the menu, #391),
+// a switch by a text (no room is left beside it, and it is pressed a finger wide), close to others and over one another (#700),
+// a tick and a switch at the end of a list's rows, alone and with a button or a menu, a menu alone in the rows of either
+// density, the values of a compact key-value list that are pressed, and the date field where the month and the day have
+// the room to be a finger wide,
+// tabs of one letter, in every place and type (each a finger both ways, and seven of them no wider than their place),
+// the breadcrumb and the two thin menus of a web page between two buttons (each link a finger high, the buttons whole),
 // the tiles of a grid view with a menu each, in both sizes (a ray of the menu that stops on the tile under it says
 // nothing, and what the menu takes of its own tile is no steal; its own area is a finger both ways where half the tile
 // holds that and 8px more, and on every tile the middle of the picture, and 8px from there to the menu or as far as its
@@ -57,17 +63,7 @@ const width = parseInt(a.width, 10);
 
 /** Targets that are smaller than a finger and wait for a decision or for work of their own, as `item|target`. The check
     fails on any other short target, and on one of these once it passes. */
-const WAITING: Record<string, 'covered' | 'drawn'> = {
-  // the hit area lies under a neighbouring box that is drawn above it (the next crumb, the bar above or below, the
-  // tour's own card); lifting the control would draw it over its neighbours, so only a visibly larger control helps
-  // (the last part of issue #191: not decided yet)
-  'breadcrumb|a': 'covered',
-  'utility-nav|a': 'covered',
-  'sub-navigation|a.ui-sub-navigation__item': 'covered',
-  'product-tour|button.ui-button': 'covered',
-  // its lines run through rows of one height, drawn in one picture
-  'git-graph|button.ui-git-graph__row': 'drawn',
-};
+const WAITING: Record<string, 'covered'> = {};
 
 /** Parts whose own sample draws them smaller than they are. Each is measured at its own size among the extras. */
 const SMALL = new Set([
@@ -88,13 +84,15 @@ const NARROW: Record<string, number> = {
   'cart-item|input': 22,
   'price-summary|input': 32,
   'otp-input|input.ui-input': 40,
+  'top-tabs (seven)|button[tab]': 40,
   'month-view|button.ui-month-view__day': 38,
   'month-view (on the grey, auto)|button.ui-month-view__day': 32,
   'month-view (on the grey, narrow)|button.ui-month-view__day': 32,
 };
 
-/** How many whole areas are measured: 5 back buttons, 10 kebabs (2 of its own sample), 47 task boxes (2 of its own). */
-const WHOLE = 5 + 10 + 47;
+/** How many whole areas are measured: 5 back buttons, 10 kebabs (2 of its own sample), 47 task boxes (2 of its own),
+    18 tabs of one letter, 14 links and buttons of thin rows (their height). */
+const WHOLE = 5 + 10 + 47 + 18 + 14;
 
 interface Found {
   id: string;
@@ -107,7 +105,7 @@ interface Found {
   stolen: boolean;
   /** its centre lies under something that is not a target */
   covered: boolean;
-  /** the box one sees, wide and high, in px; null where an unseen area of a finger's size lies round it */
+  /** the box one sees, wide, and as high as what is pressed, in px; null where an unseen area of a finger's size lies round it */
   seen: [number, number] | null;
 }
 
@@ -233,6 +231,9 @@ const MEASURE = `(w) => {
   const beside = (label) => UI.button({ variant: 'ghost', size: 's', label });
   const chips = ['평면', '단면', '입면', '배치', '상세', '구조', '설비'].map((t) => '<button type="button" class="ui-chip" data-type="filter" aria-pressed="false">' + t + '</button>').join('');
   const ticks = ['도면 번호 맞추기', '축척 표시', '설명서 1부'].map((t) => '<label class="ui-checkbox"><input type="checkbox"><span class="ui-checkbox__box"></span><span>' + t + '</span></label>').join('');
+  const SWITCH = '<label class="ui-switch"><input type="checkbox" role="switch" aria-label="알림"><span class="ui-switch__track"></span></label>';
+  const TICK = '<label class="ui-checkbox"><input type="checkbox" aria-label="고르기"><span class="ui-checkbox__box"></span></label>';
+  const MENU = '<span class="ui-dropdown-menu">' + item('kebab').render({ size: 's', state: 'default' }) + '</span>';
   for (const [id, place, html] of [
     ['inline-calendar', 'full size', own('inline-calendar')],
     ['wheel-picker', 'full size', own('wheel-picker')],
@@ -240,6 +241,14 @@ const MEASURE = `(w) => {
     ['chip', 'on several lines', '<div style="display:flex;flex-wrap:wrap;gap:var(--space-2);width:11rem">' + chips + '</div>'],
     ['checkbox', 'one over another, narrow', '<div style="display:grid;width:9rem">' + ticks + '</div>'],
     ['table', 'a tick before each row', '<div class="ui-table-wrap"><table class="ui-table" data-density="compact"><tbody>' + ['가', '나', '다'].map((t) => '<tr><td><label class="ui-checkbox"><input type="checkbox" aria-label="고르기"><span class="ui-checkbox__box"></span></label></td><td>' + t + '</td></tr>').join('') + '</tbody></table></div>'],
+    ['switch', 'alone, after and before a text', '<div class="ui-text" style="display:flex;gap:var(--space-2);align-items:center"><span>알림</span>' + SWITCH + '</div><div class="ui-text" style="display:flex;gap:var(--space-2);align-items:center">' + SWITCH + '<span>알림</span></div>'],
+    ['switch', 'after its label', '<div style="display:flex;gap:var(--space-2);align-items:center"><label for="its-switch">알림</label>' + SWITCH.replace('<input', '<input id="its-switch"') + '</div>'],
+    ['switch', 'close to others', '<div style="display:flex">' + beside('목록') + SWITCH + SWITCH + beside('저장') + '</div>'],
+    ['switch', 'one over another', '<div style="display:grid;justify-items:start">' + SWITCH + SWITCH + SWITCH + '</div>'],
+    ...['regular', 'compact'].flatMap((density) => Object.entries({ 'a tick': TICK, 'a switch': SWITCH, 'a menu': MENU, 'a button and a tick': beside('고치기') + TICK, 'a button and a switch': beside('고치기') + SWITCH, 'a tick and a menu': TICK + MENU, 'a switch and a menu': SWITCH + MENU })
+      .map(([name, end]) => ['list', name + ' at the end of a row, ' + density, '<ul class="ui-list" data-row="plain" data-density="' + density + '">' + ('<li><div class="ui-list__row"><span class="ui-list__title">도면</span><span class="ui-list__action">' + end + '</span></div></li>').repeat(3) + '</ul>'])),
+    ['key-value-list', 'compact, values that are pressed', '<dl class="ui-key-value-list" data-density="compact" data-rules="none">' + '<div class="ui-key-value-list__row"><dt class="ui-key-value-list__key">상태</dt><dd class="ui-key-value-list__value"><button type="button" class="ui-key-value-list__button">진행</button></dd></div>'.repeat(3) + '</dl>'],
+    ['date-field', 'with room', own('date-field')],
     ['link', 'alone', '<div>' + '<a class="ui-link" data-type="standalone" href="#">도면 보기</a>' + '</div>'],
     ['accordion', 'controls in it', '<div class="ui-accordion"><details open><summary>조건</summary><div class="ui-accordion__panel"><div style="display:grid;gap:var(--space-2)">' +
       '<select class="ui-input" aria-label="층"><option>1층</option></select><input class="ui-input" aria-label="이름">' + ticks + beside('적용') + '<a class="ui-link" data-type="standalone" href="#">자세히</a></div></div></details></div>'],
@@ -259,6 +268,34 @@ const MEASURE = `(w) => {
     box.dataset.extra = place;
     box.style.cssText = 'display:block;padding:1rem';
     box.innerHTML = tabs.render({ type: 'underline', state: 'default', panel: 'shown', badge: 'true', icon: 'true', place });
+    host.append(box);
+  }
+  // tabs of one letter: the width is the row's to give
+  for (const type of ['underline', 'boxed']) for (const place of ['none', 'sticky', 'bar']) {
+    const box = document.createElement('section');
+    box.dataset.id = 'top-tabs';
+    box.dataset.extra = 'one letter, ' + type + ', ' + place;
+    box.style.cssText = 'display:block;padding:1rem';
+    box.innerHTML = tabs.render({ ...UI.defaults(tabs), type, panel: 'none', place });
+    box.querySelectorAll('[role=tab]').forEach((t, i) => (t.textContent = i + 1));
+    host.append(box);
+  }
+  const seven = document.createElement('section');
+  seven.dataset.id = 'top-tabs';
+  seven.dataset.extra = 'seven';
+  seven.style.cssText = 'display:block;padding:1rem';
+  seven.innerHTML = tabs.render({ ...UI.defaults(tabs), type: 'boxed', panel: 'none' });
+  seven.querySelector('[role=tablist]').innerHTML = [...'월화수목금토일'].map((t, i) => '<button type="button" role="tab" aria-selected="' + !i + '">' + t + '</button>').join('');
+  host.append(seven);
+  // thin rows of links with a button close over and under them
+  for (const [id, props] of [['breadcrumb', { type: 'full' }], ['breadcrumb', { type: 'collapsed', separator: 'slash' }], ['utility-nav', {}], ['sub-navigation', {}]]) {
+    const box = document.createElement('section');
+    box.dataset.id = id;
+    box.dataset.extra = 'between two buttons, ' + Object.values(props).join(' ');
+    box.style.cssText = 'display:block;padding:1rem';
+    const part = document.createElement('div');
+    part.innerHTML = item(id).render({ ...UI.defaults(item(id)), ...props });
+    box.innerHTML = '<div style="display:grid">' + beside('위') + part.querySelector('.ui-' + id).outerHTML + beside('아래') + '</div>';
     host.append(box);
   }
   // the back button where it stands: its sample shows it only once a row was pressed
@@ -400,12 +437,11 @@ const MEASURE = `(w) => {
       const mine = (x, y) => { const h = document.elementFromPoint(x, y); return !!h && (h === owner || owner.contains(h)); };
       const f = { id: sec.dataset.id + (sec.dataset.extra ? ' (' + sec.dataset.extra + ')' : ''), what: desc(owner), reach: [0, 0, 0, 0], short: [], stolen: false, covered: false, seen: null };
       out.push(f);
-      const area = ['::after', '::before'].some((p) => {
-        const o = getComputedStyle(owner, p);
-        return o.content !== 'none' && o.position === 'absolute' && Math.min(parseFloat(o.width), parseFloat(o.height)) >= 2 * half + 2;
-      });
+      const areas = ['::after', '::before'].map((p) => getComputedStyle(owner, p))
+        .filter((o) => o.content !== 'none' && o.position === 'absolute').map((o) => [parseFloat(o.width), parseFloat(o.height)]);
+      const area = areas.some((o) => Math.min(...o) >= 2 * half + 2);
       // a link among words needs no finger's size
-      f.seen = area || owner.matches(':is(p, .ui-text, .ui-markdown-view) :is(a, label, input)') ? null : [r.width, r.height];
+      f.seen = area || owner.matches(':is(p, .ui-text, .ui-markdown-view) :is(a, label, input)') ? null : [r.width, Math.max(r.height, ...areas.map((o) => o[1]))];
       if (!mine(cx, cy)) {
         const by = document.elementFromPoint(cx, cy);
         f.covered = !isTarget(by);
@@ -456,7 +492,7 @@ const MEASURE = `(w) => {
     }
   }
   const high = Object.entries(heads).map(([k, e]) => [k, e.getBoundingClientRect().height]);
-  const rows = [...host.querySelectorAll('.ui-top-tabs[data-place] > .ui-top-tabs__list')].map((e) => [e.parentElement.dataset.place, e.getBoundingClientRect().height]);
+  const rows = [...host.querySelectorAll('.ui-top-tabs[data-place][data-type=underline] > .ui-top-tabs__list')].map((e) => [e.parentElement.dataset.place, e.getBoundingClientRect().height]);
   const menus = [...host.querySelectorAll('.ui-grid-view__menu > .ui-kebab')].map((e) => {
     e.scrollIntoView({ block: 'center' });
     const a = getComputedStyle(e, '::after');
@@ -478,6 +514,14 @@ const MEASURE = `(w) => {
     box.remove();
     return over;
   })));
+  // a switch by a text: the room it takes beside its track, and how far a tap reaches across
+  const switches = [...host.querySelectorAll('[data-id="switch"]:is([data-extra^="alone"], [data-extra^="after"]) .ui-switch')].map((e) => {
+    e.scrollIntoView({ block: 'center' });
+    const r = e.getBoundingClientRect(), t = e.querySelector('.ui-switch__track').getBoundingClientRect();
+    let n = 0;
+    for (let x = r.left - 30; x < r.right + 30; x += 0.25) if (e.contains(document.elementFromPoint(x, r.top + r.height / 2))) n += 0.25;
+    return [e.closest('section').dataset.extra, r.width - t.width, n];
+  });
   // the month on the grey: what is pressed between two weeks, down the middle of a day, is the day on that side of the line
   const between = [...host.querySelectorAll('[data-id="month-view"][data-extra] .ui-month-view__grid')].map((month) => {
     const days = [...month.children];
@@ -492,8 +536,8 @@ const MEASURE = `(w) => {
     return [month.closest('section[data-id]').dataset.extra, days.length, new Set(lost).size];
   });
   // the whole area of the back button, a kebab and a task's box, across and down through its middle
-  const WHOLE = '[data-id="back-navigation"][data-extra] .ui-back-navigation, [data-id="kebab"] .ui-kebab, [data-id="markdown-view"] input:enabled';
-  const areas = [...host.querySelectorAll(WHOLE)].map((e) => {
+  const WHOLE = '[data-id="back-navigation"][data-extra] .ui-back-navigation, [data-id="kebab"] .ui-kebab, [data-id="markdown-view"] input:enabled, [data-extra^="one letter"] [role=tab], [data-extra^="between two buttons, "]:not([data-id="kebab"]) nav :is(a, button:not(.ui-opt))';
+  const areas = [...host.querySelectorAll(WHOLE)].filter((e) => e.checkVisibility()).map((e) => {
     e.scrollIntoView({ block: 'center' });
     const r = e.getBoundingClientRect();
     const reach = (dx, dy) => {
@@ -504,8 +548,11 @@ const MEASURE = `(w) => {
     // the area is the button's own; its icon is in the way of the points
     e.querySelectorAll('svg').forEach((icon) => (icon.style.pointerEvents = 'none'));
     const { id, extra } = e.closest('section[data-id]').dataset; // a pane is a section too
-    return [id + (extra ? ' (' + extra + ')' : ''), reach(-1, 0) + reach(1, 0), reach(0, -1) + reach(0, 1)];
+    const across = e.matches('nav *') ? Infinity : reach(-1, 0) + reach(1, 0); // a link of a row is as wide as its words
+    return [id + (extra ? ' (' + extra + ')' : ''), across, reach(0, -1) + reach(0, 1)];
   });
+  const week = host.querySelector('[data-extra="seven"]');
+  const spill = week.querySelector('[role=tab]:last-child').getBoundingClientRect().right - week.getBoundingClientRect().right + 16;
   // renderers write a task's box disabled, and the part enables it once the text is drawn: nothing may move then
   const pitch = Object.fromEntries([...host.querySelectorAll('[data-extra="read-only"], [data-extra^="unmarked"]')].map((s) => {
     const [a, b] = [...s.querySelectorAll('li')].map((li) => li.querySelector('input').getBoundingClientRect().top);
@@ -558,7 +605,7 @@ const MEASURE = `(w) => {
     e.style.position = 'static';
     return [e.localName, kept, high()];
   });
-  return { half, out, high, rows, menus, rooms, between, areas, pitch, still, taken, inline };
+  return { half, out, spill, high, rows, menus, switches, rooms, between, areas, pitch, still, taken, inline };
 }`;
 
 const b = await launch();
@@ -575,9 +622,11 @@ if (a['no-rule']) await page.evaluate(call(DROP_RULE));
 const {
   half,
   out: found,
+  spill,
   high,
   rows,
   menus,
+  switches,
   rooms,
   between,
   areas,
@@ -588,9 +637,11 @@ const {
 }: {
   half: number;
   out: Found[];
+  spill: number;
   high: [string, number][];
   rows: [string, number][];
   menus: [string, number, number, boolean, boolean][];
+  switches: [string, number, number][];
   rooms: [string, number, number][];
   between: [string, number, number][];
   areas: [string, number, number][];
@@ -643,7 +694,7 @@ if (a.list)
 const count = (g: string) =>
   new Set(waiting.filter((f) => WAITING[keyOf(f)] === g).map(keyOf)).size;
 console.log(
-  `${found.length} targets at ${width}px; ${found.filter(shortOf).length} short, of which ${waiting.length} wait (${count('covered')} kinds covered, ${count('drawn')} drawn); ${covered.length} with their centre covered on purpose`,
+  `${found.length} targets at ${width}px; ${found.filter(shortOf).length} short, of which ${waiting.length} wait (${count('covered')} kinds, covered); ${covered.length} with their centre covered on purpose`,
 );
 for (const k of healed)
   console.log(`FAIL ${k} now reaches a finger's size: take it out of WAITING`);
@@ -674,6 +725,12 @@ const thin = [
   ...menus
     .filter(([, , , , free]) => !free)
     .map(([k]) => `grid-view (${k}): the menu takes the middle of its tile's picture`),
+  ...switches
+    .filter(([, spare, across]) => Math.abs(spare) > 0.1 || across < 2 * (half + 2) - 0.5)
+    .map(
+      ([k, spare, across]) =>
+        `switch (${k}): ${spare}px empty beside it, pressed ${across}px across`,
+    ),
   ...rooms
     .filter(([, , over]) => over)
     .map(([k, w, over]) => `grid-view on the content's line, size ${k}: scrolls ${over}px at ${w}`),
@@ -683,10 +740,12 @@ const thin = [
       ([k, days, lost]) => `month-view (${k}): the gap over ${lost} of ${days} days is not theirs`,
     ),
 ];
-// a quarter of a pixel less: the points fall between pixels
+// half a pixel less: the points fall between pixels, a quarter at either end
 for (const [place, w, h] of areas)
-  if (Math.min(w, h) < 2 * (half + 2) - 0.25)
+  if (Math.min(w, h) < 2 * (half + 2) - 0.5)
     thin.push(`${place} is pressed at ${w} x ${h}px, less than a finger`);
+if (spill > 0.5)
+  thin.push(`top-tabs: seven tabs of one letter reach ${spill}px out of their place`);
 if (!still) thin.push('markdown-view: the tasks move when their boxes are enabled');
 if (pitch['unmarked, locked'] !== pitch['read-only'] || !(pitch.unmarked! >= 2 * (half + 2)))
   thin.push(`markdown-view without data-tasks: its tasks stand apart ${JSON.stringify(pitch)}`);
@@ -705,14 +764,17 @@ for (const line of new Set(thin)) console.log(`FAIL ${line}`);
 if (areas.length !== WHOLE) console.log(`FAIL ${areas.length} whole areas measured, not ${WHOLE}`);
 if (taken.length !== 24) console.log(`FAIL ${taken.length} rows of own controls measured, not 24`);
 if (between.length !== 2) console.log(`FAIL ${between.length} months on the grey measured, not 2`);
-if (rows.length !== 2) console.log(`FAIL ${rows.length} placed tab rows measured, not 2`);
+if (switches.length !== 3)
+  console.log(`FAIL ${switches.length} switches by a text measured, not 3`);
+if (rows.length !== 4) console.log(`FAIL ${rows.length} placed tab rows measured, not 4`);
 if (
   !by.size &&
   !healed.length &&
   !stale.length &&
   !tall.length &&
   !thin.length &&
-  rows.length === 2 &&
+  switches.length === 3 &&
+  rows.length === 4 &&
   between.length === 2 &&
   areas.length === WHOLE &&
   taken.length === 24

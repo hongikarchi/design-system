@@ -30,4 +30,8 @@ test('closed it draws nothing; open it draws the head, the body, the foot and th
   expect(html).toContain('aria-label="닫기"');
   expect(html).toContain('<footer class="ui-modal__foot">');
   expect(html).toMatch(/<div class="ui-modal__scrim" aria-hidden="true"><\/div>$/);
+  expect(html).not.toContain('data-footer-exit');
+  expect(renderToStaticMarkup(<Modal open footerExit="none" />)).toContain(
+    'data-footer-exit="none"',
+  );
 });

@@ -1,7 +1,7 @@
 //! What is written down about a project's parts: `design-system.json`, what came from a preset, in the format of
 //! code-manager's `design-system add`, and `design-system.map.json`.
 
-use super::files::{is_under, read_json};
+use super::files::{is_under, read_json, stays_inside};
 use super::layout::{MAP_FILE, RECORD_FILE, web_place};
 use crate::errors::{Refusal, failed};
 use crate::js::{json, path, text};
@@ -154,7 +154,8 @@ pub struct DesignRecord {
     pub files: Map<String, Value>,
 }
 
-/// Nothing when the project took nothing, or the record does not say what.
+/// Nothing when the project took nothing, or the record does not say what. A file it places outside the project is none
+/// of the project's.
 pub fn read_record(root: &str) -> Result<Option<DesignRecord>, Refusal> {
     let json = read_json(root, RECORD_FILE)?.unwrap_or_default();
     let source = json.get("source");
@@ -163,6 +164,8 @@ pub fn read_record(root: &str) -> Result<Option<DesignRecord>, Refusal> {
     let (Some(commit), Some(files)) = (commit, files) else {
         return Ok(None);
     };
+    let mut files = files.clone();
+    files.retain(|to, _| stays_inside(to));
     if commit.is_empty() || files.is_empty() {
         return Ok(None);
     }
@@ -170,7 +173,7 @@ pub fn read_record(root: &str) -> Result<Option<DesignRecord>, Refusal> {
         commit: commit.into(),
         uncommitted: source.is_some_and(|source| source["uncommitted"] == true),
         map: json::spread(json.get("map")),
-        files: files.clone(),
+        files,
         json,
     }))
 }

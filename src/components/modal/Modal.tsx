@@ -23,6 +23,9 @@ export interface ModalProps extends HTMLAttributes<HTMLDivElement> {
       one form, put the `<form>` around the Modal. The title scrolls away with a long body (not in `l`), and while typing
       on a phone on its side; with fewer than two buttons here the head with the close button stays. */
   footer?: ReactNode;
+  /** `none`: no button of the foot leaves without saving ("넣고 하나 더" and "넣기"), so the head with the close button
+      stays with two of them too. Left out, two buttons are taken to have one to leave by. */
+  footerExit?: 'none';
   /** The body. */
   children?: ReactNode;
 }
@@ -33,6 +36,7 @@ export function Modal({
   onClose,
   header,
   footer,
+  footerExit,
   children,
   className,
   onKeyDown,
@@ -63,7 +67,7 @@ export function Modal({
       <div
         ref={box}
         className={cx('ui-modal ui-layer', className)}
-        {...dataProps({ size })}
+        {...dataProps({ size, 'footer-exit': footerExit })}
         role="dialog"
         aria-modal="true"
         aria-labelledby={header ? titleId : undefined}

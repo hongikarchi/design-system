@@ -35,19 +35,21 @@ const pageAddress = (t: CompareTarget, when: 'before' | 'now', path: string) =>
 const snapshotAt = (t: CompareTarget, when: 'before' | 'now', doc: Document) =>
   snapshotOf(doc, new URL(pageAddress(t, when, ''), location.href).href);
 
-/** A page opened out of sight, once it has loaded and its fonts are there. */
-function opened(address: string): Promise<{ frame: HTMLIFrameElement; doc: Document }> {
+/** A page opened out of sight, once it has loaded and its fonts are there. Its frame goes into `frames`, also when it
+    cannot be opened, for the caller to take away. */
+function opened(address: string, frames: HTMLIFrameElement[]): Promise<Document> {
   return new Promise((done, failed) => {
     const frame = document.createElement('iframe');
     frame.style.cssText = `position:fixed;left:-${WIDTH * 2}px;top:0;width:${WIDTH}px;height:900px;border:0;visibility:hidden`;
     frame.onload = () => {
       const doc = frame.contentDocument;
       if (!doc?.body || doc.contentType !== 'text/html') return failed(new Error(address));
-      void doc.fonts.ready.then(() => done({ frame, doc }));
+      void doc.fonts.ready.then(() => done(doc));
     };
     frame.onerror = () => failed(new Error(address));
     frame.src = address;
     document.body.append(frame);
+    frames.push(frame);
   });
 }
 
@@ -105,27 +107,28 @@ export default function Compare({
       probe.remove();
       for (const path of htmls) {
         if (gone) return;
+        const frames: HTMLIFrameElement[] = [];
         try {
           if (!servesPages) throw new Error('no server');
-          const before = await opened(pageAddress(write, 'before', path));
-          const now = await opened(pageAddress(write, 'now', path));
+          const before = await opened(pageAddress(write, 'before', path), frames);
+          const now = await opened(pageAddress(write, 'now', path), frames);
           const found = differences(
-            snapshotAt(write, 'before', before.doc),
-            snapshotAt(write, 'now', now.doc),
+            snapshotAt(write, 'before', before),
+            snapshotAt(write, 'now', now),
           );
           const shifted = (d: Difference) => d.changes.some((c) => forms.has(c.before));
           const expected = found.every((d) => shifted(d) || (d.moved && found.some(shifted)));
           read.push({
             path,
-            title: before.doc.title || path,
-            height: Math.min(before.doc.documentElement.scrollHeight, 4000),
+            title: before.title || path,
+            height: Math.min(before.documentElement.scrollHeight, 4000),
             found,
             expected,
           });
-          before.frame.remove();
-          now.frame.remove();
         } catch {
           read.push({ path, title: path, height: 0, found: null, expected: false });
+        } finally {
+          frames.forEach((frame) => frame.remove());
         }
         if (!gone) setPages([...read]);
       }

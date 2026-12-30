@@ -1,6 +1,7 @@
 import {
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   type CSSProperties,
@@ -13,6 +14,7 @@ import '../../lib/ui/topics/form.css';
 import { hexToHsv, hsvToHex } from '../../lib/ui/hsv';
 import { closesOutside, pressFocus } from '../../lib/ui/press-focus';
 import { cx, dataProps, uiIcon } from '../../lib/ui/react';
+import { hangWhereRoom } from '../../lib/ui/hang-side';
 import { ValueSwatch } from '../value-swatch/ValueSwatch';
 
 /** One colour of the project: its name (`--color-accent`) and the literal it resolves to, which the swatch shows.
@@ -115,6 +117,7 @@ export function ColorPicker({
     if (refocus) button.current?.focus();
   };
 
+  useLayoutEffect(() => (open === 'true' ? hangWhereRoom(panel.current!) : undefined), [open]);
   // a press outside closes the panel, and Escape wherever the focus is
   useEffect(() => {
     if (open !== 'true') return;

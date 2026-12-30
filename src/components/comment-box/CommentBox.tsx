@@ -1,4 +1,5 @@
 import {
+  useEffect,
   useId,
   useLayoutEffect,
   useRef,
@@ -13,6 +14,7 @@ import '../../lib/ui/topics/form.css';
 import '../../lib/ui/topics/content.css';
 import { askedName, matching, nobody, putName } from '../../lib/ui/mention';
 import { cx, dataProps, uiIcon } from '../../lib/ui/react';
+import { roomFor } from '../../lib/ui/uncut-list';
 import { Button } from '../button/Button';
 
 /** One who can be named. */
@@ -106,7 +108,7 @@ export function CommentBox({
   const [busy, setBusy] = useState(false);
   const [asked, setAsked] = useState<string | null>(null);
   const [at, setAt] = useState(0);
-  const [above, setAbove] = useState(false);
+  const [room, setRoom] = useState({ above: false, height: Infinity });
 
   const open = used || text !== '' || attached;
   const why = given(blockedReason);
@@ -126,7 +128,7 @@ export function CommentBox({
     if (!el) return;
     const q = el.selectionStart === el.selectionEnd ? askedName(el.value, el.selectionStart) : null;
     if (q !== asked) setAt(0);
-    if (q !== null && asked === null) setAbove(roomBelow(el) < 220);
+    if (q !== null && asked === null) setRoom(roomFor(el, el.parentElement!));
     setAsked(q);
   };
   const choose = (name: CommentName) => {
@@ -145,6 +147,17 @@ export function CommentBox({
     caret.current = null;
   });
 
+  // the box grows while a name is asked for: with the text, and a moment late where movement is reduced
+  const asking = asked !== null;
+  useEffect(() => {
+    const el = field.current;
+    if (!asking || !el || typeof ResizeObserver === 'undefined') return;
+    const box = el.parentElement!;
+    const grown = new ResizeObserver(() => setRoom(roomFor(el, box)));
+    grown.observe(box);
+    return () => grown.disconnect();
+  }, [asking]);
+
   const send = async () => {
     if (!sendable || blocked || busy || !onSend) return;
     setAsked(null);
@@ -160,6 +173,13 @@ export function CommentBox({
       }
     }
     write('');
+  };
+
+  const place = {
+    'data-side': room.above ? 'top' : undefined,
+    style: Number.isFinite(room.height)
+      ? { maxHeight: `min(12.5rem, ${room.height}px)` }
+      : undefined,
   };
 
   const keys = (e: KeyboardEvent<HTMLTextAreaElement>) => {
@@ -233,7 +253,7 @@ export function CommentBox({
           </span>
         )}
         {none && (
-          <div className="ui-float ui-comment-box__none" {...(above ? { 'data-side': 'top' } : {})}>
+          <div className="ui-float ui-comment-box__none" {...place}>
             {noMatch}
           </div>
         )}
@@ -266,7 +286,7 @@ export function CommentBox({
           id={`${id}-names`}
           role="listbox"
           aria-label={namesLabel}
-          {...(above ? { 'data-side': 'top' } : {})}
+          {...place}
           // the keyboard stays in the field while a name is pressed
           onPointerDown={(e) => e.preventDefault()}
           onMouseDown={(e) => e.preventDefault()}
@@ -292,13 +312,4 @@ export function CommentBox({
       )}
     </div>
   );
-}
-
-/** How much is seen under an element, in whatever scrolls or cuts around it. */
-function roomBelow(el: HTMLElement): number {
-  let end = window.innerHeight;
-  for (let p = el.parentElement; p; p = p.parentElement)
-    if (getComputedStyle(p).overflowY !== 'visible')
-      end = Math.min(end, p.getBoundingClientRect().bottom);
-  return end - el.getBoundingClientRect().bottom;
 }

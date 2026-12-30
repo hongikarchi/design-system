@@ -266,14 +266,21 @@
   cursor: not-allowed;
 }
 .ui-select .ui-float {
+  width: max-content; /* as wide as its longest row; hang-side.ts keeps it in what is seen, and there a row wraps */
   max-height: 12rem;
   overflow: auto;
+}
+.ui-select .ui-opt {
+  padding-block: var(--space-1);
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .ui-select__value[data-empty='true'],
 .ui-select__note {
   color: var(--color-ink-3);
 }
 .ui-select__note {
+  overflow-wrap: normal; /* beside a long row it keeps its words whole */
   font-size: var(--type-small);
 }
 /* on the chosen and the pressed ground the third grey falls under 4.5:1 */
@@ -464,6 +471,61 @@
   .ui-radio-group {
     gap: 0;
   }
+  /* A tick or a radio without words, in a part's row: the sign stands where it does with a mouse, and the area lies
+     around it, unseen. Containment keeps what hangs over the row's end from being something to scroll to; it also takes
+     the line it stands on among words, the foot of the mark in it (--_mark high), which vertical-align gives back */
+  :is(
+      .ui-list__row,
+      .ui-list__action,
+      .ui-grouped-list__action,
+      .ui-key-value-list__value,
+      .ui-table *
+    )
+    > :is(.ui-checkbox, .ui-radio):not(
+      :has(> :is(.ui-checkbox__box, .ui-radio__dot) + :not(:empty))
+    ) {
+    --_over: calc((1rem - var(--size-hit-touch)) / 2);
+    --_mark: 0.3125rem;
+    min-width: 0;
+    contain: layout;
+    vertical-align: calc((var(--_mark) - var(--size-hit-touch)) / 2);
+    &.ui-radio {
+      --_mark: 0.5rem;
+    }
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0 var(--_over);
+    }
+    /* beside something else that is pressed, and before the end of a title, the room is its own */
+    &:is(
+      .ui-list__action > *,
+      .ui-grouped-list__action > *,
+      .ui-list__row > :is(.ui-list__title, .ui-list__text, .ui-list__field) ~ *,
+      .ui-key-value-list__value > :not(:first-child),
+      :is(a, button, input, select, textarea, label, .ui-dropdown-menu, [role='button']) + *
+    ) {
+      margin-inline-start: calc(-1 * var(--_over));
+    }
+    &:is(
+      .ui-list__action > :not(:last-child),
+      .ui-grouped-list__action > :not(:last-child),
+      .ui-list__row > :is(.ui-list__title, .ui-list__text, .ui-list__field) ~ :not(:last-child),
+      .ui-key-value-list__value > :not(:last-child),
+      :has(+ :is(a, button, input, select, textarea, label, .ui-dropdown-menu, [role='button'])),
+      :has(+ :not(.ui-list__title, .ui-list__text) :is(a, button, input, select, textarea))
+    ) {
+      margin-inline-end: calc(-1 * var(--_over));
+    }
+    /* a title that is pressed keeps its beginning: it lies over the area. A face that is not pressed takes nothing */
+    & + .ui-list__title:has(a, button),
+    & + .ui-list__text > .ui-list__title:has(a, button) {
+      position: relative;
+    }
+    & + .ui-avatar:not(a, button) {
+      pointer-events: none;
+    }
+  }
 }
 
 /* ===== switch · 스위치 =====
@@ -591,8 +653,53 @@
 }
 @media (pointer: coarse) {
   .ui-switch {
-    min-width: var(--size-hit-touch);
-    min-height: var(--size-hit-touch);
+    min-height: var(--size-hit-touch); /* one over another they touch, so the height is seen */
+  }
+  /* without words of its own it is narrower than a finger: the rest is an unseen area on both sides */
+  .ui-switch:not(:has(> .ui-switch__track + :not(:empty)))::after {
+    content: '';
+    position: absolute;
+    inset: 0 calc((100% - var(--size-hit-touch)) / 2);
+  }
+  /* right beside something else that is pressed the area would lie on it, so there the room is the switch's; after the
+     last such thing the track still ends where the row does, and so it does after a row that is pressed */
+  .ui-switch:not(:has(> .ui-switch__track + :not(:empty))):is(
+      .ui-grouped-list__item > .ui-grouped-list__action > :first-child,
+      :is(
+          a,
+          button,
+          input,
+          select,
+          textarea,
+          .ui-switch,
+          .ui-dropdown-menu,
+          label:has(input),
+          [role='button']
+        )
+        + *,
+      :has(
+        + :is(
+          a,
+          button,
+          input,
+          select,
+          textarea,
+          .ui-switch,
+          .ui-checkbox,
+          .ui-dropdown-menu,
+          [role='button']
+        )
+      )
+    ) {
+    margin-inline: calc((var(--size-hit-touch) - 2rem) / 2);
+    &:last-child {
+      margin-inline-end: 0;
+    }
+  }
+  /* a value ends where its list does: what hangs over that is nothing to scroll to (as the tick's, above) */
+  .ui-key-value-list__value > .ui-switch:not(:has(> .ui-switch__track + :not(:empty))) {
+    contain: layout;
+    vertical-align: calc((1.125rem - var(--size-hit-touch)) / 2);
   }
 }
 

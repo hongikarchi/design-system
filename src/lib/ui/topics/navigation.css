@@ -82,10 +82,14 @@
   left: calc(50% + 0.375rem);
   box-shadow: 0 0 0 0.125rem var(--color-surface);
 }
-/* a count sits higher than the dot and starts nearer the icon's middle */
+/* a count sits higher than the dot and starts where the icon's drawing ends, 2px in from its box. In the last place of
+   a crowded row it moves back as far as "99+" needs to stay in the bar */
 .ui-tab-bar__badge[data-type='count'] {
   top: 0;
-  left: calc(50% + 0.1875rem);
+  left: calc(50% + 0.5rem);
+}
+.ui-tab-bar__item:last-child > .ui-tab-bar__badge[data-type='count'] {
+  left: min(calc(50% + 0.5rem), calc(100% - 1.625rem));
 }
 .ui-tab-bar[data-side='left'] {
   flex-direction: column;
@@ -112,9 +116,9 @@
   inset: -0.125rem -0.375rem;
 }
 .ui-tab-bar[data-side='left'] .ui-tab-bar__badge[data-type='count'] {
-  top: -0.25rem;
+  top: -0.5rem; /* over the icon, not on it: beside it the narrow rail has no room */
   left: auto;
-  right: -0.25rem; /* a count of two digits stays inside the narrow rail, and off most of the icon */
+  right: -0.25rem;
 }
 .ui-tab-bar[data-side='left'] .ui-tab-bar__badge {
   box-shadow: 0 0 0 0.125rem var(--color-ground-2);
@@ -138,12 +142,18 @@
 .ui-tab-bar[data-side='left'][data-labels='true'] .ui-tab-bar__item::after {
   inset: -0.125rem -0.25rem;
 }
-/* the dot sits by the icon, as on the row; a count keeps to the place's end, off the rail's edge */
+/* the dot sits by the icon, as on the row; a count keeps to the place's end, off the rail's edge, and over the icon,
+   which stands a little lower under it */
 .ui-tab-bar[data-side='left'][data-labels='true'] .ui-tab-bar__badge {
   top: 0.125rem;
 }
+.ui-tab-bar[data-side='left'][data-labels='true']
+  .ui-tab-bar__item:has(> .ui-tab-bar__badge[data-type='count']) {
+  justify-content: flex-end;
+  padding-bottom: 0.125rem;
+}
 .ui-tab-bar[data-side='left'][data-labels='true'] .ui-tab-bar__badge[data-type='count'] {
-  top: 0;
+  top: -0.5rem;
   left: auto;
   right: 0;
 }
@@ -160,7 +170,8 @@
    Icon=True: a line icon before the title, in its colour.
    Place: where the row alone stands. Sticky: it stays at the top of what scrolls, a row high on the page's ground, its
    hairline from edge to edge. Bar: in a bar that draws its own line, as high as the bar, so the current tab's underline
-   lies on that line and there are not two. */
+   lies on that line and there are not two.
+   Under a finger a tab of one letter is wider, so that each has a finger's width with its half of the gap. */
 .ui-top-tabs {
   display: flex;
   flex-direction: column;
@@ -378,7 +389,29 @@
   right: 0;
   left: auto;
 }
-/* as high as a finger: what scrolls cuts the reach ui.css gives a tab. The last one's ends with it: it is nothing to
+/* a finger wide, words that need more as wide as they are: a track as wide as its words at least grows to a finger only
+   while the row has the room, so many short tabs take what there is */
+@media (pointer: coarse) {
+  .ui-top-tabs__list {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(min-content, calc(var(--size-hit-touch) - var(--space-4) / 2));
+    justify-content: start;
+  }
+  .ui-top-tabs[data-type='boxed'] .ui-top-tabs__list {
+    grid-auto-columns: minmax(min-content, var(--size-hit-touch));
+  }
+  /* they touch: where they are narrower than a finger, one takes nothing of the next */
+  .ui-top-tabs[data-type='boxed'] [role='tab']::after {
+    left: 0;
+    right: 0;
+  }
+  .ui-top-tabs [role='tab'] {
+    justify-content: center;
+  }
+}
+/* as high as a finger: what scrolls cuts the reach ui.css gives a tab. There the tabs keep their width, for they scroll;
+   the first one's reach goes inwards, and the last one's has the room of its own at the end, or it would be something to
    scroll to */
 @media (pointer: coarse) {
   :has(> .ui-top-tabs[data-place='sticky'][data-type='underline']) {
@@ -387,8 +420,18 @@
   .ui-top-tabs[data-place='bar'][data-type='underline'] {
     min-height: var(--size-hit-touch);
   }
-  .ui-top-tabs[data-place][data-type='underline'] [role='tab']:last-child::after {
-    right: 0;
+  .ui-top-tabs[data-place][data-type='underline'] > .ui-top-tabs__list {
+    grid-auto-columns: minmax(calc(var(--size-hit-touch) - var(--space-4) / 2), max-content);
+  }
+  .ui-top-tabs[data-place='bar'][data-type='underline'] > .ui-top-tabs__list {
+    padding-right: calc(var(--space-4) / 4);
+  }
+  .ui-top-tabs[data-place][data-type='underline'] [role='tab']:first-child::after {
+    left: 0;
+    right: min(0px, 100% - var(--size-hit-touch));
+  }
+  .ui-top-tabs[data-place][data-type='underline'] [role='tab']:only-child {
+    min-width: var(--size-hit-touch);
   }
 }
 .ui-top-tabs__panel {
@@ -600,6 +643,15 @@ dialog.ui-drawer[data-keyboard] {
   border: 0;
   transform: none;
   color: var(--color-ink-3);
+}
+/* the row is as high as a finger, and the mark between two steps leaves a press to the step beside it */
+@media (pointer: coarse) {
+  .ui-breadcrumb ol {
+    min-height: var(--size-hit-touch);
+  }
+  .ui-breadcrumb li + li::before {
+    pointer-events: none;
+  }
 }
 .ui-breadcrumb a {
   border-radius: var(--radius-s);
@@ -946,7 +998,9 @@ dialog.ui-drawer[data-keyboard] {
 /* ===== back-navigation · 뒤로 가기 =====
    Figma: Navigation / Back navigation   Type=Arrow|Arrow label|Close  State=Default|Hover|Pressed|Focus
    A ghost button: a control-high square without a border at the small radius, or the arrow with the name of where
-   it leads at weight 500; its target is finger-high even where the square is smaller. */
+   it leads at weight 500; its target is finger-high even where the square is smaller. A name longer than its place
+   ends in an ellipsis. In a row it gives way only down to 10rem, so a short name stays whole beside a long title;
+   a browser without calc-size() keeps it as wide as the row at most. */
 .ui-back-navigation {
   position: relative;
   flex: none;
@@ -955,6 +1009,7 @@ dialog.ui-drawer[data-keyboard] {
   justify-content: center;
   gap: 0.375rem;
   min-width: var(--size-control);
+  max-width: 100%;
   height: var(--size-control);
   padding: 0;
   border-radius: var(--radius-s);
@@ -994,7 +1049,20 @@ dialog.ui-drawer[data-keyboard] {
 .ui-back-navigation[data-type='arrow-label'] {
   padding: 0 var(--space-3) 0 var(--space-2);
 }
+@supports (min-width: calc-size(min-content, size)) {
+  .ui-back-navigation[data-type='arrow-label'] {
+    flex-shrink: 1;
+    min-width: calc-size(min-content, min(size, 10rem));
+  }
+}
+.ui-back-navigation__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.4; /* its line is cut at the sides only, not through a letter's foot */
+}
 .ui-back-navigation > .ui-icon {
+  flex: none;
   width: 1rem;
   height: 1rem;
 }

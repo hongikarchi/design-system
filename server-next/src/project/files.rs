@@ -17,6 +17,15 @@ pub fn stays_inside(file: &str) -> bool {
         && !file.split(['\\', '/']).any(|part| part == "..")
 }
 
+/// A path as the disk tells it from another: Windows and macOS do so without case.
+pub fn on_disk(file: &str) -> String {
+    if cfg!(any(windows, target_os = "macos")) {
+        file.to_lowercase()
+    } else {
+        file.into()
+    }
+}
+
 /// Whether an error says that there is no such file. The codes are those Node takes for it.
 fn says_none(error: &io::Error) -> bool {
     let none: &[i32] = if cfg!(windows) {
