@@ -231,6 +231,18 @@ Each line is passed or failed at 1440×900 with real content.
 | 25  | Count badges in a colour, not counting a count of what has failed                    | 0                                                          |
 | 26  | Icons in the point colour or on a coloured plate, not counting logos                 | 0                                                          |
 
+## Whole screens to start from
+
+`src/lib/screens` has five product screens made of parts alone, with made-up content: 개요, 할 일 (one set of tasks seen as a
+list, a board, a schedule, a calendar and a map), 할 일 하나, 문의 (a list with what is opened beside it) and 건물 (facts, and
+values that stay masked). They are for PC width (issue #690). `npm run dev:sample` shows them at `/screens/overview`,
+`/screens/tasks?view=board`, `/screens/task`, `/screens/questions` and `/screens/buildings`; `theme=neobrutalism` in the
+address shows the other look.
+
+A product copies the folder once, replaces `content.ts` and says in `ground` which look it wears (`recessed`, or `panels`
+for `neobrutalism`). From then on the screens are the product's own. So the folder is not in `design-system.map.json`: what
+is there is brought up to date again, and that would write over the product's content.
+
 ## Values that should change
 
 | Value                         | Now                                                    | Proposed                                       | Why                                                     |

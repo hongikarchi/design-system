@@ -13,6 +13,7 @@ const pages = {
   templates: () => import('./pages/Templates'),
   wireframes: () => import('./pages/Wireframes'),
   sitemap: () => import('./pages/Sitemap'),
+  screens: () => import('./pages/Screens'),
 };
 /* after the page, so that its effects have run */
 function Told() {
