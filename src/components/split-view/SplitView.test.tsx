@@ -1,7 +1,13 @@
 import { expect, test } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { matchRegistry } from '../../lib/catalog/markup';
-import { SplitPane, SplitView, type SplitPaneProps, type SplitViewProps } from './SplitView';
+import {
+  SplitAlone,
+  SplitPane,
+  SplitView,
+  type SplitPaneProps,
+  type SplitViewProps,
+} from './SplitView';
 
 test('the root matches the registry for the defaults and every single-prop variant', () => {
   // the registry draws a small specimen of it (data-static), and gives its part the divider (data-ui); sheet says
@@ -116,4 +122,14 @@ test('the notices stand between the bar and the panes, and an empty slot draws n
   );
   for (const none of [undefined, false, ''])
     expect(view({ banner: none })).not.toContain('ui-split-view__banner');
+});
+
+test('form="place" takes two fifths of its place, with least widths of its own', () => {
+  const html = renderToStaticMarkup(
+    <SplitView form="place" leading={<SplitAlone>뒤로</SplitAlone>} {...panes} />,
+  );
+  expect(html).toContain('--_width:min(40%, 480px);--_least:300px;--_other:372px');
+  expect(html).toContain(
+    '<div class="ui-split-view__leading"><div class="ui-split-view__alone">뒤로</div></div>',
+  );
 });
