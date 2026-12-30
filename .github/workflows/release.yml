@@ -5,9 +5,8 @@ name: Release
 # copies update themselves from it (docs/adr/ADR-006, ADR-010). Started by hand it gives out nothing: the files stay with
 # the run for 14 days.
 #
-# The server is built by Cargo, which both machines have; rustup fetches the version server-next/rust-toolchain.toml
-# names. `--node-server` behind both build lines gives out the program with the server in Node instead: the way back
-# (docs/rust-server.md).
+# The server is built by Cargo, which both machines have; rustup fetches the version server/rust-toolchain.toml
+# names.
 on:
   push:
     tags: ['v*']
@@ -45,9 +44,6 @@ jobs:
         with:
           node-version: 24
           cache: npm
-          cache-dependency-path: |
-            package-lock.json
-            server/package-lock.json
       - run: npm ci
       - run: npm run check
       - run: node scripts/program/build-windows.ts --installer --after-release
@@ -92,15 +88,12 @@ jobs:
         with:
           node-version: 24
           cache: npm
-          cache-dependency-path: |
-            package-lock.json
-            server/package-lock.json
       - run: npm ci
       - run: npm run check
       - run: node scripts/program/build-mac.ts
       # the checks of a change run on Windows only: here the server is asked on macOS
-      - run: node scripts/check/server-next.ts cargo
-      - run: node scripts/check/server-next.ts tests
+      - run: node scripts/check/server.ts cargo
+      - run: node scripts/check/server.ts tests
       - run: node scripts/check/packed-files.ts "release/mac/Design System.app"
 
       # As Finder opens it: the window comes, the server answers with the preset it brought, and nothing stays behind.

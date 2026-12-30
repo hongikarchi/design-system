@@ -1,6 +1,6 @@
 // Holds what a server said to the types of contracts/operations.ts, for server-answers.ts: the compiler reads the
-// answers as values of those types, and the forms the tools ask for as types of their own. A server in TypeScript is
-// held to the contract by its own types; one in another language by this alone.
+// answers as values of those types, and the forms the tools ask for as types of their own. The server
+// is in Rust, so nothing else holds it to the contract.
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { ROOT } from './edge.ts';

@@ -3,7 +3,6 @@
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { NODE_SERVER } from './build-server.ts';
 import { ENV, FOLDER } from './rust-server.ts';
 
 export const NOTICES = 'THIRD-PARTY-NOTICES.txt';
@@ -24,8 +23,8 @@ export function licenceIn(folder: string): string {
   return taken.map((name) => fs.readFileSync(path.join(folder, name), 'utf8').trim()).join('\n\n');
 }
 
-/** The packages a part of this repository runs on, with those they need themselves. */
-function packagesOf(part: string): Notice[] {
+/** The packages the page runs on, with those they need themselves. */
+function packages(): Notice[] {
   const found = new Map<string, Notice>();
   const needs = (folder: string): string[] =>
     Object.keys(
@@ -47,8 +46,7 @@ function packagesOf(part: string): Notice[] {
       if (path.dirname(at) === at) throw new Error(`${name} is not installed`);
     }
   };
-  const folder = path.join(root, part);
-  for (const name of needs(folder)) add(name, folder);
+  for (const name of needs(root)) add(name, root);
   return [...found.values()];
 }
 
@@ -77,7 +75,7 @@ interface Metadata {
     nodes: { id: string; deps: { pkg: string; dep_kinds: { kind: string | null }[] }[] }[];
   };
 }
-/** The crates the server in Rust is made of on this system, and what Rust itself puts into it. */
+/** The crates the server is made of on this system, and what Rust itself puts into it. */
 async function crates(): Promise<Notice[]> {
   const ask = (command: string, ...args: string[]): string =>
     execFileSync(command, args, {
@@ -117,19 +115,10 @@ async function crates(): Promise<Notice[]> {
 
 /** Writes the notices into `folder`: the server, the page and the preset, and what the window adds (`more`). */
 export async function writeNotices(folder: string, more: Notice[]): Promise<void> {
-  const server = NODE_SERVER
-    ? [
-        await fetched(
-          `Node.js ${process.version}`,
-          `https://raw.githubusercontent.com/nodejs/node/${process.version}/LICENSE`,
-        ),
-        ...packagesOf('server'),
-      ]
-    : await crates();
   const all = [
-    ...server,
+    ...(await crates()),
     ...more,
-    ...packagesOf('.'),
+    ...packages(),
     // what the parts were made from: every notice that lies there, so that a new one is not forgotten
     ...fs.readdirSync(path.join(root, MADE_FROM)).map((file) => ({
       name: `${path.parse(file).name} (the look of the parts)`,

@@ -1,6 +1,8 @@
 // Screenshots of the template viewer (served). usage: node scripts/check/tpl-shot.ts [W H] [id[/frame] ...]
 // Without ids: the overview. With ids: each opened at full size -> _check_shots/tpl_<W>_<id>_<frame>.png. Reports script
 // errors and, for an opened template, what leaves the page or the content area.
+// Passes with `errors: []`, "past the page 0" and "under a button or the page number: nothing"; past the content area 0
+// too, except where the layout README allows it.
 import fs from 'node:fs';
 import path from 'node:path';
 import { SHOTS as out, call, launch } from './edge.ts';

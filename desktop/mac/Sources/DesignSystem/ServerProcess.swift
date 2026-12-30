@@ -79,7 +79,7 @@ final class ServerProcess {
     }
 
     /// Ends the server and waits until it has, so that a write that has begun is not cut off. It bounds the rest itself
-    /// (server/src/http.ts). One that hangs is ended by force.
+    /// (server/src/http.rs). One that hangs is ended by force.
     func stop() {
         stopping = true
         guard let process, process.isRunning else { return }

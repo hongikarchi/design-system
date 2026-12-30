@@ -8,12 +8,10 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import type { CodeValue, ValueFromCode } from '../../contracts/operations.ts';
-import { operations } from '../../server/src/operations/index.ts';
-import { runOperation } from '../../server/src/operations/registry.ts';
-import { createProgram } from '../../server/src/program.ts';
+import type { CodeValue, Preview, Project, ValueFromCode } from '../../contracts/operations.ts';
 import { differences, snapshotOf, type Shot } from '../../src/lib/program/compare.ts';
 import { launch } from './edge.ts';
+import { ownServer } from './own-server.ts';
 import { checks, picturesIn } from './wait.ts';
 
 const { ok, end } = checks();
@@ -90,6 +88,7 @@ function site(root: string): void {
   git('commit', '-q', '-m', 'start');
 }
 
+const server = await ownServer(temp);
 const browser = await launch();
 try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
@@ -109,20 +108,14 @@ try {
     site(root);
     const before = path.join(temp, `${name}-before`);
     fs.cpSync(root, before, { recursive: true });
-    const program = createProgram(path.join(temp, `${name}-data`), () => Date.now());
-    const { id } = program.projects.add(name, root);
-    const call = (op: string, input: object) =>
-      runOperation(
-        operations.find((one) => one.name === op)!,
-        { program, source: 'agent' },
-        { project: id, ...input },
-      ) as Promise<never>;
-    const { values } = (await call('list_code_values', {})) as { values: CodeValue[] };
-    const input = { values: choose(values) };
-    const shown = (await call('create_values_from_code', { ...input, dry_run: true })) as {
-      preview: string;
-    };
-    await call('create_values_from_code', { ...input, preview: shown.preview });
+    const { id: project } = await server.ask<Project>('create_project', { path: root });
+    const { values } = await server.ask<{ values: CodeValue[] }>('list_code_values', { project });
+    const input = { project, values: choose(values) };
+    const { preview } = await server.ask<Preview>('create_values_from_code', {
+      ...input,
+      dry_run: true,
+    });
+    await server.ask('create_values_from_code', { ...input, preview });
     const pages = fs.readdirSync(root).filter((file) => file.endsWith('.html'));
     const found = [];
     for (const file of pages)
@@ -171,6 +164,7 @@ try {
   );
 } finally {
   await browser.close();
+  await server.end();
   fs.rmSync(temp, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
 }
 process.exit(end() ? 0 : 1);

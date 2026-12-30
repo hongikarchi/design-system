@@ -1,6 +1,6 @@
 // The projects server-answers.ts makes: a common one; one whose code and values are written in the many forms people
 // write them in, and one with a mirror of its values, in which one thing at a time is wrong. They are there for what an
-// answer says of them to be compared; what the right answer is, the server's own tests say (server/tests/).
+// answer says of them to be compared; what the right answer is, the server's own tests say (tests/server/).
 import type { OperationName } from '../../contracts/operations.ts';
 
 export type Files = Record<string, string | Buffer>;

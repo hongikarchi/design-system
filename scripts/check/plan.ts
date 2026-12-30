@@ -87,18 +87,9 @@ export function plan(fast: boolean, only: System | undefined): Check[] {
   add(null, 'open project presses', [...NODE, `${CHECK}/program-drive.ts`]);
   add(null, 'a look picked for a project', [...NODE, `${CHECK}/looks.ts`]);
   // first what builds the server, which the others start
-  add(null, "the server's own checks", [...NODE, `${CHECK}/server-next.ts`, 'cargo']);
-  add(null, "the server's tests", [...NODE, `${CHECK}/server-next.ts`, 'tests']);
-  add(null, 'every answer, beside the Node server', [
-    ...NODE,
-    `${CHECK}/server-next.ts`,
-    'answers',
-  ]);
-  add(null, 'every answer and file, against the Node server', [
-    ...NODE,
-    `${CHECK}/server-next.ts`,
-    'files',
-  ]);
+  add(null, "the server's own checks", [...NODE, `${CHECK}/server.ts`, 'cargo']);
+  add(null, "the server's tests", [...NODE, `${CHECK}/server.ts`, 'tests']);
+  add(null, 'every answer of the server, both ways in', [...NODE, `${CHECK}/server.ts`, 'answers']);
   add(null, 'a real folder through the server', [...NODE, `${CHECK}/server-drive.ts`]);
   add(null, 'values from code keep the look', [...NODE, `${CHECK}/from-code-look.ts`]);
   add('ui', 'app frame sticky header 1440, 390', [...NODE, `${CHECK}/frame-sticky.ts`]);
@@ -163,43 +154,43 @@ export function plan(fast: boolean, only: System | undefined): Check[] {
   return c;
 }
 
-/** Seconds each check takes on a machine of GitHub's, the build of the server left out: runs of 2026-12-28 and
+/** Seconds each check takes on a machine of GitHub's, the build of the server left out: the run of
     2026-12-31. Only the balance of the shares hangs on them, so a check that is not here, or whose time has changed,
     still runs. */
 export const SECONDS: Record<string, number> = {
-  'npm run check (types, tests, format, structure)': 165,
-  'touch targets 390': 75,
-  'touch targets 320': 80,
-  'catalogue presses 1920': 95,
-  'catalogue presses 1600 dark': 100,
-  'open project presses': 104,
-  'a look picked for a project': 20,
-  "the server's own checks": 115,
-  "the server's tests": 110,
-  'every answer, beside the Node server': 145,
-  'every answer and file, against the Node server': 145,
-  'a real folder through the server': 49,
-  'overlays: focus, top layer': 38,
+  'npm run check (types, tests, format, structure)': 35,
+  'touch targets 390': 70,
+  'touch targets 320': 50,
+  'catalogue presses 1920': 105,
+  'catalogue presses 1600 dark': 99,
+  'open project presses': 111,
+  'a look picked for a project': 14,
+  "the server's own checks": 109,
+  "the server's tests": 119,
+  'every answer of the server, both ways in': 77,
+  'a real folder through the server': 42,
+  'values from code keep the look': 6,
+  'overlays: focus, top layer': 41,
   'overlays: a phone keyboard, low windows': 264,
-  'overlays: a finger, a mouse, on the way out': 70,
-  'split view banners, grouped list by keys': 125,
+  'overlays: a finger, a mouse, on the way out': 72,
+  'split view banners, grouped list by keys': 122,
   'tables and grouped lists on a dense screen': 28,
-  'charts in the place they are given': 5,
+  'charts in the place they are given': 8,
   'the window as panels, and a look with edges': 25,
-  'the parts where they stand': 40,
-  'every part, its rings and its edges': 14,
-  'the look with edges, phone to wide': 15,
-  'the look with edges, nothing asked for': 46,
+  'the parts where they stand': 17,
+  'every part, its rings and its edges': 16,
+  'the look with edges, phone to wide': 22,
+  'the look with edges, nothing asked for': 43,
   'the look bento, phone to PC': 7,
-  'a board of lanes, radios by keys': 26,
-  'the parts of a phone, a tablet and a PC': 15,
+  'a board of lanes, radios by keys': 30,
+  'the parts of a phone, a tablet and a PC': 4,
   'open lists over a phone keyboard': 44,
-  'the example screens at every width': 8,
-  'looks on a phone': 21,
+  'the example screens at every width': 11,
+  'looks on a phone': 25,
   'what is chosen in high contrast': 18,
-  'marks in high contrast': 170,
-  'a page with a look of its own': 55,
-  'long words, low windows, unseen words': 15,
+  'marks in high contrast': 156,
+  'a page with a look of its own': 54,
+  'long words, low windows, unseen words': 4,
   'drawing preview fits': 22,
 };
 /** What a check without a time counts for. */
@@ -211,7 +202,8 @@ const BUILD = 30;
 /** `cargo` is not among them: it builds another profile, and nothing of the release build serves it. */
 const startsServer = ([, cmd]: Check) =>
   cmd.includes(`${CHECK}/server-drive.ts`) ||
-  (cmd.includes(`${CHECK}/server-next.ts`) && !cmd.includes('cargo'));
+  cmd.includes(`${CHECK}/from-code-look.ts`) ||
+  (cmd.includes(`${CHECK}/server.ts`) && !cmd.includes('cargo'));
 
 /** The long checks that a run over several machines does in parts (part.ts), and in how many. */
 export const PARTS: Record<string, number> = {
@@ -286,19 +278,27 @@ const TEMPLATE = [
   'dark theme, templates',
 ];
 
+/** What looks at the server's answers, at the files it writes or at its source, and never opens a screen. */
+const SERVER_ALONE = [
+  "the server's own checks",
+  "the server's tests",
+  'every answer of the server, both ways in',
+  'values from code keep the look',
+];
+
 /** Which checks a changed file asks for, beside `npm run check`: those of every row its path matches, from the
-    repository's root. `none`: only `npm run check`, the release or a person reads it, whatever else matches. A path in
+    repository's root. `screen`: all but those of the server alone, which a release runs. `none`: only `npm run check`, the release or a person reads it, whatever else matches. A path in
     no row, or in one that says `all`, asks for the full set: what every part stands on (the values, ui.css, ui.ts, the
-    catalogue, the screens in src/pages, the runner, the packages) is left out of the table on purpose, and what nobody
+    catalogue, the runner, the packages) is left out of the table on purpose, and what nobody
     thought of is too. Which components a page of `PAGES` shows is not written here: it is read from the page. */
-export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
+export const COVERS: [RegExp, string[] | 'all' | 'screen' | 'none'][] = [
   [
-    /\.md$|^(?!server\/tests\/).*\.test\.tsx?$|^(\.github|desktop|docs|examples|tests|public\/figma)\//,
+    /\.md$|^(?!tests\/server\/).*\.test\.tsx?$|^(\.github|desktop|docs|examples|tests(?!\/server)|public\/figma)\//,
     'none',
   ],
   [/^scripts\/(program\/(?!rust-server)|(check|count|export|figma|import|sync)-)/, 'none'],
   [
-    /^scripts\/check\/(deck-shot|draw-shot|installed-preset|mac-update|mail-words|packed-files|packed-program|port\/[a-z-]+|tpl-sheet|windows-update)\.ts$/,
+    /^scripts\/check\/(deck-shot|draw-shot|installed-preset|mac-update|mail-words|packed-files|packed-program|tpl-sheet|windows-update)\.ts$/,
     'none',
   ],
   [/^src\/lib\/catalog\/(cad|markup)\.json$/, 'none'],
@@ -420,6 +420,7 @@ export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
   [/^(public\/lib|scripts\/pack)\/|^vite-lib\.config\.ts$/, ['packed deck opens alone']],
 
   // the program and its server
+  [/^src\/(pages|lib\/screens)\//, 'screen'],
   [
     /^(contracts|src\/lib\/program)\/|^src\/lib\/catalog\/catalog\.json$|^design-system\.map\.json$/,
     ['open project presses', 'a real folder through the server'],
@@ -427,19 +428,22 @@ export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
   [/^src\/lib\/program\//, ['catalogue presses 1920']],
   [/^(contracts|src\/lib\/(program|screens))\//, ['a look picked for a project']],
   [
-    /^(contracts|server(?!\/tests)|server-next|src\/lib\/program)\/|^scripts\/program(-server|\/rust-server)\.ts$/,
+    /^(contracts|server|src\/lib\/program)\/|^scripts\/program(-server|\/rust-server)\.ts$/,
     ['a real folder through the server'],
   ],
-  [/^(contracts|server(?!\/tests)|src\/lib\/program)\//, ['values from code keep the look']],
   [
-    /^(contracts|server(?!\/tests)|server-next)\/|^scripts\/(program\/rust-server|check\/server-(answers|ask|forms|odd|wire))\.ts$/,
-    ['every answer, beside the Node server', 'every answer and file, against the Node server'],
+    /^(contracts|server|src\/lib\/program)\/|^scripts\/(program\/rust|check\/own)-server\.ts$/,
+    ['values from code keep the look'],
   ],
   [
-    /^(contracts|server-next)\/|^scripts\/program\/rust-server\.ts$/,
+    /^(contracts|server)\/|^scripts\/(program\/rust-server\.ts|check\/server-(answers\.ts|ask\.ts|forms\.ts|odd\.ts|recorded\.json|summary\.ts|wire\.ts))$/,
+    ['every answer of the server, both ways in'],
+  ],
+  [
+    /^(contracts|server)\/|^scripts\/program\/rust-server\.ts$/,
     ["the server's own checks", "the server's tests"],
   ],
-  [/^server\/tests\//, ["the server's tests"]],
+  [/^tests\/server\//, ["the server's tests"]],
 ];
 
 /** The checks whose page is read: each is asked for by the components and stylesheets its page names, and by all that
@@ -517,7 +521,10 @@ function asks(file: string, all: Check[]): string[] {
   if (rows.includes('none')) return always;
   if (!rows.length || rows.includes('all')) return every;
   const pages = Object.keys(PAGES).filter((name) => shows(PAGES[name]!).has(file));
-  const names = [...always, ...rows.flat(), ...pages];
+  const screen = rows.includes('screen')
+    ? every.filter((name) => !SERVER_ALONE.includes(name))
+    : [];
+  const names = [...always, ...screen, ...rows.flat(), ...pages];
   return every.filter((name) => names.includes(name));
 }
 

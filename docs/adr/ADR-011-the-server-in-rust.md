@@ -1,6 +1,6 @@
 # ADR-011 The server in Rust
 
-Status: that the whole server moves, and in which order, is the user's decision of 2026-12-26 (issue #549). How it is done is written here before the port. It is in effect since step 1 of the swap (`docs/rust-server.md`, "The swap"): the program runs the Rust server. `server/` in Node stays beside it until step 2.
+Status: that the whole server moves, and in which order, is the user's decision of 2026-12-26 (issue #549). In effect: the program runs the Rust server since 0.20.0, and the Node server is gone since 2026-12-31 (issue #763).
 
 ## Context
 
@@ -10,16 +10,16 @@ Status: that the whole server moves, and in which order, is the user's decision 
 
 ## Decision
 
-- **The whole server is written anew in Rust, as one executable, and takes the Node server's place in one step.** No release ever holds a half of it. It is made part by part in `server-next/`, which nothing uses until then: on `main` since 2026-12-27, as finished pieces are merged as they are done, not on a branch of its own until the swap as planned first.
-- **Same answers.** It gives the same answers, writes the same files byte for byte and refuses in the same words. What may differ is a closed list (`docs/rust-server.md`, "The rule"), and a check holds the two against each other (`scripts/check/server-answers.ts`). A wrong answer is mended in Node first.
-- **It is swapped only when it is better and nothing is lost**, on Windows and on macOS, by figures the user has seen. The way back is the last version with the Node server; both keep the settings, the projects' files and the preset in the same form.
+- **The whole server was written anew in Rust, as one executable, and took the Node server's place in one step.** No release held a half of it.
+- **Same answers.** It gives the answers the Node server gave, writes the same files byte for byte and refuses in the same words; a check held the two against each other until the Node server went. Since then `scripts/check/server-answers.ts` holds the one server to what it said before, and a wrong answer is mended in Rust, with what is recorded.
+- **It was swapped only when it was better and nothing was lost**, on Windows and on macOS, by figures the user had seen.
 - **`contracts/operations.ts` stays the one definition of the shapes.** The Rust server has types of its own, and the check gives its answers to the TypeScript compiler as the types of the contract. Nothing is generated. The tools' names, descriptions and inputs become data beside it, `contracts/tools.json`.
 - **The MCP protocol is spoken by code of our own**, not by an SDK.
 - **The crates** are those of the table in `docs/rust-server.md`; a further one needs its reason there.
 
-### What it replaces, from the swap on
+### What it replaced
 
-| Where | Until then | From then on |
+| Where | Before | Now |
 |---|---|---|
 | ADR-009, the server's language | TypeScript | Rust |
 | ADR-009, "Node runs the TypeScript directly" | no build | Cargo builds it; a finished server can be named to `npm run dev` instead |
@@ -33,7 +33,7 @@ The rest of both holds: a part of its own in `server/`, one registry that makes 
 
 - **Leaving it in Node**, made lighter: done first, and the figure to beat. The highest use stays in the hundreds of megabytes, since what Node frees it gives back late.
 - **Only finding values in code, in Rust**: nothing at rest, and slower from the second time on, since nothing is kept.
-- **rmcp, the protocol's own SDK for Rust** (3.17.0): it differs from the Node server in nearly every answer, down to the type of the body, and brings what a server with tools only never uses. It is looked at again when the protocol gets a version that Claude or Codex needs and ours does not speak, or when the server is to offer more than tools.
+- **rmcp, the protocol's own SDK for Rust** (3.17.0): it differed from the Node server in nearly every answer, down to the type of the body, and brings what a server with tools only never uses. It is looked at again when the protocol gets a version that Claude or Codex needs and ours does not speak, or when the server is to offer more than tools.
 - **Go or C#**: smaller than Node at rest, larger than Rust; a third reason would be needed to go off the skill's table.
 - **swc for reading scripts**: it reads Flow's types, which oxc does not. oxc gave the same place as Babel for each of 987,815 pieces of code in 2,314 files, and is the smaller. The few scripts with types that only Flow has are read by hermes-parser after it; swc would have done that too, for four times the size.
 - **Types made from the contract by a generator**: one more tool, for some forty shapes that the compiler already holds.

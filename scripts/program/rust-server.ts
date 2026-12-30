@@ -1,10 +1,10 @@
-// How the program's server is built (server-next/, docs/rust-server.md): for the packed program, for `npm run dev` and
+// How the program's server is built (server/, docs/rust-server.md): for the packed program, for `npm run dev` and
 // for the checks in the same way, so that Cargo builds it once.
 import os from 'node:os';
 import path from 'node:path';
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
-export const FOLDER = path.join(ROOT, 'server-next');
+export const FOLDER = path.join(ROOT, 'server');
 
 // rustup's own folder: a program that was started before Rust was installed does not know it yet
 const CARGO = process.env.CARGO_HOME ?? path.join(os.homedir(), '.cargo');

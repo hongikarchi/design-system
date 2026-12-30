@@ -20,7 +20,7 @@ const { version } = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 
 };
 
 if (process.platform !== 'win32') throw new Error('the Windows program is built on Windows');
-if (!process.argv.includes('--keep-program')) await buildProgram();
+if (!process.argv.includes('--keep-program')) buildProgram();
 
 run('dotnet', [
   'build',

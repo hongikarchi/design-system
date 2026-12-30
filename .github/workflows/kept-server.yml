@@ -6,10 +6,10 @@ on:
   push:
     branches: [main]
     paths:
-      - 'server-next/**'
+      - 'server/**'
       - 'contracts/tools.json'
       - 'scripts/program/rust-server.ts'
-      - '**/package-lock.json'
+      - 'package-lock.json'
       - '.github/workflows/kept-server.yml'
 
 permissions:
@@ -26,14 +26,11 @@ jobs:
         with:
           node-version: 24
           cache: npm
-          cache-dependency-path: |
-            package-lock.json
-            server/package-lock.json
       - id: server
         uses: actions/cache@v4
         with:
           path: .build/cargo/release/design-system-server.exe
-          key: server-${{ runner.os }}-${{ hashFiles('server-next/**', 'contracts/tools.json', 'scripts/program/rust-server.ts') }}
+          key: server-${{ runner.os }}-${{ hashFiles('server/**', 'contracts/tools.json', 'scripts/program/rust-server.ts') }}
       - run: npm ci
       - if: steps.server.outputs.cache-hit != 'true'
         run: |

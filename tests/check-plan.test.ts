@@ -29,10 +29,7 @@ const WHOLE = 'the example screens at every width';
 const LISTS = 'open lists over a phone keyboard';
 const LONG = 'long words, low windows, unseen words';
 const BUILT = ["the server's own checks", "the server's tests"];
-const HELD = [
-  'every answer, beside the Node server',
-  'every answer and file, against the Node server',
-];
+const HELD = 'every answer of the server, both ways in';
 const DRIVEN = 'a real folder through the server';
 const LOOK = 'values from code keep the look';
 const tracked = execFileSync('git', ['ls-files', '-z'], { encoding: 'utf8' }).split('\0');
@@ -110,14 +107,24 @@ test('a component asks for the checks whose pages hold it', () => {
 });
 
 test('the server asks for the checks that start it', () => {
-  for (const file of ['server-next/src/main.rs', 'scripts/program/rust-server.ts'])
-    expect(runs(file)).toEqual([check, ...BUILT, ...HELD, DRIVEN]);
-  expect(runs('server/src/watch.ts')).toEqual([check, ...HELD, DRIVEN, LOOK]);
-  expect(runs('server/tests/css.test.ts')).toEqual([check, BUILT[1]]);
+  for (const file of ['server/src/watch.rs', 'scripts/program/rust-server.ts'])
+    expect(runs(file)).toEqual([check, ...BUILT, HELD, DRIVEN, LOOK]);
+  for (const file of ['tests/server/look.test.ts', 'tests/server/fixture.ts'])
+    expect(runs(file)).toEqual([check, BUILT[1]]);
   expect(runs('contracts/tools.json')).toEqual(
-    expect.arrayContaining([...BUILT, ...HELD, DRIVEN, LOOK]),
+    expect.arrayContaining([...BUILT, HELD, DRIVEN, LOOK]),
   );
-  expect(runs('scripts/check/server-odd.ts')).toEqual([check, ...HELD]); // what those checks are made of
+  for (const file of ['server-odd.ts', 'server-recorded.json'])
+    expect(runs(`scripts/check/${file}`)).toEqual([check, HELD]); // what that check is made of
+});
+
+test('a screen asks for all but the checks of the server alone', () => {
+  for (const file of ['src/pages/Catalog.tsx', 'src/pages/route.ts', 'src/lib/screens/Tasks.tsx']) {
+    const left = every.filter((name) => !runs(file).includes(name));
+    expect(left).toEqual([...BUILT, HELD, LOOK]);
+  }
+  expect(runs('src/pages/Looks.tsx')).toContain(DRIVEN);
+  expect(runs('src/pages/Looks.tsx', 'server/src/watch.rs')).toEqual(every);
 });
 
 test.each([
@@ -125,7 +132,6 @@ test.each([
   'docs/ui.md',
   'AGENTS.md',
   'scripts/program/notices.ts',
-  'scripts/check/port/memory.ts',
   '.github/workflows/release.yml',
 ])('%s asks for npm run check alone', (file) => expect(runs(file)).toEqual([check]));
 
@@ -145,7 +151,7 @@ test.each([
   'src/lib/ui/topics/index.ts',
   'src/lib/ui/ui.css',
   'src/lib/ui/ui.ts',
-  'src/pages/Catalog.tsx',
+  'src/main.tsx',
   'src/tokens/ui/themes/dark.css',
 ])('%s asks for the full set', (file) => {
   expect(runs(file)).toEqual(every);
@@ -153,10 +159,11 @@ test.each([
 });
 
 test('several files ask for what each of them does, in the order of the plan', () => {
-  const files = ['server/src/watch.ts', 'src/components/tooltip/Tooltip.tsx', 'docs/ui.md'];
+  const files = ['server/src/watch.rs', 'src/components/tooltip/Tooltip.tsx', 'docs/ui.md'];
   expect(runs(...files)).toEqual([
     check,
-    ...HELD,
+    ...BUILT,
+    HELD,
     DRIVEN,
     LOOK,
     OVERLAYS,
@@ -235,7 +242,7 @@ const chosen = (file: string) => {
 test.each([
   ['the full set', all],
   ['a change that asks for the full set', chosen('scripts/check/plan.ts')],
-  ['a change of the server', chosen('server-next/src/main.rs')],
+  ['a change of the server', chosen('server/src/main.rs')],
   ['a change of a document', chosen('docs/ui.md')],
 ])('the shares of %s hold every check once', (_, checks) => {
   const names = checks.map(([name]) => name);
@@ -272,7 +279,7 @@ test('a check that nobody timed lands in a share by itself', () => {
 });
 
 test('the server is kept by all that is built into it', () => {
-  const built = globSync('server-next/src/**/*.rs').flatMap((file) =>
+  const built = globSync('server/src/**/*.rs').flatMap((file) =>
     [...readFileSync(file, 'utf8').matchAll(/include(?:_str|_bytes)?!\(\s*"([^"]+)"/g)].map((m) =>
       posix.join(posix.dirname(file.replaceAll('\\', '/')), m[1]!),
     ),
@@ -281,12 +288,11 @@ test('the server is kept by all that is built into it', () => {
     (name) => /key: server-.*/.exec(readFileSync(`.github/workflows/${name}.yml`, 'utf8'))![0],
   );
   expect(keys[1]).toBe(keys[0]);
-  for (const file of built)
-    if (!file.startsWith('server-next/')) expect(keys[0]).toContain(`'${file}'`);
+  for (const file of built) if (!file.startsWith('server/')) expect(keys[0]).toContain(`'${file}'`);
 });
 
 test('a share counts the build of the server once', () => {
-  const server = all.filter(([name]) => [BUILT[1], ...HELD].includes(name));
+  const server = all.filter(([name]) => [BUILT[1], HELD, LOOK].includes(name));
   const alone = server.reduce((sum, [name]) => sum + (SECONDS[name] ?? 0), 0);
   expect(shares(server, 1).map((one) => one.seconds)).toEqual([alone + 30]);
 });
