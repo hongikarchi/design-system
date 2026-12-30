@@ -187,6 +187,35 @@ test('a project that took parts one by one gets the whole look: its file, its va
   expect((await commit('update_look', { look: 'default' })).written).toEqual(['index.html']);
 });
 
+test('a test that reads every value file does not count as loading the look', async () => {
+  const map = { tokens: { 'styles/a.css': 'a.css', 'styles/b.css': 'b.css' } };
+  const { root, commit, preview } = setUp(
+    {
+      'index.html': PAGE,
+      'design-system.map.json': JSON.stringify(map),
+      'styles/a.css': ':root {\n  --a: 1px;\n}\n',
+      'styles/b.css': ':root {\n  --b: 1px;\n}\n',
+      'src/tokens/tokens.test.ts': `const files = import.meta.glob('./**/*.css', { eager: true });\n`,
+    },
+    LOOKS,
+  );
+  const wish = { look: 'ink', file: 'styles/b.css' };
+  await commit('create_part', { preset: 'office', part: 'mark', file: 'styles/a.css' });
+  await commit('update_look', wish);
+  const loads = `@import '../src/tokens/ui/themes/ink.css';\n`;
+  const values = read(root, 'styles/b.css');
+  expect(values.startsWith(loads)).toBe(true);
+  // Nothing but the import is lacking: the person still says which of the two loads it.
+  write(root, { 'styles/b.css': values.replace(loads, '') });
+  await expect(preview('update_look', { look: 'ink' })).rejects.toMatchObject({
+    code: 'file_required',
+    list: ['styles/a.css', 'styles/b.css'],
+    next: ['update_look'],
+  });
+  await commit('update_look', wish);
+  expect(read(root, 'styles/b.css')).toBe(values);
+});
+
 test('an older file of a look is brought up to date, and one the project changed stays', async () => {
   const { root, presetRoot, commit, preview } = await whole();
   write(presetRoot, { [INK]: `${LOOKS[INK] as string}.ui-tag { border: var(--edge) solid; }\n` });

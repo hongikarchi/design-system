@@ -11,7 +11,7 @@ use crate::js::path::{folder_of, relative};
 use crate::js::pattern::{any_case, pattern};
 use crate::project::css::without_comments;
 use crate::project::edit_css::{Edit, apply_edits};
-use crate::project::files::{each, is_read, is_under, read_bytes, read_text};
+use crate::project::files::{each, ends_in, is_under, read_bytes, read_text};
 use crate::project::git::project_files;
 use crate::project::imports::Imports;
 use crate::project::layout::{ProjectLayout, web_place};
@@ -228,7 +228,9 @@ pub fn plan_look(
         let listing = project_files(root)?;
         let all = listing.all.iter().map(String::as_str);
         let imports = Imports::sure(root, all.chain([&*sent.to]).collect())?;
-        let all: Vec<&String> = listing.all.iter().filter(|one| is_read(one)).collect();
+        // Only a stylesheet loads it for the page: a test that names the whole folder reads the file too.
+        let is_style = |one: &&String| ends_in(one, &["css", "scss", "sass", "less"]);
+        let all: Vec<&String> = listing.all.iter().filter(is_style).collect();
         let imported: Result<Vec<bool>, Refusal> =
             each(&all, |one| Ok(imports.of(one)?.contains(&&*sent.to)))
                 .into_iter()

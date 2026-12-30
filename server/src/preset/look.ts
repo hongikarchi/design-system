@@ -5,7 +5,7 @@ import { errorBody, refuse } from '../errors.ts';
 import { contentOf, readAhead } from '../project/contents.ts';
 import { withoutComments } from '../project/css.ts';
 import { applyEdits, type Edit } from '../project/edit-css.ts';
-import { isUnder, READ, readText } from '../project/files.ts';
+import { isUnder, readText } from '../project/files.ts';
 import { projectFiles } from '../project/git.ts';
 import { readImports } from '../project/imports.ts';
 import { needDesignSystem, WEB_PLACES, type ProjectLayout } from '../project/layout.ts';
@@ -25,6 +25,7 @@ import { needValueFile, recordedHash, sha, Taking, valueFileFor } from './taking
 export const PAGE = 'index.html';
 /** The look without a file of its own: the page then names none. */
 export const DEFAULT_LOOK = 'default';
+const STYLE = /\.(css|scss|sass|less)$/i;
 const FILE = /^src\/tokens\/ui\/themes\/([\w-]+)\.css$/;
 
 /** The looks a preset can dress a project in, each by its name. `sample` is for a check of the parts alone. */
@@ -164,7 +165,8 @@ export async function planLook(
 
     const files = readValueFiles(project);
     const file = valueFileFor(project, files, valueFile);
-    const all = (await projectFiles(root)).filter((one) => READ.test(one));
+    // Only a stylesheet loads it for the page: a test that names the whole folder reads the file too.
+    const all = (await projectFiles(root)).filter((one) => STYLE.test(one));
     await readAhead(root, all);
     const imports = readImports(root, [...all, sent.to], { sure: true });
     const isImported = all.some((one) => imports(one).includes(sent.to));
