@@ -193,30 +193,28 @@ export const SECONDS: Record<string, number> = {
 };
 /** What a check without a time counts for. */
 const UNTIMED = 10;
-/** The release build of the server, which the first check that starts the server makes and the others find made. */
+/** The release build of the server, which the first check of a share that starts the server makes and the others find
+    made. */
 const BUILD = 120;
 /** `cargo` is not among them: it builds another profile, and nothing of the release build serves it. */
 const startsServer = ([, cmd]: Check) =>
   cmd.includes(`${CHECK}/server-drive.ts`) ||
   (cmd.includes(`${CHECK}/server-next.ts`) && !cmd.includes('cargo'));
 
-/** The checks in `n` shares of about the same length, each in the order of the plan: the longest first, into the share
-    with the least so far. What starts the server stays together, so it is built once. The same checks always make the
-    same shares: each machine works them out for itself. */
+/** The checks in `n` shares of about the same length, each in the order of the plan: the longest first, each into the
+    share that ends first with it. A share pays for the build of the server once, with the first of its checks that
+    starts the server. The same checks always make the same shares: each machine works them out for itself. */
 export function shares(checks: Check[], n: number): { checks: Check[]; seconds: number }[] {
-  const seconds = (some: Check[]) =>
-    some.reduce((sum, [name]) => sum + (SECONDS[name] ?? UNTIMED), 0);
-  const server = checks.filter(startsServer);
-  const pieces = checks
-    .filter((one) => !startsServer(one))
-    .map((one) => ({ checks: [one], seconds: seconds([one]) }));
-  if (server.length) pieces.push({ checks: server, seconds: BUILD + seconds(server) });
-  pieces.sort((a, b) => b.seconds - a.seconds);
+  const time = ([name]: Check) => SECONDS[name] ?? UNTIMED;
   const out = Array.from({ length: n }, () => ({ checks: [] as Check[], seconds: 0 }));
-  for (const piece of pieces) {
-    const least = out.reduce((a, b) => (b.seconds < a.seconds ? b : a));
-    least.checks.push(...piece.checks);
-    least.seconds += piece.seconds;
+  for (const check of [...checks].sort((a, b) => time(b) - time(a))) {
+    const after = (one: (typeof out)[number]) =>
+      one.seconds +
+      time(check) +
+      (startsServer(check) && !one.checks.some(startsServer) ? BUILD : 0);
+    const first = out.reduce((a, b) => (after(b) < after(a) ? b : a));
+    first.seconds = after(first);
+    first.checks.push(check);
   }
   for (const one of out) one.checks.sort((a, b) => checks.indexOf(a) - checks.indexOf(b));
   return out;
