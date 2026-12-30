@@ -3,6 +3,7 @@ import path from 'node:path';
 import { expect, test } from 'vitest';
 import type { ApiErrorBody, Note } from '../../contracts/operations.ts';
 import { codeOf, git, read, write, type Files } from './fixture.ts';
+import { BESIDE, INSTEAD } from './other-server.ts';
 import { FRESH, PRESET, setUp } from './preset-fixture.ts';
 
 /* `update_look`: the look's name on the page's <html> tag, and what the look needs. */
@@ -239,6 +240,7 @@ test('a look is taken back for a day, unless a file of it changed since', async 
   write(root, { 'index.html': dressed + '<!-- mine -->\n' });
   expect(await codeOf(() => preview('undo_write', { write: dressing }))).toBe('preview_stale');
   write(root, { 'index.html': dressed });
+  if (INSTEAD || BESIDE) return; // the clock is this code's own
   clock.now += 24 * 60 * 60 * 1000 + 1;
   expect(await codeOf(() => preview('undo_write', { write: dressing }))).toBe('preview_unknown');
 });

@@ -85,6 +85,7 @@ export function plan(fast: boolean, only: System | undefined): Check[] {
       'dark',
     ]);
   add(null, 'open project presses', [...NODE, `${CHECK}/program-drive.ts`]);
+  add(null, 'a look picked for a project', [...NODE, `${CHECK}/looks.ts`]);
   // first what builds the server, which the others start
   add(null, "the server's own checks", [...NODE, `${CHECK}/server-next.ts`, 'cargo']);
   add(null, "the server's tests", [...NODE, `${CHECK}/server-next.ts`, 'tests']);
@@ -169,6 +170,7 @@ export const SECONDS: Record<string, number> = {
   'catalogue presses 1920': 125,
   'catalogue presses 1600 dark': 110,
   'open project presses': 300,
+  'a look picked for a project': 20,
   "the server's own checks": 115,
   "the server's tests": 139,
   'every answer, beside the Node server': 160,
@@ -385,6 +387,7 @@ export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
     ['open project presses', 'a real folder through the server'],
   ],
   [/^src\/lib\/program\//, ['catalogue presses 1920']],
+  [/^(contracts|src\/lib\/(program|screens))\//, ['a look picked for a project']],
   [
     /^(contracts|server(?!\/tests)|server-next|src\/lib\/program)\/|^scripts\/program(-server|\/rust-server)\.ts$/,
     ['a real folder through the server'],

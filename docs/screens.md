@@ -241,8 +241,8 @@ address shows the other look.
 
 A product copies the folder once and replaces `content.ts`. It leaves `ground` out: the look its page names then decides what
 the parts lie on, also after it changes. With `ground` it keeps one in every look (`recessed`, one grey ground, or `panels`).
-From then on the screens are the product's own. So the folder is not in `design-system.map.json`: what
-is there is brought up to date again, and that would write over the product's content.
+From then on the screens are the product's own. So the folder is not in `design-system.map.json`: what is there is brought up
+to date again, and that would write over the product's content.
 
 ## Values that should change
 
