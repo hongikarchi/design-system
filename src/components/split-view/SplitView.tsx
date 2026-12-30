@@ -47,9 +47,9 @@ export interface SplitViewProps extends Omit<HTMLAttributes<HTMLDivElement>, 'ch
       on the name's line in every form. Where there is no room for both, the name is cut and the tabs scroll sideways.
       Buttons with words leave little of a phone's line: give them an icon alone there. */
   tabsPlace?: 'below' | 'beside';
-  /** What the bar and the panes lie on: `page` (the default), the white page with hairlines; `recessed`, one grey ground
+  /** What the bar and the panes lie on: `page`, the white page with hairlines; `recessed`, one grey ground
       without lines, as an AppFrame's of the same name; `panels`, the same ground, on which each pane is a panel with an
-      edge, apart from the other. */
+      edge, apart from the other. Left out, the look decides, as for an AppFrame. */
   ground?: 'page' | 'recessed' | 'panels';
   /** On the recessed ground, the pane that is the white sheet: the one with what is open. `none` where nothing is. With
       `panes="one"` the one pane is, unless `none`. */
@@ -95,7 +95,7 @@ export function SplitView({
   bar = 'default',
   scale = 'default',
   tabsPlace = 'below',
-  ground = 'page',
+  ground,
   sheet = 'end',
   width = 480,
   least = 320,
@@ -166,7 +166,7 @@ export function SplitView({
       ref={root}
       className={cx('ui-split-view', className)}
       {...dataProps({ panes, narrow, resizable, form, show, bar, scale, 'tabs-place': tabsPlace })}
-      {...(ground !== 'page' ? { 'data-ground': ground } : {})}
+      {...(ground ? { 'data-ground': ground } : {})}
       {...(ground === 'recessed' && sheet !== 'end' ? { 'data-sheet': sheet } : {})}
       style={
         {

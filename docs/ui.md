@@ -435,7 +435,7 @@ A theme is one file, `src/tokens/ui/themes/<name>.css`, with one rule:
 }
 ```
 
-It may set roles only, never a component's class. The one selector beside the root a theme may have re-points roles
+It sets roles, never a component's class, with one exception: the end of `neobrutalism.css` (below). The one selector beside the root a theme may have re-points roles
 again where a part or a page points them elsewhere (`.layout-page`, the month on a grey ground, an answer that is not the advised one, what is chosen). The editor on the page changes roles live and
 writes this file ("테마 파일로 받기"). Figma variables come from `scripts/export-figma-variables.ts` (see Figma).
 
@@ -461,7 +461,16 @@ of `pretendard.css` out of its `fonts.css`: 프리셋 새 버전 받기 leaves i
 
 Its letters are not heavy: 450 for text, 530 for controls, 605 for titles and large figures, and nothing above.
 
-The forms made with it work in every look. Each is asked for with a property; left out, the part is as before:
+The black edges of the menu and the panes come with the look. In `neobrutalism` an `app-frame` and a `split-view` without a
+`ground`, and a `side-nav` without a `look`, are drawn as with `ground="panels"` and `look="framed"`, as React components and as
+plain HTML (`data-ground`, `data-look`). A page that sets one of the three, to any value, keeps what it asked for, and so do the
+other two in the same `app-frame`; `ground="page"` and `look="plain"` ask for the page without panels. In every other look
+nothing set is the page. The rules stand at the end of the look's file, so they come with it into a project;
+`scripts/sync-tokens.ts` writes them from the rules of the panels in `layout.css` and `navigation.css`. Change those, never the copy,
+and run it.
+
+The forms made with it work in every look. Each is asked for with a property; left out, the part is as before (but for the
+panels, above):
 
 | For                        | Parts                                                                                                                                                                                                                        |
 | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
