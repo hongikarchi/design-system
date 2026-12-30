@@ -1,5 +1,5 @@
 /* figma-screens.ts: puts built screens on a Figma page as SVG, for a client whose Figma connection has no capture tool
-   (issue #89; docs/figma-round-trip.md, trial of 2026-12-14). Each screen is opened in Chrome at its frame's size and
+   (issue #89; docs/ui.md, "Figma"). Each screen is opened in Chrome at its frame's size and
    drawn as one SVG: boxes as rectangles (fill, border, corners), each line of text as a text element (Figma's SVG
    import makes it a text layer in the same family), icons as nested SVG. An element's `data-figma` becomes its layer's
    name, and `data-to` (a frame name) a prototype link, listed in links.json for the script that sets them.
