@@ -9062,7 +9062,7 @@
 				render: (p) => `<div ${attrs$25("responsive-modal", p, "ui-layer ui-bottom-sheet")} data-type="content" data-closable="true" data-static role="dialog" aria-label="새 도면">${eitherInner(true)}</div>`,
 				stage: (p) => {
 					const id = UI.uid("responsive-modal");
-					return row$4(mini$3("반응형 모달 열기, 휴대폰에서 보이는 모양", "<i data-is=\"scrim\"></i><i data-is=\"panel\" data-at=\"sheet\"></i><i data-at=\"sheet-handle\"></i>", `data-open="#${id}"`) + mini$3("반응형 모달 열기, PC에서 보이는 모양", "<i data-is=\"scrim\"></i><i data-is=\"panel\" data-at=\"modal\"></i><i data-is=\"ink\" data-at=\"modal-button\"></i>", `data-open="#${id}"`) + `<button type="button" class="ui-button" data-open="#${id}">${icon$27("plus")}새 도면</button><dialog ${attrs$25("responsive-modal", p, "ui-layer ui-bottom-sheet")} id="${id}" aria-label="새 도면">${eitherInner(false)}</dialog>`);
+					return row$4(mini$3("반응형 모달 열기, 휴대폰에서 보이는 모양", "<i data-is=\"scrim\"></i><i data-is=\"panel\" data-at=\"sheet\"></i><i data-at=\"sheet-handle\"></i>", `data-open="#${id}"`) + mini$3("반응형 모달 열기, PC에서 보이는 모양", "<i data-is=\"scrim\"></i><i data-is=\"panel\" data-at=\"modal\"></i><i data-is=\"ink\" data-at=\"modal-button\"></i>", `data-open="#${id}"`) + `<dialog ${attrs$25("responsive-modal", p, "ui-layer ui-bottom-sheet")} id="${id}" aria-label="새 도면">${eitherInner(false)}</dialog>`);
 				}
 			},
 			{

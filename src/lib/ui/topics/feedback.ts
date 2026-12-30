@@ -562,7 +562,7 @@ export const feedback: Topic = {
               '<i data-is="scrim"></i><i data-is="panel" data-at="modal"></i><i data-is="ink" data-at="modal-button"></i>',
               `data-open="#${id}"`,
             ) +
-            `<button type="button" class="ui-button" data-open="#${id}">${icon('plus')}새 도면</button><dialog ${attrs('responsive-modal', p, 'ui-layer ui-bottom-sheet')} id="${id}" aria-label="새 도면">${eitherInner(false)}</dialog>`,
+            `<dialog ${attrs('responsive-modal', p, 'ui-layer ui-bottom-sheet')} id="${id}" aria-label="새 도면">${eitherInner(false)}</dialog>`,
         );
       },
     },
