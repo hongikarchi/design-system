@@ -21,9 +21,11 @@ const row = (q: Question) => ({
 
 export function Questions({ ground }: { ground: Ground }) {
   const [open, setOpen] = useState<string | undefined>(questions[0]!.id);
+  /* on a phone the list comes first; what is pressed in it takes the window */
+  const [shown, setShown] = useState(false);
   const one = questions.find((q) => q.id === open);
   return (
-    <Shell at="questions" ground={ground}>
+    <Shell at="questions" ground={ground} opened={shown}>
       <SplitView
         bar="page"
         heading="문의"
@@ -32,6 +34,7 @@ export function Questions({ ground }: { ground: Ground }) {
         ground={ground}
         panes={one ? 'two' : 'one'}
         narrow="start"
+        show={shown ? 'end' : 'start'}
         width={440}
         resizable="true"
         start={
@@ -43,7 +46,10 @@ export function Questions({ ground }: { ground: Ground }) {
               scroll="page"
               ground={ground === 'recessed' && one ? 'recessed' : 'page'}
               selected={open}
-              onSelectedChange={setOpen}
+              onSelectedChange={(id) => {
+                setOpen(id);
+                setShown(true);
+              }}
               groups={[
                 {
                   id: 'new',
@@ -66,7 +72,10 @@ export function Questions({ ground }: { ground: Ground }) {
                 key={one.id}
                 aria-label={one.title}
                 where={place(one)}
-                onClose={() => setOpen(undefined)}
+                onClose={() => {
+                  setOpen(undefined);
+                  setShown(false);
+                }}
                 write={<CommentBox label="답" placeholder="답 쓰기" />}
               >
                 <PageHeader size="s">{one.title}</PageHeader>

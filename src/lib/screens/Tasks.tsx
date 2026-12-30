@@ -9,6 +9,7 @@ import { Icon } from '../../components/icon/Icon';
 import { KanbanBoard } from '../../components/kanban-board/KanbanBoard';
 import { List, ListItem } from '../../components/list/List';
 import { MonthView } from '../../components/month-view/MonthView';
+import { PanelGrid } from '../../components/panel-grid/PanelGrid';
 import { Person } from '../../components/person/Person';
 import { ScheduleBars } from '../../components/schedule-bars/ScheduleBars';
 import { SplitPane, SplitView } from '../../components/split-view/SplitView';
@@ -78,6 +79,8 @@ const board = (ground: Ground, onOpen: (id: string) => void) => (
   <KanbanBoard
     aria-label="보드"
     height="fill"
+    laneWidth="least"
+    narrow="tabs"
     look={ground === 'panels' ? 'framed' : 'plain'}
     onOpen={onOpen}
     defaultLanes={states.map((s) => ({
@@ -166,32 +169,51 @@ export function Tasks({
   view,
   onView,
   onOpen = () => {},
+  onNew,
 }: {
   ground: Ground;
   view: TaskView;
   onView?: (view: TaskView) => void;
   /** Called with the id of the task pressed: the page goes to it. */
   onOpen?: (id: string) => void;
+  /** Goes to the form of a new task. */
+  onNew?: () => void;
 }) {
   const [day, setDay] = useState('2026-12-30');
+  const ofDay = tasks.filter((t) => t.due === day);
   const bodies: Record<TaskView, () => ReactNode> = {
     list: () => <TaskTable onOpen={onOpen} />,
     board: () => board(ground, onOpen),
     schedule: () => schedule(onOpen),
     calendar: () => (
-      <MonthView
-        dates="numbers"
-        height="fill"
-        namesShown={3}
-        days={days}
-        today={today}
-        value={day}
-        onChange={setDay}
-      />
+      <PanelGrid height="fill">
+        <MonthView
+          dates="numbers"
+          height="fill"
+          namesShown={3}
+          days={days}
+          today={today}
+          value={day}
+          onChange={setDay}
+        />
+        <DetailPanelSection heading={day.replaceAll('-', '.')} level={2}>
+          <List lines="two" leading="avatar">
+            {ofDay.map((t) => (
+              <ListItem
+                key={t.id}
+                leadingContent={<Avatar size="s">{t.who[0]}</Avatar>}
+                meta={at(t).name}
+                onClick={() => onOpen(t.id)}
+              >
+                {t.title}
+              </ListItem>
+            ))}
+          </List>
+        </DetailPanelSection>
+      </PanelGrid>
     ),
     map: () => map,
   };
-  const ofDay = tasks.filter((t) => t.due === day);
   return (
     <Shell at="tasks" ground={ground}>
       <SplitView
@@ -201,9 +223,7 @@ export function Tasks({
         scale="large"
         ground={ground}
         sheet="start"
-        panes={view === 'calendar' ? 'two' : 'one'}
-        narrow="end"
-        width={320}
+        panes="one"
         tabsPlace="beside"
         tabs={
           <TopTabs
@@ -219,31 +239,13 @@ export function Tasks({
           />
         }
         actions={
-          <Button size="s" icon="start" iconContent={<Icon name="plus" size="s" />}>
+          <Button size="s" icon="start" iconContent={<Icon name="plus" size="s" />} onClick={onNew}>
             새 할 일
           </Button>
         }
         start={
           <SplitPane side="start" aria-label={taskViews.find((v) => v.id === view)!.label}>
             {bodies[view]()}
-          </SplitPane>
-        }
-        end={
-          <SplitPane side="end" aria-label="고른 날">
-            <DetailPanelSection heading={day.replaceAll('-', '.')} level={2}>
-              <List lines="two" leading="avatar">
-                {ofDay.map((t) => (
-                  <ListItem
-                    key={t.id}
-                    leadingContent={<Avatar size="s">{t.who[0]}</Avatar>}
-                    meta={at(t).name}
-                    onClick={() => onOpen(t.id)}
-                  >
-                    {t.title}
-                  </ListItem>
-                ))}
-              </List>
-            </DetailPanelSection>
           </SplitPane>
         }
       />

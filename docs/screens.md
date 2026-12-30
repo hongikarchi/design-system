@@ -150,8 +150,10 @@ and a field and a state wear their own colour.
 
 ## On which device
 
-Status: proposed (issue #678), not built. The user chooses from the pictures that `node scripts/check/device-layouts.ts` draws
-(`.shots/678-<screen>.png`: now above, proposed below). Sizes under a finger are apart from this and go by the pointer, not by
+Status: decided by the user on 2026-12-31 (issue #678), from the pictures that `node scripts/check/device-layouts.ts` draws
+(`.shots/678-<screen>.png`: before above, decided below). Built: what the board, the month, the figures and the form do in
+their place (`scripts/check/device-parts.ts` holds it). Not yet: the rail, and a list and its detail that measure their own
+place; until then a tablet under 1024 has the tab bar and one pane. Sizes under a finger are apart from this and go by the pointer, not by
 the width (issue #191).
 
 **Rules**
@@ -186,7 +188,7 @@ the width (issue #191).
 | A choice, a menu                            | a bottom sheet                                                    | at the control that opened it                       | as 820                                | as 820                       |
 | A short question                            | `modal`                                                           | `modal`                                             | `modal`                               | `modal`                      |
 
-**What is wrong now**
+**What was wrong before**
 
 - 390: right in the main. An opened thing has two bars at its foot, and a form has the tab bar under it. A board does not say
   which other lanes there are, and its button falls under the title.
@@ -195,10 +197,10 @@ the width (issue #191).
 - 1180: the side column takes 256 of it. The list is wider than what is opened, and the month falls back to signs.
 - 1440: right, but for fields 1136 wide and a month that leaves a quarter of its height empty.
 
-**What it takes.** No third form of `app-frame`: its rail is shown from 600 to 1279 when the page asks for it (a property beside
-`topBarIn`). `split-view` gets a form that measures its own place, `month-view` a height that fills, `kanban-board` a least lane
-width and tabs in place of heads on a phone. Two parts are new: a grid of panels and a form's sections; today each product
-writes these itself.
+**What does it.** `month-view` `height="fill"` in a column with a height; `kanban-board` `laneWidth="least"` and
+`narrow="tabs"`; `panel-grid` for figures, and for a month with its chosen day; `form-sections` for a form. To come: no third
+form of `app-frame`, but its rail from 600 to 1279 when the page asks for it (a property beside `topBarIn`), and a form of
+`split-view` that measures its own place.
 
 **Where it comes from**
 
@@ -307,10 +309,11 @@ Each line is passed or failed at 1440×900 with real content.
 
 ## Whole screens to start from
 
-`src/lib/screens` has five product screens made of parts alone, with made-up content: 개요, 할 일 (one set of tasks seen as a
-list, a board, a schedule, a calendar and a map), 할 일 하나, 문의 (a list with what is opened beside it) and 건물 (facts, and
-values that stay masked). They are for PC width (issue #690). `npm run dev:sample` shows them at `/screens/overview`,
-`/screens/tasks?view=board`, `/screens/task`, `/screens/questions` and `/screens/buildings`; `theme=neobrutalism` in the
+`src/lib/screens` has six product screens made of parts alone, with made-up content: 개요, 할 일 (one set of tasks seen as a
+list, a board, a schedule, a calendar and a map), 할 일 하나, 새 할 일 (a form), 문의 (a list with what is opened beside it) and
+건물 (facts, and values that stay masked). They are made for a PC (issue #690) and follow "On which device" as far as it is
+built. `npm run dev:sample` shows them at `/screens/overview`, `/screens/tasks?view=board`, `/screens/task`, `/screens/new`,
+`/screens/questions` and `/screens/buildings`; `theme=neobrutalism` in the
 address shows the other look.
 
 A product copies the folder once, replaces `content.ts` and says in `ground` which look it wears (`recessed`, or `panels`

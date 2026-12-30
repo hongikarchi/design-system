@@ -3,6 +3,7 @@ import {
   useId,
   useRef,
   useState,
+  type CSSProperties,
   type DragEvent,
   type HTMLAttributes,
   type KeyboardEvent,
@@ -14,6 +15,7 @@ import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/list-views.css';
 import { cx, dataProps } from '../../lib/ui/react';
 import type { WorkStatus } from '../status-tag/StatusTag';
+import { TopTabs } from '../top-tabs/TopTabs';
 
 /** What a card's `action`, given as a function, is handed: where the card is, and the board's own move. */
 export interface KanbanCardContext {
@@ -95,6 +97,14 @@ export interface KanbanBoardProps extends HTMLAttributes<HTMLDivElement> {
   /** How high the board is: as its lanes need, or (`fill`) at least what is left of the column it stands in, with every
       lane down to the foot. The column is a flex one that has a height: a SplitPane, an AppFrame's screen. */
   height?: 'content' | 'fill';
+  /** `share`: the lanes share the board's width, however little that leaves each. `least`: none is narrower than its
+      cards can be read (15.5rem); where they do not all fit, the row scrolls sideways with a part of the next lane in
+      sight. With `header="sticky"` the lanes then scroll inside the board at every width. */
+  laneWidth?: 'share' | 'least';
+  /** What a board narrower than 32rem (a phone) shows: `row`, the lanes in a row that scrolls lane by lane, or `tabs`,
+      one lane under a row of tabs with the lanes' names and counts. A card that moves takes the view to its lane. Put
+      such a board right in what scrolls (a SplitPane, an AppFrame's screen): the tabs stay at its top. */
+  narrow?: 'row' | 'tabs';
   /** The lanes and their cards. Given, they are controlled (update them from `onMove`); left out, the board keeps
       its own, starting from `defaultLanes`. */
   lanes?: KanbanLane[];
@@ -154,6 +164,8 @@ export function KanbanBoard({
   header = 'plain',
   action: shows = 'shown',
   height = 'content',
+  laneWidth = 'share',
+  narrow = 'row',
   lanes,
   defaultLanes = [],
   onMove,
@@ -170,6 +182,10 @@ export function KanbanBoard({
   const [last, setLast] = useState<string | null>(null);
   const [said, setSaid] = useState('');
   const hint = useId();
+  /* the lane a narrow board shows under its tabs: the first, until one is chosen or a card moves */
+  const [tab, setTab] = useState<string>();
+  const tabs = narrow === 'tabs';
+  const seen = shown.find((l) => l.id === tab) ?? shown[0];
   const opens = useRef(new Map<string, HTMLElement>());
   /* a move asked for and not yet seen drawn: once the card is in that lane, it is read out and keeps the focus */
   const pending = useRef<{ card: string; lane: string } | null>(null);
@@ -179,6 +195,8 @@ export function KanbanBoard({
     const li = shown.findIndex((l) => l.cards.some((c) => c.id === p.card));
     const lane = shown[li];
     if (!lane || lane.id !== p.lane) return; /* not drawn there (yet, or refused) */
+    if (tabs && seen !== lane)
+      return setTab(lane.id); /* drawn once more, with that lane in sight */
     pending.current = null;
     const card = lane.cards.find((c) => c.id === p.card)!;
     setLast(card.id);
@@ -208,10 +226,28 @@ export function KanbanBoard({
         header: header === 'sticky' ? header : undefined,
         action: shows,
         height,
+        'lane-width': laneWidth === 'least' ? laneWidth : undefined,
+        narrow: tabs ? narrow : undefined,
       })}
       {...rest}
     >
-      <div className="ui-kanban-board__lanes">
+      {tabs && (
+        <TopTabs
+          place="sticky"
+          listLabel="칸"
+          selected={seen?.id}
+          onSelectedChange={setTab}
+          tabs={shown.map((l, i) => ({
+            id: l.id,
+            label: laneName(l, i),
+            count: count === 'true' ? l.cards.length : undefined,
+          }))}
+        />
+      )}
+      <div
+        className="ui-kanban-board__lanes"
+        style={laneWidth === 'least' ? ({ '--_lanes': shown.length } as CSSProperties) : undefined}
+      >
         {shown.map((lane, li) => (
           <section
             key={lane.id}
@@ -219,6 +255,7 @@ export function KanbanBoard({
             aria-label={laneName(lane, li)}
             data-status={lane.status}
             {...(lane.refuses ? { 'data-refuses': '' } : {})}
+            {...(tabs && lane === seen ? { 'data-shown': '' } : {})}
             {...(over === lane.id ? { 'data-over': 'true' } : {})}
             onDragOver={(e: DragEvent<HTMLElement>) => {
               if (!dragged || lane.refuses) return;

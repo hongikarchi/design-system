@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
 import { Buildings } from '../src/lib/screens/Buildings';
 import { product, type PlaceId } from '../src/lib/screens/content';
+import { NewTask } from '../src/lib/screens/NewTask';
 import { Overview } from '../src/lib/screens/Overview';
 import { Questions } from '../src/lib/screens/Questions';
 import type { Ground } from '../src/lib/screens/Shell';
@@ -19,6 +20,7 @@ const screens: { name: string; place: PlaceId; draw: (ground: Ground) => ReactNo
     draw: (g: Ground) => <Tasks ground={g} view={v.id} />,
   })),
   { name: 'one task', place: 'tasks', draw: (g) => <TaskPage ground={g} /> },
+  { name: 'a new task', place: 'tasks', draw: (g) => <NewTask ground={g} /> },
   { name: 'questions', place: 'questions', draw: (g) => <Questions ground={g} /> },
   {
     name: 'buildings',
