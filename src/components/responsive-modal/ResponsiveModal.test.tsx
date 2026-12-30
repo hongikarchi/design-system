@@ -30,5 +30,6 @@ test('closed it draws nothing; open it is one labelled dialog with a close butto
   expect(html).toMatch(/aria-labelledby="([^"]+)"[^]*id="\1">새 도면/);
   expect(html).toContain('aria-label="닫기"');
   expect(html).toContain('data-footer-exit="none"');
+  expect(html).not.toContain('data-place');
   expect(html).toContain('<footer class="ui-bottom-sheet__foot"><button>저장</button></footer>');
 });
