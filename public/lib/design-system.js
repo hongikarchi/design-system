@@ -7603,7 +7603,7 @@
 		];
 		const id = UI.uid("df");
 		const off = p.state === "disabled" ? " disabled" : "";
-		const [opener, layer] = p.calendar === "false" ? ["", ""] : [`<button type="button" class="ui-date-field__open" data-open="#${id}-days" aria-haspopup="dialog" aria-label="달력 열기"${off}>${icon$28("calendar")}</button>`, `<dialog class="ui-layer ui-bottom-sheet ui-responsive-modal" data-type="content" data-closable="true" data-size="s" id="${id}-days" aria-labelledby="${id}"><span class="ui-bottom-sheet__handle"></span><header class="ui-bottom-sheet__head"><p class="ui-bottom-sheet__title">제출일</p><button type="button" class="ui-button" data-variant="ghost" data-size="s" data-icon="only" aria-label="닫기" data-close>${icon$28("close")}</button></header><div class="ui-bottom-sheet__text"><div class="ui-inline-calendar ui-date-field__days" data-ui="calendar" data-dates="numbers"></div></div></dialog>`];
+		const [opener, layer] = p.calendar === "false" ? ["", ""] : [`<button type="button" class="ui-date-field__open" data-open="#${id}-days" aria-haspopup="dialog" aria-label="달력 열기"${off}>${icon$28("calendar")}</button>`, `<dialog class="ui-layer ui-bottom-sheet ui-responsive-modal" data-type="content" data-closable="true" data-size="s" id="${id}-days" aria-labelledby="${id}"><span class="ui-bottom-sheet__handle"></span><header class="ui-bottom-sheet__head"><h2 class="ui-bottom-sheet__title">제출일</h2><button type="button" class="ui-button" data-variant="ghost" data-size="s" data-icon="only" aria-label="닫기" data-close>${icon$28("close")}</button></header><div class="ui-bottom-sheet__text"><div class="ui-inline-calendar ui-date-field__days" data-ui="calendar" data-dates="numbers"></div></div></dialog>`];
 		return `<div ${attrs$26("date-field", {
 			state: p.state,
 			calendar: p.calendar === "false" ? "false" : void 0
@@ -8553,7 +8553,7 @@
 	}) : `<button type="button" class="ui-button" data-close>취소</button><button type="button" class="ui-button" data-variant="primary" data-close data-toast="도면을 만들었습니다" data-toast-type="success">만들기</button>`}</footer>`;
 	var alertInner = (p, static_) => `<h2>${p.tone === "danger" ? "도면 3장을 지울까요?" : "바뀐 내용을 저장할까요?"}</h2><p>${p.tone === "danger" ? "지우면 되돌릴 수 없습니다." : "저장하지 않으면 사라집니다."}</p>
     <div class="ui-alert-dialog__foot"><button type="button" class="ui-button"${static_ ? "" : " data-close"}>취소</button><button type="button" class="ui-button" data-variant="${p.tone === "danger" ? "danger-filled" : "primary"}"${static_ ? "" : ` data-close data-toast="${p.tone === "danger" ? "도면 3장을 지웠습니다" : "저장했습니다"}"`}>${p.tone === "danger" ? "지우기" : "저장"}</button></div>`;
-	var sheetInner$1 = (p, static_) => `<span class="ui-bottom-sheet__handle"></span>${p.closable === "true" ? "<header class=\"ui-bottom-sheet__head\">" : ""}<p class="ui-bottom-sheet__title">${p.type === "content" ? "공유 범위" : "공유"}</p>${p.closable === "true" ? `<button type="button" class="ui-button" data-variant="ghost" data-size="s" data-icon="only" aria-label="닫기"${static_ ? "" : " data-close"}>${icon$27("close")}</button></header>` : ""}${p.type === "content" ? `<p class="ui-bottom-sheet__text">링크를 아는 사람은 누구나 볼 수 있습니다.</p>` : [
+	var sheetInner$1 = (p, static_) => `<span class="ui-bottom-sheet__handle"></span>${p.closable === "true" ? "<header class=\"ui-bottom-sheet__head\">" : ""}<h2 class="ui-bottom-sheet__title">${p.type === "content" ? "공유 범위" : "공유"}</h2>${p.closable === "true" ? `<button type="button" class="ui-button" data-variant="ghost" data-size="s" data-icon="only" aria-label="닫기"${static_ ? "" : " data-close"}>${icon$27("close")}</button></header>` : ""}${p.type === "content" ? `<p class="ui-bottom-sheet__text">링크를 아는 사람은 누구나 볼 수 있습니다.</p>` : [
 		[
 			"link",
 			"링크 복사",
@@ -8570,7 +8570,7 @@
 			"메일 창을 엽니다"
 		]
 	].map(([g, t, said]) => `<button type="button" class="ui-opt"${static_ ? "" : ` data-close data-toast="${said}"`}>${icon$27(g)}${t}</button>`).join("")}`;
-	var eitherInner = (static_) => `<span class="ui-bottom-sheet__handle"></span><header class="ui-bottom-sheet__head"><p class="ui-bottom-sheet__title">새 도면</p><button type="button" class="ui-button" data-variant="ghost" data-size="s" data-icon="only" aria-label="닫기"${static_ ? "" : " data-close"}>${icon$27("close")}</button></header><div class="ui-bottom-sheet__text"><label class="ui-text-field"><span class="ui-label">이름</span><input class="ui-input" type="text" placeholder="도면 이름"></label></div><footer class="ui-bottom-sheet__foot">${static_ ? btn$6({ label: "취소" }) + btn$6({
+	var eitherInner = (static_) => `<span class="ui-bottom-sheet__handle"></span><header class="ui-bottom-sheet__head"><h2 class="ui-bottom-sheet__title">새 도면</h2><button type="button" class="ui-button" data-variant="ghost" data-size="s" data-icon="only" aria-label="닫기"${static_ ? "" : " data-close"}>${icon$27("close")}</button></header><div class="ui-bottom-sheet__text"><label class="ui-text-field"><span class="ui-label">이름</span><input class="ui-input" type="text" placeholder="도면 이름"></label></div><footer class="ui-bottom-sheet__foot">${static_ ? btn$6({ label: "취소" }) + btn$6({
 		variant: "primary",
 		label: "만들기"
 	}) : `<button type="button" class="ui-button" data-close>취소</button><button type="button" class="ui-button" data-variant="primary" data-close data-toast="도면을 만들었습니다" data-toast-type="success">만들기</button>`}</footer>`;
@@ -9183,12 +9183,16 @@
 					"화면 폭에 따라 바뀌는 창",
 					"시트와 모달을 한 번에"
 				],
-				use: "휴대폰과 PC에서 같은 일을 하는 창. 좁은 화면에서는 아래에서 올라오는 판, 넓은 화면에서는 가운데 뜨는 창이다. 내용은 하나라서 여는 동안 화면 폭이 바뀌어도 적던 글이 남는다. 달력처럼 좁은 것은 작게(size=s). 발의 버튼이 둘이어도 나가는 버튼이 없으면 footer-exit=none을 적어 닫기가 있는 머리를 남긴다.",
+				use: "휴대폰과 PC에서 같은 일을 하는 창. 좁은 화면에서는 아래에서 올라오는 판, 넓은 화면에서는 가운데 뜨는 창이다. 내용은 하나라서 여는 동안 화면 폭이 바뀌어도 적던 글이 남는다. 달력처럼 좁은 것은 작게(size=s), 달력 두 개를 나란히 놓을 때는 크게(size=l). 발의 버튼이 둘이어도 나가는 버튼이 없으면 footer-exit=none을 적어 닫기가 있는 머리를 남긴다.",
 				diff: {
 					modal: "휴대폰에서는 아래에서 올라온다",
 					"bottom-sheet": "넓은 화면에서는 가운데에 뜬다"
 				},
-				props: { size: ["m", "s"] },
+				props: { size: [
+					"m",
+					"s",
+					"l"
+				] },
 				parts: {
 					손잡이: "handle",
 					머리: "head",
@@ -9212,6 +9216,7 @@
 					"space/4",
 					"space/5",
 					"space/6",
+					"size/hit-touch",
 					"radius/m",
 					"line/edge"
 				],
