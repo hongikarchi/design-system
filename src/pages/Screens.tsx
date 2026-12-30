@@ -16,8 +16,10 @@ const query = new URLSearchParams(location.search);
 const theme = query.get('theme') ?? 'default';
 document.documentElement.dataset.theme = theme;
 document.title = '화면 예시';
-/* a look with edges says itself what the parts lie on; the others leave it to the product, and this one asks for grey */
-const ground: Ground | undefined = theme === 'neobrutalism' ? undefined : 'recessed';
+/* a look drawn as panels says itself what the parts lie on; the others leave it to the product, and this one asks for grey */
+const ground: Ground | undefined = ['neobrutalism', 'bento'].includes(theme)
+  ? undefined
+  : 'recessed';
 const here = () => location.pathname.split('/')[2] || 'overview';
 /* what a product's server answers, after its own check of who asks */
 const samples: Record<string, string> = {

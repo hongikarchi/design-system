@@ -13,7 +13,8 @@ What a file holds is said in its head comment. What the names do not say:
 - `src/tokens/tokens.ts` (`ui`, `drawing`, `layout`) lists the roles with their Korean names; the editor and the Figma
   export read it. `src/tokens/tokens.css` imports every value file of the three systems in one line.
 - `src/tokens/ui/themes/`: `dark` is the default look's own dark mode; `sample` is a neutral second look that proves the
-  re-skin and is set by the checks only; `neobrutalism` is a look a product can choose ("Themes").
+  re-skin and is set by the checks only; `neobrutalism` and `bento` are looks a product can choose
+  ("Themes").
 - Written by a script, never edited by hand: `src/lib/ui/parts.css` (from `ui.css`, for a page that keeps its own look:
   nothing in it reaches an element outside our parts), `src/lib/catalog/catalog.json` and `markup.json`,
   `public/figma/components.json` (each component's HTML with the CSS files it needs) and `public/figma/variables*.json`,
@@ -374,7 +375,7 @@ A theme is one file, `src/tokens/ui/themes/<name>.css`, with one rule:
 }
 ```
 
-It sets roles, never a component's class, with one exception: the end of `neobrutalism.css` (below). The one selector beside the root a theme may have re-points roles
+It sets roles, never a component's class, with one exception: a look drawn as panels, `neobrutalism` and `bento` (below). The one selector beside the root a theme may have re-points roles
 again where a part or a page points them elsewhere (`.layout-page`, the month on a grey ground, an answer that is not the advised one, what is chosen). The editor on the page changes roles live and
 writes this file ("테마 파일로 받기"). Figma variables come from `scripts/export-figma-variables.ts` (see Figma).
 
@@ -404,8 +405,9 @@ The black edges of the menu and the panes come with the look. In `neobrutalism` 
 `ground`, and a `side-nav` without a `look`, are drawn as with `ground="panels"` and `look="framed"`, as React components and as
 plain HTML (`data-ground`, `data-look`). A page that sets one of the three, to any value, keeps what it asked for, and so do the
 other two in the same `app-frame`; `ground="page"` and `look="plain"` ask for the page without panels. In every other look
-nothing set is the page. The rules stand at the end of the look's file, so they come with it into a project;
-`scripts/sync-tokens.ts` writes them from the rules of the panels in `layout.css` and `navigation.css`. Change those, never the copy,
+nothing set is the page, but for `bento`, which does the same. The rules stand at the end of the look's file, so they come with it into a project;
+`scripts/sync-tokens.ts` writes them (`PANEL_LOOKS`) from the rules of the panels in `layout.css` and `navigation.css`, and from
+those the look's own file has for `[data-ground='panels']` and `[data-look='framed']`. Change those, never the copy,
 and run it.
 
 The forms made with it work in every look. Each is asked for with a property; left out, the part is as before (but for the
@@ -434,6 +436,22 @@ panels, above):
 | A folded row                 | `accordion` `value` (in plain HTML `data-has-value`): what is chosen inside it now stands at the end of the row, so it is read without opening                                                                                                                           |
 | Words on one edge            | `button` (`ghost`) and `back-navigation` `flush="start"` or `"end"`, `list` `flush="true"`: the words or the icon stand on the edge of the text around them, and the press ground hangs over it by space/2; the place needs a margin of space/3 or more there            |
 | A table on a sheet           | `table` `frame="none"`: no edge of its own; in a pane its words start on the line of the others                                                                                                                                                                          |
+
+### The look `bento`
+
+White round tiles on a grey ground, nothing drawn between them, and one dark tile. Light only: `data-mode="dark"` beside it is
+not supported. Asked for nothing, the window is drawn as panels, as in `neobrutalism`.
+
+- The dark tile says "this matters most": the first `box` of a `panel-grid` (not one with a `category` or
+  `tone="highlight"`), or on a `kanban-board` the head of the first lane with `status="ask"`. A screen without such a lead has
+  none.
+- What is chosen is grey, a row as well as a place of the menu: it only says "this is open", and it moves with every press.
+- Colour is a state or a category, nothing else.
+
+It must not become a wall of coloured or dark tiles, tiles of odd sizes for the pattern's own sake (the size says the weight),
+shadows or gradients under the tiles, or edges drawn again where the gap already parts.
+
+`--panel-gap`, which a look may set, is how far the panels of a window lie apart.
 
 ### Roles a look can move on its own
 

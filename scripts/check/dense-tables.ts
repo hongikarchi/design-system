@@ -579,7 +579,7 @@ for (const plain of [false, true]) {
       }
     }
   /* a day of the month before or after, in numbers: a Sunday and a day off are as faint as any other (#625) */
-  for (const theme of ['', 'dark', 'neobrutalism'])
+  for (const theme of ['', 'dark', 'neobrutalism', 'bento'])
     for (const ground of ['page', 'recessed']) {
       await pg.evaluate(`document.documentElement.dataset.theme = '${theme}'`);
       const inks = async (dates: string) => {
