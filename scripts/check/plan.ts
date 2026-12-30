@@ -118,6 +118,7 @@ export function plan(fast: boolean, only: System | undefined): Check[] {
   add('ui', 'every part, its rings and its edges', [...NODE, `${CHECK}/edges-look.ts`]);
   add('ui', 'the look with edges, phone to wide', [...NODE, `${CHECK}/phone-wide.ts`]);
   add('ui', 'the look with edges, nothing asked for', [...NODE, `${CHECK}/panels-unasked.ts`]);
+  add('ui', 'the look bento, phone to PC', [...NODE, `${CHECK}/bento.ts`]);
   add('ui', 'a board of lanes, radios by keys', [...NODE, `${CHECK}/lanes-radios.ts`]);
   add('ui', 'the parts of a phone, a tablet and a PC', [...NODE, `${CHECK}/device-parts.ts`]);
   add('ui', 'the example screens at every width', [...NODE, `${CHECK}/device-screens.ts`]);
@@ -189,6 +190,7 @@ export const SECONDS: Record<string, number> = {
   'every part, its rings and its edges': 14,
   'the look with edges, phone to wide': 15,
   'the look with edges, nothing asked for': 46,
+  'the look bento, phone to PC': 7,
   'a board of lanes, radios by keys': 26,
   'the parts of a phone, a tablet and a PC': 15,
   'open lists over a phone keyboard': 44,
@@ -273,6 +275,7 @@ const UI = [
   'every part, its rings and its edges',
   'the look with edges, phone to wide',
   'the look with edges, nothing asked for',
+  'the look bento, phone to PC',
   'the parts of a phone, a tablet and a PC',
   'sample theme, every topic',
 ];
@@ -455,6 +458,7 @@ const PAGES: Record<string, string> = {
   'the parts where they stand': `${CHECK}/in-place.ts`,
   'the look with edges, phone to wide': `${CHECK}/phone-wide.ts`,
   'the look with edges, nothing asked for': `${CHECK}/panels-unasked.ts`,
+  'the look bento, phone to PC': `${CHECK}/bento.ts`,
   'a board of lanes, radios by keys': `${CHECK}/lanes-radios.ts`,
   'the parts of a phone, a tablet and a PC': `${CHECK}/device-parts.ts`,
   'the example screens at every width': `${CHECK}/device-screens.ts`,
