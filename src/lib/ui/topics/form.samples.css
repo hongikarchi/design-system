@@ -42,3 +42,13 @@
   width: 100%;
   zoom: 0.93;
 }
+
+/* in its card of the catalogue it is as high as the card and scrolls in it */
+.cell__stage > .ui-form-sections {
+  max-height: 6.5rem;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.cell__stage > .ui-form-sections .ui-form-sections__actions {
+  position: static; /* the answers would cover the one field in sight */
+}

@@ -4,6 +4,7 @@
 import { useEffect, useState } from 'react';
 import '../tokens/tokens.css';
 import { Buildings } from '../lib/screens/Buildings';
+import { NewTask } from '../lib/screens/NewTask';
 import { Overview } from '../lib/screens/Overview';
 import { Questions } from '../lib/screens/Questions';
 import type { Ground } from '../lib/screens/Shell';
@@ -56,7 +57,16 @@ export default function Screens() {
   const [view, setView] = useState<TaskView>(asked);
   if (!dressed) return null;
   if (name === 'tasks')
-    return <Tasks ground={ground} view={view} onView={setView} onOpen={() => go('task')} />;
+    return (
+      <Tasks
+        ground={ground}
+        view={view}
+        onView={setView}
+        onOpen={() => go('task')}
+        onNew={() => go('new')}
+      />
+    );
+  if (name === 'new') return <NewTask ground={ground} onBack={() => go('tasks')} />;
   if (name === 'task') return <TaskPage ground={ground} onBack={() => go('tasks')} />;
   if (name === 'questions') return <Questions ground={ground} />;
   if (name === 'buildings')

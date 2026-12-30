@@ -102,13 +102,24 @@ const kanbanMenu = (t: string, c: number, id = UI.uid('kanban-menu')) =>
     )
     .join('')}</div></span>`;
 const laneStatus = ['todo', 'doing', 'closed'];
-const kanban = ({ look, header, ...p }: Props) => {
-  const framed = look === 'framed';
+/* the tabs over a narrow board: one for each lane, in order */
+const kanbanTabs = (id: string, counted: boolean) =>
+  `<div ${attrs('top-tabs', { type: 'underline', state: 'default', panel: 'none', badge: counted ? 'true' : undefined, place: 'sticky' })} data-ui="tabs tabs-row"><div class="ui-top-tabs__list" role="tablist" aria-label="칸">${lanes
+    .map(
+      ([name, cards], i) =>
+        `<button type="button" role="tab" id="${id}-t${i}" aria-selected="${!i}" tabindex="${i ? -1 : 0}">${name}${counted ? `<span class="ui-top-tabs__count">${UI.countWords(cards.length)}</span>` : ''}</button>`,
+    )
+    .join('')}</div></div>`;
+const kanban = ({ look, header, narrow, 'lane-width': laneWidth, ...p }: Props) => {
+  const framed = look === 'framed',
+    least = laneWidth === 'least',
+    tabs = narrow === 'tabs',
+    id = UI.uid('kanban-tabs');
   const hint = UI.uid('kanban-hint');
-  return `<div ${attrs('kanban-board', { ...p, look: framed ? look : undefined, header: header === 'sticky' ? header : undefined })} data-ui="kanban"><div class="ui-kanban-board__lanes">${lanes
+  return `<div ${attrs('kanban-board', { ...p, look: framed ? look : undefined, header: header === 'sticky' ? header : undefined, 'lane-width': least ? laneWidth : undefined, narrow: tabs ? narrow : undefined })} data-ui="kanban">${tabs ? kanbanTabs(id, p.count !== 'false') : ''}<div class="ui-kanban-board__lanes"${least ? ` style="--_lanes:${lanes.length}"` : ''}>${lanes
     .map(
       ([name, cards], c) =>
-        `<section class="ui-kanban-board__lane" aria-label="${name}"${framed ? ` data-status="${laneStatus[c]}"` : ''}><h3 class="ui-kanban-board__head">${name}${p.count === 'false' ? '' : `<span class="ui-kanban-board__count">${cards.length}</span>`}</h3><div class="ui-kanban-board__cards">${cards
+        `<section class="ui-kanban-board__lane" aria-label="${name}"${framed ? ` data-status="${laneStatus[c]}"` : ''}${tabs && !c ? ' data-shown=""' : ''}><h3 class="ui-kanban-board__head">${name}${p.count === 'false' ? '' : `<span class="ui-kanban-board__count">${cards.length}</span>`}</h3><div class="ui-kanban-board__cards">${cards
           .map(
             ([t], k) =>
               `<div class="ui-kanban-board__card" draggable="true"${p.state === 'dragging' && c === 0 && k === 0 ? ' data-state="dragging"' : ''}><button type="button" class="ui-kanban-board__open" draggable="false" aria-describedby="${hint}" aria-keyshortcuts="Shift+ArrowLeft Shift+ArrowRight">${t}</button><span class="ui-kanban-board__action">${kanbanMenu(t, c)}</span></div>`,
@@ -768,6 +779,8 @@ export const listViews: Topic = {
         header: ['plain', 'sticky'],
         action: ['shown', 'hover'],
         height: ['content', 'fill'],
+        'lane-width': ['share', 'least'],
+        narrow: ['row', 'tabs'],
       },
       labels: {
         dragging: '끄는 중',
@@ -783,8 +796,15 @@ export const listViews: Topic = {
         height: '높이',
         content: '내용만큼',
         fill: '놓인 칸의 남은 높이만큼',
+        'lane-width': '기둥의 너비',
+        share: '너비를 똑같이 나눔',
+        least: '읽을 수 있는 너비를 지키고, 넘치면 옆으로 넘김',
+        narrow: '좁은 자리(휴대폰)에서',
+        row: '한 기둥씩 옆으로 넘김',
+        tabs: '탭으로 한 기둥씩 고름',
       },
       parts: {
+        탭: 'tabs',
         기둥: 'lane',
         머리: 'lane-header',
         수: 'count',
@@ -794,8 +814,8 @@ export const listViews: Topic = {
       },
       /* slots: none on the board; the lanes come from a data prop, each card with its title and its action */
       slots: {},
-      /* the sample's action corner: a kebab whose menu opens in the top layer (mi-pop) */
-      needs: ['menu-icons'],
+      /* the sample's action corner: a kebab whose menu opens in the top layer (mi-pop); the tabs of a narrow board */
+      needs: ['menu-icons', 'navigation'],
       tokens: [
         'color/surface',
         'color/ground-2',
@@ -1427,11 +1447,20 @@ UI.part('kanban', (el) => {
   const lanes = $$('.ui-kanban-board__lane', el);
   const refuses = (lane: El) => 'refuses' in lane.dataset;
   const said = $(':scope > [aria-live]', el);
+  const tabs = $$(':scope > .ui-top-tabs [role=tab]', el);
   const count = () =>
-    lanes.forEach((l) => {
-      const n = $('.ui-kanban-board__count', l);
-      if (n) n.textContent = String($$('.ui-kanban-board__card', l).length);
+    lanes.forEach((l, i) => {
+      const n = $('.ui-kanban-board__count', l),
+        many = $$('.ui-kanban-board__card', l).length,
+        t = tabs[i] && $('.ui-top-tabs__count', tabs[i]);
+      if (n) n.textContent = String(many);
+      if (t) t.innerHTML = UI.countWords(many);
     });
+  /* the lane a narrow board shows under its tabs */
+  on(el, 'ui-pick', (e) => {
+    const at = tabs.indexOf(e.detail);
+    if (at >= 0) lanes.forEach((l, i) => l.toggleAttribute('data-shown', i === at));
+  });
   /* a card's menu has no lane that takes no card, but the one the card is in */
   const offer = (card: El) =>
     $$('[data-lane]', card).forEach((x) => {
@@ -1451,6 +1480,7 @@ UI.part('kanban', (el) => {
       x.setAttribute('aria-checked', String(x.dataset.lane === to)),
     );
     offer(card);
+    tabs[lanes.indexOf(lane)]?.click();
     const open = $('.ui-kanban-board__open', card);
     if (said)
       said.textContent = `${open.textContent}: ${lane.getAttribute('aria-label')}(으)로 옮김`;

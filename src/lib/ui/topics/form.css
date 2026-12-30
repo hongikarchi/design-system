@@ -1449,6 +1449,83 @@
   }
 }
 
+/* ===== form-sections · 입력 구역 =====
+   Figma: Form / Form sections
+   The sections of a long form, by the width of the place it stands in: one column of fields, no wider than is read
+   (35rem), each section under its name; from 30rem the short fields put in a row (__row) stand in pairs; from 50rem the
+   names stand beside their fields. The answers (__actions) are at the form's end; under 30rem they stay at the foot of
+   what scrolls, each as wide as the others and a finger high, on the page's ground. */
+.ui-form-sections {
+  container-type: inline-size;
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+}
+.ui-form-sections__column {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  max-width: 35rem;
+}
+.ui-form-sections__section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3) var(--space-6);
+}
+.ui-form-sections__name {
+  font-size: var(--type-title);
+  font-weight: var(--weight-title);
+}
+.ui-form-sections__fields,
+.ui-form-sections__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-4);
+}
+.ui-form-sections__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+@container (width < 30rem) {
+  .ui-form-sections__actions {
+    position: sticky;
+    bottom: calc(-1 * var(--screen-pad));
+    z-index: 2;
+    margin: auto calc(-1 * var(--screen-pad)) calc(-1 * var(--screen-pad));
+    padding: var(--space-3) var(--screen-pad);
+    border-top: var(--line-hair) solid var(--color-line);
+    background: var(--color-ground);
+  }
+  .ui-form-sections__actions > * {
+    flex: 1;
+    min-height: var(--size-hit-touch);
+  }
+  /* what the focus goes to stops over the foot */
+  .ui-form-sections__fields * {
+    scroll-margin-bottom: 5.5rem;
+  }
+}
+@container (width >= 30rem) {
+  .ui-form-sections__row {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-template-columns: none;
+  }
+}
+@container (width >= 50rem) {
+  .ui-form-sections__column {
+    max-width: 48rem;
+  }
+  .ui-form-sections__section {
+    grid-template-columns: 11rem minmax(0, 1fr);
+  }
+}
+
 /* ===== answer-button · 답 버튼 =====
    Figma: Form / Answer button   Recommended=False|True  Filled=False|True  State=Default|Hover|Pressed|Focus|Disabled|Sending
    An answer and, under it, what follows. The usual one is a pale ground without an edge; the advised one stands on the

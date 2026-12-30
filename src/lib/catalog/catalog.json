@@ -3544,6 +3544,78 @@
           ]
         },
         {
+          "id": "form-sections",
+          "ko": "입력 구역",
+          "en": "Form sections",
+          "also": [
+            "폼 레이아웃",
+            "폼 섹션",
+            "필드 그룹"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "긴 입력 화면 나누기",
+            "왼쪽에 제목 오른쪽에 칸",
+            "칸 둘씩 나란히",
+            "아래에 남는 저장 버튼"
+          ],
+          "use": "칸이 여럿인 입력 화면을 이름 붙인 구역으로 나눌 때. 놓인 자리의 너비를 스스로 재서, 좁으면 한 줄에 하나씩 놓고 버튼을 아래에 남기며, 넓으면 구역 이름을 칸 옆에 둔다.",
+          "diff": {
+            "text-field": "칸 하나가 아니라 칸들의 자리",
+            "panel-grid": "보는 판이 아니라 채우는 칸"
+          },
+          "figma": {
+            "component": "Form / Form sections",
+            "properties": {}
+          },
+          "html": {
+            "class": "ui-form-sections",
+            "attributes": {}
+          },
+          "defaults": {},
+          "parts": {
+            "구역": "section",
+            "구역 이름": "name",
+            "나란한 칸": "row",
+            "버튼": "actions"
+          },
+          "slots": {
+            "props": [
+              "actions"
+            ],
+            "children": "section"
+          },
+          "tokens": [
+            "color/ground",
+            "color/surface",
+            "color/ground-2",
+            "color/ink",
+            "color/ink-3",
+            "color/line",
+            "color/line-control",
+            "color/focus",
+            "color/danger",
+            "type/title",
+            "type/body",
+            "type/input-touch",
+            "weight/control",
+            "weight/title",
+            "space/2",
+            "space/3",
+            "space/4",
+            "space/6",
+            "size/control",
+            "size/hit-touch",
+            "size/icon",
+            "radius/s",
+            "line/hair",
+            "line/edge",
+            "motion/fast",
+            "screen/pad"
+          ]
+        },
+        {
           "id": "answer-button",
           "ko": "답 버튼",
           "en": "Answer button",
@@ -11817,6 +11889,14 @@
               "Height": [
                 "Content",
                 "Fill"
+              ],
+              "Lane width": [
+                "Share",
+                "Least"
+              ],
+              "Narrow": [
+                "Row",
+                "Tabs"
               ]
             }
           },
@@ -11846,6 +11926,14 @@
               "data-height": [
                 "content",
                 "fill"
+              ],
+              "data-lane-width": [
+                "share",
+                "least"
+              ],
+              "data-narrow": [
+                "row",
+                "tabs"
               ]
             }
           },
@@ -11855,9 +11943,12 @@
             "count": "true",
             "header": "plain",
             "action": "shown",
-            "height": "content"
+            "height": "content",
+            "lane-width": "share",
+            "narrow": "row"
           },
           "parts": {
+            "탭": "tabs",
             "기둥": "lane",
             "머리": "lane-header",
             "수": "count",
@@ -15622,6 +15713,59 @@
             "작은 칸": "tile"
           },
           "tokens": []
+        },
+        {
+          "id": "panel-grid",
+          "ko": "판 격자",
+          "en": "Panel grid",
+          "also": [
+            "대시보드 배치",
+            "패널 격자"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "큰 차트와 작은 칸 여럿",
+            "숫자 화면의 배치",
+            "넓으면 옆에, 좁으면 아래로",
+            "달력 옆에 고른 날"
+          ],
+          "use": "무게가 다른 판(차트, 목록, 달력)을 중요한 순서로 놓을 때. 놓인 자리의 너비를 스스로 재서 한 줄, 첫 판 아래 두 줄, 3분의 2와 3분의 1로 바뀐다.",
+          "diff": {
+            "bento-grid": "칸을 눌러 크기를 바꾸지 않고, 자리의 너비로 바뀐다",
+            "split-view": "판마다 따로 스크롤하지 않는다",
+            "grid-view": "같은 것 여럿이 아니라 무게가 다른 판"
+          },
+          "figma": {
+            "component": "Layout / Panel grid",
+            "properties": {
+              "Height": [
+                "Content",
+                "Fill"
+              ]
+            }
+          },
+          "html": {
+            "class": "ui-panel-grid",
+            "attributes": {
+              "data-height": [
+                "content",
+                "fill"
+              ]
+            }
+          },
+          "defaults": {
+            "height": "content"
+          },
+          "parts": {
+            "판": "panels"
+          },
+          "slots": {
+            "children": "panels"
+          },
+          "tokens": [
+            "space/4"
+          ]
         },
         {
           "id": "holy-grail-layout",

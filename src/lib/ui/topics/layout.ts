@@ -428,6 +428,38 @@ export const layout: Topic = {
         </div>`,
     },
     {
+      id: 'panel-grid',
+      ko: '판 격자',
+      en: 'Panel grid',
+      kind: 'component',
+      also: ['대시보드 배치', '패널 격자'],
+      keywords: [
+        '큰 차트와 작은 칸 여럿',
+        '숫자 화면의 배치',
+        '넓으면 옆에, 좁으면 아래로',
+        '달력 옆에 고른 날',
+      ],
+      use: '무게가 다른 판(차트, 목록, 달력)을 중요한 순서로 놓을 때. 놓인 자리의 너비를 스스로 재서 한 줄, 첫 판 아래 두 줄, 3분의 2와 3분의 1로 바뀐다.',
+      rules: ['첫 판에 그 화면에서 가장 먼저 볼 것을 둔다.', '옆으로 셋 넘게 놓지 않는다.'],
+      diff: {
+        'bento-grid': '칸을 눌러 크기를 바꾸지 않고, 자리의 너비로 바뀐다',
+        'split-view': '판마다 따로 스크롤하지 않는다',
+        'grid-view': '같은 것 여럿이 아니라 무게가 다른 판',
+      },
+      props: { height: ['content', 'fill'] },
+      labels: {
+        height: '높이',
+        content: '내용만큼',
+        fill: '놓인 칸의 남은 높이만큼 (첫 판이 늘어난다)',
+      },
+      parts: { 판: 'panels' },
+      slots: { children: 'panels' },
+      tokens: ['space/4'],
+      wide: true,
+      render: (p) =>
+        `<div ${attrs('panel-grid', { height: p.height === 'fill' ? 'fill' : undefined })}><div class="ui-panel-grid__panels">${['이번 달 시간', '마감이 가까운 일', '건물'].map((t) => `<section class="ui-box" data-content="text" data-ground="surface"><div class="ui-box__content">${t}</div></section>`).join('')}</div></div>`,
+    },
+    {
       id: 'holy-grail-layout',
       ko: '성배 레이아웃',
       en: 'Holy grail layout',

@@ -22,7 +22,7 @@ export function TaskPage({ ground, onBack }: { ground?: Ground; onBack?: () => v
   const place = buildings.find((b) => b.id === task.building)!;
   const next = tasks.filter((t) => t.after?.includes(task.id));
   return (
-    <Shell at="tasks" ground={ground}>
+    <Shell at="tasks" ground={ground} opened>
       <SplitView
         bar="page"
         leading={<BackNavigation aria-label="할 일로 돌아가기" onClick={onBack} />}
