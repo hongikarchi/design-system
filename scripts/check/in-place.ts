@@ -21,6 +21,11 @@
 //   date-range-picker, date-picker, at 320, 360 and 390 under a finger, in either half of a row, and drawn open in the page:
 //     the calendar is wholly in the window and in its panel, no day lies on another, each day and step is pressed on its
 //     own box, and a day is 42px wide or more; from 360 up 44, with a mouse 32 (#724)
+//   responsive-modal, in the four looks: the rows of a select in it are as high as anywhere, 44px under a finger and 32 with a
+//     mouse; going back with Shift+Tab no field stops under its title; its title is a heading, as the bottom sheet's; two
+//     calendars stand side by side in size l; on a phone on its side it shows no fewer rows of a list than the sheet (#769)
+//   a calendar in it and in a small modal, and that of a date field: a day is 44px wide under a finger, also on a phone
+//     held upright, where the sheet stays as wide as the window; with a mouse the small window is as it was (#770)
 //   date-field in half a row there: its numbers are in its box, and the weekday is seen whole or not at all
 //   masked-value in neobrutalism: no box, a line between two rows
 //   column-chart: every weight on it is one of the look's four
@@ -40,7 +45,7 @@ import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import './src/tokens/tokens.css';
 import { Avatar } from './src/components/avatar/Avatar';
-import { BottomSheet } from './src/components/bottom-sheet/BottomSheet';
+import { BottomSheet, BottomSheetOption } from './src/components/bottom-sheet/BottomSheet';
 import { Button } from './src/components/button/Button';
 import { Card } from './src/components/card/Card';
 import { Checkbox } from './src/components/checkbox/Checkbox';
@@ -52,6 +57,7 @@ import { DetailPanelSection } from './src/components/detail-panel/DetailPanel';
 import { DropdownMenu, DropdownMenuItem } from './src/components/dropdown-menu/DropdownMenu';
 import { DueDate } from './src/components/due-date/DueDate';
 import { GroupedList } from './src/components/grouped-list/GroupedList';
+import { InlineCalendar } from './src/components/inline-calendar/InlineCalendar';
 import { KanbanBoard } from './src/components/kanban-board/KanbanBoard';
 import { KeyValueList } from './src/components/key-value-list/KeyValueList';
 import { List, ListItem } from './src/components/list/List';
@@ -59,6 +65,7 @@ import { MaskedValue, MaskedValueGroup } from './src/components/masked-value/Mas
 import { Modal } from './src/components/modal/Modal';
 import { Radio } from './src/components/radio/Radio';
 import { MonthView } from './src/components/month-view/MonthView';
+import { ResponsiveModal } from './src/components/responsive-modal/ResponsiveModal';
 import { ScheduleBars } from './src/components/schedule-bars/ScheduleBars';
 import { Select } from './src/components/select/Select';
 import { SortControl } from './src/components/sort-control/SortControl';
@@ -97,7 +104,19 @@ const openers = {
   'sort-control': <SortControl options={four} />, select: <Select aria-label="층" options={four} />, 'color-picker': <ColorPicker />,
   'plain sort-control': plain('sort-control'), 'plain select': plain('select'),
 };
+const one = <InlineCalendar defaultMonth="2026-12" />;
+const rows = Array.from({ length: 24 }, (_, i) => <BottomSheetOption key={i}>{i + 1}월</BottomSheetOption>);
+const windows = {
+  select: { children: <Select aria-label="층" options={['1층', '2층', '3층', '4층', '5층', '6층']} /> },
+  fields: { footer: <><Button>취소</Button><Button>저장</Button></>, children: Array.from({ length: 14 }, (_, i) => <label key={i}>칸<input className="ui-input" /></label>) },
+  one: { size: 's', children: one }, two: { size: 'l', children: <div style={{ display: 'flex', gap: 'var(--space-5)' }}>{one}{one}</div> },
+  rows: { children: <div>{rows}</div> },
+};
 const scenes = {
+  window: ({ id }) => <ResponsiveModal open title="보기 바꾸기" {...windows[id]} />,
+  rowsInSheet: () => <BottomSheet open title="보기 바꾸기">{rows}</BottomSheet>,
+  oneInModal: () => <Modal open size="s" header="날짜">{one}</Modal>,
+  field: () => <DateField calendar="true" label="제출일" defaultValue="2026-12-14" />,
   sheet: () => <BottomSheet open closable="true" type="content" title="보기 바꾸기">글</BottomSheet>,
   modal: () => <Modal open header="보기 바꾸기">글</Modal>,
   row: ({ sign, at, room }) => <div id="holds" style={{ width: 358, padding: room, overflow: 'auto' }}>{(at === 'end' ? ends : before)(marks[sign])}</div>,
@@ -556,6 +575,90 @@ const wells = async (deviceScaleFactor: number) => {
   await ctx.close();
 };
 
+/* a window that is a sheet on a phone, and the calendars in one */
+const windows = async (width: number, height: number, hasTouch: boolean) => {
+  const { ctx, pg, show, read } = await open({
+    viewport: { width, height },
+    hasTouch,
+    reducedMotion: 'reduce',
+  });
+  const box = `const box = at(document.querySelector('[role="dialog"]'));`;
+  for (const theme of ['', 'dark', 'neobrutalism', 'bento']) {
+    await pg.evaluate(`document.documentElement.dataset.theme = '${theme}'`);
+    const look = `${theme || 'light'}, ${width} x ${height}, ${hasTouch ? 'a finger' : 'a mouse'}`;
+
+    await show('window', { id: 'select' });
+    await pg.locator('.ui-select__button').click();
+    await settled(pg);
+    const high = await read<number[]>(
+      `return [...document.querySelectorAll('.ui-select .ui-opt')].map((e) => at(e).height);`,
+    );
+    await ok(
+      high.length === 6 && high.every((h) => Math.abs(h - (hasTouch ? 44 : 32)) < 0.5),
+      `responsive-modal, ${look}: the rows of a select in it are ${high}px high`,
+    );
+    const heading = pg.getByRole('heading', { name: '보기 바꾸기', level: 2 });
+    await ok(() => heading.isVisible(), `responsive-modal, ${look}: its title is a heading`);
+
+    await show('window', { id: 'fields' });
+    await pg.locator('[role="dialog"] input').last().focus();
+    const under: number[] = [];
+    // the keys go one by one: in the two looks whose edges differ
+    for (let i = 0; i < (theme === 'dark' || theme === 'bento' ? 0 : 13); i++) {
+      await pg.keyboard.press('Shift+Tab');
+      await settled(pg);
+      under.push(
+        await read<number>(
+          `const head = document.querySelector('.ui-bottom-sheet__head'), hangs = parseFloat(getComputedStyle(head, '::after').height) || 0; return at(head).bottom + hangs - at(document.activeElement).top;`,
+        ),
+      );
+    }
+    if (under.length)
+      await ok(
+        Math.max(...under) < 1,
+        `responsive-modal, ${look}: going back no field stops under the title (${Math.max(...under).toFixed(1)}px)`,
+      );
+
+    const wide = width >= 640;
+    for (const id of ['one', 'oneInModal', 'field', ...(wide ? ['two'] : [])]) {
+      await show(id === 'one' || id === 'two' ? 'window' : id, { id });
+      if (id === 'field') {
+        await pg.locator('.ui-date-field__open').click();
+        await settled(pg);
+      }
+      const p = await read<Record<'day' | 'wide' | 'out', number>>(
+        `${box} const days = [...document.querySelectorAll('.ui-inline-calendar__day')].map(at);
+         return { day: Math.min(...days.map((r) => r.width)), wide: box.width, out: Math.max(...days.map((r) => r.right)) - box.right };`,
+      );
+      const sheet = !wide && id !== 'oneInModal';
+      const small = id === 'two' ? 0 : hasTouch ? 0 : 320;
+      await ok(
+        p.day >= (hasTouch ? (wide || sheet ? 43.9 : 38) : 31.9) &&
+          p.out < 0 &&
+          (!sheet || p.wide === width) &&
+          (!small || sheet || Math.abs(p.wide - small) < 0.5),
+        `a calendar (${id}), ${look}: ${JSON.stringify(p)}`,
+      );
+    }
+
+    if (hasTouch && height < 480) {
+      const seen = `${box} return [...document.querySelectorAll('.ui-opt')].filter((e) => at(e).bottom <= box.bottom).length;`;
+      await show('rowsInSheet');
+      const sheet = await read<number>(seen);
+      await show('window', { id: 'rows' });
+      const here = await read<number>(seen);
+      const ring = await read<number>(
+        `${box} return at(document.querySelector('.ui-bottom-sheet__head .ui-button')).top - box.top;`,
+      );
+      await ok(
+        here >= sheet && ring >= 3,
+        `responsive-modal, ${look}: ${here} rows of a list, ${sheet} in the sheet; ${ring}px over its button`,
+      );
+    }
+  }
+  await ctx.close();
+};
+
 /** One after another in a line, the lines side by side. */
 const lines: (() => Promise<void>)[][] = [
   [() => byPointer(false), () => byPointer(true)], // the finger's places are held against the mouse's
@@ -564,6 +667,10 @@ const lines: (() => Promise<void>)[][] = [
   [() => calendars(320, true), () => calendars(360, true)],
   [() => calendars(390, true), () => calendars(1200, false)],
   [() => halves(320, true), () => halves(1200, false)],
+  [() => windows(820, 1180, true)],
+  [() => windows(390, 844, true)],
+  [() => windows(844, 390, true)],
+  [() => windows(1440, 900, false)],
 ];
 await Promise.all(
   lines.map(async (line) => {

@@ -923,8 +923,11 @@ dialog.ui-bottom-sheet.is-closing {
   margin: calc(var(--space-2) + var(--_rise)) 0 0 auto;
   color: var(--color-ink-3);
 }
-.ui-bottom-sheet .ui-opt {
+/* not the open list of a field in a responsive modal: with a mouse its rows are as high as in any other place */
+.ui-bottom-sheet .ui-opt:where(:not(.ui-responsive-modal .ui-float *)) {
   min-height: var(--size-hit-touch);
+}
+.ui-bottom-sheet .ui-opt {
   padding: 0 var(--space-2);
 }
 .ui-bottom-sheet .ui-opt:first-of-type {
@@ -1024,7 +1027,7 @@ dialog.ui-bottom-sheet.is-closing {
 }
 
 /* ===== responsive-modal · 반응형 모달 =====
-   Figma: Feedback / Responsive modal   Size=M|S
+   Figma: Feedback / Responsive modal   Size=M|S|L
    One layer in two forms: the bottom sheet with its close button, and from 40rem of window on the modal: in the middle,
    its widths, margins and movement, without the handle. It is the sheet's own markup with this class beside
    (ui-bottom-sheet ui-responsive-modal), so what it holds stays as it is while the window changes its width. The body is
@@ -1062,6 +1065,10 @@ dialog.ui-bottom-sheet.is-closing {
   .ui-bottom-sheet.ui-responsive-modal[data-size='s'] {
     width: 20rem;
   }
+  /* two calendars side by side with days a finger wide, a step between them and the padding */
+  .ui-bottom-sheet.ui-responsive-modal[data-size='l'] {
+    width: calc(14 * var(--size-hit-touch) + 3 * var(--space-5) + 2 * var(--line-edge));
+  }
   .ui-bottom-sheet.ui-responsive-modal:not([data-static]) {
     inset: 0;
     height: fit-content;
@@ -1093,10 +1100,10 @@ dialog.ui-bottom-sheet.is-closing {
   }
   .ui-bottom-sheet.ui-responsive-modal > .ui-bottom-sheet__text {
     padding: var(--space-4) var(--space-5) var(--space-5);
-    scroll-padding-top: var(--_space, var(--space-4));
   }
   .ui-bottom-sheet.ui-responsive-modal > .ui-bottom-sheet__text:has(~ .ui-bottom-sheet__foot) {
     padding-bottom: var(--space-2);
+    scroll-padding-top: var(--_space, var(--space-4)); /* here: over the sheet's own */
   }
   .ui-responsive-modal > .ui-bottom-sheet__foot {
     padding: var(--space-3) var(--space-5) var(--space-5);
@@ -1110,6 +1117,34 @@ dialog.ui-bottom-sheet.is-closing {
     top: calc(var(--_over) + var(--_clock));
     bottom: calc(100% - var(--_over) - var(--_seen));
     max-height: max(var(--_seen) - 2 * var(--space-2) - var(--_clock), min(var(--_seen), 3.25rem));
+  }
+}
+/* a phone on its side: the space around the window and in it gives way to what it holds, as under a keyboard */
+@media (pointer: coarse) and (width >= 40rem) and (height < 30rem) {
+  .ui-bottom-sheet.ui-responsive-modal:not([data-keyboard]) {
+    --_space: var(--space-2);
+    max-height: calc(
+      var(--_window, 100vh) - 2 *
+        max(var(--space-2), env(safe-area-inset-top, 0px), env(safe-area-inset-bottom, 0px))
+    );
+  }
+  .ui-responsive-modal:not([data-keyboard]) > .ui-bottom-sheet__head {
+    padding-top: var(--space-4); /* the ring of its button is whole */
+  }
+  .ui-bottom-sheet.ui-responsive-modal:not([data-keyboard]) > .ui-bottom-sheet__text {
+    padding-top: var(--space-2);
+  }
+  .ui-bottom-sheet.ui-responsive-modal:not([data-keyboard])
+    > :is(.ui-bottom-sheet__text:last-child, .ui-bottom-sheet__foot) {
+    padding-bottom: var(--space-3);
+  }
+}
+/* a finger's calendar in a small window: seven days a finger wide and the padding (issue #770) */
+@media (pointer: coarse) and (width >= 40rem) {
+  :is(.ui-modal, .ui-bottom-sheet.ui-responsive-modal)[data-size='s']:where(
+      :has(.ui-inline-calendar)
+    ) {
+    width: calc(7 * var(--size-hit-touch) + 2 * var(--space-5) + 2 * var(--line-edge));
   }
 }
 
