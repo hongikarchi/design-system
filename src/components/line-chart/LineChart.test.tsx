@@ -43,7 +43,7 @@ test('the root matches the registry for the defaults and every single-prop varia
 test('every variant is the registry markup', () => {
   for (const v of registryVariants('line-chart'))
     expect(normalizeMarkup(renderToStaticMarkup(sample(v.changed)))).toBe(
-      normalizeMarkup(v.html.replace(' data-ui="line-chart"', '')),
+      normalizeMarkup(v.html.replaceAll(/ data-ui="[^"]*"/g, '')),
     );
 });
 
@@ -80,4 +80,12 @@ test('no figure at all is an empty chart', () => {
   expect(renderToStaticMarkup(<LineChart label="빈 그래프" points={[]} />)).not.toMatch(
     /NaN|Infinity/,
   );
+});
+
+test('as a table it has every amount, the expected and the one to reach too', () => {
+  const html = renderToStaticMarkup(sample({ view: 'table', forecast: 'true', target: 'true' }));
+  expect(html.match(/<tr>/g)).toHaveLength(14); // the head, twelve months and the target
+  expect(html).toContain('<th scope="row">2026.10</th><td data-type="num">예상 8,290,000원</td>');
+  expect(html).toContain('<th scope="row">목표</th><td data-type="num">10,000,000원</td>');
+  expect(html).toContain('tabindex="0"');
 });

@@ -9,8 +9,8 @@ test('the root matches the registry for the defaults and every single-prop varia
   expect(
     matchRegistry(
       'photo-viewer',
-      (p) => (
-        <PhotoViewer open title="남쪽 입면.jpg" {...p}>
+      ({ count, ...p }) => (
+        <PhotoViewer open title="남쪽 입면.jpg" count={count && Number(count)} {...p}>
           {photo}
         </PhotoViewer>
       ),
@@ -48,6 +48,25 @@ test('closed it draws nothing; open it is a named dialog with its head, photo, f
   expect(html).toContain('<p class="ui-photo-viewer__caption">창 위치</p>');
   expect(html).toContain('aria-hidden="true">김</span><b>김설계</b>');
   expect(html).toMatch(/<div class="ui-photo-viewer__scrim" aria-hidden="true"><\/div>$/);
+});
+
+test('of several photos it says the place, and at an end the step there is off but keeps the focus', () => {
+  const html = renderToStaticMarkup(
+    <PhotoViewer open title="c.jpg" count={3} index={2}>
+      {photo}
+    </PhotoViewer>,
+  );
+  expect(html).toContain('3 / 3');
+  expect(html).toContain('role="status">c.jpg, 3장 중 3번째');
+  expect(html).toMatch(/aria-label="다음 사진" aria-disabled="true"/);
+  expect(html).not.toMatch(/aria-label="이전 사진" aria-disabled/);
+  expect(
+    renderToStaticMarkup(
+      <PhotoViewer open title="c.jpg">
+        {photo}
+      </PhotoViewer>,
+    ),
+  ).not.toContain('다음 사진');
 });
 
 test('at actual size the fit button is pressed and the stage scrolls by keyboard', () => {

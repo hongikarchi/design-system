@@ -206,7 +206,21 @@ const photoShown: Shown = {
   alt: '남쪽 입면 사진',
   caption: '둘째 층 창 위치를 봐 주세요.',
 };
+/* the others that are gone on to, and the buttons and the place that do it */
+const photoOthers: Shown[] = [
+  { ...photoShown, title: '동쪽 입면.jpg', alt: '동쪽 입면 사진', caption: '계단 옆 난간입니다.' },
+  { ...photoShown, title: '옥상.jpg', alt: '옥상 사진', caption: '물이 고이는 자리입니다.' },
+];
 const photoViewerInner = (p: Props, live: boolean, titleId: string, c: Shown = photoShown) => {
+  const several = p.count === '3';
+  const shots = several ? [c, ...photoOthers] : [c];
+  const step = (k: number) =>
+    `<button type="button" class="ui-photo-viewer__step" data-step="${k}" aria-label="${k < 0 ? '이전 사진' : '다음 사진'}"${k < 0 ? ' aria-disabled="true"' : ''}>${icon(k < 0 ? 'chevron-left' : 'chevron-right')}</button>`;
+  const view = (stage: string) =>
+    several ? `<div class="ui-photo-viewer__view">${stage}${step(-1)}${step(1)}</div>` : stage;
+  const place = several
+    ? `<span class="ui-photo-viewer__place" aria-hidden="true">1 / 3</span><span class="ui-vh" role="status">${esc(c.title)}, 3장 중 1번째</span>`
+    : '';
   const actual = p.fit === 'actual';
   const fitButton = UI.button({
     variant: 'ghost',
@@ -235,7 +249,7 @@ const photoViewerInner = (p: Props, live: boolean, titleId: string, c: Shown = p
     glyph: 'close',
     label: '닫기',
   });
-  return `<header class="ui-photo-viewer__head"><h2 class="ui-photo-viewer__title" id="${titleId}">${esc(c.title)}</h2><span class="ui-photo-viewer__actions">${fitButton}${download}${live ? close.replace('<button ', '<button data-close autofocus ') : close}</span></header><div class="ui-photo-viewer__stage" role="region"${actual ? ' tabindex="0"' : ''} aria-label="사진, ${actual ? '실제 크기' : '창에 맞춤'}"><span class="${c.photo}" role="img" aria-label="${esc(c.alt)}">${pic()}</span></div><footer class="ui-photo-viewer__foot"><p class="ui-photo-viewer__caption">${esc(c.caption)}</p><span class="ui-photo-viewer__by"><span class="ui-avatar" data-size="s" aria-hidden="true">김</span><b>김설계</b><time datetime="2026-12-14T09:20">12월 14일 09:20</time></span></footer>`;
+  return `<header class="ui-photo-viewer__head"><h2 class="ui-photo-viewer__title" id="${titleId}">${esc(c.title)}</h2><span class="ui-photo-viewer__actions">${fitButton}${download}${live ? close.replace('<button ', '<button data-close autofocus ') : close}</span></header>${view(`<div class="ui-photo-viewer__stage" role="region"${actual ? ' tabindex="0"' : ''} aria-label="사진, ${actual ? '실제 크기' : '창에 맞춤'}">${shots.map((s, i) => `<span class="${s.photo}" role="img" aria-label="${esc(s.alt)}"${several ? ` data-title="${esc(s.title)}" data-caption="${esc(s.caption)}"` : ''}${i ? ' hidden' : ''}>${pic()}</span>`).join('')}</div>`)}<footer class="ui-photo-viewer__foot"><p class="ui-photo-viewer__caption">${esc(c.caption)}</p><span class="ui-photo-viewer__by"><span class="ui-avatar" data-size="s" aria-hidden="true">김</span><b>김설계</b><time datetime="2026-12-14T09:20">12월 14일 09:20</time>${place}</span></footer>`;
 };
 
 /* page-preview: one page of a document (a receipt, a contract, a sheet) shown small in the flow, at the page's own
@@ -610,14 +624,21 @@ export const content: Topic = {
       ko: '사진 크게 보기',
       en: 'Photo viewer',
       also: ['라이트박스', '이미지 뷰어', '사진 보기'],
-      keywords: ['사진 한 장을 크게', '창 가득 뜨는 사진', '설명과 올린 사람', '실제 크기로 보기'],
-      use: '작은 사진을 눌러 한 장을 크게 보고, 설명과 올린 사람을 함께 보일 때.',
+      keywords: [
+        '사진 한 장을 크게',
+        '창 가득 뜨는 사진',
+        '설명과 올린 사람',
+        '실제 크기로 보기',
+        '크게 본 채로 다음 사진',
+        '몇 번째 사진인지',
+      ],
+      use: '작은 사진을 눌러 한 장을 크게 보고, 설명과 올린 사람을 함께 보일 때. 사진이 여러 장이면 닫지 않고 다음 장으로 넘긴다(count).',
       diff: {
         modal: '일이 아니라 사진 한 장을 본다',
         'progressive-image': '불러오는 방식이 아니라 크게 보는 창',
       },
-      props: { fit: ['contain', 'actual'] },
-      labels: { fit: '크기', contain: '창에 맞춤', actual: '실제 크기' },
+      props: { fit: ['contain', 'actual'], count: ['1', '3'] },
+      labels: { fit: '크기', contain: '창에 맞춤', actual: '실제 크기', count: '사진 수' },
       parts: {
         사진: 'photo',
         이름: 'title',
@@ -626,12 +647,19 @@ export const content: Topic = {
         설명: 'caption',
         '올린 사람': 'uploader',
         때: 'time',
+        '넘기는 버튼': 'step',
+        '몇 번째': 'place',
       },
       slots: { children: 'photo', props: ['title', 'actions', 'caption', 'uploader', 'time'] },
       tokens: [
+        'color/surface',
         'color/recessed',
+        'color/hover',
+        'color/press',
         'color/ink',
         'color/ink-3',
+        'color/ink-4',
+        'color/line',
         'color/scrim',
         'type/title',
         'type/body',
@@ -644,18 +672,22 @@ export const content: Topic = {
         'space/4',
         'space/5',
         'space/6',
+        'size/hit-touch',
         'radius/m',
+        'radius/pill',
+        'line/edge',
+        'motion/fast',
         'motion/slow',
         'motion/ease',
       ],
       wide: true,
       render: (p) => {
         const title = UI.uid('photo-title');
-        return `<div ${attrs('photo-viewer', p, 'ui-layer')} data-static data-ui="photo-viewer" role="dialog" aria-labelledby="${title}">${photoViewerInner(p, false, title)}</div>`;
+        return `<div ${attrs('photo-viewer', { ...p, count: p.count === '1' ? undefined : p.count }, 'ui-layer')} data-static data-ui="photo-viewer" role="dialog" aria-labelledby="${title}">${photoViewerInner(p, false, title)}</div>`;
       },
       stage: () => {
         const id = UI.uid('photo');
-        return `<div class="demo-content-open"><button type="button" class="demo-content-thumb" data-open="#${id}" aria-label="남쪽 입면.jpg 크게 보기">${pic()}</button><span>사진을 눌러 크게 봅니다</span></div><dialog ${attrs('photo-viewer', { fit: 'contain' }, 'ui-layer')} id="${id}" data-ui="photo-viewer" aria-labelledby="${id}-title">${photoViewerInner({ fit: 'contain' }, true, `${id}-title`)}</dialog>`;
+        return `<div class="demo-content-open"><button type="button" class="demo-content-thumb" data-open="#${id}" aria-label="남쪽 입면.jpg 크게 보기">${pic()}</button><span>사진을 눌러 크게 봅니다</span></div><dialog ${attrs('photo-viewer', { fit: 'contain', count: '3' }, 'ui-layer')} id="${id}" data-ui="photo-viewer" aria-labelledby="${id}-title">${photoViewerInner({ fit: 'contain', count: '3' }, true, `${id}-title`)}</dialog>`;
       },
     },
     {

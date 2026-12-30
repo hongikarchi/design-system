@@ -97,20 +97,21 @@ recognition, so their contrast is approximate; the shares of area are read by ey
     margins of the content they stand for, so nothing around them moves when it comes.
 14. **Five rows, then the rest.** On a screen that shows several things together a list ends after five rows with a button that
     says how many more there are (외 12건) and opens them. A list that must be seen whole is not shortened.
+    A list on a page of its own goes on by itself instead, and says at its end that it loads, that it failed, or that this was all (`infinite-scroll`).
 
 ### Figures
 
 The question picks the figure. One figure answers one question; two questions are two panels.
 
-| Question                                                                          | Part                                                                         |
-| --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| How much is it now?                                                               | `stat-tile`, no chart                                                        |
-| How did a level (a balance, a stock) go over the months, and where is it heading? | `line-chart`, with `forecast` and `target`: its scale need not start at zero |
-| How much was it each month, and in which months under zero?                       | `column-chart`, the total above it or `axis`; two or three amounts: `series` |
-| Which are the largest, and are they more than last time?                          | `rank-bars`, `RankBarsLegend` once in the panel's head                       |
-| How is a whole divided, and is that as it was meant?                              | `split-bar`                                                                  |
-| How much of a limit or a goal is used?                                            | `linear-meter`, several of them `meter-list`; one alone: `gauge`             |
-| Which exact amounts?                                                              | `table`; a few places with an amount each: `list` with `amount`              |
+| Question                                                                          | Part                                                                                                                        |
+| --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| How much is it now?                                                               | `stat-tile`, no chart                                                                                                       |
+| How did a level (a balance, a stock) go over the months, and where is it heading? | `line-chart`, with `forecast` and `target`: its scale need not start at zero                                                |
+| How much was it each month, and in which months under zero?                       | `column-chart`, the total above it or `axis`; two or three amounts: `series`                                                |
+| Which are the largest, and are they more than last time?                          | `rank-bars`, `RankBarsLegend` once in the panel's head                                                                      |
+| How is a whole divided, and is that as it was meant?                              | `split-bar`                                                                                                                 |
+| How much of a limit or a goal is used?                                            | `linear-meter`, several of them `meter-list`; one alone: `gauge`                                                            |
+| Which exact amounts?                                                              | `table`, or the same chart with `view="table"` where both are asked; a few places with an amount each: `list` with `amount` |
 
 ## An overview made of cards
 
@@ -273,7 +274,7 @@ Every date on a screen has one form (the user, 2026-12-28), so that dates line u
 - On a narrow chart the names of the months lose their 월 but at the ends; an axis date that would be cut even so is left
   out.
 - One place writes the form and the parts use it. Today's parts still write other forms: `src/lib/ui/due.ts` and `days.ts`
-  (issue #625); `dates="numbers"` asks `due-date`, `month-view`, `inline-calendar` and
+  (issue #625); `dates="numbers"` asks `due-date`, `month-view`, `month-picker`, `inline-calendar` and
   `date-range-picker` for this form.
 
 ## Check list

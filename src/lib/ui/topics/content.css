@@ -964,12 +964,13 @@
 }
 
 /* ===== photo-viewer · 사진 크게 보기 =====
-   Figma: Text and photos / Photo viewer   Fit=Contain|Actual
+   Figma: Text and photos / Photo viewer   Fit=Contain|Actual   Count=1|3
    A layer like the modal (ui-layer: surface, hairline, the middle radius, the float shadow), as large as the
    window allows. Head, photo and foot are parted by their grounds, not ruled: the head has the name at weight 600
    and the ghost buttons (the fit toggle stays down on the press ground, at the same weight), the photo lies on the
    recessed ground, fitted whole or at its actual size with the stage scrolling, the foot has the caption and who
-   put it up (weight 500) with the time, quiet in tabular figures. */
+   put it up (weight 500) with the time, quiet in tabular figures. Of several photos two round buttons stand over the
+   photo's sides, as high as a finger, and the place (2 / 3) after the time. */
 .ui-photo-viewer {
   display: flex;
   flex-direction: column;
@@ -1074,6 +1075,53 @@ dialog.ui-photo-viewer[open]:where(:not(.is-closing)) {
   padding: var(--space-5);
   background: var(--color-recessed);
 }
+/* of several photos: what the two buttons stand on; they do not scroll with a photo at its actual size */
+.ui-photo-viewer__view {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+.ui-photo-viewer[data-fit='contain'] .ui-photo-viewer__view > .ui-photo-viewer__stage {
+  touch-action: pan-y pinch-zoom; /* across it, a finger goes to the next */
+}
+.ui-photo-viewer__step {
+  position: absolute;
+  top: calc(50% - var(--size-hit-touch) / 2);
+  display: grid;
+  place-items: center;
+  width: var(--size-hit-touch);
+  height: var(--size-hit-touch);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  border: var(--line-edge) solid var(--color-line);
+  border-radius: var(--radius-pill);
+  transition: background var(--motion-fast);
+}
+.ui-photo-viewer__step[data-step='-1'] {
+  left: var(--space-2);
+}
+.ui-photo-viewer__step[data-step='1'] {
+  right: var(--space-2);
+}
+.ui-photo-viewer__step > .ui-icon {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+@media (hover: hover) {
+  .ui-photo-viewer__step:hover {
+    background: var(--color-hover);
+  }
+}
+.ui-photo-viewer__step:active {
+  background: var(--color-press);
+}
+.ui-photo-viewer__step[aria-disabled='true'] {
+  background: var(--color-surface);
+  color: var(--color-ink-4);
+  cursor: default;
+}
 .ui-photo-viewer__stage:focus-visible {
   outline-offset: -0.1875rem;
 }
@@ -1114,10 +1162,15 @@ dialog.ui-photo-viewer[open]:where(:not(.is-closing)) {
 .ui-photo-viewer__by > b {
   font-weight: var(--weight-control);
 }
-.ui-photo-viewer__by > time {
+.ui-photo-viewer__by > time,
+.ui-photo-viewer__place {
   color: var(--color-ink-3);
   font-size: var(--type-small);
   font-variant-numeric: tabular-nums;
+}
+
+.ui-photo-viewer__by > time ~ .ui-photo-viewer__place::before {
+  content: '· ';
 }
 
 /* drawn by the React component: a <div> in place, fixed to the window over a scrim of its own (the sibling

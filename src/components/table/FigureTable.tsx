@@ -1,0 +1,35 @@
+import type { tableFigure } from '../../lib/ui/figures';
+import { Table, TableCell, TableHead, TableRow } from './Table';
+
+/** The figures of a chart as a table (figures.ts, tableFigure): what `line-chart` and `column-chart` hold with
+    `view="table"`. It is one stop of the Tab key, so it can be scrolled and read without a mouse. */
+export function FigureTable({
+  label,
+  heads,
+  rows,
+}: ReturnType<typeof tableFigure> & { label: string }) {
+  return (
+    <Table
+      density="compact"
+      frame="none"
+      tabIndex={0}
+      aria-label={label}
+      headerRow={heads.map((h, i) => (
+        <TableHead key={h} plain num={i > 0}>
+          {h}
+        </TableHead>
+      ))}
+    >
+      {rows.map((r) => (
+        <TableRow key={r.name}>
+          <TableCell header>{r.name}</TableCell>
+          {r.cells.map((c, i) => (
+            <TableCell key={i} num wrap={c.long}>
+              {c.words}
+            </TableCell>
+          ))}
+        </TableRow>
+      ))}
+    </Table>
+  );
+}

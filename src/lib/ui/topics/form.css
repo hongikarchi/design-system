@@ -788,6 +788,7 @@
 @media (pointer: coarse) {
   .ui-segmented-control [role='radio'],
   .ui-segmented-control[data-size='s'] [role='radio'] {
+    min-width: var(--size-hit-touch); /* a word of one letter too is a finger wide */
     min-height: calc(var(--size-hit-touch) - 2 * var(--size-tray));
   }
 }

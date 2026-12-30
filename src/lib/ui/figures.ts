@@ -200,6 +200,39 @@ export function lineFigure(points: MonthFigure[], unit = '', target?: number) {
   };
 }
 
+/** The months of several series, each with its figure in every one of them. */
+const monthRows = (series: MonthSeries[]) =>
+  [...new Set(series.flatMap((s) => s.points.map((p) => p.month)))]
+    .sort()
+    .map((month) =>
+      series.map((s) => s.points.find((p) => p.month === month) ?? { month, value: null }),
+    );
+
+/** The figures of a line or column chart as a table: a row a month, a column a series, every amount in full, one that is
+    expected or not known in the words the chart says it with. The amount to reach is a last row. */
+export function tableFigure(given: MonthFigure[] | MonthSeries[], unit = '', target?: number) {
+  const series = given.filter((s): s is MonthSeries => 'points' in s);
+  const rows = series.length ? monthRows(series) : (given as MonthFigure[]).map((p) => [p]);
+  return {
+    heads: [
+      rows.some(([p]) => p!.month.length > 7) ? '날' : '달',
+      ...(series.length ? series.map((s) => s.name) : ['값']),
+    ],
+    rows: [
+      ...rows.map((row) => ({
+        name: dateWords(row[0]!.month),
+        cells: row.map((p) => ({
+          words: amountWords(p, unit),
+          long: p.value === null && !!p.reason,
+        })),
+      })),
+      ...(target === undefined
+        ? []
+        : [{ name: '목표', cells: [{ words: fullAmount(target, unit), long: false }] }]),
+    ],
+  };
+}
+
 /** One column a month, or with several series as many side by side in one mark. With `axis` the scale runs from line to
     line of a value axis. */
 export function columnFigure(
@@ -216,12 +249,7 @@ export function columnFigure(
   const lines = scale.axis ? axisLines([min, max]) : [];
   if (lines.length) [min, max] = [lines[0]!, lines[lines.length - 1]!];
   const size = max - min || 1;
-  /* the months of them all, each with its figure in every series */
-  const rows = [...new Set(series.flatMap((s) => s.points.map((p) => p.month)))]
-    .sort()
-    .map((month) =>
-      series.map((s) => s.points.find((p) => p.month === month) ?? { month, value: null }),
-    );
+  const rows = monthRows(series);
   const points = series.length
     ? rows.map((row) => row.find((p) => p.value !== null && !p.forecast) ?? row[0]!)
     : (given as MonthFigure[]);

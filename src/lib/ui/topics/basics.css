@@ -1912,7 +1912,7 @@
 }
 
 /* ===== accordion · 아코디언 =====
-   Figma: Basics / Accordion   Open=False|True  State=Default|Hover|Focus
+   Figma: Basics / Accordion   Open=False|True  State=Default|Hover|Focus   Has value=False|True
    A line per header, a row high, the header at weight 500 with the chevron at its end (down, and up once it is open);
    the panel under it in the second ink. A hairline closes each item. The header under the pointer takes the hover
    ground. Under a finger a header is a finger high, since headers touch. */
@@ -1938,6 +1938,18 @@
   list-style: none;
   cursor: pointer;
   transition: background var(--motion-fast);
+}
+/* what is set in it: the names one under another in an even column, quiet, and the values after them */
+.ui-accordion__name {
+  flex: none;
+  min-width: 3.5rem;
+  color: var(--color-ink-3);
+}
+.ui-accordion__value {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .ui-accordion summary::-webkit-details-marker {
   display: none;
