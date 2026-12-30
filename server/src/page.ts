@@ -26,7 +26,7 @@ const POLICY = [
   "font-src 'self' data:",
   "object-src 'none'",
   "base-uri 'none'",
-  "frame-ancestors 'none'",
+  "frame-ancestors 'self'",
 ].join('; ');
 
 /** Answers with a file of the page. An address without a file of its own is one of the page's screens. */

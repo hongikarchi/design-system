@@ -5,8 +5,8 @@ use super::closure::{needs_of, text_at};
 use super::load_fonts::{names, uses_vite, with_import};
 use super::presets::{OpenPreset, PresetPart};
 use super::taking::{
-    Taking, css_only, entries_of, fonts_twice, is_own, landed, link_fonts, need_value_file,
-    not_brought, note, recorded_hash, sha, value_file_for,
+    Changes, Taking, css_only, entries_of, fonts_twice, is_own, landed, link_fonts,
+    need_value_file, not_brought, note, recorded_hash, sha, value_file_for,
 };
 use crate::errors::{Refusal, refuse, refuse_all};
 use crate::js::pattern::pattern;
@@ -23,6 +23,42 @@ use std::collections::{HashMap, HashSet};
 use std::sync::LazyLock;
 
 const WEB_MIRROR_TEST: &str = "src/tokens/tokens.test.ts";
+
+/// Brings values of the preset into the project's value file, and into its mirror where it has one.
+pub fn add_values(
+    root: &str,
+    files: &[ValueFile],
+    file: &ValueFile,
+    preset_files: &[ValueFile],
+    values: &[&Value],
+    changes: &mut Changes,
+) -> Result<Vec<Note>, Refusal> {
+    let mut notes = Vec::new();
+    let found: Vec<Found> = values.iter().flat_map(|value| holding(value)).collect();
+    let (text, left) = add_rules(file, &|from| text_in(preset_files, from), &found)?;
+    let changed = ValueFile::new(file.file.clone(), text)?;
+    changes.set(change(&file.file, &changed.text, Some(file.text.clone())));
+    notes.extend(not_brought(left));
+    let now = files.iter().map(|one| {
+        if one.file == changed.file {
+            &changed
+        } else {
+            one
+        }
+    });
+    let names: HashSet<&str> = values.iter().map(|value| value.name).collect();
+    let after = read_values(now);
+    let mirrored = after.iter();
+    let mirrored = mirrored.filter(|one| names.contains(one.name) && one.resolved.is_some());
+    let mirrored: Vec<MirrorChange> = mirrored.map(added).collect();
+    if let Some(mirror) = read_text(root, WEB_MIRROR)?
+        && let Some((text, left)) = change_mirror(&mirror, &mirrored)
+    {
+        changes.set(change(WEB_MIRROR, &text, Some(mirror)));
+        notes.extend(css_only(left, WEB_MIRROR));
+    }
+    Ok(notes)
+}
 
 /// Adds one part with what it needs and the project lacks.
 pub fn plan_part(
@@ -131,44 +167,20 @@ pub fn plan_part(
     let file = value_file_for(project, &files, value_file);
     if !needs.values.is_empty() {
         let file = file.ok_or_else(|| need_value_file(project, "create_part"))?;
-        let found: Vec<Found> = needs
-            .values
-            .iter()
-            .flat_map(|value| holding(value))
-            .collect();
-        let (text, left) = add_rules(file, &|from| text_in(&preset_files, from), &found)?;
-        let changed = ValueFile::new(file.file.clone(), text)?;
-        taking
-            .changes
-            .set(change(&file.file, &changed.text, Some(file.text.clone())));
-        notes.extend(not_brought(left));
-        let now = files.iter().map(|one| {
-            if one.file == changed.file {
-                &changed
-            } else {
-                one
-            }
-        });
-        let names: HashSet<&str> = needs.values.iter().map(|value| value.name).collect();
-        let after = read_values(now);
-        let mirrored = after.iter();
-        let mirrored = mirrored.filter(|one| names.contains(one.name) && one.resolved.is_some());
-        let mirrored: Vec<MirrorChange> = mirrored.map(added).collect();
-        if let Some(mirror) = read_text(root, WEB_MIRROR)?
-            && let Some((text, left)) = change_mirror(&mirror, &mirrored)
-        {
-            taking.changes.set(change(WEB_MIRROR, &text, Some(mirror)));
-            notes.extend(css_only(left, WEB_MIRROR));
-        }
+        notes.extend(add_values(
+            root,
+            &files,
+            file,
+            &preset_files,
+            &needs.values,
+            &mut taking.changes,
+        )?);
     }
     let fonts = taking.unloaded_fonts()?;
     let has_fonts = !fonts.is_empty();
     match file {
         Some(file) if has_fonts && uses_vite(root)? => {
-            let now = taking.changes.get(&file.file);
-            let now = now.and_then(|change| change.after.clone());
-            let now = now.map(|now| String::from_utf8_lossy(&now).into_owned());
-            let now = now.unwrap_or_else(|| file.text.clone());
+            let now = taking.changes.text_of(file);
             let after = fonts
                 .iter()
                 .fold(now, |text, sheet| with_import(&text, sheet));

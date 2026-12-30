@@ -35,6 +35,21 @@ const written = (value: ReadValue): string[] =>
     (d) => d.value,
   );
 
+/** Adds to `values` those they refer to, to the end, without the ones the project has. */
+export function followRefs(
+  all: ReadValue[],
+  values: ReadValue[],
+  hasValue: (name: string) => boolean,
+): void {
+  const byName = new Map(all.map((value) => [value.name, value]));
+  for (const value of values)
+    // grows while it is walked
+    for (const ref of written(value).flatMap(refsOf)) {
+      const other = byName.get(ref);
+      if (other && !hasValue(ref) && !values.includes(other)) values.push(other);
+    }
+}
+
 /** `hasPart` and `hasValue` say what the project has already: it is not brought, and not followed further. */
 export function needsOf(
   preset: OpenPreset,
@@ -75,12 +90,7 @@ export function needsOf(
     ({ name }) => named.has(name) || starts.some((start) => name.startsWith(start)),
   );
   const values = used.filter(({ name }) => !hasValue(name));
-  const byName = new Map(all.map((value) => [value.name, value]));
-  for (const value of values)
-    for (const ref of written(value).flatMap(refsOf)) {
-      const other = byName.get(ref);
-      if (other && !hasValue(ref) && !values.includes(other)) values.push(other);
-    }
+  followRefs(all, values, hasValue);
 
   for (const value of values) sources.push({ name: value.name, text: written(value).join('\n') });
   const ofKind = (kind: MapKind): Sent[] => preset.files.filter((file) => file.kind === kind);

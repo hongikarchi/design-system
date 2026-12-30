@@ -28,7 +28,7 @@ import {
 import { changeMirror } from '../project/mirror.ts';
 import { partFiles } from '../project/parts.ts';
 import { mapWith } from '../project/record.ts';
-import { readValueFiles, readValues } from '../project/values.ts';
+import { readValueFiles, readValues, type ReadValue, type ValueFile } from '../project/values.ts';
 import type { Change, Plan } from '../write/writes.ts';
 import { bringValues } from './bring-values.ts';
 import { needsOf } from './closure.ts';
@@ -36,6 +36,56 @@ import { names, usesVite, withImport } from './load-fonts.ts';
 import type { OpenPreset, PresetPart } from './presets.ts';
 
 /* What `create_part` and `create_design_system` write (docs/SPEC.md, "Presets"). */
+
+/** Brings values of the preset into the project's value file, and into its mirror where it has one. */
+export function addValues(
+  files: ValueFile[],
+  file: ValueFile,
+  values: ReadValue[],
+  taking: Taking,
+): Note[] {
+  const notes: Note[] = [];
+  const brought = bringValues(file, taking.preset.layout.root, values);
+  taking.changes.set(file.file, { path: file.file, after: brought.text, read: file.text });
+  if (brought.left.length)
+    notes.push(
+      note(
+        'not_brought',
+        `These values change under a condition in the preset, which is not brought: ${brought.left.join(', ')}.`,
+        brought.left,
+      ),
+    );
+  const after = readValues(
+    files.map((one) =>
+      one === file
+        ? { file: one.file, text: brought.text, sheet: readCss(brought.text, one.file) }
+        : one,
+    ),
+  );
+  const names = new Set(values.map((value) => value.name));
+  const mirror = readText(taking.root, WEB_MIRROR);
+  const next =
+    mirror === null
+      ? null
+      : changeMirror(
+          mirror,
+          after
+            .filter((value) => names.has(value.name) && value.resolved !== null)
+            .map(({ name, resolved }) => ({ name, resolved, add: true })),
+        );
+  if (next) {
+    taking.changes.set(WEB_MIRROR, { path: WEB_MIRROR, after: next.text, read: mirror });
+    if (next.left.length)
+      notes.push(
+        note(
+          'css_only',
+          `In the CSS only, with no place in ${WEB_MIRROR}: ${next.left.join(', ')}.`,
+          next.left,
+        ),
+      );
+  }
+  return notes;
+}
 
 /** Adds one part with what it needs and the project lacks. */
 export async function planPart(
@@ -102,45 +152,7 @@ export async function planPart(
   const file = valueFileFor(project, files, valueFile);
   if (needs.values.length) {
     if (!file) throw needValueFile(project, 'create_part');
-    const brought = bringValues(file, preset.layout.root, needs.values);
-    taking.changes.set(file.file, { path: file.file, after: brought.text, read: file.text });
-    if (brought.left.length)
-      notes.push(
-        note(
-          'not_brought',
-          `These values change under a condition in the preset, which is not brought: ${brought.left.join(', ')}.`,
-          brought.left,
-        ),
-      );
-    const after = readValues(
-      files.map((one) =>
-        one === file
-          ? { file: one.file, text: brought.text, sheet: readCss(brought.text, one.file) }
-          : one,
-      ),
-    );
-    const names = new Set(needs.values.map((value) => value.name));
-    const mirror = readText(root, WEB_MIRROR);
-    const next =
-      mirror === null
-        ? null
-        : changeMirror(
-            mirror,
-            after
-              .filter((value) => names.has(value.name) && value.resolved !== null)
-              .map(({ name, resolved }) => ({ name, resolved, add: true })),
-          );
-    if (next) {
-      taking.changes.set(WEB_MIRROR, { path: WEB_MIRROR, after: next.text, read: mirror });
-      if (next.left.length)
-        notes.push(
-          note(
-            'css_only',
-            `In the CSS only, with no place in ${WEB_MIRROR}: ${next.left.join(', ')}.`,
-            next.left,
-          ),
-        );
-    }
+    notes.push(...addValues(files, file, needs.values, taking));
   }
   const fonts = await taking.unloadedFonts();
   if (file && fonts.length && usesVite(root)) {

@@ -191,6 +191,24 @@ const holds = (root: string) =>
     .map((file) => `=== ${file}\n${fs.readFileSync(path.join(root, file), 'latin1')}`)
     .join('\n');
 
+/** A look with rules of its own and one that names what the project may lack, for `update_look`. */
+const LOOKS: Files = {
+  'src/tokens/ui/themes/ink.css':
+    ":root[data-theme='ink'] {\n  --edge: var(--line-thin);\n  --color-ink: var(--raw-ink);\n}\n:root[data-theme='ink'] .ui-button { border: var(--edge) solid; }\n",
+  'src/tokens/ui/themes/night.css':
+    ":root[data-theme='night'] { --color-ink: var(--raw-paper); }\n",
+};
+const PAGES = [
+  '<!doctype html>\n<html lang="ko">\n<body></body>\n</html>\n',
+  '\ufeff<!DOCTYPE html>\r\n<HTML\r\n  lang=ko\r\n  data-theme=ink\r\n>\r\n<p>가 😀</p>',
+  "<html data-theme='night' class='a > b'></html>",
+  '<!-- <html> --><html data-theme><script>"<html>"</script></html>',
+  '<html data-theme="brand"></html>',
+  '<html lang="{{ lang }}"></html>',
+  '<html><html>',
+  '<html lang="ko"',
+];
+
 const MAPS = [
   {},
   { tokens: { 'src/tokens': 'src/tokens' }, components: { 'src/components': 'components' } },
@@ -211,9 +229,13 @@ try {
     rounds++;
     trail = [];
     for (const file of all(presetRoot)) put(presetRoot, file, null);
-    for (const [file, text] of Object.entries(PRESET as Files)) put(presetRoot, file, text);
+    for (const [file, text] of Object.entries({ ...PRESET, ...LOOKS } as Files))
+      put(presetRoot, file, text);
     commit(presetRoot);
-    const base: Files = pick([FRESH, FRESH, FRESH, FRESH, FRESH, WEB, MADE, WHOLE, {}]);
+    const base: Files = {
+      ...pick([FRESH, FRESH, FRESH, FRESH, FRESH, WEB, MADE, WHOLE, {}]),
+      ...(rnd() < 0.8 && { 'index.html': rnd() < 0.6 ? PAGES[0] : pick(PAGES) }),
+    };
     const isRepository = rnd() < 0.9;
     for (const at of [0, 1]) {
       const root = (roots[at] = path.join(temp, at ? 'rust' : 'node', `p${rounds}`));
@@ -246,7 +268,7 @@ try {
         ...['create_design_system', 'create_part', 'create_part', 'create_value', 'update_value'],
         ...['update_design_system', 'update_design_system', 'update_design_system'],
         ...['delete_value', 'delete_part', 'update_project_map', 'create_values_from_code'],
-        'undo_write',
+        ...['update_look', 'update_look', 'undo_write'],
       ]);
       if (step === 0 && rnd() < 0.9)
         operation = pick(['create_design_system', 'create_design_system', 'create_part']);
@@ -260,6 +282,10 @@ try {
           input = { ...input, part: parts.length ? pick(parts).id : 'none' };
         }
         if (operation !== 'create_design_system' && rnd() < 0.3)
+          input = { ...input, file: pick(['src/tokens/own.css', 'src/tokens/tokens.css']) };
+      } else if (operation === 'update_look') {
+        input = { look: pick(['ink', 'ink', 'night', 'default', 'none']) };
+        if (rnd() < 0.2)
           input = { ...input, file: pick(['src/tokens/own.css', 'src/tokens/tokens.css']) };
       } else if (operation === 'create_value') input = { ...value, group: pick(GROUPS) };
       else if (operation === 'update_value') input = { changes: [value] };
@@ -280,7 +306,7 @@ try {
       if (operation === 'undo_write') {
         const { answers } = await both('list_activity', (at) => ({ project: project[at] }));
         const can = ({ operation: did, state }: { operation: string; state: string }) =>
-          /from_code|update_design/.test(did) && state === 'written';
+          /from_code|update_design|update_look/.test(did) && state === 'written';
         undone = answers.map(({ body }) => body.find(can)?.id);
         if (!undone[0] || !undone[1]) continue;
       }

@@ -1,6 +1,7 @@
 use crate::errors::{Refusal, refuse, refuse_all};
 use crate::js::json;
 use crate::preset::behind::{is_behind, new_parts};
+use crate::preset::look::look_of;
 use crate::preset::presets::{open_preset, preset_of};
 use crate::program::{Program, Source};
 use crate::project::files::{each, kind_of, read_json};
@@ -48,9 +49,9 @@ pub fn get(program: &Program, id: &str) -> Result<String, Refusal> {
     };
     let record = read_json(&project.root, RECORD_FILE)?.unwrap_or_default();
     let source = record.get("source").unwrap_or(&Value::Null);
-    let preset = match source["commit"].as_str() {
+    let (preset, look) = match source["commit"].as_str() {
         Some(version) => came_from(program, &project.root, version, source["preset"].as_str())?,
-        None => Value::Null,
+        None => (Value::Null, Value::Null),
     };
     let mut answer = describe(&project)?;
     answer["value_files"] = json!(layout.value_files);
@@ -59,17 +60,18 @@ pub fn get(program: &Program, id: &str) -> Result<String, Refusal> {
     answer["parts"] = json!({ "total": parts.len(), "used": used });
     answer["fonts"] = json!(fonts_of(&places, &project_files(&project.root)?.all));
     answer["preset"] = preset;
+    answer["look"] = look;
     answer["map"] = json!(layout.map);
     Ok(json::text(&answer))
 }
 
-/// The preset version a project came from, and whether the preset has other content now.
+/// The preset version a project came from, whether the preset has other content now, and the look the project wears.
 fn came_from(
     program: &Program,
     root: &str,
     version: &str,
     id: Option<&str>,
-) -> Result<Value, Refusal> {
+) -> Result<(Value, Value), Refusal> {
     let (from, problem) = match preset_of(&program.presets, version, id) {
         Ok(None) => {
             let message = "The recorded commit is not in the installed preset history. The program cannot tell whether an update is available.";
@@ -101,7 +103,8 @@ fn came_from(
     if let Some(problem) = problem {
         answer["problem"] = json!(problem);
     }
-    Ok(answer)
+    let look = preset.map_or(Value::Null, |preset| look_of(root, &preset));
+    Ok((answer, look))
 }
 
 /// The change of `update_project_map`: the whole map is given and replaces the one there.
