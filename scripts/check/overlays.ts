@@ -14,6 +14,8 @@
 //   bottom-sheet: with topLayer, opened from a spot that has faded out, it and its scrim are seen and pressed; a press on
 //     the scrim closes it; it stays open when the list moves its row; in place or in the top layer it looks the same (#361)
 //   bottom-sheet, tooltip: put in a spot with a type of its own (large, bold, centred), they look as anywhere else (#388)
+//   responsive-modal: a sheet in a narrow window, in the middle of a wide one; what was typed and the focus stay when the
+//     window changes; an answer that does not fit beside the other has a line of its own, and none is cut (#749)
 //   tooltip: on each side, a frame that clips does not cut it, by hover and by keys, where in the open it stands at the
 //     same place as the stylesheet alone puts it; it goes along with a scroll until its anchor leaves the frame or is
 //     covered by a dialog, and leaves with the pointer (#370)
@@ -35,6 +37,7 @@ import { Button } from './src/components/button/Button';
 import { Modal } from './src/components/modal/Modal';
 import { PhotoViewer } from './src/components/photo-viewer/PhotoViewer';
 import { Popover, PopoverAnchor } from './src/components/popover/Popover';
+import { ResponsiveModal } from './src/components/responsive-modal/ResponsiveModal';
 import { Tooltip, TooltipAnchor } from './src/components/tooltip/Tooltip';
 
 function Ask() {
@@ -170,6 +173,7 @@ createRoot(document.querySelector('#app')).render(<>
   <Busy id="modal" of={Modal} header="이름 바꾸기" footer={<Button>저장</Button>}><input aria-label="이름" onBlur={() => window.left.push(window.asked)} /></Busy>
   <Busy id="sheet" of={BottomSheet} title="공유"><BottomSheetOption>링크 복사</BottomSheetOption><BottomSheetOption>메일</BottomSheetOption></Busy>
   <Busy id="top-sheet" of={BottomSheet} topLayer title="공유"><BottomSheetOption>링크 복사</BottomSheetOption><BottomSheetOption>메일</BottomSheetOption></Busy>
+  <Busy id="either" of={ResponsiveModal} title="새 도면" footer={<><Button>취소</Button><Button>지난달까지 모든 내역을 다시 계산하고 결과를 메일로 함께 보내기</Button></>}><input id="kept-words" aria-label="이름" /></Busy>
   <Busy id="photo" of={PhotoViewer} title="현장"><img alt="현장" /></Busy>
   <Busy id="bio" of={BiometricPrompt} fallbackAction={<Button>비밀번호 사용</Button>} />
   <Changing />
@@ -704,6 +708,50 @@ await ok(at(500, 780, '.ui-bottom-sheet'), 'bottom-sheet: it stays when the list
 await ok(async () => (await focused()) === 'first', 'bottom-sheet: and keeps the focus');
 await pg.keyboard.press('Escape');
 await ok(gone('.ui-bottom-sheet'), 'bottom-sheet: Escape closes it there too');
+
+/* responsive-modal */
+await press('either');
+await pg.keyboard.type('1층');
+const form = () =>
+  pg.evaluate<{
+    sheet: boolean;
+    middle: boolean;
+    kept: boolean;
+    cut: boolean;
+    wide: number;
+  }>(`(() => {
+    const r = document.querySelector('.ui-responsive-modal').getBoundingClientRect();
+    const near = (a, b) => Math.abs(a - b) < 1;
+    const field = document.querySelector('#kept-words');
+    return {
+      sheet: near(r.left, 0) && near(r.right, innerWidth) && near(r.bottom, innerHeight),
+      middle: near(r.left, innerWidth - r.right) && near(r.top, innerHeight - r.bottom) && r.width <= 416,
+      kept: document.activeElement === field && field.value === '1층',
+      cut: [...document.querySelectorAll('.ui-responsive-modal footer button')].some((e) => {
+        const at = e.getBoundingClientRect();
+        return e.scrollWidth > e.clientWidth || at.left < r.left || at.right > r.right;
+      }),
+      wide: document.querySelector('.ui-responsive-modal footer button').offsetWidth,
+    };
+  })()`);
+for (const [width, sheet] of [
+  [1000, false],
+  [320, true],
+  [639, true],
+  [640, false],
+] as const) {
+  await pg.setViewportSize({ width, height: 800 });
+  await settled(pg);
+  const now = await form();
+  await ok(sheet ? now.sheet : now.middle, `responsive-modal: its form in a window of ${width}`);
+  await ok(now.kept, `responsive-modal: what was typed and the focus stay (${width})`);
+  await ok(!now.cut, `responsive-modal: no answer is cut (${width})`);
+  if (width === 320) await ok(now.wide > 250, 'bottom-sheet: an answer on its own line fills it');
+}
+await pg.setViewportSize({ width: 1000, height: 800 });
+await pg.keyboard.press('Escape');
+await ok(gone('.ui-responsive-modal'), 'responsive-modal: Escape closes it');
+await ok((await focused()) === 'either', 'responsive-modal: the focus goes back');
 
 /* tooltip */
 const tip = (id: string) =>

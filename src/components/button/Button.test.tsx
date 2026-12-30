@@ -5,7 +5,15 @@ import { uiIcon } from '../../lib/ui/react';
 import { Button } from './Button';
 
 test('the root matches the registry for the defaults and every single-prop variant', () => {
-  expect(matchRegistry('button', (p) => <Button {...p}>저장</Button>)).toEqual([]);
+  // flush: the registry draws it on a ghost button, the only one it is for
+  expect(
+    matchRegistry('button', (p) => (
+      <Button {...(p.flush ? { variant: 'ghost' } : {})} {...p}>
+        저장
+      </Button>
+    )),
+  ).toEqual([]);
+  expect(renderToStaticMarkup(<Button flush="none">저장</Button>)).not.toContain('flush');
 });
 
 test('an icon-only button keeps the icon and drops the label', () => {

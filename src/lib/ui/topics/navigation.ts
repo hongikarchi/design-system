@@ -184,7 +184,7 @@ const feed = (p: Props) =>
 
 /* back navigation */
 const back = (p: Props, more = '') =>
-  `<button type="button" ${attrs('back-navigation', p)} aria-label="${p.type === 'close' ? '닫기' : p.type === 'arrow-label' ? '도면으로 돌아가기' : '뒤로'}"${more}>${icon(p.type === 'close' ? 'close' : p.type === 'arrow-label' ? 'chevron-left' : 'arrow-left')}${p.type === 'arrow-label' ? '<span class="ui-back-navigation__name">도면</span>' : ''}</button>`;
+  `<button type="button" ${attrs('back-navigation', { ...p, flush: p.flush === 'none' ? undefined : p.flush })} aria-label="${p.type === 'close' ? '닫기' : p.type === 'arrow-label' ? '도면으로 돌아가기' : '뒤로'}"${more}>${icon(p.type === 'close' ? 'close' : p.type === 'arrow-label' ? 'chevron-left' : 'arrow-left')}${p.type === 'arrow-label' ? '<span class="ui-back-navigation__name">도면</span>' : ''}</button>`;
 
 /* app frame: the window of a program or a web screen, in its PC or phone form. On a screen it fills the window and only
    the screen scrolls; the specimen (data-static) is the same frame at 0.4 of its size, so it fits a cell. In the sample
@@ -716,15 +716,23 @@ export const navigation: Topic = {
       en: 'Sticky header',
       also: ['고정 헤더', '상단 고정', '픽스드 헤더'],
       keywords: ['내려도 위에 붙어 있는 줄', '스크롤해도 따라오는 머리', '위에 고정된 제목 줄'],
-      use: '길게 내려도 제목과 도구를 위에 붙여 둘 때.',
+      use: '길게 내려도 제목과 도구를 위에 붙여 둘 때. 이 줄의 제목이 그 화면의 이름이면 크게(scale=large).',
       diff: { 'shrinking-header': '크기는 그대로, 붙어만 있다' },
-      props: { scrolled: ['false', 'true'] },
-      labels: { scrolled: '스크롤', false: '맨 위', true: '내린 뒤' },
+      props: { scrolled: ['false', 'true'], scale: ['default', 'large'] },
+      labels: {
+        scrolled: '스크롤',
+        false: '맨 위',
+        true: '내린 뒤',
+        scale: '제목 크기',
+        'scale.default': '보통',
+        'scale.large': '크게',
+      },
       parts: { 제목: 'title', 도구: 'action' },
       slots: { children: 'title', props: ['action'] },
       tokens: [
         'color/surface',
         'color/line',
+        'type/display',
         'weight/title',
         'space/1',
         'space/2',
@@ -736,7 +744,7 @@ export const navigation: Topic = {
       ],
       wide: true,
       render: (p) =>
-        `<header ${attrs('sticky-header', p)} data-ui="sticky-header"><b class="ui-sticky-header__title">도면 목록</b><button type="button" class="ui-button" data-variant="ghost" data-size="s" data-icon="only" aria-label="찾기">${icon('search')}</button></header>`,
+        `<header ${attrs('sticky-header', { ...p, scale: p.scale === 'large' ? 'large' : undefined })} data-ui="sticky-header"><b class="ui-sticky-header__title">도면 목록</b><button type="button" class="ui-button" data-variant="ghost" data-size="s" data-icon="only" aria-label="찾기">${icon('search')}</button></header>`,
       stage: (p) =>
         `<div class="demo-screen"><div class="demo-navigation-scroller" tabindex="0" role="region" aria-label="도면 목록">${UI.items.get('sticky-header')!.render!(p)}<ul class="demo-navigation-rows">${sheets.map(row).join('')}</ul></div></div>`,
     },
@@ -951,13 +959,22 @@ export const navigation: Topic = {
         '이전 화면으로 돌아감',
         '엑스로 닫고 돌아가기',
       ],
-      use: '한 단계 들어온 화면에서 되돌아갈 때.',
+      use: '한 단계 들어온 화면에서 되돌아갈 때. 글 위에 바로 서면 화살표를 글의 앞 끝에 맞춘다(flush=start).',
       diff: { breadcrumb: '바로 앞 단계로만 간다' },
       props: {
         type: ['arrow', 'arrow-label', 'close'],
         state: ['default', 'hover', 'pressed', 'focus'],
+        flush: ['none', 'start', 'end'],
       },
-      labels: { arrow: '화살표', 'arrow-label': '앞 화면 이름', close: '닫기' },
+      labels: {
+        arrow: '화살표',
+        'arrow-label': '앞 화면 이름',
+        close: '닫기',
+        flush: '글 끝에 맞춤',
+        'flush.none': '안 맞춤',
+        'flush.start': '앞쪽',
+        'flush.end': '뒤쪽',
+      },
       parts: { 아이콘: 'icon', '앞 화면 이름': 'label' },
       slots: { children: 'label' },
       tokens: [

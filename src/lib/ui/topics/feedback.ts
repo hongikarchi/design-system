@@ -44,6 +44,9 @@ const sheetInner = (p: Props, static_: boolean) =>
           .join('')
   }`;
 
+const eitherInner = (static_: boolean) =>
+  `<span class="ui-bottom-sheet__handle"></span><header class="ui-bottom-sheet__head"><p class="ui-bottom-sheet__title">새 도면</p><button type="button" class="ui-button" data-variant="ghost" data-size="s" data-icon="only" aria-label="닫기"${static_ ? '' : ' data-close'}>${icon('close')}</button></header><div class="ui-bottom-sheet__text"><label class="ui-text-field"><span class="ui-label">이름</span><input class="ui-input" type="text" placeholder="도면 이름"></label></div><footer class="ui-bottom-sheet__foot">${static_ ? btn({ label: '취소' }) + btn({ variant: 'primary', label: '만들기' }) : `<button type="button" class="ui-button" data-close>취소</button><button type="button" class="ui-button" data-variant="primary" data-close data-toast="도면을 만들었습니다" data-toast-type="success">만들기</button>`}</footer>`;
+
 export const feedback: Topic = {
   id: 'feedback',
   ko: '알림과 피드백',
@@ -502,6 +505,64 @@ export const feedback: Topic = {
             `data-open="#${id}"`,
           ) +
             `<button type="button" class="ui-button" data-open="#${id}">${icon('share')}공유</button><dialog class="ui-layer ui-bottom-sheet demo-fb-sheet" id="${id}" aria-label="공유">${sheetInner(p, false)}</dialog>`,
+        );
+      },
+    },
+    {
+      id: 'responsive-modal',
+      ko: '반응형 모달',
+      en: 'Responsive modal',
+      also: ['반응형 다이얼로그', '모바일 시트 겸용 모달'],
+      keywords: [
+        '휴대폰에서는 밑에서 올라오고 PC에서는 가운데 뜨는 창',
+        '화면 폭에 따라 바뀌는 창',
+        '시트와 모달을 한 번에',
+      ],
+      use: '휴대폰과 PC에서 같은 일을 하는 창. 좁은 화면에서는 아래에서 올라오는 판, 넓은 화면에서는 가운데 뜨는 창이다. 내용은 하나라서 여는 동안 화면 폭이 바뀌어도 적던 글이 남는다. 달력처럼 좁은 것은 작게(size=s). 발의 버튼이 둘이어도 나가는 버튼이 없으면 footer-exit=none을 적어 닫기가 있는 머리를 남긴다.',
+      diff: {
+        modal: '휴대폰에서는 아래에서 올라온다',
+        'bottom-sheet': '넓은 화면에서는 가운데에 뜬다',
+      },
+      props: { size: ['m', 's'] },
+      parts: {
+        손잡이: 'handle',
+        머리: 'head',
+        제목: 'title',
+        몸: 'body',
+        발: 'foot',
+        닫기: 'close',
+        막: 'scrim',
+      },
+      slots: { children: 'body', props: ['title', 'footer'] },
+      needs: ['form'],
+      tokens: [
+        'color/ink',
+        'color/ink-3',
+        'color/line',
+        'space/2',
+        'space/3',
+        'space/4',
+        'space/5',
+        'space/6',
+        'radius/m',
+        'line/edge',
+      ],
+      render: (p) =>
+        `<div ${attrs('responsive-modal', p, 'ui-layer ui-bottom-sheet')} data-type="content" data-closable="true" data-static role="dialog" aria-label="새 도면">${eitherInner(true)}</div>`,
+      stage: (p) => {
+        const id = UI.uid('responsive-modal');
+        return row(
+          mini(
+            '반응형 모달 열기, 휴대폰에서 보이는 모양',
+            '<i data-is="scrim"></i><i data-is="panel" data-at="sheet"></i><i data-at="sheet-handle"></i>',
+            `data-open="#${id}"`,
+          ) +
+            mini(
+              '반응형 모달 열기, PC에서 보이는 모양',
+              '<i data-is="scrim"></i><i data-is="panel" data-at="modal"></i><i data-is="ink" data-at="modal-button"></i>',
+              `data-open="#${id}"`,
+            ) +
+            `<button type="button" class="ui-button" data-open="#${id}">${icon('plus')}새 도면</button><dialog ${attrs('responsive-modal', p, 'ui-layer ui-bottom-sheet')} id="${id}" aria-label="새 도면">${eitherInner(false)}</dialog>`,
         );
       },
     },

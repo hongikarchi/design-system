@@ -8,7 +8,7 @@
   gap: var(--space-3);
 }
 /* a bottom sheet in the catalogue is a phone's width: the still specimen (render) and the one the stage opens */
-.ui-bottom-sheet[data-static],
+.ui-bottom-sheet[data-static]:not(.ui-responsive-modal),
 .demo-fb-sheet {
   width: 24rem;
   max-width: 100%;

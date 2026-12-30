@@ -82,6 +82,8 @@ recognition, so their contrast is approximate; the shares of area are read by ey
    rule 4 holds instead.
 10. **Spacing has four steps by nearness**: 4 inside a pair of texts, 12 between a picture and its text, at most 16 between a title
     and its content, 24 to 32 between sections and columns. The space around a group is larger than any space inside it.
+    What stands under one another begins on one line: a ghost button, a back arrow and a list right on the page have their
+    words or icon on the edge of the text (`flush`), not their unseen box.
 11. **Density**: dense inside a section, open between them. A one-line row 40 (compact 32), a two-line row with a picture 52
     to 56, a table on its own 40.
 12. **A function has one place on a screen, and one way to it** (the user, 2026-12-28). Before drawing, write a table
