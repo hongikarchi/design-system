@@ -1,0 +1,39 @@
+/* The page the scenes stand on: nothing here changes a part. Roles of the system only. */
+.np-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: 45rem;
+  padding: var(--space-5);
+}
+.np-page > .ui-button {
+  align-self: flex-start;
+}
+.np-page :is(h1, h2) {
+  margin: 0;
+}
+.np-page h1 {
+  font-size: var(--type-display);
+}
+.np-page h2 {
+  font-size: var(--type-title);
+}
+.np-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+.np-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: var(--line-edge) solid var(--color-line);
+  border-radius: var(--radius-l);
+  background: var(--color-surface);
+}
+.np-panel > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
