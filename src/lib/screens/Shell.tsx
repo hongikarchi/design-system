@@ -6,8 +6,12 @@ import { Person } from '../../components/person/Person';
 import { SideNav, SideNavGroup, SideNavItem } from '../../components/side-nav/SideNav';
 import { product, type PlaceId } from './content';
 
-/** What the parts lie on, one for a whole product: `recessed` for the default look, `panels` for `neobrutalism`. */
+/** What the parts lie on, one for a whole product. Left out, the look decides, as for an AppFrame: a product that may
+    change its look says nothing. */
 export type Ground = 'recessed' | 'panels';
+
+/** How the menu and a board look on that ground. */
+export const lookOn = (ground?: Ground) => ground && (ground === 'panels' ? 'framed' : 'plain');
 
 export function Shell({
   at,
@@ -15,7 +19,7 @@ export function Shell({
   children,
 }: {
   at: PlaceId;
-  ground: Ground;
+  ground?: Ground;
   children: ReactNode;
 }) {
   return (
@@ -28,7 +32,7 @@ export function Shell({
         <SideNav
           mark={product.mark}
           name={product.name}
-          look={ground === 'panels' ? 'framed' : 'plain'}
+          look={lookOn(ground)}
           foot={
             <Person layout="stack" role="shown" roleContent={product.me.role}>
               {product.me.name}

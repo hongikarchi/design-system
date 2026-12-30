@@ -19,7 +19,7 @@ const row = (q: Question) => ({
   date: q.time,
 });
 
-export function Questions({ ground }: { ground: Ground }) {
+export function Questions({ ground }: { ground?: Ground }) {
   const [open, setOpen] = useState<string | undefined>(questions[0]!.id);
   const one = questions.find((q) => q.id === open);
   return (

@@ -2103,6 +2103,87 @@ html[data-print] .rail {
 .screen__near + .screen__near {
   border-top: var(--line-hair) solid var(--color-line);
 }
+/* 모습: example screens as pictures, and the way through its steps over them */
+.app[data-screen='looks'] .screen {
+  max-width: none;
+}
+.look__bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+  align-items: center;
+}
+.look__bar .screen__acts {
+  flex-wrap: wrap;
+}
+.look__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+.look__grid[data-pair] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.look__card,
+.look__card figcaption:not(.look__name) {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  margin: 0;
+}
+.look__card {
+  position: relative;
+  gap: var(--space-2);
+}
+.look__name {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  align-items: center;
+  min-height: 1.5rem;
+  font-size: var(--type-title);
+  font-weight: var(--weight-title);
+}
+/* the whole card is the button of its name */
+.look__name button::after {
+  position: absolute;
+  inset: 0;
+  cursor: zoom-in;
+  content: '';
+}
+.look__name button:focus-visible {
+  outline: none;
+}
+.look__name button:focus-visible::after {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+.look__samples {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: var(--space-3);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.look__samples li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  font-size: var(--type-label);
+  color: var(--color-ink-2);
+}
+.look__samples li > div {
+  zoom: 0.72;
+}
+@container (width < 42rem) {
+  .look__grid,
+  .look__grid[data-pair] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 /* 화면 비교: before and after side by side */
 .screen__pair {
   display: grid;

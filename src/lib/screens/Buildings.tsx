@@ -15,7 +15,7 @@ export function Buildings({
   ground,
   onAsk,
 }: {
-  ground: Ground;
+  ground?: Ground;
   /** Fetches one masked value of a building, to show or to copy it. The server checks who asks. */
   onAsk: (building: string, name: string) => Promise<string | null>;
 }) {

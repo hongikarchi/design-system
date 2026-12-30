@@ -16,7 +16,7 @@ export function Overview({
   ground,
   onOpen,
 }: {
-  ground: Ground;
+  ground?: Ground;
   /** Called with the id of the task pressed: the page goes to it. */
   onOpen?: (id: string) => void;
 }) {
