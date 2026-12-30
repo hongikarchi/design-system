@@ -18,7 +18,7 @@ import { Tag } from '../../components/tag/Tag';
 import { buildings, opened, tasks, today } from './content';
 import { Shell, type Ground } from './Shell';
 
-export function TaskPage({ ground, onBack }: { ground: Ground; onBack?: () => void }) {
+export function TaskPage({ ground, onBack }: { ground?: Ground; onBack?: () => void }) {
   const task = tasks.find((t) => t.id === opened.id)!;
   const place = buildings.find((b) => b.id === task.building)!;
   const next = tasks.filter((t) => t.after?.includes(task.id));

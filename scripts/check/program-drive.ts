@@ -2,7 +2,7 @@
 // before they are made. The catalogue with no project open is app-drive.ts's.
 // Presses through the program on the catalogue (ADR-008): choosing a project and leaving it, 개요, a part added,
 // deleted and refused, values collected, previewed and written, search over values; a value added and deleted, a
-// change under the dark theme; the four screens of the rail; projects linked and unlinked; the states the sample
+// change under the dark theme; the screens of the rail; projects linked and unlinked; the states the sample
 // content can show; the chooser inside the window at 1600, 1280 and 390, and the columns as drawers at 390; the
 // columns' edges: drag, keys, limits, remembered after a reload; the theme menu offers light and dark; the tables
 // of 활동, 코드에서 찾기 and Figma 변수 fit at 1440 and 390 and keep their heads at the edge, 사이트맵 at 1440; that the
@@ -402,8 +402,8 @@ page = await at('project=office-site');
 await ok(
   async () =>
     !(await page.locator('#firstUse').isVisible()) &&
-    (await page.locator('[data-screen-go]:visible').count()) === 5,
-  'a project: four screens more, and 설정',
+    (await page.locator('[data-screen-go]:visible').count()) === 6,
+  'a project: five screens more, and 설정',
 );
 await rail('settings');
 await ok(

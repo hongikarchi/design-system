@@ -618,6 +618,31 @@ export async function ask(at: string, task: Task): Promise<Asked> {
     await look('brought up to date');
     await undo(brought);
     await write('update_design_system', { preset: 'office' }, 'again');
+    const page = (tag: string) =>
+      put(root, { 'index.html': `<!doctype html>\r\n${tag}\r\n</html>\r\n` });
+    page('<html lang="ko">');
+    await commit(root);
+    const dressed = await write('update_look', { look: 'neobrutalism' });
+    await look('in a look');
+    await undo(dressed);
+    fs.rmSync(path.join(root, 'src/tokens/ui/themes/neobrutalism.css'), { force: true });
+    await write('update_look', { look: 'neobrutalism' }, 'its file was gone');
+    await write('update_look', { look: 'dark' }, 'another look');
+    await write('update_look', { look: 'default' }, 'back to the first');
+    await write('update_look', { look: 'none' }, 'no such look');
+    for (const tag of [
+      '<html data-theme="brand">',
+      '<html data-mode="dark">',
+      '<html lang="{{ lang }}">',
+      '<html><html>',
+      '<body>',
+    ]) {
+      page(tag);
+      await on('update_look', { look: 'dark', dry_run: true }, tag);
+      await on('get_project', {}, tag);
+    }
+    fs.rmSync(path.join(root, 'index.html'));
+    await on('update_look', { look: 'dark', dry_run: true }, 'no page');
     await look('at the end');
   };
 

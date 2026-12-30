@@ -460,7 +460,7 @@ writes this file ("테마 파일로 받기"). Figma variables come from `scripts
 ### The look `neobrutalism`
 
 `<html data-theme="neobrutalism">`, file `themes/neobrutalism.css`. A second look for products, picked by the user on 2026-12-28
-(issue #626); no product has it without asking. Black edges, flat hard shadows, a grey ground, faces of full colour.
+(issue #626); no product has it without asking. The program puts it on a project's page (`docs/SPEC.md`, "The look of a project"). Black edges, flat hard shadows, a grey ground, faces of full colour.
 Light only: there is no dark one, and none has been drawn. Seen at PC widths and at 390 px with invented content; the tablet has not
 been looked at.
 

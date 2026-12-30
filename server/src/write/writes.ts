@@ -448,7 +448,7 @@ export class Writes {
     }
     const now = this.#now();
     const compare = request.operation === 'create_values_from_code';
-    if (compare || request.operation === 'update_design_system')
+    if (compare || ['update_design_system', 'update_look'].includes(request.operation))
       this.#undoable.set(id, {
         project: held.entry.project,
         compare,

@@ -81,6 +81,15 @@ impl Changes {
         self.places.get(path).map(|&at| &self.all[at])
     }
 
+    /// The text of a value file as the changes leave it.
+    pub fn text_of(&self, file: &ValueFile) -> String {
+        let now = self.get(&file.file).and_then(|one| one.after.as_deref());
+        now.map_or_else(
+            || file.text.clone(),
+            |now| String::from_utf8_lossy(now).into_owned(),
+        )
+    }
+
     pub fn iter(&self) -> impl Iterator<Item = &Change> {
         self.all.iter()
     }

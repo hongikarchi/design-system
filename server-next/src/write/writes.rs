@@ -711,7 +711,7 @@ impl Writes {
         let mut known = alone(&self.known);
         let now = (self.now)();
         let compare = request.operation == "create_values_from_code";
-        if compare || request.operation == "update_design_system" {
+        if compare || ["update_design_system", "update_look"].contains(&request.operation) {
             let files = held.files.iter().zip(before);
             let undoable = Undoable {
                 project: held.project.clone(),
