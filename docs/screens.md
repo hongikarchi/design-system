@@ -151,6 +151,84 @@ and a field and a state wear their own colour.
 9. **Detail opens at the thing**: full name, dates and counts come on hover, on focus, and on a press where there is no
    pointer. Nothing a person must act on is only there.
 
+## On which device
+
+Status: decided by the user on 2026-12-31 (issue #678), from the pictures that `node scripts/check/device-layouts.ts` draws
+(`.shots/678-<screen>.png`: before above, decided below). Built: what the board, the month, the figures and the form do in
+their place (`scripts/check/device-parts.ts` holds it). Not yet: the rail, and a list and its detail that measure their own
+place; until then a tablet under 1024 has the tab bar and one pane. Sizes under a finger are apart from this and go by the pointer, not by
+the width (issue #191).
+
+**Rules**
+
+1. **The width of the window decides, never the device.** A tablet's window may be 320 to 1366 wide. Under 600: the phone form.
+   From 600 to 1279: the tablet's. From 1280: the PC's.
+2. **One navigation, the same places in the same order**: the tab bar at the foot, then the rail with names, then the side
+   column. Never two at once. What the first two have no room for is behind their last place (더보기). Turning a tablet of up to
+   1279 leaves the navigation where it is.
+3. **What stands in the screen measures its own place, not the window.** A list and its detail stand side by side from 672 (300
+   and 372), the list taking two fifths and at most 480. Below that, one of them.
+4. **Nothing is stretched to fill.** Prose is at most 38rem wide, a field 35rem, a lane at least 15.5rem. Room left over goes to
+   a second column, or stays empty.
+5. **Where it does not fit side by side, it goes under or scrolls**, in the order of its weight: the lead first. A row that
+   scrolls sideways shows a part of the next column.
+6. **On a phone there is one bar at the foot.** An opened thing or a form with buttons there takes the place of the tab bar, and
+   has a way back at the top.
+7. **Turning or resizing changes the place, not the state.** What is open stays open, and what was typed, chosen and scrolled to
+   is kept. When two panes become one, the opened thing is shown; with nothing open, the list.
+
+**By screen**
+
+| Screen                                      | 390                                                               | 820                                                 | 1180                                  | 1440                         |
+| ------------------------------------------- | ----------------------------------------------------------------- | --------------------------------------------------- | ------------------------------------- | ---------------------------- |
+| Navigation                                  | tab bar                                                           | rail                                                | rail                                  | side column                  |
+| List with detail                            | the list; a thing opens as a page                                 | both, 302 and 454                                   | both, 446 and 670                     | both, 480 and 704, as now    |
+| Figures, charts                             | one column, as now                                                | the lead over the whole width, two columns under it | 2/3 and 1/3                           | 2/3 and 1/3, as now          |
+| Form                                        | one column; its button at the foot                                | one column of 35rem, short fields in pairs          | the sections' names beside the fields | as 1180                      |
+| Month                                       | signs in the days, the chosen day under it, as now                | names in the days, the chosen day under it          | names; the chosen day beside it, 360  | as 1180                      |
+| Board                                       | one lane, tabs with the counts over it in place of the lane heads | lanes of 17.5rem, the row scrolls                   | four lanes                            | four lanes                   |
+| A thing opened from a chart, month or board | a page                                                            | a panel from the right, over the screen             | as 820                                | the aside, beside the screen |
+| A choice, a menu                            | a bottom sheet                                                    | at the control that opened it                       | as 820                                | as 820                       |
+| A short question                            | `modal`                                                           | `modal`                                             | `modal`                               | `modal`                      |
+
+**What was wrong before**
+
+- 390: right in the main. An opened thing has two bars at its foot, and a form has the tab bar under it. A board does not say
+  which other lanes there are, and its button falls under the title.
+- 820: the phone's form, stretched: rows with 600px between a name and its date, one pane where two fit, bars and fields 780
+  wide, lanes of 190.
+- 1180: the side column takes 256 of it. The list is wider than what is opened, and the month falls back to signs.
+- 1440: right, but for fields 1136 wide and a month that leaves a quarter of its height empty.
+
+**What does it.** `month-view` `height="fill"` in a column with a height; `kanban-board` `laneWidth="least"` and
+`narrow="tabs"`; `panel-grid` for figures, and for a month with its chosen day; `form-sections` for a form. To come: no third
+form of `app-frame`, but its rail from 600 to 1279 when the page asks for it (a property beside `topBarIn`), and a form of
+`split-view` that measures its own place.
+
+**Where it comes from**
+
+- Apple gives no widths: decide by the size class and not by the device or its orientation ([HIG layout]), split views in a
+  regular width only ([HIG split views]), a side bar needs much room and may turn into a tab bar ([HIG sidebars], [HIG tab bars]).
+- Android's classes are under 600, 600 to 839, 840 to 1199 and from 1200 ([Window size classes]). It shows a list and its detail
+  together only from 840 ([Canonical layouts]); we do from 736 with the rail, because our rows hold in 300.
+- GitHub's Primer has one column under 768, up to two from there and three from 1400 ([Primer layout]).
+- shadcn/ui turns its side bar into a sheet under 768 ([shadcn hook], [shadcn sidebar]); it can also fold to icons, which rule 6
+  of "Composition" does not allow without names.
+- Mastodon shows all three columns above 1174, and folds its side bar into a menu at 759 and below ([Mastodon]).
+
+The limits 672 and 1280, and the widths of rule 4, are ours, from drawing these screens.
+
+[HIG layout]: https://developer.apple.com/design/human-interface-guidelines/layout
+[HIG split views]: https://developer.apple.com/design/human-interface-guidelines/split-views
+[HIG sidebars]: https://developer.apple.com/design/human-interface-guidelines/sidebars
+[HIG tab bars]: https://developer.apple.com/design/human-interface-guidelines/tab-bars
+[Window size classes]: https://developer.android.com/develop/ui/compose/layouts/adaptive/use-window-size-classes
+[Canonical layouts]: https://developer.android.com/develop/ui/compose/layouts/adaptive/canonical-layouts
+[Primer layout]: https://primer.style/product/getting-started/foundations/layout/
+[shadcn hook]: https://github.com/shadcn-ui/ui/blob/main/apps/v4/hooks/use-mobile.ts
+[shadcn sidebar]: https://ui.shadcn.com/docs/components/radix/sidebar
+[Mastodon]: https://github.com/mastodon/mastodon/blob/main/app/javascript/mastodon/features/ui/hooks/useBreakpoint.tsx
+
 ## Words
 
 One plain word per state and place, the same on every screen.
@@ -234,10 +312,11 @@ Each line is passed or failed at 1440×900 with real content.
 
 ## Whole screens to start from
 
-`src/lib/screens` has five product screens made of parts alone, with made-up content: 개요, 할 일 (one set of tasks seen as a
-list, a board, a schedule, a calendar and a map), 할 일 하나, 문의 (a list with what is opened beside it) and 건물 (facts, and
-values that stay masked). They are for PC width (issue #690). `npm run dev:sample` shows them at `/screens/overview`,
-`/screens/tasks?view=board`, `/screens/task`, `/screens/questions` and `/screens/buildings`; `theme=neobrutalism` in the
+`src/lib/screens` has six product screens made of parts alone, with made-up content: 개요, 할 일 (one set of tasks seen as a
+list, a board, a schedule, a calendar and a map), 할 일 하나, 새 할 일 (a form), 문의 (a list with what is opened beside it) and
+건물 (facts, and values that stay masked). They are made for a PC (issue #690) and follow "On which device" as far as it is
+built. `npm run dev:sample` shows them at `/screens/overview`, `/screens/tasks?view=board`, `/screens/task`, `/screens/new`,
+`/screens/questions` and `/screens/buildings`; `theme=neobrutalism` in the
 address shows the other look.
 
 A product copies the folder once, replaces `content.ts` and says in `ground` which look it wears (`recessed`, or `panels`

@@ -23,11 +23,12 @@ const lanes: KanbanLane[] = [
 ];
 /** In the framed look each lane says its status, and its head wears it. */
 const statuses = ['todo', 'doing', 'closed'] as const;
-const sample = (p: Record<string, any>) => (
+const sample = ({ 'lane-width': laneWidth, ...p }: Record<string, any>) => (
   <KanbanBoard
     defaultLanes={
       p.look === 'framed' ? lanes.map((l, i) => ({ ...l, status: statuses[i] })) : lanes
     }
+    laneWidth={laneWidth}
     {...p}
   />
 );
@@ -36,12 +37,12 @@ const sample = (p: Record<string, any>) => (
 const same = (html: string) =>
   normalizeMarkup(
     html
-      .replace(' data-ui="kanban"', '')
+      .replace(/ data-ui="(kanban|tabs tabs-row)"/g, '')
       .replace(
         /(<span class="ui-kanban-board__action">)<span data-ui="mi-pop">.*?<\/div><\/span>(<\/span>)/g,
         `$1${ACTION}$2`,
       )
-      .replace(/(id|aria-describedby)="[^"]*"/g, '$1="hint"'),
+      .replace(/(id|aria-describedby|aria-controls)="[^"]*"/g, '$1="hint"'),
   );
 
 test('the root matches the registry for the defaults and every single-prop variant', () => {

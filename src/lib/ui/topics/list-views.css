@@ -377,6 +377,7 @@
 
 /* ===== kanban-board · 칸반 보드 =====
    Figma: List views / Kanban board   State=Default|Dragging  Count=True|False  Header=Plain|Sticky  Action=Shown|Hover  Height=Content|Fill
+   Lane width=Share|Least  Narrow=Row|Tabs
    Lanes on the quiet fill, cards on the surface. A lane's head is its name at weight 500 with the count beside it,
    quiet, in tabular figures. A card is a hairline box a control high with its title at weight 500; it is pressed, so
    it takes the hover and press grounds as a card does. A lane under a dragged card takes the selected ground; the
@@ -387,17 +388,23 @@
    The lanes stand in one row whatever their number and share it. On a board narrower than 32rem (a phone) the row
    scrolls sideways, one lane wide at a time with the next one's edge in sight, and stops at each lane; only there
    does the row clip (and it makes room for an open popover), so on a wide board a popover may reach past it.
+   Lane width=Least: no lane is narrower than its cards can be read (15.5rem). While all of them fit they share the row;
+   where they do not, each is 17.5rem and the row scrolls sideways, so that a part of the next lane shows. How many
+   lanes there are stands on the row (--_lanes).
+   Narrow=Tabs: on a board narrower than 32rem one lane is seen, the one whose tab is chosen over it (a sticky top-tabs,
+   with the lanes' names and counts); the lanes' own heads, which would say it again, are not drawn there.
    A card that stays in its lane says data-fixed and is not draggable. Under a lane's cards may stand its foot
    (__foot), a button that brings the rest. */
 .ui-kanban-board {
   position: relative;
   width: 100%;
   container-type: inline-size; /* its width comes from where it stands, never from its lanes: give it one */
+  --_gap: var(--space-2);
 }
 .ui-kanban-board__lanes {
   display: flex;
   align-items: flex-start;
-  gap: var(--space-2);
+  gap: var(--_gap);
 }
 @container (width < 32rem) {
   .ui-kanban-board__lanes {
@@ -584,8 +591,8 @@
   align-items: stretch;
 }
 /* framed: a lane is a panel with an edge, its head a strip that wears the state it stands for */
-.ui-kanban-board[data-look='framed'] .ui-kanban-board__lanes {
-  gap: 0.875rem;
+.ui-kanban-board[data-look='framed'] {
+  --_gap: 0.875rem;
 }
 .ui-kanban-board[data-look='framed'] .ui-kanban-board__lane {
   --_face: var(--color-surface);
@@ -697,6 +704,70 @@
     min-height: min(20rem, 75svh);
     padding-block: 0;
     margin-block: 0;
+  }
+}
+/* Lane width=Least, where the board is not a phone's: what the narrow row does, with lanes of their own width */
+@container (width >= 32rem) {
+  .ui-kanban-board[data-lane-width='least'] > .ui-kanban-board__lanes {
+    position: relative; /* words only a screen reader gets (.ui-vh) stay inside what scrolls */
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+  }
+  .ui-kanban-board[data-lane-width='least'] .ui-kanban-board__lane {
+    flex: 1 0
+      clamp(
+        15.5rem,
+        (var(--_lanes, 1) * (15.5rem + var(--_gap)) - var(--_gap) - 100cqi) * 999,
+        17.5rem
+      );
+  }
+  .ui-kanban-board[data-lane-width='least']:not([data-header])
+    > .ui-kanban-board__lanes:has(.ui-kanban-board__action .ui-float:not([hidden], [popover])) {
+    padding-block: 16rem;
+    margin-block: -16rem;
+    pointer-events: none;
+  }
+  .ui-kanban-board[data-lane-width='least']:not([data-header])
+    > .ui-kanban-board__lanes:has(.ui-kanban-board__action .ui-float:not([hidden], [popover]))
+    > .ui-kanban-board__lane {
+    pointer-events: auto;
+  }
+  .ui-kanban-board[data-lane-width='least'][data-header='sticky'] > .ui-kanban-board__lanes {
+    --screen-pad: 0px;
+    --screen-pad-top: 0px;
+    max-height: 75svh;
+  }
+  .ui-kanban-board[data-lane-width='least'][data-header='sticky'][data-height='fill']
+    > .ui-kanban-board__lanes {
+    flex: 1 0 0;
+    min-height: 50svh;
+    max-height: none;
+  }
+  .ui-kanban-board[data-lane-width='least'][data-header='sticky'][data-height='fill']
+    .ui-kanban-board__lane {
+    min-height: max-content;
+  }
+  .ui-kanban-board > .ui-top-tabs {
+    display: none;
+  }
+}
+/* Narrow=Tabs: one lane, as wide as the board and as high as its place; nothing scrolls sideways */
+@container (width < 32rem) {
+  .ui-kanban-board[data-narrow='tabs'] > .ui-top-tabs {
+    margin-bottom: var(--space-3);
+  }
+  .ui-kanban-board[data-narrow='tabs'][data-narrow] > .ui-kanban-board__lanes {
+    max-height: none;
+    overflow: visible;
+  }
+  .ui-kanban-board[data-narrow='tabs'] > .ui-kanban-board__lanes > .ui-kanban-board__lane {
+    flex-basis: 100%;
+    padding-top: 0.5625rem;
+  }
+  .ui-kanban-board[data-narrow='tabs'] .ui-kanban-board__lane:not([data-shown]),
+  .ui-kanban-board[data-narrow='tabs'] .ui-kanban-board__lane > .ui-kanban-board__head {
+    display: none;
   }
 }
 /* under a finger the card, and its menu, are a finger high */
@@ -2027,7 +2098,9 @@ button.ui-grouped-list__head:active {
 /* ===== task-card · 작업 카드 =====
    Figma: List views / Task card   Category=None|1…12
    The words of one card of a board, from the top: whose it is and its number, the title at the title's weight, what
-   comes next after a sign, and the steps done beside the day it is due. Titles and the next step run to two lines. */
+   comes next after a sign, and the steps done beside the day it is due. Titles and the next step run to two lines.
+   Nothing stands outside it, however narrow its lane: the bar gives way first, then the day goes under the steps, and a
+   long category takes a second line. */
 .ui-task-card {
   display: grid;
   gap: 0.375rem;
@@ -2047,8 +2120,16 @@ button.ui-grouped-list__head:active {
   align-items: center;
 }
 .ui-task-card__head {
-  gap: 0.4375rem;
+  flex-wrap: wrap;
+  gap: var(--space-1) 0.4375rem;
   min-height: 1.25rem;
+}
+.ui-task-card__head > .ui-tag {
+  max-width: 100%;
+  height: auto;
+  min-height: 1.375rem;
+  line-height: 1.2;
+  white-space: normal;
 }
 .ui-task-card :is(.ui-task-card__number, .ui-task-card__comments, .ui-task-card__steps) {
   font-size: var(--type-label);
@@ -2071,6 +2152,7 @@ button.ui-grouped-list__head:active {
   line-clamp: 2;
   min-width: 0;
   overflow: hidden;
+  overflow-wrap: anywhere;
 }
 .ui-task-card__title {
   font-weight: var(--weight-title);
@@ -2088,21 +2170,24 @@ button.ui-grouped-list__head:active {
   margin-top: 0.125rem;
 }
 .ui-task-card__foot {
-  justify-content: space-between;
-  gap: var(--space-3);
+  flex-wrap: wrap;
+  gap: 0 var(--space-3);
   min-height: 1.25rem;
 }
 .ui-task-card__steps {
+  flex: 1 1 5rem;
   gap: var(--space-2);
   min-width: 0;
-  white-space: nowrap; /* where there is little room the bar gives way */
+  white-space: nowrap;
 }
 .ui-task-card__foot > .ui-due-date {
   margin-left: auto;
+  white-space: normal;
 }
 .ui-task-card__bar {
   position: relative;
-  width: 3.375rem;
+  flex: 0 1 3.375rem;
+  min-width: 0;
   height: calc(0.4375rem + 2 * var(--line-mark));
   overflow: hidden;
   border: var(--line-mark) solid var(--color-line);

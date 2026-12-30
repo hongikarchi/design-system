@@ -195,16 +195,22 @@ for (const plain of [false, true]) {
       `split view, ${look}: at its widest the other pane keeps its least (${said}, ${start}, ${other})`,
     );
 
-    /* not asked for: one ground, a hairline between the panes, nothing round them */
+    /* not asked for: one ground, a hairline between the panes, nothing round them; the look with edges draws panels */
     await pg.setViewportSize({ width: 1440, height: 800 });
-    await show('alone');
-    const before =
-      (await pg.evaluate(`(() => { const view = document.querySelector('.ui-split-view'), [a, z] = view.querySelectorAll('.ui-split-view__pane'), s = [a, z].map((e) => getComputedStyle(e));
+    const drawnAs = async (props?: Record<string, string>) => {
+      await show('alone', props);
+      return (await pg.evaluate(`(() => { const view = document.querySelector('.ui-split-view'), [a, z] = view.querySelectorAll('.ui-split-view__pane'), s = [a, z].map((e) => getComputedStyle(e));
       return [getComputedStyle(view).backgroundColor === colour('ground'), at(a).left, at(z).left - at(a).right, at(z).right, s[0].borderTopWidth, s[1].borderLeftWidth, s[0].boxShadow].join(); })()`)) as string;
-    await ok(
-      before === 'true,0,0,1440,0px,0px,none',
-      `split view, ${look}: not asked for, as before (${before})`,
-    );
+    };
+    const unasked = await drawnAs();
+    const bare = 'true,0,0,1440,0px,0px,none';
+    if (theme === 'neobrutalism') {
+      const asked = await drawnAs({ ground: 'panels' });
+      await ok(
+        unasked === asked && unasked !== bare,
+        `split view, ${look}: not asked for, panels as where they are (${unasked})`,
+      );
+    } else await ok(unasked === bare, `split view, ${look}: not asked for, as before (${unasked})`);
 
     /* where the scrollbar stands */
     for (const width of [1440, 390])

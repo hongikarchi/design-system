@@ -17,9 +17,11 @@ const DENSE = 'tables and grouped lists on a dense screen';
 const PANELS = 'the window as panels, and a look with edges';
 const PLACES = 'the parts where they stand';
 const WIDE = 'the look with edges, phone to wide';
+const UNASKED = 'the look with edges, nothing asked for';
 const FOUND = 'what is found and what waits, by keys';
 const CHARTS = 'charts in the place they are given';
 const LANES = 'a board of lanes, radios by keys';
+const SIZES = 'the parts of a phone, a tablet and a PC';
 const LISTS = 'open lists over a phone keyboard';
 const LONG = 'long words, low windows, unseen words';
 const BUILT = ["the server's own checks", "the server's tests"];
@@ -43,6 +45,8 @@ test('a topic asks for what looks at the UI parts, and for what mounts its own',
     'catalogue presses 1920',
     'every part, its rings and its edges',
     WIDE,
+    UNASKED,
+    SIZES,
     'typed fields 16px under touch',
     'looks on a phone',
     'what is chosen in high contrast',
@@ -89,6 +93,8 @@ test('a component asks for the checks whose pages hold it', () => {
     PANELS,
     PLACES,
     WIDE,
+    UNASKED,
+    SIZES,
     LISTS,
     LONG,
   ]);
@@ -187,7 +193,7 @@ test('what a part on a page is made of asks for the check of that page', () => {
 
 // together they tell the pages apart: a page that cannot be read, or another one in its place, fails here
 test.each([
-  ['text-field/TextField.tsx', [...SCREENS, WIDE]],
+  ['text-field/TextField.tsx', [...SCREENS, WIDE, SIZES]],
   ['tooltip/Tooltip.tsx', [OVERLAYS, BANNERS, CHARTS, PLACES]],
   ['date-field/DateField.tsx', [OVERLAYS, BANNERS, PLACES]],
   ['avatar/Avatar.tsx', [DENSE, PLACES]],

@@ -396,3 +396,7 @@ export const questions: Question[] = [
     messages: [{ who, time, text }],
   })),
 ];
+
+/** What the form of a new task offers. */
+export const kinds = ['도면', '협의', '현장', '서류'];
+export const people = ['한지우', '오민재', '서유나', '문가온'];
