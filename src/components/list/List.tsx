@@ -41,6 +41,10 @@ export interface ListProps extends HTMLAttributes<HTMLUListElement> {
       field the whole name (`aria-label`). The rows then lie in shared columns: give `leadingContent` and `trailing`
       one element each, no bare text. */
   nameWidth?: 'fixed' | 'longest';
+  /** `two`: a title longer than its line goes on in a second one, for a narrow screen; with `lines="two"` the few facts
+      stand under it, and a CompletionMeter among them (`aria-label` its name) in their line. A title that is a `Link`
+      stays on one line. */
+  titleLines?: 'one' | 'two';
   /** The rows: ListItems. */
   children?: ReactNode;
 }
@@ -59,6 +63,7 @@ export function List({
   lines = 'one',
   hasMatch = 'false',
   nameWidth = 'fixed',
+  titleLines = 'one',
   children,
   className,
   ...rest
@@ -75,6 +80,7 @@ export function List({
         lines,
         'has-match': hasMatch,
         'name-width': nameWidth,
+        'title-lines': titleLines === 'two' ? 'two' : undefined,
       })}
       {...rest}
     >

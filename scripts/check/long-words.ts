@@ -8,6 +8,9 @@
 //   key-value-list: a name in a due date breaks in its cell; a date beside a long name is not squeezed (#707)
 //   back-navigation: a long name ends in an ellipsis, a short one stays whole beside a long title (#708)
 //   comment-box: the list of names is as high as the room there is, as a component and in a plain page (#709)
+//   list, key-value-list, error-state at 320 and 390 under a finger, in both looks: a long title takes two lines with one
+//     line of facts under it, an icon stands on the first line of its name, 다시 시도 stands at the end of the one line
+//     and is a finger high (#743, #744)
 //   box, kanban-board, list, dependency-map: words only a screen reader gets do not make the page longer (#710)
 //
 // node scripts/check/long-words.ts        (about 15 s)
@@ -23,6 +26,9 @@ import './src/tokens/tokens.css';
 import { BackNavigation } from './src/components/back-navigation/BackNavigation';
 import { Box } from './src/components/box/Box';
 import { Button } from './src/components/button/Button';
+import { CompletionMeter } from './src/components/completion-meter/CompletionMeter';
+import { ErrorState } from './src/components/error-state/ErrorState';
+import { uiIcon } from './src/lib/ui/react';
 import { CommentBox } from './src/components/comment-box/CommentBox';
 import { DependencyMap } from './src/components/dependency-map/DependencyMap';
 import { DueDate } from './src/components/due-date/DueDate';
@@ -65,6 +71,14 @@ const scenes = {
   names: ({ from }) => <div style={{ position: 'absolute', top: from, width: 300 }}><CommentBox names={names} noMatch="맞는 사람이 없습니다" onCancel={() => {}} /></div>,
   plain: ({ from }) => <div style={{ position: 'absolute', top: from, width: 300 }} ref={(at) => { const el = at?.firstElementChild; if (el) wireCommentBox(el, { names }); }}>
     <CommentBox /></div>,
+  titles: () => <>{['regular', 'compact'].map((density) => <div key={density}>
+    <List lines="two" titleLines="two" density={density}><ListItem meta="2026.12.30">짧은 제목</ListItem>
+      <ListItem meta={<>2026.12.30 · 설계팀 · <CompletionMeter done={3} total={5} aria-label="끝난 단계" /></>}>{name}</ListItem><ListItem meta="2026.12.30">{file}</ListItem></List>
+    <List titleLines="two" density={density}><ListItem>{name}</ListItem><ListItem>짧은 제목</ListItem></List></div>)}
+    <List lines="two"><ListItem meta="2026.12.30">{name}</ListItem></List></>,
+  signs: () => <>{['rows', 'strip'].map((layout) => <KeyValueList key={layout} layout={layout} items={[{ icon: uiIcon('calendar'), label: '날짜', value: '2026.12.30' },
+    { icon: uiIcon('user'), label: '구조 검토를 맡아 회신할 사람', value: name }, { icon: uiIcon('pin'), label: file, value: file }]} />)}</>,
+  failed: () => <>{['도면을 열지 못했습니다', name, file].map((words) => <ErrorState key={words} layout="line" action={<Button variant="ghost" size="s">다시 시도</Button>}>{words}</ErrorState>)}</>,
   'a box that scrolls': () => <Box content="text" style={scroller}>{many(30, (i) => <p key={i}>줄 {i}{vh}</p>)}</Box>,
   'a box in what scrolls': () => <div style={scroller}><Box content="text">{many(30, (i) => <p key={i}>줄 {i}{vh}</p>)}</Box></div>,
   'a lane that scrolls': () => <><style>{'.ui-kanban-board__lane { height: 120px; overflow: auto }'}</style><KanbanBoard lanes={lanes} /></>,
@@ -187,6 +201,53 @@ async function sizes(width: number, touch: boolean): Promise<void> {
   await page.context().close();
 }
 
+/** What a narrow screen asks for, in both looks. */
+async function phone(width: number, look: string): Promise<void> {
+  const page = await open(width, 800, true);
+  if (look) await page.evaluate(`document.documentElement.dataset.theme = ${JSON.stringify(look)}`);
+  const holds = (js: string, what: string) =>
+    ok(() => page.evaluate(js), `${width} finger ${look}: ${what}`);
+  const narrow = `document.documentElement.scrollWidth <= ${width}`;
+
+  await show(page, 'titles');
+  await holds(narrow, 'list: the page is no wider (#743)');
+  await holds(
+    `[...document.querySelectorAll('[data-title-lines] .ui-list__title')].every((one) => {
+      const line = parseFloat(getComputedStyle(one).lineHeight), lines = Math.round(one.clientHeight / line);
+      return lines === (one.textContent.startsWith('짧은') ? 1 : 2); })`,
+    'list: a long title takes two lines, a short one its own (#743)',
+  );
+  await holds(
+    `(() => { const one = document.querySelector('.ui-list:not([data-title-lines]) .ui-list__title');
+      return one.clientHeight < 2 * parseFloat(getComputedStyle(one).fontSize) && one.scrollWidth > one.clientWidth; })()`,
+    'list: not asked for, a long title stays on one line (#743)',
+  );
+  await holds(
+    `[...document.querySelectorAll('[data-title-lines] .ui-completion-meter')].every((one) => {
+      const facts = one.closest('.ui-list__meta'), { left, right } = one.getBoundingClientRect();
+      return facts.clientHeight < 2 * parseFloat(getComputedStyle(facts).fontSize) && left > facts.getBoundingClientRect().left + 60 && right <= facts.getBoundingClientRect().right + 0.5; })`,
+    'list: the meter stands in the one line of facts (#743)',
+  );
+  await show(page, 'signs');
+  await holds(narrow, 'key-value-list: the page is no wider with icons (#743)');
+  await holds(
+    `[...document.querySelectorAll('.ui-key-value-list__key')].every((key) => {
+      const icon = key.firstElementChild.getBoundingClientRect(), words = document.createRange(); words.selectNodeContents(key.lastElementChild);
+      const [first, ...more] = words.getClientRects();
+      return icon.right <= first.left && Math.abs(icon.top + icon.height / 2 - first.top - first.height / 2) < 2 && more.every((line) => line.left >= first.left - 0.5); })`,
+    'key-value-list: an icon stands on the first line of its name (#743)',
+  );
+  await show(page, 'failed');
+  await holds(narrow, 'error-state: the one line is no wider than its place (#744)');
+  await holds(
+    `[...document.querySelectorAll('.ui-error-state')].every((one) => {
+      const button = one.querySelector('button'), box = button.getBoundingClientRect(), own = one.getBoundingClientRect();
+      return high(button) >= 43 && Math.abs(own.right - box.right) < 1 && ink(one.querySelector('p')).right <= box.left && box.top >= own.top && box.bottom <= own.bottom; })`,
+    'error-state: 다시 시도 at the end of the line, a finger high (#744)',
+  );
+  await page.context().close();
+}
+
 async function low(touch: boolean): Promise<void> {
   const page = await open(844, 390, touch);
   const at = `844x390 ${touch ? 'finger' : 'mouse'}`;
@@ -229,6 +290,9 @@ async function unseen(): Promise<void> {
 
 await Promise.all([sizes(360, true), sizes(768, true), low(true), unseen()]);
 await Promise.all([sizes(1024, true), sizes(1024, false), low(false)]);
+await Promise.all(
+  [320, 390].flatMap((width) => ['', 'neobrutalism'].map((look) => phone(width, look))),
+);
 await b.close();
 if (errs.length) console.log(`errors: ${JSON.stringify(errs)}`);
 process.exit(end() && !errs.length ? 0 : 1);

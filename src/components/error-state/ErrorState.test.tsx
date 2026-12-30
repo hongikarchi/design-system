@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { matchRegistry } from '../../lib/catalog/markup';
+import { matchRegistry, registryVariants } from '../../lib/catalog/markup';
 import { uiIcon } from '../../lib/ui/react';
 import { Button } from '../button/Button';
 import { ErrorState } from './ErrorState';
@@ -35,4 +35,21 @@ test('the cause is a note under the line, and retrying marks the root busy', () 
   );
   expect(html).toContain('<p class="ui-empty-state__note">서버 응답 없음</p>');
   expect(html).toContain('aria-busy="true"');
+});
+
+test('the one line is the registry’s: the sign, the line and a quiet button of words', () => {
+  expect(
+    renderToStaticMarkup(
+      <ErrorState
+        layout="line"
+        action={
+          <Button variant="ghost" size="s">
+            다시 시도
+          </Button>
+        }
+      >
+        도면을 열지 못했습니다
+      </ErrorState>,
+    ),
+  ).toBe(registryVariants('error-state').find((v) => v.changed.layout === 'line')!.html);
 });

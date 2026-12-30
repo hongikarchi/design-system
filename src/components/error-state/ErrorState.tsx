@@ -6,7 +6,9 @@ import { cx, dataProps, uiIcon } from '../../lib/ui/react';
 /** 오류 화면 (Error state): what was asked for could not be loaded. Registry: `error-state` in
     src/lib/ui/topics/empty.ts. */
 export interface ErrorStateProps extends HTMLAttributes<HTMLDivElement> {
-  layout?: 'row' | 'stack';
+  /** `line`: one grey line with the action at its end, where only a part of a screen could not be loaded. Give it no
+      `cause`, and as its `action` a ghost `Button` of size `s` without an icon. */
+  layout?: 'row' | 'stack' | 'line';
   /** `retrying` while the action tries again: the action's icon turns, and the root is marked busy. */
   state?: 'default' | 'retrying';
   /** What went wrong, in a line under the message; a code of the machine goes in `<code>`. */

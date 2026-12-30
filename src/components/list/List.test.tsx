@@ -40,6 +40,20 @@ test('a row is the registry row: title, meta and chevron inside the row button',
   expect(renderToStaticMarkup(<ListItem meta={code('A-001')}>배치도</ListItem>)).toBe(want);
 });
 
+test('a title of two lines is asked for: the registry row, and nothing is written where it is not', () => {
+  const two = registryVariants('list').find((v) => v.changed['title-lines'] === 'two')!.html;
+  const row = two.match(/<li>.*?<\/li>/g)![1]!.replace(' data-pick', '');
+  expect(
+    renderToStaticMarkup(
+      <ListItem meta={code('A-101')}>
+        1층 평면도와 천장 평면도, 방화 구획과 피난 거리를 함께 적은 도면
+      </ListItem>,
+    ),
+  ).toBe(row);
+  expect(renderToStaticMarkup(<List titleLines="two" />)).toContain('data-title-lines="two"');
+  expect(renderToStaticMarkup(<List />)).not.toContain('title-lines');
+});
+
 test('a row that cannot be chosen is the registry row: aria-disabled, the reason under the title, a lock', () => {
   const want = registryVariants('list')
     .find((v) => v.changed.state === 'disabled')!
