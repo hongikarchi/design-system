@@ -13,6 +13,9 @@ export interface BackNavigationProps extends Omit<ButtonHTMLAttributes<HTMLButto
   type?: 'arrow' | 'arrow-label' | 'close';
   /** A shown state, for pictures; on a live screen hover, press and focus come from CSS. */
   state?: 'default' | 'hover' | 'pressed' | 'focus';
+  /** The arrow stands on the edge of the text under it (`start`), or at a line's `end`, not its unseen square. Needs a
+      margin of space/3 or more there. */
+  flush?: 'none' | 'start' | 'end';
   /** The name of the screen before, shown with `type="arrow-label"`. */
   children?: ReactNode;
 }
@@ -20,6 +23,7 @@ export interface BackNavigationProps extends Omit<ButtonHTMLAttributes<HTMLButto
 export function BackNavigation({
   type = 'arrow',
   state = 'default',
+  flush = 'none',
   children,
   className,
   ...rest
@@ -29,7 +33,7 @@ export function BackNavigation({
     <button
       type="button"
       className={cx('ui-back-navigation', className)}
-      {...dataProps({ type, state })}
+      {...dataProps({ type, state, flush: flush === 'none' ? undefined : flush })}
       aria-label={named ? undefined : type === 'close' ? '닫기' : '뒤로'}
       {...rest}
     >

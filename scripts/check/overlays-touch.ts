@@ -22,6 +22,7 @@ import { AlertDialog } from './src/components/alert-dialog/AlertDialog';
 import { BottomSheet } from './src/components/bottom-sheet/BottomSheet';
 import { Button } from './src/components/button/Button';
 import { Modal } from './src/components/modal/Modal';
+import { ResponsiveModal } from './src/components/responsive-modal/ResponsiveModal';
 import { UI } from './src/lib/ui/ui';
 import './src/lib/ui/behaviours';
 import './src/lib/ui/topics/content.css';
@@ -49,6 +50,7 @@ const react = {
   'React sheet': layer(BottomSheet, 'title', 'footer', { type: 'content' }),
   'React sheet, top layer': layer(BottomSheet, 'title', 'footer', { type: 'content', topLayer: true }),
   'React modal': layer(Modal, 'header', 'footer'),
+  'React responsive modal': layer(ResponsiveModal, 'title', 'footer'),
   'React alert dialog': layer(AlertDialog, 'title', 'actions'),
 };
 const inside = (name) => '<h2><span data-words>새 도면을 만듭니다</span></h2><div class="' + name + '__body">되돌릴 수 없습니다.</div>' +

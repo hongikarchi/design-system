@@ -130,6 +130,11 @@
                 "Pressed",
                 "Focus",
                 "Disabled"
+              ],
+              "Flush": [
+                "None",
+                "Start",
+                "End"
               ]
             }
           },
@@ -159,6 +164,11 @@
                 "pressed",
                 "focus",
                 "disabled"
+              ],
+              "data-flush": [
+                "none",
+                "start",
+                "end"
               ]
             }
           },
@@ -166,7 +176,8 @@
             "variant": "primary",
             "size": "m",
             "icon": "none",
-            "state": "default"
+            "state": "default",
+            "flush": "none"
           },
           "parts": {
             "글": "label",
@@ -786,6 +797,10 @@
               "Title lines": [
                 "One",
                 "Two"
+              ],
+              "Flush": [
+                "False",
+                "True"
               ]
             }
           },
@@ -829,6 +844,10 @@
               "data-title-lines": [
                 "one",
                 "two"
+              ],
+              "data-flush": [
+                "false",
+                "true"
               ]
             }
           },
@@ -840,7 +859,8 @@
             "lines": "one",
             "has-match": "false",
             "name-width": "fixed",
-            "title-lines": "one"
+            "title-lines": "one",
+            "flush": "false"
           },
           "parts": {
             "앞머리": "leading",
@@ -6114,6 +6134,76 @@
           ]
         },
         {
+          "id": "responsive-modal",
+          "ko": "반응형 모달",
+          "en": "Responsive modal",
+          "also": [
+            "반응형 다이얼로그",
+            "모바일 시트 겸용 모달"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "휴대폰에서는 밑에서 올라오고 PC에서는 가운데 뜨는 창",
+            "화면 폭에 따라 바뀌는 창",
+            "시트와 모달을 한 번에"
+          ],
+          "use": "휴대폰과 PC에서 같은 일을 하는 창. 좁은 화면에서는 아래에서 올라오는 판, 넓은 화면에서는 가운데 뜨는 창이다. 내용은 하나라서 여는 동안 화면 폭이 바뀌어도 적던 글이 남는다. 달력처럼 좁은 것은 작게(size=s). 발의 버튼이 둘이어도 나가는 버튼이 없으면 footer-exit=none을 적어 닫기가 있는 머리를 남긴다.",
+          "diff": {
+            "modal": "휴대폰에서는 아래에서 올라온다",
+            "bottom-sheet": "넓은 화면에서는 가운데에 뜬다"
+          },
+          "figma": {
+            "component": "Feedback / Responsive modal",
+            "properties": {
+              "Size": [
+                "M",
+                "S"
+              ]
+            }
+          },
+          "html": {
+            "class": "ui-responsive-modal",
+            "attributes": {
+              "data-size": [
+                "m",
+                "s"
+              ]
+            }
+          },
+          "defaults": {
+            "size": "m"
+          },
+          "parts": {
+            "손잡이": "handle",
+            "머리": "head",
+            "제목": "title",
+            "몸": "body",
+            "발": "foot",
+            "닫기": "close",
+            "막": "scrim"
+          },
+          "slots": {
+            "children": "body",
+            "props": [
+              "title",
+              "footer"
+            ]
+          },
+          "tokens": [
+            "color/ink",
+            "color/ink-3",
+            "color/line",
+            "space/2",
+            "space/3",
+            "space/4",
+            "space/5",
+            "space/6",
+            "radius/m",
+            "line/edge"
+          ]
+        },
+        {
           "id": "coach-mark",
           "ko": "코치마크",
           "en": "Coach mark",
@@ -9993,7 +10083,7 @@
             "스크롤해도 따라오는 머리",
             "위에 고정된 제목 줄"
           ],
-          "use": "길게 내려도 제목과 도구를 위에 붙여 둘 때.",
+          "use": "길게 내려도 제목과 도구를 위에 붙여 둘 때. 이 줄의 제목이 그 화면의 이름이면 크게(scale=large).",
           "diff": {
             "shrinking-header": "크기는 그대로, 붙어만 있다"
           },
@@ -10003,6 +10093,10 @@
               "Scrolled": [
                 "False",
                 "True"
+              ],
+              "Scale": [
+                "Default",
+                "Large"
               ]
             }
           },
@@ -10012,11 +10106,16 @@
               "data-scrolled": [
                 "false",
                 "true"
+              ],
+              "data-scale": [
+                "default",
+                "large"
               ]
             }
           },
           "defaults": {
-            "scrolled": "false"
+            "scrolled": "false",
+            "scale": "default"
           },
           "parts": {
             "제목": "title",
@@ -10031,6 +10130,7 @@
           "tokens": [
             "color/surface",
             "color/line",
+            "type/display",
             "weight/title",
             "space/1",
             "space/2",
@@ -10389,7 +10489,7 @@
             "이전 화면으로 돌아감",
             "엑스로 닫고 돌아가기"
           ],
-          "use": "한 단계 들어온 화면에서 되돌아갈 때.",
+          "use": "한 단계 들어온 화면에서 되돌아갈 때. 글 위에 바로 서면 화살표를 글의 앞 끝에 맞춘다(flush=start).",
           "diff": {
             "breadcrumb": "바로 앞 단계로만 간다"
           },
@@ -10406,6 +10506,11 @@
                 "Hover",
                 "Pressed",
                 "Focus"
+              ],
+              "Flush": [
+                "None",
+                "Start",
+                "End"
               ]
             }
           },
@@ -10422,12 +10527,18 @@
                 "hover",
                 "pressed",
                 "focus"
+              ],
+              "data-flush": [
+                "none",
+                "start",
+                "end"
               ]
             }
           },
           "defaults": {
             "type": "arrow",
-            "state": "default"
+            "state": "default",
+            "flush": "none"
           },
           "parts": {
             "아이콘": "icon",

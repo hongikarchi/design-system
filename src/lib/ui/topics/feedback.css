@@ -974,6 +974,14 @@ dialog.ui-bottom-sheet.is-closing {
 .ui-bottom-sheet__text:has(~ .ui-bottom-sheet__foot) {
   padding-top: var(--space-1);
 }
+/* a step between the title and what stands under it; rows (.ui-opt) bring their own room over their words */
+:is(.ui-bottom-sheet__head, .ui-bottom-sheet__title)
+  + :is(.ui-bottom-sheet__text, .ui-bottom-sheet__body:where(:not(:has(> .ui-opt:first-child)))),
+:is(.ui-bottom-sheet__head, .ui-bottom-sheet__title)
+  + form
+  > :is(.ui-bottom-sheet__text, .ui-bottom-sheet__body):first-child {
+  padding-top: var(--space-3);
+}
 /* a <fieldset> as the body: in a flex column no higher than its content Chrome does not let it scroll, in a grid it does */
 .ui-bottom-sheet > form:has(> fieldset):has(> :is(.ui-bottom-sheet__foot, .ui-drawer__foot)) {
   display: grid;
@@ -990,6 +998,16 @@ dialog.ui-bottom-sheet.is-closing {
   gap: var(--space-2);
   padding: var(--space-3) var(--space-2) var(--space-2);
 }
+/* the answers share the width, so a thumb of either hand reaches them; one that does not fit beside the others goes
+   onto a line of its own, and one longer than the line goes on in a second: none is cut */
+:is(.ui-bottom-sheet__foot, .ui-bottom-sheet .ui-drawer__foot)
+  > .ui-button:where(:not([data-icon='only'])) {
+  flex: 1 1 0;
+  min-width: fit-content;
+  padding-block: var(--space-1);
+  line-height: 1.3;
+  white-space: normal;
+}
 /* while a phone's keyboard is up (above-keyboard.ts) it stands on the edge of what is seen; a field stays in sight where
    next to nothing is left, on a phone held on its side: then the sheet scrolls as a whole */
 .ui-bottom-sheet[data-keyboard] {
@@ -1003,6 +1021,96 @@ dialog.ui-bottom-sheet.is-closing {
 /* where the head stays, what the sheet's own padding and edge take from the room under it (issue #739) */
 .ui-bottom-sheet[data-keyboard][data-stays] {
   --_rim: calc(var(--_low) + var(--line-edge));
+}
+
+/* ===== responsive-modal · 반응형 모달 =====
+   Figma: Feedback / Responsive modal   Size=M|S
+   One layer in two forms: the bottom sheet with its close button, and from 40rem of window on the modal: in the middle,
+   its widths, margins and movement, without the handle. It is the sheet's own markup with this class beside
+   (ui-bottom-sheet ui-responsive-modal), so what it holds stays as it is while the window changes its width. The body is
+   the modal's in both: a column, its text in ink, a bare paragraph in the third. */
+.ui-responsive-modal > .ui-bottom-sheet__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.ui-responsive-modal > div.ui-bottom-sheet__text {
+  color: var(--color-ink);
+}
+.ui-responsive-modal > .ui-bottom-sheet__text > * {
+  flex-shrink: 0;
+}
+.ui-responsive-modal > .ui-bottom-sheet__text > p {
+  color: var(--color-ink-3);
+}
+@media (width >= 40rem) {
+  .ui-bottom-sheet.ui-responsive-modal {
+    --_low: 0px;
+    width: 26rem;
+    max-width: calc(
+      100vw - 2 *
+        max(var(--space-6), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px))
+    );
+    max-height: calc(
+      var(--_window, 100vh) - 2 *
+        max(var(--space-6), env(safe-area-inset-top, 0px), env(safe-area-inset-bottom, 0px))
+    );
+    padding: 0;
+    border-bottom: var(--line-edge) solid var(--color-line);
+    border-radius: var(--radius-m);
+  }
+  .ui-bottom-sheet.ui-responsive-modal[data-size='s'] {
+    width: 20rem;
+  }
+  .ui-bottom-sheet.ui-responsive-modal:not([data-static]) {
+    inset: 0;
+    height: fit-content;
+    margin: auto;
+  }
+  dialog.ui-responsive-modal[open]:where(:not(.is-closing)),
+  .ui-responsive-modal:not(dialog, [data-static]) {
+    animation-name: ui-rise;
+  }
+  dialog.ui-responsive-modal.is-closing {
+    animation-name: ui-sink;
+  }
+  .ui-responsive-modal > .ui-bottom-sheet__handle {
+    display: none;
+  }
+  .ui-responsive-modal > .ui-bottom-sheet__head {
+    gap: var(--space-3);
+    margin-top: 0;
+    padding: var(--space-5) var(--space-5) 0;
+  }
+  .ui-responsive-modal > .ui-bottom-sheet__head > .ui-bottom-sheet__title {
+    padding: 0;
+  }
+  .ui-responsive-modal > .ui-bottom-sheet__head > .ui-button {
+    margin: var(--_rise) calc(-1 * var(--space-2)) var(--_rise) auto;
+  }
+  .ui-responsive-modal > .ui-bottom-sheet__head[data-over]::after {
+    height: var(--_space, var(--space-4));
+  }
+  .ui-bottom-sheet.ui-responsive-modal > .ui-bottom-sheet__text {
+    padding: var(--space-4) var(--space-5) var(--space-5);
+    scroll-padding-top: var(--_space, var(--space-4));
+  }
+  .ui-bottom-sheet.ui-responsive-modal > .ui-bottom-sheet__text:has(~ .ui-bottom-sheet__foot) {
+    padding-bottom: var(--space-2);
+  }
+  .ui-responsive-modal > .ui-bottom-sheet__foot {
+    padding: var(--space-3) var(--space-5) var(--space-5);
+  }
+  .ui-responsive-modal > .ui-bottom-sheet__foot > .ui-button {
+    flex: 0 1 auto;
+  }
+  /* over a phone's keyboard, where a phone on its side is this wide: as the modal */
+  .ui-bottom-sheet.ui-responsive-modal[data-keyboard]:not([data-static]) {
+    --_clock: max(0px, env(safe-area-inset-top, 0px) - var(--space-2));
+    top: calc(var(--_over) + var(--_clock));
+    bottom: calc(100% - var(--_over) - var(--_seen));
+    max-height: max(var(--_seen) - 2 * var(--space-2) - var(--_clock), min(var(--_seen), 3.25rem));
+  }
 }
 
 /* ===== coach-mark · 코치마크 =====
