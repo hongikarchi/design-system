@@ -3,7 +3,6 @@ import { BackNavigation } from '../../components/back-navigation/BackNavigation'
 import { Button } from '../../components/button/Button';
 import { DateField } from '../../components/date-field/DateField';
 import { FormRow, FormSection, FormSections } from '../../components/form-sections/FormSections';
-import { PageHeader } from '../../components/page-header/PageHeader';
 import { Select } from '../../components/select/Select';
 import { SplitPane, SplitView } from '../../components/split-view/SplitView';
 import { TextArea } from '../../components/text-area/TextArea';
@@ -16,17 +15,15 @@ export function NewTask({ ground, onBack }: { ground: Ground; onBack?: () => voi
     <Shell at="tasks" ground={ground} opened>
       <SplitView
         bar="page"
+        form="place"
         panes="one"
         leading={<BackNavigation type="close" aria-label="할 일로 돌아가기" onClick={onBack} />}
-        heading="할 일"
+        heading="새 할 일"
         headingLevel={1}
         scale="large"
         ground={ground}
         start={
           <SplitPane side="start" aria-label="새 할 일">
-            <PageHeader size="s" scale="large">
-              새 할 일
-            </PageHeader>
             <FormSections
               onSubmit={(e) => {
                 e.preventDefault();
@@ -41,14 +38,14 @@ export function NewTask({ ground, onBack }: { ground: Ground; onBack?: () => voi
                 </>
               }
             >
-              <FormSection heading="기본" headingLevel={3}>
+              <FormSection heading="기본" headingLevel={2}>
                 <TextField label="이름" required />
                 <FormRow>
                   <Select label="건물" options={buildings.map((b) => b.name)} />
                   <Select label="종류" options={kinds} />
                 </FormRow>
               </FormSection>
-              <FormSection heading="일정과 사람" headingLevel={3}>
+              <FormSection heading="일정과 사람" headingLevel={2}>
                 <FormRow>
                   <DateField label="시작" defaultValue={today} />
                   <DateField label="마감" />
@@ -58,7 +55,7 @@ export function NewTask({ ground, onBack }: { ground: Ground; onBack?: () => voi
                   <Select label="검토" options={people} />
                 </FormRow>
               </FormSection>
-              <FormSection heading="설명" headingLevel={3}>
+              <FormSection heading="설명" headingLevel={2}>
                 <TextArea aria-label="설명" rows={5} />
               </FormSection>
             </FormSections>

@@ -136,9 +136,9 @@ test('the auto form switches at --screen-pc-from', () => {
   const role = /--screen-pc-from:\s*var\((--raw-[\w-]+)\)/.exec(values)?.[1];
   const px = new RegExp(`${role}:\\s*(\\d+)px`).exec(values)?.[1];
   expect(px).toBeDefined();
-  const queries = [...navigationCss.matchAll(/@media \(width (?:<|>=) ([\d.]+)rem\)/g)].map((m) =>
-    Number(m[1]),
-  );
+  const queries = [...navigationCss.matchAll(/@media \(width (?:<|>=) ([\d.]+)rem\)/g)]
+    .map((m) => Number(m[1]))
+    .filter((rem) => rem !== 37.5 && rem !== 80); // the limits of a tablet's rail
   expect(queries).toHaveLength(4);
   for (const rem of queries) expect(rem * 16).toBe(Number(px));
 });
@@ -148,4 +148,12 @@ test('topBarIn="phone" is said on the frame, and left out nothing changes', () =
   expect(html({ topBarIn: 'phone' })).toContain('data-top-bar-in="phone"');
   expect(html({ topBarIn: 'both' })).toBe(html());
   expect(html()).not.toContain('top-bar-in');
+});
+
+test('rail="tablet" draws the rail, the side column and the tab bar: the style sheet shows one of them', () => {
+  const html = renderToStaticMarkup(
+    <AppFrame form="auto" rail="tablet" railContent="줄" side="곳" tabBar="탭" />,
+  );
+  expect(html).toContain('data-rail="tablet"><div class="ui-app-frame__rail">줄</div><nav');
+  expect(html).toContain('<div class="ui-app-frame__tab-bar">탭</div>');
 });
