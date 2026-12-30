@@ -53,6 +53,21 @@ export const dateSide = ({ x, w }: { x: number; w: number }, signed = false) =>
       ? ({ side: 'before', x } as const)
       : ({ side: 'below', x: x + w } as const);
 
+/** Where the name of each event stands, from their places in order: after its dot, before it where the next one is near, or
+    only read where both are; `room` is what it may take of the way to the dot beside it, in percent of the lane, half of it
+    where the name of that one stands there too. */
+export const eventNames = (xs: number[]) => {
+  const gap = (i: number) => (xs[i] ?? 100) - (xs[i - 1] ?? 0);
+  const words = xs.map((_, i) => (gap(i + 1) > 14 ? 'after' : gap(i) > 14 ? 'before' : 'none'));
+  return words.map((side, i) => {
+    const [way, shared] =
+      side === 'before'
+        ? [gap(i), words[i - 1] === 'after']
+        : [gap(i + 1), words[i + 1] === 'before'];
+    return { words: side, room: shared ? way / 2 : way };
+  });
+};
+
 /** How far the words of a mark reach to the left and to the right of its place, in em, each with a little air. */
 const REACH = { month: [0, 4.4], day: [0.85, 0.85], today: [1.5, 1.5] } as const;
 /** Today matters most, then the months, then the 15th, then the 8th and the 22nd; of the same kind the earlier one. A

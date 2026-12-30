@@ -11,7 +11,8 @@
 //   masked-value: neither the group nor a row has a box in the look with edges (issue #697)
 //   gauge, the ring at 25 and 50%: its end is cut straight
 //   status-tag look="text": as heavy and as large as the row it stands in
-//   schedule-bars: no mark of the axis on another, at any width; a name without room for it is still read
+//   schedule-bars: no mark of the axis on another and no name of an event on another or on a dot, at any width; a
+//   name cut or without room for it is still read
 //   --font-mono: Hangul in it is drawn by the text face, Latin and digits by the mono face, each digit as wide
 // The panes are measured at 1440 and 390, the axis of the schedule bars at widths of 180 to 1400, where a date
 // that is over has a sign and a word. All in the default look, dark, `neobrutalism` and `bento`, whose panels have no edge.
@@ -57,8 +58,8 @@ const scenes = {
     <MaskedValue look="line" name="서랍" /></>,
   ring: ({ value, wide }) => <Gauge form="ring" value={value} label="진행" style={{ width: wide }} />,
   status: () => ['body', 'title'].map((w) => <p key={w} style={{ font: 'var(--weight-' + w + ') 17px/1.4 var(--font-sans)' }}><span>도면 </span><StatusTag look="text" status="doing" /></p>),
-  schedule: ({ from, to, today }) => <ScheduleBars {...{ from, to, today }} heading="일정" rows={[row({ end: '2026-12-08' }), row({ end: '2026-12-20' })]}
-    events={[{ date: '2026-12-07', label: '중간 제출' }, { date: '2026-12-08', label: '모형 반입' }, { date: '2026-12-09', label: '심의' }]} />,
+  schedule: ({ from, to, today, events = [['2026-12-07', '중간 제출'], ['2026-12-08', '모형 반입'], ['2026-12-09', '심의']] }) => <ScheduleBars {...{ from, to, today }} heading="일정" rows={[row({ end: '2026-12-08' }), row({ end: '2026-12-20' })]}
+    events={events.map(([date, label]) => ({ date, label }))} />,
   frame: (p) => <AppFrame form="auto" ground="panels" side="메뉴">{split(p)}</AppFrame>,
   alone: (p) => <div style={{ height: '100vh' }}>{split(p)}</div>,
   scrolls: ({ full }) => <AppFrame form="auto" ground="panels" fullBleed={full} side="메뉴">{full === 'true' ? <div>{long}</div> : long}</AppFrame>,
@@ -360,6 +361,43 @@ for (const plain of [false, true]) {
       await ok(
         !over.length,
         `schedule bars, ${look}, ${span.from} to ${span.to}: no mark on another at 180 to 1400 ${JSON.stringify(over.slice(0, 5))}${over.length > 5 ? ` and ${over.length - 5} more` : ''}`,
+      );
+    }
+    /* the names of the events: short ones, long ones, close ones, the last at the end */
+    for (const events of [
+      [
+        ['2026-12-15', '건축주 회의'],
+        ['2026-12-29', '중간 검토'],
+        ['2027-01-06', '건축주 회의'],
+        ['2027-01-14', '현장 방문'],
+      ],
+      [
+        ['2026-12-04', '건축주와 함께 보는 중간 회의'],
+        ['2026-12-18', '모형 반입과 설치'],
+        ['2026-12-21', '심의'],
+        ['2027-01-16', '현장을 함께 돌아보는 날'],
+      ],
+    ]) {
+      await show('schedule', { from: '2026-12-01', to: '2027-01-24', today: '2026-12-30', events });
+      const [under, seen] =
+        (await pg.evaluate(`(() => { const host = document.querySelector('#app'), bad = [], seen = new Set();
+        const dots = [...document.querySelectorAll('.ui-schedule-bars__event')], names = dots.map((e) => e.querySelector('.ui-schedule-bars__name'));
+        for (let w = 180; w <= 1400; w += 10) { host.style.width = w + 'px';
+          const right = at(document.querySelector('.ui-schedule-bars')).right, wide = names.map((e) => at(e).width > 1 && at(e));
+          wide.forEach((n, i) => { if (!n) return; seen.add(i);
+            if (n.width < 20 || n.right > right + 0.5) bad.push(w + ': ' + names[i].textContent + ' ' + Math.round(n.width));
+            [...dots.map(at), ...wide.filter((m, k) => m && k !== i)].forEach((m) => { if (m.left < n.right && n.left < m.right) bad.push(w + ': ' + names[i].textContent + ' on another'); }); }); }
+        host.style.width = ''; return [bad, seen.size]; })()`)) as [string[], number];
+      await ok(
+        !under.length && seen === events.length,
+        `schedule bars, ${look}, ${events[0]![1]}: no name of an event on another or on a dot at 180 to 1400, each is seen where there is room (${seen}) ${JSON.stringify(under.slice(0, 5))}${under.length > 5 ? ` and ${under.length - 5} more` : ''}`,
+      );
+      await pg.evaluate(`document.querySelector('#app').style.width = '180px'`);
+      const read = await pg.locator('.ui-schedule-bars').ariaSnapshot();
+      await pg.evaluate(`document.querySelector('#app').style.width = ''`);
+      await ok(
+        events.every(([, label]) => read.includes(label!)),
+        `schedule bars, ${look}, ${events[0]![1]}: a name cut or left out at 180 is read in full`,
       );
     }
     await show('schedule', { from: '2026-12-01', to: '2027-01-21', today: '2026-12-10' });

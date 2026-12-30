@@ -1463,7 +1463,12 @@
   margin-right: 0.1875rem;
   vertical-align: -0.125rem;
 }
-/* what happened on a day: a dot, its name where there is room */
+/* what happened on a day: a dot, its name where there is room. The lane is measured, so that a name ends before the dot
+   beside it: --_room is its part of the way there, in percent of the lane (schedule.ts). Where not two letters of it
+   would be seen it has no width, and is only read */
+.ui-schedule-bars__row[data-kind='events'] > .ui-schedule-bars__lane {
+  container-type: inline-size;
+}
 .ui-schedule-bars__row[data-kind='events'] .ui-schedule-bars__title {
   font-weight: var(--weight-title);
 }
@@ -1481,11 +1486,21 @@
   top: 50%;
   left: calc(100% + 0.25rem);
   translate: 0 -50%;
+  --_wide: calc(var(--_room, 100) * 1cqi - 1.125rem + var(--_beyond, 0rem));
+  --_shown: clamp(0px, (var(--_wide) - 2.75rem) * 999, var(--_wide));
+  overflow: hidden;
+  max-width: var(--_shown);
+  padding-inline: min(0.1875rem, var(--_shown));
+  text-overflow: ellipsis;
   font-weight: var(--weight-title);
 }
 .ui-schedule-bars__event[data-words='before'] .ui-schedule-bars__name {
   left: auto;
   right: calc(100% + 0.25rem);
+}
+/* after the last there is no dot, and the room a narrow place keeps beside its lanes */
+.ui-schedule-bars__event[data-words='after']:last-child {
+  --_beyond: calc(var(--_beside, 0rem) + 0.375rem);
 }
 /* no room for it: it is still read, and stands in the title under the pointer */
 .ui-schedule-bars__event[data-words='none'] .ui-schedule-bars__name {
@@ -1516,7 +1531,8 @@
     min-height: 1.625rem;
   }
   .ui-schedule-bars :is(.ui-schedule-bars__axis, .ui-schedule-bars__lane, .ui-schedule-bars__days) {
-    margin-right: 2rem;
+    --_beside: 2rem;
+    margin-right: var(--_beside);
   }
 }
 @media (forced-colors: active) {
