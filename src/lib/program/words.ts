@@ -1,6 +1,12 @@
 /* words.ts: what the program's refusals say on the screens, in Korean (docs/SPEC.md, "Screens"). The server's own
    sentences are for agents, in English; the screens say the same from the code, the reason and the list. */
-import type { ApiErrorBody, ErrorCode, InvalidReason, Note } from '../../../contracts/operations';
+import type {
+  ApiErrorBody,
+  ErrorCode,
+  InvalidReason,
+  Note,
+  PageReason,
+} from '../../../contracts/operations';
 
 const invalid: Record<InvalidReason, string> = {
   name: '이름은 --로 시작하고 영문, 숫자, -만 씁니다.',
@@ -17,7 +23,16 @@ const invalid: Record<InvalidReason, string> = {
   twice: '같은 값을 두 번 바꿀 수 없습니다.',
 };
 
-const said: Record<Exclude<ErrorCode, 'invalid_value'>, string> = {
+const byHand: Record<PageReason, string> = {
+  no_page: '프로젝트 맨 위 폴더에 index.html이 없습니다.',
+  no_tag: 'index.html에서 <html> 줄을 찾지 못했습니다.',
+  several_tags: 'index.html에 <html> 줄이 여러 개 있습니다.',
+  templated: 'index.html의 첫머리를 다른 프로그램이 채워 넣습니다.',
+  other_value: 'index.html의 <html> 줄에 이 프로그램이 모르는 모습이 이미 적혀 있습니다.',
+};
+
+const said: Record<Exclude<ErrorCode, 'invalid_value' | 'page_by_hand'>, string> = {
+  look_not_found: '그런 모습이 없습니다.',
   project_not_found: '연결된 프로젝트가 아닙니다.',
   root_missing: '프로젝트 폴더를 찾을 수 없습니다.',
   not_a_repository: '이 폴더가 없거나, git 저장소 안에 있지 않습니다. 폴더의 전체 경로를 넣으세요.',
@@ -55,10 +70,10 @@ const said: Record<Exclude<ErrorCode, 'invalid_value'>, string> = {
 /** What a refusal says on the screen. */
 export const wordsOf = ({ code, reason }: Pick<ApiErrorBody, 'code' | 'reason'>): string =>
   code === 'invalid_value'
-    ? reason
-      ? invalid[reason]
-      : '쓸 수 없는 값입니다.'
-    : (said[code] ?? said.failed);
+    ? (invalid[reason as InvalidReason] ?? '쓸 수 없는 값입니다.')
+    : code === 'page_by_hand'
+      ? byHand[reason as PageReason]
+      : (said[code] ?? said.failed);
 
 const notes: Record<Note['code'], string> = {
   css_only: 'tokens.ts에는 자리가 없어 CSS에만 저장합니다',

@@ -21,7 +21,7 @@ const row = (q: Question) => ({
   date: q.time.slice(0, 10),
 });
 
-export function Questions({ ground }: { ground: Ground }) {
+export function Questions({ ground }: { ground?: Ground }) {
   const [open, setOpen] = useState<string | undefined>(questions[0]!.id);
   /* on a phone the list comes first; what is pressed in it takes the window */
   const [shown, setShown] = useState(false);

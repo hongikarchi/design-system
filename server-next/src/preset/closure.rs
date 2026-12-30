@@ -62,6 +62,31 @@ impl Named {
     }
 }
 
+/// Adds to `values` those they refer to, to the end, without the ones the project has.
+pub fn follow_refs<'a>(
+    all: &'a [Value<'a>],
+    values: &mut Vec<&'a Value<'a>>,
+    has_value: &dyn Fn(&str) -> bool,
+) {
+    let by_name: HashMap<&str, &Value> = all.iter().map(|value| (value.name, value)).collect();
+    let mut brought: HashSet<&str> = values.iter().map(|value| value.name).collect();
+    let mut at = 0;
+    while let Some(&value) = values.get(at) {
+        for name in holding(value)
+            .iter()
+            .flat_map(|(_, one)| refs_of(&one.value))
+        {
+            if let Some(other) = by_name.get(name)
+                && !has_value(name)
+                && brought.insert(other.name)
+            {
+                values.push(other);
+            }
+        }
+        at += 1;
+    }
+}
+
 /// `all` is every value of the preset. `has_part` and `has_value` say what the project has already: it is not brought,
 /// and not followed further. `part_text` gives the text a file of a part is read for.
 pub fn needs_of<'a>(
@@ -130,23 +155,8 @@ pub fn needs_of<'a>(
         .iter()
         .filter(|value| named.has(value.name))
         .partition(|value| has_value(value.name));
-    let by_name: HashMap<&str, &Value> = all.iter().map(|value| (value.name, value)).collect();
-    let mut brought: HashSet<&str> = values.iter().map(|value| value.name).collect();
-    let mut at = 0;
-    while let Some(&value) = values.get(at) {
-        for name in holding(value)
-            .iter()
-            .flat_map(|(_, one)| refs_of(&one.value))
-        {
-            if let Some(other) = by_name.get(name)
-                && !has_value(name)
-                && brought.insert(name)
-            {
-                values.push(other);
-            }
-        }
-        at += 1;
-    }
+    follow_refs(all, &mut values, has_value);
+    let brought: HashSet<&str> = values.iter().map(|value| value.name).collect();
 
     for value in &values {
         let written = holding(value);

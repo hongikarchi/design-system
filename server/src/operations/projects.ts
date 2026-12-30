@@ -8,6 +8,7 @@ import {
 } from '../../../contracts/operations.ts';
 import { errorBody, refuse } from '../errors.ts';
 import { kindOf, readJson } from '../project/files.ts';
+import { lookOf } from '../preset/look.ts';
 import { openPreset, presetOf } from '../preset/presets.ts';
 import { isBehind, newParts } from '../preset/update.ts';
 import { projectFiles } from '../project/git.ts';
@@ -107,6 +108,7 @@ export const getProject = defineOperation({
               ...(problem && { problem }),
             }
           : null,
+      look: preset && lookOf(open.root, preset),
       map: layout.map,
     };
   },

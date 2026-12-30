@@ -49,6 +49,15 @@ pub fn merge_values(
     elsewhere: impl Fn(&Declaration) -> bool,
 ) -> Result<Option<Merged>, Refusal> {
     static COMMENT: LazyLock<Regex> = LazyLock::new(|| pattern(r"\/\*[\s\S]*?\*\/"));
+    static IMPORT: LazyLock<Regex> = LazyLock::new(|| pattern(r"@import[^;]*;"));
+    // the import of a look `update_look` brought, which the preset has now itself
+    let mut without = mine.to_owned();
+    for line in IMPORT.find_iter(mine).map(|line| line.as_str()) {
+        if !base.contains(line) && next.contains(line) {
+            without = without.replacen(line, "", 1);
+        }
+    }
+    let mine = &*without;
     // a deleted declaration can take its old comment with it; a new comment belongs to the project
     if COMMENT
         .find_iter(mine)
