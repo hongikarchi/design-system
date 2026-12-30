@@ -150,7 +150,11 @@ for (const plain of [false, true]) {
         `tab bar, ${look}: the current place has an edge, a shadow and room round it ${JSON.stringify(tab)}`,
       );
     } else
-      for (const lines of ['one', 'two']) {
+      for (const [theme, lines] of ['neobrutalism', 'bento'].flatMap((t) => [
+        [t, 'one'],
+        [t, 'two'],
+      ])) {
+        await pg.evaluate(`document.documentElement.dataset.theme = '${theme}'`);
         await show('frame', { lines });
         const cut = await ask<string[]>(
           `return seen('.ui-side-nav__name, .ui-side-nav__note, .ui-side-nav__title, .ui-side-nav__meta, .ui-side-nav__label > span:first-child')
@@ -162,10 +166,14 @@ for (const plain of [false, true]) {
         );
         await ok(
           !cut.length,
-          `side menu, ${look}, lines ${lines}: nothing long is cut (${[...new Set(cut)]})`,
+          `side menu, ${theme}, ${look}, lines ${lines}: nothing long is cut (${[...new Set(cut)]})`,
         );
-        await ok(short === least, `side menu, ${look}: a short name's row is as high as it was`);
+        await ok(
+          short === least,
+          `side menu, ${theme}, ${look}: a short name's row is as high as it was`,
+        );
       }
+    await pg.evaluate(`document.documentElement.dataset.theme = 'neobrutalism'`);
 
     const inset = await ask<number>(
       `return parseFloat(getComputedStyle(seen('.ui-box__content')[0]).paddingLeft);`,

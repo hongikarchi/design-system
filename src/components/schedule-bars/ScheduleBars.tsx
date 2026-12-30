@@ -5,7 +5,15 @@ import '../../lib/ui/topics/date.css';
 import { iso, numberDay } from '../../lib/ui/days';
 import { dueWords } from '../../lib/ui/due';
 import { cx, dataProps, uiIcon, type Category } from '../../lib/ui/react';
-import { axisMarks, barPlace, dateSide, place, spanOf, weekends } from '../../lib/ui/schedule';
+import {
+  axisMarks,
+  barPlace,
+  dateSide,
+  eventNames,
+  place,
+  spanOf,
+  weekends,
+} from '../../lib/ui/schedule';
 
 /** One row: a piece of work with the day it began and the day it is due. */
 export interface ScheduleRow {
@@ -85,6 +93,7 @@ export function ScheduleBars({
   const now = place(span, today, 0.5);
   const shown = events.map((e) => ({ ...e, x: place(span, e.date, 0.5) }));
   const dots = shown.filter((e) => e.x >= 0 && e.x <= 100).sort((a, b) => a.x - b.x);
+  const names = eventNames(dots.map((e) => e.x));
   return (
     <div className={cx('ui-schedule-bars', className)} {...rest}>
       <div className="ui-schedule-bars__head">
@@ -120,15 +129,13 @@ export function ScheduleBars({
               </span>
               <span className="ui-schedule-bars__lane">
                 {dots.map((e, i) => {
-                  const room = (dots[i + 1]?.x ?? 100) - e.x;
-                  const words =
-                    room > 14 ? 'after' : e.x - (dots[i - 1]?.x ?? 0) > 14 ? 'before' : 'none';
+                  const { words, room } = names[i]!;
                   return (
                     <span
                       key={`${e.date}${e.label}`}
                       className="ui-schedule-bars__event"
                       data-words={words}
-                      style={at(e.x)}
+                      style={{ ...at(e.x), '--_room': room } as CSSProperties}
                       title={`${e.label} ${numberDay(e.date)}`}
                     >
                       <span className="ui-schedule-bars__name">{e.label}</span>

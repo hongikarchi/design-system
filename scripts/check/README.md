@@ -121,7 +121,7 @@ One line per script; all it holds, with the issues it came from, is said in the 
 
 `bento` is read by `bento.ts`, `panels.ts` and `dense-tables.ts`. These read `neobrutalism` and not `bento`: `device-parts.ts`,
 `device-screens.ts`, `edges-look.ts`, `figures.ts`, `in-place.ts`, `long-words.ts`, `overlays-keyboard.ts`, `panels-unasked.ts` and
-`phone-wide.ts`. `forced-marks.ts` reads neither; with `bento` it counts the grey of a field
+`phone-wide.ts` (but for its side menu). `forced-marks.ts` reads neither; with `bento` it counts the grey of a field
 as part of the icon in it. To try one with `bento`, run a copy of it beside it with the name changed; what it says of
 black edges, hard shadows and yellow does not hold for `bento`.
 
