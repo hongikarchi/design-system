@@ -421,7 +421,8 @@
 :root[data-theme='neobrutalism']
   .ui-split-view:not([data-ground]):not(
     :where(
-      .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look])) *
+      .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
+        .ui-split-view
     )
   )
   > .ui-split-view__pane
@@ -430,7 +431,8 @@
 :root[data-mode='neobrutalism']
   .ui-split-view:not([data-ground]):not(
     :where(
-      .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look])) *
+      .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
+        .ui-split-view
     )
   )
   > .ui-split-view__pane
@@ -441,7 +443,8 @@
 :root[data-theme='neobrutalism']
   .ui-split-view:not([data-ground]):not(
     :where(
-      .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look])) *
+      .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
+        .ui-split-view
     )
   )
   > .ui-split-view__pane
@@ -450,7 +453,8 @@
 :root[data-mode='neobrutalism']
   .ui-split-view:not([data-ground]):not(
     :where(
-      .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look])) *
+      .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
+        .ui-split-view
     )
   )
   > .ui-split-view__pane
@@ -463,7 +467,8 @@
 :root:where([data-theme='neobrutalism'], [data-mode='neobrutalism'])
   .ui-split-view:not([data-ground]):not(
     :where(
-      .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look])) *
+      .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
+        .ui-split-view
     )
   )
   > .ui-split-view__bar
@@ -475,7 +480,8 @@
 :root:where([data-theme='neobrutalism'], [data-mode='neobrutalism'])
   .ui-split-view:not([data-ground]):not(
     :where(
-      .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look])) *
+      .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
+        .ui-split-view
     )
   )
   > .ui-split-view__bar
@@ -490,7 +496,8 @@
 :root:where([data-theme='neobrutalism'], [data-mode='neobrutalism'])
   .ui-split-view:not([data-ground]):not(
     :where(
-      .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look])) *
+      .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
+        .ui-split-view
     )
   )
   > .ui-split-view__bar
@@ -501,7 +508,8 @@
 :root:where([data-theme='neobrutalism'], [data-mode='neobrutalism'])
   .ui-split-view:not([data-ground]):not(
     :where(
-      .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look])) *
+      .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
+        .ui-split-view
     )
   ) {
   --_between: 1.125rem;
@@ -512,7 +520,8 @@
 :root:where([data-theme='neobrutalism'], [data-mode='neobrutalism'])
   .ui-split-view:not([data-ground])[data-form='phone']:not(
     :where(
-      .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look])) *
+      .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
+        .ui-split-view
     )
   ) {
   padding: var(--_pad);
@@ -522,7 +531,7 @@
     .ui-split-view:not([data-ground])[data-form='auto']:not(
       :where(
         .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
-          *
+          .ui-split-view
       )
     ) {
     padding: var(--_pad);
@@ -531,7 +540,8 @@
 :root:where([data-theme='neobrutalism'], [data-mode='neobrutalism'])
   .ui-split-view:not([data-ground]):not(
     :where(
-      .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look])) *
+      .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
+        .ui-split-view
     )
   ):has(> .ui-split-view__bar) {
   padding-top: 0;
@@ -547,7 +557,7 @@
     > .ui-split-view:not([data-ground]):not(
       :where(
         .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
-          *
+          .ui-split-view
       )
     ) {
     padding: 0;
@@ -556,7 +566,8 @@
 :root:where([data-theme='neobrutalism'], [data-mode='neobrutalism'])
   .ui-split-view:not([data-ground]):not(
     :where(
-      .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look])) *
+      .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
+        .ui-split-view
     )
   )
   > :is(.ui-split-view__bar, .ui-split-view__banner, .ui-split-view__divider) {
@@ -567,7 +578,8 @@
 :root:where([data-theme='neobrutalism'], [data-mode='neobrutalism'])
   .ui-split-view:not([data-ground]):not(
     :where(
-      .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look])) *
+      .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
+        .ui-split-view
     )
   )
   > :is(.ui-split-view__bar, .ui-split-view__banner) {
@@ -577,7 +589,8 @@
 :root:where([data-theme='neobrutalism'], [data-mode='neobrutalism'])
   .ui-split-view:not([data-ground]):not([data-ground]):not(
     :where(
-      .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look])) *
+      .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
+        .ui-split-view
     )
   )
   > .ui-split-view__pane {
@@ -591,7 +604,8 @@
 :root:where([data-theme='neobrutalism'], [data-mode='neobrutalism'])
   .ui-split-view:not([data-ground]):not(
     :where(
-      .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look])) *
+      .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
+        .ui-split-view
     )
   )
   > .ui-split-view__pane
@@ -601,7 +615,8 @@
 :root:where([data-theme='neobrutalism'], [data-mode='neobrutalism'])
   .ui-split-view:not([data-ground]):not(
     :where(
-      .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look])) *
+      .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
+        .ui-split-view
     )
   )
   > .ui-split-view__divider {
@@ -610,7 +625,8 @@
 :root:where([data-theme='neobrutalism'], [data-mode='neobrutalism'])
   .ui-split-view:not([data-ground])[data-static]:not(
     :where(
-      .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look])) *
+      .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
+        .ui-split-view
     )
   ) {
   --_between: var(--space-2);
@@ -618,7 +634,8 @@
 :root:where([data-theme='neobrutalism'], [data-mode='neobrutalism'])
   .ui-side-nav:not([data-look]):not(
     :where(
-      .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look])) *
+      .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
+        .ui-side-nav
     )
   )
   > .ui-side-nav__head {
@@ -633,7 +650,8 @@
 :root:where([data-theme='neobrutalism'], [data-mode='neobrutalism'])
   .ui-side-nav:not([data-look]):not(
     :where(
-      .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look])) *
+      .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
+        .ui-side-nav
     )
   )
   > .ui-side-nav__switch
@@ -647,7 +665,8 @@
 :root:where([data-theme='neobrutalism'], [data-mode='neobrutalism'])
   .ui-side-nav:not([data-look]):not(
     :where(
-      .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look])) *
+      .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
+        .ui-side-nav
     )
   )
   > .ui-side-nav__head
@@ -655,7 +674,8 @@
 :root:where([data-theme='neobrutalism'], [data-mode='neobrutalism'])
   .ui-side-nav:not([data-look]):not(
     :where(
-      .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look])) *
+      .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
+        .ui-side-nav
     )
   )
   > .ui-side-nav__switch
@@ -668,7 +688,8 @@
 :root:where([data-theme='neobrutalism'], [data-mode='neobrutalism'])
   .ui-side-nav:not([data-look]):not(
     :where(
-      .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look])) *
+      .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
+        .ui-side-nav
     )
   )
   > .ui-side-nav__switch {
@@ -677,7 +698,8 @@
 :root:where([data-theme='neobrutalism'], [data-mode='neobrutalism'])
   .ui-side-nav:not([data-look]):not(
     :where(
-      .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look])) *
+      .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
+        .ui-side-nav
     )
   )
   > .ui-side-nav__top {
@@ -686,7 +708,8 @@
 :root:where([data-theme='neobrutalism'], [data-mode='neobrutalism'])
   .ui-side-nav:not([data-look]):not(
     :where(
-      .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look])) *
+      .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
+        .ui-side-nav
     )
   )
   .ui-side-nav__search {
@@ -696,7 +719,8 @@
 :root:where([data-theme='neobrutalism'], [data-mode='neobrutalism'])
   .ui-side-nav:not([data-look]):not(
     :where(
-      .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look])) *
+      .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
+        .ui-side-nav
     )
   )
   .ui-side-nav__item {
@@ -709,7 +733,7 @@
     .ui-side-nav:not([data-look]):not(
       :where(
         .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
-          *
+          .ui-side-nav
       )
     )
     .ui-side-nav__item,
@@ -717,7 +741,7 @@
     .ui-side-nav:not([data-look]):not(
       :where(
         .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
-          *
+          .ui-side-nav
       )
     )
     > button.ui-side-nav__head,
@@ -725,7 +749,7 @@
     .ui-side-nav:not([data-look]):not(
       :where(
         .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
-          *
+          .ui-side-nav
       )
     )
     > .ui-side-nav__switch
@@ -736,7 +760,8 @@
 :root:where([data-theme='neobrutalism'], [data-mode='neobrutalism'])
   .ui-side-nav:not([data-look]):not(
     :where(
-      .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look])) *
+      .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
+        .ui-side-nav
     )
   )
   .ui-side-nav__label {
@@ -745,7 +770,8 @@
 :root:where([data-theme='neobrutalism'], [data-mode='neobrutalism'])
   .ui-side-nav:not([data-look]):not(
     :where(
-      .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look])) *
+      .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
+        .ui-side-nav
     )
   )
   > .ui-side-nav__foot:has(> .ui-side-nav__group) {
@@ -755,7 +781,8 @@
 :root:where([data-theme='neobrutalism'], [data-mode='neobrutalism'])
   .ui-side-nav:not([data-look]):not(
     :where(
-      .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look])) *
+      .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
+        .ui-side-nav
     )
   )
   > .ui-side-nav__foot

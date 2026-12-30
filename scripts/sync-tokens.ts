@@ -320,7 +320,8 @@ pending.push([
    look's own file, so they come into a project with it and no other look has them. A frame in which the property is set
    on any of the three is the product's own: nothing of it follows.
    :root alone counts (the look's name stands in a :where), so each rule is one step stronger than the one it is
-   written from: the look's file comes before those of the parts. */
+   written from: the look's file comes before those of the parts. What stands in such a frame is named by its class, not
+   by *: after :has() that one has the browser style everything anew at each change of a page, in every look. */
 const EDGES = path.join(repo, 'src', 'tokens', 'ui', 'themes', 'neobrutalism.css');
 const PANELS_MARK = '/* ===== the window as panels';
 const PANELS_HEAD = `${PANELS_MARK}, where the page sets neither \`ground\` nor \`look\` =====
@@ -337,7 +338,8 @@ const SET = `.ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .
       if (!rest.includes(property)) return whole;
       found = true;
       const unset = part === 'side-nav' ? ':not([data-look])' : ':not([data-ground])';
-      const free = part === 'app-frame' ? `:not(:where(${SET}))` : `:not(:where(${SET} *))`;
+      const free =
+        part === 'app-frame' ? `:not(:where(${SET}))` : `:not(:where(${SET} .ui-${part}))`;
       const left = rest.startsWith(':is')
         ? ''
         : rest.replace(property, '').replace('[data-ground]', unset);
