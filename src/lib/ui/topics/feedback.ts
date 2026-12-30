@@ -47,6 +47,14 @@ const sheetInner = (p: Props, static_: boolean) =>
 const eitherInner = (static_: boolean) =>
   `<span class="ui-bottom-sheet__handle"></span><header class="ui-bottom-sheet__head"><h2 class="ui-bottom-sheet__title">새 도면</h2><button type="button" class="ui-button" data-variant="ghost" data-size="s" data-icon="only" aria-label="닫기"${static_ ? '' : ' data-close'}>${icon('close')}</button></header><div class="ui-bottom-sheet__text"><label class="ui-text-field"><span class="ui-label">이름</span><input class="ui-input" type="text" placeholder="도면 이름"></label></div><footer class="ui-bottom-sheet__foot">${static_ ? btn({ label: '취소' }) + btn({ variant: 'primary', label: '만들기' }) : `<button type="button" class="ui-button" data-close>취소</button><button type="button" class="ui-button" data-variant="primary" data-close data-toast="도면을 만들었습니다" data-toast-type="success">만들기</button>`}</footer>`;
 
+/* the place is written on the root only when it is not the default */
+const either = ({ place, ...p }: Props) =>
+  attrs(
+    'responsive-modal',
+    { ...p, place: place === 'bottom' ? place : undefined },
+    'ui-layer ui-bottom-sheet',
+  );
+
 export const feedback: Topic = {
   id: 'feedback',
   ko: '알림과 피드백',
@@ -518,12 +526,12 @@ export const feedback: Topic = {
         '화면 폭에 따라 바뀌는 창',
         '시트와 모달을 한 번에',
       ],
-      use: '휴대폰과 PC에서 같은 일을 하는 창. 좁은 화면에서는 아래에서 올라오는 판, 넓은 화면에서는 가운데 뜨는 창이다. 내용은 하나라서 여는 동안 화면 폭이 바뀌어도 적던 글이 남는다. 달력처럼 좁은 것은 작게(size=s), 달력 두 개를 나란히 놓을 때는 크게(size=l). 발의 버튼이 둘이어도 나가는 버튼이 없으면 footer-exit=none을 적어 닫기가 있는 머리를 남긴다.',
+      use: '휴대폰과 PC에서 같은 일을 하는 창. 좁은 화면에서는 아래에서 올라오는 판, 넓은 화면에서는 가운데 뜨는 창이다. 내용은 하나라서 여는 동안 화면 폭이 바뀌어도 적던 글이 남는다. 달력처럼 좁은 것은 작게(size=s), 달력 두 개를 나란히 놓을 때는 크게(size=l). 차트의 기간처럼 뒤의 화면이 바뀌는 것을 보면서 고르는 창은 아래에(place=bottom) 붙인다. 넓은 화면에서 뒤를 어둡게 하지 않고, 바깥을 누르면 닫히는 것은 같다. 발의 버튼이 둘이어도 나가는 버튼이 없으면 footer-exit=none을 적어 닫기가 있는 머리를 남긴다.',
       diff: {
         modal: '휴대폰에서는 아래에서 올라온다',
         'bottom-sheet': '넓은 화면에서는 가운데에 뜬다',
       },
-      props: { size: ['m', 's', 'l'] },
+      props: { size: ['m', 's', 'l'], place: ['middle', 'bottom'] },
       parts: {
         손잡이: 'handle',
         머리: 'head',
@@ -549,7 +557,7 @@ export const feedback: Topic = {
         'line/edge',
       ],
       render: (p) =>
-        `<div ${attrs('responsive-modal', p, 'ui-layer ui-bottom-sheet')} data-type="content" data-closable="true" data-static role="dialog" aria-label="새 도면">${eitherInner(true)}</div>`,
+        `<div ${either(p)} data-type="content" data-closable="true" data-static role="dialog" aria-label="새 도면">${eitherInner(true)}</div>`,
       stage: (p) => {
         const id = UI.uid('responsive-modal');
         return row(
@@ -560,10 +568,12 @@ export const feedback: Topic = {
           ) +
             mini(
               '반응형 모달 열기, PC에서 보이는 모양',
-              '<i data-is="scrim"></i><i data-is="panel" data-at="modal"></i><i data-is="ink" data-at="modal-button"></i>',
+              p.place === 'bottom'
+                ? '<i data-is="panel" data-at="sheet"></i>'
+                : '<i data-is="scrim"></i><i data-is="panel" data-at="modal"></i><i data-is="ink" data-at="modal-button"></i>',
               `data-open="#${id}"`,
             ) +
-            `<dialog ${attrs('responsive-modal', p, 'ui-layer ui-bottom-sheet')} id="${id}" aria-label="새 도면">${eitherInner(false)}</dialog>`,
+            `<dialog ${either(p)} id="${id}" aria-label="새 도면">${eitherInner(false)}</dialog>`,
         );
       },
     },

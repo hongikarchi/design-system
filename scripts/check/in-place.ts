@@ -23,7 +23,10 @@
 //     own box, and a day is 42px wide or more; from 360 up 44, with a mouse 32 (#724)
 //   responsive-modal, in the four looks: the rows of a select in it are as high as anywhere, 44px under a finger and 32 with a
 //     mouse; going back with Shift+Tab no field stops under its title; its title is a heading, as the bottom sheet's; two
-//     calendars stand side by side in size l; on a phone on its side it shows no fewer rows of a list than the sheet (#769)
+//     calendars stand side by side in size l, with as much beside them on the right as on the left, and nothing is over the
+//     first row of the select but the list's own padding (#774); on a phone on its side it shows no fewer rows of a list than the sheet (#769)
+//     place="bottom": from 640 on it stands on the foot of the window, as wide as without it, and the page behind is not
+//     dimmed; a press there closes it. Without it the window is in the middle over its scrim; at 390 both are one (#775)
 //   a calendar in it and in a small modal, and that of a date field: a day is 44px wide under a finger, also on a phone
 //     held upright, where the sheet stays as wide as the window; with a mouse the small window is as it was (#770)
 //   date-field in half a row there: its numbers are in its box, and the weekday is seen whole or not at all
@@ -38,7 +41,7 @@
 import type { BrowserContextOptions } from 'playwright';
 import { launch } from './edge.ts';
 import { bundled } from './bundled.ts';
-import { checks, settled } from './wait.ts';
+import { checks, settled, unhurried } from './wait.ts';
 
 const app = `
 import { flushSync } from 'react-dom';
@@ -113,7 +116,7 @@ const windows = {
   rows: { children: <div>{rows}</div> },
 };
 const scenes = {
-  window: ({ id }) => <ResponsiveModal open title="보기 바꾸기" {...windows[id]} />,
+  window: ({ id, ...p }) => <ResponsiveModal open title="보기 바꾸기" onClose={() => { left = true; }} {...windows[id]} {...p} />,
   rowsInSheet: () => <BottomSheet open title="보기 바꾸기">{rows}</BottomSheet>,
   oneInModal: () => <Modal open size="s" header="날짜">{one}</Modal>,
   field: () => <DateField calendar="true" label="제출일" defaultValue="2026-12-14" />,
@@ -162,7 +165,8 @@ const dates = {
 };
 scenes.dates = ({ id, right }) => <div style={{ padding: 16, display: 'grid', gridTemplateColumns: id === 'drawn open' ? 'minmax(0, 1fr)' : 'repeat(2, minmax(0, 1fr))', gap: 12 }}>{right && <i />}<div id="at">{dates[id]}</div></div>;
 let root;
-window.show = (name, p = {}) => { root?.unmount(); flushSync(() => (root = createRoot(document.querySelector('#app'))).render(scenes[name](p))); UI.init(document.querySelector('#app')); };
+window.left = false;
+window.show = (name, p = {}) => { left = false; root?.unmount(); flushSync(() => (root = createRoot(document.querySelector('#app'))).render(scenes[name](p))); UI.init(document.querySelector('#app')); };
 window.at = (e) => e.getBoundingClientRect();
 /** Where the first letter of an element's text stands. */
 window.letter = (e) => { const r = document.createRange(), t = document.createTreeWalker(e, 4).nextNode(); r.setStart(t, 0); r.setEnd(t, 1); return at(r).left; };
@@ -597,6 +601,14 @@ const windows = async (width: number, height: number, hasTouch: boolean) => {
       high.length === 6 && high.every((h) => Math.abs(h - (hasTouch ? 44 : 32)) < 0.5),
       `responsive-modal, ${look}: the rows of a select in it are ${high}px high`,
     );
+    const over = await read<number>(
+      `const row = document.querySelector('.ui-select .ui-opt'), list = row.closest('.ui-float'), c = getComputedStyle(list);
+       return at(row).top - at(list).top - parseFloat(c.borderTopWidth) - parseFloat(c.paddingTop);`,
+    );
+    await ok(
+      Math.abs(over) < 0.5,
+      `responsive-modal, ${look}: ${over}px over the first row of a select, but for the list's padding`,
+    );
     const heading = pg.getByRole('heading', { name: '보기 바꾸기', level: 2 });
     await ok(() => heading.isVisible(), `responsive-modal, ${look}: its title is a heading`);
 
@@ -640,6 +652,41 @@ const windows = async (width: number, height: number, hasTouch: boolean) => {
         `a calendar (${id}), ${look}: ${JSON.stringify(p)}`,
       );
     }
+
+    if (wide) {
+      await show('window', { id: 'two' });
+      const beside = await read<number[]>(
+        `${box} const both = [...document.querySelectorAll('.ui-inline-calendar')].map(at); return [both[0].left - box.left, box.right - both[1].right];`,
+      );
+      await ok(
+        Math.abs(beside[0]! - beside[1]!) < 2, // an edge of 1.75px is drawn as 1
+        `responsive-modal, ${look}: beside two calendars ${beside}px on the left and the right`,
+      );
+    }
+
+    type Stands = Record<'top' | 'under' | 'wide', number> & { scrim: string };
+    const stands = `${box} return { top: box.top, under: innerHeight - box.bottom, wide: box.width, scrim: getComputedStyle(document.querySelector('.ui-bottom-sheet__scrim')).backgroundColor };`;
+    await show('window', { id: 'select' });
+    const middle = await read<Stands>(stands);
+    await show('window', { id: 'select', place: 'bottom' });
+    const foot = await read<Stands>(stands);
+    const clear = 'rgba(0, 0, 0, 0)';
+    await ok(
+      wide
+        ? Math.abs(middle.top - middle.under) < 1 &&
+            middle.scrim !== clear &&
+            Math.abs(foot.under) < 0.5 &&
+            foot.wide === middle.wide &&
+            foot.scrim === clear
+        : JSON.stringify(foot) === JSON.stringify(middle),
+      `responsive-modal, ${look}: ${JSON.stringify(middle)}, with place="bottom" ${JSON.stringify(foot)}`,
+    );
+    await unhurried(pg);
+    await pg.mouse.click(5, 5);
+    await ok(
+      () => read<boolean>('return left;'),
+      `responsive-modal, ${look}: at the foot a press on the page behind closes it`,
+    );
 
     if (hasTouch && height < 480) {
       const seen = `${box} return [...document.querySelectorAll('.ui-opt')].filter((e) => at(e).bottom <= box.bottom).length;`;

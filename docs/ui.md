@@ -296,7 +296,9 @@ listed at the top of `ui.ts`. Everything works from the keyboard: real `<button>
   phone's keyboard.
 - A sheet on a phone and a window in the middle on a PC is `responsive-modal` (React `ResponsiveModal`; HTML
   `ui-layer ui-bottom-sheet ui-responsive-modal`): one content whose form the stylesheet changes at 40rem of window, so a
-  page writes no second tree.
+  page writes no second tree. Where the page behind is watched while one chooses (the period of a chart), `place="bottom"`
+  (HTML `data-place="bottom"`) stands that window at the foot of the page and leaves the page undimmed; a press on the
+  page still closes it.
 - While a phone's keyboard is up, layers stand in what is still seen, with the answers in sight where they fit
   (`above-keyboard.ts`). Where no button of the foot leaves without saving, say so (`data-footer-exit="none"`, React
   `footerExit="none"`): the head with its close button then stays in sight.

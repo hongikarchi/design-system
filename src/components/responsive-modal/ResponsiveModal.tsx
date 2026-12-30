@@ -10,15 +10,25 @@ export interface ResponsiveModalProps extends Omit<BottomSheetProps, 'type' | 'c
   /** The width of the window form: `m` for a few fields, `s` for something narrow (a calendar), `l` for two
       calendars side by side. */
   size?: 'm' | 's' | 'l';
+  /** Where the window form stands. `bottom`: at the foot of the page, which stays in its own colours behind it, for a
+      choice whose effect is watched there (the period of a chart). A press on the page still closes the window. On a
+      phone nothing changes. */
+  place?: 'middle' | 'bottom';
 }
 
-export function ResponsiveModal({ size = 'm', className, ...rest }: ResponsiveModalProps) {
+export function ResponsiveModal({
+  size = 'm',
+  place = 'middle',
+  className,
+  ...rest
+}: ResponsiveModalProps) {
   return (
     <BottomSheet
       type="content"
       closable="true"
       className={cx('ui-responsive-modal', className)}
       data-size={size}
+      data-place={place === 'bottom' ? place : undefined}
       {...rest}
     />
   );
