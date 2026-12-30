@@ -86,7 +86,7 @@ test('closable, a button that closes it stands beside the title; left out, nothi
       </BottomSheet>,
     );
   expect(html({ closable: 'true' })).toMatch(
-    /<header class="ui-bottom-sheet__head"><p class="ui-bottom-sheet__title"[^>]*>공유<\/p><button [^>]*aria-label="닫기"/,
+    /<header class="ui-bottom-sheet__head"><h2 class="ui-bottom-sheet__title"[^>]*>공유<\/h2><button [^>]*aria-label="닫기"/,
   );
   expect(html({ closable: 'false' })).toBe(html());
   expect(html()).not.toMatch(/__head|닫기|data-closable|data-footer-exit/);

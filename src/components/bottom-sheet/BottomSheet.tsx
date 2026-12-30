@@ -99,9 +99,9 @@ export function BottomSheet({
   if (!open) return null;
   const popover = topLayer ? 'manual' : undefined;
   const heading = title !== undefined && (
-    <p className="ui-bottom-sheet__title" id={titleId}>
+    <h2 className="ui-bottom-sheet__title" id={titleId}>
       {title}
-    </p>
+    </h2>
   );
   const text = typeof children === 'string' || typeof children === 'number';
   return (
