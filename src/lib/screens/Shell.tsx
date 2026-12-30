@@ -8,7 +8,8 @@ import { SideNav, SideNavGroup, SideNavItem } from '../../components/side-nav/Si
 import { TabBar } from '../../components/tab-bar/TabBar';
 import { product, type PlaceId } from './content';
 
-/** What the parts lie on, one for a whole product: `recessed` for the default look, `panels` for `neobrutalism`. */
+/** What the parts lie on, one for a whole product: `recessed` for the default look, `panels` for `neobrutalism` and
+    `bento`. */
 export type Ground = 'recessed' | 'panels';
 
 export function Shell({

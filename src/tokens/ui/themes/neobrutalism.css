@@ -512,7 +512,7 @@
         .ui-split-view
     )
   ) {
-  --_between: 1.125rem;
+  --_between: var(--panel-gap, 1.125rem);
   column-gap: var(--_between);
   padding: var(--_between);
   background: var(--color-recessed);
@@ -851,7 +851,7 @@
         .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
       )
     ):not([data-form='phone']) {
-    --_apart: 1.125rem;
+    --_apart: var(--panel-gap, 1.125rem);
     padding: var(--_apart);
   }
 }
@@ -944,7 +944,7 @@
       )
     )
     > .ui-app-frame__screen {
-    --_frame-inset: 1.125rem;
+    --_frame-inset: var(--panel-gap, 1.125rem);
     margin: 0;
   }
 }

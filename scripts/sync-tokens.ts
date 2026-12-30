@@ -1,5 +1,6 @@
 // Writes each item's `tokens: [...]` list from what its stylesheet block really uses, src/lib/ui/parts.css from ui.css,
-// and the end of the look with edges (src/tokens/ui/themes/neobrutalism.css) from the panels of layout.css and navigation.css.
+// and the end of each look that is drawn as panels (PANEL_LOOKS, src/tokens/ui/themes/) from the panels of layout.css and
+// navigation.css.
 //   node scripts/sync-tokens.ts [topic ...]      (no topic: every topic with both files, and every layout topic)
 //   node scripts/sync-tokens.ts --check          writes nothing; lists the files it would change and exits 1 if
 //                                                 any (tests/sync-tokens.test.ts runs it, so `npm run check` does)
@@ -315,21 +316,25 @@ pending.push([
   partsOf(fs.readFileSync(path.join(root, 'ui.css'), 'utf8')),
 ]);
 
-/* The look with edges draws the window as panels where the page says nothing of it (issue #750): the rules of
+/* Some looks draw the window as panels where the page says nothing of it (issue #750): the rules of
    ground="panels" and look="framed" once more, for a frame, split view or side menu without the property. They are in the
    look's own file, so they come into a project with it and no other look has them. A frame in which the property is set
    on any of the three is the product's own: nothing of it follows.
    :root alone counts (the look's name stands in a :where), so each rule is one step stronger than the one it is
    written from: the look's file comes before those of the parts. What stands in such a frame is named by its class, not
    by *: after :has() that one has the browser style everything anew at each change of a page, in every look. */
-const EDGES = path.join(repo, 'src', 'tokens', 'ui', 'themes', 'neobrutalism.css');
+const PANEL_LOOKS = ['neobrutalism', 'bento'];
 const PANELS_MARK = '/* ===== the window as panels';
 const PANELS_HEAD = `${PANELS_MARK}, where the page sets neither \`ground\` nor \`look\` =====
    Written by scripts/sync-tokens.ts from this file, layout.css and navigation.css: change the rules there and run it. */`;
 const SET = `.ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))`;
-{
-  const own = fs.readFileSync(EDGES, 'utf8').split(PANELS_MARK)[0]!.trimEnd();
-  const root = ":root:where([data-theme='neobrutalism'], [data-mode='neobrutalism'])";
+const panelSheets = ['layout.css', 'navigation.css'].map((f) =>
+  fs.readFileSync(path.join(dir, f), 'utf8'),
+);
+for (const look of PANEL_LOOKS) {
+  const file = path.join(repo, 'src', 'tokens', 'ui', 'themes', `${look}.css`);
+  const own = fs.readFileSync(file, 'utf8').split(PANELS_MARK)[0]!.trimEnd();
+  const root = `:root:where([data-theme='${look}'], [data-mode='${look}'])`;
   const asked = /\.ui-(app-frame|split-view|side-nav)(:is\([^()]*\)|(?:\[[^\]]*\])+)/g;
   const follows = (selector: string): string | null => {
     let found = false;
@@ -348,10 +353,7 @@ const SET = `.ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .
     if (!found) return null;
     return said.startsWith(':root') ? said : `${root} ${said}`;
   };
-  const rules = [
-    own,
-    ...['layout.css', 'navigation.css'].map((f) => fs.readFileSync(path.join(dir, f), 'utf8')),
-  ].flatMap((css) => {
+  const rules = [own, ...panelSheets].flatMap((css) => {
     const plain = css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\n\s*\n/g, '\n');
     let media = '';
     return [...plain.matchAll(/(@(?:media|container)[^{}]*)\{|([^{}]+)\{([^{}]*)\}|\}/g)].flatMap(
@@ -367,7 +369,7 @@ const SET = `.ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .
       },
     );
   });
-  pending.push([EDGES, `${own}\n\n${PANELS_HEAD}\n${rules.join('\n')}\n`]);
+  pending.push([file, `${own}\n\n${PANELS_HEAD}\n${rules.join('\n')}\n`]);
 }
 
 const stale: string[] = [];

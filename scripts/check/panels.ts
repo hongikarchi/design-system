@@ -14,7 +14,7 @@
 //   schedule-bars: no mark of the axis on another, at any width; a name without room for it is still read
 //   --font-mono: Hangul in it is drawn by the text face, Latin and digits by the mono face, each digit as wide
 // The panes are measured at 1440 and 390, the axis of the schedule bars at widths of 180 to 1400, where a date
-// that is over has a sign and a word. All in the default look, dark and `neobrutalism`.
+// that is over has a sign and a word. All in the default look, dark, `neobrutalism` and `bento`, whose panels have no edge.
 //
 // node scripts/check/panels.ts        (about 25 s)
 import fs from 'node:fs';
@@ -128,7 +128,7 @@ for (const plain of [false, true]) {
     await pg.evaluate(`show('${name}', ${plain}, ${JSON.stringify(p)})`);
     await settled(pg);
   };
-  for (const theme of ['', 'dark', 'neobrutalism']) {
+  for (const theme of ['', 'dark', 'neobrutalism', 'bento']) {
     await pg.evaluate(`document.documentElement.dataset.theme = '${theme}'`);
     const look = `${how}, ${theme || 'light'}`;
 
@@ -152,13 +152,15 @@ for (const plain of [false, true]) {
           const two = panes === 'two' && width === 1440;
           await ok(
             seen.count === (two ? 2 : 1) &&
-              seen.edged === true &&
+              seen.edged === (theme !== 'bento') &&
               seen.ground === true &&
               seen.panel === true &&
               seen.shadow === (theme === 'neobrutalism') &&
               (seen.cut as number) <= 0 &&
               seen.over === 0 &&
-              (!two || ((seen.apart as number) >= 16 && Math.abs(seen.middle as number) <= 1)),
+              (!two ||
+                ((seen.apart as number) >= (theme === 'bento' ? 12 : 16) &&
+                  Math.abs(seen.middle as number) <= 1)),
             `split view, ${look}, ${place} ${width}, ${panes}: panels apart on the ground, whole ${JSON.stringify(seen)}`,
           );
           /* the ring of all that the keys reach in it */
@@ -204,7 +206,7 @@ for (const plain of [false, true]) {
     };
     const unasked = await drawnAs();
     const bare = 'true,0,0,1440,0px,0px,none';
-    if (theme === 'neobrutalism') {
+    if (['neobrutalism', 'bento'].includes(theme)) {
       const asked = await drawnAs({ ground: 'panels' });
       await ok(
         unasked === asked && unasked !== bare,
