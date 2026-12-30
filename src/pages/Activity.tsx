@@ -24,6 +24,7 @@ const operations: Partial<Record<OperationName, string>> = {
   delete_part: '부품 지우기',
   create_design_system: '디자인 시스템 만들기',
   update_design_system: '프리셋 새 버전 받기',
+  update_look: '모습 바꾸기',
   update_project_map: '디자인 파일 위치 저장',
   create_values_from_code: '코드에서 찾은 값 저장',
   connect_ai: 'AI 연결',
@@ -52,7 +53,8 @@ export default function Activity({ aside, control, ask }: ScreenProps) {
   const [chosen, setChosen] = useState<string>();
   useEffect(() => api.events((e) => e.kind !== 'changed' && again()), [again]);
   const entry = data?.find((e) => e.id === chosen) ?? data?.[0];
-  const update = entry?.operation === 'update_design_system' && entry.state === 'written';
+  const update =
+    /^update_(design_system|look)$/.test(entry?.operation ?? '') && entry?.state === 'written';
   const fromCode = entry?.operation === 'create_values_from_code' && entry.state === 'written';
   const undone =
     (update || fromCode) &&

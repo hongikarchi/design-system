@@ -57,6 +57,9 @@ export interface ProjectDetails extends Project {
     /** With `preset_unreadable` or `preset_version_unknown` only `version` is known. Check this before `update`. */
     problem?: ApiErrorBody;
   } | null;
+  /** The look its page names (`update_look`): `default` when it names none, null with the `problem` when the program
+      cannot tell. Null for a project that did not come from an installed preset. */
+  look: { id: string | null; problem?: ApiErrorBody } | null;
   /** Null when the project has no map. */
   map: MapEntries | null;
 }
@@ -360,6 +363,8 @@ export type ErrorCode =
   | 'preset_unreadable'
   | 'preset_version_unknown'
   | 'not_from_preset'
+  | 'look_not_found'
+  | 'page_by_hand'
   | 'preview_required'
   | 'preview_unknown'
   | 'preview_stale'
@@ -382,6 +387,9 @@ export type InvalidReason =
   | 'refers_to_itself'
   | 'other_group'
   | 'twice';
+/** Why the program writes no look into a page (`page_by_hand`): there is no page, no <html> tag it can read, several,
+    one a template fills in, or one that says something else already. */
+export type PageReason = 'no_page' | 'no_tag' | 'several_tags' | 'templated' | 'other_value';
 /** An error as it is sent. */
 export interface ApiErrorBody {
   code: ErrorCode;
@@ -391,21 +399,21 @@ export interface ApiErrorBody {
   next: OperationName[];
   /** What the sentence lists: the users, the files, the parts. */
   list: string[];
-  /** With `invalid_value` only. */
-  reason?: InvalidReason;
+  /** With `invalid_value` and `page_by_hand` only. */
+  reason?: InvalidReason | PageReason;
 }
 /** Every refusal, as the server throws it and the screens catch it. */
 export class ApiError extends Error {
   code: ErrorCode;
   list: string[];
   next: OperationName[];
-  reason: InvalidReason | undefined;
+  reason: InvalidReason | PageReason | undefined;
   constructor(
     code: ErrorCode,
     message: string,
     list: string[] = [],
     next: OperationName[] = [],
-    reason?: InvalidReason,
+    reason?: InvalidReason | PageReason,
   ) {
     super(message);
     this.name = 'ApiError';
@@ -442,6 +450,9 @@ export interface Operations {
   create_design_system: Write<{ project: string; preset?: string }>;
   /** `file` as in `create_part`. */
   update_design_system: Write<{ project: string; preset: string; file?: string }>;
+  /** Names a look on the <html> tag of the project's `index.html`, and brings what the look needs. `look` is `default`
+      or the name of one of the preset's; `file` as in `create_part`. */
+  update_look: Write<{ project: string; look: string; file?: string }>;
   list_code_values(input: { project: string }): Promise<{ values: CodeValue[]; skipped: string[] }>;
   create_values_from_code: Write<{
     project: string;
@@ -449,7 +460,8 @@ export interface Operations {
     leave_out?: string[];
     file?: string;
   }>;
-  /** `write` is the id of a written entry of `create_values_from_code` or `update_design_system` in `list_activity`. */
+  /** `write` is the id of a written entry of `create_values_from_code`, `update_design_system` or `update_look` in
+      `list_activity`. */
   undo_write: Write<{ project: string; write: string }>;
   list_code_parts(input: { project: string }): Promise<{ parts: CodePart[]; skipped: string[] }>;
   get_figma_variables(input: { project: string }): Promise<FigmaCollection[]>;

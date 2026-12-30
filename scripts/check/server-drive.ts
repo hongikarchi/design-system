@@ -169,6 +169,19 @@ try {
     async () => (await button()) === 'rgb(10, 125, 79)',
     "a card's button has the project's own colour",
   );
+  // and so does an example screen, as 모습 shows it
+  const example = await b.newPage();
+  const project = new URLSearchParams(new URL(p.url()).hash.slice(1)).get('project');
+  await example.goto(`${url}screens/overview?project=${project}`);
+  await example.waitForSelector('.ui-app-frame');
+  await ok(
+    async () =>
+      (await example.evaluate(
+        `getComputedStyle(document.documentElement).getPropertyValue('--color-cta').trim()`,
+      )) === '#0a7d4f',
+    "an example screen stands in the project's own values",
+  );
+  await example.close();
   await p.click('[data-topic="values"]');
   const cta = row('color/cta').locator('[data-kind=hex]');
   await cta.fill('#c01f5b');

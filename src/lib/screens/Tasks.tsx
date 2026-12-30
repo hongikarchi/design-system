@@ -19,7 +19,7 @@ import { Tag } from '../../components/tag/Tag';
 import { TaskCard } from '../../components/task-card/TaskCard';
 import { TopTabs } from '../../components/top-tabs/TopTabs';
 import { buildings, events, holidays, states, tasks, today, type Task } from './content';
-import { Shell, type Ground } from './Shell';
+import { lookOn, Shell, type Ground } from './Shell';
 
 export const taskViews = [
   { id: 'list', label: '목록', icon: 'list' },
@@ -75,13 +75,13 @@ function TaskTable({ onOpen }: { onOpen: (id: string) => void }) {
   );
 }
 
-const board = (ground: Ground, onOpen: (id: string) => void) => (
+const board = (ground: Ground | undefined, onOpen: (id: string) => void) => (
   <KanbanBoard
     aria-label="보드"
     height="fill"
+    look={lookOn(ground)}
     laneWidth="least"
     narrow="tabs"
-    look={ground === 'panels' ? 'framed' : 'plain'}
     onOpen={onOpen}
     defaultLanes={states.map((s) => ({
       id: s.id,
@@ -171,7 +171,7 @@ export function Tasks({
   onOpen = () => {},
   onNew,
 }: {
-  ground: Ground;
+  ground?: Ground;
   view: TaskView;
   onView?: (view: TaskView) => void;
   /** Called with the id of the task pressed: the page goes to it. */

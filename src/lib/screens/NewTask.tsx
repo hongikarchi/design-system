@@ -10,7 +10,7 @@ import { TextField } from '../../components/text-field/TextField';
 import { buildings, kinds, people, today } from './content';
 import { Shell, type Ground } from './Shell';
 
-export function NewTask({ ground, onBack }: { ground: Ground; onBack?: () => void }) {
+export function NewTask({ ground, onBack }: { ground?: Ground; onBack?: () => void }) {
   return (
     <Shell at="tasks" ground={ground} opened>
       <SplitView

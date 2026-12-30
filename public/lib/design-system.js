@@ -30524,7 +30524,7 @@
 					"bento-grid": "배치가 아니라 겉모양",
 					"grid-view": "칸마다 크기와 색이 다르다"
 				},
-				themes: [],
+				themes: ["bento"],
 				tokens: [],
 				wide: true,
 				stage: () => `<div class="demo-ds" data-style="bento-style"><div class="ui-bento-style">

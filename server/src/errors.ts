@@ -17,6 +17,7 @@ const NEXT: Partial<Record<ErrorCode, OperationName[]>> = {
   value_not_found: ['list_values'],
   part_not_found: ['list_parts'],
   preset_not_found: ['list_presets'],
+  look_not_found: ['update_look'],
   value_exists: ['update_value'],
   part_exists: ['list_parts'],
   has_design_system: ['create_part'],

@@ -219,7 +219,7 @@ export const designStyles: Topic = {
       use: '여러 장점을 둥근 칸에 나눠 소개할 때.',
       more: '제품 전체에 입히는 모습도 있고, 테마 bento를 고르면 됩니다.',
       diff: { 'bento-grid': '배치가 아니라 겉모양', 'grid-view': '칸마다 크기와 색이 다르다' },
-      themes: [],
+      themes: ['bento'],
       tokens: [],
       wide: true,
       stage: () => `<div class="demo-ds" data-style="bento-style"><div class="ui-bento-style">

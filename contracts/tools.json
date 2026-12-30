@@ -579,7 +579,7 @@
   },
   {
     "name": "undo_write",
-    "description": "Writes back the files of a write of create_values_from_code or update_design_system as they were before it, for a day after that write. Refused when any of them changed since (preview_stale). Call list_activity first for the id of the write. Call list_projects first for the id of `project`. Takes two calls: undo_write with `dry_run: true` gives the change and a `preview` id and writes nothing; show the change, and say what `left_out` says is missing from it (get_preview reads that), then call it again with the same input and that `preview` to write exactly that diff.",
+    "description": "Writes back the files of a write of create_values_from_code, update_design_system or update_look as they were before it, for a day after that write. Refused when any of them changed since (preview_stale). Call list_activity first for the id of the write. Call list_projects first for the id of `project`. Takes two calls: undo_write with `dry_run: true` gives the change and a `preview` id and writes nothing; show the change, and say what `left_out` says is missing from it (get_preview reads that), then call it again with the same input and that `preview` to write exactly that diff.",
     "inputSchema": {
       "type": "object",
       "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -590,7 +590,7 @@
         },
         "write": {
           "type": "string",
-          "description": "The id of the written entry of create_values_from_code or update_design_system."
+          "description": "The id of the written entry of create_values_from_code, update_design_system or update_look."
         },
         "dry_run": {
           "description": "True: only show what would change.",
@@ -740,6 +740,46 @@
       "required": [
         "project",
         "preset"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "update_look",
+    "description": "Dresses a project in one of its preset's looks: writes the look's name on the <html> tag of the project's index.html, that attribute only, and brings the look's file and the values it needs where the project lacks them. `default` takes the name out again. Refuses with page_by_hand, and writes nothing, when the page is missing or its tag cannot be changed safely; then tell the person what to write there. get_project says which look the page names now. Call list_projects first for the id of `project`. Takes two calls: update_look with `dry_run: true` gives the change and a `preview` id and writes nothing; show the change, and say what `left_out` says is missing from it (get_preview reads that), then call it again with the same input and that `preview` to write exactly that diff.",
+    "inputSchema": {
+      "type": "object",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "project": {
+          "type": "string",
+          "description": "The id of a linked project."
+        },
+        "look": {
+          "type": "string",
+          "description": "`default`, or the name of a look; look_not_found lists them."
+        },
+        "file": {
+          "description": "The value file new values go into, when the project has several.",
+          "type": "string"
+        },
+        "dry_run": {
+          "description": "True: only show what would change.",
+          "type": "boolean"
+        },
+        "preview": {
+          "description": "The id the dry run gave: write that diff.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "project",
+        "look"
       ],
       "additionalProperties": false
     },
