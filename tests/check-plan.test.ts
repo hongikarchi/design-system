@@ -297,8 +297,8 @@ test('a share counts the build of the server once', () => {
   expect(shares(server, 1).map((one) => one.seconds)).toEqual([alone + 30]);
 });
 
-test('the eight shares of the full set are about as long as each other', () => {
-  const seconds = shares(all, 8).map((one) => one.seconds);
+test('the twelve shares of the full set are about as long as each other', () => {
+  const seconds = shares(all, 12).map((one) => one.seconds);
   expect(Math.max(...seconds) / Math.min(...seconds)).toBeLessThan(1.2);
 });
 
