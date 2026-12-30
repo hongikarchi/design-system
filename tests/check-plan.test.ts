@@ -1,7 +1,9 @@
 /// <reference types="node" />
 import { execFileSync } from 'node:child_process';
+import { globSync, readFileSync } from 'node:fs';
+import { posix } from 'node:path';
 import { expect, test } from 'vitest';
-import { choose, COVERS, plan, SECONDS, shares, type Check } from '../scripts/check/plan';
+import { choose, COVERS, PARTS, plan, SECONDS, shares, type Check } from '../scripts/check/plan';
 
 // scripts/check/plan.ts: which checks `npm run check:all -- --changed` runs for which files.
 
@@ -232,12 +234,30 @@ test.each([
   ['a change of a document', chosen('docs/ui.md')],
 ])('the shares of %s hold every check once', (_, checks) => {
   const names = checks.map(([name]) => name);
-  for (const n of [1, 2, 3, 4, 5, 8]) {
+  const inParts = names.flatMap((name) =>
+    PARTS[name]
+      ? Array.from({ length: PARTS[name] }, (_, k) => `${name}, part ${k + 1}/${PARTS[name]}`)
+      : name,
+  );
+  for (const n of [2, 3, 4, 5, 8]) {
     const split = inShares(checks, n);
     expect(split).toHaveLength(n);
-    expect(split.flat().sort()).toEqual([...names].sort());
+    expect(split.flat().sort()).toEqual([...inParts].sort());
   }
-  expect(inShares(checks, 1)).toEqual([names]); // in the order of the plan
+  expect(inShares(checks, 1)).toEqual([names]); // whole, in the order of the plan
+});
+
+test('a check in parts is asked for each of them, and by a script that knows parts', () => {
+  for (const [name, n] of Object.entries(PARTS)) {
+    const [, cmd] = all.find((one) => one[0] === name)!;
+    const asked = shares(all, 2)
+      .flatMap((one) => one.checks)
+      .filter((one) => one[0].startsWith(`${name}, part `))
+      .map((one) => one[1]);
+    expect(asked).toHaveLength(n);
+    for (let k = 1; k <= n; k++) expect(asked).toContainEqual([...cmd, '--part', `${k}/${n}`]);
+    expect(readFileSync(cmd[1]!, 'utf8')).toContain("from './part.ts'");
+  }
 });
 
 test('a change that asks for the full set has the shares of the full set', () =>
@@ -245,14 +265,28 @@ test('a change that asks for the full set has the shares of the full set', () =>
 
 test('a check that nobody timed lands in a share by itself', () => {
   const more: Check[] = [...all, ['a new check', ['node', 'scripts/check/new.ts'], () => true]];
-  expect(inShares(more, 4).flat()).toHaveLength(all.length + 1);
+  expect(inShares(more, 4).flat()).toHaveLength(inShares(all, 4).flat().length + 1);
   expect(inShares(more, 4).flat()).toContain('a new check');
+});
+
+test('the server is kept by all that is built into it', () => {
+  const built = globSync('server-next/src/**/*.rs').flatMap((file) =>
+    [...readFileSync(file, 'utf8').matchAll(/include(?:_str|_bytes)?!\(\s*"([^"]+)"/g)].map((m) =>
+      posix.join(posix.dirname(file.replaceAll('\\', '/')), m[1]!),
+    ),
+  );
+  const keys = ['checks', 'kept-server'].map(
+    (name) => /key: server-.*/.exec(readFileSync(`.github/workflows/${name}.yml`, 'utf8'))![0],
+  );
+  expect(keys[1]).toBe(keys[0]);
+  for (const file of built)
+    if (!file.startsWith('server-next/')) expect(keys[0]).toContain(`'${file}'`);
 });
 
 test('a share counts the build of the server once', () => {
   const server = all.filter(([name]) => [BUILT[1], ...HELD].includes(name));
   const alone = server.reduce((sum, [name]) => sum + (SECONDS[name] ?? 0), 0);
-  expect(shares(server, 1).map((one) => one.seconds)).toEqual([alone + 120]);
+  expect(shares(server, 1).map((one) => one.seconds)).toEqual([alone + 30]);
 });
 
 test('the eight shares of the full set are about as long as each other', () => {
