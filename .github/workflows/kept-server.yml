@@ -1,0 +1,39 @@
+name: Kept server
+
+# Builds the program's server once for each change of it on `main` and keeps the executable, with npm's packages, for
+# the checks (checks.yml): a branch finds what a run on `main` kept, and not what one on another branch did.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'server-next/**'
+      - 'scripts/program/rust-server.ts'
+      - '**/package-lock.json'
+      - '.github/workflows/kept-server.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      # both steps as in checks.yml: what is kept is found by the same key
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            server/package-lock.json
+      - id: server
+        uses: actions/cache@v4
+        with:
+          path: .build/cargo/release/design-system-server.exe
+          key: server-${{ runner.os }}-${{ hashFiles('server-next/**', 'scripts/program/rust-server.ts') }}
+      - run: npm ci
+      - if: steps.server.outputs.cache-hit != 'true'
+        run: node -e "import('./scripts/program/rust-server.ts').then(({ BUILD, FOLDER, ENV }) => require('node:child_process').execFileSync('cargo', BUILD, { cwd: FOLDER, env: ENV, stdio: 'inherit' }))"
+        shell: bash

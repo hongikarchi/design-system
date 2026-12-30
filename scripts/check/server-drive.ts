@@ -9,7 +9,7 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { BUILD, ENV, FOLDER } from '../program/rust-server.ts';
+import { BUILD, ENV, FOLDER, KEPT } from '../program/rust-server.ts';
 import { launch, ROOT, SHOTS } from './edge.ts';
 import { freePort } from './served.ts';
 import { turn } from './turn.ts';
@@ -20,7 +20,7 @@ const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
 
 await turn(); // before anything is started, not only before the browser
 // here and not while the page waits: the command below then finds it built
-execFileSync('cargo', BUILD, { cwd: FOLDER, env: ENV, stdio: 'inherit' });
+if (!KEPT) execFileSync('cargo', BUILD, { cwd: FOLDER, env: ENV, stdio: 'inherit' });
 
 // ---- the project ----
 const temp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'design-system-drive-')));

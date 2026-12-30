@@ -206,23 +206,51 @@ const startsServer = ([, cmd]: Check) =>
   cmd.includes(`${CHECK}/server-drive.ts`) ||
   (cmd.includes(`${CHECK}/server-next.ts`) && !cmd.includes('cargo'));
 
+/** The long checks that a run over several machines does in parts (part.ts), and in how many. */
+export const PARTS: Record<string, number> = {
+  'open project presses': 2,
+  'overlays: a phone keyboard, low windows': 2,
+  'marks in high contrast': 2,
+};
+interface Piece {
+  check: Check;
+  seconds: number;
+}
+function pieces(check: Check): Piece[] {
+  const [name, cmd, ok] = check;
+  const seconds = SECONDS[name] ?? UNTIMED;
+  const n = PARTS[name];
+  if (!n) return [{ check, seconds }];
+  return Array.from({ length: n }, (_, k) => {
+    const part = `${k + 1}/${n}`;
+    return { check: [`${name}, part ${part}`, [...cmd, '--part', part], ok], seconds: seconds / n };
+  });
+}
+
 /** The checks in `n` shares of about the same length, each in the order of the plan: the longest first, each into the
     share that ends first with it. A share pays for the build of the server once, with the first of its checks that
-    starts the server. The same checks always make the same shares: each machine works them out for itself. */
+    starts the server. The same checks always make the same shares: each machine works them out for itself. One share
+    has every check whole. */
 export function shares(checks: Check[], n: number): { checks: Check[]; seconds: number }[] {
-  const time = ([name]: Check) => SECONDS[name] ?? UNTIMED;
-  const out = Array.from({ length: n }, () => ({ checks: [] as Check[], seconds: 0 }));
-  for (const check of [...checks].sort((a, b) => time(b) - time(a))) {
+  const all = checks.flatMap((check) =>
+    n > 1 ? pieces(check) : { check, seconds: SECONDS[check[0]] ?? UNTIMED },
+  );
+  const out = Array.from({ length: n }, () => ({ pieces: [] as Piece[], seconds: 0 }));
+  for (const piece of [...all].sort((a, b) => b.seconds - a.seconds)) {
     const after = (one: (typeof out)[number]) =>
       one.seconds +
-      time(check) +
-      (startsServer(check) && !one.checks.some(startsServer) ? BUILD : 0);
+      piece.seconds +
+      (startsServer(piece.check) && !one.pieces.some(({ check }) => startsServer(check))
+        ? BUILD
+        : 0);
     const first = out.reduce((a, b) => (after(b) < after(a) ? b : a));
     first.seconds = after(first);
-    first.checks.push(check);
+    first.pieces.push(piece);
   }
-  for (const one of out) one.checks.sort((a, b) => checks.indexOf(a) - checks.indexOf(b));
-  return out;
+  return out.map(({ pieces, seconds }) => ({
+    checks: pieces.sort((a, b) => all.indexOf(a) - all.indexOf(b)).map(({ check }) => check),
+    seconds,
+  }));
 }
 
 /** What a part of a screen can break, whichever topic it is in. */
