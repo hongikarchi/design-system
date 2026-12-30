@@ -12,7 +12,7 @@ import net from 'node:net';
 import path from 'node:path';
 import type { Plugin } from 'vite';
 import { API_PATH, PORT, type AiAccess, type ApiErrorBody } from '../contracts/operations.ts';
-import { BUILD, BUILT, ENV, FOLDER, MISSING } from './program/rust-server.ts';
+import { BUILD, BUILT, ENV, FOLDER, KEPT, MISSING } from './program/rust-server.ts';
 
 const port = Number(process.env.DESIGN_SYSTEM_PORT) || PORT;
 export const serverUrl = `http://127.0.0.1:${port}`;
@@ -58,7 +58,7 @@ export function programServer(): Plugin {
       let state: 'starting' | 'ready' | NonNullable<AiAccess['why']> = 'starting';
       let said = '';
       let closed = false;
-      let built = !!NAMED;
+      let built = !!NAMED || KEPT;
       const { logger } = vite.config;
       const say = (line: string): void => {
         if (line !== said) logger.warn(line);
