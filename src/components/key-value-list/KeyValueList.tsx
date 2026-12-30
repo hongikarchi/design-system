@@ -7,6 +7,8 @@ import { cx, dataProps, uiIcon } from '../../lib/ui/react';
 export interface KeyValueRow {
   /** Kept across renders; the index when left out. */
   id?: string;
+  /** An icon before the name (`uiIcon(…)`); give one to every row or to none. */
+  icon?: ReactNode;
   /** The field's name. */
   label: ReactNode;
   /** The value: text, a status sign, a face, or a ValueButton where it can be changed. Left out or empty, it is written as a dash, so a missing field reads as missing. */
@@ -30,6 +32,9 @@ export interface KeyValueListProps extends Omit<HTMLAttributes<HTMLDListElement>
       other where the strip is narrow. It takes the width of its place: in a box that fits its content (inline-flex,
       `width: fit-content`) give it a width. `align`, `rules`, `density` and `columns` are the rows' only. */
   layout?: 'rows' | 'strip';
+  /** Whether the names have icons, written as data-has-icon, for pictures (no rule reads it). It is worked out from the
+      `items`. */
+  hasIcon?: 'false' | 'true';
   /** The fields, top to bottom. */
   items: KeyValueRow[];
 }
@@ -42,6 +47,7 @@ export function KeyValueList({
   density = 'regular',
   columns = '1',
   layout = 'rows',
+  hasIcon,
   items,
   className,
   ...rest
@@ -55,10 +61,14 @@ export function KeyValueList({
         density,
         columns,
         layout: layout === 'strip' ? layout : undefined,
+        'has-icon':
+          (hasIcon ?? String(items.some((it) => !isEmpty(it.icon)))) === 'true'
+            ? 'true'
+            : undefined,
       })}
       {...rest}
     >
-      {items.map(({ id, label, value, mono }, i) => {
+      {items.map(({ id, icon, label, value, mono }, i) => {
         const empty = isEmpty(value);
         return (
           <div
@@ -66,7 +76,16 @@ export function KeyValueList({
             className="ui-key-value-list__row"
             {...(columns === '2' && i >= Math.ceil(items.length / 2) ? { 'data-column': '2' } : {})}
           >
-            <dt className="ui-key-value-list__key">{label}</dt>
+            <dt className="ui-key-value-list__key">
+              {isEmpty(icon) ? (
+                label
+              ) : (
+                <>
+                  {icon}
+                  <span>{label}</span>
+                </>
+              )}
+            </dt>
             <dd
               className={cx('ui-key-value-list__value', mono && !empty && 'ui-mono')}
               {...(empty ? { 'data-empty': '' } : {})}

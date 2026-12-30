@@ -1410,14 +1410,21 @@
 		["고친 날", "2026.12.14"],
 		["검토 의견", ""]
 	];
+	var kvIcons = [
+		"file-text",
+		"maximize",
+		"calendar",
+		"message"
+	];
 	var keyValueList = (p, rows = kvRows) => `<dl ${attrs$29("key-value-list", {
 		align: "start",
 		rules: "hair",
 		density: "regular",
 		columns: "1",
 		...p,
-		layout: p.layout === "strip" ? p.layout : void 0
-	})}>${rows.map(([k, v, mono], i) => `<div class="ui-key-value-list__row"${p.columns === "2" && i >= Math.ceil(rows.length / 2) ? " data-column=\"2\"" : ""}><dt class="ui-key-value-list__key">${k}</dt><dd class="ui-key-value-list__value${mono && v ? " ui-mono" : ""}"${v ? "" : " data-empty"}>${v || "–"}</dd></div>`).join("")}</dl>`;
+		layout: p.layout === "strip" ? p.layout : void 0,
+		"has-icon": p["has-icon"] === "true" ? "true" : void 0
+	})}>${rows.map(([k, v, mono], i) => `<div class="ui-key-value-list__row"${p.columns === "2" && i >= Math.ceil(rows.length / 2) ? " data-column=\"2\"" : ""}><dt class="ui-key-value-list__key">${p["has-icon"] === "true" ? `${icon$31(kvIcons[i])}<span>${k}</span>` : k}</dt><dd class="ui-key-value-list__value${mono && v ? " ui-mono" : ""}"${v ? "" : " data-empty"}>${v || "–"}</dd></div>`).join("")}</dl>`;
 	var strip$1 = (count = 3) => {
 		return keyValueList({ layout: "strip" }, [
 			["상태", `<button type="button" class="ui-key-value-list__button"><span class="ui-vh">상태 바꾸기 </span>진행 중${icon$31("chevron-down", "s")}</button>`],
@@ -1434,6 +1441,7 @@
 		["1층 평면도", "A-101"],
 		["단면도", "A-201"]
 	];
+	var longTitle = "1층 평면도와 천장 평면도, 방화 구획과 피난 거리를 함께 적은 도면";
 	var listWho = [
 		"설계팀이 오늘 고침",
 		"구조팀이 3일 전 고침, 기둥 위치를 옮기고 계단 폭을 넓힘",
@@ -1501,9 +1509,12 @@
 	var list = (p, rows = p.row === "field" ? listFields : listRows) => {
 		const field = p.row === "field";
 		const plain = p.row === "plain" || field;
-		return `<ul ${attrs$29("list", p)}${plain ? "" : " data-ui=\"pick\" data-current=\"true\""}>${rows.map(([t, m], i) => {
+		return `<ul ${attrs$29("list", {
+			...p,
+			"title-lines": p["title-lines"] === "two" ? "two" : void 0
+		})}${plain ? "" : " data-ui=\"pick\" data-current=\"true\""}>${rows.map(([t, m], i) => {
 			const off = i === 1 && p.state === "disabled";
-			const words = p["has-match"] === "true" ? t.replace("평면", "<mark>평면</mark>") : t;
+			const words = p["has-match"] === "true" ? t.replace("평면", "<mark>평면</mark>") : i === 1 && p["title-lines"] === "two" ? longTitle : t;
 			const lead = p.leading === "icon" || p.leading === "square" ? icon$31("file") : p.leading === "avatar" ? `<span class="ui-avatar" data-size="s">${t[0]}</span>` : "";
 			const two = p.lines === "two";
 			const code = `<span class="ui-mono">${m}</span>`;
@@ -2038,6 +2049,7 @@
 					"오른쪽 화살표가 있는 줄"
 				],
 				use: "같은 종류를 한 줄씩 세워 보여 줄 때. 줄 끝에 따로 누를 단추가 있으면 줄은 누르지 않는 줄(row=plain)로. 곁글이 길면 제목 아래 둘째 줄(lines=two)로, 짧은 곁글 뒤에 금액이 오면 제목 바로 뒤(lines=after)로. 줄에서 바로 고쳐 쓰는 값은 이름 뒤에 입력 칸을 둔 줄(row=field)로 두고, 이름이 짧으면 이름 칸을 가장 긴 이름만큼(name-width=longest) 좁힌다. 고를 수 없는 줄은 aria-disabled로 두고 그 까닭을 제목 아래 한 줄로 붙인다.",
+				rules: ["휴대폰처럼 좁은 곳에서 긴 제목은 두 줄까지 보이고(title-lines=two), 그 아래 둘째 줄(lines=two)에는 꼭 필요한 사실만 적는다. 링크인 제목은 한 줄로 남는다.", "여럿 가운데 얼마나 끝났는지가 있는 줄은 그 사실 뒤에 완료 비율을 둔다. 같은 수를 글로 또 적지 않는다."],
 				props: {
 					leading: [
 						"none",
@@ -2063,7 +2075,8 @@
 						"after"
 					],
 					"has-match": ["false", "true"],
-					"name-width": ["fixed", "longest"]
+					"name-width": ["fixed", "longest"],
+					"title-lines": ["one", "two"]
 				},
 				needs: ["form"],
 				labels: {
@@ -2084,7 +2097,10 @@
 					"has-match": "검색어와 맞는 곳",
 					"name-width": "이름 칸 너비",
 					fixed: "정해진 너비",
-					longest: "가장 긴 이름만큼"
+					longest: "가장 긴 이름만큼",
+					"title-lines": "제목 줄",
+					"title-lines.one": "한 줄",
+					"title-lines.two": "두 줄까지"
 				},
 				parts: {
 					앞머리: "leading",
@@ -2256,7 +2272,11 @@
 					"작은 이름 아래 굵은 값이 옆으로"
 				],
 				use: "한 가지의 여러 필드를 이름과 값으로 보일 때. 필드가 많고 자리가 넓으면 두 단으로(columns=2): 첫 단을 위에서 아래로 읽고 다음 단으로 넘어가며, 목록이 좁아지면 같은 순서의 한 단이 된다. 서로 이어지는 필드(사람끼리, 사실끼리)를 순서대로 두면 한 단에 모인다. 화면 제목 아래 서너 가지는 이름 아래 값이 오게 옆으로 늘어놓는다(layout=strip).",
-				rules: ["옆으로 늘어놓을 때는 상자나 선을 긋지 않고 사이를 넓게 둔다. 네 가지를 넘으면 줄마다 하나씩 보인다.", "바꿀 수 있는 값은 버튼(ui-key-value-list__button)으로 둔다. 올리거나 초점이 가면 드러난다."],
+				rules: [
+					"옆으로 늘어놓을 때는 상자나 선을 긋지 않고 사이를 넓게 둔다. 네 가지를 넘으면 줄마다 하나씩 보인다.",
+					"바꿀 수 있는 값은 버튼(ui-key-value-list__button)으로 둔다. 올리거나 초점이 가면 드러난다.",
+					"긴 설명은 아이콘과 이름이 있는 짧은 목록으로 바꾸면 빨리 읽힌다. 아이콘은 모든 이름 앞에 두거나 아무 데도 두지 않는다."
+				],
 				diff: {
 					table: "여러 가지가 아니라 한 가지의 필드",
 					list: "누르는 줄이 아니라 읽는 값",
@@ -2267,12 +2287,14 @@
 					rules: ["hair", "none"],
 					density: ["regular", "compact"],
 					columns: ["1", "2"],
-					layout: ["rows", "strip"]
+					layout: ["rows", "strip"],
+					"has-icon": ["false", "true"]
 				},
 				labels: {
 					layout: "놓임",
 					rows: "줄마다 하나",
 					strip: "옆으로 나란히",
+					"has-icon": "이름 앞 아이콘",
 					rules: "구분선",
 					hair: "가는 선",
 					regular: "보통",
@@ -2283,6 +2305,7 @@
 				},
 				parts: {
 					줄: "row",
+					아이콘: "icon",
 					이름: "key",
 					값: "value",
 					"바꾸는 값": "button"
