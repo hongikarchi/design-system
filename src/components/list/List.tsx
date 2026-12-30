@@ -45,6 +45,9 @@ export interface ListProps extends HTMLAttributes<HTMLUListElement> {
       stand under it, and a CompletionMeter among them (`aria-label` its name) in their line. A title that is a `Link`
       stays on one line. */
   titleLines?: 'one' | 'two';
+  /** `true`: the words of the rows stand on the edges of the text around the list, and a row's ground hangs over them
+      at both sides, for a list right on the page. Needs a margin of space/3 or more at both. */
+  flush?: 'false' | 'true';
   /** The rows: ListItems. */
   children?: ReactNode;
 }
@@ -64,6 +67,7 @@ export function List({
   hasMatch = 'false',
   nameWidth = 'fixed',
   titleLines = 'one',
+  flush = 'false',
   children,
   className,
   ...rest
@@ -81,6 +85,7 @@ export function List({
         'has-match': hasMatch,
         'name-width': nameWidth,
         'title-lines': titleLines === 'two' ? 'two' : undefined,
+        flush: flush === 'true' ? 'true' : undefined,
       })}
       {...rest}
     >

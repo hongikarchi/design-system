@@ -2,7 +2,7 @@
    Semantic roles only. */
 
 /* ===== button · 버튼 =====
-   Figma: Basics / Button   Variant=Primary|Secondary|Ghost|Danger|Danger filled  Size=M|S  Icon=None|Start|Only  State=...
+   Figma: Basics / Button   Variant=Primary|Secondary|Ghost|Danger|Danger filled  Size=M|S  Icon=None|Start|Only  State=...  Flush=None|Start|End
    A control-high box at the small radius, its words at weight 500, less padding beside an
    icon. Secondary is the outlined button on the surface; primary is the one near-black action of a screen; ghost has
    no box until the pointer is on it. Danger is the quiet delete button: the secondary's box (a plain hairline, the
@@ -157,6 +157,19 @@
 }
 .ui-button[data-variant='ghost']:is(:disabled, [aria-disabled='true'], [data-state='disabled']) {
   background: transparent;
+}
+/* Flush=Start|End, a ghost button at the edge of a text: its words or its icon stand on the text's own line, and the
+   ground it gets under the pointer hangs over it. On that side it keeps a small padding only, so in a page margin of
+   space/4 neither the button nor the ring of its focus is cut */
+.ui-button[data-variant='ghost'][data-flush='start'] {
+  justify-content: flex-start;
+  margin-left: calc(-1 * (var(--space-2) + var(--line-edge)));
+  padding-left: var(--space-2);
+}
+.ui-button[data-variant='ghost'][data-flush='end'] {
+  justify-content: flex-end;
+  margin-right: calc(-1 * (var(--space-2) + var(--line-edge)));
+  padding-right: var(--space-2);
 }
 /* the shadow of a look that has one: a full-size button that has a box */
 .ui-button:not([data-size='s'], [data-variant='ghost']) {
@@ -892,7 +905,7 @@
 }
 
 /* ===== list · 리스트 =====
-   Figma: Basics / List   Leading=None|Icon|Avatar|Square  Density=Regular|Compact  State=Default|Hover|Selected|Disabled (of the second row)  Row=Button|Plain|Field  Lines=One|Two|After  Has match=False|True  Name width=Fixed|Longest  Title lines=One|Two
+   Figma: Basics / List   Leading=None|Icon|Avatar|Square  Density=Regular|Compact  State=Default|Hover|Selected|Disabled (of the second row)  Row=Button|Plain|Field  Lines=One|Two|After  Has match=False|True  Name width=Fixed|Longest  Title lines=One|Two  Flush=False|True
    Rounded rows a row high without rules between them, the leading mark, the title, a quiet
    meta, and what ends the row. The current row is the selected ground at the text weight: no side bar, no heavier
    title. A title that stands over a second line (Lines=Two, or a reason) is weight 500, as an item's title is.
@@ -911,6 +924,8 @@
    ellipsis, so a long meta never narrows the title.
    Title lines=Two: a title longer than its line goes on in a second one and is cut there; one that is a link stays on one
    line. A completion meter in the meta of such a row stands in the line of the facts.
+   Flush=True: the rows' words stand on the line of the text around the list, and their grounds hang over it at both
+   sides by a small padding.
    The meta is in the text face with tabular digits; a code in it carries .ui-mono in the markup. */
 .ui-list {
   position: relative; /* words only a screen reader gets stay in it where it scrolls */
@@ -936,6 +951,13 @@
 .ui-list[data-density='compact'] .ui-list__row {
   gap: var(--space-2);
   min-height: var(--size-control-s);
+  padding: 0 var(--space-2);
+}
+.ui-list[data-flush='true'] {
+  width: calc(100% + 2 * var(--space-2));
+  margin-inline: calc(-1 * var(--space-2));
+}
+.ui-list[data-flush='true'] .ui-list__row {
   padding: 0 var(--space-2);
 }
 .ui-list__row > .ui-icon {
@@ -1060,6 +1082,9 @@
 .ui-list[data-density='compact'][data-row='field'][data-name-width='longest'] {
   --_pad: var(--space-2);
   --_gap: var(--space-2);
+}
+.ui-list[data-flush='true'][data-row='field'][data-name-width='longest'] {
+  --_pad: var(--space-2);
 }
 .ui-list[data-name-width='longest'] > li {
   grid-column: 1 / -1;

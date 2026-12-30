@@ -51,7 +51,7 @@ test('a title of two lines is asked for: the registry row, and nothing is writte
     ),
   ).toBe(row);
   expect(renderToStaticMarkup(<List titleLines="two" />)).toContain('data-title-lines="two"');
-  expect(renderToStaticMarkup(<List />)).not.toContain('title-lines');
+  expect(renderToStaticMarkup(<List />)).not.toMatch(/title-lines|flush/);
 });
 
 test('a row that cannot be chosen is the registry row: aria-disabled, the reason under the title, a lock', () => {

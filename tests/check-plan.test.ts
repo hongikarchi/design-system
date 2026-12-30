@@ -17,6 +17,7 @@ const DENSE = 'tables and grouped lists on a dense screen';
 const PANELS = 'the window as panels, and a look with edges';
 const PLACES = 'the parts where they stand';
 const WIDE = 'the look with edges, phone to wide';
+const UNASKED = 'the look with edges, nothing asked for';
 const FOUND = 'what is found and what waits, by keys';
 const CHARTS = 'charts in the place they are given';
 const LANES = 'a board of lanes, radios by keys';
@@ -44,6 +45,7 @@ test('a topic asks for what looks at the UI parts, and for what mounts its own',
     'catalogue presses 1920',
     'every part, its rings and its edges',
     WIDE,
+    UNASKED,
     SIZES,
     'typed fields 16px under touch',
     'looks on a phone',
@@ -91,6 +93,7 @@ test('a component asks for the checks whose pages hold it', () => {
     PANELS,
     PLACES,
     WIDE,
+    UNASKED,
     SIZES,
     LISTS,
     LONG,
@@ -232,15 +235,14 @@ test('a check that nobody timed lands in a share by itself', () => {
   expect(inShares(more, 4).flat()).toContain('a new check');
 });
 
-test('what starts the server is in one share, so it is built once', () => {
-  const started = [BUILT[1], ...HELD, DRIVEN];
-  expect(inShares(all, 4).filter((one) => one.some((name) => started.includes(name)))).toEqual([
-    expect.arrayContaining(started),
-  ]);
+test('a share counts the build of the server once', () => {
+  const server = all.filter(([name]) => [BUILT[1], ...HELD].includes(name));
+  const alone = server.reduce((sum, [name]) => sum + (SECONDS[name] ?? 0), 0);
+  expect(shares(server, 1).map((one) => one.seconds)).toEqual([alone + 120]);
 });
 
-test('the four shares of the full set are about as long as each other', () => {
-  const seconds = shares(all, 4).map((one) => one.seconds);
+test('the eight shares of the full set are about as long as each other', () => {
+  const seconds = shares(all, 8).map((one) => one.seconds);
   expect(Math.max(...seconds) / Math.min(...seconds)).toBeLessThan(1.2);
 });
 

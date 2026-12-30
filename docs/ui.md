@@ -344,7 +344,10 @@ and a disabled row, and tells the states of a mark apart; what may be lost has i
 - Everything works from the keyboard: real `<button>`, `<input>`, `<a>`, `<details>`, `<dialog>`
   first; ARIA roles only where no element exists.
 - A layer over the page is a `<dialog class="ui-layer ui-…">` opened with `UI.open()`. Its still
-  specimen is the same classes on a `<div data-static>`. While a phone's keyboard is up, it, `BottomSheet`,
+  specimen is the same classes on a `<div data-static>`. One that is a sheet on a phone and a window in the middle on a
+  PC is `responsive-modal` (React `ResponsiveModal`; in plain HTML the sheet's markup with its class,
+  `ui-layer ui-bottom-sheet ui-responsive-modal`): one content whose form the stylesheet changes at 40rem of window, so a
+  page writes no second tree and keeps what was typed. It does all that `BottomSheet` does, below. While a phone's keyboard is up, it, `BottomSheet`,
   `Modal` and `AlertDialog` stand in what is still seen (`above-keyboard.ts`); one opened with `showModal()` does not.
   On a page with `viewport-fit=cover` a layer keeps what it holds clear of the phone's safe areas (clock, camera, home
   bar) by itself: a page adds no `env(safe-area-inset-…)` inside one; padding of its own on the layer replaces the part's.
@@ -435,7 +438,7 @@ A theme is one file, `src/tokens/ui/themes/<name>.css`, with one rule:
 }
 ```
 
-It may set roles only, never a component's class. The one selector beside the root a theme may have re-points roles
+It sets roles, never a component's class, with one exception: the end of `neobrutalism.css` (below). The one selector beside the root a theme may have re-points roles
 again where a part or a page points them elsewhere (`.layout-page`, the month on a grey ground, an answer that is not the advised one, what is chosen). The editor on the page changes roles live and
 writes this file ("테마 파일로 받기"). Figma variables come from `scripts/export-figma-variables.ts` (see Figma).
 
@@ -461,7 +464,16 @@ of `pretendard.css` out of its `fonts.css`: 프리셋 새 버전 받기 leaves i
 
 Its letters are not heavy: 450 for text, 530 for controls, 605 for titles and large figures, and nothing above.
 
-The forms made with it work in every look. Each is asked for with a property; left out, the part is as before:
+The black edges of the menu and the panes come with the look. In `neobrutalism` an `app-frame` and a `split-view` without a
+`ground`, and a `side-nav` without a `look`, are drawn as with `ground="panels"` and `look="framed"`, as React components and as
+plain HTML (`data-ground`, `data-look`). A page that sets one of the three, to any value, keeps what it asked for, and so do the
+other two in the same `app-frame`; `ground="page"` and `look="plain"` ask for the page without panels. In every other look
+nothing set is the page. The rules stand at the end of the look's file, so they come with it into a project;
+`scripts/sync-tokens.ts` writes them from the rules of the panels in `layout.css` and `navigation.css`. Change those, never the copy,
+and run it.
+
+The forms made with it work in every look. Each is asked for with a property; left out, the part is as before (but for the
+panels, above):
 
 | For                          | Parts                                                                                                                                                                                                                                                                    |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -479,7 +491,8 @@ The forms made with it work in every look. Each is asked for with a property; le
 | A phone and a wide window    | `app-frame` `topBarIn="phone"` (in plain HTML `data-top-bar-in`): the top bar in the phone form alone, where the side column says the same; `bottom-sheet` `closable="true"`: a button that closes it beside the title                                                   |
 | A screen that fits its place | `panel-grid`: figures, lists or a month by their weight; `form-sections`: a long form. Both measure where they stand, not the window                                                                                                                                     |
 | Two panes side by side       | `split-view` `ground="panels"`: each pane is a panel, in which the lanes of a board and a month draw no edge of their own; a page that takes a pane's edge off sets `--pane-edge: 0px` on it, and the lanes keep theirs                                                  |
-| A screen's title             | `split-view` `scale="large"`: the name at the headline size, 1.7 times the text or more                                                                                                                                                                                  |
+| A screen's title             | `split-view` `scale="large"`: the name at the headline size, 1.7 times the text or more; `sticky-header` `scale="large"`: the same size in the row that stays at the top                                                                                                 |
+| Words on one edge            | `button` (`ghost`) and `back-navigation` `flush="start"` or `"end"`, `list` `flush="true"`: the words or the icon stand on the edge of the text around them, and the press ground hangs over it by space/2; the place needs a margin of space/3 or more there            |
 | A table on a sheet           | `table` `frame="none"`: no edge of its own; in a pane its words start on the line of the others                                                                                                                                                                          |
 
 ### Roles a look can move on its own
