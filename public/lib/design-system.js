@@ -1194,9 +1194,13 @@
 			size: "m",
 			icon: "none",
 			state: "default",
+			flush: "none",
 			...p
 		};
-		return `<button type="button" ${attrs$29("button", v)}${v.state === "disabled" ? " disabled" : ""}${v.icon === "only" ? ` aria-label="${label}"` : ""}${more ? " " + more : ""}>${v.icon !== "none" && v.icon !== "end" ? icon$31(glyph) : ""}${v.icon !== "only" ? label : ""}${v.icon === "end" ? icon$31(glyph) : ""}</button>`;
+		return `<button type="button" ${attrs$29("button", {
+			...v,
+			flush: v.flush === "none" ? void 0 : v.flush
+		})}${v.state === "disabled" ? " disabled" : ""}${v.icon === "only" ? ` aria-label="${label}"` : ""}${more ? " " + more : ""}>${v.icon !== "none" && v.icon !== "end" ? icon$31(glyph) : ""}${v.icon !== "only" ? label : ""}${v.icon === "end" ? icon$31(glyph) : ""}</button>`;
 	};
 	UI.button = button;
 	var tagSigns = {
@@ -1511,7 +1515,8 @@
 		const plain = p.row === "plain" || field;
 		return `<ul ${attrs$29("list", {
 			...p,
-			"title-lines": p["title-lines"] === "two" ? "two" : void 0
+			"title-lines": p["title-lines"] === "two" ? "two" : void 0,
+			flush: p.flush === "true" ? "true" : void 0
 		})}${plain ? "" : " data-ui=\"pick\" data-current=\"true\""}>${rows.map(([t, m], i) => {
 			const off = i === 1 && p.state === "disabled";
 			const words = p["has-match"] === "true" ? t.replace("평면", "<mark>평면</mark>") : i === 1 && p["title-lines"] === "two" ? longTitle : t;
@@ -1559,7 +1564,11 @@
 					"저장 버튼"
 				],
 				use: "일을 실행할 때 쓰고, 지우는 버튼은 마지막 확인 전까지 조용한 모양으로 둔다.",
-				rules: ["주 버튼은 한 화면에 하나만 둔다.", "빨갛게 채운 버튼은 지우기를 실행하는 마지막 확인에서만 쓴다."],
+				rules: [
+					"주 버튼은 한 화면에 하나만 둔다.",
+					"빨갛게 채운 버튼은 지우기를 실행하는 마지막 확인에서만 쓴다.",
+					"상자 없는 버튼(ghost)이 글과 한 줄 끝에 서면 글자를 그 끝에 맞춘다(flush)."
+				],
 				diff: { link: "옮겨 가지 않고 일을 한다" },
 				props: {
 					variant: [
@@ -1582,13 +1591,22 @@
 						"pressed",
 						"focus",
 						"disabled"
+					],
+					flush: [
+						"none",
+						"start",
+						"end"
 					]
 				},
 				labels: {
 					start: "앞에",
 					end: "뒤에",
 					only: "아이콘만",
-					"danger-filled": "위험 (채움)"
+					"danger-filled": "위험 (채움)",
+					flush: "글 끝에 맞춤",
+					"flush.none": "안 맞춤",
+					"flush.start": "앞쪽",
+					"flush.end": "뒤쪽"
 				},
 				parts: {
 					글: "label",
@@ -1624,6 +1642,7 @@
 				],
 				render: (p) => button({
 					...p,
+					variant: p.flush === "none" ? p.variant : "ghost",
 					label: {
 						primary: "저장",
 						secondary: "취소",
@@ -2049,7 +2068,11 @@
 					"오른쪽 화살표가 있는 줄"
 				],
 				use: "같은 종류를 한 줄씩 세워 보여 줄 때. 줄 끝에 따로 누를 단추가 있으면 줄은 누르지 않는 줄(row=plain)로. 곁글이 길면 제목 아래 둘째 줄(lines=two)로, 짧은 곁글 뒤에 금액이 오면 제목 바로 뒤(lines=after)로. 줄에서 바로 고쳐 쓰는 값은 이름 뒤에 입력 칸을 둔 줄(row=field)로 두고, 이름이 짧으면 이름 칸을 가장 긴 이름만큼(name-width=longest) 좁힌다. 고를 수 없는 줄은 aria-disabled로 두고 그 까닭을 제목 아래 한 줄로 붙인다.",
-				rules: ["휴대폰처럼 좁은 곳에서 긴 제목은 두 줄까지 보이고(title-lines=two), 그 아래 둘째 줄(lines=two)에는 꼭 필요한 사실만 적는다. 링크인 제목은 한 줄로 남는다.", "여럿 가운데 얼마나 끝났는지가 있는 줄은 그 사실 뒤에 완료 비율을 둔다. 같은 수를 글로 또 적지 않는다."],
+				rules: [
+					"휴대폰처럼 좁은 곳에서 긴 제목은 두 줄까지 보이고(title-lines=two), 그 아래 둘째 줄(lines=two)에는 꼭 필요한 사실만 적는다. 링크인 제목은 한 줄로 남는다.",
+					"여럿 가운데 얼마나 끝났는지가 있는 줄은 그 사실 뒤에 완료 비율을 둔다. 같은 수를 글로 또 적지 않는다.",
+					"상자 밖에 바로 놓인 목록은 줄의 글을 화면의 글과 같은 끝에 맞춘다(flush=true). 양옆에 여백(space/3 이상)이 있는 곳에 둔다."
+				],
 				props: {
 					leading: [
 						"none",
@@ -2076,7 +2099,8 @@
 					],
 					"has-match": ["false", "true"],
 					"name-width": ["fixed", "longest"],
-					"title-lines": ["one", "two"]
+					"title-lines": ["one", "two"],
+					flush: ["false", "true"]
 				},
 				needs: ["form"],
 				labels: {
@@ -2100,7 +2124,10 @@
 					longest: "가장 긴 이름만큼",
 					"title-lines": "제목 줄",
 					"title-lines.one": "한 줄",
-					"title-lines.two": "두 줄까지"
+					"title-lines.two": "두 줄까지",
+					flush: "글 끝에 맞춤",
+					"flush.false": "안 맞춤",
+					"flush.true": "맞춤"
 				},
 				parts: {
 					앞머리: "leading",
@@ -8387,6 +8414,10 @@
 			"메일 창을 엽니다"
 		]
 	].map(([g, t, said]) => `<button type="button" class="ui-opt"${static_ ? "" : ` data-close data-toast="${said}"`}>${icon$27(g)}${t}</button>`).join("")}`;
+	var eitherInner = (static_) => `<span class="ui-bottom-sheet__handle"></span><header class="ui-bottom-sheet__head"><p class="ui-bottom-sheet__title">새 도면</p><button type="button" class="ui-button" data-variant="ghost" data-size="s" data-icon="only" aria-label="닫기"${static_ ? "" : " data-close"}>${icon$27("close")}</button></header><div class="ui-bottom-sheet__text"><label class="ui-text-field"><span class="ui-label">이름</span><input class="ui-input" type="text" placeholder="도면 이름"></label></div><footer class="ui-bottom-sheet__foot">${static_ ? btn$6({ label: "취소" }) + btn$6({
+		variant: "primary",
+		label: "만들기"
+	}) : `<button type="button" class="ui-button" data-close>취소</button><button type="button" class="ui-button" data-variant="primary" data-close data-toast="도면을 만들었습니다" data-toast-type="success">만들기</button>`}</footer>`;
 	var feedback$1 = {
 		id: "feedback",
 		ko: "알림과 피드백",
@@ -8984,6 +9015,54 @@
 				stage: (p) => {
 					const id = UI.uid("sheet");
 					return row$4(mini$3("바텀시트 열기", "<i data-is=\"scrim\"></i><i data-is=\"panel\" data-at=\"sheet\"></i><i data-at=\"sheet-handle\"></i>", `data-open="#${id}"`) + `<button type="button" class="ui-button" data-open="#${id}">${icon$27("share")}공유</button><dialog class="ui-layer ui-bottom-sheet demo-fb-sheet" id="${id}" aria-label="공유">${sheetInner$1(p, false)}</dialog>`);
+				}
+			},
+			{
+				id: "responsive-modal",
+				ko: "반응형 모달",
+				en: "Responsive modal",
+				also: ["반응형 다이얼로그", "모바일 시트 겸용 모달"],
+				keywords: [
+					"휴대폰에서는 밑에서 올라오고 PC에서는 가운데 뜨는 창",
+					"화면 폭에 따라 바뀌는 창",
+					"시트와 모달을 한 번에"
+				],
+				use: "휴대폰과 PC에서 같은 일을 하는 창. 좁은 화면에서는 아래에서 올라오는 판, 넓은 화면에서는 가운데 뜨는 창이다. 내용은 하나라서 여는 동안 화면 폭이 바뀌어도 적던 글이 남는다. 달력처럼 좁은 것은 작게(size=s). 발의 버튼이 둘이어도 나가는 버튼이 없으면 footer-exit=none을 적어 닫기가 있는 머리를 남긴다.",
+				diff: {
+					modal: "휴대폰에서는 아래에서 올라온다",
+					"bottom-sheet": "넓은 화면에서는 가운데에 뜬다"
+				},
+				props: { size: ["m", "s"] },
+				parts: {
+					손잡이: "handle",
+					머리: "head",
+					제목: "title",
+					몸: "body",
+					발: "foot",
+					닫기: "close",
+					막: "scrim"
+				},
+				slots: {
+					children: "body",
+					props: ["title", "footer"]
+				},
+				needs: ["form"],
+				tokens: [
+					"color/ink",
+					"color/ink-3",
+					"color/line",
+					"space/2",
+					"space/3",
+					"space/4",
+					"space/5",
+					"space/6",
+					"radius/m",
+					"line/edge"
+				],
+				render: (p) => `<div ${attrs$25("responsive-modal", p, "ui-layer ui-bottom-sheet")} data-type="content" data-closable="true" data-static role="dialog" aria-label="새 도면">${eitherInner(true)}</div>`,
+				stage: (p) => {
+					const id = UI.uid("responsive-modal");
+					return row$4(mini$3("반응형 모달 열기, 휴대폰에서 보이는 모양", "<i data-is=\"scrim\"></i><i data-is=\"panel\" data-at=\"sheet\"></i><i data-at=\"sheet-handle\"></i>", `data-open="#${id}"`) + mini$3("반응형 모달 열기, PC에서 보이는 모양", "<i data-is=\"scrim\"></i><i data-is=\"panel\" data-at=\"modal\"></i><i data-is=\"ink\" data-at=\"modal-button\"></i>", `data-open="#${id}"`) + `<dialog ${attrs$25("responsive-modal", p, "ui-layer ui-bottom-sheet")} id="${id}" aria-label="새 도면">${eitherInner(false)}</dialog>`);
 				}
 			},
 			{
@@ -13631,7 +13710,10 @@
 		"상세도"
 	][i % 4]}</span><span>A-${101 + i}</span></li>`;
 	var feed = (p) => `<div ${attrs$20("infinite-scroll", p)}${p.state === "idle" ? " data-ui=\"infinite-scroll navigation-feed\"" : ""} tabindex="0" role="region" aria-label="도면 목록"><ul class="ui-infinite-scroll__list">${range(0, p.state === "idle" ? 6 : 2).map(feedRow).join("")}</ul><p class="ui-infinite-scroll__status" role="status"><span data-when="idle">${icon$22("arrow-down", "s")}내리면 더 불러옵니다</span><span data-when="loading"><i class="ui-infinite-scroll__spin"></i>불러오는 중</span><span data-when="end">20장을 모두 불러왔습니다<button type="button" class="ui-infinite-scroll__again">처음으로</button></span></p></div>`;
-	var back = (p, more = "") => `<button type="button" ${attrs$20("back-navigation", p)} aria-label="${p.type === "close" ? "닫기" : p.type === "arrow-label" ? "도면으로 돌아가기" : "뒤로"}"${more}>${icon$22(p.type === "close" ? "close" : p.type === "arrow-label" ? "chevron-left" : "arrow-left")}${p.type === "arrow-label" ? "<span class=\"ui-back-navigation__name\">도면</span>" : ""}</button>`;
+	var back = (p, more = "") => `<button type="button" ${attrs$20("back-navigation", {
+		...p,
+		flush: p.flush === "none" ? void 0 : p.flush
+	})} aria-label="${p.type === "close" ? "닫기" : p.type === "arrow-label" ? "도면으로 돌아가기" : "뒤로"}"${more}>${icon$22(p.type === "close" ? "close" : p.type === "arrow-label" ? "chevron-left" : "arrow-left")}${p.type === "arrow-label" ? "<span class=\"ui-back-navigation__name\">도면</span>" : ""}</button>`;
 	var framePlaces = [
 		"개요",
 		"값",
@@ -14263,13 +14345,19 @@
 					"스크롤해도 따라오는 머리",
 					"위에 고정된 제목 줄"
 				],
-				use: "길게 내려도 제목과 도구를 위에 붙여 둘 때.",
+				use: "길게 내려도 제목과 도구를 위에 붙여 둘 때. 이 줄의 제목이 그 화면의 이름이면 크게(scale=large).",
 				diff: { "shrinking-header": "크기는 그대로, 붙어만 있다" },
-				props: { scrolled: ["false", "true"] },
+				props: {
+					scrolled: ["false", "true"],
+					scale: ["default", "large"]
+				},
 				labels: {
 					scrolled: "스크롤",
 					false: "맨 위",
-					true: "내린 뒤"
+					true: "내린 뒤",
+					scale: "제목 크기",
+					"scale.default": "보통",
+					"scale.large": "크게"
 				},
 				parts: {
 					제목: "title",
@@ -14282,6 +14370,7 @@
 				tokens: [
 					"color/surface",
 					"color/line",
+					"type/display",
 					"weight/title",
 					"space/1",
 					"space/2",
@@ -14292,7 +14381,10 @@
 					"motion/fast"
 				],
 				wide: true,
-				render: (p) => `<header ${attrs$20("sticky-header", p)} data-ui="sticky-header"><b class="ui-sticky-header__title">도면 목록</b><button type="button" class="ui-button" data-variant="ghost" data-size="s" data-icon="only" aria-label="찾기">${icon$22("search")}</button></header>`,
+				render: (p) => `<header ${attrs$20("sticky-header", {
+					...p,
+					scale: p.scale === "large" ? "large" : void 0
+				})} data-ui="sticky-header"><b class="ui-sticky-header__title">도면 목록</b><button type="button" class="ui-button" data-variant="ghost" data-size="s" data-icon="only" aria-label="찾기">${icon$22("search")}</button></header>`,
 				stage: (p) => `<div class="demo-screen"><div class="demo-navigation-scroller" tabindex="0" role="region" aria-label="도면 목록">${UI.items.get("sticky-header").render(p)}<ul class="demo-navigation-rows">${sheets$2.map(row$2).join("")}</ul></div></div>`
 			},
 			{
@@ -14576,7 +14668,7 @@
 					"이전 화면으로 돌아감",
 					"엑스로 닫고 돌아가기"
 				],
-				use: "한 단계 들어온 화면에서 되돌아갈 때.",
+				use: "한 단계 들어온 화면에서 되돌아갈 때. 글 위에 바로 서면 화살표를 글의 앞 끝에 맞춘다(flush=start).",
 				diff: { breadcrumb: "바로 앞 단계로만 간다" },
 				props: {
 					type: [
@@ -14589,12 +14681,21 @@
 						"hover",
 						"pressed",
 						"focus"
+					],
+					flush: [
+						"none",
+						"start",
+						"end"
 					]
 				},
 				labels: {
 					arrow: "화살표",
 					"arrow-label": "앞 화면 이름",
-					close: "닫기"
+					close: "닫기",
+					flush: "글 끝에 맞춤",
+					"flush.none": "안 맞춤",
+					"flush.start": "앞쪽",
+					"flush.end": "뒤쪽"
 				},
 				parts: {
 					아이콘: "icon",

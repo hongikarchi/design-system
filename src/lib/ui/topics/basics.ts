@@ -31,8 +31,8 @@ const button = (p = {}) => {
     glyph = 'plus',
     more = '',
     ...v
-  } = { variant: 'secondary', size: 'm', icon: 'none', state: 'default', ...p };
-  return `<button type="button" ${attrs('button', v)}${v.state === 'disabled' ? ' disabled' : ''}${v.icon === 'only' ? ` aria-label="${label}"` : ''}${more ? ' ' + more : ''}>${v.icon !== 'none' && v.icon !== 'end' ? icon(glyph) : ''}${v.icon !== 'only' ? label : ''}${v.icon === 'end' ? icon(glyph) : ''}</button>`;
+  } = { variant: 'secondary', size: 'm', icon: 'none', state: 'default', flush: 'none', ...p };
+  return `<button type="button" ${attrs('button', { ...v, flush: v.flush === 'none' ? undefined : v.flush })}${v.state === 'disabled' ? ' disabled' : ''}${v.icon === 'only' ? ` aria-label="${label}"` : ''}${more ? ' ' + more : ''}>${v.icon !== 'none' && v.icon !== 'end' ? icon(glyph) : ''}${v.icon !== 'only' ? label : ''}${v.icon === 'end' ? icon(glyph) : ''}</button>`;
 };
 UI.button = button; /* other topics may call UI.button({ variant: 'primary', label: '...' }) */
 
@@ -334,7 +334,7 @@ const listAmounts = ['1,240,000원', '860,000원', '415,000원'];
 const list = (p: Props, rows = p.row === 'field' ? listFields : listRows) => {
   const field = p.row === 'field';
   const plain = p.row === 'plain' || field;
-  return `<ul ${attrs('list', { ...p, 'title-lines': p['title-lines'] === 'two' ? 'two' : undefined })}${plain ? '' : ' data-ui="pick" data-current="true"'}>${rows
+  return `<ul ${attrs('list', { ...p, 'title-lines': p['title-lines'] === 'two' ? 'two' : undefined, flush: p.flush === 'true' ? 'true' : undefined })}${plain ? '' : ' data-ui="pick" data-current="true"'}>${rows
     .map(([t, m], i) => {
       const off = i === 1 && p.state === 'disabled';
       const words =
@@ -403,6 +403,7 @@ export const basics: Topic = {
       rules: [
         '주 버튼은 한 화면에 하나만 둔다.',
         '빨갛게 채운 버튼은 지우기를 실행하는 마지막 확인에서만 쓴다.',
+        '상자 없는 버튼(ghost)이 글과 한 줄 끝에 서면 글자를 그 끝에 맞춘다(flush).',
       ],
       diff: { link: '옮겨 가지 않고 일을 한다' },
       props: {
@@ -410,8 +411,18 @@ export const basics: Topic = {
         size: ['m', 's'],
         icon: ['none', 'start', 'end', 'only'],
         state: ['default', 'hover', 'pressed', 'focus', 'disabled'],
+        flush: ['none', 'start', 'end'],
       },
-      labels: { start: '앞에', end: '뒤에', only: '아이콘만', 'danger-filled': '위험 (채움)' },
+      labels: {
+        start: '앞에',
+        end: '뒤에',
+        only: '아이콘만',
+        'danger-filled': '위험 (채움)',
+        flush: '글 끝에 맞춤',
+        'flush.none': '안 맞춤',
+        'flush.start': '앞쪽',
+        'flush.end': '뒤쪽',
+      },
       parts: { 글: 'label', 아이콘: 'icon' },
       slots: { children: 'label', props: ['icon'] },
       tokens: [
@@ -441,6 +452,8 @@ export const basics: Topic = {
       render: (p) =>
         button({
           ...p,
+          /* only a button without a box can stand on the text's line */
+          variant: p.flush === 'none' ? p.variant! : 'ghost',
           label: (
             {
               primary: '저장',
@@ -737,6 +750,7 @@ export const basics: Topic = {
       rules: [
         '휴대폰처럼 좁은 곳에서 긴 제목은 두 줄까지 보이고(title-lines=two), 그 아래 둘째 줄(lines=two)에는 꼭 필요한 사실만 적는다. 링크인 제목은 한 줄로 남는다.',
         '여럿 가운데 얼마나 끝났는지가 있는 줄은 그 사실 뒤에 완료 비율을 둔다. 같은 수를 글로 또 적지 않는다.',
+        '상자 밖에 바로 놓인 목록은 줄의 글을 화면의 글과 같은 끝에 맞춘다(flush=true). 양옆에 여백(space/3 이상)이 있는 곳에 둔다.',
       ],
       props: {
         leading: ['none', 'icon', 'avatar', 'square'],
@@ -747,6 +761,7 @@ export const basics: Topic = {
         'has-match': ['false', 'true'],
         'name-width': ['fixed', 'longest'],
         'title-lines': ['one', 'two'],
+        flush: ['false', 'true'],
       },
       needs: ['form'],
       labels: {
@@ -771,6 +786,9 @@ export const basics: Topic = {
         'title-lines': '제목 줄',
         'title-lines.one': '한 줄',
         'title-lines.two': '두 줄까지',
+        flush: '글 끝에 맞춤',
+        'flush.false': '안 맞춤',
+        'flush.true': '맞춤',
       },
       parts: {
         앞머리: 'leading',

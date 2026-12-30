@@ -10,6 +10,8 @@ export interface StickyHeaderProps extends HTMLAttributes<HTMLElement> {
   /** Whether something has moved under it. Given, it is fixed (a picture); left out, the header follows the scroll of
       the nearest pane that scrolls, or of the page. */
   scrolled?: 'false' | 'true';
+  /** `large`: the title at the headline size, where it is the name of the screen. The row is as high as before. */
+  scale?: 'default' | 'large';
   /** The tools at the end of the row (a search or a menu button). */
   action?: ReactNode;
   /** The title. */
@@ -19,6 +21,7 @@ export interface StickyHeaderProps extends HTMLAttributes<HTMLElement> {
 
 export function StickyHeader({
   scrolled,
+  scale = 'default',
   action,
   children,
   className,
@@ -40,7 +43,10 @@ export function StickyHeader({
         else if (ref) ref.current = el;
       }}
       className={cx('ui-sticky-header', className)}
-      {...dataProps({ scrolled: scrolled ?? String(moved) })}
+      {...dataProps({
+        scrolled: scrolled ?? String(moved),
+        scale: scale === 'large' ? 'large' : undefined,
+      })}
       {...rest}
     >
       <b className="ui-sticky-header__title">{children}</b>

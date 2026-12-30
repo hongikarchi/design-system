@@ -13,6 +13,9 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   icon?: 'none' | 'start' | 'end' | 'only';
   /** A shown state, for pictures; on a live screen hover, press and focus come from CSS. */
   state?: 'default' | 'hover' | 'pressed' | 'focus' | 'disabled';
+  /** A `ghost` button at the edge of a text: its words or its icon stand on that edge (`start` or `end` of the line),
+      not its unseen box. Needs a margin of space/3 or more there. */
+  flush?: 'none' | 'start' | 'end';
   iconContent?: ReactNode;
   /** The label. With `icon="only"` it is not shown; give `aria-label` instead. */
   children?: ReactNode;
@@ -23,6 +26,7 @@ export function Button({
   size = 'm',
   icon = 'none',
   state = 'default',
+  flush = 'none',
   iconContent,
   children,
   className,
@@ -34,7 +38,7 @@ export function Button({
     <button
       type={type}
       className={cx('ui-button', className)}
-      {...dataProps({ variant, size, icon, state })}
+      {...dataProps({ variant, size, icon, state, flush: flush === 'none' ? undefined : flush })}
       disabled={disabled || state === 'disabled'}
       {...rest}
     >

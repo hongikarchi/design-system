@@ -54,6 +54,7 @@ import { BottomSheet } from './src/components/bottom-sheet/BottomSheet';
 import { Button } from './src/components/button/Button';
 import { CommentBox } from './src/components/comment-box/CommentBox';
 import { DetailPanel } from './src/components/detail-panel/DetailPanel';
+import { ResponsiveModal } from './src/components/responsive-modal/ResponsiveModal';
 import { Modal } from './src/components/modal/Modal';
 import { Popover, PopoverAnchor } from './src/components/popover/Popover';
 import { Snackbar } from './src/components/snackbar/Snackbar';
@@ -96,6 +97,7 @@ const scenes = {
   'React sheet, form': sheet('actions', undefined, <form><div className="ui-bottom-sheet__body">{fields}</div>
     <div className="ui-bottom-sheet__foot">{answers}</div></form>),
   'React sheet, one column': sheet('content', undefined, <div>{fields}<div>{answers}</div></div>),
+  'React sheet that is a window where it is wide': (p) => <ResponsiveModal title="새 도면" footer={answers} {...p}>{fields}</ResponsiveModal>,
   'React modal': (p) => <Modal header="새 도면" footer={answers} {...p}>{fields[0]}</Modal>,
   'React modal, long': (p) => <Modal header="새 도면" footer={answers} {...p}>{fields}</Modal>,
   'React modal l, a form around it': (p) => <form><Modal size="l" header="새 도면" footer={answers} {...p}>{fields}</Modal></form>,
