@@ -4925,6 +4925,72 @@
 				render: (p) => p.state === "filled" ? `<div ${attrs$28("file-upload", p)}><input type="file" class="ui-vh" hidden multiple${p.disabled === "true" ? " disabled" : ""}><span class="ui-file-upload__file">${icon$30("file")}<span>평면도.pdf</span><i>2.4MB</i><button type="button" aria-label="평면도.pdf 빼기"${p.disabled === "true" ? " disabled" : ""}>${icon$30("close", "s")}</button></span></div>` : `<label ${attrs$28("file-upload", p)} data-ui="file-upload"><input type="file" class="ui-vh" multiple${p.disabled === "true" ? " disabled" : ""}>${icon$30("upload")}<span class="ui-file-upload__text">끌어다 놓거나 <u>파일 고르기</u></span><span class="ui-file-upload__hint">PDF, JPG / 20MB까지</span></label>`
 			},
 			{
+				id: "form-sections",
+				ko: "입력 구역",
+				en: "Form sections",
+				also: [
+					"폼 레이아웃",
+					"폼 섹션",
+					"필드 그룹"
+				],
+				keywords: [
+					"긴 입력 화면 나누기",
+					"왼쪽에 제목 오른쪽에 칸",
+					"칸 둘씩 나란히",
+					"아래에 남는 저장 버튼"
+				],
+				use: "칸이 여럿인 입력 화면을 이름 붙인 구역으로 나눌 때. 놓인 자리의 너비를 스스로 재서, 좁으면 한 줄에 하나씩 놓고 버튼을 아래에 남기며, 넓으면 구역 이름을 칸 옆에 둔다.",
+				rules: ["짧은 칸(날짜, 고르기)만 둘씩 묶는다. 글을 쓰는 칸은 혼자 둔다."],
+				diff: {
+					"text-field": "칸 하나가 아니라 칸들의 자리",
+					"panel-grid": "보는 판이 아니라 채우는 칸"
+				},
+				parts: {
+					구역: "section",
+					"구역 이름": "name",
+					"나란한 칸": "row",
+					버튼: "actions"
+				},
+				slots: {
+					props: ["actions"],
+					children: "section"
+				},
+				needs: ["basics"],
+				tokens: [
+					"color/ground",
+					"color/surface",
+					"color/ground-2",
+					"color/ink",
+					"color/ink-3",
+					"color/line",
+					"color/line-control",
+					"color/focus",
+					"color/danger",
+					"type/title",
+					"type/body",
+					"type/input-touch",
+					"weight/control",
+					"weight/title",
+					"space/2",
+					"space/3",
+					"space/4",
+					"space/6",
+					"size/control",
+					"size/hit-touch",
+					"size/icon",
+					"radius/s",
+					"line/hair",
+					"line/edge",
+					"motion/fast",
+					"screen/pad"
+				],
+				wide: true,
+				render: () => {
+					const id = UI.uid("form-section");
+					return `<form ${attrs$28("form-sections", {})}><div class="ui-form-sections__column"><section class="ui-form-sections__section" aria-labelledby="${id}"><h2 class="ui-form-sections__name" id="${id}">일정</h2><div class="ui-form-sections__fields"><div class="ui-form-sections__row">${["시작", "마감"].map((t, i) => `<label class="ui-text-field"><span class="ui-label">${t}</span><input class="ui-input" value="${["2026.12.30", "2027.01.06"][i]}"></label>`).join("")}</div></div></section><div class="ui-form-sections__actions"><button type="button" class="ui-button" data-variant="primary" data-size="m">만들기</button></div></div></form>`;
+				}
+			},
+			{
 				id: "answer-button",
 				ko: "답 버튼",
 				en: "Answer button",
@@ -16130,14 +16196,23 @@
 		"doing",
 		"closed"
 	];
-	var kanban = ({ look, header, ...p }) => {
-		const framed = look === "framed";
+	var kanbanTabs = (id, counted) => `<div ${attrs$18("top-tabs", {
+		type: "underline",
+		state: "default",
+		panel: "none",
+		badge: counted ? "true" : void 0,
+		place: "sticky"
+	})} data-ui="tabs tabs-row"><div class="ui-top-tabs__list" role="tablist" aria-label="칸">${lanes.map(([name, cards], i) => `<button type="button" role="tab" id="${id}-t${i}" aria-selected="${!i}" tabindex="${i ? -1 : 0}">${name}${counted ? `<span class="ui-top-tabs__count">${UI.countWords(cards.length)}</span>` : ""}</button>`).join("")}</div></div>`;
+	var kanban = ({ look, header, narrow, "lane-width": laneWidth, ...p }) => {
+		const framed = look === "framed", least = laneWidth === "least", tabs = narrow === "tabs", id = UI.uid("kanban-tabs");
 		const hint = UI.uid("kanban-hint");
 		return `<div ${attrs$18("kanban-board", {
 			...p,
 			look: framed ? look : void 0,
-			header: header === "sticky" ? header : void 0
-		})} data-ui="kanban"><div class="ui-kanban-board__lanes">${lanes.map(([name, cards], c) => `<section class="ui-kanban-board__lane" aria-label="${name}"${framed ? ` data-status="${laneStatus[c]}"` : ""}><h3 class="ui-kanban-board__head">${name}${p.count === "false" ? "" : `<span class="ui-kanban-board__count">${cards.length}</span>`}</h3><div class="ui-kanban-board__cards">${cards.map(([t], k) => `<div class="ui-kanban-board__card" draggable="true"${p.state === "dragging" && c === 0 && k === 0 ? " data-state=\"dragging\"" : ""}><button type="button" class="ui-kanban-board__open" draggable="false" aria-describedby="${hint}" aria-keyshortcuts="Shift+ArrowLeft Shift+ArrowRight">${t}</button><span class="ui-kanban-board__action">${kanbanMenu(t, c)}</span></div>`).join("")}</div></section>`).join("")}</div><p class="ui-vh" id="${hint}">Shift와 왼쪽, 오른쪽 화살표로 칸을 옮깁니다.</p><p class="ui-vh" aria-live="polite"></p></div>`;
+			header: header === "sticky" ? header : void 0,
+			"lane-width": least ? laneWidth : void 0,
+			narrow: tabs ? narrow : void 0
+		})} data-ui="kanban">${tabs ? kanbanTabs(id, p.count !== "false") : ""}<div class="ui-kanban-board__lanes"${least ? ` style="--_lanes:${lanes.length}"` : ""}>${lanes.map(([name, cards], c) => `<section class="ui-kanban-board__lane" aria-label="${name}"${framed ? ` data-status="${laneStatus[c]}"` : ""}${tabs && !c ? " data-shown=\"\"" : ""}><h3 class="ui-kanban-board__head">${name}${p.count === "false" ? "" : `<span class="ui-kanban-board__count">${cards.length}</span>`}</h3><div class="ui-kanban-board__cards">${cards.map(([t], k) => `<div class="ui-kanban-board__card" draggable="true"${p.state === "dragging" && c === 0 && k === 0 ? " data-state=\"dragging\"" : ""}><button type="button" class="ui-kanban-board__open" draggable="false" aria-describedby="${hint}" aria-keyshortcuts="Shift+ArrowLeft Shift+ArrowRight">${t}</button><span class="ui-kanban-board__action">${kanbanMenu(t, c)}</span></div>`).join("")}</div></section>`).join("")}</div><p class="ui-vh" id="${hint}">Shift와 왼쪽, 오른쪽 화살표로 칸을 옮깁니다.</p><p class="ui-vh" aria-live="polite"></p></div>`;
 	};
 	var taskFields = {
 		"1": "설계",
@@ -16750,7 +16825,9 @@
 					count: ["true", "false"],
 					header: ["plain", "sticky"],
 					action: ["shown", "hover"],
-					height: ["content", "fill"]
+					height: ["content", "fill"],
+					"lane-width": ["share", "least"],
+					narrow: ["row", "tabs"]
 				},
 				labels: {
 					dragging: "끄는 중",
@@ -16765,9 +16842,16 @@
 					hover: "가리키거나 초점이 갈 때만",
 					height: "높이",
 					content: "내용만큼",
-					fill: "놓인 칸의 남은 높이만큼"
+					fill: "놓인 칸의 남은 높이만큼",
+					"lane-width": "기둥의 너비",
+					share: "너비를 똑같이 나눔",
+					least: "읽을 수 있는 너비를 지키고, 넘치면 옆으로 넘김",
+					narrow: "좁은 자리(휴대폰)에서",
+					row: "한 기둥씩 옆으로 넘김",
+					tabs: "탭으로 한 기둥씩 고름"
 				},
 				parts: {
+					탭: "tabs",
 					기둥: "lane",
 					머리: "lane-header",
 					수: "count",
@@ -16776,7 +16860,7 @@
 					"카드 끝 버튼": "action"
 				},
 				slots: {},
-				needs: ["menu-icons"],
+				needs: ["menu-icons", "navigation"],
 				tokens: [
 					"color/surface",
 					"color/ground-2",
@@ -17507,9 +17591,15 @@
 		const lanes = $$$15(".ui-kanban-board__lane", el);
 		const refuses = (lane) => "refuses" in lane.dataset;
 		const said = $$18(":scope > [aria-live]", el);
-		const count = () => lanes.forEach((l) => {
-			const n = $$18(".ui-kanban-board__count", l);
-			if (n) n.textContent = String($$$15(".ui-kanban-board__card", l).length);
+		const tabs = $$$15(":scope > .ui-top-tabs [role=tab]", el);
+		const count = () => lanes.forEach((l, i) => {
+			const n = $$18(".ui-kanban-board__count", l), many = $$$15(".ui-kanban-board__card", l).length, t = tabs[i] && $$18(".ui-top-tabs__count", tabs[i]);
+			if (n) n.textContent = String(many);
+			if (t) t.innerHTML = UI.countWords(many);
+		});
+		on$18(el, "ui-pick", (e) => {
+			const at = tabs.indexOf(e.detail);
+			if (at >= 0) lanes.forEach((l, i) => l.toggleAttribute("data-shown", i === at));
 		});
 		const offer = (card) => $$$15("[data-lane]", card).forEach((x) => {
 			const lane = lanes[Number(x.dataset.lane)];
@@ -17526,6 +17616,7 @@
 			const to = String(lanes.indexOf(lane));
 			$$$15("[role=menuitemradio]", card).forEach((x) => x.setAttribute("aria-checked", String(x.dataset.lane === to)));
 			offer(card);
+			tabs[lanes.indexOf(lane)]?.click();
 			const open = $$18(".ui-kanban-board__open", card);
 			if (said) said.textContent = `${open.textContent}: ${lane.getAttribute("aria-label")}(으)로 옮김`;
 			open.focus();
@@ -21755,6 +21846,41 @@
           <button type="button" class="ui-bento-grid__tile" data-area="c" aria-pressed="false"><span class="ui-mono">3</span><b>회의</b></button>
           <button type="button" class="ui-bento-grid__tile" data-area="d" aria-pressed="false">${pic$5("section")}<b>단면</b></button>
         </div>`
+			},
+			{
+				id: "panel-grid",
+				ko: "판 격자",
+				en: "Panel grid",
+				kind: "component",
+				also: ["대시보드 배치", "패널 격자"],
+				keywords: [
+					"큰 차트와 작은 칸 여럿",
+					"숫자 화면의 배치",
+					"넓으면 옆에, 좁으면 아래로",
+					"달력 옆에 고른 날"
+				],
+				use: "무게가 다른 판(차트, 목록, 달력)을 중요한 순서로 놓을 때. 놓인 자리의 너비를 스스로 재서 한 줄, 첫 판 아래 두 줄, 3분의 2와 3분의 1로 바뀐다.",
+				rules: ["첫 판에 그 화면에서 가장 먼저 볼 것을 둔다.", "옆으로 셋 넘게 놓지 않는다."],
+				diff: {
+					"bento-grid": "칸을 눌러 크기를 바꾸지 않고, 자리의 너비로 바뀐다",
+					"split-view": "판마다 따로 스크롤하지 않는다",
+					"grid-view": "같은 것 여럿이 아니라 무게가 다른 판"
+				},
+				props: { height: ["content", "fill"] },
+				labels: {
+					height: "높이",
+					content: "내용만큼",
+					fill: "놓인 칸의 남은 높이만큼 (첫 판이 늘어난다)"
+				},
+				parts: { 판: "panels" },
+				slots: { children: "panels" },
+				tokens: ["space/4"],
+				wide: true,
+				render: (p) => `<div ${attrs$13("panel-grid", { height: p.height === "fill" ? "fill" : void 0 })}><div class="ui-panel-grid__panels">${[
+					"이번 달 시간",
+					"마감이 가까운 일",
+					"건물"
+				].map((t) => `<section class="ui-box" data-content="text" data-ground="surface"><div class="ui-box__content">${t}</div></section>`).join("")}</div></div>`
 			},
 			{
 				id: "holy-grail-layout",

@@ -1,9 +1,10 @@
-/* The window every example screen stands in: the places at the left and the screen beside them. */
+/* The window every example screen stands in: the places at the left, or at the foot of a phone, and the screen. */
 import type { ReactNode } from 'react';
 import { AppFrame } from '../../components/app-frame/AppFrame';
 import { Icon } from '../../components/icon/Icon';
 import { Person } from '../../components/person/Person';
 import { SideNav, SideNavGroup, SideNavItem } from '../../components/side-nav/SideNav';
+import { TabBar } from '../../components/tab-bar/TabBar';
 import { product, type PlaceId } from './content';
 
 /** What the parts lie on, one for a whole product: `recessed` for the default look, `panels` for `neobrutalism`. */
@@ -12,18 +13,34 @@ export type Ground = 'recessed' | 'panels';
 export function Shell({
   at,
   ground,
+  sheet,
+  opened = false,
   children,
 }: {
   at: PlaceId;
   ground: Ground;
+  /** `none` where the screen lays its own boxes on the grey. */
+  sheet?: 'none';
+  /** On a phone something is opened or filled in: it has the window, and the places at the foot are away. */
+  opened?: boolean;
   children: ReactNode;
 }) {
   return (
     <AppFrame
-      form="pc"
+      form="auto"
       ground={ground}
+      sheet={sheet}
       skipLink="true"
       sideLabel="주 메뉴"
+      tabBar={
+        !opened && (
+          <TabBar
+            badge="true"
+            selected={at}
+            items={product.places.map(({ count, ...p }) => ({ ...p, badge: count }))}
+          />
+        )
+      }
       side={
         <SideNav
           mark={product.mark}

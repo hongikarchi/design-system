@@ -150,3 +150,10 @@
     border-color: var(--color-ink-3);
   }
 }
+
+/* in its card of the catalogue it is as high as the card and scrolls in it */
+.cell__stage > .ui-panel-grid {
+  max-height: 6.5rem;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
