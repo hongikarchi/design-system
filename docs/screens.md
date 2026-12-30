@@ -152,11 +152,10 @@ and a field and a state wear their own colour.
 
 ## On which device
 
-Status: decided by the user on 2026-12-31 (issue #678), from the pictures that `node scripts/check/device-layouts.ts` draws
-(`.shots/678-<screen>.png`: before above, decided below). Built: what the board, the month, the figures and the form do in
-their place (`scripts/check/device-parts.ts` holds it). Not yet: the rail, and a list and its detail that measure their own
-place; until then a tablet under 1024 has the tab bar and one pane. Sizes under a finger are apart from this and go by the pointer, not by
-the width (issue #191).
+Status: decided by the user on 2026-12-31 (issue #678), from pictures, and built. The example screens show it ("Whole screens to
+start from"); `scripts/check/device-parts.ts` holds the parts to it, and `scripts/check/device-screens.ts` the screens. Where a
+page does not ask for it, the parts are as before: a tablet under 1024 has the tab bar and one pane. Sizes under a finger are
+apart from this and go by the pointer, not by the width (issue #191).
 
 **Rules**
 
@@ -167,14 +166,16 @@ the width (issue #191).
    1279 leaves the navigation where it is.
 3. **What stands in the screen measures its own place, not the window.** A list and its detail stand side by side from 672 (300
    and 372), the list taking two fifths and at most 480. Below that, one of them.
-4. **Nothing is stretched to fill.** Prose is at most 38rem wide, a field 35rem, a lane at least 15.5rem. Room left over goes to
+4. **Nothing is stretched to fill.** Prose is at most 38rem wide, a field 35rem, a lane at least 12.5rem. Room left over goes to
    a second column, or stays empty.
 5. **Where it does not fit side by side, it goes under or scrolls**, in the order of its weight: the lead first. A row that
    scrolls sideways shows a part of the next column.
 6. **On a phone there is one bar at the foot.** An opened thing or a form with buttons there takes the place of the tab bar, and
    has a way back at the top.
 7. **Turning or resizing changes the place, not the state.** What is open stays open, and what was typed, chosen and scrolled to
-   is kept. When two panes become one, the opened thing is shown; with nothing open, the list.
+   is kept. When two panes become one, the opened thing is shown; with nothing open, the list. The pane that is not shown
+   stays in the page, unseen. A page that puts a thing in the place of its list keeps the list there too (React's
+   `<Activity>`, as `src/pages/Screens.tsx`), or its filter and its scroll are lost on the way back.
 
 **By screen**
 
@@ -185,7 +186,7 @@ the width (issue #191).
 | Figures, charts                             | one column, as now                                                | the lead over the whole width, two columns under it | 2/3 and 1/3                           | 2/3 and 1/3, as now          |
 | Form                                        | one column; its button at the foot                                | one column of 35rem, short fields in pairs          | the sections' names beside the fields | as 1180                      |
 | Month                                       | signs in the days, the chosen day under it, as now                | names in the days, the chosen day under it          | names; the chosen day beside it, 360  | as 1180                      |
-| Board                                       | one lane, tabs with the counts over it in place of the lane heads | lanes of 17.5rem, the row scrolls                   | four lanes                            | four lanes                   |
+| Board                                       | one lane, tabs with the counts over it in place of the lane heads | lanes of 17.5rem, the row scrolls                   | four lanes or more, the row scrolls   | five lanes                   |
 | A thing opened from a chart, month or board | a page                                                            | a panel from the right, over the screen             | as 820                                | the aside, beside the screen |
 | A choice, a menu                            | a bottom sheet                                                    | at the control that opened it                       | as 820                                | as 820                       |
 | A short question                            | `modal`                                                           | `modal`                                             | `modal`                               | `modal`                      |
@@ -200,9 +201,10 @@ the width (issue #191).
 - 1440: right, but for fields 1136 wide and a month that leaves a quarter of its height empty.
 
 **What does it.** `month-view` `height="fill"` in a column with a height; `kanban-board` `laneWidth="least"` and
-`narrow="tabs"`; `panel-grid` for figures, and for a month with its chosen day; `form-sections` for a form. To come: no third
-form of `app-frame`, but its rail from 600 to 1279 when the page asks for it (a property beside `topBarIn`), and a form of
-`split-view` that measures its own place.
+`narrow="tabs"`; `panel-grid` for figures, and for a month with its chosen day; `form-sections` for a form; `app-frame`
+`rail="tablet"` for the navigation, with `side-nav` and `tab-bar` given beside the rail; `split-view` `form="place"` for a list
+and its detail, and its part `alone` (`SplitAlone`) for what is said only where one pane is: the way back to the list, and the
+facts that stand in the other pane where there are two.
 
 **Where it comes from**
 
@@ -313,8 +315,8 @@ Each line is passed or failed at 1440×900 with real content.
 
 `src/lib/screens` has six product screens made of parts alone, with made-up content: 개요, 할 일 (one set of tasks seen as a
 list, a board, a schedule, a calendar and a map), 할 일 하나, 새 할 일 (a form), 문의 (a list with what is opened beside it) and
-건물 (facts, and values that stay masked). They are made for a PC (issue #690) and follow "On which device" as far as it is
-built. `npm run dev:sample` shows them at `/screens/overview`, `/screens/tasks?view=board`, `/screens/task`, `/screens/new`,
+건물 (facts, and values that stay masked). They follow "On which device" at every width; a task opens as a page of its own at
+each of them. `npm run dev:sample` shows them at `/screens/overview`, `/screens/tasks?view=board`, `/screens/task`, `/screens/new`,
 `/screens/questions` and `/screens/buildings`; `theme=neobrutalism` in the
 address shows the other look.
 

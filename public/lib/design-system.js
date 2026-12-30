@@ -13792,11 +13792,11 @@
 		const skip = skipLink === "true";
 		const screen = skip ? UI.uid("screen") : "";
 		const parts = ["app-frame", live ? "navigation-frame" : ""].filter(Boolean).join(" ");
-		return `<div ${attrs$20("app-frame", v)}${fullBleed === "true" ? " data-full-bleed=\"true\"" : ""}${ground === "recessed" || sheet === "none" ? " data-ground=\"recessed\"" : ground === "panels" ? " data-ground=\"panels\"" : ""}${sheet === "none" ? " data-sheet=\"none\"" : ""}${topBarIn === "phone" ? " data-top-bar-in=\"phone\"" : ""}${skip ? " data-skip-link=\"true\"" : ""} data-static${parts ? ` data-ui="${parts}"` : ""}>${skip ? `<a class="ui-app-frame__skip" href="#${screen}">${skipWords}</a>` : ""}${p.rail === "true" ? `<div class="ui-app-frame__rail">${tabBar({
-			labels: "false",
+		return `<div ${attrs$20("app-frame", v)}${fullBleed === "true" ? " data-full-bleed=\"true\"" : ""}${ground === "recessed" || sheet === "none" ? " data-ground=\"recessed\"" : ground === "panels" ? " data-ground=\"panels\"" : ""}${sheet === "none" ? " data-sheet=\"none\"" : ""}${topBarIn === "phone" ? " data-top-bar-in=\"phone\"" : ""}${skip ? " data-skip-link=\"true\"" : ""} data-static${parts ? ` data-ui="${parts}"` : ""}>${skip ? `<a class="ui-app-frame__skip" href="#${screen}">${skipWords}</a>` : ""}${p.rail === "false" ? "" : `<div class="ui-app-frame__rail">${tabBar({
+			labels: String(p.rail === "tablet"),
 			badge: "false",
 			side: "left"
-		})}</div>` : ""}
+		})}</div>`}
     <nav class="ui-app-frame__side" aria-label="곳" data-ui="pick">${framePlaces.map((t, i) => `<button type="button" class="ui-opt" data-pick${i === 1 ? " aria-current=\"page\"" : ""}>${t}</button>`).join("")}</nav>
     <header class="ui-app-frame__top">${p.form === "phone" ? back({
 			type: "arrow",
@@ -14816,7 +14816,8 @@
 				rules: [
 					"회색 바탕에서 흰 종이는 한 화면에 하나다. 목록과 연 내용을 나란히 둘 때는 화면 자리에 같은 바탕의 스플릿 뷰를 넣는다: 그 안의 칸 하나가 흰 종이가 된다.",
 					"휴대폰에서 연 것이 없는 화면(목록)은 흰 종이를 없음으로 둔다. 연 내용은 화면 전체가 흰색이 된다.",
-					"옆 메뉴가 지금 자리를 이미 말하면 위 막대는 휴대폰에서만 세운다(top-bar-in=phone). 넓은 화면에서 눌러야 할 것은 그 막대에만 두지 않는다."
+					"옆 메뉴가 지금 자리를 이미 말하면 위 막대는 휴대폰에서만 세운다(top-bar-in=phone). 넓은 화면에서 눌러야 할 것은 그 막대에만 두지 않는다.",
+					"태블릿에서도 쓰는 제품은 창 폭 따라 바뀌는 틀에 rail=tablet을 준다: 600px부터 1279px까지 옆 기둥 대신 이름 있는 아이콘 줄이 선다. 휴대폰의 아래 탭과 같은 자리를 같은 순서로 담는다."
 				],
 				diff: {
 					"sidebar-layout": "그 모양을 쓰는 부품. 창을 채우고 화면만 스크롤된다",
@@ -14830,7 +14831,11 @@
 						"auto"
 					],
 					aside: ["none", "right"],
-					rail: ["false", "true"],
+					rail: [
+						"false",
+						"true",
+						"tablet"
+					],
 					"full-bleed": ["false", "true"],
 					"skip-link": ["false", "true"],
 					ground: [
@@ -14850,6 +14855,7 @@
 					none: "없음",
 					right: "오른쪽",
 					rail: "아이콘 줄",
+					tablet: "태블릿에서만 (이름 있는 줄)",
 					"full-bleed": "여백 없이 채우기",
 					"skip-link": "본문으로 건너뛰기",
 					ground: "바탕",
@@ -21663,7 +21669,7 @@
 					"둘을 나란히 견줌",
 					"칸마다 따로 스크롤"
 				],
-				use: "넓은 화면을 두 칸으로 나누고 칸마다 따로 스크롤하게 할 때. 나누지 않은 화면(전체 너비 보드, 빈 화면)에 같은 위 막대를 둘 때는 칸을 하나로 한다(panes=one). 앱 틀이 회색 바탕이면 같은 바탕(ground=recessed)으로 두어, 연 내용의 칸 하나만 흰 종이로 보인다. 앱 틀이 떨어진 판 여럿이면(ground=panels) 여기도 그렇게 두어, 칸마다 테두리 있는 판이 된다.",
+				use: "넓은 화면을 두 칸으로 나누고 칸마다 따로 스크롤하게 할 때. 나누지 않은 화면(전체 너비 보드, 빈 화면)에 같은 위 막대를 둘 때는 칸을 하나로 한다(panes=one). 앱 틀이 회색 바탕이면 같은 바탕(ground=recessed)으로 두어, 연 내용의 칸 하나만 흰 종이로 보인다. 앱 틀이 떨어진 판 여럿이면(ground=panels) 여기도 그렇게 두어, 칸마다 테두리 있는 판이 된다. 태블릿에서도 쓰는 화면은 놓인 자리의 너비를 재게 한다(form=place): 672px부터 두 칸, 그보다 좁으면 한 칸이다.",
 				diff: {
 					"master-detail": "칸의 너비, 머리와 발, 위의 한 줄까지 갖춘 틀",
 					"sidebar-layout": "옆 칸이 메뉴가 아니라 내용이다",
@@ -21680,7 +21686,8 @@
 					form: [
 						"auto",
 						"pc",
-						"phone"
+						"phone",
+						"place"
 					],
 					show: ["start", "end"],
 					bar: ["default", "page"],
@@ -21711,7 +21718,8 @@
 					auto: "창 너비대로",
 					pc: "PC",
 					phone: "휴대폰 (한 칸)",
-					show: "휴대폰에서 보이는 칸",
+					place: "놓인 자리의 너비대로",
+					show: "한 칸일 때 보이는 칸",
 					bar: "위의 한 줄",
 					default: "보통",
 					page: "페이지 제목 막대 (높고 이름이 크다)",
@@ -21736,7 +21744,8 @@
 					"오른쪽 칸": "end-pane",
 					"칸의 머리": "head",
 					"칸의 메뉴": "menu",
-					"칸의 발": "foot"
+					"칸의 발": "foot",
+					"한 칸일 때만 보이는 자리": "alone"
 				},
 				slots: { props: [
 					"leading",

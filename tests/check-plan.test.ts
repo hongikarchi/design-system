@@ -22,6 +22,7 @@ const FOUND = 'what is found and what waits, by keys';
 const CHARTS = 'charts in the place they are given';
 const LANES = 'a board of lanes, radios by keys';
 const SIZES = 'the parts of a phone, a tablet and a PC';
+const WHOLE = 'the example screens at every width';
 const LISTS = 'open lists over a phone keyboard';
 const LONG = 'long words, low windows, unseen words';
 const BUILT = ["the server's own checks", "the server's tests"];
@@ -68,6 +69,7 @@ test('a topic asks for what looks at the UI parts, and for what mounts its own',
       PANELS,
       PLACES,
       LANES,
+      WHOLE,
       LONG,
     ]),
   );
@@ -81,7 +83,7 @@ test("a part's behaviour asks for what its topic's script does, and for the page
 });
 
 test('a component asks for the checks whose pages hold it', () => {
-  expect(runs('src/components/comment-item/CommentItem.tsx')).toEqual([check]);
+  expect(runs('src/components/comment-item/CommentItem.tsx')).toEqual([check, WHOLE]);
   expect(runs('src/components/button/Button.tsx')).toEqual([
     check,
     ...SCREENS,
@@ -95,6 +97,7 @@ test('a component asks for the checks whose pages hold it', () => {
     WIDE,
     UNASKED,
     SIZES,
+    WHOLE,
     LISTS,
     LONG,
   ]);
@@ -146,7 +149,17 @@ test.each([
 
 test('several files ask for what each of them does, in the order of the plan', () => {
   const files = ['server/src/watch.ts', 'src/components/tooltip/Tooltip.tsx', 'docs/ui.md'];
-  expect(runs(...files)).toEqual([check, ...HELD, DRIVEN, LOOK, OVERLAYS, BANNERS, CHARTS, PLACES]);
+  expect(runs(...files)).toEqual([
+    check,
+    ...HELD,
+    DRIVEN,
+    LOOK,
+    OVERLAYS,
+    BANNERS,
+    CHARTS,
+    PLACES,
+    WHOLE,
+  ]);
   expect(choose(files, all).get(OVERLAYS)).toEqual(['src/components/tooltip/Tooltip.tsx']);
   expect(runs()).toEqual([check]);
 });
@@ -193,10 +206,10 @@ test('what a part on a page is made of asks for the check of that page', () => {
 
 // together they tell the pages apart: a page that cannot be read, or another one in its place, fails here
 test.each([
-  ['text-field/TextField.tsx', [...SCREENS, WIDE, SIZES]],
-  ['tooltip/Tooltip.tsx', [OVERLAYS, BANNERS, CHARTS, PLACES]],
-  ['date-field/DateField.tsx', [BANNERS, PLACES]],
-  ['avatar/Avatar.tsx', [DENSE, PLACES]],
+  ['text-field/TextField.tsx', [...SCREENS, WIDE, SIZES, WHOLE]],
+  ['tooltip/Tooltip.tsx', [OVERLAYS, BANNERS, CHARTS, PLACES, WHOLE]],
+  ['date-field/DateField.tsx', [BANNERS, PLACES, WHOLE]],
+  ['avatar/Avatar.tsx', [DENSE, PLACES, WHOLE]],
   ['sort-control/SortControl.tsx', [BANNERS, PLACES, LISTS]],
   ['kebab/Kebab.tsx', [DENSE, LISTS]],
 ])('%s asks for the pages that show it, and no other', (part, pages) =>

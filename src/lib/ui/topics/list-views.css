@@ -388,9 +388,9 @@
    The lanes stand in one row whatever their number and share it. On a board narrower than 32rem (a phone) the row
    scrolls sideways, one lane wide at a time with the next one's edge in sight, and stops at each lane; only there
    does the row clip (and it makes room for an open popover), so on a wide board a popover may reach past it.
-   Lane width=Least: no lane is narrower than its cards can be read (15.5rem). While all of them fit they share the row;
-   where they do not, each is 17.5rem and the row scrolls sideways, so that a part of the next lane shows. How many
-   lanes there are stands on the row (--_lanes).
+   Lane width=Least: no lane is narrower than its cards can be read (12.5rem). While all of them fit they share the row;
+   where they do not, each is 17.5rem, or on a board from 60rem a little under a fourth of it, and the row scrolls
+   sideways, so that a part of the next lane shows. How many lanes there are stands on the row (--_lanes).
    Narrow=Tabs: on a board narrower than 32rem one lane is seen, the one whose tab is chosen over it (a sticky top-tabs,
    with the lanes' names and counts); the lanes' own heads, which would say it again, are not drawn there.
    A card that stays in its lane says data-fixed and is not draggable. Under a lane's cards may stand its foot
@@ -717,9 +717,9 @@
   .ui-kanban-board[data-lane-width='least'] .ui-kanban-board__lane {
     flex: 1 0
       clamp(
-        15.5rem,
-        (var(--_lanes, 1) * (15.5rem + var(--_gap)) - var(--_gap) - 100cqi) * 999,
-        17.5rem
+        12.5rem,
+        (var(--_lanes, 1) * (12.5rem + var(--_gap)) - var(--_gap) - 100cqi) * 999,
+        var(--_roomy, 17.5rem)
       );
   }
   .ui-kanban-board[data-lane-width='least']:not([data-header])
@@ -750,6 +750,11 @@
   }
   .ui-kanban-board > .ui-top-tabs {
     display: none;
+  }
+}
+@container (width >= 60rem) {
+  .ui-kanban-board[data-lane-width='least'] .ui-kanban-board__lane {
+    --_roomy: calc((100cqi - 4 * var(--_gap)) / 4.2);
   }
 }
 /* Narrow=Tabs: one lane, as wide as the board and as high as its place; nothing scrolls sideways */

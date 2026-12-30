@@ -17,7 +17,8 @@ import { wireTabsRow } from '../../lib/ui/tabs-row';
     One pane is the narrow one (`narrow`): it is `width` wide and gives way first, down to `least`, while the other
     keeps `otherLeast`; `narrow="none"` gives both the same. With `resizable="true"` the bar between them is dragged or
     moved with the arrow keys; Home is the pane's own width, End its widest.
-    On a phone one pane is seen at a time, the one `show` names; the page puts a BackNavigation in it.
+    On a phone one pane is seen at a time, the one `show` names; the page puts a BackNavigation in it, in a SplitAlone
+    where two panes need none.
     It fills what holds it: put alone in an AppFrame's screen it runs to the edges and the screen holds still.
     With `panes="one"` it is the same frame on a screen that is not divided (a board over the whole width, a screen
     with nothing in it yet): the same bar over the one pane `start`, so the bar stays where it is when a screen is
@@ -34,9 +35,11 @@ export interface SplitViewProps extends Omit<HTMLAttributes<HTMLDivElement>, 'ch
   narrow?: 'start' | 'end' | 'none';
   /** Whether the bar between the panes is moved. Not with `narrow="none"`. */
   resizable?: 'false' | 'true';
-  /** Which form is drawn: `auto` (the default) is one pane below `--screen-pc-from`, two from it up. */
-  form?: 'auto' | 'pc' | 'phone';
-  /** The pane seen on a phone. */
+  /** Which form is drawn: `auto` (the default) is one pane below `--screen-pc-from`, two from it up; `place` measures
+      the place it stands in and not the window: two panes from 672px, one below. There the narrow pane is two fifths of
+      the place, at most `width`, until it is moved. */
+  form?: 'auto' | 'pc' | 'phone' | 'place';
+  /** The pane seen where there is one. Both stay on the page, so what was typed and scrolled to is kept. */
   show?: 'start' | 'end';
   /** What the bar looks like: `default`, or `page`, the title bar of a page: the name at the title size, the bar's parts
       nearer each other, and as high as an AppFrame's `topBar` is with a control in it (buttons may be of size `m`). */
@@ -56,11 +59,12 @@ export interface SplitViewProps extends Omit<HTMLAttributes<HTMLDivElement>, 'ch
   sheet?: 'end' | 'start' | 'none';
   /** The narrow pane's width in pixels, 480 by default. Moved by the user, it is kept here until this changes. */
   width?: number;
-  /** The narrow pane is never narrower than this. */
+  /** The narrow pane is never narrower than this: 320 by default, 300 with `form="place"`. */
   least?: number;
   /** Nor wider than this, when it is moved. */
   most?: number;
-  /** The other pane keeps this much as long as the narrow one can still give way. */
+  /** The other pane keeps this much as long as the narrow one can still give way: 384 by default, 372 with
+      `form="place"`. */
   otherLeast?: number;
   /** Called with the new width when a move is over, so the page can keep it. */
   onWidthChange?: (width: number) => void;
@@ -98,9 +102,9 @@ export function SplitView({
   ground,
   sheet = 'end',
   width = 480,
-  least = 320,
+  least = form === 'place' ? 300 : 320,
   most = 720,
-  otherLeast = 384,
+  otherLeast = form === 'place' ? 372 : 384,
   onWidthChange,
   dividerLabel = '두 칸의 너비',
   leading,
@@ -118,8 +122,8 @@ export function SplitView({
   const root = useRef<HTMLDivElement>(null);
   const divider = useRef<HTMLSpanElement>(null);
   const tabsBox = useRef<HTMLDivElement>(null);
-  const [asked, setAsked] = useState({ width, from: width });
-  if (asked.from !== width) setAsked({ width, from: width });
+  const [asked, setAsked] = useState({ width, from: width, moved: false });
+  if (asked.from !== width) setAsked({ width, from: width, moved: false });
   const one = panes === 'one';
   const moves = resizable === 'true' && narrow !== 'none' && !one;
   const at = Math.round(Math.max(least, Math.min(most, asked.width)));
@@ -136,21 +140,21 @@ export function SplitView({
     const drawn = () =>
       root.current?.querySelector(`:scope > [data-side="${narrow}"]`)?.getBoundingClientRect()
         .width ?? live.current.moved;
-    const set = (v: number) => {
+    const set = (v: number, moved = true) => {
       const l = live.current;
       const sides = root.current?.querySelectorAll(':scope > [data-side]') ?? [];
       const both = [...sides].reduce((sum, e) => sum + e.getBoundingClientRect().width, 0);
       const room = both - l.otherLeast;
       const to = Math.round(Math.max(l.least, Math.min(l.most, room, v)));
       l.moved = to;
-      setAsked((a) => ({ ...a, width: to }));
+      setAsked((a) => ({ ...a, width: to, moved }));
     };
     return wireDivider(divider.current, {
       now: drawn,
       set,
       perPixel: () => way,
       step: 16 * way,
-      home: () => set(live.current.width),
+      home: () => set(live.current.width, false),
       end: () => set(live.current.most),
       done: () => live.current.onWidthChange?.(live.current.moved),
     });
@@ -170,7 +174,7 @@ export function SplitView({
       {...(ground === 'recessed' && sheet !== 'end' ? { 'data-sheet': sheet } : {})}
       style={
         {
-          '--_width': `${at}px`,
+          '--_width': form === 'place' && !asked.moved ? `min(40%, ${at}px)` : `${at}px`,
           '--_least': `${least}px`,
           '--_other': `${otherLeast}px`,
           ...style,
@@ -209,6 +213,12 @@ export function SplitView({
       {!one && end}
     </div>
   );
+}
+
+/** What is seen only where a SplitView shows one pane: in `leading` the way back to the list, in a pane in short what the
+    other one says. */
+export function SplitAlone({ children }: { children?: ReactNode }) {
+  return <div className="ui-split-view__alone">{children}</div>;
 }
 
 /** One pane of a SplitView: a head and a foot that stay, and what is between them, which scrolls. Name it with

@@ -430,7 +430,7 @@
 }
 
 /* ===== split-view · 스플릿 뷰 =====
-   Figma: Layout / Split view   Panes=Two|One  Narrow=Start|End|None  Resizable=False|True  Form=Auto|Pc|Phone
+   Figma: Layout / Split view   Panes=Two|One  Narrow=Start|End|None  Resizable=False|True  Form=Auto|Pc|Phone|Place
    Show=Start|End  Bar=Default|Page  Scale=Default|Large  Tabs place=Below|Beside  Ground=Page|Recessed|Panels
    Sheet=End|Start|None
    Two panes side by side on one ground with a hairline between them, each scrolling on its own, and one bar over both:
@@ -448,6 +448,9 @@
    as the app frame's top bar is with a control in it.
    Phone: one pane at a time, with no divider; the bar's tabs take a line of their own. `auto` is that form below
    --screen-pc-from, written as 64rem, as the app frame does.
+   Form=Place: the view measures the place it stands in, not the window: both panes from 42rem, the narrow one two fifths
+   of it and no wider than was asked until it is moved; below that one, as on a phone.
+   What stands in __alone is seen only where one pane is: the way back, or in short what the other pane says.
    Tabs place=Beside: the tabs stay on the name's line in every form. Where there is no room for both, the name is cut
    with an ellipsis and the tabs scroll sideways, with the table's cue (data-scrolls) at an edge with more behind it.
    Only where buttons leave no room for a cut name and a tab or two does the phone's bar still wrap: the buttons go.
@@ -537,6 +540,12 @@
   height: auto;
   min-height: var(--size-control);
   margin-bottom: 0;
+}
+/* under a finger they are as high as one, on a line of their own too */
+@media (pointer: coarse) {
+  .ui-split-view__tabs > .ui-top-tabs[data-type='underline'] [role='tab'] {
+    min-height: var(--size-hit-touch);
+  }
 }
 .ui-split-view__actions {
   flex: none;
@@ -777,6 +786,67 @@
     flex: 1 1 6rem;
   }
 }
+/* the place's own width: a box cannot ask for its own, so the columns stay and the pane that is seen lies over both */
+.ui-split-view[data-form='place'] {
+  container: ui-split-view / inline-size;
+}
+@container ui-split-view (width < 42rem) {
+  .ui-split-view[data-form='place']
+    > :is(.ui-split-view__bar, .ui-split-view__banner, .ui-split-view__pane) {
+    --_pad: var(--space-4);
+  }
+  .ui-split-view[data-form='place'] > .ui-split-view__pane {
+    grid-column: 1 / -1;
+    border: 0;
+  }
+  .ui-split-view[data-form='place'][data-show='start'] > [data-side='end'],
+  .ui-split-view[data-form='place'][data-show='end'] > [data-side='start'],
+  .ui-split-view[data-form='place'] > .ui-split-view__divider {
+    display: none;
+  }
+  .ui-split-view[data-form='place'] > .ui-split-view__bar {
+    flex-wrap: wrap;
+  }
+  .ui-split-view[data-form='place'] > .ui-split-view__bar > .ui-split-view__tabs {
+    order: 1;
+    flex-basis: 100%;
+  }
+  .ui-split-view[data-form='place']
+    > .ui-split-view__bar
+    > :is(h1, h2, h3, .ui-split-view__leading, .ui-split-view__actions) {
+    margin-block: var(--_bar-pad);
+  }
+  .ui-split-view[data-form='place'] .ui-split-view__leading + .ui-split-view__heading {
+    flex: 1 1 6rem;
+  }
+}
+/* what is seen only where one pane is */
+.ui-split-view__alone,
+.ui-split-view__leading:has(> .ui-split-view__alone) {
+  display: none;
+}
+.ui-split-view[data-form='phone'] .ui-split-view__alone {
+  display: contents;
+}
+.ui-split-view[data-form='phone'] .ui-split-view__leading:has(> .ui-split-view__alone) {
+  display: flex;
+}
+@media (width < 64rem) {
+  .ui-split-view[data-form='auto'] .ui-split-view__alone {
+    display: contents;
+  }
+  .ui-split-view[data-form='auto'] .ui-split-view__leading:has(> .ui-split-view__alone) {
+    display: flex;
+  }
+}
+@container ui-split-view (width < 42rem) {
+  .ui-split-view[data-form='place'] .ui-split-view__alone {
+    display: contents;
+  }
+  .ui-split-view[data-form='place'] .ui-split-view__leading:has(> .ui-split-view__alone) {
+    display: flex;
+  }
+}
 /* the tabs beside the name, in every form: after the forms. The two share the room, neither wider than it needs, and
    the tabs keep enough for one between the cues */
 .ui-split-view[data-tabs-place='beside'] > .ui-split-view__bar > .ui-split-view__heading {
@@ -990,6 +1060,22 @@
     --_grey: var(--color-surface);
   }
 }
+@container ui-split-view (width < 42rem) {
+  .ui-split-view[data-ground='recessed'][data-form='place'] > .ui-split-view__pane {
+    --_grey-top: 0px;
+    --_grey-gap: 0px;
+    --_grey-corner: 0px;
+  }
+  .ui-split-view[data-ground='recessed'][data-form='place']:is(
+      [data-show='end']:not([data-sheet], [data-panes='one']),
+      [data-show='start'][data-sheet='start'],
+      [data-panes='one']:not([data-sheet='none'])
+    )
+    > :is(.ui-split-view__bar, .ui-split-view__banner) {
+    --_grey: var(--color-surface);
+    background: var(--_grey);
+  }
+}
 /* high contrast draws no grounds: the sheet has an edge there, an outline, which moves nothing */
 @media (forced-colors: active) {
   .ui-split-view[data-ground='recessed']:not([data-sheet], [data-panes='one']) > [data-side='end'],
@@ -1016,11 +1102,25 @@
     padding: var(--_pad);
   }
 }
+/* a phone's window */
+@media (width < 37.5rem) {
+  .ui-split-view[data-ground='panels'][data-form='place'] {
+    padding: var(--space-4);
+  }
+}
 .ui-split-view[data-ground='panels']:has(> .ui-split-view__bar) {
   padding-top: 0;
 }
 @media (width >= 64rem) {
-  .ui-app-frame[data-ground='panels']:not([data-form='phone'])
+  .ui-app-frame[data-ground='panels']:not([data-form='phone'], [data-rail='tablet'])
+    > .ui-app-frame__screen
+    > .ui-split-view[data-ground='panels'] {
+    padding: 0;
+  }
+}
+/* beside a tablet's rail the frame keeps no edge clear */
+@media (width >= 80rem) {
+  .ui-app-frame[data-ground='panels'][data-rail='tablet']
     > .ui-app-frame__screen
     > .ui-split-view[data-ground='panels'] {
     padding: 0;

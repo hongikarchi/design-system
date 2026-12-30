@@ -1,7 +1,7 @@
 // The parts that change with the width of the place they stand in, for the screens of a phone, a tablet and a PC (issue
 // #678), as React components and as the registry's markup in a plain page, in the default look and in `neobrutalism`:
 //   task-card: nothing of it stands outside its card on a board, in a lane of 120px or of 320
-//   kanban-board laneWidth="least": no lane is narrower than 15.5rem; the lanes share what is left where they all fit, and
+//   kanban-board laneWidth="least": no lane is narrower than 12.5rem; the lanes share what is left where they all fit, and
 //   where they do not the row scrolls in the board, never the page
 //   kanban-board narrow="tabs": on a phone one lane under tabs, a pressed tab shows its lane, and a moved card takes the
 //   view to its lane and keeps the focus; a wider board has no tabs
@@ -84,7 +84,7 @@ for (const look of ['default', 'neobrutalism']) {
 
   for (const framed of ['plain', 'framed']) {
     const out: string[] = [];
-    for (const lane of [120, 160, 200, 248, 320]) {
+    for (const lane of [120, 160, 200, 240, 320]) {
       await show('board', false, 640, { n: 1, look: framed });
       await ask(
         `document.querySelector('.ui-kanban-board__lane').style.cssText = 'flex: none; width: ${lane}px'`,
@@ -122,9 +122,9 @@ for (const look of ['default', 'neobrutalism']) {
         row.scrollLeft = 9999;
         return { n: w.length, least: Math.min(...w), over: row.scrollWidth > row.clientWidth + 1, page: place().scrollWidth > place().clientWidth,
           end: at(all('.ui-kanban-board__lane').at(-1)).right - at(row).right }`);
-      const fits = said.n * 248 + (said.n - 1) * 16 <= width;
+      const fits = said.n * 200 + (said.n - 1) * 8 <= width;
       await ok(
-        said.least >= 247.5 && said.over === !fits && !said.page && Math.abs(said.end) < 8,
+        said.least >= 199.5 && said.over === !fits && !said.page && Math.abs(said.end) < 8,
         `${how}, a board of ${width}: lanes that can be read, and the row alone scrolls (${JSON.stringify(said)})`,
       );
     }

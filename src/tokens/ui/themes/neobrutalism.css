@@ -537,6 +537,17 @@
     padding: var(--_pad);
   }
 }
+@media (width < 37.5rem) {
+  :root:where([data-theme='neobrutalism'], [data-mode='neobrutalism'])
+    .ui-split-view:not([data-ground])[data-form='place']:not(
+      :where(
+        .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
+          .ui-split-view
+      )
+    ) {
+    padding: var(--space-4);
+  }
+}
 :root:where([data-theme='neobrutalism'], [data-mode='neobrutalism'])
   .ui-split-view:not([data-ground]):not(
     :where(
@@ -552,7 +563,24 @@
       :where(
         .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
       )
-    ):not([data-form='phone'])
+    ):not([data-form='phone'], [data-rail='tablet'])
+    > .ui-app-frame__screen
+    > .ui-split-view:not([data-ground]):not(
+      :where(
+        .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
+          .ui-split-view
+      )
+    ) {
+    padding: 0;
+  }
+}
+@media (width >= 80rem) {
+  :root:where([data-theme='neobrutalism'], [data-mode='neobrutalism'])
+    .ui-app-frame:not([data-ground])[data-rail='tablet']:not(
+      :where(
+        .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
+      )
+    )
     > .ui-app-frame__screen
     > .ui-split-view:not([data-ground]):not(
       :where(
@@ -885,6 +913,50 @@
     --_frame-inset: 0.375rem;
     --_frame-pad: var(--_frame-inset);
     margin: -0.375rem;
+  }
+}
+@media (37.5rem <= width < 80rem) {
+  :root:where([data-theme='neobrutalism'], [data-mode='neobrutalism'])
+    .ui-app-frame:not([data-ground])[data-form='auto'][data-rail='tablet']:not(
+      :where(
+        .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
+      )
+    ) {
+    padding: 0;
+  }
+}
+@media (37.5rem <= width < 80rem) {
+  :root:where([data-theme='neobrutalism'], [data-mode='neobrutalism'])
+    .ui-app-frame:not([data-ground])[data-form='auto'][data-rail='tablet']:not(
+      :where(
+        .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
+      )
+    )
+    > .ui-app-frame__rail {
+    margin: 0;
+  }
+}
+@media (37.5rem <= width < 80rem) {
+  :root:where([data-theme='neobrutalism'], [data-mode='neobrutalism'])
+    .ui-app-frame:not([data-ground])[data-form='auto'][data-rail='tablet']:not(
+      :where(
+        .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
+      )
+    )
+    > .ui-app-frame__screen {
+    --_frame-inset: 1.125rem;
+    margin: 0;
+  }
+}
+@media (37.5rem <= width < 80rem) {
+  :root:where([data-theme='neobrutalism'], [data-mode='neobrutalism'])
+    .ui-app-frame:not([data-ground])[data-form='auto'][data-rail='tablet']:not(
+      :where(
+        .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
+      )
+    )
+    > .ui-app-frame__screen:has(> .ui-split-view) {
+    --_frame-pad: 0px;
   }
 }
 :root:where([data-theme='neobrutalism'], [data-mode='neobrutalism'])

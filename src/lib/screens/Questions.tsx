@@ -16,7 +16,8 @@ const row = (q: Question) => ({
   title: q.title,
   icon: <Avatar size="s">{q.who[0]}</Avatar>,
   meta: `${q.who}, ${place(q)}`,
-  date: q.time,
+  /* the hour is in the opened one: beside it a title is cut in a list of 300 */
+  date: q.time.slice(0, 10),
 });
 
 export function Questions({ ground }: { ground: Ground }) {
@@ -35,7 +36,7 @@ export function Questions({ ground }: { ground: Ground }) {
         panes={one ? 'two' : 'one'}
         narrow="start"
         show={shown ? 'end' : 'start'}
-        width={440}
+        form="place"
         resizable="true"
         start={
           <SplitPane side="start" aria-label="문의 목록">

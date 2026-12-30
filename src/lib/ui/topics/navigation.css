@@ -1907,7 +1907,7 @@ button.ui-side-nav__head {
 }
 
 /* ===== app-frame · 앱 틀 =====
-   Figma: Navigation / App frame   Form=Pc|Phone|Auto  Aside=None|Right  Rail=False|True  Full bleed=False|True
+   Figma: Navigation / App frame   Form=Pc|Phone|Auto  Aside=None|Right  Rail=False|True|Tablet  Full bleed=False|True
           Skip link=False|True  Ground=Page|Recessed  Sheet=Screen|None  Top bar in=Both|Phone
    The window of a program or a web screen, in two forms.
    PC: the icon rail (a tab bar at the left, `rail`), the side column the full height on the quiet ground, the top bar
@@ -1919,6 +1919,8 @@ button.ui-side-nav__head {
    width is written in rem (64rem = 1024px; rem in a media query is the user's default font size, 16px unless changed),
    and AppFrame.test.tsx holds it to the role. On a phone the frame keeps clear of the notch and the rounded corners
    (the safe-area insets, which a page gets with viewport-fit=cover).
+   Rail=Tablet: the rail with names is the tablet's form of the navigation. With `auto` it stands from 37.5rem to 80rem in
+   place of the side column and the aside; below is the phone form, above the side column without the rail.
    The frame fills the window and holds still; only the screen (and a column that runs long) scrolls. The specimen
    (data-static) is the same frame at 0.4 of its size, as the sidebar layout is drawn.
    Full bleed=True: a screen that fills the frame to its edges (a board, a map, a column that scrolls by itself). It has
@@ -2231,6 +2233,55 @@ button.ui-side-nav__head {
   display: none;
 }
 
+/* rail=tablet: the rail stands for the side column and the aside. After the phone form; the auto form has it between a
+   phone and a wide window */
+.ui-app-frame[data-rail='tablet'] > :is(.ui-app-frame__side, .ui-app-frame__aside) {
+  display: none;
+}
+@media (width >= 37.5rem) {
+  .ui-app-frame[data-form='auto'][data-rail='tablet'] {
+    --_frame-inset: var(--space-5);
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas:
+      'rail side top top'
+      'rail side screen aside';
+  }
+  .ui-app-frame[data-form='auto'][data-rail='tablet'] > .ui-app-frame__rail {
+    display: flex;
+  }
+  .ui-app-frame[data-form='auto'][data-rail='tablet'] > .ui-app-frame__tab-bar,
+  .ui-app-frame[data-form='auto'][data-rail='tablet'][data-top-bar-in='phone']
+    > .ui-app-frame__top {
+    display: none;
+  }
+}
+@media (width >= 80rem) {
+  .ui-app-frame[data-form='auto'][data-rail='tablet'] > .ui-app-frame__rail {
+    display: none;
+  }
+  .ui-app-frame[data-form='auto'][data-rail='tablet']
+    > :is(.ui-app-frame__side, .ui-app-frame__aside) {
+    display: flex;
+  }
+}
+/* a count in it stands on the icon's corner, as in the row at the foot of a phone */
+.ui-app-frame[data-rail='tablet']
+  > .ui-app-frame__rail
+  > .ui-tab-bar[data-labels='true']
+  .ui-tab-bar__item:has(> .ui-tab-bar__badge[data-type='count']) {
+  justify-content: center;
+  padding-bottom: 0.25rem;
+}
+.ui-app-frame[data-rail='tablet']
+  > .ui-app-frame__rail
+  > .ui-tab-bar[data-labels='true']
+  .ui-tab-bar__badge[data-type='count'] {
+  top: 0;
+  right: auto;
+  left: min(calc(50% + 0.5rem), calc(100% - 1.625rem));
+}
+
 /* the grey ground */
 .ui-app-frame[data-ground='recessed'] {
   --_grey: var(--color-recessed);
@@ -2389,7 +2440,19 @@ button.ui-side-nav__head {
           [data-panes='one']:not([data-sheet='none'])
         )
     ) {
-    --_grey: var(--color-surface);
+    --_grey: var(--_grey-wide, var(--color-surface));
+  }
+}
+/* beside a tablet's rail it is the wide window's again */
+@media (width >= 37.5rem) {
+  .ui-app-frame[data-ground='recessed'][data-form='auto'][data-rail='tablet'] {
+    --_grey-wide: var(--color-recessed);
+    --_grey-gap: var(--space-2);
+    --_grey-corner: var(--radius-l);
+  }
+  .ui-app-frame[data-ground='recessed'][data-form='auto'][data-rail='tablet'][data-top-bar-in='phone']
+    > .ui-app-frame__screen {
+    --_grey-top: var(--_grey-gap);
   }
 }
 /* high contrast draws no grounds: the sheet has an edge there, an outline, which moves nothing and gives way to that of
@@ -2507,6 +2570,24 @@ button.ui-side-nav__head {
     /* the shadows of the panels reach past the screen's edge */
     --_frame-pad: var(--_frame-inset);
     margin: -0.375rem;
+  }
+}
+/* a tablet's rail lies on the window's edge, and the panels stand as far from the edges as from each other */
+@media (37.5rem <= width < 80rem) {
+  .ui-app-frame[data-ground='panels'][data-form='auto'][data-rail='tablet'] {
+    padding: 0;
+  }
+  .ui-app-frame[data-ground='panels'][data-form='auto'][data-rail='tablet'] > .ui-app-frame__rail {
+    margin: 0;
+  }
+  .ui-app-frame[data-ground='panels'][data-form='auto'][data-rail='tablet']
+    > .ui-app-frame__screen {
+    --_frame-inset: 1.125rem;
+    margin: 0;
+  }
+  .ui-app-frame[data-ground='panels'][data-form='auto'][data-rail='tablet']
+    > .ui-app-frame__screen:has(> .ui-split-view) {
+    --_frame-pad: 0px;
   }
 }
 /* what lies on a panel stands on white: what covers it while it scrolls is white too */
