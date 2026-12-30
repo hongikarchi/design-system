@@ -232,15 +232,14 @@ test('a check that nobody timed lands in a share by itself', () => {
   expect(inShares(more, 4).flat()).toContain('a new check');
 });
 
-test('what starts the server is in one share, so it is built once', () => {
-  const started = [BUILT[1], ...HELD, DRIVEN];
-  expect(inShares(all, 4).filter((one) => one.some((name) => started.includes(name)))).toEqual([
-    expect.arrayContaining(started),
-  ]);
+test('a share counts the build of the server once', () => {
+  const server = all.filter(([name]) => [BUILT[1], ...HELD].includes(name));
+  const alone = server.reduce((sum, [name]) => sum + (SECONDS[name] ?? 0), 0);
+  expect(shares(server, 1).map((one) => one.seconds)).toEqual([alone + 120]);
 });
 
-test('the four shares of the full set are about as long as each other', () => {
-  const seconds = shares(all, 4).map((one) => one.seconds);
+test('the eight shares of the full set are about as long as each other', () => {
+  const seconds = shares(all, 8).map((one) => one.seconds);
   expect(Math.max(...seconds) / Math.min(...seconds)).toBeLessThan(1.2);
 });
 
