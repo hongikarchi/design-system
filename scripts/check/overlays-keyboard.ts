@@ -39,6 +39,7 @@
 //   node scripts/check/overlays-keyboard.ts
 import { launch } from './edge.ts';
 import { bundled } from './bundled.ts';
+import { lastPart, mine } from './part.ts';
 import { KEYBOARD } from './phone-keyboard.ts';
 import { checks, settled, until, unhurried } from './wait.ts';
 
@@ -372,7 +373,7 @@ const into = (nth: 'first' | 'last') =>
     const all = document.querySelectorAll('.ui-layer input');
     all[${nth === 'first' ? 0 : 'all.length - 1'}].focus();
   })()`);
-for (const id of await phone.evaluate<string[]>('layers')) {
+for (const id of mine(await phone.evaluate<string[]>('layers'))) {
   const [modal, drawer] = [/modal|alert dialog/.test(id), id.startsWith('drawer')];
   const column = id === 'React sheet, one column';
   await phone.evaluate(`show(${JSON.stringify(id)})`);
@@ -501,7 +502,7 @@ for (const { width, height, top, bottom, sides, keyboard } of [
       return out;
     })()`);
   const how = width < height ? 'upright' : 'on its side';
-  for (const id of await cover.evaluate<string[]>('atEdges')) {
+  for (const id of mine(await cover.evaluate<string[]>('atEdges'))) {
     await cover.evaluate(`show(${JSON.stringify(id)})`);
     await settled(cover);
     const rest = await outside(height - bottom);
@@ -520,7 +521,7 @@ for (const { width, height, top, bottom, sides, keyboard } of [
     }
     await cover.evaluate('gone()');
   }
-  for (const id of await cover.evaluate<string[]>('messages')) {
+  for (const id of mine(await cover.evaluate<string[]>('messages'))) {
     await cover.evaluate(`say(${JSON.stringify(id)})`);
     await settled(cover);
     const rest = await outside(height - bottom);
@@ -539,14 +540,14 @@ for (const [how, css, most] of [
   await bars.setContent('<!doctype html><div id="app"></div>');
   await bars.addStyleTag({ content: css(phoneFile('.css')) });
   await bars.addScriptTag({ content: phoneFile('.js') });
-  for (const id of [
+  for (const id of mine([
     'sheet',
     'modal',
     'modal l',
     'alert dialog',
     'photo viewer',
     'React sheet, footer',
-  ]) {
+  ])) {
     await bars.evaluate(`show(${JSON.stringify(id)})`);
     if (id === 'alert dialog')
       await bars.evaluate(
@@ -583,7 +584,7 @@ const onItsSide = async (width: number, height: number) => {
   return side;
 };
 const side = await onItsSide(844, 390);
-for (const id of await side.evaluate<string[]>('onSide')) {
+for (const id of mine(await side.evaluate<string[]>('onSide'))) {
   await side.evaluate(`show(${JSON.stringify(id)})`);
   await settled(side);
   const hidden = await side.evaluate<string[]>(`(async () => {
@@ -659,7 +660,7 @@ for (const id of await side.evaluate<string[]>('onSide')) {
 }
 /* with no button in the foot to leave by, or no foot, the close button stays with the field, also on the way back up; and
    gives way to it under a title so long that no field has room there */
-for (const id of await side.evaluate<string[]>('[...unled, ...titled]')) {
+for (const id of mine(await side.evaluate<string[]>('[...unled, ...titled]'))) {
   await side.evaluate(`show(${JSON.stringify(id)})`);
   await settled(side);
   const hidden = await side.evaluate<string[]>(`(async () => {
@@ -692,7 +693,7 @@ for (const id of await side.evaluate<string[]>('[...unled, ...titled]')) {
 const low = await onItsSide(667, 375);
 for (const look of ['', 'neobrutalism']) {
   await low.evaluate(`document.documentElement.dataset.theme = '${look}'`);
-  for (const id of await low.evaluate<string[]>('saving')) {
+  for (const id of mine(await low.evaluate<string[]>('saving'))) {
     await low.evaluate(`show(${JSON.stringify(id)})`);
     await settled(low);
     const wrong = await low.evaluate<string[]>(`(async () => {
@@ -728,11 +729,11 @@ for (const [page, keyboards] of [
 ] as const)
   for (const look of ['', 'neobrutalism']) {
     await page.evaluate(`document.documentElement.dataset.theme = '${look}'`);
-    for (const id of [
+    for (const id of mine([
       'sheet, one answer',
       'React sheet, one answer',
       'both save, React sheet, none leaves',
-    ]) {
+    ])) {
       await page.evaluate(`show(${JSON.stringify(id)})`);
       await settled(page);
       const covered = await page.evaluate<string[]>(`(async () => {
@@ -764,7 +765,7 @@ for (const [page, keyboards] of [
   }
 await low.close();
 /* a foot that is written anew while the keyboard is up, and then says why a save is refused */
-for (const id of ['sheet', 'modal', 'drawer']) {
+for (const id of mine(['sheet', 'modal', 'drawer'])) {
   await side.evaluate(`show(${JSON.stringify(id)})`);
   await settled(side);
   const under = await side.evaluate<boolean>(`(async () => {
@@ -784,7 +785,7 @@ for (const id of ['sheet', 'modal', 'drawer']) {
   await side.evaluate('gone()');
 }
 /* the foot on the layer's own ground, whatever stands between, and a page's own colour on it */
-for (const id of ['sheet, form', 'modal l', 'modal l, form', 'drawer', 'drawer, form']) {
+for (const id of mine(['sheet, form', 'modal l', 'modal l, form', 'drawer', 'drawer, form'])) {
   await side.evaluate(`show(${JSON.stringify(id)})`);
   await settled(side);
   const grounds = await side.evaluate<string>(`(() => {
@@ -814,13 +815,13 @@ for (const id of ['sheet, form', 'modal l', 'modal l, form', 'drawer', 'drawer, 
 await side.close();
 /* a field further up is refused while the foot grows: it is the one that is shown. And without a keyboard, on a computer,
    a closed dialog in the layer is not taken for its foot */
-for (const [id, size, nth] of [
+for (const [id, size, nth] of mine([
   ['React modal, long', [390, 750], 2],
   ['React sheet, footer', [390, 750], 2],
   ['modal l', [390, 750], 2],
   ['drawer', [390, 750], 2],
   ['modal, a closed dialog in it', [1280, 520], 20],
-] as const) {
+] as const)) {
   const typing = size[0] === 390;
   await phone.setViewportSize({ width: size[0], height: size[1] });
   await phone.evaluate(`show(${JSON.stringify(id)})`);
@@ -856,7 +857,7 @@ for (const [width, height] of [
   const long = (await phone.evaluate<string[]>('titled')).filter(
     (id) => !low || !/ l,|drawer/.test(id),
   );
-  for (const id of [...(await phone.evaluate<string[]>('unled')), ...long]) {
+  for (const id of mine([...(await phone.evaluate<string[]>('unled')), ...long])) {
     const at = `${id}, ${width} x ${height}`;
     const stays = !low || !long.includes(id);
     await phone.evaluate(`show(${JSON.stringify(id)})`);
@@ -903,7 +904,7 @@ for (const [width, height] of [
     await phone.evaluate('gone()');
   }
   // with two answers there is a way out at the foot: the room is the body's
-  for (const id of ['React modal, long', 'modal, two answers and a close button']) {
+  for (const id of mine(['React modal, long', 'modal, two answers and a close button'])) {
     await phone.evaluate(`show(${JSON.stringify(id)})`);
     await settled(phone);
     await phone.evaluate("document.querySelector('.ui-layer').scrollTop = 9999");
@@ -920,11 +921,11 @@ for (const [width, height] of [
 /* a sticky header in the body, on the way down in steps: never over the close button, under the head that stays, and the
    space kept there, where the dialog scrolls, and at the top of what scrolls by itself in it, under its padding: a pane, or the body of the large one */
 await phone.setViewportSize({ width: 390, height: 750 });
-for (const [id, pane] of [
+for (const [id, pane] of mine([
   ['modal, a sticky header in its body', ''],
   ['modal, a sticky header in a pane in its body', '.pane'],
   ['modal l, a sticky header in its body', '.ui-modal__body'],
-] as const) {
+] as const)) {
   await phone.evaluate(`show(${JSON.stringify(id)})`);
   await settled(phone);
   const wrong = await phone.evaluate<string[]>(`(async () => {
@@ -955,7 +956,7 @@ for (const [id, pane] of [
 }
 /* under a title that stays, on the way down in steps: nothing of the body is seen in the space there, on the ground of the
    layer; at the top, before and after, the title is as it is written */
-for (const [id, space] of [
+for (const [id, space] of mine([
   ['modal without a foot', 16],
   ['modal s without a foot, form around all', 16],
   ['modal, one answer, a form that scrolls', 16],
@@ -967,7 +968,7 @@ for (const [id, space] of [
   ['sheet, form', 12],
   ['React sheet, footer', 12],
   ['React sheet, footer, actions', 12],
-] as const) {
+] as const)) {
   await phone.evaluate(`show(${JSON.stringify(id)})`);
   await settled(phone);
   const wrong = await phone.evaluate<string[]>(`(async () => {
@@ -1012,7 +1013,9 @@ const clear = async () =>
     return foot.contains(it) || it.getBoundingClientRect().bottom <= foot.getBoundingClientRect().top + 1;
   })()`);
 await phone.setViewportSize({ width: 1280, height: 560 });
-for (const id of await phone.evaluate<string[]>("layers.filter((id) => id.includes('modal'))")) {
+for (const id of mine(
+  await phone.evaluate<string[]>("layers.filter((id) => id.includes('modal'))"),
+)) {
   await phone.evaluate(`show(${JSON.stringify(id)})`);
   await settled(phone);
   await ok(seen('[data-save]'), `${id}: in a window 560 high its foot is seen (#488)`);
@@ -1045,13 +1048,13 @@ const uncut = (css: string) => () =>
       if (!el.contains(document.elementFromPoint((r.left + r.right) / 2, y))) return false;
     return end - r.top > 40;
   })()`);
-for (const [id, css] of [
+for (const [id, css] of mine([
   ['React modal, a menu at its end', '[role="menu"]'],
   ['modal, a menu at its end', '[role="menu"]'],
   ['modal, a menu at the end of its fields', '[role="menu"]'],
   ['modal, the menu of a bar at its end', '[role="menu"]'],
   ['React modal, a colour picker at its end', '.ui-color-picker__panel'],
-] as const) {
+] as const)) {
   await phone.evaluate(`show(${JSON.stringify(id)})`);
   await settled(phone);
   if (!id.startsWith('React')) {
@@ -1065,10 +1068,11 @@ for (const [id, css] of [
   );
   await phone.evaluate('gone()');
 }
-await phone.evaluate("show('modal without a body')");
-await ok(
-  () =>
-    phone.evaluate(`(() => {
+if (lastPart) {
+  await phone.evaluate("show('modal without a body')");
+  await ok(
+    () =>
+      phone.evaluate(`(() => {
       const modal = document.querySelector('.ui-modal'), plain = document.querySelector('#plain');
       plain.style.width = modal.clientWidth + 'px';
       const at = (box) => [...box.children].map((e) => {
@@ -1077,42 +1081,45 @@ await ok(
       }).join(' ');
       return at(modal) === at(plain);
     })()`),
-  'modal without a body: its content is laid out as on any page',
-);
-await phone.evaluate("show('modals that are hidden')");
-await ok(
-  () =>
-    phone.evaluate(
-      "[...document.querySelectorAll('.ui-modal')].every((e) => !e.getClientRects().length)",
-    ),
-  "modal: a closed popover and one hidden in a page's own layer are not shown",
-);
-await phone.setViewportSize({ width: 390, height: 300 });
-await phone.evaluate("show('modal, long answers')");
-await settled(phone);
-await ok(
-  () =>
-    phone.evaluate(`(() => {
+    'modal without a body: its content is laid out as on any page',
+  );
+  await phone.evaluate("show('modals that are hidden')");
+  await ok(
+    () =>
+      phone.evaluate(
+        "[...document.querySelectorAll('.ui-modal')].every((e) => !e.getClientRects().length)",
+      ),
+    "modal: a closed popover and one hidden in a page's own layer are not shown",
+  );
+  await phone.setViewportSize({ width: 390, height: 300 });
+  await phone.evaluate("show('modal, long answers')");
+  await settled(phone);
+  await ok(
+    () =>
+      phone.evaluate(`(() => {
       const m = document.querySelector('.ui-modal').getBoundingClientRect(), f = document.querySelector('.ui-modal__foot').getBoundingClientRect();
       return f.height > m.height / 2 && f.top - m.top > m.height / 2;
     })()`),
-  'modal, long answers: in a window 300 high they leave more than half of it to the rest',
-);
-await into('last');
-await ok(seen('input:focus'), 'modal, long answers: there the last field is seen');
-await phone.evaluate('gone()');
-await phone.setViewportSize({ width: 390, height: 750 });
-// a computer's browser has no bars that come and go, so only the rule can be asked
-await ok(
-  () =>
-    phone.evaluate(`[...document.styleSheets].flatMap((s) => [...s.cssRules])
+    'modal, long answers: in a window 300 high they leave more than half of it to the rest',
+  );
+  await into('last');
+  await ok(seen('input:focus'), 'modal, long answers: there the last field is seen');
+  await phone.evaluate('gone()');
+  // a computer's browser has no bars that come and go, so only the rule can be asked
+  await ok(
+    () =>
+      phone.evaluate(`[...document.styleSheets].flatMap((s) => [...s.cssRules])
       .some((r) => r.selectorText === 'dialog.ui-drawer' && r.style.height === '100dvh')`),
-  "drawer: no higher than what a phone's bars leave (#445)",
-);
+    "drawer: no higher than what a phone's bars leave (#445)",
+  );
+}
+await phone.setViewportSize({ width: 390, height: 750 });
 
 /* the same frame on an iPhone, which counts rects from the edge of what is seen: it was put as far under that as the page
    had moved, and nothing of it was seen */
-for (const id of (await phone.evaluate<string[]>('framed')).filter((id) => !id.includes('sheet'))) {
+for (const id of mine(
+  (await phone.evaluate<string[]>('framed')).filter((id) => !id.includes('sheet')),
+)) {
   await phone.evaluate(`show(${JSON.stringify(id)})`);
   await settled(phone);
   const top = () =>
@@ -1134,7 +1141,7 @@ for (const id of (await phone.evaluate<string[]>('framed')).filter((id) => !id.i
 }
 
 /* the app frame: what stands at its foot, over the keyboard (#445) */
-for (const id of await phone.evaluate<string[]>('framed')) {
+for (const id of mine(await phone.evaluate<string[]>('framed'))) {
   const [sheet, comment] = [id.includes('sheet'), id.includes('comment')];
   await phone.evaluate(`show(${JSON.stringify(id)})`);
   await settled(phone);
@@ -1220,13 +1227,13 @@ for (const id of await phone.evaluate<string[]>('framed')) {
 }
 /* a message at the window's bottom: 38 px over the tab bar, or over the foot that a panel pins there; without a tab bar, and
    while it is away, 38 px over the window's end */
-for (const id of [
+for (const id of mine([
   'frame, a comment box at the end',
   'React frame, a comment box at the end',
   'frame, a panel with a writing line',
   'React frame, a panel with a writing line',
   'React AppFrame, given a ref',
-]) {
+])) {
   await phone.evaluate(`show(${JSON.stringify(id)})`);
   const over = id.includes('panel') ? '.ui-detail-panel__foot' : '.ui-app-frame__tab-bar';
   const bar = !id.includes('given');
@@ -1259,7 +1266,7 @@ for (const id of [
   }
   await phone.evaluate('gone()');
 }
-for (const [id, what, still] of [
+for (const [id, what, still] of mine([
   [
     'a frame that grows with its page',
     'it is as high as it was, and the page where it was scrolled to',
@@ -1270,7 +1277,7 @@ for (const [id, what, still] of [
     'the drawer alone is moved',
     "frame.getBoundingClientRect().top - document.querySelector('.ui-drawer').getBoundingClientRect().top",
   ],
-] as const) {
+] as const)) {
   await phone.evaluate(`show('${id}')`);
   await settled(phone);
   await phone.evaluate("[...document.querySelectorAll('.ui-app-frame input')].at(-1).focus()");
@@ -1286,32 +1293,34 @@ for (const [id, what, still] of [
   await phone.evaluate('gone()');
   await see();
 }
-await phone.evaluate("show('React AppFrame, given a ref')");
-await ok(
-  () => phone.evaluate("!!given && given === document.querySelector('.ui-app-frame')"),
-  "React AppFrame: the caller's ref has the element (#445)",
-);
-await phone.evaluate('gone()');
-await phone.evaluate(`document.querySelector('#app').innerHTML =
+if (lastPart) {
+  await phone.evaluate("show('React AppFrame, given a ref')");
+  await ok(
+    () => phone.evaluate("!!given && given === document.querySelector('.ui-app-frame')"),
+    "React AppFrame: the caller's ref has the element (#445)",
+  );
+  await phone.evaluate('gone()');
+  await phone.evaluate(`document.querySelector('#app').innerHTML =
   '<div popover class="ui-layer ui-bottom-sheet"><footer class="ui-bottom-sheet__foot">저장</footer></div>'`);
-await ok(
-  () => phone.evaluate("!document.querySelector('.ui-layer').checkVisibility()"),
-  'a sheet that is a popover: closed, it is not seen',
-);
-// the focus comes back to a field while the keyboard is up, as when a layer over this one closes: nothing is told of it
-await phone.evaluate("show('React sheet, footer')");
-await settled(phone);
-await phone.evaluate('document.activeElement.blur()');
-await see(up);
-await into('first');
-await ok(
-  async () => (await layer()).bottom === 420,
-  'the focus back in a field: the sheet comes up',
-);
-await phone.evaluate('gone()');
-await see();
+  await ok(
+    () => phone.evaluate("!document.querySelector('.ui-layer').checkVisibility()"),
+    'a sheet that is a popover: closed, it is not seen',
+  );
+  // the focus comes back to a field while the keyboard is up, as when a layer over this one closes: nothing is told of it
+  await phone.evaluate("show('React sheet, footer')");
+  await settled(phone);
+  await phone.evaluate('document.activeElement.blur()');
+  await see(up);
+  await into('first');
+  await ok(
+    async () => (await layer()).bottom === 420,
+    'the focus back in a field: the sheet comes up',
+  );
+  await phone.evaluate('gone()');
+  await see();
+}
 // a field in a popover that hangs from a button in the sheet: the popover closes when what it hangs in scrolls
-for (const first of [true, false]) {
+for (const first of mine([true, false])) {
   const when = first ? 'before the keyboard' : 'the keyboard up';
   await phone.evaluate("show('popover in a sheet')");
   await settled(phone);
@@ -1365,14 +1374,14 @@ const told = async (what: string) => {
   await ok(seen('[data-refused] input'), `${what}: the field too`);
   await ok(seen('#why'), `${what}: and why`);
 };
-for (const id of [
+for (const id of mine([
   'React sheet, footer',
   'React sheet, form',
   'React modal, long',
   'React modal l, long',
   'sheet, form, parts of the drawer',
   'drawer',
-])
+]))
   for (const typing of [false, true]) {
     const what = `${id}, refused${typing ? ', the keyboard up' : ''}`;
     await refused(id, 'last');
@@ -1394,7 +1403,7 @@ for (const id of [
     await phone.evaluate('gone()');
     await see();
   }
-for (const id of ['React sheet, form', 'sheet, form']) {
+for (const id of mine(['React sheet, form', 'sheet, form'])) {
   const away = async () => {
     await phone.waitForTimeout(700); // a scroll of the part's own would have come by then
     return !(await seen('[data-refused] input')());

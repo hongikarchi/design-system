@@ -138,7 +138,6 @@ async function main(): Promise<number> {
       theme: { type: 'string', default: '' },
       open: { type: 'string', default: '' },
       q: { type: 'string', default: '' },
-      dock: { type: 'boolean', default: false },
       size: { type: 'string', default: '1600x900' },
       full: { type: 'boolean', default: false }, // capture the whole page, not one window
       all: { type: 'boolean', default: false }, // no topic filter
@@ -154,7 +153,6 @@ async function main(): Promise<number> {
   if (a.theme) q.push(`theme=${a.theme}`);
   if (a.open) q.push(`open=${a.open}`);
   if (a.q) q.push(`q=${a.q}`);
-  if (a.dock) q.push('dock=1');
   const url = await served('catalog', q.length ? '?' + q.join('&') : '');
   // no ':' in a Windows file name
   const name = (
@@ -254,7 +252,7 @@ function checkCss(f: string, drawing: string, layout: string): string[] {
   const roles = new Set(findall(/^\s*(--[a-z][a-z0-9-]*)\s*:/m, fs.readFileSync(sem, 'utf-8')));
   for (const r of findall(/(--_[a-z0-9-]+)/, text)) roles.add(r);
   // no roles: a page writes them on the one part that reads them
-  for (const r of ['--number-field-unit', '--pane-edge']) roles.add(r);
+  for (const r of ['--number-field-unit', '--pane-edge', '--panel-gap']) roles.add(r);
   for (const r of ['--chosen-ground', '--chosen-ink']) roles.add(r); // the pair of a chosen thing in high contrast (ui.css)
   // drawing roles (tokens.draw.css, draw.css) and layout roles (tokens.semantic.css there) are roles too; their raw level is not
   for (const extra of [

@@ -118,7 +118,7 @@ The question picks the figure. One figure answers one question; two questions ar
 For a screen that shows several fields of work at once (the user, 2026-12-28: graphics rather than text only, sections in a clear
 order). The rules above hold here too; where one differs, it is said. The user turned down several styles drawn for such a
 screen and picked `neobrutalism`. Rules 1 and 6 are for the default look; in `neobrutalism` the lead is the one yellow card,
-and a field and a state wear their own colour.
+and a field and a state wear their own colour. In `bento` rule 1 is what the look draws by itself: the first box of a `panel-grid`.
 
 1. **The lead is dark.** One block, first at the top left, is the darkest of the screen and the largest of its row: what the
    person must do now. Detail grows downward: now, then the fields, then dates and lists ([Carbon]).
@@ -318,12 +318,13 @@ Each line is passed or failed at 1440×900 with real content.
 list, a board, a schedule, a calendar and a map), 할 일 하나, 새 할 일 (a form), 문의 (a list with what is opened beside it) and
 건물 (facts, and values that stay masked). They follow "On which device" at every width; a task opens as a page of its own at
 each of them. `npm run dev:sample` shows them at `/screens/overview`, `/screens/tasks?view=board`, `/screens/task`, `/screens/new`,
-`/screens/questions` and `/screens/buildings`; `theme=neobrutalism` in the
-address shows the other look.
+`/screens/questions` and `/screens/buildings`; `theme=neobrutalism` or `theme=bento` in the
+address shows another look.
 
-A product copies the folder once, replaces `content.ts` and says in `ground` which look it wears (`recessed`, or `panels`
-for `neobrutalism`). From then on the screens are the product's own. So the folder is not in `design-system.map.json`: what
-is there is brought up to date again, and that would write over the product's content.
+A product copies the folder once and replaces `content.ts`. It leaves `ground` out: the look its page names then decides what
+the parts lie on, also after it changes. With `ground` it keeps one in every look (`recessed`, one grey ground, or `panels`).
+From then on the screens are the product's own. So the folder is not in `design-system.map.json`: what is there is brought up
+to date again, and that would write over the product's content.
 
 ## Values that should change
 

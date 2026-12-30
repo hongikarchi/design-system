@@ -8,8 +8,12 @@ import { SideNav, SideNavGroup, SideNavItem } from '../../components/side-nav/Si
 import { TabBar } from '../../components/tab-bar/TabBar';
 import { product, type PlaceId } from './content';
 
-/** What the parts lie on, one for a whole product: `recessed` for the default look, `panels` for `neobrutalism`. */
+/** What the parts lie on, one for a whole product. Left out, the look decides, as for an AppFrame: a product that may
+    change its look says nothing. */
 export type Ground = 'recessed' | 'panels';
+
+/** How the menu and a board look on that ground. */
+export const lookOn = (ground?: Ground) => ground && (ground === 'panels' ? 'framed' : 'plain');
 
 export function Shell({
   at,
@@ -19,7 +23,7 @@ export function Shell({
   children,
 }: {
   at: PlaceId;
-  ground: Ground;
+  ground?: Ground;
   /** `none` where the screen lays its own boxes on the grey. */
   sheet?: 'none';
   /** On a phone something is opened or filled in: it has the window, and the places at the foot are away. */
@@ -41,7 +45,7 @@ export function Shell({
         <SideNav
           mark={product.mark}
           name={product.name}
-          look={ground === 'panels' ? 'framed' : 'plain'}
+          look={lookOn(ground)}
           foot={
             <Person layout="stack" role="shown" roleContent={product.me.role}>
               {product.me.name}

@@ -22,6 +22,7 @@ const STATUS: Partial<Record<ErrorCode, number>> = {
   value_not_found: 404,
   part_not_found: 404,
   preset_not_found: 404,
+  look_not_found: 404,
   invalid_input: 400,
   invalid_value: 400,
   outside_project: 403,

@@ -26,6 +26,7 @@ import { wordsOf } from '../program/words';
 
 /** The screens that take the middle in place of the cards, by their button in the rail. */
 export const screens = [
+  { id: 'looks', ko: '모습', glyph: 'shapes' },
   { id: 'from-code', ko: '코드에서 찾기', glyph: 'code' },
   { id: 'map', ko: '디자인 파일 위치', glyph: 'file-text' },
   { id: 'figma', ko: 'Figma 변수', glyph: 'layers' },

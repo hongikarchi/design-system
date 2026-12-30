@@ -1,0 +1,908 @@
+/* Theme "bento" (벤토): white tiles with round corners on a quiet grey ground, no line between them, and one dark tile
+   that carries the one thing that matters. The coordinator of issue #750 picked it from three drafts on 2026-12-31.
+   Colour stands only where it says something: a state, a category. Light only: it has no dark counterpart. What it is
+   and what it must not become: docs/ui.md, "The look `bento`". tests/theme-contrast.test.ts measures its words and
+   marks. The end of this file draws the window as panels where a page does not say what it lies on.
+   In Figma this is the variable mode "bento". */
+:root[data-theme='bento'],
+:root[data-mode='bento'] {
+  color-scheme: light;
+  --color-ground: #e9e9ec;
+  --color-recessed: #e9e9ec;
+  --color-surface: #ffffff;
+  --color-ground-2: #f5f5f7;
+  --color-hover: #f0f0f3;
+  --color-press: #e2e2e7;
+  --color-selected: #e9e9ee;
+  --color-tray: #dfdfe4;
+  --color-weekend: #f5f5f7;
+  --color-track: #e4e4e9;
+  --color-ink-2: #45454d;
+  --color-ink-3: #5d5d67;
+  --color-line: #dcdce1;
+  --color-line-2: #ececf0;
+  --color-line-control: #83838d;
+  --color-accent-strong: #ad4e2b; /* reads on the hover ground too */
+  --color-danger: #bf2626; /* the ring of a wrong field is seen on the grey ground */
+  --focus-mix: 100%;
+
+  /* the default's hues, each as dark as a mark needs: 3:1 on a tile, on the grey card in it, on the empty part of a bar
+     and on the dark tile */
+  --color-category-1: #4e79a7;
+  --color-category-2: #cc6700;
+  --color-category-3: #3b8c30;
+  --color-category-4: #a96c99;
+  --color-category-5: #10928c;
+  --color-category-6: #a17e00;
+  --color-category-7: #956b53;
+  --color-category-8: #e24a66;
+  --color-category-9: #347e78;
+  --color-category-10: #489337;
+  --color-category-11: #348abb;
+  --color-category-12: #a75696;
+  --face-mix: 22%; /* a tag lies on a grey card: at 14% its ground is not seen there */
+
+  --type-figure: 38px;
+  --type-headline: 28px;
+  --type-tracking-display: -0.03em;
+  --radius-s: 10px;
+  --radius-m: 14px;
+  --radius-l: 22px;
+  --pane-edge: 0px;
+  --panel-gap: 0.75rem;
+}
+
+/* the one dark tile: the lead of a panel grid, unless it wears a category or is the new one; on a board the head of the
+   first lane that waits for the person */
+:root:is([data-theme='bento'], [data-mode='bento'])
+  :is(
+    .ui-panel-grid__panels > .ui-box:first-child:not([data-category], [data-tone='highlight']),
+    .ui-kanban-board__lane[data-status='ask']:not([data-status='ask'] ~ *) > .ui-kanban-board__head
+  ) {
+  --_face: #1b1b1f;
+  --color-ground: #1b1b1f;
+  --color-surface: #1b1b1f;
+  --color-ground-2: #2a2a30;
+  --color-hover: #2f2f36;
+  --color-press: #3b3b43;
+  --color-selected: #3b3b43;
+  --color-chosen: #3b3b43;
+  --color-today: #2f2f36;
+  --color-weekend: #26262b;
+  --color-skeleton: #3b3b43;
+  --color-track: #3b3b43;
+  --color-bar: #6d6d78;
+  --color-ink: #fafafa;
+  --color-ink-2: #d4d4d8;
+  --color-ink-3: #b0b0ba;
+  --color-ink-4: #71717b;
+  --color-rest: #fafafa;
+  --color-line: #ffffff2b;
+  --color-line-2: #ffffff1a;
+  --color-line-control: #8b8b95;
+  --color-cta: #fafafa;
+  --color-cta-hover: #dcdce1;
+  --color-on-cta: #1b1b1f;
+  --color-badge: #fafafa;
+  --color-on-badge: #1b1b1f;
+  --color-focus: #ffffff;
+  --color-accent-strong: #eea086;
+  --color-ok: #5fbf85;
+  --color-warn: #e0b04a;
+  --color-danger: #ff8a8c;
+  --color-info: #7fa6ea;
+  --color-review: #e0b04a;
+  --color-ask: #eea086;
+  background: var(--_face);
+  color: var(--color-ink);
+}
+/* a category's face stays pale on it, so the words on that stay dark */
+:root:is([data-theme='bento'], [data-mode='bento'])
+  .ui-panel-grid__panels
+  > .ui-box:first-child
+  :is(.ui-tag, .ui-month-view__name, .ui-dependency-map__node)[data-category] {
+  --color-ink: #09090b;
+}
+
+/* a tile has no edge, and nothing in it is parted by a line but the rows of a table */
+:root:is([data-theme='bento'], [data-mode='bento'])
+  :is(
+    .ui-box,
+    .ui-stat-tile,
+    .ui-kanban-board .ui-kanban-board__lane,
+    .ui-kanban-board .ui-kanban-board__head,
+    .ui-kanban-board__card,
+    .ui-side-nav__head,
+    .ui-side-nav__foot,
+    .ui-box__head,
+    .ui-detail-panel__head,
+    .ui-detail-panel__foot,
+    .ui-schedule-bars__row
+  ),
+:root:is([data-theme='bento'], [data-mode='bento'])
+  .ui-key-value-list[data-rules='hair']
+  > .ui-key-value-list__row:is(*, :last-child, [data-rules] > :has(+ [data-column])),
+:root:is([data-theme='bento'], [data-mode='bento'])
+  .ui-box[data-content='rows']
+  > .ui-box__content
+  > .ui-list
+  > li
+  + li {
+  border-color: transparent;
+}
+:root:is([data-theme='bento'], [data-mode='bento'])
+  .ui-app-frame[data-ground='panels']
+  > .ui-app-frame__side {
+  border-color: transparent;
+}
+:root:is([data-theme='bento'], [data-mode='bento'])
+  .ui-side-nav[data-look='framed']
+  > .ui-side-nav__head {
+  border-color: transparent;
+}
+
+/* room inside the round corners */
+:root:is([data-theme='bento'], [data-mode='bento']) .ui-box__head {
+  padding: var(--space-3) var(--space-3) var(--space-2) 1.25rem;
+}
+:root:is([data-theme='bento'], [data-mode='bento'])
+  .ui-box[data-content='rows']
+  > .ui-box__content {
+  padding: var(--space-2);
+}
+:root:is([data-theme='bento'], [data-mode='bento'])
+  .ui-box[data-content='text']
+  > .ui-box__content {
+  padding: var(--space-4) 1.25rem 1.25rem;
+}
+:root:is([data-theme='bento'], [data-mode='bento'])
+  :is(.ui-panel-grid__panels, .ui-form-sections__column) {
+  gap: var(--panel-gap);
+}
+
+/* a pane that holds nothing but tiles is no tile itself: they lie on the ground. One with a head or a foot of its own, or
+   with anything else in it, stays one tile */
+:root:is([data-theme='bento'], [data-mode='bento'])
+  .ui-split-view[data-ground='panels'][data-ground]
+  > .ui-split-view__pane:has(
+    > .ui-split-view__body
+      > :is(.ui-panel-grid, .ui-kanban-board, .ui-form-sections, .ui-detail-panel__section)
+  ):not(
+    :has(
+      > :is(.ui-split-view__head, .ui-split-view__foot),
+      > .ui-split-view__body
+        > :not(
+          .ui-panel-grid,
+          .ui-kanban-board,
+          .ui-form-sections,
+          .ui-detail-panel__section,
+          .ui-key-value-list,
+          .ui-page-header
+        )
+    )
+  ) {
+  --_tile: var(--color-surface);
+  --_tile-x: 1.25rem;
+  --_tile-y: var(--space-4);
+  --_tile-gap: var(--panel-gap);
+  /* room for the ring of the focus and for what a tab hangs out by, which what scrolls would cut */
+  --_ring: 0.25rem;
+  --_pad: var(--_ring);
+  --color-ground: var(--color-recessed);
+  overflow: visible;
+  border-radius: 0;
+  background: none;
+}
+:root:is([data-theme='bento'], [data-mode='bento'])
+  .ui-split-view[data-ground='panels']
+  > .ui-split-view__pane
+  > .ui-split-view__body {
+  --screen-pad-top: var(--_ring, var(--space-3));
+  gap: var(--_tile-gap, var(--space-4));
+  margin: calc(-1 * var(--_ring, 0px));
+}
+:root:is([data-theme='bento'], [data-mode='bento'])
+  .ui-split-view[data-ground='panels']
+  > .ui-split-view__pane
+  > .ui-split-view__body
+  > :is(.ui-detail-panel__section, .ui-key-value-list) {
+  padding: var(--_tile-y, 0) var(--_tile-x, 0);
+  border-radius: var(--radius-l);
+  background: var(--_tile, none);
+}
+:root:is([data-theme='bento'], [data-mode='bento'])
+  .ui-split-view[data-ground='panels']
+  > .ui-split-view__pane
+  > .ui-split-view__body
+  > .ui-page-header {
+  padding-inline: var(--_tile-x, 0);
+}
+:root:is([data-theme='bento'], [data-mode='bento'])
+  :is(
+    .ui-panel-grid__panels > :is(.ui-month-view, .ui-detail-panel__section),
+    .ui-form-sections__section
+  ) {
+  padding: var(--space-4) 1.25rem;
+  border-radius: var(--radius-l);
+  background: var(--color-surface);
+}
+/* the fields keep their width, and the tile they stand in is wider by its own room */
+:root:is([data-theme='bento'], [data-mode='bento']) .ui-form-sections__column {
+  max-width: 37.5rem;
+}
+
+/* a board: each lane a tile, its cards a step in, on the quiet ground; its head a pill */
+:root:is([data-theme='bento'], [data-mode='bento']) .ui-kanban-board {
+  --_gap: var(--panel-gap);
+}
+:root:is([data-theme='bento'], [data-mode='bento'])
+  .ui-kanban-board
+  .ui-kanban-board__lane:not([data-over]) {
+  background: var(--color-surface);
+}
+:root:is([data-theme='bento'], [data-mode='bento']) .ui-kanban-board .ui-kanban-board__lane {
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border-radius: var(--radius-l);
+}
+:root:is([data-theme='bento'], [data-mode='bento'])
+  .ui-kanban-board
+  .ui-kanban-board__lane
+  > .ui-kanban-board__head {
+  min-height: 2.25rem;
+  margin: 0;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-m);
+}
+/* a framed board gives a head the hue of its status; one without a hue is a grey pill, not a gap in the row */
+:root:is([data-theme='bento'], [data-mode='bento'])
+  .ui-kanban-board[data-look='framed']
+  > .ui-kanban-board__lanes
+  > .ui-kanban-board__lane:not(
+    :is(
+      [data-status='doing'],
+      [data-status='review'],
+      [data-status='ask'],
+      [data-status='blocked'],
+      [data-status='closed']
+    )
+  ) {
+  --_face: var(--color-ground-2);
+}
+:root:is([data-theme='bento'], [data-mode='bento'])
+  .ui-kanban-board
+  .ui-kanban-board__lane
+  > .ui-kanban-board__cards {
+  gap: var(--space-2);
+}
+:root:is([data-theme='bento'], [data-mode='bento'])
+  .ui-kanban-board__card:not(:hover, :has(.ui-kanban-board__open:active)) {
+  background: var(--color-ground-2);
+}
+:root:is([data-theme='bento'], [data-mode='bento']) .ui-kanban-board__card {
+  --color-hover: #ebebef; /* a step under the card's own ground */
+  border-radius: var(--radius-m);
+}
+
+/* what has the hover ground at rest is seen on a grey card too */
+:root:is([data-theme='bento'], [data-mode='bento']) .ui-tag {
+  --_g: var(--color-press);
+}
+:root:is([data-theme='bento'], [data-mode='bento'])
+  .ui-tag[data-tone='neutral']:not([data-category]) {
+  background: var(--color-press);
+}
+
+:root:is([data-theme='bento'], [data-mode='bento']) .ui-month-view {
+  --_grey-name: var(--color-press);
+}
+:root:is([data-theme='bento'], [data-mode='bento']) .ui-month-view__day[aria-pressed='true'] {
+  --_grey-name: var(--color-surface);
+}
+
+/* masked values are one quiet list, not a box each */
+:root:is([data-theme='bento'], [data-mode='bento'])
+  :is(.ui-masked-value:not([data-look='line']), .ui-masked-value-group) {
+  padding-inline: 0;
+  background: none;
+}
+
+/* ===== the window as panels, where the page sets neither `ground` nor `look` =====
+   Written by scripts/sync-tokens.ts from this file, layout.css and navigation.css: change the rules there and run it. */
+:root:is([data-theme='bento'], [data-mode='bento'])
+  .ui-app-frame:not([data-ground]):not(
+    :where(
+      .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
+    )
+  )
+  > .ui-app-frame__side {
+  border-color: transparent;
+}
+:root:is([data-theme='bento'], [data-mode='bento'])
+  .ui-side-nav:not([data-look]):not(
+    :where(
+      .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
+        .ui-side-nav
+    )
+  )
+  > .ui-side-nav__head {
+  border-color: transparent;
+}
+:root:is([data-theme='bento'], [data-mode='bento'])
+  .ui-split-view:not([data-ground]):not([data-ground]):not(
+    :where(
+      .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
+        .ui-split-view
+    )
+  )
+  > .ui-split-view__pane:has(
+    > .ui-split-view__body
+      > :is(.ui-panel-grid, .ui-kanban-board, .ui-form-sections, .ui-detail-panel__section)
+  ):not(
+    :has(
+      > :is(.ui-split-view__head, .ui-split-view__foot),
+      > .ui-split-view__body
+        > :not(
+          .ui-panel-grid,
+          .ui-kanban-board,
+          .ui-form-sections,
+          .ui-detail-panel__section,
+          .ui-key-value-list,
+          .ui-page-header
+        )
+    )
+  ) {
+  --_tile: var(--color-surface);
+  --_tile-x: 1.25rem;
+  --_tile-y: var(--space-4);
+  --_tile-gap: var(--panel-gap);
+  --_ring: 0.25rem;
+  --_pad: var(--_ring);
+  --color-ground: var(--color-recessed);
+  overflow: visible;
+  border-radius: 0;
+  background: none;
+}
+:root:is([data-theme='bento'], [data-mode='bento'])
+  .ui-split-view:not([data-ground]):not(
+    :where(
+      .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
+        .ui-split-view
+    )
+  )
+  > .ui-split-view__pane
+  > .ui-split-view__body {
+  --screen-pad-top: var(--_ring, var(--space-3));
+  gap: var(--_tile-gap, var(--space-4));
+  margin: calc(-1 * var(--_ring, 0px));
+}
+:root:is([data-theme='bento'], [data-mode='bento'])
+  .ui-split-view:not([data-ground]):not(
+    :where(
+      .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
+        .ui-split-view
+    )
+  )
+  > .ui-split-view__pane
+  > .ui-split-view__body
+  > :is(.ui-detail-panel__section, .ui-key-value-list) {
+  padding: var(--_tile-y, 0) var(--_tile-x, 0);
+  border-radius: var(--radius-l);
+  background: var(--_tile, none);
+}
+:root:is([data-theme='bento'], [data-mode='bento'])
+  .ui-split-view:not([data-ground]):not(
+    :where(
+      .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
+        .ui-split-view
+    )
+  )
+  > .ui-split-view__pane
+  > .ui-split-view__body
+  > .ui-page-header {
+  padding-inline: var(--_tile-x, 0);
+}
+:root:where([data-theme='bento'], [data-mode='bento'])
+  .ui-split-view:not([data-ground]):not(
+    :where(
+      .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
+        .ui-split-view
+    )
+  )
+  > .ui-split-view__bar
+  .ui-top-tabs[data-type='underline']
+  [role='tab'] {
+  position: relative;
+  box-shadow: none;
+}
+:root:where([data-theme='bento'], [data-mode='bento'])
+  .ui-split-view:not([data-ground]):not(
+    :where(
+      .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
+        .ui-split-view
+    )
+  )
+  > .ui-split-view__bar
+  .ui-top-tabs[data-type='underline']
+  [role='tab']:is(:active, [aria-selected='true'])::before {
+  content: '';
+  position: absolute;
+  inset: calc(50% + 0.75rem) 0 auto;
+  height: var(--line-strong);
+  background: var(--color-ink-3);
+}
+:root:where([data-theme='bento'], [data-mode='bento'])
+  .ui-split-view:not([data-ground]):not(
+    :where(
+      .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
+        .ui-split-view
+    )
+  )
+  > .ui-split-view__bar
+  .ui-top-tabs[data-type='underline']
+  [role='tab'][aria-selected='true']::before {
+  background: var(--color-ink);
+}
+:root:where([data-theme='bento'], [data-mode='bento'])
+  .ui-split-view:not([data-ground]):not(
+    :where(
+      .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
+        .ui-split-view
+    )
+  ) {
+  --_between: var(--panel-gap, 1.125rem);
+  column-gap: var(--_between);
+  padding: var(--_between);
+  background: var(--color-recessed);
+}
+:root:where([data-theme='bento'], [data-mode='bento'])
+  .ui-split-view:not([data-ground])[data-form='phone']:not(
+    :where(
+      .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
+        .ui-split-view
+    )
+  ) {
+  padding: var(--_pad);
+}
+@media (width < 64rem) {
+  :root:where([data-theme='bento'], [data-mode='bento'])
+    .ui-split-view:not([data-ground])[data-form='auto']:not(
+      :where(
+        .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
+          .ui-split-view
+      )
+    ) {
+    padding: var(--_pad);
+  }
+}
+@media (width < 37.5rem) {
+  :root:where([data-theme='bento'], [data-mode='bento'])
+    .ui-split-view:not([data-ground])[data-form='place']:not(
+      :where(
+        .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
+          .ui-split-view
+      )
+    ) {
+    padding: var(--space-4);
+  }
+}
+:root:where([data-theme='bento'], [data-mode='bento'])
+  .ui-split-view:not([data-ground]):not(
+    :where(
+      .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
+        .ui-split-view
+    )
+  ):has(> .ui-split-view__bar) {
+  padding-top: 0;
+}
+@media (width >= 64rem) {
+  :root:where([data-theme='bento'], [data-mode='bento'])
+    .ui-app-frame:not([data-ground]):not(
+      :where(
+        .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
+      )
+    ):not([data-form='phone'], [data-rail='tablet'])
+    > .ui-app-frame__screen
+    > .ui-split-view:not([data-ground]):not(
+      :where(
+        .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
+          .ui-split-view
+      )
+    ) {
+    padding: 0;
+  }
+}
+@media (width >= 80rem) {
+  :root:where([data-theme='bento'], [data-mode='bento'])
+    .ui-app-frame:not([data-ground])[data-rail='tablet']:not(
+      :where(
+        .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
+      )
+    )
+    > .ui-app-frame__screen
+    > .ui-split-view:not([data-ground]):not(
+      :where(
+        .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
+          .ui-split-view
+      )
+    ) {
+    padding: 0;
+  }
+}
+:root:where([data-theme='bento'], [data-mode='bento'])
+  .ui-split-view:not([data-ground]):not(
+    :where(
+      .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
+        .ui-split-view
+    )
+  )
+  > :is(.ui-split-view__bar, .ui-split-view__banner, .ui-split-view__divider) {
+  --color-ground: var(--color-recessed);
+  --color-ground-2: var(--color-recessed);
+  --color-hover: color-mix(in srgb, var(--color-press) 50%, var(--color-recessed));
+}
+:root:where([data-theme='bento'], [data-mode='bento'])
+  .ui-split-view:not([data-ground]):not(
+    :where(
+      .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
+        .ui-split-view
+    )
+  )
+  > :is(.ui-split-view__bar, .ui-split-view__banner) {
+  padding-inline: 0;
+  border: 0;
+}
+:root:where([data-theme='bento'], [data-mode='bento'])
+  .ui-split-view:not([data-ground]):not([data-ground]):not(
+    :where(
+      .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
+        .ui-split-view
+    )
+  )
+  > .ui-split-view__pane {
+  --color-ground: var(--color-surface);
+  overflow: hidden;
+  border: var(--pane-edge, var(--line-edge)) solid var(--color-line);
+  border-radius: var(--radius-l);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-raised);
+}
+:root:where([data-theme='bento'], [data-mode='bento'])
+  .ui-split-view:not([data-ground]):not(
+    :where(
+      .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
+        .ui-split-view
+    )
+  )
+  > .ui-split-view__pane
+  > .ui-split-view__body:focus-visible {
+  outline-offset: -0.1875rem;
+}
+:root:where([data-theme='bento'], [data-mode='bento'])
+  .ui-split-view:not([data-ground]):not(
+    :where(
+      .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
+        .ui-split-view
+    )
+  )
+  > .ui-split-view__divider {
+  right: calc(-0.5 * var(--_between));
+}
+:root:where([data-theme='bento'], [data-mode='bento'])
+  .ui-split-view:not([data-ground])[data-static]:not(
+    :where(
+      .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
+        .ui-split-view
+    )
+  ) {
+  --_between: var(--space-2);
+}
+:root:where([data-theme='bento'], [data-mode='bento'])
+  .ui-side-nav:not([data-look]):not(
+    :where(
+      .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
+        .ui-side-nav
+    )
+  )
+  > .ui-side-nav__head {
+  width: auto;
+  min-height: 2.5rem;
+  margin: var(--space-3) var(--space-3) 0;
+  padding: 0 var(--space-2);
+  border: var(--line-edge) solid var(--color-line);
+  border-radius: var(--radius-s);
+  background: var(--color-surface);
+}
+:root:where([data-theme='bento'], [data-mode='bento'])
+  .ui-side-nav:not([data-look]):not(
+    :where(
+      .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
+        .ui-side-nav
+    )
+  )
+  > .ui-side-nav__switch
+  > .ui-side-nav__head {
+  min-height: 2.5rem;
+  padding: 0 var(--space-2);
+  border: var(--line-edge) solid var(--color-line);
+  border-radius: var(--radius-s);
+  background: var(--color-surface);
+}
+:root:where([data-theme='bento'], [data-mode='bento'])
+  .ui-side-nav:not([data-look]):not(
+    :where(
+      .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
+        .ui-side-nav
+    )
+  )
+  > .ui-side-nav__head
+  > .ui-side-nav__mark,
+:root:where([data-theme='bento'], [data-mode='bento'])
+  .ui-side-nav:not([data-look]):not(
+    :where(
+      .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
+        .ui-side-nav
+    )
+  )
+  > .ui-side-nav__switch
+  > .ui-side-nav__head
+  > .ui-side-nav__mark {
+  width: 1.75rem;
+  height: 1.75rem;
+  overflow: hidden;
+}
+:root:where([data-theme='bento'], [data-mode='bento'])
+  .ui-side-nav:not([data-look]):not(
+    :where(
+      .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
+        .ui-side-nav
+    )
+  )
+  > .ui-side-nav__switch {
+  margin: var(--space-3) var(--space-3) 0;
+}
+:root:where([data-theme='bento'], [data-mode='bento'])
+  .ui-side-nav:not([data-look]):not(
+    :where(
+      .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
+        .ui-side-nav
+    )
+  )
+  > .ui-side-nav__top {
+  padding-top: var(--space-3);
+}
+:root:where([data-theme='bento'], [data-mode='bento'])
+  .ui-side-nav:not([data-look]):not(
+    :where(
+      .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
+        .ui-side-nav
+    )
+  )
+  .ui-side-nav__search {
+  border: var(--line-edge) solid var(--color-line);
+  background: var(--color-surface);
+}
+:root:where([data-theme='bento'], [data-mode='bento'])
+  .ui-side-nav:not([data-look]):not(
+    :where(
+      .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
+        .ui-side-nav
+    )
+  )
+  .ui-side-nav__item {
+  min-height: var(--size-control);
+  padding-inline: 0.625rem;
+  gap: 0.625rem;
+}
+@media (pointer: coarse) {
+  :root:where([data-theme='bento'], [data-mode='bento'])
+    .ui-side-nav:not([data-look]):not(
+      :where(
+        .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
+          .ui-side-nav
+      )
+    )
+    .ui-side-nav__item,
+  :root:where([data-theme='bento'], [data-mode='bento'])
+    .ui-side-nav:not([data-look]):not(
+      :where(
+        .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
+          .ui-side-nav
+      )
+    )
+    > button.ui-side-nav__head,
+  :root:where([data-theme='bento'], [data-mode='bento'])
+    .ui-side-nav:not([data-look]):not(
+      :where(
+        .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
+          .ui-side-nav
+      )
+    )
+    > .ui-side-nav__switch
+    > button.ui-side-nav__head {
+    min-height: var(--size-hit-touch);
+  }
+}
+:root:where([data-theme='bento'], [data-mode='bento'])
+  .ui-side-nav:not([data-look]):not(
+    :where(
+      .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
+        .ui-side-nav
+    )
+  )
+  .ui-side-nav__label {
+  padding-left: 0.625rem;
+}
+:root:where([data-theme='bento'], [data-mode='bento'])
+  .ui-side-nav:not([data-look]):not(
+    :where(
+      .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
+        .ui-side-nav
+    )
+  )
+  > .ui-side-nav__foot:has(> .ui-side-nav__group) {
+  padding: var(--space-2) var(--space-3) var(--space-3);
+  border-top: 0;
+}
+:root:where([data-theme='bento'], [data-mode='bento'])
+  .ui-side-nav:not([data-look]):not(
+    :where(
+      .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
+        .ui-side-nav
+    )
+  )
+  > .ui-side-nav__foot
+  > .ui-side-nav__group {
+  flex: 1 1 auto;
+}
+:root:where([data-theme='bento'], [data-mode='bento'])
+  .ui-app-frame:not([data-ground]):not(
+    :where(
+      .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
+    )
+  ) {
+  background: var(--color-recessed);
+  scrollbar-color: var(--color-line-control) transparent;
+}
+:root:where([data-theme='bento'], [data-mode='bento'])
+  .ui-app-frame:not([data-ground]):not(
+    :where(
+      .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
+    )
+  )
+  > :is(.ui-app-frame__screen, .ui-app-frame__top) {
+  background: none;
+}
+:root:where([data-theme='bento'], [data-mode='bento'])
+  .ui-app-frame:not([data-ground]):not(
+    :where(
+      .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
+    )
+  )
+  > .ui-app-frame__screen {
+  gap: var(--space-4);
+}
+@media (width >= 64rem) {
+  :root:where([data-theme='bento'], [data-mode='bento'])
+    .ui-app-frame:not([data-ground]):not(
+      :where(
+        .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
+      )
+    ):not([data-form='phone']) {
+    --_apart: var(--panel-gap, 1.125rem);
+    padding: var(--_apart);
+  }
+}
+@media (width >= 64rem) {
+  :root:where([data-theme='bento'], [data-mode='bento'])
+    .ui-app-frame:not([data-ground]):not(
+      :where(
+        .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
+      )
+    ):not([data-form='phone'])
+    > .ui-app-frame__top {
+    border: 0;
+  }
+}
+@media (width >= 64rem) {
+  :root:where([data-theme='bento'], [data-mode='bento'])
+    .ui-app-frame:not([data-ground]):not(
+      :where(
+        .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
+      )
+    )
+    > .ui-app-frame__side {
+    border: var(--line-edge) solid var(--color-line);
+    border-radius: var(--radius-l);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-raised);
+  }
+}
+@media (width >= 64rem) {
+  :root:where([data-theme='bento'], [data-mode='bento'])
+    .ui-app-frame:not([data-ground]):not(
+      :where(
+        .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
+      )
+    )
+    > :is(.ui-app-frame__rail, .ui-app-frame__side) {
+    margin-right: var(--_apart);
+  }
+}
+@media (width >= 64rem) {
+  :root:where([data-theme='bento'], [data-mode='bento'])
+    .ui-app-frame:not([data-ground]):not(
+      :where(
+        .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
+      )
+    )
+    > .ui-app-frame__aside {
+    margin-left: var(--_apart);
+  }
+}
+@media (width >= 64rem) {
+  :root:where([data-theme='bento'], [data-mode='bento'])
+    .ui-app-frame:not([data-ground]):not(
+      :where(
+        .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
+      )
+    ):not([data-form='phone'])
+    > .ui-app-frame__screen {
+    --_frame-inset: 0.375rem;
+    --_frame-pad: var(--_frame-inset);
+    margin: -0.375rem;
+  }
+}
+@media (37.5rem <= width < 80rem) {
+  :root:where([data-theme='bento'], [data-mode='bento'])
+    .ui-app-frame:not([data-ground])[data-form='auto'][data-rail='tablet']:not(
+      :where(
+        .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
+      )
+    ) {
+    padding: 0;
+  }
+}
+@media (37.5rem <= width < 80rem) {
+  :root:where([data-theme='bento'], [data-mode='bento'])
+    .ui-app-frame:not([data-ground])[data-form='auto'][data-rail='tablet']:not(
+      :where(
+        .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
+      )
+    )
+    > .ui-app-frame__rail {
+    margin: 0;
+  }
+}
+@media (37.5rem <= width < 80rem) {
+  :root:where([data-theme='bento'], [data-mode='bento'])
+    .ui-app-frame:not([data-ground])[data-form='auto'][data-rail='tablet']:not(
+      :where(
+        .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
+      )
+    )
+    > .ui-app-frame__screen {
+    --_frame-inset: var(--panel-gap, 1.125rem);
+    margin: 0;
+  }
+}
+@media (37.5rem <= width < 80rem) {
+  :root:where([data-theme='bento'], [data-mode='bento'])
+    .ui-app-frame:not([data-ground])[data-form='auto'][data-rail='tablet']:not(
+      :where(
+        .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
+      )
+    )
+    > .ui-app-frame__screen:has(> .ui-split-view) {
+    --_frame-pad: 0px;
+  }
+}
+:root:where([data-theme='bento'], [data-mode='bento'])
+  .ui-app-frame:not([data-ground]):not(
+    :where(
+      .ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))
+    )
+  )
+  :is(.ui-app-frame__side, .ui-box, .ui-card, .ui-kanban-board__lane) {
+  --color-ground: var(--color-surface);
+}

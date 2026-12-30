@@ -22246,7 +22246,9 @@
           ],
           "kind": "term",
           "avoid": false,
-          "themes": [],
+          "themes": [
+            "bento"
+          ],
           "keywords": [
             "도시락 칸처럼 나눈 소개 화면",
             "둥근 네모 타일 모음",

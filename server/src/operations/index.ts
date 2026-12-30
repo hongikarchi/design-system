@@ -5,6 +5,7 @@ import { deletePart, listParts } from './parts.ts';
 import {
   createDesignSystem,
   updateDesignSystem,
+  updateLook,
   createPart,
   getPreset,
   listPresets,
@@ -45,6 +46,7 @@ export const operations: Operation[] = [
   getPreset,
   createDesignSystem,
   updateDesignSystem,
+  updateLook,
   getFigmaVariables,
   getAiConnection,
   connectAi,

@@ -15,11 +15,16 @@
 import { parseArgs } from 'node:util';
 import type { Page } from 'playwright';
 import { launch } from './edge.ts';
+import { lastPart, mine, piece } from './part.ts';
 import { page as served } from './served.ts';
 import { checks, drawn } from './wait.ts';
 
 const { values: a } = parseArgs({
-  options: { only: { type: 'string', default: '.' }, list: { type: 'boolean', default: false } },
+  options: {
+    only: { type: 'string', default: '.' },
+    list: { type: 'boolean', default: false },
+    part: { type: 'string' }, // part.ts reads it
+  },
 });
 
 /** What is lost there and may be, by the reason; a row that nothing needs any more fails. */
@@ -242,9 +247,16 @@ const count = async (from: string, to: string, boxes: Mark['box'][], leasts: num
   (await counter.evaluate(`(${COUNT})(${JSON.stringify([from, to, boxes, leasts])})`)) as number[];
 
 const only = new RegExp(a.only);
-const samples = (await pages[0]!.page.evaluate(() => marks.samples())).filter((s) =>
-  only.test(s.id),
+const every = (await pages[0]!.page.evaluate(() => marks.samples())).filter((s) => only.test(s.id));
+/* a part of the check has whole UI parts, since what is found is told by UI part; the first has all that LEFT names, since
+   a row there may be about several */
+const item = ({ id }: Sample) => id.split(' ')[0]!;
+const words = Object.values(LEFT).flatMap((row) => row.source.match(/[a-z-]+/g)!);
+const [named, others] = [true, false].map((is) =>
+  [...new Set(every.map(item))].filter((id) => words.includes(id) === is),
 );
+const these = [...(piece(1) ? named! : []), ...mine(others!)];
+const samples = every.filter((s) => these.includes(item(s)));
 /** By part and mark: where it is lost, and how; nothing where it holds. */
 const found = new Map<string, Set<string>>();
 for (let from = 0; from < samples.length; from += A_SHEET) {
@@ -298,7 +310,7 @@ for (const [key, lost] of [...found].sort()) {
   if (!why)
     await c.ok(!lost.size, `${key}${lost.size ? `: ${[...lost].slice(0, 3).join('; ')}` : ''}`);
 }
-if (a.only === '.')
+if (a.only === '.' && piece(1))
   for (const [why, n] of reasons)
     await c.ok(n, `LEFT, ${why}: ${n ? `${n} marks` : 'take it out'}`);
 
@@ -320,7 +332,7 @@ pairs.forEach((pair, k) => {
 });
 const asked = names
   .map((name, k) => ({ name, pair: pairs[k]! }))
-  .filter(({ name }) => only.test(name));
+  .filter(({ name }) => lastPart && only.test(name));
 if (asked.length > A_SHEET) throw new Error('more pairs than a sheet holds');
 for (const { look, page } of pages) {
   const [one, two] = [[], []] as string[][];

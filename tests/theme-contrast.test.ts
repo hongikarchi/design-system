@@ -19,6 +19,7 @@ const themes: Record<string, Record<string, string>> = {
   default: base,
   dark: { ...base, ...roles(page(read('themes/dark.css'))) },
   neobrutalism: { ...base, ...roles(page(read('themes/neobrutalism.css'))) },
+  bento: { ...base, ...roles(page(read('themes/bento.css'))) },
 };
 
 type Rgb = [number, number, number];
@@ -151,4 +152,52 @@ test('the ring of the focus and that of a wrong field stand 3:1 off the grounds,
     ].filter((x) => x.r < 3);
   });
   expect(low).toEqual([]);
+});
+
+// bento's second block is the one dark tile: the same roles, pointed at values that read on it
+const DARK = roles(read('themes/bento.css').split('}')[1]!);
+themes['bento, dark tile'] = { ...themes.bento, ...DARK };
+
+test('bento: the words on its grounds and on its dark tile', () => {
+  const low = ['bento', 'bento, dark tile'].flatMap((t) =>
+    ['ink', 'ink-2', 'ink-3', 'rest', 'danger', 'accent-strong', 'ok', 'warn', 'info']
+      .flatMap((ink) =>
+        ['ground', 'surface', 'ground-2', 'hover', 'press', 'selected', 'weekend'].map((g) => ({
+          t,
+          ink,
+          g,
+        })),
+      )
+      // a state's word stands on a tile or a card, never on what is pressed or chosen
+      .filter(({ ink, g }) => ink.startsWith('ink') || ['surface', 'ground-2', 'hover'].includes(g))
+      .map((x) => ({ ...x, r: ratio(color(t, `--color-${x.ink}`), color(t, `--color-${x.g}`)) }))
+      .filter((x) => x.r < 4.5),
+  );
+  expect(low).toEqual([]);
+});
+
+test('bento: the colour of a category is seen as a bar, on every ground a bar stands on', () => {
+  const low = [
+    ...['surface', 'ground-2', 'track'].map((g) => ({ t: 'bento', g })),
+    { t: 'bento, dark tile', g: 'surface' },
+  ].flatMap(({ t, g }) =>
+    CATEGORIES.map((c) => ({ t, g, c, r: ratio(color(t, c), color(t, `--color-${g}`)) })).filter(
+      (x) => x.r < 3,
+    ),
+  );
+  expect(low).toEqual([]);
+});
+
+test('bento: the ring of a wrong field stands off the grey ground', () => {
+  const z = color('bento', '--color-ground');
+  const ring = color('bento', '--color-danger').map((c, i) => c * 0.7 + z[i]! * 0.3) as Rgb;
+  expect(ratio(ring, z)).toBeGreaterThan(3);
+});
+
+test('bento: the edge of a field stands off a tile, a card and the ground', () => {
+  for (const g of ['surface', 'ground-2', 'ground'])
+    expect(
+      ratio(color('bento', '--color-line-control'), color('bento', `--color-${g}`)),
+      g,
+    ).toBeGreaterThan(3);
 });

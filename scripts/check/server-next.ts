@@ -8,7 +8,7 @@
 import { spawnSync, type SpawnSyncOptions } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { BUILD, BUILT, ENV, FOLDER, MISSING } from '../program/rust-server.ts';
+import { BUILD, BUILT, ENV, FOLDER, KEPT, MISSING } from '../program/rust-server.ts';
 import { ROOT } from './edge.ts';
 
 function run(exe: string, args: string[], cwd: string, more: SpawnSyncOptions = {}): void {
@@ -25,7 +25,7 @@ if (spawnSync('cargo', ['--version'], { cwd: FOLDER, env: ENV }).status !== 0) {
   console.log(`FAIL ${MISSING}`);
   process.exit(1);
 }
-if (way !== 'cargo') run('cargo', BUILD, FOLDER);
+if (way !== 'cargo' && !KEPT) run('cargo', BUILD, FOLDER);
 if (way === 'cargo') {
   const { parts } = JSON.parse(fs.readFileSync(path.join(ROOT, 'structure.json'), 'utf8')) as {
     parts: { root: string; check: string[] }[];

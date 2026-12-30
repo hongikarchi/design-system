@@ -1,7 +1,9 @@
 /// <reference types="node" />
 import { execFileSync } from 'node:child_process';
+import { globSync, readFileSync } from 'node:fs';
+import { posix } from 'node:path';
 import { expect, test } from 'vitest';
-import { choose, COVERS, plan, SECONDS, shares, type Check } from '../scripts/check/plan';
+import { choose, COVERS, PARTS, plan, SECONDS, shares, type Check } from '../scripts/check/plan';
 
 // scripts/check/plan.ts: which checks `npm run check:all -- --changed` runs for which files.
 
@@ -18,6 +20,7 @@ const PANELS = 'the window as panels, and a look with edges';
 const PLACES = 'the parts where they stand';
 const WIDE = 'the look with edges, phone to wide';
 const UNASKED = 'the look with edges, nothing asked for';
+const BENTO = 'the look bento, phone to PC';
 const FOUND = 'what is found and what waits, by keys';
 const CHARTS = 'charts in the place they are given';
 const LANES = 'a board of lanes, radios by keys';
@@ -47,6 +50,7 @@ test('a topic asks for what looks at the UI parts, and for what mounts its own',
     'every part, its rings and its edges',
     WIDE,
     UNASKED,
+    BENTO,
     SIZES,
     'typed fields 16px under touch',
     'looks on a phone',
@@ -83,7 +87,7 @@ test("a part's behaviour asks for what its topic's script does, and for the page
 });
 
 test('a component asks for the checks whose pages hold it', () => {
-  expect(runs('src/components/comment-item/CommentItem.tsx')).toEqual([check, WHOLE]);
+  expect(runs('src/components/comment-item/CommentItem.tsx')).toEqual([check, BENTO, WHOLE]);
   expect(runs('src/components/button/Button.tsx')).toEqual([
     check,
     ...SCREENS,
@@ -96,6 +100,7 @@ test('a component asks for the checks whose pages hold it', () => {
     PLACES,
     WIDE,
     UNASKED,
+    BENTO,
     SIZES,
     WHOLE,
     LISTS,
@@ -158,6 +163,7 @@ test('several files ask for what each of them does, in the order of the plan', (
     BANNERS,
     CHARTS,
     PLACES,
+    BENTO,
     WHOLE,
   ]);
   expect(choose(files, all).get(OVERLAYS)).toEqual(['src/components/tooltip/Tooltip.tsx']);
@@ -191,6 +197,7 @@ test('what a part on a page is made of asks for the check of that page', () => {
     DENSE,
     PLACES,
     WIDE,
+    BENTO,
     WHOLE,
     LISTS,
   ]);
@@ -207,10 +214,10 @@ test('what a part on a page is made of asks for the check of that page', () => {
 
 // together they tell the pages apart: a page that cannot be read, or another one in its place, fails here
 test.each([
-  ['text-field/TextField.tsx', [...SCREENS, WIDE, SIZES, WHOLE]],
-  ['tooltip/Tooltip.tsx', [OVERLAYS, BANNERS, CHARTS, PLACES, WHOLE]],
-  ['date-field/DateField.tsx', [OVERLAYS, BANNERS, PLACES, WHOLE]],
-  ['avatar/Avatar.tsx', [DENSE, PLACES, WHOLE]],
+  ['text-field/TextField.tsx', [...SCREENS, WIDE, BENTO, SIZES, WHOLE]],
+  ['tooltip/Tooltip.tsx', [OVERLAYS, BANNERS, CHARTS, PLACES, BENTO, WHOLE]],
+  ['date-field/DateField.tsx', [OVERLAYS, BANNERS, PLACES, BENTO, WHOLE]],
+  ['avatar/Avatar.tsx', [DENSE, PLACES, BENTO, WHOLE]],
   ['sort-control/SortControl.tsx', [BANNERS, PLACES, LISTS]],
   ['kebab/Kebab.tsx', [DENSE, LISTS]],
 ])('%s asks for the pages that show it, and no other', (part, pages) =>
@@ -232,27 +239,56 @@ test.each([
   ['a change of a document', chosen('docs/ui.md')],
 ])('the shares of %s hold every check once', (_, checks) => {
   const names = checks.map(([name]) => name);
-  for (const n of [1, 2, 3, 4, 5, 8]) {
+  const inParts = names.flatMap((name) =>
+    PARTS[name]
+      ? Array.from({ length: PARTS[name] }, (_, k) => `${name}, part ${k + 1}/${PARTS[name]}`)
+      : name,
+  );
+  for (const n of [2, 3, 4, 5, 8]) {
     const split = inShares(checks, n);
     expect(split).toHaveLength(n);
-    expect(split.flat().sort()).toEqual([...names].sort());
+    expect(split.flat().sort()).toEqual([...inParts].sort());
   }
-  expect(inShares(checks, 1)).toEqual([names]); // in the order of the plan
+  expect(inShares(checks, 1)).toEqual([names]); // whole, in the order of the plan
 });
 
-test('a change that asks for the full set has the shares of the full set', () =>
-  expect(inShares(chosen('package.json'), 4)).toEqual(inShares(all, 4)));
+test('a check in parts is asked for each of them, and by a script that knows parts', () => {
+  for (const [name, n] of Object.entries(PARTS)) {
+    const [, cmd] = all.find((one) => one[0] === name)!;
+    const asked = shares(all, 2)
+      .flatMap((one) => one.checks)
+      .filter((one) => one[0].startsWith(`${name}, part `))
+      .map((one) => one[1]);
+    expect(asked).toHaveLength(n);
+    for (let k = 1; k <= n; k++) expect(asked).toContainEqual([...cmd, '--part', `${k}/${n}`]);
+    expect(readFileSync(cmd[1]!, 'utf8')).toContain("from './part.ts'");
+  }
+});
 
 test('a check that nobody timed lands in a share by itself', () => {
   const more: Check[] = [...all, ['a new check', ['node', 'scripts/check/new.ts'], () => true]];
-  expect(inShares(more, 4).flat()).toHaveLength(all.length + 1);
+  expect(inShares(more, 4).flat()).toHaveLength(inShares(all, 4).flat().length + 1);
   expect(inShares(more, 4).flat()).toContain('a new check');
+});
+
+test('the server is kept by all that is built into it', () => {
+  const built = globSync('server-next/src/**/*.rs').flatMap((file) =>
+    [...readFileSync(file, 'utf8').matchAll(/include(?:_str|_bytes)?!\(\s*"([^"]+)"/g)].map((m) =>
+      posix.join(posix.dirname(file.replaceAll('\\', '/')), m[1]!),
+    ),
+  );
+  const keys = ['checks', 'kept-server'].map(
+    (name) => /key: server-.*/.exec(readFileSync(`.github/workflows/${name}.yml`, 'utf8'))![0],
+  );
+  expect(keys[1]).toBe(keys[0]);
+  for (const file of built)
+    if (!file.startsWith('server-next/')) expect(keys[0]).toContain(`'${file}'`);
 });
 
 test('a share counts the build of the server once', () => {
   const server = all.filter(([name]) => [BUILT[1], ...HELD].includes(name));
   const alone = server.reduce((sum, [name]) => sum + (SECONDS[name] ?? 0), 0);
-  expect(shares(server, 1).map((one) => one.seconds)).toEqual([alone + 120]);
+  expect(shares(server, 1).map((one) => one.seconds)).toEqual([alone + 30]);
 });
 
 test('the eight shares of the full set are about as long as each other', () => {

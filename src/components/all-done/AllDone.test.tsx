@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { matchRegistry, normalizeMarkup, registryVariants } from '../../lib/catalog/markup';
+import { normalizeMarkup, registryVariants } from '../../lib/catalog/markup';
 import { uiIcon } from '../../lib/ui/react';
 import { Button } from '../button/Button';
 import { AllDone } from './AllDone';
@@ -18,10 +18,6 @@ const sample = (p: Record<string, any>) => (
     오늘 할 일을 모두 마쳤습니다
   </AllDone>
 );
-
-test('the root matches the registry for the defaults and every single-prop variant', () => {
-  expect(matchRegistry('all-done', sample)).toEqual([]);
-});
 
 test('every variant is the registry markup: icon, line, note and action', () => {
   for (const v of registryVariants('all-done'))

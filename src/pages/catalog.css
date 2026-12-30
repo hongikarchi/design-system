@@ -5,6 +5,7 @@
 @import '../tokens/ui/tokens.semantic.css';
 @import '../tokens/ui/themes/dark.css';
 @import '../tokens/ui/themes/neobrutalism.css';
+@import '../tokens/ui/themes/bento.css';
 @import '../tokens/ui/themes/sample.css';
 @import '../lib/ui/ui.css';
 @import '../lib/ui/topics/basics.css';

@@ -14,7 +14,7 @@ window 1600 to 1920 wide.
 | `src/tokens/ui/tokens.semantic.css`                                                                        | Level 2, semantic roles: what a value is for (`color/ink`, `size/control`).                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | `src/tokens/tokens.ts` (`ui`)                                                                              | The list of roles with their Korean names; the on-screen editor and the Figma export read it. The drawing and layout roles are its two other lists.                                                                                                                                                                                                                                                                                                                                                                  |
 | `src/tokens/tokens.css`                                                                                    | The one `@import` list of every value file of the three systems, for a new page that imports its values in one line.                                                                                                                                                                                                                                                                                                                                                                                                 |
-| `src/tokens/ui/themes/<name>.css`                                                                          | One theme: a small file that points roles at other values. `dark` is the default look's own dark mode; `sample` is a neutral second look that proves the re-skin: the checks set it (`scripts/check/theme-shot.ts`), and the catalogue offers light, dark and `neobrutalism`, a look a product can choose (see Themes).                                                                                                                                                                                              |
+| `src/tokens/ui/themes/<name>.css`                                                                          | One theme: a small file that points roles at other values. `dark` is the default look's own dark mode; `sample` is a neutral second look that proves the re-skin: the checks set it (`scripts/check/theme-shot.ts`), and the catalogue offers light, dark, and `neobrutalism` and `bento`, looks a product can choose (see Themes).                                                                                                                                                                                  |
 | `public/figma/variables.json`, `public/figma/variables-<mode>.json`                                        | The roles as Figma variables, one file per mode (default, then each theme), written by `scripts/export-figma-variables.ts`. Never edited by hand.                                                                                                                                                                                                                                                                                                                                                                    |
 | `public/figma/components.json`                                                                             | Every component's HTML: the default and each single-property variant, with its Figma variant name and the CSS files it needs. Written by `scripts/export-catalog.ts`.                                                                                                                                                                                                                                                                                                                                                |
 | `src/lib/catalog/markup.json`                                                                              | The same variants, props and HTML only, of the items that have a React component, and the shared line icons by name; their tests compare against it (`src/lib/catalog/markup.ts`). Written by `scripts/export-catalog.ts`; under `src/` so a project that brings the components does not ship it.                                                                                                                                                                                                                    |
@@ -453,14 +453,14 @@ A theme is one file, `src/tokens/ui/themes/<name>.css`, with one rule:
 }
 ```
 
-It sets roles, never a component's class, with one exception: the end of `neobrutalism.css` (below). The one selector beside the root a theme may have re-points roles
+It sets roles, never a component's class, with one exception: a look drawn as panels, `neobrutalism` and `bento` (below). The one selector beside the root a theme may have re-points roles
 again where a part or a page points them elsewhere (`.layout-page`, the month on a grey ground, an answer that is not the advised one, what is chosen). The editor on the page changes roles live and
 writes this file ("테마 파일로 받기"). Figma variables come from `scripts/export-figma-variables.ts` (see Figma).
 
 ### The look `neobrutalism`
 
 `<html data-theme="neobrutalism">`, file `themes/neobrutalism.css`. A second look for products, picked by the user on 2026-12-28
-(issue #626); no product has it without asking. Black edges, flat hard shadows, a grey ground, faces of full colour.
+(issue #626); no product has it without asking. The program puts it on a project's page (`docs/SPEC.md`, "The look of a project"). Black edges, flat hard shadows, a grey ground, faces of full colour.
 Light only: there is no dark one, and none has been drawn. Seen at PC widths and at 390 px with invented content; the tablet has not
 been looked at.
 
@@ -483,8 +483,9 @@ The black edges of the menu and the panes come with the look. In `neobrutalism` 
 `ground`, and a `side-nav` without a `look`, are drawn as with `ground="panels"` and `look="framed"`, as React components and as
 plain HTML (`data-ground`, `data-look`). A page that sets one of the three, to any value, keeps what it asked for, and so do the
 other two in the same `app-frame`; `ground="page"` and `look="plain"` ask for the page without panels. In every other look
-nothing set is the page. The rules stand at the end of the look's file, so they come with it into a project;
-`scripts/sync-tokens.ts` writes them from the rules of the panels in `layout.css` and `navigation.css`. Change those, never the copy,
+nothing set is the page, but for `bento`, which does the same. The rules stand at the end of the look's file, so they come with it into a project;
+`scripts/sync-tokens.ts` writes them (`PANEL_LOOKS`) from the rules of the panels in `layout.css` and `navigation.css`, and from
+those the look's own file has for `[data-ground='panels']` and `[data-look='framed']`. Change those, never the copy,
 and run it.
 
 The forms made with it work in every look. Each is asked for with a property; left out, the part is as before (but for the
@@ -513,6 +514,28 @@ panels, above):
 | A folded row                 | `accordion` `value` (in plain HTML `data-has-value`): what is chosen inside it now stands at the end of the row, so it is read without opening                                                                                                                           |
 | Words on one edge            | `button` (`ghost`) and `back-navigation` `flush="start"` or `"end"`, `list` `flush="true"`: the words or the icon stand on the edge of the text around them, and the press ground hangs over it by space/2; the place needs a margin of space/3 or more there            |
 | A table on a sheet           | `table` `frame="none"`: no edge of its own; in a pane its words start on the line of the others                                                                                                                                                                          |
+
+### The look `bento`
+
+`<html data-theme="bento">`, file `themes/bento.css` (벤토). A third look for products, picked on 2026-12-31 from three drafts
+(issue #750); no product has it without asking. White tiles with round corners on a grey ground, no line between them, and one
+dark tile. Light only: there is no dark one, and `data-mode="dark"` beside it is not supported. Seen at 1440, 1180, 820 and
+390 with invented content. A page asks for nothing: as in `neobrutalism`, the window is drawn as panels.
+
+| What             | Is                                                                                                                              |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| The dark tile    | the first `box` of a `panel-grid`; on a `kanban-board` the head of the first lane with `status="ask"`. At most one on a screen  |
+| No dark tile     | a screen without such a lead has none: a list, 문의, 건물, a form. A `box` with a `category` or `tone="highlight"` is not one   |
+| What is chosen   | grey, a row as well as a place of the menu. Black says "this matters", and a chosen row only says "this is open"                |
+| Colour           | a state or a category, nothing else. The twelve category colours are darker than the default's, so that a bar is seen (3:1)     |
+| A pane           | one tile; where it holds nothing but tiles (a `panel-grid`, a board, `form-sections`, sections of facts) they lie on the ground |
+| A card in a tile | a quiet grey, without an edge or a shadow                                                                                       |
+
+It must not become: a wall of coloured or dark tiles, more than one dark tile, tiles of odd sizes for the pattern's own sake
+(the size says the weight), shadows or gradients under the tiles, a small tile that holds a word a row could hold, or edges
+drawn again to part what the gap already parts.
+
+`--panel-gap` is how far the panels of a window lie apart, 1.125rem where a look does not say; `bento` sets 0.75rem.
 
 ### Roles a look can move on its own
 

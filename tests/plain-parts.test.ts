@@ -65,9 +65,12 @@ test.each(['ui.css', 'parts.css', ...TOPICS.map((file) => `topics/${file}`)])(
   },
 );
 
-test.each(['above-keyboard.ts', 'icons.ts'])('%s imports nothing', (file) => {
-  expect(read(file)).not.toMatch(/^\s*(import|export .* from) /m);
-});
+test.each(['above-keyboard.ts', 'icons.ts'])(
+  '%s imports nothing: a project takes it alone',
+  (file) => {
+    expect(read(file)).not.toMatch(/^\s*(import|export .* from) /m);
+  },
+);
 
 test('no markup of a part has a value that was never set, nor a tag with one attribute twice', () => {
   const { components } = JSON.parse(fs.readFileSync('public/figma/components.json', 'utf8')) as {

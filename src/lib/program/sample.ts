@@ -75,6 +75,7 @@ export const situations = {
   failed: 'a write fails',
   agent: 'an agent previews a change a moment after the page opens',
   outside: 'a value and the map change outside the program a moment after the page opens',
+  'page-by-hand': "the project's page is filled in by a template",
   'ai-off': 'another program has taken the port',
 } as const;
 export type Situation = keyof typeof situations;
@@ -488,6 +489,49 @@ const update_design_system = write<{ project: string; preset: string; file?: str
     };
   },
 );
+/* the look each project's page names; none, the default */
+const looks: Record<string, string> = {};
+const lookOf = (project: string) => looks[project] ?? 'default';
+const update_look = write<{ project: string; look: string; file?: string }>(
+  'update_look',
+  ({ project, look }) => {
+    if (!systemOf(project).fromPreset)
+      throw new ApiError('not_from_preset', wordsOf({ code: 'not_from_preset' }));
+    if (is('page-by-hand'))
+      throw new ApiError(
+        'page_by_hand',
+        wordsOf({ code: 'page_by_hand', reason: 'templated' }),
+        ['index.html'],
+        [],
+        'templated',
+      );
+    const tag = (name: string) =>
+      `<html lang="ko"${name === 'default' ? '' : ` data-theme="${name}"`}>`;
+    const was = lookOf(project);
+    return {
+      subject: look,
+      names: [],
+      files:
+        was === look
+          ? []
+          : [
+              {
+                path: 'index.html',
+                change: 'changed',
+                lines: [
+                  { kind: 'same', old: 1, new: 1, text: '<!doctype html>' },
+                  { kind: 'del', old: 2, text: tag(was) },
+                  { kind: 'add', new: 2, text: tag(look) },
+                  { kind: 'same', old: 3, new: 3, text: '  <head>' },
+                ],
+              },
+            ],
+      apply: () => {
+        looks[project] = look;
+      },
+    };
+  },
+);
 const create_design_system = write<{ project: string; preset?: string }>(
   'create_design_system',
   (input) => {
@@ -693,7 +737,10 @@ const create_values_from_code = write<{
 });
 const undo_write = write<{ project: string; write: string }>('undo_write', ({ project, write }) => {
   const update = activity.find(
-    (e) => e.id === write && e.project === project && e.operation === 'update_design_system',
+    (e) =>
+      e.id === write &&
+      e.project === project &&
+      (e.operation === 'update_design_system' || e.operation === 'update_look'),
   );
   if (update)
     return {
@@ -710,7 +757,12 @@ const undo_write = write<{ project: string; write: string }>('undo_write', ({ pr
         ),
       })),
       apply: () => {
-        brought = false;
+        if (update.operation === 'update_design_system') brought = false;
+        else
+          looks[project] =
+            /data-theme="([\w-]+)"/.exec(
+              update.files[0]!.lines.find((l) => l.kind === 'del')!.text,
+            )?.[1] ?? 'default';
       },
     };
   return {
@@ -780,6 +832,7 @@ export const sampleApi: Api = {
             }),
           }
         : null,
+      look: h.fromPreset ? { id: is('page-by-hand') ? null : lookOf(project) } : null,
       map: h.map,
     };
   },
@@ -813,6 +866,7 @@ export const sampleApi: Api = {
   },
   create_design_system,
   update_design_system,
+  update_look,
   create_values_from_code,
   undo_write,
   async list_code_values({ project }) {

@@ -83,6 +83,7 @@ const names = [
   'get_preset',
   'create_design_system',
   'update_design_system',
+  'update_look',
   'list_code_values',
   'create_values_from_code',
   'undo_write',

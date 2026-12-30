@@ -2571,7 +2571,7 @@ button.ui-side-nav__head {
 }
 @media (width >= 64rem) {
   .ui-app-frame[data-ground='panels']:not([data-form='phone']) {
-    --_apart: 1.125rem;
+    --_apart: var(--panel-gap, 1.125rem);
     padding: var(--_apart);
   }
   .ui-app-frame[data-ground='panels']:not([data-form='phone']) > .ui-app-frame__top {
@@ -2606,7 +2606,7 @@ button.ui-side-nav__head {
   }
   .ui-app-frame[data-ground='panels'][data-form='auto'][data-rail='tablet']
     > .ui-app-frame__screen {
-    --_frame-inset: 1.125rem;
+    --_frame-inset: var(--panel-gap, 1.125rem);
     margin: 0;
   }
   .ui-app-frame[data-ground='panels'][data-form='auto'][data-rail='tablet']

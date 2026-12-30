@@ -32,6 +32,9 @@ export function mergeValues(
   next: string,
   elsewhere: (d: Declaration) => boolean,
 ): Merged | null {
+  // the import of a look `update_look` brought, which the preset has now itself
+  for (const [line] of mine.matchAll(/@import[^;]*;/g))
+    if (!base.includes(line) && next.includes(line)) mine = mine.replace(line, '');
   // A deleted declaration can take its old comment with it. A new comment belongs to the project.
   for (const [comment] of mine.matchAll(/\/\*[\s\S]*?\*\//g))
     if (!base.includes(comment)) return null;

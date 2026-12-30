@@ -6,6 +6,7 @@
 @import '/fonts/fonts.css';
 @import './ui/tokens.raw.css';
 @import './ui/tokens.semantic.css';
+@import './ui/themes/bento.css';
 @import './ui/themes/dark.css';
 @import './ui/themes/neobrutalism.css';
 @import './ui/themes/sample.css';

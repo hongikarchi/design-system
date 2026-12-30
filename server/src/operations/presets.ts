@@ -1,5 +1,6 @@
 import * as z from 'zod';
 import type { Preset } from '../../../contracts/operations.ts';
+import { planLook } from '../preset/look.ts';
 import { planEmpty, planPart, planWhole } from '../preset/plans.ts';
 import { planUpdate } from '../preset/update.ts';
 import { findPreset, itemsOf, openPreset, versionOf, type OpenPreset } from '../preset/presets.ts';
@@ -78,6 +79,22 @@ export const updateDesignSystem = defineWrite({
   subject: (input) => input.preset,
   plan: (open, input, { program }) =>
     planUpdate(open.layout(), openPreset(findPreset(program.presets, input.preset)), input.file),
+});
+
+export const updateLook = defineWrite({
+  name: 'update_look',
+  description:
+    "Dresses a project in one of its preset's looks: writes the look's name on the <html> tag of the project's index.html, that attribute only, and brings the look's file and the values it needs where the project lacks them. `default` takes the name out again. Refuses with page_by_hand, and writes nothing, when the page is missing or its tag cannot be changed safely; then tell the person what to write there. get_project says which look the page names now.",
+  input: {
+    look: z.string().describe('`default`, or the name of a look; look_not_found lists them.'),
+    file: z
+      .string()
+      .optional()
+      .describe('The value file new values go into, when the project has several.'),
+  },
+  subject: (input) => input.look,
+  plan: (open, input, { program }) =>
+    planLook(open.layout(), program.presets, input.look, input.file),
 });
 
 export const createDesignSystem = defineWrite({

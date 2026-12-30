@@ -45,6 +45,13 @@ jobs:
             package-lock.json
             server/package-lock.json
       - run: npm ci
+      # the server as it is given out, built from this very source by an earlier run; which one a branch finds:
+      # kept-server.yml
+      - id: server
+        uses: actions/cache@v4
+        with:
+          path: .build/cargo/release/design-system-server.exe
+          key: server-${{ runner.os }}-${{ hashFiles('server-next/**', 'contracts/tools.json', 'scripts/program/rust-server.ts') }}
       # the check of a packed deck prepares pictures with the office's media-to-web skill, which uv runs
       # (scripts/pack/pack.ts): one file, taken at a fixed commit
       - name: The media-to-web skill
@@ -62,6 +69,7 @@ jobs:
         shell: bash # an empty $SET is no word there, and a pipe fails with its first command
         env:
           SHARE: ${{ matrix.share }}/${{ strategy.job-total }}
+          DESIGN_SYSTEM_BUILT: ${{ steps.server.outputs.cache-hit }}
           SET: ${{ (inputs.set || github.ref_name == 'design-system_checks-on-github' && 'full') != 'full' && '--changed' || '' }}
       - uses: actions/upload-artifact@v4
         if: always()

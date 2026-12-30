@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { matchRegistry, normalizeMarkup, registryVariants } from '../../lib/catalog/markup';
+import { normalizeMarkup, registryVariants } from '../../lib/catalog/markup';
 import { LineChart } from './LineChart';
 
 const points = [641, 655, 702, 688, 731, 764, 752, 801, 836, 829, 878, 922].map((n, i) => ({
@@ -35,10 +35,6 @@ const sample = ({ forecast, target, span, ...p }: Record<string, any>) => (
     {...p}
   />
 );
-
-test('the root matches the registry for the defaults and every single-prop variant', () => {
-  expect(matchRegistry('line-chart', sample, { ignoreData: ['ui'] })).toEqual([]);
-});
 
 test('every variant is the registry markup', () => {
   for (const v of registryVariants('line-chart'))

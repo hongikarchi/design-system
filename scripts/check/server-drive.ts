@@ -9,7 +9,7 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { BUILD, ENV, FOLDER } from '../program/rust-server.ts';
+import { BUILD, ENV, FOLDER, KEPT } from '../program/rust-server.ts';
 import { launch, ROOT, SHOTS } from './edge.ts';
 import { freePort } from './served.ts';
 import { turn } from './turn.ts';
@@ -20,7 +20,7 @@ const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
 
 await turn(); // before anything is started, not only before the browser
 // here and not while the page waits: the command below then finds it built
-execFileSync('cargo', BUILD, { cwd: FOLDER, env: ENV, stdio: 'inherit' });
+if (!KEPT) execFileSync('cargo', BUILD, { cwd: FOLDER, env: ENV, stdio: 'inherit' });
 
 // ---- the project ----
 const temp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'design-system-drive-')));
@@ -169,6 +169,19 @@ try {
     async () => (await button()) === 'rgb(10, 125, 79)',
     "a card's button has the project's own colour",
   );
+  // and so does an example screen, as 모습 shows it
+  const example = await b.newPage();
+  const project = new URLSearchParams(new URL(p.url()).hash.slice(1)).get('project');
+  await example.goto(`${url}screens/overview?project=${project}`);
+  await example.waitForSelector('.ui-app-frame');
+  await ok(
+    async () =>
+      (await example.evaluate(
+        `getComputedStyle(document.documentElement).getPropertyValue('--color-cta').trim()`,
+      )) === '#0a7d4f',
+    "an example screen stands in the project's own values",
+  );
+  await example.close();
   await p.click('[data-topic="values"]');
   const cta = row('color/cta').locator('[data-kind=hex]');
   await cta.fill('#c01f5b');

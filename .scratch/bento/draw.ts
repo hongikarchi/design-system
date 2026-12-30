@@ -1,8 +1,9 @@
-// Draws the drafts of the look "bento" on the example screens, with the default look and neobrutalism beside them
-// (issue #750). Not to be merged.
-//   node .scratch/bento/draw.ts [screen ...] [--look=1,2]    writes .shots/bento/<look>-<screen>-<width>.png and, for all
-//   looks, a sheet per screen, .shots/bento/sheet-<screen>-<width>.png; says what runs over its side and measures every
-//   word against the ground it stands on.
+// Draws the look "bento" on the example screens, with the default look and neobrutalism beside it (issue #750). Not to be
+// merged.
+//   node .scratch/bento/draw.ts [screen ...] [--look=bento] [--width=1440]    writes .shots/bento/<look>-<screen>-<width>.png
+//   and, for all looks, a sheet per screen, .shots/bento/sheet-<screen>-<width>.png; says what runs over its side, and
+//   measures every word (4.5:1), every sign, bar and field's edge (3:1) against the ground it stands on.
+//   `bento`: the chosen row grey, as built; `bento-dark`: the same in the ink of the dark tile (rows.css).
 import fs from 'node:fs';
 import path from 'node:path';
 import { ROOT, launch } from '../../scripts/check/edge.ts';
@@ -13,16 +14,18 @@ const HERE = path.join(ROOT, '.scratch', 'bento');
 const OUT = path.join(ROOT, '.shots', 'bento');
 const only = process.argv.find((a) => a.startsWith('--look='))?.slice(7).split(',');
 const asked = process.argv.slice(2).filter((a) => !a.startsWith('--'));
-const LOOKS = ['default', 'neobrutalism', 'bento-1', 'bento-2', 'bento-3'].filter(
-  (l) => !only || only.some((o) => l.endsWith(o)),
-);
+const width = process.argv.find((a) => a.startsWith('--width='))?.slice(8).split(',').map(Number);
+const LOOKS = ['default', 'neobrutalism', 'bento', 'bento-dark'].filter((l) => !only || only.includes(l));
+const NAMES = ['overview', 'board', 'list', 'schedule', 'calendar', 'map', 'questions', 'buildings', 'task', 'form', 'focus'];
 const SIZES = [
-  { width: 1440, height: 900, names: ['overview', 'board', 'list', 'questions', 'buildings', 'form', 'calendar', 'focus'] },
-  { width: 390, height: 844, names: ['overview', 'board', 'list'] },
-];
-const drafts = ['common', '1', '2', '3']
-  .map((f) => fs.readFileSync(path.join(HERE, `${f}.css`), 'utf8'))
-  .join('\n');
+  { width: 1440, height: 900 },
+  { width: 1180, height: 820 },
+  { width: 820, height: 1180 },
+  { width: 390, height: 844 },
+]
+  .filter((s) => !width || width.includes(s.width))
+  .map((s) => ({ ...s, names: NAMES }));
+const drafts = fs.readFileSync(path.join(HERE, 'rows.css'), 'utf8');
 const file = await bundled(`
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
@@ -31,6 +34,7 @@ import './src/tokens/tokens.css';
 import { Buildings } from './src/lib/screens/Buildings';
 import { NewTask } from './src/lib/screens/NewTask';
 import { Overview } from './src/lib/screens/Overview';
+import { TaskPage } from './src/lib/screens/TaskPage';
 import { Questions } from './src/lib/screens/Questions';
 import { Tasks } from './src/lib/screens/Tasks';
 const T = ({ ground, view }) => { const [v, set] = useState(view); return <Tasks ground={ground} view={v} onView={set} />; };
@@ -38,13 +42,14 @@ const screens = {
   overview: (g) => <Overview ground={g} />,
   board: (g) => <T ground={g} view="board" />, list: (g) => <T ground={g} view="list" />,
   calendar: (g) => <T ground={g} view="calendar" />,
+  schedule: (g) => <T ground={g} view="schedule" />, map: (g) => <T ground={g} view="map" />, task: (g) => <TaskPage ground={g} onBack={() => {}} />,
   focus: (g) => <T ground={g} view="board" />,
   questions: (g) => <Questions ground={g} />, form: (g) => <NewTask ground={g} />,
   buildings: (g) => <Buildings ground={g} onAsk={async () => null} />,
 };
 let root;
 window.show = (name, look) => {
-  root?.unmount(); document.documentElement.dataset.theme = look;
+  root?.unmount(); document.documentElement.dataset.theme = look.split('-')[0]; document.documentElement.dataset.rows = look.split('-')[1] ?? '';
   flushSync(() => (root = createRoot(document.querySelector('#app'))).render(screens[name](look === 'default' ? 'recessed' : 'panels')));
 };
 `);
@@ -64,6 +69,16 @@ const WORDS = `(() => {
   }
   return [...low];
 })()`;
+/** Signs, bars and fields' edges under 3:1. */
+const MARKS = WORDS.replace(/const low = new Set\(\);[\s\S]*return \[\.\.\.low\];/, () => `
+  const low = new Set();
+  const under = (e) => { const up = []; for (let p = e; p; p = p.parentElement) up.push(p); let g = [255, 255, 255, 1]; for (const p of up.reverse()) g = over(rgba(getComputedStyle(p).backgroundColor), g); return g; };
+  const say = (what, c, e) => { const g = under(e); if (rgba(c)[3] === 0) return; const [x, y] = [lum(over(rgba(c), g)), lum(g)].sort((a, b) => b - a); const r = (x + 0.05) / (y + 0.05); if (r < 3) low.add(r.toFixed(2) + ' ' + what + ' ' + (e.className.baseVal ?? e.className)); };
+  for (const e of document.querySelectorAll('.ui-icon')) if (e.checkVisibility({ checkOpacity: true }) && !e.closest(':disabled,[aria-disabled=true]')) say('sign', getComputedStyle(e).color, e.parentElement);
+  for (const e of document.querySelectorAll('input:not([type=hidden]), textarea, .ui-select > button, .ui-input')) if (e.checkVisibility()) { const s = getComputedStyle(e); if (parseFloat(s.borderTopWidth)) say('edge', s.borderTopColor, e.parentElement); }
+  for (const e of document.querySelectorAll('.ui-task-card__bar[data-done]')) { const b = getComputedStyle(e, '::before').backgroundColor; if (parseFloat(getComputedStyle(e, '::before').width) > 0) say('done', b, e); }
+  for (const e of document.querySelectorAll('#app *')) { const cat = getComputedStyle(e).getPropertyValue('--_cat'); const b = getComputedStyle(e).backgroundColor; if (cat && rgba(cat).join() === rgba(b).join() && e.checkVisibility()) say('bar', b, e.parentElement); }
+  return [...low];`);
 fs.mkdirSync(OUT, { recursive: true });
 const browser = await launch();
 const begun = Date.now();
@@ -103,7 +118,9 @@ try {
           const over = await page.evaluate<string[]>(
             `[...document.querySelectorAll('html, .ui-app-frame__screen, .ui-split-view__body, .ui-detail-panel__body')].filter((e) => e.scrollWidth > e.clientWidth && e.checkVisibility()).map((e) => (e.className || 'page') + ' ' + (e.scrollWidth - e.clientWidth) + 'px over')`,
           );
-          const low = look.startsWith('bento') ? await page.evaluate<string[]>(WORDS) : [];
+          const low = look.startsWith('bento')
+            ? [...(await page.evaluate<string[]>(WORDS)), ...(await page.evaluate<string[]>(MARKS))]
+            : [];
           [...over, ...low].forEach((o) => faults.push(`${at}: ${o}`));
           const png = await page.screenshot({
             animations: 'disabled',
@@ -116,8 +133,8 @@ try {
   );
   if (!only)
     for (const { width, names } of SIZES) {
-      const w = Math.min(width, 960);
-      const sheet = await open((w + 24) * (width < 1000 ? 5 : 3) + 24, 800, false);
+      const w = Math.min(width, 900);
+      const sheet = await open((w + 24) * LOOKS.length + 24, 800, false);
       for (const name of names.filter((n) => !asked.length || asked.includes(n))) {
         const cells = LOOKS.map(
           (l) =>
