@@ -313,6 +313,7 @@ await ok(
   async () => (await pg.locator('.ui-date-field__open:visible').count()) === 1,
   'date-field: a narrow well has no button for the calendar',
 );
+await pg.clock.setFixedTime('2026-12-30T12:00:00'); // today stands before the date in its month
 await calendar.click();
 await settled(pg);
 await ok(on('[role=dialog] [data-date="2026-12-31"]'), 'date-field: it opens on the date typed');

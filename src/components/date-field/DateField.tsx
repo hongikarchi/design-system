@@ -98,8 +98,9 @@ export function DateField({
   const days = useRef<HTMLDivElement>(null);
   /* after the sheet has put the focus on its first control: on the chosen day, or on today */
   useEffect(() => {
-    if (open)
-      days.current?.querySelector<HTMLElement>('[aria-pressed="true"], [data-today]')?.focus();
+    if (!open) return;
+    const day = (which: string) => days.current?.querySelector<HTMLElement>(which);
+    (day('[aria-pressed="true"]') ?? day('[data-today]'))?.focus();
   }, [open]);
   const put = (next: string) => {
     if (value === undefined) setOwn(next);

@@ -2417,15 +2417,7 @@
 				})}><details${p.expanded === "true" ? " open" : ""}><summary${p.state === "hover" ? " data-state=\"hover\"" : ""}>${p["has-value"] === "true" ? folded("제출물", "패널 2장") : "제출물"}</summary><p class="ui-accordion__panel">패널 2장, 설명서 1부.</p></details></div>`,
 				stage: () => {
 					const n = UI.uid("acc");
-					return `<div class="ui-accordion"><details name="${n}" open><summary>제출물</summary><p class="ui-accordion__panel">패널 2장, 설명서 1부.</p></details><details name="${n}"><summary>일정</summary><p class="ui-accordion__panel">접수는 금요일 17시까지.</p></details></div><div class="ui-accordion" data-has-value="true">${[[
-						"장소",
-						"작은 회의실",
-						"1층 작은 회의실, 여섯 자리."
-					], [
-						"알림",
-						"30분 전",
-						"시작하기 30분 전에 알립니다."
-					]].map(([name, value, more]) => `<details><summary>${folded(name, value)}</summary><p class="ui-accordion__panel">${more}</p></details>`).join("")}</div>`;
+					return `<div class="ui-accordion" data-has-value="true"><details name="${n}" open><summary>${folded("장소", "작은 회의실")}</summary><p class="ui-accordion__panel">1층 작은 회의실, 여섯 자리.</p></details><details name="${n}"><summary>${folded("알림", "30분 전")}</summary><p class="ui-accordion__panel">시작하기 30분 전에 알립니다.</p></details></div>`;
 				}
 			},
 			{
@@ -6704,7 +6696,7 @@
 				days.dataset.value = day;
 				days.dataset.month = day.slice(0, 7);
 				days.dispatchEvent(new Event("ui-draw"));
-				$$31("[aria-pressed=\"true\"], [data-today]", days).autofocus = true;
+				($$31("[aria-pressed=\"true\"]", days) ?? $$31("[data-today]", days)).autofocus = true;
 			});
 			on$31(days, "ui-date", (e) => {
 				[y.value, m.value, d.value] = e.detail.value.split("-");

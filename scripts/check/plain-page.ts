@@ -695,13 +695,13 @@ await ok(
     (await holds('#date-field .ui-date-field__open')()),
   'date field: a day pressed there is written in the boxes, and the calendar closes',
 );
-await part('date-field', '[data-seg="y"]').fill('2031');
-await part('date-field', '[data-seg="m"]').fill('02');
-await part('date-field', '[data-seg="d"]').fill('03');
+await part('date-field', '[data-seg="y"]').fill('2027');
+await part('date-field', '[data-seg="m"]').fill('01');
+await part('date-field', '[data-seg="d"]').fill('15');
 await opener.click();
 await ok(
-  holds('#date-field [data-date="2031-02-03"]'),
-  'date field: a date typed later is the one the calendar opens on',
+  holds('#date-field [data-date="2027-01-15"]'),
+  'date field: a date typed later is the one the calendar opens on, also after today in its month',
 );
 await tab.keyboard.press('Escape');
 
