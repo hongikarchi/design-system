@@ -14,11 +14,6 @@
     },
     {
       "root": "server",
-      "language": "typescript",
-      "check": "npm run check"
-    },
-    {
-      "root": "server-next",
       "language": "rust",
       "check": ["cargo fmt --check", "cargo clippy --all-targets -- -D warnings", "cargo test"]
     },

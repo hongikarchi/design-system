@@ -42,9 +42,6 @@ const WORDS: [string, RegExp][] = [
 const FILES =
   /(^|[\\/])(\.env[^\\/]*|[^\\/]+\.(pem|key|pfx|p12|pdb|map|log|3dm|dwg|psd)|node_modules|\.scratch|_check[^\\/]*)([\\/]|$)/i;
 
-/** Node as it is published: the server is this with our script inside, and what Node's own build left in it is public. */
-const node = fs.readFileSync(process.execPath);
-
 const found: string[] = [];
 const look = (where: string, bytes: Buffer): void => {
   // as they stand, and as Windows programs keep their texts; a text may begin at an odd byte
@@ -55,8 +52,6 @@ const look = (where: string, bytes: Buffer): void => {
   ])
     for (const [what, words] of WORDS)
       for (const [one] of text.matchAll(words)) {
-        if (/design-system-server(\.exe)?$/.test(where) && node.includes(one, 0, 'latin1'))
-          continue;
         found.push(
           `${what} in ${where}${what.startsWith('a mail') ? '' : `: ${one.slice(0, 80)}`}`,
         );

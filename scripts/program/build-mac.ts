@@ -19,7 +19,7 @@ const { version } = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 
   version: string;
 };
 
-await buildProgram();
+buildProgram();
 const swift = [
   ...['build', '-c', 'release', '--arch', 'arm64', '--package-path', SHELL],
   ...['--scratch-path', path.join(ROOT, '.build', 'mac')],
@@ -31,7 +31,7 @@ fresh(OUT);
 for (const folder of ['MacOS', 'Resources', 'Frameworks'])
   fs.mkdirSync(path.join(CONTENTS, folder), { recursive: true });
 fs.copyFileSync(path.join(bin, 'DesignSystem'), path.join(CONTENTS, 'MacOS', 'DesignSystem'));
-// only programs may lie beside programs; what the server brings lies in Resources (server/src/resources.ts)
+// only programs may lie beside programs; what the server brings lies in Resources (server/src/resources.rs)
 fs.copyFileSync(path.join(PROGRAM, SERVER), path.join(CONTENTS, 'MacOS', SERVER));
 for (const folder of ['page', 'preset'])
   run('ditto', [path.join(PROGRAM, folder), path.join(CONTENTS, 'Resources', folder)]);

@@ -66,7 +66,7 @@ namespace DesignSystem.Desktop
 
         /// <summary>
         /// Ends the server and waits until it has, so that a write that has begun is not cut off. It bounds the rest
-        /// itself (server/src/http.ts). One that hangs is ended by force: the program would wait for it with no icon and
+        /// itself (server/src/http.rs). One that hangs is ended by force: the program would wait for it with no icon and
         /// no window.
         /// </summary>
         public void Stop()

@@ -162,7 +162,7 @@ namespace DesignSystem.Desktop
         }
 
         /// <summary>
-        /// The person's own settings, the folder the server uses too (server/src/main.ts). Installing, updating and
+        /// The person's own settings, the folder the server uses too (server/src/main.rs). Installing, updating and
         /// removing the program leave it alone: the installation is %LOCALAPPDATA%\DesignSystem.App.
         /// </summary>
         public static readonly string Data =

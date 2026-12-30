@@ -1,7 +1,7 @@
 // The preset as the packed program brings it: a git repository with the files its map names, checked out, and for every
-// earlier version what an update asks of it (server/src/preset/history.ts): the map and the value files of that time.
+// earlier version what an update asks of it (server/src/preset/history.rs): the map and the value files of that time.
 // Each version is a tree under refs/versions/<commit>. The commits themselves stay behind: they name people and their
-// addresses, and what else was worked on. server/src/project/git.ts reads both kinds of repository.
+// addresses, and what else was worked on. server/src/project/git.rs reads both kinds of repository.
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
