@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { matchRegistry, normalizeMarkup, registryVariants, rootOf } from '../../lib/catalog/markup';
+import { normalizeMarkup, registryVariants, rootOf } from '../../lib/catalog/markup';
 import { LayoutGrid, LayoutSlot } from './LayoutGrid';
 
 const places: [string, string, string][] = [
@@ -23,18 +23,6 @@ const tags = (html: string) =>
     .match(/<div class="layout-(grid|slot)"[^>]*>/g)!
     // the registry ends a slot's style with `;`, React does not
     .map((t) => t.replace(/;"/, '"'));
-
-test('the root matches the registry for the defaults and every single-prop variant', () => {
-  // The registry draws the grid on a specimen page (div.layout-stage > section.layout-page), so its root is that
-  // stage; every variant is compared from the grid's own root in the next test.
-  const all = registryVariants('grid').map(
-    (v) =>
-      Object.entries(v.changed)
-        .map(([k, x]) => `${k}=${x}`)
-        .join(',') || 'defaults',
-  );
-  expect(matchRegistry('grid', sample, { skip: all })).toEqual([]);
-});
 
 test('every variant is the registry grid and its slots, by their own tags', () => {
   // `frame` and `mode` are written on the page, not the grid: the grid is the same in each, and takes neither. The

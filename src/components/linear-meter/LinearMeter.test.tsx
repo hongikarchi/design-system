@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { matchRegistry, registryVariants } from '../../lib/catalog/markup';
+import { registryVariants } from '../../lib/catalog/markup';
 import { LinearMeter, type LinearMeterProps } from './LinearMeter';
 
 /** The registry's sample: 건폐율 against a limit, or this month's drawings against a target. */
@@ -16,10 +16,6 @@ const sample = (p: Partial<LinearMeterProps>) => {
     </LinearMeter>
   );
 };
-
-test('the root matches the registry for the defaults and every single-prop variant', () => {
-  expect(matchRegistry('linear-meter', sample)).toEqual([]);
-});
 
 test('with the sample filled in, every variant is the registry markup', () => {
   for (const v of registryVariants('linear-meter'))

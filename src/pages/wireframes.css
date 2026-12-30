@@ -111,8 +111,7 @@ body {
 .wf-label {
   color: var(--color-ink);
 }
-.wf-part,
-.wf-to {
+.wf-part {
   font-family: var(--font-mono);
   font-size: 11px;
   color: var(--color-ink-3);

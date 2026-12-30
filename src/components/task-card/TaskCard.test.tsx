@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { matchRegistry, normalizeMarkup, registryVariants } from '../../lib/catalog/markup';
+import { normalizeMarkup, registryVariants } from '../../lib/catalog/markup';
 import { uiIcon } from '../../lib/ui/react';
 import { DueDate } from '../due-date/DueDate';
 import { Tag } from '../tag/Tag';
@@ -25,10 +25,6 @@ const sample = ({ category = 'none' }: Record<string, any>) => (
     계단실 방화문 위치를 소방 의견에 맞춰 옮기기
   </TaskCard>
 );
-
-test('the root matches the registry for the defaults and every single-prop variant', () => {
-  expect(matchRegistry('task-card', sample)).toEqual([]);
-});
 
 test('every variant is the registry markup', () => {
   for (const v of registryVariants('task-card'))

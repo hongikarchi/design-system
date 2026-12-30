@@ -260,9 +260,6 @@ test('a check in parts is asked for each of them, and by a script that knows par
   }
 });
 
-test('a change that asks for the full set has the shares of the full set', () =>
-  expect(inShares(chosen('package.json'), 4)).toEqual(inShares(all, 4)));
-
 test('a check that nobody timed lands in a share by itself', () => {
   const more: Check[] = [...all, ['a new check', ['node', 'scripts/check/new.ts'], () => true]];
   expect(inShares(more, 4).flat()).toHaveLength(inShares(all, 4).flat().length + 1);

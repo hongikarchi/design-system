@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { matchRegistry, normalizeMarkup, registryVariants } from '../../lib/catalog/markup';
+import { normalizeMarkup, registryVariants } from '../../lib/catalog/markup';
 import { Button } from '../button/Button';
 import { PermissionRequest } from './PermissionRequest';
 
@@ -30,10 +30,6 @@ const sample = (p: Record<string, any>) =>
       주변 현장을 보려면 위치 권한이 필요합니다
     </PermissionRequest>
   );
-
-test('the root matches the registry for the defaults and every single-prop variant', () => {
-  expect(matchRegistry('permission-request', sample)).toEqual([]);
-});
 
 test('every variant is the registry markup: icon, line, reason and action', () => {
   for (const v of registryVariants('permission-request'))

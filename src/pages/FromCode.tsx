@@ -29,7 +29,7 @@ export const kinds: Record<CodeValue['kind'], string> = {
   type: '글자 크기',
   space: '간격',
 };
-export const keyOf = (v: CodeValue) => `${v.kind} ${v.value}`;
+const keyOf = (v: CodeValue) => `${v.kind} ${v.value}`;
 /** Entries used this often come ticked. */
 const OFTEN = 5;
 const uses: Record<keyof CodeValue['use'], string> = {

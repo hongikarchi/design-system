@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { matchRegistry, normalizeMarkup, registryVariants } from '../../lib/catalog/markup';
+import { normalizeMarkup, registryVariants } from '../../lib/catalog/markup';
 import { uiIcon } from '../../lib/ui/react';
 import { DueDate } from '../due-date/DueDate';
 import { StatusTag, type StatusTagProps } from '../status-tag/StatusTag';
@@ -52,10 +52,6 @@ const sample = ({ events, passed }: Record<string, any>) => (
     events={events === 'true' ? [{ date: '2026-12-04', label: '기본설계' }] : []}
   />
 );
-
-test('the root matches the registry for the defaults and every single-prop variant', () => {
-  expect(matchRegistry('schedule-bars', sample)).toEqual([]);
-});
 
 test('every variant is the registry markup', () => {
   for (const v of registryVariants('schedule-bars'))

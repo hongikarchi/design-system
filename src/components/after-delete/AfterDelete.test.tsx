@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { matchRegistry, normalizeMarkup, registryVariants } from '../../lib/catalog/markup';
+import { normalizeMarkup, registryVariants } from '../../lib/catalog/markup';
 import { uiIcon } from '../../lib/ui/react';
 import { Button } from '../button/Button';
 import { AfterDelete } from './AfterDelete';
@@ -17,10 +17,6 @@ const sample = (p: Record<string, any>) => (
     도면을 모두 지웠습니다
   </AfterDelete>
 );
-
-test('the root matches the registry for the defaults and every single-prop variant', () => {
-  expect(matchRegistry('after-delete', sample)).toEqual([]);
-});
 
 test('every variant is the registry markup: icon, line and action', () => {
   for (const v of registryVariants('after-delete'))

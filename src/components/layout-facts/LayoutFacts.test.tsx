@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { matchRegistry, registryVariants, rootOf } from '../../lib/catalog/markup';
+import { registryVariants, rootOf } from '../../lib/catalog/markup';
 import { LayoutFacts } from './LayoutFacts';
 
 const rows = Array.from({ length: 4 }, () => ({ key: '항목', value: '값' }));
@@ -10,17 +10,6 @@ const own = (html: string) => {
   const at = html.indexOf('<dl class="layout-facts"');
   return html.slice(at, html.indexOf('</dl>', at) + 5);
 };
-const label = (changed: Record<string, string>) =>
-  Object.entries(changed)
-    .map(([k, x]) => `${k}=${x}`)
-    .join(',') || 'defaults';
-
-test('the root matches the registry for the defaults and every single-prop variant', () => {
-  // The registry draws the table on a specimen page (div.layout-stage > section.layout-page), so its root is that
-  // stage; every variant is compared from the table's own root in the next test.
-  const all = registryVariants('facts').map((v) => label(v.changed));
-  expect(matchRegistry('facts', sample, { skip: all })).toEqual([]);
-});
 
 test('every variant is the registry table, root and inner markup', () => {
   // `frame` and `mode` are written on the page, not the table: the table is the same in each, and takes neither.

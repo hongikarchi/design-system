@@ -4,7 +4,7 @@ import { expect, test } from 'vitest';
 import type { OperationName } from '../../contracts/operations.ts';
 import { git, linked, read, WEB, write } from './fixture.ts';
 import { BESIDE, INSTEAD } from './other-server.ts';
-import { FRESH, setUp } from './preset-fixture.ts';
+import { setUp } from './preset-fixture.ts';
 
 /* A person saves a file while a preview that changes it is worked out: the preview is refused, and what they saved is
    neither shown as taken out nor written over. */

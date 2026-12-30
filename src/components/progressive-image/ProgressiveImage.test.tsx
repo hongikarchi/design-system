@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { matchRegistry, normalizeMarkup, registryVariants, rootOf } from '../../lib/catalog/markup';
+import { normalizeMarkup, registryVariants, rootOf } from '../../lib/catalog/markup';
 import { ProgressiveImage } from './ProgressiveImage';
 
 const sample = (p: Record<string, any>) => (
@@ -8,18 +8,6 @@ const sample = (p: Record<string, any>) => (
 );
 /** React's server render puts a `<link rel="preload">` for each image before the markup; the picture starts after. */
 const own = (h: string) => h.replace(/^(<link [^>]*\/>)+/, '');
-const labels = registryVariants('progressive-image').map(
-  (v) =>
-    Object.entries(v.changed)
-      .map(([k, x]) => `${k}=${x}`)
-      .join(',') || 'defaults',
-);
-
-test('the root matches the registry for the defaults and every single-prop variant', () => {
-  // The preload links come first in the server markup, so matchRegistry would read a link as the root; every
-  // variant is compared from the picture's own root in the next test.
-  expect(matchRegistry('progressive-image', sample, { skip: labels })).toEqual([]);
-});
 
 test('every variant is the registry picture: root, name and the two layers', () => {
   // The registry draws a demo picture (svg.demo-loading-photo) in both layers; the component puts the caller's
