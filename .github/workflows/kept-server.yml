@@ -36,5 +36,6 @@ jobs:
           key: server-${{ runner.os }}-${{ hashFiles('server-next/**', 'contracts/tools.json', 'scripts/program/rust-server.ts') }}
       - run: npm ci
       - if: steps.server.outputs.cache-hit != 'true'
-        run: node -e "import('./scripts/program/rust-server.ts').then(({ BUILD, FOLDER, ENV }) => require('node:child_process').execFileSync('cargo', BUILD, { cwd: FOLDER, env: ENV, stdio: 'inherit' }))"
+        run: |
+          node -e "import('./scripts/program/rust-server.ts').then(({ BUILD, FOLDER, ENV }) => require('node:child_process').execFileSync('cargo', BUILD, { cwd: FOLDER, env: ENV, stdio: 'inherit' }))"
         shell: bash
