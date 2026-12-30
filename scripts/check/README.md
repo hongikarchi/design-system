@@ -30,7 +30,7 @@ Which path asks for which checks is one table, `COVERS` in `plan.ts`. `npm run c
 
 `.github/workflows/checks.yml` runs the same set on GitHub's Windows machines, so that no PC is held by it. A push of a branch `design-system_batch-*` runs the checks of what the branch changed; a newer push ends the older run. By hand: `gh workflow run checks.yml --ref <branch> -f set=full` (or `set=changed`). The full output of each check, and the pictures when one failed, stay with the run for five days.
 
-- The checks are split over eight machines, and a red one leaves the others running. The last job, `result`, lists every check of all shares, the failed ones first, and is red when any share is: go by it, or by `gh run watch --exit-status`. `npm run check:all -- --share 2/8 --list` says what a share holds.
+- The checks are split over twelve machines, and a red one leaves the others running. The last job, `result`, lists every check of all shares, the failed ones first, and is red when any share is: go by it, or by `gh run watch --exit-status`. `npm run check:all -- --share 2/12 --list` says what a share holds.
 - `shares` in `plan.ts` works out which check goes where, from the times in `SECONDS`. A new check of a minute or more needs its time there, or its share runs longer than the others. One that is the longest of all is cut in parts (`PARTS`; the check deals its list with `mine` of `part.ts`).
 - A share with a check that starts the program's server builds it, or takes the one an earlier run built from the same source: `kept-server.yml` keeps that of `main`, which every branch finds.
 
