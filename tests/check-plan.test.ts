@@ -191,6 +191,7 @@ test('what a part on a page is made of asks for the check of that page', () => {
     DENSE,
     PLACES,
     WIDE,
+    WHOLE,
     LISTS,
   ]);
   // no page names it: ColorPicker shows it

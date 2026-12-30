@@ -820,7 +820,8 @@
     flex: 1 1 6rem;
   }
 }
-/* what is seen only where one pane is */
+/* what is seen only where one pane is. With a way back in the bar there, a detail panel's own button to close it is left
+   out: one way back */
 .ui-split-view__alone,
 .ui-split-view__leading:has(> .ui-split-view__alone) {
   display: none;
@@ -831,12 +832,26 @@
 .ui-split-view[data-form='phone'] .ui-split-view__leading:has(> .ui-split-view__alone) {
   display: flex;
 }
+.ui-split-view[data-form='phone']
+  > .ui-split-view__bar:has(> .ui-split-view__leading > .ui-split-view__alone)
+  ~ .ui-split-view__pane
+  .ui-detail-panel__head
+  > .ui-button {
+  display: none;
+}
 @media (width < 64rem) {
   .ui-split-view[data-form='auto'] .ui-split-view__alone {
     display: contents;
   }
   .ui-split-view[data-form='auto'] .ui-split-view__leading:has(> .ui-split-view__alone) {
     display: flex;
+  }
+  .ui-split-view[data-form='auto']
+    > .ui-split-view__bar:has(> .ui-split-view__leading > .ui-split-view__alone)
+    ~ .ui-split-view__pane
+    .ui-detail-panel__head
+    > .ui-button {
+    display: none;
   }
 }
 @container ui-split-view (width < 42rem) {
@@ -845,6 +860,13 @@
   }
   .ui-split-view[data-form='place'] .ui-split-view__leading:has(> .ui-split-view__alone) {
     display: flex;
+  }
+  .ui-split-view[data-form='place']
+    > .ui-split-view__bar:has(> .ui-split-view__leading > .ui-split-view__alone)
+    ~ .ui-split-view__pane
+    .ui-detail-panel__head
+    > .ui-button {
+    display: none;
   }
 }
 /* the tabs beside the name, in every form: after the forms. The two share the room, neither wider than it needs, and

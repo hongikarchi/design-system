@@ -98,6 +98,17 @@ async function widths(theme: string) {
       `${theme}, ${width}: ${nav}; in ${place}: ${panes}`,
     );
   }
+  await size(820);
+  // a wide count stays in its place before it keeps off the icon
+  for (const text of ['3', '12', '99+']) {
+    const [over, out] = await ask<number[]>(
+      `(() => { const c = seen('.ui-app-frame__rail .ui-tab-bar__badge')[0]; c.textContent = '${text}'; const r = c.getBoundingClientRect(), i = c.parentElement.querySelector('.ui-icon').getBoundingClientRect(); return [i.right - r.left, r.right - c.parentElement.getBoundingClientRect().right]; })()`,
+    );
+    await ok(
+      out! <= 0.1 && (text === '99+' || over! <= (text === '3' ? 2.1 : 4)),
+      `${theme}, the count ${text} in the rail: ${over} over its icon, ${out} past its place`,
+    );
+  }
   await pg.close();
 }
 
@@ -118,7 +129,14 @@ async function turned(theme: string) {
     (await ask<string>(PANES)) === 'end',
     `${theme}, turned to one pane: what is open is seen`,
   );
+  const ways = `[seen('.ui-split-view__leading button').length, seen('.ui-detail-panel__head button').length].join()`;
+  const alone = await ask<string>(ways);
   await size(1180, 420);
+  const both = await ask<string>(ways);
+  await ok(
+    alone === '1,0' && both === '0,1',
+    `${theme}, one way back: the arrow in one pane (${alone}), the cross in two (${both})`,
+  );
   await ok(
     before > 0 &&
       (await ask<number>(`${LIST}.scrollTop`)) === before &&

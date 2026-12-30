@@ -215,8 +215,8 @@ export function SplitView({
   );
 }
 
-/** What is seen only where a SplitView shows one pane: in `leading` the way back to the list, in a pane in short what the
-    other one says. */
+/** What is seen only where a SplitView shows one pane: in `leading` the way back to the list (a DetailPanel's own
+    close button is then left out there), in a pane in short what the other one says. */
 export function SplitAlone({ children }: { children?: ReactNode }) {
   return <div className="ui-split-view__alone">{children}</div>;
 }

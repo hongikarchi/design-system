@@ -1,12 +1,13 @@
 /* 문의: a list, and what is pressed in it opened beside it. Closed, the list has the whole width. */
 import { useState } from 'react';
+import { BackNavigation } from '../../components/back-navigation/BackNavigation';
 import { Avatar } from '../../components/avatar/Avatar';
 import { CommentBox } from '../../components/comment-box/CommentBox';
 import { CommentItem } from '../../components/comment-item/CommentItem';
 import { DetailPanel } from '../../components/detail-panel/DetailPanel';
 import { GroupedList } from '../../components/grouped-list/GroupedList';
 import { PageHeader } from '../../components/page-header/PageHeader';
-import { SplitPane, SplitView } from '../../components/split-view/SplitView';
+import { SplitAlone, SplitPane, SplitView } from '../../components/split-view/SplitView';
 import { buildings, questions, type Question } from './content';
 import { Shell, type Ground } from './Shell';
 
@@ -29,6 +30,13 @@ export function Questions({ ground }: { ground: Ground }) {
     <Shell at="questions" ground={ground} opened={shown}>
       <SplitView
         bar="page"
+        leading={
+          shown && (
+            <SplitAlone>
+              <BackNavigation aria-label="문의 목록으로 돌아가기" onClick={() => setShown(false)} />
+            </SplitAlone>
+          )
+        }
         heading="문의"
         headingLevel={1}
         scale="large"

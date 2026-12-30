@@ -2286,7 +2286,8 @@ button.ui-side-nav__head {
     display: flex;
   }
 }
-/* a count in it stands on the icon's corner, as in the row at the foot of a phone */
+/* a count in it touches the icon's corner, as in the row at the foot of a phone; a wide one moves back, to stay in its
+   place */
 .ui-app-frame[data-rail='tablet']
   > .ui-app-frame__rail
   > .ui-tab-bar[data-labels='true']
@@ -2298,9 +2299,11 @@ button.ui-side-nav__head {
   > .ui-app-frame__rail
   > .ui-tab-bar[data-labels='true']
   .ui-tab-bar__badge[data-type='count'] {
+  --_from: 0.375rem; /* the middle to the count: 2px in from the icon's box */
   top: 0;
   right: auto;
-  left: min(calc(50% + 0.5rem), calc(100% - 1.625rem));
+  left: calc(50% + var(--_from));
+  translate: min(0px, calc((var(--screen-rail) + 0.5rem) / 2 - var(--_from) - 100%));
 }
 
 /* the grey ground */
