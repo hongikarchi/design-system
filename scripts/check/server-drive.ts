@@ -2,7 +2,7 @@
 // A small web project is made in a temporary folder, with a port and a settings folder of its own, and all of it goes
 // when the check ends: no project of the person is touched.
 // `npm run dev`'s one start, a folder refused and linked, its values read and worn by the cards, one changed,
-// previewed and written into the file, a change made outside shown, the activity, unlinked.
+// previewed and written into the file, a change made outside shown, the activity, 화면 비교 with a page gone, unlinked.
 //   node scripts/check/server-drive.ts [--shots]
 import { execFileSync, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -431,6 +431,40 @@ try {
   await ok(
     fs.readFileSync(path.join(root, LINK), 'utf8') === '// an older one\n',
     '활동 undoes the update',
+  );
+
+  // 화면 비교 of a write one of whose pages was deleted since: it opens the others, and keeps no page it opened out of
+  // sight (issue #576)
+  for (const name of ['stays', 'goes'])
+    put(
+      `${name}.html`,
+      `<!doctype html>\n<html lang="ko">\n<head>\n  <meta charset="utf-8">\n  <title>${name}</title>\n  <style>\n    p { color: #123456; }\n  </style>\n</head>\n<body>\n  <p>쪽</p>\n</body>\n</html>\n`,
+    );
+  git('add', '-A');
+  git('commit', '-q', '-m', 'pages');
+  await p.evaluate(`(async () => {
+    const ask = (name, input) => fetch('/api/v1/' + name, { method: 'POST',
+      headers: { 'content-type': 'application/json' }, body: JSON.stringify(input) }).then((r) => r.json());
+    const [{ id: project }] = await ask('list_projects', {});
+    const input = { project, values: [{ kind: 'color', value: '#123456', name: '--color-page', group: 'color' }] };
+    const { preview } = await ask('create_values_from_code', { ...input, dry_run: true });
+    await ask('create_values_from_code', { ...input, preview });
+  })()`);
+  fs.rmSync(path.join(root, 'goes.html'));
+  await p
+    .locator('.screen tbody tr')
+    .filter({ hasText: '코드에서 찾은 값 저장' })
+    .filter({ hasText: '저장됨' })
+    .first()
+    .click();
+  await p.locator('.insp--screen').getByRole('button', { name: '화면 비교' }).click();
+  await p.locator('.screen').getByText('열지 못한 화면: goes.html').waitFor();
+  await p.locator('.insp--screen').getByRole('button', { name: 'stays.html' }).click();
+  await ok(
+    async () =>
+      (await p.locator('.screen__shot iframe').count()) > 0 &&
+      (await p.locator('body > iframe').count()) === 0,
+    '화면 비교 with a page deleted since shows the other, and leaves no page open out of sight',
   );
 
   // unlink
