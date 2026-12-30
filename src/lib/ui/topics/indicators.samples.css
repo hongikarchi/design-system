@@ -257,6 +257,15 @@
   --_h: 4.5rem;
   min-width: 0;
 }
+/* under the control there is less room still */
+.demo-ind-view .ui-column-chart {
+  --_h: 3rem;
+}
+@media (pointer: coarse) {
+  .demo-ind-view [role='radio'] {
+    min-width: var(--size-hit-touch); /* words of one letter */
+  }
+}
 .demo-ind-rank {
   display: flex;
   flex-direction: column;

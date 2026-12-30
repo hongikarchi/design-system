@@ -105,7 +105,7 @@ export function wireDateField(el: El): void {
       days.dataset.value = day;
       days.dataset.month = day.slice(0, 7);
       days.dispatchEvent(new Event('ui-draw'));
-      $('[aria-pressed="true"], [data-today]', days).autofocus = true;
+      ($('[aria-pressed="true"]', days) ?? $('[data-today]', days)).autofocus = true;
     });
     on(days, 'ui-date', (e) => {
       [y.value, m.value, d.value] = e.detail.value.split('-');
