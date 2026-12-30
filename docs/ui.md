@@ -660,35 +660,35 @@ Its CSS (`ui/project/overrides.css`, loaded after `topics/*.css`) styles only th
 
 ## Figma
 
-No Figma library file is kept. Figma is built on demand from the data here, with the skills below:
-`public/figma/variables*.json` give the variables, `public/figma/components.json` gives every
-component's variants as HTML with their Figma names, and `src/lib/catalog/catalog.json` gives the
-properties, parts and roles, and the shared icons (`icons`).
-A project that changes only its theme re-uses all of it and exports only its own variable mode; a
-project with an override runs `scripts/export-catalog.ts` on its own copy, and only that entry differs.
+No Figma library file is kept: Figma is built on demand from the data here. `public/figma/variables*.json` give the
+variables, one file per mode; `public/figma/components.json` gives every component's variants as HTML with their Figma
+names; `src/lib/catalog/catalog.json` gives the properties, parts, roles and shared icons. A project that changes only
+its theme re-uses all of it and exports only its own variable mode; a project with an override runs
+`scripts/export-catalog.ts` on its own copy, and only that entry differs.
 
-The rules for moving a design between Figma and code are the office's skills `figma-to-html` and
-`html-to-figma` (`references/rules.md`, `references/figma-map.schema.json`, `scripts/fth_tokens.py`).
-They are followed here, not restated:
+How a design is moved is the office's skills: `html-to-figma`, `figma-to-html`, and `link-figma-and-html`, whose switch
+says which side leads once a project's Figma file exists; until then the values start in the CSS here. What this
+repository adds:
 
-| What                   | The skill's rule                                                         | Here                                                                                                                                                                                                              |
-| ---------------------- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Variable names         | F8: `color/text/primary` is `--color-text-primary`                       | Every role in `src/tokens/tokens.ts` is a Figma variable under its path.                                                                                                                                          |
-| Variable file          | the saved answer of `get_variable_defs`: flat JSON, name to value string | `public/figma/variables.json` and `public/figma/variables-<mode>.json`; `figma_to_html.py tokens public/figma/variables.json --mode dark=public/figma/variables-dark.json` gives back the same custom properties. |
-| Another mode           | `:root[data-mode="<name>"]`                                              | Every theme file also answers to `data-mode`, so a page built by the skill switches it unchanged.                                                                                                                 |
-| Which side leads       | `link-figma-and-html` holds the switch                                   | The values start in CSS here; once a project's Figma file exists, that skill's switch says whether Figma or HTML leads, and the files here follow it.                                                             |
-| Role layers in a frame | `<role>:<name>` (section 2)                                              | Not used inside components; they apply to the pages a project builds from them.                                                                                                                                   |
+- Every role in `src/tokens/tokens.ts` is a Figma variable under its path (`color/ink` is `--color-ink`), and every
+  theme file also answers to `data-mode`, so a page built by the skill switches it unchanged.
+- Component and variant names: `<Topic en> / <Item en>` with properties `Type=Info`, `State=Hover`, the same words as
+  `data-*` in HTML. The skills' role layers (`<role>:<name>`) are not used inside components; they are for the pages a
+  project builds from them.
+- Icons: each shared icon is a component `Icons / <Name>` (`chevron-right` is `Icons / Chevron right`), listed with its
+  drawing in `icons` of `catalog.json`; `Basics / Icon` is the frame of its sizes that an icon goes into.
+- `shadow/float` (written as `Effect(...)`) and `motion/ease` are set by hand: the skill lists them and converts
+  neither. A font role holds its first family only.
+- `layout/tracking-*` are `em` strings and become STRING variables.
+- Bind each variant in its own mode: set the variant's explicit mode before binding, or the dark and CAD variants find
+  no match. A deck needs the `document` modes.
 
-Extensions (not in the skills; this system adds them):
-
-- Component and variant names: `<Topic en> / <Item en>` with properties `Type=Info`, `State=Hover`
-  (the table above), the same words as `data-*` in HTML. The skills name role layers, not components.
-- Icons: each shared icon is a component `Icons / <Name>` (`chevron-right` is `Icons / Chevron right`), listed
-  with its drawing in `icons` of `catalog.json`; `Basics / Icon` is the frame of its sizes that an icon goes into.
-- `shadow/float` is written as `Effect(...)` and `motion/ease` as its curve; `fth_tokens.py` does not
-  convert either and lists them, so a project sets those two by hand.
-- A font role holds its first family only (a Figma variable holds one family); the fallbacks live in
-  `tokens.raw.css`.
+**The program's screens.** `scripts/figma-screens.ts` draws each address of `src/lib/program/frames.ts` as SVG for
+`upload_assets`, and `scripts/figma-screens-fixup.js`, run with `use_figma`, sets weights, rows and prototype links
+(issue #89). The skill has an SVG route of its own (`html-to-figma`); what stays this repository's is the frame list and
+the links. Limits: only what is in the window is drawn, so what lies below it and its links are missing (issue #146);
+gradients other than linear ones are not drawn; mixed sans and mono text on one line drifts by a few pixels; LINKS go in
+parts, since `use_figma` takes 50,000 characters a call.
 
 ## Checks
 
