@@ -33,7 +33,7 @@ export interface SideNavProps extends HTMLAttributes<HTMLDivElement> {
   /** A shown state, for pictures; a row takes its own `state`. */
   state?: 'default' | 'hover' | 'pressed' | 'focus' | 'disabled';
   /** `framed`: the head and the search stand in boxes with an edge and the rows are a control high, for a window whose
-      panels lie apart (AppFrame's `ground="panels"`). */
+      panels lie apart (AppFrame's `ground="panels"`). Left out, the look decides, as for an AppFrame. */
   look?: 'plain' | 'framed';
   /** Given, the head is a button that opens the list of what can be switched to (projects). The page opens the list
       itself, unless it gives `choices`. */
@@ -78,7 +78,7 @@ export interface SideNavProps extends HTMLAttributes<HTMLDivElement> {
 export function SideNav({
   lines = 'one',
   state = 'default',
-  look = 'plain',
+  look,
   onSwitch,
   switchOpen,
   switchPopup,
@@ -124,7 +124,7 @@ export function SideNav({
   return (
     <div
       className={cx('ui-side-nav', className)}
-      {...dataProps({ lines, state, look: look === 'framed' ? look : undefined })}
+      {...dataProps({ lines, state, look })}
       {...(top ? { 'data-has-search': 'true' } : {})}
       {...rest}
     >

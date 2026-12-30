@@ -69,7 +69,9 @@ test('the grey ground and a screen without the sheet are written on the root onl
   const root = (p: AppFrameProps) =>
     /^<div[^>]*>/.exec(renderToStaticMarkup(<AppFrame {...p} />))![0];
   const plain = '<div class="ui-app-frame" data-form="pc" data-aside="none" data-rail="false"';
-  expect(root({ ground: 'page', sheet: 'screen' })).toBe(`${plain}>`);
+  expect(root({ sheet: 'screen' })).toBe(`${plain}>`);
+  // asked for, the page is written too: a look that draws panels by itself leaves such a frame alone
+  expect(root({ ground: 'page' })).toBe(`${plain} data-ground="page">`);
   expect(root({ sheet: 'none' })).toBe(`${plain}>`);
   expect(root({ ground: 'recessed' })).toBe(`${plain} data-ground="recessed">`);
   expect(root({ ground: 'recessed', sheet: 'none' })).toBe(

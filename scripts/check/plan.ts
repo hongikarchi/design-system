@@ -116,6 +116,7 @@ export function plan(fast: boolean, only: System | undefined): Check[] {
   add('ui', 'the parts where they stand', [...NODE, `${CHECK}/in-place.ts`]);
   add('ui', 'every part, its rings and its edges', [...NODE, `${CHECK}/edges-look.ts`]);
   add('ui', 'the look with edges, phone to wide', [...NODE, `${CHECK}/phone-wide.ts`]);
+  add('ui', 'the look with edges, nothing asked for', [...NODE, `${CHECK}/panels-unasked.ts`]);
   add('ui', 'a board of lanes, radios by keys', [...NODE, `${CHECK}/lanes-radios.ts`]);
   add('ui', 'open lists over a phone keyboard', [...NODE, `${CHECK}/open-lists.ts`]);
   add('ui', 'typed fields 16px under touch', [...NODE, `${CHECK}/touch-fields.ts`]);
@@ -158,22 +159,23 @@ export function plan(fast: boolean, only: System | undefined): Check[] {
   return c;
 }
 
-/** Seconds each check takes on a machine of GitHub's, the build of the server left out: runs of 2026-12-28. Only the
-    balance of the shares hangs on them, so a check that is not here, or whose time has changed, still runs. */
+/** Seconds each check takes on a machine of GitHub's, the build of the server left out: runs of 2026-12-28 and
+    2026-12-31. Only the balance of the shares hangs on them, so a check that is not here, or whose time has changed,
+    still runs. */
 export const SECONDS: Record<string, number> = {
-  'npm run check (types, tests, format, structure)': 127,
-  'touch targets 390': 50,
-  'touch targets 320': 50,
-  'catalogue presses 1920': 100,
-  'catalogue presses 1600 dark': 105,
-  'open project presses': 263,
+  'npm run check (types, tests, format, structure)': 130,
+  'touch targets 390': 80,
+  'touch targets 320': 80,
+  'catalogue presses 1920': 125,
+  'catalogue presses 1600 dark': 110,
+  'open project presses': 300,
   "the server's own checks": 115,
   "the server's tests": 139,
-  'every answer, beside the Node server': 114,
-  'every answer and file, against the Node server': 195,
+  'every answer, beside the Node server': 160,
+  'every answer and file, against the Node server': 230,
   'a real folder through the server': 47,
   'overlays: focus, top layer': 38,
-  'overlays: a phone keyboard, low windows': 215,
+  'overlays: a phone keyboard, low windows': 255,
   'overlays: a finger, a mouse, on the way out': 65,
   'split view banners, grouped list by keys': 122,
   'tables and grouped lists on a dense screen': 28,
@@ -182,6 +184,7 @@ export const SECONDS: Record<string, number> = {
   'the parts where they stand': 40,
   'every part, its rings and its edges': 14,
   'the look with edges, phone to wide': 15,
+  'the look with edges, nothing asked for': 40,
   'a board of lanes, radios by keys': 26,
   'open lists over a phone keyboard': 41,
   'looks on a phone': 21,
@@ -193,30 +196,28 @@ export const SECONDS: Record<string, number> = {
 };
 /** What a check without a time counts for. */
 const UNTIMED = 10;
-/** The release build of the server, which the first check that starts the server makes and the others find made. */
+/** The release build of the server, which the first check of a share that starts the server makes and the others find
+    made. */
 const BUILD = 120;
 /** `cargo` is not among them: it builds another profile, and nothing of the release build serves it. */
 const startsServer = ([, cmd]: Check) =>
   cmd.includes(`${CHECK}/server-drive.ts`) ||
   (cmd.includes(`${CHECK}/server-next.ts`) && !cmd.includes('cargo'));
 
-/** The checks in `n` shares of about the same length, each in the order of the plan: the longest first, into the share
-    with the least so far. What starts the server stays together, so it is built once. The same checks always make the
-    same shares: each machine works them out for itself. */
+/** The checks in `n` shares of about the same length, each in the order of the plan: the longest first, each into the
+    share that ends first with it. A share pays for the build of the server once, with the first of its checks that
+    starts the server. The same checks always make the same shares: each machine works them out for itself. */
 export function shares(checks: Check[], n: number): { checks: Check[]; seconds: number }[] {
-  const seconds = (some: Check[]) =>
-    some.reduce((sum, [name]) => sum + (SECONDS[name] ?? UNTIMED), 0);
-  const server = checks.filter(startsServer);
-  const pieces = checks
-    .filter((one) => !startsServer(one))
-    .map((one) => ({ checks: [one], seconds: seconds([one]) }));
-  if (server.length) pieces.push({ checks: server, seconds: BUILD + seconds(server) });
-  pieces.sort((a, b) => b.seconds - a.seconds);
+  const time = ([name]: Check) => SECONDS[name] ?? UNTIMED;
   const out = Array.from({ length: n }, () => ({ checks: [] as Check[], seconds: 0 }));
-  for (const piece of pieces) {
-    const least = out.reduce((a, b) => (b.seconds < a.seconds ? b : a));
-    least.checks.push(...piece.checks);
-    least.seconds += piece.seconds;
+  for (const check of [...checks].sort((a, b) => time(b) - time(a))) {
+    const after = (one: (typeof out)[number]) =>
+      one.seconds +
+      time(check) +
+      (startsServer(check) && !one.checks.some(startsServer) ? BUILD : 0);
+    const first = out.reduce((a, b) => (after(b) < after(a) ? b : a));
+    first.seconds = after(first);
+    first.checks.push(check);
   }
   for (const one of out) one.checks.sort((a, b) => checks.indexOf(a) - checks.indexOf(b));
   return out;
@@ -236,6 +237,7 @@ const UI = [
   'marks in high contrast',
   'every part, its rings and its edges',
   'the look with edges, phone to wide',
+  'the look with edges, nothing asked for',
   'sample theme, every topic',
 ];
 const TEMPLATE = [
@@ -414,6 +416,7 @@ const PAGES: Record<string, string> = {
   'the window as panels, and a look with edges': `${CHECK}/panels.ts`,
   'the parts where they stand': `${CHECK}/in-place.ts`,
   'the look with edges, phone to wide': `${CHECK}/phone-wide.ts`,
+  'the look with edges, nothing asked for': `${CHECK}/panels-unasked.ts`,
   'a board of lanes, radios by keys': `${CHECK}/lanes-radios.ts`,
   'open lists over a phone keyboard': `${CHECK}/open-lists.ts`,
   'long words, low windows, unseen words': `${CHECK}/long-words.ts`,
