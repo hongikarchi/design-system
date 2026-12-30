@@ -257,7 +257,7 @@ test('a check that nobody timed lands in a share by itself', () => {
 test('a share counts the build of the server once', () => {
   const server = all.filter(([name]) => [BUILT[1], ...HELD].includes(name));
   const alone = server.reduce((sum, [name]) => sum + (SECONDS[name] ?? 0), 0);
-  expect(shares(server, 1).map((one) => one.seconds)).toEqual([alone + 120]);
+  expect(shares(server, 1).map((one) => one.seconds)).toEqual([alone + 30]);
 });
 
 test('the eight shares of the full set are about as long as each other', () => {

@@ -164,31 +164,31 @@ export function plan(fast: boolean, only: System | undefined): Check[] {
     2026-12-31. Only the balance of the shares hangs on them, so a check that is not here, or whose time has changed,
     still runs. */
 export const SECONDS: Record<string, number> = {
-  'npm run check (types, tests, format, structure)': 130,
-  'touch targets 390': 80,
+  'npm run check (types, tests, format, structure)': 165,
+  'touch targets 390': 75,
   'touch targets 320': 80,
-  'catalogue presses 1920': 125,
-  'catalogue presses 1600 dark': 110,
-  'open project presses': 300,
+  'catalogue presses 1920': 95,
+  'catalogue presses 1600 dark': 100,
+  'open project presses': 104,
   "the server's own checks": 115,
-  "the server's tests": 139,
-  'every answer, beside the Node server': 160,
-  'every answer and file, against the Node server': 230,
-  'a real folder through the server': 47,
+  "the server's tests": 110,
+  'every answer, beside the Node server': 145,
+  'every answer and file, against the Node server': 145,
+  'a real folder through the server': 49,
   'overlays: focus, top layer': 38,
-  'overlays: a phone keyboard, low windows': 255,
-  'overlays: a finger, a mouse, on the way out': 65,
-  'split view banners, grouped list by keys': 122,
+  'overlays: a phone keyboard, low windows': 264,
+  'overlays: a finger, a mouse, on the way out': 70,
+  'split view banners, grouped list by keys': 125,
   'tables and grouped lists on a dense screen': 28,
   'charts in the place they are given': 5,
   'the window as panels, and a look with edges': 25,
   'the parts where they stand': 40,
   'every part, its rings and its edges': 14,
   'the look with edges, phone to wide': 15,
-  'the look with edges, nothing asked for': 40,
+  'the look with edges, nothing asked for': 46,
   'a board of lanes, radios by keys': 26,
   'the parts of a phone, a tablet and a PC': 15,
-  'open lists over a phone keyboard': 41,
+  'open lists over a phone keyboard': 44,
   'looks on a phone': 21,
   'what is chosen in high contrast': 18,
   'marks in high contrast': 170,
@@ -198,9 +198,10 @@ export const SECONDS: Record<string, number> = {
 };
 /** What a check without a time counts for. */
 const UNTIMED = 10;
-/** The release build of the server, which the first check of a share that starts the server makes and the others find
-    made. */
-const BUILD = 120;
+/** What the first check of a share that starts the server pays for having it: little, since a run finds it kept
+    (kept-server.yml) unless its source changed; then the build takes two minutes more. One number for both, never the
+    one of this run: the machines have to work out the same shares. */
+const BUILD = 30;
 /** `cargo` is not among them: it builds another profile, and nothing of the release build serves it. */
 const startsServer = ([, cmd]: Check) =>
   cmd.includes(`${CHECK}/server-drive.ts`) ||
