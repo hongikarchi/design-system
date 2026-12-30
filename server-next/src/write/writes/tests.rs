@@ -245,6 +245,36 @@ fn a_write_is_undone_for_a_day_and_then_its_files_as_they_were_are_let_go() {
 }
 
 #[test]
+fn a_write_whose_undo_is_under_way_when_its_day_ends_is_undone() {
+    let mut trial = Trial::new(&[(A, "old")]);
+    trial.operation = "create_values_from_code";
+    let files: Files = &[(A, Some("new"))];
+    let id = trial.preview(files).unwrap().preview;
+    trial.commit(files, &id).unwrap();
+    let root = &trial.site.root;
+    let ask = |input: Value| {
+        let request = Request {
+            operation: "undo_write",
+            project: "site",
+            root,
+            input: &input,
+            subject: id.clone(),
+            source: Source::Screen,
+        };
+        let plan = || trial.program.writes.undo_plan("site", root, &id);
+        run(&trial.program, &request, plan)
+    };
+    trial.clock.store(START + UNDO_FOR - 1, Ordering::Relaxed);
+    let Ok(Answer::Preview(shown)) = ask(json!({ "write": id, "dry_run": true })) else {
+        panic!("no preview of the undoing");
+    };
+    trial.clock.store(START + UNDO_FOR, Ordering::Relaxed);
+    assert_eq!(trial.program.writes.undoable(), 0);
+    assert!(ask(json!({ "write": id, "preview": shown.preview })).is_ok());
+    assert_eq!(trial.site.read(A).unwrap(), "old");
+}
+
+#[test]
 fn a_file_that_changed_after_the_preview_is_never_overwritten() {
     let trial = Trial::new(&[(A, "a"), (B, "b")]);
     let files: Files = &[(A, Some("a2")), (B, Some("b2")), (C, Some("c2"))];

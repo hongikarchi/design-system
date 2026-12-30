@@ -33,6 +33,8 @@ const READING: [&str; 6] = [
 
 /// What git prints, or nothing when it fails.
 fn git(folder: &str, asked: &[&str]) -> Result<Option<Vec<u8>>, Refusal> {
+    #[cfg(test)]
+    crate::fixture::note(folder, crate::fixture::GIT);
     let mut command = Command::new("git");
     command
         .args(READING)

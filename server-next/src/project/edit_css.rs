@@ -148,6 +148,14 @@ mod tests {
                 "a { b: c }  \r\n",
                 "a { b: c }\r\n\r\n:root {\r\n  --b: 2px;\r\n}\r\n",
             ),
+            (
+                "@import './a.css';\n",
+                "@import './a.css';\n\n:root {\n  --b: 2px;\n}\n",
+            ),
+            (
+                ":root {\r\n\t--a: 1px; /* x */\r\n}\r\n",
+                ":root {\r\n\t--a: 1px; /* x */\r\n\t--b: 2px;\r\n}\r\n",
+            ),
             (":root {}", ":root {\n  --b: 2px;\n}"),
             (":root { --a: 1px }", ":root { --a: 1px; --b: 2px; }"),
             (":root{--a:{x:1}}", ":root{--a:{x:1}; --b: 2px;}"),

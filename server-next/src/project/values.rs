@@ -441,3 +441,27 @@ pub fn changed_with<'a>(values: &[Value<'a>], names: &[&str]) -> Vec<&'a str> {
     }
     also
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::time::{Duration, Instant};
+
+    #[test]
+    fn what_changes_with_a_value_is_followed_to_the_end_of_a_long_chain() {
+        const MANY: usize = 3_000;
+        let one = |at: usize| match at + 1 {
+            MANY => format!("  --v{at}: 1px;\n"),
+            next => format!("  --v{at}: var(--v{next});\n"),
+        };
+        let text: String = (0..MANY).map(one).collect();
+        let file = ValueFile::new("a.css".into(), format!(":root {{\n{text}}}\n")).unwrap();
+        let values = read_values([&file]);
+        let started = Instant::now();
+        let also = changed_with(&values, &["--v2999"]);
+        // reading each value once takes milliseconds; reading all of them again in each round, minutes
+        assert!(started.elapsed() < Duration::from_secs(2));
+        let others: Vec<String> = (0..MANY - 1).rev().map(|at| format!("--v{at}")).collect();
+        assert_eq!(also, others);
+    }
+}

@@ -369,9 +369,11 @@ mod tests {
 
     #[test]
     fn a_value_is_told_without_the_comments_and_line_ends_around_it() {
-        let found = declarations(
-            "\u{feff}:root {\r\n  /* a; b } */\r\n  --a: /* x */ 1px /* y */ ; --b:2px\r\n}\r\n.x{color:red}",
-        );
+        let text = "\u{feff}:root {\r\n  /* a; b } */\r\n  --a: /* x */ 1px /* y */ ; --b:2px\r\n}\r\n.x{color:red}";
+        let found = declarations(text);
+        for one in &found {
+            assert_eq!(text[one.value_at.clone()], one.value);
+        }
         let found = found.iter().map(|one| (&*one.name, &*one.value, one.line));
         assert!(found.eq([("--a", "1px", 3), ("--b", "2px", 3)]));
     }

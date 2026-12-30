@@ -297,3 +297,95 @@ pub fn of_page(page: &Page) -> String {
         "files": page.files, "next": page.next, "diff": diff_text(&page.lines), "notes": notes,
     }))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::super::diff::diff_of;
+    use super::super::writes::Note;
+    use super::*;
+    use serde_json::Value;
+    use std::sync::Arc;
+
+    fn told(files: Vec<DiffFile>, note: Option<String>) -> Value {
+        let note = note.map(|message| Note {
+            code: "kept",
+            message,
+            list: Vec::new(),
+        });
+        let preview = Preview {
+            preview: "p".into(),
+            expires_at: String::new(),
+            branch: None,
+            files: Arc::new(files),
+            also: Also::default(),
+            kept: None,
+            notes: note.into_iter().collect(),
+            from_code: None,
+        };
+        json::parse(&of_preview(&preview)).unwrap()
+    }
+
+    fn changed(path: &str, before: &str, after: &str) -> DiffFile {
+        let mut file = diff_of(path, Some(before.as_bytes()), Some(after.as_bytes()));
+        file.lines.retain(|line| line.kind != LineKind::Gap);
+        file
+    }
+
+    #[test]
+    fn a_line_too_long_to_show_is_counted_and_the_short_files_are_shown() {
+        let long = changed("a", "", &"y".repeat(ALL_DIFFS));
+        let short = changed("b", "1\n", "2\n");
+        let told = told(vec![long, short], Some("x".repeat(5_000)));
+        assert_eq!(told["files"][0]["diff"], "… 1 more lines");
+        assert_eq!(told["files"][1]["diff"], "-1\n+2");
+        let left = told["left_out"].as_str().unwrap();
+        assert!(
+            left.contains("of 1 named files the lines are not shown"),
+            "{left}"
+        );
+        assert!(left.contains("1 notes are cut"), "{left}");
+    }
+
+    #[test]
+    fn of_a_long_file_the_first_lines_are_shown_and_the_others_counted() {
+        let told = told(vec![changed("a", "", &"z\n".repeat(6_000))], None);
+        let diff = told["files"][0]["diff"].as_str().unwrap();
+        let shown = diff.matches("+z\n").count();
+        assert!(length(diff) <= ONE_DIFF + 20 && shown > 2_000, "{shown}");
+        assert!(diff.ends_with(&format!("\n… {} more lines", 6_000 - shown)));
+    }
+
+    #[test]
+    fn a_note_that_is_cut_keeps_its_last_character_whole() {
+        let start = "x".repeat(NOTE - 1);
+        let told = told(Vec::new(), Some(format!("{start}\u{1F600} and more")));
+        assert_eq!(told["notes"][0], format!("{start}…"));
+    }
+
+    #[test]
+    fn the_lines_of_a_folder_are_counted_also_those_of_files_told_without_them() {
+        let one = |at| changed(&format!("src/lib/ui/f{at}.ts"), "a\nb\n", "a\nc\n");
+        let mut files: Vec<DiffFile> = (0..=NAMED).map(one).collect();
+        files[0].lines = Vec::new();
+        files[0].left_out = Some(8_000);
+        files[0].left_out_counts = Some(Counts {
+            added: 4_000,
+            removed: 4_000,
+        });
+        let told = told(files, None);
+        assert_eq!(told["files"], json!([]));
+        assert_eq!(told["folders"].as_array().unwrap().len(), 1);
+        let folder = &told["folders"][0];
+        assert_eq!(folder["path"], "src/lib/ui");
+        assert_eq!(folder["change"], "changed");
+        assert_eq!(folder["files"], NAMED + 1);
+        assert_eq!(folder["lines"], 8_000 + NAMED * 2);
+    }
+
+    #[test]
+    fn a_write_of_many_files_is_told_by_their_number() {
+        let files = |many: usize| (0..many).map(|at| at.to_string()).collect::<Vec<_>>();
+        assert_eq!(of_written(&files(1)), r#"{"written":1,"files":["0"]}"#);
+        assert_eq!(of_written(&files(70)), r#"{"written":70}"#);
+    }
+}

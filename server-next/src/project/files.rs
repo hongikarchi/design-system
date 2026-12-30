@@ -48,6 +48,8 @@ pub fn if_there<T>(read: io::Result<T>) -> io::Result<Option<T>> {
 
 /// The bytes of a file of the project, or nothing when there is none; a folder is no file.
 pub fn read_bytes(root: &str, file: &str) -> io::Result<Option<Vec<u8>>> {
+    #[cfg(test)]
+    crate::fixture::note(root, file);
     let at = path::at(root, file);
     let read = if_there(fs::read(&at));
     if read.is_err() && at.is_dir() {
@@ -262,6 +264,8 @@ fn shared<T: Sync, R: Send>(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::fixture::Site;
+    use std::time::Duration;
 
     #[test]
     fn a_path_that_leads_outside_is_told() {
@@ -325,5 +329,31 @@ mod tests {
             each(&all, |one| one * 2),
             all.iter().map(|one| one * 2).collect::<Vec<_>>()
         );
+    }
+
+    #[test]
+    fn never_more_than_eight_files_are_open_at_once() {
+        let site = Site::new(&[("folder/a.txt", "")]);
+        let files: Vec<String> = (0..200).map(|at| format!("{at}.txt")).collect();
+        for file in &files {
+            site.write(&[(file, file)]);
+        }
+        let (now, most) = (AtomicUsize::new(0), AtomicUsize::new(0));
+        let read = |file: &String| {
+            most.fetch_max(now.fetch_add(1, Ordering::SeqCst) + 1, Ordering::SeqCst);
+            thread::sleep(Duration::from_millis(1));
+            let read = read_bytes(&site.root, file).unwrap();
+            now.fetch_sub(1, Ordering::SeqCst);
+            read
+        };
+        for read in [each(&files, read), each_deep(&files, read)] {
+            assert_eq!(read[199].as_deref(), Some(&b"199.txt"[..]));
+        }
+        assert_eq!(most.into_inner(), AT_ONCE);
+        // what is not there and what is a folder give nothing
+        for none in ["gone.txt", "gone/a.txt", "folder"] {
+            assert_eq!(read_bytes(&site.root, none).unwrap(), None, "{none}");
+        }
+        assert!(files_under(&site.root, "gone").unwrap().is_empty());
     }
 }

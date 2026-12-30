@@ -391,6 +391,7 @@ impl<'a> Imports<'a> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::fixture::Site;
 
     #[test]
     fn a_glob_is_read_as_vite_reads_it() {
@@ -405,6 +406,45 @@ mod tests {
             let matcher = matcher(glob).unwrap();
             assert!(matcher.is_match(yes), "{glob} {yes}");
             assert!(!matcher.is_match(no), "{glob} {no}");
+        }
+    }
+
+    #[test]
+    fn an_address_in_doubt_counts_as_a_use_and_not_as_a_need() {
+        let files = [
+            ("src/lib/cards/base.css", ""),
+            ("src/lib/tags/base.css", ""),
+            ("src/lib/icons/font.css", ""),
+            (
+                "src/page/index.html",
+                r#"<link href="../built/lib/cards/base.css?v=1">"#,
+            ),
+            (
+                "src/page/theme.css",
+                r#"@import "/assets/css/base.css#main";"#,
+            ),
+            (
+                "scripts/build.ts",
+                "copy('font.css'); copy('src/lib/tags/base.css');",
+            ),
+        ];
+        let site = Site::new(&files);
+        let names = || files.iter().map(|(file, _)| *file).collect::<Vec<_>>();
+        let doubted = Imports::new(&site.root, names()).unwrap();
+        let sure = Imports::sure(&site.root, names()).unwrap();
+        for (file, uses) in [
+            ("src/page/index.html", &["src/lib/cards/base.css"][..]),
+            (
+                "src/page/theme.css",
+                &["src/lib/cards/base.css", "src/lib/tags/base.css"],
+            ),
+            (
+                "scripts/build.ts",
+                &["src/lib/icons/font.css", "src/lib/tags/base.css"],
+            ),
+        ] {
+            assert_eq!(doubted.of(file).unwrap(), uses, "{file}");
+            assert!(sure.of(file).unwrap().is_empty(), "{file}");
         }
     }
 }

@@ -362,6 +362,7 @@ fn remove_keys(text: &str, tree: &Branch, keys: &[&str]) -> Edit {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::collections::BTreeMap;
 
     fn changed(object: &str, name: &str, resolved: Option<&str>) -> String {
         let change = MirrorChange {
@@ -414,5 +415,142 @@ mod tests {
         ] {
             assert_eq!(changed(object, "--a", None), after);
         }
+    }
+
+    #[test]
+    fn a_file_of_another_shape_is_left_alone() {
+        for text in [
+            "export const ui = [];",
+            "export const tokens = { color: { accent: pick('x') } };",
+            "export const tokens = { ...base };",
+        ] {
+            let change = MirrorChange {
+                name: "--color-accent",
+                resolved: Some("red".into()),
+                add: true,
+            };
+            assert!(change_mirror(text, &[change]).is_none(), "{text}");
+        }
+    }
+
+    /// What an object of a mirror says: each value by its name.
+    fn said(object: &str) -> BTreeMap<String, String> {
+        let text = format!("export const tokens = {object};");
+        let mut places = HashMap::new();
+        put_places(&read_mirror(&text).unwrap(), &[], &mut places);
+        let said = places.into_iter();
+        said.map(|(name, at)| (name, text[at].into())).collect()
+    }
+
+    fn all(values: &[(&str, &str)]) -> BTreeMap<String, String> {
+        let owned = |(name, value): &(&str, &str)| ((*name).into(), (*value).into());
+        values.iter().map(owned).collect()
+    }
+
+    #[test]
+    fn a_mirror_can_be_read_after_a_change_however_its_last_value_comma_and_comments_stand() {
+        let lasts = [
+            "1",
+            "1,",
+            "1 /* n */",
+            "1 /* n */,",
+            "1, /* n */",
+            "1 /* n\n , */",
+            "1, /*\n*/",
+        ];
+        let around = [
+            ("", ""),
+            (" ", " "),
+            ("\n", "\n"),
+            ("\n", ""),
+            ("\r\n", "\r\n"),
+        ];
+        for last in lasts {
+            for (open, close) in around {
+                for (object, first) in [
+                    (format!("{{{open}a: {last}{close}}}"), "--a"),
+                    (format!("{{{open}b: {{a: {last}{close}}}}}"), "--b-a"),
+                    (
+                        format!("{{{open}b: {{a: {last} // n, m\n}}{close}}}"),
+                        "--b-a",
+                    ),
+                ] {
+                    let now = changed(&object, "--b-c", Some("2px"));
+                    assert_eq!(said(&now), all(&[(first, "1"), ("--b-c", "2")]), "{object}");
+                }
+            }
+        }
+        for gap in ["", " ", " /* n */", " // n, m\n", " /* n\n */ "] {
+            for (object, left) in [
+                (format!("{{b: {{c: 2{gap}, a: 1}}}}"), "--b-a"),
+                (format!("{{\n  b: {{c: 2}}{gap},\n  a: 1{gap}}}"), "--a"),
+            ] {
+                let now = changed(&object, "--b-c", None);
+                assert_eq!(said(&now), all(&[(left, "1")]), "{object}");
+            }
+        }
+        // what is not changed stays as it is
+        assert_eq!(
+            changed("{a: 1 /* one */}", "--b-c", Some("2px")),
+            "{a: 1, /* one */\n  b: {\n    c: 2,\n  },\n}"
+        );
+    }
+
+    #[test]
+    fn changes_made_together_come_to_what_they_come_to_one_by_one() {
+        let text = "export const tokens = {\n  a: { b: 1, c: 'x' },\n  aB: 2,\n  d: 3, // three\n  e: \"4\",\n};\n";
+        let wanted = [
+            ("--d", Some("10000px"), false),
+            ("--a-b", Some("\"long\" text"), false),
+            ("--none", Some("1px"), false),
+            ("--a-n", Some("5px"), true),
+            ("--a-n", Some("6px"), false),
+            ("--e", None, false),
+            ("--none", None, false),
+            ("--a", Some("7px"), true),
+            ("--a-c", Some("8px"), false),
+            ("--d", Some("9px"), false),
+        ];
+        let change = |(name, resolved, add): (&'static str, Option<&str>, bool)| MirrorChange {
+            name,
+            resolved: resolved.map(str::to_owned),
+            add,
+        };
+        let (mut last, mut left) = (text.to_owned(), Vec::new());
+        for one in wanted {
+            let (next, more) = change_mirror(&last, &[change(one)]).unwrap();
+            last = next;
+            left.extend(more);
+        }
+        let together = change_mirror(text, &wanted.map(change)).unwrap();
+        assert_eq!(together, (last, left));
+        assert_eq!(together.1, ["--a"]);
+    }
+
+    #[test]
+    fn a_name_finds_its_place_whatever_is_there() {
+        for (object, name, part) in [
+            (
+                "{}",
+                "--type-body-font-size",
+                "{\n  type: {\n    body: {\n      fontSize: 4,\n    },\n  },\n}",
+            ),
+            (
+                "{\n  color: {\n    ink: 'a',\n  },\n}",
+                "--color-ink-2",
+                "'ink-2': 4,",
+            ),
+        ] {
+            let now = changed(object, name, Some("4px"));
+            assert!(now.contains(part), "{now}");
+        }
+        let change = MirrorChange {
+            name: "--a-b",
+            resolved: Some("4px".into()),
+            add: true,
+        };
+        let text = "export const tokens = { a: { b: { c: 1 } } };";
+        let (after, left) = change_mirror(text, &[change]).unwrap();
+        assert_eq!((&*after, left), (text, vec!["--a-b".into()]));
     }
 }

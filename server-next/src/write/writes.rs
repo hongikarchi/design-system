@@ -280,6 +280,9 @@ pub struct Writes {
     turns: Mutex<HashMap<String, Arc<Mutex<()>>>>,
     /// Every preview and write that has begun reads it.
     begun: RwLock<()>,
+    /// Called when a change is worked out and before it is held against the disk: a test saves a file there.
+    #[cfg(test)]
+    pub planned: Box<dyn Fn() + Send + Sync>,
 }
 
 impl Default for Writes {
@@ -289,6 +292,8 @@ impl Default for Writes {
             known: Mutex::default(),
             turns: Mutex::default(),
             begun: RwLock::default(),
+            #[cfg(test)]
+            planned: Box::new(|| {}),
         }
     }
 }
@@ -366,7 +371,10 @@ pub fn run(
         .clone();
     let _turn = alone(&turn);
     if request.input["dry_run"] == true {
-        let (preview, entry) = writes.preview(request, plan()?)?;
+        let plan = plan()?;
+        #[cfg(test)]
+        (writes.planned)();
+        let (preview, entry) = writes.preview(request, plan)?;
         program.tell("previewed", &entry);
         return Ok(Answer::Preview(Box::new(preview)));
     }
