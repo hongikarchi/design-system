@@ -1216,7 +1216,7 @@
    Figma: Layout / Panel grid   Height=Content|Fill
    Panels of different weight (a chart, a list, a month) in the order of their weight, set by the width of the place they
    stand in and not by the window: one column; from 40rem the first over the whole width and the others two and two
-   under it, the last over both columns where it is alone; from 50rem the first at two thirds with the second beside it,
+   under it, the last over both columns where it is alone; from 52rem the first at two thirds with the second beside it,
    down to the foot, and the others under the first. The columns are one gap apart, and panels in one row are equally high.
    The panels bring their own look (a box, or words with no edge).
    Height=Fill: in a column with height to spare (a split view's body, an app frame's screen) the first panel takes what
@@ -1231,7 +1231,7 @@
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
 }
-@container (40rem <= width < 50rem) {
+@container (40rem <= width < 52rem) {
   .ui-panel-grid__panels {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1239,7 +1239,7 @@
     grid-column: 1 / -1;
   }
 }
-@container (width >= 50rem) {
+@container (width >= 52rem) {
   .ui-panel-grid__panels {
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
   }

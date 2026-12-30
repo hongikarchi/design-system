@@ -5,7 +5,7 @@ import { cx, dataProps } from '../../lib/ui/react';
 
 /** 판 격자 (Panel grid): panels of different weight, the first the one to look at first. It measures the place it stands
     in, not the window: one column; from 40rem the first over the whole width and the others in pairs under it; from
-    50rem the first at two thirds, the second beside it down to the foot and the others under the first. Every child is
+    52rem the first at two thirds, the second beside it down to the foot and the others under the first. Every child is
     one panel: a Box, a MonthView or a DetailPanelSection.
     Registry: `panel-grid` in src/lib/ui/topics/layout.ts. */
 export interface PanelGridProps extends HTMLAttributes<HTMLDivElement> {
