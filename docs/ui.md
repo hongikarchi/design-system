@@ -31,11 +31,11 @@ What a file holds is said in its head comment. What the names do not say:
 Three systems share one set of values and one theme mechanism; templates (`src/lib/templates/`) sit on top of them. This
 section is the one place that says how they fit.
 
-| System                                                    | Class prefix | Role prefix                                                 | Where              |
-| --------------------------------------------------------- | ------------ | ----------------------------------------------------------- | ------------------ |
-| UI                                                        | `ui-`        | the shared roles (`--color-*`, `--type-*`, `--space-*` ...) | `src/lib/ui/`      |
-| Drawing (marks and rules on drawings)                     | `draw-`      | `--draw-*`, lengths in paper mm                             | `src/lib/drawing/` |
-| Layout (frame, grid, type roles, parts of a page or deck) | `layout-`    | `--layout-*`, px on a 1920-wide page                        | `src/lib/layout/`  |
+| System | Class prefix | Role prefix | Where |
+|---|---|---|---|
+| UI | `ui-` | the shared roles (`--color-*`, `--type-*`, `--space-*` ...) | `src/lib/ui/` |
+| Drawing (marks and rules on drawings) | `draw-` | `--draw-*`, lengths in paper mm | `src/lib/drawing/` |
+| Layout (frame, grid, type roles, parts of a page or deck) | `layout-` | `--layout-*`, px on a 1920-wide page | `src/lib/layout/` |
 
 The systems are listed once, in `ui.ts` (`UI.system(...)`). A topic or a token group names its own
 (`system: 'drawing'`); without that, a topic belongs to `ui` and a token group is shared.
@@ -56,9 +56,9 @@ The systems are listed once, in `ui.ts` (`UI.system(...)`). A topic or a token g
 A theme is `data-theme` on the root and a file in `src/tokens/ui/themes/` that re-points roles of any system. Two things
 are a medium rather than a theme, because they must look like what they are inside any screen:
 
-| Medium          | Set on                                                                                       | Under a UI theme                                                 |
-| --------------- | -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| A drawing sheet | `[data-draw-theme]` on the sheet (`paper` by default)                                        | Never changes: no `draw/*` role points at a `color/*` role       |
+| Medium | Set on | Under a UI theme |
+|---|---|---|
+| A drawing sheet | `[data-draw-theme]` on the sheet (`paper` by default) | Never changes: no `draw/*` role points at a `color/*` role |
 | A document page | `.layout-page` (`src/tokens/layout/themes/document.css`), `data-mode="dark"` for a dark page | Unchanged unless the theme has a page block, as `sample.css` has |
 
 A role made of shared colour roles (`--layout-color-bar`) is declared on `.layout-page` too, because a `var()` resolves
@@ -80,24 +80,24 @@ pale grounds of a face (`avatar`, `tone` `tint-1` to `tint-6`) are mixed from th
 
 ### Kept different on purpose
 
-|            | UI                                                             | Layout (documents)                           | Drawing                                      | Why                                                                          |
-| ---------- | -------------------------------------------------------------- | -------------------------------------------- | -------------------------------------------- | ---------------------------------------------------------------------------- |
-| Type sizes | 12 to 24, body 14                                              | 11 to 46 (`--layout-type-*`)                 | mm (`--draw-text-*`)                         | An application, a page read at arm's length or projected, a drawing on paper |
-| Unit       | rem, px                                                        | px on a fixed page scaled as a whole         | paper mm                                     | Each is checked against its source in its own unit                           |
-| Lines      | hairline, 2 px for the current tab                             | 1 px, 2 px strong                            | pen weights per scale                        | Each from its own source                                                     |
-| Colours    | zinc greys, near-black action, coral `#d0664a` for a few marks | ink `#16181d`, the office's accent `#ff4d1a` | ink `#231f20`                                | The documents' and the firm's own values; same roles, another medium         |
-| Dark       | a theme of the whole screen                                    | a mode of one page                           | no dark paper (`deck-dark` is a sheet theme) | A document mixes light and dark pages                                        |
+| | UI | Layout (documents) | Drawing | Why |
+|---|---|---|---|---|
+| Type sizes | 12 to 24, body 14 | 11 to 46 (`--layout-type-*`) | mm (`--draw-text-*`) | An application, a page read at arm's length or projected, a drawing on paper |
+| Unit | rem, px | px on a fixed page scaled as a whole | paper mm | Each is checked against its source in its own unit |
+| Lines | hairline, 2 px for the current tab | 1 px, 2 px strong | pen weights per scale | Each from its own source |
+| Colours | zinc greys, near-black action, coral `#d0664a` for a few marks | ink `#16181d`, the office's accent `#ff4d1a` | ink `#231f20` | The documents' and the firm's own values; same roles, another medium |
+| Dark | a theme of the whole screen | a mode of one page | no dark paper (`deck-dark` is a sheet theme) | A document mixes light and dark pages |
 
 ## Names: one rule for HTML and Figma
 
-| Thing                | In Figma                                      | In HTML and CSS                                                            |
-| -------------------- | --------------------------------------------- | -------------------------------------------------------------------------- |
-| Component            | `Feedback / Toast` (`<Topic en> / <Item en>`) | `class="ui-toast"` (the system prefix + item id)                           |
-| Piece of a component | layer `action`                                | `class="ui-toast__action"`                                                 |
-| Variant property     | `Type=Info`                                   | `data-type="info"` on the root                                             |
-| State                | `State=Hover`                                 | `data-state="hover"`, and the real `:hover`                                |
-| Value (variable)     | `color/ink`                                   | `var(--color-ink)`                                                         |
-| Theme                | a variable mode                               | `<html data-theme="name">` (or `data-mode`, see Figma) + `themes/name.css` |
+| Thing | In Figma | In HTML and CSS |
+|---|---|---|
+| Component | `Feedback / Toast` (`<Topic en> / <Item en>`) | `class="ui-toast"` (the system prefix + item id) |
+| Piece of a component | layer `action` | `class="ui-toast__action"` |
+| Variant property | `Type=Info` | `data-type="info"` on the root |
+| State | `State=Hover` | `data-state="hover"`, and the real `:hover` |
+| Value (variable) | `color/ink` | `var(--color-ink)` |
+| Theme | a variable mode | `<html data-theme="name">` (or `data-mode`, see Figma) + `themes/name.css` |
 
 - Ids, property names and values are kebab-case English; in Figma the same words have a capital and spaces (`has-icon`
   is `Has icon`), which `UI.figmaProp()` writes.
@@ -477,12 +477,12 @@ where it is declared.
 
 ## Using it in a project
 
-| What                               | Where it lives in the project                                                                               | Rule                                                                                  |
-| ---------------------------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| The system                         | a copy brought by `code-manager`'s `design-system add` (`docs/making-a-page.md`, "Outside this repository") | Not edited in the project. A fix goes back here.                                      |
-| The project's look                 | `ui/themes/<project>.css`                                                                                   | Roles only. Loaded after `tokens.semantic.css`.                                       |
-| A part only this project has       | `ui/project/<name>.css` and `.js`                                                                           | Class `ui-<project>-<name>`; registered with `UI.topic` so it shows in the catalogue. |
-| A part the project wants different | first a theme value; if that is not enough, `ui/project/overrides.js` and `.css`                            | The override replaces that one entry and nothing else (below).                        |
+| What | Where it lives in the project | Rule |
+|---|---|---|
+| The system | a copy brought by `code-manager`'s `design-system add` (`docs/making-a-page.md`, "Outside this repository") | Not edited in the project. A fix goes back here. |
+| The project's look | `ui/themes/<project>.css` | Roles only. Loaded after `tokens.semantic.css`. |
+| A part only this project has | `ui/project/<name>.css` and `.js` | Class `ui-<project>-<name>`; registered with `UI.topic` so it shows in the catalogue. |
+| A part the project wants different | first a theme value; if that is not enough, `ui/project/overrides.js` and `.css` | The override replaces that one entry and nothing else (below). |
 
 What a project must not fork: the browser build, any file of `src/lib/ui/`, and the role names of `tokens.semantic.css`.
 Renaming a role or an id breaks the link to that project's Figma file.

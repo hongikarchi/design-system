@@ -13,16 +13,16 @@ needs a picture: rules 1, 2 and 9 of "Composition" are ours, and may be correcte
 
 ## Korean type
 
-| Size | Line height  | Letter spacing | For                                  |
-| ---- | ------------ | -------------- | ------------------------------------ |
-| 12   | 16           | 0              | time, unit, axis: what can be missed |
-| 13   | 18           | 0              | second line of a row, label          |
-| 14   | 20; prose 22 | 0              | the text of a screen                 |
-| 16   | 24           | 0              | section title                        |
-| 18   | 26           | 0              | name of an opened thing              |
-| 20   | 28           | -0.012em       | a second figure                      |
-| 24   | 32           | -0.02em        | screen title                         |
-| 40   | 48           | -0.022em       | the one figure of an overview        |
+| Size | Line height | Letter spacing | For |
+|---|---|---|---|
+| 12 | 16 | 0 | time, unit, axis: what can be missed |
+| 13 | 18 | 0 | second line of a row, label |
+| 14 | 20; prose 22 | 0 | the text of a screen |
+| 16 | 24 | 0 | section title |
+| 18 | 26 | 0 | name of an opened thing |
+| 20 | 28 | -0.012em | a second figure |
+| 24 | 32 | -0.02em | screen title |
+| 40 | 48 | -0.022em | the one figure of an overview |
 
 - Letter spacing is 0 up to 18 and closes from 20 up: -0.01em at 12 to 14 made Hangul muddy in our own comparison
   (compare [Montage], [TDS], [SEED], [KRDS]).
@@ -78,15 +78,15 @@ needs a picture: rules 1, 2 and 9 of "Composition" are ours, and may be correcte
 
 The question picks the figure. One figure answers one question; two questions are two panels.
 
-| Question                                                                          | Part                                                                                                   |
-| --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| How much is it now?                                                               | `stat-tile`, no chart                                                                                  |
-| How did a level (a balance, a stock) go over the months, and where is it heading? | `line-chart`, with `forecast` and `target`: its scale need not start at zero                           |
-| How much was it each month, and in which months under zero?                       | `column-chart`, the total above it or `axis`; two or three amounts: `series`                           |
-| Which are the largest, and are they more than last time?                          | `rank-bars`, `RankBarsLegend` once in the panel's head                                                 |
-| How is a whole divided, and is that as it was meant?                              | `split-bar`                                                                                            |
-| How much of a limit or a goal is used?                                            | `linear-meter`, several of them `meter-list`; one alone: `gauge`                                       |
-| Which exact amounts?                                                              | `table`, or the same chart with `view="table"`; a few places with an amount each: `list` with `amount` |
+| Question | Part |
+|---|---|
+| How much is it now? | `stat-tile`, no chart |
+| How did a level (a balance, a stock) go over the months, and where is it heading? | `line-chart`, with `forecast` and `target`: its scale need not start at zero |
+| How much was it each month, and in which months under zero? | `column-chart`, the total above it or `axis`; two or three amounts: `series` |
+| Which are the largest, and are they more than last time? | `rank-bars`, `RankBarsLegend` once in the panel's head |
+| How is a whole divided, and is that as it was meant? | `split-bar` |
+| How much of a limit or a goal is used? | `linear-meter`, several of them `meter-list`; one alone: `gauge` |
+| Which exact amounts? | `table`, or the same chart with `view="table"`; a few places with an amount each: `list` with `amount` |
 
 ## An overview made of cards
 
@@ -134,17 +134,17 @@ tablet under 1024 has the tab bar and one pane.
    panes become one, the opened thing is shown; with nothing open, the list. A page that puts a thing in the place of its list
    keeps the list in the page (React's `<Activity>`, as `src/pages/Screens.tsx`), or its filter and its scroll are lost.
 
-| Screen                                      | 390                                        | 820                                                 | 1180                                  | 1440                         |
-| ------------------------------------------- | ------------------------------------------ | --------------------------------------------------- | ------------------------------------- | ---------------------------- |
-| Navigation                                  | tab bar                                    | rail                                                | rail                                  | side column                  |
-| List with detail                            | the list; a thing opens as a page          | both, 302 and 454                                   | both, 446 and 670                     | both, 480 and 704            |
-| Figures, charts                             | one column                                 | the lead over the whole width, two columns under it | 2/3 and 1/3                           | 2/3 and 1/3                  |
-| Form                                        | one column; its button at the foot         | one column of 35rem, short fields in pairs          | the sections' names beside the fields | as 1180                      |
-| Month                                       | signs in the days, the chosen day under it | names in the days, the chosen day under it          | names; the chosen day beside it, 360  | as 1180                      |
-| Board                                       | one lane, tabs with the counts over it     | lanes of 17.5rem, the row scrolls                   | four lanes or more, the row scrolls   | five lanes                   |
-| A thing opened from a chart, month or board | a page                                     | a panel from the right, over the screen             | as 820                                | the aside, beside the screen |
-| A choice, a menu                            | a bottom sheet                             | at the control that opened it                       | as 820                                | as 820                       |
-| A short question                            | `modal`                                    | `modal`                                             | `modal`                               | `modal`                      |
+| Screen | 390 | 820 | 1180 | 1440 |
+|---|---|---|---|---|
+| Navigation | tab bar | rail | rail | side column |
+| List with detail | the list; a thing opens as a page | both, 302 and 454 | both, 446 and 670 | both, 480 and 704 |
+| Figures, charts | one column | the lead over the whole width, two columns under it | 2/3 and 1/3 | 2/3 and 1/3 |
+| Form | one column; its button at the foot | one column of 35rem, short fields in pairs | the sections' names beside the fields | as 1180 |
+| Month | signs in the days, the chosen day under it | names in the days, the chosen day under it | names; the chosen day beside it, 360 | as 1180 |
+| Board | one lane, tabs with the counts over it | lanes of 17.5rem, the row scrolls | four lanes or more, the row scrolls | five lanes |
+| A thing opened from a chart, month or board | a page | a panel from the right, over the screen | as 820 | the aside, beside the screen |
+| A choice, a menu | a bottom sheet | at the control that opened it | as 820 | as 820 |
+| A short question | `modal` | `modal` | `modal` | `modal` |
 
 **What does it.** `month-view` `height="fill"` in a column with a height; `kanban-board` `laneWidth="least"` and
 `narrow="tabs"`; `panel-grid` for figures, and for a month with its chosen day; `form-sections` for a form; `app-frame`
@@ -217,15 +217,15 @@ product's own, so the folder is not in `design-system.map.json`: bringing it up 
 
 Proposed for the default look (issue #623), and not in it until the user has seen the before and after.
 
-| Value                         | Now                                   | Proposed                                       | Why                                                                                                                            |
-| ----------------------------- | ------------------------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| Line height                   | no role; parts write 1 to 1.6 by hand | a role per size, as in "Korean type"           | one rhythm across parts                                                                                                        |
-| Letter spacing                | 0 at every size                       | -0.012em at 20, -0.02em at 24                  | large Hangul looks loose                                                                                                       |
-| Screen title `--type-display` | 20                                    | 24                                             | 1.4 times the body is too little to lead                                                                                       |
-| `--raw-light-text-2`          | `#52525c`                             | `#3f3f46`                                      | hardly told from `#65656f`                                                                                                     |
-| Large figure                  | 24                                    | a role of 40 for the one figure of an overview | nothing leads today                                                                                                            |
-| Ground of an app screen       | white, side bar `#fafafa` with a line | recessed shell, white sheet, no line           | layers by ground                                                                                                               |
-| Font                          | Inter with Noto Sans KR               | Pretendard (OFL)                               | Hangul, Latin and figures from one design; it needs no correction at small sizes. The gain is smaller than that of composition |
+| Value | Now | Proposed | Why |
+|---|---|---|---|
+| Line height | no role; parts write 1 to 1.6 by hand | a role per size, as in "Korean type" | one rhythm across parts |
+| Letter spacing | 0 at every size | -0.012em at 20, -0.02em at 24 | large Hangul looks loose |
+| Screen title `--type-display` | 20 | 24 | 1.4 times the body is too little to lead |
+| `--raw-light-text-2` | `#52525c` | `#3f3f46` | hardly told from `#65656f` |
+| Large figure | 24 | a role of 40 for the one figure of an overview | nothing leads today |
+| Ground of an app screen | white, side bar `#fafafa` with a line | recessed shell, white sheet, no line | layers by ground |
+| Font | Inter with Noto Sans KR | Pretendard (OFL) | Hangul, Latin and figures from one design; it needs no correction at small sizes. The gain is smaller than that of composition |
 
 [Carbon]: https://carbondesignsystem.com/data-visualization/dashboards/
 [KRDS]: https://www.krds.go.kr/html/site/style/style_03.html
