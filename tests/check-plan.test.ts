@@ -17,6 +17,7 @@ const DENSE = 'tables and grouped lists on a dense screen';
 const PANELS = 'the window as panels, and a look with edges';
 const PLACES = 'the parts where they stand';
 const WIDE = 'the look with edges, phone to wide';
+const UNASKED = 'the look with edges, nothing asked for';
 const FOUND = 'what is found and what waits, by keys';
 const CHARTS = 'charts in the place they are given';
 const LANES = 'a board of lanes, radios by keys';
@@ -43,6 +44,7 @@ test('a topic asks for what looks at the UI parts, and for what mounts its own',
     'catalogue presses 1920',
     'every part, its rings and its edges',
     WIDE,
+    UNASKED,
     'typed fields 16px under touch',
     'looks on a phone',
     'what is chosen in high contrast',
@@ -89,6 +91,7 @@ test('a component asks for the checks whose pages hold it', () => {
     PANELS,
     PLACES,
     WIDE,
+    UNASKED,
     LISTS,
     LONG,
   ]);
