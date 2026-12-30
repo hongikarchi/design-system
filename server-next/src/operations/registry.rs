@@ -5,6 +5,7 @@ use super::{ai, design, from_code, parts, presets, projects, values};
 use crate::errors::{Refusal, not_there, refuse_all};
 use crate::js::json;
 use crate::js::zod::{Problem, Shape};
+use crate::preset::look::plan_look;
 use crate::preset::plans::{plan_empty, plan_part, plan_whole};
 use crate::preset::presets::{find_preset, open_preset};
 use crate::preset::update::plan_update;
@@ -166,6 +167,13 @@ impl Operation {
                     let layout = detect_layout(&root)?;
                     let preset = open_preset(find_preset(&program.presets, text("preset"))?)?;
                     plan_update(&layout, &preset, given("file"))
+                })
+            }
+            "update_look" => {
+                let root = project()?.root;
+                write(&root, text("look"), &|| {
+                    let layout = detect_layout(&root)?;
+                    plan_look(&layout, &program.presets, text("look"), given("file"))
                 })
             }
             "undo_write" => {

@@ -341,9 +341,8 @@ fn is_own(headers: &HeaderMap, port: u16) -> bool {
 
 fn status(error: &Refusal) -> StatusCode {
     match error.code {
-        "project_not_found" | "value_not_found" | "part_not_found" | "preset_not_found" => {
-            StatusCode::NOT_FOUND
-        }
+        "project_not_found" | "value_not_found" | "part_not_found" | "preset_not_found"
+        | "look_not_found" => StatusCode::NOT_FOUND,
         "invalid_input" | "invalid_value" => StatusCode::BAD_REQUEST,
         "outside_project" => StatusCode::FORBIDDEN,
         "write_failed" | "failed" => StatusCode::INTERNAL_SERVER_ERROR,
