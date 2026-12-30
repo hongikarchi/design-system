@@ -6,8 +6,9 @@
 // It reads the same files (those git tracks under the folder, without the value files; CSS, SCSS, HTML, JavaScript and
 // TypeScript, up to 1 MB without their packed pictures) and looks for what docs/SPEC.md, "Building a design system back from code", lists. It shares
 // no reading code with the scanner, or it would prove nothing: where the scanner walks stylesheets, tags and syntax
-// trees, this matches patterns on lines of text, and the browser says which colour a text is. From `server/` it takes
-// only the answer to check and the list of value files.
+// trees, this matches patterns on lines of text, and the browser says which colour a text is. From the
+// program's server, which has to be built (docs/rust-server.md, "A developer's PC"), it takes only the answer to check
+// and the list of value files.
 //
 // It gives two numbers. In the named places: what the styles of the code hold, the kinds SPEC lists. Everywhere: those and
 // every other text in the files, comments left out, that has the form of a colour or of a type size, whatever it is
@@ -18,12 +19,13 @@
 // found by both measures.
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import type { Page } from 'playwright';
-import { readCodeValues } from '../server/src/code/code-values.ts';
-import { detectLayout } from '../server/src/project/layout.ts';
+import type { CodeValue, Project, ProjectDetails } from '../contracts/operations.ts';
 import { call, launch } from './check/edge.ts';
+import { ownServer } from './check/own-server.ts';
 
 type Kind = 'color' | 'type' | 'space';
 interface Use {
@@ -40,7 +42,6 @@ if (!positionals[0]) {
   console.error('node scripts/count-code-values.ts <project folder> [--list]');
   process.exit(2);
 }
-const root = path.resolve(positionals[0]);
 
 /** Stands for what only the running code knows. */
 const UNKNOWN = '';
@@ -226,8 +227,19 @@ async function same(browser: Page, kind: Kind, texts: string[]): Promise<Map<str
   return new Map(texts.map((text, i) => [text, keys[i]!]));
 }
 
-const layout = detectLayout(root);
-const left = new Set([...layout.valueFiles, 'src/tokens/tokens.ts']);
+const own = fs.mkdtempSync(path.join(os.tmpdir(), 'design-system-count-'));
+const server = await ownServer(own);
+const { id: project, root } = await server.ask<Project>('create_project', {
+  path: path.resolve(positionals[0]),
+});
+const { value_files } = await server.ask<ProjectDetails>('get_project', { project });
+const scanned = await server.ask<{ values: CodeValue[]; skipped: string[] }>('list_code_values', {
+  project,
+});
+await server.end();
+fs.rmSync(own, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+
+const left = new Set([...value_files, 'src/tokens/tokens.ts']);
 const files = execFileSync('git', ['-C', root, 'ls-files', '-z'], {
   encoding: 'utf8',
   maxBuffer: 2 ** 28,
@@ -258,7 +270,6 @@ for (const { name, value, where } of inVariables) {
   if (sizeVariables.has(name) && one) uses.push({ kind: 'type', text: one[1]!, where });
 }
 
-const scanned = await readCodeValues(layout);
 const browser = await launch();
 const view = await browser.newPage();
 const report: string[] = [];

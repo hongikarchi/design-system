@@ -1,7 +1,7 @@
-// Builds the program's server (server-next/) and starts it together with Vite's development server, so that
+// Builds the program's server (server/) and starts it together with Vite's development server, so that
 // `npm run dev` and open-catalog.cmd bring up the whole program (docs/adr/ADR-009-the-server-part.md). Not in Vite's
-// other modes: `sample` shows the screens on sample content, without a server. DESIGN_SYSTEM_SERVER names a server that
-// is started instead, without building one: an executable, or the main.ts of the one in Node.
+// other modes: `sample` shows the screens on sample content, without a server. DESIGN_SYSTEM_SERVER names an
+// executable that is started instead, without building one.
 //
 // The port is the program's one fixed port (ADR-004), or DESIGN_SYSTEM_PORT. What holds it is told apart:
 //   this checkout's own server, started by another window: it is shared, and started here when that window closes
@@ -18,12 +18,8 @@ const port = Number(process.env.DESIGN_SYSTEM_PORT) || PORT;
 export const serverUrl = `http://127.0.0.1:${port}`;
 const NAMED = process.env.DESIGN_SYSTEM_SERVER;
 const SERVER = path.resolve(NAMED || BUILT);
-const SCRIPT = SERVER.endsWith('.ts');
-/** What the server of this checkout says of itself: the start of the SHA-256 of where it lies (server-next/src/checkout.rs). */
-const CHECKOUT = createHash('sha256')
-  .update((SCRIPT ? path.dirname(SERVER) : SERVER).toLowerCase())
-  .digest('hex')
-  .slice(0, 16);
+/** What the server of this checkout says of itself: the start of the SHA-256 of where it lies (server/src/checkout.rs). */
+const CHECKOUT = createHash('sha256').update(SERVER.toLowerCase()).digest('hex').slice(0, 16);
 
 type Holder = 'us' | 'another' | 'nobody';
 /** Who answers at the port. */
@@ -66,9 +62,8 @@ export function programServer(): Plugin {
       };
 
       const start = (): void => {
-        const [command, args] = SCRIPT ? [process.execPath, [SERVER]] : [SERVER, []];
         // its input stays open as long as this process lives: the server ends with it, however it ends
-        const started = spawn(command, [...args, '--with-parent'], {
+        const started = spawn(SERVER, ['--with-parent'], {
           // its preset is this checkout; a packed one has its own beside it
           env: {
             ...process.env,

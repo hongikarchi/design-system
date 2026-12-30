@@ -3,7 +3,7 @@
 //   nothing is written, and what changes is told; after saving the project has the look, and it is taken back; a page
 //   the program does not write into is said with what to do by hand, and there is nothing to save with; at 390 wide
 //   no step has anything cut
-// What is written into the files is held by server/tests/look.test.ts, that the pictures stand in the project's own
+// What is written into the files is held by tests/server/look.test.ts, that the pictures stand in the project's own
 // values by server-drive.ts.
 //
 // node scripts/check/looks.ts        (about 20 s, and the build of the page)

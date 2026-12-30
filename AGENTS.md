@@ -25,7 +25,7 @@ Where the look comes from: the layout and drawing systems from the office's own 
 | UI system: the parts of a screen | `src/lib/ui/`; their React components: `src/components/` (ADR-005) |
 | Drawing system: marks and rules on drawings | `src/lib/drawing/` |
 | Layout system: frames, grid, type roles, parts and page templates | `src/lib/layout/`, `src/lib/templates/` |
-| The program's server: the API and the MCP tools (ADR-009; its move to Rust: ADR-011, `docs/rust-server.md`) | `server-next/`, in Rust, which the program runs; `server/`, in Node, which it is held against until it goes: what the server does is changed in both; the shapes shared with the screens: `contracts/operations.ts` |
+| The program's server: the API and the MCP tools (ADR-009, ADR-011; how it is built and checked: `docs/rust-server.md`) | `server/`, in Rust; what is asked of it built: `tests/server/`; the shapes shared with the screens: `contracts/operations.ts` |
 | The installed program: its windows and how it is packed (ADR-010) | `desktop/windows/`, `desktop/mac/`, `scripts/program/`, `.github/workflows/release.yml`; the steps of a release: `docs/releases/README.md` |
 | The one set of fonts | `public/fonts/` |
 | Making a page from the systems | `docs/making-a-page.md` |
@@ -49,7 +49,7 @@ Where the look comes from: the layout and drawing systems from the office's own 
 
 ## Environment
 
-Node 22.18 or newer. `npm install` (it installs `server/` too), then `npm run dev`, which builds the program's server (this needs Rust: `docs/rust-server.md`, "A developer's PC") and starts it together with the screens (ADR-009); `npm run dev:sample` shows the screens on sample content without it. The server writes into the projects linked to it: try it on temporary copies only, with `DESIGN_SYSTEM_DATA` and `DESIGN_SYSTEM_PORT` set to a folder and a port of the trial's own. A double-click on `open-catalog.cmd` runs `npm run dev` and opens the catalogue (`/`); the template viewer is `/templates`. Decks open from disk, with no install.
+Node 22.18 or newer. `npm install`, then `npm run dev`, which builds the program's server (this needs Rust: `docs/rust-server.md`, "A developer's PC") and starts it together with the screens (ADR-009); `npm run dev:sample` shows the screens on sample content without it. The server writes into the projects linked to it: try it on temporary copies only, with `DESIGN_SYSTEM_DATA` and `DESIGN_SYSTEM_PORT` set to a folder and a port of the trial's own. A double-click on `open-catalog.cmd` runs `npm run dev` and opens the catalogue (`/`); the template viewer is `/templates`. Decks open from disk, with no install.
 
 ## Workspaces (Paseo)
 

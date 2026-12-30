@@ -1,5 +1,5 @@
 // Preview scroll: sheet-frame on A1 (and true size) overflows the preview; scrolled fully left and
-// up, the sheet's left and top edges must be inside the preview box.
+// up, the sheet's left and top edges must be inside the preview box. Passes when both edges are `true`.
 //   node scripts/check/pv-scroll-probe.ts
 import path from 'node:path';
 import type { Page } from 'playwright';

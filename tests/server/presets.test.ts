@@ -1,0 +1,286 @@
+import type { Note } from '../../contracts/operations.ts';
+import { createHash } from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import { expect, test } from 'vitest';
+import { codeOf, git, linked, read, write } from './fixture.ts';
+import { FRESH, OFFICE, SCAFFOLD_CSS, setUp } from './preset-fixture.ts';
+
+const PART = { preset: 'office', part: 'button' };
+
+const sha = (data: Buffer): string => createHash('sha256').update(data).digest('hex');
+const has = (root: string, file: string): boolean => fs.existsSync(path.join(root, file));
+
+const said = (notes: Note[]): string => notes.map((note) => note.message).join('\n');
+
+test('a preset says what it holds and which part brings each item', async () => {
+  const { call, version } = setUp();
+  const small = { id: 'office', name: OFFICE, version, values: 8, parts: 4 };
+  expect(await call('list_presets')).toEqual([small]);
+  expect(await call('get_preset', { preset: 'office' })).toEqual({
+    ...small,
+    offers: [
+      { id: 'button', path: 'src/components/button', whole: false },
+      { id: 'tag', path: 'src/components/tag', whole: false },
+      { id: 'mark', path: 'src/components/mark', whole: false },
+      { id: 'lib/ui', path: 'src/lib/ui', whole: true },
+    ],
+    items: { button: 'button', stepper: 'lib/ui' },
+  });
+  expect(await codeOf(() => call('get_preset', { preset: 'other' }))).toBe('preset_not_found');
+});
+
+test('the office preset can be read, and every item is brought by a part it offers', async () => {
+  const { call, preview } = linked({ 'README.md': 'a site\n' });
+  const office = await call('get_preset', { preset: 'office' });
+  const offered = new Set(office.offers.map((part) => part.id));
+  expect(office.offers.filter((part) => part.whole).map((part) => part.id)).toEqual([
+    'lib/ui',
+    'lib/drawing',
+    'lib/layout',
+    'lib/templates',
+  ]);
+  expect(Object.keys(office.items).length).toBeGreaterThan(300);
+  expect(Object.values(office.items).filter((part) => !offered.has(part))).toEqual([]);
+  expect(office.items).toMatchObject({ button: 'button', page: 'layout-page' });
+  const whole = await preview('create_design_system', { preset: 'office' });
+  expect(whole.files.length).toBeGreaterThan(400);
+});
+
+test('a project with placeholders gets an empty design system first, then a part', async () => {
+  const { root, read: ask, preview, commit } = setUp();
+  await expect(preview('create_part', PART)).rejects.toMatchObject({
+    code: 'no_layout',
+    next: ['create_design_system'],
+  });
+  const { files, notes } = await commit('create_design_system', {});
+  expect(files.map((file) => file.path)).toEqual(['src/tokens/tokens.css', 'src/tokens/tokens.ts']);
+  expect(said(notes)).toContain('docs/DESIGN.md');
+  expect(read(root, 'src/tokens/tokens.css')).toMatch(/:root \{\n\}\n$/);
+  expect(read(root, 'src/tokens/tokens.ts')).toContain('tokens = {} as const');
+  expect(has(root, 'design-system.json')).toBe(false);
+  expect(await ask('get_project')).toMatchObject({ design_system: true, preset: null });
+  expect(await codeOf(() => preview('create_design_system', {}))).toBe('has_design_system');
+  await commit('create_value', { name: '--color-own', value: '#010203', group: 'color' });
+  await commit('create_part', PART);
+  expect(read(root, 'src/tokens/tokens.css')).toContain('--color-own: #010203;');
+});
+
+test('a part comes with what it needs: parts, values to the end, themes, fonts, the record', async () => {
+  const { root, presetRoot, version, read: ask, commit } = setUp();
+  await commit('create_design_system', {});
+  const { written, notes } = await commit('create_part', PART);
+  expect(written.sort()).toEqual([
+    'design-system.json',
+    'public/fonts/.gitkeep',
+    'public/fonts/fonts.css',
+    'public/fonts/inter/inter.css',
+    'public/fonts/inter/inter.woff2',
+    'src/components/button/Button.css',
+    'src/components/button/Button.test.tsx',
+    'src/components/button/Button.tsx',
+    'src/lib/.gitkeep',
+    'src/lib/catalog/markup.ts',
+    'src/lib/ui/cx.ts',
+    'src/lib/ui/ui.css',
+    'src/tokens/tokens.css',
+    'src/tokens/tokens.ts',
+  ]);
+  expect(has(root, 'src/components/button/Button.css')).toBe(false);
+  expect(read(root, 'src/tokens/tokens.css')).toMatch(
+    /:root \{\n {2}--raw-ink: #121212;\n {2}--raw-paper: #fafaf8;\n {2}--raw-face: 'Inter Variable', sans-serif;\n {2}--color-ink: var\(--raw-ink\);\n {2}--color-line: var\(--raw-ink\);\n {2}--type-body-font-family: var\(--raw-face\);\n\}\n\n:root\[data-theme='dark'\],\n:root\[data-mode='dark'\] \{\n {2}--color-ink: var\(--raw-paper\);\n\}\n$/,
+  );
+  expect(read(root, 'src/tokens/tokens.ts')).toContain(`ink: '#121212'`);
+  expect(said(notes)).toContain('lib/catalog, lib/ui');
+  expect(said(notes)).toContain('/fonts/fonts.css');
+
+  const record = JSON.parse(read(root, 'design-system.json'));
+  expect(record).toMatchObject({
+    version: 1,
+    source: { commit: version },
+    map: {
+      components: { 'src/components/button': 'button' },
+      lib: { 'src/lib/ui': 'ui', 'src/lib/catalog/markup.ts': 'catalog/markup.ts' },
+      fonts: { 'public/fonts': '.' },
+    },
+  });
+  expect(record.files['public/fonts/inter/inter.woff2']).toEqual({
+    from: 'public/fonts/inter/inter.woff2',
+    sha256: sha(fs.readFileSync(path.join(presetRoot, 'public/fonts/inter/inter.woff2'))),
+  });
+  expect(Object.keys(record.files)).toHaveLength(8);
+  expect(await ask('get_project')).toMatchObject({
+    preset: { id: 'office', name: OFFICE, version },
+  });
+  expect((await ask('list_parts')).map((part) => part.id)).toContain('lib/ui');
+});
+
+test('a second part brings only what is missing, and one the project has is refused', async () => {
+  const { root, presetRoot, version, preview, commit } = setUp();
+  await commit('create_design_system', {});
+  await commit('create_part', PART);
+  expect(await codeOf(() => preview('create_part', PART))).toBe('part_exists');
+  await expect(preview('create_part', { ...PART, part: 'lib/catalog' })).rejects.toMatchObject({
+    code: 'part_not_found',
+    next: ['get_preset'],
+  });
+  // the preset has moved on since
+  write(presetRoot, { 'README.md': 'newer\n' });
+  git(presetRoot, 'add', '-A');
+  git(presetRoot, 'commit', '-q', '-m', 'newer');
+  const { written } = await commit('create_part', { ...PART, part: 'tag' });
+  expect(written.sort()).toEqual([
+    'design-system.json',
+    'src/components/tag/Tag.tsx',
+    'src/tokens/tokens.css',
+    'src/tokens/tokens.ts',
+  ]);
+  // a name put together in code, and its number as it was written
+  expect(read(root, 'src/tokens/tokens.css')).toContain(
+    '  /* prettier-ignore */\n  --line-thin: 0.30;\n}',
+  );
+  const record = JSON.parse(read(root, 'design-system.json'));
+  expect(record.source.commit).toBe(version);
+  expect(record.files['src/components/tag/Tag.tsx'].commit).toBe(
+    git(presetRoot, 'rev-parse', 'HEAD').trim(),
+  );
+  expect(record.files['src/components/button/Button.tsx']).not.toHaveProperty('commit');
+});
+
+test('what the project has of its own stays, and the preview says where it differs', async () => {
+  const { root, commit } = setUp({
+    ...FRESH,
+    'src/tokens/tokens.css': `:root { --color-ink: #00ff00; --raw-ink: #121212; }\n`,
+    'src/components/button/Button.tsx': `export const Button = () => 'mine';\n`,
+  });
+  const { notes } = await commit('create_part', { ...PART, part: 'tag' });
+  expect(read(root, 'src/components/button/Button.tsx')).toContain('mine');
+  expect(read(root, 'src/components/button/Button.css')).toBe(SCAFFOLD_CSS);
+  expect(has(root, 'src/lib/ui')).toBe(false);
+  expect(said(notes)).toMatch(/files of button\..*src\/components\/button\/Button\.tsx/);
+  const ui = await commit('create_part', { ...PART, part: 'lib/ui' });
+  expect(said(ui.notes)).toContain("--color-ink (#00ff00; the preset's is #121212)");
+  const css = read(root, 'src/tokens/tokens.css');
+  expect(css.match(/--color-ink:/g)).toHaveLength(1);
+  expect(css.match(/--raw-ink:/g)).toHaveLength(1);
+  expect(css).toContain('--color-line: var(--raw-ink);');
+});
+
+test('a part brings the pictures it names', async () => {
+  const { commit } = setUp({ 'src/tokens/tokens.css': ':root {\n}\n' });
+  const { written } = await commit('create_part', { ...PART, part: 'mark' });
+  expect(written).toEqual([
+    'src/components/mark/Mark.tsx',
+    'public/images/brand/mark.png',
+    'design-system.json',
+  ]);
+});
+
+test('in a mapped project a part is named in its map, and several value files ask for one', async () => {
+  const map = { tokens: { 'styles/a.css': 'a.css', 'styles/b.css': 'b.css' } };
+  const {
+    root,
+    read: ask,
+    preview,
+    commit,
+  } = setUp({
+    'design-system.map.json': JSON.stringify(map),
+    'styles/a.css': ':root { --a: 1px; }\n',
+    'styles/b.css': ':root {\n  --b: 1px; /* b */\n}\n',
+  });
+  await expect(preview('create_part', PART)).rejects.toMatchObject({
+    code: 'file_required',
+    list: ['styles/a.css', 'styles/b.css'],
+    next: ['create_part'],
+  });
+  await commit('create_part', { ...PART, file: 'styles/b.css' });
+  expect(read(root, 'styles/b.css')).toContain('--b: 1px; /* b */\n  --raw-ink: #121212;\n');
+  expect(JSON.parse(read(root, 'design-system.map.json'))).toEqual({
+    ...map,
+    components: { 'src/components/button': 'button' },
+    lib: { 'src/lib/ui': 'ui', 'src/lib/catalog/markup.ts': 'catalog/markup.ts' },
+    fonts: { 'public/fonts': '.' },
+  });
+  expect((await ask('list_parts')).map((part) => part.id)).toEqual([
+    'button',
+    'lib/catalog',
+    'lib/ui',
+  ]);
+});
+
+test('the whole preset replaces the placeholders and keeps what the project made', async () => {
+  const own = `export const Tag = () => 'mine';\n`;
+  const {
+    root,
+    presetRoot,
+    version,
+    read: ask,
+    commit,
+  } = setUp({
+    ...FRESH,
+    'src/components/tag/Tag.tsx': own,
+  });
+  const { notes } = await commit('create_design_system', { preset: 'office' });
+  for (const file of ['src/tokens/tokens.css', 'src/tokens/ui/dark.css', 'src/lib/ui/ui.css'])
+    expect(read(root, file)).toBe(read(presetRoot, file));
+  expect(has(root, 'src/components/button/Button.css')).toBe(false);
+  expect(has(root, 'src/pages/Own.tsx')).toBe(false);
+  expect(read(root, 'src/components/tag/Tag.tsx')).toBe(own);
+  expect(said(notes)).toContain('src/components/tag/Tag.tsx');
+  const record = JSON.parse(read(root, 'design-system.json'));
+  expect(record.source).toEqual({ commit: version, preset: 'office' });
+  expect(record.files).not.toHaveProperty(['src/components/tag/Tag.tsx']);
+  expect(await ask('get_project')).toMatchObject({
+    design_system: true,
+    preset: { id: 'office' },
+  });
+});
+
+test('a preset goes into a folder with no layout, and one taken as it stood is marked', async () => {
+  const { root, presetRoot, commit } = setUp({ 'README.md': 'a site\n' });
+  write(presetRoot, { 'src/lib/ui/cx.ts': 'changed\n' });
+  await commit('create_design_system', { preset: 'office' });
+  expect(read(root, 'src/lib/ui/cx.ts')).toBe('changed\n');
+  expect(JSON.parse(read(root, 'design-system.json')).source.uncommitted).toBe(true);
+});
+
+const VITE = { 'package.json': '{ "devDependencies": { "vite": "8.0.0" } }\n' };
+const IMPORT = `@import '/fonts/fonts.css';`;
+
+test('in a Vite project a part brings the line that loads its fonts, once', async () => {
+  const { root, commit } = setUp({ ...FRESH, ...VITE });
+  await commit('create_design_system', {});
+  const { notes } = await commit('create_part', PART);
+  expect(notes.map((note) => note.code)).toEqual(['comes_with']);
+  const css = read(root, 'src/tokens/tokens.css');
+  expect(css).toMatch(/^\/\*[^\n]*\*\/\n@import '\/fonts\/fonts\.css';\n\n:root \{/);
+  await commit('create_part', { ...PART, part: 'tag' });
+  expect(read(root, 'src/tokens/tokens.css').split(IMPORT)).toHaveLength(2);
+});
+
+test('fonts a page loads already are not loaded twice', async () => {
+  const { root, commit } = setUp({
+    ...VITE,
+    'src/tokens/tokens.css': ':root {\n}\n',
+    'index.html': '<link rel="stylesheet" href="/fonts/fonts.css" />\n',
+  });
+  const { notes } = await commit('create_part', PART);
+  expect(read(root, 'src/tokens/tokens.css')).not.toContain('@import');
+  expect(notes.map((note) => note.code)).toEqual(['comes_with']);
+});
+
+test('a part is refused when the project has another version of what it reads', async () => {
+  const { root, presetRoot, preview, commit } = setUp();
+  await commit('create_design_system', {});
+  await commit('create_part', PART);
+  fs.rmSync(path.join(root, 'src/components/button'), { recursive: true });
+  write(root, { 'src/lib/ui/ui.css': '/* by hand */\n' });
+  const { notes } = await commit('create_part', PART);
+  expect(notes.map(({ code, list }) => [code, list])).toEqual([['kept', ['src/lib/ui/ui.css']]]);
+  write(presetRoot, { 'src/lib/ui/cx.ts': 'newer\n' });
+  await expect(preview('create_part', { ...PART, part: 'tag' })).rejects.toMatchObject({
+    code: 'older_version',
+    list: ['src/lib/ui/cx.ts'],
+    next: ['update_design_system'],
+  });
+});

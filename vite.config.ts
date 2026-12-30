@@ -26,6 +26,20 @@ export default defineConfig({
     css: true,
     // a worker per core (20 here) fills the memory of a PC where several worktrees test at once
     maxWorkers: 4,
-    include: ['src/**/*.test.{ts,tsx}', 'tests/**/*.test.{ts,tsx}'],
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: 'screens',
+          include: ['src/**/*.test.{ts,tsx}', 'tests/**/*.test.{ts,tsx}'],
+          exclude: ['tests/server/**'],
+        },
+      },
+      // these start the program's server, as Cargo built it, and wait for it: `npm run test:server`
+      {
+        extends: true,
+        test: { name: 'server', include: ['tests/server/*.test.ts'], testTimeout: 30_000 },
+      },
+    ],
   },
 });

@@ -6,6 +6,7 @@
 //   node scripts/check/check.ts --topic feedback
 //   node scripts/check/check.ts --topic feedback --theme dark --open toast
 //   node scripts/check/check.ts --all --full
+//   node scripts/check/check.ts --app --topic sys:ui --size 1920x1080      (or sys:drawing, sys:layout)
 //
 // Checks printed: script errors, items that failed to draw, cells whose sample or caption
 // overflows the cell, topics that are still missing. Shots go to _check_shots/.

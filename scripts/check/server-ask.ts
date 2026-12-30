@@ -25,7 +25,6 @@ import {
   type ProjectDetails,
   type Value,
 } from '../../contracts/operations.ts';
-import { operations } from '../../server/src/operations/index.ts';
 import { ROOT } from './edge.ts';
 import { LINKS, MADE, ODD, WHOLE, WRONG, type Files } from './server-odd.ts';
 import { hear, onOneConnection, say, wire, type Ask } from './server-wire.ts';
@@ -51,14 +50,32 @@ const commit = async (root: string): Promise<void> => {
   await git(root, 'commit', '-q', '--allow-empty', '-m', 'step');
 };
 
+/** The operations as the server is built with them; one that writes has two steps, `dry_run` and `preview`. */
+export const operations = (
+  JSON.parse(fs.readFileSync(path.join(ROOT, 'contracts', 'tools.json'), 'utf8')) as {
+    name: OperationName;
+    inputSchema: { properties: object };
+  }[]
+).map(({ name, inputSchema }) => ({ name, writes: 'dry_run' in inputSchema.properties }));
+
 export interface Step {
   /** The operation, or what else was asked of the server. */
   name: string;
   what: string;
   good: boolean;
   answer: unknown;
+  /** What of the preset is in the answer, or in the project it is about, changes with the preset: it is not held to
+      what was written down (server-answers.ts). */
+  preset: boolean;
 }
 export type Way = 'api' | 'mcp';
+
+/** What of an operation's input tells what it is about. */
+interface Asking {
+  project?: string;
+  preset?: string;
+  preview?: string;
+}
 
 /** A page as the program brings one, with a file of every kind it may hold. */
 const PAGE: Files = {
@@ -102,25 +119,20 @@ interface Server {
   end(): Promise<{ code: number | null; errors: string }>;
 }
 async function start(server: string, at: string, port: number, withParent = true): Promise<Server> {
-  const source = /\.[cm]?[jt]s$/.test(server);
   const settings = path.join(at, 'settings');
   put(path.join(at, 'page'), PAGE);
-  const running = spawn(
-    source ? process.execPath : server,
-    [...(source ? [server] : []), ...(withParent ? ['--with-parent'] : [])],
-    {
-      env: {
-        ...process.env,
-        // what git is told by the server's own caller is not for the projects
-        GIT_DIR: path.join(at, 'no-git'),
-        DESIGN_SYSTEM_PORT: String(port),
-        DESIGN_SYSTEM_DATA: settings,
-        DESIGN_SYSTEM_HOME: path.join(at, 'home'),
-        DESIGN_SYSTEM_PAGE: path.join(at, 'page'),
-        DESIGN_SYSTEM_PRESET: ROOT,
-      },
+  const running = spawn(server, withParent ? ['--with-parent'] : [], {
+    env: {
+      ...process.env,
+      // what git is told by the server's own caller is not for the projects
+      GIT_DIR: path.join(at, 'no-git'),
+      DESIGN_SYSTEM_PORT: String(port),
+      DESIGN_SYSTEM_DATA: settings,
+      DESIGN_SYSTEM_HOME: path.join(at, 'home'),
+      DESIGN_SYSTEM_PAGE: path.join(at, 'page'),
+      DESIGN_SYSTEM_PRESET: process.env.DESIGN_SYSTEM_PRESET ?? ROOT,
     },
-  );
+  });
   let errors = '';
   running.stderr.setEncoding('utf8').on('data', (text: string) => (errors += text));
   const ended = new Promise<number | null>((done) => running.once('close', done));
@@ -240,15 +252,6 @@ async function sent(
   };
 }
 
-/** What was asked of a server, and of the one beside it whatever that has. */
-export interface Asked {
-  steps: Step[];
-  /** The two servers' answers to the same questions, in the same order. */
-  beside: [Step[], Step[]];
-  /** What the one beside does not have yet, and how often that was asked. */
-  lacks: Map<string, number>;
-}
-
 /** What a server is asked. Each part has a server of its own, so that they are asked at the same time. */
 export type PartOf = 'the forms' | 'from the code' | 'from the preset' | 'odd ones';
 
@@ -258,28 +261,19 @@ export interface Task {
   part: PartOf;
   /** A git folder it is asked about; without one it is about a project made here. */
   from?: string;
-  /** A server that is still being made, asked on the same folders whatever writes nothing there. */
-  beside?: string;
   /** An earlier version of the preset: where its files lie, and its commit. */
   older: { folder: string; commit: string };
 }
 
 /** Starts a server, asks it one part one way in, and gives what it said. All it does is in the folder `at`. */
-export async function ask(at: string, task: Task): Promise<Asked> {
-  const { server, way, part, from, beside, older } = task;
+export async function ask(at: string, task: Task): Promise<Step[]> {
+  const { server, way, part, from, older } = task;
   fs.mkdirSync(at);
   const own = await start(server, at, await freePort());
-  const other = beside ? await start(beside, path.join(at, 'beside'), await freePort()) : null;
   const steps: Step[] = [];
-  const twins: [Step[], Step[]] = [[], []];
-  const lacks = new Map<string, number>();
-  /** A preview's id, and the other server's of the same one. */
-  const previews = new Map<string, string>();
-  /** The writes that were made, which the other server knows nothing of. */
-  const made = new Set<string>();
   let version = '';
   /** What differs from run to run and says nothing: where the copy and the server lie, times, ids, the preset's commit. */
-  const tidy = (text: string, { port }: Server = own): string => {
+  const tidy = (text: string): string => {
     // a path in a file's own text stands in an answer as JSON writes it twice over
     const once = JSON.stringify(at).slice(1, -1);
     const twice = JSON.stringify(once).slice(1, -1);
@@ -287,20 +281,30 @@ export async function ask(at: string, task: Task): Promise<Asked> {
       text = text.replaceAll(root, '<folder>');
     if (version) text = text.replaceAll(version, '<version>');
     return text
-      .replaceAll(new RegExp(`(?<=127\\.0\\.0\\.1:|localhost:|Port )${port}\\b`, 'g'), '<port>')
-      .replaceAll(new RegExp(`(?<=port\\\\*":)${port}\\b`, 'g'), '0')
+      .replaceAll(new RegExp(`(?<=127\\.0\\.0\\.1:|localhost:|Port )${own.port}\\b`, 'g'), '<port>')
+      .replaceAll(new RegExp(`(?<=port\\\\*":)${own.port}\\b`, 'g'), '0')
       .replace(/\b[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}\b/g, '<id>')
       .replace(/\b\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z/g, '<time>')
       .replace(/(?<=checkout":")[\da-f]{16}\b/g, '<checkout>');
   };
-  const step = (name: string, what: string, good: boolean, answer: unknown, of = own): Step => ({
-    name,
-    what,
-    good,
-    answer: JSON.parse(tidy(JSON.stringify(answer ?? null), of)) as unknown,
-  });
-  const record = (name: string, what: string, good: boolean, answer: unknown): void =>
-    void steps.push(step(name, what, good, answer));
+  const record = (name: string, what: string, good: boolean, answer: unknown, preset = false) =>
+    void steps.push({
+      ...{ name, what, good, preset },
+      answer: JSON.parse(tidy(JSON.stringify(answer ?? null))) as unknown,
+    });
+  /** The previews that bring something of the preset, and the projects that have it. */
+  const brought = new Set<string | undefined>();
+  /** The refusals that name something of the preset: a line of its files, its looks, which of its parts uses which. */
+  const NAMING = ['unreadable_file', 'look_not_found', 'in_use'];
+  const bringing = (
+    good: boolean,
+    input: Asking,
+    answer: { preview?: string; code?: string },
+  ): boolean => {
+    if (good && input.preset) brought.add(input.preview ? input.project : answer.preview);
+    if (!good) return brought.has(input.project) && NAMING.includes(answer.code!);
+    return !!input.preset || brought.has(input.preview) || brought.has(input.project);
+  };
   /** The previews of two writes sent at once, when the second came first (`odd`): the activity is written down with the
       states of the two changed about, as if the first had. */
   let turned: string[] = [];
@@ -314,64 +318,19 @@ export async function ask(at: string, task: Task): Promise<Asked> {
   const call = async <T>(name: OperationName, input: object, what = ''): Promise<T> => {
     const { good, answer } = await operate(own, way, name, input);
     const inTurn = good && name === 'list_activity' ? asSent(answer as ActivityEntry[]) : answer;
-    record(name, what, good, inTurn);
-    if (other) await twin(other, name, input, steps.at(-1)!, answer);
+    const preset =
+      bringing(good, input, answer as object) ||
+      name === 'list_presets' ||
+      (name === 'list_activity' && brought.size > 0);
+    record(name, what, good, inTurn, preset);
     return answer as T;
-  };
-  /** Asks the server beside the same, unless that writes into the folder both look at or tells of what was written. */
-  const twin = async (other: Server, name: OperationName, input: object, mine: Step, said: any) => {
-    const { preview, write } = input as { preview?: string; write?: string };
-    const { writes } = operations.find((one) => one.name === name)!;
-    const written = name === 'undo_write' || name === 'list_activity';
-    if (mine.good && (written || (writes && preview))) return void made.add(preview ?? '');
-    if (preview && (made.has(preview) || !previews.has(preview))) return;
-    if (write && made.has(write)) return;
-    const theirs = await operate(other, way, name, {
-      ...input,
-      ...(preview && { preview: previews.get(preview) }),
-    });
-    if ((theirs.answer as { code?: string } | null)?.code === 'not_there') {
-      lacks.set(name, (lacks.get(name) ?? 0) + 1);
-      // it goes on with the projects the other has
-      if (mine.good && /^(create|delete)_project$/.test(name)) {
-        const list = fs.readFileSync(path.join(own.settings, 'projects.json'), 'utf8');
-        put(other.settings, { 'projects.json': list });
-      }
-      return;
-    }
-    if (mine.good && theirs.good && said?.preview && !preview)
-      previews.set(said.preview, (theirs.answer as Preview).preview!);
-    twins[0].push(mine);
-    twins[1].push(step(name, mine.what, theirs.good, theirs.answer, other));
-  };
-  /** Records what a server does that is no operation, and what the one beside it does then. */
-  const both = async (
-    name: string,
-    what: string,
-    ask: (server: Server) => Promise<unknown>,
-  ): Promise<void> => {
-    const beside = lacks.has(name) ? null : other;
-    const [mine, theirs] = await Promise.all([ask(own), beside && ask(beside)]);
-    record(name, what, true, mine);
-    if (!beside) return;
-    twins[0].push(steps.at(-1)!);
-    twins[1].push(step(name, what, true, theirs, beside));
   };
   /** Asks what is no operation, as it goes over the wire. */
   const overTheWire = async (name: string, asks: Ask[]): Promise<void> => {
-    for (const one of asks) {
-      record(name, one[0], true, await say(own.port, one));
-      if (!other) continue;
-      const theirs = await say(other.port, one);
-      if (theirs.status === 501) lacks.set(name, (lacks.get(name) ?? 0) + 1);
-      else {
-        twins[0].push(steps.at(-1)!);
-        twins[1].push(step(name, one[0], true, theirs, other));
-      }
-    }
+    for (const one of asks) record(name, one[0], true, await say(own.port, one));
   };
   /** Every file of a project but git's own, by what it holds, and every folder. */
-  const files = (root: string, what: string): void => {
+  const files = (root: string, project: string, what: string): void => {
     const held = fs
       .readdirSync(root, { recursive: true, withFileTypes: true })
       .filter((one) => one.isFile() || one.isDirectory())
@@ -386,7 +345,7 @@ export async function ask(at: string, task: Task): Promise<Asked> {
         const bytes = fs.readFileSync(path.join(root, file));
         return [file, sha(file === 'design-system.json' ? tidy(bytes.toString()) : bytes)];
       });
-    record('the files', what, true, Object.fromEntries(held));
+    record('the files', what, true, Object.fromEntries(held), brought.has(project));
   };
 
   const link = async (name: string, from: string | Files = MADE) => {
@@ -415,7 +374,7 @@ export async function ask(at: string, task: Task): Promise<Asked> {
       if (file) await on('get_preview', { preview, path: file }, `${what}, one file`);
       await on('get_preview', { preview, path: 'src', from: 2 }, `${what}, the second page`);
       await on(op, { ...input, preview }, what + ', second step');
-      files(root, `after ${op}, ${what}`);
+      files(root, project, `after ${op}, ${what}`);
       return shown;
     };
     const undo = async (shown: Preview): Promise<void> =>
@@ -625,8 +584,11 @@ export async function ask(at: string, task: Task): Promise<Asked> {
     const dressed = await write('update_look', { look: 'neobrutalism' });
     await look('in a look');
     await undo(dressed);
-    fs.rmSync(path.join(root, 'src/tokens/ui/themes/neobrutalism.css'), { force: true });
+    const theme = path.join(root, 'src/tokens/ui/themes/neobrutalism.css');
+    const held = fs.readFileSync(theme);
+    fs.rmSync(theme);
     await write('update_look', { look: 'neobrutalism' }, 'its file was gone');
+    fs.writeFileSync(theme, held);
     await write('update_look', { look: 'dark' }, 'another look');
     await write('update_look', { look: 'default' }, 'back to the first');
     await write('update_look', { look: 'none' }, 'no such look');
@@ -740,29 +702,23 @@ export async function ask(at: string, task: Task): Promise<Asked> {
       ['at another address of this PC', '127.0.0.2'],
       ['at the newer address of this PC', '::1'],
     ] as const)
-      if (host) await both('the address', what, ({ port }) => open(host, port));
+      if (host) record('the address', what, true, await open(host, own.port));
   };
 
   /** What the event stream tells of a write, and of a file changed outside the program. */
   const events = async (): Promise<void> => {
-    const ours = (await hear(own.port))!;
+    const heard = await hear(own.port);
     const { root, write } = await link('heard', WHOLE);
-    record('the events', 'a linking', true, await ours.next(1));
+    record('the events', 'a linking', true, await heard.next(1));
     await write('update_value', { changes: [{ name: '--color-ink', value: '#010203' }] });
-    record('the events', 'a write', true, await ours.next(3));
-    const theirs = other && (await hear(other.port));
-    // the stream's own first line; by then it has had its first look, which the next is held against
-    if (theirs) await theirs.next(1);
-    else if (other) lacks.set('the events', 1);
-    const next = (server: Server) => (server === own ? ours : theirs!).next(1);
+    record('the events', 'a write', true, await heard.next(3));
     put(root, { 'src/tokens/tokens.css': WHOLE['src/tokens/tokens.css']! });
-    await both('the events', 'a file changed outside', next);
+    record('the events', 'a file changed outside', true, await heard.next(1));
     put(root, { 'src/components/note/Note.tsx': 'export const Note = () => null;\n' });
-    await both('the events', 'a part changed outside', next);
+    record('the events', 'a part changed outside', true, await heard.next(1));
     await git(root, 'switch', '-q', '-c', 'side');
-    await both('the events', 'another branch', next);
-    ours.stop();
-    theirs?.stop();
+    record('the events', 'another branch', true, await heard.next(1));
+    heard.stop();
   };
 
   /** What is written in odd forms, and what is wrong in one way after another. */
@@ -862,9 +818,7 @@ export async function ask(at: string, task: Task): Promise<Asked> {
   };
 
   try {
-    for (const one of [own, other])
-      if (one?.told === '')
-        throw new Error(`a server gave no address: ${(await one.end()).errors}`);
+    if (!own.told) throw new Error(`the server gave no address: ${(await own.end()).errors}`);
     const presets = await operate(own, way, 'list_presets', {});
     if (!presets.good) throw new Error(`no presets: ${JSON.stringify(presets.answer)}`);
     version = (presets.answer as PresetDetails[])[0]!.version;
@@ -888,7 +842,7 @@ export async function ask(at: string, task: Task): Promise<Asked> {
         const asset = /"(\/assets\/[^"]+\.js)"/.exec(text)![1]!;
         await overTheWire('the address', wire.address);
         await overTheWire('the page', wire.page(asset));
-        await both('the page', 'on one connection', ({ port }) => onOneConnection(port));
+        record('the page', 'on one connection', true, await onOneConnection(own.port));
         await secondStart(asset);
       } else {
         await overTheWire('the older MCP', wire.older);
@@ -916,22 +870,11 @@ export async function ask(at: string, task: Task): Promise<Asked> {
         true,
         fs.readFileSync(path.join(own.settings, list), 'utf8'),
       );
-      if (other && !lacks.has('create_project') && !lacks.has('delete_project')) {
-        const theirs = fs.readFileSync(path.join(other.settings, list), 'utf8');
-        twins[0].push(steps.at(-1)!);
-        twins[1].push(step('the list of projects', part, true, theirs));
-      }
     }
   } finally {
-    for (const one of [own, other]) {
-      const { errors, code } = (await one?.end()) ?? {};
-      if (errors) console.error(errors);
-      if (one === own) record('the end', part, true, code);
-      else if (one) {
-        twins[0].push(steps.at(-1)!);
-        twins[1].push(step('the end', part, true, code, one));
-      }
-    }
+    const { errors, code } = await own.end();
+    if (errors) console.error(errors);
+    record('the end', part, true, code);
   }
-  return { steps, beside: twins, lacks };
+  return steps;
 }

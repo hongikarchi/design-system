@@ -1,7 +1,7 @@
 // What is asked of the server's address for server-answers.ts, as it goes over the wire: the address itself, the page and
 // the MCP protocol in its older form (a session is opened with `initialize`) and its newer one (every request says what
-// it is). A client of another make reads the status, the headers and the words; they are held between two servers as they
-// are.
+// it is). A client of another make reads the status, the headers and the words; they are held as they
+// are to those written down (server-answers.ts).
 import http from 'node:http';
 import { API_PATH, MCP_PATH } from '../../contracts/operations.ts';
 
@@ -78,12 +78,11 @@ const once = (port: number, [, method, path, headers, body]: Ask): Promise<Said>
 /** Listens to a server's events. `next` waits until so many more were heard, and gives them. */
 export async function hear(
   port: number,
-): Promise<{ next(count: number): Promise<unknown[]>; stop(): void } | null> {
+): Promise<{ next(count: number): Promise<unknown[]>; stop(): void }> {
   const stop = new AbortController();
   const late = setTimeout(() => stop.abort(new Error('no stream of events')), LATE);
   const stream = await fetch(`http://127.0.0.1:${port}${API_PATH}/events`, { signal: stop.signal });
   clearTimeout(late);
-  if (stream.status === 501) return null;
   const heard: unknown[] = [];
   let told = (): void => undefined;
   void (async () => {

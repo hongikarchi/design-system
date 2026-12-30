@@ -23,7 +23,7 @@ namespace DesignSystem.Desktop
         /// <summary>
         /// How many seconds without a call make the program unused, before it updates itself. A session that works calls
         /// again within them: of 8,094 pauses between two calls of one turn, measured on issue #576, 51 were longer. And
-        /// a preview is held as long (server/src/write/writes.ts), so none that can still be written is lost.
+        /// a preview is held as long (server/src/write/writes.rs), so none that can still be written is lost.
         /// DESIGN_SYSTEM_QUIET: another number, for a trial.
         /// </summary>
         private static readonly int QuietFor = Trial("DESIGN_SYSTEM_QUIET", 600);
