@@ -1,0 +1,87 @@
+/* The drawings of issue #750 in the program's frame: only what lies where. Every colour and size is a role. */
+#canvas > :not(#look) {
+  display: none !important;
+}
+#look {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.look__bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.look__bar > .is-end {
+  display: flex;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+.look__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+.look__pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4);
+}
+.look__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  margin: 0;
+}
+.look__shot {
+  position: relative;
+  overflow: hidden;
+  border: var(--line-hair) solid var(--color-line-control);
+  border-radius: var(--radius-m);
+}
+.look__shot iframe {
+  display: block;
+  border: 0;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+.look__name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 1.5rem;
+  font-size: var(--type-title);
+  font-weight: var(--weight-title);
+}
+.look__line {
+  color: var(--color-ink-2);
+}
+.look__head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.look__head h2 {
+  font-size: var(--type-title);
+  font-weight: var(--weight-title);
+}
+.look__samples {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+.look__sample {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  font-size: var(--type-label);
+  color: var(--color-ink-2);
+}
+.look__sample > div {
+  zoom: 0.72;
+}
+.look__what {
+  max-width: 60rem;
+}
