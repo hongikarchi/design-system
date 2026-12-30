@@ -2,7 +2,7 @@
 
 How the program behaves. A behaviour change is written here before the code that implements it.
 
-What the program is, and why it works on repository folders on this PC, is ADR-003; how Claude controls it is ADR-004. Which PRD Success item each section serves, and the milestone and issue that build it, is `docs/PLAN.md`, "Milestones". Whatever a screen reads or changes, it does through the API below ("Screens").
+What the program is, and why it works on repository folders on this PC, is ADR-003; how Claude controls it is ADR-004. What is still to build: `docs/PLAN.md`. Whatever a screen reads or changes, it does through the API below ("Screens").
 
 ## Projects
 
@@ -17,12 +17,12 @@ What the program is, and why it works on repository folders on this PC, is ADR-0
 
 - A project's design system is its **values**, its **parts** and its **fonts**.
 - A value is a CSS custom property (`--name: value;`) declared in one of the project's value files. Value files are read with the local files they `@import`, which are value files too.
-  - What a value comes to is its references followed to the end. One that goes more than 100 references deep, or takes in more than 20,000 characters again of values it took in before, is shown as it is written, and so is every further one once all together come to 20 million characters or have had a million references followed, where a long reference counts once more for every 200 characters it is written with, its fallback included, and for every 200 of the value it takes in. However deep a reference leads, a write refuses it as leading back to itself only when it does.
-  - Its name is its role. The program gives a name no meaning beyond its group: which value is a project's point colour is what the project's own names say.
+  - What a value comes to is its references followed to the end. One more than 100 references deep, or so large that following it would cost too much, is shown as it is written; a write refuses a reference as leading back to itself only when it does.
+  - Its name is its role; the program gives it no meaning beyond its group.
   - Its group is the first word of its name that names one (`color`, `type` or `font`, `space`, `radius`, `line`), else the form of its value (a colour is `color`, a length `space`), else `other`.
   - A value is a literal or a reference to another value (`var(--other)`). `update_value` writes what it is given at the declaration it names: changing a reference to a literal, or a literal to a reference, is the caller's choice. The preview lists every value and part that changes with it, through references.
   - A value declared again under a selector other than `:root` (a theme) is listed with each theme's value. A value's uses are looked for in the code under the root: a part or a value counts as used in doubt too, such as by a name put together in code. `update_value` changes the `:root` declaration unless it is given `theme`; the other themes are left as they are. A theme is called by the one name its selectors give an attribute (`:root[data-theme='dark'], :root[data-mode='dark']` is `dark`); without one, or when two themes would share it, by its whole selector.
-- A part is a folder of the project's parts: in the web template, a folder of `src/components/`, or of `src/lib/` that `design-system.json` records as brought from a preset; in a mapped project, one destination folder under the map's `components` or `lib`, with every file and folder the map sends to it (so `name.ts` and `name.css` mapped to one folder are one part). It uses the values its files name with `var(--…)`. A part is used when a file of the project outside it imports from it, whether a page or another part. A page, stylesheet or script (including a build script) outside the part that names a file by a built address counts too. When the address cannot be resolved, match its longest available path tail down to the file name, counting ambiguous matches as uses. This precaution protects deletion and does not infer update dependencies.
+- A part is a folder of the project's parts: in the web template, a folder of `src/components/`, or of `src/lib/` that `design-system.json` records as brought from a preset; in a mapped project, one destination folder under the map's `components` or `lib`, with every file and folder the map sends to it (so `name.ts` and `name.css` mapped to one folder are one part). It uses the values its files name with `var(--…)`. A part is used when a file of the project outside it imports from it, whether a page or another part. A file outside the part that names one of its files by a built address counts too, in doubt as well: this protects deletion and says nothing of what an update brings.
 
 ### Layouts
 
@@ -34,7 +34,7 @@ Where the values, parts and fonts are depends on how the project is laid out. Th
 | The code-manager web template | `src/tokens/tokens.css` | `src/tokens/tokens.css` and what it imports | `src/components/<name>/`, and the `src/lib/` folders brought from a preset | `public/fonts/` |
 | None | neither | none: the project is read-only until it gets a map or a design system | none | none |
 
-- `design-system.map.json` is the mapping file of code-manager's `design-system` command: it names which of a project's files and folders are its values (`tokens`), parts (`components`, `lib`), fonts (`fonts`) and the files a page loads as they are (`images`, `public`), so the same file also lets the project serve as a source for that command. The program never guesses a layout; a map is written with the person (`update_project_map`), shown before it is written like any other change.
+- `design-system.map.json` is the mapping file of code-manager's `design-system` command: it names which of a project's files and folders are its values (`tokens`), parts (`components`, `lib`), fonts (`fonts`) and the files a page loads as they are (`images`, `public`). The program never guesses a layout; a map is written with the person (`update_project_map`), shown before it is written like any other change.
 - A web-template project whose `tokens.css` still begins with the template's line `Design system: not set` has placeholder values only: it counts as having no design system: writes other than `create_design_system` and `update_project_map` are refused as for a project with no layout (`no_layout`), and `create_design_system` replaces the placeholders.
 - Values written in other forms (Tailwind settings, SCSS variables, theme objects in code) are found by `list_code_values` but not changed: issue #54.
 
@@ -58,15 +58,15 @@ Where the values, parts and fonts are depends on how the project is laid out. Th
 
 - A preset is a named set of values, parts and fonts a project can take, laid out as a source for code-manager's `design-system` command: a folder with a `design-system.map.json`.
 - The presets are inside the program and installed with it (ADR-003). The first preset is this repository's own: its values (`src/tokens/`), the UI, drawing and layout systems and the page templates (`src/lib/`), the React components of its parts (`src/components/`, ADR-005), and its fonts (`public/fonts/`).
-- A preset's version is the commit of the repository it was built from. What a project takes from a preset is recorded in its `design-system.json` with that version and each file's hash, so that a later version can tell which files the project has changed since.
+- A preset's version is the commit of the repository it was built from.
 - A project with placeholders or nothing gets its design system first: `create_part` is refused there (`no_layout`) and names `create_design_system`, whose empty form is enough for a part to be added.
 - `create_part` brings the part with what it needs and the project lacks: the parts it imports, the values it uses, the values those refer to, and the fonts and images they name, each followed to the end. `create_design_system` brings everything the preset's map names, as code-manager's `design-system add` does. A value the project already has under the same name is kept as the project's and listed in the preview when its content differs from the preset's.
   - A part the project already has is kept too, and so is any file of its own where the preset has another; the preview's notes list the ones that differ. Only what the web template left as a stand-in (its button, its empty `.gitkeep` files) gives way.
   - A value comes with its declarations under every theme, into the value file "Where a new value goes" names; in a mapped project with several, `create_part` takes `file` too.
   - A part lands where the web template has it (`src/components/<name>/`, `src/lib/<name>/`, fonts and pictures under `public/`), in a mapped project as well, since the parts find each other by those paths; its entries are then added to the project's `design-system.map.json`.
-  - The fonts are loaded without a hand edit: where nothing of the project loads their stylesheet yet, the value file the part's values go into imports it by its served address (`@import '/fonts/fonts.css'`, before every rule), and the first preset's `src/tokens/tokens.css` does so itself. This holds in a project built by Vite, which the web template is; its build then holds the font files twice, once as served and once for the stylesheet, and a page loads one of them. In another project it is a note of the preview. The stylesheet a page loads lies in `public/fonts/` itself; one in a family's own folder is brought in by it, and nothing asks for it to be loaded.
+  - The fonts are loaded without a hand edit: where nothing of the project loads their stylesheet yet, the value file the part's values go into imports it by its served address (`@import '/fonts/fonts.css'`, before every rule), and the first preset's `src/tokens/tokens.css` does so itself. This holds in a project built by Vite, which the web template is; in another project it is a note of the preview.
   - When the project took another version of the preset and a file the part reads differs between the two, `create_part` is refused (`older_version`, naming the files): the part would lack its look or fail its test. `update_design_system` comes first. A file the part reads that the project changed itself stays, and a note names it.
-  - What loads the same fonts twice on a page is named in a note, by file and line, for `update_design_system`, `create_part` and `create_design_system`: a link of a page, an import of a stylesheet or a script, whether of the preset's stylesheet, of a package or of a font service, or a declaration of the project's own. Which line goes is the project's to choose.
+  - What loads the same fonts twice on a page is named in a note, by file and line, for `update_design_system`, `create_part` and `create_design_system`. Which line goes is the project's to choose.
   - What lies outside the places of a design system is not written: that `docs/DESIGN.md` still says no design system is set is a note of the preview.
 - A preset's parts are what its map names under `components` and `lib` ("Values and parts"). In the first preset these are one part per React component (`src/components/<name>/`, ADR-005) and the four systems of `src/lib/` (`ui`, `drawing`, `layout`, `templates`), which are taken whole. A map may also send single files of a `lib` folder (the first preset's `src/lib/catalog/markup.*`, which the components' tests read): they come with the parts that import them and are not offered as a part. A preset may also carry its catalogue (the first preset's `src/lib/catalog/catalog.json`): per item, its system, its kind, its variants and its markup. `get_preset` returns it with the parts, and says for each item which part brings it: its own component, or the system it belongs to.
 - Making a new preset and sharing it between PCs are not specified: issue #56.
@@ -119,14 +119,14 @@ A look is a theme file of the preset (`docs/ui.md`, "Themes"). A page wears it w
 
 ## Watching projects
 
-- Every API operation reads the project's files from disk when it is called; nothing is answered from a copy that can be stale. What was worked out of a file is kept only while the file on disk has the same time and size, which is looked at each time. A project of some hundred files so opens in under 3 seconds, and again in about one: its values first, then its parts with who uses them.
-- While the program runs, it watches each linked project's value files, parts, `design-system.json`, `design-system.map.json` and the checked-out branch. A change from anywhere (a hand edit, `git pull`, a branch switch, an agent) shows on the screen within 2 seconds: the program tells the screen through its event stream ("API and MCP tools"), and the screen reads again.
+- Every API operation reads the project's files from disk when it is called; nothing is answered from a copy that can be stale. What was worked out of a file is kept only while the file on disk has the same time and size. A project of some hundred files so opens in under 3 seconds, and again in about one: its values first, then its parts with who uses them.
+- While the program runs, it watches each linked project's value files, parts, `design-system.json`, `design-system.map.json` and the checked-out branch. A change from anywhere (a hand edit, `git pull`, a branch switch, an agent) shows on the screen within 2 seconds.
 - A root that is gone, or no longer inside a git repository, stays in the list marked as missing until it returns or is unlinked.
 
 ## Writing
 
 - The program writes only inside a linked project's root, and only into the places its layout names, `design-system.json` and `design-system.map.json`. It never writes outside the root, not even elsewhere in the same repository.
-- One operation writes into the project's own code besides: `create_values_from_code` ("Building a design system back from code") replaces, in files git tracks under the root, the literals it found with the values that take their place, and adds the one line that loads the value file. It changes nothing else in those files, and only the files its preview lists; a file it is told to leave out stays as it is (user, 2026-12-15, #321).
+- One operation writes into the project's own code besides: `create_values_from_code` ("Building a design system back from code") replaces, in files git tracks under the root, the literals it found with the values that take their place, and adds the one line that loads the value file. It changes nothing else in those files (user, 2026-12-15, #321).
 - One more writes one attribute into the project's page: `update_look`, into the root `index.html` ("The look of a project"; why: ADR-012).
 - **Every write is shown before it is written.** Each operation that writes into a project's root runs in two steps:
   1. With `dry_run: true` it returns the change as a diff, the branch it would be written on, which of those files have changes not yet committed, and a `preview` id. Nothing is written.
@@ -139,13 +139,13 @@ A look is a theme file of the preset (`docs/ui.md`, "Themes"). A page wears it w
   - with a `preview` id the program does not hold, or one made for other input (`preview_unknown`);
   - when any file of the diff changed after the preview, or another branch was checked out (`preview_stale`);
   - when a path of the change leaves the project's root, by `..` or by a link, lies in git's own folder, whatever name the path gives it, or lies outside the places its layout names (`outside_project`). This is asked at the preview and again right before the write.
-- A preview is held in memory until it is written, for 10 minutes, or until the program closes, whichever comes first. Several previews of the same files may be held; once one is written, the others become stale.
+- A preview is held in memory until it is written, for 10 minutes, or until the program closes, whichever comes first. Once one of several previews of the same files is written, the others become stale.
 - Every preview and write since the program started is kept in memory with its diff, its source and its state (previewed, written, expired, stale, refused) until the program closes, for `list_activity`; an expired preview's diff can be read there but not written.
 - **Every preview and every write is shown on the program's screen** as it happens, with its diff and where it came from (the screen or an agent), whoever made it. The screen writes on the person's confirmation. An agent shows the diff in the conversation before the second step (the `design-system` skill, ADR-004). Whether the agent waits for the person's yes is the person's own permission mode in Claude Code or Codex; the program does not wait for a yes on an agent's write.
 - A write changes all its files or none.
 - Writes to one project run one at a time, whether they come from the screen or an agent; a write that comes while another is running waits for it.
 - The program writes into the folder on the branch that is checked out. It does not create branches, commit, push or open pull requests: the person or the agent does that, in the way chosen for that change (ADR-003). Whether the program should do it itself: issue #55.
-- Uncommitted changes in the project do not stop a write; the preview says which of the files to be written have them. The files are compared as they lie on the disk, without the filters the repository's settings name: a file git keeps in another form (Git LFS) may be told as uncommitted once it was written again with the same content.
+- Uncommitted changes in the project do not stop a write; the preview says which of the files to be written have them. A file git keeps in another form (Git LFS) may be told as uncommitted once it was written again with the same content.
 - Use git to undo a write, with three exceptions decided by the user: `create_values_from_code` (2026-12-15, #321), `update_design_system` (2026-12-16, #345) and `update_look` (2026-12-31, #750). For 24 hours after the write by the PC's clock (less than 24 hours before it too, when the clock was set back), or until the program closes, whichever comes first (2026-12-27, #613), 저장 전으로 되돌리기 calls `undo_write` through the change dialog. After that the files as they were are let go, `undo_write` is refused as for a write the program does not hold, and a screen that is open takes the button back by itself; a preview of the undo made before the end is held for its 10 minutes as any other. It restores changed and deleted files, including the preset record, and removes files the write added. Any difference since the write, including a recreated or missing file, makes the undo stale.
 
 ## Building a design system back from code
@@ -167,7 +167,7 @@ A look is a theme file of the preset (`docs/ui.md`, "Themes"). A page wears it w
   - A project with no design system gets one in the same change, as `create_design_system` without a preset gives it; the values go where a new value goes.
   - Each use of a value, and of the near entries it takes in, becomes `var(--name)` where it is written, in every file of the change. A bare number of a style object becomes the string `'var(--name)'`.
   - Not changed, and listed in the preview with why: uses in a file left out; uses only a script has outside its styles (`in_script`); attributes that take no `var()` (`fill`, `stroke`, `bgcolor`, `font-size` written as an attribute); uses in a built file; and a literal whose text in the file is not what was read (the file changed meanwhile, which the preview catches as stale).
-  - An HTML page with a changed use, or that loads a changed stylesheet, gets a `<link rel="stylesheet">` to the value file, by its path from the page, unless it loads it already. Keep the first stylesheet on its own line when possible. Inline heads, including those with attributes, take the link inside the head without depending on line breaks. If the opening head is missing, refuse the whole change (`page_needs_values`) and list the pages. Excluding a page that would lose its values is refused until included again. Where no HTML page is known (a project whose pages are built), a note names the files that do not load it, for the project's entry to import it.
+  - An HTML page with a changed use, or that loads a changed stylesheet, gets a `<link rel="stylesheet">` to the value file, by its path from the page, unless it loads it already. The whole change is refused, listing the pages, when an opening head is missing (`page_needs_values`) or a page that would lose its values is left out (`page_excluded`). Where no HTML page is known (a project whose pages are built), a note names the files that do not load it, for the project's entry to import it.
   - The preview says, besides the diff, what shifts: each near entry taken in, with the value it becomes, its name and its number of uses (`shifts`); and per file how many uses change and how many of those shift (`files`). A value taken in exactly looks the same; one merged does not, by the difference shown.
   - A name the project already has is refused as for `create_value` (`value_exists`), and so is a value that does not fit its group (`invalid_value`).
 - What belongs in the design system is chosen by a person or an agent, then written with `create_values_from_code`, or one at a time with `create_value`. Turning scattered code into a part is the agent's work in the project's code; the part then shows in `list_parts`.
@@ -184,286 +184,172 @@ A look is a theme file of the preset (`docs/ui.md`, "Themes"). A page wears it w
 
 ## API and MCP tools
 
-The program's screen and its MCP server use the same API, served on this PC only (ADR-004 names the address and port). Each MCP tool wraps one API operation of the same name. `project` is a linked project's id, `preset` a preset's id. Every operation that writes into a project's root takes `dry_run` and `preview` ("Writing").
+The program's screen and its MCP server use the same API, served on this PC only (ADR-004 names the address and port). Each MCP tool wraps one API operation of the same name. Every operation that writes into a project's root takes `dry_run` and `preview` ("Writing").
 
 - An operation is called with `POST /api/v1/<its name>`, its input a JSON object; the MCP server is at `/mcp`. Both answer the same, but for changes: an agent gets a change told shorter ("Writing").
-- The shape of every input, answer, error and event is in one file, `contracts/operations.ts`, which the server answers in and the screens import (ADR-009). The table says what an operation is for; the file says its fields.
+- The shape of every input, answer, error and event is in one file, `contracts/operations.ts`, which the server answers in and the screens import (ADR-009). What each tool does, and which to call before it, is its description in `contracts/tools.json`.
 
-| Tool | What it does | Writes |
-|---|---|---|
-| `list_projects` | the linked projects: id, name, root, layout, branch, and whether the root is missing | no |
-| `create_project` | links a project (`path`, and `part` when the repository has several web parts) and reads its design system | the program's own list only |
-| `get_project` | a project's design system at a glance: its layout, values by group, parts, fonts, the preset and version they came from, and the entries of its `design-system.map.json` when it has one | no |
-| `delete_project` | unlinks a project; nothing in its root changes | the program's own list only |
-| `update_project_map` | writes or changes the project's `design-system.map.json`, in code-manager's format | `design-system.map.json` |
-| `list_values` | a project's values, by group, with their roles, themes, references and where each is declared | no |
-| `create_value` | adds a value (`name`, `value`, `group`, and `file` where "Where a new value goes" asks for it) | value files |
-| `update_value` | changes one or more values (`changes`: for each its `name`, `value`, and `theme` when not `:root`), all in one preview and one write | value files |
-| `delete_value` | removes a value nothing under the root uses; refuses when any file or another value uses it, and lists them | value files |
-| `list_parts` | a project's parts, with the values each uses and the files that use it | no |
-| `create_part` | adds a part from a preset (`preset`, `part`, and `file` where "Where a new value goes" asks for it), with what it needs ("Presets") | parts, value files, fonts, pictures, `design-system.json`, and in a mapped project `design-system.map.json` |
-| `delete_part` | removes a part nothing uses; refuses when a page or another part does, and lists them | parts, `design-system.json`, and in a mapped project its entries of `design-system.map.json` |
-| `list_presets` | the presets: id, name, version, how many values and parts | no |
-| `get_preset` | a preset's values and parts | no |
-| `update_design_system` | brings a preset's version of now into a project that took an earlier one (`preset`, and `file` where "Where a new value goes" asks for it): "A newer version of a preset" | parts, value files, fonts, pictures, `design-system.json`, and in a mapped project `design-system.map.json` |
-| `update_look` | puts a look on the project's page, or takes it away with `default` (`look`, and `file` where "Where a new value goes" asks for it): "The look of a project" | `data-theme` in the root `index.html`, the look's file, value files, `design-system.json` |
-| `create_design_system` | gives a project with no design system the web template's places, filled with a whole preset (`preset`) or empty without one | value files, parts, fonts, `design-system.json` |
-| `list_code_values` | the literal values in a project's code, near ones together, each with its use and a suggested name ("Building a design system back from code") | no |
-| `create_values_from_code` | puts chosen values in and changes the code to use them (`values`, `leave_out`, and `file` where "Where a new value goes" asks for it); gives a project with no design system one in the same change | value files, `tokens.ts`, the code files of the change |
-| `undo_write` | writes back the files of a write of `create_values_from_code`, `update_design_system` or `update_look` as they were before it (`write`), for 24 hours after it | the files of that write |
-| `list_code_parts` | the components in a project's code outside its parts | no |
-| `get_figma_variables` | a project's values as Figma variables ("Figma") | no |
-| `get_ai_connection` | whether Claude Code and Codex are on this PC with the program's skill, and which linked projects name the program in their own files ("설정") | no |
-| `connect_ai` | names the program in a project's `.mcp.json` and `.codex/config.toml`, at the top of its repository ("설정") | yes |
-| `get_preview` | a previewed change read file by file (`preview`, `path`, `from`), also one written or expired: a file's whole diff in pages, or the files of a folder ("Writing") | no |
-| `list_activity` | the previews and writes since the program started, newest first, each with its project, operation, source (the screen or an agent), state and diff ("Writing"); `project` narrows it to one project | no |
-
-- Besides the operations, the API serves the screen three things no MCP tool wraps. `GET /api/v1/ai_access` says whether agents can reach the program, at which port, and why not when they cannot. `GET /api/v1/pages/<project>/<write>/<before | now>/<path>` serves a project's file as it is now, or as it was before a write of `create_values_from_code`, so that 화면 비교 opens a page of the project with what it loads, a file whose name has a `%` the page did not escape (`100%.png`) included; it serves only files git tracks under the root and those the write made, and only to the program's own page. `GET /api/v1/events` is one event stream: a project's watched files or branch changed, a preview was made, a write was done, each with its project and source. An agent learns the same by reading again and from `list_activity`.
-- One more answer is for the program's own window, which asks it before it updates the program by itself ("Installing and running"). `GET /api/v1/quiet` gives `{ "seconds": 612, "undo": 0 }`: the whole seconds since the last call ended, or since the server started, and 0 while one runs; and how many writes `undo_write` can still be asked for. A call is an operation, from the screen or an agent, refused ones included, or a file of a compared page. A connection, a list of the tools, the event stream and the page's own files are none, nor is a call an agent made in a wrong form: it is turned back before it reaches the operation.
-- A tool that reads is marked `readOnlyHint: true`; a tool that writes is marked `destructiveHint: true`.
-- A tool's description says what it reads or changes and which tool to call before it: `list_projects` before any tool that takes `project`, `list_presets` before any that takes `preset`, and the same tool with `dry_run` before a write.
+- Besides the operations, the API serves the screen three things no MCP tool wraps. `GET /api/v1/ai_access` says whether agents can reach the program, at which port, and why not when they cannot. `GET /api/v1/pages/<project>/<write>/<before | now>/<path>` serves a project's file as it is now, or as it was before a write of `create_values_from_code`, so that 화면 비교 opens a page of the project with what it loads; it serves only files git tracks under the root and those the write made, and only to the program's own page. `GET /api/v1/events` is one event stream: a project's watched files or branch changed, a preview was made, a write was done, each with its project and source. An agent learns the same by reading again and from `list_activity`.
+- One more answer is for the program's own window, which asks it before it updates the program by itself ("Installing and running"). `GET /api/v1/quiet` gives `{ "seconds": 612, "undo": 0 }`: the whole seconds since the last call ended, or since the server started, and 0 while one runs; and how many writes `undo_write` can still be asked for. A call is an operation, from the screen or an agent, refused ones included, or a file of a compared page. A connection, a list of the tools, the event stream, the page's own files and a call in a wrong form are none.
+- A tool that reads is marked `readOnlyHint: true`; one that writes, also into the program's own list only, `destructiveHint: true`.
 
 ## Screens
 
-The program has one window. Every action on a screen that reads or changes a project, a preset or the activity is one of the operations of "API and MCP tools", and every operation is reachable from a screen (the table at the end of this section); what the screen learns of changes comes from the API's event stream. Moving between screens, searching, filtering, sorting and copying are the screen's own. How the screens look and which parts each is made of is `docs/DESIGN.md`, "The program's screens". The words the screens say are Korean; the Korean names below are the screens' titles. The program is the catalogue's page with a project open (ADR-008).
-
-Each screen is described by what leads (the one thing seen first), what comes next, the small print, what a press does, its states and what it leaves out (the per-screen form of `docs/layout.md`, "Planning a screen before building it").
+The program has one window; it is the catalogue's page with a project open (ADR-008). Every action that reads or changes a project, a preset or the activity is one of the operations of "API and MCP tools", and every operation is reachable from a screen, `get_preview` from the change dialog and 활동. How the screens look and which parts each is made of: `docs/DESIGN.md`, "The program's screens". The Korean names below are the screens' titles.
 
 ### The frame
 
-- The page is the catalogue's: a rail of icons, the left column with the tree, the bar, the cards in the middle, and the right column with what is chosen.
-- **프로젝트 고르기** stands in the head of the left column and opens the list of linked projects. A project whose folder is gone (폴더 없음) or that has no design system (디자인 시스템 없음) says so in the list. With none linked the header shows 사무실 기본 and 프로젝트 연결 opens the link dialog directly. The list ends with 프로젝트 연결 and whether AI access is on; while a project is open also with 프로젝트 고르지 않음 and 이 프로젝트 연결 끊기.
-- **With no project open** the page is the catalogue of the office preset: the cards, the tree, the values, and 변경 with the changed values taken away as a theme file. With no linked projects, a short line above the samples explains who can edit a project's colours, type and buttons visually and save to its files. When the left column is closed, 프로젝트 연결 is beside this line.
-- **With a project open** the head of the left column shows its name and checked-out branch (the bar shows the name while that column is closed), and the same page shows the project: 개요, 부품 and 값 below. The switch in the bar, 이 프로젝트 것만, leaves only the parts the project has.
-- A short line distinguishes the preset samples from the project's parts and explains 이 프로젝트 것만. The sample controls let the person try the appearance. Adding files does not place a component on a page.
-- A card draws its sample once it is within one screen of what is seen, and keeps it; its place and size do not change. One exception: where the page has a single column for the cards of a frame with a wide drawing (a window about 360 to 520 or 1024 to 1180 px wide), three to five cards take their width from their samples, before they are seen. So the browser's own search in the page finds the name of every card, and the words inside a sample only once it is drawn. Printing draws them all, each as it stands when its movement has ended.
-- The catalogue's layout system links to /templates, a viewer for document and presentation layouts. A way back to the catalogue remains available in the program window.
-- **설정**, at the foot of the rail above the theme button, opens with or without a project ("설정").
-- **The rail leads to five screens of the project:** 모습, 코드에서 찾기, 디자인 파일 위치, Figma 변수 and 활동. Each takes the middle in place of the cards, and the right column where it has something to say of the chosen row; a press in the tree, a search or 탐색 brings the cards back.
+- A rail of icons, the left column with the tree, the bar, the cards in the middle, and the right column with what is chosen.
+- **프로젝트 고르기**, in the head of the left column, opens the list of linked projects, with 폴더 없음 or 디자인 시스템 없음 where it applies. It ends with 프로젝트 연결 and whether AI access is on; while a project is open also with 프로젝트 고르지 않음 and 이 프로젝트 연결 끊기. With none linked the head shows 사무실 기본, and 프로젝트 연결 opens the link dialog directly.
+- **With no project open** the page is the catalogue of the office preset, and 변경 gives the changed values as a theme file. With no linked project a short line above the samples says who can edit a project's colours, type and buttons here and save to its files.
+- **With a project open** the head shows its name and branch, and the same page shows the project: 개요, 부품 and 값. The switch 이 프로젝트 것만 leaves only the parts the project has. A short line tells the preset's samples from the project's parts; adding files does not place a component on a page.
+- A card draws its sample once it is within one screen of what is seen, and keeps it; its place and size do not change (but for a single column of cards about 360 to 520 or 1024 to 1180 px wide, where three to five take their width from their samples). The browser's own search finds every card's name, and the words inside a sample only once it is drawn. Printing draws them all.
+- The layout system links to `/templates`, with a way back to the catalogue in the program window.
+- **The rail** leads to 모습, 코드에서 찾기, 디자인 파일 위치, Figma 변수 and 활동, each in place of the cards, and at its foot to **설정**, with or without a project. A press in the tree, a search or 탐색 brings the cards back.
 - The address names the open project, the screen, the place in the tree and the search; opening it again opens the same.
-- **변경** in the rail collects the values changed on the page, per project, with their count on its icon. A change made while the dark theme is shown is the dark value's when the value has one, and says so; otherwise it is the `:root` value's. A value that does not fit (`invalid_value`) is said over 미리보기. They stay until they are written or taken back, also when the page is closed. 저장 전 미리보기 opens the change dialog for all of them at once; 되돌리기 takes one back, 전부 되돌리기 all.
-- Narrower than `--screen-pc-from`, the cards take the window, the rail lies at the bottom, and the left and right columns lie over the cards one at a time, opened from the bar. A press in the tree shows the cards again; a pressed card or row opens the right column.
-- The left and the right column are made wider or narrower by their edge: dragged, or with the arrow keys by 16 px when it has the focus; Home gives the column its own width back, End its widest. The left one goes from 200 to 480 px, the right one from 280 to 640, and the cards between them always keep 340. The widths are remembered in this browser, with a project open or not. A column closed from the bar has no edge, and neither has the phone form.
-- **Whose values are worn where.** An open project's values, with the changes not yet written, are worn only where the project is shown: the cards' samples, the values' samples, the preview in the right column and a template's large view, and what a sample opens over the page (a menu, a dialog, a message). Everything else is the program and keeps the program's own look, so that no project can make the program unreadable.
-- The theme button in the rail offers light and dark: for the program, and for the project when it has values of its own under that theme. A project without dark values is shown as it is while the program is dark.
-- A project's screens show what is on disk: a change from anywhere shows within 2 seconds ("Watching projects"), and what was changed by anything other than this screen's own write is marked as changed until the person leaves the screen. A branch switch shows the same way.
-- When an agent makes a preview or a write (the event stream), a short notice names the project and the operation; pressing it opens that entry's diff in 활동.
+- **변경** collects the values changed on the page, per project, with their count on its icon. A change made while the dark theme is shown is the dark value's when the value has one, and says so; otherwise it is the `:root` value's. They stay until they are written or taken back, also when the page is closed. 저장 전 미리보기 opens the change dialog for all of them at once; 되돌리기 takes one back, 전부 되돌리기 all.
+- Narrower than `--screen-pc-from`, the cards take the window, the rail lies at the bottom, and the left and right columns lie over the cards one at a time, opened from the bar.
+- The left (200 to 480 px) and right column (280 to 640) are resized by their edge, dragged or with the arrow keys, Home and End; the cards always keep 340. The widths are remembered in this browser.
+- **Whose values are worn where.** An open project's values, with the changes not yet written, are worn only where the project is shown: the samples, the preview in the right column, a template's large view, and what a sample opens over the page. Everything else is the program and keeps its own look, so that no project can make the program unreadable.
+- The theme button offers light and dark: for the program, and for the project when it has values of its own under that theme.
+- A change on disk from anywhere shows within 2 seconds ("Watching projects"); what was changed by anything other than this screen's own write is marked until the person leaves the screen.
+- When an agent makes a preview or a write, a short notice names the project and the operation; pressing it opens that entry in 활동.
 - When the program's port is taken a notice over every screen says that AI access is off and why ("Installing and running").
 
 ### The sample content
 
-The screens work on the program's server. For looking at them and checking them without one there is a sample: `src/lib/program/sample.ts`, behind the same door as the server, `src/lib/program/api.ts`. It answers in `npm run dev:sample`, in the browser checks, and wherever the address has `?sample`. What is written there holds until the page is reloaded, and no file is read or written. `?sample=<situation>` makes the operations fail, wait or find nothing as they would, so that every state below can be opened; `/sitemap` links them all, and `/wireframes` draws the screens as boxes.
-
-### What every screen shares
-
-- The bar above says which screen it is, once; the screen's main action stands beside its note or over its tabs.
-- A row's name in a table is plain text; a press anywhere on the row chooses it.
-- On a phone no table of a screen runs off the side: it leaves out a column or puts a row on several lines, as each screen below says.
+For looking at the screens without the server there is a sample, `src/lib/program/sample.ts`, behind the same door as the server (`src/lib/program/api.ts`). It answers in `npm run dev:sample`, in the browser checks, and wherever the address has `?sample`; no file is read or written, and what is written holds until the page is reloaded. `?sample=<situation>` makes the operations fail, wait or find nothing. `/sitemap` links every state, and `/wireframes` draws the screens as boxes.
 
 ### States every screen shares
 
 | State | What shows |
 |---|---|
-| Loading | the screen shows that it is loading in the places the answer will fill; nothing is called empty before the answer comes. A project being opened shows its values as soon as they are read; its parts follow, and until then no card says whether the project has it, and 개요 says that the parts are being read |
-| Empty | a sentence that says what is missing and the one action that fills it; each screen below names it |
-| Error | the error's sentence where it happened, and the next operation of "Errors and limits" as a button where one is named (`project_not_found` opens 프로젝트 고르기) |
-| Root missing (`root_missing`) | every screen of that project is replaced, and the tree taken away, by a notice that the folder is gone, with 다시 보기 (`get_project`) and 연결 끊기 (`delete_project`) |
+| Loading | said in the places the answer will fill; nothing is called empty before the answer comes. An opened project shows its values first; until its parts follow, no card says whether the project has it |
+| Empty | a sentence that says what is missing and the one action that fills it |
+| Error | the error's sentence where it happened, and the next operation of "Errors and limits" as a button where one is named |
+| Root missing (`root_missing`) | every screen of that project is replaced by a notice that the folder is gone, with 다시 보기 (`get_project`) and 연결 끊기 (`delete_project`) |
 | Unreadable file (`unreadable_file`) | the notice names the file and the line, with 다시 보기 |
-| No design system (layout none, or the web template's placeholders) | values and parts cannot be changed (`no_layout`): 개요, 값 and 부품 say so and offer the ways in ("개요") instead of their own add actions; 디자인 파일 위치 stays open for writing and 코드에서 찾기 for reading |
+| No design system (layout none, or the web template's placeholders) | 개요, 값 and 부품 say so and offer the ways in ("개요") instead of their own add actions; 디자인 파일 위치 stays open for writing and 코드에서 찾기 for reading |
+
+On a phone no table of a screen runs off the side: it leaves out a column (its content is in the right column) or puts a row on several lines.
 
 ### Change dialog (변경 미리보기)
 
-Long previews keep the footer in view and summarize added and existing files before the scrollable list. For a part with supporting files, a short line explains the additional changes using the preview itself. Every write made on the screen passes through this one dialog, in the two steps of "Writing".
+Every write made on the screen passes through this one dialog, in the two steps of "Writing". Long previews keep the footer in view and summarize added and existing files before the scrollable list.
 
-1. The action calls its operation with `dry_run: true`. The dialog then shows the diff file by file, the branch it will be written on, which of those files have uncommitted changes, and, for `update_value`, which may hold several values at once ("값"), every other value and part that changes through references. Where a run of changed lines begins is said in words (187번째 줄부터); agents get git's own form.
-2. The confirmation (프로젝트에 저장 except for the explicit undo confirmation) calls the operation again with the preview's id and the same input. 취소 closes the dialog and writes nothing.
+1. The action calls its operation with `dry_run: true`. The dialog shows the diff file by file, the branch it will be written on, which of those files have uncommitted changes, and, for `update_value`, every other value and part that changes through references. Where a run of changed lines begins is said in words (187번째 줄부터); agents get git's own form.
+2. 프로젝트에 저장 calls the operation again with the preview's id and the same input. 취소 writes nothing.
 
 | State | What shows |
 |---|---|
-| Making the preview | the dialog shows that the preview is being made; 프로젝트에 저장 is not offered yet |
-| Refused before a preview (`invalid_value`, `value_exists`, `part_exists`, `file_required`, `has_design_system`, `no_layout`) | the dialog does not open; the sentence shows at the field or action that caused it, with the next step where one is named (`value_exists`: change that value instead) |
-| `in_use` | no diff: the list of what uses the value or part. A value in the list opens it in 값, a part in 부품; a file is named with its path |
+| Refused before a preview (`invalid_value`, `value_exists`, `part_exists`, `file_required`, `has_design_system`, `no_layout`) | the dialog does not open; the sentence shows at the field or action that caused it, with the next step where one is named |
+| `in_use` | no diff: the list of what uses the value or part; a value opens in 값, a part in 부품, a file is named with its path |
 | `older_version` | no diff: that the project's version of the preset is older, the files it is told by, and 프리셋 새 버전 받기; once that is written, the part is asked for again |
-| Preset update (`update_design_system`) | plain text before the files: 직접 고친 값과 파일은 그대로 남습니다. 손대지 않은 프리셋 파일이 바뀌어 화면 모양이 달라질 수 있습니다. Name any returning values here |
-| Files that stay (`kept`, 프리셋 새 버전 받기) | first, before the changed files: the project's own files that stay, with the words that they are not written; each opens with what differs from the preset's |
-| Writing | 프로젝트에 저장 shows that it is writing; a write to the same project that comes meanwhile, from the screen or an agent, waits for it ("Writing"), and a dialog whose write waits says so |
-| `preview_stale` | the files that changed since (the error names them), and 다시 미리보기; the old diff cannot be written |
-| `preview_unknown` (the dialog was left open past the 10 minutes a preview is held) | that the preview expired, with 다시 미리보기 |
-| Any other error | its sentence; nothing was written, since a write is all or nothing |
-| Fonts loaded twice, new parts (`fonts_twice`, `new_parts`) | before the files, since many files would hide them: the first as a tinted banner with the lines, the second by the parts' names |
-| Another change it names (`notes`) | a sentence each, under the diff |
-| Values from code (`create_values_from_code`) | titled 값 N개 저장, with a sentence on what saving does (the design system made, when there is none, and the files below changed to use the values). Only what the person decides on is shown: first what shifts (`shifts`), a row each with what it is now and becomes, its name, its number of uses and 합치지 않기, which takes it out of the merge and makes the preview again; then the files (`files`), a row each with a tick to leave it out, how many uses change and how many shift, the first five shown and the rest folded. A file's lines open under the table when its row is pressed. The uses not changed are not listed here: they stay in 코드에서 찾기. The write button is 프로젝트에 저장 |
-| `page_needs_values` | show the affected paths and explain that the link has no insertion point. Offer only 닫기 |
+| Preset update (`update_design_system`) | before the files: 직접 고친 값과 파일은 그대로 남습니다. 손대지 않은 프리셋 파일이 바뀌어 화면 모양이 달라질 수 있습니다. Returning values are named here. Then the project's own files that stay (`kept`), with the words that they are not written |
+| Writing | the button shows that it is writing; a write to the same project that comes meanwhile waits for it, and its dialog says so |
+| `preview_stale` | the files that changed since, and 다시 미리보기; the old diff cannot be written |
+| `preview_unknown` | that the preview expired (10 minutes), with 다시 미리보기 |
+| Any other error | its sentence; nothing was written |
+| Fonts loaded twice, new parts (`fonts_twice`, `new_parts`) | before the files: the first as a tinted banner with the lines, the second by the parts' names. Any other `notes`: a sentence each, under the diff |
+| Values from code (`create_values_from_code`) | titled 값 N개 저장, with a sentence on what saving does. First what shifts (`shifts`), a row each with what it is now and becomes, its name, its number of uses and 합치지 않기, which takes it out of the merge and makes the preview again; then the files (`files`), a row each with a tick to leave it out, how many uses change and how many shift, the first five shown. The uses not changed stay in 코드에서 찾기 |
+| `page_needs_values` | the affected paths, and that the link has no insertion point. Only 닫기 |
 | Written | the dialog closes, a short notice says how many files were written, and the screen shows the new state |
 
 ### 프로젝트 (Projects)
 
-- **Leads:** the linked projects (`list_projects`), one row each in 프로젝트 고르기: the name, and 폴더 없음 or 디자인 시스템 없음 where it applies.
-- **On press:** a row opens its 개요. 프로젝트 연결 opens the link dialog. 연결 끊기 unlinks a project (`delete_project`) after a confirmation that nothing in the folder changes; it writes only the program's own list, so it has no diff.
-- **Empty:** on first use, the direct action in the frame.
-- **Left out:** each project's values and parts (개요).
+One row each in 프로젝트 고르기 (`list_projects`); a press opens its 개요. 연결 끊기 (`delete_project`) asks once, saying that nothing in the folder changes; it has no diff.
 
 ### 프로젝트 연결 (Link a project), a dialog
 
-- **Leads:** the folder to link, typed as a path. The hint names Git and the project folder or its web part before a person submits. Where the program's window offers the system's folder dialog (the packed app, ADR-003, issue #68), 폴더 고르기 opens it and fills in the path; in a browser the path is typed.
-- **On press:** 연결 calls `create_project`. With `part_required`, the dialog lists the repository's web parts, one is chosen, and `create_project` is called again with `part`. On success the new project's 개요 opens.
-- **Errors:** `not_a_repository` at the folder; `already_linked` with 열기, which opens that project.
+- The folder is typed as a path; the hint names Git and the project folder or its web part. In the program's window 폴더 고르기 opens the system's folder dialog (issue #68).
+- 연결 calls `create_project`. With `part_required` the dialog lists the repository's web parts, and one is chosen. On success the new project's 개요 opens.
+- `not_a_repository` shows at the folder; `already_linked` with 열기, which opens that project.
 
 ### 개요 (Overview)
 
 The whole tree (전체) with nothing chosen.
 
-- **Leads:** the cards of 부품, each part by its own look, and under them the project's values (`get_project`, PRD **See**).
-- **Next, in the right column:** how many parts the project has, used and not used; its values by group, with their counts; its fonts.
-- **Small print:** the layout, the root, the value file, and the preset and version the design system came from. When the preset holds newer content (`preset.update`), it says so beside the version, names the parts that are new in it, and offers 프리셋 새 버전 받기 (`update_design_system`, through the change dialog, which shows what stays as the project's before what changes). After the update, the same section offers 저장 전으로 되돌리기 through the change dialog without a page comparison. An unknown version uses the same plain section as an available update, with an explanation and no action. When the program cannot read its presets' earlier versions (`preset_unreadable`), a tinted banner there says so and that the program has to be installed again.
-- **On press:** a card opens its part; a group opens 값 at that group's first value.
-- **No design system:** one way in is recommended, with its reason in a sentence, and the others stand under it, smaller (PRD **Build back**):
-  - Leads: the recommended way and its button. When `list_code_values` finds values in styles, it is 넣을 값 고르기 (opens 코드에서 찾기), and the reason says over how many files the values lie; beside it, each kind's samples (the most used) and how many different ones were found. When no values are found, the reason specifies the search scope (files tracked by Git).
-  - Next, under 다른 방법, a row each with a line on when it fits and its button: 기존 값 파일 연결 (opens 디자인 파일 위치), 사무실 프리셋으로 시작 (`create_design_system` with the preset, after the visual preview), 빈 채로 시작 (`create_design_system` without a preset); the recommended one is not repeated there.
-  - 프리셋 보기 opens a visual sample of the office preset using its own components. Only 프리셋 적용 inside requests the file preview. Closing the sample changes nothing.
-  - While the code is read, the place of the recommendation shows that it is reading.
-- **Left out:** where each value is declared (값) and what uses each part (부품).
+- **Leads:** the cards of 부품, and under them the project's values (PRD **See**). In the right column: how many parts, used and not used; values by group with their counts; fonts; the layout, the root, the value file, and the preset and version.
+- **The preset's version.** When the preset holds newer content (`preset.update`), it says so, names the new parts, and offers 프리셋 새 버전 받기 (`update_design_system`); after the update the same section offers 저장 전으로 되돌리기. An unknown version gets an explanation and no action. When the program cannot read its presets' earlier versions (`preset_unreadable`), a tinted banner says so and that the program has to be installed again.
+- **No design system:** one way in is recommended, with its reason in a sentence, and the others stand under it, smaller, as 다른 방법 (PRD **Build back**):
+  - When `list_code_values` finds values in styles, the recommended way is 넣을 값 고르기 (코드에서 찾기), with each kind's most used samples and how many were found. When none are found, the reason says where was searched (files tracked by Git).
+  - 기존 값 파일 연결 (디자인 파일 위치), 사무실 프리셋으로 시작 (`create_design_system` with the preset), 빈 채로 시작 (without one).
+  - 프리셋 보기 opens a visual sample of the office preset. Only 프리셋 적용 inside requests the file preview.
 
 ### 값 (Values)
 
 색, 글자, 간격 in the tree.
 
-- **Leads:** the values the project's value files declare (`list_values`), by group; each shows a sample of itself, its name and its value, and is changed in its place.
-- **Next, for the chosen value, in the right column:** what it was and is now when it is changed, the value it refers to, its value under the dark theme (a colour as its swatch and code, every reference followed), and what changes with it: the other values and the project's parts, through references.
-- **Small print:** the file and line where the value is declared.
-- **On press:**
-  - A new literal or a reference (`var(--other)`) typed in a value's place changes it on the page at once and adds it to 변경; typed back to what it was, it leaves 변경.
-  - 아직 저장 전 and 변경 N개 확인 show the pending total and open 변경; 되돌리기 takes the change back.
-  - 저장 전 미리보기 under 변경 asks `update_value` for one preview of every collected change; 프로젝트에 저장 in the dialog writes them all or none.
-  - A value or part listed with the chosen value opens it.
-  - 값 추가: name, group and value, and the value file when the project has several (`file_required` lists them); then `create_value`.
-  - 지우기 on a value: `delete_value`; when it is refused, the change dialog lists what uses it.
-  - The search field finds values by their names, in every group, beside the parts.
-- A value worked out from another (a tint of a colour) is shown and not changed here: it follows the one it is worked out from.
-- **Empty:** a group with no values says so, with 값 추가. A search with no match says so, with 찾기 지우기. With no design system, the ways in of 개요.
+- **Leads:** the declared values (`list_values`), by group; each shows a sample, its name and its value, and is changed in its place, with a literal or a reference (`var(--other)`). The change shows on the page at once and is added to 변경; typed back to what it was, it leaves it. A value that does not fit (`invalid_value`) is said over 미리보기.
+- **For the chosen value:** what it was and is now, the value it refers to, its value under the dark theme, the values and parts that change with it, and the file and line where it is declared.
+- 값 추가 (`create_value`) takes name, group, value, and the value file when the project has several. 지우기 is `delete_value`. The search field finds values by name in every group, beside the parts.
+- A value worked out from another (a tint of a colour) is shown and not changed here.
 
 ### 부품 (Parts)
 
 The systems, groups and topics of the tree, shown as cards.
 
-- **Leads:** the catalogue of the preset (`get_preset`; "Presets") as cards, each item by its own look. A card of a part the project has (`list_parts`) and does not use says 안 쓰임, one it uses says nothing; one only the preset has steps back, its name still readable.
-- **Next, for the chosen card, in the right column:** where the part lies in the project, its properties, the values it uses that the project declares, changed there as in 값, and the files that use it.
-- **On press:**
-  - 이 프로젝트에 추가, on a part only the preset has, calls `create_part` through the change dialog (PRD **Add a part**). An item without a component of its own is brought by its whole system, and the button says so ("UI 시스템 전체 추가").
-  - 지우기, on a part the project has, calls `delete_part` through the change dialog; when it is refused, the dialog lists what uses it. For a whole system the button says so.
-- **The project's own parts**, which no item of the preset shows, stand first, in a group of their own: their look is only in the project's code, so the card names the folder.
-- **Empty:** a project with no parts shows every card stepped back, and 개요 says so. With no design system, the ways in of 개요 instead.
-- **Left out:** the part's code; the preset's files.
+- **Leads:** the catalogue of the preset (`get_preset`). A card of a part the project has (`list_parts`) and does not use says 안 쓰임, one it uses says nothing; one only the preset has steps back, its name still readable. The project's own parts, which no item of the preset shows, stand first in a group of their own, by name and folder: their look is only in the project's code.
+- **For the chosen card:** where the part lies in the project, its properties, the values it uses, changed there as in 값, and the files that use it.
+- 이 프로젝트에 추가 calls `create_part` (PRD **Add a part**), 지우기 `delete_part`. An item without a component of its own is brought, and taken out, by its whole system, and the button says so ("UI 시스템 전체 추가").
 
 ### 코드에서 찾기 (From code)
 
-- **Leads:** two tables, shown one at a time: 값, the literal values found in the code (`list_code_values`), and 컴포넌트, the components found outside the parts (`list_code_parts`).
-- **값 tab:** a table per kind (색, 글자 크기, 간격). Leads: the entries used at least 5 times, ticked already, each with its sample, its suggested name in a field to change it in, its value, its use (the two most common, in words), its number of uses and its near entries as samples or values. The tables of a kind are ordered by use for colours and by size for sizes. The entries used less stand in one folded row under them (4곳 이하에서 쓴 값), unticked. What only a script outside its styles has (`in_script`) stands in a table of its own, 스크립트에서 찾음, with a line that says it is a guess by its form, unticked. The kinds can be filtered. When none of the visible styles reach five uses, open the less-used group by default. The inspector says 살펴보는 값 independently of the checked count.
-- **Right column, for the chosen entry:** its name and value; its near entries, each with its number of uses and a choice of three, 그대로 두기 (the default: its uses stay as they are), 합치기 (its uses take this value) and 따로 넣기 (it becomes a value of its own, ticked, with a name of its own); then the files that use it, each with its number of uses.
-- **On press:** 고른 값 N개 확인, the screen's one primary button, opens the change dialog of `create_values_from_code` for the ticked entries ("Change dialog"); a name that does not fit is said at its field, before the dialog opens. After the write, 화면 비교 opens.
-- **컴포넌트 tab:** each component with the files that use it, read-only; one line says that turning a component into a part is an agent's work in the project's code ("Building a design system back from code").
-- **On a phone** the tables leave out the first place and the number of files; the right column has both.
-- **Small print:** the files not read, for their size or because their code does not parse.
-- **Loading:** the reading takes as long as the code is large; the screen says it is reading and can be left.
-- **Empty:** nothing found, said per tab.
-- **Left out:** the literals inside the value files (값 has them).
+- Two tables, one at a time: **값**, the literal values found in the code (`list_code_values`), and **컴포넌트**, the components found outside the parts (`list_code_parts`), read-only.
+- **값:** a table per kind (색, 글자 크기, 간격), colours by use and sizes by size. The entries used at least 5 times are ticked already, each with its sample, its suggested name in a field, its value, its two most common uses, its number of uses and its near entries. The others stand folded under them (4곳 이하에서 쓴 값), unticked, open by default when no entry reaches five. What only a script has outside its styles (`in_script`) stands apart, 스크립트에서 찾음, unticked, with a line that says it is a guess by its form.
+- **For the chosen entry:** each near entry with a choice of three, 그대로 두기 (the default), 합치기 (its uses take this value) and 따로 넣기 (a value of its own); then the files that use it.
+- 고른 값 N개 확인, the screen's one primary button, opens the change dialog of `create_values_from_code`; a name that does not fit is said at its field, before the dialog opens. After the write, 화면 비교 opens.
+- The files not read, for their size or because their code does not parse, are named. The screen can be left while it reads.
 
 ### 화면 비교 (Compare)
 
-Opens after a write of `create_values_from_code`, and from that write's entry in 활동, as long as the write can be undone ("Writing"). When that ends while it is open, 코드에서 찾기 is shown.
+Opens after a write of `create_values_from_code`, and from that write's entry in 활동, as long as the write can be undone ("Writing").
 
 - **Leads:** one sentence: whether anything differs other than what was chosen to shift.
-- **How:** each HTML page git tracks that the write changed, or that loads a file it changed, is opened twice in the screen, as it was before the write and as it is now (`/api/v1/pages`), at the window's width, and the computed style of each element is compared with its counterpart's, a picture in it by its path in the project. A page differs where an element's style or box differs; a difference at a use that was merged is expected and named as such, any other is not. Pages whose look comes from a build (no HTML page of the change) are not compared, and the screen says so.
-- **Next:** the chosen page, before and after side by side, scaled to fit, the differing elements outlined; under them each difference close up, with what it was and is.
-- **Right column:** the pages, those that differ first, then those that are the same, each with its count.
-- **On press:** a page shows it. 마치기 goes back to 코드에서 찾기. 저장 전으로 되돌리기 calls `undo_write` through the change dialog. The dialog summarizes restored and removed files and confirms with 이전 상태로 되돌리기.
-- **Left out:** pages the write did not touch.
+- Each HTML page git tracks that the write changed, or that loads a file it changed, is opened twice, as it was before and as it is now (`/api/v1/pages`), at the window's width, and each element's computed style and box is compared with its counterpart's. A difference at a use that was merged is expected and named as such. Pages whose look comes from a build are not compared, and the screen says so.
+- The chosen page stands before and after side by side, the differing elements outlined, each difference close up under them; the right column lists the pages, those that differ first.
+- 마치기 goes back to 코드에서 찾기. 저장 전으로 되돌리기 calls `undo_write` through the change dialog, confirmed with 이전 상태로 되돌리기.
 
 ### 모습 (Looks)
 
-Four steps in one place ("The look of a project"). Every picture is an example screen of a product (`docs/screens.md`, "Whole screens to start from") with the project's own values; no page of the project is run. Which of the five example screens is shown is chosen above the pictures and stays through the steps.
+Four steps in one place ("The look of a project"). Every picture is an example screen (`docs/screens.md`, "Whole screens to start from") with the project's own values; no page of the project is run. The example screen is chosen above the pictures and stays through the steps.
 
-- **Leads:** every look a project can wear, each on the same example screen; the one the project has now says so. The small samples that dress no project stand apart below, with no button.
-- **On press:** a picture shows that look **large**, with the look before and after it and 내 프로젝트에서 미리 보기.
-- **Before saving:** the look of now beside the new one, that nothing is written yet, and what changes in each file; the differences below. 프로젝트에 저장 writes; 취소 goes back.
-- **After saving:** what was done, the branch, and that it is not committed. 저장 전으로 되돌리기 calls `undo_write` through the change dialog, as long as it can be undone ("Writing"); the same button is at the entry in 활동.
-- **Refused:** `page_by_hand` says why and what to write by hand, with no save button. `file_required` asks for the value file in its place. A stale or expired preview offers 다시 미리보기.
-- **Already so:** the look is on and its files are current: nothing to save.
+1. Every look a project can wear on the same example screen; the one of now says so. The small samples that dress no project stand apart below, with no button.
+2. A pressed picture shows that look large, with its neighbours and 내 프로젝트에서 미리 보기.
+3. Before saving: the look of now beside the new one, that nothing is written yet, and what changes in each file. 프로젝트에 저장 writes; 취소 goes back.
+4. After saving: what was done, the branch, and that it is not committed, with 저장 전으로 되돌리기 (`undo_write`).
+
+`page_by_hand` says why and what to write by hand, with no save button. `file_required` asks for the value file in its place. When the look is on and its files are current, there is nothing to save.
 
 ### 디자인 파일 위치 (Map)
 
-- **Leads:** the project's `design-system.map.json` (its entries from `get_project`) as rows by kind (`tokens`, `components`, `lib`, `fonts`, `images`, `public`): the project's path and its 기준 위치 in the standard layout. A new map starts with an empty value row and an example destination. Mapping records positions without moving files. A one-line note per kind says what it is.
-- **On a phone** a row's two paths stand under each other, each with its name.
-- **On press:** rows are added, changed and removed on the screen; 저장, offered once something differs, calls `update_project_map` through the change dialog. After the write the layout is read again and 개요 shows it.
-- **Empty:** a project with no map shows the kinds with no rows, and the note that a map is how a project whose values already live elsewhere is managed.
-- **Refused:** a row with one of its two paths missing is said on the screen, before any preview.
-- **Left out:** the map's JSON text.
+The project's `design-system.map.json` as rows by kind (`tokens`, `components`, `lib`, `fonts`, `images`, `public`): the project's path and its 기준 위치 in the standard layout. Mapping records positions and moves no file. Rows are added, changed and removed on the screen; 저장, offered once something differs, calls `update_project_map` through the change dialog. A row with one of its two paths missing is said on the screen, before any preview. A project with no map shows an empty value row, an example destination, and the note that a map is for a project whose values already live elsewhere.
 
 ### Figma 변수 (Figma)
 
-- **Leads:** the project's values as Figma variables (`get_figma_variables`): one collection per group, each variable with its Figma name, type, and value or alias (PRD **Figma**).
-- **On a phone** the type is left out.
-- **On press:** 복사 copies them all as JSON, the form an agent writes from. The line beside 복사 says “Figma에 연결된 AI에게 이 값을 주세요”.
-- **Empty:** a project with no values says so: with 값 추가 when it has a layout, with the ways in of 개요 when it has no design system.
+The project's values as Figma variables (`get_figma_variables`), by collection, each with its Figma name, type, and value or alias (PRD **Figma**). 복사 copies them all as JSON, the form an agent writes from; the line beside it says “Figma에 연결된 AI에게 이 값을 주세요”.
 
 ### 프리셋 (Presets)
 
-Not a screen of its own (ADR-008): its items are the cards of 부품, its name and version stand in 개요 (`list_presets`), and 전체 적용 is offered to a project with no design system ("개요"). A project that has one takes parts one at a time. While there is one preset it is not chosen; choosing between several comes with making them (issue #56).
+Not a screen of its own (ADR-008): its items are the cards of 부품, its name and version stand in 개요, and 전체 적용 is offered to a project with no design system. While there is one preset it is not chosen; choosing between several comes with making them (issue #56).
 
 ### 활동 (Activity)
 
-- **Leads:** a table of every preview and write since the program started (`list_activity`), of every linked project, newest first: time, operation, what it was asked to change, where it came from (the screen, or an agent), project and its state (previewed, written, expired, stale, refused).
-- **On a phone** an entry is three lines: what was done and its state, what it changed, then the project, where it came from and the time.
-- **On press:** an entry shows its diff in the right column, with a sentence on what its state means. A saved preset update or look offers 저장 전으로 되돌리기 here while it can be undone ("Writing"). The activity spans all projects during this run. A stale preview is 다시 미리보기 필요 and a completed save is 저장됨. An agent's preview is shown here as it is made; the person does not confirm an agent's write on the screen ("Writing").
-- **Empty:** nothing previewed or written since the program started.
-- **Left out:** anything from before the program started; the history of a project's files is in git.
+A table of every preview and write since the program started (`list_activity`), of every linked project, newest first: time, operation, what it was asked to change, where it came from (the screen, or an agent), project and state (previewed, written, expired, stale, refused). An entry shows its diff in the right column with a sentence on what its state means, and 저장 전으로 되돌리기 where it can be undone. An agent's preview is shown as it is made; the person does not confirm an agent's write here ("Writing").
 
 ### 설정 (Settings)
 
-- **Leads:** AI use is optional. A short example explains that the same project operations are available in a new external AI conversation. The README explains the MCP connection. The tray and project menu report whether the program accepts requests, distinct from tool readiness and per-project setup. 도구 준비됨 describes installation and the skill. AI 연결됨 describes the project configuration. The tools are Claude Code and Codex, each found on this PC or not, with or without the program's skill (`get_ai_connection`). Registering them is AccountSwitch's (its issue #237): where something is missing the screen says so and, in the program's window, offers AccountSwitch 열기; it registers nothing itself.
-- **Next:** each linked project, connected when the top of its repository names the program in `.mcp.json` and in `.codex/config.toml`; otherwise **이 프로젝트에 AI 연결**, which writes the two files through the change dialog (`connect_ai`), the same entries as the `mcp-in-project` skill writes, with the program's fixed address. What the files hold besides stays. A new conversation is needed afterwards.
+- AI use is optional, and a short example says what a new AI conversation outside the program can do with the same operations. The screen tells three things apart: whether the program accepts requests, **도구 준비됨** (Claude Code and Codex, each found on this PC or not, with or without the program's skill; `get_ai_connection`), and **AI 연결됨** (the project's configuration).
+- Registering the tools is AccountSwitch's (its issue #237): where something is missing the screen says so and, in the program's window, offers AccountSwitch 열기; it registers nothing itself.
+- A linked project is connected when the top of its repository names the program in `.mcp.json` and in `.codex/config.toml`; otherwise **이 프로젝트에 AI 연결** writes the two entries, with the program's fixed address, through the change dialog (`connect_ai`). What the files hold besides stays. A new conversation is needed afterwards.
 - **In the program's window only** (in a browser one line says so): the version, the update, and **PC를 켤 때 같이 켜기**, off at first.
-- **The update** says what the last look found and when it looked ("오늘 오후 2:05에 확인"). **업데이트 확인** stands beside it in every state but while it looks or fetches, and looks at once; a newer version is then fetched and offered as **지금 업데이트**, which ends the program and starts the new one. A version that the program put in place by itself is said beside the version ("0.19.0 · 오늘 오후 2:05에 스스로 업데이트했습니다"). A copy that is not installed says so, with no button. On macOS 업데이트 확인 asks Sparkle, which says the rest itself.
-- **Left out:** registering the tools; the program's own settings folder.
+- **The update** says what the last look found and when. **업데이트 확인** looks at once; a newer version is then fetched and offered as **지금 업데이트**, which ends the program and starts the new one. A version that the program put in place by itself is said beside the version. A copy that is not installed says so, with no button. On macOS Sparkle says the rest itself.
 
 ### Flow
 
-- 프로젝트 고르기 → a project → its 개요, or 프로젝트 연결 → the new project's 개요. 프로젝트 고르지 않음 → the catalogue.
-- 개요 → 부품 and 값 by the cards, the groups and the tree; 코드에서 찾기, 디자인 파일 위치, Figma 변수 and 활동 by the rail.
-- 개요 of a project with no design system → 넣을 값 고르기 → 코드에서 찾기 → 고른 값 N개 확인 → the change dialog (프로젝트에 저장) → 화면 비교 → 마치기 → 코드에서 찾기, with what was put in gone from it.
-- 부품 → the change dialog → back to the same card, which shows the part as added or gone. 값 → 변경 N개 확인 → 저장 전 미리보기 → 프로젝트에 저장 → back to 값, with nothing left to write.
-- Every action that writes → the change dialog → back to where it came from.
+- A project with no design system: 개요 → 넣을 값 고르기 → 코드에서 찾기 → 고른 값 N개 확인 → the change dialog → 화면 비교 → 마치기 → 코드에서 찾기.
+- 값 → 변경 N개 확인 → 저장 전 미리보기 → 프로젝트에 저장 → 값. Every other write: the change dialog, and back to where it came from.
 - No screen is a dead end: the tree and the rail stay, and every empty, error and read-only state names the action that leads on.
-
-### Where each operation is used
-
-| Operation | Screen |
-|---|---|
-| `list_projects` | 프로젝트 고르기 |
-| `create_project` | 프로젝트 연결 |
-| `get_project` | 개요, 디자인 파일 위치, 다시 보기 |
-| `delete_project` | 프로젝트 고르기, the root-missing notice |
-| `update_project_map` | 디자인 파일 위치 |
-| `list_values` | 값 |
-| `create_value` | 값 |
-| `create_values_from_code` | 코드에서 찾기 |
-| `undo_write` | 화면 비교, 개요, 모습, 활동 |
-| `update_look` | 모습 |
-| `update_value` | 값 and 부품, through 변경 |
-| `delete_value` | 값 |
-| `list_parts` | 부품 |
-| `create_part` | 부품 |
-| `delete_part` | 부품 |
-| `list_presets` | 개요 |
-| `get_preset` | 부품 |
-| `create_design_system` | 개요 (프리셋 보기, 프리셋 적용, 빈 디자인 시스템 만들기) |
-| `update_design_system` | 개요 (프리셋 새 버전 받기), and the next step when 부품 is refused with `older_version` |
-| `list_code_values` | 코드에서 찾기, 값 tab; 개요 of a project with no design system |
-| `list_code_parts` | 코드에서 찾기, 컴포넌트 tab |
-| `get_figma_variables` | Figma 변수 |
-| `get_ai_connection`, `connect_ai` | 설정 |
-| `get_preview` | the change dialog and 활동: a file whose lines were left out |
-| `list_activity` | 활동, the notice of an agent's change |
 
 ## Errors and limits
 
@@ -506,28 +392,28 @@ Every error is returned as a code, a sentence that says what happened, and the o
 
 ## Installing and running
 
-- The program is installed as an app on Windows and on macOS and opened like any other app. How it is packed, how it reaches the team's PCs, how it updates itself and how it is signed: ADR-006.
-- The program has a window of its own and an icon in the tray (on macOS the menu bar). Closing the window keeps the program and its server running, so agents still reach it; the first time, a notice says so. The tray menu on Windows follows AccountSwitch's, in this order: **Design System 열기** (bold), 설정; **Windows 시작 시 실행**, ticked when on, the same setting as 설정's switch; the update; the AI connection's state, dimmed, asked of the server each time the menu opens; **종료**. On macOS: open, 설정, `업데이트 확인`, the AI connection's state and 끝내기. 종료 and 끝내기 end the program and its server; calls that have begun are finished first, for up to 10 seconds, and a write for up to 2 minutes, far longer than any takes: a server that has not ended by then hangs, and is ended by force.
-- **The update in the tray** on Windows can always be pressed, except while it looks or fetches: `업데이트 확인` before the first look, `업데이트 확인 (지금 <version>)` when nothing newer was found and `업데이트 확인 실패 · 다시 시도` when the look failed, each of which looks again at once; `업데이트 확인 중…` and `업데이트 내려받는 중 (<version>)…`, dimmed; `재시작하여 업데이트 (<version>)` once it is fetched, which ends the program and starts the new one, with a notice as it becomes ready ("<version> 버전을 설치할 수 있습니다. 종료하면 적용됩니다."). A fetched version is also put in place when the program ends. A copy that is not installed shows `업데이트 없음 (설치본 아님)`, dimmed. Besides a press, the program looks a minute after it starts and every six hours, also while a fetched version waits: a still newer one takes its place, with a notice of its own, so that one restart is enough for the latest. Until that one is here the waiting version stays ready, and it stays so when the look finds nothing newer or the download breaks off, with nothing said.
-- **On Windows the program updates itself while nobody uses it** (the user's decision, issue #576): a fetched version is put in place without a press, and the program comes back in the tray, with no window and no notice; the window then opens on the page it had, and the activity list starts anew, as at any start. It looks once a minute and does so only when all of this holds:
-  - Its window is hidden, so that only the tray icon shows. A minimised window is an open one.
-  - No call has run for 10 minutes (`GET /api/v1/quiet`). Being connected does not count, since sessions stay connected for days. A session that works calls again sooner: of 8,094 pauses between two calls of one turn, 51 were longer. A preview is held as long, so none that can still be written is lost.
-  - No write waits for 저장 전으로 되돌리기, which the end of the program would take away. A write waits for 24 hours at most ("Writing").
-  - The page holds nothing unsaved: a changed value of a project, text in a value's field, a choice in 코드에서 찾기, a row in 디자인 파일 위치, an open dialog. What was put back as it was is none, and neither is a value changed with no project open: it has nowhere to be saved, and stays through an update. The page tells the window. While the list of projects cannot be read, the changed values of any project count. Changed values are still there when the program starts again, so the window keeps that word in `desktop.json`, for a program that starts in the tray and has no page; the rest ends with the page. Without any word it does not update.
-  - The server is asked last, right before it ends; a call that comes in then is answered first. Once it has ended the window is looked at again: opened by then, it keeps the program as it is, and the server comes back. The server comes back too when anything goes wrong after its end, and is started again once a minute until it runs. When another program has taken its port meanwhile, a page that is open moves to the new address.
-  - It has not tried this version before. One that could not be put in place leaves the older one running, and waits for a press or for 종료.
-- **The tray icon** on Windows is the program's icon at the size the display scale asks for (16, 20, 24 or 32 pixels), chosen again when Windows' settings change. AccountSwitch also has one drawing for a light and one for a dark taskbar; this program has no such pair yet.
-- **While nobody sees the window** on Windows, in the tray or minimised, its page is not drawn and gives memory back to the system, once right away and once more after four and a half minutes, when the browser has tidied up (issue #576). The page itself runs on: what was typed stays, and what an agent changes meanwhile is there when the window comes back.
-- **Half an hour after the window was closed into the tray**, on Windows, the browser that draws its page ends, and most of the program's memory with it (issue #612). The server and the tray icon run on, so agents and the update notice nothing. A minimised window keeps its page, as an open one does.
-  - It ends only when the page holds nothing unsaved, by the page's own word, the one that also holds an update back; a page that has not said so, or does not answer within three seconds, keeps it. It is asked again every minute. A browser that hangs as it ends is killed after three seconds, since the window waits for it.
-  - The next opening starts the browser again and reads the page anew, at the address it had and as large as it was: the same project, the same screen, the same search words. Until something of the page is drawn, here and at the first opening, the window says `Design System을 여는 중입니다…`; a page that does not say so is shown after three seconds. What only the page knew is gone: how far it was scrolled, what was chosen for the right column, the marks on what changed elsewhere, 화면 비교 and the 저장 전으로 되돌리기 of 개요; 활동 still offers both.
+- The program is installed as an app on Windows and on macOS. How it is packed, how it reaches the team's PCs, how it updates itself and how it is signed: ADR-006.
+- **Tray.** The program has a window and an icon in the tray (on macOS the menu bar). Closing the window keeps the program and its server running, so agents still reach it; the first time, a notice says so. The tray menu on Windows, in AccountSwitch's order: **Design System 열기**, 설정; **Windows 시작 시 실행** (the same setting as 설정's switch); the update; the AI connection's state, dimmed; **종료**. On macOS: open, 설정, `업데이트 확인`, the AI connection's state and 끝내기.
+- **Ending.** 종료 and 끝내기 end the program and its server. Calls that have begun are finished first, for up to 10 seconds, and a write for up to 2 minutes; a server that has not ended by then hangs, and is ended by force.
+- **The update in the tray** on Windows can always be pressed, except while it looks or fetches: `업데이트 확인`, `업데이트 확인 (지금 <version>)` when nothing newer was found, `업데이트 확인 실패 · 다시 시도`; `재시작하여 업데이트 (<version>)` once it is fetched, with a notice as it becomes ready. A copy that is not installed shows `업데이트 없음 (설치본 아님)`. A fetched version is also put in place when the program ends. The program looks a minute after it starts and every six hours, also while a fetched version waits: a still newer one takes its place once it is here, so that one restart is enough for the latest.
+- **On Windows the program updates itself while nobody uses it** (the user's decision, issue #576): a fetched version is put in place without a press, and the program comes back in the tray with no window and no notice; the window then opens on the page it had, and the activity list starts anew. It looks once a minute and does so only when all of this holds:
+  - Its window is hidden. A minimised window is an open one.
+  - No call has run for 10 minutes (`GET /api/v1/quiet`). Being connected does not count, since sessions stay connected for days. A session that works calls again sooner (51 of 8,094 measured pauses were longer), and a preview is held as long, so none that can still be written is lost.
+  - No write waits for 저장 전으로 되돌리기, which the end of the program would take away (24 hours at most, "Writing").
+  - The page holds nothing unsaved: a changed value of a project, text in a value's field, a choice in 코드에서 찾기, a row in 디자인 파일 위치, an open dialog. A value changed with no project open is none: it stays through an update. The page tells the window, which keeps the word on changed values in `desktop.json`, for a program that starts in the tray and has no page. Without any word it does not update.
+  - The server is asked last, right before it ends; a call that comes in then is answered first. A window opened by then keeps the program as it is. The server comes back when anything goes wrong after its end, and is started again once a minute until it runs.
+  - It has not tried this version before. One that could not be put in place waits for a press or for 종료.
+- **While nobody sees the window** on Windows, in the tray or minimised, its page is not drawn and gives memory back to the system (issue #576). The page itself runs on: what was typed stays.
+- **Half an hour after the window was closed into the tray**, on Windows, the browser that draws its page ends, and most of the program's memory with it (issue #612). The server and the tray icon run on. A minimised window keeps its page.
+  - It ends only when the page says that it holds nothing unsaved; no answer within three seconds keeps it, and it is asked again every minute. A browser that hangs as it ends is killed after three seconds.
+  - The next opening reads the page anew, at the address it had: the same project, screen and search. Until something is drawn the window says `Design System을 여는 중입니다…`. What only the page knew is gone: the scroll, what was chosen for the right column, the marks on what changed elsewhere, 화면 비교 and the 저장 전으로 되돌리기 of 개요; 활동 still offers both.
 - **When the server or the browser ends by itself**, on Windows, the window comes back to the same page of the same project.
-  - The server is started again, up to three times until the program is restarted. A page that is open stays, with what was typed in it, and reads everything again; one that was not there yet is opened at its address (issue #619).
-  - A browser that dies, whole or only the part that draws the page, is started again and reads the page anew, at the address it had (issue #621). In the tray the next opening does it.
-  - What was typed or chosen goes with a page that dies; changed values are kept, except those of the last seconds. When the page had said that it held something of the first kind, or changed values are not there any more, a line above the page says so until it is pressed: `화면이 멈춰서 다시 열었습니다. 저장하지 않은 내용은 사라졌습니다.` When the window does not know of a loss it says nothing.
-  - A browser that dies a fourth time, each within a minute of the one before, is not started again. The window then says that the person can close and open it, or else restart the PC, and that what was saved in the project is still there. Opening the window again tries once more.
-- **PC를 켤 때 같이 켜기**, in 설정 (on Windows also the tray's Windows 시작 시 실행), is off until the person turns it on, as in AccountSwitch: an entry of the person's Run key on Windows, a login item on macOS. Started so, the program waits in the tray without a window. Removing the program removes the entry on Windows; on macOS a login item of an app moved to the bin no longer starts.
-- Only one copy of the program runs on a PC; opening it again brings the running one to the front, and a start with the computer while it runs does nothing. So it is too while a fetched version waits: on Windows that is put in place when the running copy ends, or by a start with no copy running, and a start never closes one that runs. On Windows a program opened while it ends, or while a newer version is put in place, opens as soon as that is done.
+  - The server is started again, up to three times until the program is restarted. An open page stays, with what was typed in it, and reads everything again (issue #619).
+  - A browser that dies is started again and reads the page anew, at the address it had (issue #621). In the tray the next opening does it.
+  - What was typed or chosen goes with a page that dies; changed values are kept, except those of the last seconds. When the window knows of a loss, a line above the page says so until it is pressed: `화면이 멈춰서 다시 열었습니다. 저장하지 않은 내용은 사라졌습니다.`
+  - A browser that dies a fourth time, each within a minute of the one before, is not started again. The window then says that the person can close and open it, or restart the PC, and that what was saved in the project is still there.
+- **PC를 켤 때 같이 켜기** is off until the person turns it on: an entry of the person's Run key on Windows, a login item on macOS. Started so, the program waits in the tray without a window. Removing the program removes the entry on Windows.
+- Only one copy runs on a PC; opening it again brings the running one to the front. A start never closes one that runs, also while a fetched version waits. On Windows a program opened while it ends, or while a newer version is put in place, opens as soon as that is done.
 - It needs git on the PC, and says so when git is missing (`git_missing`).
 - When the program's port (ADR-004) is taken by another program, the screen still opens and says that AI access is off and why; the API and tools cannot be reached until the port is free and the program is restarted.
 - When the program is not running, the tools cannot be reached; the `design-system` skill then has Claude ask the person to open it.

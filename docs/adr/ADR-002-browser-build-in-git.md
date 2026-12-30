@@ -4,9 +4,9 @@ Status: accepted, 2026-12-11 (the user, issue #22).
 
 ## Context
 
-- The systems' code moves into `src/lib` as TypeScript modules (`docs/restructure-plan.md`).
+- The systems' code moves into `src/lib` as TypeScript modules (issue #22).
 - A browser does not run `.ts`, and does not load ES modules from a page opened by double-click (`file://`).
-- Decks are opened that way: the example, a project's deck, and a deck packed into one file. So are the catalogue and the template viewer until step 6 of the plan.
+- Decks are opened that way: the example, a project's deck, and a deck packed into one file. So are the catalogue and the template viewer until they became served pages (#32).
 - The code-manager rules keep built output out of git (`dist/`).
 
 ## Decision
