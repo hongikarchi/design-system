@@ -1,4 +1,5 @@
-/* The window every example screen stands in: the places at the left, or at the foot of a phone, and the screen. */
+/* The window every example screen stands in: the places at the left, in a rail on a tablet, or at the foot of a phone,
+   and the screen. */
 import type { ReactNode } from 'react';
 import { AppFrame } from '../../components/app-frame/AppFrame';
 import { Icon } from '../../components/icon/Icon';
@@ -29,22 +30,17 @@ export function Shell({
   opened?: boolean;
   children: ReactNode;
 }) {
+  const places = product.places.map(({ count, ...p }) => ({ ...p, badge: count }));
   return (
     <AppFrame
       form="auto"
+      rail="tablet"
+      railContent={<TabBar side="left" labels="true" badge="true" selected={at} items={places} />}
       ground={ground}
       sheet={sheet}
       skipLink="true"
       sideLabel="주 메뉴"
-      tabBar={
-        !opened && (
-          <TabBar
-            badge="true"
-            selected={at}
-            items={product.places.map(({ count, ...p }) => ({ ...p, badge: count }))}
-          />
-        )
-      }
+      tabBar={!opened && <TabBar badge="true" selected={at} items={places} />}
       side={
         <SideNav
           mark={product.mark}

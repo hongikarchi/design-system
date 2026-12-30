@@ -354,16 +354,18 @@ const SET = `.ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .
   ].flatMap((css) => {
     const plain = css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\n\s*\n/g, '\n');
     let media = '';
-    return [...plain.matchAll(/(@media[^{}]*)\{|([^{}]+)\{([^{}]*)\}|\}/g)].flatMap((m) => {
-      if (m[1]) media = m[1];
-      else if (!m[2]) media = '';
-      else {
-        const list = selectors(m[2]).flatMap((one) => follows(one) ?? []);
-        const rule = `${list.join(',\n')} {${m[3]}}`;
-        if (list.length) return [media ? `${media}{${rule}}` : rule];
-      }
-      return [];
-    });
+    return [...plain.matchAll(/(@(?:media|container)[^{}]*)\{|([^{}]+)\{([^{}]*)\}|\}/g)].flatMap(
+      (m) => {
+        if (m[1]) media = m[1];
+        else if (!m[2]) media = '';
+        else {
+          const list = selectors(m[2]).flatMap((one) => follows(one) ?? []);
+          const rule = `${list.join(',\n')} {${m[3]}}`;
+          if (list.length) return [media ? `${media}{${rule}}` : rule];
+        }
+        return [];
+      },
+    );
   });
   pending.push([EDGES, `${own}\n\n${PANELS_HEAD}\n${rules.join('\n')}\n`]);
 }

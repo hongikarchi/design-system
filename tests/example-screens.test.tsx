@@ -12,7 +12,12 @@ import type { Ground } from '../src/lib/screens/Shell';
 import { TaskPage } from '../src/lib/screens/TaskPage';
 import { Tasks, taskViews } from '../src/lib/screens/Tasks';
 
-const screens: { name: string; place: PlaceId; draw: (ground?: Ground) => ReactNode }[] = [
+const screens: {
+  name: string;
+  place: PlaceId;
+  title?: string;
+  draw: (ground?: Ground) => ReactNode;
+}[] = [
   { name: 'overview', place: 'overview', draw: (g) => <Overview ground={g} /> },
   ...taskViews.map((v) => ({
     name: `tasks, ${v.id}`,
@@ -20,7 +25,7 @@ const screens: { name: string; place: PlaceId; draw: (ground?: Ground) => ReactN
     draw: (g?: Ground) => <Tasks ground={g} view={v.id} />,
   })),
   { name: 'one task', place: 'tasks', draw: (g) => <TaskPage ground={g} /> },
-  { name: 'a new task', place: 'tasks', draw: (g) => <NewTask ground={g} /> },
+  { name: 'a new task', place: 'tasks', title: '새 할 일', draw: (g) => <NewTask ground={g} /> },
   { name: 'questions', place: 'questions', draw: (g) => <Questions ground={g} /> },
   {
     name: 'buildings',
@@ -29,10 +34,11 @@ const screens: { name: string; place: PlaceId; draw: (ground?: Ground) => ReactN
   },
 ];
 
+// a form's is the name of the button that opens it
 test.each(screens)(
   '$name: its title is its name in the menu, on every ground',
-  ({ place, draw }) => {
-    const name = product.places.find((p) => p.id === place)!.label;
+  ({ place, title, draw }) => {
+    const name = title ?? product.places.find((p) => p.id === place)!.label;
     for (const ground of [undefined, 'recessed', 'panels'] as const) {
       const titles = [...renderToStaticMarkup(draw(ground)).matchAll(/<h1[^>]*>(.*?)<\/h1>/g)];
       expect(titles.map((m) => m[1]!.replace(/<[^>]+>/g, ''))).toEqual([name]);

@@ -98,7 +98,7 @@ export interface KanbanBoardProps extends HTMLAttributes<HTMLDivElement> {
       lane down to the foot. The column is a flex one that has a height: a SplitPane, an AppFrame's screen. */
   height?: 'content' | 'fill';
   /** `share`: the lanes share the board's width, however little that leaves each. `least`: none is narrower than its
-      cards can be read (15.5rem); where they do not all fit, the row scrolls sideways with a part of the next lane in
+      cards can be read (12.5rem); where they do not all fit, the row scrolls sideways with a part of the next lane in
       sight. With `header="sticky"` the lanes then scroll inside the board at every width. */
   laneWidth?: 'share' | 'least';
   /** What a board narrower than 32rem (a phone) shows: `row`, the lanes in a row that scrolls lane by lane, or `tabs`,

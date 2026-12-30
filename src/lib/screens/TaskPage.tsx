@@ -1,4 +1,5 @@
-/* 할 일 하나: one task on a page of its own; what is done with it at the left, its facts at the right. */
+/* 할 일 하나: one task on a page of its own; what is done with it at the left, its facts at the right. Where
+   one pane is seen the facts stand under its name, the rest at the end. */
 import { BackNavigation } from '../../components/back-navigation/BackNavigation';
 import { Button } from '../../components/button/Button';
 import { Checklist } from '../../components/checklist/Checklist';
@@ -11,7 +12,7 @@ import { KeyValueList } from '../../components/key-value-list/KeyValueList';
 import { List, ListItem } from '../../components/list/List';
 import { PageHeader } from '../../components/page-header/PageHeader';
 import { Person } from '../../components/person/Person';
-import { SplitPane, SplitView } from '../../components/split-view/SplitView';
+import { SplitAlone, SplitPane, SplitView } from '../../components/split-view/SplitView';
 import { StatusTag } from '../../components/status-tag/StatusTag';
 import { Tag } from '../../components/tag/Tag';
 import { buildings, opened, tasks, today } from './content';
@@ -21,6 +22,47 @@ export function TaskPage({ ground, onBack }: { ground?: Ground; onBack?: () => v
   const task = tasks.find((t) => t.id === opened.id)!;
   const place = buildings.find((b) => b.id === task.building)!;
   const next = tasks.filter((t) => t.after?.includes(task.id));
+  const facts = [
+    { label: '상태', value: <StatusTag look="text" status={task.status} /> },
+    { label: '건물', value: <Tag category={place.category}>{place.name}</Tag> },
+    { label: '담당', value: <Person size="s">{task.who}</Person> },
+    { label: '검토', value: <Person size="s">{opened.reviewer}</Person> },
+    {
+      label: '마감',
+      value: <DueDate date={task.due} today={today} soon={1} dates="numbers" align="start" />,
+    },
+  ];
+  const more = (
+    <>
+      <DetailPanelSection heading="파일">
+        <List leading="icon">
+          {opened.files.map((f) => (
+            <ListItem
+              key={f.name}
+              leadingContent={<Icon name="file" />}
+              amount={f.size}
+              trailing={null}
+            >
+              {f.name}
+            </ListItem>
+          ))}
+        </List>
+      </DetailPanelSection>
+      <DetailPanelSection heading="다음 할 일">
+        <List>
+          {next.map((t) => (
+            <ListItem
+              key={t.id}
+              amount={<DueDate date={t.due} today={today} soon={1} dates="numbers" />}
+              trailing={null}
+            >
+              {t.title}
+            </ListItem>
+          ))}
+        </List>
+      </DetailPanelSection>
+    </>
+  );
   return (
     <Shell at="tasks" ground={ground} opened>
       <SplitView
@@ -31,6 +73,7 @@ export function TaskPage({ ground, onBack }: { ground?: Ground; onBack?: () => v
         scale="large"
         ground={ground}
         sheet="start"
+        form="place"
         narrow="end"
         width={340}
         actions={
@@ -46,6 +89,9 @@ export function TaskPage({ ground, onBack }: { ground?: Ground; onBack?: () => v
             <PageHeader size="s" scale="large">
               {task.title}
             </PageHeader>
+            <SplitAlone>
+              <KeyValueList layout="strip" items={facts} />
+            </SplitAlone>
             <p>{opened.text}</p>
             <Checklist header="단계" progress="true" items={opened.steps} />
             <DetailPanelSection heading="댓글" count={opened.comments.length}>
@@ -55,52 +101,13 @@ export function TaskPage({ ground, onBack }: { ground?: Ground; onBack?: () => v
                 </CommentItem>
               ))}
             </DetailPanelSection>
+            <SplitAlone>{more}</SplitAlone>
           </SplitPane>
         }
         end={
           <SplitPane side="end" aria-label="정보">
-            <KeyValueList
-              rules="none"
-              items={[
-                { label: '상태', value: <StatusTag look="text" status={task.status} /> },
-                { label: '건물', value: <Tag category={place.category}>{place.name}</Tag> },
-                { label: '담당', value: <Person size="s">{task.who}</Person> },
-                { label: '검토', value: <Person size="s">{opened.reviewer}</Person> },
-                {
-                  label: '마감',
-                  value: (
-                    <DueDate date={task.due} today={today} soon={1} dates="numbers" align="start" />
-                  ),
-                },
-              ]}
-            />
-            <DetailPanelSection heading="파일">
-              <List leading="icon">
-                {opened.files.map((f) => (
-                  <ListItem
-                    key={f.name}
-                    leadingContent={<Icon name="file" />}
-                    amount={f.size}
-                    trailing={null}
-                  >
-                    {f.name}
-                  </ListItem>
-                ))}
-              </List>
-            </DetailPanelSection>
-            <DetailPanelSection heading="다음 할 일">
-              <List>
-                {next.map((t) => (
-                  <ListItem
-                    key={t.id}
-                    amount={<DueDate date={t.due} today={today} soon={1} dates="numbers" />}
-                    trailing={null}
-                  >
-                    {t.title}
-                  </ListItem>
-                ))}
-              </List>
-            </DetailPanelSection>
+            <KeyValueList rules="none" items={facts} />
+            {more}
           </SplitPane>
         }
       />

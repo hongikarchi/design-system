@@ -223,6 +223,7 @@ export function Tasks({
         scale="large"
         ground={ground}
         sheet="start"
+        form="place"
         panes="one"
         tabsPlace="beside"
         tabs={

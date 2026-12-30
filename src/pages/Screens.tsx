@@ -1,7 +1,7 @@
 /* The example screens of a product (src/lib/screens), each at /screens/<name>, in the look `?theme=` names and, with
    `?project=`, in that project's own values. They are seen here as a product shows them; nothing of this page is part of
    them. */
-import { useEffect, useState } from 'react';
+import { Activity, useEffect, useState } from 'react';
 import '../tokens/tokens.css';
 import { Buildings } from '../lib/screens/Buildings';
 import { NewTask } from '../lib/screens/NewTask';
@@ -18,7 +18,7 @@ document.documentElement.dataset.theme = theme;
 document.title = '화면 예시';
 /* a look with edges says itself what the parts lie on; the others leave it to the product, and this one asks for grey */
 const ground: Ground | undefined = theme === 'neobrutalism' ? undefined : 'recessed';
-const go = (name: string) => location.assign(`/screens/${name}${location.search}`);
+const here = () => location.pathname.split('/')[2] || 'overview';
 /* what a product's server answers, after its own check of who asks */
 const samples: Record<string, string> = {
   '출입문 번호': '0000#',
@@ -52,22 +52,36 @@ export default function Screens() {
       .then(wear, () => {})
       .then(() => setDressed(true));
   }, []);
-  const name = location.pathname.split('/')[2] || 'overview';
+  const [name, setName] = useState(here);
+  useEffect(() => {
+    const back = () => setName(here());
+    addEventListener('popstate', back);
+    return () => removeEventListener('popstate', back);
+  }, []);
+  const go = (to: string) => {
+    history.pushState(null, '', `/screens/${to}${location.search}`);
+    setName(to);
+  };
   const asked = taskViews.find((v) => v.id === query.get('view'))?.id ?? 'list';
   const [view, setView] = useState<TaskView>(asked);
   if (!dressed) return null;
-  if (name === 'tasks')
+  /* the list stays on the page behind what is opened from it: its view, its day and where it was scrolled to are kept */
+  if (name === 'tasks' || name === 'new' || name === 'task')
     return (
-      <Tasks
-        ground={ground}
-        view={view}
-        onView={setView}
-        onOpen={() => go('task')}
-        onNew={() => go('new')}
-      />
+      <>
+        <Activity mode={name === 'tasks' ? 'visible' : 'hidden'}>
+          <Tasks
+            ground={ground}
+            view={view}
+            onView={setView}
+            onOpen={() => go('task')}
+            onNew={() => go('new')}
+          />
+        </Activity>
+        {name === 'new' && <NewTask ground={ground} onBack={() => go('tasks')} />}
+        {name === 'task' && <TaskPage ground={ground} onBack={() => go('tasks')} />}
+      </>
     );
-  if (name === 'new') return <NewTask ground={ground} onBack={() => go('tasks')} />;
-  if (name === 'task') return <TaskPage ground={ground} onBack={() => go('tasks')} />;
   if (name === 'questions') return <Questions ground={ground} />;
   if (name === 'buildings')
     return <Buildings ground={ground} onAsk={async (_, what) => samples[what] ?? null} />;

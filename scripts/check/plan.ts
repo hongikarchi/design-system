@@ -120,6 +120,7 @@ export function plan(fast: boolean, only: System | undefined): Check[] {
   add('ui', 'the look with edges, nothing asked for', [...NODE, `${CHECK}/panels-unasked.ts`]);
   add('ui', 'a board of lanes, radios by keys', [...NODE, `${CHECK}/lanes-radios.ts`]);
   add('ui', 'the parts of a phone, a tablet and a PC', [...NODE, `${CHECK}/device-parts.ts`]);
+  add('ui', 'the example screens at every width', [...NODE, `${CHECK}/device-screens.ts`]);
   add('ui', 'open lists over a phone keyboard', [...NODE, `${CHECK}/open-lists.ts`]);
   add('ui', 'typed fields 16px under touch', [...NODE, `${CHECK}/touch-fields.ts`]);
   add('ui', 'looks on a phone', [...NODE, `${CHECK}/touch-look.ts`]);
@@ -190,6 +191,7 @@ export const SECONDS: Record<string, number> = {
   'the look with edges, nothing asked for': 40,
   'a board of lanes, radios by keys': 26,
   'the parts of a phone, a tablet and a PC': 15,
+  'the example screens at every width': 20,
   'open lists over a phone keyboard': 41,
   'looks on a phone': 21,
   'what is chosen in high contrast': 18,
@@ -325,6 +327,7 @@ export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
     /^src\/lib\/ui\/(topics\/(form|list-views)|radio-keys)\.ts$/,
     ['a board of lanes, radios by keys'],
   ],
+  [/^src\/lib\/ui\/topics\/(layout|navigation)\.ts$/, ['the example screens at every width']],
   [
     /^src\/lib\/ui\/(topics\/(date|feedback|form|menu-icons)|select)\.ts$/,
     ['open lists over a phone keyboard'],
@@ -425,6 +428,7 @@ const PAGES: Record<string, string> = {
   'the look with edges, nothing asked for': `${CHECK}/panels-unasked.ts`,
   'a board of lanes, radios by keys': `${CHECK}/lanes-radios.ts`,
   'the parts of a phone, a tablet and a PC': `${CHECK}/device-parts.ts`,
+  'the example screens at every width': `${CHECK}/device-screens.ts`,
   'open lists over a phone keyboard': `${CHECK}/open-lists.ts`,
   'long words, low windows, unseen words': `${CHECK}/long-words.ts`,
 };
