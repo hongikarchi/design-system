@@ -33,3 +33,8 @@ test('without a visible name it is called 뒤로; the element is always a plain 
     renderToStaticMarkup(<BackNavigation type="arrow-label">도면</BackNavigation>),
   ).not.toContain('aria-label');
 });
+
+test('flush is written only where it is asked for', () => {
+  expect(renderToStaticMarkup(<BackNavigation flush="start" />)).toContain('data-flush="start"');
+  expect(renderToStaticMarkup(<BackNavigation />)).not.toContain('flush');
+});

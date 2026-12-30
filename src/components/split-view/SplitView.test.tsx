@@ -44,7 +44,9 @@ test('a bar is drawn only with something in it; a pane keeps its head and foot a
 test('the grey ground and the pane that is the sheet are written on the root only when asked for', () => {
   const root = (p: SplitViewProps) =>
     /^<div[^>]*>/.exec(renderToStaticMarkup(<SplitView {...p} />))![0];
-  expect(root({ ground: 'page', sheet: 'start' })).not.toMatch(/data-ground|data-sheet/);
+  expect(root({ sheet: 'start' })).not.toMatch(/data-ground|data-sheet/);
+  // asked for, the page is written too: a look that draws panels by itself leaves such a view alone
+  expect(root({ ground: 'page', sheet: 'start' })).toContain(' data-ground="page" style=');
   expect(root({ ground: 'recessed' })).toContain(' data-ground="recessed" style=');
   expect(root({ ground: 'recessed', sheet: 'end' })).not.toContain('data-sheet');
   for (const sheet of ['start', 'none'] as const)

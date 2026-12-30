@@ -1,4 +1,5 @@
-// Writes each item's `tokens: [...]` list from what its stylesheet block really uses, and src/lib/ui/parts.css from ui.css.
+// Writes each item's `tokens: [...]` list from what its stylesheet block really uses, src/lib/ui/parts.css from ui.css,
+// and the end of the look with edges (src/tokens/ui/themes/neobrutalism.css) from the panels of layout.css and navigation.css.
 //   node scripts/sync-tokens.ts [topic ...]      (no topic: every topic with both files, and every layout topic)
 //   node scripts/sync-tokens.ts --check          writes nothing; lists the files it would change and exits 1 if
 //                                                 any (tests/sync-tokens.test.ts runs it, so `npm run check` does)
@@ -314,6 +315,59 @@ pending.push([
   partsOf(fs.readFileSync(path.join(root, 'ui.css'), 'utf8')),
 ]);
 
+/* The look with edges draws the window as panels where the page says nothing of it (issue #750): the rules of
+   ground="panels" and look="framed" once more, for a frame, split view or side menu without the property. They are in the
+   look's own file, so they come into a project with it and no other look has them. A frame in which the property is set
+   on any of the three is the product's own: nothing of it follows.
+   :root alone counts (the look's name stands in a :where), so each rule is one step stronger than the one it is
+   written from: the look's file comes before those of the parts. What stands in such a frame is named by its class, not
+   by *: after :has() that one has the browser style everything anew at each change of a page, in every look. */
+const EDGES = path.join(repo, 'src', 'tokens', 'ui', 'themes', 'neobrutalism.css');
+const PANELS_MARK = '/* ===== the window as panels';
+const PANELS_HEAD = `${PANELS_MARK}, where the page sets neither \`ground\` nor \`look\` =====
+   Written by scripts/sync-tokens.ts from this file, layout.css and navigation.css: change the rules there and run it. */`;
+const SET = `.ui-app-frame:is([data-ground], :has(.ui-split-view[data-ground], .ui-side-nav[data-look]))`;
+{
+  const own = fs.readFileSync(EDGES, 'utf8').split(PANELS_MARK)[0]!.trimEnd();
+  const root = ":root:where([data-theme='neobrutalism'], [data-mode='neobrutalism'])";
+  const asked = /\.ui-(app-frame|split-view|side-nav)(:is\([^()]*\)|(?:\[[^\]]*\])+)/g;
+  const follows = (selector: string): string | null => {
+    let found = false;
+    const said = selector.trim().replace(asked, (whole, part: string, rest: string) => {
+      const property = part === 'side-nav' ? "[data-look='framed']" : "[data-ground='panels']";
+      if (!rest.includes(property)) return whole;
+      found = true;
+      const unset = part === 'side-nav' ? ':not([data-look])' : ':not([data-ground])';
+      const free =
+        part === 'app-frame' ? `:not(:where(${SET}))` : `:not(:where(${SET} .ui-${part}))`;
+      const left = rest.startsWith(':is')
+        ? ''
+        : rest.replace(property, '').replace('[data-ground]', unset);
+      return `.ui-${part}${unset}${left}${free}`;
+    });
+    if (!found) return null;
+    return said.startsWith(':root') ? said : `${root} ${said}`;
+  };
+  const rules = [
+    own,
+    ...['layout.css', 'navigation.css'].map((f) => fs.readFileSync(path.join(dir, f), 'utf8')),
+  ].flatMap((css) => {
+    const plain = css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\n\s*\n/g, '\n');
+    let media = '';
+    return [...plain.matchAll(/(@media[^{}]*)\{|([^{}]+)\{([^{}]*)\}|\}/g)].flatMap((m) => {
+      if (m[1]) media = m[1];
+      else if (!m[2]) media = '';
+      else {
+        const list = selectors(m[2]).flatMap((one) => follows(one) ?? []);
+        const rule = `${list.join(',\n')} {${m[3]}}`;
+        if (list.length) return [media ? `${media}{${rule}}` : rule];
+      }
+      return [];
+    });
+  });
+  pending.push([EDGES, `${own}\n\n${PANELS_HEAD}\n${rules.join('\n')}\n`]);
+}
+
 const stale: string[] = [];
 for (const [file, text] of pending) {
   const out = await prettier.format(text, {
@@ -326,7 +380,7 @@ for (const [file, text] of pending) {
 }
 if (check && stale.length) {
   console.log(
-    `tokens lists or parts.css out of step with the stylesheets (or not in Prettier's form): ${stale.join(', ')}`,
+    `tokens lists, parts.css or the panels of a look out of step with the stylesheets (or not in Prettier's form): ${stale.join(', ')}`,
   );
   console.log('run `node scripts/sync-tokens.ts` and commit what it writes');
   process.exit(1);
