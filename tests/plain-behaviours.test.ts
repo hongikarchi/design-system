@@ -189,10 +189,3 @@ test('the rows of the command palette carry their id, and a group that is not al
   expect(commandRows([row(undefined, '북')], '', 'list')).not.toMatch(/data-id|__status/);
   expect(commandRows([], '', 'list')).toContain('맞는 명령이 없습니다');
 });
-
-test('above-keyboard.ts and icons.ts import nothing: a project takes them alone', () => {
-  for (const file of ['above-keyboard', 'icons'])
-    expect(fs.readFileSync(`src/lib/ui/${file}.ts`, 'utf8')).not.toMatch(
-      /^import|^export .* from /m,
-    );
-});

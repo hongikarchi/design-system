@@ -138,7 +138,6 @@ async function main(): Promise<number> {
       theme: { type: 'string', default: '' },
       open: { type: 'string', default: '' },
       q: { type: 'string', default: '' },
-      dock: { type: 'boolean', default: false },
       size: { type: 'string', default: '1600x900' },
       full: { type: 'boolean', default: false }, // capture the whole page, not one window
       all: { type: 'boolean', default: false }, // no topic filter
@@ -154,7 +153,6 @@ async function main(): Promise<number> {
   if (a.theme) q.push(`theme=${a.theme}`);
   if (a.open) q.push(`open=${a.open}`);
   if (a.q) q.push(`q=${a.q}`);
-  if (a.dock) q.push('dock=1');
   const url = await served('catalog', q.length ? '?' + q.join('&') : '');
   // no ':' in a Windows file name
   const name = (

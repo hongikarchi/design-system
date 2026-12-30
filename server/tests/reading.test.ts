@@ -5,7 +5,7 @@ import type { Part } from '../../contracts/operations.ts';
 import { readImports } from '../src/project/imports.ts';
 import { detectLayout } from '../src/project/layout.ts';
 import { changedWith, readValueFiles, readValues } from '../src/project/values.ts';
-import { codeOf, git, linked, makeProject, PLACEHOLDER, WEB, write } from './fixture.ts';
+import { codeOf, git, linked, PLACEHOLDER, WEB, write } from './fixture.ts';
 
 const byId = (parts: Part[]) => Object.fromEntries(parts.map((part) => [part.id, part]));
 

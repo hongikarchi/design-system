@@ -1,12 +1,6 @@
 import { expect, test } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import {
-  matchRegistry,
-  normalizeMarkup,
-  propName,
-  registryVariants,
-  rootOf,
-} from '../../lib/catalog/markup';
+import { normalizeMarkup, propName, registryVariants, rootOf } from '../../lib/catalog/markup';
 import { UI } from '../../lib/ui/ui';
 import '../../lib/ui/icons';
 import { uiIcon } from '../../lib/ui/react';
@@ -142,18 +136,6 @@ const idless = (html: string) =>
   html.replace(/(id|aria-describedby|aria-controls)="[^"]+"/g, '$1="ID"');
 /** The registry's grouped list inside its demo frame, from its own root on. */
 const own = (html: string) => html.slice(html.indexOf('<div class="ui-grouped-list"'));
-
-test('the root matches the registry for the defaults and every single-prop variant', () => {
-  // The registry draws the list inside a demo frame (div.demo-list-views-frame, which gives it a height), so its
-  // root is that frame; every variant is compared from the list's own root in the next test.
-  const all = registryVariants('grouped-list').map(
-    (v) =>
-      Object.entries(v.changed)
-        .map(([k, x]) => `${k}=${x}`)
-        .join(',') || 'defaults',
-  );
-  expect(matchRegistry('grouped-list', sample, { skip: all })).toEqual([]);
-});
 
 test('every variant matches the registry list inside its demo frame, root and inner markup', () => {
   for (const v of registryVariants('grouped-list')) {

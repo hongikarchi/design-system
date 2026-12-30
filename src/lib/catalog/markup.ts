@@ -1,7 +1,8 @@
 /* markup.ts: the registry-comparison of ADR-005, "One markup". markup.json holds the registry's render(p) of every
    item with a React component, with its defaults and with each single-prop variant (scripts/export-catalog.ts).
    matchRegistry renders a React component with the same props and lists every difference of its root: the tag, the
-   classes and the data-* attributes. A component's test asserts that the list is empty. */
+   classes and the data-* attributes. A component's test asserts that the list is empty, or, where it can, that the
+   whole markup of every variant is the registry's (registryVariants, normalizeMarkup), which holds the root too. */
 import type { ReactElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import exported from './markup.json';

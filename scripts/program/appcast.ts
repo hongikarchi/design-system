@@ -23,7 +23,7 @@ export function signatureOf(archive: Buffer, privateKey: string): string {
 }
 
 /** Whether an installed copy that holds this public key takes the archive. */
-export function accepts(archive: Buffer, signature: string, publicKey: string): boolean {
+function accepts(archive: Buffer, signature: string, publicKey: string): boolean {
   const head = Buffer.from('302a300506032b6570032100', 'hex');
   const key = Buffer.concat([head, Buffer.from(publicKey.trim(), 'base64')]);
   return verify(

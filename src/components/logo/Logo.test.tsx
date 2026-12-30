@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { matchRegistry, normalizeMarkup, registryVariants } from '../../lib/catalog/markup';
+import { normalizeMarkup, registryVariants } from '../../lib/catalog/markup';
 import { Logo } from './Logo';
 
 const picture = registryVariants('logo')
@@ -9,10 +9,6 @@ const picture = registryVariants('logo')
 const sample = ({ type, ...p }: Record<string, any>) => (
   <Logo name="한빛 설계" src={type === 'picture' ? picture : undefined} {...p} />
 );
-
-test('the root matches the registry for the defaults and every single-prop variant', () => {
-  expect(matchRegistry('logo', sample)).toEqual([]);
-});
 
 test('the markup is the registry render of every variant, its hook aside', () => {
   for (const v of registryVariants('logo'))

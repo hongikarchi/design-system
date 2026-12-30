@@ -228,7 +228,7 @@ test('list_code_values: every use, the most used first, by its most used writing
 });
 
 test('the value files and their mirror are left out, the parts are not', async () => {
-  const { root, read } = linked({
+  const { read } = linked({
     ...WEB,
     'src/tokens/tokens.ts': `export const tokens = { type: { body: { fontSize: 16 } } };`,
     'src/components/card/Card.css': '.card { padding: 3px }',
@@ -289,7 +289,7 @@ test('a type size in a drawing with units of its own is no size in pixels', () =
 });
 
 test('list_code_values: what only scripts have is marked, and a variable type is set in gives its size', async () => {
-  const { root, read } = linked({
+  const { read } = linked({
     'a.css': `:root { --fs-a: 13px; --fs-b: var(--fs-c); --fs-c: 1.2rem; --gap: 7px; --font: 600 17px/20px x }
 .a { font-size: var(--fs-a); font: 700 var(--fs-b)/var(--gap) x; color: #111 } .b { font: var(--font) }`,
     'b.js': `const ink = '#111', line = '#222222', more = ['#222222'];`,
@@ -306,7 +306,7 @@ test('list_code_values: what only scripts have is marked, and a variable type is
 
 test('a built file adds only what no other file has', async () => {
   const bundle = `(() => {\n  // src/a.js\n  // src/b.js\n  // node_modules/c/c.js\n  x.style.color = '#111'; x.style.color = '#222';\n})();`;
-  const { root, read } = linked({
+  const { read } = linked({
     'src/a.js': `x.style.color = '#111';`,
     'public/all.js': bundle,
     'public/a.min.css': 'a{color:#111;margin:3px}',

@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { matchRegistry, normalizeMarkup, registryVariants } from '../../lib/catalog/markup';
+import { normalizeMarkup, registryVariants } from '../../lib/catalog/markup';
 import { OtpInput, putDigits } from './OtpInput';
 
 /** The registry's sample digits of each state. */
@@ -12,11 +12,6 @@ const sample = (p: Record<string, any>) => (
     }
   />
 );
-
-test('the root matches the registry for the defaults and every single-prop variant', () => {
-  // data-ui="otp-input" is the hook of UI.init; moving from box to box is React state here.
-  expect(matchRegistry('otp-input', sample, { ignoreData: ['ui'] })).toEqual([]);
-});
 
 test('the markup is the registry render of every variant, its hook aside', () => {
   for (const v of registryVariants('otp-input'))
