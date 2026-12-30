@@ -1,6 +1,7 @@
 /// <reference types="node" />
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { globSync, readFileSync } from 'node:fs';
+import { posix } from 'node:path';
 import { expect, test } from 'vitest';
 import { choose, COVERS, PARTS, plan, SECONDS, shares, type Check } from '../scripts/check/plan';
 
@@ -266,6 +267,20 @@ test('a check that nobody timed lands in a share by itself', () => {
   const more: Check[] = [...all, ['a new check', ['node', 'scripts/check/new.ts'], () => true]];
   expect(inShares(more, 4).flat()).toHaveLength(inShares(all, 4).flat().length + 1);
   expect(inShares(more, 4).flat()).toContain('a new check');
+});
+
+test('the server is kept by all that is built into it', () => {
+  const built = globSync('server-next/src/**/*.rs').flatMap((file) =>
+    [...readFileSync(file, 'utf8').matchAll(/include(?:_str|_bytes)?!\(\s*"([^"]+)"/g)].map((m) =>
+      posix.join(posix.dirname(file.replaceAll('\\', '/')), m[1]!),
+    ),
+  );
+  const keys = ['checks', 'kept-server'].map(
+    (name) => /key: server-.*/.exec(readFileSync(`.github/workflows/${name}.yml`, 'utf8'))![0],
+  );
+  expect(keys[1]).toBe(keys[0]);
+  for (const file of built)
+    if (!file.startsWith('server-next/')) expect(keys[0]).toContain(`'${file}'`);
 });
 
 test('a share counts the build of the server once', () => {
