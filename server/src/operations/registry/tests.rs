@@ -295,7 +295,13 @@ fn opening_a_large_project_again_reads_no_code_and_starts_no_git() {
     let users = first[2][0]["used_by"].as_array().unwrap();
     assert_eq!(users.len(), PAGES / PARTS);
     assert!(cost.iter().any(|what| what == GIT));
-    assert!(cost.iter().any(|what| what.contains("/page-")));
+    // once for each thing that is worked out of it, not for each answer that needs it: its imports, its values and the
+    // parts it draws, and of a part's own files the names it uses
+    let read = |file: &str| cost.iter().filter(|what| *what == file).count();
+    for (file, _) in &files[1..] {
+        let (times, most) = (read(file), if file.contains("/page-") { 3 } else { 4 });
+        assert!((1..=most).contains(&times), "{file} was read {times} times");
+    }
 
     let (again, cost) = open();
     assert_eq!(again, first);
