@@ -158,22 +158,23 @@ export function plan(fast: boolean, only: System | undefined): Check[] {
   return c;
 }
 
-/** Seconds each check takes on a machine of GitHub's, the build of the server left out: runs of 2026-12-28. Only the
-    balance of the shares hangs on them, so a check that is not here, or whose time has changed, still runs. */
+/** Seconds each check takes on a machine of GitHub's, the build of the server left out: runs of 2026-12-28 and
+    2026-12-31. Only the balance of the shares hangs on them, so a check that is not here, or whose time has changed,
+    still runs. */
 export const SECONDS: Record<string, number> = {
-  'npm run check (types, tests, format, structure)': 127,
-  'touch targets 390': 50,
-  'touch targets 320': 50,
-  'catalogue presses 1920': 100,
-  'catalogue presses 1600 dark': 105,
-  'open project presses': 263,
+  'npm run check (types, tests, format, structure)': 130,
+  'touch targets 390': 80,
+  'touch targets 320': 80,
+  'catalogue presses 1920': 125,
+  'catalogue presses 1600 dark': 110,
+  'open project presses': 300,
   "the server's own checks": 115,
   "the server's tests": 139,
-  'every answer, beside the Node server': 114,
-  'every answer and file, against the Node server': 195,
+  'every answer, beside the Node server': 160,
+  'every answer and file, against the Node server': 230,
   'a real folder through the server': 47,
   'overlays: focus, top layer': 38,
-  'overlays: a phone keyboard, low windows': 215,
+  'overlays: a phone keyboard, low windows': 255,
   'overlays: a finger, a mouse, on the way out': 65,
   'split view banners, grouped list by keys': 122,
   'tables and grouped lists on a dense screen': 28,
