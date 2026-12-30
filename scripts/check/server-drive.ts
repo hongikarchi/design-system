@@ -172,7 +172,7 @@ try {
   // and so does an example screen, as 모습 shows it
   const example = await b.newPage();
   const project = new URLSearchParams(new URL(p.url()).hash.slice(1)).get('project');
-  await example.goto(`${url}screens/overview?theme=dark&project=${project}`);
+  await example.goto(`${url}screens/overview?project=${project}`);
   await example.waitForSelector('.ui-app-frame');
   await ok(
     async () =>
@@ -181,8 +181,6 @@ try {
       )) === '#0a7d4f',
     "an example screen stands in the project's own values",
   );
-  console.log('DBG', p.url(), await example.evaluate(`document.documentElement.outerHTML.slice(-900) + getComputedStyle(document.documentElement).getPropertyValue('--color-cta')`));
-  if (process.env.DBG) process.exit(1);
   await example.close();
   await p.click('[data-topic="values"]');
   const cta = row('color/cta').locator('[data-kind=hex]');
