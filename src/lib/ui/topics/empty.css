@@ -153,9 +153,11 @@
    The shared layout as it is: a quiet grey icon (not the error's red), the line, when or why, and a way elsewhere. */
 
 /* ===== error-state · 오류 화면 =====
-   Figma: Empty states / Error state   Layout=Row|Stack  State=Default|Retrying
+   Figma: Empty states / Error state   Layout=Row|Stack|Line  State=Default|Retrying
    The only item with a state colour, and it comes with its sign. The note says what went wrong;
-   the code is in the words of the machine. */
+   the code is in the words of the machine.
+   Layout=Line: only a part of the screen could not be loaded, so it is quieter than what did: a grey sign without its
+   box, one grey line, and the action (a ghost button) at the line's end. */
 .ui-error-state .ui-empty-state__icon {
   color: var(--color-danger);
 }
@@ -163,6 +165,48 @@
   font-family: var(--font-mono);
   letter-spacing: 0;
   font-size: var(--type-small);
+}
+
+.ui-error-state[data-layout='line'] {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--size-control);
+  text-align: start;
+}
+.ui-error-state[data-layout='line'] > .ui-empty-state__icon {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  background: none;
+  color: inherit;
+}
+.ui-error-state[data-layout='line'] > .ui-empty-state__icon > .ui-icon {
+  width: 1rem;
+  height: 1rem;
+}
+.ui-error-state[data-layout='line'] > .ui-empty-state__body {
+  flex: 1;
+  flex-direction: row;
+  gap: var(--space-2);
+}
+.ui-error-state[data-layout='line'] .ui-empty-state__text {
+  min-width: 0;
+  font-size: var(--type-label);
+  font-weight: var(--weight-body);
+  color: inherit;
+  overflow-wrap: anywhere;
+  text-wrap: wrap;
+}
+.ui-error-state[data-layout='line'] .ui-empty-state__action {
+  flex: none;
+  margin: 0 0 0 auto;
+}
+/* as high as its button's press area, which so takes nothing from what stands over and under it */
+@media (pointer: coarse) {
+  .ui-error-state[data-layout='line'] {
+    min-height: var(--size-hit-touch);
+  }
 }
 
 /* ===== locked-state · 잠긴 화면 =====

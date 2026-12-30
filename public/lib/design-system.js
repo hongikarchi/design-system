@@ -11990,8 +11990,8 @@
 	var error = (p) => empty("error-state", p, {
 		icon: "alert",
 		text: "도면을 열지 못했습니다",
-		note: "서버 응답 없음 <code>503</code>",
-		action: act(p.state === "retrying" ? "불러오는 중" : "다시 시도", {
+		note: p.layout === "line" ? "" : "서버 응답 없음 <code>503</code>",
+		action: act(p.state === "retrying" ? "불러오는 중" : "다시 시도", p.layout === "line" ? { variant: "ghost" } : {
 			icon: "start",
 			glyph: "refresh"
 		})
@@ -12074,11 +12074,15 @@
 		"color/danger",
 		"type/title",
 		"type/body",
+		"type/label",
 		"type/small",
+		"weight/body",
 		"font/mono",
 		"space/1",
 		"space/2",
 		"space/3",
+		"size/control",
+		"size/hit-touch",
 		"radius/s",
 		"radius/m",
 		"motion/slow"
@@ -12379,18 +12383,23 @@
 					"다시 시도 버튼",
 					"빨간 세모 느낌표"
 				],
-				use: "불러오다 실패했을 때.",
+				use: "불러오다 실패했을 때. 화면의 일부만 못 불러왔으면 회색 한 줄로(layout=line) 두어, 잘 나온 내용보다 눈에 띄지 않게 한다.",
 				diff: {
 					"offline-state": "연결은 되는데 서버 탓",
 					"inline-error": "칸 하나가 아니라 화면이 못 뜸",
 					"gone-state": "없어진 게 아니라 못 불러옴, 다시 하면 된다"
 				},
 				props: {
-					layout: ["row", "stack"],
+					layout: [
+						"row",
+						"stack",
+						"line"
+					],
 					state: ["default", "retrying"]
 				},
 				labels: {
 					...layout$2,
+					line: "한 줄",
 					retrying: "다시 시도 중"
 				},
 				parts: {
@@ -12401,7 +12410,7 @@
 					children: "message",
 					props: ["cause", "action"]
 				},
-				tokens: roles$2("color/danger", "font/mono"),
+				tokens: roles$2("color/danger", "type/label", "font/mono", "weight/body", "size/control", "size/hit-touch"),
 				render: error,
 				stage: () => screen("error", error({
 					layout: "row",
