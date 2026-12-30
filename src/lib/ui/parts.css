@@ -764,7 +764,7 @@ svg:where([class^='ui-'], [class*=' ui-'], [class^='ui-'] *, [class*=' ui-'] *) 
         .ui-forgot-password-link,
         .ui-accordion summary,
         .ui-recent-searches *,
-        .ui-month-picker *,
+        .ui-month-picker:not([data-form='row']) *,
         .ui-inline-calendar *,
         .ui-month-view__day,
         .ui-week-strip *,
@@ -801,6 +801,7 @@ svg:where([class^='ui-'], [class*=' ui-'], [class^='ui-'] *, [class*=' ui-'] *) 
         .ui-table :is(th, td) *,
         .ui-search-bar__clear,
         .ui-password-field__toggle,
+        .ui-date-field__open,
         .ui-color-picker__swatch,
         .ui-chip__remove,
         .ui-suggested-searches *
@@ -892,7 +893,7 @@ svg:where([class^='ui-'], [class*=' ui-'], [class^='ui-'] *, [class*=' ui-'] *) 
         .ui-forgot-password-link,
         .ui-accordion summary,
         .ui-recent-searches *,
-        .ui-month-picker *,
+        .ui-month-picker:not([data-form='row']) *,
         .ui-inline-calendar *,
         .ui-month-view__day,
         .ui-week-strip *,
@@ -929,6 +930,7 @@ svg:where([class^='ui-'], [class*=' ui-'], [class^='ui-'] *, [class*=' ui-'] *) 
         .ui-table :is(th, td) *,
         .ui-search-bar__clear,
         .ui-password-field__toggle,
+        .ui-date-field__open,
         .ui-color-picker__swatch,
         .ui-chip__remove,
         .ui-suggested-searches *

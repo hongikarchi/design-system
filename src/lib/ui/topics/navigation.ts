@@ -173,14 +173,14 @@ const pagination = (p: Props, page: number, total = 5) => {
 const feedRow = (i: number) =>
   `<li class="ui-infinite-scroll__row"><span>${Math.floor(i / 4) + 1}층 ${['평면도', '천장도', '전개도', '상세도'][i % 4]}</span><span>A-${101 + i}</span></li>`;
 const feed = (p: Props) =>
-  `<div ${attrs('infinite-scroll', p)}${p.state === 'idle' ? ' data-ui="infinite-scroll navigation-feed"' : ''} tabindex="0" role="region" aria-label="도면 목록"><ul class="ui-infinite-scroll__list">${range(
+  `<div ${attrs('infinite-scroll', { ...p, frame: p.frame === 'none' ? 'none' : undefined })}${p.state === 'idle' ? ' data-ui="infinite-scroll navigation-feed"' : ''} tabindex="${p.frame === 'none' ? -1 : 0}" role="region" aria-label="도면 목록"><ul class="ui-infinite-scroll__list">${range(
     0,
     p.state === 'idle' ? 6 : 2,
   )
     .map(feedRow)
     .join(
       '',
-    )}</ul><p class="ui-infinite-scroll__status" role="status"><span data-when="idle">${icon('arrow-down', 's')}내리면 더 불러옵니다</span><span data-when="loading"><i class="ui-infinite-scroll__spin"></i>불러오는 중</span><span data-when="end">20장을 모두 불러왔습니다<button type="button" class="ui-infinite-scroll__again">처음으로</button></span></p></div>`;
+    )}</ul><p class="ui-infinite-scroll__status" role="status"><span data-when="idle">${icon('arrow-down', 's')}내리면 더 불러옵니다</span><span data-when="loading"><i class="ui-infinite-scroll__spin"></i>불러오는 중</span><span data-when="failed"><span class="ui-inline-error" data-type="error">${icon('alert', 's')}더 불러오지 못했습니다.</span><button type="button" class="ui-button ui-infinite-scroll__retry" data-variant="secondary" data-size="s">다시 시도</button></span><span data-when="end">20장을 모두 불러왔습니다${p.frame === 'none' ? '' : '<button type="button" class="ui-infinite-scroll__again">처음으로</button>'}</span></p></div>`;
 
 /* back navigation */
 const back = (p: Props, more = '') =>
@@ -921,24 +921,42 @@ export const navigation: Topic = {
         '끝에 닿으면 더 불러옴',
         '쪽 번호가 없는 긴 목록',
         '아래에서 빙글 돌고 이어짐',
+        '더 불러오지 못했을 때 다시 시도',
+        '목록 끝의 모두 보았습니다',
       ],
-      use: '끝에 닿으면 다음 것을 이어 붙일 때.',
+      use: '끝에 닿으면 다음 것을 이어 붙일 때. 화면 전체가 목록이면 상자 없이(frame="none") 화면이 그대로 굴러가고, 화면 한쪽의 목록이면 제 상자 안에서 굴러간다.',
+      rules: [
+        '못 불러오면 저절로 다시 묻지 않는다. 무엇이 안 됐는지 쓰고 다시 시도 버튼을 둔다.',
+        '더 없으면 끝이라고 쓴다. 몇 개인지 알면 함께 쓴다(10권을 모두 보았습니다).',
+      ],
       diff: { pagination: '번호 없이 끝에서 이어진다' },
-      props: { state: ['idle', 'loading', 'end'] },
-      labels: { idle: '기다림', loading: '불러오는 중', end: '끝' },
+      needs: ['basics', 'feedback'],
+      props: { frame: ['box', 'none'], state: ['idle', 'loading', 'failed', 'end'] },
+      labels: {
+        frame: '상자',
+        box: '제 상자 안에서',
+        none: '화면에서 그대로',
+        idle: '기다림',
+        loading: '불러오는 중',
+        failed: '못 불러옴',
+        end: '끝',
+      },
       parts: { 목록: 'list', 줄: 'row', '상태 줄': 'status', '도는 표시': 'spinner' },
       tokens: [
         'color/surface',
         'color/ink',
+        'color/ink-2',
         'color/ink-3',
         'color/line',
         'type/body',
         'type/small',
         'weight/control',
         'font/mono',
+        'space/1',
         'space/2',
         'space/3',
         'size/control-s',
+        'size/hit-touch',
         'radius/s',
         'radius/m',
         'line/hair',

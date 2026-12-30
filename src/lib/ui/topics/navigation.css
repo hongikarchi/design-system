@@ -921,9 +921,10 @@ dialog.ui-drawer[data-keyboard] {
 }
 
 /* ===== infinite-scroll · 무한 스크롤 =====
-   Figma: Navigation / Infinite scroll   State=Idle|Loading|End
+   Figma: Navigation / Infinite scroll   Frame=Box|None   State=Idle|Loading|Failed|End
    A list that scrolls inside its own hairline frame, its rows parted by hairlines; the last line says, small and
-   quiet, what is happening, with the spinner's open arc while more is read. */
+   quiet, what is happening, with the spinner's open arc while more is read. Without the frame the page scrolls: the last line stands
+   under the page's own list in the second ink, as high as a finger. */
 .ui-infinite-scroll {
   position: relative; /* words only a screen reader gets (.ui-vh) stay inside what scrolls, and do not widen the page */
   width: 100%;
@@ -957,6 +958,13 @@ dialog.ui-drawer[data-keyboard] {
   font-size: var(--type-small);
   color: var(--color-ink-3);
 }
+.ui-infinite-scroll[data-frame='none'] {
+  max-height: none;
+  overflow: visible;
+  background: none;
+  border: 0;
+  border-radius: 0;
+}
 .ui-infinite-scroll__status {
   display: flex;
   align-items: center;
@@ -967,8 +975,20 @@ dialog.ui-drawer[data-keyboard] {
 }
 .ui-infinite-scroll__status > [data-when] {
   display: none;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2);
+  justify-content: center;
+  gap: var(--space-1) var(--space-2);
+}
+.ui-infinite-scroll__status > [data-when='failed'] {
+  column-gap: var(--space-3);
+  padding-block: var(--space-1);
+}
+.ui-infinite-scroll[data-frame='none'] > .ui-infinite-scroll__status {
+  min-height: var(--size-hit-touch);
+  margin: 0;
+  font-size: var(--type-body);
+  color: var(--color-ink-2);
 }
 .ui-infinite-scroll__status .ui-icon {
   width: 0.875rem;
@@ -976,6 +996,7 @@ dialog.ui-drawer[data-keyboard] {
 }
 .ui-infinite-scroll[data-state='idle'] [data-when='idle'],
 .ui-infinite-scroll[data-state='loading'] [data-when='loading'],
+.ui-infinite-scroll[data-state='failed'] [data-when='failed'],
 .ui-infinite-scroll[data-state='end'] [data-when='end'] {
   display: inline-flex;
 }

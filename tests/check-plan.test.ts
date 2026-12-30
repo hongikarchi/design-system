@@ -208,7 +208,7 @@ test('what a part on a page is made of asks for the check of that page', () => {
 test.each([
   ['text-field/TextField.tsx', [...SCREENS, WIDE, SIZES, WHOLE]],
   ['tooltip/Tooltip.tsx', [OVERLAYS, BANNERS, CHARTS, PLACES, WHOLE]],
-  ['date-field/DateField.tsx', [BANNERS, PLACES, WHOLE]],
+  ['date-field/DateField.tsx', [OVERLAYS, BANNERS, PLACES, WHOLE]],
   ['avatar/Avatar.tsx', [DENSE, PLACES, WHOLE]],
   ['sort-control/SortControl.tsx', [BANNERS, PLACES, LISTS]],
   ['kebab/Kebab.tsx', [DENSE, LISTS]],

@@ -20,6 +20,14 @@ test('every variant is the registry markup: the year, the twelve months, this mo
     );
 });
 
+test('as a row it stands on the month chosen, or on this one, in words or in figures', () => {
+  const row = (p: Record<string, any>) =>
+    renderToStaticMarkup(<MonthPicker form="row" now="2027-04" {...p} />);
+  expect(row({ value: '2027-03' })).toContain('>2027년 3월</b>');
+  expect(row({})).toContain('data-value="2027-04"');
+  expect(row({ dates: 'numbers' })).toContain('>2027.04</b>');
+});
+
 test('the year shown follows the chosen month unless given', () => {
   expect(renderToStaticMarkup(<MonthPicker defaultValue="2025-03" now="2026-12" />)).toContain(
     '<b class="ui-tabular">2025</b>',
