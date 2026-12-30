@@ -294,9 +294,16 @@ export async function ask(at: string, task: Task): Promise<Step[]> {
     });
   /** The previews that bring something of the preset, and the projects that have it. */
   const brought = new Set<string | undefined>();
-  const bringing = (good: boolean, input: Asking, answer: { preview?: string }): boolean => {
+  /** The refusals that name something of the preset: a line of its files, its looks, which of its parts uses which. */
+  const NAMING = ['unreadable_file', 'look_not_found', 'in_use'];
+  const bringing = (
+    good: boolean,
+    input: Asking,
+    answer: { preview?: string; code?: string },
+  ): boolean => {
     if (good && input.preset) brought.add(input.preview ? input.project : answer.preview);
-    return good && (!!input.preset || brought.has(input.preview) || brought.has(input.project));
+    if (!good) return brought.has(input.project) && NAMING.includes(answer.code!);
+    return !!input.preset || brought.has(input.preview) || brought.has(input.project);
   };
   /** The previews of two writes sent at once, when the second came first (`odd`): the activity is written down with the
       states of the two changed about, as if the first had. */
@@ -577,8 +584,11 @@ export async function ask(at: string, task: Task): Promise<Step[]> {
     const dressed = await write('update_look', { look: 'neobrutalism' });
     await look('in a look');
     await undo(dressed);
-    fs.rmSync(path.join(root, 'src/tokens/ui/themes/neobrutalism.css'), { force: true });
+    const theme = path.join(root, 'src/tokens/ui/themes/neobrutalism.css');
+    const held = fs.readFileSync(theme);
+    fs.rmSync(theme);
     await write('update_look', { look: 'neobrutalism' }, 'its file was gone');
+    fs.writeFileSync(theme, held);
     await write('update_look', { look: 'dark' }, 'another look');
     await write('update_look', { look: 'default' }, 'back to the first');
     await write('update_look', { look: 'none' }, 'no such look');
