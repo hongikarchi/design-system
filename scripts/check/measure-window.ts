@@ -579,6 +579,11 @@ try {
   });
   await wait(15_000);
   await measure('open, at rest');
+  const notOwn = MAC
+    ? webkit()
+        .filter((one) => others.has(one.pid))
+        .map((one) => one.name)
+    : [];
 
   let peak = '';
   if (LONG) {
@@ -649,7 +654,7 @@ try {
   console.log(`\n# ${release ? given : 'the built program'}, ${MAC ? 'macOS' : 'Windows'}`);
   const virtual = process.env.GITHUB_ACTIONS ? ', a virtual machine of GitHub' : '';
   console.log(
-    `${os.cpus()[0]!.model.trim()}, ${os.cpus().length} threads, ${Math.round(os.totalmem() / 1024 ** 3)} GB${virtual}; ${os.version()} ${os.release()}`,
+    `${os.cpus()[0]!.model.trim()}, ${os.cpus().length} threads, ${Math.round(os.totalmem() / 1024 ** 3)} GB${virtual}; ${MAC ? `macOS ${run('sw_vers', '-productVersion')}` : `${os.version()} ${os.release()}`}`,
   );
   if (!MAC) {
     const [web, scale, count] = JSON.parse(
@@ -661,8 +666,14 @@ try {
     console.log(
       `WebView2 ${web}, screen scale ${Math.round((scale || 96) / 0.96)} %, other programs that use WebView2 now: ${count}`,
     );
-  } else console.log(`WebKit's processes of other programs at the last start: ${others.size}`);
-  console.log(`free memory at the start: ${(free / 1024 ** 3).toFixed(1)} GB`);
+    console.log(`free memory at the start: ${(free / 1024 ** 3).toFixed(1)} GB`);
+  } else {
+    console.log(`WebKit's processes that are not the program's: ${notOwn.join(', ') || 'none'}`);
+    // the window asks it for the person's PATH before it starts the server (ServerProcess.swift)
+    const from = Date.now();
+    run(process.env.SHELL || '/bin/zsh', '-ilc', 'true');
+    console.log(`the login shell alone takes ${Date.now() - from} ms of each start`);
+  }
   table(
     ['from the start until the page can be used', 'ms'],
     [
