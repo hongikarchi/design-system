@@ -1,0 +1,52 @@
+name: Window update
+
+# Whether the released program updates itself to the window in Rust, on both systems (docs/adr/ADR-013-one-window-in-rust.md).
+# It gives out nothing and needs no key. When release.yml packs that window, these two checks go into it.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['design-system_window-update-path']
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: cargo fmt --check
+        working-directory: desktop
+      - run: cargo clippy --release --locked --all-targets -- -D warnings
+        working-directory: desktop
+      - run: cargo test --release --locked
+        working-directory: desktop
+      - run: cargo build --release --locked
+        working-directory: desktop
+      - run: node scripts/check/from-released-windows.ts --installed
+
+  mac:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: cargo clippy --release --locked --all-targets -- -D warnings
+        working-directory: desktop
+      - run: cargo build --release --locked
+        working-directory: desktop
+      - run: node scripts/check/from-released-mac.ts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pictures-mac
+          path: window-*.png
+          if-no-files-found: ignore
