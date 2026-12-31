@@ -8,7 +8,7 @@
 //   anything else: the screen is told (`port_taken`), and the server starts as soon as the port is free
 import { spawn, type ChildProcess } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import net from 'node:net';
+import net, { type AddressInfo } from 'node:net';
 import path from 'node:path';
 import type { Plugin } from 'vite';
 import { API_PATH, PORT, type AiAccess, type ApiErrorBody } from '../contracts/operations.ts';
@@ -68,6 +68,8 @@ export function programServer(): Plugin {
           env: {
             ...process.env,
             DESIGN_SYSTEM_PRESET: process.env.DESIGN_SYSTEM_PRESET ?? path.resolve(FOLDER, '..'),
+            // this page is the one that may show the pages of a comparison
+            DESIGN_SYSTEM_SCREENS_PORT: String((vite.httpServer?.address() as AddressInfo).port),
           },
           stdio: ['pipe', 'inherit', 'inherit'],
           windowsHide: true,
@@ -115,10 +117,15 @@ export function programServer(): Plugin {
           else build();
         }
       };
-      let looking = look();
-      const timer = setInterval(() => {
+      let looking = Promise.resolve();
+      let timer: NodeJS.Timeout | undefined;
+      // the server is told the port of this page, which Vite has once it listens
+      vite.httpServer?.once('listening', () => {
         looking = look();
-      }, 1000);
+        timer = setInterval(() => {
+          looking = look();
+        }, 1000);
+      });
       const end = (): void => {
         closed = true;
         clearInterval(timer);

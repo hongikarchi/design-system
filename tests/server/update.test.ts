@@ -581,7 +581,7 @@ test('undo restores a preset update byte for byte and refuses intervening edits'
   expect(read(root, added)).toBe('.new {}');
   expect(read(root, sheet)).toBe('.changed {}');
   expect(read(root, record)).not.toBe(original);
-  const page = `${(await start()).url}${API_PATH}/pages/${id}/${writeId}/before/${sheet}`;
+  const page = `${await (await start()).pages()}/${id}/${writeId}/before/${sheet}`;
   expect((await fetch(page)).ok).toBe(false);
   const undo = await preview('undo_write', input);
   expect(Object.fromEntries(undo.files.map((f) => [f.path, f.change]))).toEqual({

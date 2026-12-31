@@ -48,14 +48,30 @@ A new operation is an entry of `contracts/tools.json`, its shapes in `contracts/
 | `GET /api/v1/ai_access` | `{on, port}`, with the header `x-design-system-checkout`: which checkout's server it is |
 | `GET /api/v1/quiet` | what the window asks before it updates the program (`docs/SPEC.md`, "API and MCP tools") |
 | `GET /api/v1/events` | an event stream: `retry: 1000`, then one `data:` line for each event, and `:` every 25 seconds |
-| `GET /api/v1/pages/<project>/<write>/<before or now>/<file>` | the project's file, with its type |
+| `GET /api/v1/page_address` | `{port, key}`: where the compared pages are (the next section) |
 | `/mcp` | the MCP protocol; a body of at most 4 MiB, at most 100 messages in one |
 | any other | the page (`server/src/page.rs`), or 404 when the server has none |
 
 - **The port is taken** by another program: started by the window (`--with-parent`) with a page to show, the server takes any free port, serves the page and says `{on: false, port, why: "port_taken"}`; every operation is then 503 `unreachable`. Otherwise it says so on its error output and ends with 1.
 - **`--with-parent`**: the server ends when its input closes. It takes no new connection then, waits for the calls that have begun and for their answers to leave (at most 10 seconds), finishes a write that has begun however long that takes, and closes what is still open. The window waits for its end for up to 2 minutes and then ends it by force, so nothing else may hold it up.
-- **Its first line of output** is `design-system: <address> (agents: <address>/mcp)`. The window reads the address from it.
+- **Its first line of output** is `design-system: <address> (agents: <address>/mcp, pages: <address>)`. The window reads the address from it.
 - **The MCP protocol** is spoken in both of its forms, without sessions: the older one, opened with `initialize` (`2024-11-05` to `2025-11-25`), answers as an event stream; in the newer one (`2026-07-28`) every request says of itself what it is, and the answer is plain JSON. Several requests in one body are answered one after the other. Why it is our own code, and when an SDK is looked at again: ADR-011.
+
+## The address of compared pages
+
+화면 비교 opens pages of a linked project, which run their own scripts. They are served from an address of their own (`server/src/pages.rs`), so that a browser keeps them apart from the program's page. It is asked in `tests/server/http.test.ts`, and in a browser by `scripts/check/compared-pages.ts`.
+
+| Request | Answer |
+|---|---|
+| any, with a `Host` or `Origin` that is not this address's own, or from another site. The program's page, at another port of the same name, may open a page in a frame and nothing else | 403 `invalid_input` |
+| `GET` or `HEAD` `/<key>/<project>/<write>/<before or now>/<file>` | the project's file, with its type; the file's real place must lie in the project (`real_file` in `server/src/write/target.rs`) |
+| the same with another method | 405 |
+| any other: no operation, no `/mcp` and no page of the program is here | 404 |
+
+- **The port** is 47181 beside 47180 when it is free, so that a page that stays open while the server is started again can still show them; otherwise any free one. **The key** is another one at each start.
+- **Who may show them:** every answer has `frame-ancestors` with the program's own addresses, and the program's page has `frame-src` with this one. No answer has a CORS header.
+- **The program's page cannot read them.** `contracts/measure.js` is written into each page after its doctype and answers the program's page by `postMessage`; `src/lib/program/compare.ts` takes the answer as data of a known shape. Both kinds of frame in `src/pages/Compare.tsx` have a `sandbox` with `allow-same-origin`, which is right only while the two addresses differ.
+- **In development** Vite serves the program's page, and `scripts/program-server.ts` names its port in `DESIGN_SYSTEM_SCREENS_PORT`. A second Vite that shares the server has another port, so its 화면 비교 cannot show them.
 
 ## Files
 

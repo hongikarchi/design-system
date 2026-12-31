@@ -1,14 +1,16 @@
 /* 화면 비교 (docs/SPEC.md, "화면 비교"): after a write of create_values_from_code, each HTML page it changed is opened as
    it was and as it is, and every element's computed style and box compared (src/lib/program/compare.ts). What differs
-   where a value was merged is expected; anything else is said. */
+   where a value was merged is expected; anything else is said. The pages have an address of their own, so they are not
+   read from here: each tells what it is (contracts/measure.js). */
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Button } from '../components/button/Button';
 import { List, ListItem } from '../components/list/List';
 import { ProgressBar } from '../components/progress-bar/ProgressBar';
 import { undoAsk } from '../lib/catalog/project-view';
-import { API_PATH, servesPages } from '../lib/program/api';
-import { differences, snapshotOf, type Difference } from '../lib/program/compare';
+import type { Measured } from '../../contracts/measure.js';
+import { api } from '../lib/program/api';
+import { differences, measuredOf, type Difference } from '../lib/program/compare';
 import type { CompareTarget } from '../lib/program/compare-target';
 import { ScreenHead, type ScreenProps } from './ProgramScreen';
 
@@ -16,37 +18,71 @@ import { ScreenHead, type ScreenProps } from './ProgramScreen';
 const WIDTH = 1280;
 /** The close-ups shown of a page. */
 const CLOSE = 3;
+/** How tall a page is shown that does not tell. */
+const HEIGHT = 900;
+/** How long a page that has loaded may take to answer at all, and then until its fonts are there and it is read. */
+const ANSWERS = 5_000;
+const READS = 30_000;
+/** What a page may do in its frame: run its scripts, at the origin it has. Both together are right only because that
+    origin is another one than the program's; never where the two are one. */
+const SANDBOX = 'allow-scripts allow-same-origin';
 
 interface Page {
   path: string;
   title: string;
   height: number;
-  /** null: it could not be opened. */
+  /** Where the pages of this comparison are; null: this one could not be opened. */
+  at: string | null;
+  /** null: it could not be opened, or does not tell what it is. */
   found: Difference[] | null;
   expected: boolean;
 }
 
-const pageAddress = (t: CompareTarget, when: 'before' | 'now', path: string) =>
-  `${API_PATH}/pages/${encodeURIComponent(t.project)}/${encodeURIComponent(t.id)}/${when}/${path
+const pageAddress = (at: string, t: CompareTarget, when: 'before' | 'now', path: string) =>
+  `${at}/${encodeURIComponent(t.project)}/${encodeURIComponent(t.id)}/${when}/${path
     .split('/')
     .map(encodeURIComponent)
     .join('/')}`;
 
-const snapshotAt = (t: CompareTarget, when: 'before' | 'now', doc: Document) =>
-  snapshotOf(doc, new URL(pageAddress(t, when, ''), location.href).href);
-
-/** A page opened out of sight, once it has loaded and its fonts are there. Its frame goes into `frames`, also when it
-    cannot be opened, for the caller to take away. */
-function opened(address: string, frames: HTMLIFrameElement[]): Promise<Document> {
+/** A page opened out of sight, once it has loaded and its fonts are there: what it tells of itself, or null when it does
+    not. Its frame goes into `frames`, also when it cannot be opened, for the caller to take away. */
+function opened(
+  address: string,
+  root: string,
+  frames: HTMLIFrameElement[],
+): Promise<Measured | null> {
   return new Promise((done, failed) => {
+    const { origin } = new URL(address);
+    const properties = new Set(getComputedStyle(document.body));
     const frame = document.createElement('iframe');
-    frame.style.cssText = `position:fixed;left:-${WIDTH * 2}px;top:0;width:${WIDTH}px;height:900px;border:0;visibility:hidden`;
-    frame.onload = () => {
-      const doc = frame.contentDocument;
-      if (!doc?.body || doc.contentType !== 'text/html') return failed(new Error(address));
-      void doc.fonts.ready.then(() => done(doc));
+    let late: ReturnType<typeof setTimeout> | undefined;
+    const end = () => {
+      clearTimeout(late);
+      frame.onload = null;
+      window.removeEventListener('message', hear);
     };
-    frame.onerror = () => failed(new Error(address));
+    const wait = (longest: number) => {
+      clearTimeout(late);
+      late = setTimeout(() => {
+        end();
+        done(null);
+      }, longest);
+    };
+    const hear = ({ source, origin: from, data }: MessageEvent<unknown>) => {
+      if (source !== frame.contentWindow || from !== origin) return;
+      if (data === 'here') return wait(READS);
+      end();
+      if (data === 'gone') failed(new Error(address));
+      else done(measuredOf(data, properties));
+    };
+    window.addEventListener('message', hear);
+    frame.setAttribute('sandbox', SANDBOX);
+    // hidden, but inside the window: outside of it a page of another origin is given no animation frame to draw in
+    frame.style.cssText = `position:fixed;left:0;top:0;width:${WIDTH}px;height:900px;border:0;visibility:hidden`;
+    frame.onload = () => {
+      wait(ANSWERS);
+      frame.contentWindow?.postMessage(root, origin);
+    };
     frame.src = address;
     document.body.append(frame);
     frames.push(frame);
@@ -105,28 +141,33 @@ export default function Compare({
         forms.add(from);
       }
       probe.remove();
+      const at = await api.page_address().then(
+        ({ port, key }) => `http://${location.hostname}:${port}/${key}`,
+        () => null,
+      );
       for (const path of htmls) {
         if (gone) return;
         const frames: HTMLIFrameElement[] = [];
         try {
-          if (!servesPages) throw new Error('no server');
-          const before = await opened(pageAddress(write, 'before', path), frames);
-          const now = await opened(pageAddress(write, 'now', path), frames);
-          const found = differences(
-            snapshotAt(write, 'before', before),
-            snapshotAt(write, 'now', now),
-          );
+          if (!at) throw new Error('no server');
+          const open = (when: 'before' | 'now') =>
+            opened(pageAddress(at, write, when, path), pageAddress(at, write, when, ''), frames);
+          const before = await open('before');
+          const now = await open('now');
+          const found = before && now && differences(before.shots, now.shots);
           const shifted = (d: Difference) => d.changes.some((c) => forms.has(c.before));
-          const expected = found.every((d) => shifted(d) || (d.moved && found.some(shifted)));
+          const expected = !!found?.every((d) => shifted(d) || (d.moved && found.some(shifted)));
+          const told = before ?? now;
           read.push({
             path,
-            title: before.title || path,
-            height: Math.min(before.documentElement.scrollHeight, 4000),
+            title: told?.title || path,
+            height: Math.min(told?.height ?? HEIGHT, 4000),
+            at,
             found,
             expected,
           });
         } catch {
-          read.push({ path, title: path, height: 0, found: null, expected: false });
+          read.push({ path, title: path, height: 0, at: null, found: null, expected: false });
         } finally {
           frames.forEach((frame) => frame.remove());
         }
@@ -142,7 +183,8 @@ export default function Compare({
   const reading = !pages || pages.length < htmls.length;
   const differ = (pages ?? []).filter((p) => p.found?.length);
   const unexpected = differ.filter((p) => !p.expected);
-  const failed = (pages ?? []).filter((p) => !p.found);
+  const failed = (pages ?? []).filter((p) => !p.at);
+  const silent = (pages ?? []).filter((p) => p.at && !p.found);
   const page = pages?.find((p) => p.path === chosen) ?? differ[0] ?? pages?.[0];
   const undo = () =>
     void ask(undoAsk(open.project.id, write.id)).then(
@@ -155,11 +197,13 @@ export default function Compare({
       ? '저장 전과 저장 후의 화면을 비교하고 있습니다.'
       : failed.length === htmls.length
         ? '화면을 열지 못해 비교하지 못했습니다. 화면은 프로젝트를 띄워 확인하세요.'
-        : unexpected.length
-          ? `합치지 않은 곳이 달라진 화면이 ${unexpected.length}개 있습니다.`
-          : write.shifts.length
-            ? '합친 값 말고는 달라진 곳이 없습니다.'
-            : '달라진 곳이 없습니다.';
+        : failed.length + silent.length === htmls.length
+          ? '저장 전과 저장 후의 화면을 눈으로 비교하세요.'
+          : unexpected.length
+            ? `합치지 않은 곳이 달라진 화면이 ${unexpected.length}개 있습니다.`
+            : write.shifts.length
+              ? '합친 값 말고는 달라진 곳이 없습니다.'
+              : '달라진 곳이 없습니다.';
   return (
     <>
       <ScreenHead
@@ -185,10 +229,15 @@ export default function Compare({
           열지 못한 화면: <code>{failed.map((p) => p.path).join(', ')}</code>
         </p>
       )}
-      {page?.found && <Shown write={write} page={page} />}
+      {silent.length > 0 && !reading && (
+        <p className="screen__note">
+          달라진 곳을 찾아 보여 줄 수 없는 화면: <code>{silent.map((p) => p.path).join(', ')}</code>
+        </p>
+      )}
+      {page?.at && <Shown write={write} page={page} at={page.at} />}
       {aside &&
         pages &&
-        pages.some((p) => p.found) &&
+        pages.some((p) => p.at) &&
         createPortal(
           <>
             <div className="insp__head">
@@ -203,6 +252,7 @@ export default function Compare({
                       : '달라진 화면',
                     differ,
                   ],
+                  ['눈으로 비교할 화면', silent],
                   ['똑같은 화면', pages.filter((p) => p.found && !p.found.length)],
                 ] as const
               ).map(
@@ -237,7 +287,7 @@ export default function Compare({
 }
 
 /** The chosen page before and after, side by side, the differing elements outlined, then each difference close up. */
-function Shown({ write, page }: { write: CompareTarget; page: Page }) {
+function Shown({ write, page, at }: { write: CompareTarget; page: Page; at: string }) {
   const box = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
   useEffect(() => {
@@ -266,7 +316,8 @@ function Shown({ write, page }: { write: CompareTarget; page: Page }) {
       <div className="screen__shot" style={{ height: clip ? h * s + PAD * 2 : h * s }}>
         <iframe
           title={`${page.title} ${when === 'before' ? '저장 전' : '저장 후'}`}
-          src={pageAddress(write, when, page.path)}
+          sandbox={SANDBOX}
+          src={pageAddress(at, write, when, page.path)}
           tabIndex={-1}
           style={{
             width: WIDTH,

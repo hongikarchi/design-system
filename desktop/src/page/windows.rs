@@ -125,7 +125,7 @@ fn hook(
                 let Some(event) = event else { return Ok(()) };
                 let mut to = PWSTR::null();
                 event.Uri(&mut to)?;
-                event.SetCancel(!mine.may_show(&take_pwstr(to)))
+                event.SetCancel(!mine.frame_may_show(&take_pwstr(to)))
             })),
             &mut token,
         )?;

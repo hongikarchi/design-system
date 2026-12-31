@@ -500,11 +500,20 @@ export interface AiAccess {
   why?: 'port_taken' | 'not_running';
 }
 
-/** What the screens call: the operations, and the two things of the API that no MCP tool wraps. */
+/** Where the pages 화면 비교 compares are: a port of their own, and what every path there begins with. */
+export interface PageAddress {
+  port: number;
+  key: string;
+}
+
+/** What the screens call: the operations, and the three things of the API that no MCP tool wraps. */
 export interface Api extends Operations {
   /** The event stream (`GET <API_PATH>/events`); returns what stops listening. `reach` is told when the stream is lost
       and when it is back: what happened in between was not heard, so everything is read again then. */
   events(listen: (event: ProgramEvent) => void, reach?: (reached: boolean) => void): () => void;
   /** Whether agents can reach the program, and the port they reach it at (`GET <API_PATH>/ai_access`). */
   ai_access(): Promise<AiAccess>;
+  /** Where the compared pages are (`GET <API_PATH>/page_address`), for each comparison anew: a server that was started
+      again has them elsewhere. */
+  page_address(): Promise<PageAddress>;
 }

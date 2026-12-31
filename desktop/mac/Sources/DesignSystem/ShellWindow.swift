@@ -121,13 +121,14 @@ final class ShellWindow: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptM
         NSWorkspace.shared.open(url)
     }
 
-    // Only the program's own page is shown here; any other address opens in the person's browser.
+    // Only the program's own page is shown here; any other address opens in the person's browser. What the page shows in a
+    // frame, the compared pages at their own address, is for its own policy to allow (server/src/page.rs).
     func webView(
         _ webView: WKWebView,
         decidePolicyFor action: WKNavigationAction,
         decisionHandler: @escaping (WKNavigationActionPolicy) -> Void
     ) {
-        let own = isOwn(action.request.url)
+        let own = isOwn(action.request.url) || action.targetFrame?.isMainFrame == false
         if !own { openOutside(action.request.url) }
         decisionHandler(own ? .allow : .cancel)
     }

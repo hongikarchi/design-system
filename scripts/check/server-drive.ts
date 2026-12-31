@@ -475,7 +475,9 @@ try {
   await p.locator('.insp--screen').getByRole('button', { name: 'stays.html' }).click();
   await ok(
     async () =>
-      (await p.locator('.screen__shot iframe').count()) > 0 &&
+      (await p.locator('.insp--screen h3').allInnerTexts()).join().includes('똑같은 화면') &&
+      (await p.evaluate(`document.querySelector('.screen__shot iframe').contentDocument`)) ===
+        null &&
       (await p.locator('body > iframe').count()) === 0,
     '화면 비교 with a page deleted since shows the other, and leaves no page open out of sight',
   );

@@ -19,8 +19,8 @@ use crate::{clock, paths};
 const STOP_WITHIN: Duration = Duration::from_secs(120);
 
 pub enum Said {
-    /// The address of its page.
-    Ready(String),
+    /// The address of its page, and that of the pages 화면 비교 compares.
+    Ready(String, Option<String>),
     /// Its last line of error, or its exit code.
     NotStarted(String),
     /// By itself, with this exit code.
@@ -82,7 +82,7 @@ impl Server {
             for line in lines(output) {
                 if let (false, Some(at)) = (started, address(&line)) {
                     started = true;
-                    tell(Said::Ready(at.to_owned()));
+                    tell(Said::Ready(at.to_owned(), pages(&line).map(str::to_owned)));
                 }
             }
             // its output closes as it ends
@@ -151,10 +151,15 @@ fn ended(child: &Mutex<Child>) -> i32 {
 
 /// `design-system: http://127.0.0.1:47180 (agents: …)` is its first line of output.
 fn address(line: &str) -> Option<&str> {
-    let at = line
-        .strip_prefix("design-system: ")?
-        .split_whitespace()
-        .next()?;
+    own_address(line.strip_prefix("design-system: ")?)
+}
+
+fn pages(line: &str) -> Option<&str> {
+    own_address(line.split_once(", pages: ")?.1.trim_end_matches(')'))
+}
+
+fn own_address(text: &str) -> Option<&str> {
+    let at = text.split_whitespace().next()?;
     let port = at.strip_prefix("http://127.0.0.1:")?;
     port.parse::<u16>().ok().map(|_| at)
 }
@@ -234,6 +239,11 @@ mod tests {
     fn reads_the_address_from_the_first_line() {
         let line = "design-system: http://127.0.0.1:47180 (agents: http://127.0.0.1:47180/mcp)";
         assert_eq!(super::address(line), Some("http://127.0.0.1:47180"));
+        assert_eq!(
+            super::pages("x (agents: y, pages: http://127.0.0.1:5)"),
+            Some("http://127.0.0.1:5")
+        );
+        assert_eq!(super::pages(line), None);
         assert_eq!(super::address("design-system: ready"), None);
         assert_eq!(super::address("design-system: http://127.0.0.1:4@x"), None);
     }

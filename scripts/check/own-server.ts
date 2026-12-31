@@ -9,11 +9,13 @@ import { ROOT } from './edge.ts';
 import { turn } from './turn.ts';
 
 export interface OwnServer {
+  url: string;
   ask<T>(name: OperationName, input: object): Promise<T>;
   end(): Promise<void>;
 }
 
-export async function ownServer(at: string): Promise<OwnServer> {
+/** `env` is what this script's server is told besides. */
+export async function ownServer(at: string, env: Record<string, string> = {}): Promise<OwnServer> {
   await turn(); // before anything is started
   if (!KEPT) execFileSync('cargo', BUILD, { cwd: FOLDER, env: ENV, stdio: 'inherit' });
   const port = await new Promise<number>((done) => {
@@ -29,6 +31,7 @@ export async function ownServer(at: string): Promise<OwnServer> {
       DESIGN_SYSTEM_DATA: path.join(at, 'settings'),
       DESIGN_SYSTEM_HOME: path.join(at, 'home'),
       DESIGN_SYSTEM_PRESET: ROOT,
+      ...env,
     },
     stdio: ['pipe', 'pipe', 'inherit'],
     windowsHide: true,
@@ -39,9 +42,11 @@ export async function ownServer(at: string): Promise<OwnServer> {
     running.once('error', failed);
     void ended.then(() => failed(new Error('the server ended before it was asked')));
   });
+  const url = `http://127.0.0.1:${port}`;
   return {
+    url,
     async ask<T>(name: OperationName, input: object): Promise<T> {
-      const answer = await fetch(`http://127.0.0.1:${port}${API_PATH}/${name}`, {
+      const answer = await fetch(`${url}${API_PATH}/${name}`, {
         method: 'POST',
         headers: { 'content-type': 'application/json', connection: 'close' },
         body: JSON.stringify(input),

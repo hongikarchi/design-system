@@ -3,5 +3,5 @@
 mod apply;
 pub mod diff;
 pub mod summary;
-mod target;
+pub mod target;
 pub mod writes;

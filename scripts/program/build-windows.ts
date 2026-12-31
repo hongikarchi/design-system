@@ -30,7 +30,9 @@ async function buildOldWindow(): Promise<Notice[]> {
   run('dotnet', [
     'build',
     path.join(SHELL, 'DesignSystem.Desktop.csproj'),
-    ...['-c', 'Release', `-p:Version=${version}`, '--nologo', '-v', 'minimal'],
+    // what packages.lock.json names and nothing newer
+    ...['-c', 'Release', `-p:Version=${version}`, '-p:RestoreLockedMode=true'],
+    ...['--nologo', '-v', 'minimal'],
   ]);
   const built = path.join(ROOT, '.build', 'windows', 'bin');
   fs.cpSync(built, APP, { recursive: true, filter: (file) => !/\.(pdb|xml)$/.test(file) });

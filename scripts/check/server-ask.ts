@@ -17,6 +17,7 @@ import {
   type CodePart,
   type CodeValue,
   type OperationName,
+  type PageAddress,
   type Part,
   type PresetDetails,
   type Preview,
@@ -283,6 +284,8 @@ export async function ask(at: string, task: Task): Promise<Step[]> {
     return text
       .replaceAll(new RegExp(`(?<=127\\.0\\.0\\.1:|localhost:|Port )${own.port}\\b`, 'g'), '<port>')
       .replaceAll(new RegExp(`(?<=port\\\\*":)${own.port}\\b`, 'g'), '0')
+      .replace(/(?<=pages: http:\/\/127\.0\.0\.1:)\d+/g, '<port of the pages>')
+      .replace(/(?<=frame-src http:\/\/(127\.0\.0\.1|localhost):)\d+/g, '<port of the pages>')
       .replace(/\b[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}\b/g, '<id>')
       .replace(/\b\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z/g, '<time>')
       .replace(/(?<=checkout":")[\da-f]{16}\b/g, '<checkout>');
@@ -324,6 +327,16 @@ export async function ask(at: string, task: Task): Promise<Step[]> {
       (name === 'list_activity' && brought.size > 0);
     record(name, what, good, inTurn, preset);
     return answer as T;
+  };
+  /** Asks for a file of the pages that are compared, at their own address. What the server writes into a page is
+      contracts/measure.js, with the addresses of this run. */
+  const comparedPage = async (file: string, headers?: Record<string, string>) => {
+    const { port, key } = JSON.parse(
+      (await say(own.port, ['', 'GET', `${API_PATH}/page_address`])).body,
+    ) as PageAddress;
+    const said = await say(port, ['', 'GET', `/${key}/${file}`, headers]);
+    said.body = said.body.replace(/<script>\(\(\) => \{\n[^]*?\}\)\(\);<\/script>/, '<measure.js>');
+    return said;
   };
   /** Asks what is no operation, as it goes over the wire. */
   const overTheWire = async (name: string, asks: Ask[]): Promise<void> => {
@@ -426,11 +439,7 @@ export async function ask(at: string, task: Task): Promise<Step[]> {
             'the pages of a write',
             `${when}, ${file}`,
             true,
-            await say(own.port, [
-              '',
-              'GET',
-              `${API_PATH}/pages/${project}/${taken.preview}/${when}/${file}`,
-            ]),
+            await comparedPage(`${project}/${taken.preview}/${when}/${file}`),
           );
     // what is not to be had there, and names with a % the page did not escape
     if (way === 'api') {
@@ -447,12 +456,7 @@ export async function ask(at: string, task: Task): Promise<Step[]> {
         ['bytes that are no UTF-8', `${now}/public/%b0%a1%.txt`],
         ['a project of a %', '%/%/now/a'],
       ] as [what: string, at: string, headers?: Record<string, string>][])
-        record(
-          'the pages of a write',
-          what,
-          true,
-          await say(own.port, ['', 'GET', `${API_PATH}/pages/${at}`, headers]),
-        );
+        record('the pages of a write', what, true, await comparedPage(at, headers));
       fs.rmSync(path.join(root, unknown));
     }
     const changed = taken.files?.find((one) => one.change === 'changed')?.path;

@@ -35,6 +35,10 @@ const UNLOADED: Duration = Duration::from_secs(30);
 struct Seen {
     /// The server's address.
     origin: RefCell<Option<String>>,
+    /// The address of the pages 화면 비교 compares, which show in frames only.
+    pages: RefCell<Option<String>>,
+    /// One of them came since the page was read.
+    compares: Cell<bool>,
     /// The page of the program that shows, or shows next, from its `/`.
     page: RefCell<String>,
     /// How large the person has the page.
@@ -49,10 +53,25 @@ impl Seen {
             .is_some_and(|origin| is_of(origin, address))
     }
 
-    /// Whether the window, or a frame in it, may go to this address. A second origin whose pages only frames may show
-    /// goes in here, and nowhere else: messages are taken by `may_ask`. macOS does not say whether a frame asks.
-    fn may_show(&self, address: &str) -> bool {
-        self.is_own(address)
+    /// Whether a frame in the window may go to this address.
+    fn frame_may_show(&self, address: &str) -> bool {
+        let pages = self.pages.borrow();
+        let compared = pages.as_deref().is_some_and(|pages| is_of(pages, address));
+        if compared {
+            self.compares.set(true);
+        }
+        compared || self.is_own(address)
+    }
+
+    /// Whether the window may go to this address, and whether it opens outside instead. macOS asks for frames too and
+    /// does not say so: there nothing opens outside once pages were compared, until the page is read again.
+    fn goes(&self, address: &str) -> (bool, bool) {
+        if cfg!(windows) {
+            let own = self.is_own(address);
+            return (own, !own);
+        }
+        let may = self.frame_may_show(address);
+        (may, !may && !self.compares.get())
     }
 
     /// Whether what stands at this address may ask the window for something: the program's own page, and not a page of
@@ -114,6 +133,8 @@ impl Page {
             ending: false,
             seen: Rc::new(Seen {
                 origin: RefCell::default(),
+                pages: RefCell::default(),
+                compares: Cell::new(false),
                 page: RefCell::new(page),
                 zoom: Cell::new(1.0),
             }),
@@ -171,8 +192,8 @@ impl Page {
             .with_hotkeys_zoom(true)
             .with_devtools(env::var("DESIGN_SYSTEM_DEVTOOLS").is_ok_and(|own| own == "1"))
             .with_navigation_handler(move |to| {
-                let may = seen.may_show(&to);
-                if !may {
+                let (may, opens) = seen.goes(&to);
+                if opens {
                     outside(to);
                 }
                 may
@@ -186,10 +207,11 @@ impl Page {
 
     /// The server is here, at this address. A page that runs reads everything again by itself, and keeps what was typed
     /// in it (issue #619).
-    pub fn server_ready(&mut self, origin: String, window: &Window) {
+    pub fn server_ready(&mut self, origin: String, pages: Option<String>, window: &Window) {
         self.mark_place();
         let same = self.seen.origin.borrow().as_ref() == Some(&origin);
         *self.seen.origin.borrow_mut() = Some(origin);
+        *self.seen.pages.borrow_mut() = pages;
         if same && self.there && self.told {
             if let Some((view, _)) = &self.view {
                 let _ = view.set_visible(true);
@@ -233,6 +255,7 @@ impl Page {
     pub fn loads(&mut self, number: u64) {
         if number == self.number {
             (self.there, self.told) = (false, false);
+            self.seen.compares.set(false);
         }
     }
 
@@ -470,6 +493,8 @@ mod tests {
     fn seen() -> Seen {
         Seen {
             origin: RefCell::new(Some("http://127.0.0.1:47180".into())),
+            pages: RefCell::new(Some("http://127.0.0.1:47300".into())),
+            compares: Cell::new(false),
             page: RefCell::new("/".into()),
             zoom: Cell::new(1.0),
         }
@@ -477,7 +502,7 @@ mod tests {
 
     #[test]
     fn shows_the_programs_own_pages_only() {
-        assert!(seen().may_show("http://127.0.0.1:47180/catalog?x=1"));
+        assert!(seen().goes("http://127.0.0.1:47180/catalog?x=1").0);
         for other in [
             "http://127.0.0.1:47181/",
             "http://127.0.0.1:471800/",
@@ -485,8 +510,19 @@ mod tests {
             "https://127.0.0.1:47180/",
             "about:blank",
         ] {
-            assert!(!seen().may_show(other), "{other}");
+            assert_eq!(seen().goes(other), (false, true), "{other}");
+            assert!(!seen().frame_may_show(other), "{other}");
         }
+    }
+
+    #[test]
+    fn shows_compared_pages_in_frames() {
+        let seen = seen();
+        assert!(seen.frame_may_show("http://127.0.0.1:47300/key/before/index.html"));
+        assert!(!seen.may_ask("http://127.0.0.1:47300/key/before/index.html"));
+        // what such a page goes to itself opens nothing outside
+        let opens = seen.goes("https://example.com/").1;
+        assert_eq!(opens, cfg!(windows));
     }
 
     #[test]

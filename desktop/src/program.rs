@@ -331,11 +331,11 @@ impl Program {
 
     /// Whether the program ends now.
     fn server_said(&mut self, said: Said) -> bool {
-        if let Said::Ready(origin) = said {
+        if let Said::Ready(origin, pages) = said {
             if matches!(self.way, Way::Runs | Way::Asks) {
                 self.serves = true;
                 self.insists = false;
-                self.page.server_ready(origin, &self.window);
+                self.page.server_ready(origin, pages, &self.window);
                 if !self.window.is_visible() {
                     self.page.hide();
                 }
@@ -367,7 +367,7 @@ impl Program {
                     self.start_server();
                 }
             }
-            Said::Ready(_) | Said::Stopped => {}
+            Said::Ready(..) | Said::Stopped => {}
         }
         false
     }

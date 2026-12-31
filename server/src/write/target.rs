@@ -1,4 +1,4 @@
-//! Where the files of a change really lie, and which of them the program may write.
+//! Where the files of a project really lie, and which of them the program may write.
 
 use crate::errors::{Refusal, refuse_all};
 use crate::js::path;
@@ -103,6 +103,17 @@ fn target_of(
         return Err("it is not one of the places the project's layout names");
     }
     let real = folders.real_path_of(&path::resolve(root, &name));
+    inside(real_root, real)
+}
+
+/// Where a file of the project really lies, or nothing when a link on its way leads out of the project's root or into
+/// git's own folder.
+pub fn real_file(root: &str, file: &str) -> Option<String> {
+    let real = real_path(&path::resolve(root, file));
+    inside(real_path(root).as_ref(), real).ok()
+}
+
+fn inside(real_root: Option<&Real>, real: Option<Real>) -> Result<String, &'static str> {
     let (Some(real_root), Some(real)) = (real_root, real) else {
         return Err("a link on its way leads nowhere");
     };

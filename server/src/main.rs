@@ -14,6 +14,7 @@ mod js;
 mod mcp;
 mod operations;
 mod page;
+mod pages;
 mod preset;
 mod program;
 mod project;
@@ -25,6 +26,7 @@ mod write;
 
 use errors::log;
 use http::{MCP_PATH, Server};
+use pages::Pages;
 use program::Program;
 use std::env;
 use std::error::Error;
@@ -79,6 +81,15 @@ fn listen(port: u16) -> io::Result<TcpListener> {
     TcpListener::bind(("127.0.0.1", port))
 }
 
+/// The compared pages have a port of their own: beside the program's port the next one when it is free, so that a page
+/// that stays open while the server is started again may still show them (its policy names the port), else any.
+fn listen_for_pages(port: u16) -> io::Result<TcpListener> {
+    if port == PORT {
+        return listen(PORT + 1).or_else(|_| listen(0));
+    }
+    listen(0)
+}
+
 fn start() -> Result<ExitCode, Box<dyn Error>> {
     let port = asked_port()?;
     let page = resources::page();
@@ -97,6 +108,11 @@ fn start() -> Result<ExitCode, Box<dyn Error>> {
         bound => (bound?, None),
     };
     let own = listener.local_addr()?.port();
+    let pages = listen_for_pages(port)?;
+    let at = pages.local_addr()?.port();
+    // in development Vite serves the program's page, at a port of its own (scripts/program-server.ts)
+    let vite = env::var("DESIGN_SYSTEM_SCREENS_PORT").ok();
+    let vite = vite.and_then(|port| port.parse().ok());
     let program = Arc::new(Program::new(&settings_folder()?));
     let end = Arc::new(Notify::new());
     if with_parent {
@@ -109,17 +125,19 @@ fn start() -> Result<ExitCode, Box<dyn Error>> {
         program,
         page,
         port: own,
+        pages: Pages::new(at, [own].into_iter().chain(vite)),
         taken,
     };
     writeln!(
         io::stdout(),
-        "design-system: http://127.0.0.1:{own} (agents: http://127.0.0.1:{port}{MCP_PATH})"
+        "design-system: http://127.0.0.1:{own} (agents: http://127.0.0.1:{port}{MCP_PATH}, \
+        pages: http://127.0.0.1:{at})"
     )?;
     tokio::runtime::Builder::new_current_thread()
         .enable_all()
         .max_blocking_threads(AT_ONCE)
         .build()?
-        .block_on(http::serve(listener, server, &end))?;
+        .block_on(http::serve(listener, pages, server, &end))?;
     // what still runs only reads: nobody waits for it
     exit(0)
 }
