@@ -4,9 +4,6 @@ name: Measure the window
 # that the office's Macs and PCs are left alone. They are virtual: a real one is faster and draws with a graphics card.
 # By hand: gh workflow run measure-window.yml -f release=v0.30.0
 on:
-  push:
-    branches: ['design-system_window-measured']
-    paths: ['.github/workflows/measure-window.yml', 'scripts/check/measure-window.ts']
   workflow_dispatch:
     inputs:
       release:
@@ -35,4 +32,4 @@ jobs:
       - run: node scripts/check/measure-window.ts "$RELEASE" ${{ matrix.part }}
         shell: bash
         env:
-          RELEASE: ${{ inputs.release || 'v0.30.0' }}
+          RELEASE: ${{ inputs.release }}
