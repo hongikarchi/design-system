@@ -1,0 +1,6 @@
+import { chromium, firefox, webkit } from 'playwright';
+await Promise.all(Object.entries({ chromium, firefox, webkit }).map(async ([n, t]) => { const b = await t.launch(), p = await b.newPage({ viewport: { width: 400, height: 600 } });
+ for (const [k, css, js] of [['padding', '#s{scroll-padding-top:60px}'], ['margin', 'input{scroll-margin-top:60px}'], ['both+js', '#s{scroll-padding-top:60px}', "document.addEventListener('focusin', (e) => e.target.scrollIntoView({ block: 'nearest' }))"], ['root', '', ''], ['root pad', 'html{scroll-padding-top:60px}', '']]) { const root = k.startsWith('root');
+  await p.setContent(`<style>#s{height:300px;overflow:auto;position:relative;${root ? 'height:auto;overflow:visible' : ''}} b{position:sticky;top:0;display:block;height:50px;background:#eee} input{display:block;margin:30px 0;height:30px}${css}</style><div id=s><b>t</b>${'<input>'.repeat(20)}</div><script>${js ?? ''}</script>`);
+  await p.locator('input').last().focus(); const o = []; for (let i = 0; i < 12; i++) { await p.keyboard.press('Shift+Tab'); await p.waitForTimeout(30); o.push(await p.evaluate(() => Math.round(document.activeElement.getBoundingClientRect().top - document.querySelector('b').getBoundingClientRect().bottom))); } console.log(n, k, o.join(' ')); }
+ await b.close(); }));
