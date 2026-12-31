@@ -7,6 +7,7 @@ import {
   ApiError,
   type ApiErrorBody,
   type OperationName,
+  type PageAddress,
   type ProgramEvent,
 } from '../../contracts/operations.ts';
 import { BUILT } from '../../scripts/program/rust-server.ts';
@@ -18,6 +19,8 @@ export interface RunningServer {
   url: string;
   port: number;
   ask(name: OperationName, input: object): Promise<unknown>;
+  /** Where the pages are that are compared: what every path there begins with. */
+  pages(): Promise<string>;
   /** Listens to its events; returns what stops it. */
   listen(listener: (event: ProgramEvent) => void): Promise<() => void>;
   /** Ends it as its window does; gives its exit code. */
@@ -67,6 +70,10 @@ export async function startServer(
       if (answer.ok) return said;
       const { code, message, list, next, reason } = said as ApiErrorBody;
       throw new ApiError(code, message, list, next, reason);
+    },
+    async pages() {
+      const { port, key } = (await (await fetch(`${api}/page_address`)).json()) as PageAddress;
+      return `http://127.0.0.1:${port}/${key}`;
     },
     async listen(listener) {
       const stop = new AbortController();

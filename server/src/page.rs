@@ -11,6 +11,7 @@ use std::path::{MAIN_SEPARATOR_STR, Path};
 const TEXT: &str = "text/plain; charset=utf-8";
 /// The page loads nothing from elsewhere: a project's value that names an address on the web is not fetched either. The
 /// one handler a sample has in its markup is let through: `return false` (src/lib/ui/topics/dark-patterns.ts).
+/// The frames it shows are the pages it compares, at their own address (pages.rs).
 const POLICY: &str = "default-src 'self'; \
     script-src 'self' 'unsafe-hashes' 'sha256-GZIcz60Uwd6wT3vaYke/atSr53TehbYAPepOa3d03Vw='; \
     style-src 'self' 'unsafe-inline'; \
@@ -18,7 +19,8 @@ const POLICY: &str = "default-src 'self'; \
     font-src 'self' data:; \
     object-src 'none'; \
     base-uri 'none'; \
-    frame-ancestors 'self'";
+    frame-ancestors 'self'; \
+    frame-src ";
 
 fn kind(extension: &str) -> &'static str {
     match extension {
@@ -36,8 +38,9 @@ fn kind(extension: &str) -> &'static str {
     }
 }
 
-/// Answers with a file of the page. An address without a file of its own is one of the page's screens.
-pub fn send(folder: &Path, method: &Method, at: &str) -> Response {
+/// Answers with a file of the page. An address without a file of its own is one of the page's screens. `frames` is the
+/// one address it may show in a frame.
+pub fn send(folder: &Path, method: &Method, at: &str, frames: &str) -> Response {
     let nothing = |status: StatusCode| {
         let headers = [("content-type", TEXT), ("cache-control", "no-store")];
         respond(status, &headers, Body::empty())
@@ -79,8 +82,9 @@ pub fn send(folder: &Path, method: &Method, at: &str) -> Response {
         ("cache-control", kept),
         ("x-content-type-options", "nosniff"),
     ];
+    let policy = format!("{POLICY}{frames}");
     if extension == ".html" {
-        headers.push(("content-security-policy", POLICY));
+        headers.push(("content-security-policy", &policy));
     }
     respond(StatusCode::OK, &headers, bytes)
 }
@@ -114,7 +118,7 @@ mod tests {
             (&format!("/{whole}"), 404),
             (&format!("/x/../{whole}"), 404),
         ] {
-            let sent = send(&folder, &Method::GET, at).status();
+            let sent = send(&folder, &Method::GET, at, "").status();
             assert_eq!(sent.as_u16(), status, "{at}");
         }
         fs::remove_file(beside).unwrap();

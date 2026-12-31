@@ -22,5 +22,5 @@ Status: accepted, 2026-12-14. The user decided that agents reach the program thr
 
 - The program's own screen calls the same API, so anything a person does on it an agent can do through a tool, and the other way round.
 - Each write takes two calls. The program never waits for a yes on an agent's write: whether Claude stops before the second call stays the person's own permission mode, as the rule requires. What shows the change is the diff, in the conversation and on the program's screen.
-- Port 47180 is this program's; another office program must not take it.
+- Port 47180 is this program's, and 47181 the compared pages' when it is free (`docs/rust-server.md`, "The address of compared pages"); another office program must not take 47180.
 - The tool descriptions alone do not make Claude show a diff in the conversation; the skill does, so the program is not ready for agents without it.

@@ -92,6 +92,7 @@ export function plan(fast: boolean, only: System | undefined): Check[] {
   add(null, 'every answer of the server, both ways in', [...NODE, `${CHECK}/server.ts`, 'answers']);
   add(null, 'a real folder through the server', [...NODE, `${CHECK}/server-drive.ts`]);
   add(null, 'values from code keep the look', [...NODE, `${CHECK}/from-code-look.ts`]);
+  add(null, 'compared pages at their own address', [...NODE, `${CHECK}/compared-pages.ts`]);
   add('ui', 'app frame sticky header 1440, 390', [...NODE, `${CHECK}/frame-sticky.ts`]);
   add('ui', 'single-column frame fits the window 1440, 390', [
     ...NODE,
@@ -203,6 +204,7 @@ const BUILD = 30;
 const startsServer = ([, cmd]: Check) =>
   cmd.includes(`${CHECK}/server-drive.ts`) ||
   cmd.includes(`${CHECK}/from-code-look.ts`) ||
+  cmd.includes(`${CHECK}/compared-pages.ts`) ||
   (cmd.includes(`${CHECK}/server.ts`) && !cmd.includes('cargo'));
 
 /** The long checks that a run over several machines does in parts (part.ts), and in how many. */
@@ -433,7 +435,7 @@ export const COVERS: [RegExp, string[] | 'all' | 'screen' | 'none'][] = [
   ],
   [
     /^(contracts|server|src\/lib\/program)\/|^scripts\/(program\/rust|check\/own)-server\.ts$/,
-    ['values from code keep the look'],
+    ['values from code keep the look', 'compared pages at their own address'],
   ],
   [
     /^(contracts|server)\/|^scripts\/(program\/rust-server\.ts|check\/server-(answers\.ts|ask\.ts|forms\.ts|odd\.ts|recorded\.json|summary\.ts|wire\.ts))$/,

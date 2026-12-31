@@ -7,6 +7,7 @@ on:
     branches: [main]
     paths:
       - 'server/**'
+      - 'contracts/measure.js'
       - 'contracts/tools.json'
       - 'scripts/program/rust-server.ts'
       - 'package-lock.json'
@@ -30,7 +31,7 @@ jobs:
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: .build/cargo/release/design-system-server.exe
-          key: server-${{ runner.os }}-${{ hashFiles('server/**', 'contracts/tools.json', 'scripts/program/rust-server.ts') }}
+          key: server-${{ runner.os }}-${{ hashFiles('server/**', 'contracts/measure.js', 'contracts/tools.json', 'scripts/program/rust-server.ts') }}
       - run: npm ci
       - if: steps.server.outputs.cache-hit != 'true'
         run: |
