@@ -1,6 +1,6 @@
 # ADR-010 How the program is packed
 
-Status: accepted, 2026-12-14. The server's executable is the one Cargo builds since ADR-011; at first it was Node's single executable application. It carries out ADR-003 (a desktop program, built as AccountSwitch is) and ADR-006 (files on GitHub Releases, no paid signing). The name, the first release and the updates on macOS are the user's decisions of the same day (issue #68). `ADR-013-one-window-in-rust.md` (draft) amends it: one window in Rust in place of the two.
+Status: accepted, 2026-12-14. The server's executable is the one Cargo builds since ADR-011; at first it was Node's single executable application. It carries out ADR-003 (a desktop program, built as AccountSwitch is) and ADR-006 (files on GitHub Releases, no paid signing). The name, the first release and the updates on macOS are the user's decisions of the same day (issue #68). `ADR-013-one-window-in-rust.md` amends it: one window in Rust in place of the two.
 
 ## Context
 

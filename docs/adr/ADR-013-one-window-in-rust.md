@@ -1,6 +1,6 @@
 # ADR-013 One window in Rust, on the updaters people have
 
-Status: draft, 2026-12-31. That the window becomes one Rust program for Windows and macOS is the user's decision (issue #778); how it reaches the people who have the program is proposed here. It amends ADR-010: "Two programs, one thing" for the languages of the window, and nothing of its names, places, keys and feeds.
+Status: accepted, 2026-12-31 (issue #778). It amends ADR-010: "Two programs, one thing" for the languages of the window, and nothing of its names, places, keys and feeds.
 
 ## Context
 
