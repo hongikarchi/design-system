@@ -19,3 +19,16 @@ s = s.slice(0, at) + `async function installed(timeout: number, _a: string[], _b
 fs.writeFileSync(f, s);
 const w = 'scripts/check/wait.ts';
 fs.writeFileSync(w, fs.readFileSync(w, 'utf8').replace('LONGEST = 10_000', 'LONGEST = 3_000'));
+const g = 'scripts/check/edge.ts';
+fs.writeFileSync(g, fs.readFileSync(g, 'utf8').replace('  return browser;\n}\n\n', `  const ease = (page: any) => {
+    page.addStyleTag = ({ content }: any) => page.evaluate((c: string) => { document.head.append(Object.assign(document.createElement('style'), { textContent: c })); }, content);
+    const c = page.context(); c.newCDPSession = async () => ({ send: async () => ({}), on() {}, detach: async () => {} });
+    return page;
+  };
+  const p1 = browser.newPage, c1 = browser.newContext;
+  browser.newPage = async (o?: any) => ease(await p1(o));
+  browser.newContext = async (o?: any) => { const c = await c1(o); const n = c.newPage.bind(c); c.newPage = async () => ease(await n()); return c; };
+  return browser;
+}
+
+`));
