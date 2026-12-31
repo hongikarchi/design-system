@@ -1,7 +1,0 @@
-import { chromium, firefox, webkit } from 'playwright';
-const V = { 'cs min-content': 'calc-size(min-content, min(size, 160px))', 'cs max-content': 'calc-size(max-content, min(size, 160px))', 'cs auto': 'calc-size(auto, min(size, 160px))', 'cs fit': 'calc-size(fit-content, min(size, 160px))', 'fit()': 'fit-content(160px)', none: '36px' };
-await Promise.all(Object.entries({ chromium, firefox, webkit }).map(async ([n, t]) => { const b = await t.launch(); const p = await b.newPage({ viewport: { width: 390, height: 600 } });
-  for (const [k, v] of Object.entries(V)) for (const kind of ['long', 'short']) for (const max of ['100%', 'min(100%, max(160px, 100% - 72px))']) {
-    await p.setContent(`<body style="margin:16px;font:14px sans-serif"><div style="display:flex"><button id=b style="flex:0 1 auto;display:inline-flex;box-sizing:border-box;padding:0 12px;border:0;white-space:nowrap;max-width:${max};min-width:36px;min-width:${v}"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis">${kind === 'long' ? 'long name of a thing '.repeat(30) : 'short name'}</span></button>${kind === 'long' ? '<button style="flex:none;width:60px">s</button>' : '<p style="margin:0">' + 'words of a title '.repeat(30) + '</p>'}</div>`);
-    console.log(n, '|', k, '|', kind, '|', max.length > 5 ? 'less' : '100%', '|', await p.evaluate(() => [Math.round(b.getBoundingClientRect().width), document.documentElement.scrollWidth, CSS.supports('min-width', 'calc-size(min-content, size)')].join())); }
-  await b.close(); }));
