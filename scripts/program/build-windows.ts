@@ -25,7 +25,9 @@ if (!process.argv.includes('--keep-program')) buildProgram();
 run('dotnet', [
   'build',
   path.join(SHELL, 'DesignSystem.Desktop.csproj'),
-  ...['-c', 'Release', `-p:Version=${version}`, '--nologo', '-v', 'minimal'],
+  // what packages.lock.json names and nothing newer
+  ...['-c', 'Release', `-p:Version=${version}`, '-p:RestoreLockedMode=true'],
+  ...['--nologo', '-v', 'minimal'],
 ]);
 fresh(OUT);
 const built = path.join(ROOT, '.build', 'windows', 'bin');

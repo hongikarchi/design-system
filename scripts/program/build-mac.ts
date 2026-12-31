@@ -22,7 +22,8 @@ const { version } = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 
 buildProgram();
 const swift = [
   ...['build', '-c', 'release', '--arch', 'arm64', '--package-path', SHELL],
-  ...['--scratch-path', path.join(ROOT, '.build', 'mac')],
+  // what Package.resolved names and nothing newer
+  ...['--scratch-path', path.join(ROOT, '.build', 'mac'), '--force-resolved-versions'],
 ];
 run('swift', swift);
 const bin = execFileSync('swift', [...swift, '--show-bin-path'], { encoding: 'utf8' }).trim();

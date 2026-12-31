@@ -102,6 +102,7 @@ const all: Record<OperationName, unknown> = Object.fromEntries(
 export const serverApi = {
   ...all,
   events,
+  page_address: () => ask('page_address'),
   ai_access: () =>
     (ask('ai_access') as Promise<AiAccess>).catch((): AiAccess => ({
       on: false,
