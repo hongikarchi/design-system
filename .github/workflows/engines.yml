@@ -1,0 +1,39 @@
+name: Engines (throwaway, 783)
+on:
+  push:
+    branches: ['design-system_other-engines']
+permissions:
+  contents: read
+concurrency:
+  group: engines-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  checks:
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [firefox, webkit]
+        share:
+          - overlays.ts overlays-touch.ts open-lists.ts lanes-radios.ts found-and-waiting.ts figures.ts
+          - overlays-keyboard.ts banner-list.ts dense-tables.ts long-words.ts
+          - plain-page.ts file-upload.ts asked-once.ts in-place.ts panels.ts edges-look.ts phone-wide.ts panels-unasked.ts bento.ts device-parts.ts device-screens.ts
+          - touch-targets.ts touch-fields.ts touch-look.ts app-drive.ts frame-sticky.ts single-column-height.ts check.ts:--app:--topic:sys:ui:--size:1920x1080 forced-colors.ts
+    runs-on: ${{ matrix.engine == 'webkit' && 'macos-latest' || 'windows-latest' }}
+    timeout-minutes: 40
+    env:
+      ENGINE: ${{ matrix.engine }}
+      SHARE: ${{ strategy.job-index }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npx playwright install ${{ matrix.engine }}
+      - run: node .scratch/engines/patch.mjs
+      - shell: bash
+        run: |
+          args=(); for c in ${{ matrix.share }}; do c="${c/check.ts:--app:--topic:sys:ui:--size:1920x1080/check.ts --app --topic sys:ui --size 1920x1080}"; args+=("$c"); done
+          bash .scratch/engines/run.sh "${args[@]}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'out-${{ matrix.engine }}-${{ strategy.job-index }}', path: out/, retention-days: 3 }
