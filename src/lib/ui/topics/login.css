@@ -953,6 +953,7 @@ dialog.ui-biometric-prompt.is-closing {
 }
 /* no space stands between it and the value: a double click on the value would take its number along */
 .ui-masked-value__left {
+  -webkit-user-select: none; /* Safari */
   user-select: none;
 }
 .ui-masked-value__left:not(:empty) {
