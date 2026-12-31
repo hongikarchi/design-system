@@ -32,6 +32,7 @@ const BUILT = ["the server's own checks", "the server's tests"];
 const HELD = 'every answer of the server, both ways in';
 const DRIVEN = 'a real folder through the server';
 const LOOK = 'values from code keep the look';
+const COMPARED = 'compared pages at their own address';
 const tracked = execFileSync('git', ['ls-files', '-z'], { encoding: 'utf8' }).split('\0');
 const runs = (...files: string[]) => [...choose(files, all).keys()];
 
@@ -108,11 +109,11 @@ test('a component asks for the checks whose pages hold it', () => {
 
 test('the server asks for the checks that start it', () => {
   for (const file of ['server/src/watch.rs', 'scripts/program/rust-server.ts'])
-    expect(runs(file)).toEqual([check, ...BUILT, HELD, DRIVEN, LOOK]);
+    expect(runs(file)).toEqual([check, ...BUILT, HELD, DRIVEN, LOOK, COMPARED]);
   for (const file of ['tests/server/look.test.ts', 'tests/server/fixture.ts'])
     expect(runs(file)).toEqual([check, BUILT[1]]);
   expect(runs('contracts/tools.json')).toEqual(
-    expect.arrayContaining([...BUILT, HELD, DRIVEN, LOOK]),
+    expect.arrayContaining([...BUILT, HELD, DRIVEN, LOOK, COMPARED]),
   );
   for (const file of ['server-odd.ts', 'server-recorded.json'])
     expect(runs(`scripts/check/${file}`)).toEqual([check, HELD]); // what that check is made of
@@ -166,6 +167,7 @@ test('several files ask for what each of them does, in the order of the plan', (
     HELD,
     DRIVEN,
     LOOK,
+    COMPARED,
     OVERLAYS,
     BANNERS,
     CHARTS,
