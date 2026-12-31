@@ -4,9 +4,6 @@ on:
     branches: ['design-system_other-engines']
 permissions:
   contents: read
-concurrency:
-  group: engines-${{ github.ref }}
-  cancel-in-progress: true
 jobs:
   checks:
     strategy:
@@ -14,10 +11,17 @@ jobs:
       matrix:
         engine: [firefox, webkit]
         share:
-          - overlays.ts overlays-touch.ts open-lists.ts lanes-radios.ts found-and-waiting.ts figures.ts
-          - overlays-keyboard.ts banner-list.ts dense-tables.ts long-words.ts
-          - plain-page.ts file-upload.ts asked-once.ts in-place.ts panels.ts edges-look.ts phone-wide.ts panels-unasked.ts bento.ts device-parts.ts device-screens.ts
-          - touch-targets.ts touch-fields.ts touch-look.ts app-drive.ts frame-sticky.ts single-column-height.ts check.ts:--app:--topic:sys:ui:--size:1920x1080 forced-colors.ts
+          - overlays.ts open-lists.ts
+          - overlays-touch.ts lanes-radios.ts found-and-waiting.ts figures.ts
+          - overlays-keyboard.ts
+          - banner-list.ts
+          - dense-tables.ts long-words.ts file-upload.ts asked-once.ts
+          - plain-page.ts
+          - in-place.ts panels.ts edges-look.ts phone-wide.ts
+          - panels-unasked.ts bento.ts device-parts.ts device-screens.ts
+          - touch-targets.ts touch-fields.ts touch-look.ts
+          - app-drive.ts frame-sticky.ts single-column-height.ts
+          - check.ts:--app:--topic:sys:ui:--size:1920x1080 forced-colors.ts
     runs-on: ${{ matrix.engine == 'webkit' && 'macos-latest' || 'windows-latest' }}
     timeout-minutes: 40
     env:
