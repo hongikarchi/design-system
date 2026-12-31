@@ -238,6 +238,7 @@
   color: var(--color-ink-2);
 }
 .ui-double-tap__like [data-n] > [aria-hidden] {
+  -webkit-user-select: none; /* Safari */
   user-select: none;
 }
 .ui-double-tap__like .ui-icon {

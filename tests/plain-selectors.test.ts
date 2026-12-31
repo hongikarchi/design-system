@@ -26,3 +26,14 @@ test('no dash of a line is a calc() of bare numbers, for which Firefox draws the
   expect(all.length).toBeGreaterThan(0);
   expect(all.filter((line) => !/calc\([^;]*(px|rem|%)/.test(line))).toEqual([]);
 });
+
+test('what is not to be selected says so with -webkit- too, all that Safari reads (#783)', () => {
+  const count = (css: string, line: RegExp) => css.match(line)?.length ?? 0;
+  const at = Object.entries(styles)
+    .filter(([file]) => !file.includes('.samples.'))
+    .filter(
+      ([, css]) =>
+        count(css, /\s-webkit-user-select: none/g) !== count(css, /\suser-select: none/g),
+    );
+  expect(at.map(([file]) => file)).toEqual([]);
+});

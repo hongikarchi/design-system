@@ -2148,6 +2148,7 @@
   color: var(--color-ink-2);
 }
 :is(.ui-chip__count, .ui-status-count__count) > [aria-hidden] {
+  -webkit-user-select: none; /* Safari */
   user-select: none;
 }
 /* look quiet, for a dense screen: a row of them is a quiet filter, with no outline and the word at the text's weight,

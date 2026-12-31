@@ -41,26 +41,3 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'out-${{ matrix.engine }}-${{ strategy.job-index }}', path: out/, retention-days: 3 }
-  probe:
-    strategy:
-      fail-fast: false
-      matrix:
-        on: [chrome windows, firefox windows, chrome macos, webkit macos]
-        width: [390, 1440]
-        third: [0, 1, 2]
-    runs-on: ${{ endsWith(matrix.on, 'macos') && 'macos-latest' || 'windows-latest' }}
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
-        with: { node-version: 24, cache: npm }
-      - run: npm ci
-      - shell: bash
-        env: { ON: '${{ matrix.on }}', W: '${{ matrix.width }}', T: '${{ matrix.third }}' }
-        run: |
-          e=${ON% *}; npx playwright install ${e/chrome/chromium}
-          for i in 1 2 3 4; do node .scratch/engines/probe.mjs $e $W $((T * 4 + i))/12 & done; wait
-          cd .scratch/engines/out; for f in *.json; do mv $f ${ON#* }-$f; done
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: 'probe-${{ matrix.on }}-${{ matrix.width }}-${{ matrix.third }}', path: .scratch/engines/out/, retention-days: 3 }

@@ -4,8 +4,8 @@ const I = (d, n = d.replace(/(^|-)(\w)/g, (_, a, b) => b.toUpperCase()), more = 
 const src = `
 import './src/pages/catalog.css'; import './src/lib/ui/topics';
 import { useState } from 'react'; import { createRoot } from 'react-dom/client';
-${['modal', 'alert-dialog', 'responsive-modal', 'command-palette', 'photo-viewer', 'column-chart', 'button', 'copy-link', 'date-field', 'comment-box', 'color-picker', 'select', 'kanban-board', 'line-chart', 'gauge', 'masked-value', 'text-field', 'number-field', 'otp-input', 'text-area', 'date-range-picker', 'biometric-prompt', 'month-picker'].map((x) => I(x)).join('\n')}
-${I('bottom-sheet', 'BottomSheet', ', BottomSheetOption')} ${I('popover', 'Popover', ', PopoverAnchor')} ${I('dropdown-menu', 'DropdownMenu', ', DropdownMenuItem')} ${I('split-view', 'SplitView', ', SplitPane')}
+${['modal', 'alert-dialog', 'responsive-modal', 'command-palette', 'photo-viewer', 'column-chart', 'button', 'grouped-list', 'copy-link', 'date-field', 'comment-box', 'color-picker', 'select', 'kanban-board', 'line-chart', 'gauge', 'masked-value', 'text-field', 'number-field', 'otp-input', 'text-area', 'date-range-picker', 'biometric-prompt', 'month-picker'].map((x) => I(x)).join('\n')}
+${I('bottom-sheet', 'BottomSheet', ', BottomSheetOption')} ${I('form-sections', 'FormSections', ', FormSection, FormRow')} ${I('table', 'Table', ', TableRow, TableHead, TableCell')} ${I('app-frame')} ${I('sticky-header')} ${I('popover', 'Popover', ', PopoverAnchor')} ${I('dropdown-menu', 'DropdownMenu', ', DropdownMenuItem')} ${I('split-view', 'SplitView', ', SplitPane')}
 const body = <><label>이름<input className="ui-input"/></label><Select aria-label="층" options={['1층','2층','3층']}/><DateField label="제출일" calendar="true" defaultValue="2026-12-14"/><input type="date" aria-label="날"/><textarea aria-label="글" className="ui-input"/></>;
 const foot = <><Button>취소</Button><Button>저장</Button></>;
 const L = {
@@ -27,6 +27,9 @@ const S = { ...Object.fromEntries(Object.keys(L).map((k) => [k, () => <One k={k}
   number: () => <NumberField label="수" defaultValue={3}/>, otp: () => <OtpInput/>,
   masked: () => <MaskedValue name="출입문" onAsk={() => '0427'}/>, several: () => <div style={{ width: 358 }}><ColumnChart label="돈" view="table" series={['묘목', '흙', '호스'].map((name) => ({ name, points: Array.from({ length: 12 }, (_, i) => ({ month: '2026.' + String(i + 1).padStart(2, '0'), value: 1e6 + i * 1e5 })) }))}/></div>,
   fields: () => <ResponsiveModal open title="보기 바꾸기" footer={foot}>{Array.from({ length: 14 }, (_, i) => <label key={i}>칸<input className="ui-input" /></label>)}</ResponsiveModal>,
+  grouped: ({ scroll }) => { const g = <GroupedList header="sticky" fold="true" row="button" scroll={scroll} groups={['가', '나', '다'].map((t) => ({ id: t, title: t, rows: Array.from({ length: 15 }, (_, i) => ({ id: t + i, title: t + i })) }))}/>; return scroll === 'page' ? <AppFrame style={{ height: '100vh' }}><StickyHeader>업무</StickyHeader>{g}</AppFrame> : <div style={{ height: 400, display: 'flex', flexDirection: 'column' }}>{g}</div>; },
+  long: ({ scroll }) => { const t = <Table scroll={scroll} headerRow={<><TableHead>도면</TableHead><TableHead>값</TableHead></>}>{Array.from({ length: 40 }, (_, i) => <TableRow key={i}><TableCell header><a href="#x">도면 {i}</a></TableCell><TableCell>값</TableCell></TableRow>)}</Table>; return scroll === 'page' ? <AppFrame style={{ height: '100vh' }}><StickyHeader>업무</StickyHeader>{t}</AppFrame> : <><style>{'.ui-table-wrap { height: 400px }'}</style>{t}</>; },
+  form: () => <div style={{ height: 500, overflow: 'auto' }}><FormSections actions={<><Button>취소</Button><Button>만들기</Button></>}>{['기본', '일정', '사람'].map((h) => <FormSection key={h} heading={h}><TextField label="이름"/><FormRow><TextField label="시작"/><TextField label="마감"/></FormRow></FormSection>)}</FormSections></div>,
   gauge: () => <Gauge form="ring" value={25} label="진행"/>,
   table: () => <LineChart label="돈" view="table" points={Array.from({ length: 12 }, (_, i) => ({ month: '2026.' + String(i + 1).padStart(2, '0'), value: 1e6 + i * 1e5 }))}/>,
 };

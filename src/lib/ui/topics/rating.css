@@ -309,6 +309,7 @@
   font-weight: var(--weight-body);
 }
 .ui-like-button__count > [aria-hidden] {
+  -webkit-user-select: none; /* Safari */
   user-select: none;
 }
 @media (hover: hover) {
@@ -369,6 +370,7 @@
 .ui-rating-distribution__n > [aria-hidden='true'],
 .ui-rating-distribution__c > [aria-hidden='true'],
 .ui-emoji-reactions__count > [aria-hidden] {
+  -webkit-user-select: none; /* Safari */
   user-select: none;
 }
 .ui-emoji-reactions__chip .ui-icon {
@@ -576,6 +578,7 @@
   font-variant-numeric: tabular-nums;
 }
 .ui-review-card__count > [aria-hidden] {
+  -webkit-user-select: none; /* Safari */
   user-select: none;
 }
 @media (hover: hover) {

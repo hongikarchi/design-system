@@ -272,6 +272,7 @@
   color: var(--color-ink-2);
 }
 .ui-top-tabs__count > [aria-hidden] {
+  -webkit-user-select: none; /* Safari */
   user-select: none;
 }
 .ui-top-tabs__dot {
