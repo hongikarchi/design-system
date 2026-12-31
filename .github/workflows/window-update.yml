@@ -4,8 +4,6 @@ name: Window update
 # It gives out nothing and needs no key. When release.yml packs that window, these two checks go into it.
 on:
   workflow_dispatch:
-  push:
-    branches: ['design-system_window-update-path']
 
 permissions:
   contents: read

@@ -14,7 +14,7 @@ Status: draft, 2026-12-31. That the window becomes one Rust program for Windows 
 - **tao, wry and tray-icon, without Tauri.** They are what Tauri stands on: the window, the system's browser view, the tray. The page comes from our own server and asks the window for a handful of things by one message each, so Tauri's bridge, asset bundle, permissions and bundler would have nothing to do.
 - **`desktop/` is the crate.** What differs per system is the updater, one copy at a time, the start with the computer, and the folder dialog; the rest is one code.
 - **What the released window hands to the next one stays as it is**, since the old program starts the new one: the arguments (`--background`, `--if-pressed`, `--quit`, the page), the file `pressed`, the names of the mutex and the events, the name in the Run key, the keys of `desktop.json`, and the browser view's folder. `desktop/src/` says it where it is read.
-- **The first version in Rust is given out in two steps.** It is published as a GitHub prerelease first, which released copies do not see. A released 0.30.0, unchanged, is then pointed at it on one PC and one Mac, and only when both have updated is it made the latest release. This is the only trial with the real key.
+- **The first version in Rust is given out in two steps.** It is published as a GitHub prerelease first, which released copies do not see. A released 0.30.0, unchanged, is then pointed at it on one PC and one Mac, and only when both have updated is it made the latest release. It is pointed there by `DESIGN_SYSTEM_UPDATES` on Windows and by the user default `SUFeedURL` on macOS, both of which 0.30.0 heeds. This is the only trial with the real key.
 - **Order.** The window is built to the full in `desktop/` while releases go on with the old ones; `release.yml` then packs it, with the two checks below in it; the two steps above follow; `desktop/windows/` and `desktop/mac/` are removed after that.
 
 ## What was tried
@@ -48,4 +48,5 @@ What this does not show: on macOS the released app was given a test key and a te
 - Packing goes on with `vpk` and with Sparkle's framework, which the macOS build must now fetch itself, by a fixed checksum, since Swift's package manager no longer brings it.
 - The executable on Windows grows from 0.15 MB, and some 2 MB of libraries beside it that go, to 5.5 MB.
 - The page's bridge (`src/lib/program/shell.ts`) loses its two forms: wry gives both systems `window.ipc.postMessage`. Until the old windows are gone the page must speak to both.
+- tao keeps a tiny transparent window besides the program's, which Windows gives as the process's main one. The checks that ask for that one (`packed-program.ts`, `windows-update.ts`) have to look for the title instead, as `from-released-windows.ts` does.
 - Whatever the released window hands to its successor can only be dropped once nobody runs a version from before.
