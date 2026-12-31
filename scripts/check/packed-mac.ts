@@ -50,8 +50,8 @@ const DRIVEN = `
   let done;
   for (;;) {
     try {
-      const { n, project } = await told();
-      if (done === undefined) done = n;
+      const { n, project, answered } = await told();
+      if (done === undefined) done = answered;
       if (n !== done) {
         let said;
         try { said = { is: await (await import('/do-' + n + '.js')).default() }; }
@@ -162,8 +162,10 @@ async function end(): Promise<void> {
 
 let project = '';
 let count = 0;
+/** The last that was answered: a page that comes later begins after it. */
+let answered = 0;
 const tell = (n: number) =>
-  fs.writeFileSync(path.join(page, 'trial.json'), JSON.stringify({ n, project }));
+  fs.writeFileSync(path.join(page, 'trial.json'), JSON.stringify({ n, project, answered }));
 /** Runs a function's body in the page, and gives what it comes to. */
 async function js<T = unknown>(body: string, ms = 40_000): Promise<T> {
   count += 1;
@@ -180,6 +182,8 @@ async function js<T = unknown>(body: string, ms = 40_000): Promise<T> {
     return said;
   }, ms);
   if (!said) throw new Error(`the page does not answer: ${body.slice(0, 80)}`);
+  answered = count;
+  tell(count);
   if (said.failed) throw new Error(said.failed);
   return said.is;
 }
@@ -191,12 +195,12 @@ const word = (what: string) => js(`webkit.messageHandlers.shell.postMessage('${w
 const osa = (...lines: string[]): string => {
   const own = `(first process whose unix id is ${program.pid})`;
   const all = ['tell application "System Events"', `tell ${own}`, ...lines, 'end tell', 'end tell'];
-  const { stdout, stderr } = spawnSync(
+  const { status, stdout, stderr } = spawnSync(
     'osascript',
     ['-s', 'h', ...all.flatMap((line) => ['-e', line])],
     { encoding: 'utf8', timeout: 20_000 },
   );
-  return stdout.trim() || `! ${stderr.trim()}`;
+  return status === 0 ? stdout.trim() : `! ${stderr.trim()}`;
 };
 const shows = () => osa('count windows') !== '0';
 /** What the window says itself, around or over its page. */
@@ -204,10 +208,10 @@ const says = () =>
   osa(
     'set said to ""',
     'repeat with one in (UI elements of window 1)',
-    'set kind to role of one',
-    'if kind is "AXStaticText" then set said to said & (value of one) & "|"',
-    'if kind is "AXButton" then set said to said & (title of one) & "|"',
-    'if kind is "AXGroup" then',
+    'set sort to role of one',
+    'if sort is "AXStaticText" then set said to said & (value of one) & "|"',
+    'if sort is "AXButton" then set said to said & (title of one) & "|"',
+    'if sort is "AXGroup" then',
     'repeat with part in (static texts of one)',
     'set said to said & (value of part) & "|"',
     'end repeat',
@@ -215,6 +219,25 @@ const says = () =>
     'end repeat',
     'return said',
   ).replace(/missing value\|/g, '');
+/** What the sheet over the window says and offers; presses the button of this name. */
+const sheet = (press = '') =>
+  osa(
+    'set said to ""',
+    'repeat with one in (entire contents of sheet 1 of window 1)',
+    'try',
+    'set sort to role of one',
+    'if sort is "AXStaticText" then set said to said & (value of one) & "|"',
+    'if sort is "AXButton" then',
+    'set said to said & (name of one) & "|"',
+    `if name of one is "${press}" then`,
+    'click one',
+    'exit repeat',
+    'end if',
+    'end if',
+    'end try',
+    'end repeat',
+    'return said',
+  );
 const cross = () => osa('click (first button of window 1 whose subrole is "AXCloseButton")');
 /** The menu of its icon in the menu bar. */
 const ICON = 'menu 1 of menu bar item 1 of menu bar (count of menu bars)';
@@ -251,17 +274,17 @@ try {
   ok((await js<number>('return innerWidth')) === wide, 'and 실제 크기 as before');
 
   await word('pick-folder');
-  let sheet = '';
-  await until(
-    () => (sheet = osa('return name of every button of sheet 1 of window 1')).includes('폴더'),
-    10_000,
+  let dialog = '';
+  await until(() => (dialog = sheet()).includes('이 폴더 고르기'));
+  ok(
+    dialog.includes('이 폴더 고르기') && dialog.includes('연결할 프로젝트 폴더'),
+    `the folder dialog comes over the window: ${dialog}`,
   );
-  ok(sheet.includes('이 폴더 고르기'), `the folder dialog comes over the window: ${sheet}`);
   await js(
     `window.folder = 'nothing yet'; addEventListener('shell', ({ data }) => data.type === 'folder' && (window.folder = data.folder))`,
   );
   picture('folder');
-  osa('click button "이 폴더 고르기" of sheet 1 of window 1');
+  sheet('이 폴더 고르기');
   let folder = '';
   await until(
     async () => (folder = String(await js('return window.folder'))) !== 'nothing yet',
@@ -286,18 +309,12 @@ try {
 
   cross();
   let hint = '';
-  await until(
-    () =>
-      (hint = osa('return value of every static text of sheet 1 of window 1')).includes(
-        '메뉴 막대',
-      ),
-    10_000,
-  );
+  await until(() => (hint = sheet()).includes('메뉴 막대'), 10_000);
   ok(
     hint.includes('계속 실행됩니다'),
     `closed for the first time it says that it runs on: ${hint}`,
   );
-  osa('click button 1 of sheet 1 of window 1');
+  sheet('확인');
   ok(await until(() => !shows(), 10_000), 'and then it is closed');
   ok((await serves()) && !gone(), 'its server answers on');
   ok(

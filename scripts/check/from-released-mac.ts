@@ -160,11 +160,17 @@ const api = async (operation: string, input: object = {}): Promise<any> =>
   ).json();
 const running = () => tried('pgrep', '-fl', 'MacOS/(DesignSystem|design-system-server)');
 const quit = () => tried('osascript', '-e', `tell application "${APP}" to quit`);
+/** What macOS starts of ours; its place in the list and how often it was written are macOS's own. */
 const loginItems = () =>
   tried('sudo', '-n', 'sfltool', 'dumpbtm')
     .split(/\n(?= #\d+:)/)
     .filter((one) => one.includes(ID))
-    .map((one) => one.replace(/\s+/g, ' ').slice(0, 600))
+    .map((one) =>
+      one
+        .replace(/^\s*#\d+:|Generation: \d+/g, '')
+        .replace(/\s+/g, ' ')
+        .slice(0, 600),
+    )
     .join('\n');
 const agent = () =>
   fetch(`${API}/mcp`, {
@@ -249,7 +255,8 @@ try {
     run('screencapture', '-x', path.join(ROOT, `window-${next}.png`));
     from = next;
   }
-  ok(loginItems() === starts, 'it still starts with the Mac: the same entry');
+  const later = loginItems();
+  ok(later === starts, `it still starts with the Mac, the same entry: ${later}`);
   console.log(
     `     beside it in its folder: ${tried('ls', '-A', '/Applications')
       .split('\n')
