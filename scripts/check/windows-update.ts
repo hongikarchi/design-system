@@ -49,7 +49,7 @@ const tar = path.join(process.env.SystemRoot!, 'System32', 'tar.exe');
 const inside = execFileSync(tar, ['-tf', portable], { encoding: 'utf8' });
 if (!/^\.portable\r?$/m.test(inside))
   throw new Error(`${portable} has no .portable in it: take the zip as it was packed`);
-/** The window in C# has its settings file beside it, and takes a list that is not signed. */
+/** The window in C# has its settings file beside it, and is given its list as vpk writes it. */
 const IN_RUST = !inside.includes('DesignSystem.exe.config');
 /** What Windows' list of apps says of the installed program; nothing where none is installed. */
 const listed = (): string =>

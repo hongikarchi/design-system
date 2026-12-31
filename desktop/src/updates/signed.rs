@@ -1,6 +1,5 @@
-//! A list of packages that is taken only as far as it is signed. Velopack trusts the list it is given: it checks a
-//! package against the checksum there, and takes its own updater out of the package as it fetches it. So what the key of
-//! this program has not signed is out of the list before Velopack sees it.
+//! A list of packages that is taken only as far as it is signed: what the key of this program has not signed is out of it
+//! before Velopack sees it.
 use base64::{Engine, prelude::BASE64_STANDARD};
 use ring::signature::{ED25519, UnparsedPublicKey};
 use std::{path::Path, sync::mpsc::Sender};
