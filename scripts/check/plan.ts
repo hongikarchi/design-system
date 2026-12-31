@@ -300,7 +300,7 @@ export const COVERS: [RegExp, string[] | 'all' | 'screen' | 'none'][] = [
   ],
   [/^scripts\/(program\/(?!rust-server)|(check|count|export|figma|import|sync)-)/, 'none'],
   [
-    /^scripts\/check\/(compared-in-window|deck-shot|draw-shot|from-released-(mac|windows)|installed-preset|mac-update|mail-words|measure-window|old-window|packed-(files|mac|program)|shell-window|tpl-sheet|trial-key|windows-update)\.ts$/,
+    /^scripts\/check\/(compared-in-window|deck-shot|draw-shot|from-released-(mac|windows)|installed-preset|mac-update|mail-words|measure-window|old-window|packed-(files|mac|program)|prerelease|shell-window|tpl-sheet|trial-key|windows-update)\.ts$/,
     'none',
   ],
   [/^src\/lib\/catalog\/(cad|markup)\.json$/, 'none'],

@@ -14,6 +14,7 @@ import { buildProgram, buildWindow, fresh, PROGRAM, RELEASE, ROOT, run } from '.
 import { fetched, licenceIn, writeNotices, type Notice } from './notices.ts';
 
 const SHELL = path.join(ROOT, 'desktop', 'windows');
+const TOOLS = path.join(ROOT, 'desktop');
 const OUT = path.join(RELEASE, 'windows');
 const APP = path.join(OUT, 'app');
 const { version } = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')) as {
@@ -63,14 +64,15 @@ await writeNotices(APP, more, IN_RUST);
 console.log(`built ${path.relative(ROOT, APP)}`);
 
 if (process.argv.includes('--installer')) {
-  run('dotnet', ['tool', 'restore'], SHELL);
+  // vpk, in the version that goes with the velopack crate of desktop/Cargo.toml
+  run('dotnet', ['tool', 'restore'], TOOLS);
   const installer = path.join(OUT, 'installer');
   if (process.argv.includes('--after-release'))
     try {
       run(
         'dotnet',
         ['vpk', 'download', 'github', '--repoUrl', REPOSITORY, '--outputDir', installer],
-        SHELL,
+        TOOLS,
       );
     } catch {
       console.warn('no release to make a small update from');
@@ -84,7 +86,7 @@ if (process.argv.includes('--installer')) {
       ...['--packTitle', 'Design System', '--packAuthors', 'hongikarchi'],
       ...['--icon', path.join(SHELL, 'assets', 'app.ico'), '--outputDir', installer],
     ],
-    SHELL,
+    TOOLS,
   );
   // a release tells of its own files only; what came before is told by the releases before it
   const list = path.join(installer, 'releases.win.json');

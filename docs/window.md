@@ -2,7 +2,7 @@
 
 Every behaviour of the program's window on Windows and on macOS: what it does, where that is made, and what checks it. A change of the window is done when each row still holds or the user has let it go. How the program behaves as a whole and why is in `docs/SPEC.md`, "Installing and running"; why it is one window in Rust, in `docs/adr/ADR-013-one-window-in-rust.md`.
 
-Releases still pack the two windows from before (`desktop/windows/`, `desktop/mac/`) until `release.yml` takes this one.
+The two windows from before (`desktop/windows/`, `desktop/mac/`) are packed no more. Their code goes once people have this one.
 
 How to read it:
 

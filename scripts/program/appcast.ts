@@ -23,7 +23,7 @@ export function signatureOf(archive: Buffer, privateKey: string): string {
 }
 
 /** Whether an installed copy that holds this public key takes the archive. */
-function accepts(archive: Buffer, signature: string, publicKey: string): boolean {
+export function accepts(archive: Buffer, signature: string, publicKey: string): boolean {
   const head = Buffer.from('302a300506032b6570032100', 'hex');
   const key = Buffer.concat([head, Buffer.from(publicKey.trim(), 'base64')]);
   return verify(
@@ -54,6 +54,10 @@ export function appcast(version: string, url: string, length: number, signature:
 `;
 }
 
+/** The public key an installed copy holds. With another key each of them would refuse the update. */
+export const heldKey = (): string =>
+  fs.readFileSync(path.join(ROOT, 'desktop', 'mac', 'assets', 'sparkle-public-key.txt'), 'utf8');
+
 if (process.argv[1] && path.resolve(process.argv[1]) === import.meta.filename) {
   const key = process.env.SPARKLE_PRIVATE_KEY;
   if (!key) throw new Error('SPARKLE_PRIVATE_KEY is not set');
@@ -63,12 +67,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === import.meta.filename) {
   const out = path.join(ROOT, 'release', 'mac');
   const archive = fs.readFileSync(path.join(out, ARCHIVE));
   const signature = signatureOf(archive, key);
-  // with another key every installed copy would refuse the update
-  const held = fs.readFileSync(
-    path.join(ROOT, 'desktop', 'mac', 'assets', 'sparkle-public-key.txt'),
-    'utf8',
-  );
-  if (!accepts(archive, signature, held))
+  if (!accepts(archive, signature, heldKey()))
     throw new Error('SPARKLE_PRIVATE_KEY does not fit desktop/mac/assets/sparkle-public-key.txt');
   const url = `${REPOSITORY}/releases/download/v${version}/${ARCHIVE}`;
   fs.writeFileSync(path.join(out, 'appcast.xml'), appcast(version, url, archive.length, signature));

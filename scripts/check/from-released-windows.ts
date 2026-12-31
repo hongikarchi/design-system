@@ -29,6 +29,7 @@ const RELEASED = '0.30.0';
 const RELEASE = `https://github.com/hongikarchi/design-system/releases/download/v${RELEASED}`;
 const INSTALLED = process.argv.includes('--installed');
 const SHELL = path.join(ROOT, 'desktop', 'windows');
+const TOOLS = path.join(ROOT, 'desktop');
 const LOCAL = process.env.LOCALAPPDATA!;
 const UNINSTALL = 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\DesignSystem.App';
 const RUN = 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run';
@@ -103,7 +104,7 @@ const packs = at('packs');
 fs.mkdirSync(packs);
 // as a release is made: with the one before it at hand, for the small update
 fs.copyFileSync(await released(full), path.join(packs, full));
-execFileSync('dotnet', ['tool', 'restore'], { cwd: SHELL, stdio: 'ignore' });
+execFileSync('dotnet', ['tool', 'restore'], { cwd: TOOLS, stdio: 'ignore' });
 function pack(version: string, window: string, ...more: string[]): void {
   fs.copyFileSync(window, path.join(app, 'DesignSystem.exe'));
   execFileSync(
@@ -115,7 +116,7 @@ function pack(version: string, window: string, ...more: string[]): void {
       ...['--icon', path.join(SHELL, 'assets', 'app.ico'), '--outputDir', packs],
       ...more,
     ],
-    { cwd: SHELL, stdio: ['ignore', 'ignore', 'inherit'] },
+    { cwd: TOOLS, stdio: ['ignore', 'ignore', 'inherit'] },
   );
 }
 /** A program that does not start: it ends at once with an error, whatever it is asked. */
