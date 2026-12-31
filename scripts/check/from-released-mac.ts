@@ -6,7 +6,7 @@
 //
 // It takes the person's own places (the bundle id, the settings, the port): for GitHub's machine only.
 //
-//   cargo build --release --locked        (in desktop/)
+//   node scripts/program/build-mac.ts --rust-window
 //   node scripts/check/from-released-mac.ts
 import { execFileSync, spawnSync } from 'node:child_process';
 import { generateKeyPairSync } from 'node:crypto';
@@ -22,7 +22,7 @@ if (!process.env.GITHUB_ACTIONS)
 const RELEASED = '0.30.0';
 const ARCHIVE = `https://github.com/hongikarchi/design-system/releases/download/v${RELEASED}/DesignSystem-mac.zip`;
 const ROOT = path.resolve(import.meta.dirname, '../..');
-const WINDOW = path.join(ROOT, '.build/window/release/DesignSystem');
+const WINDOW = path.join(ROOT, 'release/mac/Design System.app/Contents/MacOS/DesignSystem');
 const DATA = path.join(os.homedir(), 'Library/Application Support/design-system');
 const APP = '/Applications/Design System.app';
 const ID = 'com.hongikarchi.design-system';

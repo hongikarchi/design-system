@@ -1,9 +1,16 @@
 name: Window update
 
-# Whether the released program updates itself to the window in Rust, on both systems (docs/adr/ADR-013-one-window-in-rust.md).
-# It gives out nothing and needs no key. When release.yml packs that window, these two checks go into it.
+# The window in Rust on both systems (docs/adr/ADR-013-one-window-in-rust.md): the program is packed with it, driven as a
+# person drives it, and updated to from the released one and from itself. It gives out nothing and needs no key. When
+# release.yml packs that window, these checks go into it.
+# With `measure`, the packed program is also measured as measure-window.yml measures a release.
 on:
   workflow_dispatch:
+    inputs:
+      measure:
+        description: Also measure the packed program
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -24,34 +31,130 @@ jobs:
       - run: cargo clippy --locked --all-targets -- -D warnings
       - run: cargo test --locked
 
-  windows:
-    runs-on: windows-latest
+  pack:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            build: node scripts/program/build-windows.ts --rust-window --installer
+            files: release/windows/installer
+          - os: macos-latest
+            build: node scripts/program/build-mac.ts --rust-window
+            files: release/mac/DesignSystem*
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          # the preset brings its history, from which an older version's values are read
+          fetch-depth: 0
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: cargo build --release --locked
-        working-directory: desktop
-      - run: node scripts/check/from-released-windows.ts --installed
+      - run: ${{ matrix.build }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: packed-${{ matrix.os }}
+          retention-days: 3
+          path: ${{ matrix.files }}
+
+  windows:
+    needs: pack
+    if: ${{ !cancelled() }}
+    strategy:
+      fail-fast: false
+      matrix:
+        check:
+          - packed-files.ts "$RUNNER_TEMP/installed/lib/app"
+          - packed-program.ts "$RUNNER_TEMP/installed/lib/app/DesignSystem.exe" --shots
+          - windows-update.ts
+          - from-released-windows.ts --installed
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5.0.0
+        with:
+          name: packed-windows-latest
+          path: release/windows/installer
+      # the machine's own screen is narrower than the window
+      - run: Set-DisplayResolution -Width 1920 -Height 1080 -Force
+      # the program as the installer lays it down, and outside this repository, which git would else find above it
+      - run: |
+          Copy-Item release/windows/installer/*-full.nupkg "$env:RUNNER_TEMP/installed.zip"
+          Expand-Archive "$env:RUNNER_TEMP/installed.zip" "$env:RUNNER_TEMP/installed"
+      - run: node scripts/check/${{ matrix.check }}
+        shell: bash
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: pictures-windows-${{ strategy.job-index }}
+          path: _check_shots/packed-*.png
+          if-no-files-found: ignore
 
   mac:
+    needs: pack
+    if: ${{ !cancelled() }}
+    strategy:
+      fail-fast: false
+      matrix:
+        check:
+          - packed-files.ts "release/mac/Design System.app"
+          - packed-mac.ts
+          - mac-update.ts
+          - from-released-mac.ts
     runs-on: macos-latest
     timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5.0.0
+        with:
+          name: packed-macos-latest
+          path: release/mac
+      - run: ditto -x -k release/mac/DesignSystem-mac.zip release/mac
+      - run: node scripts/check/${{ matrix.check }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: pictures-mac-${{ strategy.job-index }}
+          path: window-*.png
+          if-no-files-found: ignore
+
+  measure:
+    needs: pack
+    if: ${{ inputs.measure && !cancelled() }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+        part: ['', '--long']
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version: 24
-      - run: cargo build --release --locked
-        working-directory: desktop
-      - run: node scripts/check/from-released-mac.ts
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        if: always()
+      - run: npm ci
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5.0.0
         with:
-          name: pictures-mac
-          path: window-*.png
-          if-no-files-found: ignore
+          name: packed-${{ matrix.os }}
+          path: packed
+      - run: node scripts/check/measure-window.ts packed ${{ matrix.part }}

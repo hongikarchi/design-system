@@ -1,7 +1,8 @@
 // The program's window on Windows as a check sees and drives it from outside, for a window program of any kind: found
 // by its title, since tao keeps a tiny window besides that Windows takes for the main one. Nothing here presses a key
 // or moves the mouse; what a person does with them comes as a message to the window.
-import { execFileSync } from 'node:child_process';
+import { execFile, execFileSync } from 'node:child_process';
+import { promisify } from 'node:util';
 
 export const powershell = (script: string, timeout?: number): string =>
   execFileSync('powershell', ['-NoProfile', '-NonInteractive', '-Command', script], {
@@ -35,6 +36,19 @@ function Send-To($window, $message, $wide, $narrow) { [void][Trial.User]::PostMe
 
 /** The windows of a program. `own` is PowerShell that gives the numbers of its processes. */
 export function shellWindow(own: string) {
+  /** Reads into $said what it says around or over its page. */
+  const read = (press = false) => `
+          $said = ''
+          $part = [Trial.User]::GetWindow($window, 5)
+          while ($part -ne [IntPtr]::Zero) {
+            $text = New-Object System.Text.StringBuilder 500
+            [void][Trial.User]::GetWindowText($part, $text, 500)
+            if ([Trial.User]::IsWindowVisible($part)) {
+              $said += $text.ToString()
+              if ($${press} -and $text.ToString().Contains('[')) { Send-To $part 0xF5 0 0 }
+            }
+            $part = [Trial.User]::GetWindow($part, 2)
+          }`;
   const all = `$window = @(Find-Of @(${own}) ([NullString]::Value) 'Design System')[0]; `;
   const shown = `$window = @(Find-Of @(${own}) ([NullString]::Value) 'Design System' | Where-Object { [Trial.User]::IsWindowVisible($_) })[0]; `;
   const command = (what: number) =>
@@ -63,20 +77,20 @@ export function shellWindow(own: string) {
         `press`: also presses the button among it. */
     says: (press = false): string =>
       decodeURIComponent(
-        powershell(`${USER}${all}
-          $said = ''
-          $part = [Trial.User]::GetWindow($window, 5)
-          while ($part -ne [IntPtr]::Zero) {
-            $text = New-Object System.Text.StringBuilder 500
-            [void][Trial.User]::GetWindowText($part, $text, 500)
-            if ([Trial.User]::IsWindowVisible($part)) {
-              $said += $text.ToString()
-              if ($${press} -and $text.ToString().Contains('[')) { Send-To $part 0xF5 0 0 }
-            }
-            $part = [Trial.User]::GetWindow($part, 2)
-          }
+        powershell(`${USER}${all}${read(press)}
           [Uri]::EscapeDataString($said)`),
       ),
+    /** All it says from now on for ten seconds, looked at often enough to see what stands for a moment only. */
+    hears: async (): Promise<string> => {
+      const script = `${USER}${all}$heard = ''
+        for ($end = (Get-Date).AddSeconds(10); (Get-Date) -lt $end; Start-Sleep -Milliseconds 20) {${read()}
+          if ($said -and -not $heard.Contains($said)) { $heard += $said }
+        }
+        [Uri]::EscapeDataString($heard)`;
+      const args = ['-NoProfile', '-NonInteractive', '-Command', script];
+      const { stdout } = await promisify(execFile)('powershell', args, { windowsHide: true });
+      return decodeURIComponent(stdout.trim());
+    },
     /** The words of its tray menu, opened as by a right click and closed again: of the window in Rust only. */
     menu: (): string[] =>
       JSON.parse(

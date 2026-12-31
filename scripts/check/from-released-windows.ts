@@ -1,10 +1,10 @@
 // Whether the released program, whose window is in C#, brings a person to the window in Rust by its own update, and that
 // one to the next (docs/adr/ADR-013-one-window-in-rust.md). The program a person has is taken from its release as it is;
 // the newer ones are its files with the window of `desktop/` in the place of the old one, packed as a release is, and
-// told of by an update list on this PC. Looked at on the way: the settings, the linked project, what the page keeps, the
+// told of by an update list on this PC, signed with the key of the trials: 0.30.0 takes it as any, the window in Rust for
+// its signature. Looked at on the way: the settings, the linked project, what the page keeps, the
 // start with Windows, the links, the list of programs, the files left, an agent that is connected.
 //
-//   cargo build --release --locked        (in desktop/)
 //   node scripts/check/from-released-windows.ts [--installed]
 //
 // --installed runs the real installer. It writes where a person's program lies, so it is refused where there is one:
@@ -17,15 +17,18 @@ import type { AddressInfo } from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { chromium, type Browser, type Page } from 'playwright';
+import { buildWindow } from '../program/build-server.ts';
+import { signList } from '../program/windows-feed.ts';
 import { ROOT } from './edge.ts';
 import { freePort } from './served.ts';
+import { powershell, shellWindow } from './shell-window.ts';
+import { TRIAL_PRIVATE, TRIAL_PUBLIC } from './trial-key.ts';
 import { turn } from './turn.ts';
 
 const RELEASED = '0.30.0';
 const RELEASE = `https://github.com/hongikarchi/design-system/releases/download/v${RELEASED}`;
 const INSTALLED = process.argv.includes('--installed');
 const SHELL = path.join(ROOT, 'desktop', 'windows');
-const WINDOW = path.join(ROOT, '.build', 'window', 'release', 'DesignSystem.exe');
 const LOCAL = process.env.LOCALAPPDATA!;
 const UNINSTALL = 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\DesignSystem.App';
 const RUN = 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run';
@@ -50,11 +53,6 @@ const until = async (what: () => unknown, ms = 60000): Promise<boolean> => {
     if (await what()) return true;
   return false;
 };
-const powershell = (script: string): string =>
-  execFileSync('powershell', ['-NoProfile', '-NonInteractive', '-Command', script], {
-    encoding: 'utf8',
-    windowsHide: true,
-  }).trim();
 const sha = (file: string): string =>
   createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 const filesOf = (folder: string): string[] =>
@@ -71,6 +69,9 @@ const at = (...parts: string[]): string => path.join(temp, ...parts);
 const tar = path.join(process.env.SystemRoot!, 'System32', 'tar.exe');
 
 // ---- the released program, and the newer ones ----
+fs.mkdirSync(at('window'));
+const WINDOW = at('window', 'DesignSystem.exe');
+buildWindow('99.0.0', WINDOW, TRIAL_PUBLIC);
 async function released(name: string): Promise<string> {
   const kept = path.join(ROOT, '.build', 'released', RELEASED, name);
   if (!fs.existsSync(kept)) {
@@ -129,10 +130,8 @@ if (INSTALLED) {
   pack(BROKEN, broken, '--skipVeloAppCheck');
   pack(MENDED, WINDOW);
 }
-const list = JSON.parse(fs.readFileSync(path.join(packs, 'releases.win.json'), 'utf8')) as {
-  Assets: { Version: string; Type: string; Size: number }[];
-};
-for (const one of list.Assets) console.log(`     ${one.Version} ${one.Type} ${one.Size}`);
+const list = signList(path.join(packs, 'releases.win.json'), TRIAL_PRIVATE);
+for (const one of list) console.log(`     ${one.Version} ${one.Type} ${one.Size}`);
 const packed = filesOf(app);
 
 // ---- the update list: of each copy its own, with the versions given out to it so far ----
@@ -144,7 +143,7 @@ const feed = http
     asked.push(`${who}/${file}`);
     if (file === 'releases.win.json')
       return response.end(
-        JSON.stringify({ Assets: list.Assets.filter((one) => one.Version === given.get(who)) }),
+        JSON.stringify({ Assets: list.filter((one) => one.Version === given.get(who)) }),
       );
     fs.createReadStream(path.join(packs, path.basename(file)))
       .on('error', () => response.writeHead(404).end())
@@ -186,6 +185,9 @@ async function copy(name: string, own: Partial<Copy> = {}, more: NodeJS.ProcessE
         body: JSON.stringify(input),
       })
     ).json();
+  const window = shellWindow(
+    `(Get-Process DesignSystem -EA Ignore | Where-Object Path -like '${root}\\*').Id`,
+  );
   return {
     ...one,
     api,
@@ -208,36 +210,10 @@ async function copy(name: string, own: Partial<Copy> = {}, more: NodeJS.ProcessE
     desktop: () => JSON.parse(fs.readFileSync(path.join(data, 'desktop.json'), 'utf8')),
     running: () => running(root),
     /** Whether a window of it shows. */
-    shows: () => windows(root).length > 0,
-    /** As its cross does it. A bare WM_CLOSE is the task manager's to the window in C#, which then ends. A menu that a
-        person's Alt opened is left first (WM_CANCELMODE), since it would keep the cross from being heard. */
-    close: () => {
-      for (const one of windows(root))
-        powershell(
-          `${WINDOWS}[void][Trial.Windows]::PostMessage([IntPtr]${one}, 0x1F, [IntPtr]::Zero, [IntPtr]::Zero)
-          [void][Trial.Windows]::PostMessage([IntPtr]${one}, 0x112, [IntPtr]0xF060, [IntPtr]::Zero)`,
-        );
-    },
+    shows: () => window.shows() !== '0',
+    close: window.cross,
   };
 }
-const WINDOWS = `Add-Type -Namespace Trial -Name Windows -MemberDefinition '
-  [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr FindWindowEx(IntPtr parent, IntPtr after, string kind, string title);
-  [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr window, out uint process);
-  [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr window);
-  [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr window, uint message, IntPtr what, IntPtr where);'
-`;
-/** The windows of a copy that show, by their title: tao keeps a tiny one besides, which Windows takes for the main one. */
-const windows = (root: string): string[] =>
-  powershell(
-    `${WINDOWS}$own = @(Get-Process DesignSystem -EA Ignore | Where-Object { $_.Path -like '${root}\\*' }).Id
-    $one = [IntPtr]::Zero; $process = 0
-    while (($one = [Trial.Windows]::FindWindowEx([IntPtr]::Zero, $one, [NullString]::Value, 'Design System')) -ne [IntPtr]::Zero) {
-      [void][Trial.Windows]::GetWindowThreadProcessId($one, [ref]$process)
-      if ($own -contains $process -and [Trial.Windows]::IsWindowVisible($one)) { "$one" }
-    }`,
-  )
-    .split(/\r?\n/)
-    .filter(Boolean);
 const running = (root: string): string[] =>
   powershell(
     `Get-CimInstance Win32_Process | Where-Object { $_.ExecutablePath -like '${root}\\*' } | ForEach-Object { "$($_.Name) $($_.ProcessId)" }`,

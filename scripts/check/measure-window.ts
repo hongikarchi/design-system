@@ -28,6 +28,7 @@ import path from 'node:path';
 import type { CodeValue, OperationName, Preview, Project } from '../../contracts/operations.ts';
 import { REPOSITORY } from '../program/appcast.ts';
 import { freePort } from './served.ts';
+import { powershell, shellWindow } from './shell-window.ts';
 import { HOLD, turn } from './turn.ts';
 
 const MAC = process.platform === 'darwin';
@@ -60,8 +61,6 @@ const run = (command: string, ...args: string[]): string =>
     maxBuffer: 64 * 1024 * 1024,
     stdio: ['ignore', 'pipe', 'pipe'],
   }).trim();
-const powershell = (script: string): string =>
-  run('powershell', '-NoProfile', '-NonInteractive', '-Command', script);
 const mb = (bytes: number): string => (bytes / 1024 / 1024).toFixed(1);
 const table = (head: string[], rows: (string | number)[][]): void =>
   console.log(
@@ -416,23 +415,24 @@ async function start(): Promise<number> {
   if (!at) throw new Error('the page did not come within 90 seconds');
   return at.get('load')! - from;
 }
-/** The window's cross, or ⌘W; false where no key may be pressed. */
+/** The window's cross, or ⌘W; false where no key may be pressed, or the copy is not in front to take it. */
 function close(): boolean {
   if (!MAC) {
-    powershell(`
-      Add-Type -Namespace Win -Name Close -MemberDefinition '[DllImport("user32.dll")] public static extern bool PostMessage(IntPtr w, int m, IntPtr a, IntPtr b);'
-      [void][Win.Close]::PostMessage((Get-Process -Id ${program.pid}).MainWindowHandle, 0x0112, [IntPtr]0xF060, [IntPtr]::Zero)`);
+    shellWindow(String(program.pid)).cross();
     return true;
   }
   const own = `(first process whose unix id is ${program.pid})`;
   try {
-    run(
-      'osascript',
-      ...['-e', `tell application "System Events" to set frontmost of ${own} to true`],
-      ...['-e', 'delay 1'],
-      ...['-e', 'tell application "System Events" to keystroke "w" using command down'],
-    );
-    return true;
+    const lines = [
+      'tell application "System Events"',
+      `set frontmost of ${own} to true`,
+      'delay 1',
+      `if not (frontmost of ${own}) then return "no"`,
+      'keystroke "w" using command down',
+      'end tell',
+      'return "yes"',
+    ];
+    return run('osascript', ...lines.flatMap((line) => ['-e', line])) === 'yes';
   } catch {
     return false;
   }

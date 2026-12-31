@@ -37,9 +37,17 @@ function buildServer(target: string): void {
   if (process.platform === 'darwin') run('codesign', ['--sign', '-', '--force', target]);
 }
 
-/** The window as Cargo makes it (desktop/), which says that it is this version. */
-export function buildWindow(version: string, target: string): void {
-  const env = { ...ENV, DESIGN_SYSTEM_VERSION: version, MACOSX_DEPLOYMENT_TARGET: '13.0' };
+/** The window as Cargo makes it (desktop/), which says that it is this version. `trialKey`: it trusts updates signed
+    with that key only, and is given to nobody. */
+export function buildWindow(version: string, target: string, trialKey?: string): void {
+  if (process.env.DESIGN_SYSTEM_TRIAL_KEY)
+    throw new Error('DESIGN_SYSTEM_TRIAL_KEY is set: a check gives it to its own window only');
+  const env = {
+    ...ENV,
+    DESIGN_SYSTEM_VERSION: version,
+    MACOSX_DEPLOYMENT_TARGET: '13.0',
+    ...(trialKey && { DESIGN_SYSTEM_TRIAL_KEY: trialKey }),
+  };
   execFileSync('cargo', BUILD, { cwd: WINDOW, env, stdio: 'inherit' });
   const name = path.basename(target);
   fs.copyFileSync(path.join(ROOT, '.build', 'window', 'release', name), target);

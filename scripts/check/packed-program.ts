@@ -20,6 +20,7 @@ import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { chromium, type Browser, type Page } from 'playwright';
+import { COMPARE, COMPARED, comparedSite } from './compared-in-window.ts';
 import { ROOT, SHOTS } from './edge.ts';
 import { oldWindow } from './old-window.ts';
 import { freePort } from './served.ts';
@@ -283,36 +284,64 @@ async function alone(): Promise<void> {
   await browser.close();
   await placed.end();
 
+  // 화면 비교 shows its pages, from their own address; what they ask the window for is not heard, and where they go is
+  // neither shown nor opened
+  const compares = start('compares');
+  ({ browser, page } = await attach());
+  const left: string[] = [];
+  const elsewhere = http.createServer((request, response) => {
+    left.push(request.url!);
+    response.end();
+  });
+  await new Promise<void>((done) => elsewhere.listen(0, '127.0.0.1', done));
+  const away = `http://127.0.0.1:${(elsewhere.address() as net.AddressInfo).port}`;
+  const screenAt = await comparedSite(path.join(temp, 'compared-site'), port, away);
+  await page.goto(`http://127.0.0.1:${port}${screenAt}`);
+  const listed = String(await page.evaluate(COMPARE));
+  ok(listed.includes(COMPARED), `화면 비교 opens the pages of both sides: ${listed}`);
+  await wait(2000);
+  ok(
+    !left.length && !added().length && page.url().includes('screen=activity'),
+    `and they reach neither the window nor another address: ${[...left, ...added()].join()} ${page.url()}`,
+  );
+  elsewhere.close();
+  await browser.close();
+  await compares.end();
+
   // opened as its browser ends, again and again: it says that it opens until its page is drawn, as large as before
   const quick = start('quick', [], { DESIGN_SYSTEM_ENGINE_OFF: '1' });
   ({ browser, page } = await attach());
-  const ratio = await page.evaluate('devicePixelRatio');
-  // as a wheel turned with Ctrl held
-  const wheel = await page.context().newCDPSession(page);
-  await wheel.send('Input.dispatchMouseEvent', {
-    ...{ type: 'mouseWheel', x: 400, y: 400, deltaX: 0, deltaY: -120, modifiers: 2 },
-  });
   const larger = async () => Number(await page.evaluate('devicePixelRatio'));
-  ok(
-    await until(async () => (await larger()) > Number(ratio), 5000),
-    `Ctrl and the wheel make it larger: ${ratio}, then ${await larger()}`,
-  );
+  if (process.env.GITHUB_ACTIONS) {
+    // keys, which on a person's PC would reach the person's own window
+    const ratio = await larger();
+    quick.open();
+    await wait(1000);
+    powershell(`
+      Add-Type -Namespace Win -Name Keys -MemberDefinition '[DllImport("user32.dll")] public static extern void keybd_event(byte key, byte scan, uint how, IntPtr more);'
+      foreach ($one in (0x11, 0), (0xBB, 0), (0xBB, 2), (0x11, 2)) { [Win.Keys]::keybd_event($one[0], 0, $one[1], [IntPtr]::Zero) }`);
+    ok(
+      await until(async () => (await larger()) > ratio, 5000),
+      `Ctrl and + make it larger: ${ratio}, then ${await larger()}`,
+    );
+  }
   const zoomed = await larger();
   await wait(500);
   for (let time = 1; time <= 3; time++) {
     await browser.close();
     cross();
+    const heard = own().hears();
     await until(() => !draws());
     quick.open();
-    const covered = await until(() => says().includes('여는 중'), 5000);
     ({ browser, page } = await attach());
     await until(() => !says());
+    const words = await heard;
     const drawn = await page.evaluate(
       'performance.getEntriesByName("first-contentful-paint").length',
     );
     ok(
-      covered && drawn === 1 && (await larger()) === zoomed,
-      `opened as its browser ends, time ${time}: words first, then the page, as large as before: ${await larger()}`,
+      words.includes('여는 중') && drawn === 1 && (await larger()) === zoomed,
+      `opened as its browser ends, time ${time}: ${words} Then the page (${drawn}), as large as before: ${await larger()}`,
     );
   }
 
