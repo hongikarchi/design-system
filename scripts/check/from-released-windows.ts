@@ -16,7 +16,7 @@ import http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
-import { chromium, type Page } from 'playwright';
+import { chromium, type Browser, type Page } from 'playwright';
 import { ROOT } from './edge.ts';
 import { freePort } from './served.ts';
 import { turn } from './turn.ts';
@@ -295,13 +295,15 @@ async function byItself(): Promise<void> {
       .map((line) => line.trim())
       .join();
   const page = async <T>(what: (page: Page) => Promise<T>): Promise<T> => {
-    let browser;
-    for (let i = 0; i < 40 && !browser; i++) {
+    let browser: Browser | undefined;
+    await until(async () => {
       browser = await chromium.connectOverCDP(`http://127.0.0.1:${debug}`).catch(() => undefined);
-      if (!browser?.contexts()[0]?.pages()[0]) await wait(500);
-    }
+      return browser;
+    });
     try {
-      const page = browser!.contexts()[0]!.pages()[0]!;
+      const pages = () => browser!.contexts().flatMap((context) => context.pages());
+      await until(() => pages().some((one) => one.url().startsWith('http://127.0.0.1')));
+      const page = pages().find((one) => one.url().startsWith('http://127.0.0.1'))!;
       await page.waitForSelector('#root > *');
       return await what(page);
     } finally {
