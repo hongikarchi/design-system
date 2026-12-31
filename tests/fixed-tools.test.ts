@@ -1,6 +1,6 @@
 import { globSync, readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
-import { BUILD } from '../scripts/program/rust-server.ts';
+import { BUILD } from '../scripts/program/rust-server';
 
 /* What a release is built with is named by its content: a name that can be moved to something else, a tag or a range,
    would change the program without a change here. A newer version is taken on purpose, with its commit looked up in the

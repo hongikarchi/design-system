@@ -34,7 +34,10 @@
     {
       "root": "desktop/windows",
       "language": "csharp",
-      "check": "dotnet build -c Release"
+      "check": "dotnet build -c Release",
+      "rules": {
+        "rootFiles": ["packages.lock.json"]
+      }
     },
     {
       "root": "desktop/mac",
@@ -42,7 +45,7 @@
       "why": "docs/adr/ADR-010-the-packed-program.md: the window on macOS, in the system's own browser view",
       "check": "swift build",
       "rules": {
-        "rootFiles": ["Package.swift"]
+        "rootFiles": ["Package.swift", "Package.resolved"]
       }
     }
   ],
