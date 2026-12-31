@@ -1,0 +1,118 @@
+// The program's window on Windows as a check sees and drives it from outside, for a window program of any kind: found
+// by its title, since tao keeps a tiny window besides that Windows takes for the main one. Nothing here presses a key
+// or moves the mouse; what a person does with them comes as a message to the window.
+import { execFileSync } from 'node:child_process';
+
+export const powershell = (script: string, timeout?: number): string =>
+  execFileSync('powershell', ['-NoProfile', '-NonInteractive', '-Command', script], {
+    encoding: 'utf8',
+    windowsHide: true,
+    timeout,
+  }).trim();
+
+const USER = `Add-Type -Namespace Trial -Name User -MemberDefinition @'
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr FindWindowEx(IntPtr parent, IntPtr after, string kind, string title);
+  [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr window, out uint process);
+  [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr window);
+  [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr window, int[] place);
+  [DllImport("user32.dll")] public static extern bool MoveWindow(IntPtr window, int x, int y, int wide, int high, bool draw);
+  [DllImport("user32.dll")] public static extern IntPtr GetWindow(IntPtr window, int which);
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern int GetWindowText(IntPtr window, System.Text.StringBuilder text, int size);
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern int GetMenuString(IntPtr menu, uint item, System.Text.StringBuilder text, int size, uint by);
+  [DllImport("user32.dll")] public static extern int GetMenuItemCount(IntPtr menu);
+  [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr window, uint message, IntPtr wide, IntPtr narrow);
+  [DllImport("user32.dll")] public static extern IntPtr SendMessageTimeout(IntPtr window, uint message, IntPtr wide, IntPtr narrow, uint how, uint within, out IntPtr answer);
+'@
+function Find-Of($own, $kind, $title) {
+  $one = [IntPtr]::Zero; $process = 0
+  while (($one = [Trial.User]::FindWindowEx([IntPtr]::Zero, $one, $kind, $title)) -ne [IntPtr]::Zero) {
+    [void][Trial.User]::GetWindowThreadProcessId($one, [ref]$process)
+    if ($own -contains $process) { $one }
+  }
+}
+function Send-To($window, $message, $wide, $narrow) { [void][Trial.User]::PostMessage($window, $message, [IntPtr]$wide, [IntPtr]$narrow) }
+`;
+
+/** The windows of a program. `own` is PowerShell that gives the numbers of its processes. */
+export function shellWindow(own: string) {
+  const all = `$window = @(Find-Of @(${own}) ([NullString]::Value) 'Design System')[0]; `;
+  const shown = `$window = @(Find-Of @(${own}) ([NullString]::Value) 'Design System' | Where-Object { [Trial.User]::IsWindowVisible($_) })[0]; `;
+  const command = (what: number) =>
+    void powershell(
+      // a menu that a person's Alt opened is left first (WM_CANCELMODE): it would keep the command from being heard
+      `${USER}${shown}if ($window) { Send-To $window 0x1F 0 0; Send-To $window 0x112 ${what} 0 }`,
+    );
+  return {
+    /** Its number while it shows, minimised too; else '0'. */
+    shows: (): string => powershell(`${USER}${shown}if ($window) { "$window" } else { '0' }`),
+    /** As its cross does it. A bare WM_CLOSE is the task manager's to the window in C#, which then ends. */
+    cross: () => command(0xf060),
+    minimise: () => command(0xf020),
+    /** Where it stands, on the screen's grid of 96 dots; moved there first when a place is given. */
+    place: (...to: [number, number, number, number] | []): string =>
+      powershell(`${USER}${shown}
+        ${to.length ? `[void][Trial.User]::MoveWindow($window, ${to.join()}, $true)` : ''}
+        $place = [int[]]::new(4); [void][Trial.User]::GetWindowRect($window, $place); $place -join ' '`),
+    /** Ctrl and one turn of the wheel over its page. */
+    zoomIn: () =>
+      void powershell(`${USER}${shown}
+        function Find-Below($above) {
+          $one = [IntPtr]::Zero
+          while (($one = [Trial.User]::FindWindowEx($above, $one, [NullString]::Value, [NullString]::Value)) -ne [IntPtr]::Zero) { $one; Find-Below $one }
+        }
+        $place = [int[]]::new(4); [void][Trial.User]::GetWindowRect($window, $place)
+        $middle = ([int](($place[1] + $place[3]) / 2) -shl 16) -bor [int](($place[0] + $place[2]) / 2)
+        Find-Below $window | ForEach-Object { Send-To $_ 0x20A ((120 -shl 16) -bor 8) $middle }`),
+    /** Whether it answers within a second. */
+    answers: (): boolean =>
+      powershell(
+        `${USER}${all}$answer = [IntPtr]::Zero
+        [Trial.User]::SendMessageTimeout($window, 0, [IntPtr]::Zero, [IntPtr]::Zero, 2, 1000, [ref]$answer) -ne [IntPtr]::Zero`,
+      ) === 'True',
+    /** What it says itself around or over its page. Escaped on its way, since a console may not have the letters.
+        `press`: also presses the button among it. */
+    says: (press = false): string =>
+      decodeURIComponent(
+        powershell(`${USER}${all}
+          $said = ''
+          $part = [Trial.User]::GetWindow($window, 5)
+          while ($part -ne [IntPtr]::Zero) {
+            $text = New-Object System.Text.StringBuilder 500
+            [void][Trial.User]::GetWindowText($part, $text, 500)
+            if ([Trial.User]::IsWindowVisible($part)) {
+              $said += $text.ToString()
+              if ($${press} -and $text.ToString().Contains('[')) { Send-To $part 0xF5 0 0 }
+            }
+            $part = [Trial.User]::GetWindow($part, 2)
+          }
+          [Uri]::EscapeDataString($said)`),
+      ),
+    /** The words of its tray menu, opened as by a right click and closed again: of the window in Rust only. */
+    menu: (): string[] =>
+      JSON.parse(
+        decodeURIComponent(
+          powershell(`${USER}
+            $own = @(${own})
+            $tray = @(Find-Of $own 'tray_icon_app' ([NullString]::Value))[0]
+            Send-To $tray 6002 1 0x204
+            Start-Sleep -Milliseconds 700
+            Send-To $tray 6002 1 0x205
+            $words = @()
+            for ($i = 0; $i -lt 40 -and -not $words; $i++) {
+              Start-Sleep -Milliseconds 100
+              $open = @(Find-Of $own '#32768' ([NullString]::Value) | Where-Object { [Trial.User]::IsWindowVisible($_) })[0]
+              if (-not $open) { continue }
+              $menu = [IntPtr]::Zero
+              [void][Trial.User]::SendMessageTimeout($open, 0x1E1, [IntPtr]::Zero, [IntPtr]::Zero, 2, 1000, [ref]$menu)
+              $words = @(for ($at = 0; $at -lt [Trial.User]::GetMenuItemCount($menu); $at++) {
+                $text = New-Object System.Text.StringBuilder 200
+                [void][Trial.User]::GetMenuString($menu, $at, $text, 200, 0x400)
+                $text.ToString()
+              })
+            }
+            Send-To $tray 0x1F 0 0
+            [Uri]::EscapeDataString((ConvertTo-Json -Compress @($words)))`),
+        ),
+      ) as string[],
+  };
+}
