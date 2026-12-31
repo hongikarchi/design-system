@@ -17,7 +17,8 @@ const MOST_ELEMENTS = 50_000;
 /** A style may hold a whole picture as text. */
 const LONGEST = 4_000_000;
 
-/** What a page told of itself (contracts/measure.js), or null when it has another shape. `properties` are those a computed style has in this browser. */
+/** What a page told of itself (contracts/measure.js), or null when it has another shape. `properties` are
+    those a computed style has in this browser. */
 export function measuredOf(told: unknown, properties: ReadonlySet<string>): Measured | null {
   const isText = (one: unknown): one is string => typeof one === 'string' && one.length <= LONGEST;
   const isObject = (one: unknown): one is Record<string, unknown> =>
