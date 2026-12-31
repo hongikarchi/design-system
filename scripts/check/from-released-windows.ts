@@ -368,7 +368,7 @@ async function byItself(): Promise<void> {
     ok(await agent(), 'the agent is answered at the same address');
     ok(
       fs.readFileSync(path.join(one.data, 'projects.json'), 'utf8') === before.projects &&
-        (await one.api('list_projects')).projects.length === 1,
+        (await one.api('list_projects')).length === 1,
       'the linked project is untouched',
     );
     const { Autostart, Tried, UpdatedAt } = one.desktop();

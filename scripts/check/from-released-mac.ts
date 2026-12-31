@@ -238,7 +238,7 @@ try {
     ok(await agent(), 'the agent is answered at the same address');
     ok(
       fs.readFileSync(path.join(DATA, 'projects.json'), 'utf8') === projects &&
-        (await api('list_projects')).projects.length === 1,
+        (await api('list_projects')).length === 1,
       'the linked project is untouched',
     );
     ok(running().split('\n').length === 2, `one copy runs: ${running().replaceAll('\n', ', ')}`);
@@ -281,7 +281,7 @@ try {
   run('ditto', path.join(temp, NEXT, 'Design System.app'), APP);
   run('open', APP);
   ok(await until(answers, 60), 'the app copied over it by hand puts it right');
-  ok((await api('list_projects')).projects.length === 1, 'with the same project');
+  ok((await api('list_projects')).length === 1, 'with the same project');
 } catch (error) {
   ok(false, String((error as Error).stack ?? error).slice(0, 900));
 } finally {
