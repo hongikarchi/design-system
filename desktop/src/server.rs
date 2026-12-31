@@ -2,14 +2,18 @@
 //! killed, since the system then closes what it held.
 use std::{
     fs,
-    io::{BufRead, BufReader, Write},
+    io::{BufRead, BufReader, Read, Write},
+    net::TcpStream,
     process::{Child, ChildStdin, Command, Stdio},
-    sync::{Arc, Mutex},
+    sync::{
+        Arc, Mutex,
+        atomic::{AtomicBool, Ordering},
+    },
     thread,
     time::{Duration, Instant},
 };
 
-use crate::paths;
+use crate::{clock, paths};
 
 /// Far longer than a write takes: only a server that hangs is still there then.
 const STOP_WITHIN: Duration = Duration::from_secs(120);
@@ -17,19 +21,27 @@ const STOP_WITHIN: Duration = Duration::from_secs(120);
 pub enum Said {
     /// The address of its page.
     Ready(String),
-    /// It ended, or did not start: its last line of error, or its exit code.
-    Ended(String),
+    /// Its last line of error, or its exit code.
+    NotStarted(String),
+    /// By itself, with this exit code.
+    Ended(i32),
+    /// As it was asked to.
+    Stopped,
 }
 
 pub struct Server {
-    child: Child,
+    child: Arc<Mutex<Child>>,
     input: Option<ChildStdin>,
+    stopping: Arc<AtomicBool>,
 }
 
 impl Server {
     /// Starts it; what it says comes on another thread.
     pub fn start(tell: impl Fn(Said) + Send + 'static) -> Result<Server, String> {
         let program = paths::server();
+        if !program.is_file() {
+            return Err("서버 파일이 없습니다.".into());
+        }
         let mut command = Command::new(&program);
         command
             .arg("--with-parent")
@@ -49,50 +61,91 @@ impl Server {
         }
         #[cfg(target_os = "macos")]
         command.env("PATH", terminal_path());
-        let mut child = command
-            .spawn()
-            .map_err(|error| format!("서버를 켜지 못했습니다: {error}"))?;
+        let mut child = command.spawn().map_err(|error| error.to_string())?;
         let input = child.stdin.take();
-        let last = Arc::new(Mutex::new(String::from("서버가 멈췄습니다")));
-        let errors = child.stderr.take().map(|errors| {
+        let (output, errors) = (child.stdout.take(), child.stderr.take());
+        let child = Arc::new(Mutex::new(child));
+        let stopping = Arc::new(AtomicBool::new(false));
+        let last = Arc::new(Mutex::new(None));
+        let hears = {
             let last = last.clone();
             thread::spawn(move || {
-                for line in BufReader::new(errors).lines().map_while(Result::ok) {
+                for line in lines(errors).filter(|line| !line.trim().is_empty()) {
                     log(&line);
-                    *last.lock().unwrap() = line;
+                    *last.lock().unwrap() = Some(line);
                 }
             })
-        });
-        if let Some(output) = child.stdout.take() {
-            thread::spawn(move || {
-                for line in BufReader::new(output).lines().map_while(Result::ok) {
-                    if let Some(at) = address(&line) {
-                        tell(Said::Ready(at.to_owned()));
-                    }
+        };
+        let (own, asked) = (child.clone(), stopping.clone());
+        thread::spawn(move || {
+            let mut started = false;
+            for line in lines(output) {
+                if let (false, Some(at)) = (started, address(&line)) {
+                    started = true;
+                    tell(Said::Ready(at.to_owned()));
                 }
-                // its output closes as it ends
-                if let Some(errors) = errors {
-                    let _ = errors.join();
-                }
-                tell(Said::Ended(last.lock().unwrap().clone()));
+            }
+            // its output closes as it ends
+            let _ = hears.join();
+            let code = ended(&own);
+            tell(if asked.load(Ordering::SeqCst) {
+                Said::Stopped
+            } else if started {
+                Said::Ended(code)
+            } else {
+                let last = last.lock().unwrap().take();
+                Said::NotStarted(last.unwrap_or_else(|| format!("종료 코드 {code}")))
             });
-        }
-        Ok(Server { child, input })
+        });
+        Ok(Server {
+            child,
+            input,
+            stopping,
+        })
     }
 
-    /// Ends the server and waits until it has, so that a write that has begun is not cut off. It bounds the rest itself
-    /// (server/src/http.rs). One that hangs is ended by force.
+    /// Asks the server to end, so that a write that has begun is not cut off; `Said::Stopped` tells when it has. It bounds
+    /// the rest itself (server/src/http.rs). One that hangs is ended by force: the program would wait for it with no icon
+    /// and no window.
     pub fn stop(&mut self) {
-        self.input = None;
-        let end = Instant::now() + STOP_WITHIN;
-        while matches!(self.child.try_wait(), Ok(None)) {
-            if Instant::now() > end {
-                let _ = self.child.kill();
-                let _ = self.child.wait();
-                return;
-            }
-            thread::sleep(Duration::from_millis(20));
+        self.stopping.store(true, Ordering::SeqCst);
+        if self.input.take().is_none() {
+            return;
         }
+        let child = self.child.clone();
+        thread::spawn(move || {
+            let end = Instant::now() + STOP_WITHIN;
+            while Instant::now() < end {
+                if !matches!(child.lock().unwrap().try_wait(), Ok(None)) {
+                    return;
+                }
+                thread::sleep(Duration::from_millis(50));
+            }
+            let _ = child.lock().unwrap().kill();
+        });
+    }
+
+    /// The same, and waits until it has ended: the system ends the program, and nothing comes after.
+    pub fn stop_now(mut self) {
+        self.stop();
+        ended(&self.child);
+    }
+}
+
+fn lines(from: Option<impl Read>) -> impl Iterator<Item = String> {
+    from.into_iter()
+        .flat_map(|from| BufReader::new(from).split(b'\n').map_while(Result::ok))
+        .map(|line| String::from_utf8_lossy(&line).trim_end().to_owned())
+}
+
+fn ended(child: &Mutex<Child>) -> i32 {
+    loop {
+        match child.lock().unwrap().try_wait() {
+            Ok(None) => {}
+            Ok(Some(status)) => return status.code().unwrap_or(-1),
+            Err(_) => return -1,
+        }
+        thread::sleep(Duration::from_millis(20));
     }
 }
 
@@ -102,19 +155,38 @@ fn address(line: &str) -> Option<&str> {
         .strip_prefix("design-system: ")?
         .split_whitespace()
         .next()?;
-    at.starts_with("http://127.0.0.1:").then_some(at)
+    let port = at.strip_prefix("http://127.0.0.1:")?;
+    port.parse::<u16>().ok().map(|_| at)
 }
 
-/// What the server says went wrong, in logs/server.log of the settings folder. The program goes on without its log.
+/// What the server answers at this path of its API; None when it does not. Not on the window's own thread.
+pub fn ask(origin: &str, path: &str) -> Option<serde_json::Value> {
+    let host = origin.strip_prefix("http://")?;
+    let within = Duration::from_secs(5);
+    let mut asked = TcpStream::connect(host).ok()?;
+    asked.set_read_timeout(Some(within)).ok()?;
+    asked.set_write_timeout(Some(within)).ok()?;
+    // 1.0, whose answer comes in one piece
+    write!(asked, "GET {path} HTTP/1.0\r\nHost: {host}\r\n\r\n").ok()?;
+    let mut answer = String::new();
+    asked.read_to_string(&mut answer).ok()?;
+    let (head, body) = answer.split_once("\r\n\r\n")?;
+    let good = head.split_whitespace().nth(1) == Some("200");
+    good.then(|| serde_json::from_str(body).ok()).flatten()
+}
+
+/// What the server says went wrong, in logs/server-YYYY-MM-DD.log of the settings folder. The program goes on without
+/// its log.
 fn log(line: &str) {
     let folder = paths::data().join("logs");
     let _ = fs::create_dir_all(&folder);
+    let (date, time) = clock::local();
     if let Ok(mut file) = fs::File::options()
         .create(true)
         .append(true)
-        .open(folder.join("server.log"))
+        .open(folder.join(format!("server-{date}.log")))
     {
-        let _ = writeln!(file, "{line}");
+        let _ = writeln!(file, "{time} {line}");
     }
 }
 
@@ -123,7 +195,10 @@ fn log(line: &str) {
 #[cfg(target_os = "macos")]
 fn terminal_path() -> String {
     const USUAL: &str = "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin";
-    let shell = std::env::var("SHELL").unwrap_or_else(|_| "/bin/zsh".into());
+    let shell = std::env::var("SHELL")
+        .ok()
+        .filter(|own| !own.is_empty())
+        .unwrap_or_else(|| "/bin/zsh".into());
     let Ok(mut asked) = Command::new(shell)
         .args(["-ilc", "printf '\\n%s' \"$PATH\""])
         .stdin(Stdio::null())
@@ -160,5 +235,6 @@ mod tests {
         let line = "design-system: http://127.0.0.1:47180 (agents: http://127.0.0.1:47180/mcp)";
         assert_eq!(super::address(line), Some("http://127.0.0.1:47180"));
         assert_eq!(super::address("design-system: ready"), None);
+        assert_eq!(super::address("design-system: http://127.0.0.1:4@x"), None);
     }
 }

@@ -1,46 +1,45 @@
-//! Whether the program starts with Windows: an entry of the person's own Run key, under the name it had before the window
-//! was in Rust. Removing the program removes it.
-use windows::{
-    Win32::System::Registry::{HKEY_CURRENT_USER, REG_SZ, RegDeleteKeyValueW, RegSetKeyValueW},
-    core::{HSTRING, w},
-};
+//! Whether the program starts with the computer: off until the person turns it on in 설정 or in the tray. It then waits
+//! there, with no window.
+#[cfg(target_os = "macos")]
+mod mac;
+#[cfg(windows)]
+mod windows;
 
-use crate::{one_copy::net_hash, paths};
+use crate::settings::Settings;
 
-const RUN: windows::core::PCWSTR = w!(r"Software\Microsoft\Windows\CurrentVersion\Run");
+#[cfg(target_os = "macos")]
+pub use mac::by_the_system;
+#[cfg(windows)]
+pub use windows::remove;
 
-/// One entry per settings folder, so that a trial with its own leaves the person's alone.
-fn name() -> HSTRING {
-    let (own, usual) = (paths::data(), paths::default_data());
-    let own = own.to_string_lossy().to_lowercase();
-    if own == usual.to_string_lossy().to_lowercase() {
-        "DesignSystem".into()
+#[cfg(windows)]
+pub fn is_on(settings: &Settings) -> bool {
+    settings.get("Autostart") == true
+}
+#[cfg(windows)]
+pub fn set(settings: &mut Settings, on: bool) -> Result<(), String> {
+    let done = if settings.set("Autostart", on) {
+        windows::apply(on)
     } else {
-        format!("DesignSystem-{}", net_hash(&own).unsigned_abs()).into()
+        Err("설정을 저장하지 못했습니다.".into())
+    };
+    if done.is_err() {
+        settings.set("Autostart", !on);
     }
+    done
+}
+/// The entry follows the program where an update moved it. A policy may keep the Run key closed.
+#[cfg(windows)]
+pub fn renew(settings: &Settings) {
+    let _ = windows::apply(is_on(settings));
 }
 
-/// Writes the entry as the setting says, for the program as it is started now.
-pub fn apply(on: bool) {
-    if !on {
-        return remove();
-    }
-    let line = HSTRING::from(format!("\"{}\" --background", paths::launcher().display()));
-    let size = (line.len() + 1) * 2;
-    unsafe {
-        let _ = RegSetKeyValueW(
-            HKEY_CURRENT_USER,
-            RUN,
-            &name(),
-            REG_SZ.0,
-            Some(line.as_ptr().cast()),
-            size as u32,
-        );
-    }
+/// The system keeps it: the person can change it in the system's settings too.
+#[cfg(target_os = "macos")]
+pub fn is_on(_: &Settings) -> bool {
+    mac::is_on()
 }
-
-pub fn remove() {
-    unsafe {
-        let _ = RegDeleteKeyValueW(HKEY_CURRENT_USER, RUN, &name());
-    }
+#[cfg(target_os = "macos")]
+pub fn set(_: &mut Settings, on: bool) -> Result<(), String> {
+    mac::set(on)
 }
