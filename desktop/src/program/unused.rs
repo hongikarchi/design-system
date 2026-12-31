@@ -36,7 +36,13 @@ impl Program {
                     answer["seconds"].as_u64() >= Some(quiet_for()) && answer["undo"] == 0
                 }))
             });
-        } else if self.may_let_go() {
+        } else {
+            self.while_closed();
+        }
+    }
+
+    fn while_closed(&mut self) {
+        if self.may_let_go() {
             self.page.ask_answer();
         }
     }
@@ -81,6 +87,9 @@ impl Program {
             self.way = Way::Stops;
             self.serves = false;
             server.stop();
+        } else {
+            // agents may work on for hours, and the page is let go of meanwhile
+            self.while_closed();
         }
     }
 

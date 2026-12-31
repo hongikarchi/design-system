@@ -315,14 +315,19 @@ async function alone(): Promise<void> {
   if (process.env.GITHUB_ACTIONS) {
     // keys, which on a person's PC would reach the person's own window
     const ratio = await larger();
-    quick.open();
-    await wait(1000);
-    powershell(`
-      Add-Type -Namespace Win -Name Keys -MemberDefinition '[DllImport("user32.dll")] public static extern void keybd_event(byte key, byte scan, uint how, IntPtr more);'
+    // Windows lets the one that pressed a key last put a window in front
+    const front = powershell(`
+      Add-Type -Namespace Win -Name Keys -MemberDefinition '
+        [DllImport("user32.dll")] public static extern void keybd_event(byte key, byte scan, uint how, IntPtr more);
+        [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr window);
+        [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();'
+      foreach ($how in 0, 2) { [Win.Keys]::keybd_event(0x87, 0, $how, [IntPtr]::Zero) }
+      [void][Win.Keys]::SetForegroundWindow([IntPtr]${own().shows()}); Start-Sleep 1
+      "$([Win.Keys]::GetForegroundWindow())"
       foreach ($one in (0x11, 0), (0xBB, 0), (0xBB, 2), (0x11, 2)) { [Win.Keys]::keybd_event($one[0], 0, $one[1], [IntPtr]::Zero) }`);
     ok(
       await until(async () => (await larger()) > ratio, 5000),
-      `Ctrl and + make it larger: ${ratio}, then ${await larger()}`,
+      `Ctrl and + make it larger: ${ratio}, then ${await larger()}; in front: ${front} of ${own().shows()}`,
     );
   }
   const zoomed = await larger();
