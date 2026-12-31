@@ -20,6 +20,7 @@ export async function pageOf() {
     plugins: [{ name: 'x', setup(b) {
       b.onResolve({ filter: /registry\.ui$/ }, () => ({ path: 'reg', namespace: 'v' }));
       b.onLoad({ filter: /^reg$/, namespace: 'v' }, () => ({ resolveDir: ROOT, contents: `import './src/lib/ui/topics'; export { UI } from './src/lib/ui/ui';` }));
+      b.onLoad({ filter: /\.test\.tsx$/ }, (a) => ({ loader: 'tsx', contents: fs.readFileSync(a.path, 'utf8').replace(/import\.meta\.glob(<string>)?/g, '(() => ({}))') }));
       b.onResolve({ filter: /^mark:/ }, (a) => ({ path: a.path.slice(5), namespace: 'mark' }));
       b.onLoad({ filter: /.*/, namespace: 'mark' }, (a) => ({ resolveDir: ROOT, contents: `import { mark } from 'rec'; mark(${JSON.stringify(a.path)});` }));
       b.onResolve({ filter: /^vitest$/ }, () => ({ path: 'vt', namespace: 'v' }));
