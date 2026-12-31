@@ -1030,7 +1030,7 @@ dialog.ui-drawer[data-keyboard] {
    A ghost button: a control-high square without a border at the small radius, or the arrow with the name of where
    it leads at weight 500; its target is finger-high even where the square is smaller. A name longer than its place
    ends in an ellipsis. In a row it gives way only down to 10rem, so a short name stays whole beside a long title;
-   a browser without calc-size() keeps it as wide as the row at most. */
+   a browser without calc-size() (Firefox) keeps it whole, and one longer than 10rem leaves room for a button beside it. */
 .ui-back-navigation {
   position: relative;
   flex: none;
@@ -1077,12 +1077,15 @@ dialog.ui-drawer[data-keyboard] {
   }
 }
 .ui-back-navigation[data-type='arrow-label'] {
+  max-width: min(100%, max(10rem, 100% - 4.5rem));
   padding: 0 var(--space-3) 0 var(--space-2);
 }
-@supports (min-width: calc-size(min-content, size)) {
+/* fit-content: of min-content and max-content Safari takes the whole name, not 10rem of it */
+@supports (min-width: calc-size(fit-content, size)) {
   .ui-back-navigation[data-type='arrow-label'] {
     flex-shrink: 1;
-    min-width: calc-size(min-content, min(size, 10rem));
+    min-width: calc-size(fit-content, min(size, 10rem));
+    max-width: 100%;
   }
 }
 /* Flush, as the button's: the arrow or the name on the line of the text at that side */
