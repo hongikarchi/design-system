@@ -93,7 +93,7 @@ for (const args of [
 
 // ---- the program ----
 const port = await freePort();
-let program: ChildProcess;
+let program!: ChildProcess;
 let data = '';
 const exe = inside('MacOS', 'DesignSystem');
 const launch = (args: string[] = [], more: NodeJS.ProcessEnv = {}): ChildProcess =>
@@ -440,7 +440,7 @@ try {
     `     the window: ${says()} ${osa('return entire contents of window 1').slice(0, 1500)}`,
   );
 } finally {
-  program!?.kill('SIGKILL');
+  (program as ChildProcess | undefined)?.kill('SIGKILL');
   await wait(1000);
   fs.rmSync(temp, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 });
 }
