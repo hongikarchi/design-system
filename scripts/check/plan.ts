@@ -298,7 +298,7 @@ export const COVERS: [RegExp, string[] | 'all' | 'screen' | 'none'][] = [
   ],
   [/^scripts\/(program\/(?!rust-server)|(check|count|export|figma|import|sync)-)/, 'none'],
   [
-    /^scripts\/check\/(deck-shot|draw-shot|installed-preset|mac-update|mail-words|measure-window|packed-files|packed-program|tpl-sheet|windows-update)\.ts$/,
+    /^scripts\/check\/(deck-shot|draw-shot|from-released-(mac|windows)|installed-preset|mac-update|mail-words|measure-window|packed-files|packed-program|tpl-sheet|windows-update)\.ts$/,
     'none',
   ],
   [/^src\/lib\/catalog\/(cad|markup)\.json$/, 'none'],
