@@ -208,19 +208,36 @@ async function copy(name: string, own: Partial<Copy> = {}, more: NodeJS.ProcessE
     desktop: () => JSON.parse(fs.readFileSync(path.join(data, 'desktop.json'), 'utf8')),
     running: () => running(root),
     /** Whether a window of it shows. */
-    shows: () =>
-      powershell(
-        `@(Get-Process DesignSystem -EA Ignore | Where-Object { $_.Path -like '${root}\\*' -and $_.MainWindowHandle -ne 0 }).Count`,
-      ) !== '0',
-    /** As its cross does it. A bare WM_CLOSE is the task manager's to the window in C#, which then ends. A menu that a person's Alt opened
-        is left first (WM_CANCELMODE), since it would keep the cross from being heard. */
-    close: () =>
-      powershell(
-        `$post = Add-Type -PassThru -Name Post -Namespace Trial -MemberDefinition '[DllImport("user32.dll")] public static extern bool PostMessage(IntPtr window, uint message, IntPtr what, IntPtr where);'
-        Get-Process DesignSystem -EA Ignore | Where-Object { $_.Path -like '${root}\\*' -and $_.MainWindowHandle -ne 0 } | ForEach-Object { [void]$post::PostMessage($_.MainWindowHandle, 0x1F, [IntPtr]::Zero, [IntPtr]::Zero); [void]$post::PostMessage($_.MainWindowHandle, 0x112, [IntPtr]0xF060, [IntPtr]::Zero) }`,
-      ),
+    shows: () => windows(root).length > 0,
+    /** As its cross does it. A bare WM_CLOSE is the task manager's to the window in C#, which then ends. A menu that a
+        person's Alt opened is left first (WM_CANCELMODE), since it would keep the cross from being heard. */
+    close: () => {
+      for (const one of windows(root))
+        powershell(
+          `${WINDOWS}[void][Trial.Windows]::PostMessage([IntPtr]${one}, 0x1F, [IntPtr]::Zero, [IntPtr]::Zero)
+          [void][Trial.Windows]::PostMessage([IntPtr]${one}, 0x112, [IntPtr]0xF060, [IntPtr]::Zero)`,
+        );
+    },
   };
 }
+const WINDOWS = `Add-Type -Namespace Trial -Name Windows -MemberDefinition '
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr FindWindowEx(IntPtr parent, IntPtr after, string kind, string title);
+  [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr window, out uint process);
+  [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr window);
+  [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr window, uint message, IntPtr what, IntPtr where);'
+`;
+/** The windows of a copy that show, by their title: tao keeps a tiny one besides, which Windows takes for the main one. */
+const windows = (root: string): string[] =>
+  powershell(
+    `${WINDOWS}$own = @(Get-Process DesignSystem -EA Ignore | Where-Object { $_.Path -like '${root}\\*' }).Id
+    $one = [IntPtr]::Zero; $process = 0
+    while (($one = [Trial.Windows]::FindWindowEx([IntPtr]::Zero, $one, [NullString]::Value, 'Design System')) -ne [IntPtr]::Zero) {
+      [void][Trial.Windows]::GetWindowThreadProcessId($one, [ref]$process)
+      if ($own -contains $process -and [Trial.Windows]::IsWindowVisible($one)) { "$one" }
+    }`,
+  )
+    .split(/\r?\n/)
+    .filter(Boolean);
 const running = (root: string): string[] =>
   powershell(
     `Get-CimInstance Win32_Process | Where-Object { $_.ExecutablePath -like '${root}\\*' } | ForEach-Object { "$($_.Name) $($_.ProcessId)" }`,
