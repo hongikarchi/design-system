@@ -184,6 +184,7 @@ function start(name: string, args: string[] = [], more: NodeJS.ProcessEnv = {}) 
   const own = { ...env, DESIGN_SYSTEM_DATA: path.join(temp, name), ...more };
   const again = (...args: string[]) => spawn(exe, args, { env: own, stdio: 'ignore' });
   program = again(...args);
+  quit = () => again('--quit');
   return {
     open: again,
     end: async () => {
@@ -241,7 +242,7 @@ async function alone(): Promise<void> {
     'and opened again it is seen',
   );
   // moved and made smaller, it stands there again after the next start
-  own().place(120, 90, 900, 700);
+  own().place(60, 50, 1300, 800);
   await wait(500);
   const place = own().place();
   await browser.close();
@@ -286,7 +287,11 @@ async function alone(): Promise<void> {
   const quick = start('quick', [], { DESIGN_SYSTEM_ENGINE_OFF: '1' });
   ({ browser, page } = await attach());
   const ratio = await page.evaluate('devicePixelRatio');
-  own().zoomIn();
+  // as a wheel turned with Ctrl held
+  const wheel = await page.context().newCDPSession(page);
+  await wheel.send('Input.dispatchMouseEvent', {
+    ...{ type: 'mouseWheel', x: 400, y: 400, deltaX: 0, deltaY: -120, modifiers: 2 },
+  });
   const larger = async () => Number(await page.evaluate('devicePixelRatio'));
   ok(
     await until(async () => (await larger()) > Number(ratio), 5000),
@@ -325,10 +330,15 @@ async function alone(): Promise<void> {
   ok(await until(() => !says(), 5000), 'and its page comes again');
   await browser.close();
   hang(true);
-  await quick.end();
+  quick.open('--quit');
+  ok(await until(() => program.exitCode !== null, 15000), 'and the program ends without it');
+  hang(false); // what it had started goes once it runs
+  ok(await until(() => !running().length, 20000), `with all of it: ${running().join(', ')}`);
 }
 
 let program = open();
+/** Ends the program that runs now. */
+let quit = () => open('--quit');
 /** The window of the program that runs now. */
 const own = () => shellWindow(String(program.pid));
 const says = (press = false) => own().says(press);
@@ -699,7 +709,7 @@ try {
     Object.entries(before).every(([name, value]) => after[name] === value),
     'the start entries that were there before are as they were: ' + Object.keys(before).join(', '),
   );
-  open('--quit');
+  quit();
   await until(() => !running().length, 20000);
   fs.rmSync(temp, { recursive: true, force: true, maxRetries: 20, retryDelay: 300 });
 }

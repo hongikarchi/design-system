@@ -53,16 +53,6 @@ export function shellWindow(own: string) {
       powershell(`${USER}${shown}
         ${to.length ? `[void][Trial.User]::MoveWindow($window, ${to.join()}, $true)` : ''}
         $place = [int[]]::new(4); [void][Trial.User]::GetWindowRect($window, $place); $place -join ' '`),
-    /** Ctrl and one turn of the wheel over its page. */
-    zoomIn: () =>
-      void powershell(`${USER}${shown}
-        function Find-Below($above) {
-          $one = [IntPtr]::Zero
-          while (($one = [Trial.User]::FindWindowEx($above, $one, [NullString]::Value, [NullString]::Value)) -ne [IntPtr]::Zero) { $one; Find-Below $one }
-        }
-        $place = [int[]]::new(4); [void][Trial.User]::GetWindowRect($window, $place)
-        $middle = ([int](($place[1] + $place[3]) / 2) -shl 16) -bor [int](($place[0] + $place[2]) / 2)
-        Find-Below $window | ForEach-Object { Send-To $_ 0x20A ((120 -shl 16) -bor 8) $middle }`),
     /** Whether it answers within a second. */
     answers: (): boolean =>
       powershell(
