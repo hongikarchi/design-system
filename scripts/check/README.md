@@ -12,7 +12,7 @@ npm run check:all
 
 One line per check (`ok` or `FAIL`, the time, the check's last line) and `all passed` at the end; the full output of each is in `_check_shots/logs/`. A browser that did not answer at its start is named under its check, also when the check passed. The options are at the head of `run-all.ts`. When it runs: `AGENTS.md`, "Rules".
 
-Not in it are `deck-shot.ts`, since the pictures of a project's page are not in git (run it at 1920 x 1080 and at 1600 x 900 after a change to `examples/<project>/index.html`, to `src/lib/layout/deck.ts` or to a template the page uses), the scripts that only take pictures, and those that need a packed program, which `release.yml` runs: `packed-files.ts`, `packed-program.ts`, `installed-preset.ts`, `windows-update.ts`, `mac-update.ts`.
+Not in it are `deck-shot.ts`, since the pictures of a project's page are not in git (run it at 1920 x 1080 and at 1600 x 900 after a change to `examples/<project>/index.html`, to `src/lib/layout/deck.ts` or to a template the page uses), the scripts that only take pictures, and those that need a packed program, which `release.yml` runs: `packed-files.ts`, `packed-program.ts`, `installed-preset.ts`, `windows-update.ts`, `mac-update.ts`. `measure-window.ts` needs one too and checks nothing: it is run by hand, to compare the start, the memory and the size of two versions.
 
 ## The checks of a change
 

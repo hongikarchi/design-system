@@ -8,6 +8,7 @@ design-system is the office's design system and the program that manages one in 
 | How it behaves | `docs/SPEC.md` |
 | How it looks | `docs/DESIGN.md` |
 | How the three systems share values, and each system's rules | `docs/ui.md`, "Systems"; `docs/layout.md`, `docs/drawing.md` |
+| Everything the window program does, on each system, and what checks it | `docs/window.md` |
 | How a product screen is composed, and Korean type on it | `docs/screens.md` |
 | What is open, and how it is verified | `docs/PLAN.md` |
 | Why a decision was made | `docs/adr/` |
