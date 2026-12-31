@@ -955,6 +955,8 @@ export const sampleApi: Api = {
       listeners.delete(listen);
     };
   },
+  // the sample content has no project whose pages could be opened
+  page_address: () => Promise.reject(new ApiError('unreachable', '')),
   async ai_access() {
     return is('ai-off') ? { on: false, port: 47180, why: 'port_taken' } : { on: true, port: 47180 };
   },

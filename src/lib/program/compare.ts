@@ -1,15 +1,7 @@
 /* compare.ts: whether a page looks as it did (docs/SPEC.md, "화면 비교"): each element's computed style and box, before a
-   write of create_values_from_code and after it. `snapshotOf` runs in the page and keeps to itself, so that a check can
-   hand it to a browser as it is; `differences` compares two snapshots anywhere. */
+   write of create_values_from_code and after it, as the page itself tells them (contracts/measure.js). */
+import type { Measured, Shot } from '../../../contracts/measure.js';
 
-export interface Shot {
-  /** The element's tag and place among its parent's children, from the body down: the same element on both sides. */
-  path: string;
-  /** A few words of its own text, to name it. */
-  text: string;
-  box: [number, number, number, number];
-  style: Record<string, string>;
-}
 export interface Difference {
   path: string;
   text: string;
@@ -20,55 +12,33 @@ export interface Difference {
   moved: boolean;
 }
 
-/** What `snapshotOf` reads of a page: a Document, named by its shape so that checks run in Node type it too. */
-interface El {
-  tagName: string;
-  children: ArrayLike<El> & Iterable<El>;
-  childNodes: Iterable<{ nodeType: number; textContent: string | null }>;
-  getBoundingClientRect(): { x: number; y: number; width: number; height: number };
-}
-interface Doc {
-  body: El;
-  defaultView: {
-    getComputedStyle(el: El): {
-      length: number;
-      item(i: number): string;
-      getPropertyValue(name: string): string;
-    };
-  } | null;
-}
+/** More than any page a person writes has. */
+const MOST_ELEMENTS = 50_000;
+/** A style may hold a whole picture as text. */
+const LONGEST = 4_000_000;
 
-/** Every element under the body, in order. `root` is the address the project's files were opened at: a style names a
-    picture by its whole address, which is another one before and after the write also when the picture is the same. */
-export function snapshotOf(doc: Doc, root = ''): Shot[] {
-  const shots: Shot[] = [];
-  const walk = (el: El, path: string): void => {
-    const style = doc.defaultView!.getComputedStyle(el);
-    const kept: Record<string, string> = {};
-    for (let i = 0; i < style.length; i += 1) {
-      const name = style.item(i);
-      // a custom property is the means, not the look: what it comes to shows in the others
-      if (!name.startsWith('--')) kept[name] = style.getPropertyValue(name).replaceAll(root, '');
-    }
-    const r = el.getBoundingClientRect();
-    const own = [...el.childNodes]
-      .filter((n) => n.nodeType === 3)
-      .map((n) => n.textContent)
-      .join('')
-      .trim()
-      .slice(0, 24);
-    shots.push({
-      path,
-      text: own,
-      box: [r.x, r.y, r.width, r.height].map(Math.round) as Shot['box'],
-      style: kept,
-    });
-    [...el.children].forEach((child, i) =>
-      walk(child, `${path}/${child.tagName.toLowerCase()}[${i}]`),
-    );
-  };
-  walk(doc.body, 'body');
-  return shots;
+/** What a page told of itself (contracts/measure.js), or null when it has another shape. `properties` are those a computed style has in this browser. */
+export function measuredOf(told: unknown, properties: ReadonlySet<string>): Measured | null {
+  const isText = (one: unknown): one is string => typeof one === 'string' && one.length <= LONGEST;
+  const isObject = (one: unknown): one is Record<string, unknown> =>
+    typeof one === 'object' && one !== null;
+  const isShot = (one: unknown): one is Shot =>
+    isObject(one) &&
+    isText(one.path) &&
+    isText(one.text) &&
+    Array.isArray(one.box) &&
+    one.box.length === 4 &&
+    one.box.every(Number.isFinite) &&
+    isObject(one.style) &&
+    Object.entries(one.style).every(([name, value]) => properties.has(name) && isText(value));
+  return isObject(told) &&
+    isText(told.title) &&
+    Number.isFinite(told.height) &&
+    Array.isArray(told.shots) &&
+    told.shots.length <= MOST_ELEMENTS &&
+    told.shots.every(isShot)
+    ? { title: told.title.slice(0, 200), height: Number(told.height), shots: told.shots }
+    : null;
 }
 
 /** The elements whose look differs; empty when the page looks as it did. */

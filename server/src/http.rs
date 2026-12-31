@@ -2,11 +2,10 @@
 //! sign-in, so what keeps other web pages out is here: the Host and Origin checks, and JSON bodies only.
 
 use crate::errors::{Refusal, failed, refuse};
-use crate::js::{json, path, uri};
+use crate::js::json;
 use crate::operations::registry::{Operation, operation};
+use crate::pages::{self, Pages};
 use crate::program::Program;
-use crate::project::files::read_bytes;
-use crate::project::git::project_files;
 use crate::{checkout, mcp, page, stream};
 use axum::Router;
 use axum::body::{Body, BodyDataStream};
@@ -25,6 +24,7 @@ use std::sync::Arc;
 use std::time::Duration;
 use tokio::net::{TcpListener, TcpStream};
 use tokio::sync::{Notify, mpsc};
+use tokio::task::JoinHandle;
 use tokio::time::sleep;
 
 pub const API_PATH: &str = "/api/v1";
@@ -39,6 +39,8 @@ pub struct Server {
     /// The folder of the program's built page, when this server serves it.
     pub page: Option<PathBuf>,
     pub port: u16,
+    /// The other address, of the pages that are compared.
+    pub pages: Pages,
     /// Another program has the program's own port, this one: the page alone is served then, at a free port. It says that
     /// AI access is off and why, and nothing can be read or written until the program is started again.
     pub taken: Option<u16>,
@@ -64,14 +66,8 @@ impl Listener for Taken {
     }
 }
 
-/// Answers until `end` is told. Then it takes no new connection, and waits for the calls and the writes that have begun;
-/// what comes in on an open connection meanwhile is answered too.
-pub async fn serve(
-    listener: std::net::TcpListener,
-    server: Server,
-    end: &Notify,
-) -> io::Result<()> {
-    let program = server.program.clone();
+/// Answers with `router` what comes in at `listener`, until the task this gives is ended: no new connection is taken then.
+fn take(listener: std::net::TcpListener, router: Router) -> io::Result<JoinHandle<()>> {
     listener.set_nonblocking(true)?;
     let mut listener = TcpListener::from_std(listener)?;
     let (sender, taken) = mpsc::channel(1);
@@ -82,8 +78,24 @@ pub async fn serve(
             let _ = sender.send(connection).await;
         }
     });
-    let router = Router::new().fallback(answer).with_state(Arc::new(server));
     tokio::spawn(axum::serve(Taken(taken), router).into_future());
+    Ok(taking)
+}
+
+/// Answers until `end` is told, at `listener` for the program and at `pages` for the pages that are compared. Then it
+/// takes no new connection, and waits for the calls and the writes that have begun; what comes in on an open connection
+/// meanwhile is answered too.
+pub async fn serve(
+    listener: std::net::TcpListener,
+    pages: std::net::TcpListener,
+    server: Server,
+    end: &Notify,
+) -> io::Result<()> {
+    let program = server.program.clone();
+    let server = Arc::new(server);
+    let own = Router::new().fallback(answer).with_state(server.clone());
+    let others = Router::new().fallback(pages::answer).with_state(server);
+    let taking = [take(listener, own)?, take(pages, others)?];
     // nobody may ask for anything for hours
     let held = program.clone();
     tokio::spawn(async move {
@@ -93,7 +105,7 @@ pub async fn serve(
         }
     });
     end.notified().await;
-    taking.abort();
+    taking.iter().for_each(JoinHandle::abort);
     loop {
         program.work.settled(LONGEST_END).await;
         // a write that has begun is finished, however long: it changes all its files or none
@@ -136,7 +148,9 @@ async fn answer_from(server: &Server, asked: &Parts, body: &mut Option<Body>) ->
     match server.page.clone() {
         Some(folder) => {
             let method = asked.method.clone();
-            let sent = move || page::send(&folder, &method, &at);
+            let host = field(&asked.headers, "host").unwrap_or_default();
+            let frames = server.pages.origin(&host);
+            let sent = move || page::send(&folder, &method, &at, &frames);
             aside(sent)
                 .await
                 .unwrap_or_else(|error| refused(status(&error), &error))
@@ -180,17 +194,8 @@ async fn answer_api(server: &Server, at: &str, asked: &Parts, body: &mut Option<
         if at == "/events" {
             return events(&server.program);
         }
-        if at.starts_with("/pages/") {
-            let (program, at) = (server.program.clone(), at.to_owned());
-            let sent = aside(move || project_file(&program, &at)).await;
-            return sent.flatten().unwrap_or_else(|error| {
-                // what has no status of its own is told as a page that is not there
-                let status = match status(&error) {
-                    StatusCode::CONFLICT => StatusCode::NOT_FOUND,
-                    status => status,
-                };
-                refused(status, &error)
-            });
+        if at == "/page_address" {
+            return send(StatusCode::OK, json::text(&server.pages.told()));
         }
     }
     let Some(operation) = operation(&at[1..]) else {
@@ -209,42 +214,6 @@ async fn answer_api(server: &Server, at: &str, asked: &Parts, body: &mut Option<
         Ok(answer) => send(StatusCode::OK, answer),
         Err(error) => refused(status(&error), &error),
     }
-}
-
-/// A project's file as it is now, or as it was before a write of `create_values_from_code`, for the comparison of its
-/// screens (docs/SPEC.md, "API and MCP tools"): only files git tracks under the project's root, and those the write made.
-fn project_file(program: &Program, at: &str) -> Result<Response, Refusal> {
-    let _call = program.work.begin();
-    // a project's page may name `100%.png` as it is: a browser sends such a % unescaped
-    let mut parts = at.split('/').skip(2).map(uri::unescape);
-    let mut next = || parts.next().unwrap_or_default();
-    let (id, write, when) = (next(), next(), next());
-    let file = parts.collect::<Vec<_>>().join("/");
-    let root = program.projects.open(&id)?.root;
-    // a file the write made is not tracked yet
-    let before = program.writes.before(&id, &write, &file)?;
-    let is_known = matches!(&*when, "before" | "now")
-        && (before.is_some() || project_files(&root)?.tracked().any(|one| one == file));
-    let bytes = match before {
-        _ if !is_known => None,
-        Some(before) if when == "before" => before,
-        _ => read_bytes(&root, &file)?,
-    };
-    let bytes = bytes.ok_or_else(|| refuse("invalid_input", "No such file of the project."))?;
-    let kind = match &*path::extension(path::name_of(&file)).to_lowercase() {
-        ".html" | ".htm" => "text/html; charset=utf-8",
-        ".css" => "text/css; charset=utf-8",
-        ".js" | ".mjs" => "text/javascript; charset=utf-8",
-        ".svg" => "image/svg+xml",
-        ".png" => "image/png",
-        ".jpg" | ".jpeg" => "image/jpeg",
-        ".gif" => "image/gif",
-        ".webp" => "image/webp",
-        ".woff2" => "font/woff2",
-        ".woff" => "font/woff",
-        _ => "application/octet-stream",
-    };
-    Ok(respond(StatusCode::OK, &as_it_is_now(kind), bytes))
 }
 
 /// The event stream: each event as one `data:` line of JSON, and a line now and then that keeps the connection.
@@ -339,7 +308,7 @@ fn is_own(headers: &HeaderMap, port: u16) -> bool {
         && site.is_none_or(|site| site == "same-origin" || site == "none")
 }
 
-fn status(error: &Refusal) -> StatusCode {
+pub fn status(error: &Refusal) -> StatusCode {
     match error.code {
         "project_not_found" | "value_not_found" | "part_not_found" | "preset_not_found"
         | "look_not_found" => StatusCode::NOT_FOUND,
@@ -350,7 +319,7 @@ fn status(error: &Refusal) -> StatusCode {
     }
 }
 
-fn refused(status: StatusCode, error: &Refusal) -> Response {
+pub fn refused(status: StatusCode, error: &Refusal) -> Response {
     send(status, json::text(error))
 }
 
@@ -363,7 +332,7 @@ fn send(status: StatusCode, json: String) -> Response {
 }
 
 /// The headers of an answer that nobody may keep.
-fn as_it_is_now(kind: &str) -> [(&str, &str); 3] {
+pub fn as_it_is_now(kind: &str) -> [(&str, &str); 3] {
     [
         (header::CONTENT_TYPE.as_str(), kind),
         (header::CACHE_CONTROL.as_str(), "no-store"),
@@ -425,12 +394,14 @@ mod tests {
     fn served() -> (Arc<Program>, u16, Arc<Notify>, thread::JoinHandle<()>) {
         let listener = crate::listen(0).unwrap();
         let port = listener.local_addr().unwrap().port();
+        let pages = crate::listen(0).unwrap();
         let none = std::env::temp_dir().join("design-system-none");
         let program = Arc::new(Program::new(&none));
         let server = Server {
             program: program.clone(),
             page: None,
             port,
+            pages: Pages::new(pages.local_addr().unwrap().port(), [port]),
             taken: None,
         };
         let end = Arc::new(Notify::new());
@@ -438,7 +409,9 @@ mod tests {
         let running = thread::spawn(move || {
             let mut runtime = tokio::runtime::Builder::new_current_thread();
             let runtime = runtime.enable_all().build().unwrap();
-            runtime.block_on(serve(listener, server, &ended)).unwrap();
+            runtime
+                .block_on(serve(listener, pages, server, &ended))
+                .unwrap();
         });
         (program, port, end, running)
     }

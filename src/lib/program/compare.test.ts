@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
-import { differences, snapshotOf } from './compare';
+import { snapshotOf } from '../../../contracts/measure.js';
+import { differences, measuredOf } from './compare';
 
 /** A page opened at `root` whose one element has these styles, as a browser gives them. */
 const shotAt = (root: string, styles: Record<string, string>) => {
@@ -39,4 +40,28 @@ test('another picture is one, named by its path in the project', () => {
   expect(found!.changes).toEqual([
     { property: 'background-image', before: 'url("img/a.png")', after: 'url("img/b.png")' },
   ]);
+});
+
+test('what a page tells is taken only in the shape it should have', () => {
+  const shot = { path: 'body', text: '', box: [0, 0, 1, 1], style: { color: 'red' } };
+  const told = { title: 'a', height: 1, shots: [shot] };
+  const read = (one: unknown) => measuredOf(one, new Set(['color']));
+  expect(read(told)).toEqual(told);
+  const styled = (style: unknown) => ({ ...told, shots: [{ ...shot, style }] });
+  for (const other of [
+    null,
+    'here',
+    { ...told, title: {} },
+    { ...told, height: Infinity },
+    { ...told, shots: {} },
+    { ...told, shots: [null] },
+    { ...told, shots: Array(50_001).fill(shot) },
+    { ...told, shots: [{ ...shot, text: 'x'.repeat(4_000_001) }] },
+    { ...told, shots: [{ ...shot, box: [0, 0, 1] }] },
+    { ...told, shots: [{ ...shot, box: [0, 0, 1, NaN] }] },
+    styled({ color: 1 }),
+    styled({ constructor: 'x' }),
+    styled(JSON.parse('{"__proto__":"x"}')),
+  ])
+    expect(read(other)).toBeNull();
 });
