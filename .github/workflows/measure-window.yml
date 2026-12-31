@@ -1,0 +1,35 @@
+name: Measure the window
+
+# What scripts/check/measure-window.ts says of a release, on GitHub's own machines: the same machine for two versions, so
+# that the office's Macs and PCs are left alone. They are virtual: a real one is faster and draws with a graphics card.
+# By hand: gh workflow run measure-window.yml -f release=v0.30.0
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: The release, as its tag
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  measure:
+    name: ${{ matrix.on }} ${{ matrix.part }}
+    strategy:
+      fail-fast: false
+      matrix:
+        on: [macos-latest, windows-latest]
+        part: ['', '--long']
+    runs-on: ${{ matrix.on }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: node scripts/check/measure-window.ts "$RELEASE" ${{ matrix.part }}
+        shell: bash
+        env:
+          RELEASE: ${{ inputs.release }}
