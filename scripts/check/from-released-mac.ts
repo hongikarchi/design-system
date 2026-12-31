@@ -201,7 +201,8 @@ try {
   ok(await until(() => said.length, 30), `its page is shown and keeps a word: ${said.at(-1)}`);
   ok(await agent(), 'an agent is connected');
 
-  console.log(`     login items: ${loginItems() || 'none'}`);
+  const starts = loginItems();
+  ok(/Disposition: \[enabled/.test(starts), `it starts with the Mac: ${starts}`);
 
   let from = RELEASED;
   for (const next of [GOOD, NEXT]) {
@@ -248,7 +249,7 @@ try {
     run('screencapture', '-x', path.join(ROOT, `window-${next}.png`));
     from = next;
   }
-  console.log(`     login items: ${loginItems() || 'none'}`);
+  ok(loginItems() === starts, 'it still starts with the Mac: the same entry');
   console.log(
     `     beside it in its folder: ${tried('ls', '-A', '/Applications')
       .split('\n')

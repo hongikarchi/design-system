@@ -103,7 +103,7 @@ fs.mkdirSync(packs);
 // as a release is made: with the one before it at hand, for the small update
 fs.copyFileSync(await released(full), path.join(packs, full));
 execFileSync('dotnet', ['tool', 'restore'], { cwd: SHELL, stdio: 'ignore' });
-function pack(version: string, window: string): void {
+function pack(version: string, window: string, ...more: string[]): void {
   fs.copyFileSync(window, path.join(app, 'DesignSystem.exe'));
   execFileSync(
     'dotnet',
@@ -112,6 +112,7 @@ function pack(version: string, window: string): void {
       ...['--packDir', app, '--mainExe', 'DesignSystem.exe', '--runtime', 'win-x64'],
       ...['--packTitle', 'Design System', '--packAuthors', 'hongikarchi'],
       ...['--icon', path.join(SHELL, 'assets', 'app.ico'), '--outputDir', packs],
+      ...more,
     ],
     { cwd: SHELL, stdio: ['ignore', 'ignore', 'inherit'] },
   );
@@ -124,7 +125,8 @@ powershell(
 pack(GOOD, WINDOW);
 pack(NEXT, WINDOW);
 if (INSTALLED) {
-  pack(BROKEN, broken);
+  // vpk looks into a .NET program for the call of its library, and would refuse this one
+  pack(BROKEN, broken, '--skipVeloAppCheck');
   pack(MENDED, WINDOW);
 }
 const list = JSON.parse(fs.readFileSync(path.join(packs, 'releases.win.json'), 'utf8')) as {
@@ -210,11 +212,12 @@ async function copy(name: string, own: Partial<Copy> = {}, more: NodeJS.ProcessE
       powershell(
         `@(Get-Process DesignSystem -EA Ignore | Where-Object { $_.Path -like '${root}\\*' -and $_.MainWindowHandle -ne 0 }).Count`,
       ) !== '0',
-    /** As its cross does it. A bare WM_CLOSE is the task manager's to the window in C#, which then ends. */
+    /** As its cross does it. A bare WM_CLOSE is the task manager's to the window in C#, which then ends. A menu that a person's Alt opened
+        is left first (WM_CANCELMODE), since it would keep the cross from being heard. */
     close: () =>
       powershell(
         `$post = Add-Type -PassThru -Name Post -Namespace Trial -MemberDefinition '[DllImport("user32.dll")] public static extern bool PostMessage(IntPtr window, uint message, IntPtr what, IntPtr where);'
-        Get-Process DesignSystem -EA Ignore | Where-Object { $_.Path -like '${root}\\*' -and $_.MainWindowHandle -ne 0 } | ForEach-Object { [void]$post::PostMessage($_.MainWindowHandle, 0x112, [IntPtr]0xF060, [IntPtr]::Zero) }`,
+        Get-Process DesignSystem -EA Ignore | Where-Object { $_.Path -like '${root}\\*' -and $_.MainWindowHandle -ne 0 } | ForEach-Object { [void]$post::PostMessage($_.MainWindowHandle, 0x1F, [IntPtr]::Zero, [IntPtr]::Zero); [void]$post::PostMessage($_.MainWindowHandle, 0x112, [IntPtr]0xF060, [IntPtr]::Zero) }`,
       ),
   };
 }

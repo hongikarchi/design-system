@@ -11,6 +11,21 @@ permissions:
   contents: read
 
 jobs:
+  code:
+    strategy:
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v5
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo test --locked
+
   windows:
     runs-on: windows-latest
     timeout-minutes: 30
@@ -21,12 +36,6 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: cargo fmt --check
-        working-directory: desktop
-      - run: cargo clippy --release --locked --all-targets -- -D warnings
-        working-directory: desktop
-      - run: cargo test --release --locked
-        working-directory: desktop
       - run: cargo build --release --locked
         working-directory: desktop
       - run: node scripts/check/from-released-windows.ts --installed
@@ -39,8 +48,6 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 24
-      - run: cargo clippy --release --locked --all-targets -- -D warnings
-        working-directory: desktop
       - run: cargo build --release --locked
         working-directory: desktop
       - run: node scripts/check/from-released-mac.ts
