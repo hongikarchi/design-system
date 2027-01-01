@@ -47,6 +47,6 @@ if (process.argv[1] && path.resolve(process.argv[1]) === import.meta.filename) {
   const file = path.resolve(import.meta.dirname, '../../release/windows/releases.win.json');
   const list = signList(file, key);
   if (!list.length || !list.every((one) => takes(one, heldKey())))
-    throw new Error('SPARKLE_PRIVATE_KEY does not fit desktop/mac/assets/sparkle-public-key.txt');
+    throw new Error('SPARKLE_PRIVATE_KEY does not fit desktop/assets/sparkle-public-key.txt');
   console.log(`signed the ${list.length} packages of release/windows/releases.win.json`);
 }

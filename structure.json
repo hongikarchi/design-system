@@ -24,29 +24,12 @@
     {
       "root": "desktop",
       "language": "rust",
-      "why": "docs/adr/ADR-013-one-window-in-rust.md: one window for both systems; the two below go once the released program was seen to update itself to it",
+      "why": "docs/adr/ADR-013-one-window-in-rust.md: one window for both systems",
       "check": [
         "cargo fmt --check",
         "cargo clippy --locked --all-targets -- -D warnings",
         "cargo test --locked"
       ]
-    },
-    {
-      "root": "desktop/windows",
-      "language": "csharp",
-      "check": "dotnet build -c Release",
-      "rules": {
-        "rootFiles": ["packages.lock.json"]
-      }
-    },
-    {
-      "root": "desktop/mac",
-      "language": "swift",
-      "why": "docs/adr/ADR-010-the-packed-program.md: the window on macOS, in the system's own browser view",
-      "check": "swift build",
-      "rules": {
-        "rootFiles": ["Package.swift", "Package.resolved"]
-      }
     }
   ],
   "allow": [

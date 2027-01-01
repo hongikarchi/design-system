@@ -8,7 +8,7 @@ use velopack::{Error, VelopackAsset, VelopackAssetFeed, bundle::Manifest, source
 /// The public half of the key the macOS updates are signed with too. A build for a trial has one of its own.
 const KEY: &str = match option_env!("DESIGN_SYSTEM_TRIAL_KEY") {
     Some(trial) => trial,
-    None => include_str!("../../mac/assets/sparkle-public-key.txt"),
+    None => include_str!("../../assets/sparkle-public-key.txt"),
 };
 
 pub struct Signed {

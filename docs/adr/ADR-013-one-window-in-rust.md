@@ -16,6 +16,7 @@ Status: accepted, 2026-12-31 (issue #778). It amends ADR-010: "Two programs, one
 - **What the released window hands to the next one stays as it is**, since the old program starts the new one: the arguments (`--background`, `--if-pressed`, `--quit`, the page), the file `pressed`, the names of the mutex and the events, the name in the Run key, the keys of `desktop.json`, and the browser view's folder. `desktop/src/` says it where it is read.
 - **The first version in Rust is given out in two steps.** It is published as a GitHub prerelease first, which released copies do not see (`scripts/check/prerelease.ts` asks the released program's own code). A released 0.30.0, unchanged, is then pointed at it on one PC and one Mac, and only when both have updated is it made the latest release. It is pointed there by `DESIGN_SYSTEM_UPDATES` on Windows and by the user default `SUFeedURL` on macOS, both of which 0.30.0 heeds. This is the only trial with the real key.
 - **Order.** The window is built to the full in `desktop/` while releases go on with the old ones; `release.yml` then packs it, with the two checks below in it; the two steps above follow; `desktop/windows/` and `desktop/mac/` are removed after that.
+- **The old windows are gone** (2027-01-01), after 0.31.1: the released 0.30.2, unchanged and at its own address, was seen to update itself to it on Windows and on macOS, with the real key. What is still of use lies in `desktop/assets/`. To look at an old window, take a released version, as `from-released-windows.ts` and `from-released-mac.ts` do.
 
 ## What was tried
 
@@ -47,6 +48,6 @@ What this does not show: on macOS the released app was given a test key and a te
 - One code for the window; per system there stay the updater (about 110 lines on Windows, 60 on macOS), one copy at a time, the start with the computer and the folder dialog.
 - Packing goes on with `vpk` and with Sparkle's framework, which the macOS build must now fetch itself, by a fixed checksum, since Swift's package manager no longer brings it.
 - The executable on Windows grows from 0.15 MB, and some 2 MB of libraries beside it that go, to 5.5 MB.
-- The page's bridge (`src/lib/program/shell.ts`) loses its two forms: wry gives both systems `window.ipc.postMessage`. Until the old windows are gone the page must speak to both.
+- The page's bridge (`src/lib/program/shell.ts`) keeps its two forms, each the system's own, which the window hears; on macOS that tells which frame spoke, and wry's `window.ipc.postMessage` does not.
 - tao keeps a tiny transparent window besides the program's, which Windows gives as the process's main one. The checks that ask for that one (`packed-program.ts`, `windows-update.ts`) have to look for the title instead, as `from-released-windows.ts` does.
 - Whatever the released window hands to its successor can only be dropped once nobody runs a version from before.

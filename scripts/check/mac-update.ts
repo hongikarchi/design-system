@@ -81,21 +81,15 @@ const version = (): string => {
   }
 };
 
-/** The window in Swift is linked with Sparkle; the one in Rust loads it. */
-const IN_RUST = !run('otool', '-L', path.join(app, 'Contents/MacOS/DesignSystem')).includes(
-  'Sparkle',
-);
 const DATA = path.join(os.homedir(), 'Library/Application Support/design-system');
 /** The version that comes back is started by Sparkle, which hands nothing on: it has a person's own places. */
-if (IN_RUST) {
-  if (!process.env.GITHUB_ACTIONS || fs.existsSync(DATA))
-    throw new Error("for GitHub's machine: it takes a person's own places");
-  fs.mkdirSync(DATA, { recursive: true });
-  fs.writeFileSync(
-    path.join(DATA, 'desktop.json'),
-    JSON.stringify({ TrayHintShown: true, Unsaved: false }),
-  );
-}
+if (!process.env.GITHUB_ACTIONS || fs.existsSync(DATA))
+  throw new Error("for GitHub's machine: it takes a person's own places");
+fs.mkdirSync(DATA, { recursive: true });
+fs.writeFileSync(
+  path.join(DATA, 'desktop.json'),
+  JSON.stringify({ TrayHintShown: true, Unsaved: false }),
+);
 /** Asks System Events of the program's process; '0' while none runs. */
 const own = (what: string): string => {
   try {
@@ -137,13 +131,7 @@ try {
   if (!(await until(() => fetched, 120))) throw new Error('the newer version was not fetched');
   await wait(20_000); // it is unpacked and checked while the program runs on
   if (version() !== '0.0.1') throw new Error('it was changed while it ran');
-  if (IN_RUST) await byItself();
-  else {
-    run('osascript', '-e', `tell application "${app}" to quit`);
-    if (!(await until(() => version() === '0.0.2', 90)))
-      throw new Error(`after it was closed the version is ${version()}`);
-    console.log('ok   an older copy became the newer one after it was closed');
-  }
+  await byItself();
   ok = true;
   run('codesign', '--verify', '--deep', '--strict', app);
   const server = path.join(app, 'Contents', 'MacOS', 'design-system-server');
@@ -164,7 +152,7 @@ try {
     ).slice(-4000),
   );
 } finally {
-  if (IN_RUST) spawnSync(path.join(app, 'Contents/MacOS/DesignSystem'), ['--quit']);
+  spawnSync(path.join(app, 'Contents/MacOS/DesignSystem'), ['--quit']);
   server.close();
   server.closeAllConnections();
 }

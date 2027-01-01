@@ -130,11 +130,10 @@ async function cratesOf(folder: string): Promise<Notice[]> {
   ];
 }
 
-/** Writes the notices into `folder`: the server, the page and the preset, the window where it is the one in Rust, and
-    what else the window adds (`more`). */
-export async function writeNotices(folder: string, more: Notice[], inRust = false): Promise<void> {
+/** Writes the notices into `folder`: the server, the window and what else it brings (`more`), the page and the preset. */
+export async function writeNotices(folder: string, more: Notice[] = []): Promise<void> {
   const all = [
-    ...(await crates(inRust ? [FOLDER, WINDOW] : [FOLDER])),
+    ...(await crates([FOLDER, WINDOW])),
     ...more,
     ...packages(),
     // what the parts were made from: every notice that lies there, so that a new one is not forgotten

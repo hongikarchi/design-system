@@ -1,4 +1,4 @@
-// The program's window on Windows as a check sees and drives it from outside, for a window program of any kind: found
+// The program's window on Windows as a check sees and drives it from outside, of a released version too: found
 // by its title, since tao keeps a tiny window besides that Windows takes for the main one. Nothing here presses a key
 // or moves the mouse; what a person does with them comes as a message to the window.
 import { execFile, execFileSync } from 'node:child_process';
@@ -92,7 +92,7 @@ export function shellWindow(own: string) {
   return {
     /** Its number while it shows, minimised too; else '0'. */
     shows: (): string => powershell(SHOWS(own)),
-    /** As its cross does it. A bare WM_CLOSE is the task manager's to the window in C#, which then ends. */
+    /** As its cross does it. A bare WM_CLOSE is the task manager's to a window of 0.30 and before, which then ends. */
     cross: () => void powershell(COMMAND(own, CROSS)),
     minimise: () => void powershell(COMMAND(own, MINIMISE)),
     /** Where it stands, on the screen's grid of 96 dots; moved there first when a place is given. */
@@ -122,7 +122,7 @@ export function shellWindow(own: string) {
         [Uri]::EscapeDataString($heard)`;
       return decodeURIComponent(await powershellBeside(script));
     },
-    /** The words of its tray menu, opened as by a right click and closed again: of the window in Rust only. */
+    /** The words of its tray menu, opened as by a right click and closed again; not of a window of 0.30 and before. */
     menu: (): string[] =>
       JSON.parse(
         decodeURIComponent(

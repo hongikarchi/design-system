@@ -28,7 +28,6 @@ import { turn } from './turn.ts';
 const RELEASED = '0.30.0';
 const RELEASE = `https://github.com/hongikarchi/design-system/releases/download/v${RELEASED}`;
 const INSTALLED = process.argv.includes('--installed');
-const SHELL = path.join(ROOT, 'desktop', 'windows');
 const TOOLS = path.join(ROOT, 'desktop');
 const LOCAL = process.env.LOCALAPPDATA!;
 const UNINSTALL = 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\DesignSystem.App';
@@ -113,7 +112,7 @@ function pack(version: string, window: string, ...more: string[]): void {
       ...['vpk', 'pack', '--packId', 'DesignSystem.App', '--packVersion', version],
       ...['--packDir', app, '--mainExe', 'DesignSystem.exe', '--runtime', 'win-x64'],
       ...['--packTitle', 'Design System', '--packAuthors', 'hongikarchi'],
-      ...['--icon', path.join(SHELL, 'assets', 'app.ico'), '--outputDir', packs],
+      ...['--icon', path.join(TOOLS, 'assets', 'app.ico'), '--outputDir', packs],
       ...more,
     ],
     { cwd: TOOLS, stdio: ['ignore', 'ignore', 'inherit'] },

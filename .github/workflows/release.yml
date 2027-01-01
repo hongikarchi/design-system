@@ -65,7 +65,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check
-      - run: node scripts/program/build-windows.ts --rust-window --installer --after-release
+      - run: node scripts/program/build-windows.ts --installer --after-release
       - run: node scripts/check/packed-files.ts release/windows/app
       # the program as the installer lays it down, and outside this repository, which git would else find above it
       - run: |
@@ -139,7 +139,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check
-      - run: node scripts/program/build-mac.ts --rust-window
+      - run: node scripts/program/build-mac.ts
       # the checks of a change run on Windows only: here the server is asked on macOS
       - run: node scripts/check/server.ts cargo
       - run: node scripts/check/server.ts tests

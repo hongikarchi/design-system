@@ -669,7 +669,7 @@ try {
     console.log(`free memory at the start: ${(free / 1024 ** 3).toFixed(1)} GB`);
   } else {
     console.log(`WebKit's processes that are not the program's: ${notOwn.join(', ') || 'none'}`);
-    // the window asks it for the person's PATH before it starts the server (ServerProcess.swift)
+    // the window asks it for the person's PATH before it starts the server (desktop/src/server.rs)
     const from = Date.now();
     run(process.env.SHELL || '/bin/zsh', '-ilc', 'true');
     console.log(`the login shell alone takes ${Date.now() - from} ms of each start`);

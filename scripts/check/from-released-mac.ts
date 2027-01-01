@@ -6,7 +6,7 @@
 //
 // It takes the person's own places (the bundle id, the settings, the port): for GitHub's machine only.
 //
-//   node scripts/program/build-mac.ts --rust-window
+//   node scripts/program/build-mac.ts
 //   node scripts/check/from-released-mac.ts
 import { execFileSync, spawnSync } from 'node:child_process';
 import { generateKeyPairSync } from 'node:crypto';

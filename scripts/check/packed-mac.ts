@@ -4,7 +4,7 @@
 //
 // It presses and reads what is on the screen, and saves into 다운로드: for GitHub's machine only.
 //
-//   node scripts/program/build-mac.ts --rust-window
+//   node scripts/program/build-mac.ts
 //   node scripts/check/packed-mac.ts
 import { execFileSync, spawn, spawnSync, type ChildProcess } from 'node:child_process';
 import fs from 'node:fs';
