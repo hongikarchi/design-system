@@ -1185,7 +1185,7 @@ UI.part('rank-bars', wireFigureMarks);
 UI.part('ind-view', (el) => {
   const views = $$('.demo-ind-chart', el);
   on(el, 'ui-pick', (e) => {
-    const at = $('[role=radio]', el).indexOf(e.detail);
+    const at = $$('[role=radio]', el).indexOf(e.detail);
     views.forEach((v, i) => (v.hidden = i !== at));
   });
 });
