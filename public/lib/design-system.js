@@ -684,11 +684,15 @@
 				clear();
 			}));
 		};
+		const reached = (e) => {
+			if (e.key === "Tab") document.activeElement?.scrollIntoView({ block: "nearest" });
+		};
 		const end = () => {
 			view.removeEventListener("resize", moved);
 			view.removeEventListener("scroll", moved);
 			box.removeEventListener("focusin", back);
 			box.removeEventListener("input", grown);
+			box.removeEventListener("keyup", reached);
 			box.removeEventListener("scroll", passed, true);
 			mark(partOf(box, TITLE), "data-over", false);
 			rest();
@@ -697,6 +701,7 @@
 		view.addEventListener("scroll", moved);
 		box.addEventListener("focusin", back);
 		box.addEventListener("input", grown);
+		box.addEventListener("keyup", reached);
 		box.addEventListener("scroll", passed, true);
 		place();
 		return end;
