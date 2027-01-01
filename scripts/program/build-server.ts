@@ -9,7 +9,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { packPreset } from './pack-preset.ts';
-import { BUILD, BUILT, ENV, FOLDER } from './rust-server.ts';
+import { BUILD, BUILT, ENV, FOLDER, WINDOW } from './rust-server.ts';
 
 export const ROOT = path.resolve(import.meta.dirname, '..', '..');
 export const RELEASE = path.join(ROOT, 'release');
@@ -35,6 +35,22 @@ function buildServer(target: string): void {
   fs.copyFileSync(BUILT, target);
   // Apple silicon runs nothing unsigned: for this machine only, without a developer's name
   if (process.platform === 'darwin') run('codesign', ['--sign', '-', '--force', target]);
+}
+
+/** The window as Cargo makes it (desktop/), which says that it is this version. `trialKey`: it trusts updates signed
+    with that key only, and is given to nobody. */
+export function buildWindow(version: string, target: string, trialKey?: string): void {
+  if (process.env.DESIGN_SYSTEM_TRIAL_KEY)
+    throw new Error('DESIGN_SYSTEM_TRIAL_KEY is set: a check gives it to its own window only');
+  const env = {
+    ...ENV,
+    DESIGN_SYSTEM_VERSION: version,
+    MACOSX_DEPLOYMENT_TARGET: '13.0',
+    ...(trialKey && { DESIGN_SYSTEM_TRIAL_KEY: trialKey }),
+  };
+  execFileSync('cargo', BUILD, { cwd: WINDOW, env, stdio: 'inherit' });
+  const name = path.basename(target);
+  fs.copyFileSync(path.join(ROOT, '.build', 'window', 'release', name), target);
 }
 
 function buildPage(): void {

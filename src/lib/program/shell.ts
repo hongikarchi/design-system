@@ -42,14 +42,14 @@ export function pickFolder(): Promise<string | null> {
 export interface ShellState {
   version: string;
   /** `idle`: not looked yet; `ready`: a newer one is fetched and waits; `unavailable`: a copy that is not
-      installed has none. On macOS the updates are Sparkle's, which says nothing before it is asked: `ask`. */
+      installed has none. On macOS Sparkle looks, and says nothing before a newer one is fetched: `ask`. */
   update:
     'idle' | 'checking' | 'downloading' | 'current' | 'ready' | 'unavailable' | 'error' | 'ask';
   /** The version found newer, while it is fetched and once it waits. */
   available: string | null;
-  /** When the last look answered (ISO), on Windows. */
+  /** When the last look answered (ISO); Sparkle does not say. */
   checkedAt?: string | null;
-  /** When this version put itself in place, without the person (ISO); null when they did it. On Windows. */
+  /** When this version put itself in place, without the person (ISO); null when they did it. */
   updatedAt?: string | null;
   autostart: boolean;
 }
@@ -81,15 +81,13 @@ export const openAccountSwitch = () => tell('open-accountswitch');
 /** What here is not saved: `changed` values, which are still there when the program starts again, or something
     `unsaved` that ends with the page. */
 export type Unsaved = 'changed' | 'unsaved' | 'saved';
-/** The window on Windows updates the program by itself, and ends a page that was closed long ago, but not while something
+/** The window updates the program by itself, and ends a page that was closed long ago, but not while something
     here is unsaved (unsaved.ts). */
-export const tellUnsaved = (now: Unsaved) => shell().chrome?.webview?.postMessage(now);
+export const tellUnsaved = (now: Unsaved) => tell(now);
 
-/** The window on Windows covers its page until something is drawn: the second frame comes when the first is on screen. */
+/** The window covers its page until something is drawn: the second frame comes when the first is on screen. */
 export const tellDrawn = () =>
-  requestAnimationFrame(() =>
-    requestAnimationFrame(() => shell().chrome?.webview?.postMessage('drawn')),
-  );
+  requestAnimationFrame(() => requestAnimationFrame(() => tell('drawn')));
 
 /** The window's tray menu asks for the settings: the page opens that screen. */
 export function onOpenSettings(open: () => void): () => void {

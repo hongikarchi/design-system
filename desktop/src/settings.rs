@@ -1,7 +1,7 @@
 //! What the window keeps in desktop.json of the settings folder, in the form it had before the window was in Rust. What
 //! this version does not know stays in the file.
 use serde_json::{Map, Value};
-use std::{fs, io::Write, time::SystemTime};
+use std::{fs, io::Write};
 
 use crate::paths;
 
@@ -35,10 +35,21 @@ impl Settings {
     }
 }
 
-/// Now, as the window before this one wrote a time: `/Date(<milliseconds since 1970>)/`.
-pub fn now() -> String {
-    let since = SystemTime::now()
-        .duration_since(SystemTime::UNIX_EPOCH)
-        .unwrap_or_default();
-    format!("/Date({})/", since.as_millis())
+/// A time as the window before this one wrote it: `/Date(<milliseconds since 1970>)/`.
+pub fn date(millis: u64) -> String {
+    format!("/Date({millis})/")
+}
+
+pub fn millis(date: &Value) -> Option<u64> {
+    let millis = date.as_str()?.strip_prefix("/Date(")?.strip_suffix(")/")?;
+    millis.parse().ok()
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn reads_the_times_it_writes() {
+        assert_eq!(super::millis(&super::date(12).into()), Some(12));
+        assert_eq!(super::millis(&serde_json::Value::Null), None);
+    }
 }

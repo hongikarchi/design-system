@@ -18,9 +18,14 @@ import http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 import { promisify } from 'node:util';
+import { buildWindow } from '../program/build-server.ts';
+import { signList } from '../program/windows-feed.ts';
 import { ROOT } from './edge.ts';
 import { freePort } from './served.ts';
+import { powershell, shellWindow } from './shell-window.ts';
+import { TRIAL_PRIVATE, TRIAL_PUBLIC } from './trial-key.ts';
 import { turn } from './turn.ts';
 
 const built = path.resolve(process.argv[2] ?? path.join(ROOT, 'release/windows/installer'));
@@ -41,8 +46,11 @@ const full = fileOf(new RegExp(`-${OLD.replaceAll('.', '\\.')}-full\\.nupkg$`));
 const tar = path.join(process.env.SystemRoot!, 'System32', 'tar.exe');
 // Velopack takes a copy without this file for the installed program, and with its update writes the person's entry in
 // Windows' list of apps (issue #602)
-if (!/^\.portable\r?$/m.test(execFileSync(tar, ['-tf', portable], { encoding: 'utf8' })))
+const inside = execFileSync(tar, ['-tf', portable], { encoding: 'utf8' });
+if (!/^\.portable\r?$/m.test(inside))
   throw new Error(`${portable} has no .portable in it: take the zip as it was packed`);
+/** The window in C# has its settings file beside it, and is given its list as vpk writes it. */
+const IN_RUST = !inside.includes('DesignSystem.exe.config');
 /** What Windows' list of apps says of the installed program; nothing where none is installed. */
 const listed = (): string =>
   spawnSync(
@@ -65,11 +73,6 @@ const until = async (what: () => unknown, ms = 60000): Promise<boolean> => {
     if (await what()) return true;
   return false;
 };
-const powershell = (script: string): string =>
-  execFileSync('powershell', ['-NoProfile', '-NonInteractive', '-Command', script], {
-    encoding: 'utf8',
-    windowsHide: true,
-  }).trim();
 
 await turn(); // before anything is started
 const temp = fs.realpathSync.native(
@@ -117,6 +120,13 @@ function packed(version: string, folder: string): string {
   return file;
 }
 const newer = packed(NEW, temp);
+
+/** The window for the copies that fetch: it takes what is signed with the key of the trials. */
+const trial = path.join(temp, 'trial', 'DesignSystem.exe');
+if (IN_RUST) {
+  fs.mkdirSync(path.dirname(trial));
+  buildWindow(OLD, trial, TRIAL_PUBLIC);
+}
 
 /** A git that waits before it answers what has changed (`status`): as many seconds as the file `seconds` beside it says,
     none without one. Then, and for all else, it is the real git, with the same arguments, streams and exit code. */
@@ -210,24 +220,45 @@ async function site(name: string) {
   };
 }
 
-/** A copy with settings and a port of its own that looks for versions at `updates`: it runs beside the others. */
-const beside = async (name: string, updates: string) =>
-  copy(name, {
+/** A copy with settings and a port of its own that looks for versions at `updates`: it runs beside the others. As it is
+    given out it takes none of the trials' versions; unless `given`, its window is the one that does. */
+const beside = async (name: string, updates: string, given = false) => {
+  const one = await copy(name, {
     DESIGN_SYSTEM_PORT: String(await freePort()),
     DESIGN_SYSTEM_DATA: path.join(temp, `${name}-settings`),
     DESIGN_SYSTEM_UPDATES: updates,
   });
+  if (IN_RUST && !given) fs.copyFileSync(trial, path.join(one.root, 'current', 'DesignSystem.exe'));
+  return one;
+};
 
 const feed = path.join(temp, 'feed');
 fs.mkdirSync(feed);
-packed(NEWEST, feed);
+const newest = packed(NEWEST, feed);
+const list = path.join(feed, 'releases.win.json');
+const entry = {
+  ...{ PackageId: 'DesignSystem.App', Version: NEWEST, Type: 'Full' },
+  FileName: path.basename(newest),
+  SHA1: '',
+  SHA256: createHash('sha256').update(fs.readFileSync(newest)).digest('hex').toUpperCase(),
+  Size: fs.statSync(newest).size,
+};
+fs.writeFileSync(list, JSON.stringify({ Assets: [entry] }));
+signList(list, TRIAL_PRIVATE);
+/** What was asked of the lists whose package is not to be fetched, by what is wrong with them. */
+const refused: Record<string, string[]> = {};
 /** Releases whose newest package breaks off as it is fetched. */
 let broken = 0;
 const cut = http.createServer((asked, answer) => {
-  const FileName = `DesignSystem.App-${NEWEST}-full.nupkg`;
-  if (!asked.url!.includes(FileName)) {
-    const one = { PackageId: 'DesignSystem.App', Version: NEWEST, Type: 'Full', FileName };
-    answer.end(JSON.stringify({ Assets: [{ ...one, SHA1: '', SHA256: '', Size: 60_000_000 }] }));
+  const [, wrong = ''] = /^\/(\w+)\//.exec(asked.url!) ?? [];
+  if (wrong) {
+    (refused[wrong] ??= []).push(asked.url!.split('/').at(-1)!);
+    const signed = JSON.parse(fs.readFileSync(list, 'utf8')) as { Assets: object[] };
+    answer.end(wrong === 'unsigned' ? JSON.stringify({ Assets: [entry] }) : JSON.stringify(signed));
+    return;
+  }
+  if (!asked.url!.includes(entry.FileName)) {
+    answer.end(fs.readFileSync(list));
     return;
   }
   answer.writeHead(200, { 'content-length': 60_000_000 });
@@ -287,11 +318,10 @@ async function unused(
         ),
     said,
     desktop: () => JSON.parse(fs.readFileSync(said, 'utf8')) as Record<string, unknown>,
-    /** Its window; '0' while none shows, or none of it runs. */
-    window: () =>
-      powershell(
-        `[string](Get-Process DesignSystem -EA Ignore | Where-Object Path -like '${one.root}\\*').MainWindowHandle`,
-      ) || '0',
+    /** Its window, whichever process of it runs. */
+    window: shellWindow(
+      `(Get-Process DesignSystem -EA Ignore | Where-Object Path -like '${one.root}\\*').Id`,
+    ),
     /** Whether a browser of its runs, which draws its page. */
     draws: () =>
       powershell(
@@ -309,11 +339,6 @@ async function stays(one: { version(): string }): Promise<boolean> {
     if (one.version() !== OLD) return false;
   return true;
 }
-const command = (w: string, what: number): void => {
-  powershell(`
-    Add-Type -Namespace Win -Name Tell -MemberDefinition '[DllImport("user32.dll")] public static extern bool PostMessage(IntPtr w, int m, IntPtr a, IntPtr b);'
-    [void][Win.Tell]::PostMessage([IntPtr]${w}, 0x0112, [IntPtr]${what}, [IntPtr]::Zero)`);
-};
 
 async function byItself(): Promise<void> {
   await Promise.all([
@@ -347,7 +372,7 @@ async function byItself(): Promise<void> {
           JSON.stringify(await one.api('list_projects', {})) === JSON.stringify(before),
         'and answers again, with the same projects',
       );
-      ok(one.window() === '0', 'with no window');
+      ok(one.window.shows() === '0', 'with no window');
       const { Tried, UpdatedAt } = one.desktop();
       ok(Tried === NEW && UpdatedAt, `and says when: ${JSON.stringify(one.desktop())}`);
       ok(
@@ -357,26 +382,25 @@ async function byItself(): Promise<void> {
     })(),
     (async () => {
       const one = await unused('shown', {}, { args: [], more: { DESIGN_SYSTEM_ENGINE_OFF: '1' } });
-      await until(() => one.window() !== '0');
+      await until(() => one.window.shows() !== '0');
       await until(() => one.desktop().Unsaved === false);
-      const w = one.window();
       ok(await stays(one), 'with its window open it stays');
-      command(w, 0xf020);
+      one.window.minimise();
       ok((await stays(one)) && one.draws(), 'and minimised, where its page stays too');
       // called meanwhile, so that the update waits until what draws its page has ended (issue #612)
       await one.api('list_projects', {});
-      command(w, 0xf060);
+      one.window.cross();
       const ended = await until(() => one.api('list_projects', {}).then(() => !one.draws()));
       ok(ended && one.version() === OLD, 'closed to the tray, what draws its page ends');
       ok(
         (await until(() => one.version() === NEW)) &&
           (await until(async () => (await one.quiet()) !== undefined)) &&
-          one.window() === '0',
+          one.window.shows() === '0',
         `and then it updates, and comes back there: ${one.version()}`,
       );
       one.open();
       ok(
-        (await until(() => one.window() !== '0')) && (await until(() => one.draws())),
+        (await until(() => one.window.shows() !== '0')) && (await until(() => one.draws())),
         'and opens again',
       );
     })(),
@@ -390,7 +414,7 @@ async function byItself(): Promise<void> {
         await until(() => typeof one.desktop().Unsaved === 'boolean'),
         `its page says so: ${JSON.stringify(one.desktop())}`,
       );
-      command(one.window(), 0xf060);
+      one.window.cross();
       ok(await stays(one), 'and with something that ends with its page');
       // the next start waits for one that is still ending
       one.open(['--background'], waits);
@@ -409,7 +433,7 @@ async function byItself(): Promise<void> {
         },
       );
       await until(() => one.desktop().Unsaved === false);
-      command(one.window(), 0xf060);
+      one.window.cross();
       await until(async () => (await one.quiet()) === undefined);
       const other = http.createServer().listen(one.port, '127.0.0.1');
       one.open();
@@ -431,12 +455,12 @@ async function byItself(): Promise<void> {
       await until(async () => (await one.quiet()) === undefined);
       one.open();
       ok(
-        (await until(() => one.window() !== '0')) &&
+        (await until(() => one.window.shows() !== '0')) &&
           (await until(async () => (await one.quiet()) !== undefined)) &&
           (await stays(one)),
         'opened between the end of its server and its own it stays, and its server is back',
       );
-      command(one.window(), 0xf060);
+      one.window.cross();
       ok(await until(() => one.version() === NEW), `and closed it updates: ${one.version()}`);
     })(),
     (async () => {
@@ -446,7 +470,7 @@ async function byItself(): Promise<void> {
       await wait(1500);
       one.open();
       ok(
-        (await until(() => one.window() !== '0')) && one.version() === NEW,
+        (await until(() => one.window.shows() !== '0')) && one.version() === NEW,
         `opened while it is changed over, the newer version opens: ${one.version()}`,
       );
       const running = one.running().join();
@@ -471,7 +495,7 @@ async function byItself(): Promise<void> {
       ok(await until(() => one.first.exitCode !== null), 'ended with a write that waits 20 s');
       ok(site.held().includes('5px'), `the write is made: ${site.held()}`);
       ok(
-        (await until(() => one.window() !== '0')) && one.version() === NEW,
+        (await until(() => one.window.shows() !== '0')) && one.version() === NEW,
         `and opened meanwhile it opens again, as the newer version: ${one.version()}`,
       );
     })(),
@@ -549,11 +573,19 @@ function slow(name: string) {
 const app = await copy('app');
 const alone = await copy('alone');
 const longer = await beside('longer', feed);
-const cutOff = await beside('cut-off', `http://127.0.0.1:${(cut.address() as AddressInfo).port}/`);
+const lists = `http://127.0.0.1:${(cut.address() as AddressInfo).port}/`;
+const cutOff = await beside('cut-off', lists);
+// one looks at a list that is not signed; one, as it is given out, at one signed with the key of the trials
+const unsigned = IN_RUST ? await beside('unsigned', `${lists}unsigned/`) : undefined;
+const foreign = IN_RUST ? await beside('foreign', `${lists}foreign/`, true) : undefined;
 try {
   await byItself();
   const onLonger = longer.open(['--background'], waits);
   const onCutOff = cutOff.open(['--background'], waits);
+  const updaters = [unsigned, foreign].flatMap((one) =>
+    one ? [{ one, was: fs.readFileSync(path.join(one.root, 'Update.exe')) }] : [],
+  );
+  for (const { one } of updaters) one.open(['--background'], waits);
   const first = app.open(['--background'], waits);
   if (!(await until(answers))) throw new Error('the program did not start');
   const before = app.running();
@@ -579,7 +611,7 @@ try {
   );
   if (!on) throw new Error('the running copy was closed: the rest is not looked at');
   ok(
-    await until(() => powershell(`(Get-Process -Id ${first.pid}).MainWindowHandle`) !== '0', 15000),
+    await until(() => shellWindow(String(first.pid)).shows() !== '0', 15000),
     "the running copy's window came forward",
   );
   ok(app.version() === OLD, `the newer version waits: ${app.version()}`);
@@ -613,6 +645,22 @@ try {
     `one end is enough for the newest: ${longer.version()}`,
   );
 
+  if (IN_RUST) {
+    ok(
+      (await until(() => refused.unsigned && refused.foreign, 90000)) &&
+        !(await until(() => Object.values(refused).flat().join().includes('nupkg'), 5000)),
+      `a list that is not signed is read and nothing of it fetched, nor one of another key: ${JSON.stringify(refused)}`,
+    );
+    ok(
+      updaters.every(
+        ({ one, was }) =>
+          one.fetched().join() === NEW &&
+          fs.readFileSync(path.join(one.root, 'Update.exe')).equals(was),
+      ),
+      'and what updates the program is as it was',
+    );
+  }
+
   ok(await until(() => broken), 'the newest breaks off as it is fetched');
   await wait(2000);
   cutOff.open(['--quit']);
@@ -625,8 +673,9 @@ try {
   ok(false, String(error).slice(0, 600));
 } finally {
   // the settings are one, and so is the copy that runs: either start reaches it
-  const all = [app, alone, longer, cutOff, ...lone];
-  for (const one of [alone, longer, cutOff, ...lone]) one.open(['--quit']);
+  const others = [alone, longer, cutOff, ...[unsigned, foreign].flatMap((one) => one ?? [])];
+  const all = [app, ...others, ...lone];
+  for (const one of [...others, ...lone]) one.open(['--quit']);
   const left = () => all.flatMap((one) => one.running());
   if (!(await until(() => !left().length, 30000))) {
     ok(false, `nothing is left running: ${left().join(', ')}`);

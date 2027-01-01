@@ -1,16 +1,17 @@
 // Builds the program for Windows into release/windows: the folder it runs from (app), and with --installer the
 // installer of one person and the portable zip (docs/adr/ADR-006-releases-on-github.md, ADR-010).
 //
-//   node scripts/program/build-windows.ts [--installer [--after-release]] [--keep-program]
+//   node scripts/program/build-windows.ts [--rust-window] [--installer [--after-release]] [--keep-program]
 //
 // --after-release also makes the small update from the latest release, when there is one.
-// --keep-program takes release/program as it stands instead of building it again. Needs the .NET SDK 8.
+// --keep-program takes release/program as it stands instead of building it again.
+// --rust-window puts the window of desktop/src into it in place of the one in C# (ADR-013). Needs the .NET SDK 8.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { REPOSITORY } from './appcast.ts';
-import { buildProgram, fresh, PROGRAM, RELEASE, ROOT, run } from './build-server.ts';
-import { fetched, licenceIn, writeNotices } from './notices.ts';
+import { buildProgram, buildWindow, fresh, PROGRAM, RELEASE, ROOT, run } from './build-server.ts';
+import { fetched, licenceIn, writeNotices, type Notice } from './notices.ts';
 
 const SHELL = path.join(ROOT, 'desktop', 'windows');
 const OUT = path.join(RELEASE, 'windows');
@@ -19,28 +20,27 @@ const { version } = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 
   version: string;
 };
 
+const IN_RUST = process.argv.includes('--rust-window');
+
 if (process.platform !== 'win32') throw new Error('the Windows program is built on Windows');
 if (!process.argv.includes('--keep-program')) buildProgram();
 
-run('dotnet', [
-  'build',
-  path.join(SHELL, 'DesignSystem.Desktop.csproj'),
-  // what packages.lock.json names and nothing newer
-  ...['-c', 'Release', `-p:Version=${version}`, '-p:RestoreLockedMode=true'],
-  ...['--nologo', '-v', 'minimal'],
-]);
-fresh(OUT);
-const built = path.join(ROOT, '.build', 'windows', 'bin');
-fs.cpSync(built, APP, { recursive: true, filter: (file) => !/\.(pdb|xml)$/.test(file) });
-fs.cpSync(PROGRAM, path.join(APP, 'program'), { recursive: true });
-/** Every package the window is built on, as the build took them. */
-const { libraries } = JSON.parse(
-  fs.readFileSync(path.join(ROOT, '.build', 'windows', 'obj', 'project.assets.json'), 'utf8'),
-) as { libraries: Record<string, { type: string; path: string }> };
-const packages = process.env.NUGET_PACKAGES ?? path.join(os.homedir(), '.nuget', 'packages');
-await writeNotices(
-  APP,
-  await Promise.all(
+/** The window in C#, and the licence of every package it is built on, as the build took them. */
+async function buildOldWindow(): Promise<Notice[]> {
+  run('dotnet', [
+    'build',
+    path.join(SHELL, 'DesignSystem.Desktop.csproj'),
+    // what packages.lock.json names and nothing newer
+    ...['-c', 'Release', `-p:Version=${version}`, '-p:RestoreLockedMode=true'],
+    ...['--nologo', '-v', 'minimal'],
+  ]);
+  const built = path.join(ROOT, '.build', 'windows', 'bin');
+  fs.cpSync(built, APP, { recursive: true, filter: (file) => !/\.(pdb|xml)$/.test(file) });
+  const { libraries } = JSON.parse(
+    fs.readFileSync(path.join(ROOT, '.build', 'windows', 'obj', 'project.assets.json'), 'utf8'),
+  ) as { libraries: Record<string, { type: string; path: string }> };
+  const packages = process.env.NUGET_PACKAGES ?? path.join(os.homedir(), '.nuget', 'packages');
+  return Promise.all(
     Object.entries(libraries)
       .filter(([name]) => !name.startsWith('Microsoft.NETFramework.ReferenceAssemblies'))
       .map(([name, { path: at }]) =>
@@ -51,8 +51,15 @@ await writeNotices(
             )
           : { name, text: licenceIn(path.join(packages, at)) },
       ),
-  ),
-);
+  );
+}
+
+fresh(OUT);
+fs.mkdirSync(APP);
+if (IN_RUST) buildWindow(version, path.join(APP, 'DesignSystem.exe'));
+const more = IN_RUST ? [] : await buildOldWindow();
+fs.cpSync(PROGRAM, path.join(APP, 'program'), { recursive: true });
+await writeNotices(APP, more, IN_RUST);
 console.log(`built ${path.relative(ROOT, APP)}`);
 
 if (process.argv.includes('--installer')) {

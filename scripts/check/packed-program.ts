@@ -15,18 +15,25 @@
 // installer leaves out what it has no use for, empty folders among it.
 import { execFileSync, spawn, type ChildProcess } from 'node:child_process';
 import fs from 'node:fs';
+import http from 'node:http';
 import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { chromium, type Browser, type Page } from 'playwright';
+import { COMPARE, COMPARED, comparedSite } from './compared-in-window.ts';
 import { ROOT, SHOTS } from './edge.ts';
+import { oldWindow } from './old-window.ts';
 import { freePort } from './served.ts';
+import { powershell, shellWindow } from './shell-window.ts';
 import { turn } from './turn.ts';
 
 const given = process.argv.slice(2).find((one) => !one.startsWith('--'));
 const exe = path.resolve(given ?? path.join(ROOT, 'release/windows/app/DesignSystem.exe'));
 if (!fs.existsSync(exe))
   throw new Error(`${exe} is not there: node scripts/program/build-windows.ts`);
+
+/** The window in C# has its settings file beside it. */
+const IN_RUST = !fs.existsSync(`${exe}.config`);
 
 const fails: string[] = [];
 let n = 0;
@@ -41,12 +48,6 @@ const until = async (what: () => unknown, ms = 30000): Promise<boolean> => {
     if (await what()) return true;
   return false;
 };
-const powershell = (script: string, timeout?: number): string =>
-  execFileSync('powershell', ['-NoProfile', '-NonInteractive', '-Command', script], {
-    encoding: 'utf8',
-    windowsHide: true,
-    timeout,
-  }).trim();
 /* Windows' list of what starts with it: the check takes away only the entries it made, whatever stood there before
    (a person's own program, another trial) is left as it was (issue #324) */
 const RUN = `'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run'`;
@@ -58,7 +59,7 @@ const starts = (): Record<string, string> =>
   );
 const before = starts();
 /** the start entries this check made: new names only */
-const own = (): string[] => Object.keys(starts()).filter((name) => !(name in before));
+const added = (): string[] => Object.keys(starts()).filter((name) => !(name in before));
 
 // the long names, as the folder dialog gives them: CI's temporary folder comes as RUNNER~1
 const temp = fs.realpathSync.native(
@@ -132,13 +133,6 @@ async function attach(): Promise<{ browser: Browser; page: Page }> {
   await page.waitForSelector('#projHead *', { timeout: 30000 });
   return { browser, page };
 }
-/** The window's cross. */
-const cross = () =>
-  powershell(`
-    Add-Type -Namespace Win -Name Close -MemberDefinition '[DllImport("user32.dll")] public static extern bool PostMessage(IntPtr w, int m, IntPtr a, IntPtr b);'
-    $w = (Get-Process -Id ${program.pid}).MainWindowHandle
-    [void][Win.Close]::PostMessage($w, 0x0112, [IntPtr]0xF060, [IntPtr]::Zero)
-  `);
 /** Ends one kind of the program's own processes, by number, as a crash would; gives how many. */
 const crash = (what: 'server' | 'browser' | 'renderer'): number =>
   Number(
@@ -155,31 +149,12 @@ const crash = (what: 'server' | 'browser' | 'renderer'): number =>
       $gone.Count
     `),
   );
-/** What the window itself says around or over its page. Escaped on its way, since a console may not have the letters.
-    `press`: also presses the button among it. */
-const says = (press = false): string =>
-  decodeURIComponent(
-    powershell(`
-      Add-Type -Namespace Win -Name Says -MemberDefinition @'
-        [DllImport("user32.dll")] public static extern IntPtr GetWindow(IntPtr window, int which);
-        [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr window);
-        [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern int GetWindowText(IntPtr window, System.Text.StringBuilder text, int size);
-        [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr window, int message, IntPtr w, IntPtr l);
-'@
-      $said = ''
-      $part = [Win.Says]::GetWindow((Get-Process -Id ${program.pid}).MainWindowHandle, 5)
-      while ($part -ne [IntPtr]::Zero) {
-        $text = New-Object System.Text.StringBuilder 500
-        [void][Win.Says]::GetWindowText($part, $text, 500)
-        if ([Win.Says]::IsWindowVisible($part)) {
-          $said += $text.ToString()
-          if ($${press} -and $text.ToString().Contains('[')) { [void][Win.Says]::PostMessage($part, 0x00F5, [IntPtr]::Zero, [IntPtr]::Zero) }
-        }
-        $part = [Win.Says]::GetWindow($part, 2)
-      }
-      [Uri]::EscapeDataString($said)
-    `),
-  );
+/** Stops everything that draws its page, as a browser that hangs, or lets it go on. */
+const hang = (stop: boolean): void =>
+  void powershell(`
+    Add-Type -Namespace Win -Name Hang -MemberDefinition '[DllImport("ntdll.dll")] public static extern int NtSuspendProcess(IntPtr p); [DllImport("ntdll.dll")] public static extern int NtResumeProcess(IntPtr p);'
+    Get-CimInstance Win32_Process -Filter "Name='msedgewebview2.exe'" | Where-Object CommandLine -like '*${temp}*' | ForEach-Object { [void][Win.Hang]::${stop ? 'NtSuspendProcess' : 'NtResumeProcess'}((Get-Process -Id $_.ProcessId).Handle) }
+  `);
 /** The whole screen of the CI machine when something failed: a window that never came has no page to take a picture of. */
 function screen(): void {
   if (!process.env.GITHUB_ACTIONS) return;
@@ -205,7 +180,204 @@ const shot = async (page: Page, name: string) => {
     .catch(() => console.log(`     no picture of ${name}`));
 };
 
+/** One more start of the program with settings of its own, for a moment that needs a fresh one. */
+function start(name: string, args: string[] = [], more: NodeJS.ProcessEnv = {}) {
+  const own = { ...env, DESIGN_SYSTEM_DATA: path.join(temp, name), ...more };
+  const again = (...args: string[]) => spawn(exe, args, { env: own, stdio: 'ignore' });
+  program = again(...args);
+  quit = () => again('--quit');
+  return {
+    open: again,
+    end: async () => {
+      again('--quit');
+      ok(
+        (await until(() => program.exitCode !== null, 20000)) &&
+          (await until(() => !running().length, 20000)),
+        `ended, it leaves nothing running: ${running().join(', ')}`,
+      );
+    },
+  };
+}
+const serves = () =>
+  fetch(`http://127.0.0.1:${port}/api/v1/quiet`).then(
+    (answer) => answer.ok,
+    () => false,
+  );
+/** The memory of what draws its page, in MB. */
+const drawnWith = (): number =>
+  Number(
+    powershell(
+      `[int]((Get-CimInstance Win32_Process -Filter "Name='msedgewebview2.exe'" | Where-Object CommandLine -like '*${temp}*' | Measure-Object WorkingSetSize -Sum).Sum / 1MB)`,
+    ),
+  );
+
+/** What is looked at in the window in Rust with a program of its own each. */
+async function alone(): Promise<void> {
+  // started in the tray, with Windows or after an update of its own: its menu says how the AI connection stands, though
+  // the window was never opened
+  const tray = start('tray', ['--background']);
+  await until(serves);
+  const words = own().menu();
+  ok(
+    words.join('|') ===
+      `Design System 열기|설정||Windows 시작 시 실행||업데이트 없음 (설치본 아님)|AI 연결 켜짐 · ${port}||종료` &&
+      own().shows() === '0' &&
+      !draws(),
+    `started in the tray it shows no window, and its menu knows the AI connection: ${words.join('|')}`,
+  );
+  await tray.end();
+
+  // minimised, its page gives memory back, and it is there at once when the window comes again (issue #576)
+  const small = start('small');
+  let { browser, page } = await attach();
+  await wait(5000); // what it takes to start is given back by itself
+  const open = drawnWith();
+  own().minimise();
+  ok(
+    await until(() => drawnWith() < open * 0.7, 20000),
+    `minimised its page rests: ${open} MB, then ${drawnWith()}`,
+  );
+  small.open();
+  ok(
+    await until(async () => (await page.evaluate('document.visibilityState')) === 'visible'),
+    'and opened again it is seen',
+  );
+  // moved and made smaller, it stands there again after the next start
+  own().place(60, 50, 1300, 800);
+  await wait(500);
+  const place = own().place();
+  await browser.close();
+  await small.end();
+  const placed = start('small');
+  ({ browser, page } = await attach());
+  ok(own().place() === place, `it stands where it stood: ${place}, then ${own().place()}`);
+
+  // no address but the program's own shows in it, and only http and https are opened outside
+  const at = page.url();
+  for (const other of ['file:///C:/Windows/win.ini', 'mailto:a@example.com', 'data:text/html,no'])
+    await page.evaluate(`void (location.href = '${other}')`);
+  await page.evaluate("void window.open('file:///C:/Windows/win.ini')");
+  await wait(1500);
+  ok(
+    page.url() === at && browser.contexts()[0]!.pages().length === 1,
+    `it stays at its page: ${page.url()}`,
+  );
+  if (process.env.GITHUB_ACTIONS) {
+    // on a person's PC a browser would come up
+    const asked: string[] = [];
+    const site = http.createServer((request, response) => {
+      asked.push(request.url!);
+      response.end('outside');
+    });
+    await new Promise<void>((done) => site.listen(0, '127.0.0.1', done));
+    const outside = `http://127.0.0.1:${(site.address() as net.AddressInfo).port}`;
+    await page.evaluate(`void (location.href = '${outside}/link')`);
+    await page.evaluate(`void window.open('${outside}/window')`);
+    ok(
+      (await until(() => asked.includes('/link') && asked.includes('/window'))) &&
+        page.url() === at,
+      `another address opens in the person's browser: ${asked.join()}`,
+    );
+    site.close();
+    site.closeAllConnections();
+  }
+  await browser.close();
+  await placed.end();
+
+  // 화면 비교 shows its pages, from their own address; what they ask the window for is not heard, and where they go is
+  // neither shown nor opened
+  const compares = start('compares');
+  ({ browser, page } = await attach());
+  const left: string[] = [];
+  const elsewhere = http.createServer((request, response) => {
+    left.push(request.url!);
+    response.end();
+  });
+  await new Promise<void>((done) => elsewhere.listen(0, '127.0.0.1', done));
+  const away = `http://127.0.0.1:${(elsewhere.address() as net.AddressInfo).port}`;
+  const screenAt = await comparedSite(path.join(temp, 'compared-site'), port, away);
+  await page.goto(`http://127.0.0.1:${port}${screenAt}`);
+  const listed = String(await page.evaluate(COMPARE));
+  ok(listed.includes(COMPARED), `화면 비교 opens the pages of both sides: ${listed}`);
+  await wait(2000);
+  ok(
+    !left.length && !added().length && page.url().includes('screen=activity'),
+    `and they reach neither the window nor another address: ${[...left, ...added()].join()} ${page.url()}`,
+  );
+  elsewhere.close();
+  await browser.close();
+  await compares.end();
+
+  // opened as its browser ends, again and again: it says that it opens until its page is drawn, as large as before
+  const quick = start('quick', [], { DESIGN_SYSTEM_ENGINE_OFF: '1' });
+  ({ browser, page } = await attach());
+  const larger = async () => Number(await page.evaluate('devicePixelRatio'));
+  if (process.env.GITHUB_ACTIONS) {
+    // keys, which on a person's PC would reach the person's own window
+    const ratio = await larger();
+    // The browser that the check before opened stands in front of it until now: the keyboard has to reach the page all
+    // the same. Windows lets the one that pressed a key last put a window in front.
+    const front = powershell(`
+      Add-Type -Namespace Win -Name Keys -MemberDefinition '
+        [DllImport("user32.dll")] public static extern void keybd_event(byte key, byte scan, uint how, IntPtr more);
+        [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr window);
+        [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();'
+      foreach ($how in 0, 2) { [Win.Keys]::keybd_event(0x87, 0, $how, [IntPtr]::Zero) }
+      [void][Win.Keys]::SetForegroundWindow([IntPtr]${own().shows()}); Start-Sleep 1
+      "$([Win.Keys]::GetForegroundWindow())"
+      foreach ($one in (0x11, 0), (0xBB, 0), (0xBB, 2), (0x11, 2)) { [Win.Keys]::keybd_event($one[0], 0, $one[1], [IntPtr]::Zero) }`);
+    ok(
+      await until(async () => (await larger()) > ratio, 5000),
+      `Ctrl and + make it larger: ${ratio}, then ${await larger()}; in front: ${front} of ${own().shows()}`,
+    );
+  }
+  const zoomed = await larger();
+  await wait(500);
+  for (let time = 1; time <= 3; time++) {
+    await browser.close();
+    cross();
+    const heard = own().hears();
+    await until(() => !draws());
+    quick.open();
+    ({ browser, page } = await attach());
+    await until(() => !says());
+    const words = await heard;
+    const drawn = await page.evaluate(
+      'performance.getEntriesByName("first-contentful-paint").length',
+    );
+    ok(
+      words.includes('여는 중') && drawn === 1 && (await larger()) === zoomed,
+      `opened as its browser ends, time ${time}: ${words} Then the page (${drawn}), as large as before: ${await larger()}`,
+    );
+  }
+
+  // its browser hangs, here because it is stopped: one that does not answer is not ended, and one that hangs as the
+  // program ends is killed. The window waits for neither.
+  await browser.close();
+  cross();
+  hang(true);
+  let answered = 0;
+  for (const end = Date.now() + 6000; Date.now() < end;) answered += Number(own().answers());
+  ok(answered > 2 && draws(), `a browser that hangs does not hold the window: ${answered} answers`);
+  hang(false);
+  quick.open();
+  ({ browser, page } = await attach());
+  ok(await until(() => !says(), 5000), 'and its page comes again');
+  await browser.close();
+  hang(true);
+  quick.open('--quit');
+  ok(await until(() => program.exitCode !== null, 15000), 'and the program ends without it');
+  hang(false); // what it had started goes once it runs
+  ok(await until(() => !running().length, 20000), `with all of it: ${running().join(', ')}`);
+}
+
 let program = open();
+/** Ends the program that runs now. */
+let quit = () => open('--quit');
+/** The window of the program that runs now. */
+const own = () => shellWindow(String(program.pid));
+const says = (press = false) => own().says(press);
+const cross = () => own().cross();
 try {
   let { browser, page } = await attach();
   ok(
@@ -281,13 +453,13 @@ try {
   const changes = [{ name: '--color-accent', value: '#336699' }];
   await write('update_value', { project: 'trial-site', changes });
   ok(fs.readFileSync(CSS, 'utf8').includes('#336699'), 'a value is written into the folder');
-  const added = await write('create_part', {
+  const files = await write('create_part', {
     project: 'trial-site',
     preset: 'office',
     part: 'link',
   });
   ok(
-    Number(added) > 100 && fs.existsSync(path.join(root, 'src/components/link/Link.tsx')),
+    Number(files) > 100 && fs.existsSync(path.join(root, 'src/components/link/Link.tsx')),
     'a part comes from the preset inside the program',
   );
   const [preset] = (await api('list_presets', {})) as unknown as { version: string }[];
@@ -343,7 +515,7 @@ try {
   );
   const run = () => {
     const now = starts();
-    return own()
+    return added()
       .map((name) => now[name])
       .join('\n');
   };
@@ -375,11 +547,7 @@ try {
   const closed = Date.now();
   ok(
     await until(async () => {
-      if (
-        program.exitCode !== null ||
-        powershell(`(Get-Process -Id ${program.pid}).MainWindowHandle`) !== '0'
-      )
-        return false;
+      if (program.exitCode !== null || own().shows() !== '0') return false;
       return (
         await fetch(`http://127.0.0.1:${port}/api/v1/list_projects`, {
           method: 'POST',
@@ -559,191 +727,8 @@ try {
     'killed, it takes its server with it: ' + running().join(', '),
   );
 
-  // minimised before its page is there, as a shortcut may start it: the browser is told to use little memory all the
-  // same, and what it needs once the window is open (issue #576). What it told is undone here by hand, to see that it is
-  // told a second time while the window is away, and no more once it is open. Only the window knows what it told, so it
-  // is made and asked here, without its program around it.
-  const levels = powershell(`
-    $env:DESIGN_SYSTEM_DATA = '${path.join(temp, 'minimised')}'
-    $env:DESIGN_SYSTEM_PORT = '${port}'
-    $env:DESIGN_SYSTEM_REST_AGAIN = '3'
-    [AppDomain]::CurrentDomain.SetData('APPBASE', '${path.dirname(exe)}\\')
-    Add-Type -AssemblyName System.Windows.Forms
-    $type = [Reflection.Assembly]::LoadFrom('${exe}').GetType('DesignSystem.Desktop.ShellForm')
-    $window = [Activator]::CreateInstance($type, [object[]]@($false, $null))
-    $view = $type.GetField('view', [Reflection.BindingFlags]'Instance, NonPublic').GetValue($window)
-    $window.WindowState = 'Minimized'
-    $step = 0
-    $began = Get-Date
-    $look = New-Object Windows.Forms.Timer
-    $look.add_Tick({
-      $level = $view.CoreWebView2.MemoryUsageTargetLevel
-      $passed = ((Get-Date) - $script:began).TotalSeconds
-      if ($script:step -lt 2 -and $level -ne 'Low' -and $passed -lt 20) { return }
-      if ($script:step -eq 2 -and $passed -lt 5) { return }
-      Write-Host $level
-      if ($script:step -eq 0) { $view.CoreWebView2.MemoryUsageTargetLevel = 'Normal' }
-      if ($script:step -eq 1) { $window.ComeForward() }
-      if ($script:step -eq 2) { $look.Stop(); $window.Quit() }
-      $script:step++
-      $script:began = Get-Date
-    })
-    $look.Start()
-    [Windows.Forms.Application]::Run($window)
-  `).split(/\s+/);
-  ok(
-    levels.join() === 'Low,Low,Normal',
-    `started minimised its page rests, and once more, until the window opens: ${levels.join()}`,
-  );
-
-  // started in the tray, with Windows or after an update of its own: its menu says how the AI connection stands, though
-  // the window was never opened. The menu's words come escaped, since a console may not have their letters.
-  const words = decodeURIComponent(
-    powershell(`
-    $env:DESIGN_SYSTEM_DATA = '${path.join(temp, 'tray')}'
-    $env:DESIGN_SYSTEM_PORT = '${port}'
-    [AppDomain]::CurrentDomain.SetData('APPBASE', '${path.dirname(exe)}\\')
-    Add-Type -AssemblyName System.Windows.Forms
-    $type = [Reflection.Assembly]::LoadFrom('${exe}').GetType('DesignSystem.Desktop.ShellForm')
-    $inside = [Reflection.BindingFlags]'Instance, NonPublic'
-    $window = [Activator]::CreateInstance($type, [object[]]@($true, $null))
-    [void]$window.Handle
-    $menu = $type.GetField('tray', $inside).GetValue($window).ContextMenuStrip
-    $item = $type.GetField('aiItem', $inside).GetValue($window)
-    $first = $item.Text
-    $began = Get-Date
-    $look = New-Object Windows.Forms.Timer
-    $look.add_Tick({
-      if (-not $menu.Visible) { $menu.Show(0, 0) }
-      if ($item.Text -eq $first -and ((Get-Date) - $began).TotalSeconds -lt 20) { return }
-      $look.Stop()
-      Write-Host ([Uri]::EscapeDataString($item.Text))
-      $menu.Close()
-      $window.Quit()
-    })
-    $look.Start()
-    [Windows.Forms.Application]::Run()
-  `),
-  );
-  ok(
-    words === `AI 연결 켜짐 · ${port}`,
-    `started in the tray and never opened, its menu knows the AI connection: ${words}`,
-  );
-
-  /** A window made and driven here, for moments nobody is quick enough for from outside: `tick` runs every 20 ms, with
-      `$phase`, which begins as 'opening', and `$since`, the seconds it has lasted. Gives the words it wrote. */
-  const driven = (name: string, before: string, tick: string): string =>
-    powershell(
-      `
-    $env:DESIGN_SYSTEM_DATA = '${path.join(temp, name)}'
-    $env:DESIGN_SYSTEM_PORT = '${port}'
-    $env:DESIGN_SYSTEM_ENGINE_OFF = '1'
-    [AppDomain]::CurrentDomain.SetData('APPBASE', '${path.dirname(exe)}\\')
-    Add-Type -AssemblyName System.Windows.Forms
-    $type = [Reflection.Assembly]::LoadFrom('${exe}').GetType('DesignSystem.Desktop.ShellForm')
-    $inside = [Reflection.BindingFlags]'Instance, NonPublic'
-    $window = [Activator]::CreateInstance($type, [object[]]@($false, $null))
-    function Read-Field($name) { $type.GetField($name, $inside).GetValue($window) }
-    function Test-Open { (Read-Field 'there') -and (Read-Field 'told') -and -not (Read-Field 'covered') }
-    function Set-Phase($next) { $script:phase = $next; $script:began = Get-Date }
-    Set-Phase 'opening'
-    ${before}
-    $look = New-Object Windows.Forms.Timer
-    $look.Interval = 20
-    $look.add_Tick({
-      $since = ((Get-Date) - $script:began).TotalSeconds
-      if ($since -gt 30) { Write-Host "stuck, $phase, $((Read-Field 'said').Text)"; $look.Stop(); $window.Quit(); return }
-      ${tick}
-    })
-    $look.Start()
-    [Windows.Forms.Application]::Run($window)
-  `,
-      120_000,
-    )
-      .split(/\s+/)
-      .join();
-
-  // its browser is ended and the window opened in the same moment, five times, once closed again before its page is
-  // there; and it is quit with the browser ended. What is said over the page goes when something is drawn under it, and
-  // the page stays as large as it was.
-  const again = driven(
-    'again',
-    `
-    $times = 0
-    $drawn = 'performance.timeOrigin + (performance.getEntriesByName("first-contentful-paint")[0] || { startTime: NaN }).startTime'`,
-    `
-      if ($phase -eq 'opening' -and (Test-Open)) {
-        $script:open = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()
-        $script:asked = (Read-Field 'view').CoreWebView2.ExecuteScriptAsync($drawn)
-        Set-Phase 'asked'
-      } elseif ($phase -eq 'asked' -and $asked.IsCompleted) {
-        if ($asked.Result -eq 'null') { $script:asked = (Read-Field 'view').CoreWebView2.ExecuteScriptAsync($drawn); return }
-        $early = [double]$asked.Result - $open
-        Write-Host $(if ($early -lt 50) { 'drawn' } else { "empty:$early" })
-        if ($times -eq 0) { (Read-Field 'view').ZoomFactor = 1.25 }
-        if ($times -eq 4) { Write-Host (Read-Field 'view').ZoomFactor }
-        $window.Close()
-        Set-Phase 'closed'
-      } elseif ($phase -eq 'closed' -and (Read-Field 'view').CoreWebView2 -eq $null) {
-        $script:times++
-        if ($times -eq 5) { $look.Stop(); $window.Quit(); return }
-        $window.ComeForward()
-        Write-Host (Read-Field 'said').Visible
-        if ($times -eq 3) { $window.Close(); Set-Phase 'shut' } else { Set-Phase 'opening' }
-      } elseif ($phase -eq 'shut' -and (Read-Field 'there')) {
-        $window.ComeForward()
-        Set-Phase 'opening'
-      }`,
-  );
-  ok(
-    again === 'drawn,True,drawn,True,drawn,True,drawn,True,drawn,1.25',
-    `opened as its browser ends, it says that it opens until its page is drawn, as large as before: ${again}`,
-  );
-  ok(
-    await until(() => !running().length, 20000),
-    'quit with its browser ended, it leaves nothing running: ' + running().join(', '),
-  );
-
-  // its browser hangs, here because it is stopped: one that does not answer is not ended, and one that hangs as it ends
-  // is killed. The window waits for neither longer than that.
-  const hung = driven(
-    'hung',
-    `
-    Add-Type -Namespace Win -Name Hang -MemberDefinition '[DllImport("ntdll.dll")] public static extern int NtSuspendProcess(IntPtr p); [DllImport("ntdll.dll")] public static extern int NtResumeProcess(IntPtr p);'`,
-    `
-      if ($phase -eq 'opening' -and (Test-Open)) {
-        $window.Close()
-        $script:browser = @(Get-CimInstance Win32_Process -Filter "Name='msedgewebview2.exe'" | Where-Object { $_.CommandLine -like '*${path.join(temp, 'hung')}*' } | ForEach-Object { Get-Process -Id $_.ProcessId })
-        $browser | ForEach-Object { [void][Win.Hang]::NtSuspendProcess($_.Handle) }
-        $script:last = Get-Date
-        $script:gap = 0
-        Set-Phase 'hanging'
-      } elseif ($phase -eq 'hanging') {
-        $script:gap = [Math]::Max($gap, ((Get-Date) - $last).TotalSeconds)
-        $script:last = Get-Date
-        if ($since -lt 6) { return }
-        Write-Host $(if ((Read-Field 'view').CoreWebView2 -eq $null) { 'ended' } elseif ($gap -gt 1) { "stood:$gap" } else { 'kept' })
-        $from = Get-Date
-        [void]$type.GetMethod('EndBrowser', $inside).Invoke($window, $null)
-        $took = ((Get-Date) - $from).TotalSeconds
-        Write-Host "killed:$([Math]::Round($took, 1))"
-        $browser | Where-Object { -not $_.HasExited } | ForEach-Object { [void][Win.Hang]::NtResumeProcess($_.Handle) }
-        $window.ComeForward()
-        Set-Phase 'again'
-      } elseif ($phase -eq 'again' -and (Test-Open)) {
-        Write-Host 'open'
-        $look.Stop()
-        $window.Quit()
-      }`,
-  );
-  ok(
-    /^kept,killed:[3-5](\.\d)?,open$/.test(hung),
-    `a browser that hangs does not hold the window, and its page comes again: ${hung}`,
-  );
-  ok(
-    await until(() => !running().length, 20000),
-    'and nothing of it stays: ' + running().join(', '),
-  );
+  if (IN_RUST) await alone();
+  else await oldWindow({ exe, temp, port, ok, until, running });
 } catch (error) {
   ok(false, String(error).slice(0, 600));
   screen();
@@ -753,13 +738,13 @@ try {
       console.log(fs.readFileSync(path.join(logs, one), 'utf8'));
 } finally {
   // the check's own start with Windows never outlives it
-  for (const name of own()) powershell(`Remove-ItemProperty ${RUN} -Name '${name}'`);
+  for (const name of added()) powershell(`Remove-ItemProperty ${RUN} -Name '${name}'`);
   const after = starts();
   ok(
     Object.entries(before).every(([name, value]) => after[name] === value),
     'the start entries that were there before are as they were: ' + Object.keys(before).join(', '),
   );
-  open('--quit');
+  quit();
   await until(() => !running().length, 20000);
   fs.rmSync(temp, { recursive: true, force: true, maxRetries: 20, retryDelay: 300 });
 }
