@@ -494,7 +494,10 @@ async function byItself(): Promise<void> {
       );
       await until(() => one.desktop().Unsaved === false);
       await one.window.cross();
-      await until(async () => (await one.quiet()) === undefined);
+      if (!(await until(async () => (await one.quiet()) === undefined)))
+        throw new Error(
+          `moved does not update itself: its window is ${(await one.window.shows()) ? 'still open' : 'closed'}`,
+        );
       const other = http.createServer().listen(one.port, '127.0.0.1');
       one.open();
       ok(

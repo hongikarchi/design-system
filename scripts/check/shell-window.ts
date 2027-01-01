@@ -19,7 +19,9 @@ export const powershellBeside = async (script: string): Promise<string> => {
 };
 
 const USER = `Add-Type -Namespace Trial -Name User -MemberDefinition @'
-  [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr FindWindowEx(IntPtr parent, IntPtr after, string kind, string title);
+  delegate bool Each(IntPtr window, IntPtr given);
+  [DllImport("user32.dll")] static extern bool EnumWindows(Each each, IntPtr given);
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr window, System.Text.StringBuilder text, int size);
   [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr window, out uint process);
   [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr window);
   [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr window, int[] place);
@@ -30,14 +32,23 @@ const USER = `Add-Type -Namespace Trial -Name User -MemberDefinition @'
   [DllImport("user32.dll")] public static extern int GetMenuItemCount(IntPtr menu);
   [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr window, uint message, IntPtr wide, IntPtr narrow);
   [DllImport("user32.dll")] public static extern IntPtr SendMessageTimeout(IntPtr window, uint message, IntPtr wide, IntPtr narrow, uint how, uint within, out IntPtr answer);
-'@
-function Find-Of($own, $kind, $title) {
-  $one = [IntPtr]::Zero; $process = 0
-  while (($one = [Trial.User]::FindWindowEx([IntPtr]::Zero, $one, $kind, $title)) -ne [IntPtr]::Zero) {
-    [void][Trial.User]::GetWindowThreadProcessId($one, [ref]$process)
-    if ($own -contains $process) { $one }
+  // all at once: a walk from one window to the next ends early when another program's window comes or goes meanwhile
+  public static IntPtr[] Of(int[] own, string kind, string title) {
+    var found = new System.Collections.Generic.List<IntPtr>();
+    EnumWindows((window, given) => {
+      uint process; GetWindowThreadProcessId(window, out process);
+      if (Array.IndexOf(own, (int)process) < 0) return true;
+      var text = new System.Text.StringBuilder(500);
+      GetClassName(window, text, 500);
+      if (kind != null && text.ToString() != kind) return true;
+      text.Clear(); GetWindowText(window, text, 500);
+      if (title == null || text.ToString() == title) found.Add(window);
+      return true;
+    }, IntPtr.Zero);
+    return found.ToArray();
   }
-}
+'@
+function Find-Of($own, $kind, $title) { [Trial.User]::Of([int[]]$own, $kind, $title) }
 function Send-To($window, $message, $wide, $narrow) { [void][Trial.User]::PostMessage($window, $message, [IntPtr]$wide, [IntPtr]$narrow) }
 `;
 
