@@ -261,6 +261,11 @@ impl Program {
         }
     }
 
+    #[cfg(windows)]
+    pub fn takes_keys(&self) {
+        self.page.takes_keys();
+    }
+
     /// The cross: it keeps the program, so that agents can still reach it.
     pub fn close(&mut self, target: &EventLoopWindowTarget<Told>) {
         let known = self.settings.get("TrayHintShown") == true;

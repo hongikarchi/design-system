@@ -19,13 +19,13 @@ use webview2_com::{
 };
 use windows::{
     Win32::{
-        Foundation::{HANDLE, WAIT_OBJECT_0},
+        Foundation::{HANDLE, HWND, WAIT_OBJECT_0},
         System::Threading::{
             OpenProcess, PROCESS_SYNCHRONIZE, PROCESS_TERMINATE, TerminateProcess,
             WaitForSingleObject,
         },
         UI::Input::KeyboardAndMouse::{
-            GetKeyState, VK_0, VK_CONTROL, VK_MENU, VK_NUMPAD0, VK_SHIFT,
+            GetKeyState, SetFocus, VK_0, VK_CONTROL, VK_MENU, VK_NUMPAD0, VK_SHIFT,
         },
     },
     core::{BOOL, HSTRING, PWSTR},
@@ -209,6 +209,17 @@ impl Engine {
             let _ = tell.send_event(Told::BrowserGone);
         });
         true
+    }
+}
+
+/// wry's own way, MoveFocus, does nothing for a window that came up behind another one, also once it is in front. This
+/// window of wry's hands it on to the page's.
+pub fn focus(view: &WebView) {
+    let mut around = HWND::default();
+    unsafe {
+        if view.controller().ParentWindow(&mut around).is_ok() {
+            let _ = SetFocus(Some(around));
+        }
     }
 }
 
