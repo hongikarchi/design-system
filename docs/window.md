@@ -65,7 +65,7 @@ How to read it:
 | Icon in the tray, on the Mac in the menu bar. **Windows:** a left click opens the window, a right one the menu; the name is its tip. **Mac:** any click opens the menu | `tray.rs`, `tray/` | P, A (menu) | once |
 | **Windows:** the icon fits the scale (16, 20, 24, 32), also after it changed. **Mac:** a drawing of the system, light and dark | `tray/windows.rs` `fit`; `tray/mac.rs` | – | device |
 | Menu: **Design System 열기**, 설정, **Windows 시작 시 실행** (**Mac 시작 시 실행**, ticked when on), the update, the AI connection, 종료 (끝내기) | `tray.rs` `new` | P, A | |
-| 설정 opens the window on that screen, also when the page is not there yet | `page.rs` `open_settings` | – | |
+| 설정 opens the window on that screen, also when the page is not there yet | `page.rs` `open_settings` | A | |
 | The AI line: `AI 연결 준비 중`, `AI 연결 켜짐 · <port>`, `AI 연결 꺼짐: 다른 프로그램이 <port> 포트를 씁니다`, `AI 연결 꺼짐`. The server is asked as the menu opens, also in a program that has had no page yet | `tray.rs` `ai_line`; `program.rs` `ask_ai` | P, A, T | |
 | The update line, by state: ready `재시작하여 업데이트 (<v>)`; `업데이트 확인 중…` and `업데이트 내려받는 중 (<v>)…`, dimmed; `업데이트 확인 (지금 <v>)`; `업데이트 확인 실패 · 다시 시도`; `업데이트 없음 (설치본 아님)`, dimmed; `업데이트 확인`. **Mac:** `업데이트 확인… (<v>)`, which Sparkle answers in a window of its own, and the first once a version is here | `tray.rs` `update_line` | P, T | |
 | 종료 ends all: calls and writes that have begun are finished, up to 120 s, then the server is killed; nothing stays running | `program.rs` `leave`; `server.rs` `stop` | P, A, W | |
