@@ -51,6 +51,9 @@ pub enum Told {
     Zoom(i32),
     UpdatesChanged,
     Server(Said),
+    /// The folders in which the person's terminal finds programs are known.
+    #[cfg(target_os = "macos")]
+    PathKnown,
     /// What the page sends (src/lib/program/shell.ts).
     Page(String),
     Loads(u64),

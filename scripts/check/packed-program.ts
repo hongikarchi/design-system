@@ -180,6 +180,28 @@ const shot = async (page: Page, name: string) => {
     .catch(() => console.log(`     no picture of ${name}`));
 };
 
+const WINDOWS = `Add-Type -Namespace Win -Name Front -MemberDefinition '
+  [DllImport("user32.dll")] public static extern void keybd_event(byte key, byte scan, uint how, IntPtr more);
+  [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();'`;
+const inFront = (): string => powershell(`${WINDOWS}; "$([Win.Front]::GetForegroundWindow())"`);
+/** Another program in front, in which the last key was pressed. On a person's PC theirs is. */
+async function another(): Promise<() => void> {
+  if (!process.env.GITHUB_ACTIONS) return () => {};
+  const press =
+    'foreach ($how in 0, 2) { [Win.Front]::keybd_event(0x87, 0, $how, [IntPtr]::Zero) }';
+  const one = spawn('powershell', [
+    '-NoProfile',
+    '-Command',
+    `${WINDOWS}; Add-Type -AssemblyName System.Windows.Forms; $form = New-Object Windows.Forms.Form
+    $form.Add_Shown({ ${press}; $form.Activate(); [Console]::WriteLine($form.Handle); ${press} }); [void]$form.ShowDialog()`,
+  ]);
+  let said = '';
+  one.stdout.on('data', (more) => (said += more));
+  const there = await until(() => said && inFront() === said.trim(), 20000);
+  if (!there) console.log(`     the other program is not in front: ${said}`);
+  return () => void one.kill();
+}
+
 /** One more start of the program with settings of its own, for a moment that needs a fresh one. */
 function start(name: string, args: string[] = [], more: NodeJS.ProcessEnv = {}) {
   const own = { ...env, DESIGN_SYSTEM_DATA: path.join(temp, name), ...more };
@@ -498,8 +520,17 @@ try {
   ok(behind.preset.id === 'office', 'the preset of a project that took that older one is known');
   ok(!errors.length, 'no error on the page: ' + errors.join('; ').slice(0, 300));
 
-  // a second start
+  // a second start, from behind another program and with the window minimised
+  const leave = await another();
+  own().minimise();
+  await wait(1000);
+  const was = inFront();
   const second = open();
+  ok(
+    await until(() => inFront() === own().shows(), 5000),
+    `minimised, it comes to the front: ${was}, then ${inFront()} of ${own().shows()}`,
+  );
+  leave();
   ok(await until(() => second.exitCode !== null, 15000), 'a second start ends at once');
   ok(running().filter((one) => one === 'DesignSystem.exe').length === 1, 'and one program runs');
 
@@ -558,6 +589,10 @@ try {
     }, 20000),
     'closing the window keeps the program, and agents reach it',
   );
+  const settings = JSON.parse(fs.readFileSync(path.join(data, 'desktop.json'), 'utf8')) as {
+    TrayHintShown?: boolean;
+  };
+  ok(settings.TrayHintShown, 'and Windows took the notice that says so, the first time');
   const agent = async (input: object) =>
     (
       await fetch(`http://127.0.0.1:${port}/api/v1/update_value`, {

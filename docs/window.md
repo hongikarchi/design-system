@@ -18,14 +18,14 @@ How to read it:
 |---|---|---|---|
 | A start opens the window at once with `Design System을 여는 중입니다…`, starts the server and shows its page | `program.rs` `new`, `page.rs` `open` | P, A, F | |
 | The words stay until the page says `drawn`, or 3 s after it has loaded. The ground is #fafaf8, so nothing flashes white. A page that has not loaded after 30 s is said not to open | `page.rs` `loaded`, `is_undrawn`, `uncover`; `words.rs` | P, A | once: the flash |
-| One copy per settings folder. A second start ends at once and the running window comes to the front, out of the tray or from minimised. **Mac:** the system starts no second copy; one started from a terminal ends the same way | `main.rs` `goes_on`, `one_copy.rs` | P, A, W | |
+| One copy per settings folder. A second start ends at once and the running window comes to the front, out of the tray or from minimised. **Mac:** the system starts no second copy; one started from a terminal ends the same way | `main.rs` `goes_on`, `one_copy.rs`; `program.rs` `to_the_front` | P, A, W | |
 | It comes in front with the keyboard. **Windows:** the second start hands on its right to it (#578) | `one_copy/windows.rs` `tell`, `program.rs` `to_the_front`; `page.rs` `takes_keys` | P (the keys) | once |
 | A copy with a settings folder of its own is another program, beside the person's | `one_copy/`, `startup/windows.rs` `name` | P, A, W | |
 | Opened while it ends or is changed over, it opens as soon as that is done: the press is kept in the file `pressed` | `press.rs`; `program.rs` `show`, `has_left`, `end` | W | once on the Mac |
 | With `--background` or `--if-pressed` it waits up to 15 s for a copy that is ending | `main.rs` `goes_on` | W | |
 | A start never puts a waiting version in place while a copy runs: that would kill its server in a write (#538). **Mac:** Sparkle waits for the end | `updates/windows.rs` `start`, `puts_in_place` | W | |
 | It works without Node; `NODE_OPTIONS` and `NODE_PATH` do not reach the server | `server.rs` `start` | P | |
-| **Mac:** git is found where the person's terminal finds it: `PATH` comes from the login shell, 5 s at most, with the usual folders behind | `server.rs` `terminal_path` | – | device: git from Homebrew, opened from Finder |
+| **Mac:** git is found where the person's terminal finds it: `PATH` comes from the login shell, 5 s at most, with the usual folders behind. The window is there meanwhile | `server.rs` `ask_path` | A | device: git from Homebrew, opened from Finder |
 
 ## Window
 
@@ -61,7 +61,7 @@ How to read it:
 |---|---|---|---|
 | The cross hides the window; the program, its server and the AI connection run on. **Mac:** the Dock icon goes too | `program.rs` `close`, `put_away`, `dock` | P, A | |
 | The page is told that it is hidden, and again that it is seen: without a line for it, it would be drawn on in the tray | `page.rs` `hide`, `open` | P, A | |
-| The first time, a notice says that it runs on and how to end it; never again. **Windows:** beside the tray icon. **Mac:** over the window, which closes once it is read | `program.rs` `close` | A | once on Windows |
+| The first time, a notice says that it runs on and how to end it; never again. **Windows:** beside the tray icon, and again the next time when Windows did not take it. **Mac:** over the window, which closes once it is read | `program.rs` `close` | P, A, T | |
 | Icon in the tray, on the Mac in the menu bar. **Windows:** a left click opens the window, a right one the menu; the name is its tip. **Mac:** any click opens the menu | `tray.rs`, `tray/` | P, A (menu) | once |
 | **Windows:** the icon fits the scale (16, 20, 24, 32), also after it changed. **Mac:** a drawing of the system, light and dark | `tray/windows.rs` `fit`; `tray/mac.rs` | – | device |
 | Menu: **Design System 열기**, 설정, **Windows 시작 시 실행** (**Mac 시작 시 실행**, ticked when on), the update, the AI connection, 종료 (끝내기) | `tray.rs` `new` | P, A | |

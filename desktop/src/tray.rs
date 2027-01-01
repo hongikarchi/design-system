@@ -120,12 +120,12 @@ impl Tray {
         self.ai.set_text(ai_line(answer));
     }
 
-    /// A notice of the system's beside the icon.
+    /// A notice of the system's beside the icon; whether the system took it.
     #[cfg(windows)]
-    pub fn notify(&self, title: &str, text: &str, warns: bool) {
-        if let Some(icon) = &self.icon {
-            system::notify(icon, title, text, warns);
-        }
+    pub fn notify(&self, title: &str, text: &str, warns: bool) -> bool {
+        self.icon
+            .as_ref()
+            .is_some_and(|icon| system::notify(icon, title, text, warns))
     }
 }
 
@@ -160,6 +160,18 @@ fn ai_line(answer: Option<&Value>) -> String {
 mod tests {
     use super::*;
     use serde_json::json;
+
+    /// The system's notice shows for a moment on the screen of whoever runs this.
+    #[cfg(windows)]
+    #[test]
+    fn windows_takes_a_notice_of_the_icon() {
+        use tao::{event_loop::EventLoopBuilder, platform::windows::EventLoopBuilderExtWindows};
+        let events = EventLoopBuilder::with_user_event()
+            .with_any_thread(true)
+            .build();
+        let tray = super::Tray::new(&events.create_proxy());
+        assert!(tray.notify("Design System", "cargo test", false));
+    }
 
     #[test]
     fn says_what_the_ai_connection_is() {

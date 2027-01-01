@@ -96,18 +96,19 @@ pub fn is_open() -> bool {
     }
 }
 
-pub fn notify(icon: &TrayIcon, title: &str, text: &str, warns: bool) {
+/// Whether Windows took it.
+pub fn notify(icon: &TrayIcon, title: &str, text: &str, warns: bool) -> bool {
     let mut what = NOTIFYICONDATAW {
         cbSize: size_of::<NOTIFYICONDATAW>() as u32,
         hWnd: HWND(icon.window_handle().cast()),
-        uID: 1, // the first icon of the program
+        uID: 2, // tray-icon counts from 1, and gives that to the icon's name
         uFlags: NIF_INFO,
         dwInfoFlags: if warns { NIIF_WARNING } else { NIIF_INFO },
         ..Default::default()
     };
     copy(title, &mut what.szInfoTitle);
     copy(text, &mut what.szInfo);
-    let _ = unsafe { Shell_NotifyIconW(NIM_MODIFY, &what) };
+    unsafe { Shell_NotifyIconW(NIM_MODIFY, &what) }.as_bool()
 }
 
 /// As much as fits, and a zero.

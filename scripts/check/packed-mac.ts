@@ -153,7 +153,12 @@ const servers = () => processes().filter((one) => one.name.startsWith(inside('Ma
 const running = () => processes().filter((one) => one.name.startsWith(inside('MacOS')));
 
 /** Starts it with settings of its own, and links what the page speaks through. */
-async function start(name: string, args: string[] = [], settings: object = {}): Promise<void> {
+async function start(
+  name: string,
+  args: string[] = [],
+  settings: object = {},
+  more: NodeJS.ProcessEnv = {},
+): Promise<void> {
   data = path.join(temp, name);
   if (!fs.existsSync(data)) {
     fs.mkdirSync(data);
@@ -161,7 +166,7 @@ async function start(name: string, args: string[] = [], settings: object = {}): 
     fs.writeFileSync(file, JSON.stringify({ TrayHintShown: true, ...settings }));
   }
   tell(count);
-  program = launch(args);
+  program = launch(args, more);
   if (!(await until(serves, 60_000))) throw new Error('its server does not answer');
   const known = (await ask('list_projects')) as { id: string; root: string }[];
   project = (
@@ -268,10 +273,23 @@ const picture = (name: string) =>
 
 try {
   // ---- a first start, and closed for the first time ----
-  await start('first', [], { TrayHintShown: false });
+  // the person's terminal takes its time, and what it starts holds its output for good: the window waits for neither
+  const shell = path.join(temp, 'shell');
+  fs.writeFileSync(
+    shell,
+    `#!/bin/sh\nsleep 300 &\nsleep 4\nexport PATH="$PATH:${temp}/own"\nexec /bin/sh -c "$2"\n`,
+    { mode: 0o755 },
+  );
+  const opens = start('first', [], { TrayHintShown: false }, { SHELL: shell });
   let words = '';
-  await until(() => (words ||= /여는 중입니다/.exec(says())?.[0] ?? ''), 4000);
-  console.log(`     while it opens it says: ${words || 'seen too late'}`);
+  await until(() => (words ||= /여는 중입니다/.exec(says())?.[0] ?? ''), 15_000);
+  const early = !servers().length;
+  ok(words && early, `it says that it opens before its server runs: ${words} ${early}`);
+  await opens;
+  ok(
+    run('ps', 'eww', '-o', 'command=', '-p', String(servers()[0]?.pid)).includes(`${temp}/own`),
+    "and the server finds programs where the person's terminal does",
+  );
   ok((await there()) === '/', 'the window shows the page');
   ok(await until(() => !says().includes('여는 중')), `and no words over it: ${says()}`);
   picture('open');

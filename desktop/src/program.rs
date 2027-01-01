@@ -200,6 +200,12 @@ impl Program {
             Told::Autostart => self.set_autostart(!startup::is_on(&self.settings)),
             Told::UpdatesChanged => self.say_update(),
             Told::Server(said) => return self.server_said(said),
+            #[cfg(target_os = "macos")]
+            Told::PathKnown => {
+                if self.server.is_none() && matches!(self.way, Way::Runs | Way::Asks) {
+                    self.start_server();
+                }
+            }
             Told::Page(said) => return self.page_said(&said),
             Told::Loads(number) => self.page.loads(number),
             Told::Loaded(number, well) => {
@@ -246,9 +252,6 @@ impl Program {
         press::answered();
         dock(target, true);
         self.window.set_visible(true);
-        if self.window.is_minimized() {
-            self.window.set_minimized(false);
-        }
         to_the_front(&self.window);
         self.is_seen();
         self.open_page();
@@ -269,11 +272,9 @@ impl Program {
     /// The cross: it keeps the program, so that agents can still reach it.
     pub fn close(&mut self, target: &EventLoopWindowTarget<Told>) {
         let known = self.settings.get("TrayHintShown") == true;
-        if !known {
-            self.settings.set("TrayHintShown", true);
-        }
         #[cfg(target_os = "macos")]
         if !known {
+            self.settings.set("TrayHintShown", true);
             let tell = self.tell.clone();
             return crate::mac::notify_over(
                 &self.window,
@@ -284,12 +285,14 @@ impl Program {
         }
         self.put_away(target);
         #[cfg(windows)]
-        if !known {
-            self.tray.notify(
+        if !known
+            && self.tray.notify(
                 TITLE,
                 "창을 닫아도 알림 영역에서 계속 실행됩니다. 끝내려면 알림 영역 메뉴의 종료를 누르세요.",
                 false,
-            );
+            )
+        {
+            self.settings.set("TrayHintShown", true);
         }
     }
 
@@ -328,6 +331,11 @@ impl Program {
     fn start_server(&mut self) {
         self.trouble = None;
         let tell = self.tell.clone();
+        #[cfg(target_os = "macos")]
+        if !server::knows_path() {
+            server::ask_path(move || drop(tell.send_event(Told::PathKnown)));
+            return;
+        }
         match Server::start(move |said| drop(tell.send_event(Told::Server(said)))) {
             Ok(server) => self.server = Some(server),
             Err(why) => self.not_started(&why),
@@ -464,7 +472,7 @@ impl Program {
     fn set_autostart(&mut self, on: bool) {
         if let Err(why) = startup::set(&mut self.settings, on) {
             #[cfg(windows)]
-            let () = self.tray.notify(
+            self.tray.notify(
                 TITLE,
                 &format!("PC를 켤 때 같이 켜기를 바꾸지 못했습니다: {why}"),
                 true,
@@ -615,15 +623,44 @@ fn came_back(settings: &mut Settings, version: &str, asked: Asked) -> (bool, Str
     (background, asked.page.unwrap_or_else(|| "/".into()))
 }
 
-/// Windows lets this copy take the keyboard, since the start that asked for it has passed that on (issue #578).
+/// Out of minimised too. Windows lets this copy take the keyboard, since the start that asked for it has passed that on
+/// (issue #578).
 #[cfg(windows)]
 fn to_the_front(window: &Window) {
     use tao::platform::windows::WindowExtWindows;
     use windows::Win32::{Foundation::HWND, UI::WindowsAndMessaging::SetForegroundWindow};
+    if window.is_minimized() {
+        // Windows brings it to the front by itself, but not while the program has another window that counts as visible
+        show_helper(false);
+        window.set_minimized(false);
+        show_helper(true);
+    }
     let _ = unsafe { SetForegroundWindow(HWND(window.hwnd() as *mut _)) };
+}
+/// The window without a size in which tao hears its events; it has to count as visible for some of them.
+#[cfg(windows)]
+fn show_helper(shown: bool) {
+    use windows::{
+        Win32::{System::Threading::GetCurrentThreadId, UI::WindowsAndMessaging::*},
+        core::w,
+    };
+    let mut last = None;
+    while let Ok(one) = unsafe { FindWindowExW(None, last, w!("Tao Thread Event Target"), None) } {
+        last = Some(one);
+        if unsafe { GetWindowThreadProcessId(one, None) == GetCurrentThreadId() } {
+            let seen = WS_VISIBLE.0 as isize;
+            unsafe {
+                let style = GetWindowLongPtrW(one, GWL_STYLE) & !seen;
+                SetWindowLongPtrW(one, GWL_STYLE, if shown { style | seen } else { style });
+            }
+        }
+    }
 }
 #[cfg(target_os = "macos")]
 fn to_the_front(window: &Window) {
+    if window.is_minimized() {
+        window.set_minimized(false);
+    }
     window.set_focus();
 }
 
