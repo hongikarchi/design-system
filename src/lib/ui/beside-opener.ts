@@ -1,9 +1,22 @@
 /* beside-opener.ts: a panel in the top layer (a menu, a date list, a popover) stands beside the control that opened it.
-   Nothing ties the two there, and a phone's keyboard moves the sheet the control is in: when above-keyboard.ts tells so,
-   an open panel is placed again. For nothing else: a person's scroll parts the two or closes the panel, and a press or
-   the focus leaves it where it is. A panel that is not in the top layer (UI.float, Select, ColorPicker) hangs in its
-   opener's box and needs none of this. No DOM at import. */
-import { MOVED, fixedTop, keyboardUp, windowHeight } from './above-keyboard';
+   Nothing ties the two there, and a phone's keyboard covers what is under it and moves the sheet the control is in: when
+   above-keyboard.ts tells so, an open panel is placed again, inside what is still seen. For nothing else: a person's
+   scroll parts the two or closes the panel, and a press or the focus leaves it where it is. A panel that is not in the
+   top layer (UI.float, Select, ColorPicker) hangs in its opener's box and needs none of this. No DOM at import. */
+import {
+  MOVED,
+  fixedTop,
+  keyboardUp,
+  onKeyboard,
+  overKeyboard,
+  show,
+  windowHeight,
+} from './above-keyboard';
+import { focused } from './dom';
+import { EDGE } from './hang-side';
+
+/** So much of a panel is seen at least, in px, over its opener where neither side of that has it. */
+const LEAST = 96;
 
 export interface Beside {
   /** Places the panel again, as when its content has changed size. */
@@ -37,43 +50,65 @@ export function besideOpener(
     const now = where();
     return (['top', 'right', 'bottom', 'left'] as const).every((edge) => now[edge] === at?.[edge]);
   };
+  const { maxHeight, overflowY } = panel.style;
+  /** The opener is out of what the keyboard leaves: the browser moves that to the field typed in, or the keyboard is on
+      its way out. Till then the panel keeps to its opener. */
+  const hidden = (b: DOMRect) => {
+    const seen = overKeyboard();
+    return seen && (b.top >= seen.bottom ? 'below' : b.bottom <= seen.top ? 'above' : null);
+  };
+  let saw = ''; // what the keyboard left of the window then
+  const sees = () => JSON.stringify(overKeyboard());
   const place = () => {
     placed = size();
-    const up = keyboardUp(),
-      typedIn = up && still(); // a line more under the field in it: the panel keeps its side
-    const b = (at = where()),
-      r = panel.getBoundingClientRect();
-    const below = b.bottom + gap,
-      above = b.top - gap - r.height;
-    let fitsBelow = below + r.height <= (up ? windowHeight() : innerHeight) - 8,
-      fitsAbove = above >= 8;
-    if (up && fitsBelow && fitsAbove) {
-      // the window goes on behind the keyboard, and over what is seen: the side where less of the panel is hidden
-      const { offsetTop, height } = window.visualViewport!;
-      const hiddenBelow = Math.max(below + r.height + 8 - offsetTop - height, 0),
-        hiddenAbove = Math.max(offsetTop + 8 - above, 0);
-      fitsBelow = hiddenBelow <= hiddenAbove;
-      fitsAbove = hiddenAbove <= hiddenBelow;
+    const b = where();
+    const seen = hidden(b) ? null : overKeyboard(),
+      typedIn = seen && still() && saw === sees(); // a line more under the field in it: the panel keeps its side
+    saw = sees();
+    const { scrollTop } = panel;
+    Object.assign(panel.style, { maxHeight, overflowY }); // as high as it is by itself
+    at = b;
+    const r = panel.getBoundingClientRect();
+    const below = b.bottom + gap;
+    let high = r.height;
+    const from = (seen?.top ?? 0) + EDGE,
+      to = (seen?.bottom ?? (keyboardUp() ? windowHeight() : innerHeight)) - EDGE;
+    const [over, under] = [b.top - gap - from, to - below];
+    const [fitsAbove, fitsBelow] = [high <= over, high <= under];
+    if (seen && !typedIn) {
+      // its own side where both have the room, and the one with more where neither has
+      onTop = fitsAbove !== fitsBelow ? fitsAbove : fitsAbove ? side === 'top' : over > under;
+    } else if (!seen) {
+      // over an opener that the keyboard covers, where it is seen sooner
+      const first = side === 'top' || hidden(b) === 'below';
+      onTop = first ? fitsAbove || !fitsBelow : !fitsBelow && (fitsAbove || side !== 'bottom');
     }
-    if (!typedIn)
-      onTop =
-        side === 'top' ? fitsAbove || !fitsBelow : !fitsBelow && (fitsAbove || side !== 'bottom');
+    if (seen) high = Math.min(high, Math.max(onTop ? over : under, LEAST), to - from);
+    const cut = high < r.height;
+    const top = onTop ? b.top - gap - high : below;
     const left = panel.dataset.align === 'end' ? b.right - r.width : b.left;
     Object.assign(panel.style, {
       position: 'fixed',
       inset: 'auto',
       margin: '0',
-      top: `${onTop || side ? Math.max(8, onTop ? above : below) : below}px`,
-      left: `${Math.max(8, Math.min(left, innerWidth - r.width - 8))}px`,
+      top: `${seen ? Math.max(from, Math.min(top, to - high)) : onTop || side ? Math.max(EDGE, top) : top}px`,
+      left: `${Math.max(EDGE, Math.min(left, innerWidth - r.width - EDGE))}px`,
+      ...(cut && { maxHeight: `${high}px`, overflowY: 'auto' }),
     });
+    if (!cut) return;
+    panel.scrollTop = scrollTop;
+    const field = focused(panel);
+    if (field && field !== panel) show(field, panel);
   };
   let frame = 0;
   let pressed = false,
     late = false; // the keyboard moved the opener under a press, and the panel has not gone along yet
   const look = () => {
-    const { top, bottom } = where();
+    const now = where(),
+      { top, bottom } = now;
     // an opener that is gone or scrolled out of the window leaves the panel where it is, in the window
-    if (bottom <= 0 || top >= windowHeight() || still()) return;
+    if (bottom <= 0 || top >= windowHeight() || (still() && (hidden(now) || saw === sees())))
+      return;
     if (pressed) late = true;
     else place();
   };
@@ -107,11 +142,14 @@ export function besideOpener(
   const open = new AbortController();
   const { signal } = open;
   const end = () => {
+    endKeyboard();
+    Object.assign(panel.style, { maxHeight, overflowY });
     cancelAnimationFrame(frame);
     clearTimeout(lifted);
     open.abort();
   };
   document.addEventListener(MOVED, moved, { signal });
+  const endKeyboard = onKeyboard(moved); // a layer that moves for it has done so: it listens since before
   panel.addEventListener('pointerdown', press, { signal });
   panel.addEventListener('click', release, { signal });
   document.addEventListener('pointerup', lift, { signal, capture: true });
@@ -120,7 +158,9 @@ export function besideOpener(
   return {
     place,
     stays: (e) =>
-      e.type === 'resize' ? size() === placed : (followed || keyboardUp()) && (late || still()),
+      e.type === 'resize'
+        ? size() === placed
+        : (followed || keyboardUp() || !!window.visualViewport?.offsetTop) && (late || still()),
     end,
   };
 }

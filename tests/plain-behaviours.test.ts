@@ -9,14 +9,14 @@ import { expect, test } from 'vitest';
 // behaviours/<topic>/ and these few, no registry, no sample and no React. Imported, it does nothing: `document` is not
 // there in this test.
 
-const FLOAT = ['dom', 'float', 'hang-side', 'press-focus'];
-const DATE_POP = ['above-keyboard', 'behaviours/date/date-pop', 'beside-opener'];
+const FLOAT = ['above-keyboard', 'dom', 'float', 'hang-side', 'press-focus'];
+const DATE_POP = ['above-keyboard', 'behaviours/date/date-pop', 'beside-opener', 'hang-side'];
 const CALENDAR = ['behaviours/date/first-draw', 'days', 'dom', 'icons'];
 const SAYS = ['dom', 'icons', 'messages', 'over-tab-bar'];
 const LAYER = ['above-keyboard', 'dom', 'layer', 'refused-field', 'second-press'];
 
 test.each([
-  ['select', 'wireSelect', [...FLOAT, 'above-keyboard', 'uncut-list']],
+  ['select', 'wireSelect', [...FLOAT, 'uncut-list']],
   ['menu', 'wireMenu', [...FLOAT, 'menu-start']],
   ['tabs', 'wireTabs', ['dom']],
   ['radios', 'wireRadios', ['dom']],
@@ -49,7 +49,7 @@ test.each([
   ['behaviours/date/inline-calendar', 'wireInlineCalendar', CALENDAR],
   ['behaviours/date/month-picker', 'wireMonthPicker', CALENDAR],
   ['behaviours/date/month-view', 'wireMonthView', CALENDAR],
-  ['behaviours/date/time-picker', 'wireTimePicker', [...DATE_POP, ...FLOAT]],
+  ['behaviours/date/time-picker', 'wireTimePicker', [...new Set([...DATE_POP, ...FLOAT])]],
   ['behaviours/date/week-strip', 'wireWeekStrip', CALENDAR],
   ['behaviours/date/wheel-picker', 'wireWheelPicker', ['dom']],
   [

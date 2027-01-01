@@ -1,13 +1,17 @@
 /* hang-side.ts: a panel that hangs in its opener's box (a menu, a select's list, a colour picker's) opens over the box
-   where it has no room under it, and towards the other side where it has none on its own. No DOM at import. */
+   where it has no room under it, and towards the other side where it has none on its own. A phone's keyboard takes from
+   that room, also when it comes later (issue #795). No DOM at import. */
+import { fixedTop, onKeyboard, overKeyboard } from './above-keyboard';
 
 /** What stays free between what hangs and the edge of what is seen, in px. */
 export const EDGE = 8;
 
 /** What is seen over and under `box`, and from `left` to `right`, in whatever scrolls or cuts around it. */
 export function roomAround(box: HTMLElement) {
-  let start = 0,
-    end = window.innerHeight,
+  const seen = overKeyboard();
+  const top = seen ? fixedTop() : 0; // rects may count from the edge of what is seen
+  let start = seen ? seen.top + top : 0,
+    end = seen ? seen.bottom + top : window.innerHeight,
     left = 0,
     right = document.documentElement.clientWidth;
   for (let p = box.parentElement; p; p = p.parentElement)
@@ -45,10 +49,24 @@ export function placeAcross(
   return { from: back ? at.right - Math.min(wide, most) : at.left, most };
 }
 
-/** Once per opened panel (a .ui-float in its opener's box), when it is shown: over the box where it does not fit under it
-    and does over it, and across where it is seen whole. `wraps`: its rows take a second line where there is no room for
-    one. A side the page gave it (data-side, data-align) stays. Returns what ends it. */
+/** Once per opened panel (a .ui-float in its opener's box), when it is shown, and again as a keyboard comes or goes: over
+    the box where it does not fit under it and does over it, and across where it is seen whole. `wraps`: its rows take a
+    second line where there is no room for one. A side the page gave it (data-side, data-align) stays. Returns what ends
+    it. */
 export function hangWhereRoom(panel: HTMLElement, wraps = false): () => void {
+  let undo = hang(panel, wraps);
+  const end = onKeyboard(() => {
+    if (!panel.isConnected) return end(); // a plain page's panel, taken away while open
+    undo();
+    undo = hang(panel, wraps);
+  });
+  return () => {
+    end();
+    undo();
+  };
+}
+
+function hang(panel: HTMLElement, wraps: boolean): () => void {
   const box = panel.offsetParent as HTMLElement | null;
   if (!box || getComputedStyle(panel).position !== 'absolute') return () => {};
   const { side, align } = panel.dataset;
