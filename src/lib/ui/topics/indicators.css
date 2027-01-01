@@ -997,17 +997,17 @@
    refuse pictures written as data: (issue #795). The slanted lines lie 5 apart each way and are 1.5 thick, with an edge
    as soft as a drawn line has */
 :is(.ui-column-chart, .ui-split-bar) {
-  --_slanted: 0 0 / 5px 5px
+  --_slanted: 0 0 / 0.3125rem 0.3125rem
     linear-gradient(
       135deg,
-      #000 0.4px,
-      transparent 1.1px calc(50% - 1.1px),
-      #000 calc(50% - 0.4px) calc(50% + 0.4px),
-      transparent calc(50% + 1.1px) calc(100% - 1.1px),
-      #000 calc(100% - 0.4px)
+      var(--color-ink) 0.025rem,
+      transparent 0.06875rem calc(50% - 0.06875rem),
+      var(--color-ink) calc(50% - 0.025rem) calc(50% + 0.025rem),
+      transparent calc(50% + 0.06875rem) calc(100% - 0.06875rem),
+      var(--color-ink) calc(100% - 0.025rem)
     );
-  --_level: 0 0 / 4px 4px linear-gradient(#000 50%, transparent 50%);
-}
+  --_level: 0 0 / 0.25rem 0.25rem linear-gradient(var(--color-ink) 50%, transparent 50%);
+} /* look: ok, a mask of stripes that tells the series apart, no shading */
 :is(.ui-column-chart__part, .ui-column-chart__swatch):is(
     [data-category='2'],
     [data-category='3']
