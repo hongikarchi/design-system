@@ -61,6 +61,33 @@ export function keyboardUp(): boolean {
   return !!view && !zoomed(view) && windowHeight() - view.height >= LEAST;
 }
 
+/** What the keyboard leaves of the window, from edge to edge as what is fixed counts; nothing where there is none. */
+export function overKeyboard(): { top: number; bottom: number } | null {
+  if (!keyboardUp()) return null;
+  const { offsetTop: top, height } = window.visualViewport!;
+  return { top, bottom: top + height };
+}
+
+/** Tells when the keyboard comes, goes or moves what is seen. Returns what ends it. */
+export function onKeyboard(moved: () => void): () => void {
+  const view = window.visualViewport;
+  let was = JSON.stringify(overKeyboard());
+  const look = () => {
+    const now = JSON.stringify(overKeyboard());
+    if (now === was) return; // two fingers zoom, or a computer's window grows
+    was = now;
+    moved();
+  };
+  view?.addEventListener('resize', look);
+  view?.addEventListener('scroll', look);
+  let end = () => {
+    view?.removeEventListener('resize', look);
+    view?.removeEventListener('scroll', look);
+    end = () => {}; // once: a panel taken away while open ends by itself, and is closed later
+  };
+  return () => end();
+}
+
 /** Once per opened layer, after the focus has moved in, or once for a frame. Returns what ends it. */
 export function aboveKeyboard(box: HTMLElement): () => void {
   const view = window.visualViewport;
@@ -270,7 +297,7 @@ export function seenIn(
 
 /** Scrolls what scrolls in the layer until the field is seen, and nothing outside it, as scrollIntoView would. `whole`:
     not where the field is higher than the room, which would take the line typed in out of sight. */
-function show(field: Element, box: HTMLElement, whole = false) {
+export function show(field: Element, box: HTMLElement, whole = false) {
   for (let el = field.parentElement; el && box.contains(el); el = el.parentElement) {
     const [it, room] = [field.getBoundingClientRect(), seenIn(el, field, true)];
     const under = Math.max(it.bottom + ROOM - room.bottom, 0);

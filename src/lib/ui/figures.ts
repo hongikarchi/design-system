@@ -10,8 +10,10 @@ export interface MonthFigure {
   value: number | null;
   /** Why the figure is not known. A column says it, and has a dash in its place. */
   reason?: string;
-  /** What is expected, not what was: a line draws it dashed and says 예상. */
+  /** What is expected, not what was: a line and a column draw it dashed and say 예상. */
   forecast?: boolean;
+  /** The month still runs: its value is what there is so far. A column draws it paler with a dashed edge and says 진행 중. */
+  unfinished?: boolean;
 }
 /** One of several amounts a month: what it is, and its months. */
 export interface MonthSeries {
@@ -53,12 +55,15 @@ const figuresOf = (points: { value: number | null; before?: number }[]) =>
   points.flatMap((p) => [p.value, p.before ?? null]).filter((v): v is number => v !== null);
 
 /** The lines of a value axis: 1, 2 or 5 times a power of ten apart, four or five of them, from under the least value to
-    over the greatest. It need not start at zero, and does not cross it for the values' sake alone. */
+    over the greatest. It need not start at zero, and does not cross it for the values' sake alone. Whole values have
+    whole lines; where all are one amount, whole in the 만 or 억 that it is written in too. */
 export function axisLines(values: number[]): number[] {
   const low = values.length ? Math.min(...values) : 0;
   const high = values.length ? Math.max(...values) : 0;
   const size = high - low || Math.abs(high) || 1;
-  for (let power = Math.floor(Math.log10(size)) - 1; ; power++)
+  const units = low === high && high ? [1e8, 1e4, 1] : [1];
+  const least = units.find((unit) => values.every((v) => v % unit === 0)) ?? 0;
+  for (let power = Math.max(Math.floor(Math.log10(size)) - 1, Math.log10(least)); ; power++)
     for (const times of [1, 2, 5]) {
       const step = tidy(times * 10 ** power);
       let from = Math.floor(tidy(low / step));
@@ -84,24 +89,36 @@ export function sharedScale(...series: { value: number | null; before?: number }
 const currentOf = (points: MonthFigure[]) =>
   points.map((p) => p.value !== null && !p.forecast).lastIndexOf(true);
 
+const KINDS = { unfinished: '진행 중', forecast: '예상' };
+/** What sets a month's amount apart from one that is settled. */
+const kindOf = (p: MonthFigure) =>
+  p.value === null
+    ? undefined
+    : p.forecast
+      ? ('forecast' as const)
+      : p.unfinished
+        ? ('unfinished' as const)
+        : undefined;
+
 const amountWords = (p: MonthFigure, unit: string) =>
   p.value === null
     ? p.reason
       ? `모름: ${p.reason}`
       : '없음'
-    : `${p.forecast ? '예상 ' : ''}${fullAmount(p.value, unit)}`;
+    : [KINDS[kindOf(p)!], fullAmount(p.value, unit)].filter(Boolean).join(' ');
 const dateWords = (month: string) => month.replaceAll('-', '.');
 /** The number a month or a day is named by. */
 const nameOf = (month: string) => String(Number(month.slice(-2)));
 
-/** What stands once under the names, where it begins: the year when there are more than twelve months, and with days
-    their month. The first is left out when the next one follows so soon that they would touch. */
+/** What stands once under the names, where it begins: the year when there are more than twelve months, or two of one
+    name, and with days their month. The first is left out when the next one follows so soon that they would touch. */
 const periodsOf = (points: MonthFigure[], x: (i: number) => number) => {
   const days = points.some((p) => p.month.length > 7);
-  if (!days && points.length <= 12) return [];
+  const names = new Set(points.map((p) => nameOf(p.month)));
+  if (!days && points.length <= 12 && names.size === points.length) return [];
   const heads = points
     .map((p, i) => ({
-      begins: i === 0 || nameOf(p.month) === '1',
+      begins: p.month.slice(0, -3) !== points[i - 1]?.month.slice(0, -3),
       i,
       x: x(i),
       words: days ? `${Number(p.month.slice(5, 7))}월` : p.month.slice(0, 4),
@@ -259,6 +276,7 @@ export function columnFigure(
   const columnOf = (p: MonthFigure) => {
     const at = p.value ? y(p.value) : zero;
     return {
+      kind: kindOf(p),
       empty: !p.value,
       unknown: p.value === null && !!p.reason,
       below: (p.value ?? 0) < 0,
@@ -269,6 +287,9 @@ export function columnFigure(
   return {
     zero,
     lines: lines.map((v) => ({ y: y(v), words: shortAmount(v, lines[1]! - lines[0]!) })),
+    legend: (['unfinished', 'forecast'] as const)
+      .filter((kind) => (series.length ? rows.flat() : points).some((p) => kindOf(p) === kind))
+      .map((kind) => ({ kind, words: KINDS[kind] })),
     periods: periodsOf(points, (i) => tidy(((i + 0.5) / points.length) * 100)),
     marks: points.map((p, i) => {
       const mark = { ...monthMark(p, i, points.length, now, unit), ...columnOf(p) };

@@ -35,6 +35,7 @@ const series = [
 const gaps = spent.map((m, i) =>
   i === 2 || i === 3 ? { ...m, value: null, reason: '영수증을 잃어버림' } : m,
 );
+const coming = spent.map((m, i) => ({ ...m, unfinished: i === 9, forecast: i > 9 }));
 const sample = ({
   belowZero,
   'below-zero': below = belowZero,
@@ -42,6 +43,7 @@ const sample = ({
   axis,
   span,
   unknown,
+  forecast,
   ...p
 }: Record<string, any>) => (
   <ColumnChart
@@ -49,7 +51,10 @@ const sample = ({
     series={many > 1 ? series.slice(0, Number(many)) : undefined}
     label={below === 'true' ? '달마다 남은 돈' : '달마다 쓴 돈'}
     unit="원"
-    points={spans[span] ?? (unknown === 'true' ? gaps : below === 'true' ? left : spent)}
+    points={
+      spans[span] ??
+      (unknown === 'true' ? gaps : forecast === 'true' ? coming : below === 'true' ? left : spent)
+    }
     {...p}
   />
 );
@@ -81,5 +86,8 @@ test('as a table it has a column a series, and says why a month is not known', (
   expect(html.match(/<td/g)).toHaveLength(18);
   expect(renderToStaticMarkup(sample({ view: 'table', unknown: 'true' }))).toContain(
     '모름: 영수증을 잃어버림',
+  );
+  expect(renderToStaticMarkup(sample({ view: 'table', forecast: 'true' }))).toMatch(
+    /진행 중 [\d,]+원.*예상 [\d,]+원/,
   );
 });
