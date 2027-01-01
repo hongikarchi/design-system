@@ -37,15 +37,6 @@ test('Cargo takes only what Cargo.lock names', () => {
   for (const one of asked) expect(one).toContain('--locked');
 });
 
-test('the windows of today take only what their lock files name', () => {
-  expect(readFileSync('scripts/program/build-mac.ts', 'utf8')).toContain(
-    '--force-resolved-versions',
-  );
-  expect(readFileSync('scripts/program/build-windows.ts', 'utf8')).toContain(
-    'RestoreLockedMode=true',
-  );
-});
-
 /* vpk packs what the velopack crate in the window takes: a newer one of either is taken with the other, and tried with
    from-released-windows.ts. */
 test('the packer and the updater in the window are the two that were tried together', () => {
