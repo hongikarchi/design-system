@@ -20,6 +20,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { promisify } from 'node:util';
+import { Worker } from 'node:worker_threads';
 import { buildWindow } from '../program/build-server.ts';
 import { signList } from '../program/windows-feed.ts';
 import { ROOT } from './edge.ts';
@@ -355,6 +356,37 @@ async function stays(one: { version(): string }): Promise<boolean> {
   return true;
 }
 
+/** Calls a copy every second until it is stopped, in a thread of its own: starting a process holds up the check's own, and
+    a copy that nobody calls for `QUIET` seconds rightly updates itself. */
+function calling(port: number) {
+  const thread = new Worker(
+    `const { parentPort, workerData } = require('node:worker_threads');
+    let [on, calls, last, apart, failed] = [true, 0, Date.now(), 0, ''];
+    parentPort.once('message', () => (on = false));
+    (async () => {
+      while (on && !failed) {
+        await fetch(workerData, { method: 'POST', headers: { 'content-type': 'application/json', connection: 'close' }, body: '{}' })
+          .then((answer) => answer.text())
+          .then(() => (calls += 1), (error) => (failed = ', then ' + String(error.cause ?? error)));
+        apart = Math.max(apart, Date.now() - last);
+        last = Date.now();
+        if (on && !failed) await new Promise((done) => setTimeout(done, 1000));
+      }
+      parentPort.postMessage({ failed, says: calls + ' calls, at most ' + apart / 1000 + ' s apart' + failed });
+    })();`,
+    { eval: true, workerData: `http://127.0.0.1:${port}/api/v1/list_projects` },
+  );
+  const said = new Promise<{ failed: string; says: string }>((done, broke) =>
+    thread.once('message', done).once('error', broke),
+  );
+  return {
+    stop: () => {
+      thread.postMessage('stop');
+      return said;
+    },
+  };
+}
+
 /** One that breaks off fails by itself: the others are seen to their end, and nothing is cleared away under them. */
 const sideBySide = async (all: Promise<void>[]): Promise<void> => {
   for (const one of await Promise.allSettled(all))
@@ -370,25 +402,19 @@ async function byItself(): Promise<void> {
       const first = fs.readFileSync(one.said, 'utf8');
       fs.linkSync(one.said, one.said + '.first');
       const { change, preview } = await site.changed(one.api);
-      let [calls, last, apart] = [0, Date.now(), 0];
-      // it ends with a call, and the next one follows at once: no pause is left unmeasured
-      for (const end = Date.now() + QUIET * 2500; ; await wait(1000)) {
-        await one.api('list_projects', {});
-        apart = Math.max(apart, Date.now() - last);
-        [calls, last] = [calls + 1, Date.now()];
-        if (last >= end) break;
-      }
-      ok(
-        one.version() === OLD,
-        `called again and again, it stays: ${calls} calls, at most ${apart / 1000} s apart`,
-      );
+      const calls = calling(one.port);
+      await wait(QUIET * 2500);
       // a call that runs, and a write that waits for its turn behind it
       site.slowBy(QUIET * 2.5);
       const from = Date.now();
       const done = await Promise.all([
         one.api('update_value', { ...change, dry_run: true }),
         // the write comes second: after it there is nothing to preview, and nothing is slow
-        wait(1000).then(() => one.api('update_value', { ...change, preview })),
+        wait(1000).then(async () => {
+          const { failed, says } = await calls.stop(); // the call that runs is there by now
+          ok(!failed && one.version() === OLD, `called again and again, it stays: ${says}`);
+          return one.api('update_value', { ...change, preview });
+        }),
       ]);
       const took = Math.round((Date.now() - from) / 1000);
       ok(
@@ -418,15 +444,14 @@ async function byItself(): Promise<void> {
       await one.window.minimise();
       ok((await stays(one)) && (await one.draws()), 'and minimised, where its page stays too');
       // called meanwhile, so that the update waits until what draws its page has ended (issue #612)
-      let ended = false;
-      const closes = one.window.cross().then(async () => {
-        await until(async () => (ended = !(await one.draws())));
-      });
-      for (let open = true; open;) {
-        await one.api('list_projects', {});
-        open = await Promise.race([closes.then(() => false), wait(1000).then(() => true)]);
-      }
-      ok(ended && one.version() === OLD, 'closed to the tray, what draws its page ends');
+      const calls = calling(one.port);
+      await one.window.cross();
+      const ended = await until(async () => !(await one.draws()));
+      const { failed, says } = await calls.stop();
+      ok(
+        ended && !failed && one.version() === OLD,
+        `closed to the tray, what draws its page ends: ${says}`,
+      );
       ok(
         (await until(() => one.version() === NEW)) &&
           (await until(async () => (await one.quiet()) !== undefined)) &&
