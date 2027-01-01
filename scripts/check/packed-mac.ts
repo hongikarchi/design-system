@@ -144,9 +144,9 @@ async function start(name: string, args: string[] = [], settings: object = {}): 
   tell(count);
   program = launch(args);
   if (!(await until(serves, 60_000))) throw new Error('its server does not answer');
-  const known = (await ask('list_projects')) as { id: string; path: string }[];
+  const known = (await ask('list_projects')) as { id: string; root: string }[];
   project = (
-    known.find((one) => one.path.endsWith('probe')) ??
+    known.find((one) => one.root.endsWith('probe')) ??
     ((await ask('create_project', { path: probe })) as { id: string })
   ).id;
   tell(count);
@@ -223,8 +223,10 @@ const says = () =>
 const sheet = (press = '') =>
   osa(
     'set said to ""',
-    'repeat with one in (entire contents of sheet 1 of window 1)',
+    'set parts to entire contents of sheet 1 of window 1',
+    'repeat with n from 1 to count parts',
     'try',
+    'set one to item n of parts',
     'set sort to role of one',
     'if sort is "AXStaticText" then set said to said & (value of one) & "|"',
     'if sort is "AXButton" then',
@@ -333,7 +335,7 @@ try {
     'a second start opens the window of the first',
   );
   ok(running().length === 2, `one program runs, with its server: ${running().length}`);
-  osa('set position of window 1 to {60, 60}', 'set size of window 1 to {1100, 700}');
+  osa('set position of window 1 to {60, 60}', 'set size of window 1 to {900, 600}');
   const place = () => osa('return {position of window 1, size of window 1}');
   const stood = place();
   await js(`window.told = []; document.addEventListener('visibilitychange', () => told.push(document.visibilityState));
@@ -424,6 +426,7 @@ try {
   for (const other of ['file:///etc/hosts', 'mailto:a@example.com', 'data:text/html,no'])
     await js(`setTimeout(() => (location.href = '${other}'), 100)`);
   ok((await there()) === here, 'it goes to no other kind of address');
+  const own = new Set(drawing().map((one) => one.pid));
   await js(`setTimeout(() => (location.href = '${away}/link'), 100)`);
   ok(
     (await until(() => asked.includes('/link'))) && (await there()) === here,
@@ -434,6 +437,9 @@ try {
   ok(desktop().TrayHintShown === true, `its settings are whole: ${JSON.stringify(desktop())}`);
   program.kill('SIGKILL');
   ok(await until(() => !running().length), 'killed, it takes its server with it');
+  ok(await until(() => !drawing().some((one) => own.has(one.pid))), 'and what drew its page');
+  // the browser that opened draws pages too
+  for (const one of drawing()) others.add(one.pid);
 
   // ---- another program has the port ----
   const other = net.createServer((socket) => socket.end()).listen(port, '127.0.0.1');

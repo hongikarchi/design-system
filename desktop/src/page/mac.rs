@@ -121,7 +121,7 @@ fn show_saved(file: &std::path::Path) {
 
 impl Engine {
     /// WebKit's process ends with its view, and another one may start beside it.
-    pub fn end(self, _: &EventLoopProxy<Told>) -> bool {
+    pub fn end(&mut self, _: &EventLoopProxy<Told>) -> bool {
         false
     }
 }

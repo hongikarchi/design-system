@@ -192,9 +192,9 @@ fn hook(
 
 impl Engine {
     /// Sees to it that the browser ends, and tells when it is gone. Gives whether there is one to wait for.
-    pub fn end(self, tell: &EventLoopProxy<Told>) -> bool {
+    pub fn end(&mut self, tell: &EventLoopProxy<Told>) -> bool {
         use std::os::windows::io::AsRawHandle;
-        let Some(browser) = self.0 else {
+        let Some(browser) = self.0.take() else {
             return false;
         };
         let tell = tell.clone();

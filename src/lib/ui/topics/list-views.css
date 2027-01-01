@@ -696,7 +696,9 @@
     max-height: none;
   }
   .ui-kanban-board[data-header='sticky'][data-height='fill'] .ui-kanban-board__lane {
-    min-height: max-content; /* down to its last card, where the row is shorter */
+    /* down to its last card, where the row is shorter: Firefox takes min-height: max-content for the row's height */
+    height: max-content;
+    min-height: 100%;
   }
   /* an open popover scrolls with the cards: no room outside the row, where the cards under it would be seen */
   .ui-kanban-board[data-header='sticky']
@@ -746,7 +748,8 @@
   }
   .ui-kanban-board[data-lane-width='least'][data-header='sticky'][data-height='fill']
     .ui-kanban-board__lane {
-    min-height: max-content;
+    height: max-content;
+    min-height: 100%;
   }
   .ui-kanban-board > .ui-top-tabs {
     display: none;
@@ -1254,6 +1257,7 @@
   color: var(--color-ink-3);
 }
 .ui-tree-view__count > [aria-hidden] {
+  -webkit-user-select: none; /* Safari */
   user-select: none;
 }
 .ui-tree-view__row[data-state='hover'] {
@@ -1435,6 +1439,7 @@ button.ui-grouped-list__head[aria-expanded='false']::before {
   margin-left: 0;
 }
 .ui-grouped-list__count > [aria-hidden] {
+  -webkit-user-select: none; /* Safari */
   user-select: none;
 }
 @media (hover: hover) {

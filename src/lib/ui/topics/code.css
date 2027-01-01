@@ -152,6 +152,7 @@
   line-height: calc(var(--type-label) * 1.6); /* on the code's own line */
   color: var(--color-ink-3);
   text-align: right;
+  -webkit-user-select: none; /* Safari */
   user-select: none;
 }
 /* on a changed line's ground the number steps up, as its sign does */
@@ -161,6 +162,7 @@
 .ui-diff-view__sign {
   padding: 0 var(--space-1);
   color: var(--color-ink-3);
+  -webkit-user-select: none; /* Safari */
   user-select: none;
 }
 .ui-diff-view__text {

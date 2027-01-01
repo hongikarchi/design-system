@@ -374,15 +374,20 @@ impl Page {
         }
     }
 
+    /// From here on a browser that hangs is ended. Comes before all that waits for it: hiding the window, and the end of
+    /// the view.
+    pub fn will_end(&mut self) {
+        if let Some((_, engine)) = &mut self.view {
+            self.ending |= engine.end(&self.tell);
+        }
+    }
+
     /// Ends the browser, and with it most of the program's memory (issue #612). The next opening makes it again, at the
     /// same page and zoom.
     pub fn let_go(&mut self) {
+        self.will_end();
         self.mark_place();
-        if let Some((view, engine)) = self.view.take() {
-            // first: a browser that hangs would hold up the view, which waits for it as it goes
-            self.ending = engine.end(&self.tell);
-            drop(view);
-        }
+        self.view = None;
         (self.there, self.told, self.holds) = (false, false, false);
         self.say(&format!("{TITLE}을 여는 중입니다…"));
     }
