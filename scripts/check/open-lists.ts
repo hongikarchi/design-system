@@ -17,6 +17,9 @@
 //   A menu opened by keys, a row's and a bar's, of one choice, of several ticks and of plain actions: Enter, Space and
 //     Down open it at the choice, else at the first row, Up at the choice, else at the last; Enter twice changes
 //     nothing (#661)
+//   On the page itself, in no sheet: opened over the keyboard, or open when it comes, a list stands beside its opener and
+//     inside what is seen, also where the page is moved up; what is too high for either side scrolls there. The keyboard
+//     gone, it is as high as before (#795)
 //   A person's scroll and a new window size close what they always closed, with and without a keyboard before
 //   node scripts/check/open-lists.ts
 import { launch } from './edge.ts';
@@ -159,6 +162,16 @@ window.show = (name, html, after) => {
     [...fields.slice(0, after), part, ...fields.slice(after)].join('') + '</div><footer class="ui-bottom-sheet__foot"><button class="ui-button">저장</button></footer></dialog>';
   UI.init(host);
   UI.open(host.firstChild);
+};
+/* on the page itself, its opener so far down, with a field at the top */
+window.onPage = (name, html, top) => {
+  gone();
+  const host = document.querySelector('#app'), at = 'position: absolute; left: 20px; top: ' + top + 'px';
+  const field = '<input data-field aria-label="칸" style="position: absolute; top: 0">';
+  host.innerHTML = field + '<div id="part" style="' + at + '">' + (html ? plain[name] : '') + '</div>';
+  if (html) return UI.init(host);
+  root = createRoot(host.lastChild);
+  flushSync(() => root.render(parts[name]));
 };
 /* a select in a card, on the page itself */
 window.card = (html) => {
@@ -364,7 +377,7 @@ for (const html of [false, true])
 
 /* a field in a popover: the keyboard comes for it, and the sheet stands still */
 jobs.push(async ({ page, list, beside, see, show, field, open }) => {
-  await show('popover, a field', false, 4);
+  await show('popover, a field', false, 3);
   await open();
   const stood = await list();
   await see(up);
@@ -382,6 +395,19 @@ jobs.push(async ({ page, list, beside, see, show, field, open }) => {
   await field(5);
   await settled(page);
   await ok(beside, 'the keyboard goes on to a field of the sheet: the popover goes with it (#447)');
+  await see();
+});
+/* a field lower its foot would be behind the keyboard, and the line added under it all the more */
+jobs.push(async ({ page, list, beside, see, show, open }) => {
+  await show('popover, a field', false, 4);
+  await open();
+  await see({ ...up, offsetTop: 200 });
+  await page.evaluate("document.querySelector('#more').textContent = '이미 있는 이름입니다'");
+  await settled(page);
+  await ok(
+    async () => (await beside()) && (await list())!.whole,
+    'a field in a popover low in a sheet: with its line it is seen whole beside its opener (#795)',
+  );
   await see();
 });
 
@@ -405,6 +431,47 @@ for (const [name, html] of [
     await page.evaluate('gone()');
     await see();
   });
+
+/* on the page itself: nothing but the list hears of the keyboard (#795) */
+for (const html of [false, true])
+  for (const name of [...names[Number(html)]!, ...(html ? [] : ['popover, a field'])])
+    for (const [top, offsetTop, counted] of [
+      [20, 0, false],
+      [330, 0, false],
+      [520, 200, false],
+      [230, 200, false],
+      [520, 200, true],
+      [230, 200, true],
+    ] as const)
+      for (const first of ['the keyboard', 'the list'])
+        jobs.push(async ({ page, list, beside, see, field, open }) => {
+          const what = `${name}, ${html ? 'plain page' : 'React'}, on the page at ${top}, seen from ${offsetTop}${counted ? ', rects counted from there' : ''}, ${first} first`;
+          await page.evaluate(`void (glass = ${counted})`);
+          await page.evaluate(`onPage('${name}', ${html}, ${top})`);
+          await field(0);
+          if (first === 'the keyboard') await see({ ...up, offsetTop });
+          await open();
+          const was = await list();
+          if (first === 'the list') await see({ ...up, offsetTop });
+          await ok(beside, `${what}: beside its opener`);
+          // one that hangs in its opener's box scrolls with the page where it is higher than the room on both sides
+          const from = counted ? 0 : offsetTop;
+          await ok(async () => {
+            const now = (await list())!;
+            const inside = now.top >= from && now.bottom <= from + up.height;
+            return inside || (!now.lifted && now.bottom - now.top > 180);
+          }, `${what}: inside what is seen`);
+          if (first === 'the list') {
+            await see();
+            await ok(async () => {
+              const now = (await list())!;
+              return Math.abs(now.bottom - now.top - (was!.bottom - was!.top)) < 1;
+            }, `${what}: the keyboard gone, it is as high as before`);
+          }
+          await page.evaluate('gone()');
+          await see();
+          await page.evaluate('void (glass = false)');
+        });
 
 /* the same on an iPhone as it counts (issue #447): a list opened there stands beside its opener, and goes along */
 for (const html of [false, true])

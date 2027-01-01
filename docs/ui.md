@@ -300,8 +300,9 @@ listed at the top of `ui.ts`. Everything works from the keyboard: real `<button>
   (HTML `data-place="bottom"`) stands that window at the foot of the page and leaves the page undimmed, on a phone
   too; a press on the page still closes it.
 - While a phone's keyboard is up, layers stand in what is still seen, with the answers in sight where they fit
-  (`above-keyboard.ts`). Where no button of the foot leaves without saving, say so (`data-footer-exit="none"`, React
-  `footerExit="none"`): the head with its close button then stays in sight.
+  (`above-keyboard.ts`), and so does a menu, a list or a popover beside its opener, on the page itself too. Where no
+  button of the foot leaves without saving, say so (`data-footer-exit="none"`, React `footerExit="none"`): the head with
+  its close button then stays in sight.
 - On a page with `viewport-fit=cover` a layer keeps clear of the phone's safe areas by itself: a page adds no
   `env(safe-area-inset-…)` inside one, and padding of its own on the layer replaces the part's.
 - Escape closes the innermost open panel first, wherever the focus is in the same layer, then what is around it
@@ -341,7 +342,10 @@ foot and a comment box at the screen's end stay over it.
 - They have no edge and no ground: put them in a `box` with `content="text"`. They are as wide as their place;
   `height="fill"` takes its height, for a screen that holds everything without scrolling.
 - A month is `{ month: '2026-12', value }`, a day `2026-12-14`. What is not known is `value: null`, never 0 (in
-  `column-chart` with a `reason`); the last month with a figure is the current one. A month to come has `forecast: true`.
+  `column-chart` with a `reason`); the last month with a figure is the current one. A month to come has `forecast: true`,
+  one that has begun and is not finished `unfinished: true` (`column-chart`): it is drawn apart, with its word over the
+  chart, in the table and for a screen reader.
+- A name is written whole, in more lines where it has to be: two that begin alike would read the same when cut.
 - Charts side by side take one scale: `sharedScale(a, b, c)` gives `min` and `max`. A chart has one scale, never two.
 - `target` is one line across with its words, always shown; the amount of the current month is left out where no place is
   free.

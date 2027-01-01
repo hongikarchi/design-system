@@ -17,7 +17,8 @@ export { sharedScale } from '../../lib/ui/figures';
 /** 달 기둥 (Column chart): one amount a month, a column each; only the current month, the last that has a figure, is filled
     with ink. A negative amount hangs from the line at zero. There is no value axis unless `axis` asks for one: the total
     stands over the chart in its panel. Two or three amounts a month stand side by side as `series`, each in its category
-    colour and pattern, with their names over the chart. Charts side by side are compared by giving each the same `min` and `max`:
+    colour and pattern, with their names over the chart. A month to come (`forecast`) is hollow and one that still runs
+    (`unfinished`) pale, both with a broken edge and their words over the chart. Charts side by side are compared by giving each the same `min` and `max`:
     `const scale = sharedScale(a, b, c)`, then `<ColumnChart points={a} {...scale} />`.
     Each month says its amount on hover, on focus and on a tap; the arrow keys go from month to month.
     Registry: `column-chart` in src/lib/ui/topics/indicators.ts. */
@@ -25,7 +26,8 @@ export interface ColumnChartProps extends Omit<HTMLAttributes<HTMLDivElement>, '
   /** What the columns are, for a screen reader (달마다 쓴 돈). */
   label: string;
   /** The months in order: `month` is `YYYY-MM`, or `YYYY-MM-DD` for days; `value` null where there is none, with the
-      `reason` if it is not known. Past twelve months the years stand under their names. */
+      `reason` if it is not known; `forecast` for what is expected, `unfinished` for what a month has so far. Past twelve
+      months the years stand under their names. */
   points?: MonthFigure[];
   /** Instead of `points`: two or three amounts a month, each with its `name` and its `points`. */
   series?: MonthSeries[];
@@ -45,12 +47,14 @@ export interface ColumnChartProps extends Omit<HTMLAttributes<HTMLDivElement>, '
 
 type Column = Pick<
   ReturnType<typeof columnFigure>['marks'][number],
-  'below' | 'empty' | 'unknown' | 'top' | 'height'
+  'kind' | 'below' | 'empty' | 'unknown' | 'top' | 'height'
 >;
+
 const stateOf = (c: Column) => ({
   below: c.below ? 'true' : undefined,
   empty: c.empty ? 'true' : undefined,
   unknown: c.unknown ? 'true' : undefined,
+  ...(c.kind && { [c.kind]: 'true' }),
 });
 const placeOf = (c: Column) => ({ '--_top': c.top, '--_run': c.height }) as CSSProperties;
 
@@ -81,7 +85,8 @@ export function ColumnChart({
         <FigureTable label={label} {...tableFigure(series ?? points, unit)} />
       </div>
     );
-  const { zero, lines, marks, periods } = columnFigure(series ?? points, { min, max, axis }, unit);
+  const figure = columnFigure(series ?? points, { min, max, axis }, unit);
+  const { zero, lines, marks, periods, legend } = figure;
   return (
     <div
       className={cx('ui-column-chart', className)}
@@ -100,12 +105,18 @@ export function ColumnChart({
       }}
       {...rest}
     >
-      {series && (
+      {(series || legend.length > 0) && (
         <div className="ui-column-chart__legend" aria-hidden="true">
-          {series.map((s, i) => (
+          {series?.map((s, i) => (
             <span key={s.name}>
               <i data-category={i + 1} className="ui-column-chart__swatch" />
               {s.name}
+            </span>
+          ))}
+          {legend.map((l) => (
+            <span key={l.kind}>
+              <i className="ui-column-chart__swatch" {...dataProps({ [l.kind]: 'true' })} />
+              {l.words}
             </span>
           ))}
         </div>

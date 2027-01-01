@@ -382,9 +382,258 @@
 		document.addEventListener("keydown", escape, true);
 		return end;
 	}
+	// src/lib/ui/above-keyboard.ts
+	/** Less than this, in px, is no keyboard: the bar that stays with a hardware one, a scrollbar, rounding. */
+	var LEAST$2 = 100;
+	/** The window's height, behind the keyboard too: on an iPhone innerHeight loses what the page is moved up by, where the
+	page itself does not scroll. */
+	var windowHeight = () => Math.max(window.innerHeight, document.documentElement.clientHeight);
+	/** Where `position: fixed; top: 0` stands in the numbers of getBoundingClientRect(). 0, but on an iPhone whose page the
+	keyboard has moved up they count from the edge of what is seen, and what is fixed from the window's: -visualViewport.
+	offsetTop there (Safari 26.5, issue #447). Looked at, since not every Safari does so. */
+	function fixedTop() {
+		if (!window.visualViewport?.offsetTop && !keyboardUp()) return 0;
+		const probe = document.createElement("i");
+		probe.style.cssText = "position: fixed; top: 0; visibility: hidden";
+		document.documentElement.append(probe);
+		const { top } = probe.getBoundingClientRect();
+		probe.remove();
+		return top;
+	}
+	/** Zoomed in with two fingers: what is seen is a piece that moves about, and says nothing of a keyboard. */
+	var zoomed = (view) => document.documentElement.clientWidth > view.width + 1;
+	var LAYER = ".ui-layer, dialog";
+	var FRAME$1 = ".ui-app-frame";
+	var HEAD = ".ui-modal__head, .ui-bottom-sheet__head, .ui-drawer__head";
+	var FOOT$1 = ".ui-modal__foot, .ui-bottom-sheet__foot, .ui-drawer__foot";
+	var STAYS = ":is(.ui-modal__head, .ui-bottom-sheet__head, .ui-drawer__head)[data-stays]";
+	/** A title with next to no space of its own under it, and what may scroll by itself there. The drawer's head has some. */
+	var TITLE = ".ui-modal__head, .ui-bottom-sheet__head, .ui-bottom-sheet__title";
+	var BODY = ".ui-modal__body, .ui-bottom-sheet__body, .ui-bottom-sheet__text";
+	/** The head or the foot of the layer itself, not of a dialog that is written in it. */
+	var partOf = (layer, css, inside = layer) => [...inside.querySelectorAll(css)].find((part) => part.closest(LAYER) === layer);
+	/** A field whose answers stand under it: they are seen together. */
+	var WRITING = ".ui-comment-box";
+	/** Told by the document when the keyboard has moved a layer: what stands beside something in it goes along
+	(beside-opener.ts). */
+	var MOVED = "ui-keyboard";
+	function keyboardUp() {
+		const view = window.visualViewport;
+		return !!view && !zoomed(view) && windowHeight() - view.height >= LEAST$2;
+	}
+	/** What the keyboard leaves of the window, from edge to edge as what is fixed counts; nothing where there is none. */
+	function overKeyboard() {
+		if (!keyboardUp()) return null;
+		const { offsetTop: top, height } = window.visualViewport;
+		return {
+			top,
+			bottom: top + height
+		};
+	}
+	/** Tells when the keyboard comes, goes or moves what is seen. Returns what ends it. */
+	function onKeyboard(moved) {
+		const view = window.visualViewport;
+		let was = JSON.stringify(overKeyboard());
+		const look = () => {
+			const now = JSON.stringify(overKeyboard());
+			if (now === was) return;
+			was = now;
+			moved();
+		};
+		view?.addEventListener("resize", look);
+		view?.addEventListener("scroll", look);
+		let end = () => {
+			view?.removeEventListener("resize", look);
+			view?.removeEventListener("scroll", look);
+			end = () => {};
+		};
+		return () => end();
+	}
+	/** Once per opened layer, after the focus has moved in, or once for a frame. Returns what ends it. */
+	function aboveKeyboard(box) {
+		const view = window.visualViewport;
+		const frame = box.matches(FRAME$1);
+		if (!view || frame && box.parentElement?.closest(`${FRAME$1}, ${LAYER}`)) return () => {};
+		let was = 0, over = 0, watched;
+		const rest = () => {
+			over = 0;
+			watched = void 0;
+			grew?.disconnect();
+			box.removeAttribute("data-keyboard");
+			mark(partOf(box, STAYS), "data-stays", false);
+			for (const name of [
+				"--_over",
+				"--_seen",
+				"--_head",
+				"--_answers",
+				"--_bar"
+			]) box.style.removeProperty(name);
+		};
+		/** Each one is marked, for the stylesheet: a :has() that looks for the head from every element makes each change on a
+		page of many parts slow. */
+		const mark = (head, name, on) => {
+			for (let el = head; el && box.contains(el); el = el.parentElement ?? void 0) el.toggleAttribute(name, on);
+		};
+		/** The field typed in, if it is in the layer. A pressed button sends the keyboard away: no more room is kept for it.
+		One in a dialog that is written in the frame is the dialog's. */
+		const typed = () => {
+			const field = document.activeElement;
+			if (frame && box.contains(field.closest(LAYER))) return null;
+			return box.contains(field) && field !== box && !field.matches("a, button") ? field : null;
+		};
+		/** The head stays where nothing else leads out (a foot with two buttons has one to leave by, unless the layer
+		says `data-footer-exit="none"`), as long as a field (3.25rem) has room under it. `seen`: how high the keyboard
+		leaves the layer; there the answers give way first, and a phone's clock takes from it, by the layer's limit or the
+		drawer's own space at its top. */
+		const lead = (seen) => {
+			const [head, foot] = [partOf(box, HEAD), partOf(box, FOOT$1)];
+			const out = (foot?.querySelectorAll("button, a.ui-button").length ?? 0) > 1 && box.dataset.footerExit !== "none";
+			const high = head?.querySelector("button") && !out ? head.offsetHeight : 0;
+			const { maxHeight, paddingTop } = getComputedStyle(box);
+			const room = seen ? Math.min(seen, parseFloat(maxHeight) + 2 * ROOM || seen - parseFloat(paddingTop)) : box.clientHeight - (foot?.offsetHeight ?? 0);
+			const stays = high > 0 && room - high >= 52 + 2 * ROOM;
+			mark(head, "data-stays", stays);
+			if (stays || seen) box.style.setProperty("--_head", `${stays ? high : 0}px`);
+			else box.style.removeProperty("--_head");
+		};
+		/** Without a keyboard. Looked at again as something in it scrolls: by then what came in later is there. */
+		const still = () => {
+			if (!frame && was < LEAST$2) lead();
+		};
+		/** The layer has scrolled under a head that stays, or its body under the title. */
+		const passed = ({ target }) => {
+			still();
+			const el = target, title = partOf(box, TITLE);
+			if (!title || !(el.contains(title) ? title.matches(STAYS) : el === partOf(box, BODY))) return;
+			mark(title, "data-over", el.scrollTop > 0);
+			const bar = el.contains(title) ? 0 : el.offsetWidth - el.clientWidth;
+			box.style.setProperty("--_bar", `${bar}px`);
+		};
+		const place = () => {
+			const field = typed();
+			const keyboard = field ? windowHeight() - view.height : 0;
+			if (field && zoomed(view)) return;
+			if (keyboard >= LEAST$2 && field?.closest("[popover]")?.contains(box) === false) return;
+			if (Math.max(keyboard, was) < LEAST$2) return still();
+			if (frame && was < LEAST$2 && box.offsetHeight > windowHeight() + 1) return;
+			const rose = keyboard > was;
+			was = keyboard;
+			const stood = box.style.cssText, running = transitions$1(box);
+			if (keyboard < LEAST$2) {
+				rest();
+				still();
+			} else {
+				const own = frame ? box.getBoundingClientRect().top - fixedTop() - over : 0;
+				over = Math.max(view.offsetTop - own, 0);
+				const foot = frame ? void 0 : partOf(box, FOOT$1);
+				box.setAttribute("data-keyboard", "");
+				box.style.setProperty("--_over", `${over}px`);
+				box.style.setProperty("--_seen", `${view.height - Math.max(own - view.offsetTop, 0)}px`);
+				if (!frame) {
+					lead(view.height);
+					box.style.setProperty("--_answers", `${foot?.offsetHeight ?? 0}px`);
+				}
+				if (foot !== watched) {
+					grew?.disconnect();
+					if (foot) grew?.observe(foot);
+					watched = foot;
+				}
+			}
+			if (box.style.cssText === stood) return;
+			for (const t of transitions$1(box)) if (!running.includes(t)) t.finish();
+			if (rose) show$1(field.closest(WRITING) ?? field, box);
+			document.dispatchEvent(new Event(MOVED));
+		};
+		const moved = () => box.isConnected ? place() : end();
+		/** The answers lie over what scrolls, and so may the head: the field comes out from under them. `by`: only if that is
+		what the answers have grown by, since a field further down was out of sight before. */
+		const clear = (by = 1e400) => {
+			const field = frame || was < LEAST$2 ? null : typed();
+			if (!field || field.closest("[popover], .ui-float")?.contains(box) === false) return;
+			const [it, room] = [field.getBoundingClientRect(), seenIn(box, field)];
+			const under = it.bottom - room.bottom;
+			if (!(by === 1e400 && room.top - it.top > 1) && (under <= 1 || under > by + 1)) return;
+			show$1(field.closest(WRITING) ?? field, box, true);
+			document.dispatchEvent(new Event(MOVED));
+		};
+		const high = () => parseFloat(box.style.getPropertyValue("--_answers"));
+		const grew = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => {
+			if (!typed()) return;
+			const before = high();
+			place();
+			clear(high() - before);
+		});
+		const grown = () => {
+			const writing = was < LEAST$2 ? null : typed()?.closest(WRITING);
+			if (writing) show$1(writing, box, true);
+		};
+		const back = () => {
+			if (!typed()) return;
+			place();
+			requestAnimationFrame(() => requestAnimationFrame(() => {
+				grown();
+				clear();
+			}));
+		};
+		const reached = (e) => {
+			if (e.key === "Tab") document.activeElement?.scrollIntoView({ block: "nearest" });
+		};
+		const end = () => {
+			view.removeEventListener("resize", moved);
+			view.removeEventListener("scroll", moved);
+			box.removeEventListener("focusin", back);
+			box.removeEventListener("input", grown);
+			box.removeEventListener("keyup", reached);
+			box.removeEventListener("scroll", passed, true);
+			mark(partOf(box, TITLE), "data-over", false);
+			rest();
+		};
+		view.addEventListener("resize", moved);
+		view.addEventListener("scroll", moved);
+		box.addEventListener("focusin", back);
+		box.addEventListener("input", grown);
+		box.addEventListener("keyup", reached);
+		box.addEventListener("scroll", passed, true);
+		place();
+		return end;
+	}
+	var transitions$1 = (box) => box.getAnimations({ subtree: true }).filter((a) => a instanceof CSSTransition);
+	/** What is left between the field and an edge, in px: its focus band is seen too. */
+	var ROOM = 8;
+	/** What is seen of a scroller for a field in it: up to its own edges, or as far as the layer's head, with the space under
+	it (its scroll-padding), and answers stay over what scrolls (feedback.css, navigation.css).
+	`scrolled`: with the head where it comes to stand as `el` scrolls: a sheet's first goes up by the height of its
+	handle (issue #739). */
+	function seenIn(el, field, scrolled = false) {
+		const { top, bottom } = el.getBoundingClientRect();
+		const { scrollPaddingTop, paddingTop } = getComputedStyle(el);
+		const layer = field.closest(LAYER);
+		const over = (css) => {
+			const part = layer && partOf(layer, css, el);
+			return part && !part.contains(field) ? part.getBoundingClientRect() : null;
+		};
+		const head = over(STAYS);
+		const stands = scrolled ? top + el.clientTop + parseFloat(paddingTop) : 1e400;
+		return {
+			top: Math.max(top + (parseFloat(scrollPaddingTop) || 0), head ? Math.min(head.top, stands) + head.height : top),
+			bottom: Math.min(bottom, over(FOOT$1)?.top ?? bottom)
+		};
+	}
+	/** Scrolls what scrolls in the layer until the field is seen, and nothing outside it, as scrollIntoView would. `whole`:
+	not where the field is higher than the room, which would take the line typed in out of sight. */
+	function show$1(field, box, whole = false) {
+		for (let el = field.parentElement; el && box.contains(el); el = el.parentElement) {
+			const [it, room] = [field.getBoundingClientRect(), seenIn(el, field, true)];
+			const under = Math.max(it.bottom + ROOM - room.bottom, 0);
+			if (whole && it.height + ROOM > room.bottom - room.top) continue;
+			el.scrollTop += Math.min(it.top - ROOM - room.top, under);
+		}
+	}
 	/** What is seen over and under `box`, and from `left` to `right`, in whatever scrolls or cuts around it. */
 	function roomAround(box) {
-		let start = 0, end = window.innerHeight, left = 0, right = document.documentElement.clientWidth;
+		const seen = overKeyboard();
+		const top = seen ? fixedTop() : 0;
+		let start = seen ? seen.top + top : 0, end = seen ? seen.bottom + top : window.innerHeight, left = 0, right = document.documentElement.clientWidth;
 		for (let p = box.parentElement; p; p = p.parentElement) if (getComputedStyle(p).overflowY !== "visible") {
 			const { top, bottom, left: from } = p.getBoundingClientRect();
 			start = Math.max(start, top);
@@ -421,10 +670,23 @@
 			most
 		};
 	}
-	/** Once per opened panel (a .ui-float in its opener's box), when it is shown: over the box where it does not fit under it
-	and does over it, and across where it is seen whole. `wraps`: its rows take a second line where there is no room for
-	one. A side the page gave it (data-side, data-align) stays. Returns what ends it. */
+	/** Once per opened panel (a .ui-float in its opener's box), when it is shown, and again as a keyboard comes or goes: over
+	the box where it does not fit under it and does over it, and across where it is seen whole. `wraps`: its rows take a
+	second line where there is no room for one. A side the page gave it (data-side, data-align) stays. Returns what ends
+	it. */
 	function hangWhereRoom(panel, wraps = false) {
+		let undo = hang(panel, wraps);
+		const end = onKeyboard(() => {
+			if (!panel.isConnected) return end();
+			undo();
+			undo = hang(panel, wraps);
+		});
+		return () => {
+			end();
+			undo();
+		};
+	}
+	function hang(panel, wraps) {
 		const box = panel.offsetParent;
 		if (!box || getComputedStyle(panel).position !== "absolute") return () => {};
 		const { side, align } = panel.dataset;
@@ -517,225 +779,6 @@
 		if (next) {
 			e.preventDefault();
 			next.focus();
-		}
-	}
-	// src/lib/ui/above-keyboard.ts
-	/** Less than this, in px, is no keyboard: the bar that stays with a hardware one, a scrollbar, rounding. */
-	var LEAST$1 = 100;
-	/** The window's height, behind the keyboard too: on an iPhone innerHeight loses what the page is moved up by, where the
-	page itself does not scroll. */
-	var windowHeight = () => Math.max(window.innerHeight, document.documentElement.clientHeight);
-	/** Where `position: fixed; top: 0` stands in the numbers of getBoundingClientRect(). 0, but on an iPhone whose page the
-	keyboard has moved up they count from the edge of what is seen, and what is fixed from the window's: -visualViewport.
-	offsetTop there (Safari 26.5, issue #447). Looked at, since not every Safari does so. */
-	function fixedTop() {
-		if (!window.visualViewport?.offsetTop && !keyboardUp()) return 0;
-		const probe = document.createElement("i");
-		probe.style.cssText = "position: fixed; top: 0; visibility: hidden";
-		document.documentElement.append(probe);
-		const { top } = probe.getBoundingClientRect();
-		probe.remove();
-		return top;
-	}
-	/** Zoomed in with two fingers: what is seen is a piece that moves about, and says nothing of a keyboard. */
-	var zoomed = (view) => document.documentElement.clientWidth > view.width + 1;
-	var LAYER = ".ui-layer, dialog";
-	var FRAME$1 = ".ui-app-frame";
-	var HEAD = ".ui-modal__head, .ui-bottom-sheet__head, .ui-drawer__head";
-	var FOOT$1 = ".ui-modal__foot, .ui-bottom-sheet__foot, .ui-drawer__foot";
-	var STAYS = ":is(.ui-modal__head, .ui-bottom-sheet__head, .ui-drawer__head)[data-stays]";
-	/** A title with next to no space of its own under it, and what may scroll by itself there. The drawer's head has some. */
-	var TITLE = ".ui-modal__head, .ui-bottom-sheet__head, .ui-bottom-sheet__title";
-	var BODY = ".ui-modal__body, .ui-bottom-sheet__body, .ui-bottom-sheet__text";
-	/** The head or the foot of the layer itself, not of a dialog that is written in it. */
-	var partOf = (layer, css, inside = layer) => [...inside.querySelectorAll(css)].find((part) => part.closest(LAYER) === layer);
-	/** A field whose answers stand under it: they are seen together. */
-	var WRITING = ".ui-comment-box";
-	/** Told by the document when the keyboard has moved a layer: what stands beside something in it goes along
-	(beside-opener.ts). */
-	var MOVED = "ui-keyboard";
-	function keyboardUp() {
-		const view = window.visualViewport;
-		return !!view && !zoomed(view) && windowHeight() - view.height >= LEAST$1;
-	}
-	/** Once per opened layer, after the focus has moved in, or once for a frame. Returns what ends it. */
-	function aboveKeyboard(box) {
-		const view = window.visualViewport;
-		const frame = box.matches(FRAME$1);
-		if (!view || frame && box.parentElement?.closest(`${FRAME$1}, ${LAYER}`)) return () => {};
-		let was = 0, over = 0, watched;
-		const rest = () => {
-			over = 0;
-			watched = void 0;
-			grew?.disconnect();
-			box.removeAttribute("data-keyboard");
-			mark(partOf(box, STAYS), "data-stays", false);
-			for (const name of [
-				"--_over",
-				"--_seen",
-				"--_head",
-				"--_answers",
-				"--_bar"
-			]) box.style.removeProperty(name);
-		};
-		/** Each one is marked, for the stylesheet: a :has() that looks for the head from every element makes each change on a
-		page of many parts slow. */
-		const mark = (head, name, on) => {
-			for (let el = head; el && box.contains(el); el = el.parentElement ?? void 0) el.toggleAttribute(name, on);
-		};
-		/** The field typed in, if it is in the layer. A pressed button sends the keyboard away: no more room is kept for it.
-		One in a dialog that is written in the frame is the dialog's. */
-		const typed = () => {
-			const field = document.activeElement;
-			if (frame && box.contains(field.closest(LAYER))) return null;
-			return box.contains(field) && field !== box && !field.matches("a, button") ? field : null;
-		};
-		/** The head stays where nothing else leads out (a foot with two buttons has one to leave by, unless the layer
-		says `data-footer-exit="none"`), as long as a field (3.25rem) has room under it. `seen`: how high the keyboard
-		leaves the layer; there the answers give way first, and a phone's clock takes from it, by the layer's limit or the
-		drawer's own space at its top. */
-		const lead = (seen) => {
-			const [head, foot] = [partOf(box, HEAD), partOf(box, FOOT$1)];
-			const out = (foot?.querySelectorAll("button, a.ui-button").length ?? 0) > 1 && box.dataset.footerExit !== "none";
-			const high = head?.querySelector("button") && !out ? head.offsetHeight : 0;
-			const { maxHeight, paddingTop } = getComputedStyle(box);
-			const room = seen ? Math.min(seen, parseFloat(maxHeight) + 2 * ROOM || seen - parseFloat(paddingTop)) : box.clientHeight - (foot?.offsetHeight ?? 0);
-			const stays = high > 0 && room - high >= 52 + 2 * ROOM;
-			mark(head, "data-stays", stays);
-			if (stays || seen) box.style.setProperty("--_head", `${stays ? high : 0}px`);
-			else box.style.removeProperty("--_head");
-		};
-		/** Without a keyboard. Looked at again as something in it scrolls: by then what came in later is there. */
-		const still = () => {
-			if (!frame && was < LEAST$1) lead();
-		};
-		/** The layer has scrolled under a head that stays, or its body under the title. */
-		const passed = ({ target }) => {
-			still();
-			const el = target, title = partOf(box, TITLE);
-			if (!title || !(el.contains(title) ? title.matches(STAYS) : el === partOf(box, BODY))) return;
-			mark(title, "data-over", el.scrollTop > 0);
-			const bar = el.contains(title) ? 0 : el.offsetWidth - el.clientWidth;
-			box.style.setProperty("--_bar", `${bar}px`);
-		};
-		const place = () => {
-			const field = typed();
-			const keyboard = field ? windowHeight() - view.height : 0;
-			if (field && zoomed(view)) return;
-			if (keyboard >= LEAST$1 && field?.closest("[popover]")?.contains(box) === false) return;
-			if (Math.max(keyboard, was) < LEAST$1) return still();
-			if (frame && was < LEAST$1 && box.offsetHeight > windowHeight() + 1) return;
-			const rose = keyboard > was;
-			was = keyboard;
-			const stood = box.style.cssText, running = transitions$1(box);
-			if (keyboard < LEAST$1) {
-				rest();
-				still();
-			} else {
-				const own = frame ? box.getBoundingClientRect().top - fixedTop() - over : 0;
-				over = Math.max(view.offsetTop - own, 0);
-				const foot = frame ? void 0 : partOf(box, FOOT$1);
-				box.setAttribute("data-keyboard", "");
-				box.style.setProperty("--_over", `${over}px`);
-				box.style.setProperty("--_seen", `${view.height - Math.max(own - view.offsetTop, 0)}px`);
-				if (!frame) {
-					lead(view.height);
-					box.style.setProperty("--_answers", `${foot?.offsetHeight ?? 0}px`);
-				}
-				if (foot !== watched) {
-					grew?.disconnect();
-					if (foot) grew?.observe(foot);
-					watched = foot;
-				}
-			}
-			if (box.style.cssText === stood) return;
-			for (const t of transitions$1(box)) if (!running.includes(t)) t.finish();
-			if (rose) show$1(field.closest(WRITING) ?? field, box);
-			document.dispatchEvent(new Event(MOVED));
-		};
-		const moved = () => box.isConnected ? place() : end();
-		/** The answers lie over what scrolls, and so may the head: the field comes out from under them. `by`: only if that is
-		what the answers have grown by, since a field further down was out of sight before. */
-		const clear = (by = 1e400) => {
-			const field = frame || was < LEAST$1 ? null : typed();
-			if (!field || field.closest("[popover], .ui-float")?.contains(box) === false) return;
-			const [it, room] = [field.getBoundingClientRect(), seenIn(box, field)];
-			const under = it.bottom - room.bottom;
-			if (!(by === 1e400 && room.top - it.top > 1) && (under <= 1 || under > by + 1)) return;
-			show$1(field.closest(WRITING) ?? field, box, true);
-			document.dispatchEvent(new Event(MOVED));
-		};
-		const high = () => parseFloat(box.style.getPropertyValue("--_answers"));
-		const grew = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => {
-			if (!typed()) return;
-			const before = high();
-			place();
-			clear(high() - before);
-		});
-		const grown = () => {
-			const writing = was < LEAST$1 ? null : typed()?.closest(WRITING);
-			if (writing) show$1(writing, box, true);
-		};
-		const back = () => {
-			if (!typed()) return;
-			place();
-			requestAnimationFrame(() => requestAnimationFrame(() => {
-				grown();
-				clear();
-			}));
-		};
-		const reached = (e) => {
-			if (e.key === "Tab") document.activeElement?.scrollIntoView({ block: "nearest" });
-		};
-		const end = () => {
-			view.removeEventListener("resize", moved);
-			view.removeEventListener("scroll", moved);
-			box.removeEventListener("focusin", back);
-			box.removeEventListener("input", grown);
-			box.removeEventListener("keyup", reached);
-			box.removeEventListener("scroll", passed, true);
-			mark(partOf(box, TITLE), "data-over", false);
-			rest();
-		};
-		view.addEventListener("resize", moved);
-		view.addEventListener("scroll", moved);
-		box.addEventListener("focusin", back);
-		box.addEventListener("input", grown);
-		box.addEventListener("keyup", reached);
-		box.addEventListener("scroll", passed, true);
-		place();
-		return end;
-	}
-	var transitions$1 = (box) => box.getAnimations({ subtree: true }).filter((a) => a instanceof CSSTransition);
-	/** What is left between the field and an edge, in px: its focus band is seen too. */
-	var ROOM = 8;
-	/** What is seen of a scroller for a field in it: up to its own edges, or as far as the layer's head, with the space under
-	it (its scroll-padding), and answers stay over what scrolls (feedback.css, navigation.css).
-	`scrolled`: with the head where it comes to stand as `el` scrolls: a sheet's first goes up by the height of its
-	handle (issue #739). */
-	function seenIn(el, field, scrolled = false) {
-		const { top, bottom } = el.getBoundingClientRect();
-		const { scrollPaddingTop, paddingTop } = getComputedStyle(el);
-		const layer = field.closest(LAYER);
-		const over = (css) => {
-			const part = layer && partOf(layer, css, el);
-			return part && !part.contains(field) ? part.getBoundingClientRect() : null;
-		};
-		const head = over(STAYS);
-		const stands = scrolled ? top + el.clientTop + parseFloat(paddingTop) : 1e400;
-		return {
-			top: Math.max(top + (parseFloat(scrollPaddingTop) || 0), head ? Math.min(head.top, stands) + head.height : top),
-			bottom: Math.min(bottom, over(FOOT$1)?.top ?? bottom)
-		};
-	}
-	/** Scrolls what scrolls in the layer until the field is seen, and nothing outside it, as scrollIntoView would. `whole`:
-	not where the field is higher than the room, which would take the line typed in out of sight. */
-	function show$1(field, box, whole = false) {
-		for (let el = field.parentElement; el && box.contains(el); el = el.parentElement) {
-			const [it, room] = [field.getBoundingClientRect(), seenIn(el, field, true)];
-			const under = Math.max(it.bottom + ROOM - room.bottom, 0);
-			if (whole && it.height + ROOM > room.bottom - room.top) continue;
-			el.scrollTop += Math.min(it.top - ROOM - room.top, under);
 		}
 	}
 	// src/lib/ui/refused-field.ts
@@ -1287,12 +1330,18 @@
 	};
 	var figuresOf = (points) => points.flatMap((p) => [p.value, p.before ?? null]).filter((v) => v !== null);
 	/** The lines of a value axis: 1, 2 or 5 times a power of ten apart, four or five of them, from under the least value to
-	over the greatest. It need not start at zero, and does not cross it for the values' sake alone. */
+	over the greatest. It need not start at zero, and does not cross it for the values' sake alone. Whole values have
+	whole lines; where all are one amount, whole in the 만 or 억 that it is written in too. */
 	function axisLines(values) {
 		const low = values.length ? Math.min(...values) : 0;
 		const high = values.length ? Math.max(...values) : 0;
 		const size = high - low || Math.abs(high) || 1;
-		for (let power = Math.floor(Math.log10(size)) - 1;; power++) for (const times of [
+		const least = (low === high && high ? [
+			1e8,
+			1e4,
+			1
+		] : [1]).find((unit) => values.every((v) => v % unit === 0)) ?? 0;
+		for (let power = Math.max(Math.floor(Math.log10(size)) - 1, Math.log10(least));; power++) for (const times of [
 			1,
 			2,
 			5
@@ -1317,17 +1366,24 @@
 	}
 	/** The current month: the last one that has a figure which is no forecast. */
 	var currentOf = (points) => points.map((p) => p.value !== null && !p.forecast).lastIndexOf(true);
-	var amountWords = (p, unit) => p.value === null ? p.reason ? `모름: ${p.reason}` : "없음" : `${p.forecast ? "예상 " : ""}${fullAmount(p.value, unit)}`;
+	var KINDS = {
+		unfinished: "진행 중",
+		forecast: "예상"
+	};
+	/** What sets a month's amount apart from one that is settled. */
+	var kindOf = (p) => p.value === null ? void 0 : p.forecast ? "forecast" : p.unfinished ? "unfinished" : void 0;
+	var amountWords = (p, unit) => p.value === null ? p.reason ? `모름: ${p.reason}` : "없음" : [KINDS[kindOf(p)], fullAmount(p.value, unit)].filter(Boolean).join(" ");
 	var dateWords$1 = (month) => month.replaceAll("-", ".");
 	/** The number a month or a day is named by. */
 	var nameOf$1 = (month) => String(Number(month.slice(-2)));
-	/** What stands once under the names, where it begins: the year when there are more than twelve months, and with days
-	their month. The first is left out when the next one follows so soon that they would touch. */
+	/** What stands once under the names, where it begins: the year when there are more than twelve months, or two of one
+	name, and with days their month. The first is left out when the next one follows so soon that they would touch. */
 	var periodsOf = (points, x) => {
 		const days = points.some((p) => p.month.length > 7);
-		if (!days && points.length <= 12) return [];
+		const names = new Set(points.map((p) => nameOf$1(p.month)));
+		if (!days && points.length <= 12 && names.size === points.length) return [];
 		const heads = points.map((p, i) => ({
-			begins: i === 0 || nameOf$1(p.month) === "1",
+			begins: p.month.slice(0, -3) !== points[i - 1]?.month.slice(0, -3),
 			i,
 			x: x(i),
 			words: days ? `${Number(p.month.slice(5, 7))}월` : p.month.slice(0, 4)
@@ -1461,6 +1517,7 @@
 		const columnOf = (p) => {
 			const at = p.value ? y(p.value) : zero;
 			return {
+				kind: kindOf(p),
 				empty: !p.value,
 				unknown: p.value === null && !!p.reason,
 				below: (p.value ?? 0) < 0,
@@ -1473,6 +1530,10 @@
 			lines: lines.map((v) => ({
 				y: y(v),
 				words: shortAmount(v, lines[1] - lines[0])
+			})),
+			legend: ["unfinished", "forecast"].filter((kind) => (series.length ? rows.flat() : points).some((p) => kindOf(p) === kind)).map((kind) => ({
+				kind,
+				words: KINDS[kind]
 			})),
 			periods: periodsOf(points, (i) => tidy((i + .5) / points.length * 100)),
 			marks: points.map((p, i) => {
@@ -7279,6 +7340,8 @@
 		});
 	}
 	// src/lib/ui/beside-opener.ts
+	/** So much of a panel is seen at least, in px, over its opener where neither side of that has it. */
+	var LEAST$1 = 96;
 	/** Once per opened panel, when it is shown: under its opener, or over it where there is no room, lined up with its start
 	edge, or its end edge with data-align="end". `side`: the side it keeps where neither has the room. */
 	function besideOpener(opener, panel, { gap = 4, side } = {}) {
@@ -7301,33 +7364,59 @@
 				"left"
 			].every((edge) => now[edge] === at?.[edge]);
 		};
+		const { maxHeight, overflowY } = panel.style;
+		/** The opener is out of what the keyboard leaves: the browser moves that to the field typed in, or the keyboard is on
+		its way out. Till then the panel keeps to its opener. */
+		const hidden = (b) => {
+			const seen = overKeyboard();
+			return seen && (b.top >= seen.bottom ? "below" : b.bottom <= seen.top ? "above" : null);
+		};
+		let saw = "";
+		const sees = () => JSON.stringify(overKeyboard());
 		const place = () => {
 			placed = size();
-			const up = keyboardUp(), typedIn = up && still();
-			const b = at = where(), r = panel.getBoundingClientRect();
-			const below = b.bottom + gap, above = b.top - gap - r.height;
-			let fitsBelow = below + r.height <= (up ? windowHeight() : innerHeight) - 8, fitsAbove = above >= 8;
-			if (up && fitsBelow && fitsAbove) {
-				const { offsetTop, height } = window.visualViewport;
-				const hiddenBelow = Math.max(below + r.height + 8 - offsetTop - height, 0), hiddenAbove = Math.max(offsetTop + 8 - above, 0);
-				fitsBelow = hiddenBelow <= hiddenAbove;
-				fitsAbove = hiddenAbove <= hiddenBelow;
-			}
-			if (!typedIn) onTop = side === "top" ? fitsAbove || !fitsBelow : !fitsBelow && (fitsAbove || side !== "bottom");
+			const b = where();
+			const seen = hidden(b) ? null : overKeyboard(), typedIn = seen && still() && saw === sees();
+			saw = sees();
+			const { scrollTop } = panel;
+			Object.assign(panel.style, {
+				maxHeight,
+				overflowY
+			});
+			at = b;
+			const r = panel.getBoundingClientRect();
+			const below = b.bottom + gap;
+			let high = r.height;
+			const from = (seen?.top ?? 0) + 8, to = (seen?.bottom ?? (keyboardUp() ? windowHeight() : innerHeight)) - 8;
+			const [over, under] = [b.top - gap - from, to - below];
+			const [fitsAbove, fitsBelow] = [high <= over, high <= under];
+			if (seen && !typedIn) onTop = fitsAbove !== fitsBelow ? fitsAbove : fitsAbove ? side === "top" : over > under;
+			else if (!seen) onTop = side === "top" || hidden(b) === "below" ? fitsAbove || !fitsBelow : !fitsBelow && (fitsAbove || side !== "bottom");
+			if (seen) high = Math.min(high, Math.max(onTop ? over : under, LEAST$1), to - from);
+			const cut = high < r.height;
+			const top = onTop ? b.top - gap - high : below;
 			const left = panel.dataset.align === "end" ? b.right - r.width : b.left;
 			Object.assign(panel.style, {
 				position: "fixed",
 				inset: "auto",
 				margin: "0",
-				top: `${onTop || side ? Math.max(8, onTop ? above : below) : below}px`,
-				left: `${Math.max(8, Math.min(left, innerWidth - r.width - 8))}px`
+				top: `${seen ? Math.max(from, Math.min(top, to - high)) : onTop || side ? Math.max(8, top) : top}px`,
+				left: `${Math.max(8, Math.min(left, innerWidth - r.width - 8))}px`,
+				...cut && {
+					maxHeight: `${high}px`,
+					overflowY: "auto"
+				}
 			});
+			if (!cut) return;
+			panel.scrollTop = scrollTop;
+			const field = focused(panel);
+			if (field && field !== panel) show$1(field, panel);
 		};
 		let frame = 0;
 		let pressed = false, late = false;
 		const look = () => {
-			const { top, bottom } = where();
-			if (bottom <= 0 || top >= windowHeight() || still()) return;
+			const now = where(), { top, bottom } = now;
+			if (bottom <= 0 || top >= windowHeight() || still() && (hidden(now) || saw === sees())) return;
 			if (pressed) late = true;
 			else place();
 		};
@@ -7358,11 +7447,17 @@
 		const open = new AbortController();
 		const { signal } = open;
 		const end = () => {
+			endKeyboard();
+			Object.assign(panel.style, {
+				maxHeight,
+				overflowY
+			});
 			cancelAnimationFrame(frame);
 			clearTimeout(lifted);
 			open.abort();
 		};
 		document.addEventListener(MOVED, moved, { signal });
+		const endKeyboard = onKeyboard(moved);
 		panel.addEventListener("pointerdown", press, { signal });
 		panel.addEventListener("click", release, { signal });
 		document.addEventListener("pointerup", lift, {
@@ -7376,7 +7471,7 @@
 		place();
 		return {
 			place,
-			stays: (e) => e.type === "resize" ? size() === placed : (followed || keyboardUp()) && (late || still()),
+			stays: (e) => e.type === "resize" ? size() === placed : (followed || keyboardUp() || !!window.visualViewport?.offsetTop) && (late || still()),
 			end
 		};
 	}
@@ -11066,19 +11161,24 @@
 			}))
 		}
 	];
-	var columnState = (c) => flag("below", c.below) + flag("empty", c.empty) + flag("unknown", c.unknown);
-	var columnChart = (p, points = Number(p.series) > 1 ? several.slice(0, Number(p.series)) : spans$2[p.span] ?? (p.unknown === "true" ? gaps : p["below-zero"] === "true" ? left : spent), scale = {}, label = p["below-zero"] === "true" ? "달마다 남은 돈" : "달마다 쓴 돈") => {
+	var coming = spent.map((m, i) => ({
+		...m,
+		unfinished: i === 9,
+		forecast: i > 9
+	}));
+	var columnState = (c) => flag("below", c.below) + flag("empty", c.empty) + flag("unknown", c.unknown) + (c.kind ? flag(c.kind, true) : "");
+	var columnChart = (p, points = Number(p.series) > 1 ? several.slice(0, Number(p.series)) : spans$2[p.span] ?? (p.unknown === "true" ? gaps : p.forecast === "true" ? coming : p["below-zero"] === "true" ? left : spent), scale = {}, label = p["below-zero"] === "true" ? "달마다 남은 돈" : "달마다 쓴 돈") => {
 		if (p.view === "table") return figureTable(attrs$23("column-chart", {
 			height: filled$1(p),
 			view: p.view
 		}), label, tableFigure(points, "원"));
 		const axis = p.axis === "true";
-		const { zero, lines, marks, periods } = columnFigure(points, {
+		const { zero, lines, marks, periods, legend: kinds } = columnFigure(points, {
 			...scale,
 			axis
 		}, "원");
 		const names = points.flatMap((s) => "name" in s ? [s.name] : []);
-		const legend = names.length ? `<div class="ui-column-chart__legend" aria-hidden="true">${names.map((name, i) => `<span><i data-category="${i + 1}" class="ui-column-chart__swatch"></i>${name}</span>`).join("")}</div>` : "";
+		const legend = names.length || kinds.length ? `<div class="ui-column-chart__legend" aria-hidden="true">${names.map((name, i) => `<span><i data-category="${i + 1}" class="ui-column-chart__swatch"></i>${name}</span>`).join("")}${kinds.map((k) => `<span><i class="ui-column-chart__swatch"${flag(k.kind, true)}></i>${k.words}</span>`).join("")}</div>` : "";
 		const scaled = axis ? `<div class="ui-column-chart__axis" aria-hidden="true">${lines.map((l) => `<span style="--_y:${l.y}">${l.words}</span>`).join("")}</div><div class="ui-column-chart__rules" aria-hidden="true">${lines.map((l) => `<i style="--_y:${l.y}"></i>`).join("")}</div>` : "";
 		return `<div ${attrs$23("column-chart", { height: filled$1(p) })} style="--_n:${marks.length}${names.length ? `;--_s:${names.length}` : ""};--_zero:${zero}" data-ui="column-chart">${legend}${scaled}<ul class="ui-column-chart__plot" aria-label="${label}">${marks.map((m) => m.columns ? `<li><span class="ui-column-chart__column ui-tooltip-anchor"${flag("now", m.now)} data-group="true" role="img" aria-label="${m.words}" tabindex="${m.now ? 0 : -1}">${m.columns.map((c, k) => `<i class="ui-column-chart__part" data-category="${k + 1}"${columnState(c)} style="--_at:${k};--_top:${c.top};--_run:${c.height}"></i>`).join("")}${markTip(m.tip, m.side)}</span></li>` : `<li>${markOf("ui-column-chart__column", m.words, m.now, `--_top:${m.top};--_run:${m.height}`, m.side, flag("now", m.now) + columnState(m))}</li>`).join("")}</ul><div class="ui-column-chart__months" aria-hidden="true">${marks.map((m) => `<span${flag("now", m.now)}${flag("whole", m.whole)} style="--_room:${m.room}">${m.name}<i>${m.suffix}</i></span>`).join("")}</div>${periodRow("column-chart", periods)}</div>`;
 	};
@@ -11832,6 +11932,7 @@
 					"값 축이 없으면 합계나 이번 달 값을 판의 머리에 적는다.",
 					"한 달에 기둥은 셋까지 세운다. 넷부터는 표가 낫다.",
 					"값을 모르는 달은 비워 두지 말고 까닭을 적는다.",
+					"다가올 달은 예상(forecast), 아직 끝나지 않은 달은 진행 중(unfinished)으로 준다. 끝난 달과 모양이 달라진다.",
 					"정확한 숫자가 필요한 사람을 위해 판의 머리에 세그먼트(차트, 표)를 두고 같은 숫자를 표로 바꿔 보인다(view)."
 				],
 				diff: {
@@ -11853,6 +11954,7 @@
 						"days"
 					],
 					unknown: ["false", "true"],
+					forecast: ["false", "true"],
 					view: ["chart", "table"]
 				},
 				labels: {
@@ -11867,6 +11969,7 @@
 					long: "열두 달보다 긺",
 					days: "날마다",
 					unknown: "모르는 달",
+					forecast: "진행 중인 달과 다가올 달",
 					height: "높이",
 					own: "정해진 높이",
 					fill: "놓인 자리를 채움"
@@ -11892,6 +11995,7 @@
 					"color/surface",
 					"color/bar",
 					"color/ink",
+					"color/ink-2",
 					"color/ink-3",
 					"type/small",
 					"space/1",

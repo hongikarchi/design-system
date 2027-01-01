@@ -192,13 +192,25 @@ const several: MonthSeries[] = [
   { name: '흙과 거름', points: savings.slice(6).map((m) => ({ ...m, value: m.value! / 8 })) },
   { name: '울타리', points: left.slice(6).map((m) => ({ ...m, value: Math.abs(m.value!) })) },
 ];
-const columnState = (c: { below: boolean; empty: boolean; unknown: boolean }) =>
-  flag('below', c.below) + flag('empty', c.empty) + flag('unknown', c.unknown);
+/* the tenth month still runs, and two are to come */
+const coming = spent.map((m, i) => ({ ...m, unfinished: i === 9, forecast: i > 9 }));
+const columnState = (c: { below: boolean; empty: boolean; unknown: boolean; kind?: string }) =>
+  flag('below', c.below) +
+  flag('empty', c.empty) +
+  flag('unknown', c.unknown) +
+  (c.kind ? flag(c.kind, true) : '');
 const columnChart = (
   p: Props,
   points: MonthFigure[] | MonthSeries[] = Number(p.series) > 1
     ? several.slice(0, Number(p.series))
-    : (spans[p.span!] ?? (p.unknown === 'true' ? gaps : p['below-zero'] === 'true' ? left : spent)),
+    : (spans[p.span!] ??
+      (p.unknown === 'true'
+        ? gaps
+        : p.forecast === 'true'
+          ? coming
+          : p['below-zero'] === 'true'
+            ? left
+            : spent)),
   scale: Partial<FigureScale> = {},
   label = p['below-zero'] === 'true' ? '달마다 남은 돈' : '달마다 쓴 돈',
 ) => {
@@ -209,11 +221,13 @@ const columnChart = (
       tableFigure(points, '원'),
     );
   const axis = p.axis === 'true';
-  const { zero, lines, marks, periods } = columnFigure(points, { ...scale, axis }, '원');
+  const figure = columnFigure(points, { ...scale, axis }, '원');
+  const { zero, lines, marks, periods, legend: kinds } = figure;
   const names = points.flatMap((s) => ('name' in s ? [s.name] : []));
-  const legend = names.length
-    ? `<div class="ui-column-chart__legend" aria-hidden="true">${names.map((name, i) => `<span><i data-category="${i + 1}" class="ui-column-chart__swatch"></i>${name}</span>`).join('')}</div>`
-    : '';
+  const legend =
+    names.length || kinds.length
+      ? `<div class="ui-column-chart__legend" aria-hidden="true">${names.map((name, i) => `<span><i data-category="${i + 1}" class="ui-column-chart__swatch"></i>${name}</span>`).join('')}${kinds.map((k) => `<span><i class="ui-column-chart__swatch"${flag(k.kind, true)}></i>${k.words}</span>`).join('')}</div>`
+      : '';
   const scaled = axis
     ? `<div class="ui-column-chart__axis" aria-hidden="true">${lines.map((l) => `<span style="--_y:${l.y}">${l.words}</span>`).join('')}</div><div class="ui-column-chart__rules" aria-hidden="true">${lines.map((l) => `<i style="--_y:${l.y}"></i>`).join('')}</div>`
     : '';
@@ -712,6 +726,7 @@ export const indicators: Topic = {
         '값 축이 없으면 합계나 이번 달 값을 판의 머리에 적는다.',
         '한 달에 기둥은 셋까지 세운다. 넷부터는 표가 낫다.',
         '값을 모르는 달은 비워 두지 말고 까닭을 적는다.',
+        '다가올 달은 예상(forecast), 아직 끝나지 않은 달은 진행 중(unfinished)으로 준다. 끝난 달과 모양이 달라진다.',
         '정확한 숫자가 필요한 사람을 위해 판의 머리에 세그먼트(차트, 표)를 두고 같은 숫자를 표로 바꿔 보인다(view).',
       ],
       diff: {
@@ -725,6 +740,7 @@ export const indicators: Topic = {
         axis: ['false', 'true'],
         span: ['year', 'long', 'days'],
         unknown: ['false', 'true'],
+        forecast: ['false', 'true'],
         view: ['chart', 'table'],
       },
       labels: {
@@ -739,6 +755,7 @@ export const indicators: Topic = {
         long: '열두 달보다 긺',
         days: '날마다',
         unknown: '모르는 달',
+        forecast: '진행 중인 달과 다가올 달',
         height: '높이',
         own: '정해진 높이',
         fill: '놓인 자리를 채움',
@@ -760,6 +777,7 @@ export const indicators: Topic = {
         'color/surface',
         'color/bar',
         'color/ink',
+        'color/ink-2',
         'color/ink-3',
         'type/small',
         'space/1',
