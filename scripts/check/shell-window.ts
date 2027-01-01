@@ -31,6 +31,7 @@ const USER = `Add-Type -Namespace Trial -Name User -MemberDefinition @'
   [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern int GetMenuString(IntPtr menu, uint item, System.Text.StringBuilder text, int size, uint by);
   [DllImport("user32.dll")] public static extern int GetMenuItemCount(IntPtr menu);
   [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr window, uint message, IntPtr wide, IntPtr narrow);
+  [DllImport("user32.dll")] public static extern bool SendNotifyMessage(IntPtr window, uint message, IntPtr wide, IntPtr narrow);
   [DllImport("user32.dll")] public static extern IntPtr SendMessageTimeout(IntPtr window, uint message, IntPtr wide, IntPtr narrow, uint how, uint within, out IntPtr answer);
   // all at once: a walk from one window to the next ends early when another program's window comes or goes meanwhile
   public static IntPtr[] Of(int[] own, string kind, string title) {
@@ -49,6 +50,7 @@ const USER = `Add-Type -Namespace Trial -Name User -MemberDefinition @'
   }
 '@
 function Find-Of($own, $kind, $title) { [Trial.User]::Of([int[]]$own, $kind, $title) }
+function Notify-To($window, $message, $wide) { [void][Trial.User]::SendNotifyMessage($window, $message, [IntPtr]$wide, [IntPtr]0) }
 function Send-To($window, $message, $wide, $narrow) { [void][Trial.User]::PostMessage($window, $message, [IntPtr]$wide, [IntPtr]$narrow) }
 `;
 
@@ -57,9 +59,11 @@ const ALL = (own: string) =>
 const SHOWN = (own: string) =>
   `${USER}$window = @(Find-Of @(${own}) ([NullString]::Value) 'Design System' | Where-Object { [Trial.User]::IsWindowVisible($_) })[0]; `;
 const SHOWS = (own: string) => `${SHOWN(own)}if ($window) { "$window" } else { '0' }`;
-// a menu that a person's Alt opened is left first (WM_CANCELMODE): it would keep the command from being heard
+// a menu that a person's Alt opened is left first (WM_CANCELMODE): it would keep the command from being heard. Sent, as a
+// press on the title bar sends it, and not posted: a command that is posted while the program waits for an answer of its
+// browser is thrown away by Windows
 const COMMAND = (own: string, what: number) =>
-  `${SHOWN(own)}if ($window) { Send-To $window 0x1F 0 0; Send-To $window 0x112 ${what} 0 }`;
+  `${SHOWN(own)}if ($window) { Notify-To $window 0x1F 0; Notify-To $window 0x112 ${what} }`;
 const CROSS = 0xf060;
 const MINIMISE = 0xf020;
 
