@@ -48,7 +48,8 @@
 // alone or larger, and from right to left, is whole too, with its room beside the name (#543).
 // A browser's own select, date and time fields with `.ui-input` have a text field's edge, ground and height; a
 // read-only field stays grey. Each has its mark, on another ground, read-only, right to left and in forced colours
-// too; a text field with a list has none, and a select whose page draws the arrow has that one alone.
+// too; those of the date and the time field are the icons of icons.ts, dot by dot (#800). A text field with a list has
+// none, and a select whose page draws the arrow has that one alone.
 // A timeline's entries that are pressed are chosen with a key, in React and in a plain page; its nodes, with an icon or
 // without, stand on one line that runs over each entry to the next, down the page and across it.
 // look=quiet: a status tag as a group's heading has no pill, starts where the rows' words do and is heavier than they
@@ -70,6 +71,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { ROOT, launch } from './edge.ts';
 import { bundled } from './bundled.ts';
+import { iconDefs } from '../../src/lib/ui/icons.ts';
 import { checks, settled } from './wait.ts';
 
 const app = `
@@ -1341,6 +1343,42 @@ for (const forcedColors of ['none', 'active'] as const) {
   );
 }
 await pg.emulateMedia({ forcedColors: null });
+
+/* form.css draws the marks of the date and the time field as gradients: held to the icons, dot by dot */
+/** How much of the ink of `icon`, over `blank`, is not where `mark` has it, or is there too much. */
+const astray = (mark: Buffer, icon: Buffer, blank: Buffer) =>
+  pg.evaluate<number>(`(async (pictures) => {
+    const [a, b, none] = await Promise.all(pictures.map(async (data) => {
+      const image = await createImageBitmap(await (await fetch('data:image/png;base64,' + data)).blob());
+      const c = new OffscreenCanvas(image.width, image.height).getContext('2d');
+      c.drawImage(image, 0, 0);
+      return c.getImageData(0, 0, image.width, image.height).data;
+    }));
+    const far = (x, y) => x.reduce((sum, v, i) => sum + Math.abs(v - y[i]), 0);
+    return far(a, b) / far(b, none);
+  })(${JSON.stringify([mark, icon, blank].map((picture) => picture.toString('base64')))})`);
+const drawn = (
+  icon: string,
+) => `<div style="position: relative">${input()}<svg viewBox="0 0 24 24" fill="none"
+  stroke="var(--color-ink-3)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position: absolute;
+  width: var(--size-icon); height: var(--size-icon); right: calc(var(--space-3) + 1px); top: 50%; translate: 0 -50%">${iconDefs[icon]}</svg></div>`;
+/** Less than any other icon is off: a calendar with days in it is by 0.14. */
+const ASTRAY = 0.08;
+const plainEnd = await pictured(input());
+for (const [type, icon, other] of [
+  ['date', 'calendar', 'calendar-days'],
+  ['time', 'clock', 'calendar'],
+] as const) {
+  const mark = await pictured(input(`type="${type}"`));
+  const [far, wrong] = [
+    await astray(mark, await pictured(drawn(icon)), plainEnd),
+    await astray(mark, await pictured(drawn(other)), plainEnd),
+  ];
+  await ok(
+    far < ASTRAY && wrong > ASTRAY,
+    `the mark of a ${type} field is the icon ${icon} (#800): ${far.toFixed(3)} of its ink astray, ${wrong.toFixed(3)} against ${other}`,
+  );
+}
 
 const arrows = await pg.evaluate<string[]>(`(() => {
   put('<style>.mine { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2714%27 height=%2714%27/%3E"); } .round select { appearance: none; } .round::after { content: "v"; }</style>'
