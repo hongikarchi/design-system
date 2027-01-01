@@ -126,6 +126,10 @@ impl Engine {
     }
 }
 
+pub fn focus(view: &WebView) {
+    let _ = view.focus();
+}
+
 /// WebKit does so by itself once the window is hidden, and has no call for it.
 pub fn rest(_: &WebView, _: bool) {}
 

@@ -19,7 +19,7 @@ How to read it:
 | A start opens the window at once with `Design System을 여는 중입니다…`, starts the server and shows its page | `program.rs` `new`, `page.rs` `open` | P, A, F | |
 | The words stay until the page says `drawn`, or 3 s after it has loaded. The ground is #fafaf8, so nothing flashes white. A page that has not loaded after 30 s is said not to open | `page.rs` `loaded`, `is_undrawn`, `uncover`; `words.rs` | P, A | once: the flash |
 | One copy per settings folder. A second start ends at once and the running window comes to the front, out of the tray or from minimised. **Mac:** the system starts no second copy; one started from a terminal ends the same way | `main.rs` `goes_on`, `one_copy.rs` | P, A, W | |
-| It comes in front with the keyboard. **Windows:** the second start hands on its right to it (#578) | `one_copy/windows.rs` `tell`, `program.rs` `to_the_front` | – | once |
+| It comes in front with the keyboard. **Windows:** the second start hands on its right to it (#578) | `one_copy/windows.rs` `tell`, `program.rs` `to_the_front`; `page.rs` `takes_keys` | P (the keys) | once |
 | A copy with a settings folder of its own is another program, beside the person's | `one_copy/`, `startup/windows.rs` `name` | P, A, W | |
 | Opened while it ends or is changed over, it opens as soon as that is done: the press is kept in the file `pressed` | `press.rs`; `program.rs` `show`, `has_left`, `end` | W | once on the Mac |
 | With `--background` or `--if-pressed` it waits up to 15 s for a copy that is ending | `main.rs` `goes_on` | W | |

@@ -315,7 +315,8 @@ async function alone(): Promise<void> {
   if (process.env.GITHUB_ACTIONS) {
     // keys, which on a person's PC would reach the person's own window
     const ratio = await larger();
-    // Windows lets the one that pressed a key last put a window in front
+    // The browser that the check before opened stands in front of it until now: the keyboard has to reach the page all
+    // the same. Windows lets the one that pressed a key last put a window in front.
     const front = powershell(`
       Add-Type -Namespace Win -Name Keys -MemberDefinition '
         [DllImport("user32.dll")] public static extern void keybd_event(byte key, byte scan, uint how, IntPtr more);

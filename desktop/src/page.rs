@@ -303,8 +303,15 @@ impl Page {
             return; // the person may be typing in it already
         }
         self.words.hide();
-        if let (Some((view, _)), true) = (&self.view, window.is_focused()) {
-            let _ = view.focus();
+        if window.is_focused() {
+            self.takes_keys();
+        }
+    }
+
+    /// The keyboard is the window's: it goes to the page, unless words stand over it.
+    pub fn takes_keys(&self) {
+        if let (Some((view, _)), false) = (&self.view, self.covered) {
+            engine::focus(view);
         }
     }
 

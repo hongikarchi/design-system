@@ -163,6 +163,8 @@ fn run(asked: Asked) {
                     program.resized();
                 }
                 WindowEvent::Moved(_) => program.moved(),
+                #[cfg(windows)]
+                WindowEvent::Focused(true) => program.takes_keys(),
                 _ => {}
             },
             Event::Reopen { .. } => ends = program.told(Told::Show, target),
