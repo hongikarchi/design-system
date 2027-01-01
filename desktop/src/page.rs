@@ -269,9 +269,6 @@ impl Page {
             if self.covered {
                 self.undrawn = Some(Instant::now() + UNDRAWN);
             }
-            if std::mem::take(&mut self.settings_asked) {
-                self.open_settings();
-            }
         } else if serves {
             self.uncover(window);
         }
@@ -337,6 +334,9 @@ impl Page {
                 self.lay_out(window);
             }
             (self.lost, self.changes_at_death) = (false, false);
+            if std::mem::take(&mut self.settings_asked) {
+                self.open_settings();
+            }
         }
     }
 
@@ -452,9 +452,10 @@ impl Page {
         Duration::from_secs(seconds("DESIGN_SYSTEM_REST_AGAIN", 270))
     }
 
-    /// The tray's 설정: the page opens that screen, once it is there.
+    /// The tray's 설정: the page opens that screen, once it has said its first word. It listens from then on, and not
+    /// yet when it has loaded.
     pub fn open_settings(&mut self) {
-        if self.there {
+        if self.told {
             self.post(&serde_json::json!({ "type": "open-settings" }));
         } else {
             self.settings_asked = true;

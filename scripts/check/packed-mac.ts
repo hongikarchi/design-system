@@ -96,8 +96,10 @@ const port = await freePort();
 let program!: ChildProcess;
 let data = '';
 const exe = inside('MacOS', 'DesignSystem');
-const launch = (args: string[] = [], more: NodeJS.ProcessEnv = {}): ChildProcess =>
-  spawn(exe, args, {
+/** The numbers of all that was started here. */
+const ours = new Set<number>();
+const launch = (args: string[] = [], more: NodeJS.ProcessEnv = {}): ChildProcess => {
+  const one = spawn(exe, args, {
     env: {
       ...process.env,
       DESIGN_SYSTEM_PORT: String(port),
@@ -107,6 +109,9 @@ const launch = (args: string[] = [], more: NodeJS.ProcessEnv = {}): ChildProcess
     },
     stdio: ['ignore', 'inherit', 'inherit'],
   });
+  ours.add(one.pid!);
+  return one;
+};
 const ask = async (name: string, input: object = {}): Promise<any> =>
   (
     await fetch(`http://127.0.0.1:${port}/api/v1/${name}`, {
@@ -127,9 +132,23 @@ const processes = () =>
     .map((line) => /^\s*(\d+)\s+(\d+)\s+(.*)$/.exec(line)!)
     .map(([, pid, parent, name]) => ({ pid: Number(pid), parent: Number(parent), name: name! }));
 const WEB = 'com.apple.WebKit.WebContent';
-/** What draws pages of other programs. */
-const others = new Set(processes().flatMap((one) => (one.name.includes(WEB) ? [one.pid] : [])));
-const drawing = () => processes().filter((one) => one.name.includes(WEB) && !others.has(one.pid));
+/** The program each of them draws for, which the system names by its number. macOS draws with them too, for its notice
+    of an update, which comes at any time. One whose program cannot be read counts as ours. */
+const drawsFor = new Map<number, number>();
+function isOurs(pid: number): boolean {
+  if (!drawsFor.has(pid)) {
+    const { stdout } = spawnSync('sudo', ['-n', 'launchctl', 'procinfo', String(pid)], {
+      encoding: 'utf8',
+    });
+    const owner = /domain = pid\/(\d+)/.exec(stdout)?.[1];
+    if (!owner) return processes().some((one) => one.pid === pid);
+    drawsFor.set(pid, Number(owner));
+  }
+  return ours.has(drawsFor.get(pid)!);
+}
+const drawing = () => processes().filter((one) => one.name.includes(WEB) && isOurs(one.pid));
+/** What is left of them, for the line of a check that failed. */
+const left = () => drawing().map((one) => `${one.pid} for ${drawsFor.get(one.pid) ?? 'unknown'}`);
 const servers = () => processes().filter((one) => one.name.startsWith(inside('MacOS', 'design-')));
 const running = () => processes().filter((one) => one.name.startsWith(inside('MacOS')));
 
@@ -156,7 +175,7 @@ async function end(): Promise<void> {
   launch(['--quit']);
   ok(
     (await until(gone, 20_000)) && (await until(() => !running().length && !drawing().length)),
-    `--quit ends it, and nothing of it runs on: ${running().map((one) => one.name)}`,
+    `--quit ends it, and nothing of it runs on: ${[...running().map((one) => one.name), ...left()].join()}`,
   );
 }
 
@@ -325,6 +344,16 @@ try {
   );
   await end();
 
+  // ---- 설정, pressed while there is no page yet ----
+  await start('settings', ['--background']);
+  osa(`click menu item "설정" of ${ICON}`);
+  const opened = await there();
+  ok(
+    shows() && opened.includes('screen=settings'),
+    `설정 in its menu opens the window on that screen: ${opened}`,
+  );
+  await end();
+
   // ---- the page rests, is let go of, and comes back ----
   await start('main', ['--background']);
   await wait(3000);
@@ -351,7 +380,10 @@ try {
   ok(told.startsWith('hidden,visible'), `the page was told that nobody saw it: ${told}`);
   await word('saved');
   cross();
-  ok(await until(() => !drawing().length), 'closed with nothing unsaved, what draws the page ends');
+  ok(
+    await until(() => !drawing().length),
+    `closed with nothing unsaved, what draws the page ends: ${left().join()}`,
+  );
   ok((await serves()) && !gone(), 'and the program and its server run on');
   launch();
   await until(shows);
@@ -438,8 +470,6 @@ try {
   program.kill('SIGKILL');
   ok(await until(() => !running().length), 'killed, it takes its server with it');
   ok(await until(() => !drawing().some((one) => own.has(one.pid))), 'and what drew its page');
-  // the browser that opened draws pages too
-  for (const one of drawing()) others.add(one.pid);
 
   // ---- another program has the port ----
   const other = net.createServer((socket) => socket.end()).listen(port, '127.0.0.1');

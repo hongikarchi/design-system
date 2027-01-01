@@ -24,7 +24,7 @@ import { buildWindow } from '../program/build-server.ts';
 import { signList } from '../program/windows-feed.ts';
 import { ROOT } from './edge.ts';
 import { freePort } from './served.ts';
-import { powershell, shellWindow } from './shell-window.ts';
+import { powershell, powershellBeside, windowBeside } from './shell-window.ts';
 import { TRIAL_PRIVATE, TRIAL_PUBLIC } from './trial-key.ts';
 import { turn } from './turn.ts';
 
@@ -84,16 +84,21 @@ const env = {
   DESIGN_SYSTEM_PORT: String(port),
   DESIGN_SYSTEM_DATA: path.join(temp, 'settings'),
 };
+/** What calls the server of the copy of this name. Each call has a connection of its own: the server it is for may be
+    another one than that of the call before. */
 const apiAt =
-  (port: number) =>
-  async (name: string, input: object): Promise<any> =>
-    (
-      await fetch(`http://127.0.0.1:${port}/api/v1/${name}`, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify(input),
-      })
-    ).json();
+  (port: number, copy = 'app') =>
+  async (name: string, input: object): Promise<any> => {
+    const answer = await fetch(`http://127.0.0.1:${port}/api/v1/${name}`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', connection: 'close' },
+      body: JSON.stringify(input),
+    }).catch((error: Error) => {
+      const time = new Date().toISOString().slice(11, 23);
+      throw new Error(`${time} ${copy} does not answer ${name}: ${String(error.cause ?? error)}`);
+    });
+    return answer.json();
+  };
 const api = apiAt(port);
 const answers = () =>
   api('list_projects', {}).then(
@@ -176,9 +181,11 @@ async function copy(name: string, own: NodeJS.ProcessEnv = {}) {
         .readdirSync(path.join(root, 'packages'))
         .flatMap((one) => /-(.+)-full\.nupkg$/.exec(one)?.[1] ?? []),
     /** The process numbers of what runs from this copy. */
-    running: (): string[] =>
-      powershell(
-        `Get-CimInstance Win32_Process | Where-Object { $_.ExecutablePath -like '${root}\\*' } | ForEach-Object { "$($_.Name) $($_.ProcessId)" }`,
+    running: async (): Promise<string[]> =>
+      (
+        await powershellBeside(
+          `Get-CimInstance Win32_Process | Where-Object { $_.ExecutablePath -like '${root}\\*' } | ForEach-Object { "$($_.Name) $($_.ProcessId)" }`,
+        )
       )
         .split(/\r?\n/)
         .filter(Boolean),
@@ -303,7 +310,7 @@ async function unused(
       `const own = '${own}'; chrome.webview.postMessage(${says})`,
     );
   }
-  const api = apiAt(own);
+  const api = apiAt(own, name);
   const started = {
     ...one,
     api,
@@ -319,14 +326,14 @@ async function unused(
     said,
     desktop: () => JSON.parse(fs.readFileSync(said, 'utf8')) as Record<string, unknown>,
     /** Its window, whichever process of it runs. */
-    window: shellWindow(
+    window: windowBeside(
       `(Get-Process DesignSystem -EA Ignore | Where-Object Path -like '${one.root}\\*').Id`,
     ),
     /** Whether a browser of its runs, which draws its page. */
-    draws: () =>
-      powershell(
+    draws: async () =>
+      (await powershellBeside(
         `@(Get-CimInstance Win32_Process -Filter "Name='msedgewebview2.exe'" | Where-Object CommandLine -like '*${name}-settings*').Count`,
-      ) !== '0',
+      )) !== '0',
     first: one.open(args, waits),
   };
   lone.push(started);
@@ -340,8 +347,14 @@ async function stays(one: { version(): string }): Promise<boolean> {
   return true;
 }
 
+/** One that breaks off fails by itself: the others are seen to their end, and nothing is cleared away under them. */
+const sideBySide = async (all: Promise<void>[]): Promise<void> => {
+  for (const one of await Promise.allSettled(all))
+    if (one.status === 'rejected') ok(false, String(one.reason).slice(0, 600));
+};
+
 async function byItself(): Promise<void> {
-  await Promise.all([
+  await sideBySide([
     (async () => {
       const site = slow('worked-site');
       const one = await unused('worked', { Unsaved: false }, { more: site.git });
@@ -349,10 +362,16 @@ async function byItself(): Promise<void> {
       const first = fs.readFileSync(one.said, 'utf8');
       fs.linkSync(one.said, one.said + '.first');
       const { change, preview } = await site.changed(one.api);
-      let calls = 0;
-      for (const end = Date.now() + QUIET * 2500; Date.now() < end; await wait(1000))
-        await one.api('list_projects', {}).then(() => (calls += 1));
-      ok(one.version() === OLD, `called again and again, it stays: ${calls} calls`);
+      let [calls, last, apart] = [0, Date.now(), 0];
+      for (const end = Date.now() + QUIET * 2500; Date.now() < end; await wait(1000)) {
+        await one.api('list_projects', {});
+        apart = Math.max(apart, Date.now() - last);
+        [calls, last] = [calls + 1, Date.now()];
+      }
+      ok(
+        one.version() === OLD,
+        `called again and again, it stays: ${calls} calls, at most ${apart / 1000} s apart`,
+      );
       // a call that runs, and a write that waits for its turn behind it
       site.slowBy(QUIET * 2.5);
       const from = Date.now();
@@ -372,7 +391,7 @@ async function byItself(): Promise<void> {
           JSON.stringify(await one.api('list_projects', {})) === JSON.stringify(before),
         'and answers again, with the same projects',
       );
-      ok(one.window.shows() === '0', 'with no window');
+      ok(!(await one.window.shows()), 'with no window');
       const { Tried, UpdatedAt } = one.desktop();
       ok(Tried === NEW && UpdatedAt, `and says when: ${JSON.stringify(one.desktop())}`);
       ok(
@@ -382,25 +401,30 @@ async function byItself(): Promise<void> {
     })(),
     (async () => {
       const one = await unused('shown', {}, { args: [], more: { DESIGN_SYSTEM_ENGINE_OFF: '1' } });
-      await until(() => one.window.shows() !== '0');
+      await until(() => one.window.shows());
       await until(() => one.desktop().Unsaved === false);
       ok(await stays(one), 'with its window open it stays');
-      one.window.minimise();
-      ok((await stays(one)) && one.draws(), 'and minimised, where its page stays too');
+      await one.window.minimise();
+      ok((await stays(one)) && (await one.draws()), 'and minimised, where its page stays too');
       // called meanwhile, so that the update waits until what draws its page has ended (issue #612)
-      await one.api('list_projects', {});
-      one.window.cross();
-      const ended = await until(() => one.api('list_projects', {}).then(() => !one.draws()));
+      let ended = false;
+      const closes = one.window.cross().then(async () => {
+        await until(async () => (ended = !(await one.draws())));
+      });
+      for (let open = true; open;) {
+        await one.api('list_projects', {});
+        open = await Promise.race([closes.then(() => false), wait(1000).then(() => true)]);
+      }
       ok(ended && one.version() === OLD, 'closed to the tray, what draws its page ends');
       ok(
         (await until(() => one.version() === NEW)) &&
           (await until(async () => (await one.quiet()) !== undefined)) &&
-          one.window.shows() === '0',
+          !(await one.window.shows()),
         `and then it updates, and comes back there: ${one.version()}`,
       );
       one.open();
       ok(
-        (await until(() => one.window.shows() !== '0')) && (await until(() => one.draws())),
+        (await until(() => one.window.shows())) && (await until(() => one.draws())),
         'and opens again',
       );
     })(),
@@ -414,7 +438,7 @@ async function byItself(): Promise<void> {
         await until(() => typeof one.desktop().Unsaved === 'boolean'),
         `its page says so: ${JSON.stringify(one.desktop())}`,
       );
-      one.window.cross();
+      await one.window.cross();
       ok(await stays(one), 'and with something that ends with its page');
       // the next start waits for one that is still ending
       one.open(['--background'], waits);
@@ -433,7 +457,7 @@ async function byItself(): Promise<void> {
         },
       );
       await until(() => one.desktop().Unsaved === false);
-      one.window.cross();
+      await one.window.cross();
       await until(async () => (await one.quiet()) === undefined);
       const other = http.createServer().listen(one.port, '127.0.0.1');
       one.open();
@@ -445,7 +469,7 @@ async function byItself(): Promise<void> {
     })(),
   ]);
   // half of them at a time: each is a program with a server, and most are changed over
-  await Promise.all([
+  await sideBySide([
     (async () => {
       const one = await unused(
         'opened',
@@ -455,12 +479,12 @@ async function byItself(): Promise<void> {
       await until(async () => (await one.quiet()) === undefined);
       one.open();
       ok(
-        (await until(() => one.window.shows() !== '0')) &&
+        (await until(() => one.window.shows())) &&
           (await until(async () => (await one.quiet()) !== undefined)) &&
           (await stays(one)),
         'opened between the end of its server and its own it stays, and its server is back',
       );
-      one.window.cross();
+      await one.window.cross();
       ok(await until(() => one.version() === NEW), `and closed it updates: ${one.version()}`);
     })(),
     (async () => {
@@ -470,12 +494,12 @@ async function byItself(): Promise<void> {
       await wait(1500);
       one.open();
       ok(
-        (await until(() => one.window.shows() !== '0')) && one.version() === NEW,
+        (await until(() => one.window.shows())) && one.version() === NEW,
         `opened while it is changed over, the newer version opens: ${one.version()}`,
       );
-      const running = one.running().join();
+      const running = (await one.running()).join();
       await wait(5000);
-      ok(one.running().join() === running, `and runs on: ${running}`);
+      ok((await one.running()).join() === running, `and runs on: ${running}`);
     })(),
     (async () => {
       const site = slow('ended-site');
@@ -495,7 +519,7 @@ async function byItself(): Promise<void> {
       ok(await until(() => one.first.exitCode !== null), 'ended with a write that waits 20 s');
       ok(site.held().includes('5px'), `the write is made: ${site.held()}`);
       ok(
-        (await until(() => one.window.shows() !== '0')) && one.version() === NEW,
+        (await until(() => one.window.shows())) && one.version() === NEW,
         `and opened meanwhile it opens again, as the newer version: ${one.version()}`,
       );
     })(),
@@ -529,9 +553,9 @@ async function byItself(): Promise<void> {
         `leaves the older version running: ${one.version()}`,
       );
       fs.closeSync(held);
-      const running = one.running().join();
+      const running = (await one.running()).join();
       ok(
-        (await stays(one)) && one.running().join() === running && !one.desktop().UpdatedAt,
+        (await stays(one)) && (await one.running()).join() === running && !one.desktop().UpdatedAt,
         'which does not try again by itself',
       );
     })(),
@@ -588,7 +612,7 @@ try {
   for (const { one } of updaters) one.open(['--background'], waits);
   const first = app.open(['--background'], waits);
   if (!(await until(answers))) throw new Error('the program did not start');
-  const before = app.running();
+  const before = await app.running();
   const sites = [];
   for (const name of ['one', 'two', 'three', 'four', 'five']) sites.push(await site(name));
   const last = sites.pop()!;
@@ -601,7 +625,7 @@ try {
       () => {},
     );
   ok(await until(() => second.exitCode !== null, 15000), 'a second start ends at once');
-  const now = app.running();
+  const now = await app.running();
   const on = before.length === 2 && before.every((one) => now.includes(one));
   ok(on, `and the running copy and its server run on: ${before.join(', ')}`);
   ok(answered === sites.length, `the writes meanwhile were answered: ${answered}`);
@@ -611,7 +635,7 @@ try {
   );
   if (!on) throw new Error('the running copy was closed: the rest is not looked at');
   ok(
-    await until(() => shellWindow(String(first.pid)).shows() !== '0', 15000),
+    await until(() => windowBeside(String(first.pid)).shows(), 15000),
     "the running copy's window came forward",
   );
   ok(app.version() === OLD, `the newer version waits: ${app.version()}`);
@@ -676,10 +700,10 @@ try {
   const others = [alone, longer, cutOff, ...[unsigned, foreign].flatMap((one) => one ?? [])];
   const all = [app, ...others, ...lone];
   for (const one of [...others, ...lone]) one.open(['--quit']);
-  const left = () => all.flatMap((one) => one.running());
-  if (!(await until(() => !left().length, 30000))) {
-    ok(false, `nothing is left running: ${left().join(', ')}`);
-    for (const one of left()) process.kill(Number(one.split(' ').at(-1)));
+  const left = async () => (await Promise.all(all.map((one) => one.running()))).flat();
+  if (!(await until(async () => !(await left()).length, 30000))) {
+    ok(false, `nothing is left running: ${(await left()).join(', ')}`);
+    for (const one of await left()) process.kill(Number(one.split(' ').at(-1)));
     await wait(1000);
   }
   cut.close();
