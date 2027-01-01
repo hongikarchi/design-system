@@ -120,12 +120,12 @@ impl Tray {
         self.ai.set_text(ai_line(answer));
     }
 
-    /// A notice of the system's beside the icon.
+    /// A notice of the system's beside the icon; whether the system took it.
     #[cfg(windows)]
-    pub fn notify(&self, title: &str, text: &str, warns: bool) {
-        if let Some(icon) = &self.icon {
-            system::notify(icon, title, text, warns);
-        }
+    pub fn notify(&self, title: &str, text: &str, warns: bool) -> bool {
+        self.icon
+            .as_ref()
+            .is_some_and(|icon| system::notify(icon, title, text, warns))
     }
 }
 
