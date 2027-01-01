@@ -523,6 +523,7 @@ impl Program {
             self.place.keep();
         }
         self.tray.set_shown(false);
+        self.page.will_end();
         self.window.set_visible(false);
         self.page.let_go();
     }

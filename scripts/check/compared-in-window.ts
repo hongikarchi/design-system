@@ -67,7 +67,7 @@ export const COMPARE = `(async () => {
   await find(() => !all('.ui-progress-bar').length);
   await find(() => all('.screen__shot iframe').length > 1);
   await wait(1500);
-  return document.querySelector('.insp--screen').innerText.replace(/\\s+/g, ' ');
+  return document.querySelector('.insp--screen').innerText.replace(/\\s+/g, '');
 })()`;
-/** What it says when both of its frames could be read. */
-export const COMPARED = '조금 달라진 화면 1 관람 index.html';
+/** What it says when both of its frames could be read; without spaces, since WebKit gives none between its cells. */
+export const COMPARED = '조금달라진화면1관람index.html';
