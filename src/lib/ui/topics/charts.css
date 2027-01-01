@@ -143,3 +143,263 @@
     background: CanvasText;
   }
 }
+
+/* ===== heat-grid · 색 칸 그래프 =====
+   Figma: Charts / Heat grid   Sides=One|Two  Mark=True|False  Unknown=False|True  Height=Own|Fill  View=Chart|Table
+   A table whose cells stand on a step of colour (--_fill, by data-tone) with the amount in them: five steps of one hue,
+   or two hues around zero, where a line in ink fills the gap between two cells whose signs differ (data-turn).
+   The words on a step are black or white, whichever reads better, worked out from the step's lightness: so they hold in
+   every theme and on a project's own ramp. At 0.5655 both have about 4.5:1, and away from it the chosen one has more.
+   The marked cell has a frame in ink, parted from its colour by the surface. An empty cell has a dashed edge and words,
+   and no colour. A cell is never narrower than reads well: in a place too narrow the columns scroll sideways under the
+   names of the rows, which stay. Rows turned into lists would lose the columns, half of what the grid is read by. */
+.ui-heat-grid {
+  --_gap: 0.125rem;
+  --_cell: 2.5rem;
+  --_high: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: 100%;
+  color: var(--color-ink);
+  font-size: var(--type-small);
+  line-height: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+@media (pointer: coarse) {
+  .ui-heat-grid {
+    --_cell: 2.75rem;
+    --_high: 2.75rem;
+  }
+}
+.ui-heat-grid [data-tone] {
+  background: var(--_fill);
+  color: oklch(from var(--_fill) clamp(0, (0.5655 - l) * 1000, 1) 0 0);
+}
+.ui-heat-grid [data-tone='1'] {
+  --_fill: var(--color-sequential-1);
+}
+.ui-heat-grid [data-tone='2'] {
+  --_fill: var(--color-sequential-2);
+}
+.ui-heat-grid [data-tone='3'] {
+  --_fill: var(--color-sequential-3);
+}
+.ui-heat-grid [data-tone='4'] {
+  --_fill: var(--color-sequential-4);
+}
+.ui-heat-grid [data-tone='5'] {
+  --_fill: var(--color-sequential-5);
+}
+.ui-heat-grid [data-tone='low-2'] {
+  --_fill: var(--color-diverging-low-2);
+}
+.ui-heat-grid [data-tone='low-1'] {
+  --_fill: var(--color-diverging-low-1);
+}
+.ui-heat-grid [data-tone='mid'] {
+  --_fill: var(--color-diverging-mid);
+}
+.ui-heat-grid [data-tone='high-1'] {
+  --_fill: var(--color-diverging-high-1);
+}
+.ui-heat-grid [data-tone='high-2'] {
+  --_fill: var(--color-diverging-high-2);
+}
+/* --_edge: room for the ring and the frame of a cell at the side, which a scrolling frame cuts. The names stand at the
+   other two sides, where they stay. */
+.ui-heat-grid__frame {
+  --_edge: 0.1875rem;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(
+    min-content,
+    1fr
+  ); /* the shares of the columns count in its max-content */
+  min-height: 0;
+  margin: 0 calc(-1 * var(--_edge)) calc(-1 * var(--_edge)) 0;
+  padding: 0 calc(var(--_edge) - var(--_gap)) calc(var(--_edge) - var(--_gap)) 0;
+  overflow: auto;
+  scroll-padding: 2rem 1.25rem 0 0;
+}
+.ui-heat-grid__table,
+.ui-heat-grid__frame::after {
+  grid-area: 1 / 1;
+}
+/* more to scroll to: the cue of a table (basics.css) */
+.ui-heat-grid__frame[data-scrolls~='end']::after {
+  content: '›';
+  content: '›' / '';
+  position: sticky;
+  right: calc(var(--_gap) - var(--_edge)); /* over the padding too */
+  z-index: 3;
+  justify-self: end;
+  width: 1rem;
+  border-left: var(--line-hair) solid var(--color-line);
+  background: var(--color-surface);
+  color: var(--color-ink-3);
+  font-size: var(--type-label);
+  line-height: 1.75rem;
+  text-align: center;
+  pointer-events: none;
+}
+.ui-heat-grid__table {
+  width: calc(100% + var(--_gap));
+  margin: calc(-1 * var(--_gap)) 0 0 calc(-1 * var(--_gap));
+  border-collapse: separate;
+  border-spacing: var(--_gap);
+}
+.ui-heat-grid__table :is(th, td) {
+  padding: 0;
+  font-weight: var(--weight-body);
+}
+.ui-heat-grid__table thead :is(th, td) {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  height: 1.5rem;
+  background: var(--color-surface);
+  color: var(--color-ink-3);
+  white-space: nowrap;
+}
+.ui-heat-grid__table tr > :first-child {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  width: 1%;
+  padding-right: var(--space-2);
+  background: var(--color-surface);
+  color: var(--color-ink-2);
+  text-align: left;
+}
+.ui-heat-grid__name {
+  display: block;
+  width: max-content;
+  max-width: 7.5rem;
+  white-space: normal;
+  word-break: keep-all;
+}
+.ui-heat-grid__table thead tr > :first-child {
+  z-index: 3;
+  color: var(--color-ink-3);
+}
+.ui-heat-grid__table tr > th[data-now] {
+  color: var(--color-ink);
+  font-weight: var(--weight-title);
+}
+.ui-heat-grid__table tbody > tr > td {
+  position: relative;
+  display: table-cell;
+  width: calc(99% / var(--_n));
+  min-width: var(--_cell);
+  height: var(--_high);
+  border-radius: min(var(--radius-s), 0.25rem);
+}
+.ui-heat-grid__table td:focus-visible {
+  z-index: 1;
+}
+.ui-heat-grid__cell {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  height: 100%;
+  min-height: var(--_high);
+  padding: 0 0.25rem;
+  border: var(--line-mark) solid var(--color-ink);
+  border-radius: inherit;
+  text-align: center;
+  white-space: nowrap;
+}
+.ui-heat-grid .ui-heat-grid__cell[data-tone='none'] {
+  border: max(var(--line-mark), var(--line-hair)) dashed var(--color-ink-3);
+  background: none;
+  color: var(--color-ink-2);
+  white-space: normal;
+  word-break: keep-all;
+}
+td[data-now] > .ui-heat-grid__cell {
+  outline: 0.125rem solid var(--color-ink);
+  box-shadow: inset 0 0 0 0.125rem var(--color-surface);
+  font-weight: var(--weight-title);
+}
+/* the line lies in the gap and runs on through its corners, so that from cell to cell it is one */
+.ui-heat-grid__table td[data-turn~='end']::before,
+.ui-heat-grid__table td[data-turn~='below']::after {
+  content: '';
+  position: absolute;
+  background: var(--color-ink);
+  pointer-events: none;
+}
+.ui-heat-grid__table td[data-turn~='end']::before {
+  inset: calc(-1 * var(--_gap)) calc(-1 * var(--_gap)) calc(-1 * var(--_gap)) auto;
+  width: var(--_gap);
+}
+.ui-heat-grid__table td[data-turn~='below']::after {
+  inset: auto calc(-1 * var(--_gap)) calc(-1 * var(--_gap));
+  height: var(--_gap);
+}
+/* at rest it would count as more to scroll to */
+.ui-heat-grid__table td:not(:hover, :focus-within) > .ui-tooltip {
+  display: none; /* look: ok, the tooltip's own rule: a tap shows the words until the next tap */
+}
+.ui-heat-grid__table .ui-tooltip {
+  width: max-content;
+  font-variant-numeric: tabular-nums;
+  white-space: pre;
+}
+.ui-heat-grid__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  color: var(--color-ink-2);
+}
+.ui-heat-grid__legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.ui-heat-grid__ramp {
+  display: inline-flex;
+  gap: var(--_gap);
+}
+.ui-heat-grid__legend i {
+  box-sizing: border-box;
+  width: 1rem;
+  height: 1rem;
+  border: var(--line-mark) solid var(--color-ink);
+  border-radius: 0.125rem;
+  font-style: normal;
+  line-height: calc(1rem - 2 * var(--line-mark));
+  text-align: center;
+}
+.ui-heat-grid__legend > span > i {
+  border-width: 0.125rem;
+}
+.ui-heat-grid[data-height='fill'] {
+  flex: 1 1 auto;
+  height: 100%;
+}
+.ui-heat-grid[data-height='fill'] > .ui-heat-grid__frame {
+  flex: 1 1 auto;
+}
+.ui-heat-grid[data-view='table'] {
+  display: block;
+}
+.ui-heat-grid[data-view='table'][data-height='fill'] > .ui-table-wrap {
+  height: 100%;
+}
+.ui-heat-grid[data-view='table'] .ui-table:focus-visible {
+  outline-offset: -0.1875rem;
+}
+/* high contrast draws no colour: each cell has an edge, and its number says the rest */
+@media (forced-colors: active) {
+  .ui-heat-grid__cell {
+    border: var(--line-hair) solid GrayText;
+  }
+  .ui-heat-grid__table td[data-turn~='end']::before,
+  .ui-heat-grid__table td[data-turn~='below']::after {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+}

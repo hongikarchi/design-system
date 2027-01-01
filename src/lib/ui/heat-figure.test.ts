@@ -1,0 +1,77 @@
+import { expect, test } from 'vitest';
+import { heatFigure, heatStep, type HeatValue } from './heat-figure';
+
+const grid = (values: HeatValue[][], more = {}) =>
+  heatFigure({
+    columns: values[0]!.map((_, i) => `c${i}`),
+    rows: values.map((v, i) => ({ name: `r${i}`, values: v })),
+    ...more,
+  });
+const all = (g: ReturnType<typeof grid>, what: 'tone' | 'words' | 'turn') =>
+  g.rows.map((r) => r.cells.map((c) => c[what]));
+const sides: [string, string] = ['손해', '이익'];
+
+test('one hue: five even steps from zero to the greatest', () => {
+  const g = grid([[0, 19, 20, 50, 79, 80, 100]], { unit: '건' });
+  expect(all(g, 'tone')).toEqual([['1', '1', '2', '3', '4', '5', '5']]);
+  expect(g.legend.ends).toEqual(['0건', '100건']);
+  expect(all(grid([[100, 130]], { min: 100, max: 150 }), 'tone')).toEqual([['1', '4']]);
+  expect(all(grid([[0, 0]]), 'tone')).toEqual([['1', '1']]);
+});
+
+test('two hues: as deep for as far on both sides, and only zero is the middle', () => {
+  const g = grid([[-20, -5, 0, 1, 11, 10]], { sides, unit: '만원' });
+  expect(all(g, 'tone')).toEqual([['low-2', 'low-1', 'mid', 'high-1', 'high-2', 'high-1']]);
+  expect(all(g, 'words')).toEqual([['−20', '−5', '0', '+1', '+11', '+10']]);
+  expect(g.rows[0]!.cells[3]!.said).toBe('+1만원');
+  expect(g.legend.ends).toEqual(sides);
+});
+
+test('a line where the sign turns, both sides of a zero, and none beside what is not known', () => {
+  const values = [
+    [-2, -1, 1],
+    [-1, 0, 2],
+    [null, 3, 4],
+  ];
+  expect(all(grid(values, { sides }), 'turn')).toEqual([
+    [undefined, 'end below', undefined],
+    ['end', 'end below', undefined],
+    [undefined, undefined, undefined],
+  ]);
+  expect(all(grid(values), 'turn').flat().filter(Boolean)).toEqual([]);
+});
+
+test('what is not known has no colour and says why, and a missing value is not known', () => {
+  const g = grid([[null, { reason: '안 올림' }, 5]]);
+  expect(all(g, 'tone')).toEqual([['none', 'none', '5']]);
+  expect(all(g, 'words')).toEqual([['모름', '안 올림', '5']]);
+  const short = heatFigure({ columns: ['a', 'b'], rows: [{ name: 'r', values: [1] }] });
+  expect(all(short, 'words')).toEqual([['1', '모름']]);
+});
+
+test('the marked cell: its names, its words, and the Tab key; one that is not there marks nothing', () => {
+  const values = [
+    [1, 2],
+    [3, 4],
+  ];
+  const g = grid(values, { mark: { row: 'r1', column: 'c0', words: '이번 주' } });
+  expect(g.heads.map((h) => h.now)).toEqual([true, false]);
+  expect(g.rows.map((r) => r.now)).toEqual([false, true]);
+  expect(g.rows[1]!.cells[0]).toMatchObject({ now: true, stop: true, said: '3, 이번 주' });
+  expect(g.rows[0]!.cells[0]!.stop).toBe(false);
+  expect(g.legend.mark).toBe('이번 주');
+  const none = grid(values, { mark: { row: 'r1', column: 'x' } });
+  expect(none.rows.some((r) => r.now) || none.legend.mark).toBeFalsy();
+  expect(none.rows[0]!.cells[0]!.stop).toBe(true);
+});
+
+test('the keys stay within the grid', () => {
+  const to = (key: string, y = 1, x = 1) => Object.values(heatStep(key, y, x, 2, 4) ?? {});
+  expect(to('ArrowRight')).toEqual([1, 2]);
+  expect(to('ArrowDown')).toEqual([1, 1]);
+  expect(to('ArrowUp')).toEqual([0, 1]);
+  expect(to('ArrowLeft', 0, 0)).toEqual([0, 0]);
+  expect(to('Home')).toEqual([1, 0]);
+  expect(to('End')).toEqual([1, 3]);
+  expect(to('a')).toEqual([]);
+});

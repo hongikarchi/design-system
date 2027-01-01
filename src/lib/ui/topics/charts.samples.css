@@ -5,3 +5,8 @@
   gap: var(--space-4);
   width: 100%;
 }
+.demo-charts-heat {
+  display: grid;
+  gap: var(--space-5);
+  width: 100%;
+}

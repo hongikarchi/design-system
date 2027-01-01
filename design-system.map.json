@@ -59,6 +59,7 @@
     "src/components/gone-state": "gone-state",
     "src/components/grid-view": "grid-view",
     "src/components/grouped-list": "grouped-list",
+    "src/components/heat-grid": "heat-grid",
     "src/components/icon": "icon",
     "src/components/infinite-scroll": "infinite-scroll",
     "src/components/inline-calendar": "inline-calendar",

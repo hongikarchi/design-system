@@ -1,6 +1,9 @@
 /* Topic: 대시보드 그래프 (Charts). Registry; the look is in charts.css.
    The figures of a screen made of panels. The charts by month, the ranked bars and the split bar are in indicators.ts. */
 import { UI, type Topic, type Props } from '../ui';
+import { wireHeat } from '../behaviours/charts/heat-grid';
+import { fullAmount } from '../figures';
+import { heatFigure, type HeatGiven, type HeatRow } from '../heat-figure';
 import { miniBars, miniLine, miniSquares } from '../mini-figure';
 
 const { attrs } = UI;
@@ -45,6 +48,66 @@ export const miniChart = (p: Props = {}) => {
     `<span class="ui-mini-chart__plot"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="ui-mini-chart__ground" d="${ground}"></path><path class="ui-mini-chart__line" d="${line}"></path></svg>${dot ? `<i class="ui-mini-chart__dot" style="--_x:${dot.x};--_y:${dot.y}"></i>` : ''}</span>`,
   );
 };
+
+const HOURS = ['9시', '10시', '11시', '12시', '13시', '14시', '15시', '16시', '17시', '18시'];
+const cups = {
+  월: [4, 7, 12, 21, 18, 11, 9, 8, 13, 16],
+  화: [3, 8, 10, 19, 17, 9, 10, 7, 12, 15],
+  수: [5, 6, 13, 24, 20, 12, 11, 9, 14, 18],
+  목: [4, 9, 11, 22, 16, 13, 9, 10, 15, 17],
+  금: [6, 8, 15, 26, 23, 14, 13, 12, 19, 25],
+  토: [9, 16, 24, 33, 38, 35, 31, 27, 22, 20],
+  일: [8, 14, 22, 30, 34, 32, 26, 19, 14, 10],
+};
+const PRICES = [3000, 3500, 4000, 4500, 5000];
+const SOLD = [40, 60, 80, 100, 120];
+
+/** Cups sold by weekday and hour; or what a day leaves, by price and by cups sold, when a cup costs 1,500 to make and a
+    day 200,000. */
+export const heatSample = (p: Props = {}): HeatGiven & { label: string; corner: string } => {
+  const two = p.sides === 'two';
+  const rows: HeatRow[] = two
+    ? SOLD.map((n) => ({
+        name: `${n}잔`,
+        values: PRICES.map((price) => ((price - 1500) * n - 200000) / 10000),
+      }))
+    : Object.entries(cups).map(([name, values]) => ({ name, values: [...values] }));
+  if (p.unknown === 'true') {
+    rows[1]!.values[0] = { reason: '쉼' };
+    rows[2]!.values[2] = null;
+  }
+  const marked = p.mark !== 'false';
+  return two
+    ? {
+        label: '값과 잔 수에 따라 하루에 남는 돈',
+        corner: '하루에',
+        columns: PRICES.map((n) => fullAmount(n, '원')),
+        rows,
+        unit: '만원',
+        sides: ['손해', '이익'],
+        mark: marked ? { row: '80잔', column: '4,000원' } : undefined,
+      }
+    : {
+        label: '요일과 시각마다 판 잔',
+        corner: '요일',
+        columns: HOURS,
+        rows,
+        unit: '잔',
+        mark: marked ? { row: '금', column: '14시' } : undefined,
+      };
+};
+const heatGrid = (p: Props = {}) => {
+  const given = heatSample(p);
+  const { label, corner, columns } = given;
+  const { heads, rows, legend, table } = heatFigure(given);
+  const height = p.height === 'fill' ? p.height : undefined;
+  if (p.view === 'table')
+    return `<div ${attrs('heat-grid', { height, view: p.view })}><div class="ui-table-wrap" data-pin="first" data-ui="table-scroll"><table ${attrs('table', { density: 'compact', state: 'default', total: 'false', pin: 'first', 'name-width': 'fixed', scroll: 'own', frame: 'none' })} tabindex="0" aria-label="${label}"><thead><tr>${[corner, ...columns].map((h, i) => `<th${i ? ' data-type="num"' : ''}><span class="ui-table__label">${h}</span></th>`).join('')}</tr></thead><tbody>${table.map((r) => `<tr><th scope="row">${r.name}</th>${r.cells.map((c) => `<td data-type="num"${c.long ? ' data-wrap=""' : ''}>${c.words}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`;
+  const cell = (c: (typeof rows)[number]['cells'][number]) =>
+    `<td class="ui-tooltip-anchor"${flag('now', c.now)}${c.turn ? ` data-turn="${c.turn}"` : ''} aria-label="${c.said}" tabindex="${c.stop ? 0 : -1}"><span class="ui-heat-grid__cell" data-tone="${c.tone}">${c.words}</span><span class="ui-tooltip" data-side="top" role="tooltip" aria-hidden="true">${c.tip}</span></td>`;
+  return `<div ${attrs('heat-grid', { height })} data-ui="heat-grid"><div class="ui-heat-grid__frame"><table class="ui-heat-grid__table" role="grid" aria-readonly="true" aria-label="${label}" style="--_n:${columns.length}"><thead><tr><th scope="col"><span class="ui-heat-grid__name">${corner}</span></th>${heads.map((h) => `<th scope="col"${flag('now', h.now)}>${h.name}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr><th scope="row"${flag('now', r.now)}><span class="ui-heat-grid__name">${r.name}</span></th>${r.cells.map(cell).join('')}</tr>`).join('')}</tbody></table></div><div class="ui-heat-grid__legend" aria-hidden="true"><span>${legend.ends[0]}<span class="ui-heat-grid__ramp">${legend.steps.map((s) => `<i data-tone="${s.tone}">${s.words}</i>`).join('')}</span>${legend.ends[1]}</span>${legend.mark ? `<span><i></i>${legend.mark}</span>` : ''}</div></div>`;
+};
+UI.part('heat-grid', wireHeat);
 
 export const charts: Topic = {
   id: 'charts',
@@ -111,6 +174,92 @@ export const charts: Topic = {
       render: (p) => miniChart(p),
       stage: () =>
         `<div class="demo-charts-minis">${[{ form: 'line' }, { form: 'bars', 'below-zero': 'true' }, { form: 'squares' }].map((p) => miniChart(p)).join('')}</div>`,
+    },
+    {
+      id: 'heat-grid',
+      ko: '색 칸 그래프',
+      en: 'Heat grid',
+      also: ['히트맵', '열지도', '색 표'],
+      keywords: [
+        '많을수록 짙은 칸',
+        '요일과 시각마다 얼마나 많은지',
+        '값과 수량에 따라 이익이 되는 곳',
+        '0을 가운데 둔 두 색',
+      ],
+      use: '두 가지를 가로와 세로에 놓고 언제 어디가 많은지, 또는 어디서부터 이익인지 볼 때.',
+      rules: [
+        '많고 적음은 한 색의 짙기로, 0을 가운데 둔 값은 두 색으로 보인다(sides). 숫자는 늘 칸 안에 적는다.',
+        '두 색일 때는 부호가 바뀌는 칸 사이에 선이 그어진다. 0은 어느 쪽도 아니고 가운데 색이다.',
+        '테두리는 지금 칸이나 제목이 말하는 칸 하나에만 두른다. 그 뜻은 표시 설명에 나온다.',
+        '모르거나 한 적이 없는 것은 0이 아니다. 까닭을 적은 빈칸으로 둔다.',
+        '좁은 곳에서는 칸을 줄이지 않는다. 줄 이름은 그대로 있고 칸이 옆으로 밀린다.',
+      ],
+      diff: {
+        table: '정확한 수를 하나씩 읽기보다 어디가 짙은지 먼저 볼 때',
+        'column-chart': '한 가지가 아니라 두 가지(요일과 시각)에 따라 달라지는 양',
+      },
+      props: {
+        sides: ['one', 'two'],
+        mark: ['true', 'false'],
+        unknown: ['false', 'true'],
+        height: ['own', 'fill'],
+        view: ['chart', 'table'],
+      },
+      labels: {
+        sides: '색',
+        one: '한 색의 짙기',
+        two: '0을 가운데 둔 두 색',
+        mark: '테두리를 두른 칸',
+        unknown: '값이 없는 칸',
+        height: '높이',
+        own: '정해진 높이',
+        fill: '놓인 자리를 채움',
+        view: '보기',
+        chart: '그래프',
+        table: '표',
+      },
+      parts: {
+        '밀리는 자리': 'frame',
+        표: 'table',
+        '줄 이름': 'name',
+        칸: 'cell',
+        '표시 설명': 'legend',
+        '색의 단계': 'ramp',
+      },
+      /* slots: none; the figures come from a data prop */
+      slots: {},
+      needs: ['basics', 'feedback'],
+      tokens: [
+        'color/surface',
+        'color/ink',
+        'color/ink-2',
+        'color/ink-3',
+        'color/line',
+        'color/sequential-1',
+        'color/sequential-2',
+        'color/sequential-3',
+        'color/sequential-4',
+        'color/sequential-5',
+        'color/diverging-low-2',
+        'color/diverging-low-1',
+        'color/diverging-mid',
+        'color/diverging-high-1',
+        'color/diverging-high-2',
+        'type/label',
+        'type/small',
+        'weight/body',
+        'weight/title',
+        'space/1',
+        'space/2',
+        'space/3',
+        'space/4',
+        'radius/s',
+        'line/hair',
+        'line/mark',
+      ],
+      wide: true,
+      render: (p) => heatGrid(p),
+      stage: () => `<div class="demo-charts-heat">${heatGrid()}${heatGrid({ sides: 'two' })}</div>`,
     },
   ],
 };

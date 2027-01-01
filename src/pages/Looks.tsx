@@ -38,6 +38,7 @@ const examples = [
   { value: 'task', label: '할 일 하나' },
   { value: 'questions', label: '문의' },
   { value: 'buildings', label: '건물' },
+  { value: 'figures', label: '지표' },
 ];
 /** What a write does to a file, before it and after it. */
 const deed = (path: string, change: string, look: string): [string, string] => {

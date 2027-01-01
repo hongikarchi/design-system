@@ -86,6 +86,8 @@ The question picks the figure. One figure answers one question; two questions ar
 | How did a level (a balance, a stock) go over the months, and where is it heading? | `line-chart`, with `forecast` and `target`: its scale need not start at zero |
 | How much was it each month, and in which months under zero? | `column-chart`, the total above it or `axis`; two or three amounts: `series` |
 | Which are the largest, and are they more than last time? | `rank-bars`, `RankBarsLegend` once in the panel's head |
+| When or where is it much, and when little? | `heat-grid`: two things (weekday by hour, subject by route), the amount as the depth of one hue, and a frame round the cell of now |
+| How far must two things go until there is a profit? | `heat-grid` with `sides`: price over the columns, sales over the rows, the result in the cell, two hues around zero and a line where the sign turns |
 | How is a whole divided, and is that as it was meant? | `split-bar` |
 | How much of a limit or a goal is used? | `linear-meter`, several of them `meter-list`; one alone: `gauge` |
 | Which exact amounts? | `table`, or the same chart with `view="table"`; a few places with an amount each: `list` with `amount` |

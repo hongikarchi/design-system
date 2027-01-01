@@ -106,6 +106,7 @@ export function plan(fast: boolean, only: System | undefined): Check[] {
   add('ui', 'what is found and what waits, by keys', [...NODE, `${CHECK}/found-and-waiting.ts`]);
   add('ui', 'charts in the place they are given', [...NODE, `${CHECK}/figures.ts`]);
   add('ui', 'key figures over rows of panels', [...NODE, `${CHECK}/key-figures.ts`]);
+  add('ui', 'amounts over two things, in steps of colour', [...NODE, `${CHECK}/heat-grid.ts`]);
   add('ui', 'the window as panels, and a look with edges', [...NODE, `${CHECK}/panels.ts`]);
   add('ui', 'the parts where they stand', [...NODE, `${CHECK}/in-place.ts`]);
   add('ui', 'every part, its rings and its edges', [...NODE, `${CHECK}/edges-look.ts`]);
@@ -179,6 +180,7 @@ export const SECONDS: Record<string, number> = {
   'tables and grouped lists on a dense screen': 28,
   'charts in the place they are given': 8,
   'key figures over rows of panels': 10,
+  'amounts over two things, in steps of colour': 10,
   'the window as panels, and a look with edges': 25,
   'the parts where they stand': 17,
   'every part, its rings and its edges': 16,
@@ -315,7 +317,7 @@ export const COVERS: [RegExp, string[] | 'all' | 'screen' | 'none'][] = [
     ['a page with a look of its own'],
   ],
   [
-    /^src\/lib\/ui\/(amount-place|beside-opener|copy|days|due|figures|fold|git-lanes|hang-side|hsv|login-rules|mention|mini-figure|number-text|photo-steps|pinned-names|press-(focus|keeps)|radio-keys|react|select|sticky-head|tabs-row|tree-keys|uncut-list)\.ts$/,
+    /^src\/lib\/ui\/(amount-place|beside-opener|copy|days|due|figures|fold|git-lanes|hang-side|heat-figure|hsv|login-rules|mention|mini-figure|number-text|photo-steps|pinned-names|press-(focus|keeps)|radio-keys|react|select|sticky-head|tabs-row|tree-keys|uncut-list)\.ts$/,
     [...UI, 'open project presses'],
   ],
   [
@@ -354,6 +356,10 @@ export const COVERS: [RegExp, string[] | 'all' | 'screen' | 'none'][] = [
   [
     /^src\/lib\/ui\/(mini-figure\.ts|topics\/(basics|charts|layout)\.css)$/,
     ['key figures over rows of panels'],
+  ],
+  [
+    /^src\/lib\/ui\/(heat-figure\.ts|topics\/(basics|charts|layout)\.css)$/,
+    ['amounts over two things, in steps of colour'],
   ],
   [
     /^src\/lib\/ui\/topics\/(basics|date|form|indicators|layout|login|navigation)\.ts$/,
@@ -467,6 +473,7 @@ const PAGES: Record<string, string> = {
   'what is found and what waits, by keys': `${CHECK}/found-and-waiting.ts`,
   'charts in the place they are given': `${CHECK}/figures.ts`,
   'key figures over rows of panels': `${CHECK}/key-figures.ts`,
+  'amounts over two things, in steps of colour': `${CHECK}/heat-grid.ts`,
   'the window as panels, and a look with edges': `${CHECK}/panels.ts`,
   'the parts where they stand': `${CHECK}/in-place.ts`,
   'the look with edges, phone to wide': `${CHECK}/phone-wide.ts`,
