@@ -1994,8 +1994,7 @@
 			} : void 0
 		};
 	};
-	var heatGrid = (p = {}) => {
-		const given = heatSample(p);
+	var heatGrid = (p = {}, given = heatSample(p)) => {
 		const { label, corner, columns } = given;
 		const { heads, rows, legend, table } = heatFigure(given);
 		const height = p.height === "fill" ? p.height : void 0;
@@ -2179,7 +2178,18 @@
 			],
 			wide: true,
 			render: (p) => heatGrid(p),
-			stage: () => `<div class="demo-charts-heat">${heatGrid()}${heatGrid({ sides: "two" })}</div>`
+			stage: () => {
+				const two = heatSample({ sides: "two" });
+				const rows = two.rows.slice(1, 3).map((r) => ({
+					...r,
+					values: r.values.slice(1)
+				}));
+				return `<div class="demo-charts-heat">${heatGrid({}, {
+					...two,
+					columns: two.columns.slice(1),
+					rows
+				})}</div>`;
+			}
 		}]
 	};
 	// src/lib/ui/topics/basics.ts

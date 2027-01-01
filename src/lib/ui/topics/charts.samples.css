@@ -6,7 +6,12 @@
   width: 100%;
 }
 .demo-charts-heat {
-  display: grid;
-  gap: var(--space-5);
+  box-sizing: border-box;
   width: 100%;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-s);
+  background: var(--color-surface);
+}
+.demo-charts-heat .ui-heat-grid__legend {
+  display: none;
 }

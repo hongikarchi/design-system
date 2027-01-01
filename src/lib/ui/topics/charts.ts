@@ -96,8 +96,7 @@ export const heatSample = (p: Props = {}): HeatGiven & { label: string; corner: 
         mark: marked ? { row: '금', column: '14시' } : undefined,
       };
 };
-const heatGrid = (p: Props = {}) => {
-  const given = heatSample(p);
+const heatGrid = (p: Props = {}, given = heatSample(p)) => {
   const { label, corner, columns } = given;
   const { heads, rows, legend, table } = heatFigure(given);
   const height = p.height === 'fill' ? p.height : undefined;
@@ -259,7 +258,12 @@ export const charts: Topic = {
       ],
       wide: true,
       render: (p) => heatGrid(p),
-      stage: () => `<div class="demo-charts-heat">${heatGrid()}${heatGrid({ sides: 'two' })}</div>`,
+      stage: () => {
+        /* two rows and four columns: a cell of the catalogue has no more room */
+        const two = heatSample({ sides: 'two' });
+        const rows = two.rows.slice(1, 3).map((r) => ({ ...r, values: r.values.slice(1) }));
+        return `<div class="demo-charts-heat">${heatGrid({}, { ...two, columns: two.columns.slice(1), rows })}</div>`;
+      },
     },
   ],
 };

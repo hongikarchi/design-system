@@ -392,10 +392,19 @@ td[data-now] > .ui-heat-grid__cell {
 .ui-heat-grid[data-view='table'] .ui-table:focus-visible {
   outline-offset: -0.1875rem;
 }
-/* high contrast draws no colour: each cell has an edge, and its number says the rest */
+/* high contrast draws no colour: each cell has an edge, and its number says the rest. The names of now are underlined,
+   as in the other charts. */
 @media (forced-colors: active) {
   .ui-heat-grid__cell {
     border: var(--line-hair) solid GrayText;
+  }
+  .ui-heat-grid__ramp > i {
+    border: var(--line-hair) solid CanvasText;
+    line-height: calc(1rem - 2 * var(--line-hair));
+  }
+  .ui-heat-grid__table th[data-now] {
+    text-decoration: underline;
+    text-underline-offset: 0.1875rem;
   }
   .ui-heat-grid__table td[data-turn~='end']::before,
   .ui-heat-grid__table td[data-turn~='below']::after {
