@@ -7744,6 +7744,10 @@
                 "False",
                 "True"
               ],
+              "Forecast": [
+                "False",
+                "True"
+              ],
               "View": [
                 "Chart",
                 "Table"
@@ -7779,6 +7783,10 @@
                 "false",
                 "true"
               ],
+              "data-forecast": [
+                "false",
+                "true"
+              ],
               "data-view": [
                 "chart",
                 "table"
@@ -7792,6 +7800,7 @@
             "axis": "false",
             "span": "year",
             "unknown": "false",
+            "forecast": "false",
             "view": "chart"
           },
           "parts": {
@@ -7810,6 +7819,7 @@
             "color/surface",
             "color/bar",
             "color/ink",
+            "color/ink-2",
             "color/ink-3",
             "type/small",
             "space/1",

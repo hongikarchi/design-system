@@ -8,6 +8,7 @@ import {
   sharedScale,
   shortAmount,
   splitFigure,
+  tableFigure,
   type MonthFigure,
 } from './figures';
 
@@ -59,6 +60,22 @@ test('an axis has four or five lines, 1, 2 or 5 apart, and holds every value', (
     expect((lines[1]! - lines[0]!).toExponential(6)).toMatch(/^[125]\.0+e/);
     if (values.every((v) => v >= 0)) expect(lines[0]).toBeGreaterThanOrEqual(0);
   }
+});
+
+test('whole values have whole lines on the axis', () => {
+  const words = (...values: number[]) => lineFigure(months(...values)).lines.map((l) => l.words);
+  expect(words(5, 5, 5)).toEqual(['4', '5', '6', '7']);
+  expect(words(1)).toEqual(['0', '1', '2', '3']);
+  expect(words(0, 0)).toEqual(['0', '1', '2', '3']);
+  expect(words(-5, -5)).toEqual(['−6', '−5', '−4', '−3']);
+  expect(words(1, 2)).toEqual(['0', '1', '2', '3']);
+  // equal amounts that are whole in 만 or 억 are written without a decimal too
+  expect(words(1e4, 1e4)).toEqual(['0', '1만', '2만', '3만']);
+  expect(words(1e8, 1e8)).toEqual(['0', '1억', '2억', '3억']);
+  expect(words(9220000, 9220000).join()).not.toContain('.');
+  expect(words(0.5, 0.5).join()).toContain('.'); // not whole themselves
+  const { lines } = columnFigure(months(0, 0), { axis: true });
+  expect(lines.map((l) => l.words)).toEqual(['0', '1', '2', '3']);
 });
 
 test('a line breaks where a month has no figure, and ends at the last that has one', () => {
@@ -160,6 +177,39 @@ test('past twelve months the years stand under the names, with days the months',
   const { marks, periods } = lineFigure(days, '원');
   expect(marks[3]).toMatchObject({ name: '1', suffix: '일', words: '2026.12.01 1원' });
   expect(periods.map((p) => p.x)).toEqual([0, 100]);
+});
+
+test('two months of one name have their years under them, and two days of one number their months', () => {
+  const words = (...given: string[]) =>
+    lineFigure(given.map((month) => ({ month, value: 1 }))).periods.map((p) => p.words);
+  expect(words('2025-12', '2026-12')).toEqual(['2025', '2026']);
+  expect(words('2025-12', '2026-03', '2026-06', '2026-09', '2026-12')).toEqual(['2025', '2026']);
+  expect(words('2026-10-15', '2026-11-15', '2026-12-15')).toEqual(['10월', '11월', '12월']);
+});
+
+test('a month to come and one that is not finished are marked, and say so', () => {
+  const points = months(10, 20, 30, 40).map((p, i) => ({
+    ...p,
+    unfinished: i === 2,
+    forecast: i === 3,
+  }));
+  const { marks, legend } = columnFigure(points, {}, '원');
+  expect(marks.map((m) => m.kind)).toEqual([undefined, undefined, 'unfinished', 'forecast']);
+  expect(marks.map((m) => m.now)).toEqual([false, false, true, false]);
+  expect(marks.slice(2).map((m) => m.words)).toEqual(['2026.03 진행 중 30원', '2026.04 예상 40원']);
+  expect(legend).toEqual([
+    { kind: 'unfinished', words: '진행 중' },
+    { kind: 'forecast', words: '예상' },
+  ]);
+  expect(tableFigure(points, '원').rows[2]!.cells[0]!.words).toBe('진행 중 30원');
+  expect(columnFigure(months(10, 20)).legend).toEqual([]);
+  // a month whose amount is not there has no column to mark
+  expect(columnFigure([{ month: '2026-01', value: null, forecast: true }]).legend).toEqual([]);
+  const { marks: both } = columnFigure([
+    { name: '묘목', points },
+    { name: '흙', points: months(1, 2, 3, 4) },
+  ]);
+  expect(both[3]!.columns!.map((c) => c.kind)).toEqual(['forecast', undefined]);
 });
 
 test('several series are one mark a month, and a month one of them lacks is there all the same', () => {

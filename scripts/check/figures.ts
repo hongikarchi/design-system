@@ -15,6 +15,11 @@
 //   split-bar: no two of twelve parts look alike, and what is off its target is as red as the look's danger (#657)
 //   view="table": every month and every amount of the chart in it, reached by Tab, in a narrow place too; it scrolls by
 //     the arrow keys where it is higher or wider than that (#749)
+//   a long name is never cut, so two that begin alike read apart: in rank-bars it takes the room beside the amount down to
+//     a quarter for the bar, then a second line, in split-bar and over the columns of several series too (#795)
+//   a month to come and one that is not finished look their own way, in high contrast too, with their words over the chart,
+//     by the arrows and in the table (#795)
+//   the patterns are drawn on a page that refuses pictures written as data: (#795)
 //   an amount below zero runs to the left of the line at zero, and the others from it to the right
 //   node scripts/check/figures.ts
 import { launch } from './edge.ts';
@@ -40,7 +45,13 @@ const months = (n, from = 0) => Array.from({ length: n }, (_, i) => ({
   value: 1e6 + ((i * 37) % 11) * 1e5,
 }));
 const rows = [['묘목', 60], ['흙', 25], ['호스', -15], ['울타리', -40]].map(([label, value]) => ({ label, value }));
+const long = ['서울 강남구 테헤란로 일대 가로수 정비와 보식', '서울 강남구 테헤란로 일대 가로수 정비와 전정', '흙'];
+const coming = (n) => months(n).map((m, i) => ({ ...m, unfinished: i === n - 3, forecast: i > n - 3 }));
 const charts = {
+  rankLong: (p) => <RankBars rows={long.map((label, i) => ({ label, value: [9220000, 6400000, 860000][i] }))} unit="원" {...p} />,
+  splitLong: (p) => <SplitBar label="돈" parts={long.map((label, i) => ({ label, value: [9220000, 6400000, 860000][i], target: 30 }))} unit="원" {...p} />,
+  severalLong: (p) => <ColumnChart label="돈" axis series={long.map((name) => ({ name, points: coming(6) }))} {...p} />,
+  coming: (p) => <ColumnChart label="돈" unit="원" points={coming(12)} {...p} />,
   line: (p, n = 12, from = 0) => <LineChart label="돈" points={months(n, from).map((m, i) => ({ ...m, forecast: i > n - 4 }))} target={15e5} {...p} />,
   ahead: (p, values, to) => <LineChart label="돈" points={months(values.length).map((m, i) => ({ ...m, value: values[i] * 1e4, forecast: i >= values.length - to }))} target={12e6} {...p} />,
   several: (p, n = 12) => <ColumnChart label="돈" axis series={['묘목', '흙', '호스'].map((name, k) => ({ name, points: months(n).map((m, i) => (k === 2 && i === 3 ? { ...m, value: null, reason: '영수증을 잃어버림' } : { ...m, value: (m.value * (i === 5 ? -1 : 1)) / (k + 1) })) }))} {...p} />,
@@ -64,6 +75,21 @@ window.still = (id, key, value, width, height) => {
   const app = document.querySelector('#still');
   app.innerHTML = exported.components.find((c) => c.id === id).variants.find((v) => v.changed[key] === value).html;
   UI.init(app);
+};
+/* names that do not show every letter inside their own box or the chart, and how many lines the highest has */
+window.cut = (names) => {
+  const all = [...document.querySelectorAll(names)];
+  const chart = box(document.querySelector('.ui-box__content > *'));
+  return {
+    cut: all.filter((n) => {
+      const words = document.createRange();
+      words.selectNodeContents(n);
+      const r = box(words);
+      return n.scrollWidth > n.clientWidth + 1 || r.width < 1 || r.right > chart.right + 1;
+    }).length,
+    lines: Math.max(...all.map((n) => { const r = document.createRange(); r.selectNodeContents(n); return new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size; })),
+    bar: Math.min(...[...document.querySelectorAll('.ui-rank-bars__track')].map((t) => box(t).width)) / chart.width,
+  };
 };
 window.empty = () => (document.querySelector('#still').innerHTML = '');
 const box = (el) => el.getBoundingClientRect();
@@ -135,7 +161,7 @@ window.missed = () => {
   const chart = document.querySelector('.ui-line-chart, .ui-column-chart');
   const plot = box(chart.querySelector('[class$=__plot]'));
   return [...chart.querySelectorAll('[role=img]')].filter((m) =>
-    [plot.top + 3, plot.bottom - 3].some((y) => document.elementFromPoint(box(m).x + box(m).width / 2, y) !== m)).length;
+    [plot.top + 3, plot.bottom - 3].some((y) => document.elementFromPoint(box(m).x + box(m).width / 2, y)?.closest('[role=img]') !== m)).length;
 };
 /* the names as they are seen (one that is cut away is not hit), and the least room between two of them */
 window.names = () => {
@@ -382,6 +408,135 @@ for (const contrast of ['none', 'active'] as const) {
   await ok(parts === 0, `high contrast ${contrast}: no two of twelve parts look alike (${parts})`);
 }
 await page.emulateMedia({ forcedColors: 'none' });
+/* long names, and months that are not over */
+for (const [name, names] of [
+  ['rankLong', '.ui-rank-bars__name'],
+  ['splitLong', '.ui-split-bar__name'],
+  ['severalLong', '.ui-column-chart__legend > span'],
+] as const)
+  for (const width of [240, 358, 700]) {
+    await page.evaluate(`show('${name}', ${width})`);
+    const at = await page.evaluate<{ cut: number; lines: number; bar: number }>(`cut('${names}')`);
+    await ok(at.cut === 0, `${name}, ${width} wide: no name is cut (${at.cut})`);
+    if (name !== 'rankLong') continue;
+    await ok(
+      at.bar >= 0.2,
+      `${name}, ${width} wide: the bars keep their part (${at.bar.toFixed(2)})`,
+    );
+    if (width === 700) await ok(at.lines === 1, `${name}: with the room a name has one line`);
+  }
+for (const [width, high] of [
+  [240, 420],
+  [700, 420],
+] as const) {
+  await page.evaluate(`show('severalLong', ${width}, ${high})`);
+  const at = await foot();
+  await ok(
+    near(at.left) && near(at.over),
+    `severalLong, ${width} wide: its names and its columns fill a place ${high} high (${JSON.stringify(at)})`,
+  );
+  await ok(
+    (await missed()) === 0,
+    `severalLong, ${width} wide: each month answers over its height`,
+  );
+  const axis = await page.evaluate<number>(`(() => {
+    const [words, rules] = ['axis > span', 'rules > i'].map((s) => [...document.querySelectorAll('.ui-column-chart__' + s)].map((e) => e.getBoundingClientRect()));
+    return Math.max(...words.map((w, i) => Math.abs((w.top + w.bottom) / 2 - rules[i].top)));
+  })()`);
+  await ok(axis < 1.5, `severalLong, ${width} wide: each amount stands at its line (${axis})`);
+}
+for (const [contrast, theme] of [
+  ['none', 'neobrutalism'], // its bars are white
+  ['none', ''],
+  ['active', ''],
+] as const) {
+  await page.emulateMedia({ forcedColors: contrast });
+  await page.evaluate(`document.documentElement.dataset.theme = '${theme}'; show('coming', 420)`);
+  const looks = await page.evaluate<string[]>(`[9, 10, 1].map((i) => {
+    const column = document.querySelectorAll('.ui-column-chart__column')[i];
+    const s = getComputedStyle(column);
+    return [s.backgroundColor, s.borderLeftStyle].join();
+  })`);
+  await ok(
+    new Set(looks).size === 3 && looks.filter((l) => l.endsWith('dashed')).length === 2,
+    `${theme || 'default'}, high contrast ${contrast}: a month to come, one not finished and a finished one look apart (${looks.join(' / ')})`,
+  );
+  const keys = await page.evaluate<string[]>(
+    "[...document.querySelectorAll('.ui-column-chart__swatch')].map((e) => getComputedStyle(e).backgroundColor)",
+  );
+  await ok(
+    keys.length === 2 && keys.every((colour, i) => looks[i]!.startsWith(colour)),
+    `${theme || 'default'}, high contrast ${contrast}: each looks as its word's mark does (${keys.join(' / ')})`,
+  );
+}
+await page.emulateMedia({ forcedColors: 'none' });
+const legend = await page.evaluate<string>(
+  "[...document.querySelectorAll('.ui-column-chart__legend > span')].map((s) => s.textContent).join()",
+);
+await ok(legend === '진행 중,예상', `their words stand over the chart (${legend})`);
+await page.locator('[tabindex="0"][role=img]').focus();
+await ok(async () => /^2026\.10 진행 중 [\d,]+원$/.test(await said()), 'the current month says it');
+await page.keyboard.press('ArrowRight');
+await ok(
+  async () => /^2026\.11 예상 [\d,]+원$/.test(await said()),
+  'and the next one that it is to come',
+);
+await page.evaluate("show('tableOf', 420, 0, 'coming')");
+const cells = await page.evaluate<string>(
+  "[...document.querySelectorAll('tbody tr')].slice(-3).map((r) => r.cells[1].textContent.replace(/ [\\d,]+원/, '')).join()",
+);
+await ok(cells === '진행 중,예상,예상', `the table says it too (${cells})`);
+
+/* a page that takes pictures from its own address alone */
+const strict = await b.newPage({ viewport: { width: 800, height: 700 } });
+await strict.route('https://strict.test/**', (route) => {
+  const name = new URL(route.request().url()).pathname;
+  if (name === '/')
+    return route.fulfill({
+      contentType: 'text/html; charset=utf-8',
+      headers: {
+        'content-security-policy':
+          "default-src 'self'; img-src 'self'; style-src 'self' 'unsafe-inline'",
+      },
+      body: '<!doctype html><html lang="ko"><link rel="stylesheet" href="/a.css"><body class="ui-page"><div id="place"><div id="app"></div><div id="still"></div></div><script src="/a.js"></script></body></html>',
+    });
+  const type = { '/a.css': 'text/css', '/a.js': 'text/javascript' }[name];
+  return type
+    ? route.fulfill({ contentType: `${type}; charset=utf-8`, body: file(name.slice(2)) })
+    : route.fulfill({ status: 404, body: '' });
+});
+await strict.addInitScript(
+  "window.refused = []; document.addEventListener('securitypolicyviolation', (e) => e.effectiveDirective === 'img-src' && refused.push(e.blockedURI))",
+);
+await strict.goto('https://strict.test/');
+await strict.addStyleTag({
+  content: '.no-pattern [class$=__swatch]::before { visibility: hidden }',
+});
+for (const contrast of ['none', 'active'] as const) {
+  await strict.emulateMedia({ forcedColors: contrast });
+  for (const [name, css, patterned] of [
+    ['several', '.ui-column-chart__swatch', [1, 2]],
+    ['twelve', '.ui-split-bar__swatch', [6, 7, 8, 9, 10, 11]],
+  ] as const) {
+    await strict.evaluate(`show('${name}', 420)`);
+    for (const i of patterned) {
+      const swatch = strict.locator(css).nth(i);
+      const shot = (await swatch.screenshot()).toString('base64');
+      await strict.evaluate("document.documentElement.classList.add('no-pattern')");
+      const plain = (await swatch.screenshot()).toString('base64');
+      await strict.evaluate("document.documentElement.classList.remove('no-pattern')");
+      await ok(
+        shot !== plain,
+        `${name}, a strict page, high contrast ${contrast}: part ${i + 1} has its pattern`,
+      );
+    }
+  }
+}
+const refused = await strict.evaluate<string[]>('refused');
+await ok(!refused.length, `a strict page: no picture is refused (${refused.join()})`);
+
+await page.evaluate("show('twelve', 420)");
+
 for (const [theme, role] of [
   ['', '--color-warn'],
   ['neobrutalism', '--color-danger'],

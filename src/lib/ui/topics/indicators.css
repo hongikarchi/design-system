@@ -850,7 +850,7 @@
 
 /* ===== column-chart · 달 기둥 =====
    Figma: Indicators / Column chart   Below zero=False|True  Height=Own|Fill  Series=1|2|3  Axis=False|True
-   Span=Year|Long|Days  Unknown=False|True  View=Chart|Table
+   Span=Year|Long|Days  Unknown=False|True  View=Chart|Table  Forecast=False|True
    A column a month, 22 wide at most, in the quiet bar colour with the look's mark edge; the current month is ink. A line
    in ink stands at zero, under the feet of the columns; a negative column hangs from it. --_top and --_run are the
    column's place and height in the plot, --_zero the line's, in percent. With a value axis its lines run behind the
@@ -901,18 +901,37 @@
 .ui-column-chart__legend {
   grid-area: 1 / 1 / auto / -1;
   display: flex;
-  gap: var(--space-3);
-  height: 1rem;
+  flex-wrap: wrap; /* a name is never cut: two that begin alike would read the same */
+  gap: 0 var(--space-3);
   margin-bottom: calc(var(--_head) - 1rem);
 }
 /* half of the highest amount stands over its line */
 .ui-column-chart:has(> .ui-column-chart__legend + .ui-column-chart__axis) {
   --_head: 2.25rem;
 }
-.ui-column-chart__legend > span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+/* in the height of its place the plot takes what the names leave, in one line or in several */
+.ui-column-chart[data-height='fill']:has(> .ui-column-chart__legend) {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) auto auto / auto minmax(0, 1fr);
+}
+.ui-column-chart[data-height='fill'] > .ui-column-chart__legend ~ * {
+  grid-column: 2;
+  height: auto;
+}
+.ui-column-chart[data-height='fill'] > .ui-column-chart__legend ~ .ui-column-chart__axis {
+  grid-column: 1;
+}
+.ui-column-chart[data-height='fill'] > .ui-column-chart__legend ~ .ui-column-chart__axis > span {
+  position: relative;
+  top: calc(var(--_y) * 1%);
+  margin-top: -0.5rem;
+}
+.ui-column-chart[data-height='fill'] > .ui-column-chart__legend ~ .ui-column-chart__plot {
+  grid-row: 2;
+  container-type: size;
+}
+.ui-column-chart[data-height='fill'] > .ui-column-chart__legend ~ .ui-column-chart__plot > li {
+  --_h: 100cqb;
 }
 .ui-column-chart__swatch {
   position: relative;
@@ -974,10 +993,20 @@
 :is(.ui-column-chart__part, .ui-column-chart__swatch)[data-category] {
   background: var(--_cat);
 }
-/* the patterns of the charts: the shape is the mask, the colour the ground of ::before */
+/* the patterns of the charts: the shape is the mask, the colour the ground of ::before. Drawn as gradients: a page may
+   refuse pictures written as data: (issue #795). The slanted lines lie 5 apart each way and are 1.5 thick, with an edge
+   as soft as a drawn line has */
 :is(.ui-column-chart, .ui-split-bar) {
-  --_slanted: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='5' height='5'%3E%3Cpath d='M-1 1L1-1M0 5L5 0M4 6L6 4' stroke='black' stroke-width='1.5'/%3E%3C/svg%3E");
-  --_level: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4'%3E%3Cpath d='M0 1H4' stroke='black' stroke-width='2'/%3E%3C/svg%3E");
+  --_slanted: 0 0 / 5px 5px
+    linear-gradient(
+      135deg,
+      #000 0.4px,
+      transparent 1.1px calc(50% - 1.1px),
+      #000 calc(50% - 0.4px) calc(50% + 0.4px),
+      transparent calc(50% + 1.1px) calc(100% - 1.1px),
+      #000 calc(100% - 0.4px)
+    );
+  --_level: 0 0 / 4px 4px linear-gradient(#000 50%, transparent 50%);
 }
 :is(.ui-column-chart__part, .ui-column-chart__swatch):is(
     [data-category='2'],
@@ -991,6 +1020,55 @@
 }
 :is(.ui-column-chart__part, .ui-column-chart__swatch)[data-category='3']::before {
   mask: var(--_level);
+}
+/* a month to come is hollow, one that is not finished pale, both in a broken edge; of several series each keeps its
+   colour and its pattern */
+.ui-column-chart :is(.ui-column-chart__column, .ui-column-chart__swatch) {
+  --_of: color-mix(
+    in srgb,
+    var(--color-ink-2) 65%,
+    var(--color-surface)
+  ); /* a look's bar may be white */
+  --_rim: var(--color-ink-2);
+}
+.ui-column-chart .ui-column-chart__part {
+  --_of: var(--_cat);
+  --_rim: var(--_cat);
+}
+.ui-column-chart
+  :is(.ui-column-chart__column, .ui-column-chart__part, .ui-column-chart__swatch):is(
+    [data-forecast],
+    [data-unfinished]
+  ):not([data-empty]) {
+  --_pale: color-mix(in srgb, var(--_of) 45%, var(--color-surface));
+  border: max(var(--line-mark), 0.09375rem) dashed var(--_rim);
+  background: var(--color-surface);
+}
+.ui-column-chart
+  :is(
+    .ui-column-chart__column,
+    .ui-column-chart__part,
+    .ui-column-chart__swatch
+  )[data-unfinished]:not([data-empty]) {
+  background: var(--_pale);
+}
+/* the line at zero closes it */
+.ui-column-chart__plot
+  :is(.ui-column-chart__column, .ui-column-chart__part):is([data-forecast], [data-unfinished]):not(
+    [data-empty],
+    [data-below]
+  ) {
+  border-bottom: 0;
+}
+.ui-column-chart__plot
+  :is(.ui-column-chart__column, .ui-column-chart__part)[data-below]:is(
+    [data-forecast],
+    [data-unfinished]
+  ):not([data-empty]) {
+  border-top: 0;
+}
+.ui-column-chart__part[data-forecast]::before {
+  background: var(--_pale);
 }
 :is(.ui-column-chart__column, .ui-column-chart__part)[data-unknown]::after {
   content: '';
@@ -1036,11 +1114,12 @@
     border-radius: inherit;
     pointer-events: none;
   }
-  .ui-column-chart__plot .ui-column-chart__column[data-now]:not([data-group]) {
+  .ui-column-chart__plot .ui-column-chart__column[data-now]:not([data-group], [data-unfinished]) {
     forced-color-adjust: none;
     background: CanvasText;
   }
-  .ui-column-chart__column[data-group]::after {
+  .ui-column-chart__column[data-group]::after,
+  .ui-column-chart__column:is([data-forecast], [data-unfinished])::after {
     display: none;
   }
   /* all lines have one colour there: those of the axis are broken, the one at zero is whole */
@@ -1057,17 +1136,30 @@
   .ui-column-chart__part[data-empty] {
     outline: 0;
   }
+  .ui-column-chart
+    :is(.ui-column-chart__column, .ui-column-chart__part, .ui-column-chart__swatch):is(
+      [data-forecast],
+      [data-unfinished]
+    ):not([data-empty]) {
+    --color-surface: Canvas;
+    --_of: GrayText;
+    --_rim: CanvasText;
+    --_pale: GrayText;
+    forced-color-adjust: none;
+    outline: 0;
+  }
 }
 
 /* ===== rank-bars · 순위 막대 =====
    Figma: Indicators / Rank bars   Before=True|False  Category=None|1-12  Below zero=False|True  Height=Own|Fill
-   Rows by size: the name, cut with an ellipsis; a bar of 14 in the hue of its category, or of the chart scale, with the
+   Rows by size: the name, as wide as it is while the bar keeps a quarter of the row, then in more lines and never cut
+   (two that begin alike would read the same); a bar of 14 in the hue of its category, or of the chart scale, with the
    look's mark edge; the amount on one right edge. An upright mark in ink stands over the bar where the last period was;
    the legend draws the same mark once. --_run and --_x are percent of the longest. An amount below zero runs to the left
    of a line at zero (--_zero), from --_from. */
 .ui-rank-bars {
   display: grid;
-  grid-template-columns: fit-content(34%) minmax(3rem, 1fr) auto;
+  grid-template-columns: minmax(0, max-content) minmax(max(3rem, 25%), 1fr) auto;
   column-gap: var(--space-3);
   width: 100%;
   font-size: var(--type-label);
@@ -1089,10 +1181,14 @@
 .ui-rank-bars__row + .ui-rank-bars__row {
   border-top: var(--line-hair) solid color-mix(in srgb, var(--color-ink) 22%, transparent);
 }
-.ui-rank-bars__name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+:is(.ui-rank-bars__name, .ui-split-bar__name) {
+  padding: 0.1875rem 0;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+:is(.ui-rank-bars, .ui-split-bar)[data-height='fill']
+  :is(.ui-rank-bars__name, .ui-split-bar__name) {
+  padding: 0;
 }
 .ui-rank-bars__track {
   container-type: inline-size;
@@ -1285,11 +1381,6 @@
   height: 0.75rem;
   border: max(var(--line-mark), var(--line-hair)) solid var(--color-line-control);
   border-radius: min(var(--radius-meter), 0.1875rem);
-}
-.ui-split-bar__name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 .ui-split-bar__amount,
 .ui-split-bar__share,
