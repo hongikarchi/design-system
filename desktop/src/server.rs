@@ -60,7 +60,7 @@ impl Server {
                 .current_dir(program.parent().unwrap_or(&program));
         }
         #[cfg(target_os = "macos")]
-        command.env("PATH", terminal_path());
+        command.envs(PATH.get().map(|path| ("PATH", path)));
         let mut child = command.spawn().map_err(|error| error.to_string())?;
         let input = child.stdin.take();
         let (output, errors) = (child.stdout.take(), child.stderr.take());
@@ -198,14 +198,32 @@ fn log(line: &str) {
 /// An app opened from Finder looks for programs in the system's folders only; the person's git may lie elsewhere, where
 /// their terminal finds it.
 #[cfg(target_os = "macos")]
+static PATH: std::sync::OnceLock<String> = std::sync::OnceLock::new();
+
+#[cfg(target_os = "macos")]
+pub fn knows_path() -> bool {
+    PATH.get().is_some()
+}
+
+/// On a thread of its own: what the person's shell does as it starts may take long.
+#[cfg(target_os = "macos")]
+pub fn ask_path(then: impl FnOnce() + Send + 'static) {
+    thread::spawn(move || {
+        PATH.get_or_init(terminal_path);
+        then();
+    });
+}
+
+#[cfg(target_os = "macos")]
 fn terminal_path() -> String {
+    const MARK: &str = "design-system-path:";
     const USUAL: &str = "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin";
     let shell = std::env::var("SHELL")
         .ok()
         .filter(|own| !own.is_empty())
         .unwrap_or_else(|| "/bin/zsh".into());
     let Ok(mut asked) = Command::new(shell)
-        .args(["-ilc", "printf '\\n%s' \"$PATH\""])
+        .args(["-ilc", &format!("printf '\\n{MARK}%s\\n' \"$PATH\"")])
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::null())
@@ -213,21 +231,17 @@ fn terminal_path() -> String {
     else {
         return USUAL.into();
     };
-    let end = Instant::now() + Duration::from_secs(5);
-    while matches!(asked.try_wait(), Ok(None)) {
-        if Instant::now() > end {
-            let _ = asked.kill();
-            let _ = asked.wait();
-            return USUAL.into();
-        }
-        thread::sleep(Duration::from_millis(20));
-    }
-    // what a start-up file prints comes first; the path is the last line
-    let said = asked
-        .wait_with_output()
-        .map(|out| String::from_utf8_lossy(&out.stdout).into_owned())
-        .unwrap_or_default();
-    match said.lines().last().filter(|path| path.contains('/')) {
+    // up to that line and no further: what a start-up file left running may hold the output open for good
+    let output = asked.stdout.take();
+    let (say, hears) = std::sync::mpsc::channel();
+    thread::spawn(move || {
+        let path = lines(output).find_map(|line| line.strip_prefix(MARK).map(str::to_owned));
+        let _ = say.send(path);
+    });
+    let path = hears.recv_timeout(Duration::from_secs(5)).ok().flatten();
+    let _ = asked.kill();
+    let _ = asked.wait();
+    match path.filter(|path| path.contains('/')) {
         Some(path) => format!("{path}:{USUAL}"),
         None => USUAL.into(),
     }

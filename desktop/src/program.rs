@@ -200,6 +200,12 @@ impl Program {
             Told::Autostart => self.set_autostart(!startup::is_on(&self.settings)),
             Told::UpdatesChanged => self.say_update(),
             Told::Server(said) => return self.server_said(said),
+            #[cfg(target_os = "macos")]
+            Told::PathKnown => {
+                if self.server.is_none() && matches!(self.way, Way::Runs | Way::Asks) {
+                    self.start_server();
+                }
+            }
             Told::Page(said) => return self.page_said(&said),
             Told::Loads(number) => self.page.loads(number),
             Told::Loaded(number, well) => {
@@ -325,6 +331,11 @@ impl Program {
     fn start_server(&mut self) {
         self.trouble = None;
         let tell = self.tell.clone();
+        #[cfg(target_os = "macos")]
+        if !server::knows_path() {
+            server::ask_path(move || drop(tell.send_event(Told::PathKnown)));
+            return;
+        }
         match Server::start(move |said| drop(tell.send_event(Told::Server(said)))) {
             Ok(server) => self.server = Some(server),
             Err(why) => self.not_started(&why),
