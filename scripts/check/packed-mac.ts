@@ -347,9 +347,11 @@ try {
   // ---- 설정, pressed while there is no page yet ----
   await start('settings', ['--background']);
   osa(`click menu item "설정" of ${ICON}`);
-  const opened = await there();
+  let opened = '';
+  const settings = async () =>
+    (opened = await js<string>('return location.hash', 60_000)).includes('screen=settings');
   ok(
-    shows() && opened.includes('screen=settings'),
+    (await until(settings, 10_000)) && shows(),
     `설정 in its menu opens the window on that screen: ${opened}`,
   );
   await end();

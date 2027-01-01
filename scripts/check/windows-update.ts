@@ -181,16 +181,18 @@ async function copy(name: string, own: NodeJS.ProcessEnv = {}) {
         .readdirSync(path.join(root, 'packages'))
         .flatMap((one) => /-(.+)-full\.nupkg$/.exec(one)?.[1] ?? []),
     /** The process numbers of what runs from this copy. */
-    running: async (): Promise<string[]> =>
-      (
-        await powershellBeside(
-          `Get-CimInstance Win32_Process | Where-Object { $_.ExecutablePath -like '${root}\\*' } | ForEach-Object { "$($_.Name) $($_.ProcessId)" }`,
-        )
-      )
-        .split(/\r?\n/)
-        .filter(Boolean),
+    running: () => runningFrom(root),
   };
 }
+/** The process numbers of what runs from a folder. */
+const runningFrom = async (folder: string): Promise<string[]> =>
+  (
+    await powershellBeside(
+      `Get-CimInstance Win32_Process | Where-Object { $_.ExecutablePath -like '${folder}\\*' } | ForEach-Object { "$($_.Name) $($_.ProcessId)" }`,
+    )
+  )
+    .split(/\r?\n/)
+    .filter(Boolean);
 
 /** A project, and the whole preset previewed for it: the largest write there is. */
 async function site(name: string) {
@@ -698,12 +700,11 @@ try {
 } finally {
   // the settings are one, and so is the copy that runs: either start reaches it
   const others = [alone, longer, cutOff, ...[unsigned, foreign].flatMap((one) => one ?? [])];
-  const all = [app, ...others, ...lone];
   for (const one of [...others, ...lone]) one.open(['--quit']);
-  const left = async () => (await Promise.all(all.map((one) => one.running()))).flat();
-  if (!(await until(async () => !(await left()).length, 30000))) {
-    ok(false, `nothing is left running: ${(await left()).join(', ')}`);
-    for (const one of await left()) process.kill(Number(one.split(' ').at(-1)));
+  let left: string[] = [];
+  if (!(await until(async () => !(left = await runningFrom(temp)).length, 30000))) {
+    ok(false, `nothing is left running: ${left.join(', ')}`);
+    for (const one of left) process.kill(Number(one.split(' ').at(-1)));
     await wait(1000);
   }
   cut.close();
