@@ -6,7 +6,7 @@ import type { WorkStatus } from '../../components/status-tag/StatusTag';
 /** The day the content is told from; a product gives the server's day. */
 export const today = '2026-12-29';
 
-export type PlaceId = 'overview' | 'tasks' | 'questions' | 'buildings';
+export type PlaceId = 'overview' | 'tasks' | 'questions' | 'buildings' | 'figures';
 export interface Place {
   id: PlaceId;
   icon: string;
@@ -24,6 +24,7 @@ export const product = {
     { id: 'tasks', icon: 'check-circle', label: '할 일', href: '/screens/tasks' },
     { id: 'questions', icon: 'message', label: '문의', href: '/screens/questions', count: 3 },
     { id: 'buildings', icon: 'home', label: '건물', href: '/screens/buildings' },
+    { id: 'figures', icon: 'pie-half', label: '지표', href: '/screens/figures' },
   ] satisfies Place[] as Place[],
 };
 
@@ -263,6 +264,35 @@ export const hours = [412, 388, 455, 470, 436, 502, 518, 405, 476, 530, 548, 496
     value,
   }),
 );
+
+/** The last twelve months that are over, for the key figures: the one that runs is not counted yet. */
+const monthly = (...values: (number | null)[]) =>
+  values.map((value, i) => ({
+    month: i ? `2026-${String(i).padStart(2, '0')}` : '2025-12',
+    value,
+  }));
+export const figures = {
+  asked: monthly(14, 15, 13, 17, 19, 18, 22, 25, 24, 29, 35, 41),
+  hours: monthly(421, 412, 388, 455, 470, 436, 502, 518, 405, 476, 530, 548),
+  /** What came in less what went out, in 만원. */
+  left: monthly(210, 340, -120, 180, -260, -90, 150, 420, 380, 460, 510, 620),
+  /** Days until a question is answered; two months were not written down. */
+  days: monthly(3.1, 2.9, 3.0, null, null, 2.6, 2.4, 2.5, 2.1, 2.0, 1.9, 1.8),
+  drawings: { checked: 32, all: 40 },
+  /** Hours of November by building; together they are the month's. */
+  byBuilding: [
+    { id: 'corner', label: '모퉁이 책방', value: 289 },
+    { id: 'hill', label: '언덕 어린이집', value: 171 },
+    { id: 'river', label: '강가 작업실', value: 88 },
+  ],
+  /** The questions of November by what they are about. */
+  byKind: [
+    { id: 'finish', label: '마감재', value: 18 },
+    { id: 'services', label: '설비', value: 11 },
+    { id: 'time', label: '일정', value: 7 },
+    { id: 'rest', label: '그 밖', value: 5 },
+  ],
+};
 
 /** What the calendar shows besides the tasks. */
 export const events = [

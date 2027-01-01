@@ -484,6 +484,38 @@
   font-size: var(--type-label);
   color: var(--color-ink-3);
 }
+/* the line under the heading: of what, of when, in which unit. The head is then as high as its words: the heading may run
+   to a second line, and the action stays on the middle of the first */
+.ui-box[data-caption] > .ui-box__head {
+  display: grid;
+  grid-template-columns: minmax(0, auto) minmax(min-content, 1fr) auto;
+  align-content: start;
+  align-items: baseline;
+  row-gap: var(--space-1);
+  padding-block: var(--space-3);
+  padding-right: var(--space-2);
+}
+.ui-box[data-caption][data-rule='none'] > .ui-box__head {
+  padding-bottom: var(--space-4);
+}
+.ui-box[data-caption] > .ui-box__head > .ui-box__title {
+  grid-column: span 2;
+  text-wrap: pretty;
+}
+.ui-box[data-caption] > .ui-box__head > .ui-box__title:has(+ .ui-box__note) {
+  grid-column: auto;
+}
+.ui-box[data-caption] > .ui-box__head > .ui-box__action {
+  grid-area: 1 / 3;
+  align-self: start;
+  height: 1.4em;
+}
+.ui-box__caption {
+  grid-area: 2 / 1 / auto / span 2;
+  font-size: var(--type-label);
+  line-height: 1.4;
+  color: var(--color-ink-3);
+}
 .ui-box__action {
   flex: none;
   display: inline-flex;
@@ -688,6 +720,17 @@
   line-height: 1.05;
 }
 
+/* a picture of how the figure moved (a mini chart), over the tile's width. It takes the foot, so that the pictures of a
+   row stand on one line, and when it was counted stands under the change */
+.ui-stat-tile__chart {
+  margin-top: auto;
+  padding-top: var(--space-2);
+}
+.ui-stat-tile[data-chart] > .ui-stat-tile__time {
+  margin-top: 0;
+  padding-top: 0;
+}
+
 /* ===== stat-row · 숫자 줄 =====
    Figma: Basics / Stat row   Type=Tiles|Strip  Columns=Auto|2|3|4
    Stat tiles on one grid, all one width and one height. Columns=Auto: side by side while each keeps the least width
@@ -844,6 +887,13 @@
 }
 .ui-stat-row[data-type='strip'] .ui-stat-tile__time:nth-child(3) {
   grid-row: 3 / -1;
+}
+/* a picture stands in the last line of the row */
+.ui-stat-row[data-type='strip'] .ui-stat-tile__chart {
+  grid-row: -2;
+}
+.ui-stat-row[data-type='strip'] [data-chart] > .ui-stat-tile__time:nth-child(3) {
+  grid-row: 3;
 }
 /* a figure too wide for its tile, where a <wbr> stands in it; every other lies as in a tile of its own. Its line reaches
    over the padding to the tile's edge and wraps there. The rest of the line goes to an empty end first, up to the

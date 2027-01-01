@@ -1,0 +1,7 @@
+/* charts.samples.css: the frames the samples of the topic stand in. */
+.demo-charts-minis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+  width: 100%;
+}

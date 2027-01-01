@@ -24,6 +24,9 @@ export interface BoxProps extends Omit<HTMLAttributes<HTMLElement>, 'content'> {
   headingLevel?: 2 | 3 | 4;
   /** A short quiet word after the heading: how many, in what order. */
   note?: ReactNode;
+  /** A small quiet line under the heading, for one that is a finding: of what, of when, in which unit
+      (지난 12달 · 만원). */
+  caption?: ReactNode;
   /** `none` leaves out the line under the head: for a short box whose heading and content are one thing (a figure, a
       few bars). */
   rule?: 'hair' | 'none';
@@ -46,6 +49,7 @@ export function Box({
   heading,
   headingLevel = 2,
   note,
+  caption,
   rule = 'hair',
   action,
   foot,
@@ -65,11 +69,12 @@ export function Box({
         category: category == null ? undefined : String(category),
         face: category != null && face === 'head' ? face : undefined,
         rule: rule === 'none' ? rule : undefined,
+        caption: given(caption) ? 'true' : undefined,
       })}
       {...(given(heading) ? { 'aria-labelledby': id } : {})}
       {...rest}
     >
-      {(given(heading) || given(note) || given(action)) && (
+      {[heading, note, caption, action].some(given) && (
         <div className="ui-box__head">
           {given(heading) && (
             <Title className="ui-box__title" id={id}>
@@ -77,6 +82,7 @@ export function Box({
             </Title>
           )}
           {given(note) && <span className="ui-box__note">{note}</span>}
+          {given(caption) && <p className="ui-box__caption">{caption}</p>}
           {given(action) && <div className="ui-box__action">{action}</div>}
         </div>
       )}
