@@ -122,7 +122,7 @@ const serves = () =>
   );
 const desktop = () => JSON.parse(fs.readFileSync(path.join(data, 'desktop.json'), 'utf8'));
 const processes = () =>
-  run('ps', '-axo', 'pid=,ppid=,comm=')
+  run('ps', '-xo', 'pid=,ppid=,comm=') // the person's own, not those of the sign-in screen
     .split('\n')
     .map((line) => /^\s*(\d+)\s+(\d+)\s+(.*)$/.exec(line)!)
     .map(([, pid, parent, name]) => ({ pid: Number(pid), parent: Number(parent), name: name! }));
