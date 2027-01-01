@@ -85,20 +85,26 @@ const env = {
   DESIGN_SYSTEM_DATA: path.join(temp, 'settings'),
 };
 /** What calls the server of the copy of this name. Each call has a connection of its own: the server it is for may be
-    another one than that of the call before. */
-const apiAt =
-  (port: number, copy = 'app') =>
-  async (name: string, input: object): Promise<any> => {
+    another one than that of the call before. One that is not answered says how long ago the last was: after `QUIET`
+    seconds the copy is unused, and may rightly be updating itself. */
+const apiAt = (port: number, copy = 'app') => {
+  let last = Date.now();
+  return async (name: string, input: object): Promise<any> => {
     const answer = await fetch(`http://127.0.0.1:${port}/api/v1/${name}`, {
       method: 'POST',
       headers: { 'content-type': 'application/json', connection: 'close' },
       body: JSON.stringify(input),
     }).catch((error: Error) => {
       const time = new Date().toISOString().slice(11, 23);
-      throw new Error(`${time} ${copy} does not answer ${name}: ${String(error.cause ?? error)}`);
+      const ago = (Date.now() - last) / 1000;
+      throw new Error(
+        `${time} ${copy} does not answer ${name}, ${ago} s after its last answer: ${String(error.cause ?? error)}`,
+      );
     });
+    last = Date.now();
     return answer.json();
   };
+};
 const api = apiAt(port);
 const answers = () =>
   api('list_projects', {}).then(
@@ -365,10 +371,12 @@ async function byItself(): Promise<void> {
       fs.linkSync(one.said, one.said + '.first');
       const { change, preview } = await site.changed(one.api);
       let [calls, last, apart] = [0, Date.now(), 0];
-      for (const end = Date.now() + QUIET * 2500; Date.now() < end; await wait(1000)) {
+      // it ends with a call, and the next one follows at once: no pause is left unmeasured
+      for (const end = Date.now() + QUIET * 2500; ; await wait(1000)) {
         await one.api('list_projects', {});
         apart = Math.max(apart, Date.now() - last);
         [calls, last] = [calls + 1, Date.now()];
+        if (last >= end) break;
       }
       ok(
         one.version() === OLD,
@@ -377,10 +385,11 @@ async function byItself(): Promise<void> {
       // a call that runs, and a write that waits for its turn behind it
       site.slowBy(QUIET * 2.5);
       const from = Date.now();
-      const call = one.api('update_value', { ...change, dry_run: true });
-      await wait(1000); // the write comes second: after it there is nothing to preview, and nothing is slow
-      const write = one.api('update_value', { ...change, preview });
-      const done = await Promise.all([call, write]);
+      const done = await Promise.all([
+        one.api('update_value', { ...change, dry_run: true }),
+        // the write comes second: after it there is nothing to preview, and nothing is slow
+        wait(1000).then(() => one.api('update_value', { ...change, preview })),
+      ]);
       const took = Math.round((Date.now() - from) / 1000);
       ok(
         took > QUIET && one.version() === OLD && done[1].files?.length,
