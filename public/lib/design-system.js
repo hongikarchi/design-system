@@ -12176,7 +12176,7 @@
 	UI.part("ind-view", (el) => {
 		const views = $$$19(".demo-ind-chart", el);
 		on$23(el, "ui-pick", (e) => {
-			const at = $$23("[role=radio]", el).indexOf(e.detail);
+			const at = $$$19("[role=radio]", el).indexOf(e.detail);
 			views.forEach((v, i) => v.hidden = i !== at);
 		});
 	});

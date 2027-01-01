@@ -13,6 +13,15 @@ test('no selector has :scope inside :is() or :where(), for which happy-dom finds
   expect(at).toEqual([]);
 });
 
+test('one element, which $() gives, is not asked as the list that $$() gives', () => {
+  const at = Object.entries(sources).flatMap(([file, text]) =>
+    (text.match(/(?<!\$)\$\([^()]*\)\.(indexOf|forEach|map|filter|find|some|every)\(/g) ?? []).map(
+      (call) => `${file}: ${call}`,
+    ),
+  );
+  expect(at).toEqual([]);
+});
+
 const styles = import.meta.glob('../src/lib/ui/topics/*.css', {
   query: '?raw',
   import: 'default',
