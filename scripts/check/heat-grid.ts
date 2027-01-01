@@ -1,7 +1,7 @@
 // The heat grid (issue #796), in five looks, alone and in a row of panels:
 //   the words on every step of colour are read: 4.5:1 or more, the marked cell in its frame, in high contrast a line
 //   few columns are a grid on a phone; more than fit keep their width and scroll under the names of the rows, which stay,
-//   and the marked cell is in sight at first
+//   and the marked cell is in sight at first; the names of two columns never touch
 //   one stop of the Tab key, arrows both ways, Home and End; what has the focus is clear of the names
 //   a cell says its row, its column and the whole amount on hover, on focus and on a tap; a reader gets a grid with heads
 //   in a place with a height the rows share it; as a table the same figures in full
@@ -29,7 +29,8 @@ const two = { ...one, label: '남는 돈', columns: ['3,000원', '3,500원', '4,
   rows: [40, 60, 80, 100].map((n) => ({ name: n + '잔', values: [3000, 3500, 4000, 4500, 5000].map((p) => (p - 1500) * n - 200000) })) };
 const hours = Array.from({ length: 24 }, (_, i) => i + '시');
 const day = { ...one, columns: hours, mark: { row: '수', column: '18시' }, rows: ['월', '화', '수', '목요일, 장이 서는 날'].map((name, r) => ({ name, values: hours.map((_, i) => ((i * 7 + r * 5) % 40) * 1000) })) };
-const given = { ramp, two, day };
+const prices = { ...two, mark: undefined, columns: [20000, 22500, 25000, 27500, 30000, 32500].map((n) => n.toLocaleString('ko-KR') + '원'), rows: two.rows.map((r) => ({ ...r, values: [...r.values, 1] })) };
+const given = { ramp, two, day, prices };
 const pages = {
   alone: (name, more) => <HeatGrid {...given[name]} {...more} />,
   place: () => <div style={{ height: 480, display: 'flex' }}><HeatGrid {...ramp} height="fill" /></div>,
@@ -56,6 +57,8 @@ window.fits = () => { const f = frame(); return { scrolls: f.dataset.scrolls, le
 /* whether a cell stands between the names of the rows and the edge of the frame */
 window.clear = (cell) => { const b = box(cell); return b.left >= box(cell.parentElement.cells[0]).right - 0.6 && b.right <= box(frame()).right + 0.6; };
 window.names = () => all('tbody th', frame()).every((h) => Math.abs(box(h).left - box(frame()).left) < 1 && h.contains(document.elementFromPoint(box(h).left + 4, box(h).top + box(h).height / 2)));
+/* the least gap between the words of two heads side by side */
+window.gap = () => { const w = all('thead th', frame()).slice(1).map((h) => { const r = document.createRange(); r.selectNodeContents(h); return box(r); }); return Math.min(...w.slice(1).map((r, i) => r.left - w[i].right)); };
 window.stops = () => all('[tabindex="0"]').length;
 window.tip = () => all('.ui-tooltip').filter((t) => getComputedStyle(t).opacity > 0.9).map((t) => t.textContent);
 `);
@@ -192,6 +195,15 @@ for (const look of LOOKS) {
   await ok(
     few.scrolls === '' && !few.cut.length && !few.wide && few.least >= 44,
     `${look}, phone: five columns are a grid ${JSON.stringify(few)}`,
+  );
+  const gaps: number[] = [];
+  for (const width of [326, 420, 560, 900]) {
+    await phone.show(look, width, 'alone', 'prices');
+    gaps.push(await phone.ask<number>('gap()'));
+  }
+  await ok(
+    Math.min(...gaps) >= 6,
+    `${look}: long names of columns stand apart at every width ${gaps.map((g) => g.toFixed(1))}`,
   );
   await phone.show(look, 326, 'alone', 'day');
   const many = await phone.ask<Fits>('fits()');

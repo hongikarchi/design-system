@@ -263,6 +263,10 @@
   color: var(--color-ink-3);
   white-space: nowrap;
 }
+/* the names of two columns never touch: a long name widens its column */
+.ui-heat-grid__table thead th + th {
+  padding-inline: 0.1875rem;
+}
 .ui-heat-grid__table tr > :first-child {
   position: sticky;
   left: 0;
