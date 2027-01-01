@@ -45,3 +45,15 @@ test('the windows of today take only what their lock files name', () => {
     'RestoreLockedMode=true',
   );
 });
+
+/* vpk packs what the velopack crate in the window takes: a newer one of either is taken with the other, and tried with
+   from-released-windows.ts. */
+test('the packer and the updater in the window are the two that were tried together', () => {
+  const packer = JSON.parse(readFileSync('desktop/.config/dotnet-tools.json', 'utf8')) as {
+    tools: { vpk: { version: string } };
+  };
+  const updater = /^name = "velopack"\nversion = "(.+)"$/m.exec(
+    readFileSync('desktop/Cargo.lock', 'utf8').replaceAll('\r', ''),
+  )?.[1];
+  expect([packer.tools.vpk.version, updater]).toEqual(['1.2.158', '1.2.161']);
+});
