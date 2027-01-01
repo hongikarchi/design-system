@@ -81,6 +81,8 @@ The question picks the figure. One figure answers one question; two questions ar
 | Question | Part |
 |---|---|
 | How much is it now? | `stat-tile`, no chart |
+| How much is it now, and how did it get there? | `stat-tile` with a `mini-chart` as its `chart`, four to six in a `stat-row`: a line for a level, bars for an amount each time, squares for how many of how many |
+| Where do I look first? | rows of panels under them: `panel-grid` with `columns`, each `box` with its finding as the `heading` and what was counted as the `caption` |
 | How did a level (a balance, a stock) go over the months, and where is it heading? | `line-chart`, with `forecast` and `target`: its scale need not start at zero |
 | How much was it each month, and in which months under zero? | `column-chart`, the total above it or `axis`; two or three amounts: `series` |
 | Which are the largest, and are they more than last time? | `rank-bars`, `RankBarsLegend` once in the panel's head |
@@ -203,11 +205,11 @@ Each is passed or failed at 1440×900 with real content. "Cards" is an overview 
 
 ## Whole screens to start from
 
-`src/lib/screens` has six product screens made of parts alone, with made-up content: 개요, 할 일 (one set of tasks as a list, a
-board, a schedule, a calendar and a map), 할 일 하나, 새 할 일 (a form), 문의 (a list with what is opened beside it) and 건물
-(facts, and values that stay masked). `npm run dev:sample` shows them at `/screens/overview`, `/screens/tasks?view=board`,
-`/screens/task`, `/screens/new`, `/screens/questions` and `/screens/buildings`; `theme=neobrutalism` or `theme=bento`
-in the address shows another look.
+`src/lib/screens` has seven product screens made of parts alone, with made-up content: 개요, 할 일 (one set of tasks as a list, a
+board, a schedule, a calendar and a map), 할 일 하나, 새 할 일 (a form), 문의 (a list with what is opened beside it), 건물
+(facts, and values that stay masked) and 지표 (key figures over rows of panels). `npm run dev:sample` shows
+them at `/screens/overview`, `/screens/tasks?view=board`, `/screens/task`, `/screens/new`, `/screens/questions`,
+`/screens/buildings` and `/screens/figures`; `theme=neobrutalism` or `theme=bento` in the address shows another look.
 
 A product copies the folder once and replaces `content.ts`. It leaves `ground` out: the look its page names then decides what
 the parts lie on; with `ground` it keeps one in every look (`recessed` or `panels`). From then on the screens are the

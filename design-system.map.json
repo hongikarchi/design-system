@@ -85,6 +85,7 @@
     "src/components/markdown-view": "markdown-view",
     "src/components/masked-value": "masked-value",
     "src/components/meter-list": "meter-list",
+    "src/components/mini-chart": "mini-chart",
     "src/components/modal": "modal",
     "src/components/month-picker": "month-picker",
     "src/components/month-view": "month-view",

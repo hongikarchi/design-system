@@ -11,6 +11,7 @@ import { date } from './date';
 import { feedback } from './feedback';
 import { loading } from './loading';
 import { indicators } from './indicators';
+import { charts } from './charts';
 import { emptyTopic } from './empty';
 import { completion } from './completion';
 import { navigation } from './navigation';
@@ -46,6 +47,7 @@ export const topics: Topic[] = [
   feedback,
   loading,
   indicators,
+  charts,
   emptyTopic,
   completion,
   navigation,

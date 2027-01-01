@@ -33,6 +33,8 @@ export interface StatTileProps extends HTMLAttributes<HTMLDivElement> {
   time?: ReactNode;
   /** The words in place of `time` while nothing is counted. */
   emptyLabel?: ReactNode;
+  /** A small picture of how the figure moved, at the tile's foot: a `MiniChart`. */
+  chart?: ReactNode;
   /** The figure, given as text: in the strip of a StatRow a number wider than its tile goes on after a comma. One with
       a space in it breaks only there, and an element is left as it is, so a long one may run over its tile. */
   children?: ReactNode;
@@ -62,6 +64,7 @@ export function StatTile({
   since,
   time,
   emptyLabel = '아직 센 값 없음',
+  chart,
   children,
   className,
   ...rest
@@ -71,7 +74,15 @@ export function StatTile({
   return (
     <div
       className={cx('ui-stat-tile', className)}
-      {...dataProps({ delta, tone, size, state, frame, icon: icon ? 'true' : undefined })}
+      {...dataProps({
+        delta,
+        tone,
+        size,
+        state,
+        frame,
+        icon: icon ? 'true' : undefined,
+        chart: chart ? 'true' : undefined,
+      })}
       {...rest}
     >
       <span className="ui-stat-tile__label">
@@ -97,6 +108,7 @@ export function StatTile({
       {(empty || time != null) && (
         <span className="ui-stat-tile__time">{empty ? emptyLabel : time}</span>
       )}
+      {chart && <div className="ui-stat-tile__chart">{chart}</div>}
     </div>
   );
 }

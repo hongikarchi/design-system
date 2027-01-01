@@ -1,0 +1,145 @@
+/* charts.css: the look of the topic 대시보드 그래프 (charts.ts). */
+
+/* ===== mini-chart · 작은 그래프 =====
+   Figma: Charts / Mini chart   Form=Line|Bars|Squares  Below zero=False|True  Unknown=False|True
+   A picture as wide as its place and 2.5rem high, with no axis, under the figure it belongs to. All forms have one height
+   and stand on its foot, so that the pictures of a row of tiles stand on one line.
+   Line: in the quiet ink over a light ground down to the foot, a dot in ink at the last value (--_x, --_y in percent).
+   Bars: in the bar colour, the last in ink, from a line at zero (--_zero); --_run is a bar's height in percent. A zero is
+   a stroke, what is not known is nothing. Squares: filled in ink, the rest in the empty colour of a bar, --_n in a row. */
+.ui-mini-chart[data-form] {
+  display: block;
+  width: 100%;
+  height: 2.5rem;
+  border-radius: min(var(--radius-s), 0.25rem);
+}
+/* a finger's height */
+.ui-mini-chart::before {
+  content: '';
+  position: absolute;
+  inset: -0.125rem 0;
+}
+.ui-mini-chart > .ui-tooltip {
+  width: max-content;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+  white-space: pre;
+}
+/* room for the dot at the end, and for half of it over the line */
+.ui-mini-chart__plot {
+  position: absolute;
+  inset: 0.25rem 0.25rem 0 0;
+}
+.ui-mini-chart__plot > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.ui-mini-chart__ground {
+  fill: color-mix(in srgb, var(--color-ink) 9%, transparent);
+}
+.ui-mini-chart__line {
+  fill: none;
+  stroke: var(--color-ink-3);
+  stroke-width: 0.109375rem;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.ui-mini-chart__dot {
+  --_d: 0.4375rem;
+  position: absolute;
+  left: calc(var(--_x) * 1% - var(--_d) / 2);
+  top: calc(var(--_y) * 1% - var(--_d) / 2);
+  width: var(--_d);
+  height: var(--_d);
+  border-radius: var(--radius-pill);
+  background: var(--color-ink);
+}
+.ui-mini-chart__bars {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  gap: 0.125rem;
+}
+.ui-mini-chart__bars::after {
+  content: '';
+  position: absolute;
+  inset: calc(var(--_zero) * 1%) 0 auto;
+  margin-top: calc(-1 * var(--line-hair));
+  border-top: var(--line-hair) solid color-mix(in srgb, var(--color-ink) 40%, transparent);
+}
+.ui-mini-chart__bars > i {
+  flex: 1 1 0;
+  position: relative;
+  min-width: 0;
+}
+.ui-mini-chart__bars > i:not([data-unknown])::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 calc(100% - var(--_zero) * 1%);
+  height: max(0.125rem, var(--_run) * 1%);
+  border: var(--line-mark) solid var(--color-ink);
+  border-bottom: 0;
+  border-radius: 0.0625rem 0.0625rem 0 0;
+  background: var(--color-bar);
+}
+.ui-mini-chart__bars > i[data-below]::before {
+  inset: calc(var(--_zero) * 1%) 0 auto;
+  border-top: 0;
+  border-bottom: var(--line-mark) solid var(--color-ink);
+  border-radius: 0 0 0.0625rem 0.0625rem;
+}
+.ui-mini-chart__bars > i[data-now]::before {
+  background: var(--color-ink);
+}
+.ui-mini-chart__squares {
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  grid-template-columns: repeat(var(--_n), minmax(0, 0.6875rem));
+  gap: 0.1875rem;
+}
+.ui-mini-chart__squares > i {
+  aspect-ratio: 1;
+  border: var(--line-mark) solid var(--color-ink);
+  border-radius: 0.125rem;
+  background: var(--color-track);
+}
+.ui-mini-chart__squares > i[data-on] {
+  background: var(--color-ink);
+}
+/* not known: an edge, and nothing said of how many */
+.ui-mini-chart__squares[data-unknown] > i {
+  border: max(var(--line-mark), var(--line-hair)) dashed var(--color-ink-3);
+  background: none;
+}
+/* high contrast draws no grounds: the marks keep their own, in the colour of the text */
+@media (forced-colors: active) {
+  .ui-mini-chart__ground {
+    fill: none;
+  }
+  .ui-mini-chart__line {
+    stroke: CanvasText;
+  }
+  .ui-mini-chart__bars::after {
+    border-color: CanvasText;
+  }
+  .ui-mini-chart__dot,
+  .ui-mini-chart__squares > i[data-on] {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+  .ui-mini-chart__squares > i {
+    border: var(--line-hair) solid CanvasText;
+  }
+  .ui-mini-chart__bars > i::before {
+    forced-color-adjust: none;
+    border-color: CanvasText;
+    background: GrayText;
+  }
+  .ui-mini-chart__bars > i[data-now]::before {
+    background: CanvasText;
+  }
+}

@@ -23,6 +23,7 @@ import { PanelGrid } from './src/components/panel-grid/PanelGrid';
 import { StatusTag } from './src/components/status-tag/StatusTag';
 import { Tag } from './src/components/tag/Tag';
 import { Buildings } from './src/lib/screens/Buildings';
+import { Figures } from './src/lib/screens/Figures';
 import { NewTask } from './src/lib/screens/NewTask';
 import { Overview } from './src/lib/screens/Overview';
 import { Questions } from './src/lib/screens/Questions';
@@ -34,6 +35,7 @@ const screens = {
   board: () => tasks('board'), list: () => tasks('list'), calendar: () => tasks('calendar'),
   schedule: () => tasks('schedule'), map: () => tasks('map'),
   questions: () => <Questions ground="panels" />, buildings: () => <Buildings ground="panels" onAsk={async () => null} />,
+  figures: () => <Figures ground="panels" />,
   task: () => <TaskPage ground="panels" onBack={() => {}} />, form: () => <NewTask ground="panels" />,
   lead: () => <PanelGrid>
     <Box heading="먼저 볼 일" action={<Button variant="ghost">모두 보기</Button>}>
@@ -83,9 +85,8 @@ const { ok, end } = checks();
 const b = await launch();
 const errs: string[] = [];
 const DARK: Record<string, number> = { overview: 1, board: 1 };
-const SCREENS = 'overview board list calendar schedule map questions buildings task form'.split(
-  ' ',
-);
+const SCREENS =
+  'overview board list calendar schedule map questions buildings figures task form'.split(' ');
 
 async function at(width: number, height: number) {
   const touch = width < 1000;

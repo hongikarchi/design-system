@@ -4,6 +4,7 @@
 import { Activity, useEffect, useState } from 'react';
 import '../tokens/tokens.css';
 import { Buildings } from '../lib/screens/Buildings';
+import { Figures } from '../lib/screens/Figures';
 import { NewTask } from '../lib/screens/NewTask';
 import { Overview } from '../lib/screens/Overview';
 import { Questions } from '../lib/screens/Questions';
@@ -85,6 +86,7 @@ export default function Screens() {
       </>
     );
   if (name === 'questions') return <Questions ground={ground} />;
+  if (name === 'figures') return <Figures ground={ground} />;
   if (name === 'buildings')
     return <Buildings ground={ground} onAsk={async (_, what) => samples[what] ?? null} />;
   return <Overview ground={ground} onOpen={() => go('task')} />;
