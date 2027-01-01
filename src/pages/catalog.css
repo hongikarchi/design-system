@@ -24,6 +24,8 @@
 @import '../lib/ui/topics/loading.samples.css';
 @import '../lib/ui/topics/indicators.css';
 @import '../lib/ui/topics/indicators.samples.css';
+@import '../lib/ui/topics/charts.css';
+@import '../lib/ui/topics/charts.samples.css';
 @import '../lib/ui/topics/empty.css';
 @import '../lib/ui/topics/empty.samples.css';
 @import '../lib/ui/topics/completion.css';

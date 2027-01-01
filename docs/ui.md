@@ -335,7 +335,7 @@ foot and a comment box at the screen's end stay over it.
   whole, a `meter-list` (`max={100}`, `unit="%"`, `note` the amount; without `note` the row says 한도 100%). Not for counts
   that a filter, a tab or a tile already shows.
 
-**Figures** (`line-chart`, `column-chart`, `rank-bars`, `split-bar`; which answers which question: `docs/screens.md`,
+**Figures** (`line-chart`, `column-chart`, `rank-bars`, `split-bar`, `mini-chart`; which answers which question: `docs/screens.md`,
 "Figures")
 
 - They have no edge and no ground: put them in a `box` with `content="text"`. They are as wide as their place;
@@ -349,6 +349,17 @@ foot and a comment box at the screen's end stay over it.
   in the panel's head and keeps the choice.
 - Two or three amounts a month are `series` of a `column-chart`; more are a table. `axis` gives a value axis, for a panel
   whose head has no total.
+- A `mini-chart` stands at the foot of a `stat-tile` (`chart`). It has no axis, so its first and last known figure are said
+  on hover, focus and a tap. `value: null` is a gap in the line or an empty place, and is counted in the words. Squares go
+  up to about 40; more are a `linear-meter`.
+- A panel's title may be its finding, a sentence; the `caption` under it then says of what, of when and in which unit
+  (달마다 들어온 문의 · 2025.12–2026.11 · 건). `note` stays the short word after a title. A title claims only what the numbers
+  carry: a few counts, values that are nearly equal and a period that is not over make no finding. Then the title is the
+  name of the figure.
+- Panels of one weight stand in a `panel-grid` with `columns` (2, 3 or 4): heads, figures and lower edges are level. The
+  longest title sets the height of all heads in its row, so write them about equally long, two lines at most, and give
+  every panel of a row a `caption`. Charts in them take `height="fill"`; rows with another number of panels are another
+  `panel-grid`.
 - The marks of a chart are one stop of the Tab key; arrows, Home and End go through them.
 
 **Movement.** A sample whose subject is movement sits inside `[data-demo-motion]`; it replays when pressed and does not
@@ -418,9 +429,9 @@ panels, above):
 | For                          | Parts                                                                                                                                                                                                                                                                    |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | The window as panels         | `app-frame` `ground="panels"`; `side-nav` `look="framed"` with `choices` (the chooser and its list; `onSwitch` where the page opens its own), `searchKeys` and `foot`; `switchOpen`: is it open, `switchPopup`: what is that                                             |
-| Panels and cards             | `box` `tone="highlight"`, `category`, `face`, `note`, `rule`; `stat-tile` `size="l"`, `frame="flush"`                                                                                                                                                                    |
+| Panels and cards             | `box` `tone="highlight"`, `category`, `face`, `note`, `caption`, `rule`; `stat-tile` `size="l"`, `frame="flush"`, `chart`                                                                                                                                                                    |
 | Fields and states            | `tag` `category`, `width="even"`; `status-tag` `look="sign"`, `"quiet"` or `"text"` (as the words of its row), `sign="pie"`; `linear-meter` and `meter-list` `bound="none"`, `status`, `category`; `gauge` `form="ring"`                                                 |
-| Figures                      | `line-chart`, `column-chart`, `rank-bars`, `split-bar`                                                                                                                                                                                                                   |
+| Figures                      | `line-chart`, `column-chart`, `rank-bars`, `split-bar`, `mini-chart`                                                                                                                                                                                                                   |
 | Rows with an amount          | `list` `leading="square"` (the icon in a small square), `lines="after"` (a short `meta` after the title), `amount`                                                                                                                                                       |
 | A board                      | `kanban-board` `look="framed"` with a `status` per lane, `refuses` on a lane that takes no card; `laneWidth="least"`: lanes that stay wide enough to read, `narrow="tabs"`: on a phone one lane under tabs (in plain HTML `data-lane-width`, `data-narrow`); `task-card` |
 | A schedule and a calendar    | `schedule-bars`, with `label` for the name a row's link or button is read by; `month-view` `namesShown`, `height="fill"` in a column with a height                                                                                                                       |
@@ -432,7 +443,7 @@ panels, above):
 | A phone and a wide window    | `app-frame` `topBarIn="phone"` (in plain HTML `data-top-bar-in`): the top bar in the phone form alone, where the side column says the same; `bottom-sheet` `closable="true"`: a button that closes it beside the title                                                   |
 | A tablet                     | `app-frame` `rail="tablet"` (in plain HTML `data-rail`): the tab bar under 600 of the window, the rail with names to 1279, the side column from 1280                                                                                                                     |
 | Two panes in their own place | `split-view` `form="place"`: two panes from 672 of its own width, one under it; `SplitAlone` (`ui-split-view__alone`): what is seen only where one pane is                                                                                                               |
-| A screen that fits its place | `panel-grid`: figures, lists or a month by their weight; `form-sections`: a long form. Both measure where they stand, not the window                                                                                                                                     |
+| A screen that fits its place | `panel-grid`: figures, lists or a month by their weight, or with `columns` side by side; `form-sections`: a long form. Both measure where they stand, not the window                                                                                                                                     |
 | Two panes side by side       | `split-view` `ground="panels"`: each pane is a panel, in which the lanes of a board and a month draw no edge of their own; a page that takes a pane's edge off sets `--pane-edge: 0px` on it, and the lanes keep theirs                                                  |
 | A screen's title             | `split-view` `scale="large"`: the name at the headline size, 1.7 times the text or more; `sticky-header` `scale="large"`: the same size in the row that stays at the top                                                                                                 |
 | A folded row                 | `accordion` `value` (in plain HTML `data-has-value`): what is chosen inside it now stands at the end of the row, so it is read without opening                                                                                                                           |
@@ -444,7 +455,7 @@ panels, above):
 White round tiles on a grey ground, nothing drawn between them, and one dark tile. Light only: `data-mode="dark"` beside it is
 not supported. Asked for nothing, the window is drawn as panels, as in `neobrutalism`.
 
-- The dark tile says "this matters most": the first `box` of a `panel-grid` (not one with a `category` or
+- The dark tile says "this matters most": the first `box` of a `panel-grid` without `columns` (not one with a `category` or
   `tone="highlight"`), or on a `kanban-board` the head of the first lane with `status="ask"`. A screen without such a lead has
   none.
 - What is chosen is grey, a row as well as a place of the menu: it only says "this is open", and it moves with every press.

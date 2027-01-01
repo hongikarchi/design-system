@@ -1336,14 +1336,17 @@
 }
 
 /* ===== panel-grid · 판 격자 =====
-   Figma: Layout / Panel grid   Height=Content|Fill
+   Figma: Layout / Panel grid   Columns=Weighted|2|3|4  Height=Content|Fill
    Panels of different weight (a chart, a list, a month) in the order of their weight, set by the width of the place they
    stand in and not by the window: one column; from 40rem the first over the whole width and the others two and two
    under it, the last over both columns where it is alone; from 52rem the first at two thirds with the second beside it,
    down to the foot, and the others under the first. The columns are one gap apart, and panels in one row are equally high.
    The panels bring their own look (a box, or words with no edge).
    Height=Fill: in a column with height to spare (a split view's body, an app frame's screen) the first panel takes what
-   is left, from two columns up. One column keeps its own height and scrolls. */
+   is left, from two columns up. One column keeps its own height and scrolls.
+   Columns=2|3|4: panels of one weight, so many a row where there is the room (two from 40rem, three from 52rem, four
+   from 64rem), and one left alone takes its row. Boxes side by side share their lines: the heads are equally high, the
+   content starts at one height and takes what is left, and the feet and the lower edges are level. */
 .ui-panel-grid {
   container-type: inline-size;
   width: 100%;
@@ -1351,8 +1354,9 @@
 }
 .ui-panel-grid__panels {
   display: grid;
+  --_gap: var(--space-4);
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-4);
+  gap: var(--_gap);
 }
 @container (40rem <= width < 52rem) {
   .ui-panel-grid__panels {
@@ -1381,6 +1385,88 @@
 @container (width >= 40rem) {
   .ui-panel-grid[data-height='fill'] > .ui-panel-grid__panels {
     grid-template-rows: 1fr;
+  }
+}
+.ui-panel-grid[data-columns] > .ui-panel-grid__panels {
+  --_n: 1;
+  grid-template-columns: repeat(var(--_n), minmax(0, 1fr));
+}
+.ui-panel-grid[data-columns] > .ui-panel-grid__panels > * {
+  grid-area: auto;
+}
+@container (width >= 40rem) {
+  .ui-panel-grid[data-columns] > .ui-panel-grid__panels {
+    --_n: 2;
+  }
+}
+@container (width >= 52rem) {
+  .ui-panel-grid[data-columns='3'] > .ui-panel-grid__panels {
+    --_n: 3;
+  }
+}
+@container (width >= 64rem) {
+  .ui-panel-grid[data-columns='4'] > .ui-panel-grid__panels {
+    --_n: 4;
+  }
+}
+/* a chart that fills its panel has nothing to grow with in a row of its like: it is as high as reads well */
+@container (width >= 40rem) {
+  .ui-panel-grid[data-columns] .ui-box__content > [data-height='fill'] {
+    min-height: 13rem;
+  }
+}
+/* head, content and foot are lines of the grid. The gap is a margin under each panel, not a gap between lines, which
+   would part a panel's own. A browser without subgrid keeps panels of one height. */
+@supports (grid-template-rows: subgrid) {
+  @container (width >= 40rem) {
+    .ui-panel-grid[data-columns] > .ui-panel-grid__panels {
+      grid-template-rows: none;
+      grid-auto-rows: max-content 1fr max-content;
+      row-gap: 0;
+      margin-bottom: calc(-1 * var(--_gap));
+    }
+    .ui-panel-grid[data-columns] > .ui-panel-grid__panels > * {
+      grid-row: span 3;
+      margin-bottom: var(--_gap);
+    }
+    .ui-panel-grid[data-columns] > .ui-panel-grid__panels > .ui-box {
+      display: grid;
+      grid-template: subgrid / minmax(0, 1fr);
+    }
+    .ui-panel-grid[data-columns] > .ui-panel-grid__panels > .ui-box > .ui-box__content {
+      grid-row: 2;
+    }
+    .ui-panel-grid[data-columns] > .ui-panel-grid__panels > .ui-box > .ui-box__content:first-child {
+      grid-row-start: 1;
+    }
+    .ui-panel-grid[data-columns] > .ui-panel-grid__panels > .ui-box > .ui-box__content:last-child {
+      grid-row-end: -1;
+    }
+    .ui-panel-grid[data-columns] > .ui-panel-grid__panels > .ui-box > .ui-box__foot {
+      grid-row: 3;
+    }
+  }
+}
+/* one left alone */
+@container (40rem <= width < 52rem) {
+  .ui-panel-grid[data-columns] > .ui-panel-grid__panels > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+@container (width >= 52rem) {
+  .ui-panel-grid[data-columns='2'] > .ui-panel-grid__panels > :last-child:nth-child(odd),
+  .ui-panel-grid[data-columns='3'] > .ui-panel-grid__panels > :last-child:nth-child(3n + 1) {
+    grid-column: 1 / -1;
+  }
+}
+@container (52rem <= width < 64rem) {
+  .ui-panel-grid[data-columns='4'] > .ui-panel-grid__panels > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+@container (width >= 64rem) {
+  .ui-panel-grid[data-columns='4'] > .ui-panel-grid__panels > :last-child:nth-child(4n + 1) {
+    grid-column: 1 / -1;
   }
 }
 

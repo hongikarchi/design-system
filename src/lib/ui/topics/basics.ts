@@ -21,6 +21,7 @@
 import { UI, type Topic, type El, type Props } from '../ui';
 import { clearNames } from '../pinned-names';
 import { wireStickyHead } from '../sticky-head';
+import { miniChart } from './charts';
 
 const { icon, attrs, pic, $, $$, on } = UI;
 
@@ -151,8 +152,9 @@ const box = (p: Props, { head = true, rows = 3, lines = 'two' } = {}) => {
     category: own ? p.category : undefined,
     face: own && p.face === 'head' ? p.face : undefined,
     rule: p.rule === 'none' ? p.rule : undefined,
+    caption: p.caption === 'true' ? 'true' : undefined,
   };
-  return `<section ${attrs('box', v)}${head ? ` aria-labelledby="${id}"` : ''}>${head ? `<div class="ui-box__head"><h2 class="ui-box__title" id="${id}">${words ? '정한 것' : '프로젝트 설정'}</h2></div>` : ''}<div class="ui-box__content">${words ? '<p>계단 폭을 1.2m로 정했습니다. 도면은 12월 16일까지 고칩니다.</p>' : boxRows(rows, lines)}</div></section>`;
+  return `<section ${attrs('box', v)}${head ? ` aria-labelledby="${id}"` : ''}>${head ? `<div class="ui-box__head"><h2 class="ui-box__title" id="${id}">${words ? '정한 것' : '프로젝트 설정'}</h2>${v.caption ? '<p class="ui-box__caption">지난주 회의 · 세 가지</p>' : ''}</div>` : ''}<div class="ui-box__content">${words ? '<p>계단 폭을 1.2m로 정했습니다. 도면은 12월 16일까지 고칩니다.</p>' : boxRows(rows, lines)}</div></section>`;
 };
 
 /* a stat tile: one figure with its name and when it was counted; the change, when shown, carries
@@ -162,7 +164,7 @@ const box = (p: Props, { head = true, rows = 3, lines = 'two' } = {}) => {
 const deltaSigns: Record<string, string> = { up: 'arrow-up', down: 'arrow-down', flat: 'minus' };
 const deltaWords: Record<string, string> = { up: '+12', down: '−12', flat: '0' };
 const statTile = (
-  { icon: sign, ...p }: Props,
+  { icon: sign, chart, ...p }: Props,
   {
     label = '진행 중인 일',
     figure = '128',
@@ -180,13 +182,14 @@ const statTile = (
     frame: 'box',
     ...p,
     icon: sign === 'true' ? 'true' : undefined,
+    chart: chart === 'true' ? 'true' : undefined,
   };
   const empty = v.state === 'empty';
   const delta =
     v.delta !== 'none' && !empty
       ? `<span class="ui-stat-tile__delta">${icon(deltaSigns[v.delta]!)}<b class="ui-tabular">${by || deltaWords[v.delta]}</b> <span class="ui-stat-tile__since">${since}</span></span>`
       : '';
-  return `<div ${attrs('stat-tile', v)}><span class="ui-stat-tile__label">${sign === 'true' ? icon(statusSigns.doing!) : ''}${label}</span><span class="ui-stat-tile__value"><b class="ui-stat-tile__figure">${empty ? '–' : figure}</b>${empty ? '' : `<span class="ui-stat-tile__unit">${unit}</span>`}</span>${delta}<span class="ui-stat-tile__time">${empty ? '아직 센 값 없음' : time}</span></div>`;
+  return `<div ${attrs('stat-tile', v)}><span class="ui-stat-tile__label">${sign === 'true' ? icon(statusSigns.doing!) : ''}${label}</span><span class="ui-stat-tile__value"><b class="ui-stat-tile__figure">${empty ? '–' : figure}</b>${empty ? '' : `<span class="ui-stat-tile__unit">${unit}</span>`}</span>${delta}<span class="ui-stat-tile__time">${empty ? '아직 센 값 없음' : time}</span>${v.chart ? `<div class="ui-stat-tile__chart">${miniChart()}</div>` : ''}</div>`;
 };
 
 /* a stat row: stat tiles on one grid. Separate tiles (the figures at the head of a screen), or one outlined strip
@@ -569,9 +572,11 @@ export const basics: Topic = {
         category: ['none', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'],
         face: ['box', 'head'],
         rule: ['hair', 'none'],
+        caption: ['false', 'true'],
       },
       rules: [
         '새로 나온 것(tone=highlight)은 한 화면에 하나만 둔다.',
+        '제목이 그림에서 알아낸 것을 말하는 문장이면 무엇을, 언제, 어떤 단위로 셌는지를 제목 밑 줄(caption)에 적는다. 개수나 차례 같은 짧은 말은 제목 옆 글(note)에 둔다.',
         '분류 색 상자는 그 분류의 이름을 글로도 적는다(분류 태그).',
       ],
       labels: {
@@ -590,16 +595,18 @@ export const basics: Topic = {
         rule: '머리 아래 선',
         hair: '있음',
         none: '없음',
+        caption: '제목 밑 줄',
       },
       parts: {
         머리: 'head',
         제목: 'heading',
         '제목 옆 글': 'note',
+        '제목 밑 줄': 'caption',
         동작: 'action',
         속: 'body',
         발: 'foot',
       },
-      slots: { children: 'body', props: ['heading', 'note', 'action', 'foot'] },
+      slots: { children: 'body', props: ['heading', 'note', 'caption', 'action', 'foot'] },
       tokens: [
         'color/surface',
         'color/ground-2',
@@ -647,6 +654,7 @@ export const basics: Topic = {
         state: ['default', 'empty'],
         frame: ['box', 'none', 'flush'],
         icon: ['false', 'true'],
+        chart: ['false', 'true'],
       },
       labels: {
         delta: '변화',
@@ -661,6 +669,7 @@ export const basics: Topic = {
         'frame.none': '없음',
         flush: '없음, 안쪽 여백도 없음 (상자 안의 숫자)',
         icon: '이름 앞 기호',
+        chart: '발의 작은 그래프',
       },
       parts: {
         이름: 'label',
@@ -670,8 +679,13 @@ export const basics: Topic = {
         변화: 'delta',
         '비교 대상': 'since',
         기준: 'time',
+        '작은 그래프': 'chart',
       },
-      slots: { children: 'figure', props: ['label', 'icon', 'unit', 'delta', 'since', 'time'] },
+      slots: {
+        children: 'figure',
+        props: ['label', 'icon', 'unit', 'delta', 'since', 'time', 'chart'],
+      },
+      needs: ['feedback', 'charts'],
       tokens: [
         'color/surface',
         'color/ink',

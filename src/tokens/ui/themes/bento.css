@@ -52,11 +52,13 @@
   --panel-gap: 0.75rem;
 }
 
-/* the one dark tile: the lead of a panel grid, unless it wears a category or is the new one; on a board the head of the
+/* the one dark tile: the lead of a panel grid (one whose panels are of one weight has none), unless it wears a category or is the new one; on a board the head of the
    first lane that waits for the person */
 :root:is([data-theme='bento'], [data-mode='bento'])
   :is(
-    .ui-panel-grid__panels > .ui-box:first-child:not([data-category], [data-tone='highlight']),
+    :where(.ui-panel-grid:not([data-columns]))
+      > .ui-panel-grid__panels
+      > .ui-box:first-child:not([data-category], [data-tone='highlight']),
     .ui-kanban-board__lane[data-status='ask']:not([data-status='ask'] ~ *) > .ui-kanban-board__head
   ) {
   --_face: #1b1b1f;
@@ -98,7 +100,8 @@
 }
 /* a category's face stays pale on it, so the words on that stay dark */
 :root:is([data-theme='bento'], [data-mode='bento'])
-  .ui-panel-grid__panels
+  :where(.ui-panel-grid:not([data-columns]))
+  > .ui-panel-grid__panels
   > .ui-box:first-child
   :is(.ui-tag, .ui-month-view__name, .ui-dependency-map__node)[data-category] {
   --color-ink: #09090b;
@@ -190,9 +193,11 @@
   > .ui-box__content {
   padding: var(--space-4) 1.25rem 1.25rem;
 }
-:root:is([data-theme='bento'], [data-mode='bento'])
-  :is(.ui-panel-grid__panels, .ui-form-sections__column) {
+:root:is([data-theme='bento'], [data-mode='bento']) .ui-form-sections__column {
   gap: var(--panel-gap);
+}
+:root:is([data-theme='bento'], [data-mode='bento']) .ui-panel-grid__panels {
+  --_gap: var(--panel-gap);
 }
 
 /* a pane that holds nothing but tiles is no tile itself: they lie on the ground. One with a head or a foot of its own, or

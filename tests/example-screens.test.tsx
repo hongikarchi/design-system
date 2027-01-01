@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
 import { Buildings } from '../src/lib/screens/Buildings';
 import { product, type PlaceId } from '../src/lib/screens/content';
+import { Figures } from '../src/lib/screens/Figures';
 import { NewTask } from '../src/lib/screens/NewTask';
 import { Overview } from '../src/lib/screens/Overview';
 import { Questions } from '../src/lib/screens/Questions';
@@ -32,6 +33,7 @@ const screens: {
     place: 'buildings',
     draw: (g) => <Buildings ground={g} onAsk={async () => null} />,
   },
+  { name: 'figures', place: 'figures', draw: (g) => <Figures ground={g} /> },
 ];
 
 // a form's is the name of the button that opens it

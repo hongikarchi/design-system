@@ -4,7 +4,21 @@ import { matchRegistry } from '../../lib/catalog/markup';
 import { Box } from './Box';
 
 test('the root matches the registry for the defaults and every single-prop variant', () => {
-  expect(matchRegistry('box', (p) => <Box heading="설정" {...p} />)).toEqual([]);
+  expect(
+    matchRegistry('box', ({ caption, ...p }: Record<string, any>) => (
+      <Box heading="설정" caption={caption === 'true' && '지난주'} {...p} />
+    )),
+  ).toEqual([]);
+});
+
+test('the caption stands between the heading and the action, and is no part of the name', () => {
+  const html = renderToStaticMarkup(
+    <Box heading="손님이 늘었습니다" note="셋" caption="지난 12달 · 명" action={<i />} />,
+  );
+  expect(html).toMatch(
+    /늘었습니다<\/h2><span class="ui-box__note">셋<\/span><p class="ui-box__caption">지난 12달 · 명<\/p><div class="ui-box__action">/,
+  );
+  expect(renderToStaticMarkup(<Box heading="설정" caption={false} />)).not.toContain('caption');
 });
 
 test('the heading names the section; head and foot are drawn only when given', () => {
