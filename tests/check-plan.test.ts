@@ -129,7 +129,7 @@ test('a screen asks for all but the checks of the server alone', () => {
 });
 
 test.each([
-  'desktop/mac/Package.swift',
+  'desktop/src/mac.rs',
   'docs/ui.md',
   'AGENTS.md',
   'scripts/program/notices.ts',

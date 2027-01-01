@@ -50,8 +50,6 @@ const tar = path.join(process.env.SystemRoot!, 'System32', 'tar.exe');
 const inside = execFileSync(tar, ['-tf', portable], { encoding: 'utf8' });
 if (!/^\.portable\r?$/m.test(inside))
   throw new Error(`${portable} has no .portable in it: take the zip as it was packed`);
-/** The window in C# has its settings file beside it, and is given its list as vpk writes it. */
-const IN_RUST = !inside.includes('DesignSystem.exe.config');
 /** What Windows' list of apps says of the installed program; nothing where none is installed. */
 const listed = (): string =>
   spawnSync(
@@ -135,10 +133,8 @@ const newer = packed(NEW, temp);
 
 /** The window for the copies that fetch: it takes what is signed with the key of the trials. */
 const trial = path.join(temp, 'trial', 'DesignSystem.exe');
-if (IN_RUST) {
-  fs.mkdirSync(path.dirname(trial));
-  buildWindow(OLD, trial, TRIAL_PUBLIC);
-}
+fs.mkdirSync(path.dirname(trial));
+buildWindow(OLD, trial, TRIAL_PUBLIC);
 
 /** A git that waits before it answers what has changed (`status`): as many seconds as the file `seconds` beside it says,
     none without one. Then, and for all else, it is the real git, with the same arguments, streams and exit code. */
@@ -244,7 +240,7 @@ const beside = async (name: string, updates: string, given = false) => {
     DESIGN_SYSTEM_DATA: path.join(temp, `${name}-settings`),
     DESIGN_SYSTEM_UPDATES: updates,
   });
-  if (IN_RUST && !given) fs.copyFileSync(trial, path.join(one.root, 'current', 'DesignSystem.exe'));
+  if (!given) fs.copyFileSync(trial, path.join(one.root, 'current', 'DesignSystem.exe'));
   return one;
 };
 
@@ -639,15 +635,16 @@ const longer = await beside('longer', feed);
 const lists = `http://127.0.0.1:${(cut.address() as AddressInfo).port}/`;
 const cutOff = await beside('cut-off', lists);
 // one looks at a list that is not signed; one, as it is given out, at one signed with the key of the trials
-const unsigned = IN_RUST ? await beside('unsigned', `${lists}unsigned/`) : undefined;
-const foreign = IN_RUST ? await beside('foreign', `${lists}foreign/`, true) : undefined;
+const unsigned = await beside('unsigned', `${lists}unsigned/`);
+const foreign = await beside('foreign', `${lists}foreign/`, true);
 try {
   await byItself();
   const onLonger = longer.open(['--background'], waits);
   const onCutOff = cutOff.open(['--background'], waits);
-  const updaters = [unsigned, foreign].flatMap((one) =>
-    one ? [{ one, was: fs.readFileSync(path.join(one.root, 'Update.exe')) }] : [],
-  );
+  const updaters = [unsigned, foreign].map((one) => ({
+    one,
+    was: fs.readFileSync(path.join(one.root, 'Update.exe')),
+  }));
   for (const { one } of updaters) one.open(['--background'], waits);
   const first = app.open(['--background'], waits);
   if (!(await until(answers))) throw new Error('the program did not start');
@@ -708,21 +705,19 @@ try {
     `one end is enough for the newest: ${longer.version()}`,
   );
 
-  if (IN_RUST) {
-    ok(
-      (await until(() => refused.unsigned && refused.foreign, 90000)) &&
-        !(await until(() => Object.values(refused).flat().join().includes('nupkg'), 5000)),
-      `a list that is not signed is read and nothing of it fetched, nor one of another key: ${JSON.stringify(refused)}`,
-    );
-    ok(
-      updaters.every(
-        ({ one, was }) =>
-          one.fetched().join() === NEW &&
-          fs.readFileSync(path.join(one.root, 'Update.exe')).equals(was),
-      ),
-      'and what updates the program is as it was',
-    );
-  }
+  ok(
+    (await until(() => refused.unsigned && refused.foreign, 90000)) &&
+      !(await until(() => Object.values(refused).flat().join().includes('nupkg'), 5000)),
+    `a list that is not signed is read and nothing of it fetched, nor one of another key: ${JSON.stringify(refused)}`,
+  );
+  ok(
+    updaters.every(
+      ({ one, was }) =>
+        one.fetched().join() === NEW &&
+        fs.readFileSync(path.join(one.root, 'Update.exe')).equals(was),
+    ),
+    'and what updates the program is as it was',
+  );
 
   ok(await until(() => broken), 'the newest breaks off as it is fetched');
   await wait(2000);

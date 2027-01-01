@@ -5,7 +5,7 @@ const seed = Buffer.alloc(32, 'trial');
 const der = Buffer.concat([Buffer.from('302e020100300506032b657004220420', 'hex'), seed]);
 const pair = createPrivateKey({ key: der, format: 'der', type: 'pkcs8' });
 
-/** As SPARKLE_PRIVATE_KEY and as desktop/mac/assets/sparkle-public-key.txt hold theirs. */
+/** As SPARKLE_PRIVATE_KEY and as desktop/assets/sparkle-public-key.txt hold theirs. */
 export const TRIAL_PRIVATE = seed.toString('base64');
 export const TRIAL_PUBLIC = createPublicKey(pair)
   .export({ format: 'der', type: 'spki' })

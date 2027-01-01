@@ -1,7 +1,7 @@
 // Opens the packed Windows program as a person does and drives its window: the page, a project linked through the
 // system's folder dialog, a value written, a second start, 설정's start with Windows, a window closed into the tray, a
-// taken port, an end that leaves nothing running, also when the window is killed, a window that starts minimised, and
-// one whose browser ends in the tray and comes back, and the menu of a program that started in the tray.
+// taken port, an end that leaves nothing running, also when the window is killed, a window that is minimised, one whose
+// browser ends in the tray and comes back, and the menu of a program that started in the tray.
 // Ports and settings are the check's own, so that the person's program is not touched.
 // Also: its window without Node on the PC, a part written, what an older preset held, its page resting in the tray
 // and up to date afterwards (#576), what draws its page ended half an hour after it was closed and back with the
@@ -22,7 +22,6 @@ import path from 'node:path';
 import { chromium, type Browser, type Page } from 'playwright';
 import { COMPARE, COMPARED, comparedSite } from './compared-in-window.ts';
 import { ROOT, SHOTS } from './edge.ts';
-import { oldWindow } from './old-window.ts';
 import { freePort } from './served.ts';
 import { powershell, shellWindow } from './shell-window.ts';
 import { turn } from './turn.ts';
@@ -31,9 +30,6 @@ const given = process.argv.slice(2).find((one) => !one.startsWith('--'));
 const exe = path.resolve(given ?? path.join(ROOT, 'release/windows/app/DesignSystem.exe'));
 if (!fs.existsSync(exe))
   throw new Error(`${exe} is not there: node scripts/program/build-windows.ts`);
-
-/** The window in C# has its settings file beside it. */
-const IN_RUST = !fs.existsSync(`${exe}.config`);
 
 const fails: string[] = [];
 let n = 0;
@@ -233,7 +229,7 @@ const drawnWith = (): number =>
     ),
   );
 
-/** What is looked at in the window in Rust with a program of its own each. */
+/** What is looked at with a program of its own each. */
 async function alone(): Promise<void> {
   // started in the tray, with Windows or after an update of its own: its menu says how the AI connection stands, though
   // the window was never opened
@@ -762,8 +758,7 @@ try {
     'killed, it takes its server with it: ' + running().join(', '),
   );
 
-  if (IN_RUST) await alone();
-  else await oldWindow({ exe, temp, port, ok, until, running });
+  await alone();
 } catch (error) {
   ok(false, String(error).slice(0, 600));
   screen();

@@ -27,7 +27,7 @@ Where the look comes from: the layout and drawing systems from the office's own 
 | Drawing system: marks and rules on drawings | `src/lib/drawing/` |
 | Layout system: frames, grid, type roles, parts and page templates | `src/lib/layout/`, `src/lib/templates/` |
 | The program's server: the API and the MCP tools (ADR-009, ADR-011; how it is built and checked: `docs/rust-server.md`) | `server/`, in Rust; what is asked of it built: `tests/server/`; the shapes shared with the screens: `contracts/operations.ts` |
-| The installed program: its windows and how it is packed (ADR-010) | `desktop/windows/`, `desktop/mac/`, `scripts/program/`, `.github/workflows/release.yml`; the steps of a release: `docs/releases/README.md` |
+| The installed program: its window and how it is packed (ADR-010) | `desktop/`, `scripts/program/`, `.github/workflows/release.yml`; the steps of a release: `docs/releases/README.md` |
 | The one set of fonts | `public/fonts/` |
 | Making a page from the systems | `docs/making-a-page.md` |
 | Examples: real pages built that way, their content taken from the project's own repository and never invented | `examples/<project>/` |
