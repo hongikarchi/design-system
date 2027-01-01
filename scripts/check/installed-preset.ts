@@ -1,6 +1,7 @@
 // 프리셋 새 버전 받기 through the program's own server as it lies on a person's computer: after the installer, after an update of
 // the program, out of the zip or off the disk image. A project that took the office preset at an earlier version, with one
-// value of its own, has to be told what is new and be brought up to date. (A build folder passing says nothing of these:
+// value of its own, has to be told what is new and be brought up to date; where no file of the preset differs between the
+// two versions, it has to be told that nothing is new, and is left as it is. (A build folder passing says nothing of these:
 // an installer left out an empty folder, and no installed copy could read its preset's history, issue #284.)
 // Run by release.yml on what is given out.
 //
@@ -88,12 +89,16 @@ try {
     source: { commit: string };
     files: Record<string, { from: string; sha256: string }>;
   };
+  let differs = 0;
   for (const [file, one] of Object.entries(record.files)) {
     const old = path.join(was, ...one.from.split('/'));
     if (fs.existsSync(old)) {
+      const then = sha(fs.readFileSync(old));
+      if (then !== one.sha256) differs += 1;
       fs.copyFileSync(old, at(file));
-      one.sha256 = sha(fs.readFileSync(old));
+      one.sha256 = then;
     } else {
+      differs += 1;
       fs.rmSync(at(file));
       delete record.files[file];
     }
@@ -113,7 +118,12 @@ try {
     preset.id === 'office' && !preset.problem,
     `the preset a project of ${took} came from is known`,
   );
-  ok(preset.update === true, 'and that it has a newer version');
+  ok(
+    preset.update === differs > 0,
+    differs
+      ? `and that it has a newer version: ${differs} files differ`
+      : 'and that it has no newer version: no file differs',
+  );
   const fresh = ['stat-row', 'person', 'side-nav', 'page-header', 'detail-panel'];
   ok(
     took !== 'v0.1.0' || fresh.every((one) => preset.new_parts.includes(one)),
@@ -153,7 +163,10 @@ try {
     `and loaded by one line: ${lines?.join(' ')}`,
   );
   const held = JSON.parse(fs.readFileSync(at('design-system.json'), 'utf8')) as typeof record;
-  ok(held.source.commit === now, 'the project is at the version of now');
+  ok(
+    held.source.commit === (differs ? now : older),
+    differs ? 'the project is at the version of now' : 'the project stays at the version it took',
+  );
   ok(
     (await api('get_project', { project })).preset.update === false,
     'and nothing is left to bring',
