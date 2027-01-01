@@ -161,6 +161,18 @@ mod tests {
     use super::*;
     use serde_json::json;
 
+    /// The system's notice shows for a moment on the screen of whoever runs this.
+    #[cfg(windows)]
+    #[test]
+    fn windows_takes_a_notice_of_the_icon() {
+        use tao::{event_loop::EventLoopBuilder, platform::windows::EventLoopBuilderExtWindows};
+        let events = EventLoopBuilder::with_user_event()
+            .with_any_thread(true)
+            .build();
+        let tray = super::Tray::new(&events.create_proxy());
+        assert!(tray.notify("Design System", "cargo test", false));
+    }
+
     #[test]
     fn says_what_the_ai_connection_is() {
         assert_eq!(

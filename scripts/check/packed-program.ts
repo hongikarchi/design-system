@@ -176,13 +176,6 @@ const shot = async (page: Page, name: string) => {
     .catch(() => console.log(`     no picture of ${name}`));
 };
 
-/** When Windows last took a notice of the program's, in its own count. */
-const noticed = (): number =>
-  Number(
-    powershell(
-      `(Get-ChildItem HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Notifications\\Settings -EA SilentlyContinue | Where-Object PSChildName -like '*DesignSystem*' | ForEach-Object { $_.GetValue('LastNotificationAddedTime') } | Measure-Object -Maximum).Maximum`,
-    ),
-  );
 const WINDOWS = `Add-Type -Namespace Win -Name Front -MemberDefinition '
   [DllImport("user32.dll")] public static extern void keybd_event(byte key, byte scan, uint how, IntPtr more);
   [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();'`;
@@ -196,7 +189,7 @@ async function another(): Promise<() => void> {
     '-NoProfile',
     '-Command',
     `${WINDOWS}; Add-Type -AssemblyName System.Windows.Forms; $form = New-Object Windows.Forms.Form
-    $form.Add_Shown({ ${press}; $form.Activate(); "$($form.Handle)"; ${press} }); [void]$form.ShowDialog()`,
+    $form.Add_Shown({ ${press}; $form.Activate(); [Console]::WriteLine($form.Handle); ${press} }); [void]$form.ShowDialog()`,
   ]);
   let said = '';
   one.stdout.on('data', (more) => (said += more));
@@ -577,7 +570,6 @@ try {
     `window.told = []; document.addEventListener('visibilitychange', () => told.push(document.visibilityState))`,
   );
   await browser.close();
-  const last = noticed();
   cross();
   const closed = Date.now();
   ok(
@@ -593,10 +585,10 @@ try {
     }, 20000),
     'closing the window keeps the program, and agents reach it',
   );
-  ok(
-    await until(() => noticed() > last, 5000),
-    `and a notice says so, the first time: ${last}, then ${noticed()}`,
-  );
+  const settings = JSON.parse(fs.readFileSync(path.join(data, 'desktop.json'), 'utf8')) as {
+    TrayHintShown?: boolean;
+  };
+  ok(settings.TrayHintShown, 'and Windows took the notice that says so, the first time');
   const agent = async (input: object) =>
     (
       await fetch(`http://127.0.0.1:${port}/api/v1/update_value`, {

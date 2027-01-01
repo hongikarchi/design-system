@@ -59,7 +59,7 @@ How to read it:
 |---|---|---|---|
 | The cross hides the window; the program, its server and the AI connection run on. **Mac:** the Dock icon goes too | `program.rs` `close`, `put_away`, `dock` | P, A | |
 | The page is told that it is hidden, and again that it is seen: without a line for it, it would be drawn on in the tray | `page.rs` `hide`, `open` | P, A | |
-| The first time, a notice says that it runs on and how to end it; never again. **Windows:** beside the tray icon, and again the next time when Windows did not take it. **Mac:** over the window, which closes once it is read | `program.rs` `close` | P, A | |
+| The first time, a notice says that it runs on and how to end it; never again. **Windows:** beside the tray icon, and again the next time when Windows did not take it. **Mac:** over the window, which closes once it is read | `program.rs` `close` | P, A, T | |
 | Icon in the tray, on the Mac in the menu bar. **Windows:** a left click opens the window, a right one the menu; the name is its tip. **Mac:** any click opens the menu | `tray.rs`, `tray/` | P, A (menu) | once |
 | **Windows:** the icon fits the scale (16, 20, 24, 32), also after it changed. **Mac:** a drawing of the system, light and dark | `tray/windows.rs` `fit`; `tray/mac.rs` | – | device |
 | Menu: **Design System 열기**, 설정, **Windows 시작 시 실행** (**Mac 시작 시 실행**, ticked when on), the update, the AI connection, 종료 (끝내기) | `tray.rs` `new` | P, A | |
