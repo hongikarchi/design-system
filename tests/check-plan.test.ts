@@ -31,6 +31,7 @@ const FLOW = 'the flow between steps';
 const DOTS = 'charts of dots: where, before and after, as expected';
 const TILES = 'what is the large part, and how many seats are taken';
 const WORDS = 'a whole, its parts and their own words';
+const RINGS = 'dots that are counted, dots on one scale, rings by size';
 const LANES = 'a board of lanes, radios by keys';
 const SIZES = 'the parts of a phone, a tablet and a PC';
 const WHOLE = 'the example screens at every width';
@@ -188,6 +189,7 @@ test('several files ask for what each of them does, in the order of the plan', (
     DOTS,
     TILES,
     WORDS,
+    RINGS,
     PLACES,
     BENTO,
     WHOLE,
@@ -255,6 +257,7 @@ test.each([
       DOTS,
       TILES,
       WORDS,
+      RINGS,
       PLACES,
       BENTO,
       WHOLE,
@@ -272,6 +275,9 @@ test.each([
   ['slope-chart/SlopeChart.tsx', [CHARTS, DOTS]],
   ['share-tiles/ShareTiles.tsx', [CHARTS, TILES, WORDS]],
   ['seat-squares/SeatSquares.tsx', [CHARTS, TILES]],
+  ['count-dots/CountDots.tsx', [CHARTS, RINGS]],
+  ['dot-rows/DotRows.tsx', [CHARTS, RINGS]],
+  ['share-rings/ShareRings.tsx', [CHARTS, RINGS]],
   ['date-field/DateField.tsx', [OVERLAYS, BANNERS, PLACES, BENTO, WHOLE]],
   ['avatar/Avatar.tsx', [DENSE, PLACES, BENTO, WHOLE]],
   ['sort-control/SortControl.tsx', [BANNERS, PLACES, LISTS]],

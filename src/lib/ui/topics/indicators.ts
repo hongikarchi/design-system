@@ -1117,6 +1117,7 @@ export const indicators: Topic = {
         'figure/pattern',
         'figure/light',
         'type/label',
+        'type/small',
         'weight/title',
         'space/2',
         'space/3',
