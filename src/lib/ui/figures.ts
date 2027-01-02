@@ -4,13 +4,26 @@
 import { groupNumber } from './number-text';
 import { spread } from './time-notes';
 
-/** One month's figure; `null` where there is none yet, or where it is not known. */
-export interface MonthFigure {
+/** What can be said of an amount that is not known exactly: never drawn as an amount, nor counted in a sum. */
+export interface Unknown {
+  /** What is known of it (3명 미만), said as it is. */
+  known?: string;
+  /** Why it, or no more of it, is known (분실). */
+  reason?: string;
+}
+/** What is known of it, and the reason behind it; empty where neither is given. */
+export const unknownNote = ({ known, reason }: Unknown) =>
+  [known, reason].filter(Boolean).join(', ');
+/** The words in the place of its amount: 3명 미만, or 모름: 분실. `none` where neither is given. */
+export const unknownWords = (p: Unknown, none = '모름') =>
+  !p.known && p.reason ? `모름: ${p.reason}` : unknownNote(p) || none;
+
+/** One month's figure; `null` where there is none yet, or where it is not known, with what is `known` of it and the
+    `reason`. A column says them, and has a dash in its place. */
+export interface MonthFigure extends Unknown {
   /** `YYYY-MM`, or `YYYY-MM-DD` for a figure a day. */
   month: string;
   value: number | null;
-  /** Why the figure is not known. A column says it, and has a dash in its place. */
-  reason?: string;
   /** What is expected, not what was: a line and a column draw it dashed and say 예상. */
   forecast?: boolean;
   /** With `forecast`, in a line: how low and how high it may come. Both, or neither is drawn. */
@@ -107,9 +120,7 @@ const kindOf = (p: MonthFigure) =>
 
 const amountWords = (p: MonthFigure, unit: string) =>
   p.value === null
-    ? p.reason
-      ? `모름: ${p.reason}`
-      : '없음'
+    ? unknownWords(p, '없음')
     : [KINDS[kindOf(p)!], fullAmount(p.value, unit)].filter(Boolean).join(' ');
 const BOUNDS = { high: '높으면', low: '낮으면' };
 type Ranged = MonthFigure & { value: number; low: number; high: number };
@@ -349,7 +360,7 @@ export function columnFigure(
     return {
       kind: kindOf(p),
       empty: !p.value,
-      unknown: p.value === null && !!p.reason,
+      unknown: p.value === null && !!unknownNote(p),
       below: (p.value ?? 0) < 0,
       top: Math.min(at, zero),
       height: tidy(Math.abs(zero - at)),

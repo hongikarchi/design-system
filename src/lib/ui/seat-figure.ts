@@ -7,6 +7,8 @@ export interface SeatGiven {
   of: number;
   /** How many are taken; null where it is not known. */
   taken: number | null;
+  /** What is known of `taken` where it is null (3자리 미만): said in its place as it is. */
+  known?: string;
   /** How many more are held and not yet settled (not paid). Left out where nobody holds a seat. */
   held?: number;
   /** What those who have no seat are counted in (명). */
@@ -19,7 +21,7 @@ export type SeatKind = 'taken' | 'held' | 'free' | 'over' | 'unknown';
 const MOST = 40;
 const NAMES = { taken: '찬 자리', held: '잡아 둔 자리', free: '빈 자리' };
 
-export function seatFigure({ of, taken, held, unit = '명', names }: SeatGiven) {
+export function seatFigure({ of, taken, known = '모름', held, unit = '명', names }: SeatGiven) {
   const called = { ...NAMES, ...names };
   const asked = (taken ?? 0) + (held ?? 0);
   const over = taken === null ? 0 : Math.max(0, asked - of);
@@ -33,7 +35,7 @@ export function seatFigure({ of, taken, held, unit = '명', names }: SeatGiven) 
   ];
   const keys: { kind: SeatKind; name: string; count: string }[] =
     taken === null
-      ? [{ kind: 'unknown', name: `${called.taken} 모름`, count: '' }]
+      ? [{ kind: 'unknown', name: `${called.taken} ${known}`, count: '' }]
       : [
           ...counts.map(([kind, n]) => ({ kind, name: called[kind], count: fullAmount(n) })),
           ...(over ? [{ kind: 'over' as const, name: `${fullAmount(over)}${unit} 넘침`, count: '' }] : []), // prettier-ignore
@@ -59,7 +61,7 @@ export function seatFigure({ of, taken, held, unit = '명', names }: SeatGiven) 
     blocks,
     fives: of > MOST ? [] : fives(squares),
     beyond: of > MOST ? [] : fives(beyond),
-    count: { taken: taken === null ? '모름' : fullAmount(taken), of: fullAmount(of) },
+    count: { taken: taken === null ? known : fullAmount(taken), of: fullAmount(of) },
     keys,
     said,
     table: {
@@ -69,7 +71,7 @@ export function seatFigure({ of, taken, held, unit = '명', names }: SeatGiven) 
           (k) =>
           k.kind === 'over'
             ? { name: '넘침', cells: [{ words: fullAmount(over, unit), long: false }] }
-            : { name: k.kind === 'unknown' ? called.taken : k.name, cells: [{ words: k.count || '모름', long: false }] }, // prettier-ignore
+            : { name: k.kind === 'unknown' ? called.taken : k.name, cells: [{ words: k.count || known, long: false }] }, // prettier-ignore
         ),
         { name: '모든 자리', cells: [{ words: fullAmount(of), long: false }] },
       ],

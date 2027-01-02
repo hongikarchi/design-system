@@ -11,6 +11,8 @@ export interface SwingRow {
   value: number | null;
   /** What it changes by when it goes the other way; null where it is not known, left out where nobody asks. */
   opposite?: number | null;
+  /** What is known of the one that is null (10만원 미만): said in its place as it is. */
+  known?: string;
 }
 export interface SwingGiven {
   rows: SwingRow[];
@@ -38,7 +40,8 @@ export function swingFigure({
   const sorted = [...rows].sort((a, b) => far(b) - far(a));
   const longest = Math.max(max, ...rows.map(far)) || 1;
   const both = rows.some((r) => r.opposite !== undefined);
-  const full = (v: number | null) => (v === null ? '모름' : plus(v) + fullAmount(v, unit));
+  const full = (v: number | null, known = '모름') =>
+    v === null ? known : plus(v) + fullAmount(v, unit);
   const sideOf = (r: SwingRow, side: 0 | 1) => {
     const v = side ? r.value : r.opposite;
     if (v === undefined) return undefined;
@@ -46,8 +49,8 @@ export function swingFigure({
       side: side ? ('right' as const) : ('left' as const),
       way: !v ? undefined : v < 0 ? ('loss' as const) : ('gain' as const),
       run: Number(((Math.abs(v ?? 0) / longest) * 100).toFixed(2)),
-      words: v === null ? '모름' : plus(v) + shortAmount(v),
-      said: `${[r.name, r.note].filter(Boolean).join(', ')}\n${sides[side]} ${full(v)}`,
+      words: v === null ? (r.known ?? '모름') : plus(v) + shortAmount(v),
+      said: `${[r.name, r.note].filter(Boolean).join(', ')}\n${sides[side]} ${full(v, r.known)}`,
     };
   };
   const drawn = sorted.map((r) => ({
@@ -67,7 +70,7 @@ export function swingFigure({
       rows: sorted.map((r) => ({
         name: r.note ? `${r.name} (${r.note})` : r.name,
         cells: (both ? [r.opposite, r.value] : [r.value]).map((v) => ({
-          words: v === undefined ? '–' : full(v),
+          words: v === undefined ? '–' : full(v, r.known),
           long: false,
         })),
       })),

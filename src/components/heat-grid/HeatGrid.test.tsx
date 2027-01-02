@@ -29,7 +29,9 @@ const sample = ({ sides, unknown, mark, height, view }: Record<string, any>) => 
         ? { reason: '쉼' }
         : unknown === 'true' && i === 2 && k === 2
           ? null
-          : v,
+          : unknown === 'true' && i === 3 && k === 1
+            ? { known: two ? '2만원 안쪽' : '10잔 미만' }
+            : v,
     ),
   }));
   const marked = mark !== 'false';

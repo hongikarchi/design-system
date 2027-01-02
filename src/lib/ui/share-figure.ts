@@ -1,14 +1,13 @@
 /* share-figure.ts: the tiles of `share-tiles`: which parts have one, where each stands and what it says; and, in the
    browser, which of them have room for their words. The registry and the React component draw from the same answers. */
-import { fullAmount, shortAmount } from './figures';
+import { fullAmount, shortAmount, unknownWords, type Unknown } from './figures';
 import { widthOf } from './swing-figure';
 
 /** One part of the whole. */
-export interface SharePart {
+export interface SharePart extends Unknown {
   name: string;
-  /** Null where it is not known, with the `reason`. */
+  /** Null where it is not known, with what is `known` of it and the `reason`. */
   value: number | null;
-  reason?: string;
 }
 /** The part the title speaks of. */
 export interface ShareMark {
@@ -128,8 +127,7 @@ export function shareFigure({ parts, unit = '', mark, limit = MOST }: ShareGiven
     name: p.name,
     cells: [
       {
-        words:
-          p.value === null ? `모름${p.reason ? `: ${p.reason}` : ''}` : fullAmount(p.value, unit),
+        words: p.value === null ? unknownWords(p) : fullAmount(p.value, unit),
         long: p.value === null && !!p.reason,
       },
       { words: p.value && p.value > 0 ? shareWords(shareOf(p.value)) : '', long: false },
@@ -166,7 +164,7 @@ export function shareFigure({ parts, unit = '', mark, limit = MOST }: ShareGiven
       .map((p) => `${p.name} ${fullAmount(p.value!, unit)}`),
     unknown: unknown.length
       ? [
-          ...unknown.map((p) => `${p.name} 모름${p.reason ? `: ${p.reason}` : ''}`),
+          ...unknown.map((p) => `${p.name} ${unknownWords(p)}`),
           ...(tiles.length ? ['몫은 아는 것만으로 셈'] : []),
         ].join(' · ')
       : undefined,

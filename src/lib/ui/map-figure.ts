@@ -12,14 +12,20 @@ import {
   sizeWords,
   tens,
 } from './dot-figure';
-import { axisLines, fullAmount, shortAmount, type tableFigure } from './figures';
+import {
+  axisLines,
+  fullAmount,
+  shortAmount,
+  unknownWords,
+  type tableFigure,
+  type Unknown,
+} from './figures';
 
-/** One thing: its name and its two amounts; `null` where one is not known, with the `reason`. */
-export interface MapDot {
+/** One thing: its name and its two amounts; `null` where one is not known, with what is `known` of it and the `reason`. */
+export interface MapDot extends Unknown {
   name: string;
   x: number | null;
   y: number | null;
-  reason?: string;
   /** Named whatever the number of dots, and drawn stronger than the others. */
   mark?: boolean;
 }
@@ -167,15 +173,15 @@ export function mapTable({
   x,
   y,
 }: Pick<MapGiven, 'dots' | 'x' | 'y'>): ReturnType<typeof tableFigure> {
-  const cell = (v: number | null, unit?: string, reason?: string) =>
+  const cell = (v: number | null, d: MapDot, unit?: string) =>
     v === null
-      ? { words: reason ? `모름: ${reason}` : '모름', long: !!reason }
+      ? { words: unknownWords(d), long: !!d.reason }
       : { words: fullAmount(v, unit), long: false };
   return {
     heads: ['이름', x.name, y.name],
     rows: dots.map((d) => ({
       name: d.name,
-      cells: [cell(d.x, x.unit, d.reason), cell(d.y, y.unit, d.reason)],
+      cells: [cell(d.x, d, x.unit), cell(d.y, d, y.unit)],
     })),
   };
 }

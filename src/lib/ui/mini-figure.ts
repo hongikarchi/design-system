@@ -3,20 +3,25 @@
 import { fullAmount, type MonthFigure } from './figures';
 
 /** One figure of the row: `month` is `YYYY-MM`, or `YYYY-MM-DD` for a day or the first day of a week; `value` null where
-    it is not known. */
-export type MiniPoint = Pick<MonthFigure, 'month' | 'value'>;
+    it is not known, with what is `known` of it. */
+export type MiniPoint = Pick<MonthFigure, 'month' | 'value' | 'known'>;
 
 const places = (n: number) => Number(n.toFixed(2)) || 0;
 const isKnown = (p: MiniPoint): p is MiniPoint & { value: number } => p.value !== null;
 
-/** The first and the last figure that is known, each with its time, and how many are not. */
+/** The first and the last figure that is known, each with its time, and how many are not: those of which the same is known
+    together (3명 미만: 2개). */
 function said(points: MiniPoint[], unit: string): string[] {
   const known = points.filter(isKnown);
   const ends = known.length > 1 ? [known[0]!, known.at(-1)!] : known;
-  const gaps = points.length - known.length;
+  const parted = [...new Set(points.flatMap((p) => (!isKnown(p) && p.known) || []))].map(
+    (words) => ({ words, n: points.filter((p) => !isKnown(p) && p.known === words).length }),
+  );
+  const gaps = points.filter((p) => !isKnown(p) && !p.known).length;
   return [
     ...ends.map((p) => `${p.month.replaceAll('-', '.')} ${fullAmount(p.value, unit)}`),
-    ...(gaps ? [known.length ? `모르는 값 ${gaps}개` : '모름'] : []),
+    ...parted.map(({ words, n }) => `${words}: ${n}개`),
+    ...(gaps ? [gaps < points.length ? `모르는 값 ${gaps}개` : '모름'] : []),
   ];
 }
 
@@ -69,11 +74,11 @@ export function miniBars(points: MiniPoint[], unit = '') {
 
 /** How many of how many, a square each: in one row up to twelve, in two up to 24, then in three. A part of one is not
     filled. */
-export function miniSquares(value: number | null, of: number, unit = '') {
+export function miniSquares(value: number | null, of: number, unit = '', known = '모름') {
   const filled = Math.min(of, Math.max(0, Math.floor(value ?? 0)));
   return {
     columns: Math.ceil(of / (of <= 12 ? 1 : of <= 24 ? 2 : 3)),
     squares: Array.from({ length: of }, (_, i) => i < filled),
-    said: [`${fullAmount(of, unit)} 가운데 ${value === null ? '모름' : fullAmount(value, unit)}`],
+    said: [`${fullAmount(of, unit)} 가운데 ${value === null ? known : fullAmount(value, unit)}`],
   };
 }

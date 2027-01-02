@@ -19,7 +19,7 @@ export interface LineChartProps extends Omit<HTMLAttributes<HTMLDivElement>, 'ch
   /** What the line is, for a screen reader (달마다 남은 돈). */
   label: string;
   /** The months in order, usually twelve: `month` is `YYYY-MM`, or `YYYY-MM-DD` for days; `value` null where there is
-      none. Past twelve months the years stand under their names. */
+      none: a gap, of which the table says the `reason` or what is `known`. Past twelve months the years stand under their names. */
   points: MonthFigure[];
   /** After the amount in full (원, ㎡). */
   unit?: string;

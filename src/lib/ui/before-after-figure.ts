@@ -13,13 +13,19 @@ import {
   sizeWords,
   tens,
 } from './dot-figure';
-import { axisLines, fullAmount, shortAmount, type tableFigure } from './figures';
+import {
+  axisLines,
+  fullAmount,
+  shortAmount,
+  unknownWords,
+  type tableFigure,
+  type Unknown,
+} from './figures';
 
-/** One time: what it is called (10.3), and its amount; `null` where it is not known, with the `reason`. */
-export interface SingleTime {
+/** One time: what it is called (10.3), and its amount; `null` where it is not known, with what is `known` of it and the `reason`. */
+export interface SingleTime extends Unknown {
   name: string;
   value: number | null;
-  reason?: string;
 }
 /** The times on one side of the day of the change, in order. */
 export interface TimesSide {
@@ -127,7 +133,7 @@ export function beforeAfterTable(given: BeforeAfterGiven): ReturnType<typeof tab
       cells: [
         { words: side.name, long: false },
         t.value === null
-          ? { words: t.reason ? `모름: ${t.reason}` : '모름', long: !!t.reason }
+          ? { words: unknownWords(t), long: !!t.reason }
           : { words: fullAmount(t.value, unit), long: false },
       ],
     })),

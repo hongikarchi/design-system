@@ -1,15 +1,14 @@
 /* slope-figure.ts: where the lines of a `slope-chart` begin and end, and what stands beside their ends. The registry and the
    React component draw from the same answers. Places are in percent of the height. No DOM. */
 import { leftOut, places } from './dot-figure';
-import { fullAmount, shortAmount, type tableFigure } from './figures';
+import { fullAmount, shortAmount, unknownWords, type tableFigure, type Unknown } from './figures';
 import { spread } from './time-notes';
 
-/** One thing at two times; `null` where an amount is not known, with the `reason`. */
-export interface SlopeThing {
+/** One thing at two times; `null` where an amount is not known, with what is `known` of it and the `reason`. */
+export interface SlopeThing extends Unknown {
   name: string;
   before: number | null;
   after: number | null;
-  reason?: string;
   /** One or two that the title speaks of: strong, where the others are grey. */
   mark?: boolean;
 }
@@ -86,17 +85,17 @@ export function slopeTable({
   times,
   unit = '',
 }: SlopeGiven): ReturnType<typeof tableFigure> {
-  const cell = (v: number | null, reason?: string) =>
+  const cell = (v: number | null, t: SlopeThing) =>
     v === null
-      ? { words: reason ? `모름: ${reason}` : '모름', long: !!reason }
+      ? { words: unknownWords(t), long: !!t.reason }
       : { words: fullAmount(v, unit), long: false };
   return {
     heads: ['이름', ...times, '달라진 만큼'],
     rows: things.map((t) => ({
       name: t.name,
       cells: [
-        cell(t.before, t.reason),
-        cell(t.after, t.reason),
+        cell(t.before, t),
+        cell(t.after, t),
         {
           words: t.before === null || t.after === null ? '–' : changeWords(t.before, t.after, unit),
           long: false,

@@ -6,13 +6,14 @@ import {
   lineFigure,
   shortAmount,
   tableFigure,
+  unknownWords,
   type MonthFigure,
   type MonthSeries,
 } from './figures';
 import { spread } from './time-notes';
 
-/** One time of a part; `value` null where it is not known, with the `reason`. */
-export type StackPoint = Pick<MonthFigure, 'month' | 'value' | 'reason'>;
+/** One time of a part; `value` null where it is not known, with what is `known` of it and the `reason`. */
+export type StackPoint = Pick<MonthFigure, 'month' | 'value' | 'reason' | 'known'>;
 /** One part of the whole: its name, and its amounts in the same times as the others. */
 export interface StackPart {
   name: string;
@@ -48,7 +49,8 @@ function gathered(parts: StackPart[], times: string[], limit: number) {
       category: 'rest',
       points: times.map((month, i): StackPoint => {
         const lost = rest.find((p) => p.points[i]!.value === null);
-        if (lost) return { ...lost.points[i]!, month };
+        /* what is known of one is not known of them all */
+        if (lost) return { ...lost.points[i]!, month, known: undefined };
         return { month, value: rest.reduce((all, p) => all + amount(p.points[i]), 0) };
       }),
     },
@@ -154,7 +156,7 @@ export function stackFigure({ parts, unit = '', order = 'steady', limit = MOST }
         const p = l.points[i]!;
         const share = whole[i]!.value ? ` (${shareOf(amount(p), whole[i]!.value!)})` : '';
         return p.value === null
-          ? `${l.name} ${p.reason ? `모름: ${p.reason}` : '모름'}`
+          ? `${l.name} ${unknownWords(p)}`
           : `${l.name} ${fullAmount(p.value, unit)}${share}`;
       });
       const date = times[i]!.replaceAll('-', '.');

@@ -102,6 +102,8 @@ The question picks the figure. One figure answers one question; two questions ar
 | How much of a limit or a goal is used? | `linear-meter`, several of them `meter-list`; one alone: `gauge` |
 | Which exact amounts? | `table`, or the same chart with `view="table"`; a few places with an amount each: `list` with `amount` |
 
+An amount too small to be shown is `null` with `known: '3명 미만'`, in every figure (`docs/ui.md`, "Figures").
+
 ## An overview made of cards
 
 For a screen that shows several fields of work at once (the user, 2026-12-28: graphics rather than text only, sections in a

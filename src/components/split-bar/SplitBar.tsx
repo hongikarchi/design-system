@@ -12,6 +12,8 @@ export interface SplitPart {
   label: string;
   /** `null` where it is not known: its row says 모름, and the shares are of what is known. */
   value: number | null;
+  /** What is known of it where `value` is null (3명 미만): its row says this in place of 모름. */
+  known?: string;
   /** The share it should have, in percent. */
   target?: number;
   /** It is too far from its target, as the caller judges: the target takes the colour of what is off its target. */
@@ -64,7 +66,7 @@ export function SplitBar({ label, parts, unit = '', height, className, ...rest }
             <i className="ui-split-bar__swatch" data-tone={shares[i]!.tone} aria-hidden="true" />
             <span className="ui-split-bar__name">{p.label}</span>
             <span className="ui-split-bar__amount">
-              {p.value === null ? '모름' : fullAmount(p.value, unit)}
+              {p.value === null ? (p.known ?? '모름') : fullAmount(p.value, unit)}
             </span>
             <b className="ui-split-bar__share">{shares[i]!.words}</b>
             {p.target !== undefined && (

@@ -15,10 +15,12 @@ export interface MiniChartProps extends Omit<HTMLAttributes<HTMLDivElement>, 'ch
   /** What it shows, for a screen reader (달마다 온 손님). */
   label: string;
   /** For a line and for bars, in order: `month` is `YYYY-MM`, or `YYYY-MM-DD` for a day or a week; `value` null where it
-      is not known, never 0. */
+      is not known, never 0, with what is `known` of it (3명 미만). */
   points?: MiniPoint[];
   /** For squares: how many, null where it is not known, */
   value?: number | null;
+  /** with what is known of it (3장 미만), */
+  known?: string;
   /** of how many. */
   of?: number;
   /** After the amount (회, 원). */
@@ -30,6 +32,7 @@ export function MiniChart({
   label,
   points = [],
   value = null,
+  known,
   of = 0,
   unit = '',
   className,
@@ -52,7 +55,7 @@ export function MiniChart({
 
   function draw() {
     if (form === 'squares') {
-      const { columns, squares, said } = miniSquares(value, of, unit);
+      const { columns, squares, said } = miniSquares(value, of, unit, known);
       const picture = (
         <span
           className="ui-mini-chart__squares"

@@ -1,9 +1,10 @@
 /* heat-figure.ts: the cells of a `heat-grid`: the step of colour each stands on, what it says, and the lines where the
    sign turns; and its keys. The registry and the React component draw from the same answers. */
-import { fullAmount, shortAmount, type FigureScale } from './figures';
+import { fullAmount, shortAmount, unknownNote, type FigureScale, type Unknown } from './figures';
 
-/** An amount, or what stands in an empty cell: null where it is not known (모름), or the reason there is none. */
-export type HeatValue = number | null | { reason: string };
+/** An amount, or what stands in an empty cell: null where it is not known (모름), what is known of it
+    (3명 미만), or the reason there is none. */
+export type HeatValue = number | null | (Unknown & ({ known: string } | { reason: string }));
 export interface HeatRow {
   name: string;
   /** One for each column, in order. */
@@ -29,7 +30,8 @@ export interface HeatGiven extends Partial<FigureScale> {
 const ONE = ['1', '2', '3', '4', '5'];
 const TWO = ['low-2', 'low-1', 'mid', 'high-1', 'high-2'];
 
-const reasonOf = (v: HeatValue | undefined) => (typeof v === 'object' && v?.reason) || '모름';
+const noteOf = (v: HeatValue | undefined) =>
+  (typeof v === 'object' && v && unknownNote(v)) || '모름';
 
 export function heatFigure({ columns, rows, unit = '', sides, mark, min, max }: HeatGiven) {
   const known = rows.flatMap((r) => r.values).filter((v) => typeof v === 'number');
@@ -58,14 +60,15 @@ export function heatFigure({ columns, rows, unit = '', sides, mark, min, max }: 
       cells: columns.map((column, k) => {
         const v = r.values[k];
         const now = shown && mark!.row === r.name && mark!.column === column;
-        const said = typeof v === 'number' ? full(v) : reasonOf(v);
+        const said = typeof v === 'number' ? full(v) : noteOf(v);
         const turn = [
           turns(v, r.values[k + 1]) && 'end',
           turns(v, rows[i + 1]?.values[k]) && 'below',
         ];
         return {
           tone: typeof v === 'number' ? toneOf(v) : 'none',
-          words: typeof v === 'number' ? plus(v) + shortAmount(v) : said,
+          /* what is known stands alone in the cell, without its reason */
+          words: typeof v === 'number' ? plus(v) + shortAmount(v) : v?.known || said,
           said: now ? `${said}, ${mark!.words ?? '지금'}` : said,
           tip: `${r.name}, ${column}\n${said}`,
           turn: turn.filter(Boolean).join(' ') || undefined,
@@ -87,7 +90,7 @@ export function heatFigure({ columns, rows, unit = '', sides, mark, min, max }: 
         const v = r.values[k];
         return typeof v === 'number'
           ? { words: full(v), long: false }
-          : { words: reasonOf(v), long: true };
+          : { words: noteOf(v), long: !v?.known || !!v.reason };
       }),
     })),
   };

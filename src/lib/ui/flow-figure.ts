@@ -1,15 +1,13 @@
 /* flow-figure.ts: how thick the body of `step-flow` is at each step, where it is broken, and what the steps and the
    pieces between them say. The registry and the React component draw from the same answers. Thickness is in percent of
    the room across the body, and is the count: never eased. No DOM. */
-import { fullAmount } from './figures';
+import { fullAmount, unknownWords, type Unknown } from './figures';
 
 /** One step: how many came so far. */
-export interface FlowStep {
+export interface FlowStep extends Unknown {
   name: string;
-  /** How many; `null` where it is not known, with the `reason`. Zero is a real count. */
+  /** How many; `null` where it is not known, with what is `known` of it or the `reason`, in a word or two. Zero is a real count. */
   value: number | null;
-  /** Why it is not known, in a word or two (집계 전). */
-  reason?: string;
   /** The count is a lower bound: it says 이상, and the share out of it 이하. */
   atLeast?: boolean;
 }
@@ -56,15 +54,13 @@ function shareOf(from?: FlowStep, to?: FlowStep) {
 }
 
 const countWords = (s: FlowStep, unit: string) =>
-  known(s) ? fullAmount(s.value, unit) + (s.atLeast ? ' 이상' : '') : s.reason || '모름';
+  known(s) ? fullAmount(s.value, unit) + (s.atLeast ? ' 이상' : '') : s.known || s.reason || '모름';
 
 /** What a step says in full: its count, and what of the step before and of the first one it is. */
 function said(steps: FlowStep[], i: number, unit: string): string[] {
   const [first, before, step] = [steps[0], steps[i - 1], steps[i]!];
   const lines = [
-    known(step)
-      ? `${step.name} ${countWords(step, unit)}`
-      : `${step.name} 모름${step.reason ? `: ${step.reason}` : ''}`,
+    known(step) ? `${step.name} ${countWords(step, unit)}` : `${step.name} ${unknownWords(step)}`,
   ];
   const share = shareOf(before, step);
   if (share && known(before) && known(step)) {
@@ -166,7 +162,7 @@ export function flowTable({ steps, unit = '' }: FlowGiven) {
       name: s.name,
       cells: [
         {
-          words: known(s) ? countWords(s, unit) : `모름${s.reason ? `: ${s.reason}` : ''}`,
+          words: known(s) ? countWords(s, unit) : unknownWords(s),
           long: !known(s) && !!s.reason,
         },
         ...[steps[i - 1], i ? steps[0] : undefined].map((from) => ({

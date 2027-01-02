@@ -1,7 +1,7 @@
 /* dot-figure.ts: what the charts of dots share (`dot-map`, `before-after`, `slope-chart`): which amount is the middle one,
    which dots lie on one another, when one dot stands for ten, and what is said of a thing that cannot be drawn. The
    registry and the React components draw from the same answers. No DOM. */
-import { fullAmount } from './figures';
+import { fullAmount, unknownNote, type Unknown } from './figures';
 
 /** Above so many a dot stands for ten. */
 export const MANY = 60;
@@ -91,14 +91,18 @@ export const sizeWords = (dots: { size: string }[], counted: string) => {
 
 /** What is not known and so not drawn, in words; nothing where all is known. */
 export function leftOut(
-  things: { name: string; reason?: string }[],
+  things: ({ name: string } & Unknown)[],
   counted: string,
 ): string | undefined {
   if (!things.length) return undefined;
-  const named = things.slice(0, 5).map((t) => (t.reason ? `${t.name} (${t.reason})` : t.name));
+  const named = things.slice(0, 5).map((t) => {
+    const note = unknownNote(t);
+    return note ? `${t.name} (${note})` : t.name;
+  });
   const rest = things.length - named.length;
   if (rest) named.push(`그 밖 ${rest}${counted}`);
-  return `값을 몰라 그리지 않은 ${things.length}${counted}: ${named.join(', ')}`;
+  const exact = things.some((t) => t.known) ? '정확한 ' : '';
+  return `${exact}값을 몰라 그리지 않은 ${things.length}${counted}: ${named.join(', ')}`;
 }
 
 /** Where a box of words opens: beside its dot, and over it in the middle, where a phone has no room beside it. */
