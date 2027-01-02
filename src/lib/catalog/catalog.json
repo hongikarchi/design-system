@@ -7635,7 +7635,8 @@
               ],
               "Forecast": [
                 "False",
-                "True"
+                "True",
+                "Range"
               ],
               "Target": [
                 "False",
@@ -7669,7 +7670,8 @@
               ],
               "data-forecast": [
                 "false",
-                "true"
+                "true",
+                "range"
               ],
               "data-target": [
                 "false",
@@ -7705,6 +7707,8 @@
             "선": "line",
             "점": "dot",
             "이번 달 값": "end",
+            "예상의 범위": "range",
+            "범위의 끝 값": "ends",
             "목표 선": "target",
             "번호 표시": "marks",
             "표시한 일": "notes",

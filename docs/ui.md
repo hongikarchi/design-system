@@ -345,6 +345,9 @@ foot and a comment box at the screen's end stay over it.
   `column-chart` with a `reason`); the last month with a figure is the current one. A month to come has `forecast: true`,
   one that has begun and is not finished `unfinished: true` (`column-chart`): it is drawn apart, with its word over the
   chart, in the table and for a screen reader.
+- A forecast of a `line-chart` may say how low and how high each month can come (`low`, `high`): a light range that opens
+  from the current month, with 높으면, 예상 and 낮으면 and their amounts at its end, and two more columns in the table. Give
+  it only when the two come from something, such as how far earlier forecasts missed.
 - A name is written whole, in more lines where it has to be: two that begin alike would read the same when cut.
 - Charts side by side take one scale: `sharedScale(a, b, c)` gives `min` and `max`. A chart has one scale, never two.
 - `target` is one line across with its words, always shown; the amount of the current month is left out where no place is

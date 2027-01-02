@@ -2,6 +2,7 @@
    their amounts are written. The registry and the React components draw from the same answers. Places are in percent.
    Months are `YYYY-MM`, days `YYYY-MM-DD`. No DOM. */
 import { groupNumber } from './number-text';
+import { spread } from './time-notes';
 
 /** One month's figure; `null` where there is none yet, or where it is not known. */
 export interface MonthFigure {
@@ -12,6 +13,9 @@ export interface MonthFigure {
   reason?: string;
   /** What is expected, not what was: a line and a column draw it dashed and say 예상. */
   forecast?: boolean;
+  /** With `forecast`, in a line: how low and how high it may come. Both, or neither is drawn. */
+  low?: number;
+  high?: number;
   /** The month still runs: its value is what there is so far. A column draws it paler with a dashed edge and says 진행 중. */
   unfinished?: boolean;
 }
@@ -106,6 +110,15 @@ const amountWords = (p: MonthFigure, unit: string) =>
       ? `모름: ${p.reason}`
       : '없음'
     : [KINDS[kindOf(p)!], fullAmount(p.value, unit)].filter(Boolean).join(' ');
+const BOUNDS = { high: '높으면', low: '낮으면' };
+type Ranged = MonthFigure & { value: number; low: number; high: number };
+/** A month to come that says how low and how high it may come. */
+const isRanged = (p?: MonthFigure): p is Ranged =>
+  !!p?.forecast && p.value !== null && p.low !== undefined && p.high !== undefined;
+const rangeWords = (p: MonthFigure, unit: string) =>
+  isRanged(p)
+    ? [`${BOUNDS.high} ${fullAmount(p.high, unit)}`, `${BOUNDS.low} ${fullAmount(p.low, unit)}`]
+    : [];
 const dateWords = (month: string) => month.replaceAll('-', '.');
 /** The number a month or a day is named by. */
 const nameOf = (month: string) => String(Number(month.slice(-2)));
@@ -163,11 +176,18 @@ const targetPlace = (marks: { x: number; y: number | null }[], y: number) => {
 export function lineFigure(points: MonthFigure[], unit = '', target?: number) {
   const n = points.length;
   const now = currentOf(points);
-  const lines = axisLines([...figuresOf(points), ...(target === undefined ? [] : [target])]);
+  const bounds = points.filter(isRanged).flatMap((p) => [p.low, p.high]);
+  const lines = axisLines([
+    ...figuresOf(points),
+    ...bounds,
+    ...(target === undefined ? [] : [target]),
+  ]);
   const [low, high] = [lines[0]!, lines[lines.length - 1]!];
   const y = (v: number) => tidy(((high - v) / (high - low)) * 100);
   const marks = points.map((p, i) => ({
     ...monthMark(p, i, n, now, unit),
+    words: [`${dateWords(p.month)} ${amountWords(p, unit)}`, ...rangeWords(p, unit)].join(', '),
+    tip: [`${dateWords(p.month)} ${amountWords(p, unit)}`, ...rangeWords(p, unit)].join('\n'),
     x: n > 1 ? tidy((i / (n - 1)) * 100) : 100,
     y: p.value === null ? null : y(p.value),
   }));
@@ -182,6 +202,34 @@ export function lineFigure(points: MonthFigure[], unit = '', target?: number) {
     return path;
   };
   const ahead = points.map((p) => p.value !== null && !!p.forecast).lastIndexOf(true);
+  /* the range opens from the current month, where low and high are still one */
+  const edge = (side: 'low' | 'high') =>
+    points.flatMap((p, i) =>
+      isRanged(p) || (i === now && isRanged(points[i + 1]))
+        ? [{ i, at: `${marks[i]!.x} ${y(isRanged(p) ? p[side] : p.value!)}` }]
+        : [],
+    );
+  const drawn = (side: 'low' | 'high') =>
+    edge(side)
+      .map(({ i, at }, k, all) => `${all[k - 1]?.i === i - 1 ? 'L' : 'M'}${at}`)
+      .join('');
+  const ground = () => {
+    const [high, low] = [edge('high'), edge('low')];
+    let path = '';
+    for (let from = 0, k = 1; k <= high.length; k++) {
+      if (k < high.length && high[k]!.i === high[k - 1]!.i + 1) continue;
+      const run = [...high.slice(from, k), ...low.slice(from, k).reverse()];
+      path += `M${run.map((p) => p.at).join('L')}Z`;
+      from = k;
+    }
+    return path;
+  };
+  const last = points[points.map(isRanged).lastIndexOf(true)] as Ranged | undefined;
+  const rangeEnds = last && [
+    { kind: 'high', name: BOUNDS.high, words: shortAmount(last.high), y: y(last.high) },
+    { kind: 'forecast', name: KINDS.forecast, words: shortAmount(last.value), y: y(last.value) },
+    { kind: 'low', name: BOUNDS.low, words: shortAmount(last.low), y: y(last.low) },
+  ];
   const endAt = (i: number) => {
     const last = points[i]?.value;
     if (last == null) return undefined;
@@ -205,6 +253,11 @@ export function lineFigure(points: MonthFigure[], unit = '', target?: number) {
       ahead < 0
         ? undefined
         : { path: pathOf((i) => i === now || !!points[i]!.forecast), end: endAt(ahead)! },
+    range: rangeEnds && {
+      ground: ground(),
+      bounds: [drawn('high'), drawn('low')],
+      ends: spread(rangeEnds.map((e) => e.y)).map((place, i) => ({ ...rangeEnds[i]!, place })),
+    },
     target:
       target === undefined
         ? undefined
@@ -230,22 +283,39 @@ const monthRows = (series: MonthSeries[]) =>
 export function tableFigure(given: MonthFigure[] | MonthSeries[], unit = '', target?: number) {
   const series = given.filter((s): s is MonthSeries => 'points' in s);
   const rows = series.length ? monthRows(series) : (given as MonthFigure[]).map((p) => [p]);
+  /* how low and how high it may come: two columns more */
+  const sides = !series.length && rows.some(([p]) => isRanged(p)) ? (['low', 'high'] as const) : [];
   return {
     heads: [
       rows.some(([p]) => p!.month.length > 7) ? '날' : '달',
       ...(series.length ? series.map((s) => s.name) : ['값']),
+      ...sides.map((side) => BOUNDS[side]),
     ],
     rows: [
       ...rows.map((row) => ({
         name: dateWords(row[0]!.month),
-        cells: row.map((p) => ({
-          words: amountWords(p, unit),
-          long: p.value === null && !!p.reason,
-        })),
+        cells: [
+          ...row.map((p) => ({
+            words: amountWords(p, unit),
+            long: p.value === null && !!p.reason,
+          })),
+          ...sides.map((side) => ({
+            words: isRanged(row[0]) ? fullAmount(row[0][side], unit) : '',
+            long: false,
+          })),
+        ],
       })),
       ...(target === undefined
         ? []
-        : [{ name: '목표', cells: [{ words: fullAmount(target, unit), long: false }] }]),
+        : [
+            {
+              name: '목표',
+              cells: [fullAmount(target, unit), ...sides.map(() => '')].map((words) => ({
+                words,
+                long: false,
+              })),
+            },
+          ]),
     ],
   };
 }

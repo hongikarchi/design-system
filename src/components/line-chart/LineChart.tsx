@@ -12,7 +12,8 @@ import { NoteList, NoteMarks } from './TimeNotes';
 /** 선 그래프 (Line chart): how one amount went from month to month. The last month that has a figure is the current one: its
     dot is larger and its amount stands beside it, in short (922만). Each month says its amount in full on hover, on
     focus and on a tap; the arrow keys go from month to month. It fills the width it stands in, on any panel.
-    Months marked `forecast` go on from it, dashed.
+    Months marked `forecast` go on from it, dashed; with `low` and `high` they stand in a light range between two dashed
+    lines, each with its word and amount at the end.
     Registry: `line-chart` in src/lib/ui/topics/indicators.ts. */
 export interface LineChartProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
   /** What the line is, for a screen reader (달마다 남은 돈). */
@@ -67,7 +68,7 @@ function Lines({
   ...rest
 }: Omit<LineChartProps, 'view'>) {
   const figure = lineFigure(points, unit, target);
-  const { lines, path, marks, periods, end, forecast, target: goal } = figure;
+  const { lines, path, marks, periods, end, forecast, range, target: goal } = figure;
   const notes = noteFigure(
     given,
     points.map((p) => p.month),
@@ -86,7 +87,7 @@ function Lines({
       {ahead && <small>예상</small>}
     </b>
   );
-  const ends = [end && endOf(end), forecast && endOf(forecast.end, true)];
+  const ends = [end && endOf(end), forecast && !range && endOf(forecast.end, true)];
   const inPlot = [end, forecast?.end].map((e) => !!e && e.x < 100);
   return (
     <div
@@ -116,6 +117,10 @@ function Lines({
           preserveAspectRatio="none"
           aria-hidden="true"
         >
+          {range && <path className="ui-line-chart__range" d={range.ground} />}
+          {range?.bounds.map((d) => (
+            <path key={d} className="ui-line-chart__bound" d={d} />
+          ))}
           <path d={path} />
           {forecast && <path d={forecast.path} data-forecast="true" />}
         </svg>
@@ -147,7 +152,7 @@ function Lines({
                     tabIndex={m.now ? 0 : -1}
                     style={at(m.y, m.x)}
                   >
-                    <Tooltip side={m.side}>{m.words}</Tooltip>
+                    <Tooltip side={m.side}>{m.tip}</Tooltip>
                   </span>
                 </li>
               ),
@@ -158,6 +163,15 @@ function Lines({
       </div>
       {!inPlot[0] && ends[0]}
       {!inPlot[1] && ends[1]}
+      {range && (
+        <div className="ui-line-chart__ends" aria-hidden="true">
+          {range.ends.map((e) => (
+            <span key={e.kind} data-kind={e.kind} style={{ '--_place': e.place } as CSSProperties}>
+              {e.name} <b>{e.words}</b>
+            </span>
+          ))}
+        </div>
+      )}
       <div className="ui-line-chart__months" aria-hidden="true">
         {marks.map((m) => (
           <span

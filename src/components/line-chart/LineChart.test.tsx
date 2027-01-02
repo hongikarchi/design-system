@@ -27,14 +27,15 @@ const done = [
   { month: '2026-04', words: '가게를 옮김' },
   { month: '2026-08', words: '온라인 주문을 받음' },
 ];
+const ahead = points.map((m, i) => ({ ...m, forecast: i > 8 }));
+const ranged = ahead.map((m, i) =>
+  m.forecast ? { ...m, low: m.value - (i - 8) * 4e5, high: m.value + (i - 8) * 5e5 } : m,
+);
 const sample = ({ forecast, target, span, marks, ...p }: Record<string, any>) => (
   <LineChart
     label="달마다 모은 돈"
     unit="원"
-    points={
-      spans[span] ??
-      (forecast === 'true' ? points.map((m, i) => ({ ...m, forecast: i > 8 })) : points)
-    }
+    points={spans[span] ?? (forecast === 'range' ? ranged : forecast === 'true' ? ahead : points)}
     target={target === 'true' ? 1e7 : undefined}
     marks={marks === 'true' ? done : undefined}
     {...p}
@@ -65,6 +66,23 @@ test('the forecast goes on from the current month, and is told in words', () => 
   expect(known).toHaveLength(9);
   expect(ahead).toHaveLength(4);
   expect(ahead![0]!.slice(1)).toBe(known![8]!.slice(1));
+});
+
+test('a range opens from the current month, and says how low and how high', () => {
+  const html = renderToStaticMarkup(sample({ forecast: 'range' }));
+  expect(html).toContain(
+    'aria-label="2026.12 예상 9,220,000원, 높으면 10,720,000원, 낮으면 8,020,000원"',
+  );
+  expect(html).toContain('높으면 <b>1,072만</b>');
+  const [high, low] = [...html.matchAll(/__bound" d="M([^"]+)"/g)].map((m) => m[1]!.split('L'));
+  expect(high).toHaveLength(4);
+  expect(high![0]).toBe(low![0]);
+  const table = renderToStaticMarkup(sample({ forecast: 'range', view: 'table', target: 'true' }));
+  expect(table).toContain('낮으면');
+  expect(table).toContain('<td data-type="num">8,020,000원</td>');
+  // one of the two alone is no range
+  const half = points.map((m, i) => ({ ...m, forecast: i > 8, low: 1 }));
+  expect(renderToStaticMarkup(<LineChart label="돈" points={half} />)).not.toContain('__range');
 });
 
 test('a target is on the scale of the amounts, and is read out in full', () => {
