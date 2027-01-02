@@ -482,6 +482,9 @@ a.ui-heat-grid__cell {
   z-index: 1;
   outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) var(--focus-mix), transparent);
 }
+a.ui-heat-grid__cell:hover:where(:active) {
+  text-decoration: underline;
+}
 @media (hover: hover) {
   a.ui-heat-grid__cell:hover {
     text-decoration: underline;
@@ -2681,6 +2684,10 @@ a.ui-share-tiles__tile .ui-share-tiles__words > b,
   text-decoration: underline;
   text-decoration-thickness: var(--line-hair);
   text-underline-offset: 0.1875rem;
+}
+a.ui-share-tiles__tile:hover:where(:active) .ui-share-tiles__words > b,
+.ui-share-tiles__row > b > a:hover:where(:active) {
+  text-decoration-thickness: var(--line-strong);
 }
 @media (hover: hover) {
   a.ui-share-tiles__tile:hover .ui-share-tiles__words > b,

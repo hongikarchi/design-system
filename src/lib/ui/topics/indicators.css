@@ -1568,6 +1568,9 @@
 .ui-column-chart__plot > li:has(> [aria-current]) {
   background: color-mix(in srgb, var(--color-ink) 10%, transparent);
 }
+.ui-column-chart__plot > li:has(> button:hover:where(:active):not([aria-current])) {
+  background: color-mix(in srgb, var(--color-ink) 5%, transparent);
+}
 @media (hover: hover) {
   .ui-column-chart__plot > li:has(> button:hover:not([aria-current])) {
     background: color-mix(in srgb, var(--color-ink) 5%, transparent);
