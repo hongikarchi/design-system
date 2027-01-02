@@ -33,7 +33,11 @@ const series = [
   { name: '울타리', points: left.slice(6).map((m) => ({ ...m, value: Math.abs(m.value) })) },
 ];
 const gaps = spent.map((m, i) =>
-  i === 2 || i === 3 ? { ...m, value: null, reason: '영수증을 잃어버림' } : m,
+  i === 2
+    ? { ...m, value: null, reason: '영수증을 잃어버림' }
+    : i === 3
+      ? { ...m, value: null, known: '200만원 미만' }
+      : m,
 );
 const coming = spent.map((m, i) => ({ ...m, unfinished: i === 9, forecast: i > 9 }));
 const sample = ({

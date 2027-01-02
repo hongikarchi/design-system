@@ -1,15 +1,14 @@
 /* waterfall-figure.ts: where the columns of a `waterfall-chart` stand and what they say. The rest is worked out here from
    the whole and the steps, never given. The registry and the React component draw from the same answers. Places are in
    percent of the plot. No DOM. */
-import { fullAmount, shortAmount, type FigureScale } from './figures';
+import { fullAmount, shortAmount, unknownNote, type FigureScale, type Unknown } from './figures';
 
 /** One thing that comes off the whole, or adds to it. */
-export interface WaterfallStep {
+export interface WaterfallStep extends Unknown {
   name: string;
-  /** Under zero for what is taken off, over it for what is added; null where it is not known. */
+  /** Under zero for what is taken off, over it for what is added; null where it is not known, with what is
+      `known` of it (10만원쯤) and the `reason` (고지서가 아직 안 옴). */
   value: number | null;
-  /** Why it is not known (고지서가 아직 안 옴). */
-  reason?: string;
 }
 export interface WaterfallGiven extends Partial<FigureScale> {
   /** What it begins with (들어온 돈). */
@@ -39,9 +38,11 @@ export function waterfallFigure(given: WaterfallGiven) {
     value: number | null,
     [from, to]: [number, number],
     note?: string,
+    known?: string,
   ) => {
     const plus = kind === 'step' && value !== null && value > 0 ? '+' : '';
-    const full = value === null ? '모름' : plus + fullAmount(value, unit);
+    const amount = value === null ? (known ? '' : '모름') : plus + fullAmount(value, unit);
+    const full = [amount, note].filter(Boolean).join(', '); // what is known begins the note
     const high = Math.max(from, to);
     return {
       kind,
@@ -49,8 +50,8 @@ export function waterfallFigure(given: WaterfallGiven) {
       note,
       /** Stands in the place of the amount, in short; its whole is in `said`. */
       words: value === null ? '–' : plus + shortAmount(value),
-      said: `${name} ${full}${note ? `, ${note}` : ''}`,
-      cell: { words: note ? `${full}, ${note}` : full, long: !!note },
+      said: `${name} ${full}`,
+      cell: { words: full, long: !!note },
       falls: (value ?? 0) < 0,
       /** Nothing to draw: not known, or zero. */
       empty: !value,
@@ -67,7 +68,7 @@ export function waterfallFigure(given: WaterfallGiven) {
     columnOf('whole', whole.name, whole.value, [0, whole.value]),
     ...steps.map(
       (s, i) =>
-      columnOf('step', s.name, s.value, [levels[i + 1]!, levels[i + 2]!], s.value === null ? s.reason : undefined), // prettier-ignore
+      columnOf('step', s.name, s.value, [levels[i + 1]!, levels[i + 2]!], s.value === null ? unknownNote(s) || undefined : undefined, s.known), // prettier-ignore
     ),
     columnOf('rest', rest, left, [0, left], without.length ? `${without.join(', ')} 없이 셈` : undefined), // prettier-ignore
   ];

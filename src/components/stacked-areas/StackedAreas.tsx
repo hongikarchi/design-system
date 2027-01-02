@@ -19,7 +19,7 @@ export interface StackedAreasProps extends Omit<HTMLAttributes<HTMLDivElement>, 
   /** What the whole is, for a screen reader (달마다 판 것). */
   label: string;
   /** The parts, each with its `name` and its `points`: `month` is `YYYY-MM`, or `YYYY-MM-DD` for days; `value` null
-      where it is not known, with the `reason`. Such a time is a gap in all layers. Colour and pattern go by this order. */
+      where it is not known, with what is `known` of it and the `reason`. Such a time is a gap in all layers. Colour and pattern go by this order. */
   parts: StackPart[];
   /** After the amount in full (원, ㎡). */
   unit?: string;

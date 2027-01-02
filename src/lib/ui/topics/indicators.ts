@@ -183,9 +183,13 @@ const spent = months(
   ...[182, 164, 210, 195, 240, 176, 158, 221, 203, 187, 214, 171].map((n) => n * 1e4),
 );
 const left = months(...[46, 71, -18, 22, -64, 58, 83, -31, 12, 47, 9, 66].map((n) => n * 1e4));
-/* two months whose receipts are gone */
+/* a month whose receipts are gone, and one of which only so much is known */
 const gaps = spent.map((m, i) =>
-  i === 2 || i === 3 ? { ...m, value: null, reason: '영수증을 잃어버림' } : m,
+  i === 2
+    ? { ...m, value: null, reason: '영수증을 잃어버림' }
+    : i === 3
+      ? { ...m, value: null, known: '200만원 미만' }
+      : m,
 );
 const several: MonthSeries[] = [
   { name: '묘목', points: spent.slice(6) },
@@ -736,7 +740,7 @@ export const indicators: Topic = {
         '나란히 놓은 그래프는 눈금 하나를 함께 쓴다(sharedScale). 그래야 기둥의 높이를 서로 견줄 수 있다.',
         '값 축이 없으면 합계나 이번 달 값을 판의 머리에 적는다.',
         '한 달에 기둥은 셋까지 세운다. 넷부터는 표가 낫다.',
-        '값을 모르는 달은 비워 두지 말고 까닭을 적는다.',
+        '값을 모르는 달은 비워 두지 말고 까닭(reason)을 적는다. 얼마쯤인지는 알면 그 말(known: 200만원 미만)을 준다. 모름 없이 그대로 나온다.',
         '다가올 달은 예상(forecast), 아직 끝나지 않은 달은 진행 중(unfinished)으로 준다. 끝난 달과 모양이 달라진다.',
         '정확한 숫자가 필요한 사람을 위해 판의 머리에 세그먼트(차트, 표)를 두고 같은 숫자를 표로 바꿔 보인다(view).',
       ],
@@ -878,7 +882,7 @@ export const indicators: Topic = {
       use: '전체가 어떻게 나뉘었는지, 목표한 비율과 얼마나 다른지 볼 때.',
       rules: [
         '칸은 여섯이 읽기 좋고 열둘까지 둘 수 있다. 일곱째부터 빗금이 붙는다. 더 있으면 기타로 묶는다.',
-        '모르는 몫은 0으로 적지 않는다. 줄에 모름이라고 나오고, 비율은 아는 몫끼리 센다.',
+        '모르는 몫은 0으로 적지 않는다. 줄에 모름이라고, 아는 만큼(known: 10만원 미만)을 주면 그 말이 나오고, 비율은 아는 몫끼리 센다.',
         '비율은 아래 줄에만 적고 막대 안에 또 적지 않는다.',
       ],
       diff: {

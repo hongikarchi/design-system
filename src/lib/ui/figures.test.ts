@@ -1,4 +1,15 @@
 import { expect, test } from 'vitest';
+import { beforeAfterFigure, beforeAfterTable } from './before-after-figure';
+import { flowFigure, flowTable } from './flow-figure';
+import { heatFigure } from './heat-figure';
+import { mapFigure, mapTable } from './map-figure';
+import { miniLine, miniSquares } from './mini-figure';
+import { seatFigure } from './seat-figure';
+import { shareFigure } from './share-figure';
+import { slopeFigure, slopeTable } from './slope-figure';
+import { stackFigure, stackTable } from './stack-figure';
+import { swingFigure } from './swing-figure';
+import { waterfallFigure } from './waterfall-figure';
 import {
   axisLines,
   columnFigure,
@@ -243,4 +254,80 @@ test('a value axis widens the scale to its lines, and a month that is not known 
   expect(lines.map((l) => l.words)).toEqual(['0', '100', '200', '300']);
   expect(marks[0]!.height).toBeCloseTo((230 / 300) * 100);
   expect(marks[1]).toMatchObject({ unknown: true, words: '2026.02 모름: 분실' });
+});
+
+test('what is known of an amount is said as it is in every chart, before its reason, and is counted in nothing', () => {
+  const few = { value: null, known: '3명 미만' };
+  const both = { ...few, reason: '적은 수는 가림' };
+  const said = '3명 미만, 적은 수는 가림';
+  const ten = { name: '가', value: 10 };
+  const month = '2026-01';
+  const last = (t: { rows: { cells: { words: string; long: boolean }[] }[] }, row = 1, cell = 0) =>
+    t.rows[row]!.cells[cell]!;
+
+  const points = [
+    { month, ...few },
+    { month: '2026-02', ...both },
+  ];
+  const { marks } = columnFigure(points, {}, '명');
+  expect(marks.map((m) => m.words)).toEqual(['2026.01 3명 미만', `2026.02 ${said}`]);
+  expect(marks.map((m) => [m.unknown, m.height])).toEqual([[true, 0], [true, 0]]); // prettier-ignore
+  const table = tableFigure(points, '명');
+  expect([last(table, 0), last(table)]).toEqual([
+    { words: '3명 미만', long: false },
+    { words: said, long: true },
+  ]);
+  const series = [{ name: '가', points }];
+  expect(columnFigure(series, {}, '명').marks[0]!.tip).toBe('2026.01\n가 3명 미만');
+
+  const parts = [
+    { name: '가', points: [{ month, value: 5 }] },
+    { name: '나', points: [{ month, ...both }] },
+    { name: '다', points: [{ month, value: 1 }] },
+  ];
+  expect(stackFigure({ parts }).marks[0]!.words).toContain(`합계 모름, 다 1, 나 ${said}`);
+  expect(stackFigure({ parts, limit: 2 }).marks[0]!.words).not.toContain('3명 미만');
+  expect(last(stackTable({ parts }), 0, 1).words).toBe(said);
+
+  const heat = heatFigure({ columns: ['c'], rows: [{ name: 'r', values: [both] }] });
+  expect(heat.rows[0]!.cells[0]).toMatchObject({ words: '3명 미만', said, tone: 'none' });
+  expect(last(heat.table.map((r) => ({ rows: [r] }))[0]!, 0).words).toBe(said);
+
+  const steps = [ten, { name: '나', ...both }];
+  expect(flowFigure({ steps }).steps[1]).toMatchObject({ count: '3명 미만', words: `나 ${said}` });
+  expect(last(flowTable({ steps })).words).toBe(said);
+  const fall = waterfallFigure({ whole: ten, steps });
+  expect(fall.columns[2]).toMatchObject({ words: '–', note: said, said: `나 ${said}` });
+  expect(fall.columns[3]!.said).toBe('남는 돈 20, 나 없이 셈');
+
+  const share = shareFigure({ parts: steps });
+  expect(share.unknown).toBe(`나 ${said} · 몫은 아는 것만으로 셈`);
+  expect([last(share.table).words, last(share.table, 2).words]).toEqual([said, '10']);
+  const swing = swingFigure({ rows: [{ name: '나', ...few }] });
+  expect(swing.rows[0]!.right).toMatchObject({
+    words: '3명 미만',
+    said: '나\n이렇게 하면 3명 미만',
+  });
+  expect(last(swing.table, 0).words).toBe('3명 미만');
+  const seats = seatFigure({ of: 9, taken: null, known: '3명 미만' });
+  expect(seats.said).toEqual(['9자리', '찬 자리 3명 미만']);
+  expect([seats.count.taken, last(seats.table, 0).words]).toEqual(['3명 미만', '3명 미만']);
+
+  const missing = `정확한 값을 몰라 그리지 않은 1개: 나 (${said})`;
+  const x = { name: 'x' };
+  const dots = [{ ...both, name: '나', x: 1, y: null }];
+  expect(mapFigure({ dots, x, y: x }).missing).toBe(missing);
+  expect(last(mapTable({ dots, x, y: x }), 0, 1).words).toBe(said);
+  const things = [{ ...both, name: '나', before: 1, after: null }];
+  const slope = { things, times: ['4월', '5월'] as [string, string] };
+  expect(slopeFigure(slope).missing).toBe(missing);
+  expect(last(slopeTable(slope), 0, 1).words).toBe(said);
+  const sides = { before: { name: '앞', times: steps }, after: { name: '뒤', times: [ten] } };
+  expect(beforeAfterFigure({ ...sides, counted: '개' }).missing).toBe(missing);
+  expect(beforeAfterFigure(sides).sides[0]!.average!.amount).toBe('10');
+  expect(last(beforeAfterTable(sides), 1, 1).words).toBe(said);
+
+  const mini = [{ month, value: 7 }, ...points, { month: '2026-03', value: null }];
+  expect(miniLine(mini, '명').said).toEqual(['2026.01 7명', '3명 미만: 2개', '모르는 값 1개']);
+  expect(miniSquares(null, 12, '명', '3명 미만').said).toEqual(['12명 가운데 3명 미만']);
 });

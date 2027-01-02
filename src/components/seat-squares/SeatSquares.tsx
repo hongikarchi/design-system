@@ -38,6 +38,7 @@ export function SeatSquares({
   label,
   of,
   taken,
+  known,
   held,
   unit,
   names,
@@ -47,7 +48,7 @@ export function SeatSquares({
   style,
   ...rest
 }: SeatSquaresProps) {
-  const figure = seatFigure({ of, taken, held, unit, names });
+  const figure = seatFigure({ of, taken, known, held, unit, names });
   const fill = height === 'fill' ? height : undefined;
   if (view === 'table')
     return (

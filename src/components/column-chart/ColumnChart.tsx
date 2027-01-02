@@ -26,7 +26,7 @@ export interface ColumnChartProps extends Omit<HTMLAttributes<HTMLDivElement>, '
   /** What the columns are, for a screen reader (달마다 쓴 돈). */
   label: string;
   /** The months in order: `month` is `YYYY-MM`, or `YYYY-MM-DD` for days; `value` null where there is none, with the
-      `reason` if it is not known; `forecast` for what is expected, `unfinished` for what a month has so far. Past twelve
+      `reason` if it is not known, or what is `known` of it (3명 미만); `forecast` for what is expected, `unfinished` for what a month has so far. Past twelve
       months the years stand under their names. */
   points?: MonthFigure[];
   /** Instead of `points`: two or three amounts a month, each with its `name` and its `points`. */

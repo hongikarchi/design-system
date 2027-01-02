@@ -1406,6 +1406,10 @@
 		return () => watch.disconnect();
 	}
 	// src/lib/ui/figures.ts
+	/** What is known of it, and the reason behind it; empty where neither is given. */
+	var unknownNote = ({ known, reason }) => [known, reason].filter(Boolean).join(", ");
+	/** The words in the place of its amount: 3명 미만, or 모름: 분실. `none` where neither is given. */
+	var unknownWords = (p, none = "모름") => !p.known && p.reason ? `모름: ${p.reason}` : unknownNote(p) || none;
 	var tidy$1 = (n) => Number(n.toPrecision(12)) || 0;
 	var signed$1 = (n, words) => n < 0 && /[1-9]/.test(words) ? `−${words}` : words;
 	/** An amount in full: 9,220,000원, with a true minus sign. */
@@ -1467,7 +1471,7 @@
 	};
 	/** What sets a month's amount apart from one that is settled. */
 	var kindOf = (p) => p.value === null ? void 0 : p.forecast ? "forecast" : p.unfinished ? "unfinished" : void 0;
-	var amountWords = (p, unit) => p.value === null ? p.reason ? `모름: ${p.reason}` : "없음" : [KINDS[kindOf(p)], fullAmount(p.value, unit)].filter(Boolean).join(" ");
+	var amountWords = (p, unit) => p.value === null ? unknownWords(p, "없음") : [KINDS[kindOf(p)], fullAmount(p.value, unit)].filter(Boolean).join(" ");
 	var BOUNDS = {
 		high: "높으면",
 		low: "낮으면"
@@ -1681,7 +1685,7 @@
 			return {
 				kind: kindOf(p),
 				empty: !p.value,
-				unknown: p.value === null && !!p.reason,
+				unknown: p.value === null && !!unknownNote(p),
 				below: (p.value ?? 0) < 0,
 				top: Math.min(at, zero),
 				height: tidy$1(Math.abs(zero - at))
@@ -1865,10 +1869,13 @@
 	/** What is not known and so not drawn, in words; nothing where all is known. */
 	function leftOut(things, counted) {
 		if (!things.length) return void 0;
-		const named = things.slice(0, 5).map((t) => t.reason ? `${t.name} (${t.reason})` : t.name);
+		const named = things.slice(0, 5).map((t) => {
+			const note = unknownNote(t);
+			return note ? `${t.name} (${note})` : t.name;
+		});
 		const rest = things.length - named.length;
 		if (rest) named.push(`그 밖 ${rest}${counted}`);
-		return `값을 몰라 그리지 않은 ${things.length}${counted}: ${named.join(", ")}`;
+		return `${things.some((t) => t.known) ? "정확한 " : ""}값을 몰라 그리지 않은 ${things.length}${counted}: ${named.join(", ")}`;
 	}
 	/** Where a box of words opens: beside its dot, and over it in the middle, where a phone has no room beside it. */
 	var sideOf = (x) => x < 34 ? "right" : x > 66 ? "left" : "top";
@@ -1957,7 +1964,7 @@
 				words: side.name,
 				long: false
 			}, t.value === null ? {
-				words: t.reason ? `모름: ${t.reason}` : "모름",
+				words: unknownWords(t),
 				long: !!t.reason
 			} : {
 				words: fullAmount(t.value, unit),
@@ -2238,7 +2245,7 @@
 		"high-1",
 		"high-2"
 	];
-	var reasonOf = (v) => typeof v === "object" && v?.reason || "모름";
+	var noteOf = (v) => typeof v === "object" && v && unknownNote(v) || "모름";
 	function heatFigure({ columns, rows, unit = "", sides, mark, min, max }) {
 		const known = rows.flatMap((r) => r.values).filter((v) => typeof v === "number");
 		const low = min ?? Math.min(0, ...known);
@@ -2267,11 +2274,11 @@
 				cells: columns.map((column, k) => {
 					const v = r.values[k];
 					const now = shown && mark.row === r.name && mark.column === column;
-					const said = typeof v === "number" ? full(v) : reasonOf(v);
+					const said = typeof v === "number" ? full(v) : noteOf(v);
 					const turn = [turns(v, r.values[k + 1]) && "end", turns(v, rows[i + 1]?.values[k]) && "below"];
 					return {
 						tone: typeof v === "number" ? toneOf(v) : "none",
-						words: typeof v === "number" ? plus(v) + shortAmount(v) : said,
+						words: typeof v === "number" ? plus(v) + shortAmount(v) : v?.known || said,
 						said: now ? `${said}, ${mark.words ?? "지금"}` : said,
 						tip: `${r.name}, ${column}\n${said}`,
 						turn: turn.filter(Boolean).join(" ") || void 0,
@@ -2297,8 +2304,8 @@
 						words: full(v),
 						long: false
 					} : {
-						words: reasonOf(v),
-						long: true
+						words: noteOf(v),
+						long: !v?.known || !!v.reason
 					};
 				})
 			}))
@@ -2622,7 +2629,7 @@
 			words: number.endsWith("미만") ? number : number + bound
 		};
 	}
-	var countWords = (s, unit) => known(s) ? fullAmount(s.value, unit) + (s.atLeast ? " 이상" : "") : s.reason || "모름";
+	var countWords = (s, unit) => known(s) ? fullAmount(s.value, unit) + (s.atLeast ? " 이상" : "") : s.known || s.reason || "모름";
 	/** What a step says in full: its count, and what of the step before and of the first one it is. */
 	function said$3(steps, i, unit) {
 		const [first, before, step] = [
@@ -2630,7 +2637,7 @@
 			steps[i - 1],
 			steps[i]
 		];
-		const lines = [known(step) ? `${step.name} ${countWords(step, unit)}` : `${step.name} 모름${step.reason ? `: ${step.reason}` : ""}`];
+		const lines = [known(step) ? `${step.name} ${countWords(step, unit)}` : `${step.name} ${unknownWords(step)}`];
 		const share = shareOf$1(before, step);
 		if (share && known(before) && known(step)) {
 			const by = step.value - before.value;
@@ -2734,7 +2741,7 @@
 			rows: steps.map((s, i) => ({
 				name: s.name,
 				cells: [{
-					words: known(s) ? countWords(s, unit) : `모름${s.reason ? `: ${s.reason}` : ""}`,
+					words: known(s) ? countWords(s, unit) : unknownWords(s),
 					long: !known(s) && !!s.reason
 				}, ...[steps[i - 1], i ? steps[0] : void 0].map((from) => ({
 					words: shareOf$1(from, s)?.words ?? "",
@@ -2837,9 +2844,9 @@
 	}
 	/** The same things as a table, in the order they were given. */
 	function mapTable({ dots, x, y }) {
-		const cell = (v, unit, reason) => v === null ? {
-			words: reason ? `모름: ${reason}` : "모름",
-			long: !!reason
+		const cell = (v, d, unit) => v === null ? {
+			words: unknownWords(d),
+			long: !!d.reason
 		} : {
 			words: fullAmount(v, unit),
 			long: false
@@ -2852,19 +2859,28 @@
 			],
 			rows: dots.map((d) => ({
 				name: d.name,
-				cells: [cell(d.x, x.unit, d.reason), cell(d.y, y.unit, d.reason)]
+				cells: [cell(d.x, d, x.unit), cell(d.y, d, y.unit)]
 			}))
 		};
 	}
 	// src/lib/ui/mini-figure.ts
 	var places$3 = (n) => Number(n.toFixed(2)) || 0;
 	var isKnown = (p) => p.value !== null;
-	/** The first and the last figure that is known, each with its time, and how many are not. */
+	/** The first and the last figure that is known, each with its time, and how many are not: those of which the same is known
+	together (3명 미만: 2개). */
 	function said$2(points, unit) {
 		const known = points.filter(isKnown);
 		const ends = known.length > 1 ? [known[0], known.at(-1)] : known;
-		const gaps = points.length - known.length;
-		return [...ends.map((p) => `${p.month.replaceAll("-", ".")} ${fullAmount(p.value, unit)}`), ...gaps ? [known.length ? `모르는 값 ${gaps}개` : "모름"] : []];
+		const parted = [...new Set(points.flatMap((p) => !isKnown(p) && p.known || []))].map((words) => ({
+			words,
+			n: points.filter((p) => !isKnown(p) && p.known === words).length
+		}));
+		const gaps = points.filter((p) => !isKnown(p) && !p.known).length;
+		return [
+			...ends.map((p) => `${p.month.replaceAll("-", ".")} ${fullAmount(p.value, unit)}`),
+			...parted.map(({ words, n }) => `${words}: ${n}개`),
+			...gaps ? [gaps < points.length ? `모르는 값 ${gaps}개` : "모름"] : []
+		];
 	}
 	/** A line over its light ground. The picture has no scale, so values that are nearly equal stay nearly level: it shows at
 	least a fifth of the greatest amount from foot to head. What is not known parts the line. */
@@ -2915,12 +2931,12 @@
 	}
 	/** How many of how many, a square each: in one row up to twelve, in two up to 24, then in three. A part of one is not
 	filled. */
-	function miniSquares(value, of, unit = "") {
+	function miniSquares(value, of, unit = "", known = "모름") {
 		const filled = Math.min(of, Math.max(0, Math.floor(value ?? 0)));
 		return {
 			columns: Math.ceil(of / (of <= 12 ? 1 : of <= 24 ? 2 : 3)),
 			squares: Array.from({ length: of }, (_, i) => i < filled),
-			said: [`${fullAmount(of, unit)} 가운데 ${value === null ? "모름" : fullAmount(value, unit)}`]
+			said: [`${fullAmount(of, unit)} 가운데 ${value === null ? known : fullAmount(value, unit)}`]
 		};
 	}
 	// src/lib/ui/slope-figure.ts
@@ -2971,9 +2987,9 @@
 	}
 	/** The same amounts as a table, with what has changed. */
 	function slopeTable({ things, times, unit = "" }) {
-		const cell = (v, reason) => v === null ? {
-			words: reason ? `모름: ${reason}` : "모름",
-			long: !!reason
+		const cell = (v, t) => v === null ? {
+			words: unknownWords(t),
+			long: !!t.reason
 		} : {
 			words: fullAmount(v, unit),
 			long: false
@@ -2987,8 +3003,8 @@
 			rows: things.map((t) => ({
 				name: t.name,
 				cells: [
-					cell(t.before, t.reason),
-					cell(t.after, t.reason),
+					cell(t.before, t),
+					cell(t.after, t),
 					{
 						words: t.before === null || t.after === null ? "–" : changeWords(t.before, t.after, unit),
 						long: false
@@ -3030,7 +3046,8 @@
 				const lost = rest.find((p) => p.points[i].value === null);
 				if (lost) return {
 					...lost.points[i],
-					month
+					month,
+					known: void 0
 				};
 				return {
 					month,
@@ -3107,7 +3124,7 @@
 				const said = [...layers].reverse().map((l) => {
 					const p = l.points[i];
 					const share = whole[i].value ? ` (${shareOf(amount(p), whole[i].value)})` : "";
-					return p.value === null ? `${l.name} ${p.reason ? `모름: ${p.reason}` : "모름"}` : `${l.name} ${fullAmount(p.value, unit)}${share}`;
+					return p.value === null ? `${l.name} ${unknownWords(p)}` : `${l.name} ${fullAmount(p.value, unit)}${share}`;
 				});
 				const date = times[i].replaceAll("-", ".");
 				const all = whole[i].value;
@@ -3174,7 +3191,7 @@
 		const sorted = [...rows].sort((a, b) => far$1(b) - far$1(a));
 		const longest = Math.max(max, ...rows.map(far$1)) || 1;
 		const both = rows.some((r) => r.opposite !== void 0);
-		const full = (v) => v === null ? "모름" : plus(v) + fullAmount(v, unit);
+		const full = (v, known = "모름") => v === null ? known : plus(v) + fullAmount(v, unit);
 		const sideOf = (r, side) => {
 			const v = side ? r.value : r.opposite;
 			if (v === void 0) return void 0;
@@ -3182,8 +3199,8 @@
 				side: side ? "right" : "left",
 				way: !v ? void 0 : v < 0 ? "loss" : "gain",
 				run: Number((Math.abs(v ?? 0) / longest * 100).toFixed(2)),
-				words: v === null ? "모름" : plus(v) + shortAmount(v),
-				said: `${[r.name, r.note].filter(Boolean).join(", ")}\n${sides[side]} ${full(v)}`
+				words: v === null ? r.known ?? "모름" : plus(v) + shortAmount(v),
+				said: `${[r.name, r.note].filter(Boolean).join(", ")}\n${sides[side]} ${full(v, r.known)}`
 			};
 		};
 		const drawn = sorted.map((r) => ({
@@ -3203,7 +3220,7 @@
 				rows: sorted.map((r) => ({
 					name: r.note ? `${r.name} (${r.note})` : r.name,
 					cells: (both ? [r.opposite, r.value] : [r.value]).map((v) => ({
-						words: v === void 0 ? "–" : full(v),
+						words: v === void 0 ? "–" : full(v, r.known),
 						long: false
 					}))
 				}))
@@ -3221,9 +3238,9 @@
 		const size = max - min || 1;
 		const y = (v) => tidy((max - v) / size * 100);
 		const without = steps.filter((s) => s.value === null).map((s) => s.name);
-		const columnOf = (kind, name, value, [from, to], note) => {
+		const columnOf = (kind, name, value, [from, to], note, known) => {
 			const plus = kind === "step" && value !== null && value > 0 ? "+" : "";
-			const full = value === null ? "모름" : plus + fullAmount(value, unit);
+			const full = [value === null ? known ? "" : "모름" : plus + fullAmount(value, unit), note].filter(Boolean).join(", ");
 			const high = Math.max(from, to);
 			return {
 				kind,
@@ -3231,9 +3248,9 @@
 				note,
 				/** Stands in the place of the amount, in short; its whole is in `said`. */
 				words: value === null ? "–" : plus + shortAmount(value),
-				said: `${name} ${full}${note ? `, ${note}` : ""}`,
+				said: `${name} ${full}`,
 				cell: {
-					words: note ? `${full}, ${note}` : full,
+					words: full,
 					long: !!note
 				},
 				falls: (value ?? 0) < 0,
@@ -3250,7 +3267,7 @@
 		};
 		const columns = [
 			columnOf("whole", whole.name, whole.value, [0, whole.value]),
-			...steps.map((s, i) => columnOf("step", s.name, s.value, [levels[i + 1], levels[i + 2]], s.value === null ? s.reason : void 0)),
+			...steps.map((s, i) => columnOf("step", s.name, s.value, [levels[i + 1], levels[i + 2]], s.value === null ? unknownNote(s) || void 0 : void 0, s.known)),
 			columnOf("rest", rest, left, [0, left], without.length ? `${without.join(", ")} 없이 셈` : void 0)
 		];
 		return {
@@ -3273,7 +3290,7 @@
 		held: "잡아 둔 자리",
 		free: "빈 자리"
 	};
-	function seatFigure({ of, taken, held, unit = "명", names }) {
+	function seatFigure({ of, taken, known = "모름", held, unit = "명", names }) {
 		const called = {
 			...NAMES$1,
 			...names
@@ -3289,7 +3306,7 @@
 		];
 		const keys = taken === null ? [{
 			kind: "unknown",
-			name: `${called.taken} 모름`,
+			name: `${called.taken} ${known}`,
 			count: ""
 		}] : [...counts.map(([kind, n]) => ({
 			kind,
@@ -3315,7 +3332,7 @@
 			fives: of > MOST$1 ? [] : fives(squares),
 			beyond: of > MOST$1 ? [] : fives(beyond),
 			count: {
-				taken: taken === null ? "모름" : fullAmount(taken),
+				taken: taken === null ? known : fullAmount(taken),
 				of: fullAmount(of)
 			},
 			keys,
@@ -3331,7 +3348,7 @@
 				} : {
 					name: k.kind === "unknown" ? called.taken : k.name,
 					cells: [{
-						words: k.count || "모름",
+						words: k.count || known,
 						long: false
 					}]
 				}), {
@@ -3441,7 +3458,7 @@
 		const row = (p) => ({
 			name: p.name,
 			cells: [{
-				words: p.value === null ? `모름${p.reason ? `: ${p.reason}` : ""}` : fullAmount(p.value, unit),
+				words: p.value === null ? unknownWords(p) : fullAmount(p.value, unit),
 				long: p.value === null && !!p.reason
 			}, {
 				words: p.value && p.value > 0 ? shareWords(shareOf(p.value)) : "",
@@ -3472,7 +3489,7 @@
 			}),
 			mark: tiles.some((t) => t.name === mark?.name) ? mark.words : void 0,
 			none: parts.filter((p) => p.value !== null && p.value <= 0).map((p) => `${p.name} ${fullAmount(p.value, unit)}`),
-			unknown: unknown.length ? [...unknown.map((p) => `${p.name} 모름${p.reason ? `: ${p.reason}` : ""}`), ...tiles.length ? ["몫은 아는 것만으로 셈"] : []].join(" · ") : void 0,
+			unknown: unknown.length ? [...unknown.map((p) => `${p.name} ${unknownWords(p)}`), ...tiles.length ? ["몫은 아는 것만으로 셈"] : []].join(" · ") : void 0,
 			table: {
 				heads: [
 					"이름",
@@ -3726,6 +3743,7 @@
 		if (p.unknown === "true") {
 			rows[1].values[0] = { reason: "쉼" };
 			rows[2].values[2] = null;
+			rows[3].values[1] = { known: two ? "2만원 안쪽" : "10잔 미만" };
 		}
 		const marked = p.mark !== "false";
 		return two ? {
@@ -4444,7 +4462,7 @@
 				use: "핵심 숫자 하나가 어떻게 움직였는지 그 숫자 칸의 발에 보일 때. 처음과 마지막 값은 가리키거나 누르면 나온다.",
 				rules: [
 					"이어지는 값은 선, 달마다 따로 세는 양은 막대, 몇 개 가운데 몇 개는 네모로 그린다.",
-					"모르는 값은 null로 준다. 0으로 그리거나 선으로 잇지 않는다.",
+					"모르는 값은 null로 준다. 0으로 그리거나 선으로 잇지 않는다. 아는 만큼(known: 3명 미만)은 말로만 나온다.",
 					"네모는 마흔 개까지. 더 많으면 가로 막대 측정기(linear-meter)를 쓴다."
 				],
 				diff: {
@@ -4520,7 +4538,7 @@
 					"많고 적음은 한 색의 짙기로, 0을 가운데 둔 값은 두 색으로 보인다(sides). 숫자는 늘 칸 안에 적는다.",
 					"두 색일 때는 부호가 바뀌는 칸 사이에 선이 그어진다. 0은 어느 쪽도 아니고 가운데 색이다.",
 					"테두리는 지금 칸이나 제목이 말하는 칸 하나에만 두른다. 그 뜻은 표시 설명에 나온다.",
-					"모르거나 한 적이 없는 것은 0이 아니다. 까닭을 적은 빈칸으로 둔다.",
+					"모르거나 한 적이 없는 것은 0이 아니다. 까닭(reason)이나 아는 만큼(known: 3명 미만)을 적은 빈칸으로 둔다.",
 					"좁은 곳에서는 칸을 줄이지 않는다. 줄 이름은 그대로 있고 칸이 옆으로 밀린다."
 				],
 				diff: {
@@ -4708,7 +4726,7 @@
 				rules: [
 					"마지막 값은 주지 않는다. 처음 값과 단계를 더해 부품이 스스로 셈한다.",
 					"빠지는 것은 0보다 작은 수로, 더해지는 것은 0보다 큰 수로 준다.",
-					"모르는 단계는 null과 까닭(reason)으로 준다. 마지막 칸이 그것 없이 셈했다고 밝힌다.",
+					"모르는 단계는 null과 까닭(reason), 아는 만큼(known)으로 준다. 마지막 칸이 그것 없이 셈했다고 밝힌다.",
 					"아주 작은 단계도 보이도록 가장 낮은 높이가 있다. 정확한 크기는 적힌 숫자로 읽는다.",
 					"좁은 곳에서는 줄이지 않고 위에서 아래로 가는 줄로 바뀐다."
 				],
@@ -5200,7 +5218,7 @@
 					"네모의 넓이가 곧 값이다. 큰 것부터 왼쪽 위에서 놓이고, 값이 조금 바뀌어도 자리는 그대로다.",
 					"말이 다 들어가지 않는 네모는 번호만 달고, 이름과 값은 아래 목록에 적는다. 말을 자르지 않는다.",
 					"색은 준 순서를 따른다. 열둘이 넘으면 작은 것들이 ‘그 밖 N개’ 한 네모가 된다(limit).",
-					"모르는 것은 null과 까닭(reason)으로 준다. 네모도 0도 아니고 아래에 말로 적힌다.",
+					"모르는 것은 null과 까닭(reason), 아는 만큼(known)으로 준다. 네모도 0도 아니고 아래에 말로 적힌다.",
 					"크기가 비슷한 것을 견주지 않는다. 그때는 순위 막대(rank-bars)를 쓴다."
 				],
 				diff: {
@@ -14501,10 +14519,14 @@
 		9,
 		66
 	].map((n) => n * 1e4));
-	var gaps = spent.map((m, i) => i === 2 || i === 3 ? {
+	var gaps = spent.map((m, i) => i === 2 ? {
 		...m,
 		value: null,
 		reason: "영수증을 잃어버림"
+	} : i === 3 ? {
+		...m,
+		value: null,
+		known: "200만원 미만"
 	} : m);
 	var several = [
 		{
@@ -15311,7 +15333,7 @@
 					"나란히 놓은 그래프는 눈금 하나를 함께 쓴다(sharedScale). 그래야 기둥의 높이를 서로 견줄 수 있다.",
 					"값 축이 없으면 합계나 이번 달 값을 판의 머리에 적는다.",
 					"한 달에 기둥은 셋까지 세운다. 넷부터는 표가 낫다.",
-					"값을 모르는 달은 비워 두지 말고 까닭을 적는다.",
+					"값을 모르는 달은 비워 두지 말고 까닭(reason)을 적는다. 얼마쯤인지는 알면 그 말(known: 200만원 미만)을 준다. 모름 없이 그대로 나온다.",
 					"다가올 달은 예상(forecast), 아직 끝나지 않은 달은 진행 중(unfinished)으로 준다. 끝난 달과 모양이 달라진다.",
 					"정확한 숫자가 필요한 사람을 위해 판의 머리에 세그먼트(차트, 표)를 두고 같은 숫자를 표로 바꿔 보인다(view)."
 				],
@@ -15491,7 +15513,7 @@
 				use: "전체가 어떻게 나뉘었는지, 목표한 비율과 얼마나 다른지 볼 때.",
 				rules: [
 					"칸은 여섯이 읽기 좋고 열둘까지 둘 수 있다. 일곱째부터 빗금이 붙는다. 더 있으면 기타로 묶는다.",
-					"모르는 몫은 0으로 적지 않는다. 줄에 모름이라고 나오고, 비율은 아는 몫끼리 센다.",
+					"모르는 몫은 0으로 적지 않는다. 줄에 모름이라고, 아는 만큼(known: 10만원 미만)을 주면 그 말이 나오고, 비율은 아는 몫끼리 센다.",
 					"비율은 아래 줄에만 적고 막대 안에 또 적지 않는다."
 				],
 				diff: {

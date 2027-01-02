@@ -342,10 +342,15 @@ foot and a comment box at the screen's end stay over it.
 
 - They have no edge and no ground: put them in a `box` with `content="text"`. They are as wide as their place;
   `height="fill"` takes its height, for a screen that holds everything without scrolling.
-- A month is `{ month: '2026-12', value }`, a day `2026-12-14`. What is not known is `value: null`, never 0 (in
-  `column-chart` with a `reason`); the last month with a figure is the current one. A month to come has `forecast: true`,
-  one that has begun and is not finished `unfinished: true` (`column-chart`): it is drawn apart, with its word over the
-  chart, in the table and for a screen reader.
+- A month is `{ month: '2026-12', value }`, a day `2026-12-14`. What is not known is `value: null`, never 0; the last month
+  with a figure is the current one. A month to come has `forecast: true`, one that has begun and is not finished
+  `unfinished: true` (`column-chart`): it is drawn apart, with its word over the chart, in the table and for a screen
+  reader.
+- Beside `null` stand, in every figure that takes it, `reason`, why nothing is known (모름: 분실), and `known`, what is known
+  of an amount whose exact number is not (`known: '3명 미만'`). `known` is said as it is, without 모름, in the tooltip, the
+  table, for a screen reader and in the words under a chart, and before the `reason` where both are given (3명 미만, 적은 수는
+  가림). Either way the amount is not drawn and is in no sum, average or share. `line-chart` has a gap there, and only its
+  table says it; `swing-bars`, `split-bar`, `seat-squares` and `mini-chart` take `known` only.
 - A forecast of a `line-chart` may say how low and how high each month can come (`low`, `high`): a light range that opens
   from the current month, with 높으면, 예상 and 낮으면 and their amounts at its end, and two more columns in the table. Give
   it only when the two come from something, such as how far earlier forecasts missed.
@@ -367,7 +372,8 @@ foot and a comment box at the screen's end stay over it.
   (손해, 이익) makes it two hues around zero, as deep for as far on both sides; zero is the middle and belongs to neither.
   Words on a step are black or white by its lightness, also on a project's own ramp.
 - `mark` frames one cell, the one of now or the one the title speaks of, and `words` says which in the legend. What is not
-  known is `null` (모름) or `{ reason: '안 올림' }`: a dashed cell without colour.
+  known is `null` (모름), `{ reason: '안 올림' }` or `{ known: '3명 미만' }`: a dashed cell without
+  colour. In the cell `known` stands without its reason.
 - Too narrow for its columns, a `heat-grid` scrolls sideways under the names of its rows. It does not turn into lists: it is
   read down as well as across, and its line runs through both. Keep those names short.
 - `stacked-areas` are for the parts of one whole over time, two to six. Areas are never laid over one another: they are
