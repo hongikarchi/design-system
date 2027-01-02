@@ -127,6 +127,7 @@
     "src/components/split-bar": "split-bar",
     "src/components/split-view": "split-view",
     "src/components/stacked-areas": "stacked-areas",
+    "src/components/step-flow": "step-flow",
     "src/components/stat-row": "stat-row",
     "src/components/stat-tile": "stat-tile",
     "src/components/status-count": "status-count",

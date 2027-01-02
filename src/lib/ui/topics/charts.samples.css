@@ -24,3 +24,12 @@
 .demo-charts-stack .ui-stacked-areas__names {
   display: none;
 }
+.demo-charts-flow {
+  width: 100%;
+}
+.demo-charts-flow > .ui-step-flow {
+  --_row: 2.125rem;
+}
+.demo-charts-flow .ui-step-flow__count {
+  display: none;
+}
