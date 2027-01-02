@@ -102,6 +102,9 @@ The question picks the figure. One figure answers one question; two questions ar
 | How is a whole divided, and is that as it was meant? | `split-bar`; parts without an order take a `category` each |
 | What is the large part? | `share-tiles` for 5 to 12 parts of one whole that differ much; up to four parts are a `split-bar`, and amounts close to one another are compared in `rank-bars` |
 | How many of how many seats are taken? | `seat-squares` up to 40 seats, with `goal` where so many must come; above that a `completion-meter`, or a `split-bar` where some are held |
+| How many are they, and who? | `count-dots`: two to five groups, a dot for each of them, and a cross for who dropped out; seats of a fixed number are `seat-squares`, amounts that nobody counts `rank-bars` |
+| Where do several stand on one scale, and against a goal or the average? | `dot-rows`, three to eight things with a scale that has its own numbers (points, marks out of five, prices); which is the largest: `rank-bars`, two times each: `slope-chart` |
+| How do the shares of groups of different size compare? | `share-rings`, two to five groups, each ring as large as its group; one group alone is a `gauge` or a `linear-meter`, more than five a `table` |
 | How much of a limit or a goal is used? | `linear-meter`, several of them `meter-list`; one alone: `gauge`; over or under zero: `sides` |
 | Which exact amounts? | `table`, or the same chart with `view="table"`; a few places with an amount each: `list` with `amount` |
 
