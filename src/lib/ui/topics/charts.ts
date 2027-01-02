@@ -743,18 +743,20 @@ const mark = (cls: string, said: string[], stop: boolean, more = '', side = 'top
 const countSample = (p: Props = {}): CountGiven => {
   const own = p.category === 'true' || p.light === 'true';
   const many = p.people === '430';
+  const single = p.people === '114';
   const unknown = p.unknown === 'true';
   return {
+    per: single ? 1 : undefined,
     groups: [
       {
         name: '처음 온 사람',
-        value: many ? 184 : 14,
+        value: many ? 184 : single ? 7 : 14,
         change: many ? '지난달보다 36명 많음' : '지난달보다 5명 많음',
         category: own ? 2 : undefined,
       },
       {
         name: '다시 온 사람',
-        value: unknown ? null : many ? 203 : 23,
+        value: unknown ? null : many ? 203 : single ? 103 : 23,
         known: unknown ? '30명 미만' : undefined,
         change: unknown ? undefined : many ? '지난달보다 12명 적음' : '지난달과 같음',
         category: own ? 5 : undefined,
@@ -1946,7 +1948,7 @@ export const charts: Topic = {
         'split-bar': '전체의 몫이 아니라 사람의 수',
       },
       props: {
-        people: ['41', '430'],
+        people: ['41', '430', '114'],
         unknown: ['false', 'true'],
         category: ['false', 'true'],
         height: ['own', 'fill'],
@@ -1956,6 +1958,7 @@ export const charts: Topic = {
       labels: {
         light: '연한 면',
         people: '모두 몇 명',
+        'people.114': '114, 한 명씩(per)',
         unknown: '정확한 수를 모름',
         category: '정한 색',
         height: '높이',

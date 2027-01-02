@@ -21,10 +21,17 @@ export interface CountGiven {
   groups: CountGroup[];
   /** What they are counted in (명, 개). */
   unit?: string;
+  /** How many one dot stands for. With 1 up to 150 are drawn one by one; where more dots than that would be drawn, or
+      with nothing given, the chart chooses. */
+  per?: number;
 }
 
-/** How many a dot stands for: 1, then 10, 50, 100, 500 and so on, until there are few enough to be counted. */
-function stepOf(all: number): number {
+/** More dots than this nobody tells apart, even where a page asks for them. */
+const MOST = 150;
+/** How many a dot stands for: what the page gives, else 1, then 10, 50, 100, 500 and so on, until there are few enough to
+    be counted. */
+function stepOf(all: number, per = 0): number {
+  if (per > 0 && all / per <= MOST) return per;
   for (let ten = 10, step = 1; ; ten *= 10)
     for (const next of [ten, ten * 5]) {
       if (all / step <= MANY) return step;
@@ -34,8 +41,11 @@ function stepOf(all: number): number {
 const amountOf = (g: CountGroup, unit: string) =>
   g.value === null ? unknownWords(g) : fullAmount(g.value, unit) + (g.atLeast ? ' 이상' : '');
 
-export function countFigure({ groups, unit = '명' }: CountGiven) {
-  const step = stepOf(groups.reduce((all, g) => all + (g.value ?? 0), 0));
+export function countFigure({ groups, unit = '명', per }: CountGiven) {
+  const step = stepOf(
+    groups.reduce((all, g) => all + (g.value ?? 0), 0),
+    per,
+  );
   const rows = groups.map((g) => {
     const value = g.value ?? 0;
     const whole = Math.floor(value / step);
