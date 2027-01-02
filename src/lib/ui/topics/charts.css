@@ -806,7 +806,10 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
     27rem / var(--_m),
     min(
       5rem,
-      max(var(--_name) * var(--type-small) + 0.5rem, var(--_amount) * var(--type-small) + 0.1875rem)
+      max(
+        var(--_name) * var(--type-small) + 0.25rem,
+        var(--_amount) * var(--type-small) + 0.1875rem
+      )
     )
   ); /* look: ok, no words stand in it: a width for the query */
 }
@@ -925,7 +928,7 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
 .ui-waterfall-chart__name {
   grid-row: 2;
   margin-top: var(--space-2);
-  padding-inline: 0.25rem; /* two names never touch */
+  padding-inline: 0.125rem; /* two names never touch */
   color: var(--color-ink-2);
   text-align: center;
   text-wrap: balance;
@@ -1270,8 +1273,8 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
       4 *
         max(
           var(--_share) * var(--type-small) + var(--_bar) + 1rem,
-          var(--_name) * var(--type-small) + 0.5rem,
-          var(--_count) * var(--type-body) + 0.5rem
+          var(--_name) * var(--type-small) + 0.25rem,
+          var(--_count) * var(--type-body) + 0.25rem
         )
     )
   ); /* look: ok, no words stand in it: a width for the query */
@@ -1461,7 +1464,7 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
     .ui-step-flow__words {
       align-self: end;
       max-width: none;
-      padding-inline: var(--space-1);
+      padding-inline: 0.125rem;
       text-align: center;
     }
     .ui-step-flow__bar {

@@ -25,6 +25,8 @@ test('two hues: as deep for as far on both sides, and only zero is the middle', 
   expect(all(g, 'words')).toEqual([['−20', '−5', '0', '+1', '+11', '+10']]);
   expect(g.rows[0]!.cells[3]!.said).toBe('+1만원');
   expect(g.legend.ends).toEqual(sides);
+  for (const depths of [2, 4])
+    expect(all(grid([[0, 0]], { sides, depths }), 'tone')).toEqual([['mid', 'mid']]);
 });
 
 test('a line where the sign turns, both sides of a zero, and none beside what is not known', () => {

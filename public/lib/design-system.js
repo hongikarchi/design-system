@@ -2546,7 +2546,7 @@
 				const step = Math.floor((v - low) / (high - low || 1) * 5);
 				return { tone: ONE[Math.min(4, Math.max(0, step))] };
 			}
-			return sideStep(Math.sign(v) * Math.min(depths, Math.ceil(Math.abs(v) / far * depths)), depths);
+			return sideStep(Math.sign(v) * Math.min(depths, Math.ceil(Math.abs(v) / (far || 1) * depths)), depths);
 		};
 		const turns = (one, next) => {
 			const [a, b] = [numberOf(one), numberOf(next)];
@@ -2963,8 +2963,10 @@
 		};
 	}
 	// src/lib/ui/named-columns-figure.ts
+	/** How wide words are drawn, in em, where that decides whether they have room: a Korean letter is 0.92 in every look. */
+	var drawnWide = (words) => wideOf(words) - .08 * (words.match(/[가-힣]/g)?.length ?? 0);
 	/** How wide words are at the least, in em, when they go on in a second line between two of their `pieces`. */
-	var inTwoLines = (pieces) => Math.min(...pieces.map((_, i) => Math.max(...[pieces.slice(0, i), pieces.slice(i)].map((line) => wideOf(line.join("").replaceAll(/[\u200b\u2060]/g, "").trim())))));
+	var inTwoLines = (pieces, wide = wideOf) => Math.min(...pieces.map((_, i) => Math.max(...[pieces.slice(0, i), pieces.slice(i)].map((line) => wide(line.join("").replaceAll(/[\u200b\u2060]/g, "").trim())))));
 	var em = (wide) => Number((Math.max(0, ...wide) + .3).toFixed(2));
 	function namedColumns(things, scale = {}, unit = "") {
 		const own = sharedScale(things);
@@ -3140,7 +3142,7 @@
 			own: !!s.words,
 			lowest: marked === i && !s.words ? LOWEST : void 0
 		}));
-		const twoLines = (words) => inTwoLines(words.split(/(?<= )/));
+		const twoLines = (words) => inTwoLines(words.split(/(?<= )/), drawnWide);
 		const widest = (wide) => Number((Math.max(0, ...wide) + .3).toFixed(2));
 		const counted = steps.map((s) => countWords(s, unit));
 		return {
@@ -4112,7 +4114,7 @@
 		const widest = (wide) => Number(Math.max(...wide).toFixed(2));
 		return {
 			vars: {
-				"--_name": widest(columns.flatMap((c) => [inTwoLines(c.name.split(/(?<= )/)), ...(c.note ?? "").split(" ").map(wideOf)])),
+				"--_name": widest(columns.flatMap((c) => [inTwoLines(c.name.split(/(?<= )/), drawnWide), ...(c.note ?? "").split(" ").map(drawnWide)])),
 				"--_amount": widest(columns.map((c) => widthOf(c.words)))
 			},
 			zero: y(0),

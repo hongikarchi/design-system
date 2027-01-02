@@ -1,15 +1,8 @@
 /* waterfall-figure.ts: where the columns of a `waterfall-chart` stand and what they say. The rest is worked out here from
    the whole and the steps, never given. The registry and the React component draw from the same answers. Places are in
    percent of the plot. No DOM. */
-import {
-  fullAmount,
-  shortAmount,
-  unknownNote,
-  wideOf,
-  type FigureScale,
-  type Unknown,
-} from './figures';
-import { inTwoLines } from './named-columns-figure';
+import { fullAmount, shortAmount, unknownNote, type FigureScale, type Unknown } from './figures';
+import { drawnWide, inTwoLines } from './named-columns-figure';
 import { widthOf } from './swing-figure';
 
 /** One thing that comes off the whole, or adds to it. */
@@ -87,8 +80,8 @@ export function waterfallFigure(given: WaterfallGiven) {
     vars: {
       '--_name': widest(
         columns.flatMap((c) => [
-          inTwoLines(c.name.split(/(?<= )/)),
-          ...(c.note ?? '').split(' ').map(wideOf),
+          inTwoLines(c.name.split(/(?<= )/), drawnWide),
+          ...(c.note ?? '').split(' ').map(drawnWide),
         ]),
       ),
       '--_amount': widest(columns.map((c) => widthOf(c.words))),

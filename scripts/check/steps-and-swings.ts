@@ -37,7 +37,10 @@ const swings = { label: '바꾸는 것', unit: '원', rows: [row('단골에게 �
 const one = { ...swings, rows: swings.rows.map(({ opposite, ...r }) => r) };
 const costs = ['강사료', '재료비', '임대료', '카드 수수료', '환불한 돈', '받은 지원금', '관리비', '세금'].map((name, i) => step(name, i === 5 ? 1500000 : [-12300000, -4100000, -6200000, -820000, -2400000, 0, -760000, -1900000][i]));
 const many = (n) => ({ ...steps, whole: { ...whole, value: 41200000 }, steps: costs.slice(0, n - 2) });
-const given = { steps, under, swings, one, seven: many(7), eight: many(8), nine: many(9), ten: many(10) };
+/* long names over short amounts, and names and amounts that both just have room */
+const paper = { ...steps, whole: { ...whole, value: 350 }, steps: ['원두와 우유', '포장·배달과 상자', '가게 세', '전기와 물', '카드 수수료', '함께 일하는 사람'].map((name, i) => step(name, [-96, -35, -60, -18, -12, -47][i])) };
+const rent = { ...many(9), steps: many(9).steps.map((s, i) => (i === 2 ? { ...s, name: '가게 빌리는 값' } : s)) };
+const given = { paper, rent, steps, under, swings, one, seven: many(7), eight: many(8), nine: many(9), ten: many(10) };
 const part = (name, more) => (name === 'swings' || name === 'one' ? <SwingBars {...given[name]} {...more} /> : <WaterfallChart {...given[name]} {...more} />);
 const pages = {
   alone: part,
@@ -57,7 +60,7 @@ const all = window.all = (s, of = document) => [...of.querySelectorAll(s)];
 const box = window.box = (e) => e.getBoundingClientRect();
 const inked = (e) => { const r = document.createRange(); r.selectNodeContents(e); return [...r.getClientRects()].filter((b) => b.width); };
 const meet = (a, b, room = 0) => a.left < b.right + room && b.left < a.right + room && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
-/* words of two neighbours nearer than 6px on one line, words out of the part, and words over a bar */
+/* words of two neighbours nearer than 6px on one line (two names: 3px), words out of the part, and words over a bar */
 window.faults = () => {
   const host = document.querySelector('#app').firstElementChild, edge = box(host);
   const words = all('[class$=__name], [class$=__amount], [class$=__side]', host).map((e) => [e, inked(e)]);
@@ -67,7 +70,7 @@ window.faults = () => {
     for (const r of rects) {
       if (r.left < edge.left - 1 || r.right > edge.right + 1) out.push('out: ' + e.textContent);
       if (bars.some((b) => meet(r, b))) out.push('on a bar: ' + e.textContent);
-      for (const [f, others] of words.slice(i + 1)) if (others.some((o) => meet(r, o, 6))) out.push(e.textContent + ' | ' + f.textContent);
+      for (const [f, others] of words.slice(i + 1)) if (others.some((o) => meet(r, o, [e, f].every((w) => w.className.endsWith('__name')) ? 3 : 6))) out.push(e.textContent + ' | ' + f.textContent);
     }
   });
   if (document.documentElement.scrollWidth > innerWidth) out.push('the page is wider than the window');
@@ -176,7 +179,7 @@ for (const look of LOOKS) {
     );
   }
   const wrong: string[] = [];
-  for (const name of ['seven', 'eight', 'nine', 'ten']) {
+  for (const name of ['seven', 'eight', 'nine', 'ten', 'paper', 'rent']) {
     let stood = false;
     for (const width of [400, 440, 480, 535, 600, 680, 800]) {
       await show(look, width, 'alone', name);

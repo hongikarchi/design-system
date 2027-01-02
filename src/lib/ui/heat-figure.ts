@@ -107,7 +107,7 @@ export function heatFigure({
     }
     /* as deep on both sides for as far from zero; only zero itself is the middle */
     return sideStep(
-      Math.sign(v) * Math.min(depths, Math.ceil((Math.abs(v) / far) * depths)),
+      Math.sign(v) * Math.min(depths, Math.ceil((Math.abs(v) / (far || 1)) * depths)),
       depths,
     );
   };

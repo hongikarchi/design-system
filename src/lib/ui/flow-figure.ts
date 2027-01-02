@@ -2,7 +2,7 @@
    pieces between them say. The registry and the React component draw from the same answers. Thickness is in percent of
    the room across the body, and is the count: never eased. No DOM. */
 import { fullAmount, unknownWords, wideOf, type Unknown } from './figures';
-import { inTwoLines } from './named-columns-figure';
+import { drawnWide, inTwoLines } from './named-columns-figure';
 import type { Category } from './react';
 
 /** One step: how many came so far. */
@@ -168,7 +168,7 @@ export function flowFigure({ steps, unit = '', markWeakest = false, digits }: Fl
     /* beside the page's own words it would say something of them */
     lowest: marked === i && !s.words ? LOWEST : undefined,
   }));
-  const twoLines = (words: string) => inTwoLines(words.split(/(?<= )/));
+  const twoLines = (words: string) => inTwoLines(words.split(/(?<= )/), drawnWide);
   const widest = (wide: number[]) => Number((Math.max(0, ...wide) + 0.3).toFixed(2));
   const counted = steps.map((s) => countWords(s, unit));
   return {
