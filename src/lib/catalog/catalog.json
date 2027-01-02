@@ -36871,6 +36871,18 @@
         "figma": "Icons / File key",
         "body": "<path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M4 12v6\"/><path d=\"M4 14h2\"/><path d=\"M9.65 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v4\"/><circle cx=\"4\" cy=\"20\" r=\"2\"/>"
       },
+      "book-open": {
+        "figma": "Icons / Book open",
+        "body": "<path d=\"M12 5v16\"/><path d=\"M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z\"/>"
+      },
+      "arrow-left-right": {
+        "figma": "Icons / Arrow left right",
+        "body": "<path d=\"M8 3 4 7l4 4\"/><path d=\"M4 7h16\"/><path d=\"m16 21 4-4-4-4\"/><path d=\"M20 17H4\"/>"
+      },
+      "scissors": {
+        "figma": "Icons / Scissors",
+        "body": "<circle cx=\"6\" cy=\"6\" r=\"3\"/><path d=\"M8.12 8.12 12 12\"/><path d=\"M20 4 8.12 15.88\"/><circle cx=\"6\" cy=\"18\" r=\"3\"/><path d=\"M14.8 14.8 20 20\"/>"
+      },
       "pie-empty": {
         "figma": "Icons / Pie empty",
         "body": "<circle cx=\"12\" cy=\"12\" r=\"9.5\" stroke-dasharray=\"3.3 2.67\" stroke-linecap=\"butt\"/>"
