@@ -20,12 +20,17 @@ export interface HeatGridProps extends Omit<HTMLAttributes<HTMLDivElement>, 'chi
       the numbers do not fit, the cells show their colour alone, say their amount when they are pointed at, and the
       legend says so. */
   narrow?: 'scroll' | 'fit';
+  /** `s`: lower rows and narrower cells, for a small card. */
+  size?: 'm' | 's';
   /** `fill` takes the height of the place it stands in, down to what can be read. */
   height?: 'own' | 'fill';
   /** `table`: the same figures as a table, every one of them in full. A page puts a SegmentedControl (차트, 표) in the
       panel's head and gives its value here. */
   view?: 'chart' | 'table';
 }
+
+const deepOf = ({ deep }: { deep?: number }) =>
+  deep === undefined ? undefined : ({ '--_deep': deep } as CSSProperties);
 
 export function HeatGrid({
   label,
@@ -34,16 +39,19 @@ export function HeatGrid({
   corner,
   unit,
   sides,
+  depths,
+  amountsIn,
   mark,
   min,
   max,
   narrow,
+  size,
   height,
   view = 'chart',
   className,
   ...rest
 }: HeatGridProps) {
-  const { heads, rows: drawn, legend, table } = heatFigure({ columns, rows, unit, sides, mark, min, max }); // prettier-ignore
+  const { heads, rows: drawn, legend, table } = heatFigure({ columns, rows, unit, sides, depths, amountsIn, mark, min, max }); // prettier-ignore
   const fill = height === 'fill' ? height : undefined;
   const fit = narrow === 'fit' ? narrow : undefined;
   const frame = useRef<HTMLDivElement>(null);
@@ -64,7 +72,7 @@ export function HeatGrid({
   return (
     <div
       className={cx('ui-heat-grid', className)}
-      {...dataProps({ height: fill, narrow: fit })}
+      {...dataProps({ height: fill, narrow: fit, size: size === 's' ? size : undefined })}
       {...rest}
     >
       <div ref={frame} className="ui-heat-grid__frame">
@@ -104,7 +112,11 @@ export function HeatGrid({
                     <span
                       className="ui-heat-grid__cell"
                       data-tone={c.tone}
-                      {...dataProps({ unfinished: c.unfinished ? 'true' : undefined })}
+                      {...dataProps({
+                        unfinished: c.unfinished ? 'true' : undefined,
+                        own: c.own ? 'true' : undefined,
+                      })}
+                      style={deepOf(c)}
                     >
                       {c.words}
                     </span>
@@ -121,13 +133,14 @@ export function HeatGrid({
           {legend.ends[0]}
           <span className="ui-heat-grid__ramp">
             {legend.steps.map((s) => (
-              <i key={s.tone} data-tone={s.tone}>
+              <i key={`${s.tone} ${s.deep}`} data-tone={s.tone} style={deepOf(s)}>
                 {s.words}
               </i>
             ))}
           </span>
           {legend.ends[1]}
         </span>
+        {legend.unit && <span>{legend.unit}</span>}
         {legend.mark && (
           <span>
             <i />

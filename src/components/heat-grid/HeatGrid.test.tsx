@@ -27,9 +27,14 @@ const sample = ({
   mark,
   height,
   narrow,
+  size,
+  depths,
+  words,
   view,
+  ...more
 }: Record<string, any>) => {
-  const two = sides === 'two';
+  const won = more['amounts-in'] === 'man';
+  const two = sides === 'two' || depths || won || words;
   const rows: HeatGridProps['rows'] = (two ? left : cups).map((values, i) => ({
     name: two ? `${40 + i * 20}잔` : days[i]!,
     values: values.map((v, k) =>
@@ -41,7 +46,11 @@ const sample = ({
             ? { known: two ? '2만원 안쪽' : '10잔 미만' }
             : unfinished === 'true' && i === 4 && k === 4
               ? { value: v, unfinished: true }
-              : v,
+              : words === 'true' && i === 2 && k === 2
+                ? { value: 0, words: '본전' }
+                : won
+                  ? v * 10000
+                  : v,
     ),
   }));
   const marked = mark !== 'false';
@@ -51,8 +60,10 @@ const sample = ({
       corner="하루에"
       columns={['3,000원', '3,500원', '4,000원', '4,500원', '5,000원']}
       rows={rows}
-      unit="만원"
+      unit={won ? '원' : '만원'}
       sides={['손해', '이익']}
+      depths={depths && 4}
+      amountsIn={won ? '만' : undefined}
       mark={marked ? { row: '80잔', column: '4,000원' } : undefined}
     />
   ) : (
@@ -65,6 +76,7 @@ const sample = ({
       mark={marked ? { row: '금', column: '14시' } : undefined}
       height={height}
       narrow={narrow}
+      size={size}
       view={view}
     />
   );

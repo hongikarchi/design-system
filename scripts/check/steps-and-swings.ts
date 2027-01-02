@@ -7,7 +7,8 @@
 //   the bars of both sides begin at one line, and their lengths are as their amounts; the words of the sides stand over
 //   their side, at the top
 //   one stop of the Tab key, arrows, Home and End; the whole amount on hover, on focus and on a tap
-//   in a place with a height they fill it; as a table the same figures in full
+//   seven to nine steps stand upright as long as their words have room, and are rows below that, never in between (#829)
+//   in a place with a height they fill it, the two-sided bars thicker with it; as a table the same figures in full
 //
 // node scripts/check/steps-and-swings.ts        (about 10 s)
 import fs from 'node:fs';
@@ -34,7 +35,9 @@ const under = { ...steps, whole: { ...whole, name: '이번 달에 들어온 돈 
 const row = (name, note, value, opposite) => ({ name, note, value, opposite });
 const swings = { label: '바꾸는 것', unit: '원', rows: [row('단골에게 보내는 생일 축하 쿠폰을 다시 시작하기', '한 사람에 2,500원씩', 420000, -420000), row('한 잔 값', '2,500원 올림', 12345678, -9876543), row('우유바꾸기와시럽바꾸기를한꺼번에', '한 통에 300원 쌈', -4000, null)] };
 const one = { ...swings, rows: swings.rows.map(({ opposite, ...r }) => r) };
-const given = { steps, under, swings, one };
+const costs = ['강사료', '재료비', '임대료', '카드 수수료', '환불한 돈', '받은 지원금', '관리비', '세금'].map((name, i) => step(name, i === 5 ? 1500000 : -12300000 / (i + 1)));
+const many = (n) => ({ ...steps, whole: { ...whole, value: 412000000 }, steps: costs.slice(0, n - 2) });
+const given = { steps, under, swings, one, seven: many(7), eight: many(8), nine: many(9), ten: many(10) };
 const part = (name, more) => (name === 'swings' || name === 'one' ? <SwingBars {...given[name]} {...more} /> : <WaterfallChart {...given[name]} {...more} />);
 const pages = {
   alone: part,
@@ -96,6 +99,7 @@ window.swing = () => {
     widths: bars.map(([, b]) => b.width),
     over: side('left').every((r) => r.right < at[0]) && side('right').every((r) => r.left > at[0]),
     top: Math.max(...all('.ui-swing-bars__side').map((e) => box(e).bottom)) <= Math.min(...all('.ui-swing-bars__row').map((e) => box(e).top)) + 1,
+    thick: box(all('.ui-swing-bars__bar')[0]).height,
   };
 };
 window.stops = () => all('[tabindex="0"]').length;
@@ -141,6 +145,7 @@ interface Swing {
   widths: number[];
   over: boolean;
   top: boolean;
+  thick: number;
 }
 
 const { pg, ask, show } = await open(1440);
@@ -170,6 +175,18 @@ for (const look of LOOKS) {
       `${look}, upright at ${width}: rows, one after the other ${JSON.stringify(s)} ${wrong}`,
     );
   }
+  const wrong: string[] = [];
+  for (const name of ['seven', 'eight', 'nine', 'ten']) {
+    let stood = false;
+    for (const width of [400, 440, 480, 535, 600, 680, 800]) {
+      await show(look, width, 'alone', name);
+      const { turned, joined } = await ask<Stairs>('stairs()');
+      if ((stood && turned) || !joined || (width >= 535 && turned && name !== 'ten')) wrong.push(`${name} ${width}: ${turned ? 'rows' : 'columns'}`); // prettier-ignore
+      stood ||= !turned;
+      wrong.push(...(await ask<string[]>('faults()')).map((f) => `${name} ${width}: ${f}`));
+    }
+  }
+  await ok(!wrong.length, `${look}: up to nine steps stand upright in 535, all words apart ${wrong.slice(0, 4).join('; ')}`); // prettier-ignore
   await show(look, 700, 'alone', 'swings');
   const s = await ask<Swing>('swing()');
   await ok(
@@ -194,6 +211,15 @@ for (const name of ['steps', 'swings']) {
     `${name} fills the height of its place ${last}`,
   );
 }
+const thick = (await ask<Swing>('swing()')).thick;
+await show('default', 700, 'alone', 'swings', { digits: 1 });
+const own = (await ask<Swing>('swing()')).thick;
+await ok(thick > own * 1.5 && thick <= 40, `a bar grows with its row: ${own}, ${thick}`);
+await ok(
+  (await pg.locator('.ui-swing-bars__amount').allTextContents()).join() ===
+    '−987.7만,+1,234.6만,−42만,+42만,모름,−4,000',
+  'amounts to one decimal where they are asked so',
+);
 await ask("document.documentElement.style.setProperty('--color-flow-short', 'rgb(0, 0, 255)')");
 for (const look of ['default', 'neobrutalism']) {
   await show(look, 560, 'alone', 'under');

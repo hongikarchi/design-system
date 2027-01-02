@@ -68,3 +68,12 @@ test('a scale it shares never cuts a column', () => {
   const tops = (max: number) => waterfallFigure({ whole, steps: [], max }).columns[0]!.top;
   expect([tops(700), tops(100)]).toEqual([50, 0]);
 });
+
+test('how wide its words are: names in two lines, and the longest amount', () => {
+  const wide = (name: string, value: number) =>
+    Object.values(waterfallFigure({ whole, steps: [{ name, value }] }).vars);
+  const [short, long] = [wide('세', -1), wide('함께 일하는 사람들에게', -123456789)];
+  expect(long[0]!).toBeGreaterThan(short[0]!);
+  expect(long[1]!).toBeGreaterThan(short[1]!);
+  expect(wide('함께 일함', -1)[0]!).toBeLessThan(wide('함께일함함', -1)[0]!);
+});

@@ -17,6 +17,8 @@ export interface StepFlowProps extends Omit<HTMLAttributes<HTMLDivElement>, 'chi
   label: string;
   /** `auto`: across where there is room for it, otherwise down. `vertical`: down also in a wide place, for a small card. */
   orientation?: 'auto' | 'vertical';
+  /** `s`: lower rows, or a lower plot where it runs across, for a small card. */
+  size?: 'm' | 's';
   /** `fill` takes the height of the place it stands in, down to what can be read. */
   height?: 'own' | 'fill';
   /** `table`: the same figures as a table, with both shares. */
@@ -32,6 +34,7 @@ export function StepFlow({
   markWeakest,
   digits,
   orientation,
+  size,
   height,
   view = 'chart',
   className,
@@ -51,15 +54,16 @@ export function StepFlow({
         <FigureTable label={label} {...flowTable({ steps, unit, digits })} />
       </div>
     );
-  const { steps: drawn, pieces } = flowFigure({ steps, unit, markWeakest, digits });
+  const { steps: drawn, pieces, vars } = flowFigure({ steps, unit, markWeakest, digits });
   return (
     <div
       className={cx('ui-step-flow', className)}
       {...dataProps({
         height: fill,
         orientation: orientation === 'vertical' ? orientation : undefined,
+        size: size === 's' ? size : undefined,
       })}
-      style={{ ...styleOf({ '--_n': drawn.length }), ...style }}
+      style={{ ...styleOf({ '--_n': drawn.length, ...vars }), ...style }}
       onKeyDown={(e) => {
         onKeyDown?.(e);
         moveMark(e);
@@ -94,7 +98,10 @@ export function StepFlow({
                   <i
                     key={s.key}
                     className="ui-step-flow__bar"
-                    {...dataProps({ unmeasured: s.unmeasured ? 'true' : undefined })}
+                    {...dataProps({
+                      unmeasured: s.unmeasured ? 'true' : undefined,
+                      category: s.category && String(s.category),
+                    })}
                     style={styleOf({ '--_i': s.key, '--_thick': s.thick })}
                   />
                 ),
@@ -106,12 +113,13 @@ export function StepFlow({
                     key={b.key}
                     className="ui-step-flow__share"
                     {...dataProps({
-                      weakest: b.weakest ? 'true' : undefined,
+                      weakest: b.lowest && 'true',
+                      own: b.own ? 'true' : undefined,
                       apart: b.apart ? 'true' : undefined,
                     })}
                     style={styleOf({ '--_i': b.key })}
                   >
-                    {b.weakest && <small>가장 낮음</small>}
+                    {b.lowest && <small>{b.lowest}</small>}
                     <span>{b.share}</span>
                   </span>
                 ),

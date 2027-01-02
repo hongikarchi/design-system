@@ -22,10 +22,15 @@ const sample = ({ first, weakest, bound, unknown, apart, ...more }: Record<strin
           ? { name: s.name, value: null, reason: '세지 않음' }
           : bound === 'true' && !i
             ? { ...s, atLeast: true }
-            : s,
+            : more.words === 'true' && i
+              ? { ...s, words: ['평균 3일', '하루 안에', '여덟 주 동안'][i - 1] }
+              : more.category === 'true'
+                ? { ...s, category: i < 2 ? 1 : 2 }
+                : s,
     )}
     markWeakest={weakest === 'true'}
     digits={more.digits === '1' ? 1 : undefined}
+    size={more.size}
     orientation={more.orientation}
     height={more.height}
     view={more.view}

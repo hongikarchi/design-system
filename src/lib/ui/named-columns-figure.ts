@@ -21,8 +21,8 @@ export interface NamedFigure extends Unknown {
   mark?: boolean;
 }
 
-/** How wide a name is at the least, in em, when it goes on in a second line. */
-const inTwoLines = (pieces: string[]) =>
+/** How wide words are at the least, in em, when they go on in a second line between two of their `pieces`. */
+export const inTwoLines = (pieces: string[]) =>
   Math.min(
     ...pieces.map((_, i) =>
       Math.max(

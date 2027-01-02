@@ -2,6 +2,7 @@
    sign turns; and its keys. The registry and the React component draw from the same answers. */
 import {
   KINDS,
+  amountIn,
   fullAmount,
   shortAmount,
   unknownNote,
@@ -10,11 +11,12 @@ import {
 } from './figures';
 
 /** An amount, one that still runs (what there is so far), or what stands in an empty cell: null where it is not known
-    (모름), what is known of it (3명 미만), or the reason there is none (휴무). */
+    (모름), what is known of it (3명 미만), or the reason there is none (휴무). `words` are the page's own for an amount
+    (본전): they stand in the cell in its place, and the amount is still said on hover and in the table. */
 export type HeatValue =
   | number
   | null
-  | ({ value: number | null; unfinished?: boolean } & Unknown)
+  | ({ value: number | null; unfinished?: boolean; words?: string } & Unknown)
   | (Unknown & ({ known: string } | { reason: string }));
 export interface HeatRow {
   name: string;
@@ -35,11 +37,29 @@ export interface HeatGiven extends Partial<FigureScale> {
   unit?: string;
   /** What is under zero and what is over it (손해, 이익): two hues around zero in place of one. */
   sides?: [string, string];
+  /** With `sides`: how many depths each has, in even steps from zero to the greatest. */
+  depths?: 2 | 3 | 4;
+  /** Every amount in the cells in this unit, which the legend then says once (단위 만원); by itself each is as short as it
+      can be (9,000, 922만, 1.2억). */
+  amountsIn?: '만' | '억';
   mark?: HeatMark;
 }
 
 const ONE = ['1', '2', '3', '4', '5'];
 const TWO = ['low-2', 'low-1', 'mid', 'high-1', 'high-2'];
+/** A step of colour: its tone and, where a side has more depths than the theme has colours, how deep between its two. */
+interface Step {
+  tone: string;
+  deep?: number;
+}
+/** The step so many from zero, under it where that is negative. */
+const sideStep = (step: number, depths: number): Step =>
+  step && depths > 2
+    ? {
+        tone: step < 0 ? 'low' : 'high',
+        deep: Number(((Math.abs(step) - 1) / (depths - 1)).toFixed(2)),
+      }
+    : { tone: TWO[2 + step]! };
 
 /** What the legend says while the cells show their colour alone. */
 export const BARE_HINT = '칸이 좁아 색만 보임. 칸을 누르거나 가리키면 수가 나옴';
@@ -48,10 +68,24 @@ const numberOf = (v: HeatValue | undefined) =>
   v && typeof v === 'object' && 'value' in v ? (v.value ?? v) : v;
 const runs = (v: HeatValue | undefined) =>
   !!v && typeof v === 'object' && 'value' in v && v.value !== null && !!v.unfinished;
+/** The page's own words for an amount that is known. */
+const ownOf = (v: HeatValue | undefined) =>
+  v && typeof v === 'object' && 'value' in v && v.value !== null ? v.words : undefined;
 const noteOf = (v: HeatValue | undefined) =>
   (v && typeof v === 'object' && unknownNote(v)) || '모름';
 
-export function heatFigure({ columns, rows, unit = '', sides, mark, min, max }: HeatGiven) {
+export function heatFigure({
+  columns,
+  rows,
+  unit = '',
+  sides,
+  depths = 2,
+  amountsIn,
+  mark,
+  min,
+  max,
+}: HeatGiven) {
+  const short = (v: number) => (amountsIn ? amountIn(v, amountsIn) : shortAmount(v));
   const known = rows.flatMap((r) => r.values.map(numberOf)).filter((v) => typeof v === 'number');
   const low = min ?? Math.min(0, ...known);
   const high = max ?? Math.max(0, ...known);
@@ -61,16 +95,21 @@ export function heatFigure({ columns, rows, unit = '', sides, mark, min, max }: 
   const wordsOf = (given: HeatValue | undefined) => {
     const v = numberOf(given);
     return typeof v === 'number'
-      ? (runs(given) ? `${KINDS.unfinished} ` : '') + full(v)
+      ? [(runs(given) ? `${KINDS.unfinished} ` : '') + full(v), ownOf(given)]
+          .filter(Boolean)
+          .join(', ')
       : noteOf(given);
   };
-  const toneOf = (v: number) => {
+  const stepOf = (v: number): Step => {
     if (!sides) {
       const step = Math.floor(((v - low) / (high - low || 1)) * 5);
-      return ONE[Math.min(4, Math.max(0, step))]!;
+      return { tone: ONE[Math.min(4, Math.max(0, step))]! };
     }
     /* as deep on both sides for as far from zero; only zero itself is the middle */
-    return TWO[2 + Math.sign(v) * (Math.abs(v) > far / 2 ? 2 : 1)]!;
+    return sideStep(
+      Math.sign(v) * Math.min(depths, Math.ceil((Math.abs(v) / far) * depths)),
+      depths,
+    );
   };
   const turns = (one: HeatValue | undefined, next: HeatValue | undefined) => {
     const [a, b] = [numberOf(one), numberOf(next)];
@@ -79,7 +118,7 @@ export function heatFigure({ columns, rows, unit = '', sides, mark, min, max }: 
     );
   };
   const shown = rows.some((r) => r.name === mark?.row) && columns.includes(mark!.column);
-  const end = (v: number) => shortAmount(v) + unit;
+  const end = (v: number) => short(v) + (amountsIn ? '' : unit);
   return {
     heads: columns.map((name) => ({ name, now: shown && mark!.column === name })),
     rows: rows.map((r, i) => ({
@@ -94,9 +133,11 @@ export function heatFigure({ columns, rows, unit = '', sides, mark, min, max }: 
           turns(r.values[k], rows[i + 1]?.values[k]) && 'below',
         ];
         return {
-          tone: typeof v === 'number' ? toneOf(v) : 'none',
+          ...(typeof v === 'number' ? stepOf(v) : { tone: 'none' }),
+          own: !!ownOf(r.values[k]),
           /* what is known stands alone in the cell, without its reason */
-          words: typeof v === 'number' ? plus(v) + shortAmount(v) : v?.known || said,
+          words:
+            ownOf(r.values[k]) ?? (typeof v === 'number' ? plus(v) + short(v) : v?.known || said),
           said: now ? `${said}, ${mark!.words ?? '지금'}` : said,
           tip: `${r.name}, ${column}\n${said}`,
           unfinished: runs(r.values[k]),
@@ -109,7 +150,11 @@ export function heatFigure({ columns, rows, unit = '', sides, mark, min, max }: 
     })),
     legend: {
       ends: sides ?? [end(low), end(high)],
-      steps: (sides ? TWO : ONE).map((tone) => ({ tone, words: tone === 'mid' ? '0' : '' })),
+      steps: (sides
+        ? Array.from({ length: 2 * depths + 1 }, (_, i) => sideStep(i - depths, depths))
+        : ONE.map((tone): Step => ({ tone }))
+      ).map((s) => ({ ...s, words: s.tone === 'mid' ? '0' : '' })),
+      unit: amountsIn && `단위 ${amountsIn}${unit}`,
       mark: shown ? (mark!.words ?? '지금') : undefined,
       unfinished: rows.some((r) => r.values.some(runs)) ? KINDS.unfinished : undefined,
     },
