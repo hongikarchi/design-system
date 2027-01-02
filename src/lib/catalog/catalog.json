@@ -7681,7 +7681,12 @@
               "Forecast": [
                 "False",
                 "True",
-                "Range"
+                "Range",
+                "All"
+              ],
+              "Sum": [
+                "False",
+                "True"
               ],
               "Target": [
                 "False",
@@ -7722,7 +7727,12 @@
               "data-forecast": [
                 "false",
                 "true",
-                "range"
+                "range",
+                "all"
+              ],
+              "data-sum": [
+                "false",
+                "true"
               ],
               "data-target": [
                 "false",
@@ -7753,6 +7763,7 @@
             "size": "m",
             "height": "own",
             "forecast": "false",
+            "sum": "false",
             "target": "false",
             "marks": "false",
             "least": "false",
@@ -7805,6 +7816,8 @@
           "avoid": false,
           "keywords": [
             "달마다 하나씩 선 기둥",
+            "요일마다",
+            "시간대마다",
             "이번 달만 검은 기둥",
             "0 아래로 내려가는 막대"
           ],
@@ -7832,6 +7845,11 @@
               "Axis": [
                 "False",
                 "True"
+              ],
+              "Things": [
+                "False",
+                "Weekdays",
+                "Steps"
               ],
               "Span": [
                 "Year",
@@ -7880,6 +7898,11 @@
                 "false",
                 "true"
               ],
+              "data-things": [
+                "false",
+                "weekdays",
+                "steps"
+              ],
               "data-span": [
                 "year",
                 "long",
@@ -7912,6 +7935,7 @@
             "height": "own",
             "series": "1",
             "axis": "false",
+            "things": "false",
             "span": "year",
             "unknown": "false",
             "forecast": "false",
@@ -7927,6 +7951,8 @@
             "값 축": "axis",
             "눈금선": "rules",
             "0 선": "plot",
+            "기둥 위의 수": "amount",
+            "기둥 이름": "names",
             "달 이름": "months",
             "해 이름": "periods"
           },
@@ -7939,6 +7965,8 @@
             "color/ink-3",
             "figure/pattern",
             "type/small",
+            "weight/control",
+            "weight/title",
             "space/1",
             "space/2",
             "space/3",
@@ -9557,6 +9585,98 @@
             "space/3",
             "radius/pill",
             "line/hair",
+            "line/mark"
+          ]
+        },
+        {
+          "id": "limit-dots",
+          "ko": "한도 점 그래프",
+          "en": "Limit dots",
+          "also": [
+            "기준 초과",
+            "한도 초과",
+            "기준선 점 그래프"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "언제 한도를 넘었나",
+            "한도 선 위의 점",
+            "기준을 어긴 날",
+            "몇 번 넘었는지"
+          ],
+          "use": "띄엄띄엄 있었던 일이 언제 한도를 넘었는지, 몇 번 넘었는지 볼 때.",
+          "diff": {
+            "before-after": "바꾼 날의 앞뒤 평균이 아니라 한도를 넘은 때",
+            "line-chart": "달마다 이어지는 값이 아니라 띄엄띄엄 있었던 일"
+          },
+          "figma": {
+            "component": "Charts / Limit dots",
+            "properties": {
+              "Times": [
+                "16",
+                "Many"
+              ],
+              "Under": [
+                "False",
+                "True"
+              ],
+              "Unknown": [
+                "False",
+                "True"
+              ],
+              "Height": [
+                "Own",
+                "Fill"
+              ],
+              "View": [
+                "Chart",
+                "Table"
+              ]
+            }
+          },
+          "html": {
+            "class": "ui-limit-dots",
+            "attributes": {
+              "data-times": [
+                "16",
+                "many"
+              ],
+              "data-under": [
+                "false",
+                "true"
+              ],
+              "data-unknown": [
+                "false",
+                "true"
+              ],
+              "data-height": [
+                "own",
+                "fill"
+              ],
+              "data-view": [
+                "chart",
+                "table"
+              ]
+            }
+          },
+          "defaults": {
+            "times": "16",
+            "under": "false",
+            "unknown": "false",
+            "height": "own",
+            "view": "chart"
+          },
+          "parts": {
+            "한도의 말": "limit"
+          },
+          "slots": {},
+          "tokens": [
+            "color/surface",
+            "color/ink",
+            "color/ink-2",
+            "weight/title",
+            "space/2",
             "line/mark"
           ]
         },

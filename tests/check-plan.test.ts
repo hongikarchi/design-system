@@ -251,6 +251,7 @@ test.each([
   ['step-flow/StepFlow.tsx', [CHARTS, FLOW]],
   ['dot-map/DotMap.tsx', [CHARTS, DOTS]],
   ['before-after/BeforeAfter.tsx', [CHARTS, DOTS]],
+  ['limit-dots/LimitDots.tsx', [CHARTS, DOTS]],
   ['slope-chart/SlopeChart.tsx', [CHARTS, DOTS]],
   ['share-tiles/ShareTiles.tsx', [CHARTS, TILES]],
   ['seat-squares/SeatSquares.tsx', [CHARTS, TILES]],

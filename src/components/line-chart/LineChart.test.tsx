@@ -37,20 +37,34 @@ const ahead = points.map((m, i) => ({ ...m, forecast: i > 8 }));
 const ranged = ahead.map((m, i) =>
   m.forecast ? { ...m, low: m.value - (i - 8) * 4e5, high: m.value + (i - 8) * 5e5 } : m,
 );
-const sample = ({ forecast, target, span, marks, least, ...p }: Record<string, any>) => (
+const came = [-42, -51, -38, -24, 6, 11, 38, 47];
+const sums = [-40, -44, -36, -22, -8, 8, 22, 36, 52, 66, 82, 96].map((n, i) => ({
+  month: points[i]!.month,
+  value: came[i] === undefined ? null : came[i] * 1e5,
+  low: (n - 3 - i) * 1e5,
+  high: (n + 3 + i * 2) * 1e5,
+}));
+const words = { high: '한 번씩 더', low: '그대로' };
+const sample = ({ forecast, sum, target, span, marks, least, ...p }: Record<string, any>) => (
   <LineChart
     label="달마다 모은 돈"
     unit="원"
     points={
       spans[span] ??
-      (forecast === 'range'
-        ? ranged
-        : forecast === 'true'
-          ? ahead
-          : least === 'true'
-            ? partly
-            : points)
+      (sum === 'true'
+        ? sums
+        : forecast === 'all'
+          ? ranged.slice(9)
+          : forecast === 'range'
+            ? ranged
+            : forecast === 'true'
+              ? ahead
+              : least === 'true'
+                ? partly
+                : points)
     }
+    zero={sum === 'true'}
+    rangeWords={sum === 'true' ? words : undefined}
     target={target === 'true' ? 1e7 : undefined}
     marks={
       marks === 'true'
@@ -105,6 +119,61 @@ test('a range opens from the current month, and says how low and how high', () =
   // one of the two alone is no range
   const half = points.map((m, i) => ({ ...m, forecast: i > 8, low: 1 }));
   expect(renderToStaticMarkup(<LineChart label="돈" points={half} />)).not.toContain('__range');
+});
+
+test('a range under known months, with the words of the page, zero in the scale, and months that have it alone', () => {
+  const html = renderToStaticMarkup(sample({ sum: 'true' }));
+  expect(html).toContain(
+    'aria-label="2026.02 −5,100,000원, 한 번씩 더 −3,900,000원, 그대로 −4,800,000원"',
+  );
+  expect(html).toContain(
+    'data-dotless="true" role="img" aria-label="2026.12, 한 번씩 더 12,100,000원, 그대로 8,200,000원"',
+  );
+  expect(html.match(/data-zero="true"/g)).toHaveLength(1);
+  expect(html.match(/__bound" data-known/g)).toHaveLength(2);
+  expect(html).toContain('<b class="ui-line-chart__end" aria-hidden="true"');
+  expect(html).not.toContain('예상');
+  const [high] = [...html.matchAll(/__bound" data-known="true" d="M([^"]+)"/g)].map((m) =>
+    m[1]!.split('L'),
+  );
+  expect(high).toHaveLength(12);
+  const table = renderToStaticMarkup(sample({ sum: 'true', view: 'table' }));
+  expect(table).toContain('한 번씩 더');
+});
+
+test('as a table, a month with a range alone has no amount yet; a gap before the last known one has none', () => {
+  const points = [3, null, 5, null].map((value, i) => ({
+    month: `2026-0${i + 1}`,
+    value,
+    low: 1,
+    high: 9,
+  }));
+  const said = (last: object) =>
+    [
+      ...renderToStaticMarkup(
+        <LineChart
+          label="합"
+          view="table"
+          points={[...points.slice(0, 3), { ...points[3]!, ...last }]}
+        />,
+      ).matchAll(/아직 없음|없음|모름: [^<]+/g),
+    ].map((m) => m[0]);
+  expect(said({})).toEqual(['없음', '아직 없음']);
+  expect(said({ reason: '안 셈' })).toEqual(['없음', '모름: 안 셈']);
+});
+
+test('where the last month is known, its amount stands among the ends of the range, in their order', () => {
+  const known = sums.slice(0, 2); // −510만 came under the range
+  const html = renderToStaticMarkup(<LineChart label="합" points={known} rangeWords={words} />);
+  expect([...html.matchAll(/data-kind="(\w+)"/g)].map((m) => m[1])).toEqual(['high', 'low', 'now']);
+  expect(html).not.toContain('ui-line-chart__end"');
+});
+
+test('months that are all to come are one stop of the Tab key, from the first', () => {
+  const html = renderToStaticMarkup(sample({ forecast: 'all' }));
+  expect(html.match(/tabindex="0"/g)).toHaveLength(1);
+  expect(html).toMatch(/aria-label="2026\.10 예상[^"]*" tabindex="0"/);
+  expect(html).not.toContain('data-now');
 });
 
 test('a target is on the scale of the amounts, and is read out in full', () => {

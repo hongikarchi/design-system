@@ -1,0 +1,102 @@
+/* named-columns-figure.ts: the columns of a `column-chart` that are no months (월 화 수, 1~6시간): their names in up to two
+   lines, in the order given, and the amounts over them. The registry and the React component draw from the same answers.
+   No DOM. */
+import {
+  columnScale,
+  fullAmount,
+  sharedScale,
+  shortAmount,
+  unknownWords,
+  wideOf,
+  type FigureScale,
+  type tableFigure,
+  type Unknown,
+} from './figures';
+
+/** One thing of its own name; `null` where its amount is not known, with what is `known` of it and the `reason`. */
+export interface NamedFigure extends Unknown {
+  name: string;
+  value: number | null;
+  /** The one the title speaks of: its column is filled with ink. */
+  mark?: boolean;
+}
+
+/** How wide a name is at the least, in em, when it goes on in a second line. */
+const inTwoLines = (pieces: string[]) =>
+  Math.min(
+    ...pieces.map((_, i) =>
+      Math.max(
+        ...[pieces.slice(0, i), pieces.slice(i)].map((line) =>
+          wideOf(
+            line
+              .join('')
+              .replaceAll(/[\u200b\u2060]/g, '')
+              .trim(),
+          ),
+        ),
+      ),
+    ),
+  );
+const em = (wide: number[]) => Number((Math.max(0, ...wide) + 0.3).toFixed(2));
+
+export function namedColumns(
+  things: NamedFigure[],
+  scale: Partial<FigureScale> & { axis?: boolean } = {},
+  unit = '',
+) {
+  const own = sharedScale(things);
+  const { zero, lines, columnOf } = columnScale(
+    scale.min ?? own.min,
+    scale.max ?? own.max,
+    scale.axis,
+  );
+  const n = things.length;
+  const marked = things.findIndex((t) => t.mark);
+  const values = things.map((t) => t.value);
+  /* the amounts that stay where not all have room: of those marked, else the greatest */
+  const greatest = values.indexOf(Math.max(...values.filter((v) => v !== null)));
+  const columns = things.map((t, i) => {
+    const said = t.value === null ? unknownWords(t) : fullAmount(t.value, unit);
+    return {
+      name: t.name,
+      /* a span of amounts or hours goes on after its sign: 1~ 6시간 */
+      pieces: t.name.replaceAll('~', '\u2060~\u200b'),
+      mark: !!t.mark,
+      ...columnOf(t.value),
+      unknown: t.value === null,
+      amount: t.value === null || scale.axis ? undefined : shortAmount(t.value),
+      kept: marked < 0 ? i === greatest : !!t.mark,
+      words: `${t.name} ${said}`,
+      tip: `${t.name}\n${said}`,
+      x: Number((((i + 0.5) / n) * 100).toFixed(2)),
+      /* where not all names have room every other one from the marked one is left out, then three of four */
+      room: i === Math.max(0, marked) ? 64 : (Math.max(0, marked) - i) & (i - Math.max(0, marked)),
+      side: n > 4 && i < 2 ? 'right' : n > 4 && i > n - 3 ? 'left' : 'top',
+      stop: i === Math.max(0, marked),
+    } as const;
+  });
+  return {
+    zero,
+    lines,
+    columns,
+    /* how wide the names and the amounts are at most, in em */
+    vars: {
+      '--_name': `${em(columns.map((c) => inTwoLines(c.pieces.split(/(?<=[ \u200b])/))))}em`,
+      '--_amount': `${em(columns.map((c) => wideOf(c.amount ?? '')))}em`,
+    },
+  };
+}
+
+/** Every thing with its amount in full. */
+export const namedTable = (things: NamedFigure[], unit = ''): ReturnType<typeof tableFigure> => ({
+  heads: ['이름', '값'],
+  rows: things.map((t) => ({
+    name: t.name,
+    cells: [
+      {
+        words: t.value === null ? unknownWords(t) : fullAmount(t.value, unit),
+        long: t.value === null && !!t.reason,
+      },
+    ],
+  })),
+});

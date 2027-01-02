@@ -27,7 +27,8 @@ export interface MonthFigure extends Unknown {
   value: number | null;
   /** What is expected, not what was: a line and a column draw it dashed and say 예상. */
   forecast?: boolean;
-  /** With `forecast`, in a line: how low and how high it may come. Both, or neither is drawn. */
+  /** In a line: how low and how high it may come, or for a month that is known how low and how high it was expected.
+      Both, or neither is drawn. With `value` null they stand alone. */
   low?: number;
   high?: number;
   /** The month still runs: its value is what there is so far. A column draws it paler with a dashed edge and says 진행 중. */
@@ -159,15 +160,25 @@ const amountWords = (p: LinePoint, unit: string) =>
   p.value === null
     ? unknownWords(p, '없음')
     : [KINDS[kindOf(p)!], fullAmount(p.value, unit)].filter(Boolean).join(' ') + boundOf(p);
-const BOUNDS = { high: '높으면', low: '낮으면' };
-type Ranged = MonthFigure & { value: number; low: number; high: number };
-/** A month to come that says how low and how high it may come. */
-const isRanged = (p?: MonthFigure): p is Ranged =>
-  !!p?.forecast && p.value !== null && p.low !== undefined && p.high !== undefined;
-const rangeWords = (p: MonthFigure, unit: string) =>
-  isRanged(p)
-    ? [`${BOUNDS.high} ${fullAmount(p.high, unit)}`, `${BOUNDS.low} ${fullAmount(p.low, unit)}`]
-    : [];
+/** What the two edges of a range are called. */
+export interface RangeWords {
+  high: string;
+  low: string;
+}
+const BOUNDS: RangeWords = { high: '높으면', low: '낮으면' };
+type Ranged = MonthFigure & { low: number; high: number };
+/** A month that says how low and how high it may come, or was expected to. */
+const isRanged = (p?: MonthFigure): p is Ranged => p?.low !== undefined && p.high !== undefined;
+/** What a month says, and after it the two edges of its range; of one that has the range alone, those. */
+const lineWords = (p: LinePoint, unit: string, bounds: RangeWords) => {
+  if (!isRanged(p)) return [`${dateWords(p)} ${amountWords(p, unit)}`];
+  const own = p.value !== null || unknownNote(p) ? ` ${amountWords(p, unit)}` : '';
+  return [
+    dateWords(p) + own,
+    `${bounds.high} ${fullAmount(p.high, unit)}`,
+    `${bounds.low} ${fullAmount(p.low, unit)}`,
+  ];
+};
 /** When it is: 2026.09.07, or with a name of its own 37주 (2026.09.07). */
 export const dateWords = ({ month, name }: Pick<LinePoint, 'month' | 'name'>) => {
   const date = month.replaceAll('-', '.');
@@ -175,13 +186,14 @@ export const dateWords = ({ month, name }: Pick<LinePoint, 'month' | 'name'>) =>
 };
 /** The number a month or a day is named by, or its own name. */
 const nameOf = ({ month, name }: LinePoint) => name ?? String(Number(month.slice(-2)));
+/** About how wide words are, in em. */
+export const wideOf = (words: string) =>
+  [...words].reduce((all, c) => all + (c === ' ' ? 0.3 : c < '\u0100' ? 0.62 : 1), 0);
 /** How wide the names of a chart are at most, in em, with the air to the next one; nothing where none has its own. */
-const roomOf = (points: LinePoint[]) => {
-  if (!points.some((p) => p.name)) return undefined;
-  const wide = (name: string) =>
-    [...name].reduce((all, c) => all + (c === ' ' ? 0.3 : c < '\u0100' ? 0.62 : 1), 0.6);
-  return Number(Math.max(...points.map((p) => wide(nameOf(p)))).toFixed(2));
-};
+const roomOf = (points: LinePoint[]) =>
+  points.some((p) => p.name)
+    ? Number(Math.max(...points.map((p) => wideOf(nameOf(p)) + 0.6)).toFixed(2))
+    : undefined;
 
 /** What stands once under the names, where it begins: the year when there are more than twelve months, or two of one
     name, and with days their month, unless their own names say it (9월 3주). The first is left out when the next one
@@ -235,7 +247,13 @@ const targetPlace = (marks: { x: number; y: number | null }[], y: number) => {
   return { at, side };
 };
 
-export function lineFigure(points: LinePoint[], unit = '', target?: number) {
+/** `zero`: the scale has zero in it, and a line of its own stands there. */
+export function lineFigure(
+  points: LinePoint[],
+  unit = '',
+  target?: number,
+  { zero, rangeWords = BOUNDS }: { zero?: boolean; rangeWords?: RangeWords } = {},
+) {
   const n = points.length;
   const now = currentOf(points);
   const bounds = points.filter(isRanged).flatMap((p) => [p.low, p.high]);
@@ -243,18 +261,30 @@ export function lineFigure(points: LinePoint[], unit = '', target?: number) {
     ...figuresOf(points),
     ...bounds,
     ...(target === undefined ? [] : [target]),
+    ...(zero ? [0] : []),
   ]);
   const write = axisWords(lines);
   const [low, high] = [lines[0]!, lines[lines.length - 1]!];
   const y = (v: number) => tidy(((high - v) / (high - low)) * 100);
   const marks = points.map((p, i) => ({
     ...monthMark(p, i, n, now, unit),
-    words: [`${dateWords(p)} ${amountWords(p, unit)}`, ...rangeWords(p, unit)].join(', '),
-    tip: [`${dateWords(p)} ${amountWords(p, unit)}`, ...rangeWords(p, unit)].join('\n'),
+    words: lineWords(p, unit, rangeWords).join(', '),
+    tip: lineWords(p, unit, rangeWords).join('\n'),
     atLeast: !!boundOf(p),
     x: n > 1 ? tidy((i / (n - 1)) * 100) : 100,
     y: p.value === null ? null : y(p.value),
   }));
+  /* what answers to a pointer and to the keys: a month with an amount, or with a range alone, which has no dot */
+  const spots = marks.flatMap((m, i) => {
+    const p = points[i]!;
+    const bare = m.y === null;
+    const at = bare && isRanged(p) ? y((p.low + p.high) / 2) : m.y;
+    return at === null ? [] : [{ ...m, y: at, bare, forecast: !!p.forecast }];
+  });
+  const stop = Math.max(
+    0,
+    spots.findIndex((m) => m.now),
+  );
   const pathOf = (drawn: (i: number) => boolean) => {
     let pen = 'M';
     let path = '';
@@ -266,7 +296,7 @@ export function lineFigure(points: LinePoint[], unit = '', target?: number) {
     return path;
   };
   const ahead = points.map((p) => p.value !== null && !!p.forecast).lastIndexOf(true);
-  /* the range opens from the current month, where low and high are still one */
+  /* where the current month has no range of its own, that of the next one opens from it: low and high are still one */
   const edge = (side: 'low' | 'high') =>
     points.flatMap((p, i) =>
       isRanged(p) || (i === now && isRanged(points[i + 1]))
@@ -289,15 +319,31 @@ export function lineFigure(points: LinePoint[], unit = '', target?: number) {
     return path;
   };
   const last = points[points.map(isRanged).lastIndexOf(true)] as Ranged | undefined;
-  const rangeEnds = last && [
-    { kind: 'high', name: BOUNDS.high, words: write.amount(last.high), y: y(last.high) },
-    { kind: 'forecast', name: KINDS.forecast, words: write.amount(last.value), y: y(last.value) },
-    { kind: 'low', name: BOUNDS.low, words: write.amount(last.low), y: y(last.low) },
-  ];
+  /* what the line comes to stands between the two, or beyond them */
+  const lead = last?.forecast && last.value !== null ? last : (points[ahead] ?? points[n - 1]);
+  const rangeEnds =
+    last &&
+    [
+      { kind: 'high', name: rangeWords.high, words: write.amount(last.high), y: y(last.high) },
+      ...(lead && lead.value !== null
+        ? [
+            {
+              kind: lead.forecast ? 'forecast' : 'now',
+              name: lead.forecast ? KINDS.forecast : '',
+              words: write.amount(lead.value) + boundOf(lead),
+              y: y(lead.value),
+            },
+          ]
+        : []),
+      { kind: 'low', name: rangeWords.low, words: write.amount(last.low), y: y(last.low) },
+    ].sort((a, b) => a.y - b.y);
   const endAt = (i: number) => {
     const last = points[i]?.value;
     if (last == null) return undefined;
-    const [here, next] = [marks[i]!.y!, marks[i + 1]?.y];
+    const [here, after] = [marks[i]!.y!, points[i + 1]];
+    /* a month with a range alone has no amount: its range goes on */
+    const next =
+      marks[i + 1]?.y ?? (after && isRanged(after) ? y((after.low + after.high) / 2) : undefined);
     return {
       x: marks[i]!.x,
       y: here,
@@ -307,12 +353,14 @@ export function lineFigure(points: LinePoint[], unit = '', target?: number) {
     };
   };
   return {
-    lines: lines.map((v) => ({ y: y(v), words: write.line(v) })),
+    lines: lines.map((v) => ({ y: y(v), words: write.line(v), zero: !!zero && v === 0 })),
     path: pathOf((i) => !points[i]!.forecast),
     marks,
+    spots: spots.map((m, i) => ({ ...m, stop: i === stop })),
     periods: periodsOf(points, (i) => marks[i]!.x),
     room: roomOf(points),
-    end: endAt(now),
+    /* at the edge of the chart the ends of the range have it among them */
+    end: last && now === n - 1 ? undefined : endAt(now),
     /* the forecast goes on from the current month */
     forecast:
       ahead < 0
@@ -320,6 +368,8 @@ export function lineFigure(points: LinePoint[], unit = '', target?: number) {
         : { path: pathOf((i) => i === now || !!points[i]!.forecast), end: endAt(ahead)! },
     range: rangeEnds && {
       ground: ground(),
+      /* under months that are known too: what is expected is then told from what came by its broken line */
+      known: points.some((p) => isRanged(p) && !p.forecast && p.value !== null),
       bounds: [drawn('high'), drawn('low')],
       ends: spread(rangeEnds.map((e) => e.y)).map((place, i) => ({ ...rangeEnds[i]!, place })),
     },
@@ -353,6 +403,7 @@ export function tableFigure(
   unit = '',
   target?: number,
   notes: TimeNote[] = [],
+  bounds: RangeWords = BOUNDS,
 ) {
   const series = given.filter((s): s is LineSeries => 'points' in s);
   const rows = series.length ? monthRows(series) : (given as LinePoint[]).map((p) => [p]);
@@ -372,6 +423,10 @@ export function tableFigure(
   const last = (words: string) => (done.length ? [{ words, long: true }] : []);
   /* how low and how high it may come: two columns more */
   const sides = !series.length && rows.some(([p]) => isRanged(p)) ? (['low', 'high'] as const) : [];
+  /* a range alone, after all that is known, is a month still to come */
+  const known = rows.map(([p]) => p!.value !== null && !p!.forecast).lastIndexOf(true);
+  const toCome = (p: LinePoint, i: number) =>
+    i > known && p.value === null && isRanged(p) && !unknownNote(p);
   return {
     heads: [
       rows.some((row) => named(row).name)
@@ -380,7 +435,7 @@ export function tableFigure(
           ? '날'
           : '달',
       ...(series.length ? series.map((s) => s.name) : ['값']),
-      ...sides.map((side) => BOUNDS[side]),
+      ...sides.map((side) => bounds[side]),
       ...(done.length ? ['표시한 일'] : []),
     ],
     rows: [
@@ -388,7 +443,7 @@ export function tableFigure(
         name: dateWords(named(row)),
         cells: [
           ...row.map((p) => ({
-            words: amountWords(p, unit),
+            words: toCome(p, i) ? '아직 없음' : amountWords(p, unit),
             long: p.value === null && !!p.reason,
           })),
           ...sides.map((side) => ({
@@ -416,6 +471,30 @@ export function tableFigure(
   };
 }
 
+/** Where the columns of a chart stand between its least and its greatest amount, or from line to line of its `axis`. */
+export function columnScale(least: number, most: number, axis?: boolean) {
+  let min = Math.min(0, least);
+  let max = Math.max(0, most);
+  const lines = axis ? axisLines([min, max]) : [];
+  if (lines.length) [min, max] = [lines[0]!, lines[lines.length - 1]!];
+  const size = max - min || 1;
+  const y = (v: number) => tidy(((max - Math.min(max, Math.max(min, v))) / size) * 100);
+  const zero = max || min ? y(0) : 100;
+  return {
+    zero,
+    lines: lines.map((v) => ({ y: y(v), words: axisWords(lines).line(v) })),
+    columnOf: (value: number | null) => {
+      const at = value ? y(value) : zero;
+      return {
+        empty: !value,
+        below: (value ?? 0) < 0,
+        top: Math.min(at, zero),
+        height: tidy(Math.abs(zero - at)),
+      };
+    },
+  };
+}
+
 /** One column a month, or with several series as many side by side in one mark. With `axis` the scale runs from line to
     line of a value axis. */
 export function columnFigure(
@@ -427,38 +506,30 @@ export function columnFigure(
   const own = sharedScale(
     ...(series.length ? series.map((s) => s.points) : [given as MonthFigure[]]),
   );
-  let min = Math.min(0, scale.min ?? own.min);
-  let max = Math.max(0, scale.max ?? own.max);
-  const lines = scale.axis ? axisLines([min, max]) : [];
-  if (lines.length) [min, max] = [lines[0]!, lines[lines.length - 1]!];
-  const size = max - min || 1;
+  const { zero, lines, columnOf } = columnScale(
+    scale.min ?? own.min,
+    scale.max ?? own.max,
+    scale.axis,
+  );
   const rows = monthRows(series);
   const points = series.length
     ? rows.map((row) => row.find((p) => p.value !== null && !p.forecast) ?? row[0]!)
     : (given as MonthFigure[]);
   const now = currentOf(points);
-  const y = (v: number) => tidy(((max - Math.min(max, Math.max(min, v))) / size) * 100);
-  const zero = max || min ? y(0) : 100;
-  const columnOf = (p: MonthFigure) => {
-    const at = p.value ? y(p.value) : zero;
-    return {
-      kind: kindOf(p),
-      empty: !p.value,
-      unknown: p.value === null && !!unknownNote(p),
-      below: (p.value ?? 0) < 0,
-      top: Math.min(at, zero),
-      height: tidy(Math.abs(zero - at)),
-    };
-  };
+  const drawn = (p: MonthFigure) => ({
+    ...columnOf(p.value),
+    kind: kindOf(p),
+    unknown: p.value === null && !!unknownNote(p),
+  });
   return {
     zero,
-    lines: lines.map((v) => ({ y: y(v), words: axisWords(lines).line(v) })),
+    lines,
     legend: (['unfinished', 'forecast'] as const)
       .filter((kind) => (series.length ? rows.flat() : points).some((p) => kindOf(p) === kind))
       .map((kind) => ({ kind, words: KINDS[kind] })),
     periods: periodsOf(points, (i) => tidy(((i + 0.5) / points.length) * 100)),
     marks: points.map((p, i) => {
-      const mark = { ...monthMark(p, i, points.length, now, unit), ...columnOf(p) };
+      const mark = { ...monthMark(p, i, points.length, now, unit), ...drawn(p) };
       const row = rows[i];
       if (!row) return { ...mark, tip: mark.words, columns: undefined };
       const said = row.map((q, k) => `${series[k]!.name} ${amountWords(q, unit)}`);
@@ -466,7 +537,7 @@ export function columnFigure(
         ...mark,
         words: `${dateWords(p)} ${said.join(', ')}`,
         tip: [dateWords(p), ...said].join('\n'),
-        columns: row.map(columnOf),
+        columns: row.map(drawn),
       };
     }),
   };

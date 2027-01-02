@@ -129,7 +129,7 @@ export function placeWords(chart: HTMLElement): (() => void) | undefined {
         bottom: (bottom - origin.top) / scale,
       };
     };
-    const dots = [...plot.querySelectorAll('.ui-line-chart__dot')];
+    const dots = [...plot.querySelectorAll('.ui-line-chart__dot:not([data-dotless])')];
     const line = dots.map((dot) => {
       const { left, top, right, bottom } = boxOf(dot);
       return { x: (left + right) / 2, y: (top + bottom) / 2 };

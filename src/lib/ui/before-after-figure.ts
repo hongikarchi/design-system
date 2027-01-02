@@ -48,7 +48,12 @@ export interface BeforeAfterGiven {
   counted?: string;
 }
 
-const dayOf = (date: string) => Date.parse(date) / 864e5;
+export const dayOf = (date: string) => Date.parse(date) / 864e5;
+/** How the days between two of them are written: 4.11, or over more than one year 26.4.11. */
+export const dayWords = (first: string, last: string) => (date: string) => {
+  const [year, ...rest] = date.split('-').map(Number);
+  return (first.slice(0, 4) === last.slice(0, 4) ? rest : [year! % 100, ...rest]).join('.');
+};
 /** The days of both sides, from the first day to the day after the last, parted where the side after begins. */
 function daysOf(before: TimesSide, after: TimesSide) {
   const dates = [before, after].map((side) => side.times.map((t) => t.date));
@@ -57,10 +62,7 @@ function daysOf(before: TimesSide, after: TimesSide) {
   const last = (dates.flat() as string[]).sort().at(-1)!;
   const [from, mid, end] = [dayOf(first), dayOf(turn), dayOf(last) + 1];
   if (from >= mid) return undefined;
-  const words = (date: string) => {
-    const [year, ...rest] = date.split('-').map(Number);
-    return (first.slice(0, 4) === last.slice(0, 4) ? rest : [year! % 100, ...rest]).join('.');
-  };
+  const words = dayWords(first, last);
   const at = places(((mid - from) / (end - from)) * 100);
   return {
     before: mid - from,

@@ -12,6 +12,7 @@ import { fullAmount, moveMark } from '../figures';
 import { flowFigure, flowTable, type FlowGiven, type FlowStep } from '../flow-figure';
 import { BARE_HINT, heatFigure, type HeatGiven, type HeatRow } from '../heat-figure';
 import type { DotNote } from '../dot-figure';
+import { limitFigure, limitTable, type LimitGiven } from '../limit-figure';
 import { mapFigure, mapTable, type MapDot, type MapGiven } from '../map-figure';
 import { miniBars, miniLine, miniSquares } from '../mini-figure';
 import { slopeFigure, slopeTable, type SlopeGiven } from '../slope-figure';
@@ -521,6 +522,35 @@ const beforeAfter = (p: Props = {}) => {
   );
 };
 
+const waited = [12, 18, 9, 34, 15, 22, 11, 41, 17, 8, 26, 14, 19, 37, 10, 16];
+const limitDots = (p: Props = {}) => {
+  const many = p.times === 'many';
+  const given: LimitGiven = {
+    times: Array.from({ length: many ? 80 : 16 }, (_, i) => ({
+      date: new Date(Date.UTC(2026, 2, 3 + i * (many ? 2 : 9))).toISOString().slice(0, 10),
+      value: waited[i % 16]! + (i > 15 ? (i % 5) - 2 : 0),
+      ...(p.unknown === 'true' && i === 5 ? { value: null, reason: '적어 두지 않음' } : {}),
+    })),
+    limit: p.under === 'true' ? { under: 10, words: '최소' } : { over: 30, words: '한도' },
+    unit: '분',
+  };
+  const label = '답을 기다린 시간';
+  const fill = p.height === 'fill' ? { height: 'fill' } : {};
+  const root = (more = {}) => attrs('limit-dots', { ...fill, ...more }, 'ui-dot-map');
+  if (p.view === 'table') return figureTable(root({ view: 'table' }), label, limitTable(given));
+  const f = limitFigure(given);
+  const ticks = (axis: string, all: { at: number; words: string }[]) =>
+    `<div class="ui-dot-map__ticks" data-axis="${axis}" aria-hidden="true">${all.map((t) => `<span style="--_at:${t.at}">${t.words}</span>`).join('')}</div>`;
+  return (
+    `<div ${root()} data-ui="limit-dots"><div class="ui-dot-map__frame" aria-hidden="true"></div>${ticks('y', f.lines)}` +
+    `<div class="ui-dot-map__plot"><div class="ui-dot-map__split" aria-hidden="true" style="--_y:${f.limit.y}"><i></i></div>` +
+    `<ul aria-label="${label}, ${f.limit.said}">${f.dots.map((d) => dotMark(d, { '--_x': d.x, '--_y': d.y })).join('')}</ul>` +
+    `${f.dots.map((d, i) => (d.label ? `<span class="ui-dot-map__name" data-mark="true" data-at="${i}" aria-hidden="true" style="--_x:${d.x};--_y:${d.y}"><i></i>${d.label}</span>` : '')).join('')}</div>` +
+    `<div class="ui-limit-dots__limit" aria-hidden="true"><span style="--_y:${f.limit.y}">${f.limit.words} <b>${f.limit.amount}</b></span></div>` +
+    `${ticks('x', f.ticks)}${dotNotes(f.sizes, f.missing)}</div>`
+  );
+};
+
 const slopes: [string, number, number][] = [
   ['몬스테라', 410000, 568000],
   ['고무나무', 322000, 284000],
@@ -575,6 +605,7 @@ const slopeChart = (p: Props = {}, most = 6) => {
 
 UI.part('dot-map', wireDots);
 UI.part('before-after', wireDots);
+UI.part('limit-dots', wireDots);
 UI.part('slope-chart', wireDots);
 
 const paid: [string, number][] = [
@@ -1347,6 +1378,53 @@ export const charts: Topic = {
       wide: true,
       render: (p) => beforeAfter(p),
       stage: () => `<div class="demo-charts-dots">${beforeAfter({})}</div>`,
+    },
+    {
+      id: 'limit-dots',
+      ko: '한도 점 그래프',
+      en: 'Limit dots',
+      also: ['기준 초과', '한도 초과', '기준선 점 그래프'],
+      keywords: ['언제 한도를 넘었나', '한도 선 위의 점', '기준을 어긴 날', '몇 번 넘었는지'],
+      use: '띄엄띄엄 있었던 일이 언제 한도를 넘었는지, 몇 번 넘었는지 볼 때.',
+      rules: [
+        '점 하나가 한 번이고 제 날짜에 선다. 점을 선으로 잇지 않는다. 그 사이에는 값이 없기 때문이다.',
+        '한도를 넘은 점은 크고 진하다. 여덟 번까지는 날짜가 옆에 붙고, 몇 번인지는 그래프 아래에 말로 나온다.',
+        '한도와 같은 값은 넘은 것이 아니다. 밑으로 내려가면 안 되는 것은 under로 준다.',
+        '이름이 날짜보다 더 말해 줄 때만 name을 준다(정기 점검). 가리키면 날짜와 함께 나온다.',
+        '모르는 때는 0이 아니다. 그리지 않고 그래프 아래에 날짜와 까닭을 적는다.',
+        '60번을 넘으면 한도 안의 점은 하나가 열 번을 뜻한다. 넘은 것은 언제나 하나씩 그린다.',
+      ],
+      diff: {
+        'before-after': '바꾼 날의 앞뒤 평균이 아니라 한도를 넘은 때',
+        'line-chart': '달마다 이어지는 값이 아니라 띄엄띄엄 있었던 일',
+      },
+      props: {
+        times: ['16', 'many'],
+        under: ['false', 'true'],
+        unknown: ['false', 'true'],
+        height: ['own', 'fill'],
+        view: ['chart', 'table'],
+      },
+      labels: {
+        times: '횟수',
+        many: '60번 넘음',
+        under: '아래로 내려가면 안 되는 한도',
+        unknown: '모르는 때',
+        height: '높이',
+        own: '정해진 높이',
+        fill: '놓인 자리를 채움',
+        view: '보기',
+        chart: '그래프',
+        table: '표',
+      },
+      parts: { '한도의 말': 'limit' },
+      /* slots: none; the figures come from a data prop */
+      slots: {},
+      needs: ['basics', 'feedback'],
+      tokens: ['color/surface', 'color/ink', 'color/ink-2', 'weight/title', 'space/2', 'line/mark'],
+      wide: true,
+      render: (p) => limitDots(p),
+      stage: () => `<div class="demo-charts-dots">${limitDots({})}</div>`,
     },
     {
       id: 'slope-chart',

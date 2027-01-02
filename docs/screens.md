@@ -84,7 +84,9 @@ The question picks the figure. One figure answers one question; two questions ar
 | How much is it now, and how did it get there? | `stat-tile` with a `mini-chart` as its `chart`, four to six in a `stat-row`: a line for a level, bars for an amount each time, squares for how many of how many (`seat-squares` `size="s"` where some are held) |
 | Where do I look first? | rows of panels under them: `panel-grid` with `columns`, each `box` with its finding as the `heading` and what was counted as the `caption` |
 | How did a level (a balance, a stock) go over the months, and where is it heading? | `line-chart`, with `forecast` (`low` and `high` for how far it may miss), `target` and `marks` (what was done and when): its scale need not start at zero |
+| Does the sum that builds up stay inside what was expected? | `line-chart` with `low` and `high` under the known months too, `rangeWords` for what the two edges mean, and `zero` where the sum may fall below it |
 | How much was it each month, and in which months under zero? | `column-chart`, the total above it or `axis`; two or three amounts: `series` |
+| How much is it for each of these, which are not months? | `column-chart` with `things`, where they have an order of their own (weekdays, hours, steps of an amount): they keep it, and `mark` is the one the title speaks of. Where the order is which is the most, it is a ranking and lies in `rank-bars` |
 | How did the whole and the share of each part change, and did a change we made do it? | `stacked-areas`, two to six parts, with `marks` for what was done and when; several levels that are not parts of one whole are a `line-chart` each |
 | Which are the largest, and are they more than last time? | `rank-bars`, `RankBarsLegend` once in the panel's head |
 | When or where is it much, and when little? | `heat-grid`: two things (weekday by hour, subject by route), the amount as the depth of one hue, and a frame round the cell of now; `narrow="fit"` where a phone must show all columns at once |
@@ -95,6 +97,7 @@ The question picks the figure. One figure answers one question; two questions ar
 | Where do things crowd over two amounts? | `dot-map` with `quarters`, each named by what lying there means; `mark` the few that the title speaks of |
 | Did it come out as expected? | `dot-map` with `equal`: expected across, actual up, one scale, and the line where both are equal |
 | Is it different after the day of a change? | `before-after`: a dot for each single time, the average of each side, `even` for where nothing is won or lost, `zone` for what lies under or over a limit, a `date` on every time where it matters when they were. It shows a difference, never its cause |
+| When did it go over the limit? | `limit-dots`: a dot for each time at its day, the limit as a line, and how many went over it in words. Where a change lies in between and the averages matter it is `before-after` with a `zone` |
 | Which of many things went up and which down between two times? | `slope-chart`, up to ten, with `mark` for the one or two the title speaks of, and `zero` where their size matters too |
 | How is a whole divided, and is that as it was meant? | `split-bar`; parts without an order take a `category` each |
 | What is the large part? | `share-tiles` for 5 to 12 parts of one whole that differ much; up to four parts are a `split-bar`, and amounts close to one another are compared in `rank-bars` |

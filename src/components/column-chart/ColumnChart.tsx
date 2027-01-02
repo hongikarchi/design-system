@@ -1,4 +1,4 @@
-import type { CSSProperties, HTMLAttributes } from 'react';
+import type { CSSProperties, HTMLAttributes, KeyboardEvent } from 'react';
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/indicators.css';
 import {
@@ -9,6 +9,7 @@ import {
   type MonthFigure,
   type MonthSeries,
 } from '../../lib/ui/figures';
+import { namedColumns, namedTable, type NamedFigure } from '../../lib/ui/named-columns-figure';
 import { cx, dataProps } from '../../lib/ui/react';
 import { FigureTable } from '../table/FigureTable';
 import { Tooltip } from '../tooltip/Tooltip';
@@ -21,6 +22,8 @@ export { sharedScale } from '../../lib/ui/figures';
     colour and pattern, with their names over the chart. A month to come (`forecast`) is hollow and one that still runs
     (`unfinished`) pale, both with a broken edge and their words over the chart. Charts side by side are compared by giving each the same `min` and `max`:
     `const scale = sharedScale(a, b, c)`, then `<ColumnChart points={a} {...scale} />`.
+    What is no month (월 화 수; 1시간 안, 1~6시간) comes as `things`, in an order of their own: a name under each column, its
+    amount over it, and the one the title speaks of filled with ink.
     Each month says its amount on hover, on focus and on a tap; the arrow keys go from month to month.
     Registry: `column-chart` in src/lib/ui/topics/indicators.ts. */
 export interface ColumnChartProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
@@ -33,6 +36,10 @@ export interface ColumnChartProps extends Omit<HTMLAttributes<HTMLDivElement>, '
   /** Instead of `points`: two or three amounts a month, each with its `name` and its `points`, and a `category` for the
       hue it has in every chart. */
   series?: MonthSeries[];
+  /** Instead of `points`: columns that are no months, in the order they have (weekdays, hours, steps of an amount). Each has
+      a `name`, in up to two lines; `mark` is the one the title speaks of. What is not known is `null`, with the `reason`
+      or what is `known`. Their amounts stand over them, or with `axis` beside the chart. */
+  things?: NamedFigure[];
   /** After the amount in full (원, ㎡). */
   unit?: string;
   /** The scale it shares with others; left out, its own values and zero. */
@@ -52,8 +59,8 @@ export interface ColumnChartProps extends Omit<HTMLAttributes<HTMLDivElement>, '
 
 type Column = Pick<
   ReturnType<typeof columnFigure>['marks'][number],
-  'kind' | 'below' | 'empty' | 'unknown' | 'top' | 'height'
->;
+  'below' | 'empty' | 'unknown' | 'top' | 'height'
+> & { kind?: 'forecast' | 'unfinished' };
 
 const stateOf = (c: Column) => ({
   below: c.below ? 'true' : undefined,
@@ -63,10 +70,31 @@ const stateOf = (c: Column) => ({
 });
 const placeOf = (c: Column) => ({ '--_top': c.top, '--_run': c.height }) as CSSProperties;
 
+/** The lines of the value axis and their amounts. */
+function Axis({ lines }: { lines: { y: number; words: string }[] }) {
+  return (
+    <>
+      <div className="ui-column-chart__axis" aria-hidden="true">
+        {lines.map((l) => (
+          <span key={l.y} style={{ '--_y': l.y } as CSSProperties}>
+            {l.words}
+          </span>
+        ))}
+      </div>
+      <div className="ui-column-chart__rules" aria-hidden="true">
+        {lines.map((l) => (
+          <i key={l.y} style={{ '--_y': l.y } as CSSProperties} />
+        ))}
+      </div>
+    </>
+  );
+}
+
 export function ColumnChart({
   label,
   points = [],
   series,
+  things,
   unit = '',
   min,
   max,
@@ -88,9 +116,77 @@ export function ColumnChart({
         onKeyDown={onKeyDown}
         {...rest}
       >
-        <FigureTable label={label} {...tableFigure(series ?? points, unit)} />
+        <FigureTable
+          label={label}
+          {...(things ? namedTable(things, unit) : tableFigure(series ?? points, unit))}
+        />
       </div>
     );
+  const keys = (e: KeyboardEvent<HTMLDivElement>) => {
+    onKeyDown?.(e);
+    moveMark(e);
+  };
+  if (things) {
+    const named = namedColumns(things, { min, max, axis }, unit);
+    return (
+      <div
+        className={cx('ui-column-chart', className)}
+        {...dataProps({ height: height === 'fill' ? height : undefined, named: 'true' })}
+        style={
+          {
+            '--_n': things.length,
+            '--_zero': named.zero,
+            ...named.vars,
+            ...style,
+          } as CSSProperties
+        }
+        onKeyDown={keys}
+        {...rest}
+      >
+        {axis && <Axis lines={named.lines} />}
+        <ul className="ui-column-chart__plot" aria-label={label}>
+          {named.columns.map((c, i) => (
+            <li key={i}>
+              <span
+                className="ui-column-chart__column ui-tooltip-anchor"
+                {...dataProps({ mark: c.mark ? 'true' : undefined, ...stateOf(c) })}
+                role="img"
+                aria-label={c.words}
+                tabIndex={c.stop ? 0 : -1}
+                style={placeOf(c)}
+              >
+                <Tooltip side={c.side}>{c.tip}</Tooltip>
+              </span>
+              {c.amount && (
+                <b
+                  className="ui-column-chart__amount"
+                  aria-hidden="true"
+                  {...dataProps({
+                    below: c.below ? 'true' : undefined,
+                    kept: c.kept ? 'true' : undefined,
+                  })}
+                  style={{ ...placeOf(c), '--_x': c.x } as CSSProperties}
+                >
+                  {c.amount}
+                </b>
+              )}
+            </li>
+          ))}
+        </ul>
+        <div className="ui-column-chart__names" aria-hidden="true">
+          {named.columns.map((c, i) => (
+            <span
+              key={i}
+              {...dataProps({ mark: c.mark ? 'true' : undefined })}
+              style={{ '--_x': c.x, '--_room': c.room } as CSSProperties}
+            >
+              {c.pieces}
+            </span>
+          ))}
+        </div>
+      </div>
+    );
+  }
   const figure = columnFigure(series ?? points, { min, max, axis }, unit);
   const { zero, lines, marks, periods, legend } = figure;
   const hues = huesOf(series ?? []);
@@ -109,10 +205,7 @@ export function ColumnChart({
           ...style,
         } as CSSProperties
       }
-      onKeyDown={(e) => {
-        onKeyDown?.(e);
-        moveMark(e);
-      }}
+      onKeyDown={keys}
       {...rest}
     >
       {(series || legend.length > 0) && (
@@ -135,22 +228,7 @@ export function ColumnChart({
           ))}
         </div>
       )}
-      {axis && (
-        <>
-          <div className="ui-column-chart__axis" aria-hidden="true">
-            {lines.map((l) => (
-              <span key={l.y} style={{ '--_y': l.y } as CSSProperties}>
-                {l.words}
-              </span>
-            ))}
-          </div>
-          <div className="ui-column-chart__rules" aria-hidden="true">
-            {lines.map((l) => (
-              <i key={l.y} style={{ '--_y': l.y } as CSSProperties} />
-            ))}
-          </div>
-        </>
-      )}
+      {axis && <Axis lines={lines} />}
       <ul className="ui-column-chart__plot" aria-label={label}>
         {marks.map((m) => (
           <li key={m.key}>

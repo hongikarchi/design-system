@@ -51,6 +51,9 @@
 .demo-charts-dots > .ui-dot-map {
   --_h: 4rem;
 }
+.demo-charts-dots > .ui-limit-dots {
+  --_h: 2.5rem;
+}
 .demo-charts-dots > .ui-dot-map > .ui-dot-map__plot {
   height: var(--_h);
   aspect-ratio: auto;
