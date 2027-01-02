@@ -546,6 +546,10 @@
   column-gap: var(--space-3);
   width: 100%;
 }
+/* no column for a note where no row has one: the values end at the list's edge */
+.ui-meter-list:not(:has(.ui-linear-meter__note)) {
+  grid-template-columns: minmax(4em, auto) minmax(4rem, 1fr) auto;
+}
 .ui-meter-list[data-density='compact'] {
   --_row: var(--size-control-s);
 }
@@ -2031,8 +2035,12 @@
   column-gap: var(--space-3);
   margin-top: var(--space-2);
 }
-.ui-split-bar[data-amounts='none'] > .ui-split-bar__rows {
+.ui-split-bar[data-amounts='none'] > .ui-split-bar__rows,
+.ui-split-bar__rows:not(:has(.ui-split-bar__target)) {
   grid-template-columns: auto minmax(0, 1fr) auto auto;
+}
+.ui-split-bar[data-amounts='none'] > .ui-split-bar__rows:not(:has(.ui-split-bar__target)) {
+  grid-template-columns: auto minmax(0, 1fr) auto;
 }
 .ui-split-bar__rows > li {
   display: grid;
