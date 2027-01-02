@@ -25,7 +25,8 @@ export { sharedScale } from '../../lib/ui/figures';
     (`unfinished`) pale, both with a broken edge and their words over the chart. Charts side by side are compared by giving each the same `min` and `max`:
     `const scale = sharedScale(a, b, c)`, then `<ColumnChart points={a} {...scale} />`.
     What is no month (월 화 수; 1시간 안, 1~6시간) comes as `things`, in an order of their own: a name under each column, its
-    amount over it, and the one the title speaks of filled with ink. `before` is a level mark at the amount of the last
+    amount over it, and the one the title speaks of filled with ink. `of` is the larger amount it is a part of, a hollow
+    column around it. `before` is a level mark at the amount of the last
     period, as in `RankBars`, and a thing that still runs is `unfinished`, as a month is.
     Each month says its amount on hover, on focus and on a tap; the arrow keys go from month to month. With
     `onSelect` a month is chosen by a press.
@@ -44,8 +45,9 @@ export interface ColumnChartProps extends Omit<
       hue it has in every chart. */
   series?: MonthSeries[];
   /** Instead of `points`: columns that are no months, in the order they have (weekdays, hours, steps of an amount). Each has
-      a `name`, in up to two lines; `mark` is the one the title speaks of. What is not known is `null`, with the `reason`
-      or what is `known`, which stands in its place. Their amounts stand over them, under the chart's foot where any has a `before`,
+      a `name`, in up to two lines; `mark` is the one the title speaks of, `mark: 'category'` in the full colour of its
+      `category` while the others are light. What is not known is `null`, with the `reason`
+      or what is `known`, which stands in its place. Their amounts stand over them, under the chart's foot where any has a `before` or an `of`,
       or with `axis` beside the chart. */
   things?: NamedFigure[];
   /** The chosen month, as its `month` is written. Given, the chart follows it (with `onSelect`); left out, the chart keeps
@@ -56,6 +58,8 @@ export interface ColumnChartProps extends Omit<
   onSelect?: (month: string) => void;
   /** What `before` of the `things` is, as the legend says it (지난달). */
   beforeLabel?: string;
+  /** What `of` of the `things` is, as the legend says it (자리). */
+  ofLabel?: string;
   /** After the amount in full (원, ㎡). */
   unit?: string;
   /** The scale it shares with others; left out, its own values and zero. */
@@ -84,7 +88,8 @@ const stateOf = (c: Column) => ({
   unknown: c.unknown ? 'true' : undefined,
   ...(c.kind && { [c.kind]: 'true' }),
 });
-const placeOf = (c: Column) => ({ '--_top': c.top, '--_run': c.height }) as CSSProperties;
+const placeOf = (c: Pick<Column, 'top' | 'height'>) =>
+  ({ '--_top': c.top, '--_run': c.height }) as CSSProperties;
 
 /** The lines of the value axis and their amounts. */
 function Axis({ lines }: { lines: { y: number; words: string }[] }) {
@@ -114,6 +119,7 @@ export function ColumnChart({
   selected,
   onSelect,
   beforeLabel,
+  ofLabel,
   unit = '',
   min,
   max,
@@ -142,7 +148,7 @@ export function ColumnChart({
         <FigureTable
           label={label}
           {...(things
-            ? namedTable(things, unit, beforeLabel)
+            ? namedTable(things, unit, beforeLabel, ofLabel)
             : tableFigure(series ?? points, unit))}
         />
       </div>
@@ -152,7 +158,7 @@ export function ColumnChart({
     moveMark(e);
   };
   if (things) {
-    const named = namedColumns(things, { min, max, axis }, unit, beforeLabel);
+    const named = namedColumns(things, { min, max, axis }, unit, beforeLabel, ofLabel);
     return (
       <div
         ref={root}
@@ -183,11 +189,20 @@ export function ColumnChart({
         <ul className="ui-column-chart__plot" aria-label={label}>
           {named.columns.map((c, i) => (
             <li key={i}>
+              {c.of && (
+                <i
+                  className="ui-column-chart__of"
+                  aria-hidden="true"
+                  {...dataProps({ below: c.of.below ? 'true' : undefined })}
+                  style={placeOf(c.of)}
+                />
+              )}
               <span
                 className="ui-column-chart__column ui-tooltip-anchor"
                 {...dataProps({
                   category: c.category,
-                  mark: c.mark ? 'true' : undefined,
+                  mark: c.mark,
+                  quiet: c.quiet ? 'true' : undefined,
                   ...stateOf(c),
                 })}
                 role="img"

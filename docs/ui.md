@@ -394,7 +394,9 @@ foot and a comment box at the screen's end stay over it.
   own. With `axis` the amounts stand beside the chart instead. Up to about twelve, one amount each. `before` is a level mark
   at the amount of the last period, named over the chart by `beforeLabel` (지난주), as in `rank-bars`; the amounts then all
   stand under the columns, over the names, so that none reads as the amount of a mark; `unfinished` is drawn as
-  for a month.
+  for a month. `of` is the larger amount a column is a part of (seats sold of the seats there were): a hollow column around
+  it, named over the chart by `ofLabel`, with the amounts under the columns too. `mark: 'category'` in place of `true` fills
+  the marked column with the full colour of its `category` and makes the others light.
 - `category` (1 to 12) on a part of `stacked-areas`, `share-tiles`, `split-bar` or a `series` of a `column-chart` is the hue
   it has in every chart, whatever its place in the order. A part without one keeps the hue of its place, or takes the next
   free one where a given hue is that or almost that (5 and 9, for one); 그 밖 stays grey. `category="rest"` is that grey for

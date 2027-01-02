@@ -1295,7 +1295,7 @@
 
 /* ===== column-chart · 달 기둥 =====
    Figma: Indicators / Column chart   Below zero=False|True  Height=Own|Fill  Series=1|2|3  Axis=False|True
-   Things=False|Weekdays|Steps|Before  Span=Year|Long|Days  Unknown=False|True  View=Chart|Table  Forecast=False|True  Category=False|True
+   Things=False|Weekdays|Steps|Before|Of|Chosen  Span=Year|Long|Days  Unknown=False|True  View=Chart|Table  Forecast=False|True  Category=False|True
    Press=False|True  Fill=Pattern|Plain
    A column a month, 22 wide at most, in the quiet bar colour with the look's mark edge; the current month is ink. A line
    in ink stands at zero, under the feet of the columns; a negative column hangs from it. --_top and --_run are the
@@ -1530,6 +1530,22 @@
   )[data-unfinished]:not([data-empty]) {
   background: var(--_pale);
 }
+/* the one the title speaks of in the full colour of its category, the others light */
+.ui-column-chart__plot .ui-column-chart__column[data-mark='category'] {
+  --_of: var(--_cat);
+  background: var(--_cat);
+}
+.ui-column-chart__plot .ui-column-chart__column[data-quiet] {
+  --_of: var(--_face);
+  --_thick: max(var(--line-mark), var(--line-hair));
+  /* in ink where the look gives its marks an edge, or faces have one */
+  border-color: color-mix(
+    in srgb,
+    var(--color-ink) calc(max(var(--figure-light), sign(var(--line-mark))) * 100%),
+    var(--_cat)
+  );
+  background: var(--_face);
+}
 /* the line at zero closes it */
 .ui-column-chart__plot
   :is(.ui-column-chart__column, .ui-column-chart__part):is([data-forecast], [data-unfinished]):not(
@@ -1646,6 +1662,29 @@
   background: var(--color-surface);
   font-weight: var(--weight-title);
 }
+/* the larger amount a column is a part of: a hollow one around it */
+.ui-column-chart__of {
+  --_r: min(var(--radius-meter), 0.25rem);
+  position: absolute;
+  top: calc(var(--_top) * 1%);
+  left: 50%;
+  box-sizing: border-box;
+  width: min(3.5rem, 68cqi / var(--_n));
+  height: calc(var(--_run) * 1%);
+  border: var(--_edge) solid var(--color-ink-3);
+  border-bottom: 0;
+  border-radius: var(--_r) var(--_r) 0 0;
+  translate: -50%;
+  pointer-events: none;
+}
+.ui-column-chart__of[data-below] {
+  border-top: 0;
+  border-bottom: var(--_edge) solid var(--color-ink-3);
+  border-radius: 0 0 var(--_r) var(--_r);
+}
+.ui-column-chart__swatch[data-of] {
+  border: var(--_edge) solid var(--color-ink-3);
+}
 /* what is known of an amount, over its dash */
 .ui-column-chart__amount[data-unknown] {
   bottom: calc(100% - var(--_top) * 1% + 0.875rem);
@@ -1691,7 +1730,7 @@
   text-wrap: balance;
   word-break: keep-all;
 }
-/* with marks of the last period the amounts stand under the plot, each over its name: none is then beside a mark */
+/* with marks of the last period or columns around them the amounts stand under the plot, each over its name: none is then beside a mark */
 .ui-column-chart[data-named]:has(> .ui-column-chart__feet) {
   --_over: 0.5rem;
 }
@@ -1772,6 +1811,12 @@
     .ui-column-chart__column:is([data-now], [data-mark]):not([data-group], [data-unfinished]) {
     forced-color-adjust: none;
     background: CanvasText;
+  }
+  /* within a hollow column what there is is filled */
+  .ui-column-chart__of
+    + .ui-column-chart__column:not([data-mark], [data-empty], [data-unfinished]) {
+    forced-color-adjust: none;
+    background: GrayText;
   }
   .ui-column-chart__column[data-group]::after,
   .ui-column-chart__column:is([data-forecast], [data-unfinished])::after {

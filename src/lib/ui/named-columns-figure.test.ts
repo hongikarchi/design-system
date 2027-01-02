@@ -61,3 +61,33 @@ test('the last period is a mark, what still runs is said, and what is known stan
   expect(namedTable(things, '명', '지난주').heads).toEqual(['이름', '값', '지난주']);
   expect(namedColumns([{ name: '월', value: 1 }]).legend).toEqual([]);
 });
+
+test('a larger amount stands around its part, is in the scale and is said before it', () => {
+  const things = [
+    { name: '가', value: 12, of: 20 },
+    { name: '나', value: null, known: '5석 미만', of: 10 },
+  ];
+  const { columns, legend, feet } = namedColumns(things, {}, '석', undefined, '자리');
+  expect(columns.map((c) => c.of!.height)).toEqual([100, 50]);
+  expect([columns[0]!.height, columns[0]!.words]).toEqual([60, '가 자리 20석 가운데 12석']);
+  expect([feet, columns.map((c) => c.foot), columns[1]!.known]).toEqual([
+    true,
+    ['12', '5석 미만'],
+    undefined,
+  ]);
+  expect(legend).toEqual([{ kind: 'of', words: '자리' }]);
+  const table = namedTable(things, '석', undefined, '자리');
+  expect(table.heads).toEqual(['이름', '값', '자리']);
+  expect(table.rows[0]!.cells.map((c) => c.words)).toEqual(['12석', '20석']);
+});
+
+test('a mark in the colour of its category makes the others light; without a category it is ink', () => {
+  const look = (category?: 4) =>
+    namedColumns([
+      { name: '가', value: 1, mark: 'category', category },
+      { name: '나', value: 2, category: 2 },
+      { name: '다', value: 3 },
+    ]).columns.map((c) => [c.mark, c.quiet]);
+  expect(look(4)).toEqual([['category', false], [undefined, true], [undefined, false]]); // prettier-ignore
+  expect(look()[0]).toEqual(['true', false]);
+});
