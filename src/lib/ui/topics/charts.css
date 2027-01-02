@@ -255,7 +255,8 @@
     forced-color-adjust: none;
     background: CanvasText;
   }
-  .ui-mini-chart__squares > i {
+  .ui-mini-chart__squares > i,
+  .ui-mini-chart__squares > i[data-on] {
     border: var(--line-hair) solid CanvasText;
   }
   .ui-mini-chart__bars > i::before {
@@ -2434,7 +2435,7 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
 .ui-share-tiles__number,
 .ui-share-tiles__tile::before,
 .ui-share-tiles__sign::before {
-  z-index: -1;
+  z-index: calc(-1 * var(--figure-light));
 }
 /* the pattern stands clear of the words: in a tile it begins under them, in the list it is a strip beside the number */
 .ui-share-tiles__row:not([data-words='none']) > .ui-share-tiles__sign:not([data-marked]) {
