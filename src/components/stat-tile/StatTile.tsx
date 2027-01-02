@@ -36,15 +36,16 @@ export interface StatTileProps extends HTMLAttributes<HTMLDivElement> {
   /** A small picture of how the figure moved, at the tile's foot: a `MiniChart`, or a `SeatSquares` of size `s`.
       With `height="fill"` a MiniChart has the height that is left, out to the tile's edges. */
   chart?: ReactNode;
-  /** The figure, given as text: in the strip of a StatRow a number wider than its tile goes on after a comma. One with
-      a space in it breaks only there, and an element is left as it is, so a long one may run over its tile. */
+  /** The figure, given as text: where it fills its tile the unit goes under it, and a number wider than the tile goes on
+      after a comma. One with a space in it breaks only there, and an element is left as it is, so a long one may run
+      over its tile. */
   children?: ReactNode;
 }
 
 /** The sign of each change, as the registry's stat tile draws it. */
 const signs: Record<string, string> = { up: 'arrow-up', down: 'arrow-down', flat: 'minus' };
 
-/** One number, with a place to break after each comma (`<wbr>`; only a strip uses it, basics.css). */
+/** One number, with a place to break after each comma (`<wbr>`). */
 const inGroups = (figure: ReactNode) => {
   const parts = Children.toArray(figure);
   const text = parts.join('');
