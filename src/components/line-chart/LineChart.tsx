@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, type CSSProperties, type HTMLAttributes } from 'react';
+import { Fragment, useLayoutEffect, useRef, type CSSProperties, type HTMLAttributes } from 'react';
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/indicators.css';
 import { placeWords } from '../../lib/ui/amount-place';
@@ -7,8 +7,10 @@ import {
   moveMark,
   tableFigure,
   type LinePoint,
+  type LineSeries,
   type RangeWords,
 } from '../../lib/ui/figures';
+import { linesFigure } from '../../lib/ui/lines-figure';
 import { cx, dataProps } from '../../lib/ui/react';
 import { noteFigure, placeNotes, type TimeNote } from '../../lib/ui/time-notes';
 import { FigureTable } from '../table/FigureTable';
@@ -21,6 +23,8 @@ import { NoteList, NoteMarks } from './TimeNotes';
     Months marked `forecast` go on from it, dashed; with `low` and `high` they stand in a light range between two dashed
     lines, each with its word and amount at the end. Months that are known may have `low` and `high` too: the line of what
     came then runs inside what was expected, or out of it.
+    Several lines in one chart are `series`, each in the hue of its category and broken in a way of its own, with its name
+    and its last amount at its end; where the chart is narrow these stand over it. A month then says all of them.
     Registry: `line-chart` in src/lib/ui/topics/indicators.ts. */
 export interface LineChartProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
   /** What the line is, for a screen reader (달마다 남은 돈). */
@@ -29,19 +33,29 @@ export interface LineChartProps extends Omit<HTMLAttributes<HTMLDivElement>, 'ch
       none: a gap, of which the table says the `reason` or what is `known`. Past twelve months the years stand under their names.
       `name` is what the axis calls a point that is no single month or day (37주); `atLeast`, that only the least it can be
       is known. */
-  points: LinePoint[];
+  points?: LinePoint[];
+  /** Instead of `points`: two to six lines on one scale, each with its `name` and its `points`, and a `category` for the
+      hue it has in every chart. Of their points `low` and `high` are not drawn. */
+  series?: LineSeries[];
   /** After the amount in full (원, ㎡). */
   unit?: string;
-  /** How high it is: `m` in a panel among others, `l` for the one large thing of a screen. */
-  size?: 'm' | 'l';
+  /** How high it is: `m` in a panel among others, `l` for the one large thing of a screen, `s` in a small card, with
+      the least and the greatest amount of the axis alone, and a dot for the current month and the last one expected. */
+  size?: 'm' | 'l' | 's';
   /** `fill` takes the height of the place it stands in, down to what can be read. */
   height?: 'own' | 'fill';
   /** The amount to reach: a line across, with its words (목표 1,000만). */
   target?: number;
-  /** What the edges of the range are called, in a few words (한 번씩 더, 그대로); 높으면 and 낮으면 when left out. */
+  /** What the edges of the range are called, in a few words (한 번씩 더, 그대로); 높으면 and 낮으면 when left out. `middle` is
+      the name of the line between them, 예상 when left out. */
   rangeWords?: RangeWords;
   /** For a sum that may fall below zero: zero is in the scale and has a line of its own. */
   zero?: boolean;
+  /** A light ground from zero to the line; zero is then in the scale. For one line, not for `series`. */
+  area?: boolean;
+  /** `plain`: the lines of `series` are all whole, told by colour and by their names; the theme value
+      `--figure-pattern: 0` says so for a whole product. High contrast keeps them broken. */
+  fill?: 'pattern' | 'plain';
   /** What was done and when (새 메뉴): an upright line at its month with a number, and its words beside the number or,
       where they do not fit, in a list under the chart; the number says them too, on hover, on focus and on a tap. */
   marks?: TimeNote[];
@@ -60,13 +74,16 @@ export function LineChart({ view = 'chart', ...props }: LineChartProps) {
   if (view === 'chart') return <Lines {...props} />;
   const {
     label,
-    points,
+    points = [],
+    series,
     unit,
     size = 'm',
     height,
     target,
     rangeWords,
     zero: _zero,
+    area: _area,
+    fill: _fill,
     marks,
     notes: _,
     className,
@@ -78,20 +95,26 @@ export function LineChart({ view = 'chart', ...props }: LineChartProps) {
       {...dataProps({ size, height: height === 'fill' ? height : undefined, view })}
       {...rest}
     >
-      <FigureTable label={label} {...tableFigure(points, unit, target, marks, rangeWords)} />
+      <FigureTable
+        label={label}
+        {...tableFigure(series ?? points, unit, target, marks, rangeWords)}
+      />
     </div>
   );
 }
 
 function Lines({
   label,
-  points,
+  points = [],
+  series,
   unit = '',
   size = 'm',
   height,
   target,
   rangeWords,
   zero,
+  area,
+  fill,
   marks: given = [],
   notes: listed,
   className,
@@ -99,11 +122,12 @@ function Lines({
   onKeyDown,
   ...rest
 }: Omit<LineChartProps, 'view'>) {
-  const figure = lineFigure(points, unit, target, { zero, rangeWords });
+  const several = series && linesFigure(series, unit, target, { zero });
+  const figure = several ?? lineFigure(points, unit, target, { zero, area, rangeWords });
   const { lines, path, marks, spots, periods, room, end, forecast, range, target: goal } = figure;
   const notes = noteFigure(
     given,
-    points.map((p) => p.month),
+    marks.map((m) => m.key),
   );
   const plot = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => placeWords(plot.current!.parentElement!));
@@ -129,8 +153,16 @@ function Lines({
         height: height === 'fill' ? height : undefined,
         marks: notes.length ? 'true' : undefined,
         notes: listed === 'page' ? listed : undefined,
+        series: several ? 'true' : undefined,
+        fill: fill === 'plain' ? fill : undefined,
       })}
-      style={{ '--_n': points.length, ...style } as CSSProperties}
+      style={
+        {
+          '--_n': marks.length,
+          ...(several && { '--_k': several.series.length }),
+          ...style,
+        } as CSSProperties
+      }
       onKeyDown={(e) => {
         onKeyDown?.(e);
         moveMark(e);
@@ -159,6 +191,7 @@ function Lines({
           preserveAspectRatio="none"
           aria-hidden="true"
         >
+          {figure.area && <path className="ui-line-chart__area" d={figure.area} />}
           {range && <path className="ui-line-chart__range" d={range.ground} />}
           {range?.bounds.map((d) => (
             <path
@@ -168,9 +201,41 @@ function Lines({
               d={d}
             />
           ))}
-          <path d={path} />
+          {!several && <path d={path} />}
+          {several?.series.map((s, i) => (
+            <Fragment key={i}>
+              {s.path && (
+                <path
+                  className="ui-line-chart__course"
+                  data-category={s.category}
+                  data-dash={s.dash}
+                  d={s.path}
+                />
+              )}
+              {s.forecast && (
+                <path
+                  className="ui-line-chart__course"
+                  data-category={s.category}
+                  data-dash={s.dash}
+                  data-ahead="true"
+                  d={s.forecast}
+                />
+              )}
+            </Fragment>
+          ))}
           {forecast && <path d={forecast.path} data-forecast="true" />}
         </svg>
+        {several?.series.map((s, i) =>
+          s.dots.map((d) => (
+            <i
+              key={`${i} ${d.x}`}
+              className="ui-line-chart__point"
+              data-category={s.category}
+              {...dataProps({ forecast: d.forecast ? 'true' : undefined })}
+              style={at(d.y, d.x)}
+            />
+          )),
+        )}
         {goal && (
           <span
             className="ui-line-chart__target"
@@ -193,6 +258,7 @@ function Lines({
                   forecast: m.forecast ? 'true' : undefined,
                   least: m.atLeast ? 'true' : undefined,
                   dotless: m.bare ? 'true' : undefined,
+                  quiet: size === 's' && m.quiet ? 'true' : undefined,
                 })}
                 role="img"
                 aria-label={m.words}
@@ -209,6 +275,27 @@ function Lines({
       </div>
       {!inPlot[0] && ends[0]}
       {!inPlot[1] && ends[1]}
+      {several && (
+        <div className="ui-line-chart__ends" aria-hidden="true">
+          {several.ends.map((e, i) => (
+            <span key={i} style={{ '--_place': e.place } as CSSProperties}>
+              <svg
+                className="ui-line-chart__line ui-line-chart__swatch"
+                viewBox="0 0 100 100"
+                preserveAspectRatio="none"
+              >
+                <path
+                  className="ui-line-chart__course"
+                  data-category={e.category}
+                  data-dash={e.dash}
+                  d="M0 50H100"
+                />
+              </svg>
+              {e.name} <b>{e.words}</b>
+            </span>
+          ))}
+        </div>
+      )}
       {range && (
         <div
           className="ui-line-chart__ends"
@@ -245,7 +332,7 @@ function Lines({
       {periods.length > 0 && (
         <div className="ui-line-chart__periods" aria-hidden="true">
           {periods.map((p) => (
-            <span key={p.x} style={{ '--_x': p.x } as CSSProperties}>
+            <span key={p.x} style={{ '--_x': p.x, '--_room': p.room } as CSSProperties}>
               {p.words}
             </span>
           ))}

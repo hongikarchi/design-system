@@ -273,6 +273,14 @@ await pg.keyboard.press('Enter');
 await ok((await here()) === '#1-0A', 'Enter follows the link');
 await pg.getByRole('link', { name: '+40,000원' }).first().click();
 await ok((await here()) === '#2-3A', 'a press too');
+await ask(
+  "show('default', 700, 'alone', 'linked', { onClick: (e) => { const a = e.target.closest('a'); if (a) { e.preventDefault(); window.routed = a.hash; } } })",
+);
+await pg.locator('td a').first().click();
+await ok(
+  (await ask<string>('location.hash + window.routed')) === '#2-3#0-0',
+  'a page with a router of its own takes the press at the chart',
+);
 await ask('plain()');
 await pg.locator('td').nth(3).hover();
 await ok(

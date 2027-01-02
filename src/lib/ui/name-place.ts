@@ -148,13 +148,20 @@ export function placeNames(chart: HTMLElement): (() => void) | undefined {
     const [wide, high] = [plot.offsetWidth, plot.offsetHeight];
     const line = plot.querySelector<HTMLElement>('.ui-dot-map__split');
     const [x, y] = ['--_x', '--_y'].map((v) => Number(line?.style.getPropertyValue(v) || -99));
+    /* where one stretch of `limit-dots` turns into the next, too */
+    const uprights = [
+      x!,
+      ...[...plot.querySelectorAll<HTMLElement>('.ui-limit-dots__turn')].map((turn) =>
+        Number(turn.style.getPropertyValue('--_x')),
+      ),
+    ].map((at) => (at / 100) * wide);
     const crossed = (b: Box) => {
       if (plot.querySelector('.ui-dot-map__equal')) {
         const over = (bx: number, by: number) => by / high + bx / wide - 1;
         return over(b.left, b.top) < 0 && over(b.right, b.bottom) > 0;
       }
-      const [atX, atY] = [(x! / 100) * wide, (y! / 100) * high];
-      return (b.left < atX && atX < b.right) || (b.top < atY && atY < b.bottom);
+      const atY = (y! / 100) * high;
+      return uprights.some((at) => b.left < at && at < b.right) || (b.top < atY && atY < b.bottom);
     };
     const own = names.map((name) => boxes[Number(name.dataset.at)]!);
     const spots = freeNames(

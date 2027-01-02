@@ -12,7 +12,8 @@
 //   several series: one mark a month, which says them all by the arrows and by a tap, and each has a pattern of its own,
 //     also in high contrast; the names of the months stand under a chart with a value axis
 //   a month that is not known has a dash, and says why; past twelve months the years stand under the names
-//   split-bar: no two of twelve parts look alike, and what is off its target is as red as the look's danger (#657)
+//   split-bar: no two of twelve parts look alike, and what is off its target is as red as the look's danger (#657); the
+//     rest looks another way than the parts, there and in column-chart (#836)
 //   view="table": every month and every amount of the chart in it, reached by Tab, in a narrow place too; it scrolls by
 //     the arrow keys where it is higher or wider than that (#749)
 //   a long name is never cut, so two that begin alike read apart: in rank-bars it takes the room beside the amount down to
@@ -80,6 +81,7 @@ const charts = {
   ahead: (p, values, to) => <LineChart label="돈" points={months(values.length).map((m, i) => ({ ...m, value: values[i] * 1e4, forecast: i >= values.length - to }))} target={12e6} {...p} />,
   several: (p, n = 12) => <ColumnChart label="돈" axis series={['묘목', '흙', '호스'].map((name, k) => ({ name, points: months(n).map((m, i) => (k === 2 && i === 3 ? { ...m, value: null, reason: '영수증을 잃어버림' } : { ...m, value: (m.value * (i === 5 ? -1 : 1)) / (k + 1) })) }))} {...p} />,
   press: (p) => charts.several({ ...p, onSelect: (month) => (window.picked = month) }, 6),
+  rest: () => <><ColumnChart label="돈" series={[{ name: '묘목', points: months(3) }, { name: '그 밖', category: 'rest', points: months(3) }]} /><SplitBar label="돈" height="fill" parts={[{ label: '묘목', value: 5 }, { label: '흙', value: 4 }, { label: '그 밖', value: 1, category: 'rest' }]} /><SplitBar label="돈" parts={[{ label: '묘목', value: 5, category: 3 }, { label: '그 밖', value: 1, category: 'rest' }]} /></>,
   twelve: () => <SplitBar label="돈" parts={Array.from({ length: 12 }, (_, i) => ({ label: '몫 ' + i, value: 5, target: 10, off: i === 0 }))} />,
   column: (p, n = 12, from = 0) => <ColumnChart label="돈" points={months(n, from)} {...p} />,
   sum: (p, known) => <LineChart label="합" unit="원" zero rangeWords={{ high: '한 번씩 더', low: '그대로' }} points={[-42, -51, -38, -24, 6, 11, 38, 47, 60, 68, 75, 90].map((v, i) => ({ month: months(12)[i].month, value: i < known ? v * 1e5 : null, low: (i * 11 - 55 - i) * 1e5, high: (i * 13 - 42) * 1e5 }))} {...p} />,
@@ -594,10 +596,10 @@ for (const how of ['React', 'plain']) {
   if (how === 'React') await ok((await parts()) === still, 'pressed: nothing moves by it');
   const chosen = () =>
     page.evaluate<string>(
-      "(([now, ...more]) => [window.picked, now.dataset.month, more.length, document.querySelectorAll('button[tabindex=\"0\"]').length, document.activeElement === now, getComputedStyle(now.parentElement, '::before').content !== 'none', document.querySelectorAll('[data-chosen]').length].join())([...document.querySelectorAll('[aria-current]')])",
+      "(([now, ...more]) => [window.picked, now.dataset.month, more.length, document.querySelectorAll('button[tabindex=\"0\"]').length, document.activeElement === now, getComputedStyle(now.parentElement).backgroundColor !== 'rgba(0, 0, 0, 0)', document.querySelectorAll('[data-chosen]').length].join())([...document.querySelectorAll('[aria-current]')])",
     );
   const all = page.locator('button.ui-column-chart__column');
-  const months = await all.evaluateAll((e) => e.map((b) => (b as HTMLElement).dataset.month));
+  const months = await all.evaluateAll((e) => e.map((b) => b.getAttribute('data-month')));
   const at = (i: number) => `${months[i]},${months[i]},0,1,true,true,1`;
   await all.nth(1).click();
   await ok(async () => (await chosen()) === at(1), `${how}: a press chooses ${await chosen()}`);
@@ -633,6 +635,19 @@ for (const contrast of ['none', 'active'] as const) {
   await page.evaluate("show('twelve', 420)");
   const parts = await alike('.ui-split-bar__swatch');
   await ok(parts === 0, `high contrast ${contrast}: no two of twelve parts look alike (${parts})`);
+  await page.evaluate("show('rest', 420)");
+  for (const part of [
+    '.ui-column-chart__swatch',
+    'li:first-child .ui-column-chart__part',
+    '.ui-split-bar:nth-child(2) .ui-split-bar__swatch',
+    '.ui-split-bar:nth-child(3) .ui-split-bar__swatch',
+  ]) {
+    const rest = await alike(part);
+    await ok(
+      rest === 0,
+      `high contrast ${contrast}: the rest looks its own way, ${part} (${rest} alike)`,
+    );
+  }
 }
 await page.emulateMedia({ forcedColors: 'none' });
 /* long names, and months that are not over */
@@ -701,6 +716,7 @@ const legend = await page.evaluate<string>(
   "[...document.querySelectorAll('.ui-column-chart__legend > span')].map((s) => s.textContent).join()",
 );
 await ok(legend === '진행 중,예상', `their words stand over the chart (${legend})`);
+await page.mouse.move(0, 0); // off the months, which would speak too
 await page.locator('[tabindex="0"][role=img]').focus();
 await ok(async () => /^2026\.10 진행 중 [\d,]+원$/.test(await said()), 'the current month says it');
 await page.keyboard.press('ArrowRight');

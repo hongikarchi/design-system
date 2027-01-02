@@ -367,25 +367,39 @@ foot and a comment box at the screen's end stay over it.
 - Beside `null` stand, in every figure that takes it, `reason`, why nothing is known (모름: 분실), and `known`, what is known
   of an amount whose exact number is not (`known: '3명 미만'`). `known` is said as it is, without 모름, in the tooltip, the
   table, for a screen reader and in the words under a chart, and before the `reason` where both are given (3명 미만, 적은 수는
-  가림). Either way the amount is not drawn and is in no sum, average or share. `line-chart` has a gap there, and only its
+  가림). Either way the amount is not drawn and is in no sum, average or share. In a `column-chart` of `things` what is
+  `known` stands in the place of the column, where it has room. `line-chart` has a gap there, and only its
   table says it; `swing-bars`, `split-bar`, `seat-squares` and `mini-chart` take `known` only.
 - A forecast of a `line-chart` may say how low and how high each month can come (`low`, `high`): a light range that opens
   from the current month, with 높으면, 예상 and 낮으면 and their amounts at its end, and two more columns in the table. Give
   it only when the two come from something, such as how far earlier forecasts missed.
 - Known months of a `line-chart` may have `low` and `high` too: the line of what came then runs inside the range or out of
   it. A month may have the range alone, with `value: null`, and all months may be a forecast. `rangeWords`
-  (`{ high: '한 번씩 더', low: '그대로' }`) says in a few words what the two edges stand for. `zero` is for a sum that may
+  (`{ high: '한 번씩 더', low: '그대로' }`) says in a few words what the two edges stand for, and with `middle` what the
+  expected line does. Where the expected amount is that of an edge it is written once, after both names. `zero` is for a sum that may
   fall below zero: zero is then in the scale, with a line of its own.
+- Several levels that are not parts of one whole are `series` of a `line-chart`, up to about six: a `name`, its `points` and a
+  `category` each. The names stand at the ends of the lines, under 28rem over the chart; each line has its own dashes, which
+  `fill="plain"` leaves out as below. One line for each chart still reads best where only the way each goes matters.
+- `area` fills a `line-chart` of one line lightly down to zero, which is then in its scale: for an amount that is there (stock,
+  savings), not for a price or a score.
+- `size="s"` is the low form for a card about 130px high, its heading included, and 16 to 22rem wide: `line-chart` (one line),
+  `dot-rows` up to three rows, `share-rings` up to four rings; also `heat-grid` and `step-flow`. Names, amounts and what a mark
+  says stay; the numbers of a scale are fewer or none, a line has a dot only at the current month, the last one expected and one
+  alone between two gaps (the others show when pointed at), and the count of a ring is said on hover, focus and a tap only.
 - `things` of a `column-chart` are columns that are no months, in the order given: a `name` each, in up to two lines, and
   the amount over each. Where not all amounts have room only the one of `mark` stays, or the greatest; each column says its
-  own. With `axis` the amounts stand beside the chart instead. Up to about twelve, one amount each.
+  own. With `axis` the amounts stand beside the chart instead. Up to about twelve, one amount each. `before` is a level mark
+  at the amount of the last period, named over the chart by `beforeLabel` (지난주), as in `rank-bars`; the amounts then all
+  stand under the columns, over the names, so that none reads as the amount of a mark; `unfinished` is drawn as
+  for a month.
 - `category` (1 to 12) on a part of `stacked-areas`, `share-tiles`, `split-bar` or a `series` of a `column-chart` is the hue
   it has in every chart, whatever its place in the order. A part without one keeps the hue of its place, or takes the next
   free one where a given hue is that or almost that (5 and 9, for one); 그 밖 stays grey. `category="rest"` is that grey for
   a rest the page gathers itself, in `split-bar` (after steps or hues alike), `share-tiles`, `stacked-areas` and for the
   `mini-chart` of that rest; it has no pattern and is paler with `--figure-light`. In `stacked-areas` and `column-chart` the
   pattern still goes by the place, since two hues may share one.
-- `fill="plain"` on these four leaves out the patterns, `--figure-pattern: 0` in the theme does so for a whole product.
+- `fill="plain"` on these and on the `series` of a `line-chart` leaves out the patterns, `--figure-pattern: 0` in the theme does so for a whole product.
   Then colour alone tells the parts apart, so the names stand beside them. With high contrast the patterns are always there.
 - `--figure-light: 1` fills categories with their light face (`--color-category-N-face`), each mark in an edge of ink:
   `stacked-areas`, `share-tiles`, `split-bar`, `rank-bars`, `mini-chart`, `count-dots`, `dot-rows`, `share-rings`, `dot-map`
@@ -433,7 +447,8 @@ foot and a comment box at the screen's end stay over it.
   so does `href` on a part of `share-tiles`: Enter, a middle click and the browser's own menu work as on any link. The chart
   stays one stop of the Tab key: the stop is the link itself, and the arrows go from link to link and over the cells that are
   none. The name in the table view is a link too. A tap follows the link at once, so what a cell says on a tap is not seen
-  there; let the `caption` say that the cells open something. The tile of 그 밖 N개 is no link. A tile too small for its name
+  there; let the `caption` say that the cells open something. A page with a router of its own takes a plain left click, without a
+  modifier key, at the chart: `onClick` on the root, `closest('a')`, `preventDefault()`. The tile of 그 밖 N개 is no link. A tile too small for its name
   has its link in the list under the tiles as well, where the whole row is pressed.
 - Too narrow for its columns, a `heat-grid` scrolls sideways under the names of its rows. It does not turn into lists: it is
   read down as well as across, and its line runs through both. Keep those names short. With `narrow="fit"` it shows up to
@@ -442,7 +457,7 @@ foot and a comment box at the screen's end stay over it.
   lower rows, for a small card.
 - `stacked-areas` are for the parts of one whole over time, two to six. Areas are never laid over one another: they are
   read as stacked. Several levels that are not parts of one whole (the price of three things, visitors of two places) are
-  lines: a `line-chart` each, on one scale where they are compared. Two or three amounts compared month by month are
+  `series` of a `line-chart`, or a `line-chart` each on one scale. Two or three amounts compared month by month are
   `series` of a `column-chart`, the shares of one time a `split-bar`. A part under zero cannot be stacked.
 - The part that moves least lies at the foot and the one that moves most on top, because only the lowest layer and the
   whole have a level edge to read by; `order="given"` keeps the caller's order, first at the foot, for charts side by
@@ -532,7 +547,10 @@ foot and a comment box at the screen's end stay over it.
     days, and the two names with their averages stand side by side over it. The side after begins at its first day.
   - `zone` shades the amounts `under` or `over` a limit and says what they are (90명 아래: 한산한 날); so does every dot in
     it. It may stand with `even`, which is a line.
-- `limit-dots`: each time has a `date`, and a `name` only where that says more than its day. `limit` is `{ over: 30, words: '한도' }`,
+- `limit-dots`: each time has a `date`, and a `name` only where that says more than its day. Where not every time has a `date`
+  they stand evenly in the order given, by their names. Times with the same `stretch` (창구를 늘린 뒤) are one part of the
+  chart, with its average drawn and said as in `before-after`. How many broke the limit
+  is said over the chart, after the averages. `limit` is `{ over: 30, words: '한도' }`,
   or `under` for what should not fall below it; an amount equal to the limit has not broken it. Those that did are large
   and dark, up to eight with their days beside them where there is room, and stay single also where the others stand for ten. No line joins the
   dots, for nothing was measured between them.
@@ -557,7 +575,8 @@ foot and a comment box at the screen's end stay over it.
   `taken: 11.5` fills half a square. Above 40 seats the part draws none and shows the counts only.
 - `count-dots` keep the order given. Up to 60 in all a dot is one; above that it is 10, 50, 100 and so on, the same for
   every group, and the chart says so under it (점 하나가 10명), with a smaller dot for a rest. `crossed` is for a group that
-  dropped out: a cross each, in place of a dot. `change` is how a group differs from another time, in the page's words
+  dropped out: a cross each, in place of a dot. `per` says for how many a dot stands; `per={1}` draws up to 150 one by one,
+  for a few among a hundred (7 of 114), and past that many dots the chart chooses again. `change` is how a group differs from another time, in the page's words
   (지난달보다 5명 많음). There is no total: whether who dropped out is in it only the page knows, and the `caption` says it.
 - `dot-rows` keep the order given, so sort them where no other order is meant. The scale runs from zero to the next round
   number over the largest; `max` is the end of a scale that has one (100점, 5점) and its last line. `min` gives another beginning, for a scale

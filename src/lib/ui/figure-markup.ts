@@ -20,9 +20,9 @@ export const maskOf = (style?: Record<string, string>) =>
     : '';
 
 /* the year or the month that begins, under the names */
-export const periodRow = (id: string, periods: { x: number; words: string }[]) =>
+export const periodRow = (id: string, periods: { x: number; words: string; room?: number }[]) =>
   periods.length
-    ? `<div class="ui-${id}__periods" aria-hidden="true">${periods.map((p) => `<span style="--_x:${p.x}">${p.words}</span>`).join('')}</div>`
+    ? `<div class="ui-${id}__periods" aria-hidden="true">${periods.map((p) => `<span style="--_x:${p.x}${p.room === undefined ? '' : `;--_room:${p.room}`}">${p.words}</span>`).join('')}</div>`
     : '';
 /* the names of the times, under the plot; `room` is how wide names of their own are (figures.ts, roomOf) */
 export const monthNames = (

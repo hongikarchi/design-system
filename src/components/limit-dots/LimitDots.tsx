@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, type CSSProperties, type HTMLAttributes } from 'react';
+import { Fragment, useLayoutEffect, useRef, type CSSProperties, type HTMLAttributes } from 'react';
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/charts.css';
 import { moveMark } from '../../lib/ui/figures';
@@ -9,8 +9,9 @@ import { DotMark, DotNotes } from '../dot-map/DotMark';
 import { FigureTable } from '../table/FigureTable';
 
 /** 한도 점 그래프 (Limit dots): when did it go over the limit? A dot for each time, at its day, and the limit as a line with
-    its words. Those beyond it are large and dark and, up to eight, have their days beside them; under the chart stands how
-    many they are. What lies within the limit is small and pale, above sixty a dot for ten.
+    its words. Those beyond it are large and dark and, up to eight, have their days beside them; over the chart stands how
+    many they are. Without a `date` on every time they stand in their order. Times of a `stretch` have their average as a
+    line, drawn as in `BeforeAfter`, and in words over the chart. What lies within the limit is small and pale, above sixty a dot for ten.
     Registry: `limit-dots` in src/lib/ui/topics/charts.ts. */
 export interface LimitDotsProps
   extends LimitGiven, Omit<HTMLAttributes<HTMLDivElement>, 'children' | keyof LimitGiven> {
@@ -63,6 +64,24 @@ export function LimitDots({
       }}
       {...rest}
     >
+      {figure.stretches.length > 0 && (
+        <ul className="ui-limit-dots__means" aria-label="구간마다 평균">
+          {figure.stretches.map((s) => (
+            <li key={s.name}>
+              {s.name}{' '}
+              {s.average && (
+                <span
+                  className="ui-before-after__mean"
+                  {...dataProps({ few: s.average.few ? 'true' : undefined })}
+                >
+                  <i aria-hidden="true" />
+                  {s.average.words} <b>{s.average.amount}</b>
+                </span>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
       <div className="ui-dot-map__frame" aria-hidden="true" />
       <div className="ui-dot-map__ticks" data-axis="y" aria-hidden="true">
         {figure.lines.map((l) => (
@@ -79,6 +98,18 @@ export function LimitDots({
         >
           <i />
         </div>
+        {figure.stretches.map((s, i) => (
+          <Fragment key={s.name}>
+            {i > 0 && <i className="ui-limit-dots__turn" style={styleOf({ '--_x': s.from })} />}
+            {s.average && (
+              <i
+                className="ui-limit-dots__average"
+                {...dataProps({ few: s.average.few ? 'true' : undefined })}
+                style={styleOf({ '--_y': s.average.y, '--_from': s.from, '--_to': s.to })}
+              />
+            )}
+          </Fragment>
+        ))}
         <ul aria-label={`${label}, ${figure.limit.said}`}>
           {figure.dots.map((d, i) => (
             <DotMark key={i} dot={d} place={{ '--_x': d.x, '--_y': d.y }} />

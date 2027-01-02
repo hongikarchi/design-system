@@ -16,9 +16,11 @@ import {
   splitFigure,
   type FigureScale,
   type LinePoint,
+  type LineSeries,
   type MonthFigure,
   type MonthSeries,
 } from '../figures';
+import { linesFigure } from '../lines-figure';
 import { meterFigure } from '../meter-figure';
 import { namedColumns, namedTable, type NamedFigure } from '../named-columns-figure';
 import { groupNumber } from '../number-text';
@@ -174,6 +176,23 @@ const sums: LinePoint[] = [-40, -44, -36, -22, -8, 8, 22, 36, 52, 66, 82, 96].ma
   low: (n - 3 - i) * 1e5,
   high: (n + 3 + i * 2) * 1e5,
 }));
+/* what four courses brought in, of which one began in May; the last three months are expected */
+const courses: LineSeries[] = (
+  [
+    ['물레', 5, [210, 224, 218, 240, 252, 247, 263, 271, 280, 288, 296, 305]],
+    ['손빚기', 2, [180, 176, 185, 171, 168, 174, 166, 159, 162, 158, 155, 150]],
+    ['유약', 3, [60, 72, 70, 85, 96, 104, 110, 123, 131, 140, 149, 160]],
+    ['아이와 함께', 7, [0, 0, 0, 0, 24, 38, 45, 61, 58, 66, 74, 80]],
+  ] as const
+).map(([name, category, values]) => ({
+  name,
+  category,
+  points: values.map((n, i) => ({
+    month: `2026-${String(i + 1).padStart(2, '0')}`,
+    value: n ? n * 1e4 : null,
+    forecast: i > 8,
+  })),
+}));
 const sumWords = { high: '한 번씩 더', low: '그대로' };
 const spans: Record<string, LinePoint[]> = { long: longer, days: daily, weeks: weekly };
 const done: TimeNote[] = [
@@ -187,7 +206,7 @@ const lineChart = (
       ? sums
       : p.forecast === 'all'
         ? ranged.slice(9)
-        : p.forecast === 'range'
+        : p.forecast === 'range' || p.forecast === 'named'
           ? ranged
           : p.forecast === 'true'
             ? expected
@@ -197,7 +216,12 @@ const lineChart = (
   label = '달마다 모은 돈',
 ) => {
   const sum = p.sum === 'true';
-  const rangeWords = sum ? sumWords : undefined;
+  const series = p.series === '4' || p.fill === 'plain' ? courses : undefined;
+  const rangeWords = sum
+    ? sumWords
+    : p.forecast === 'named'
+      ? { high: '높으면', middle: '지금대로', low: '낮으면' }
+      : undefined;
   const goal = p.target === 'true' ? 1e7 : undefined;
   const page = p.marks === 'page' ? p.marks : undefined;
   const given = page
@@ -209,14 +233,20 @@ const lineChart = (
     return figureTable(
       attrs('line-chart', { size: p.size, height: filled(p), view: p.view }),
       label,
-      tableFigure(points, '원', goal, given, rangeWords),
+      tableFigure(series ?? points, '원', goal, given, rangeWords),
     );
-  const figure = lineFigure(points, '원', goal, { zero: sum, rangeWords });
+  const several = series && linesFigure(series, '원', goal);
+  const figure =
+    several ?? lineFigure(points, '원', goal, { zero: sum, area: p.area === 'true', rangeWords });
   const { lines, path, marks, spots, periods, room, end, forecast, range, target } = figure;
   const notes = noteFigure(
     given,
-    points.map((m) => m.month),
+    marks.map((m) => m.key),
   );
+  const lineOf = (s: { category: string; dash: number }, d: string, ahead = '') =>
+    d
+      ? `<path class="ui-line-chart__course" data-category="${s.category}" data-dash="${s.dash}"${ahead} d="${d}"></path>`
+      : '';
   const last = (inPlot: boolean) =>
     [end, range ? undefined : forecast?.end]
       .map((e, i) =>
@@ -225,14 +255,14 @@ const lineChart = (
           : '',
       )
       .join('');
-  return `<div ${attrs('line-chart', { size: p.size, height: filled(p), marks: notes.length ? 'true' : undefined, notes: page })} style="--_n:${points.length}" data-ui="line-chart"><div class="ui-line-chart__axis" aria-hidden="true">${lines.map((l) => `<span style="--_y:${l.y}">${l.words}</span>`).join('')}</div><div class="ui-line-chart__plot">${lines.map((l) => `<i class="ui-line-chart__rule"${flag('zero', l.zero)} style="--_y:${l.y}"></i>`).join('')}<svg class="ui-line-chart__line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${range ? `<path class="ui-line-chart__range" d="${range.ground}"></path>${range.bounds.map((d) => `<path class="ui-line-chart__bound"${flag('known', range.known)} d="${d}"></path>`).join('')}` : ''}<path d="${path}"></path>${forecast ? `<path d="${forecast.path}" data-forecast="true"></path>` : ''}</svg>${target ? `<span class="ui-line-chart__target" aria-hidden="true" data-at="${target.at}" data-side="${target.side}" style="--_y:${target.y}"><span>${target.words}</span></span>` : ''}${noteMarks(notes)}<ul aria-label="${label}${target ? `, ${target.full}` : ''}">${spots
+  return `<div ${attrs('line-chart', { size: p.size, height: filled(p), marks: notes.length ? 'true' : undefined, notes: page, series: several ? 'true' : undefined, fill: plain(p) })} style="--_n:${marks.length}${several ? `;--_k:${several.series.length}` : ''}" data-ui="line-chart"><div class="ui-line-chart__axis" aria-hidden="true">${lines.map((l) => `<span style="--_y:${l.y}">${l.words}</span>`).join('')}</div><div class="ui-line-chart__plot">${lines.map((l) => `<i class="ui-line-chart__rule"${flag('zero', l.zero)} style="--_y:${l.y}"></i>`).join('')}<svg class="ui-line-chart__line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${figure.area ? `<path class="ui-line-chart__area" d="${figure.area}"></path>` : ''}${range ? `<path class="ui-line-chart__range" d="${range.ground}"></path>${range.bounds.map((d) => `<path class="ui-line-chart__bound"${flag('known', range.known)} d="${d}"></path>`).join('')}` : ''}${several ? several.series.map((s) => lineOf(s, s.path) + lineOf(s, s.forecast, ' data-ahead="true"')).join('') : `<path d="${path}"></path>`}${forecast ? `<path d="${forecast.path}" data-forecast="true"></path>` : ''}</svg>${several ? several.series.map((s) => s.dots.map((d) => `<i class="ui-line-chart__point" data-category="${s.category}"${flag('forecast', d.forecast)} style="--_y:${d.y};--_x:${d.x}"></i>`).join('')).join('') : ''}${target ? `<span class="ui-line-chart__target" aria-hidden="true" data-at="${target.at}" data-side="${target.side}" style="--_y:${target.y}"><span>${target.words}</span></span>` : ''}${noteMarks(notes)}<ul aria-label="${label}${target ? `, ${target.full}` : ''}">${spots
     .map(
       (m) =>
-        `<li>${markOf('ui-line-chart__dot', m.words, m.stop, `--_y:${m.y};--_x:${m.x}`, m.side, flag('now', m.now) + flag('forecast', m.forecast) + flag('least', m.atLeast) + flag('dotless', m.bare), m.tip)}</li>`,
+        `<li>${markOf('ui-line-chart__dot', m.words, m.stop, `--_y:${m.y};--_x:${m.x}`, m.side, flag('now', m.now) + flag('forecast', m.forecast) + flag('least', m.atLeast) + flag('dotless', m.bare) + flag('quiet', p.size === 's' && m.quiet), m.tip)}</li>`,
     )
     .join(
       '',
-    )}</ul>${last(true)}</div>${last(false)}${range ? `<div class="ui-line-chart__ends" aria-hidden="true"${rangeWords ? ' data-words="own"' : ''}>${range.ends.map((e) => `<span data-kind="${e.kind}" style="--_place:${e.place}">${e.name} <b>${e.words}</b></span>`).join('')}</div>` : ''}${monthNames(marks, room)}${periodRow('line-chart', periods)}${noteList(notes)}</div>`;
+    )}</ul>${last(true)}</div>${last(false)}${several ? `<div class="ui-line-chart__ends" aria-hidden="true">${several.ends.map((e) => `<span style="--_place:${e.place}"><svg class="ui-line-chart__line ui-line-chart__swatch" viewBox="0 0 100 100" preserveAspectRatio="none">${lineOf(e, 'M0 50H100')}</svg>${e.name} <b>${e.words}</b></span>`).join('')}</div>` : ''}${range ? `<div class="ui-line-chart__ends" aria-hidden="true"${rangeWords ? ' data-words="own"' : ''}>${range.ends.map((e) => `<span data-kind="${e.kind}" style="--_place:${e.place}">${e.name} <b>${e.words}</b></span>`).join('')}</div>` : ''}${monthNames(marks, room)}${periodRow('line-chart', periods)}${noteList(notes)}</div>`;
 };
 
 /* data-height is written only when asked for */
@@ -275,34 +305,41 @@ const waits: NamedFigure[] = [
   { name: '6~24시간', value: 12 },
   { name: '하루 넘게', value: null, known: '3명 미만' },
 ];
-const thingsOf: Record<string, [NamedFigure[], string]> = {
+const thisWeek: NamedFigure[] = [18, 24, 21, 37, 52].map((value, i) => ({
+  name: '월화수목금'[i]!,
+  value,
+  before: [22, 19, 26, 35, 61][i],
+  unfinished: i === 4,
+}));
+const thingsOf: Record<string, [NamedFigure[], string, string?]> = {
+  before: [thisWeek, '이번 주에 온 손님', '지난주'],
   weekdays: [weekdays, '요일마다 온 손님'],
   steps: [waits, '답을 기다린 시간마다 사람 수'],
 };
 const axisOf = (lines: { y: number; words: string }[]) =>
   `<div class="ui-column-chart__axis" aria-hidden="true">${lines.map((l) => `<span style="--_y:${l.y}">${l.words}</span>`).join('')}</div><div class="ui-column-chart__rules" aria-hidden="true">${lines.map((l) => `<i style="--_y:${l.y}"></i>`).join('')}</div>`;
-const namedChart = (p: Props, [things, label]: [NamedFigure[], string]) => {
+const namedChart = (p: Props, [things, label, last]: [NamedFigure[], string, string?]) => {
   if (p.view === 'table')
     return figureTable(
       attrs('column-chart', { height: filled(p), view: p.view }),
       label,
-      namedTable(things, '명'),
+      namedTable(things, '명', last),
     );
   const axis = p.axis === 'true';
   if (p.category === 'true' || p.light === 'true')
     things = things.map((t, i) => ({ ...t, category: ([4, 4, 4, 4, 4, 2, 2] as const)[i] }));
-  const { zero, lines, columns, vars } = namedColumns(things, { axis }, '명');
+  const { zero, lines, columns, feet, vars, legend } = namedColumns(things, { axis }, '명', last);
   const styleOf = Object.entries(vars)
     .map(([k, v]) => `;${k}:${v}`)
     .join('');
-  return `<div ${attrs('column-chart', { height: filled(p), named: 'true' })} style="--_n:${things.length};--_zero:${zero}${styleOf}${lightOf(p)}" data-ui="column-chart">${axis ? axisOf(lines) : ''}<ul class="ui-column-chart__plot" aria-label="${label}">${columns
+  return `<div ${attrs('column-chart', { height: filled(p), named: 'true' })} style="--_n:${things.length};--_zero:${zero}${styleOf}${lightOf(p)}" data-ui="column-chart">${legend.length ? `<div class="ui-column-chart__legend" aria-hidden="true">${legend.map((l) => `<span><i class="ui-column-chart__swatch"${flag(l.kind, true)}></i>${l.words}</span>`).join('')}</div>` : ''}${axis ? axisOf(lines) : ''}<ul class="ui-column-chart__plot" aria-label="${label}">${columns
     .map(
       (c) =>
-        `<li>${markOf('ui-column-chart__column', c.words, c.stop, `--_top:${c.top};--_run:${c.height}`, c.side, (c.category ? ` data-category="${c.category}"` : '') + flag('mark', c.mark) + columnState(c), c.tip)}${c.amount ? `<b class="ui-column-chart__amount" aria-hidden="true"${flag('below', c.below)}${flag('kept', c.kept)} style="--_top:${c.top};--_run:${c.height};--_x:${c.x}">${c.amount}</b>` : ''}</li>`,
+        `<li>${markOf('ui-column-chart__column', c.words, c.stop, `--_top:${c.top};--_run:${c.height}`, c.side, (c.category ? ` data-category="${c.category}"` : '') + flag('mark', c.mark) + columnState(c), c.tip)}${c.before === undefined ? '' : `<i class="ui-column-chart__before" aria-hidden="true" style="--_y:${c.before}"></i>`}${c.known ? `<b class="ui-column-chart__amount" aria-hidden="true" data-unknown="true" style="--_top:${c.top};--_run:${c.height};--_x:${c.x}">${c.known}</b>` : ''}${c.amount ? `<b class="ui-column-chart__amount" aria-hidden="true"${flag('below', c.below)}${flag('kept', c.kept)} style="--_top:${c.top};--_run:${c.height};--_x:${c.x}">${c.amount}</b>` : ''}</li>`,
     )
     .join(
       '',
-    )}</ul><div class="ui-column-chart__names" aria-hidden="true">${columns.map((c) => `<span${flag('mark', c.mark)} style="--_x:${c.x};--_room:${c.room}">${c.pieces}</span>`).join('')}</div></div>`;
+    )}</ul>${feet ? `<div class="ui-column-chart__feet" aria-hidden="true">${columns.map((c) => `<b${flag('unknown', c.unknown)}${flag('kept', c.kept)} style="--_x:${c.x}">${c.foot ?? ''}</b>`).join('')}</div>` : ''}<div class="ui-column-chart__names" aria-hidden="true">${columns.map((c) => `<span${flag('mark', c.mark)} style="--_x:${c.x};--_room:${c.room}">${c.pieces}</span>`).join('')}</div></div>`;
 };
 const columnChart = (
   p: Props,
@@ -788,7 +825,7 @@ export const indicators: Topic = {
       keywords: ['달마다 이어진 선', '점마다 값이 있는 선', '오르내림을 보는 그래프'],
       use: '한 금액이나 양이 열두 달 동안 어떻게 변했는지 볼 때.',
       rules: [
-        '선은 하나만 긋는다. 둘을 견주려면 그래프를 둘로 나눈다.',
+        '선은 하나가 가장 잘 읽힌다. 같은 눈금에서 견주어야 할 때만 여섯까지 함께 긋고(series) 저마다 이름과 분류 색(category)을 준다.',
         '값이 있는 마지막 달이 이번 달이다. 그 값만 그래프에 적히고, 나머지는 가리키거나 누르면 나온다.',
         '같은 값을 판의 머리에 크게 적었으면 그 옆에 또 적지 않는다.',
         '우리가 바꾼 일은 그 달에 번호로 표시한다(marks). 말은 번호 옆에, 자리가 모자라면 그래프 밑 목록에 적힌다. 번호를 가리키거나 눌러도 나온다.',
@@ -796,9 +833,11 @@ export const indicators: Topic = {
         '적어도 얼마인지만 아는 달은 그만큼 그리고 위로 화살표를 붙인다(atLeast). 말에는 ‘이상’이 붙는다.',
         '주나 분기처럼 한 달이나 하루가 아닌 때에는 이름을 준다(name). 날짜는 가리키면 함께 나온다.',
         '예상이 얼마나 벗어날 수 있는지 알면 달마다 낮은 값과 높은 값을 준다(low, high). 모르면 지어내지 않는다.',
-        '지난 달에도 그때 본 낮은 값과 높은 값을 주면, 온 값의 선이 그 폭 안으로 가는지 벗어나는지 보인다. 두 끝의 이름은 rangeWords로 바꾼다.',
+        '지난 달에도 그때 본 낮은 값과 높은 값을 주면, 온 값의 선이 그 폭 안으로 가는지 벗어나는지 보인다. 두 끝과 가운데 선의 이름은 rangeWords로 바꾼다.',
         '쌓인 합이 0을 지나면 zero를 준다. 0에 선이 하나 선다.',
+        '0부터 얼마나 되는지가 중요하면 선 밑을 연하게 칠한다(area). 그러면 눈금에 0이 들어간다. 여러 선에는 칠하지 않는다.',
         '예상은 끊어진 선으로 잇고 목표는 가로선 하나로 긋는다. 눈금은 하나를 함께 쓴다.',
+        '작은 카드에는 낮은 모양(size=s)을 쓴다. 값 축에는 처음과 끝만 남는다.',
         '정확한 숫자가 필요한 사람을 위해 판의 머리에 세그먼트(차트, 표)를 두고 같은 숫자를 표로 바꿔 보인다(view).',
       ],
       diff: {
@@ -806,9 +845,12 @@ export const indicators: Topic = {
         gauge: '한 값이 아니라 여러 달의 흐름',
       },
       props: {
-        size: ['m', 'l'],
+        size: ['m', 'l', 's'],
         height: ['own', 'fill'],
-        forecast: ['false', 'true', 'range', 'all'],
+        forecast: ['false', 'true', 'range', 'named', 'all'],
+        series: ['1', '4'],
+        fill: ['pattern', 'plain'],
+        area: ['false', 'true'],
         sum: ['false', 'true'],
         target: ['false', 'true'],
         marks: ['false', 'true', 'page'],
@@ -827,11 +869,18 @@ export const indicators: Topic = {
         size: '크기',
         m: '보통',
         l: '화면에서 가장 큰 그래프',
+        s: '낮은 모양',
         height: '높이',
         own: '정해진 높이',
-        fill: '놓인 자리를 채움',
         forecast: '예상',
         range: '낮을 때와 높을 때까지',
+        named: '가운데 선에 제 이름',
+        series: '선의 수',
+        'height.fill': '놓인 자리를 채움',
+        fill: '여러 선의 모양',
+        pattern: '저마다 끊어짐',
+        plain: '모두 이어짐',
+        area: '선 밑의 연한 칠',
         all: '모두 다가올 달',
         sum: '쌓인 합과 예상한 폭',
         target: '목표 선',
@@ -846,6 +895,9 @@ export const indicators: Topic = {
         선: 'line',
         점: 'dot',
         '이번 달 값': 'end',
+        '여러 선의 끝 점': 'point',
+        '여러 선의 표시': 'swatch',
+        '선 밑의 칠': 'area',
         '예상의 범위': 'range',
         '범위의 끝 값': 'ends',
         '목표 선': 'target',
@@ -862,6 +914,7 @@ export const indicators: Topic = {
         'color/ink',
         'color/ink-2',
         'color/ink-3',
+        'figure/pattern',
         'type/body',
         'type/small',
         'weight/control',
@@ -896,6 +949,7 @@ export const indicators: Topic = {
         '값 축이 없으면 합계나 이번 달 값을 판의 머리에 적는다.',
         '달이 아니어도 제 차례가 있으면(요일, 시각, 양의 단계) 기둥으로 세운다(things). 준 차례대로 서고 이름은 두 줄까지 간다. 크기 순서로 볼 것은 순위 막대로 눕힌다.',
         '제목이 말하는 기둥 하나에 mark를 준다. 그 기둥만 검다. 수는 기둥 위에 서고, 자리가 모자라면 그 기둥의 수만 남는다.',
+        'things에도 앞선 값(before)과 진행 중(unfinished)을 준다. 앞선 값은 순위 막대처럼 짧은 선으로 서고, 무엇인지는 그래프 위에 적힌다(beforeLabel). 말로만 아는 값(known)은 기둥 자리에 그 말이 선다.',
         '한 달에 기둥은 셋까지 세운다. 넷부터는 표가 낫다.',
         '값을 모르는 달은 비워 두지 말고 까닭(reason)을 적는다. 얼마쯤인지는 알면 그 말(known: 200만원 미만)을 준다. 모름 없이 그대로 나온다.',
         '같은 것이 여러 그래프에 나오면 그것에 색을 정해 준다(category). 순서가 바뀌어도, 다른 그래프에서도 같은 색이다.',
@@ -912,7 +966,7 @@ export const indicators: Topic = {
         height: ['own', 'fill'],
         series: ['1', '2', '3'],
         axis: ['false', 'true'],
-        things: ['false', 'weekdays', 'steps'],
+        things: ['false', 'weekdays', 'steps', 'before'],
         span: ['year', 'long', 'days'],
         unknown: ['false', 'true'],
         forecast: ['false', 'true'],
@@ -934,6 +988,7 @@ export const indicators: Topic = {
         things: '달이 아닌 기둥',
         weekdays: '요일',
         steps: '양의 단계',
+        'things.before': '앞선 값과 진행 중',
         span: '기간',
         year: '열두 달',
         long: '열두 달보다 긺',
@@ -957,6 +1012,8 @@ export const indicators: Topic = {
         눈금선: 'rules',
         '0 선': 'plot',
         '기둥 위의 수': 'amount',
+        '앞선 값의 표시': 'before',
+        '기둥 아래의 수': 'feet',
         '기둥 이름': 'names',
         '달 이름': 'months',
         '해 이름': 'periods',
@@ -972,6 +1029,7 @@ export const indicators: Topic = {
         'figure/pattern',
         'figure/light',
         'type/small',
+        'weight/body',
         'weight/control',
         'weight/title',
         'space/1',

@@ -138,8 +138,10 @@ export function placeWords(chart: HTMLElement): (() => void) | undefined {
     for (const mark of plot.querySelectorAll('.ui-line-chart__marks > span > i'))
       others.push(boxOf(mark)); // the line of a numbered mark
     others.push(...[...chart.querySelectorAll('.ui-line-chart__ends > span')].map(boxOf));
-    /* the edges of a range, point by point: their path is in percent of the plot */
-    for (const edge of plot.querySelectorAll<SVGPathElement>('.ui-line-chart__bound'))
+    /* the edges of a range and the lines of several, point by point: their path is in percent of the plot */
+    for (const edge of plot.querySelectorAll<SVGPathElement>(
+      '.ui-line-chart__bound, .ui-line-chart__line > [data-category]',
+    ))
       for (let i = 1; i <= 40; i++) {
         const at = edge.getPointAtLength((edge.getTotalLength() * i) / 40);
         const [x, y] = [(at.x / 100) * plot.offsetWidth, (at.y / 100) * plot.offsetHeight];

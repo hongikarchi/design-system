@@ -3,7 +3,7 @@ import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/charts.css';
 import { moveMark } from '../../lib/ui/figures';
 import { cx, dataProps } from '../../lib/ui/react';
-import { ringFigure, ringTable, type RingsGiven } from '../../lib/ui/ring-figure';
+import { ringFigure, ringTable, type RingsGiven, type RingSize } from '../../lib/ui/ring-figure';
 import { FigureTable } from '../table/FigureTable';
 import { Tooltip } from '../tooltip/Tooltip';
 
@@ -15,6 +15,9 @@ export interface ShareRingsProps
   extends RingsGiven, Omit<HTMLAttributes<HTMLDivElement>, 'children' | keyof RingsGiven> {
   /** What the shares are of, for a screen reader (나이마다 다시 온 사람). */
   label: string;
+  /** `s`: small rings in one row with the share under each, for a small card; how many they are is said on hover, on
+      focus and on a tap. */
+  size?: RingSize;
   /** `fill` takes the height of the place it stands in; the rings stand in its middle. */
   height?: 'own' | 'fill';
   /** `table`: the same groups as a table. */
@@ -27,6 +30,7 @@ export function ShareRings({
   label,
   groups,
   unit,
+  size = 'm',
   height,
   view = 'chart',
   className,
@@ -34,11 +38,13 @@ export function ShareRings({
   ...rest
 }: ShareRingsProps) {
   const table = view === 'table';
-  const { rings, note } = ringFigure({ groups, unit });
+  const small = size === 's';
+  const { rings, note } = ringFigure({ groups, unit }, size);
   return (
     <div
       className={cx('ui-share-rings', className)}
       {...dataProps({
+        size: small ? size : undefined,
         height: height === 'fill' ? height : undefined,
         view: table ? view : undefined,
       })}
@@ -77,15 +83,26 @@ export function ShareRings({
                     <circle className="ui-share-rings__edge" cx="50" cy="50" r="50" />
                     <circle className="ui-share-rings__edge" cx="50" cy="50" r="36" />
                   </svg>
-                  <span className="ui-share-rings__share">
-                    <b>{r.share?.percent ?? '–'}</b>
-                    {r.share?.bound && <small>{r.share.bound}</small>}
-                  </span>
+                  {!small && (
+                    <span className="ui-share-rings__share">
+                      <b>{r.share?.percent ?? '–'}</b>
+                      {r.share?.bound && <small>{r.share.bound}</small>}
+                    </span>
+                  )}
                   <Tooltip>{r.said.join('\n')}</Tooltip>
                 </span>
                 <span className="ui-share-rings__words" aria-hidden="true">
-                  <b>{r.name}</b>
-                  <span>{r.count}</span>
+                  {small ? (
+                    <>
+                      <span>{r.name}</span>
+                      <b>{r.brief}</b>
+                    </>
+                  ) : (
+                    <>
+                      <b>{r.name}</b>
+                      <span>{r.count}</span>
+                    </>
+                  )}
                 </span>
               </li>
             ))}

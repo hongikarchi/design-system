@@ -591,7 +591,12 @@ const limitDots = (p: Props = {}) => {
   const many = p.times === 'many';
   const given: LimitGiven = {
     times: Array.from({ length: many ? 80 : 16 }, (_, i) => ({
-      date: new Date(Date.UTC(2026, 2, 3 + i * (many ? 2 : 9))).toISOString().slice(0, 10),
+      ...(p.order === 'true'
+        ? { name: `${i + 1}번 손님` }
+        : {
+            date: new Date(Date.UTC(2026, 2, 3 + i * (many ? 2 : 9))).toISOString().slice(0, 10),
+          }),
+      stretch: p.stretches === 'true' ? (i < 12 ? '창구를 늘리기 전' : '늘린 뒤') : undefined,
       value: waited[i % 16]! + (i > 15 ? (i % 5) - 2 : 0),
       ...(p.unknown === 'true' && i === 5 ? { value: null, reason: '적어 두지 않음' } : {}),
     })),
@@ -606,8 +611,8 @@ const limitDots = (p: Props = {}) => {
   const ticks = (axis: string, all: { at: number; words: string }[]) =>
     `<div class="ui-dot-map__ticks" data-axis="${axis}" aria-hidden="true">${all.map((t) => `<span style="--_at:${t.at}">${t.words}</span>`).join('')}</div>`;
   return (
-    `<div ${root()} data-ui="limit-dots"><div class="ui-dot-map__frame" aria-hidden="true"></div>${ticks('y', f.lines)}` +
-    `<div class="ui-dot-map__plot"><div class="ui-dot-map__split" aria-hidden="true" style="--_y:${f.limit.y}"><i></i></div>` +
+    `<div ${root()} data-ui="limit-dots">${f.stretches.length ? `<ul class="ui-limit-dots__means" aria-label="구간마다 평균">${f.stretches.map((s) => `<li>${s.name} ${s.average ? `<span class="ui-before-after__mean"${flag('few', s.average.few)}><i aria-hidden="true"></i>${s.average.words} <b>${s.average.amount}</b></span>` : ''}</li>`).join('')}</ul>` : ''}<div class="ui-dot-map__frame" aria-hidden="true"></div>${ticks('y', f.lines)}` +
+    `<div class="ui-dot-map__plot"><div class="ui-dot-map__split" aria-hidden="true" style="--_y:${f.limit.y}"><i></i></div>${f.stretches.map((s, i) => `${i ? `<i class="ui-limit-dots__turn" style="--_x:${s.from}"></i>` : ''}${s.average ? `<i class="ui-limit-dots__average"${flag('few', s.average.few)} style="--_y:${s.average.y};--_from:${s.from};--_to:${s.to}"></i>` : ''}`).join('')}` +
     `<ul aria-label="${label}, ${f.limit.said}">${f.dots.map((d) => dotMark(d, { '--_x': d.x, '--_y': d.y })).join('')}</ul>` +
     `${f.dots.map((d, i) => (d.label ? `<span class="ui-dot-map__name" data-mark="true" data-at="${i}" aria-hidden="true" style="--_x:${d.x};--_y:${d.y}"><i></i>${d.label}</span>` : '')).join('')}</div>` +
     `<div class="ui-limit-dots__limit" aria-hidden="true"><span style="--_y:${f.limit.y}">${f.limit.words} <b>${f.limit.amount}</b></span></div>` +
@@ -761,18 +766,20 @@ const mark = (cls: string, said: string[], stop: boolean, more = '', side = 'top
 const countSample = (p: Props = {}): CountGiven => {
   const own = p.category === 'true' || p.light === 'true';
   const many = p.people === '430';
+  const single = p.people === '114';
   const unknown = p.unknown === 'true';
   return {
+    per: single ? 1 : undefined,
     groups: [
       {
         name: '처음 온 사람',
-        value: many ? 184 : 14,
+        value: many ? 184 : single ? 7 : 14,
         change: many ? '지난달보다 36명 많음' : '지난달보다 5명 많음',
         category: own ? 2 : undefined,
       },
       {
         name: '다시 온 사람',
-        value: unknown ? null : many ? 203 : 23,
+        value: unknown ? null : many ? 203 : single ? 103 : 23,
         known: unknown ? '30명 미만' : undefined,
         change: unknown ? undefined : many ? '지난달보다 12명 적음' : '지난달과 같음',
         category: own ? 5 : undefined,
@@ -787,7 +794,7 @@ const countDots = (p: Props = {}, given = countSample(p)) => {
   if (p.view === 'table')
     return figureTable(attrs('count-dots', { height, view: p.view }), label, countTable(given));
   const { rows, most, note } = countFigure(given);
-  return `<div ${attrs('count-dots', { height })} data-ui="count-dots" style="--_n:${most}${lightOf(p)}"><ul class="ui-count-dots__groups" aria-label="${label}">${rows
+  return `<div ${attrs('count-dots', { height, per: given.per ? 'own' : undefined })} data-ui="count-dots" style="--_n:${most}${lightOf(p)}"><ul class="ui-count-dots__groups" aria-label="${label}">${rows
     .map((r, i) => {
       const fives = r.fives
         .map(
@@ -801,6 +808,8 @@ const countDots = (p: Props = {}, given = countSample(p)) => {
     .join('')}</ul>${note ? `<p class="ui-count-dots__note">${note}</p>` : ''}</div>`;
 };
 
+/* data-size is written only when asked for */
+const small = (p: Props) => (p.size === 's' ? p.size : undefined);
 const rowSample = (p: Props = {}): RowsGiven => ({
   things: (
     [
@@ -825,12 +834,17 @@ const dotRows = (p: Props = {}, given = rowSample({ line: 'target', ...p })) => 
   const label = '수업마다 준 점수';
   const height = p.height === 'fill' ? p.height : undefined;
   if (p.view === 'table')
-    return figureTable(attrs('dot-rows', { height, view: p.view }), label, rowTable(given));
+    return figureTable(
+      attrs('dot-rows', { size: small(p), height, view: p.view }),
+      label,
+      rowTable(given),
+    );
+  const size = small(p);
   const { lines, marks, rows } = rowFigure(given);
   const rules =
     lines.map((l) => `<i${flag('zero', l.zero)} style="--_x:${l.x}"></i>`).join('') +
     marks.map((m) => `<i data-line="${m.kind}" style="--_x:${m.x}"></i>`).join('');
-  return `<div ${attrs('dot-rows', { height })}${litOf(p)} data-ui="dot-rows">${marks.length ? `<ul class="ui-dot-rows__keys">${marks.map((m) => `<li><i data-line="${m.kind}"></i>${m.words}</li>`).join('')}</ul>` : ''}<div class="ui-dot-rows__body"><ul class="ui-dot-rows__rows" aria-label="${label}">${rows
+  return `<div ${attrs('dot-rows', { size, height })}${litOf(p)} data-ui="dot-rows">${marks.length ? `<ul class="ui-dot-rows__keys">${marks.map((m) => `<li><i data-line="${m.kind}"></i>${m.words}</li>`).join('')}</ul>` : ''}<div class="ui-dot-rows__body"><ul class="ui-dot-rows__rows" aria-label="${label}">${rows
     .map((r) => {
       const dot = mark('ui-dot-rows__dot', r.said, r.stop, (r.category ? ` data-category="${r.category}"` : '') + flag('least', r.atLeast) + (r.at === undefined ? flag('unknown', true) : ` style="--_x:${r.at}"`), r.side); // prettier-ignore
       return `<li${flag('mark', r.mark)}${flag('faded', r.faded)}><span class="ui-dot-rows__name" aria-hidden="true">${r.name}</span><span class="ui-dot-rows__track">${rules}<span ${dot.replace('{}', r.at === undefined ? r.amount : '')}</span></span>${r.at === undefined ? '' : `<b class="ui-dot-rows__amount" aria-hidden="true">${r.amount}</b>`}</li>`;
@@ -859,15 +873,20 @@ const ringSample = (p: Props = {}): RingsGiven => ({
 });
 const shareRings = (p: Props = {}, given = ringSample(p)) => {
   const label = '나이마다 다시 온 사람';
+  const size = small(p);
   const height = p.height === 'fill' ? p.height : undefined;
   if (p.view === 'table')
-    return figureTable(attrs('share-rings', { height, view: p.view }), label, ringTable(given));
-  const { rings, note } = ringFigure(given);
-  return `<div ${attrs('share-rings', { height })}${litOf(p)} data-ui="share-rings"><ul class="ui-share-rings__rings" aria-label="${label}" style="--_n:${rings.length}">${rings
+    return figureTable(
+      attrs('share-rings', { size, height, view: p.view }),
+      label,
+      ringTable(given),
+    );
+  const { rings, note } = ringFigure(given, size);
+  return `<div ${attrs('share-rings', { size, height })}${litOf(p)} data-ui="share-rings"><ul class="ui-share-rings__rings" aria-label="${label}" style="--_n:${rings.length}">${rings
     .map((r, i) => {
-      const inside = `<svg viewBox="0 0 100 100" aria-hidden="true"><circle class="ui-share-rings__track" cx="50" cy="50" r="43"></circle><path class="ui-share-rings__rim" d="${RING}" pathLength="100"></path><path class="ui-share-rings__value" d="${RING}" pathLength="100"></path><circle class="ui-share-rings__edge" cx="50" cy="50" r="50"></circle><circle class="ui-share-rings__edge" cx="50" cy="50" r="36"></circle></svg><span class="ui-share-rings__share"><b>${r.share?.percent ?? '–'}</b>${r.share?.bound ? `<small>${r.share.bound}</small>` : ''}</span>`;
+      const inside = `<svg viewBox="0 0 100 100" aria-hidden="true"><circle class="ui-share-rings__track" cx="50" cy="50" r="43"></circle><path class="ui-share-rings__rim" d="${RING}" pathLength="100"></path><path class="ui-share-rings__value" d="${RING}" pathLength="100"></path><circle class="ui-share-rings__edge" cx="50" cy="50" r="50"></circle><circle class="ui-share-rings__edge" cx="50" cy="50" r="36"></circle></svg>${size ? '' : `<span class="ui-share-rings__share"><b>${r.share?.percent ?? '–'}</b>${r.share?.bound ? `<small>${r.share.bound}</small>` : ''}</span>`}`;
       const ring = mark('ui-share-rings__ring', r.said, !i, (r.category ? ` data-category="${r.category}"` : '') + flag('unknown', r.unknown) + ` style="--_d:${r.d}rem;--_at:${r.share?.at ?? 0}"`); // prettier-ignore
-      return `<li><span ${ring.replace('{}', inside)}</span><span class="ui-share-rings__words" aria-hidden="true"><b>${r.name}</b><span>${r.count}</span></span></li>`;
+      return `<li><span ${ring.replace('{}', inside)}</span><span class="ui-share-rings__words" aria-hidden="true">${size ? `<span>${r.name}</span><b>${r.brief}</b>` : `<b>${r.name}</b><span>${r.count}</span>`}</span></li>`;
     })
     .join('')}</ul>${note ? `<p class="ui-share-rings__note">${note}</p>` : ''}</div>`;
 };
@@ -1635,10 +1654,12 @@ export const charts: Topic = {
       use: '띄엄띄엄 있었던 일이 언제 한도를 넘었는지, 몇 번 넘었는지 볼 때.',
       rules: [
         '점 하나가 한 번이고 제 날짜에 선다. 점을 선으로 잇지 않는다. 그 사이에는 값이 없기 때문이다.',
-        '한도를 넘은 점은 크고 진하다. 여덟 번까지는 날짜가 옆에 붙고, 몇 번인지는 그래프 아래에 말로 나온다.',
+        '한도를 넘은 점은 크고 진하다. 여덟 번까지는 날짜가 옆에 붙고, 몇 번인지는 그래프 위에 말로 나온다.',
         '한도와 같은 값은 넘은 것이 아니다. 밑으로 내려가면 안 되는 것은 under로 준다.',
         '이름이 날짜보다 더 말해 줄 때만 name을 준다(정기 점검). 가리키면 날짜와 함께 나온다.',
         '모르는 때는 0이 아니다. 그리지 않고 그래프 아래에 날짜와 까닭을 적는다.',
+        '날짜를 모르거나 날짜가 뜻이 없으면 date를 빼고 차례대로 준다. 같은 사이를 두고 서고, name이 날짜를 대신한다.',
+        '형편이 달라진 때가 있으면 stretch로 구간을 나눈다. 구간마다 평균이 앞뒤 점 그래프와 같은 선으로 서고, 다섯 번이 안 되면 몇 번의 평균인지 말한다.',
         '60번을 넘으면 한도 안의 점은 하나가 열 번을 뜻한다. 넘은 것은 언제나 하나씩 그린다.',
       ],
       diff: {
@@ -1648,6 +1669,8 @@ export const charts: Topic = {
       props: {
         times: ['16', 'many'],
         under: ['false', 'true'],
+        order: ['false', 'true'],
+        stretches: ['false', 'true'],
         unknown: ['false', 'true'],
         height: ['own', 'fill'],
         view: ['chart', 'table'],
@@ -1656,6 +1679,8 @@ export const charts: Topic = {
         times: '횟수',
         many: '60번 넘음',
         under: '아래로 내려가면 안 되는 한도',
+        order: '날짜 없이 차례로',
+        stretches: '구간마다 평균',
         unknown: '모르는 때',
         height: '높이',
         own: '정해진 높이',
@@ -1664,11 +1689,27 @@ export const charts: Topic = {
         chart: '그래프',
         table: '표',
       },
-      parts: { '한도의 말': 'limit' },
+      parts: {
+        '한도의 말': 'limit',
+        '구간의 평균': 'means',
+        '평균 선': 'average',
+        '구간의 경계': 'turn',
+      },
       /* slots: none; the figures come from a data prop */
       slots: {},
       needs: ['basics', 'feedback'],
-      tokens: ['color/surface', 'color/ink', 'color/ink-2', 'weight/title', 'space/2', 'line/mark'],
+      tokens: [
+        'color/surface',
+        'color/ink',
+        'color/ink-2',
+        'weight/title',
+        'space/1',
+        'space/2',
+        'space/3',
+        'space/4',
+        'line/hair',
+        'line/mark',
+      ],
       wide: true,
       render: (p) => limitDots(p),
       stage: () => `<div class="demo-charts-dots">${limitDots({})}</div>`,
@@ -1963,7 +2004,7 @@ export const charts: Topic = {
         'split-bar': '전체의 몫이 아니라 사람의 수',
       },
       props: {
-        people: ['41', '430'],
+        people: ['41', '430', '114'],
         unknown: ['false', 'true'],
         category: ['false', 'true'],
         height: ['own', 'fill'],
@@ -1973,6 +2014,7 @@ export const charts: Topic = {
       labels: {
         light: '연한 면',
         people: '모두 몇 명',
+        'people.114': '114, 한 명씩(per)',
         unknown: '정확한 수를 모름',
         category: '정한 색',
         height: '높이',
@@ -1999,6 +2041,7 @@ export const charts: Topic = {
         'type/small',
         'weight/body',
         'weight/title',
+        'space/1',
         'space/2',
         'space/3',
         'space/4',
@@ -2030,6 +2073,7 @@ export const charts: Topic = {
         '모르는 것은 점 자리에 말이 선다. 적어도 얼마인지만 알면 점 옆에 화살표가 붙고 ‘이상’이라고 적힌다(atLeast).',
         '제목이 말하는 하나나 둘에만 mark를 준다. 나머지는 회색이 된다.',
         '줄은 준 순서로 선다. 정해진 순서가 없으면 큰 것부터 준다.',
+        '작은 카드에는 낮은 모양(size=s)을 쓴다. 눈금의 수가 없고, 좁아도 이름과 점과 값이 한 줄에 선다. 넷까지가 알맞다.',
       ],
       diff: {
         'rank-bars': '길이로 크기를 견주는 것이 아니라 눈금과 선을 기준으로 자리를 볼 때',
@@ -2042,6 +2086,7 @@ export const charts: Topic = {
         scale: ['zero', 'own'],
         mark: ['false', 'true'],
         unknown: ['false', 'true'],
+        size: ['m', 's'],
         height: ['own', 'fill'],
         light: ['false', 'true'],
         view: ['chart', 'table'],
@@ -2056,6 +2101,9 @@ export const charts: Topic = {
         scale: '눈금',
         zero: '0에서 시작',
         'scale.own': '따로 정한 눈금',
+        size: '크기',
+        m: '보통',
+        s: '낮은 모양',
         mark: '하나를 표시함',
         unknown: '모르는 것과 적어도 그만큼인 것',
         height: '높이',
@@ -2120,6 +2168,7 @@ export const charts: Topic = {
         '모임은 준 순서로 선다. 나이처럼 순서가 있으면 그 순서로, 없으면 큰 모임부터 준다.',
         '몇 명 안 되는 모임의 비율은 한두 명에도 크게 바뀐다. 제목에서 그 비율을 내세우지 않는다.',
         '비율의 작은 차이를 견주는 것이 먼저면 meter-list를 쓴다.',
+        '작은 카드에는 낮은 모양(size=s)을 쓴다. 작은 고리가 한 줄로 서고 비율은 고리 밑에 적힌다. 몇 명인지는 가리키거나 누르면 나온다.',
       ],
       diff: {
         gauge: '비율 하나가 아니라 크기가 다른 여러 모임의 비율',
@@ -2130,6 +2179,7 @@ export const charts: Topic = {
         small: ['false', 'true'],
         unknown: ['false', 'true'],
         category: ['false', 'true'],
+        size: ['m', 's'],
         height: ['own', 'fill'],
         light: ['false', 'true'],
         view: ['chart', 'table'],
@@ -2137,6 +2187,9 @@ export const charts: Topic = {
       labels: {
         light: '연한 면',
         small: '아주 작은 모임이 있음',
+        size: '크기',
+        m: '보통',
+        s: '낮은 모양',
         unknown: '모르는 것과 적어도 그만큼인 것',
         category: '정한 색',
         height: '높이',
@@ -2170,6 +2223,7 @@ export const charts: Topic = {
         'type/label',
         'type/small',
         'weight/title',
+        'space/1',
         'space/2',
         'space/4',
         'line/hair',

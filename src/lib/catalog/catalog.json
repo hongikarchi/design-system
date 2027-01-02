@@ -7681,7 +7681,8 @@
             "properties": {
               "Size": [
                 "M",
-                "L"
+                "L",
+                "S"
               ],
               "Height": [
                 "Own",
@@ -7691,7 +7692,20 @@
                 "False",
                 "True",
                 "Range",
+                "Named",
                 "All"
+              ],
+              "Series": [
+                "1",
+                "4"
+              ],
+              "Fill": [
+                "Pattern",
+                "Plain"
+              ],
+              "Area": [
+                "False",
+                "True"
               ],
               "Sum": [
                 "False",
@@ -7727,7 +7741,8 @@
             "attributes": {
               "data-size": [
                 "m",
-                "l"
+                "l",
+                "s"
               ],
               "data-height": [
                 "own",
@@ -7737,7 +7752,20 @@
                 "false",
                 "true",
                 "range",
+                "named",
                 "all"
+              ],
+              "data-series": [
+                "1",
+                "4"
+              ],
+              "data-fill": [
+                "pattern",
+                "plain"
+              ],
+              "data-area": [
+                "false",
+                "true"
               ],
               "data-sum": [
                 "false",
@@ -7772,6 +7800,9 @@
             "size": "m",
             "height": "own",
             "forecast": "false",
+            "series": "1",
+            "fill": "pattern",
+            "area": "false",
             "sum": "false",
             "target": "false",
             "marks": "false",
@@ -7785,6 +7816,9 @@
             "선": "line",
             "점": "dot",
             "이번 달 값": "end",
+            "여러 선의 끝 점": "point",
+            "여러 선의 표시": "swatch",
+            "선 밑의 칠": "area",
             "예상의 범위": "range",
             "범위의 끝 값": "ends",
             "목표 선": "target",
@@ -7799,6 +7833,7 @@
             "color/ink",
             "color/ink-2",
             "color/ink-3",
+            "figure/pattern",
             "type/body",
             "type/small",
             "weight/control",
@@ -7858,7 +7893,8 @@
               "Things": [
                 "False",
                 "Weekdays",
-                "Steps"
+                "Steps",
+                "Before"
               ],
               "Span": [
                 "Year",
@@ -7918,7 +7954,8 @@
               "data-things": [
                 "false",
                 "weekdays",
-                "steps"
+                "steps",
+                "before"
               ],
               "data-span": [
                 "year",
@@ -7979,6 +8016,8 @@
             "눈금선": "rules",
             "0 선": "plot",
             "기둥 위의 수": "amount",
+            "앞선 값의 표시": "before",
+            "기둥 아래의 수": "feet",
             "기둥 이름": "names",
             "달 이름": "months",
             "해 이름": "periods"
@@ -7993,6 +8032,7 @@
             "figure/pattern",
             "figure/light",
             "type/small",
+            "weight/body",
             "weight/control",
             "weight/title",
             "space/1",
@@ -9824,6 +9864,14 @@
                 "False",
                 "True"
               ],
+              "Order": [
+                "False",
+                "True"
+              ],
+              "Stretches": [
+                "False",
+                "True"
+              ],
               "Unknown": [
                 "False",
                 "True"
@@ -9849,6 +9897,14 @@
                 "false",
                 "true"
               ],
+              "data-order": [
+                "false",
+                "true"
+              ],
+              "data-stretches": [
+                "false",
+                "true"
+              ],
               "data-unknown": [
                 "false",
                 "true"
@@ -9866,12 +9922,17 @@
           "defaults": {
             "times": "16",
             "under": "false",
+            "order": "false",
+            "stretches": "false",
             "unknown": "false",
             "height": "own",
             "view": "chart"
           },
           "parts": {
-            "한도의 말": "limit"
+            "한도의 말": "limit",
+            "구간의 평균": "means",
+            "평균 선": "average",
+            "구간의 경계": "turn"
           },
           "slots": {},
           "tokens": [
@@ -9879,7 +9940,11 @@
             "color/ink",
             "color/ink-2",
             "weight/title",
+            "space/1",
             "space/2",
+            "space/3",
+            "space/4",
+            "line/hair",
             "line/mark"
           ]
         },
@@ -10344,7 +10409,8 @@
             "properties": {
               "People": [
                 "41",
-                "430"
+                "430",
+                "114"
               ],
               "Unknown": [
                 "False",
@@ -10373,7 +10439,8 @@
             "attributes": {
               "data-people": [
                 "41",
-                "430"
+                "430",
+                "114"
               ],
               "data-unknown": [
                 "false",
@@ -10420,6 +10487,7 @@
             "type/small",
             "weight/body",
             "weight/title",
+            "space/1",
             "space/2",
             "space/3",
             "space/4",
@@ -10474,6 +10542,10 @@
                 "False",
                 "True"
               ],
+              "Size": [
+                "M",
+                "S"
+              ],
               "Height": [
                 "Own",
                 "Fill"
@@ -10509,6 +10581,10 @@
                 "false",
                 "true"
               ],
+              "data-size": [
+                "m",
+                "s"
+              ],
               "data-height": [
                 "own",
                 "fill"
@@ -10528,6 +10604,7 @@
             "scale": "zero",
             "mark": "false",
             "unknown": "false",
+            "size": "m",
             "height": "own",
             "light": "false",
             "view": "chart"
@@ -10599,6 +10676,10 @@
                 "False",
                 "True"
               ],
+              "Size": [
+                "M",
+                "S"
+              ],
               "Height": [
                 "Own",
                 "Fill"
@@ -10628,6 +10709,10 @@
                 "false",
                 "true"
               ],
+              "data-size": [
+                "m",
+                "s"
+              ],
               "data-height": [
                 "own",
                 "fill"
@@ -10646,6 +10731,7 @@
             "small": "false",
             "unknown": "false",
             "category": "false",
+            "size": "m",
             "height": "own",
             "light": "false",
             "view": "chart"
@@ -10672,6 +10758,7 @@
             "type/label",
             "type/small",
             "weight/title",
+            "space/1",
             "space/2",
             "space/4",
             "line/hair",
