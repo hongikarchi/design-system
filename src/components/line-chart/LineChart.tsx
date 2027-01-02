@@ -92,7 +92,11 @@ function Lines({
   return (
     <div
       className={cx('ui-line-chart', className)}
-      {...dataProps({ size, height: height === 'fill' ? height : undefined })}
+      {...dataProps({
+        size,
+        height: height === 'fill' ? height : undefined,
+        marks: notes.length ? 'true' : undefined,
+      })}
       style={{ '--_n': points.length, ...style } as CSSProperties}
       onKeyDown={(e) => {
         onKeyDown?.(e);
