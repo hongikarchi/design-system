@@ -1,6 +1,7 @@
 // The tiles by share and the seat squares (issue #796), in five looks, alone and in a row of panels:
 //   the areas are as the amounts, no tile is a thin strip, also on a phone; the words in a tile are whole and read at
-//   4.5:1; every part without words in its tile is in the list, by its number or its colour
+//   4.5:1, on the plain colour beside the pattern; every part without words in its tile is in the list, by its number or
+//   its colour
 //   a small change of the amounts moves no tile to another place
 //   a square a seat, all of one size, in fives; taken, held, free and too many are told apart by more than colour
 //   one stop of the Tab key, arrows, Home and End; the whole amount on hover, on focus and on a tap
@@ -69,13 +70,17 @@ window.faults = () => {
     const said = li.textContent, r = box(li), share = +li.style.getPropertyValue('--_part'), tile = li.firstElementChild;
     if (Math.abs((r.width * r.height) / (place.width * place.height) * 100 - share) > 0.1) out.push('area: ' + said);
     if (share >= 1 && Math.max(r.width / r.height, r.height / r.width) > 5) out.push('a strip: ' + said);
-    const shown = all('.ui-share-tiles__words > *, .ui-share-tiles__number', li).filter((e) => getComputedStyle(e).visibility === 'visible' && getComputedStyle(e).display !== 'none');
+    const shown = all('.ui-share-tiles__words > *, .ui-share-tiles__number', li).filter((e) => getComputedStyle(e).visibility === 'visible' && e.offsetWidth);
     for (const e of shown) for (const b of inked(e)) if (b.left < r.left || b.right > r.right || b.top < r.top || b.bottom > r.bottom) out.push('cut: ' + e.textContent);
+    const begins = (e) => { const c = getComputedStyle(e).backgroundColor; return c === 'rgba(0, 0, 0, 0)' || c !== getComputedStyle(tile).backgroundColor; };
+    if (all('.ui-share-tiles__words, .ui-share-tiles__number', li).some((e) => box(e).width && begins(e))) out.push('the pattern runs through the words: ' + said);
     if (shown.length && contrast(tile) < 4.5) out.push('contrast ' + contrast(tile) + ': ' + said);
     const row = rows[i], full = li.dataset.words === 'full';
     if (shown.length !== { full: 3, number: 1, none: 0 }[li.dataset.words]) out.push('words: ' + said);
     if (full === !!row.offsetWidth) out.push((full ? 'twice: ' : 'in no list: ') + said);
-    if (!full && (getComputedStyle(row.firstElementChild).color === 'rgba(0, 0, 0, 0)') !== (li.dataset.words === 'none')) out.push('sign: ' + said);
+    const sign = row.firstElementChild, [digits] = inked(sign);
+    if (li.dataset.words === 'number' && digits.left < box(sign).left + parseFloat(getComputedStyle(sign, '::before').width)) out.push('the pattern runs through the number: ' + said);
+    if (!full && (getComputedStyle(sign).color === 'rgba(0, 0, 0, 0)') !== (li.dataset.words === 'none')) out.push('sign: ' + said);
   });
   if (tiles.length && tiles[0].dataset.words !== 'full') out.push('the largest has no words');
   const squares = all('.ui-seat-squares__block i', host).map(box);

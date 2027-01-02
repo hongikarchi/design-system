@@ -203,8 +203,12 @@ export function placeTiles(root: HTMLElement): (() => void) | undefined {
     rows[i]!.hidden = words === 'full';
   };
   const fits = (i: number, what: 'words' | 'number') => {
-    const words = tiles[i]!.querySelector<HTMLElement>(`.ui-share-tiles__${what}`)!;
-    return words.scrollWidth <= words.clientWidth && words.scrollHeight <= words.clientHeight;
+    const tile = tiles[i]!.firstElementChild!;
+    const words = tile.querySelector<HTMLElement>(`.ui-share-tiles__${what}`)!;
+    return (
+      Math.max(words.scrollWidth, words.offsetWidth) <= tile.clientWidth &&
+      words.offsetHeight <= tile.clientHeight
+    );
   };
   const place = () => {
     if (!box.offsetWidth) return; // not drawn

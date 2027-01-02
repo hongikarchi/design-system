@@ -19,12 +19,6 @@
   position: absolute;
   inset: -0.125rem 0;
 }
-.ui-mini-chart > .ui-tooltip {
-  width: max-content;
-  text-align: left;
-  font-variant-numeric: tabular-nums;
-  white-space: pre;
-}
 /* room for the dot at the end, and for half of it over the line */
 .ui-mini-chart__plot {
   position: absolute;
@@ -218,7 +212,7 @@
     1fr
   ); /* the shares of the columns count in its max-content */
   min-height: 0;
-  margin: 0 calc(-1 * var(--_edge)) calc(-1 * var(--_edge)) 0;
+  margin-bottom: calc(-1 * var(--_edge));
   padding: 0 calc(var(--_edge) - var(--_gap)) calc(var(--_edge) - var(--_gap)) 0;
   overflow: auto;
   scroll-padding: 2rem 1.25rem 0 0;
@@ -265,7 +259,7 @@
 }
 /* the names of two columns never touch: a long name widens its column */
 .ui-heat-grid__table thead th + th {
-  padding-inline: 0.1875rem;
+  padding: 0.0625rem 0.125rem;
 }
 .ui-heat-grid__table tr > :first-child {
   position: sticky;
@@ -342,15 +336,6 @@ td[data-now] > .ui-heat-grid__cell {
 .ui-heat-grid__table td[data-turn~='below']::after {
   inset: auto calc(-1 * var(--_gap)) calc(-1 * var(--_gap));
   height: var(--_gap);
-}
-/* at rest it would count as more to scroll to */
-.ui-heat-grid__table td:not(:hover, :focus-within) > .ui-tooltip {
-  display: none; /* look: ok, the tooltip's own rule: a tap shows the words until the next tap */
-}
-.ui-heat-grid__table .ui-tooltip {
-  width: max-content;
-  font-variant-numeric: tabular-nums;
-  white-space: pre;
 }
 .ui-heat-grid__legend {
   display: flex;
@@ -999,11 +984,7 @@ td[data-now] > .ui-heat-grid__cell {
 }
 .ui-swing-bars__mark > .ui-tooltip,
 .ui-waterfall-chart__mark > .ui-tooltip {
-  width: max-content;
-  max-width: 14rem;
-  font-variant-numeric: tabular-nums;
-  text-align: left;
-  white-space: pre-line;
+  max-width: min(14rem, var(--_most, 14rem));
 }
 @container (width < 30rem) {
   .ui-swing-bars__plot {
@@ -1127,9 +1108,6 @@ td[data-now] > .ui-heat-grid__cell {
   color: var(--color-ink-2);
   font-size: var(--type-small);
   font-weight: var(--weight-body);
-}
-.ui-step-flow__step > .ui-tooltip {
-  white-space: pre;
 }
 /* --_mid: the middle of a step along the flow */
 .ui-step-flow__plot > * {
@@ -1471,7 +1449,7 @@ td[data-now] > .ui-heat-grid__cell {
 .ui-dot-map__dot::before {
   content: '';
   position: absolute;
-  inset: -0.5rem;
+  inset: -0.5rem calc(var(--_d) / 2 - 0.75rem); /* to the side no further than --_air */
   z-index: -1;
 }
 .ui-dot-map__plot,
@@ -1490,10 +1468,6 @@ td[data-now] > .ui-heat-grid__cell {
 }
 :is(.ui-dot-map__dot, .ui-dot-map__sizes i)[data-size='few'] {
   --_d: 0.8125rem;
-}
-.ui-dot-map__dot > .ui-tooltip {
-  width: max-content;
-  white-space: pre;
 }
 .ui-dot-map__name {
   position: absolute;
@@ -1853,10 +1827,6 @@ td[data-now] > .ui-heat-grid__cell {
   inset: -0.5rem -0.75rem;
   z-index: -1;
 }
-.ui-slope-chart__dot > .ui-tooltip {
-  width: max-content;
-  white-space: pre;
-}
 .ui-slope-chart__ends,
 .ui-slope-chart__leads {
   grid-area: 2 / 1;
@@ -1964,6 +1934,7 @@ td[data-now] > .ui-heat-grid__cell {
   position: relative;
   height: 17rem;
   margin: calc(var(--_gap) / -2);
+  margin-right: 0; /* over the right edge it would widen the page */
 }
 .ui-share-tiles__tiles > li {
   position: absolute;
@@ -1993,6 +1964,14 @@ td[data-now] > .ui-heat-grid__cell {
   border-radius: min(var(--radius-s), 0.25rem);
   background: var(--_fill);
   color: var(--_word);
+}
+/* the pattern stands clear of the words: in a tile it begins under them, in the list it is a strip beside the number */
+.ui-share-tiles__row:not([data-words='none']) > .ui-share-tiles__sign:not([data-marked]) {
+  padding-left: 0.625rem;
+}
+.ui-share-tiles__row:not([data-words='none']) > .ui-share-tiles__sign::before {
+  width: 0.5rem;
+  border-radius: min(var(--radius-s), 0.25rem) 0 0 min(var(--radius-s), 0.25rem);
 }
 /* the first is whole; then slanted, level, upright, slanted the other way and dots, and the same again with the next six
    colours */
@@ -2031,9 +2010,12 @@ li[data-marked] > .ui-share-tiles__tile,
 .ui-share-tiles__words,
 .ui-share-tiles__number {
   position: absolute;
-  inset: 0.3125rem 0.4375rem;
+  inset: 0 0 auto;
+  background: var(--_fill);
 }
 .ui-share-tiles__words {
+  padding: 0.3125rem 0.4375rem;
+  border-radius: inherit;
   display: flex;
   flex-wrap: wrap;
   align-content: flex-start;
@@ -2048,21 +2030,19 @@ li[data-marked] > .ui-share-tiles__tile,
   white-space: nowrap;
 }
 .ui-share-tiles__number {
-  inset: 0.0625rem;
-  place-content: center;
+  inset: 0;
+  width: fit-content;
+  height: fit-content;
+  margin: auto;
+  padding: 0.0625rem;
+  border-radius: 0.125rem;
   font-size: var(--type-small);
   font-style: normal;
   line-height: 0.875rem;
 }
 .ui-share-tiles__tiles > li:not([data-words='full']) .ui-share-tiles__words,
-.ui-share-tiles__tiles > li[data-words='none'] .ui-share-tiles__number {
-  visibility: hidden; /* look: ok, measured there; a tile is a picture with a name, its words are not read twice */
-}
-.ui-share-tiles__number {
-  display: grid;
-}
-.ui-share-tiles__tiles > li[data-words='full'] .ui-share-tiles__number {
-  display: none;
+.ui-share-tiles__tiles > li:not([data-words='number']) .ui-share-tiles__number {
+  display: none; /* look: ok, a tile is a picture with a name, its words are not read twice */
 }
 .ui-share-tiles__list {
   display: flex;
@@ -2119,11 +2099,7 @@ li[data-marked] > .ui-share-tiles__tile,
 }
 .ui-share-tiles__tile > .ui-tooltip,
 .ui-seat-squares__body > .ui-tooltip {
-  width: max-content;
-  max-width: 14rem;
-  font-variant-numeric: tabular-nums;
-  text-align: left;
-  white-space: pre-line;
+  max-width: min(14rem, var(--_most, 14rem));
 }
 /* a phone: higher, so that the tiles stay broad enough for words */
 @container (width < 28rem) {
@@ -2158,8 +2134,11 @@ li[data-marked] > .ui-share-tiles__tile,
     color: CanvasText;
   }
   .ui-share-tiles__tile::before,
-  .ui-share-tiles__sign::before {
+  .ui-share-tiles__row[data-words] > .ui-share-tiles__sign::before {
+    z-index: 1;
+    width: auto;
     border: max(var(--line-mark), var(--line-hair)) solid CanvasText;
+    border-radius: inherit;
     background: none;
   }
 }

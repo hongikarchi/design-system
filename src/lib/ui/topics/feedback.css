@@ -453,6 +453,23 @@
 .ui-tooltip[data-side='left']:popover-open {
   transform: translate(calc(-100% - var(--_off)), -50%);
 }
+/* of a chart's mark: one line an amount, and more where the chart is narrower (--_most). Over the chart's edge it is moved
+   back in (--_shift, --_arrow: tip-place.ts). At rest it is not there at all, or it would widen the page. */
+:where(.ui-tooltip-anchor:is([role='img'], td, .ui-split-bar__part)) > .ui-tooltip {
+  width: max-content;
+  max-width: var(--_most, none);
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  white-space: pre-line;
+  translate: var(--_shift, 0) 0;
+}
+:where(.ui-tooltip-anchor) > .ui-tooltip:is([data-side='top'], [data-side='bottom'])::after {
+  translate: var(--_arrow, 0) 0;
+}
+:where(.ui-tooltip-anchor:is([role='img'], td, .ui-split-bar__part):not(:hover, :focus-within))
+  > .ui-tooltip:not([data-show]) {
+  display: none; /* look: ok, the tooltip's own rule: a tap shows the words until the next tap */
+}
 .ui-tooltip[data-static] {
   position: relative;
   display: inline-block;

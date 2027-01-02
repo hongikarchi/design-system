@@ -384,7 +384,7 @@
 	}
 	// src/lib/ui/above-keyboard.ts
 	/** Less than this, in px, is no keyboard: the bar that stays with a hardware one, a scrollbar, rounding. */
-	var LEAST$3 = 100;
+	var LEAST$4 = 100;
 	/** The window's height, behind the keyboard too: on an iPhone innerHeight loses what the page is moved up by, where the
 	page itself does not scroll. */
 	var windowHeight = () => Math.max(window.innerHeight, document.documentElement.clientHeight);
@@ -419,7 +419,7 @@
 	var MOVED = "ui-keyboard";
 	function keyboardUp() {
 		const view = window.visualViewport;
-		return !!view && !zoomed(view) && windowHeight() - view.height >= LEAST$3;
+		return !!view && !zoomed(view) && windowHeight() - view.height >= LEAST$4;
 	}
 	/** What the keyboard leaves of the window, from edge to edge as what is fixed counts; nothing where there is none. */
 	function overKeyboard() {
@@ -498,7 +498,7 @@
 		};
 		/** Without a keyboard. Looked at again as something in it scrolls: by then what came in later is there. */
 		const still = () => {
-			if (!frame && was < LEAST$3) lead();
+			if (!frame && was < LEAST$4) lead();
 		};
 		/** The layer has scrolled under a head that stays, or its body under the title. */
 		const passed = ({ target }) => {
@@ -513,13 +513,13 @@
 			const field = typed();
 			const keyboard = field ? windowHeight() - view.height : 0;
 			if (field && zoomed(view)) return;
-			if (keyboard >= LEAST$3 && field?.closest("[popover]")?.contains(box) === false) return;
-			if (Math.max(keyboard, was) < LEAST$3) return still();
-			if (frame && was < LEAST$3 && box.offsetHeight > windowHeight() + 1) return;
+			if (keyboard >= LEAST$4 && field?.closest("[popover]")?.contains(box) === false) return;
+			if (Math.max(keyboard, was) < LEAST$4) return still();
+			if (frame && was < LEAST$4 && box.offsetHeight > windowHeight() + 1) return;
 			const rose = keyboard > was;
 			was = keyboard;
 			const stood = box.style.cssText, running = transitions$1(box);
-			if (keyboard < LEAST$3) {
+			if (keyboard < LEAST$4) {
 				rest();
 				still();
 			} else {
@@ -548,7 +548,7 @@
 		/** The answers lie over what scrolls, and so may the head: the field comes out from under them. `by`: only if that is
 		what the answers have grown by, since a field further down was out of sight before. */
 		const clear = (by = 1e400) => {
-			const field = frame || was < LEAST$3 ? null : typed();
+			const field = frame || was < LEAST$4 ? null : typed();
 			if (!field || field.closest("[popover], .ui-float")?.contains(box) === false) return;
 			const [it, room] = [field.getBoundingClientRect(), seenIn(box, field)];
 			const under = it.bottom - room.bottom;
@@ -564,7 +564,7 @@
 			clear(high() - before);
 		});
 		const grown = () => {
-			const writing = was < LEAST$3 ? null : typed()?.closest(WRITING);
+			const writing = was < LEAST$4 ? null : typed()?.closest(WRITING);
 			if (writing) show$1(writing, box, true);
 		};
 		const back = () => {
@@ -1160,6 +1160,27 @@
 			pick(live[(i + k + live.length) % live.length], true);
 		});
 	}
+	// src/lib/ui/tip-place.ts
+	var CHARTS = ".ui-before-after, .ui-column-chart, .ui-dot-map, .ui-heat-grid, .ui-line-chart, .ui-mini-chart, .ui-rank-bars, .ui-seat-squares, .ui-share-tiles, .ui-slope-chart, .ui-split-bar, .ui-stacked-areas, .ui-step-flow, .ui-swing-bars, .ui-waterfall-chart";
+	var LEAST$3 = 160;
+	var CORNER$1 = 10;
+	function keepTip(anchor) {
+		const tip = anchor.querySelector(":scope > .ui-tooltip");
+		const chart = anchor.closest(CHARTS)?.getBoundingClientRect();
+		if (!tip || !chart) return;
+		const wide = document.documentElement.clientWidth;
+		const [from, to] = chart.width < LEAST$3 ? [4, wide - 4] : [Math.max(0, chart.left), Math.min(wide, chart.right)];
+		const zoom = tip.currentCSSZoom ?? 1;
+		tip.style.setProperty("--_most", `${(to - from) / zoom}px`);
+		const box = tip.getBoundingClientRect();
+		const now = (parseFloat(tip.style.getPropertyValue("--_shift")) || 0) * zoom;
+		const left = box.left - now;
+		const shift = Math.max(from, Math.min(left, to - box.width)) - left;
+		if (Math.abs(shift - now) < .1) return;
+		const room = Math.max(0, box.width / 2 - CORNER$1 * zoom);
+		tip.style.setProperty("--_shift", `${shift / zoom}px`);
+		tip.style.setProperty("--_arrow", `${Math.max(-room, Math.min(-shift, room)) / zoom}px`);
+	}
 	// src/lib/ui/behaviours.ts
 	var parts = UI.parts;
 	UI.part = (name, fn) => {
@@ -1196,6 +1217,10 @@
 	UI.part("radios", wireRadios);
 	UI.part("pick", wirePick);
 	wireLayers();
+	for (const kind of ["pointerover", "focusin"]) on$31(document, kind, (e) => {
+		const anchor = e.target.closest?.(".ui-tooltip-anchor");
+		if (anchor) keepTip(anchor);
+	});
 	on$31(document, "click", (e) => {
 		const t = e.target.closest("[data-toast]");
 		if (t) UI.toast(t.dataset.toast, { type: t.dataset.toastType });
@@ -3485,8 +3510,9 @@
 			rows[i].hidden = words === "full";
 		};
 		const fits = (i, what) => {
-			const words = tiles[i].querySelector(`.ui-share-tiles__${what}`);
-			return words.scrollWidth <= words.clientWidth && words.scrollHeight <= words.clientHeight;
+			const tile = tiles[i].firstElementChild;
+			const words = tile.querySelector(`.ui-share-tiles__${what}`);
+			return Math.max(words.scrollWidth, words.offsetWidth) <= tile.clientWidth && words.offsetHeight <= tile.clientHeight;
 		};
 		const place = () => {
 			if (!box.offsetWidth) return;

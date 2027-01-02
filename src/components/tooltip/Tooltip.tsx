@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, type HTMLAttributes, type ReactNode } from 're
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/feedback.css';
 import { cx, dataProps } from '../../lib/ui/react';
+import { keepTip } from '../../lib/ui/tip-place';
 
 /** 툴팁 (Tooltip): says what an icon means, shown on hover or focus. Registry: `tooltip` in
     src/lib/ui/topics/feedback.ts. It sits in a `TooltipAnchor` beside what it explains, which shows it on hover
@@ -37,9 +38,11 @@ export function Tooltip({ side = 'top', show, children, className, ...rest }: To
       const y = side === 'top' ? b.top : side === 'bottom' ? b.bottom : midY;
       const zoom = tip.currentCSSZoom ?? 1;
       tip.style.setProperty('--_at', `${y / zoom}px auto auto ${x / zoom}px`);
-      if (tip.matches(':popover-open')) return;
-      tip.popover = 'manual';
-      tip.showPopover();
+      if (!tip.matches(':popover-open')) {
+        tip.popover = 'manual';
+        tip.showPopover();
+      }
+      keepTip(anchor);
     };
     const start = () => {
       frame ||= requestAnimationFrame(follow);

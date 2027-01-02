@@ -195,7 +195,7 @@ export const SECONDS: Record<string, number> = {
   'overlays: a finger, a mouse, on the way out': 72,
   'split view banners, grouped list by keys': 122,
   'tables and grouped lists on a dense screen': 28,
-  'charts in the place they are given': 8,
+  'charts in the place they are given': 20,
   'key figures over rows of panels': 10,
   'amounts over two things, in steps of colour': 10,
   'parts of a whole over time, and numbered marks': 10,
@@ -339,7 +339,7 @@ export const COVERS: [RegExp, string[] | 'all' | 'screen' | 'none'][] = [
     ['a page with a look of its own'],
   ],
   [
-    /^src\/lib\/ui\/(amount-place|beside-opener|copy|days|due|figure-markup|figures|fold|git-lanes|hang-side|heat-figure|hsv|login-rules|mention|mini-figure|number-text|photo-steps|pinned-names|press-(focus|keeps)|radio-keys|react|seat-figure|select|share-figure|stack-figure|sticky-head|swing-figure|tabs-row|time-notes|tree-keys|uncut-list|waterfall-figure)\.ts$/,
+    /^src\/lib\/ui\/(amount-place|beside-opener|copy|days|due|figure-markup|figures|fold|git-lanes|hang-side|heat-figure|hsv|login-rules|mention|mini-figure|number-text|photo-steps|pinned-names|press-(focus|keeps)|radio-keys|react|seat-figure|select|share-figure|stack-figure|sticky-head|swing-figure|tabs-row|time-notes|tip-place|tree-keys|uncut-list|waterfall-figure)\.ts$/,
     [...UI, 'open project presses'],
   ],
   [
@@ -374,7 +374,10 @@ export const COVERS: [RegExp, string[] | 'all' | 'screen' | 'none'][] = [
     /^src\/lib\/ui\/topics\/(list-views|navigation|search)\.ts$/,
     ['what is found and what waits, by keys'],
   ],
-  [/^src\/lib\/ui\/(amount-place|topics\/indicators)\.ts$/, ['charts in the place they are given']],
+  [
+    /^src\/lib\/ui\/((amount-place|tip-place|topics\/indicators)\.ts|topics\/(charts|feedback|indicators)\.css)$/,
+    ['charts in the place they are given'],
+  ],
   [
     /^src\/lib\/ui\/(mini-figure\.ts|topics\/(basics|charts|layout)\.css)$/,
     ['key figures over rows of panels'],
