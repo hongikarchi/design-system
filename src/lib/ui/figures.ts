@@ -677,22 +677,30 @@ export function huesOf(parts: { category?: PartCategory }[]) {
   });
 }
 
+/** A share in words: never 0% or 100% of what is not nothing or not all, but 1% 미만 and 99% 넘음. `bound` (이상, 이하) is
+    for a share of which only the least or the most is known. */
+export const shareWords = (share: number, bound = '', digits = 0): string => {
+  const least = 10 ** -digits;
+  const [low, high] = [share > 0 && share < least / 2, share >= 100 - least / 2 && share < 100];
+  const words = (Math.round(share / least) * least).toFixed(digits);
+  if (bound && (bound === ' 이하' ? !low : share < 100))
+    return `${low || high ? Number(share.toFixed(digits + 1)) : words}%${bound}`;
+  return low ? `${least}% 미만` : high ? `${100 - least}% 넘음` : `${words}%`;
+};
+
 /** The share of each part in words, with `digits` after the point, and its step of the ramp: 1 to 4 from strong to pale,
     5 white, 6 grey, 7 to 12 the same again with stripes, as the last of which every further part is drawn too. With a
     `category` on any part, those without one and without a `tone` get a free hue in place of a step; `rest` alone is the
-    grey after the steps and leaves them. A part that is not
-    known has no share; the others are shares of what is known. `within` is its share of its `group`, where others are
-    in that too. */
+    grey after the steps and leaves them. A part that is not known has no share, nor has one below zero; the others are
+    shares of what is left. `within` is its share of its `group`, where others are in that too. */
 export function splitFigure(
   parts: { value: number | null; group?: string; tone?: number; category?: PartCategory }[],
   digits = 0,
 ): { share: number; words: string; within?: string; tone?: string; category?: string }[] {
-  const least = 10 ** -digits;
   const shareIn = (value: number, all: typeof parts) => {
     const sum = all.reduce((n, p) => n + Math.max(0, p.value ?? 0), 0) || 1;
     const share = (Math.max(0, value) / sum) * 100;
-    const words = share > 0 && share < least / 2 ? `${least}% 미만` : `${share.toFixed(digits)}%`;
-    return { share, words };
+    return { share, words: value < 0 ? '' : shareWords(share, '', digits) };
   };
   const own = parts.some((p) => p.category && p.category !== 'rest');
   /* the steps of the ramp are of the first hue */
@@ -704,7 +712,8 @@ export function splitFigure(
     return {
       share: tidy(share),
       words,
-      ...(group.length > 1 && { within: `${p.group} 가운데 ${shareIn(p.value, group).words}` }),
+      ...(group.length > 1 &&
+        words && { within: `${p.group} 가운데 ${shareIn(p.value, group).words}` }),
       ...(p.category || (own && !p.tone)
         ? { category: hues[i]!.category }
         : { tone: String(p.tone ?? Math.min(12, i + 1)) }),

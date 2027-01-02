@@ -347,7 +347,8 @@ foot and a comment box at the screen's end stay over it.
   `ui-inline-error__message`; React `action`, `onAction`.
 - Shares of a whole, best up to six and twelve at most, are a `split-bar`, or `share-tiles` where the large part is asked;
   more, or shares that need no picture of the whole, a `meter-list` (`max={100}`, `unit="%"`, `note` the amount; without
-  `note` the row says 한도 100%). Not for counts that a filter, a tab or a tile already shows.
+  `note` the row says 한도 100%). Not for counts that a filter, a tab or a tile already shows. A share is said to be 0% or
+  100% only where it is nothing or all: 1% 미만, 99% 넘음. A part of a `split-bar` below zero has its amount and no share.
 - A `linear-meter` names its mark with `maxWords` (법으로 정한 한도 60%, the amount with it) and the end of its track with
   `endWords` (대지 전체). The note then stands only past the limit or at the target. `sides` (모자람, 남음) puts zero in the
   middle, the track running to `scale` both ways; a limit then counts on both sides (한도 ±300만원), a target on its own. On

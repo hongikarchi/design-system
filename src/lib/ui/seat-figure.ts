@@ -1,6 +1,6 @@
 /* seat-figure.ts: the squares of `seat-squares`, one a seat, and their counts in words. The registry and the React
    component draw from the same answers. No DOM. */
-import { fullAmount } from './figures';
+import { fullAmount, shareWords } from './figures';
 
 export interface SeatGiven {
   /** How many seats there are. Squares are drawn up to 40 of them; above that the counts stand alone. */
@@ -107,7 +107,7 @@ export function seatFigure({
     ['over', row],
     ['none', tidy(Math.ceil(row) - row)],
   ]);
-  const share = (n: number) => (of ? ` (${Math.round((n / of) * 100)}%)` : '');
+  const share = (n: number) => (of ? ` (${shareWords((n / of) * 100)})` : '');
   const aim = goal === undefined ? undefined : `${called.goal} ${fullAmount(goal)}`;
   const said = [
     `${fullAmount(of)}자리`,
