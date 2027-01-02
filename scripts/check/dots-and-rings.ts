@@ -4,6 +4,8 @@
 //   dropped out is drawn another way, also in high contrast
 //   dot-rows: each dot stands at its amount on the lines of the scale; the numbers of the scale do not touch one another
 //   share-rings: the area goes with the group, one drawn larger than it is is named; the share stands whole in its ring
+//   the rings of a small card grow with their place and stay in it, the marked one differs also in high contrast; the line
+//   from a name ends at its dot
 //   nothing cut, no words over one another, no page wider than its window
 //   one stop of the Tab key, arrows, Home and End; the whole words on hover, on focus and on a tap; what is not known
 //   is words; in a place with a height they fill it; as a table the same figures in full
@@ -44,12 +46,17 @@ const given = {
   small: { label: '다시 온 사람', groups: [{ name: '회원', of: 12400, value: 12399, atLeast: true }, { name: '처음 온 사람', of: 9, value: 9, atLeast: true }, { name: '초대받은 사람', of: 300, value: 1 }] },
   blank: { label: '다시 온 사람', groups: [{ name: '20대', of: 48, value: null, known: '10명 미만' }, { name: '30대', of: 126, value: null, reason: '출석부를 잃어버림' }, { name: '40대', of: 83, value: 0 }, { name: '50대', of: 60, value: 60 }, { name: '60대', of: 40, value: 20 }] },
 };
+given.led = { ...given.rows, lead: true };
+given.scaled = { ...placed(scores.slice(0, 3)), target: 80, size: 's', axis: true, lead: true };
+given.picked = { ...given.rings, groups: given.rings.groups.map((g, i) => ({ ...g, mark: i === 1, category: i + 1 })) };
+given.grown = { ...given.picked, size: 's', width: 'fill' };
 const part = (name, more) => { const g = given[name]; return g.things ? <DotRows {...g} {...more} /> : 'of' in g.groups[0] ? <ShareRings {...g} {...more} /> : <CountDots {...g} {...more} />; };
 const boxed = (name, more) => <Box key={name} content="text" heading={given[name].label} caption={name}>{part(name, more)}</Box>;
 const pages = {
   alone: part,
   card: boxed,
   place: (name) => <div style={{ height: 480, display: 'flex' }}>{part(name, { height: 'fill' })}</div>,
+  low: (name) => <div style={{ height: 190, display: 'flex' }}>{part(name, { height: 'fill' })}</div>,
   panels: (...names) => <PanelGrid columns={3}>{names.map((name) => boxed(name, { height: 'fill' }))}</PanelGrid>,
 };
 let root;
@@ -79,7 +86,9 @@ window.faults = () => {
   for (const d of dots) if (d.width < 11 || Math.abs(d.width - d.height) > 0.1 || Math.abs(d.width - dots[0].width) > 0.1) out.push('a dot of ' + d.width + ' by ' + d.height);
   const numbers = all('.ui-dot-rows__scale > span', host);
   for (const track of all('.ui-dot-rows__track', host)) {
-    const lines = all('i:not([data-line])', track), [from, to] = [middle(lines[0]), middle(lines.at(-1))];
+    const lead = track.querySelector('.ui-dot-rows__lead'), end = track.querySelector('.ui-dot-rows__dot:not([data-unknown])');
+    if (lead && (box(lead).width < 1 || Math.abs(box(lead).right - middle(end)) > 0.6)) out.push('a line that misses its dot');
+    const lines = all('i:not([data-line], .ui-dot-rows__lead)', track), [from, to] = [middle(lines[0]), middle(lines.at(-1))];
     const [low, high] = [numbers[0], numbers.at(-1)].map((e) => Number(e.textContent.replace(/[^0-9.]/g, '')) * (e.textContent.includes('만') ? 10000 : 1));
     const dot = track.querySelector('.ui-dot-rows__dot:not([data-unknown])');
     if (!dot) continue;
@@ -108,8 +117,8 @@ const errs: string[] = [];
 const LOOKS = ['default', 'dark', 'neobrutalism', 'bento', 'sample'];
 const PARTS = [
   ...['few', 'many', 'crowd', 'gaps'],
-  ...['rows', 'own', 'eight', 'unsure', 'money'],
-  ...['rings', 'small', 'blank'],
+  ...['rows', 'own', 'eight', 'unsure', 'money', 'led', 'scaled'],
+  ...['rings', 'small', 'blank', 'picked', 'grown'],
 ];
 
 async function open(width: number, height = 900, more: object = {}) {
@@ -168,6 +177,23 @@ await ok(
   ),
   'nobody and not known are words, no dots',
 );
+
+// the rings of a small card: as large as their place lets them be, up to the large form
+const largest = () =>
+  ask<number>("Math.max(...all('.ui-share-rings__ring').map((e) => box(e).width))");
+const wide: number[] = [];
+for (const width of [232, 400, 520, 1160]) {
+  await show('default', width, 'alone', 'grown');
+  wide.push(Math.round(await largest()));
+}
+await ok(
+  wide[0]! >= 44 && wide.every((w, i) => !i || w > wide[i - 1]! || w === 128) && wide[3] === 128,
+  `the rings grow with their place, up to 8rem: ${wide.join(', ')}`,
+);
+await show('default', 1160, 'low', 'grown');
+const over = await ask<string[]>('faults()');
+const low = await largest();
+await ok(!over.length && low >= 44 && low < 128, `in a low place they are lower: ${low} ${over}`);
 
 // a place with a height, a row of panels, and the same figures as a table
 for (const name of ['few', 'rows', 'rings']) {
@@ -268,6 +294,11 @@ await ok(
   ),
   'high contrast: full dots, and a cross for who dropped out',
 );
+await forced.show('default', 560, 'alone', 'picked');
+const thick = await forced.ask<string[]>(
+  "['mark', 'faded'].map((k) => getComputedStyle(document.querySelector('li[data-' + k + '] .ui-share-rings__value')).strokeWidth)",
+);
+await ok(thick[0] !== thick[1], `high contrast: the marked ring differs ${thick}`);
 await forced.pg.close();
 
 await ok(!errs.length, `page errors: ${JSON.stringify(errs)}`);

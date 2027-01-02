@@ -18,6 +18,9 @@ export interface LimitDotsProps
   extends LimitGiven, Omit<HTMLAttributes<HTMLDivElement>, 'children' | keyof LimitGiven> {
   /** What the amounts are, for a screen reader (답을 기다린 시간). */
   label: string;
+  /** `beside`: the average of each stretch stands at its line, where there is room for all of them; else they stay in
+      the words over the chart. */
+  averages?: 'own' | 'beside';
   /** `fill` takes the height of the place it stands in, down to what can be read. */
   height?: 'own' | 'fill';
   /** `table`: every time in full, and how many broke the limit. */
@@ -32,6 +35,7 @@ export function LimitDots({
   limit,
   unit,
   counted,
+  averages,
   height,
   view = 'chart',
   className,
@@ -54,11 +58,12 @@ export function LimitDots({
       </div>
     );
   const figure = limitFigure(given);
+  const beside = averages === 'beside' && figure.stretches.length > 0;
   return (
     <div
       ref={chart}
       className={cx('ui-limit-dots ui-dot-map', className)}
-      {...dataProps({ height: fill })}
+      {...dataProps({ height: fill, averages: beside ? averages : undefined })}
       onKeyDown={(e) => {
         onKeyDown?.(e);
         moveMark(e);
@@ -73,7 +78,10 @@ export function LimitDots({
               {s.average && (
                 <span
                   className="ui-before-after__mean"
-                  {...dataProps({ few: s.average.few ? 'true' : undefined })}
+                  {...dataProps({
+                    few: s.average.few ? 'true' : undefined,
+                    category: s.category,
+                  })}
                 >
                   <i aria-hidden="true" />
                   {s.average.words} <b>{s.average.amount}</b>
@@ -92,26 +100,40 @@ export function LimitDots({
         ))}
       </div>
       <div className="ui-dot-map__plot">
-        <div
-          className="ui-dot-map__split"
-          aria-hidden="true"
-          style={styleOf({ '--_y': figure.limit.y })}
-        >
-          <i />
-        </div>
+        {figure.limit && (
+          <div
+            className="ui-dot-map__split"
+            aria-hidden="true"
+            style={styleOf({ '--_y': figure.limit.y })}
+          >
+            <i />
+          </div>
+        )}
         {figure.stretches.map((s, i) => (
           <Fragment key={s.name}>
             {i > 0 && <i className="ui-limit-dots__turn" style={styleOf({ '--_x': s.from })} />}
             {s.average && (
               <i
                 className="ui-limit-dots__average"
-                {...dataProps({ few: s.average.few ? 'true' : undefined })}
+                {...dataProps({
+                  few: s.average.few ? 'true' : undefined,
+                  category: s.category,
+                })}
                 style={styleOf({ '--_y': s.average.y, '--_from': s.from, '--_to': s.to })}
               />
             )}
+            {beside && s.average && (
+              <span
+                className="ui-limit-dots__mean"
+                aria-hidden="true"
+                style={styleOf({ '--_y': s.average.y, '--_from': s.from, '--_to': s.to })}
+              >
+                {s.average.words} <b>{s.average.amount}</b>
+              </span>
+            )}
           </Fragment>
         ))}
-        <ul aria-label={`${label}, ${figure.limit.said}`}>
+        <ul aria-label={figure.limit ? `${label}, ${figure.limit.said}` : label}>
           {figure.dots.map((d, i) => (
             <DotMark key={i} dot={d} place={{ '--_x': d.x, '--_y': d.y }} />
           ))}
@@ -133,11 +155,13 @@ export function LimitDots({
             ),
         )}
       </div>
-      <div className="ui-limit-dots__limit" aria-hidden="true">
-        <span style={styleOf({ '--_y': figure.limit.y })}>
-          {figure.limit.words} <b>{figure.limit.amount}</b>
-        </span>
-      </div>
+      {figure.limit && (
+        <div className="ui-limit-dots__limit" aria-hidden="true">
+          <span style={styleOf({ '--_y': figure.limit.y })}>
+            {figure.limit.words} <b>{figure.limit.amount}</b>
+          </span>
+        </div>
+      )}
       <div className="ui-dot-map__ticks" data-axis="x" aria-hidden="true">
         {figure.ticks.map((t) => (
           <span key={t.at} style={styleOf({ '--_at': t.at })}>

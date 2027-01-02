@@ -42,6 +42,8 @@ const sample = ({
   unsure,
   category,
   light,
+  ground,
+  zero,
   ...p
 }: Record<string, any>) =>
   form === 'equal' ? (
@@ -60,14 +62,23 @@ const sample = ({
       label="화분마다 팔린 수와 남는 돈"
       dots={dotsOf(dots, unknown).map((d, i) => ({
         ...d,
+        ...(zero ? { x: d.x + 100 } : {}),
         ...(size ? { size: left[i] } : {}),
         ...(unsure && (i === 0 || i === 4) ? { unsure: true, reason: '두 주만 셈' } : {}),
         ...(category || light ? { category: ([5, 2, 3, 1] as const)[i % 4] } : {}),
       }))}
       size={size && { name: '남은 수', unit: '개' }}
-      x={{ name: '한 달에 팔린 수', unit: '개' }}
+      x={{ name: '한 달에 팔린 수', unit: '개', zero: !!zero }}
       y={{ name: '하나를 팔고 남는 돈', unit: '원' }}
-      quarters={quarters}
+      quarters={
+        ground
+          ? {
+              ...quarters,
+              topRight: { words: quarters.topRight, category: 5 },
+              bottomLeft: { words: quarters.bottomLeft, category: 1 },
+            }
+          : quarters
+      }
       counted="가지"
       {...p}
     />
@@ -87,4 +98,38 @@ test('every dot says both its amounts and its quarter, and the chart is one stop
   );
   expect(html.match(/role="img"/g)).toHaveLength(8);
   expect(html.match(/tabindex="0"/g)).toHaveLength(1);
+});
+
+test('an axis begins at zero where it is asked to, with equal both; per cent goes no further than 100', () => {
+  const axis = (more: object, zero = true) => {
+    const html = renderToStaticMarkup(
+      <DotMap
+        label="비율"
+        dots={[
+          { name: '가', x: 60, y: 80 },
+          { name: '나', x: 100, y: 95 },
+        ]}
+        x={{ name: '온 비율', unit: '%', zero }}
+        y={{ name: '남은 비율', unit: '%' }}
+        {...more}
+      />,
+    );
+    return [...html.matchAll(/__ticks" data-axis="\w".*?<\/div>/g)].map((t) =>
+      [...t[0].matchAll(/">([\d.]+)</g)].map((m) => Number(m[1])),
+    );
+  };
+  const [y, x] = axis({});
+  expect([x![0], x!.at(-1)]).toEqual([0, 100]);
+  expect(Math.min(...y!)).toBeGreaterThan(0);
+  expect(Math.max(...y!)).toBeLessThanOrEqual(100);
+  expect(axis({ equal: true }).map((t) => t.includes(0))).toEqual([true, true]);
+  expect(axis({}, false)[1]).not.toContain(0);
+});
+
+test('a quarter with a category keeps its words, in the chart and in what a dot says', () => {
+  const html = renderToStaticMarkup(sample({ ground: 'true' }));
+  expect(html).toContain('<span>많이 팔리고 많이 남음</span>');
+  expect(html).toContain('하나를 팔고 남는 돈 12,400원, 많이 팔리고 많이 남음"');
+  expect(html.match(/ui-dot-map__ground/g)).toHaveLength(4);
+  expect(renderToStaticMarkup(sample({ ground: 'true', dots: '0' }))).not.toContain('__ground');
 });

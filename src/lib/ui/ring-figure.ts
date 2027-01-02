@@ -12,6 +12,8 @@ export interface RingGroup extends Unknown {
   value: number | null;
   /** Only the least it can be is known: the count and its share are said as 이상. */
   atLeast?: boolean;
+  /** The one or two the title speaks of; the others turn grey. */
+  mark?: boolean;
   /** The category it is, by its number: its ring takes the hue. */
   category?: Category;
 }
@@ -49,14 +51,24 @@ export function ringFigure({ groups, unit = '명' }: RingsGiven, size: RingSize 
   const [WIDE, LEAST] = SIZES[size];
   const most = Math.max(...groups.map((g) => g.of), 0) || 1;
   const sized = groups.map((g) => ({ g, d: WIDE * Math.sqrt(Math.max(0, g.of) / most) }));
+  const marking = groups.some((g) => g.mark);
+  const stop = Math.max(
+    0,
+    groups.findIndex((g) => g.mark),
+  );
   const raised = sized.filter(({ d }) => d < LEAST).map(({ g }) => g.name);
   return {
-    rings: sized.map(({ g, d }) => {
+    rings: sized.map(({ g, d }, i) => {
       const count = `${fullAmount(g.of, unit)} 가운데 ${amountOf(g, unit)}`;
       const share = shareOf(g);
       return {
         name: g.name,
         d: places(Math.max(LEAST, d)),
+        /* the same as a part of the largest, for rings that grow with their place */
+        part: places(Math.max(LEAST, d) / WIDE),
+        mark: !!g.mark,
+        faded: marking && !g.mark,
+        stop: i === stop,
         share,
         /* under a small ring: its share, or what is known in its place */
         brief: share ? wordsOf(g) : amountOf(g, unit),

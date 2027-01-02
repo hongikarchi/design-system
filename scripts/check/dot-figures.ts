@@ -5,6 +5,8 @@
 //   the averages stand over their sides and never on a dot; before and after stand beside each other, narrow under each other
 //   with dates a dot stands at its day, at every width, the averages side by side; the shade holds the dots that say so
 //   a dot stands at its day and on its side of the limit, whose words stand clear of all dots; those over it are counted
+//   without a limit there is no line of it; the averages stand at their lines clear of dots and words, or all over the chart
+//   the ground of a quarter reaches from the two lines to the frame, and an axis with zero begins at it
 //   the words at the two ends of a slope stand apart, long ones in lines, and the chart grows with them
 //   a slope from zero has its line at the foot, with its 0 inside the chart
 //   one stop of the Tab key, arrows, Home and End; a dot says all it has on hover, on focus and on a tap
@@ -43,6 +45,7 @@ const maps = {
   sized: { dots: few.map((d, i) => ({ ...d, size: [12, 30, 60, 24, 8, 45, 16, 50][i], unsure: i === 4, reason: '안 셈' })), size: { name: '남은 수', unit: '개' } },
   heap: { dots: few.map((d, i) => ({ ...d, x: i % 2 ? 40 : 0, y: i % 2 ? 9000 + i * 90 : i * 2000, size: [400, 380, 300, 4, 200, 90, 100, 1][i] })), size: { name: '남은 수', unit: '개' } },
   some: { dots: some(24) },
+  ground: { dots: few, x: { ...axes.x, zero: true }, y: { ...axes.y, zero: true }, quarters: { ...quarters, topRight: { words: quarters.topRight, category: 3 }, bottomLeft: { words: quarters.bottomLeft, category: 1 } } },
   many: { dots: some(140) },
 };
 const map = (name, more) => <DotMap label="화분" {...axes} quarters={quarters} {...maps[name]} {...more} />;
@@ -58,7 +61,8 @@ const waited = [12, 18, 9, 34, 15, 22, 11, 41, 17, 8, 26, 14, 19, 37, 10, 30];
 const on = (n, step) => Array.from({ length: n }, (_, i) => ({ date: new Date(Date.UTC(2026, 2, 3 + i * step)).toISOString().slice(0, 10), value: waited[i % 16] }));
 const limits = { some: on(16, 9), many: on(80, 5), close: [31, 35, 33, 40, 12, 38, 9].map((value, i) => ({ date: '2026-0' + (i < 6 ? '3-0' + (i + 1) : '8-20'), value })), none: on(3, 9), one: on(1, 1) };
 const limit = (name, more) => <LimitDots label="기다린 시간" times={limits[name]} limit={{ over: 30, words: '약속한 한도' }} unit="분" {...more} />;
-const pages = { map, equal, turn, along, limit, slope,
+const stretched = (name, more) => <LimitDots label="기다린 시간" times={limits[name].map((t, i, all) => ({ ...t, ...(i < all.length * 0.6 ? { stretch: '늘리기 전', category: 1 } : { stretch: '늘린 뒤', category: 3, value: t.value / 2 }) }))} unit="분" averages="beside" {...more} />;
+const pages = { map, equal, turn, along, limit, stretched, slope,
   panels: () => <PanelGrid columns={2}>{[map('few', { height: 'fill' }), equal({ height: 'fill' }), turn('even', { height: 'fill' }), along('even', { height: 'fill' }), slope(10, { height: 'fill' }), map('twins', { height: 'fill' }), turn('many', { height: 'fill' }), turn('even', { height: 'fill', zone: { over: 110, words: '붐빔' } }), limit('some', { height: 'fill' }), limit('many', { height: 'fill' })].map((c, i) => <Box key={i} content="text" heading="가" caption="나">{c}</Box>)}</PanelGrid>,
 };
 let root;
@@ -103,6 +107,19 @@ window.limited = () => {
   return { side: marks.every((e) => { const d = box(e), y = d.t + d.h / 2, at = (line.t + line.b) / 2; return e.dataset.mark ? y < at : y > at - 1; }),
     over: marks.filter((e) => e.dataset.mark).length, names: words.length - 1, said: c.querySelector('.ui-dot-map__sizes').textContent, high: plot.h,
     meet: pairs(words) + words.filter((w) => dots.some((d) => meet(w, d))).length + pairs(all('.ui-dot-map__ticks[data-axis=x] > span', c).map(box)), out: out([...dots, ...words], box(c)), wide: wide() };
+};
+window.parted = () => {
+  const c = document.querySelector('.ui-limit-dots'), dots = all('.ui-dot-map__dot', c).map(box), beside = c.hasAttribute('data-beside');
+  const at = all('.ui-limit-dots__mean', c), over = all('.ui-limit-dots__means .ui-before-after__mean', c), lines = all('.ui-limit-dots__average', c).map(box);
+  const seen = at.filter((e) => getComputedStyle(e).visibility !== 'hidden').map(box);
+  return { beside, shown: seen.length, over: over.filter((e) => parseFloat(getComputedStyle(e).fontSize) > 0).length, line: all('.ui-dot-map__split, .ui-limit-dots__limit', c).length,
+    meet: pairs(seen) + seen.filter((w) => dots.some((d) => meet(w, d))).length, off: seen.filter((w, i) => w.l < lines[i].l - 1 || w.r > lines[i].r + 1).length, out: out([...dots, ...seen], box(c)), wide: wide() };
+};
+window.grounded = () => {
+  const c = document.querySelector('.ui-dot-map'), f = box(c.querySelector('.ui-dot-map__frame')), [v, h] = all('.ui-dot-map__split > i', c).map(box).sort((a, b) => b.h - a.h);
+  const [x, y] = [(v.l + v.r) / 2, (h.t + h.b) / 2], near = (a, b) => Math.abs(a - b) < 2;
+  const sides = all('.ui-dot-map__ground', c).map((e) => { const b = box(e), left = e.dataset.side === 'left'; return near(b.l, left ? f.l : x) && near(b.r, left ? x : f.r) && (e.closest('.ui-dot-map__corners') || (e.dataset.edge === 'top' ? near(b.b, y) : near(b.t, y))); });
+  return { sides: sides.length === 4 && sides.every(Boolean), zero: ['x', 'y'].every((a) => all('.ui-dot-map__ticks[data-axis=' + a + '] > span', c).some((e) => e.textContent === '0')) };
 };
 window.sloped = (of = document) => {
   const c = of.querySelector('.ui-slope-chart'), plot = box(c.querySelector('.ui-slope-chart__plot'));
@@ -172,6 +189,16 @@ interface Limited {
   out: number;
   wide: boolean;
 }
+interface Parted {
+  beside: boolean;
+  shown: number;
+  over: number;
+  line: number;
+  meet: number;
+  off: number;
+  out: number;
+  wide: boolean;
+}
 interface Sloped {
   /** How many lines at zero, and whether their 0 stands at the foot of the plot, inside the chart. */
   zero: [number, boolean];
@@ -188,7 +215,18 @@ async function charts(page: Open, look: string, width: number) {
   const phone = width < 440;
   const wrong: string[] = [];
   const clear = (m: Mapped) => !m.meet && !m.out && !m.same && !m.ticks && !m.wide;
-  for (const name of ['few', 'crowd', 'twins', 'edges', 'sized', 'heap', 'some', 'many', 'equal']) {
+  for (const name of [
+    'few',
+    'crowd',
+    'twins',
+    'edges',
+    'sized',
+    'heap',
+    'ground',
+    'some',
+    'many',
+    'equal',
+  ]) {
     if (name === 'equal') await show(look, width, 'equal');
     else await show(look, width, 'map', name);
     const m = await ask<Mapped>('mapped()');
@@ -207,6 +245,9 @@ async function charts(page: Open, look: string, width: number) {
       );
     if (!clear(m) || !named || untrue || (phone || name === 'equal') !== square)
       wrong.push(`${name} ${JSON.stringify(m)}`);
+    if (name !== 'ground') continue;
+    const g = await ask<{ sides: boolean; zero: boolean }>('grounded()');
+    if (!g.sides || !g.zero) wrong.push(`grounds ${JSON.stringify(g)}`);
   }
   for (const name of ['even', 'few', 'many']) {
     await show(look, width, 'turn', name);
@@ -243,6 +284,14 @@ async function charts(page: Open, look: string, width: number) {
     const said = l.said.includes(`약속한 한도 30분 넘음: ${over ? `${over}번` : '없음'}`);
     if (!l.side || l.over !== over || l.names < named || !said || l.meet || l.out || l.wide)
       wrong.push(`limit ${name} ${JSON.stringify(l)}`);
+  }
+  for (const name of ['some', 'many', 'close']) {
+    await show(look, width, 'stretched', name);
+    const p = await ask<Parted>('parted()');
+    const once = p.beside ? p.shown === 2 && !p.over : !p.shown && p.over === 2;
+    const room = name !== 'some' || width < 600 || p.beside;
+    if (!once || !room || p.line || p.meet || p.off || p.out || p.wide)
+      wrong.push(`stretched ${name} ${JSON.stringify(p)}`);
   }
   for (const n of [5, 10])
     for (const zero of [false, true]) {

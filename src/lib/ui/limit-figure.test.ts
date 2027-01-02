@@ -23,7 +23,7 @@ test('a dot stands at its day, and the limit itself is not over it', () => {
 test('with none over it that is said, and there is room over the line', () => {
   const f = limitFigure({ times: [on('2026-03-01', 3)], limit });
   expect(f.sizes[0]!.words).toBe('한도 30 넘음: 없음');
-  expect(f.limit.y).toBeGreaterThan(0);
+  expect(f.limit!.y).toBeGreaterThan(0);
   expect(f.dots[0]!.x).toBe(50);
   expect(limitFigure({ times: [], limit }).dots).toEqual([]);
 });
@@ -61,4 +61,29 @@ test('above sixty those within the limit stand in tens, and each over it alone',
   expect(over.every((d) => d.size === 'one' && !d.label)).toBe(true);
   expect(f.dots.filter((d) => d.faded)).toHaveLength(7);
   expect(f.sizes.map((s) => s.words)).toEqual(['한도 30 넘음: 10번', '점 하나가 10번']);
+});
+
+test('without a limit nothing is over it, in the chart and in the table', () => {
+  const times = [on('2026-03-01', 30), on('2026-03-11', 5)];
+  const f = limitFigure({ times });
+  expect(f.limit).toBeUndefined();
+  expect(f.sizes).toEqual([]);
+  expect(f.dots.map((d) => [d.mark, d.faded, d.tip])).toEqual([
+    [false, false, '3.1\n30'],
+    [false, false, '3.11\n5'],
+  ]);
+  expect(limitTable({ times }).rows).toHaveLength(2);
+  expect(limitFigure({ times: [] }).dots).toEqual([]);
+});
+
+test('a stretch has the category of its times, and no dot for ten stands for two', () => {
+  const times = Array.from({ length: 80 }, (_, i) =>
+    on(new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10), 10, {
+      stretch: i < 40 ? '앞' : '뒤',
+      category: i < 40 ? 2 : 5,
+    }),
+  );
+  const f = limitFigure({ times, limit });
+  expect(f.stretches.map((s) => s.category)).toEqual(['2', '5']);
+  expect(f.dots.map((d) => d.category)).toEqual([...'22225555']);
 });

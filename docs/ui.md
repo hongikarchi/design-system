@@ -383,11 +383,14 @@ foot and a comment box at the screen's end stay over it.
   `category` each. The names stand at the ends of the lines, under 28rem over the chart; each line has its own dashes, which
   `fill="plain"` leaves out as below. One line for each chart still reads best where only the way each goes matters.
 - `area` fills a `line-chart` of one line lightly down to zero, which is then in its scale: for an amount that is there (stock,
-  savings), not for a price or a score.
+  savings), not for a price or a score. `category` gives the one line its hue, with its area and its range; `amounts="none"`
+  leaves out the amount at its end, for a card whose number stands over the chart.
 - `size="s"` is the low form for a card about 130px high, its heading included, and 16 to 22rem wide: `line-chart` (one line),
   `dot-rows` up to three rows, `share-rings` up to four rings; also `heat-grid` and `step-flow`. Names, amounts and what a mark
   says stay; the numbers of a scale are fewer or none, a line has a dot only at the current month, the last one expected and one
   alone between two gaps (the others show when pointed at), and the count of a ring is said on hover, focus and a tap only.
+  Where asked, `axis` keeps the numbers of the scale of `dot-rows`, and `width="fill"` lets the rings of `share-rings` grow with
+  their place, up to the size they have without `size`.
 - `things` of a `column-chart` are columns that are no months, in the order given: a `name` each, in up to two lines, and
   the amount over each. Where not all amounts have room only the one of `mark` stays, or the greatest; each column says its
   own. With `axis` the amounts stand beside the chart instead. Up to about twelve, one amount each. `before` is a level mark
@@ -535,7 +538,9 @@ foot and a comment box at the screen's end stay over it.
 - `dot-map`: up to eight dots all have names, of more only those with `mark`. A name finds a free place round its dot or, a
   little further off, with a fine line to it; on a phone one that finds none is said by its dot.
   - The lines stand at `split`, or at the middle value, and the axis says which. An amount on a line counts as over it, or
-    right of it. The names of the quarters stand over and under the plot, where no dot reaches.
+    right of it. The names of the quarters stand over and under the plot, where no dot reaches. A quarter given as
+    `{ words, category }` has a pale ground of that hue, for the one the title speaks of.
+  - `zero` on an axis begins it at zero, with `equal` both. Per cents are amounts from 0 to 100 with the unit `%`.
   - `size` names a third amount, `size` of every dot, drawn as its area; two round amounts under the chart show the scale.
     Smaller dots lie over larger ones. They never stand for ten, so above sixty the third amount is left out. One so small
     that it would vanish is drawn 0.25rem wide.
@@ -553,7 +558,9 @@ foot and a comment box at the screen's end stay over it.
     it. It may stand with `even`, which is a line.
 - `limit-dots`: each time has a `date`, and a `name` only where that says more than its day. Where not every time has a `date`
   they stand evenly in the order given, by their names. Times with the same `stretch` (창구를 늘린 뒤) are one part of the
-  chart, with its average drawn and said as in `before-after`. How many broke the limit
+  chart, with its average drawn and said as in `before-after`; `category` on them is the hue of the part, for its dots and its
+  average. `averages="beside"` writes each average at its line where all have room clear of the dots, else over the chart.
+  Without a `limit` all dots are alike and nothing is counted. How many broke the limit
   is said over the chart, after the averages. `limit` is `{ over: 30, words: '한도' }`,
   or `under` for what should not fall below it; an amount equal to the limit has not broken it. Those that did are large
   and dark, up to eight with their days beside them where there is room, and stay single also where the others stand for ten. No line joins the
@@ -587,9 +594,11 @@ foot and a comment box at the screen's end stay over it.
   that has no zero or whose lower part nobody uses; two near amounts then look further apart than they are. `target` and
   `average` are a line each through all rows, named over the chart. The page gives the average: one of groups of
   different size is not the average of their amounts. `mark` is the one or two the title speaks of.
+  `lead` draws a thin line from the name to the dot, for a wide place.
 - `share-rings`: `of` is the size of the group, `value` how many of it are so. The area of a ring goes with `of`. A
   group under about a fifth of the largest has the least size in which a share can be read, and the chart names it
-  (실제 크기보다 크게 그린 고리: 50대 이상). The rings wrap, and under 17rem the words stand beside them.
+  (실제 크기보다 크게 그린 고리: 50대 이상). The rings wrap, and under 17rem the words stand beside them. `mark` is the one the
+  title speaks of; the others are paler.
 - In all three, for a dot of a `dot-map` and for one of the `things` of a `column-chart`, `category` gives the hue; each is
   named beside what is drawn, so they have no pattern. Where the dots of a `dot-map` have no names the page says what the
   hues are, and a dot that stands for ten stands for ten of one category. `atLeast` is an amount of which only the least is known (12명 이상).

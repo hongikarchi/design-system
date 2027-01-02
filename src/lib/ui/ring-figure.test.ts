@@ -43,3 +43,24 @@ test('not known has no share', () => {
   expect(cells[0]).toContain('3명 미만');
   expect(cells[1]).toContain('모름: 분실');
 });
+
+test('the marked ring is the first stop and the others are quieter; the largest is not marked by itself', () => {
+  const kinds = (mark?: boolean) =>
+    ringFigure(
+      {
+        groups: [
+          { name: '가', of: 100, value: 50 },
+          { name: '나', of: 25, value: 5, mark },
+        ],
+      },
+      's',
+    ).rings.map((r) => [r.part, r.mark, r.faded, r.stop]);
+  expect(kinds()).toEqual([
+    [1, false, false, true],
+    [0.5, false, false, false],
+  ]);
+  expect(kinds(true)).toEqual([
+    [1, false, true, false],
+    [0.5, true, false, true],
+  ]);
+});

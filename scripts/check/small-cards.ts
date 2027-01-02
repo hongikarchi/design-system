@@ -44,6 +44,7 @@ window.faults = () => all('section').flatMap((s) => {
     if (w && (w.left < box.left - 0.5 || w.right > box.right + 0.5)) say('outside: ' + w.text);
   }
   touching(s, '.ui-line-chart__months > span').forEach((t) => say('months ' + t));
+  touching(s, '.ui-dot-rows__scale > span').forEach((t) => say('scale ' + t));
   for (const e of all('.ui-line-chart__course, .ui-line-chart__point, .ui-column-chart__before', s)) {
     const c = getComputedStyle(e), b = e.getBoundingClientRect(), pen = e.localName === 'path' ? c.stroke : e.matches('.ui-line-chart__point') ? c.borderTopColor : c.backgroundColor;
     if (b.width < 3 || pen === 'none' || pen === 'rgba(0, 0, 0, 0)') say('not drawn: ' + e.getAttribute('class'));
@@ -101,10 +102,14 @@ const SMALL = [
   ['line-chart', { target: 'true' }],
   ['line-chart', { forecast: 'range' }],
   ['line-chart', { sum: 'true' }],
+  ['line-chart', { marks: 'page' }],
+  ['line-chart', { area: 'true', category: 'true', amounts: 'none' }],
   ['share-rings', {}],
+  ['share-rings', { mark: 'true', width: 'fill' }],
   ['share-rings', { category: 'true', unknown: 'true', small: 'true' }],
   ['dot-rows', { line: 'none' }],
   ['dot-rows', { line: 'target', unknown: 'true' }],
+  ['dot-rows', { axis: 'true', lead: 'true' }],
 ].map(([id, p]) => [id, { size: 's', ...(p as object) }]);
 const REST = [
   ['line-chart', { series: '4' }],
@@ -145,7 +150,7 @@ async function look(look: string) {
     const found = await faults(width, SMALL);
     await ok(!found.length, `${look}: small cards of ${width} ${found.slice(0, 4).join('; ')}`);
     const high = (await ask<[string, number][]>('heights()')).filter(
-      ([of, h]) => !of.startsWith('dot-rows') && h > 160,
+      ([of, h]) => !of.startsWith('dot-rows') && !of.includes('width:fill') && h > 160,
     );
     await ok(!high.length, `${look}: their height at ${width} ${high.join('; ')}`);
   }
