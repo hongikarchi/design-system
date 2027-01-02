@@ -1100,9 +1100,17 @@
   background: none;
 }
 /* in a small card most have none until they are pointed at or come to by the keys */
-.ui-line-chart__plot .ui-line-chart__dot[data-quiet]:not(:hover, :focus) {
-  border-color: transparent;
-  background: none;
+@media (hover: hover) {
+  .ui-line-chart__plot .ui-line-chart__dot[data-quiet]:not(:hover, :focus) {
+    border-color: transparent;
+    background: none;
+  }
+}
+@media (hover: none) {
+  .ui-line-chart__plot .ui-line-chart__dot[data-quiet]:not(:hover:where(:active), :focus) {
+    border-color: transparent;
+    background: none;
+  }
 }
 /* only the least is known: an arrow up, for it may be more */
 .ui-line-chart__dot[data-least]::after {
