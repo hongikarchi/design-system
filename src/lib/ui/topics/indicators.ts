@@ -18,6 +18,7 @@ import {
   type MonthFigure,
   type MonthSeries,
 } from '../figures';
+import { meterFigure } from '../meter-figure';
 import { groupNumber } from '../number-text';
 import { figureTable, maskOf, noteList, noteMarks, periodRow, monthNames } from '../figure-markup';
 import { noteFigure, type TimeNote } from '../time-notes';
@@ -66,20 +67,30 @@ const gauge = (p: Props, v = 54, max = 60, name = '건폐율') => {
    Past a limit the fill turns the danger colour and the note says so with a cross; reaching a target
    the note says so with a tick. The value and the bound are grouped by threes (12,480㎡); the note's words are the
    caller's to replace (a React prop), the sign before them stays. */
-const meterWords = (bound: string, over: boolean, max: string) =>
-  `${bound === 'target' ? '목표' : '한도'} ${max}${over ? (bound === 'target' ? ' 도달' : ' 초과') : ''}`;
-const meterNote = (bound: string, over: boolean, max: string) =>
-  `${over ? icon(bound === 'target' ? 'check-circle' : 'x-circle', 's') : ''}${meterWords(bound, over, max)}`;
 const linearMeter = (
   p: Props,
   { name = '건폐율', v = 54, max = 60, unit = '%', scale = 100 } = {},
 ) => {
   const m: Props = { layout: 'stacked', bound: 'limit', state: 'under', ...p };
-  const free = m.bound === 'none',
-    over = !free && m.state === 'over';
-  const own = (x?: string) => (x && x !== 'none' ? x : undefined);
-  const bound = groupNumber(max) + unit;
-  return `<div ${attrs('linear-meter', { layout: m.layout, bound: m.bound, state: free ? 'under' : m.state, status: own(m.status), category: own(m.category) })} role="meter" aria-valuemin="0" aria-valuemax="${scale}" aria-valuenow="${v}" aria-valuetext="${groupNumber(v)}${unit}${free ? '' : `, ${meterWords(m.bound, over, bound)}`}" aria-label="${name}" style="--_at:${Math.min(100, (v / scale) * 100)}%;--_max:${(max / scale) * 100}%"><span class="ui-linear-meter__label">${name}</span><span class="ui-linear-meter__track" aria-hidden="true"><i class="ui-linear-meter__fill"></i>${free ? '' : '<i class="ui-linear-meter__limit"></i>'}</span><b class="ui-linear-meter__value ui-tabular">${groupNumber(v)}${unit}</b>${free ? '' : `<small class="ui-linear-meter__note">${meterNote(m.bound, over, bound)}</small>`}</div>`;
+  const set = (x?: string) => x && x !== 'none';
+  const own = (x?: string) => (set(x) ? x : undefined);
+  const f = meterFigure({
+    layout: m.layout as 'stacked',
+    bound: m.bound as 'limit',
+    state: (m.bound === 'none' ? 'under' : m.state) as 'under',
+    value: v,
+    max,
+    unit,
+    scale,
+    sides: set(m.sides) ? ['모자람', '남음'] : undefined,
+    maxWords: set(m.words) ? '법으로 정한 한도 60%' : undefined,
+    endWords: set(m.words) ? '대지 전체' : undefined,
+  });
+  const words = [
+    ...(f.atMax ? [`<span data-side="${f.maxSide}">${f.atMax}</span>`] : []),
+    ...[f.atEnd, ...(f.ends ?? [])].filter(Boolean).map((x) => `<span>${x}</span>`),
+  ].join('');
+  return `<div ${attrs('linear-meter', { layout: m.layout, bound: m.bound, state: f.state, status: own(m.status), category: own(m.category) })}${flag('sides', !!set(m.sides))}${flag('falls', f.falls)}${flag('words', !!words)} role="meter" aria-valuemin="${f.from}" aria-valuemax="${scale}" aria-valuenow="${v}" aria-valuetext="${f.said}" aria-label="${name}" style="--_at:${f.at};--_max:${f.max}"><span class="ui-linear-meter__label">${name}</span><span class="ui-linear-meter__track" aria-hidden="true"><i class="ui-linear-meter__fill"></i>${f.marks.map((side) => `<i class="ui-linear-meter__limit"${side ? ` data-side="${side}"` : ''}></i>`).join('')}</span><b class="ui-linear-meter__value ui-tabular">${f.amount}</b>${words && `<span class="ui-linear-meter__words" aria-hidden="true">${words}</span>`}${f.words ? `<small class="ui-linear-meter__note">${f.over ? icon(m.bound === 'target' ? 'check-circle' : 'x-circle', 's') : ''}${f.words}</small>` : ''}</div>`;
 };
 const meterRows: [string, number, number, string, number][] = [
   ['건폐율', 54, 60, '%', 100],
@@ -564,8 +575,17 @@ export const indicators: Topic = {
         state: ['under', 'over'],
         status: ['none', 'todo', 'doing', 'review', 'ask', 'waiting', 'blocked', 'closed'],
         category: ['none', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'],
+        words: ['none', 'marked'],
+        sides: ['none', 'high', 'low'],
       },
       labels: {
+        words: '길 아래 말',
+        'words.none': '없음',
+        marked: '눈금과 끝에',
+        sides: '0의 자리',
+        'sides.none': '왼쪽 끝',
+        high: '가운데, 0보다 위',
+        low: '가운데, 0보다 아래',
         stacked: '위아래',
         inline: '한 줄',
         bound: '기준',
@@ -584,7 +604,15 @@ export const indicators: Topic = {
         under: '기준 아래',
         over: '기준 넘음',
       },
-      parts: { 이름: 'label', 길: 'track', 채움: 'fill', 눈금: 'limit', 값: 'value', 기준: 'note' },
+      parts: {
+        이름: 'label',
+        길: 'track',
+        채움: 'fill',
+        눈금: 'limit',
+        값: 'value',
+        '눈금과 끝의 말': 'words',
+        기준: 'note',
+      },
       slots: { children: 'label', props: ['note'] },
       tokens: [
         'color/surface',
@@ -599,6 +627,8 @@ export const indicators: Topic = {
         'color/info',
         'color/review',
         'color/ask',
+        'color/diverging-low-2',
+        'color/diverging-high-2',
         'type/label',
         'type/small',
         'weight/control',
@@ -624,7 +654,9 @@ export const indicators: Topic = {
                 unit: '장',
                 scale: 50,
               }
-            : { name: '건폐율', v: p.state === 'over' ? 64 : 54, max: 60 },
+            : p.sides && p.sides !== 'none'
+              ? { name: '이번 달 현금', v: p.sides === 'low' ? -120 : 180, max: 300, unit: '만원', scale: 400 } // prettier-ignore
+              : { name: '건폐율', v: p.state === 'over' ? 64 : 54, max: 60 },
         ),
       stage: () =>
         `<div class="demo-ind-meters">${linearMeter({ bound: 'limit', state: 'over' }, { v: 64 })}${linearMeter({ bound: 'target', state: 'over' }, { name: '이번 달 도면', v: 42, max: 40, unit: '장', scale: 50 })}</div>`,

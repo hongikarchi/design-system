@@ -5,13 +5,17 @@ import { BeforeAfter } from './BeforeAfter';
 
 const daysBefore = [84, 97, 76, 102, 88, 91, 79, 95, 110, 83, 90, 86];
 const daysAfter = [93, 118, 104, 121, 99, 126, 88, 115, 131, 108, 112, 119];
-const sample = ({ times, even, unknown, ...p }: Record<string, any>) => {
+const sample = ({ form, times, even, zone, unknown, ...p }: Record<string, any>) => {
   const many = times === 'many';
   const days = (values: number[], month: number, n: number) =>
-    Array.from({ length: n }, (_, i) => ({
-      name: many ? `${i + 1}번째 날` : `${month}.${i + 1}`,
-      value: values[i % values.length]! + Math.floor(i / values.length) * ((i % 3) - 1) * 3,
-    }));
+    Array.from({ length: n }, (_, i) => {
+      const day = form ? 1 + Math.floor(i * (month === 4 ? 2.4 : 1.5)) : i + 1;
+      return {
+        name: many ? `${i + 1}번째 날` : `${month}.${day}`,
+        value: values[i % values.length]! + Math.floor(i / values.length) * ((i % 3) - 1) * 3,
+        ...(form ? { date: `2026-0${month}-${String(day).padStart(2, '0')}` } : {}),
+      };
+    });
   return (
     <BeforeAfter
       label="하루에 온 손님"
@@ -24,6 +28,7 @@ const sample = ({ times, even, unknown, ...p }: Record<string, any>) => {
       }}
       unit="명"
       even={even === 'true' ? { value: 100, words: '본전' } : undefined}
+      zone={zone === 'true' ? { under: 90, words: '한산한 날' } : undefined}
       counted="일"
       {...p}
     />

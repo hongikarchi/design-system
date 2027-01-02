@@ -18,6 +18,7 @@ const sample = (p: Record<string, any>) => (
       { name: '함께 일하는 사람', value: -74 },
     ]}
     unit="만원"
+    orientation={p.orientation}
     height={p.height}
     view={p.view}
   />

@@ -1,7 +1,7 @@
 /* dot-figure.ts: what the charts of dots share (`dot-map`, `before-after`, `slope-chart`): which amount is the middle one,
    which dots lie on one another, when one dot stands for ten, and what is said of a thing that cannot be drawn. The
    registry and the React components draw from the same answers. No DOM. */
-import { fullAmount, unknownNote, type Unknown } from './figures';
+import { fullAmount, shortAmount, unknownNote, type Unknown } from './figures';
 
 /** Above so many a dot stands for ten. */
 export const MANY = 60;
@@ -78,8 +78,14 @@ export const range = (values: number[], unit: string) => {
 export const sizeOf = (n: number, inTens: boolean) =>
   inTens ? (n === TEN ? 'ten' : 'few') : 'one';
 
+/** A line under the chart: a kind of dot and what it means. `name` has words alone; an `area` is as wide as `d` says. */
+export interface DotNote {
+  size: string;
+  words: string;
+  d?: string;
+}
 /** What the sizes of the dots mean, where not each is one thing. */
-export const sizeWords = (dots: { size: string }[], counted: string) => {
+export const sizeWords = (dots: { size: string }[], counted: string): DotNote[] => {
   const has = (size: string) => dots.some((d) => d.size === size);
   if (!has('ten') && !has('few')) return [];
   return [
@@ -108,3 +114,22 @@ export function leftOut(
 /** Where a box of words opens: beside its dot, and over it in the middle, where a phone has no room beside it. */
 export const sideOf = (x: number) =>
   x < 34 ? ('right' as const) : x > 66 ? ('left' as const) : ('top' as const);
+
+/** The widest dot with an amount of its own, and the least that is still seen, in rem. */
+const [WIDE, LEAST] = [2.25, 0.25];
+/** Dots whose areas are true to their amounts: how wide one is, and two round amounts that show the scale. */
+export function areas(values: number[], name: string, unit = '') {
+  const most = Math.max(...values, 0);
+  const wide = (v: number) =>
+    `${places(Math.max(LEAST, most ? WIDE * Math.sqrt(Math.max(v, 0) / most) : 0))}rem`;
+  const power = 10 ** Math.floor(Math.log10(most || 1));
+  const round = [5, 2, 1].map((n) => places(n * power)).find((n) => n <= most) ?? most;
+  const fifth = places(round / 5);
+  const whole = values.every((v) => v % 1 === 0);
+  const shown = most ? [round, ...(fifth && !(whole && fifth % 1) ? [fifth] : [])] : [];
+  const notes: DotNote[] = [
+    { size: 'name', words: `점의 넓이: ${name}` },
+    ...shown.map((v) => ({ size: 'area', d: wide(v), words: shortAmount(v) + unit })),
+  ];
+  return { wide, notes };
+}

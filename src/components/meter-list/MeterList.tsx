@@ -24,6 +24,8 @@ export interface MeterRow {
   state?: 'under' | 'over';
   /** The note's words in place of the bound's, as LinearMeter's `note`. */
   note?: ReactNode;
+  /** Zero in the middle of the track, as LinearMeter's `sides`: in every row, or in none. */
+  sides?: LinearMeterProps['sides'];
   /** Where the row goes: the row is a link around its meter (a page that shows the value in detail). */
   href?: string;
   /** The row's own data attributes (`'data-id': 'far'`), written on its <li>. */
@@ -54,7 +56,7 @@ export function MeterList({
       {...rest}
     >
       {items.map(({ id, label, bound = 'limit', href, ...row }, i) => {
-        const { value, max, scale, unit, status, category, state, note, ...more } = row;
+        const { value, max, scale, unit, status, category, state, note, sides, ...more } = row;
         // only the row's data-* go on the <li>; any other key of a loosely typed row is left
         const data = Object.fromEntries(
           Object.entries(more).filter(([k]) => k.startsWith('data-')),
@@ -63,7 +65,7 @@ export function MeterList({
           <LinearMeter
             layout="inline"
             bound={bound}
-            {...{ value, max, scale, unit, status, category, state, note }}
+            {...{ value, max, scale, unit, status, category, state, note, sides }}
           >
             {label}
           </LinearMeter>

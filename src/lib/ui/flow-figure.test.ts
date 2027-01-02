@@ -110,3 +110,31 @@ test('as a table', () => {
     ['44명', '', '0.1% 이하'],
   ]);
 });
+
+test('a step that does not follow from the one before: no share and no body between, and its own start', () => {
+  const steps = of(320, 160, 200, 150, 60).map((s, i) => ({ ...s, apart: i === 2 || undefined }));
+  const g = draw(steps, { markWeakest: true });
+  expect(g.pieces.map((p) => [p.apart, p.share])).toEqual([
+    [false, '50%'],
+    [true, '따로 셈'],
+    [false, '75%'],
+    [false, '40%'],
+  ]);
+  expect(g.pieces.findIndex((p) => p.weakest)).toBe(3);
+  expect(g.steps.map((s) => s.thick)).toEqual([100, 50, 62.5, 46.88, 18.75]);
+  expect(g.steps[2]!.words).toBe('s2 200명, 앞 단계와 따로 셈');
+  expect(g.steps[4]!.words).toContain('s2의 30%');
+  const cells = flowTable({ steps, unit: '명' }).rows.map((r) =>
+    r.cells.slice(1).map((c) => c.words),
+  );
+  expect(cells.slice(2)).toEqual([
+    ['따로 셈', ''],
+    ['75%', 's2 대비 75%'],
+    ['40%', 's2 대비 30%'],
+  ]);
+  /* a first step is torn only where the next one comes out of it */
+  expect(draw(of(5000, 100).map((s, i) => ({ ...s, apart: !!i }))).broken).toBe(false);
+  /* the dashed edges of a step that is not known do not reach into another run */
+  const open = of(100, null, 40).map((s, i) => ({ ...s, apart: i === 2 }));
+  expect(draw(open).pieces[0]!.edges).toContain('100 0');
+});

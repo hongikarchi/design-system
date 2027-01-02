@@ -326,6 +326,7 @@
 
 /* ===== linear-meter · 가로 막대 측정기 =====
    Figma: Indicators / Linear meter   Layout=Stacked|Inline  Bound=Limit|Target  State=Under|Over
+   Words=None|Marked  Sides=None|High|Low
    The gauge on a straight track, drawn as the progress bar: a round-ended track in a faint tint of the action colour,
    filled with that colour up to the value, a short tick at the limit or target that stays seen over the fill. The
    name is weight 500, the figure in tabular figures of the text face at its end, the limit small and quiet. Past a
@@ -447,6 +448,64 @@
 }
 .ui-linear-meter[data-bound='none'][data-layout='inline'] {
   grid-template-areas: 'label track value';
+}
+/* words under the track: at the mark, on its side with more room, and at the end; on a second line where they would meet */
+.ui-linear-meter[data-layout='stacked'][data-words] {
+  grid-template-areas: 'label value' 'track track' 'words words';
+}
+.ui-linear-meter__words {
+  grid-area: words;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  column-gap: var(--space-3);
+  font-size: var(--type-small);
+  color: var(--color-ink-3);
+  word-break: keep-all;
+}
+.ui-linear-meter__words > [data-side='start'] {
+  min-width: min(100%, var(--_max));
+  text-align: right;
+}
+.ui-linear-meter__words > [data-side='end'] {
+  margin-left: var(--_max);
+}
+.ui-linear-meter__words > :last-child:not([data-side]) {
+  margin-left: auto;
+  text-align: right;
+}
+.ui-linear-meter[data-words] > .ui-linear-meter__note {
+  grid-area: auto / 1 / auto / -1;
+}
+/* zero in the middle: the fill grows from it to either side, in the colours of under and over zero */
+.ui-linear-meter[data-sides] {
+  --_side: var(--color-diverging-high-2);
+}
+.ui-linear-meter[data-falls] {
+  --_side: var(--color-diverging-low-2);
+}
+.ui-linear-meter[data-sides] .ui-linear-meter__fill {
+  left: 50%;
+  border-radius: 0 var(--radius-meter) var(--radius-meter) 0;
+  background: var(--_side);
+}
+.ui-linear-meter[data-falls] .ui-linear-meter__fill {
+  inset-inline: auto 50%;
+  scale: -1 1;
+}
+.ui-linear-meter[data-sides] .ui-linear-meter__limit {
+  left: calc(50% + var(--_max));
+}
+.ui-linear-meter[data-sides] .ui-linear-meter__limit[data-side='low'] {
+  left: calc(50% - var(--_max));
+}
+.ui-linear-meter[data-sides] .ui-linear-meter__track::after {
+  content: '';
+  position: absolute;
+  inset-block: -0.1875rem;
+  left: 50%;
+  border-left: max(var(--line-mark), var(--line-hair)) solid var(--color-ink);
+  transform: translateX(-50%);
 }
 /* whose value it is: a state of work, a category */
 .ui-linear-meter[data-status] .ui-linear-meter__fill {
