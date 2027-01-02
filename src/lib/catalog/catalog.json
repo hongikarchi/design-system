@@ -8999,7 +8999,6 @@
           "slots": {},
           "tokens": [
             "color/surface",
-            "color/track",
             "color/bar",
             "color/ink",
             "color/ink-2",
@@ -10008,7 +10007,6 @@
           "slots": {},
           "tokens": [
             "color/surface",
-            "color/track",
             "color/bar",
             "color/ink",
             "color/ink-2",

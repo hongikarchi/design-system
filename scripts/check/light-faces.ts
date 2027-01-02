@@ -62,6 +62,7 @@ window.faults = () => {
       if (edge[1] < 1 || contrast(edge[0], face) < 3 || contrast(edge[0], surface) < 3) say('edge ' + edge + ' of ' + e.className + ' ' + n);
       if (e.matches('.ui-share-tiles__tile, .ui-share-tiles__sign') && c.color !== 'rgba(0, 0, 0, 0)' && contrast(c.color, c.backgroundColor) < 4.5) say('words on ' + n);
     }
+    for (const e of all('.ui-share-tiles [data-category="rest"]', s)) { const c = getComputedStyle(e); if (rgb(c.backgroundColor)[3] < 255 || contrast(c.color, c.backgroundColor) < 4.5) say('words on the rest'); }
     const ground = s.querySelector('.ui-mini-chart__ground');
     if (ground && !near(getComputedStyle(ground).fill, role('--color-category-' + ground.closest('[data-category]').dataset.category + '-face', s))) say('the ground under the line');
     if (ground && contrast(getComputedStyle(s.querySelector('.ui-mini-chart__line')).stroke, surface) < 3) say('the line');

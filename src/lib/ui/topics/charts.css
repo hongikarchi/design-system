@@ -649,7 +649,7 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
 :is(.ui-stacked-areas__area, .ui-stacked-areas__swatch) {
   background: var(
     --_area,
-    color-mix(in srgb, var(--color-track) calc(var(--figure-light) * 100%), var(--color-bar))
+    color-mix(in srgb, var(--color-surface) calc(var(--figure-light) * 60%), var(--color-bar))
   );
 }
 .ui-line-chart__line > .ui-stacked-areas__seam {
@@ -2406,7 +2406,7 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
 .ui-share-tiles__sign {
   --_fill: var(
     --_area,
-    color-mix(in srgb, var(--color-track) calc(var(--figure-light) * 100%), var(--color-bar))
+    color-mix(in srgb, var(--color-surface) calc(var(--figure-light) * 60%), var(--color-bar))
   );
   --_word: oklch(from var(--_fill) clamp(0, (0.5655 - l) * 1000000, 1) 0 0);
   --_line: color-mix(
