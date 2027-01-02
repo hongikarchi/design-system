@@ -30,6 +30,7 @@ const STEPS = 'what comes off a whole, and what changes it most';
 const FLOW = 'the flow between steps';
 const DOTS = 'charts of dots: where, before and after, as expected';
 const TILES = 'what is the large part, and how many seats are taken';
+const SMALL = 'charts in small cards, and names that lie apart';
 const WORDS = 'a whole, its parts and their own words';
 const RINGS = 'dots that are counted, dots on one scale, rings by size';
 const LANES = 'a board of lanes, radios by keys';
@@ -188,6 +189,7 @@ test('several files ask for what each of them does, in the order of the plan', (
     FLOW,
     DOTS,
     TILES,
+    SMALL,
     WORDS,
     RINGS,
     PLACES,
@@ -256,6 +258,7 @@ test.each([
       FLOW,
       DOTS,
       TILES,
+      SMALL,
       WORDS,
       RINGS,
       PLACES,
