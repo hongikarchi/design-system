@@ -8,7 +8,8 @@ import { FigureTable } from '../table/FigureTable';
 import { Tooltip } from '../tooltip/Tooltip';
 
 /** 세는 점 (Count dots): how many are they, and who? A dot each, in fives, in groups with their name and number. Above
-    sixty in all a dot stands for ten or more, and the chart says so. Seats of a fixed number are `SeatSquares`.
+    sixty in all a dot stands for ten or more, and the chart says so; `per` says for how many, and with 1 up to 150 stay
+    one by one. Seats of a fixed number are `SeatSquares`.
     Registry: `count-dots` in src/lib/ui/topics/charts.ts. */
 export interface CountDotsProps
   extends CountGiven, Omit<HTMLAttributes<HTMLDivElement>, 'children' | keyof CountGiven> {
@@ -24,6 +25,7 @@ export function CountDots({
   label,
   groups,
   unit,
+  per,
   height,
   view = 'chart',
   className,
@@ -33,11 +35,15 @@ export function CountDots({
 }: CountDotsProps) {
   const fill = height === 'fill' ? height : undefined;
   const table = view === 'table';
-  const { rows, most, note } = countFigure({ groups, unit });
+  const { rows, most, note } = countFigure({ groups, unit, per });
   return (
     <div
       className={cx('ui-count-dots', className)}
-      {...dataProps({ height: fill, view: table ? view : undefined })}
+      {...dataProps({
+        height: fill,
+        per: per && !table ? 'own' : undefined,
+        view: table ? view : undefined,
+      })}
       style={table ? style : ({ '--_n': most, ...style } as CSSProperties)}
       onKeyDown={(e) => {
         onKeyDown?.(e);

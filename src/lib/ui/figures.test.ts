@@ -460,3 +460,21 @@ test('a share within its own group, of what is known there; none for the only on
     undefined,
   ]);
 });
+
+test('a year says how far the next one is, so that two of them never touch', () => {
+  const from = (n: number) =>
+    Array.from({ length: n }, (_, i) => ({
+      month: new Date(Date.UTC(2025, 7 + i, 1)).toISOString().slice(0, 7),
+      value: i,
+    }));
+  const [first, last] = lineFigure(from(14)).periods;
+  expect(first).toEqual({ words: '2025', x: 0, room: last!.x });
+  expect(last!.room).toBeUndefined();
+});
+
+test('in a small card a line has a dot now, at the last one expected and alone between gaps', () => {
+  const values = [1, 2, null, 3, null, 4, 5, 6, 7];
+  const points = values.map((value, i) => ({ month: `2026-0${i + 1}`, value, forecast: i > 6 }));
+  const dots = lineFigure(points).spots.filter((m) => !m.quiet);
+  expect(dots.map((m) => m.name)).toEqual(['4', '7', '9']);
+});

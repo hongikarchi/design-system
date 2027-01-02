@@ -48,6 +48,12 @@ const things: Record<string, NamedFigure[]> = {
     value,
     mark: i === 5,
   })),
+  before: [18, 24, 21, 37, 52].map((value, i) => ({
+    name: '월화수목금'[i]!,
+    value,
+    before: [22, 19, 26, 35, 61][i],
+    unfinished: i === 4,
+  })),
   steps: [
     { name: '1시간 안', value: 46, mark: true },
     { name: '1~6시간', value: 31 },
@@ -57,6 +63,7 @@ const things: Record<string, NamedFigure[]> = {
 };
 const ofThings: Record<string, string> = {
   weekdays: '요일마다 온 손님',
+  before: '이번 주에 온 손님',
   steps: '답을 기다린 시간마다 사람 수',
 };
 const sample = ({
@@ -75,6 +82,7 @@ const sample = ({
   <ColumnChart
     style={light === 'true' ? ({ '--figure-light': 1 } as CSSProperties) : undefined}
     things={things[named]}
+    beforeLabel={named === 'before' ? '지난주' : undefined}
     axis={axis === 'true'}
     series={
       many > 1

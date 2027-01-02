@@ -23,7 +23,8 @@ export { sharedScale } from '../../lib/ui/figures';
     (`unfinished`) pale, both with a broken edge and their words over the chart. Charts side by side are compared by giving each the same `min` and `max`:
     `const scale = sharedScale(a, b, c)`, then `<ColumnChart points={a} {...scale} />`.
     What is no month (월 화 수; 1시간 안, 1~6시간) comes as `things`, in an order of their own: a name under each column, its
-    amount over it, and the one the title speaks of filled with ink.
+    amount over it, and the one the title speaks of filled with ink. `before` is a level mark at the amount of the last
+    period, as in `RankBars`, and a thing that still runs is `unfinished`, as a month is.
     Each month says its amount on hover, on focus and on a tap; the arrow keys go from month to month.
     Registry: `column-chart` in src/lib/ui/topics/indicators.ts. */
 export interface ColumnChartProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
@@ -38,8 +39,11 @@ export interface ColumnChartProps extends Omit<HTMLAttributes<HTMLDivElement>, '
   series?: MonthSeries[];
   /** Instead of `points`: columns that are no months, in the order they have (weekdays, hours, steps of an amount). Each has
       a `name`, in up to two lines; `mark` is the one the title speaks of. What is not known is `null`, with the `reason`
-      or what is `known`. Their amounts stand over them, or with `axis` beside the chart. */
+      or what is `known`, which stands in its place. Their amounts stand over them, under the chart's foot where any has a `before`,
+      or with `axis` beside the chart. */
   things?: NamedFigure[];
+  /** What `before` of the `things` is, as the legend says it (지난달). */
+  beforeLabel?: string;
   /** After the amount in full (원, ㎡). */
   unit?: string;
   /** The scale it shares with others; left out, its own values and zero. */
@@ -95,6 +99,7 @@ export function ColumnChart({
   points = [],
   series,
   things,
+  beforeLabel,
   unit = '',
   min,
   max,
@@ -118,7 +123,9 @@ export function ColumnChart({
       >
         <FigureTable
           label={label}
-          {...(things ? namedTable(things, unit) : tableFigure(series ?? points, unit))}
+          {...(things
+            ? namedTable(things, unit, beforeLabel)
+            : tableFigure(series ?? points, unit))}
         />
       </div>
     );
@@ -127,7 +134,7 @@ export function ColumnChart({
     moveMark(e);
   };
   if (things) {
-    const named = namedColumns(things, { min, max, axis }, unit);
+    const named = namedColumns(things, { min, max, axis }, unit, beforeLabel);
     return (
       <div
         className={cx('ui-column-chart', className)}
@@ -143,6 +150,16 @@ export function ColumnChart({
         onKeyDown={keys}
         {...rest}
       >
+        {named.legend.length > 0 && (
+          <div className="ui-column-chart__legend" aria-hidden="true">
+            {named.legend.map((l) => (
+              <span key={l.kind}>
+                <i className="ui-column-chart__swatch" {...dataProps({ [l.kind]: 'true' })} />
+                {l.words}
+              </span>
+            ))}
+          </div>
+        )}
         {axis && <Axis lines={named.lines} />}
         <ul className="ui-column-chart__plot" aria-label={label}>
           {named.columns.map((c, i) => (
@@ -161,6 +178,23 @@ export function ColumnChart({
               >
                 <Tooltip side={c.side}>{c.tip}</Tooltip>
               </span>
+              {c.before !== undefined && (
+                <i
+                  className="ui-column-chart__before"
+                  aria-hidden="true"
+                  style={{ '--_y': c.before } as CSSProperties}
+                />
+              )}
+              {c.known && (
+                <b
+                  className="ui-column-chart__amount"
+                  aria-hidden="true"
+                  data-unknown="true"
+                  style={{ ...placeOf(c), '--_x': c.x } as CSSProperties}
+                >
+                  {c.known}
+                </b>
+              )}
               {c.amount && (
                 <b
                   className="ui-column-chart__amount"
@@ -177,6 +211,22 @@ export function ColumnChart({
             </li>
           ))}
         </ul>
+        {named.feet && (
+          <div className="ui-column-chart__feet" aria-hidden="true">
+            {named.columns.map((c, i) => (
+              <b
+                key={i}
+                {...dataProps({
+                  unknown: c.unknown ? 'true' : undefined,
+                  kept: c.kept ? 'true' : undefined,
+                })}
+                style={{ '--_x': c.x } as CSSProperties}
+              >
+                {c.foot}
+              </b>
+            ))}
+          </div>
+        )}
         <div className="ui-column-chart__names" aria-hidden="true">
           {named.columns.map((c, i) => (
             <span
@@ -279,7 +329,7 @@ export function ColumnChart({
       {periods.length > 0 && (
         <div className="ui-column-chart__periods" aria-hidden="true">
           {periods.map((p) => (
-            <span key={p.x} style={{ '--_x': p.x } as CSSProperties}>
+            <span key={p.x} style={{ '--_x': p.x, '--_room': p.room } as CSSProperties}>
               {p.words}
             </span>
           ))}

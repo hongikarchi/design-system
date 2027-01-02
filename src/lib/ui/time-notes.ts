@@ -88,7 +88,7 @@ export function besideNotes(
 }
 
 /** Puts the words of the notes beside their numbers where all of them fit, now and whenever the chart changes its size;
-    else the list under the chart has them. Gives back what ends it. */
+    else the list under the chart has them, or that of the page. Gives back what ends it. */
 export function placeNotes(chart: HTMLElement): (() => void) | undefined {
   const marks = [...chart.querySelectorAll<HTMLElement>('.ui-line-chart__marks > span')];
   if (!marks.length || typeof ResizeObserver === 'undefined') return;
@@ -99,12 +99,16 @@ export function placeNotes(chart: HTMLElement): (() => void) | undefined {
     const numbers = marks.map((m) => m.querySelector('b')!);
     const words = marks.map((m) => m.querySelector('em')!);
     const half = numbers[0]!.offsetWidth / 2;
-    const sides = besideNotes(
-      numbers.map((b) => (b.getBoundingClientRect().left - box.left) / scale + half),
-      words.map((w) => w.scrollWidth + 4),
-      half,
-      [0, chart.offsetWidth],
-    );
+    /* a page that lists them itself has the words there, and the numbers alone here */
+    const sides =
+      chart.dataset.notes === 'page'
+        ? undefined
+        : besideNotes(
+            numbers.map((b) => (b.getBoundingClientRect().left - box.left) / scale + half),
+            words.map((w) => w.scrollWidth + 4),
+            half,
+            [0, chart.offsetWidth],
+          );
     chart.toggleAttribute('data-beside', !!sides);
     words.forEach((w, i) => (sides ? (w.dataset.side = sides[i]) : delete w.dataset.side));
   };

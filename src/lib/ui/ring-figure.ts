@@ -21,8 +21,10 @@ export interface RingsGiven {
   unit?: string;
 }
 
-/** How wide the ring of the largest group is, and the least in which a share can be read, in rem. */
-const [WIDE, LEAST] = [8, 3.5];
+/** How wide the ring of the largest group is, and the least in which a share can be read, in rem; small, the share stands
+    under it, and the least is what can be seen. */
+const SIZES = { m: [8, 3.5], s: [2.75, 1] } as const;
+export type RingSize = keyof typeof SIZES;
 
 /** 56%; never 100% or 0% of a group that is not wholly or not at all so. */
 function shareOf({ of, value, atLeast }: RingGroup) {
@@ -43,7 +45,8 @@ const wordsOf = (g: RingGroup) => {
 const amountOf = (g: RingGroup, unit: string) =>
   g.value === null ? unknownWords(g) : fullAmount(g.value, unit) + (g.atLeast ? ' 이상' : '');
 
-export function ringFigure({ groups, unit = '명' }: RingsGiven) {
+export function ringFigure({ groups, unit = '명' }: RingsGiven, size: RingSize = 'm') {
+  const [WIDE, LEAST] = SIZES[size];
   const most = Math.max(...groups.map((g) => g.of), 0) || 1;
   const sized = groups.map((g) => ({ g, d: WIDE * Math.sqrt(Math.max(0, g.of) / most) }));
   const raised = sized.filter(({ d }) => d < LEAST).map(({ g }) => g.name);
@@ -55,6 +58,8 @@ export function ringFigure({ groups, unit = '명' }: RingsGiven) {
         name: g.name,
         d: places(Math.max(LEAST, d)),
         share,
+        /* under a small ring: its share, or what is known in its place */
+        brief: share ? wordsOf(g) : amountOf(g, unit),
         unknown: g.value === null,
         category: g.category === undefined ? undefined : String(g.category),
         count,

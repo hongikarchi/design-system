@@ -1,6 +1,6 @@
-/* limit-figure.ts: where the dots of `limit-dots` stand along the days, where its limit does, and what they say. The
+/* limit-figure.ts: where the dots of `limit-dots` stand along the days or in their order, where its limit does, and what they say. The
    registry and the React component draw from the same answers. Places are in percent, from the top left. No DOM. */
-import { dayOf, dayWords } from './before-after-figure';
+import { averageOf, dayOf, dayWords } from './before-after-figure';
 import { apart, leftOut, MANY, places, range, sideOf, sizeOf, sizeWords, tens } from './dot-figure';
 import {
   axisLines,
@@ -13,10 +13,12 @@ import {
 
 /** One time it happened; `null` where its amount is not known, with what is `known` of it and the `reason`. */
 export interface LimitTime extends Unknown {
-  /** Its day (2026-10-03). */
-  date: string;
-  /** What it was (정기 점검), where that says more than its day. */
+  /** Its day (2026-10-03). Where not every time has one they stand in the order given, evenly apart. */
+  date?: string;
+  /** What it was (정기 점검), where that says more than its day; without a day what it is called. */
   name?: string;
+  /** The stretch of time it belongs to (새 창구를 열기 전): each has its own average. Those of one stretch follow one another. */
+  stretch?: string;
   value: number | null;
 }
 export interface LimitGiven {
@@ -37,7 +39,8 @@ const [NEAR, NEAR_WITH_YEAR] = [20, 30];
 
 /** What both the chart and the table ask: how a day is written, and which times broke the limit. */
 function read({ times, limit, unit = '' }: LimitGiven) {
-  const dates = times.map((t) => t.date).sort();
+  const dated = times.every((t) => t.date);
+  const dates = dated ? times.map((t) => t.date!).sort() : [];
   const [first = '', last = ''] = [dates[0], dates.at(-1)];
   const at = limit.over ?? limit.under!;
   const day = dayWords(first, last);
@@ -46,16 +49,25 @@ function read({ times, limit, unit = '' }: LimitGiven) {
     last,
     at,
     day,
-    title: (t: LimitTime) => (t.name ? `${t.name} (${day(t.date)})` : day(t.date)),
+    dated,
+    title: (t: LimitTime) => {
+      if (!dated) return t.name ?? `${times.indexOf(t) + 1}번째`;
+      return t.name ? `${t.name} (${day(t.date!)})` : day(t.date!);
+    },
     broke: (value: number) => (limit.over === undefined ? value < at : value > at),
     line: `${limit.words} ${fullAmount(at, unit)}`,
     beyond: limit.over === undefined ? '아래' : '넘음',
   };
 }
 
+/** The names of the stretches, in their order. */
+const stretchesOf = (times: LimitTime[]) => [
+  ...new Set(times.flatMap((t) => (t.stretch ? [t.stretch] : []))),
+];
+
 export function limitFigure(given: LimitGiven) {
   const { times, limit, unit = '', counted = '번' } = given;
-  const { first, last, at, day, title, broke, line, beyond } = read(given);
+  const { first, last, at, day, dated, title, broke, line, beyond } = read(given);
   const all = times.flatMap((t) => (t.value === null ? [] : [t.value]));
   const most = Math.max(at, ...all);
   const least = Math.min(at, ...all);
@@ -66,17 +78,56 @@ export function limitFigure(given: LimitGiven) {
   const [from, to] = [dayOf(first), dayOf(last)];
   const x = (date: string) => places(to > from ? ((dayOf(date) - from) / (to - from)) * 100 : 50);
 
-  const known = times.flatMap(({ value, ...t }) =>
-    value === null
+  const placeOf = (t: LimitTime, i: number) =>
+    dated ? x(t.date!) : places(((i + 0.5) / times.length) * 100);
+  const known = times.flatMap((t, i) =>
+    t.value === null
       ? []
-      : [{ title: title(t as LimitTime), date: t.date, value, x: x(t.date), y: y(value) }],
+      : [
+          {
+            title: title(t),
+            label: dated ? day(t.date!) : title(t),
+            stretch: t.stretch,
+            value: t.value,
+            x: placeOf(t, i),
+            y: y(t.value),
+          },
+        ],
   );
+  const spans = stretchesOf(times);
+  const along = spans.map((name) => {
+    const all = times.flatMap((t, i) => (t.stretch === name ? [placeOf(t, i)] : []));
+    return { name, from: Math.min(...all), to: Math.max(...all) };
+  });
+  /* a stretch ends half way to the next one */
+  const stretches = along.map((s, i) => {
+    const [before, after] = [along[i - 1], along[i + 1]];
+    const mean = averageOf(
+      known.flatMap((t) => (t.stretch === s.name ? [t.value] : [])),
+      unit,
+      counted,
+    );
+    return {
+      name: s.name,
+      from: before ? places((before.to + s.from) / 2) : 0,
+      to: after ? places((s.to + after.from) / 2) : 100,
+      average: mean && { ...mean, y: y(mean.middle) },
+    };
+  });
   const over = known.filter((t) => broke(t.value));
   const within = known.filter((t) => !broke(t.value));
   const many = known.length > MANY;
   /* what the chart is about is never put together: a dot over the limit is one time */
   const groups = [
-    ...(many ? tens(within, (t) => [t.x, t.y]) : within.map((t) => [t])),
+    /* a dot for ten never reaches over two stretches */
+    ...(many
+      ? [...new Set(within.map((t) => t.stretch))].flatMap((name) =>
+          tens(
+            within.filter((t) => t.stretch === name),
+            (t) => [t.x, t.y],
+          ),
+        )
+      : within.map((t) => [t])),
     ...over.map((t) => [t]),
   ];
   const mean = (values: number[]) => places(values.reduce((a, b) => a + b, 0) / values.length);
@@ -95,8 +146,8 @@ export function limitFigure(given: LimitGiven) {
         size: mark ? 'one' : sizeOf(group.length, many),
         mark,
         faded: !mark,
-        label: mark && over.length <= NAMED ? day(group[0]!.date) : undefined,
-        words: said.join(', '),
+        label: mark && over.length <= NAMED ? group[0]!.label : undefined,
+        words: [...(group[0]!.stretch ? [group[0]!.stretch] : []), ...said].join(', '),
         tip: said.join('\n'),
       };
     })
@@ -113,10 +164,15 @@ export function limitFigure(given: LimitGiven) {
     month.setUTCMonth(month.getUTCMonth() + 1);
   }
   if (last !== first) ticks.push({ at: 100, words: day(last) });
+  /* in their order the first and the last are named */
+  if (!dated)
+    for (const i of new Set([0, times.length - 1]))
+      ticks.push({ at: placeOf(times[i]!, i), words: title(times[i]!) });
 
   return {
     lines: lines.map((v) => ({ at: y(v), words: axisWords(lines).line(v) })),
     ticks,
+    stretches,
     limit: { y: y(at), words: limit.words, amount: fullAmount(at, unit), said: line },
     dots: dots.map((d, i) => ({ ...d, ...moved[i]!, side: sideOf(d.x), stop: i === 0 })),
     sizes: [
@@ -136,17 +192,20 @@ export function limitFigure(given: LimitGiven) {
   };
 }
 
-/** Every time in full, and how many broke the limit at its foot. */
+/** Every time in full, and at its foot the average of each stretch and how many broke the limit. */
 export function limitTable(given: LimitGiven): ReturnType<typeof tableFigure> {
   const { times, limit, unit = '', counted = '번' } = given;
   const { title, broke, line, beyond } = read(given);
   const cell = (words: string, long = false) => ({ words, long });
+  const { stretches } = limitFigure(given);
+  const part = (words = '') => (stretches.length ? [cell(words)] : []);
   return {
-    heads: ['때', '값'],
+    heads: ['때', ...(stretches.length ? ['구간'] : []), '값'],
     rows: [
       ...times.map((t) => ({
         name: title(t),
         cells: [
+          ...part(t.stretch),
           t.value === null
             ? cell(unknownWords(t), !!t.reason)
             : cell(
@@ -154,9 +213,20 @@ export function limitTable(given: LimitGiven): ReturnType<typeof tableFigure> {
               ),
         ],
       })),
+      ...stretches.flatMap((s) =>
+        s.average
+          ? [
+              {
+                name: `${s.name} ${s.average.words}`,
+                cells: [...part(s.name), cell(s.average.amount)],
+              },
+            ]
+          : [],
+      ),
       {
         name: `${line} ${beyond}`,
         cells: [
+          ...part(),
           cell(`${times.filter((t) => t.value !== null && broke(t.value)).length}${counted}`),
         ],
       },

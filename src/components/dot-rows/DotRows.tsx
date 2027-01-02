@@ -17,6 +17,8 @@ export interface DotRowsProps
   extends RowsGiven, Omit<HTMLAttributes<HTMLDivElement>, 'children' | keyof RowsGiven> {
   /** What the amounts are, for a screen reader (수업마다 준 점수). */
   label: string;
+  /** `s`: low rows, each in one line however narrow it is, and no numbers under the scale, for a small card. */
+  size?: 'm' | 's';
   /** `fill` takes the height of the place it stands in, a row an even part of it. */
   height?: 'own' | 'fill';
   /** `table`: the same amounts as a table, the goal and the average at its foot. */
@@ -33,6 +35,7 @@ export function DotRows({
   average,
   min,
   max,
+  size,
   height,
   view = 'chart',
   className,
@@ -46,6 +49,7 @@ export function DotRows({
     <div
       className={cx('ui-dot-rows', className)}
       {...dataProps({
+        size: size === 's' ? size : undefined,
         height: height === 'fill' ? height : undefined,
         view: table ? view : undefined,
       })}

@@ -45,7 +45,34 @@ const sums = [-40, -44, -36, -22, -8, 8, 22, 36, 52, 66, 82, 96].map((n, i) => (
   high: (n + 3 + i * 2) * 1e5,
 }));
 const words = { high: '한 번씩 더', low: '그대로' };
-const sample = ({ forecast, sum, target, span, marks, least, ...p }: Record<string, any>) => (
+const named = { high: '높으면', middle: '지금대로', low: '낮으면' };
+const courses = (
+  [
+    ['물레', 5, [210, 224, 218, 240, 252, 247, 263, 271, 280, 288, 296, 305]],
+    ['손빚기', 2, [180, 176, 185, 171, 168, 174, 166, 159, 162, 158, 155, 150]],
+    ['유약', 3, [60, 72, 70, 85, 96, 104, 110, 123, 131, 140, 149, 160]],
+    ['아이와 함께', 7, [0, 0, 0, 0, 24, 38, 45, 61, 58, 66, 74, 80]],
+  ] as const
+).map(([name, category, values]) => ({
+  name,
+  category,
+  points: values.map((n, i) => ({
+    month: points[i]!.month,
+    value: n ? n * 1e4 : null,
+    forecast: i > 8,
+  })),
+}));
+const sample = ({
+  forecast,
+  sum,
+  target,
+  span,
+  marks,
+  least,
+  series,
+  area,
+  ...p
+}: Record<string, any>) => (
   <LineChart
     label="달마다 모은 돈"
     unit="원"
@@ -55,7 +82,7 @@ const sample = ({ forecast, sum, target, span, marks, least, ...p }: Record<stri
         ? sums
         : forecast === 'all'
           ? ranged.slice(9)
-          : forecast === 'range'
+          : forecast === 'range' || forecast === 'named'
             ? ranged
             : forecast === 'true'
               ? ahead
@@ -63,8 +90,10 @@ const sample = ({ forecast, sum, target, span, marks, least, ...p }: Record<stri
                 ? partly
                 : points)
     }
+    series={series === '4' || p.fill === 'plain' ? courses : undefined}
     zero={sum === 'true'}
-    rangeWords={sum === 'true' ? words : undefined}
+    area={area === 'true'}
+    rangeWords={sum === 'true' ? words : forecast === 'named' ? named : undefined}
     target={target === 'true' ? 1e7 : undefined}
     marks={
       marks === 'true'
@@ -119,6 +148,44 @@ test('a range opens from the current month, and says how low and how high', () =
   // one of the two alone is no range
   const half = points.map((m, i) => ({ ...m, forecast: i > 8, low: 1 }));
   expect(renderToStaticMarkup(<LineChart label="돈" points={half} />)).not.toContain('__range');
+});
+
+test('the line of a range has the name the page gives it, in the chart, in what a month says and in the table', () => {
+  const html = renderToStaticMarkup(sample({ forecast: 'named' }));
+  expect(html).toContain('지금대로 <b>922만</b>');
+  expect(html).toContain('aria-label="2026.12 지금대로 예상 9,220,000원, 높으면');
+  expect(renderToStaticMarkup(sample({ forecast: 'named', view: 'table' }))).toContain('지금대로');
+});
+
+test('an expected amount that is one with an end of the range is written once, with both names', () => {
+  const same = points.map((m, i) =>
+    i > 8 ? { ...m, forecast: true, low: m.value, high: m.value + 1e5 } : m,
+  );
+  const html = renderToStaticMarkup(<LineChart label="돈" points={same} />);
+  expect(html.match(/<b>922만<\/b>/g)).toHaveLength(1);
+  expect(html).toContain('data-kind="forecast"');
+  expect(html).toContain('예상·낮으면 <b>922만</b>');
+});
+
+test('several lines: each has its name and last amount, a month says them all, a gap is not joined', () => {
+  const html = renderToStaticMarkup(sample({ series: '4' }));
+  expect(html).toContain('아이와 함께 <b>80만</b>');
+  expect(html).toContain(
+    'aria-label="2026.02 물레 2,240,000원, 손빚기 1,760,000원, 유약 720,000원, 아이와 함께 없음"',
+  );
+  expect(html.match(/role="img"/g)).toHaveLength(12);
+  expect(html.match(/tabindex="0"/g)).toHaveLength(1);
+  const ahead = [...html.matchAll(/data-ahead="true" d="([^"]+)"/g)].map((m) => m[1]!);
+  expect(ahead).toHaveLength(4);
+  expect(ahead.every((d) => d.match(/M/g)!.length === 1 && d.match(/L/g)!.length === 3)).toBe(true);
+  expect(renderToStaticMarkup(sample({ series: '4', view: 'table' }))).toContain('유약');
+});
+
+test('a ground from zero to the line has zero in the scale, and stops at a gap', () => {
+  const gap = points.map((m, i) => (i === 5 ? { ...m, value: null } : m));
+  const html = renderToStaticMarkup(<LineChart label="돈" points={gap} area />);
+  expect(/__area" d="([^"]+)"/.exec(html)![1]!.match(/Z/g)).toHaveLength(2);
+  expect(html).toContain('>0</span>');
 });
 
 test('a range under known months, with the words of the page, zero in the scale, and months that have it alone', () => {
