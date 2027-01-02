@@ -586,8 +586,9 @@
 }
 /* What was done at a time: an upright broken line over the plot at --_x, its number in a ring over it, and the words
    beside the number (data-beside) or, where they do not all fit, in a list under the chart (time-notes.ts). Rings that
-   would touch stand one step apart (--_place). */
-.ui-line-chart:has(> .ui-line-chart__notes) {
+   would touch stand one step apart (--_place). The chart itself says that it has marks (data-marks): asked with :has()
+   inside :is(), every change of a page had the style of all of it worked out again. */
+.ui-line-chart[data-marks] {
   padding-top: 1.875rem;
 }
 .ui-line-chart__marks {
@@ -707,15 +708,13 @@
 .ui-line-chart[data-height='fill'] > .ui-line-chart__end {
   margin-bottom: -2.25rem;
 }
-.ui-line-chart[data-height='fill']:has(> .ui-line-chart__notes) {
+.ui-line-chart[data-height='fill'][data-marks] {
   grid-template-rows: minmax(0, 1fr);
   min-height: 11.5rem;
 }
 /* what stands over or under the plot may take several lines: the plot has what they leave, and its own height is what
    its marks go by */
-.ui-line-chart[data-height='fill']:is(.ui-stacked-areas, :has(> .ui-line-chart__notes)):not(
-    [data-view]
-  ) {
+.ui-line-chart[data-height='fill']:is(.ui-stacked-areas, [data-marks]):not([data-view]) {
   > .ui-line-chart__plot {
     height: auto;
     container-type: size;

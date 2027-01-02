@@ -7,6 +7,7 @@
 // columns' edges: drag, keys, limits, remembered after a reload; the theme menu offers light and dark; the tables
 // of 활동, 코드에서 찾기 and Figma 변수 fit at 1440 and 390 and keep their heads at the edge, 사이트맵 at 1440; that the
 // program's window hears of what is unsaved, and of nothing where no one typed (#576).
+// Also how much style is worked out when a project is opened.
 //   node scripts/check/program-drive.ts
 import type { Page } from 'playwright';
 import { launch } from './edge.ts';
@@ -90,7 +91,22 @@ if (piece(1)) {
   const catalogueValues = await page.locator('#values .trow:visible').count();
 
   // ---- a project chosen: 개요 ----
+  // how many elements have their style worked out on the way, in whole pages: one costly selector makes every change of
+  // the page work out all of it (8 pages as it should be, 51 with a `:has()` inside `:is()`). Counted, not timed: a slow
+  // machine counts the same.
+  await b.startTracing(page, { categories: ['devtools.timeline'] });
   await choose(page, 'office-site');
+  const { traceEvents } = JSON.parse(String(await b.stopTracing())) as {
+    traceEvents: { name: string; args: { elementCount?: number } }[];
+  };
+  const styled = traceEvents
+    .filter((e) => e.name === 'UpdateLayoutTree')
+    .reduce((n, e) => n + (e.args.elementCount ?? 0), 0);
+  const pages = Math.round(styled / (await page.locator('*').count()));
+  await ok(
+    pages > 0 && pages <= 20,
+    `opening a project works out the style of the page a few times, not at every change (${pages} times)`,
+  );
   await ok(() => page.url().includes('project=office-site'), 'the address names the open project');
   await ok(
     async () =>

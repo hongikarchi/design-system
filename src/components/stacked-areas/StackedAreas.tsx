@@ -78,7 +78,10 @@ function Areas({
     <div
       ref={root}
       className={cx('ui-stacked-areas ui-line-chart', className)}
-      {...dataProps({ height: height === 'fill' ? height : undefined })}
+      {...dataProps({
+        height: height === 'fill' ? height : undefined,
+        marks: notes.length ? 'true' : undefined,
+      })}
       style={{ ...styleOf({ '--_n': marks.length, '--_k': notes.length }), ...style }}
       onKeyDown={(e) => {
         onKeyDown?.(e);
