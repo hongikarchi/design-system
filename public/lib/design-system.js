@@ -4405,6 +4405,7 @@
 				more.hidden = false;
 				more.textContent = `외 ${n}개`;
 			}
+			if (ends(box.parentElement) > low() + .5) more.hidden = true;
 		};
 		const place = () => {
 			if (!box.offsetWidth) return;
@@ -5973,6 +5974,7 @@
 				],
 				tokens: [
 					"color/surface",
+					"color/track",
 					"color/bar",
 					"color/ink",
 					"color/ink-2",
@@ -6671,6 +6673,7 @@
 				needs: ["basics", "feedback"],
 				tokens: [
 					"color/surface",
+					"color/track",
 					"color/bar",
 					"color/ink",
 					"color/ink-2",

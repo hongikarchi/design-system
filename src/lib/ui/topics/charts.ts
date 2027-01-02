@@ -1093,6 +1093,7 @@ export const charts: Topic = {
       needs: ['basics', 'feedback', 'indicators'],
       tokens: [
         'color/surface',
+        'color/track',
         'color/bar',
         'color/ink',
         'color/ink-2',
@@ -1739,6 +1740,7 @@ export const charts: Topic = {
       needs: ['basics', 'feedback'],
       tokens: [
         'color/surface',
+        'color/track',
         'color/bar',
         'color/ink',
         'color/ink-2',

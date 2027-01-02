@@ -647,7 +647,10 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
   vertical-align: -0.125rem;
 }
 :is(.ui-stacked-areas__area, .ui-stacked-areas__swatch) {
-  background: var(--_area, var(--color-bar));
+  background: var(
+    --_area,
+    color-mix(in srgb, var(--color-track) calc(var(--figure-light) * 100%), var(--color-bar))
+  );
 }
 .ui-line-chart__line > .ui-stacked-areas__seam {
   stroke: var(--color-surface);
@@ -2401,7 +2404,10 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
 }
 .ui-share-tiles__tile,
 .ui-share-tiles__sign {
-  --_fill: var(--_area, var(--color-bar));
+  --_fill: var(
+    --_area,
+    color-mix(in srgb, var(--color-track) calc(var(--figure-light) * 100%), var(--color-bar))
+  );
   --_word: oklch(from var(--_fill) clamp(0, (0.5655 - l) * 1000000, 1) 0 0);
   --_line: color-mix(
     in srgb,
@@ -2409,10 +2415,26 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
     oklch(from var(--_fill) clamp(0, (l - 0.5655) * 1000000, 1) 0 0 / 0.28)
   );
   box-sizing: border-box;
-  border: max(var(--line-mark), var(--figure-light) * var(--line-hair)) solid var(--color-ink);
+  border: var(--line-mark) solid var(--color-ink);
   border-radius: min(var(--radius-s), 0.25rem);
   background: var(--_fill);
   color: var(--_word);
+}
+/* the edge of a light face takes no room, so that high contrast, which has none, moves nothing */
+:is(.ui-share-tiles__tile, .ui-share-tiles__sign):not(:focus-visible) {
+  outline: calc(var(--figure-light) * var(--line-hair)) solid var(--color-ink);
+  outline-offset: calc(-1 * var(--line-hair));
+}
+/* ...and lies over the pattern and the ground of the words */
+.ui-share-tiles__tile,
+.ui-share-tiles__sign {
+  isolation: isolate;
+}
+.ui-share-tiles__words,
+.ui-share-tiles__number,
+.ui-share-tiles__tile::before,
+.ui-share-tiles__sign::before {
+  z-index: -1;
 }
 /* the pattern stands clear of the words: in a tile it begins under them, in the list it is a strip beside the number */
 .ui-share-tiles__row:not([data-words='none']) > .ui-share-tiles__sign:not([data-marked]) {
@@ -2456,6 +2478,7 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
 li[data-marked] > .ui-share-tiles__tile,
 .ui-share-tiles__sign[data-marked] {
   outline: 0.125rem solid var(--color-ink);
+  outline-offset: 0;
   box-shadow: inset 0 0 0 0.125rem var(--color-surface);
 }
 .ui-share-tiles__words,
@@ -2524,7 +2547,7 @@ li[data-marked] > .ui-share-tiles__tile,
   height: 1.0625rem;
   padding-inline: 0.125rem;
   font-style: normal;
-  line-height: calc(1.0625rem - 2 * max(var(--line-mark), var(--figure-light) * var(--line-hair)));
+  line-height: calc(1.0625rem - 2 * var(--line-mark));
   text-align: center;
 }
 .ui-share-tiles__sign[data-marked] {

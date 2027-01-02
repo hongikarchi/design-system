@@ -1,6 +1,7 @@
 // The light faces of the charts (--figure-light, issue #829), in five looks, in every chart filled by a category:
 //   each mark has the theme's own face of its category, and its swatch the same; its edge is a line of 1px or more that
 //   stands out at 3:1 from the face and from the panel, so two faces side by side are parted without a pattern
+//   the edge of a tile is seen all round, over its pattern and the ground of its words
 //   the words on a face read at 4.5:1; what says no category is drawn as without it
 //   asked for by the theme, by an element round it or by one chart; high contrast draws as without it
 //
@@ -55,7 +56,7 @@ window.faults = () => {
       const n = e.closest('[data-category]').dataset.category, bar = e.matches('.ui-mini-chart__bars > i');
       const c = getComputedStyle(e, bar ? '::before' : undefined), face = role('--color-category-' + n + '-face', s);
       if (!near(c.backgroundColor, face)) say(e.className + ' ' + n + ' is ' + c.backgroundColor + ', its face ' + face);
-      let edge = [c.borderLeftColor, parseFloat(c.borderLeftWidth)];
+      let edge = parseFloat(c.borderLeftWidth) ? [c.borderLeftColor, parseFloat(c.borderLeftWidth)] : [c.outlineColor, parseFloat(c.outlineWidth)];
       if (e.matches('.ui-stacked-areas__area')) { const line = getComputedStyle(s.querySelector('.ui-stacked-areas__edge')); edge = [line.stroke, parseFloat(line.strokeWidth)]; }
       if (e.matches('.ui-split-bar__part:first-child')) { const b = getComputedStyle(e.parentElement); edge = [b.borderLeftColor, parseFloat(b.borderLeftWidth)]; }
       if (edge[1] < 1 || contrast(edge[0], face) < 3 || contrast(edge[0], surface) < 3) say('edge ' + edge + ' of ' + e.className + ' ' + n);
@@ -67,8 +68,16 @@ window.faults = () => {
   }
   return out;
 };
+/* where the edge of a tile is not seen in its picture: the middle of each side against the face just inside its corner */
+window.openSides = async (url) => {
+  const i = new Image(); i.src = url; await i.decode();
+  const c = new OffscreenCanvas(i.width, i.height).getContext('2d'); c.drawImage(i, 0, 0);
+  const at = (x, y) => 'rgb(' + [...c.getImageData(x, y, 1, 1).data].slice(0, 3) + ')', [w, h] = [i.width, i.height], face = at(8, 4);
+  return Object.entries({ top: [0, 1, 2].map((k) => [w >> 1, k]), left: [0, 1, 2].map((k) => [k, h >> 1]), right: [1, 2, 3].map((k) => [w - k, 20]), bottom: [1, 2, 3].map((k) => [w >> 1, h - k]) })
+    .filter(([, points]) => Math.max(...points.map(([x, y]) => contrast(at(x, y), face))) < 3).map(([side]) => side);
+};
 /* all that is drawn, in the browser's own values */
-window.drawn = () => all('section *').flatMap((e) => [undefined, '::before', '::after'].map((p) => { const c = getComputedStyle(e, p); return [rgb(c.backgroundColor), c.backgroundImage === 'none' ? '' : 'image', c.borderLeftWidth, c.borderTopWidth, rgb(c.borderLeftColor), rgb(c.fill), rgb(c.stroke), c.strokeWidth, rgb(c.color), c.opacity].join(); })).join('|');
+window.drawn = () => all('section *').flatMap((e) => [undefined, '::before', '::after'].map((p) => { const c = getComputedStyle(e, p); return [rgb(c.backgroundColor), c.backgroundImage === 'none' ? '' : 'image', c.borderLeftWidth, c.borderTopWidth, parseFloat(c.outlineWidth), rgb(c.borderLeftColor), rgb(c.fill), rgb(c.stroke), c.strokeWidth, rgb(c.color), c.opacity].join(); })).join('|');
 `);
 
 const { ok, end } = checks();
@@ -94,6 +103,9 @@ for (const look of ['default', 'dark', 'neobrutalism', 'bento', 'sample']) {
     !faults.length,
     `${look}: faces, their edges and words ${faults.slice(0, 4).join('; ')}`,
   );
+  const tile = await pg.locator('.ui-share-tiles__tile').nth(1).screenshot();
+  const open = await ask<string[]>(`openSides('data:image/png;base64,${tile.toString('base64')}')`);
+  await ok(!open.length, `${look}: the edge of a tile all round ${open}`);
   await set('html', null);
 }
 await ask("show('default')");
