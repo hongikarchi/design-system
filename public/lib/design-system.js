@@ -6587,7 +6587,13 @@
 				],
 				wide: true,
 				render: (p) => dotRows(p),
-				stage: () => `<div class="demo-charts-figure">${dotRows({ line: "target" })}</div>`
+				stage: () => {
+					const given = rowSample({ line: "target" });
+					return `<div class="demo-charts-figure">${dotRows({}, {
+						...given,
+						things: given.things.slice(0, 4)
+					})}</div>`;
+				}
 			},
 			{
 				id: "share-rings",
@@ -6664,7 +6670,7 @@
 				],
 				wide: true,
 				render: (p) => shareRings(p),
-				stage: () => `<div class="demo-charts-figure">${shareRings()}</div>`
+				stage: () => `<div class="demo-charts-figure">${shareRings({}, { groups: ringSample().groups.slice(0, 3) })}</div>`
 			}
 		]
 	};
