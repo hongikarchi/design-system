@@ -48,11 +48,18 @@ const sample = ({
   span,
   unknown,
   forecast,
+  category,
   ...p
 }: Record<string, any>) => (
   <ColumnChart
     axis={axis === 'true'}
-    series={many > 1 ? series.slice(0, Number(many)) : undefined}
+    series={
+      many > 1
+        ? series.slice(0, Number(many))
+        : category === 'true'
+          ? series.slice(0, 2).map((s, i) => ({ ...s, category: ([5, 2] as const)[i] }))
+          : undefined
+    }
     label={below === 'true' ? '달마다 남은 돈' : '달마다 쓴 돈'}
     unit="원"
     points={

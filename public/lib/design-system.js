@@ -896,7 +896,7 @@
 	/** The longest between two presses that are one double press, in ms. Android takes 300, a computer 500. */
 	var HASTE = 400;
 	/** The furthest apart they are, in px: half of what a finger needs (--size-hit-touch). */
-	var NEAR$2 = 22;
+	var NEAR$3 = 22;
 	/** The last press that counted, and the layer it was in. */
 	var last;
 	/** The press now heard is the second of two: told when it begins, for all that comes of it. */
@@ -905,7 +905,7 @@
 		if (!e.isTrusted) return;
 		const { type, clientX: x, clientY: y, timeStamp: at } = e;
 		if (type === "pointerdown") {
-			second = !!last?.layer && at - last.at < HASTE && Math.hypot(x - last.x, y - last.y) < NEAR$2 && (last.layer.matches(".is-closing") || !last.layer.getClientRects().length);
+			second = !!last?.layer && at - last.at < HASTE && Math.hypot(x - last.x, y - last.y) < NEAR$3 && (last.layer.matches(".is-closing") || !last.layer.getClientRects().length);
 			const layer = e.composedPath().find((el) => el.matches?.(".ui-layer, [class*=\"__scrim\"]"));
 			if (!second) last = {
 				x,
@@ -1267,11 +1267,11 @@
 		return (at < 0 ? s : s.slice(0, at)).replace(/\B(?=(\d{3})+(?!\d))/g, ",") + (at < 0 ? "" : s.slice(at));
 	};
 	/** Full-width digits and point as plain ones, and every minus sign as `-`. */
-	var plain = (s) => s.replace(/[０-９]/g, (d) => String.fromCharCode(d.charCodeAt(0) - 65248)).replace(/[−－]/g, "-").replace(/．/g, ".");
+	var plain$2 = (s) => s.replace(/[０-９]/g, (d) => String.fromCharCode(d.charCodeAt(0) - 65248)).replace(/[−－]/g, "-").replace(/．/g, ".");
 	var digitsOf = (s) => s.replace(/\D/g, "");
 	/** Why an entry is refused, or '' when it is a number the field takes. */
 	function refusal$1(raw, min, decimals = 0) {
-		const text = plain(raw);
+		const text = plain$2(raw);
 		const rest = (min < 0 ? text.replace(/^\s*-/, "") : text).replace(/[\d,\s]/g, "");
 		const points = (rest.match(/\./g) || []).length;
 		const other = rest.replace(/\./g, "");
@@ -1286,7 +1286,7 @@
 	}
 	/** The field's text after an edit: `raw` as the input holds it, `at` its caret, `before` the text before the edit. */
 	function tidyNumber(raw, at, min, before, decimals = 0) {
-		const text = plain(raw);
+		const text = plain$2(raw);
 		const why = refusal$1(text, min, decimals);
 		if (why) return {
 			text: before,
@@ -1308,7 +1308,7 @@
 	}
 	/** The number a text shows, or null when it shows none. */
 	function plainNumber(text) {
-		return /\d/.test(text) ? Number(plain(text).replace(/[^\d.-]/g, "")) : null;
+		return /\d/.test(text) ? Number(plain$2(text).replace(/[^\d.-]/g, "")) : null;
 	}
 	/** A number of places the field can use: a whole number from 0 to 20. */
 	var places$6 = (decimals) => Math.min(20, Math.max(0, Math.trunc(Number(decimals)) || 0));
@@ -1740,11 +1740,58 @@
 			}))
 		};
 	}
-	/** The share of each part in words, and its step of the ramp: 1 to 4 from strong to pale, 5 white, 6 grey, 7 to 12 the
-	same again with stripes, as the last of which every further part is drawn too. A part that is not known has no share;
-	the others are shares of what is known. */
-	function splitFigure(parts) {
+	var PATTERNS$1 = [
+		"whole",
+		"slanted",
+		"level",
+		"upright",
+		"counter",
+		"dots"
+	];
+	var NEAR$2 = {
+		1: "11",
+		3: "10",
+		4: "12",
+		5: "9",
+		9: "5",
+		10: "3",
+		11: "1",
+		12: "4"
+	};
+	/** The hue of each part of a chart, as a number of a category: its own, or by its place in the order; where a given one is
+	that hue or almost that, the first that is free, so that two parts are never alike by chance. With any hue given,
+	`style` names the pattern by the place, for two hues may share one. */
+	function huesOf(parts) {
+		const given = parts.map((p) => p.category && String(p.category));
+		const used = new Set(given);
+		const avoided = /* @__PURE__ */ new Set([...given, ...given.map((hue) => hue && NEAR$2[hue])]);
+		const hues = given.map((own, i) => {
+			const place = String(i + 1);
+			if (own || i > 11 || avoided.has(place)) return own;
+			used.add(place);
+			return place;
+		});
+		const own = given.some(Boolean);
+		return hues.map((hue, i) => {
+			const left = Array.from({ length: 12 }, (_, k) => String(k + 1)).filter((n) => !used.has(n));
+			const free = left.find((n) => !avoided.has(n)) ?? left[0];
+			const category = hue || (free ?? String(i % 12 + 1));
+			used.add(category);
+			return {
+				category,
+				style: own ? { "--_mask": `var(--_${PATTERNS$1[i % 6]})` } : void 0
+			};
+		});
+	}
+	/** The share of each part in words, with `digits` after the point, and its step of the ramp: 1 to 4 from strong to pale,
+	5 white, 6 grey, 7 to 12 the same again with stripes, as the last of which every further part is drawn too. With a
+	`category` on any part, those without one and without a `tone` get a free hue in place of a step. A part that is not
+	known has no share; the others are shares of what is known. */
+	function splitFigure(parts, digits = 0) {
 		const sum = parts.reduce((all, p) => all + Math.max(0, p.value ?? 0), 0) || 1;
+		const least = 10 ** -digits;
+		const own = parts.some((p) => p.category);
+		const hues = huesOf(parts.map((p) => p.category || !p.tone ? p : { category: 1 }));
 		return parts.map((p, i) => {
 			if (p.value === null) return {
 				share: 0,
@@ -1754,8 +1801,8 @@
 			const share = Math.max(0, p.value) / sum * 100;
 			return {
 				share: tidy$1(share),
-				words: share > 0 && share < .5 ? "1% 미만" : `${Math.round(share)}%`,
-				tone: String(p.tone ?? Math.min(12, i + 1))
+				words: share > 0 && share < least / 2 ? `${least}% 미만` : `${share.toFixed(digits)}%`,
+				...own && (p.category || !p.tone) ? { category: hues[i].category } : { tone: String(p.tone ?? Math.min(12, i + 1)) }
 			};
 		});
 	}
@@ -2601,6 +2648,7 @@
 	}
 	// src/lib/ui/figure-markup.ts
 	var { attrs: attrs$31 } = UI;
+	var maskOf = (style) => style ? Object.entries(style).map((s) => `;${s.join(":")}`).join("") : "";
 	var periodRow = (id, periods) => periods.length ? `<div class="ui-${id}__periods" aria-hidden="true">${periods.map((p) => `<span style="--_x:${p.x}">${p.words}</span>`).join("")}</div>` : "";
 	var figureTable = (root, label, { heads, rows }) => `<div ${root}><div class="ui-table-wrap" data-ui="table-scroll"><table ${attrs$31("table", {
 		density: "compact",
@@ -3055,29 +3103,32 @@
 	var amount = (p) => Math.max(0, p?.value ?? 0);
 	/** The parts over the same times, and the smallest gathered into one where there are more than `limit`. */
 	function gathered(parts, times, limit) {
-		const even = parts.map(({ name, points }) => {
+		const even = parts.map(({ name, category, points }) => {
 			const at = new Map(points.map((p) => [p.month, p]));
 			return {
 				name,
+				category,
 				points: times.map((month) => at.get(month) ?? {
 					month,
 					value: null
 				})
 			};
 		});
-		if (even.length <= limit) return even.map((p, i) => ({
-			...p,
-			category: String(i + 1)
-		}));
+		const coloured = (all) => {
+			const hues = huesOf(all);
+			return all.map((p, i) => ({
+				...p,
+				...hues[i]
+			}));
+		};
+		if (even.length <= limit) return coloured(even);
 		const size = (p) => p.points.reduce((all, q) => all + amount(q), 0);
 		const kept = new Set([...even].sort((a, b) => size(b) - size(a)).slice(0, limit - 1));
 		const rest = even.filter((p) => !kept.has(p));
-		return [...even.filter((p) => kept.has(p)).map((p, i) => ({
-			...p,
-			category: String(i + 1)
-		})), {
+		return [...coloured(even.filter((p) => kept.has(p))), {
 			name: `그 밖 ${rest.length}개`,
 			category: "rest",
+			style: void 0,
 			points: times.map((month, i) => {
 				const lost = rest.find((p) => p.points[i].value === null);
 				if (lost) return {
@@ -3131,12 +3182,14 @@
 			key: "",
 			name: "합계",
 			category: void 0,
+			style: void 0,
 			words: shortAmount(sum),
 			y: y(sum)
 		}, ...layers.map((l, k) => ({
 			key: l.name,
 			name: l.name,
 			category: l.category,
+			style: l.style,
 			words: shareOf(amount(l.points[last]), sum),
 			y: y(feet[k][last] + amount(l.points[last]) / 2)
 		})).reverse()];
@@ -3151,6 +3204,7 @@
 				return runs.map((run) => ({
 					key: `${l.name} ${run[0]}`,
 					category: l.category,
+					style: l.style,
 					shape: [...edge(run, head), ...edge(run, foot).reverse()].map((p) => p.map((v) => `${v}%`).join(" ")).join(", ")
 				}));
 			}),
@@ -3476,12 +3530,13 @@
 		const most = Math.min(MOST, Math.max(2, limit));
 		const rest = largest.length > most ? largest.slice(most - 1) : [];
 		const named = parts.filter((p) => !rest.some((r) => r === p));
+		const hues = huesOf(named);
 		const sum = sized.reduce((all, p) => all + p.value, 0);
 		const shareOf = (v) => v / sum * 100;
 		const tiles = [...largest.slice(0, largest.length - rest.length).map((p) => ({
 			name: p.name,
 			value: p.value,
-			category: String(named.indexOf(p) % MOST + 1),
+			category: hues[named.indexOf(p)].category,
 			holds: []
 		})), ...rest.length ? [{
 			name: `그 밖 ${rest.length}개`,
@@ -3603,6 +3658,7 @@
 	// src/lib/ui/topics/charts.ts
 	var { attrs: attrs$30 } = UI;
 	var flag$1 = (name, set) => set ? ` data-${name}="true"` : "";
+	var plain$1 = (p) => p.fill === "plain" ? p.fill : void 0;
 	var months$1 = (values, unknown) => values.map((value, i) => ({
 		month: `2026-${String(i + 1).padStart(2, "0")}`,
 		value: unknown && (i === 3 || i === 4) ? null : value
@@ -3976,6 +4032,12 @@
 	}];
 	var soldParts = (p) => Object.entries(sold).slice(0, Number(p.parts ?? 4)).map(([name, values], k) => ({
 		name,
+		...p.category === "true" && { category: [
+			5,
+			2,
+			3,
+			7
+		][k] },
 		points: values.map((n, i) => ({
 			month: `2026-${String(i + 1).padStart(2, "0")}`,
 			...p.unknown === "true" && k === 0 && (i === 5 || i === 6) ? {
@@ -3989,7 +4051,8 @@
 		const height = p.height === "fill" ? p.height : void 0;
 		const root = (view) => attrs$30("stacked-areas", {
 			height,
-			view
+			view,
+			fill: view ? void 0 : plain$1(p)
 		}, "ui-line-chart");
 		if (p.view === "table") return figureTable(root(p.view), label, stackTable({
 			parts,
@@ -4001,7 +4064,7 @@
 			order: p.order === "given" ? p.order : void 0
 		});
 		const notes = noteFigure(p.marks === "true" ? opened : [], marks.map((m) => m.key));
-		return `<div ${root()}${flag$1("marks", !!notes.length)} style="--_n:${marks.length};--_k:${notes.length}" data-ui="stacked-areas"><ul class="ui-stacked-areas__names" aria-hidden="true">${names.map((n) => `<li style="--_place:${n.place}">${n.category ? `<i class="ui-stacked-areas__swatch" data-category="${n.category}"></i>` : ""}${n.name} <b>${n.words}</b></li>`).join("")}</ul><div class="ui-line-chart__axis" aria-hidden="true">${lines.map((l) => `<span style="--_y:${l.y}">${l.words}</span>`).join("")}</div><div class="ui-line-chart__plot">${lines.map((l) => `<i class="ui-line-chart__rule" style="--_y:${l.y}"></i>`).join("")}${areas.map((a) => `<i class="ui-stacked-areas__area" data-category="${a.category}" style="clip-path:polygon(${a.shape})"></i>`).join("")}<svg class="ui-line-chart__line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="ui-stacked-areas__seam" d="${seams}"></path><path class="ui-stacked-areas__edge" d="${seams}"></path><path d="${whole}"></path></svg>${gaps.map((g) => `<span class="ui-stacked-areas__gap" aria-hidden="true" style="--_from:${g.from};--_to:${g.to}"><span>${g.words}</span></span>`).join("")}${noteMarks(notes)}<ul aria-label="${label}">${marks.map((m) => `<li><span class="ui-line-chart__dot ui-tooltip-anchor"${flag$1("now", m.now)}${flag$1("unknown", m.unknown)} role="img" aria-label="${m.words}" tabindex="${m.stop ? 0 : -1}" style="--_y:${m.y};--_x:${m.x}"><span class="ui-tooltip" data-side="${m.side}" role="tooltip">${m.tip}</span></span></li>`).join("")}</ul></div><div class="ui-stacked-areas__leads" aria-hidden="true">${names.map((n) => `<i style="--_y:${n.y};--_place:${n.place}"></i>`).join("")}</div><div class="ui-line-chart__months" aria-hidden="true">${marks.map((m) => `<span${flag$1("now", m.now)}${flag$1("whole", m.whole)} style="--_x:${m.x};--_room:${m.room}">${m.name}<i>${m.suffix}</i></span>`).join("")}</div>${periodRow("line-chart", periods)}${noteList(notes)}</div>`;
+		return `<div ${root()}${flag$1("marks", !!notes.length)} style="--_n:${marks.length};--_k:${notes.length}" data-ui="stacked-areas"><ul class="ui-stacked-areas__names" aria-hidden="true">${names.map((n) => `<li style="--_place:${n.place}">${n.category ? `<i class="ui-stacked-areas__swatch" data-category="${n.category}"${n.style ? ` style="${maskOf(n.style).slice(1)}"` : ""}></i>` : ""}${n.name} <b>${n.words}</b></li>`).join("")}</ul><div class="ui-line-chart__axis" aria-hidden="true">${lines.map((l) => `<span style="--_y:${l.y}">${l.words}</span>`).join("")}</div><div class="ui-line-chart__plot">${lines.map((l) => `<i class="ui-line-chart__rule" style="--_y:${l.y}"></i>`).join("")}${areas.map((a) => `<i class="ui-stacked-areas__area" data-category="${a.category}" style="clip-path:polygon(${a.shape})${maskOf(a.style)}"></i>`).join("")}<svg class="ui-line-chart__line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="ui-stacked-areas__seam" d="${seams}"></path><path class="ui-stacked-areas__edge" d="${seams}"></path><path d="${whole}"></path></svg>${gaps.map((g) => `<span class="ui-stacked-areas__gap" aria-hidden="true" style="--_from:${g.from};--_to:${g.to}"><span>${g.words}</span></span>`).join("")}${noteMarks(notes)}<ul aria-label="${label}">${marks.map((m) => `<li><span class="ui-line-chart__dot ui-tooltip-anchor"${flag$1("now", m.now)}${flag$1("unknown", m.unknown)} role="img" aria-label="${m.words}" tabindex="${m.stop ? 0 : -1}" style="--_y:${m.y};--_x:${m.x}"><span class="ui-tooltip" data-side="${m.side}" role="tooltip">${m.tip}</span></span></li>`).join("")}</ul></div><div class="ui-stacked-areas__leads" aria-hidden="true">${names.map((n) => `<i style="--_y:${n.y};--_place:${n.place}"></i>`).join("")}</div><div class="ui-line-chart__months" aria-hidden="true">${marks.map((m) => `<span${flag$1("now", m.now)}${flag$1("whole", m.whole)} style="--_x:${m.x};--_room:${m.room}">${m.name}<i>${m.suffix}</i></span>`).join("")}</div>${periodRow("line-chart", periods)}${noteList(notes)}</div>`;
 	};
 	UI.part("stacked-areas", wireFigureMarks);
 	var waterfallSample = (p = {}) => ({
@@ -4448,6 +4511,16 @@
 	];
 	var shareSample = (p = {}) => ({
 		parts: paid.slice(0, Number(p.parts ?? 8)).map(([name, value], i) => {
+			if (p.category === "true") return {
+				name,
+				value,
+				category: [
+					5,
+					2,
+					3,
+					7
+				][i]
+			};
 			if (p.unknown !== "true") return {
 				name,
 				value
@@ -4478,7 +4551,12 @@
 		}), label, table);
 		const sign = (category, words) => `<i class="ui-share-tiles__sign" data-category="${category}">${words}</i>`;
 		const list = tiles.map((t) => `<li class="ui-share-tiles__row" data-words="${t.words}"${t.words === "full" ? " hidden=\"\"" : ""} aria-hidden="true">${sign(t.category, String(t.number))}<b>${t.name}</b><span>${t.amount} (${t.share})</span></li>`).join("") + none.map((words) => `<li class="ui-share-tiles__row">${words}</li>`).join("") + (mark ? `<li class="ui-share-tiles__row" aria-hidden="true"><i class="ui-share-tiles__sign" data-marked="true"></i>${mark}</li>` : "");
-		return `<div ${attrs$30("share-tiles", { height })} data-ui="share-tiles"><div class="ui-share-tiles__body">${tiles.length ? `<ul class="ui-share-tiles__tiles" aria-label="${label}">${tiles.map((t, i) => `<li data-words="${t.words}"${flag$1("marked", t.marked)} style="--_x:${t.x};--_y:${t.y};--_w:${t.w};--_h:${t.h};--_part:${t.part}"><span class="ui-share-tiles__tile ui-tooltip-anchor" data-category="${t.category}" role="img" aria-label="${t.said.replaceAll("\n", ", ")}" tabindex="${i ? -1 : 0}"><span class="ui-share-tiles__words"><b>${t.name}</b><span>${t.amount}</span><span>${t.share}</span></span><i class="ui-share-tiles__number">${t.number}</i>${tipOf(t.said)}</span></li>`).join("")}</ul>` : ""}<ul class="ui-share-tiles__list">${list}</ul>${unknown ? `<p class="ui-share-tiles__unknown">${unknown}</p>` : ""}</div></div>`;
+		const low = p.low === "true" ? p.low : void 0;
+		return `<div ${attrs$30("share-tiles", {
+			height,
+			fill: plain$1(p),
+			low
+		})} data-ui="share-tiles"><div class="ui-share-tiles__body">${tiles.length ? `<ul class="ui-share-tiles__tiles" aria-label="${label}">${tiles.map((t, i) => `<li data-words="${t.words}"${flag$1("marked", t.marked)} style="--_x:${t.x};--_y:${t.y};--_w:${t.w};--_h:${t.h};--_part:${t.part}"><span class="ui-share-tiles__tile ui-tooltip-anchor" data-category="${t.category}" role="img" aria-label="${t.said.replaceAll("\n", ", ")}" tabindex="${i ? -1 : 0}"><span class="ui-share-tiles__words"><b>${t.name}</b><span>${t.amount}</span><span>${t.share}</span></span><i class="ui-share-tiles__number">${t.number}</i>${tipOf(t.said)}</span></li>`).join("")}</ul>` : ""}<ul class="ui-share-tiles__list">${list}</ul>${unknown ? `<p class="ui-share-tiles__unknown">${unknown}</p>` : ""}</div></div>`;
 	};
 	UI.part("share-tiles", (el) => {
 		wireFigureMarks(el);
@@ -4728,6 +4806,7 @@
 					"순서를 정하지 않으면 가장 덜 변한 것이 맨 밑, 가장 많이 변한 것이 맨 위에 온다. 늘 같은 순서여야 하면 order=\"given\"을 준다.",
 					"한 전체의 부분이 아닌 여러 양은 쌓지 않는다. 겹친 면은 쌓은 면으로 잘못 읽히므로 선 그래프로 나눈다.",
 					"우리가 바꾼 일은 그때에 번호로 표시한다(marks). 말은 번호 옆에, 자리가 모자라면 그래프 밑 목록에 적힌다.",
+					"같은 것이 여러 그래프에 나오면 그것에 색을 정해 준다(category). 순서가 바뀌어도, 다른 그래프에서도 같은 색이다.",
 					"하나라도 모르는 때는 전체도 모르는 때다. 모든 층을 비우고 까닭을 적는다."
 				],
 				diff: {
@@ -4745,6 +4824,8 @@
 					order: ["steady", "given"],
 					marks: ["false", "true"],
 					unknown: ["false", "true"],
+					category: ["false", "true"],
+					fill: ["pattern", "plain"],
 					height: ["own", "fill"],
 					view: ["chart", "table"]
 				},
@@ -4755,9 +4836,13 @@
 					given: "준 순서대로",
 					marks: "번호 표시",
 					unknown: "모르는 때",
+					category: "정한 색",
+					fill: "칠",
+					pattern: "무늬 있음",
+					plain: "색만",
 					height: "높이",
 					own: "정해진 높이",
-					fill: "놓인 자리를 채움",
+					"height.fill": "놓인 자리를 채움",
 					view: "보기",
 					chart: "그래프",
 					table: "표"
@@ -4816,6 +4901,7 @@
 					"마지막 값은 주지 않는다. 처음 값과 단계를 더해 부품이 스스로 셈한다.",
 					"빠지는 것은 0보다 작은 수로, 더해지는 것은 0보다 큰 수로 준다.",
 					"모르는 단계는 null과 까닭(reason), 아는 만큼(known)으로 준다. 마지막 칸이 그것 없이 셈했다고 밝힌다.",
+					"색은 테마에서 정한다: 처음 값(color/flow-whole), 더해진 것(flow-in), 빠진 것(flow-out), 남은 것(flow-left), 모자란 것(flow-short).",
 					"아주 작은 단계도 보이도록 가장 낮은 높이가 있다. 정확한 크기는 적힌 숫자로 읽는다.",
 					"좁은 곳에서는 줄이지 않고 위에서 아래로 가는 줄로 바뀐다."
 				],
@@ -4860,8 +4946,12 @@
 					"color/ink",
 					"color/ink-2",
 					"color/ink-3",
-					"color/diverging-low-2",
-					"color/diverging-high-2",
+					"color/flow-whole",
+					"color/flow-in",
+					"color/flow-out",
+					"color/flow-left",
+					"color/flow-short",
+					"figure/pattern",
 					"type/small",
 					"weight/body",
 					"weight/control",
@@ -5310,6 +5400,8 @@
 					"네모의 넓이가 곧 값이다. 큰 것부터 왼쪽 위에서 놓이고, 값이 조금 바뀌어도 자리는 그대로다.",
 					"말이 다 들어가지 않는 네모는 번호만 달고, 이름과 값은 아래 목록에 적는다. 말을 자르지 않는다.",
 					"색은 준 순서를 따른다. 열둘이 넘으면 작은 것들이 ‘그 밖 N개’ 한 네모가 된다(limit).",
+					"낮은 자리에는 low를 준다. 네모가 더 낮아지고, 말이 들어가지 않는 것은 목록에 적힌다.",
+					"같은 것이 여러 그래프에 나오면 그것에 색을 정해 준다(category). 순서가 바뀌어도, 다른 그래프에서도 같은 색이다.",
 					"모르는 것은 null과 까닭(reason), 아는 만큼(known)으로 준다. 네모도 0도 아니고 아래에 말로 적힌다.",
 					"크기가 비슷한 것을 견주지 않는다. 그때는 순위 막대(rank-bars)를 쓴다."
 				],
@@ -5326,16 +5418,24 @@
 					],
 					mark: ["false", "true"],
 					unknown: ["false", "true"],
+					category: ["false", "true"],
+					fill: ["pattern", "plain"],
 					height: ["own", "fill"],
+					low: ["false", "true"],
 					view: ["chart", "table"]
 				},
 				labels: {
 					parts: "몇 가지",
 					mark: "테두리를 두른 네모",
 					unknown: "모르는 것과 0인 것",
+					category: "정한 색",
+					fill: "칠",
+					pattern: "무늬 있음",
+					plain: "색만",
+					low: "낮은 자리(놓인 자리를 채울 때)",
 					height: "높이",
 					own: "정해진 높이",
-					fill: "놓인 자리를 채움",
+					"height.fill": "놓인 자리를 채움",
 					view: "보기",
 					chart: "그래프",
 					table: "표"
@@ -5358,6 +5458,7 @@
 					"color/bar",
 					"color/ink",
 					"color/ink-2",
+					"figure/pattern",
 					"type/label",
 					"type/small",
 					"weight/control",
@@ -14593,6 +14694,7 @@
 		})} style="--_n:${points.length}" data-ui="line-chart"><div class="ui-line-chart__axis" aria-hidden="true">${lines.map((l) => `<span style="--_y:${l.y}">${l.words}</span>`).join("")}</div><div class="ui-line-chart__plot">${lines.map((l) => `<i class="ui-line-chart__rule" style="--_y:${l.y}"></i>`).join("")}<svg class="ui-line-chart__line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${range ? `<path class="ui-line-chart__range" d="${range.ground}"></path>${range.bounds.map((d) => `<path class="ui-line-chart__bound" d="${d}"></path>`).join("")}` : ""}<path d="${path}"></path>${forecast ? `<path d="${forecast.path}" data-forecast="true"></path>` : ""}</svg>${target ? `<span class="ui-line-chart__target" aria-hidden="true" data-at="${target.at}" data-side="${target.side}" style="--_y:${target.y}"><span>${target.words}</span></span>` : ""}${noteMarks(notes)}<ul aria-label="${label}${target ? `, ${target.full}` : ""}">${marks.map((m, i) => m.y === null ? "" : `<li>${markOf("ui-line-chart__dot", m.words, m.now, `--_y:${m.y};--_x:${m.x}`, m.side, flag("now", m.now) + flag("forecast", !!points[i].forecast), m.tip)}</li>`).join("")}</ul>${last(true)}</div>${last(false)}${range ? `<div class="ui-line-chart__ends" aria-hidden="true">${range.ends.map((e) => `<span data-kind="${e.kind}" style="--_place:${e.place}">${e.name} <b>${e.words}</b></span>`).join("")}</div>` : ""}<div class="ui-line-chart__months" aria-hidden="true">${marks.map((m) => `<span${flag("now", m.now)}${flag("whole", m.whole)} style="--_x:${m.x};--_room:${m.room}">${m.name}<i>${m.suffix}</i></span>`).join("")}</div>${periodRow("line-chart", periods)}${noteList(notes)}</div>`;
 	};
 	var filled$1 = (p) => p.height === "fill" ? p.height : void 0;
+	var plain = (p) => p.fill === "plain" ? p.fill : void 0;
 	var spent = months(...[
 		182,
 		164,
@@ -14656,7 +14758,10 @@
 		forecast: i > 9
 	}));
 	var columnState = (c) => flag("below", c.below) + flag("empty", c.empty) + flag("unknown", c.unknown) + (c.kind ? flag(c.kind, true) : "");
-	var columnChart = (p, points = Number(p.series) > 1 ? several.slice(0, Number(p.series)) : spans$2[p.span] ?? (p.unknown === "true" ? gaps : p.forecast === "true" ? coming : p["below-zero"] === "true" ? left : spent), scale = {}, label = p["below-zero"] === "true" ? "달마다 남은 돈" : "달마다 쓴 돈") => {
+	var columnChart = (p, points = Number(p.series) > 1 ? several.slice(0, Number(p.series)) : p.category === "true" ? several.slice(0, 2).map((s, i) => ({
+		...s,
+		category: [5, 2][i]
+	})) : spans$2[p.span] ?? (p.unknown === "true" ? gaps : p.forecast === "true" ? coming : p["below-zero"] === "true" ? left : spent), scale = {}, label = p["below-zero"] === "true" ? "달마다 남은 돈" : "달마다 쓴 돈") => {
 		if (p.view === "table") return figureTable(attrs$23("column-chart", {
 			height: filled$1(p),
 			view: p.view
@@ -14667,9 +14772,13 @@
 			axis
 		}, "원");
 		const names = points.flatMap((s) => "name" in s ? [s.name] : []);
-		const legend = names.length || kinds.length ? `<div class="ui-column-chart__legend" aria-hidden="true">${names.map((name, i) => `<span><i data-category="${i + 1}" class="ui-column-chart__swatch"></i>${name}</span>`).join("")}${kinds.map((k) => `<span><i class="ui-column-chart__swatch"${flag(k.kind, true)}></i>${k.words}</span>`).join("")}</div>` : "";
+		const hues = huesOf(points.flatMap((s) => "name" in s ? [s] : []));
+		const legend = names.length || kinds.length ? `<div class="ui-column-chart__legend" aria-hidden="true">${names.map((name, i) => `<span><i data-category="${hues[i].category}" class="ui-column-chart__swatch"${hues[i].style ? ` style="${maskOf(hues[i].style).slice(1)}"` : ""}></i>${name}</span>`).join("")}${kinds.map((k) => `<span><i class="ui-column-chart__swatch"${flag(k.kind, true)}></i>${k.words}</span>`).join("")}</div>` : "";
 		const scaled = axis ? `<div class="ui-column-chart__axis" aria-hidden="true">${lines.map((l) => `<span style="--_y:${l.y}">${l.words}</span>`).join("")}</div><div class="ui-column-chart__rules" aria-hidden="true">${lines.map((l) => `<i style="--_y:${l.y}"></i>`).join("")}</div>` : "";
-		return `<div ${attrs$23("column-chart", { height: filled$1(p) })} style="--_n:${marks.length}${names.length ? `;--_s:${names.length}` : ""};--_zero:${zero}" data-ui="column-chart">${legend}${scaled}<ul class="ui-column-chart__plot" aria-label="${label}">${marks.map((m) => m.columns ? `<li><span class="ui-column-chart__column ui-tooltip-anchor"${flag("now", m.now)} data-group="true" role="img" aria-label="${m.words}" tabindex="${m.now ? 0 : -1}">${m.columns.map((c, k) => `<i class="ui-column-chart__part" data-category="${k + 1}"${columnState(c)} style="--_at:${k};--_top:${c.top};--_run:${c.height}"></i>`).join("")}${markTip(m.tip, m.side)}</span></li>` : `<li>${markOf("ui-column-chart__column", m.words, m.now, `--_top:${m.top};--_run:${m.height}`, m.side, flag("now", m.now) + columnState(m))}</li>`).join("")}</ul><div class="ui-column-chart__months" aria-hidden="true">${marks.map((m) => `<span${flag("now", m.now)}${flag("whole", m.whole)} style="--_room:${m.room}">${m.name}<i>${m.suffix}</i></span>`).join("")}</div>${periodRow("column-chart", periods)}</div>`;
+		return `<div ${attrs$23("column-chart", {
+			height: filled$1(p),
+			fill: plain(p)
+		})} style="--_n:${marks.length}${names.length ? `;--_s:${names.length}` : ""};--_zero:${zero}" data-ui="column-chart">${legend}${scaled}<ul class="ui-column-chart__plot" aria-label="${label}">${marks.map((m) => m.columns ? `<li><span class="ui-column-chart__column ui-tooltip-anchor"${flag("now", m.now)} data-group="true" role="img" aria-label="${m.words}" tabindex="${m.now ? 0 : -1}">${m.columns.map((c, k) => `<i class="ui-column-chart__part" data-category="${hues[k].category}"${columnState(c)} style="--_at:${k};--_top:${c.top};--_run:${c.height}${maskOf(hues[k].style)}"></i>`).join("")}${markTip(m.tip, m.side)}</span></li>` : `<li>${markOf("ui-column-chart__column", m.words, m.now, `--_top:${m.top};--_run:${m.height}`, m.side, flag("now", m.now) + columnState(m))}</li>`).join("")}</ul><div class="ui-column-chart__months" aria-hidden="true">${marks.map((m) => `<span${flag("now", m.now)}${flag("whole", m.whole)} style="--_room:${m.room}">${m.name}<i>${m.suffix}</i></span>`).join("")}</div>${periodRow("column-chart", periods)}</div>`;
 	};
 	var rankRows = [
 		{
@@ -14803,14 +14912,26 @@
 		off: false
 	}))];
 	var splitBar = (p, given = p.many === "true" ? manyParts : splitParts) => {
-		const parts = given.map((part, i) => p.unknown === "true" && i === 2 ? {
+		const parts = given.map((part, i) => ({
 			...part,
-			value: null
-		} : part);
-		const shares = splitFigure(parts);
-		return `<div ${attrs$23("split-bar", { height: filled$1(p) })}><div class="ui-split-bar__bar" aria-hidden="true">${shares.map((s, i) => s.share === 0 ? "" : `<span class="ui-split-bar__part ui-tooltip-anchor" data-tone="${s.tone}" style="--_run:${s.share}">${markTip(`${parts[i].label} ${s.words}`)}</span>`).join("")}</div><ul class="ui-split-bar__rows" aria-label="정원 예산">${parts.map((part, i) => {
+			...p.unknown === "true" && i === 2 && { value: null },
+			...p.category === "true" && (i === 5 ? { tone: 6 } : { category: [
+				4,
+				2,
+				9,
+				1,
+				7
+			][i] })
+		}));
+		const shares = splitFigure(parts, Number(p.digits ?? 0));
+		const hue = (s) => s.category ? `data-category="${s.category}"` : `data-tone="${s.tone}"`;
+		return `<div ${attrs$23("split-bar", {
+			height: filled$1(p),
+			amounts: p.amounts === "beside" ? p.amounts : void 0,
+			fill: plain(p)
+		})}><div class="ui-split-bar__bar" aria-hidden="true">${shares.map((s, i) => s.share === 0 ? "" : `<span class="ui-split-bar__part ui-tooltip-anchor" ${hue(s)} style="--_run:${s.share}">${markTip(`${parts[i].label} ${s.words}`)}</span>`).join("")}</div><ul class="ui-split-bar__rows" aria-label="정원 예산">${parts.map((part, i) => {
 			const off = p.targets !== "false" && part.off;
-			return `<li><i class="ui-split-bar__swatch" data-tone="${shares[i].tone}" aria-hidden="true"></i><span class="ui-split-bar__name">${part.label}</span><span class="ui-split-bar__amount">${part.value === null ? "모름" : fullAmount(part.value, "원")}</span><b class="ui-split-bar__share">${shares[i].words}</b>${p.targets === "false" ? "" : `<span class="ui-split-bar__target"${flag("off", !!off)}>목표 ${part.target}%${off ? "<span class=\"ui-vh\"> 벗어남</span>" : ""}</span>`}</li>`;
+			return `<li><i class="ui-split-bar__swatch" ${hue(shares[i])} aria-hidden="true"></i><span class="ui-split-bar__name">${part.label}</span><span class="ui-split-bar__amount">${part.value === null ? "모름" : fullAmount(part.value, "원")}</span><b class="ui-split-bar__share">${shares[i].words}</b>${p.targets === "false" ? "" : `<span class="ui-split-bar__target"${flag("off", !!off)}>목표 ${part.target}%${off ? "<span class=\"ui-vh\"> 벗어남</span>" : ""}</span>`}</li>`;
 		}).join("")}</ul></div>`;
 	};
 	var tabs = [
@@ -15436,6 +15557,7 @@
 					"값 축이 없으면 합계나 이번 달 값을 판의 머리에 적는다.",
 					"한 달에 기둥은 셋까지 세운다. 넷부터는 표가 낫다.",
 					"값을 모르는 달은 비워 두지 말고 까닭(reason)을 적는다. 얼마쯤인지는 알면 그 말(known: 200만원 미만)을 준다. 모름 없이 그대로 나온다.",
+					"같은 것이 여러 그래프에 나오면 그것에 색을 정해 준다(category). 순서가 바뀌어도, 다른 그래프에서도 같은 색이다.",
 					"다가올 달은 예상(forecast), 아직 끝나지 않은 달은 진행 중(unfinished)으로 준다. 끝난 달과 모양이 달라진다.",
 					"정확한 숫자가 필요한 사람을 위해 판의 머리에 세그먼트(차트, 표)를 두고 같은 숫자를 표로 바꿔 보인다(view)."
 				],
@@ -15459,6 +15581,8 @@
 					],
 					unknown: ["false", "true"],
 					forecast: ["false", "true"],
+					category: ["false", "true"],
+					fill: ["pattern", "plain"],
 					view: ["chart", "table"]
 				},
 				labels: {
@@ -15474,9 +15598,13 @@
 					days: "날마다",
 					unknown: "모르는 달",
 					forecast: "진행 중인 달과 다가올 달",
+					category: "정한 색",
+					fill: "칠",
+					pattern: "무늬 있음",
+					plain: "색만",
 					height: "높이",
 					own: "정해진 높이",
-					fill: "놓인 자리를 채움"
+					"height.fill": "놓인 자리를 채움"
 				},
 				parts: {
 					기둥: "column",
@@ -15501,6 +15629,7 @@
 					"color/ink",
 					"color/ink-2",
 					"color/ink-3",
+					"figure/pattern",
 					"type/small",
 					"space/1",
 					"space/2",
@@ -15616,7 +15745,9 @@
 				rules: [
 					"칸은 여섯이 읽기 좋고 열둘까지 둘 수 있다. 일곱째부터 빗금이 붙는다. 더 있으면 기타로 묶는다.",
 					"모르는 몫은 0으로 적지 않는다. 줄에 모름이라고, 아는 만큼(known: 10만원 미만)을 주면 그 말이 나오고, 비율은 아는 몫끼리 센다.",
-					"비율은 아래 줄에만 적고 막대 안에 또 적지 않는다."
+					"비율은 아래 줄에만 적고 막대 안에 또 적지 않는다.",
+					"순서가 없는 몫에는 저마다 색을 정해 준다(category). 진한 색에서 옅은 색으로 가는 기본은 큰 순서나 위험한 순서일 때 쓴다.",
+					"무늬를 빼면(fill: plain) 일곱째 몫부터 앞의 것과 같아 보이므로 색을 정해 준다."
 				],
 				diff: {
 					"meter-list": "하나하나의 막대가 아니라 전체 하나를 나눈다",
@@ -15626,15 +15757,27 @@
 					targets: ["true", "false"],
 					height: ["own", "fill"],
 					many: ["false", "true"],
-					unknown: ["false", "true"]
+					unknown: ["false", "true"],
+					category: ["false", "true"],
+					fill: ["pattern", "plain"],
+					digits: ["0", "1"],
+					amounts: ["own", "beside"]
 				},
 				labels: {
 					targets: "목표",
 					height: "높이",
 					own: "정해진 높이",
-					fill: "놓인 자리를 채움",
+					"height.fill": "놓인 자리를 채움",
 					many: "여섯보다 많은 몫",
-					unknown: "모르는 몫"
+					unknown: "모르는 몫",
+					category: "정한 색",
+					fill: "칠",
+					pattern: "무늬 있음",
+					plain: "색만",
+					digits: "비율의 소수 자리",
+					amounts: "좁은 곳의 금액",
+					"amounts.own": "이름 아래",
+					beside: "이름과 한 줄"
 				},
 				parts: {
 					막대: "bar",
@@ -15658,6 +15801,7 @@
 					"color/sequential-3",
 					"color/sequential-4",
 					"color/sequential-5",
+					"figure/pattern",
 					"type/label",
 					"weight/title",
 					"space/2",

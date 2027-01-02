@@ -17,8 +17,14 @@ export interface ShareTilesProps
   extends Omit<HTMLAttributes<HTMLDivElement>, 'children'>, ShareGiven {
   /** What the whole is, for a screen reader (한 달에 쓴 돈). */
   label: string;
+  /** `plain`: no patterns, the parts are told by colour alone; the theme value `--figure-pattern: 0` says so for a whole
+      product. High contrast keeps them. */
+  fill?: 'pattern' | 'plain';
   /** `fill` takes the height of the place it stands in, down to what can be read. */
   height?: 'own' | 'fill';
+  /** With `height="fill"`, for a low place: the tiles go down to 6rem, not to 14rem. More of them are then named in the
+      list. */
+  low?: boolean;
   /** `table`: the same figures as a table, every part in full, also those gathered in 그 밖. A page puts a
       SegmentedControl (차트, 표) in the panel's head and gives its value here. */
   view?: 'chart' | 'table';
@@ -30,7 +36,9 @@ export function ShareTiles({
   unit,
   mark: given,
   limit,
+  fill,
   height,
+  low,
   view = 'chart',
   className,
   onKeyDown,
@@ -39,13 +47,13 @@ export function ShareTiles({
   const { tiles, mark, none, unknown, table } = shareFigure({ parts, unit, mark: given, limit });
   const root = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => placeTiles(root.current!));
-  const fill = height === 'fill' ? height : undefined;
+  const filled = height === 'fill' ? height : undefined;
   if (view === 'table')
     return (
       <div
         ref={root}
         className={cx('ui-share-tiles', className)}
-        {...dataProps({ height: fill, view })}
+        {...dataProps({ height: filled, view })}
         onKeyDown={onKeyDown}
         {...others}
       >
@@ -56,7 +64,11 @@ export function ShareTiles({
     <div
       ref={root}
       className={cx('ui-share-tiles', className)}
-      {...dataProps({ height: fill })}
+      {...dataProps({
+        height: filled,
+        fill: fill === 'plain' ? fill : undefined,
+        low: low ? 'true' : undefined,
+      })}
       onKeyDown={(e) => {
         onKeyDown?.(e);
         moveMark(e);

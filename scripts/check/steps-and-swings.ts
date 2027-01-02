@@ -2,6 +2,7 @@
 //   each column begins where the one before ended; the tiniest one can be seen; names and amounts of neighbours stand
 //   apart and nothing is cut, at every width; on a phone the columns are rows, with the same steps sideways
 //   an amount stands clear of the line at zero; a rest under zero is told by more than its colour
+//   in a colour of a product's own it keeps the edge in ink where the look gives its marks one (#818)
 //   the bars of both sides begin at one line, and their lengths are as their amounts; the words of the sides stand over
 //   their side, at the top
 //   one stop of the Tab key, arrows, Home and End; the whole amount on hover, on focus and on a tap
@@ -183,6 +184,18 @@ for (const name of ['steps', 'swings']) {
     `${name} fills the height of its place ${last}`,
   );
 }
+await ask("document.documentElement.style.setProperty('--color-flow-short', 'rgb(0, 0, 255)')");
+for (const look of ['default', 'neobrutalism']) {
+  await show(look, 560, 'alone', 'under');
+  const edge = await ask<string>(
+    `(() => { const pen = document.createElement('canvas').getContext('2d'); pen.fillStyle = getComputedStyle(document.querySelector('[data-kind=rest] .ui-waterfall-chart__bar')).borderTopColor; pen.fillRect(0, 0, 1, 1); return [...pen.getImageData(0, 0, 1, 1).data].slice(0, 3).join(); })()`,
+  );
+  await ok(
+    edge === (look === 'default' ? '0,0,255' : '17,17,17'),
+    `${look}: the edge of a rest under zero in a colour of its own ${edge}`,
+  );
+}
+await ask("document.documentElement.style.removeProperty('--color-flow-short')");
 await show('default', 1100, 'panels');
 await ok(
   await ask<boolean>(

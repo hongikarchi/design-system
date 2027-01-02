@@ -52,6 +52,14 @@ test('the largest is the first, and a part keeps the colour of its place in the 
   ]);
 });
 
+test('a part keeps its own hue whatever its place', () => {
+  const given = parts([10, 60, 30]).map((p, i) => ({
+    ...p,
+    category: i === 1 ? (1 as const) : undefined,
+  }));
+  expect(shareFigure({ parts: given }).tiles.map((t) => t.category)).toEqual(['1', '3', '2']);
+});
+
 test('past the limit the smallest are one tile, the last, which says what it holds', () => {
   const values = [100, 90, 80, 70, 60, 50, 40, 30, 20, 15, 12, 9, 7, 50];
   const { tiles, table } = shareFigure({ parts: parts(values), unit: '원' });

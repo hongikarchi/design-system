@@ -7,7 +7,7 @@ import { beforeAfterFigure, beforeAfterTable, type BeforeAfterGiven } from '../b
 import { wireDots } from '../behaviours/charts/dots';
 import { wireHeat } from '../behaviours/charts/heat-grid';
 import { wireFigureMarks } from '../behaviours/indicators/figure-marks';
-import { figureTable, noteList, noteMarks, periodRow } from '../figure-markup';
+import { figureTable, maskOf, noteList, noteMarks, periodRow } from '../figure-markup';
 import { fullAmount, moveMark } from '../figures';
 import { flowFigure, flowTable, type FlowGiven, type FlowStep } from '../flow-figure';
 import { BARE_HINT, heatFigure, type HeatGiven, type HeatRow } from '../heat-figure';
@@ -23,6 +23,8 @@ import { placeTiles, shareFigure, type ShareGiven } from '../share-figure';
 
 const { attrs } = UI;
 const flag = (name: string, set: boolean) => (set ? ` data-${name}="true"` : '');
+
+const plain = (p: Props) => (p.fill === 'plain' ? p.fill : undefined);
 
 const months = (values: number[], unknown: boolean) =>
   values.map((value, i) => ({
@@ -165,6 +167,7 @@ const soldParts = (p: Props): StackPart[] =>
     .slice(0, Number(p.parts ?? 4))
     .map(([name, values], k) => ({
       name,
+      ...(p.category === 'true' && { category: ([5, 2, 3, 7] as const)[k] }),
       points: values.map((n, i) => ({
         month: `2026-${String(i + 1).padStart(2, '0')}`,
         ...(p.unknown === 'true' && k === 0 && (i === 5 || i === 6)
@@ -175,7 +178,8 @@ const soldParts = (p: Props): StackPart[] =>
 const stackedAreas = (p: Props = {}, parts = soldParts(p)) => {
   const label = '달마다 판 것';
   const height = p.height === 'fill' ? p.height : undefined;
-  const root = (view?: string) => attrs('stacked-areas', { height, view }, 'ui-line-chart');
+  const root = (view?: string) =>
+    attrs('stacked-areas', { height, view, fill: view ? undefined : plain(p) }, 'ui-line-chart');
   if (p.view === 'table')
     return figureTable(root(p.view), label, stackTable({ parts, unit: '원' }));
   const order = p.order === 'given' ? p.order : undefined;
@@ -185,7 +189,7 @@ const stackedAreas = (p: Props = {}, parts = soldParts(p)) => {
     p.marks === 'true' ? opened : [],
     marks.map((m) => m.key),
   );
-  return `<div ${root()}${flag('marks', !!notes.length)} style="--_n:${marks.length};--_k:${notes.length}" data-ui="stacked-areas"><ul class="ui-stacked-areas__names" aria-hidden="true">${names.map((n) => `<li style="--_place:${n.place}">${n.category ? `<i class="ui-stacked-areas__swatch" data-category="${n.category}"></i>` : ''}${n.name} <b>${n.words}</b></li>`).join('')}</ul><div class="ui-line-chart__axis" aria-hidden="true">${lines.map((l) => `<span style="--_y:${l.y}">${l.words}</span>`).join('')}</div><div class="ui-line-chart__plot">${lines.map((l) => `<i class="ui-line-chart__rule" style="--_y:${l.y}"></i>`).join('')}${areas.map((a) => `<i class="ui-stacked-areas__area" data-category="${a.category}" style="clip-path:polygon(${a.shape})"></i>`).join('')}<svg class="ui-line-chart__line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="ui-stacked-areas__seam" d="${seams}"></path><path class="ui-stacked-areas__edge" d="${seams}"></path><path d="${whole}"></path></svg>${gaps.map((g) => `<span class="ui-stacked-areas__gap" aria-hidden="true" style="--_from:${g.from};--_to:${g.to}"><span>${g.words}</span></span>`).join('')}${noteMarks(notes)}<ul aria-label="${label}">${marks
+  return `<div ${root()}${flag('marks', !!notes.length)} style="--_n:${marks.length};--_k:${notes.length}" data-ui="stacked-areas"><ul class="ui-stacked-areas__names" aria-hidden="true">${names.map((n) => `<li style="--_place:${n.place}">${n.category ? `<i class="ui-stacked-areas__swatch" data-category="${n.category}"${n.style ? ` style="${maskOf(n.style).slice(1)}"` : ''}></i>` : ''}${n.name} <b>${n.words}</b></li>`).join('')}</ul><div class="ui-line-chart__axis" aria-hidden="true">${lines.map((l) => `<span style="--_y:${l.y}">${l.words}</span>`).join('')}</div><div class="ui-line-chart__plot">${lines.map((l) => `<i class="ui-line-chart__rule" style="--_y:${l.y}"></i>`).join('')}${areas.map((a) => `<i class="ui-stacked-areas__area" data-category="${a.category}" style="clip-path:polygon(${a.shape})${maskOf(a.style)}"></i>`).join('')}<svg class="ui-line-chart__line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="ui-stacked-areas__seam" d="${seams}"></path><path class="ui-stacked-areas__edge" d="${seams}"></path><path d="${whole}"></path></svg>${gaps.map((g) => `<span class="ui-stacked-areas__gap" aria-hidden="true" style="--_from:${g.from};--_to:${g.to}"><span>${g.words}</span></span>`).join('')}${noteMarks(notes)}<ul aria-label="${label}">${marks
     .map(
       (m) =>
         `<li><span class="ui-line-chart__dot ui-tooltip-anchor"${flag('now', m.now)}${flag('unknown', m.unknown)} role="img" aria-label="${m.words}" tabindex="${m.stop ? 0 : -1}" style="--_y:${m.y};--_x:${m.x}"><span class="ui-tooltip" data-side="${m.side}" role="tooltip">${m.tip}</span></span></li>`,
@@ -544,6 +548,7 @@ const paid: [string, number][] = [
 ];
 const shareSample = (p: Props = {}): ShareGiven => ({
   parts: paid.slice(0, Number(p.parts ?? 8)).map(([name, value], i) => {
+    if (p.category === 'true') return { name, value, category: ([5, 2, 3, 7] as const)[i] };
     if (p.unknown !== 'true') return { name, value };
     if (i === 3) return { name, value: null, reason: '고지서가 안 옴' };
     return { name, value: i === 5 ? 0 : value };
@@ -565,7 +570,8 @@ const shareTiles = (p: Props = {}, given = shareSample(p)) => {
     (mark
       ? `<li class="ui-share-tiles__row" aria-hidden="true"><i class="ui-share-tiles__sign" data-marked="true"></i>${mark}</li>`
       : '');
-  return `<div ${attrs('share-tiles', { height })} data-ui="share-tiles"><div class="ui-share-tiles__body">${tiles.length ? `<ul class="ui-share-tiles__tiles" aria-label="${label}">${tiles.map((t, i) => `<li data-words="${t.words}"${flag('marked', t.marked)} style="--_x:${t.x};--_y:${t.y};--_w:${t.w};--_h:${t.h};--_part:${t.part}"><span class="ui-share-tiles__tile ui-tooltip-anchor" data-category="${t.category}" role="img" aria-label="${t.said.replaceAll('\n', ', ')}" tabindex="${i ? -1 : 0}"><span class="ui-share-tiles__words"><b>${t.name}</b><span>${t.amount}</span><span>${t.share}</span></span><i class="ui-share-tiles__number">${t.number}</i>${tipOf(t.said)}</span></li>`).join('')}</ul>` : ''}<ul class="ui-share-tiles__list">${list}</ul>${unknown ? `<p class="ui-share-tiles__unknown">${unknown}</p>` : ''}</div></div>`;
+  const low = p.low === 'true' ? p.low : undefined;
+  return `<div ${attrs('share-tiles', { height, fill: plain(p), low })} data-ui="share-tiles"><div class="ui-share-tiles__body">${tiles.length ? `<ul class="ui-share-tiles__tiles" aria-label="${label}">${tiles.map((t, i) => `<li data-words="${t.words}"${flag('marked', t.marked)} style="--_x:${t.x};--_y:${t.y};--_w:${t.w};--_h:${t.h};--_part:${t.part}"><span class="ui-share-tiles__tile ui-tooltip-anchor" data-category="${t.category}" role="img" aria-label="${t.said.replaceAll('\n', ', ')}" tabindex="${i ? -1 : 0}"><span class="ui-share-tiles__words"><b>${t.name}</b><span>${t.amount}</span><span>${t.share}</span></span><i class="ui-share-tiles__number">${t.number}</i>${tipOf(t.said)}</span></li>`).join('')}</ul>` : ''}<ul class="ui-share-tiles__list">${list}</ul>${unknown ? `<p class="ui-share-tiles__unknown">${unknown}</p>` : ''}</div></div>`;
 };
 UI.part('share-tiles', (el) => {
   wireFigureMarks(el);
@@ -788,6 +794,7 @@ export const charts: Topic = {
         '순서를 정하지 않으면 가장 덜 변한 것이 맨 밑, 가장 많이 변한 것이 맨 위에 온다. 늘 같은 순서여야 하면 order="given"을 준다.',
         '한 전체의 부분이 아닌 여러 양은 쌓지 않는다. 겹친 면은 쌓은 면으로 잘못 읽히므로 선 그래프로 나눈다.',
         '우리가 바꾼 일은 그때에 번호로 표시한다(marks). 말은 번호 옆에, 자리가 모자라면 그래프 밑 목록에 적힌다.',
+        '같은 것이 여러 그래프에 나오면 그것에 색을 정해 준다(category). 순서가 바뀌어도, 다른 그래프에서도 같은 색이다.',
         '하나라도 모르는 때는 전체도 모르는 때다. 모든 층을 비우고 까닭을 적는다.',
       ],
       diff: {
@@ -800,6 +807,8 @@ export const charts: Topic = {
         order: ['steady', 'given'],
         marks: ['false', 'true'],
         unknown: ['false', 'true'],
+        category: ['false', 'true'],
+        fill: ['pattern', 'plain'],
         height: ['own', 'fill'],
         view: ['chart', 'table'],
       },
@@ -810,9 +819,13 @@ export const charts: Topic = {
         given: '준 순서대로',
         marks: '번호 표시',
         unknown: '모르는 때',
+        category: '정한 색',
+        fill: '칠',
+        pattern: '무늬 있음',
+        plain: '색만',
         height: '높이',
         own: '정해진 높이',
-        fill: '놓인 자리를 채움',
+        'height.fill': '놓인 자리를 채움',
         view: '보기',
         chart: '그래프',
         table: '표',
@@ -864,6 +877,7 @@ export const charts: Topic = {
         '마지막 값은 주지 않는다. 처음 값과 단계를 더해 부품이 스스로 셈한다.',
         '빠지는 것은 0보다 작은 수로, 더해지는 것은 0보다 큰 수로 준다.',
         '모르는 단계는 null과 까닭(reason), 아는 만큼(known)으로 준다. 마지막 칸이 그것 없이 셈했다고 밝힌다.',
+        '색은 테마에서 정한다: 처음 값(color/flow-whole), 더해진 것(flow-in), 빠진 것(flow-out), 남은 것(flow-left), 모자란 것(flow-short).',
         '아주 작은 단계도 보이도록 가장 낮은 높이가 있다. 정확한 크기는 적힌 숫자로 읽는다.',
         '좁은 곳에서는 줄이지 않고 위에서 아래로 가는 줄로 바뀐다.',
       ],
@@ -909,8 +923,12 @@ export const charts: Topic = {
         'color/ink',
         'color/ink-2',
         'color/ink-3',
-        'color/diverging-low-2',
-        'color/diverging-high-2',
+        'color/flow-whole',
+        'color/flow-in',
+        'color/flow-out',
+        'color/flow-left',
+        'color/flow-short',
+        'figure/pattern',
         'type/small',
         'weight/body',
         'weight/control',
@@ -1328,6 +1346,8 @@ export const charts: Topic = {
         '네모의 넓이가 곧 값이다. 큰 것부터 왼쪽 위에서 놓이고, 값이 조금 바뀌어도 자리는 그대로다.',
         '말이 다 들어가지 않는 네모는 번호만 달고, 이름과 값은 아래 목록에 적는다. 말을 자르지 않는다.',
         '색은 준 순서를 따른다. 열둘이 넘으면 작은 것들이 ‘그 밖 N개’ 한 네모가 된다(limit).',
+        '낮은 자리에는 low를 준다. 네모가 더 낮아지고, 말이 들어가지 않는 것은 목록에 적힌다.',
+        '같은 것이 여러 그래프에 나오면 그것에 색을 정해 준다(category). 순서가 바뀌어도, 다른 그래프에서도 같은 색이다.',
         '모르는 것은 null과 까닭(reason), 아는 만큼(known)으로 준다. 네모도 0도 아니고 아래에 말로 적힌다.',
         '크기가 비슷한 것을 견주지 않는다. 그때는 순위 막대(rank-bars)를 쓴다.',
       ],
@@ -1340,16 +1360,24 @@ export const charts: Topic = {
         parts: ['8', '5', '14'],
         mark: ['false', 'true'],
         unknown: ['false', 'true'],
+        category: ['false', 'true'],
+        fill: ['pattern', 'plain'],
         height: ['own', 'fill'],
+        low: ['false', 'true'],
         view: ['chart', 'table'],
       },
       labels: {
         parts: '몇 가지',
         mark: '테두리를 두른 네모',
         unknown: '모르는 것과 0인 것',
+        category: '정한 색',
+        fill: '칠',
+        pattern: '무늬 있음',
+        plain: '색만',
+        low: '낮은 자리(놓인 자리를 채울 때)',
         height: '높이',
         own: '정해진 높이',
-        fill: '놓인 자리를 채움',
+        'height.fill': '놓인 자리를 채움',
         view: '보기',
         chart: '그래프',
         table: '표',
@@ -1373,6 +1401,7 @@ export const charts: Topic = {
         'color/bar',
         'color/ink',
         'color/ink-2',
+        'figure/pattern',
         'type/label',
         'type/small',
         'weight/control',

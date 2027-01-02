@@ -75,6 +75,9 @@
   --color-track: #3b3b43;
   --color-bar: #6d6d78;
   --color-ink: #fafafa;
+  --color-flow-whole: #fafafa;
+  --color-flow-left: #fafafa;
+  --color-flow-short: #fafafa;
   --color-ink-2: #d4d4d8;
   --color-ink-3: #b0b0ba;
   --color-ink-4: #71717b;

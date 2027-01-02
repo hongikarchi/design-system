@@ -393,6 +393,16 @@ svg {
   --_cat: var(--color-category-12);
   --_face: var(--color-category-12-face);
 }
+/* A chart without patterns: its parts are told by colour alone. High contrast has no colours and keeps them. */
+[class*='ui-'][data-fill='plain'] {
+  --figure-pattern: 0;
+}
+@media (forced-colors: active) {
+  [class*='ui-'],
+  [class*='ui-'][data-fill='plain'] {
+    --figure-pattern: 1;
+  }
+}
 
 /* ---------- floating surface: anything that lifts off the page under its trigger ---------- */
 

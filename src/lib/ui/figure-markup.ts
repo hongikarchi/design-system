@@ -6,6 +6,14 @@ import { UI } from './ui';
 
 const { attrs } = UI;
 
+/* the pattern of a part that has a hue of its own, after what is in its style already */
+export const maskOf = (style?: Record<string, string>) =>
+  style
+    ? Object.entries(style)
+        .map((s) => `;${s.join(':')}`)
+        .join('')
+    : '';
+
 /* the year or the month that begins, under the names */
 export const periodRow = (id: string, periods: { x: number; words: string }[]) =>
   periods.length

@@ -2,6 +2,7 @@
    their amounts are written. The registry and the React components draw from the same answers. Places are in percent.
    Months are `YYYY-MM`, days `YYYY-MM-DD`. No DOM. */
 import { groupNumber } from './number-text';
+import type { Category } from './react';
 import { spread } from './time-notes';
 
 /** What can be said of an amount that is not known exactly: never drawn as an amount, nor counted in a sum. */
@@ -35,6 +36,8 @@ export interface MonthFigure extends Unknown {
 /** One of several amounts a month: what it is, and its months. */
 export interface MonthSeries {
   name: string;
+  /** Its hue in every chart; by its place in the order when left out. */
+  category?: Category;
   points: MonthFigure[];
 }
 export interface FigureScale {
@@ -409,18 +412,65 @@ export function rankFigure(
   };
 }
 
-/** The share of each part in words, and its step of the ramp: 1 to 4 from strong to pale, 5 white, 6 grey, 7 to 12 the
-    same again with stripes, as the last of which every further part is drawn too. A part that is not known has no share;
-    the others are shares of what is known. */
-export function splitFigure(parts: { value: number | null; tone?: number }[]) {
+const PATTERNS = ['whole', 'slanted', 'level', 'upright', 'counter', 'dots'];
+
+/* hues that are almost one: in the default values, or in a theme's darker ones */
+const NEAR: Record<string, string> = {
+  1: '11',
+  3: '10',
+  4: '12',
+  5: '9',
+  9: '5',
+  10: '3',
+  11: '1',
+  12: '4',
+};
+
+/** The hue of each part of a chart, as a number of a category: its own, or by its place in the order; where a given one is
+    that hue or almost that, the first that is free, so that two parts are never alike by chance. With any hue given,
+    `style` names the pattern by the place, for two hues may share one. */
+export function huesOf(parts: { category?: Category }[]) {
+  const given = parts.map((p) => p.category && String(p.category));
+  const used = new Set(given);
+  const avoided = new Set([...given, ...given.map((hue) => hue && NEAR[hue])]);
+  const hues = given.map((own, i) => {
+    const place = String(i + 1);
+    if (own || i > 11 || avoided.has(place)) return own;
+    used.add(place);
+    return place;
+  });
+  const own = given.some(Boolean);
+  return hues.map((hue, i) => {
+    const left = Array.from({ length: 12 }, (_, k) => String(k + 1)).filter((n) => !used.has(n));
+    const free = left.find((n) => !avoided.has(n)) ?? left[0];
+    const category = hue || (free ?? String((i % 12) + 1));
+    used.add(category);
+    return { category, style: own ? { '--_mask': `var(--_${PATTERNS[i % 6]})` } : undefined };
+  });
+}
+
+/** The share of each part in words, with `digits` after the point, and its step of the ramp: 1 to 4 from strong to pale,
+    5 white, 6 grey, 7 to 12 the same again with stripes, as the last of which every further part is drawn too. With a
+    `category` on any part, those without one and without a `tone` get a free hue in place of a step. A part that is not
+    known has no share; the others are shares of what is known. */
+export function splitFigure(
+  parts: { value: number | null; tone?: number; category?: Category }[],
+  digits = 0,
+): { share: number; words: string; tone?: string; category?: string }[] {
   const sum = parts.reduce((all, p) => all + Math.max(0, p.value ?? 0), 0) || 1;
+  const least = 10 ** -digits;
+  const own = parts.some((p) => p.category);
+  /* the steps of the ramp are of the first hue */
+  const hues = huesOf(parts.map((p) => (p.category || !p.tone ? p : { category: 1 })));
   return parts.map((p, i) => {
     if (p.value === null) return { share: 0, words: '', tone: 'none' };
     const share = (Math.max(0, p.value) / sum) * 100;
     return {
       share: tidy(share),
-      words: share > 0 && share < 0.5 ? '1% 미만' : `${Math.round(share)}%`,
-      tone: String(p.tone ?? Math.min(12, i + 1)),
+      words: share > 0 && share < least / 2 ? `${least}% 미만` : `${share.toFixed(digits)}%`,
+      ...(own && (p.category || !p.tone)
+        ? { category: hues[i]!.category }
+        : { tone: String(p.tone ?? Math.min(12, i + 1)) }),
     };
   });
 }

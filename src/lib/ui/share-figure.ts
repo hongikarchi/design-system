@@ -1,11 +1,14 @@
 /* share-figure.ts: the tiles of `share-tiles`: which parts have one, where each stands and what it says; and, in the
    browser, which of them have room for their words. The registry and the React component draw from the same answers. */
-import { fullAmount, shortAmount, unknownWords, type Unknown } from './figures';
+import { fullAmount, huesOf, shortAmount, unknownWords, type Unknown } from './figures';
+import type { Category } from './react';
 import { widthOf } from './swing-figure';
 
 /** One part of the whole. */
 export interface SharePart extends Unknown {
   name: string;
+  /** Its hue in every chart; by its place in the order given when left out. */
+  category?: Category;
   /** Null where it is not known, with what is `known` of it and the `reason`. */
   value: number | null;
 }
@@ -97,6 +100,7 @@ export function shareFigure({ parts, unit = '', mark, limit = MOST }: ShareGiven
   const most = Math.min(MOST, Math.max(2, limit));
   const rest = largest.length > most ? largest.slice(most - 1) : [];
   const named = parts.filter((p) => !rest.some((r) => r === p));
+  const hues = huesOf(named);
   const sum = sized.reduce((all, p) => all + p.value, 0);
   const shareOf = (v: number) => (v / sum) * 100;
   const tiles = [
@@ -104,7 +108,7 @@ export function shareFigure({ parts, unit = '', mark, limit = MOST }: ShareGiven
       name: p.name,
       value: p.value,
       /* by the order given: a part keeps its colour when its place changes */
-      category: String((named.indexOf(p) % MOST) + 1),
+      category: hues[named.indexOf(p)]!.category,
       holds: [] as string[],
     })),
     ...(rest.length
