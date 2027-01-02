@@ -8,6 +8,8 @@ import { figureTable, noteList, noteMarks, periodRow } from '../figure-markup';
 import { fullAmount } from '../figures';
 import { heatFigure, type HeatGiven, type HeatRow } from '../heat-figure';
 import { miniBars, miniLine, miniSquares } from '../mini-figure';
+import { seatFigure, type SeatGiven, type SeatKind } from '../seat-figure';
+import { placeTiles, shareFigure, type ShareGiven } from '../share-figure';
 import { stackFigure, stackTable, type StackPart } from '../stack-figure';
 import { swingFigure, type SwingGiven } from '../swing-figure';
 import { noteFigure, type TimeNote } from '../time-notes';
@@ -244,6 +246,74 @@ const swingBars = (p: Props = {}, given = swingSample(p)) => {
   return `<div ${attrs('swing-bars', { height: p.height === 'fill' ? p.height : undefined })} data-ui="swing-bars"><div class="ui-swing-bars__plot"${both ? '' : ' data-sides="one"'} style="--_room:${room}"><div class="ui-swing-bars__head" aria-hidden="true">${both ? head('left', sides[0]) : ''}${head('right', sides[1])}</div><ul class="ui-swing-bars__rows" aria-label="${label}">${rows.map((r, i) => `<li class="ui-swing-bars__row"><span class="ui-swing-bars__name">${noted(r.name, r.note)}</span>${mark(r.left, !i)}${mark(r.right, !i && !r.left)}</li>`).join('')}</ul></div></div>`;
 };
 UI.part('swing-bars', wireFigureMarks);
+
+/* what a café paid for in a month */
+const paid: [string, number][] = [
+  ['원두와 우유', 3120000],
+  ['함께 일하는 사람', 2640000],
+  ['가게 세', 1800000],
+  ['전기와 물', 460000],
+  ['포장 그릇', 350000],
+  ['알림 글', 210000],
+  ['카드 수수료', 160000],
+  ['청소', 60000],
+  ['보험', 52000],
+  ['꽃', 45000],
+  ['음악', 30000],
+  ['수리', 28000],
+  ['우표', 12000],
+  ['열쇠', 8000],
+];
+const shareSample = (p: Props = {}): ShareGiven => ({
+  parts: paid.slice(0, Number(p.parts ?? 8)).map(([name, value], i) => {
+    if (p.unknown !== 'true') return { name, value };
+    if (i === 3) return { name, value: null, reason: '고지서가 안 옴' };
+    return { name, value: i === 5 ? 0 : value };
+  }),
+  unit: '원',
+  mark: p.mark === 'true' ? { name: '포장 그릇', words: '줄여 볼 것' } : undefined,
+});
+const shareTiles = (p: Props = {}, given = shareSample(p)) => {
+  const label = '한 달에 쓴 돈';
+  const { tiles, mark, none, unknown, table } = shareFigure(given);
+  const height = p.height === 'fill' ? p.height : undefined;
+  if (p.view === 'table')
+    return figureTable(attrs('share-tiles', { height, view: p.view }), label, table);
+  const sign = (category: string, words: string) =>
+    `<i class="ui-share-tiles__sign" data-category="${category}">${words}</i>`;
+  const list =
+    tiles.map((t) => `<li class="ui-share-tiles__row" data-words="${t.words}"${t.words === 'full' ? ' hidden=""' : ''} aria-hidden="true">${sign(t.category, String(t.number))}<b>${t.name}</b><span>${t.amount} (${t.share})</span></li>`).join('') + // prettier-ignore
+    none.map((words) => `<li class="ui-share-tiles__row">${words}</li>`).join('') +
+    (mark
+      ? `<li class="ui-share-tiles__row" aria-hidden="true"><i class="ui-share-tiles__sign" data-marked="true"></i>${mark}</li>`
+      : '');
+  return `<div ${attrs('share-tiles', { height })} data-ui="share-tiles"><div class="ui-share-tiles__body">${tiles.length ? `<ul class="ui-share-tiles__tiles" aria-label="${label}">${tiles.map((t, i) => `<li data-words="${t.words}"${flag('marked', t.marked)} style="--_x:${t.x};--_y:${t.y};--_w:${t.w};--_h:${t.h};--_part:${t.part}"><span class="ui-share-tiles__tile ui-tooltip-anchor" data-category="${t.category}" role="img" aria-label="${t.said.replaceAll('\n', ', ')}" tabindex="${i ? -1 : 0}"><span class="ui-share-tiles__words"><b>${t.name}</b><span>${t.amount}</span><span>${t.share}</span></span><i class="ui-share-tiles__number">${t.number}</i>${tipOf(t.said)}</span></li>`).join('')}</ul>` : ''}<ul class="ui-share-tiles__list">${list}</ul>${unknown ? `<p class="ui-share-tiles__unknown">${unknown}</p>` : ''}</div></div>`;
+};
+UI.part('share-tiles', (el) => {
+  wireFigureMarks(el);
+  placeTiles(el);
+});
+
+const seatSample = (p: Props = {}): SeatGiven => {
+  const many = p.seats === '32';
+  return {
+    of: many ? 32 : 14,
+    taken:
+      p.unknown === 'true' ? null : (many ? 23 : 11) + (p.over === 'true' ? (many ? 9 : 4) : 0),
+    held: p.held === 'false' ? undefined : many ? 4 : 1,
+  };
+};
+const seatSquares = (p: Props = {}) => {
+  const label = '도자기 수업의 자리';
+  const { blocks, fives, beyond, count, keys, said, table } = seatFigure(seatSample(p));
+  const height = p.height === 'fill' ? p.height : undefined;
+  if (p.view === 'table')
+    return figureTable(attrs('seat-squares', { height, view: p.view }), label, table);
+  const square = (kind: SeatKind) => `<i data-kind="${kind}"></i>`;
+  const block = (all: SeatKind[][], over = false) =>
+    `<span class="ui-seat-squares__block"${flag('over', over)}>${all.map((five) => `<span>${five.map(square).join('')}</span>`).join('')}</span>`;
+  return `<div ${attrs('seat-squares', { height })} style="--_blocks:${blocks}"><div class="ui-seat-squares__body ui-tooltip-anchor" role="img" aria-label="${[label, ...said].join(', ')}" tabindex="0">${fives.length ? `<span class="ui-seat-squares__seats">${block(fives)}${beyond.length ? block(beyond, true) : ''}</span>` : ''}<div class="ui-seat-squares__words"><span class="ui-seat-squares__count"><b>${count.taken}</b> / ${count.of}</span><ul class="ui-seat-squares__keys">${keys.map((k) => `<li>${square(k.kind)}<span>${k.name}</span>${k.count ? `<b>${k.count}</b>` : ''}</li>`).join('')}</ul></div>${tipOf(said.join('\n'))}</div></div>`;
+};
 
 export const charts: Topic = {
   id: 'charts',
@@ -637,6 +707,156 @@ export const charts: Topic = {
         const given = swingSample();
         return `<div class="demo-charts-figure"><p class="ui-box__caption">한 달에 남는 돈이 달라지는 만큼 · 원</p>${swingBars({}, { ...given, rows: [given.rows[1]!, given.rows[0]!] })}</div>`;
       },
+    },
+    {
+      id: 'share-tiles',
+      ko: '몫 네모',
+      en: 'Share tiles',
+      also: ['트리맵', '나무 지도', '면적 그래프'],
+      keywords: [
+        '무엇이 큰 몫인지',
+        '네모 하나를 크기대로 나눈 것',
+        '돈이 어디로 가장 많이 나갔는지',
+        '부분이 여럿인 전체',
+      ],
+      use: '한 전체를 이루는 다섯에서 열두 가지 가운데 무엇이 큰 몫인지 한눈에 볼 때.',
+      rules: [
+        '네모의 넓이가 곧 값이다. 큰 것부터 왼쪽 위에서 놓이고, 값이 조금 바뀌어도 자리는 그대로다.',
+        '말이 다 들어가지 않는 네모는 번호만 달고, 이름과 값은 아래 목록에 적는다. 말을 자르지 않는다.',
+        '색은 준 순서를 따른다. 열둘이 넘으면 작은 것들이 ‘그 밖 N개’ 한 네모가 된다(limit).',
+        '모르는 것은 null과 까닭(reason)으로 준다. 네모도 0도 아니고 아래에 말로 적힌다.',
+        '크기가 비슷한 것을 견주지 않는다. 그때는 순위 막대(rank-bars)를 쓴다.',
+      ],
+      diff: {
+        'split-bar': '넷까지의 몫이 아니라 크기 차이가 큰 다섯에서 열두 가지',
+        'rank-bars': '비슷한 값을 견주는 것이 아니라 전체에서 큰 덩어리를 찾을 때',
+        'stacked-areas': '몫이 변해 온 길이 아니라 한때의 몫',
+      },
+      props: {
+        parts: ['8', '5', '14'],
+        mark: ['false', 'true'],
+        unknown: ['false', 'true'],
+        height: ['own', 'fill'],
+        view: ['chart', 'table'],
+      },
+      labels: {
+        parts: '몇 가지',
+        mark: '테두리를 두른 네모',
+        unknown: '모르는 것과 0인 것',
+        height: '높이',
+        own: '정해진 높이',
+        fill: '놓인 자리를 채움',
+        view: '보기',
+        chart: '그래프',
+        table: '표',
+      },
+      parts: {
+        '그림과 목록': 'body',
+        '네모 모두': 'tiles',
+        '네모 하나': 'tile',
+        '네모 안의 말': 'words',
+        번호: 'number',
+        목록: 'list',
+        '목록의 줄': 'row',
+        '목록의 표시': 'sign',
+        '모르는 것': 'unknown',
+      },
+      /* slots: none; the figures come from a data prop */
+      slots: {},
+      needs: ['basics', 'feedback'],
+      tokens: [
+        'color/surface',
+        'color/bar',
+        'color/ink',
+        'color/ink-2',
+        'type/label',
+        'type/small',
+        'weight/control',
+        'weight/title',
+        'space/2',
+        'space/4',
+        'radius/s',
+        'line/hair',
+        'line/mark',
+      ],
+      wide: true,
+      render: (p) => shareTiles(p),
+      stage: () =>
+        `<div class="demo-charts-figure">${shareTiles({ height: 'fill' }, { ...shareSample(), parts: shareSample().parts.slice(0, 5) })}</div>`,
+    },
+    {
+      id: 'seat-squares',
+      ko: '자리 네모',
+      en: 'Seat squares',
+      also: ['좌석 그래프', '와플 차트', '남은 자리'],
+      keywords: [
+        '몇 자리 가운데 몇 자리가 찼는지',
+        '자리 하나에 네모 하나',
+        '아직 돈을 내지 않은 자리',
+        '정원이 넘쳤는지',
+      ],
+      use: '마흔 자리까지의 수업이나 모임에서 찬 자리, 잡아 둔 자리, 빈 자리가 몇인지 볼 때.',
+      rules: [
+        '네모 하나가 한 자리다. 다섯씩 끊어 놓아 세지 않아도 읽힌다.',
+        '찬 자리는 채우고, 잡아 둔 자리는 빗금, 빈 자리는 비운다. 수는 옆에 말로 적힌다.',
+        '자리보다 많으면 선 아래에 따로 그리고 몇 명이 넘쳤는지 적는다.',
+        '마흔 자리가 넘으면 네모를 그리지 않는다. 그때는 완료 비율(completion-meter)이나 나눔 막대(split-bar)를 쓴다.',
+      ],
+      diff: {
+        'mini-chart': '숫자 칸에 딸린 그림이 아니라 잡아 둔 자리와 넘친 자리까지 말하는 그림',
+        'completion-meter': '비율이 아니라 낱낱의 자리',
+        'split-bar': '마흔 자리까지, 세어 볼 수 있는 수일 때',
+      },
+      props: {
+        seats: ['14', '32'],
+        held: ['true', 'false'],
+        over: ['false', 'true'],
+        unknown: ['false', 'true'],
+        height: ['own', 'fill'],
+        view: ['chart', 'table'],
+      },
+      labels: {
+        seats: '모든 자리',
+        held: '잡아 둔 자리',
+        over: '자리보다 많음',
+        unknown: '찬 자리를 모름',
+        height: '높이',
+        own: '정해진 높이',
+        fill: '놓인 자리를 채움',
+        view: '보기',
+        chart: '그래프',
+        table: '표',
+      },
+      parts: {
+        '그림과 말': 'body',
+        '네모 모두': 'seats',
+        '네모 묶음': 'block',
+        말: 'words',
+        '찬 수와 모든 수': 'count',
+        '표시 설명': 'keys',
+      },
+      /* slots: none; the figures come from a data prop */
+      slots: {},
+      needs: ['basics', 'feedback'],
+      tokens: [
+        'color/surface',
+        'color/ink',
+        'color/ink-2',
+        'color/ink-3',
+        'type/title',
+        'type/label',
+        'weight/title',
+        'space/1',
+        'space/2',
+        'space/4',
+        'space/6',
+        'radius/s',
+        'line/hair',
+        'line/mark',
+      ],
+      wide: true,
+      render: (p) => seatSquares(p),
+      stage: () => seatSquares({ over: 'true' }),
     },
   ],
 };

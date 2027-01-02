@@ -1055,3 +1055,366 @@ td[data-now] > .ui-heat-grid__cell {
     border: max(var(--line-mark), var(--line-hair)) solid CanvasText;
   }
 }
+
+/* ===== share-tiles · 몫 네모 =====
+   Figma: Charts / Share tiles   Parts=8|5|14  Mark=False|True  Unknown=False|True  Height=Own|Fill  View=Chart|Table
+   One rectangle cut into tiles: --_x, --_y, --_w and --_h in percent (share-figure.ts), the gaps taken from the tiles on
+   every side alike. A tile is in its category's colour and pattern. Its words are black or white by the lightness of the
+   colour, as in heat-grid, and the pattern goes the other way, so that it never takes from their contrast. Where a tile
+   has no room for its words (data-words) it has its number, and a row of the list under the tiles says the rest. */
+.ui-share-tiles {
+  container-type: inline-size;
+  width: 100%;
+  color: var(--color-ink);
+  font-size: var(--type-label);
+  line-height: 1.0625rem;
+  font-variant-numeric: tabular-nums;
+}
+.ui-share-tiles__body {
+  display: flex;
+  flex-direction: column;
+}
+.ui-share-tiles__tiles {
+  --_gap: 0.125rem;
+  position: relative;
+  height: 17rem;
+  margin: calc(var(--_gap) / -2);
+}
+.ui-share-tiles__tiles > li {
+  position: absolute;
+  inset: calc(var(--_y) * 1%) auto auto calc(var(--_x) * 1%);
+  width: calc(var(--_w) * 1%);
+  height: calc(var(--_h) * 1%);
+}
+.ui-share-tiles__tiles > li:is(:hover:where(:active), :focus-within) {
+  z-index: 2;
+}
+@media (hover: hover) {
+  .ui-share-tiles__tiles > li:hover {
+    z-index: 2;
+  }
+}
+.ui-share-tiles__tiles .ui-share-tiles__tile {
+  position: absolute;
+  inset: calc(var(--_gap) / 2);
+}
+.ui-share-tiles__tile,
+.ui-share-tiles__sign {
+  --_fill: var(--_cat, var(--color-bar));
+  --_word: oklch(from var(--_fill) clamp(0, (0.5655 - l) * 1000000, 1) 0 0);
+  --_line: oklch(from var(--_fill) clamp(0, (l - 0.5655) * 1000000, 1) 0 0 / 0.28);
+  box-sizing: border-box;
+  border: var(--line-mark) solid var(--color-ink);
+  border-radius: min(var(--radius-s), 0.25rem);
+  background: var(--_fill);
+  color: var(--_word);
+}
+/* the first is whole; then slanted, level, upright, slanted the other way and dots, and the same again with the next six
+   colours */
+.ui-share-tiles__tile::before,
+.ui-share-tiles__sign::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--_pattern, none);
+}
+.ui-share-tiles :is([data-category='2'], [data-category='8']) {
+  --_pattern: repeating-linear-gradient(135deg, var(--_line) 0 0.125rem, transparent 0 0.4375rem);
+} /* look: ok, stripes that tell the parts apart, no shading */
+.ui-share-tiles :is([data-category='3'], [data-category='9']) {
+  --_pattern: repeating-linear-gradient(var(--_line) 0 0.125rem, transparent 0 0.4375rem);
+} /* look: ok, stripes that tell the parts apart, no shading */
+.ui-share-tiles :is([data-category='4'], [data-category='10']) {
+  --_pattern: repeating-linear-gradient(90deg, var(--_line) 0 0.125rem, transparent 0 0.4375rem);
+} /* look: ok, stripes that tell the parts apart, no shading */
+.ui-share-tiles :is([data-category='5'], [data-category='11']) {
+  --_pattern: repeating-linear-gradient(45deg, var(--_line) 0 0.125rem, transparent 0 0.4375rem);
+} /* look: ok, stripes that tell the parts apart, no shading */
+.ui-share-tiles :is([data-category='6'], [data-category='12']) {
+  --_pattern: 0 0 / 0.5rem 0.5rem
+    radial-gradient(circle, var(--_line) 0.09375rem, transparent 0.125rem);
+} /* look: ok, dots that tell the parts apart, no shading */
+.ui-share-tiles__tiles > li[data-marked] {
+  z-index: 1;
+}
+li[data-marked] > .ui-share-tiles__tile,
+.ui-share-tiles__sign[data-marked] {
+  outline: 0.125rem solid var(--color-ink);
+  box-shadow: inset 0 0 0 0.125rem var(--color-surface);
+}
+.ui-share-tiles__words,
+.ui-share-tiles__number {
+  position: absolute;
+  inset: 0.3125rem 0.4375rem;
+}
+.ui-share-tiles__words {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  column-gap: 0.375rem;
+  word-break: keep-all;
+}
+.ui-share-tiles__words > b {
+  flex: 1 0 100%;
+  font-weight: var(--weight-title);
+}
+.ui-share-tiles__words > span {
+  white-space: nowrap;
+}
+.ui-share-tiles__number {
+  inset: 0.0625rem;
+  place-content: center;
+  font-size: var(--type-small);
+  font-style: normal;
+  line-height: 0.875rem;
+}
+.ui-share-tiles__tiles > li:not([data-words='full']) .ui-share-tiles__words,
+.ui-share-tiles__tiles > li[data-words='none'] .ui-share-tiles__number {
+  visibility: hidden; /* look: ok, measured there; a tile is a picture with a name, its words are not read twice */
+}
+.ui-share-tiles__number {
+  display: grid;
+}
+.ui-share-tiles__tiles > li[data-words='full'] .ui-share-tiles__number {
+  display: none;
+}
+.ui-share-tiles__list {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-4);
+  color: var(--color-ink-2);
+  font-size: var(--type-small);
+}
+/* the room over a row is its own: a list with nothing to say takes none */
+.ui-share-tiles__row {
+  display: inline-flex;
+  margin-top: var(--space-2);
+  align-items: baseline;
+  gap: 0.375rem;
+  word-break: keep-all;
+}
+.ui-share-tiles__row[hidden] {
+  display: none;
+}
+.ui-share-tiles__row > b {
+  color: var(--color-ink);
+  font-weight: var(--weight-control);
+}
+.ui-share-tiles__sign {
+  position: relative;
+  flex: none;
+  min-width: 1.125rem;
+  height: 1.0625rem;
+  padding-inline: 0.125rem;
+  font-style: normal;
+  line-height: calc(1.0625rem - 2 * var(--line-mark));
+  text-align: center;
+}
+.ui-share-tiles__sign[data-marked] {
+  align-self: center;
+  min-width: 0.75rem;
+  height: 0.75rem;
+  margin: 0.125rem;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.ui-share-tiles__sign[data-marked]::before {
+  content: none;
+}
+.ui-share-tiles__row[data-words='none'] > .ui-share-tiles__sign {
+  color: transparent;
+}
+.ui-share-tiles__unknown {
+  margin-top: var(--space-2);
+  color: var(--color-ink-2);
+  font-size: var(--type-small);
+  word-break: keep-all;
+}
+.ui-share-tiles__tile > .ui-tooltip,
+.ui-seat-squares__body > .ui-tooltip {
+  width: max-content;
+  max-width: 14rem;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  white-space: pre-line;
+}
+/* a phone: higher, so that the tiles stay broad enough for words */
+@container (width < 28rem) {
+  .ui-share-tiles__tiles {
+    height: 21rem;
+  }
+}
+.ui-share-tiles[data-height='fill'] {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  height: 100%;
+}
+.ui-share-tiles[data-height='fill'] > .ui-share-tiles__body {
+  flex: 1 1 auto;
+}
+.ui-share-tiles[data-height='fill'] .ui-share-tiles__tiles {
+  flex: 1 1 0;
+  min-height: 14rem;
+}
+.ui-share-tiles[data-view='table'][data-height='fill'] > .ui-table-wrap {
+  height: 100%;
+}
+.ui-share-tiles[data-view='table'] .ui-table:focus-visible {
+  outline-offset: -0.1875rem;
+}
+/* high contrast draws no grounds: a tile has an edge, and its words or its number say the rest */
+@media (forced-colors: active) {
+  .ui-share-tiles__tile,
+  .ui-share-tiles__sign {
+    border: max(var(--line-mark), var(--line-hair)) solid CanvasText;
+    color: CanvasText;
+  }
+  .ui-share-tiles__tile::before,
+  .ui-share-tiles__sign::before {
+    content: none;
+  }
+}
+
+/* ===== seat-squares · 자리 네모 =====
+   Figma: Charts / Seat squares   Seats=14|32  Held=True|False  Over=False|True  Unknown=False|True  Height=Own|Fill
+   View=Chart|Table
+   A square a seat (--_s), in fives, from 21 seats on two fives in a row (--_blocks): taken is filled, held is striped,
+   free is empty. Who has no seat stands under a line, in a heavy edge with a plus. The words at the side are the key
+   too. In a panel the squares grow as long as the words still have their place beside them. */
+.ui-seat-squares {
+  container-type: inline-size;
+  width: 100%;
+  color: var(--color-ink);
+  font-size: var(--type-label);
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+.ui-seat-squares .ui-seat-squares__body {
+  --_gap: 0.25rem;
+  --_between: 0.625rem;
+  --_wide: calc(
+    (100cqi - (var(--_blocks) - 1) * var(--_between)) / (5 * var(--_blocks)) - var(--_gap)
+  );
+  --_s: min(1.5rem, var(--_wide));
+  display: flex;
+  flex-wrap: wrap;
+  width: fit-content;
+  max-width: 100%;
+  border-radius: min(var(--radius-s), 0.25rem);
+  align-items: flex-start;
+  gap: var(--space-4) var(--space-6);
+}
+.ui-seat-squares__seats {
+  display: grid;
+  flex: none;
+  gap: var(--space-2);
+}
+.ui-seat-squares__block {
+  display: grid;
+  grid-template-columns: repeat(var(--_blocks), max-content);
+  gap: var(--_gap) var(--_between);
+}
+.ui-seat-squares__block[data-over] {
+  padding-top: var(--space-2);
+  border-top: max(var(--line-mark), var(--line-hair)) solid var(--color-ink);
+}
+.ui-seat-squares__block > span {
+  display: flex;
+  gap: var(--_gap);
+}
+.ui-seat-squares i {
+  flex: none;
+  box-sizing: border-box;
+  display: grid;
+  place-content: center;
+  width: var(--_s);
+  height: var(--_s);
+  border: max(var(--line-mark), 0.09375rem) solid var(--color-ink);
+  border-radius: min(var(--radius-s), 0.1875rem);
+  font-style: normal;
+  font-weight: var(--weight-title);
+  line-height: 1;
+}
+.ui-seat-squares [data-kind='taken'] {
+  background: var(--color-ink);
+}
+.ui-seat-squares [data-kind='held'] {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--color-ink) 0 0.125rem,
+    var(--color-surface) 0.125rem 0.375rem
+  );
+} /* look: ok, stripes that tell a held seat from a taken one by more than its colour, no shading */
+.ui-seat-squares [data-kind='free'] {
+  border-color: var(--color-ink-3);
+}
+.ui-seat-squares [data-kind='unknown'] {
+  border: max(var(--line-mark), var(--line-hair)) dashed var(--color-ink-3);
+}
+.ui-seat-squares [data-kind='over'] {
+  border: 0.1875rem solid var(--color-off-target);
+}
+.ui-seat-squares i[data-kind='over']::before {
+  content: '+';
+  content: '+' / '';
+}
+.ui-seat-squares__words {
+  display: grid;
+  gap: var(--space-2);
+}
+.ui-seat-squares__count {
+  color: var(--color-ink-2);
+}
+.ui-seat-squares__count > b {
+  color: var(--color-ink);
+  font-size: var(--type-title);
+  font-weight: var(--weight-title);
+}
+.ui-seat-squares__keys {
+  display: grid;
+  grid-template-columns: auto auto auto;
+  justify-content: start;
+  gap: var(--space-1) var(--space-2);
+}
+.ui-seat-squares__keys > li {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+}
+.ui-seat-squares__keys i {
+  --_s: 0.875rem;
+  font-size: 0.625rem;
+}
+.ui-seat-squares__keys b {
+  font-weight: var(--weight-title);
+  text-align: right;
+}
+.ui-seat-squares__keys [data-kind='over'] + span {
+  grid-column: 2 / -1;
+  font-weight: var(--weight-title);
+}
+.ui-seat-squares[data-height='fill'] {
+  flex: 1 1 auto;
+  height: 100%;
+}
+.ui-seat-squares[data-height='fill'] > .ui-seat-squares__body {
+  --_s: min(clamp(1.5rem, var(--_wide) - 10rem / (5 * var(--_blocks)), 2.25rem), var(--_wide));
+}
+.ui-seat-squares[data-view='table'][data-height='fill'] > .ui-table-wrap {
+  height: 100%;
+}
+.ui-seat-squares[data-view='table'] .ui-table:focus-visible {
+  outline-offset: -0.1875rem;
+}
+/* high contrast draws no grounds: what is taken and held keep theirs */
+@media (forced-colors: active) {
+  .ui-seat-squares :is([data-kind='taken'], [data-kind='held']) {
+    --color-ink: CanvasText;
+    --color-surface: Canvas;
+    forced-color-adjust: none;
+  }
+}

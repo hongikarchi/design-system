@@ -1,0 +1,80 @@
+import { expect, test } from 'vitest';
+import { shareFigure, tileRects } from './share-figure';
+
+const amounts = [312, 264, 180, 46, 35, 21, 16, 6];
+const parts = (values: (number | null)[]) =>
+  values.map((value, i) => ({
+    name: `가${i}`,
+    value,
+    reason: value === null ? '안 옴' : undefined,
+  }));
+
+test('the areas are the amounts, and the tiles fill their place', () => {
+  const sum = amounts.reduce((all, v) => all + v, 0);
+  for (const aspect of [0.8, 2, 4]) {
+    const { rects } = tileRects(amounts, aspect);
+    rects.forEach((r, i) => expect((r.w * r.h) / 1e4).toBeCloseTo(amounts[i]! / sum, 4));
+    expect(Math.max(...rects.map((r) => r.x + r.w))).toBeCloseTo(100, 2);
+    expect(Math.max(...rects.map((r) => r.y + r.h))).toBeCloseTo(100, 2);
+    /* no thin strips */
+    for (const r of rects) {
+      const side = (r.w * aspect) / r.h;
+      expect(Math.max(side, 1 / side)).toBeLessThan(4);
+    }
+  }
+});
+
+test('a small change of the amounts moves no tile to another place', () => {
+  const first = tileRects(amounts, 2);
+  for (const by of [0.9, 1.1]) {
+    const next = tileRects(
+      amounts.map((v, i) => (i % 2 ? v * by : v)),
+      2,
+      first.cuts,
+    );
+    expect(next.cuts).toEqual(first.cuts);
+    next.rects.forEach((r, i) => {
+      expect(Math.abs(r.x - first.rects[i]!.x)).toBeLessThan(6);
+      expect(Math.abs(r.y - first.rects[i]!.y)).toBeLessThan(6);
+    });
+  }
+  /* but where the old cuts would make strips, they are made anew */
+  const other = [900, 10, 10, 10, 10, 10, 10, 10];
+  expect(tileRects(other, 2, first.cuts)).toEqual(tileRects(other, 2));
+});
+
+test('the largest is the first, and a part keeps the colour of its place in the order given', () => {
+  const { tiles } = shareFigure({ parts: parts([10, 60, 30]), unit: '원' });
+  expect(tiles.map((t) => [t.name, t.category, t.share, t.number])).toEqual([
+    ['가1', '2', '60%', 1],
+    ['가2', '3', '30%', 2],
+    ['가0', '1', '10%', 3],
+  ]);
+});
+
+test('past the limit the smallest are one tile, the last, which says what it holds', () => {
+  const values = [100, 90, 80, 70, 60, 50, 40, 30, 20, 15, 12, 9, 7, 50];
+  const { tiles, table } = shareFigure({ parts: parts(values), unit: '원' });
+  expect(tiles).toHaveLength(12);
+  expect(tiles.at(-1)).toMatchObject({ name: '그 밖 3개', category: 'rest', amount: '28원' });
+  expect(tiles.at(-1)!.said).toContain('가12 7원');
+  expect(table.rows).toHaveLength(15);
+  expect(shareFigure({ parts: parts(values), limit: 5 }).tiles).toHaveLength(5);
+});
+
+test('what is not known is said and is no tile; nothing is named', () => {
+  const figure = shareFigure({ parts: parts([995, null, 0, 4]), unit: '원' });
+  expect(figure.tiles.map((t) => t.share)).toEqual(['99% 넘음', '1% 미만']);
+  expect(figure.none).toEqual(['가2 0원']);
+  expect(figure.unknown).toBe('가1 모름: 안 옴 · 몫은 아는 것만으로 셈');
+  expect(figure.table.rows.at(-1)!.name).toBe('아는 것의 합계');
+  expect(shareFigure({ parts: parts([null]) })).toMatchObject({ tiles: [], unknown: '가0 모름: 안 옴' }); // prettier-ignore
+});
+
+test('the mark is said only where its part has a tile', () => {
+  const mark = { name: '가1', words: '줄여 볼 것' };
+  const figure = shareFigure({ parts: parts([5, 4]), mark });
+  expect([figure.mark, figure.tiles[1]!.marked]).toEqual(['줄여 볼 것', true]);
+  expect(figure.tiles[1]!.said).toBe('가1 4 (44%)\n줄여 볼 것');
+  expect(shareFigure({ parts: parts([5, 0]), mark }).mark).toBeUndefined();
+});
