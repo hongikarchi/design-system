@@ -8925,6 +8925,134 @@
             "line/hair",
             "line/mark"
           ]
+        },
+        {
+          "id": "step-flow",
+          "ko": "단계 흐름 그래프",
+          "en": "Step flow",
+          "also": [
+            "퍼널",
+            "깔때기 그래프",
+            "전환 단계"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "어느 단계에서 사람이 빠지는지",
+            "단계마다 좁아지는 그림",
+            "본 사람 가운데 몇이 신청했는지",
+            "다음 단계로 넘어간 비율"
+          ],
+          "use": "같은 사람들이 차례로 거치는 단계 가운데 어디에서 가장 많이 빠지는지 볼 때.",
+          "diff": {
+            "rank-bars": "서로 다른 것의 순위가 아니라 같은 사람들이 거치는 차례",
+            "split-bar": "한 전체를 나눈 몫이 아니라 단계마다 남은 수",
+            "step-indicator": "지금 어느 단계에 있는지가 아니라 단계마다 몇이 남았는지"
+          },
+          "figma": {
+            "component": "Charts / Step flow",
+            "properties": {
+              "First": [
+                "Even",
+                "Large"
+              ],
+              "Weakest": [
+                "False",
+                "True"
+              ],
+              "Bound": [
+                "False",
+                "True"
+              ],
+              "Unknown": [
+                "False",
+                "True"
+              ],
+              "Orientation": [
+                "Auto",
+                "Vertical"
+              ],
+              "Height": [
+                "Own",
+                "Fill"
+              ],
+              "View": [
+                "Chart",
+                "Table"
+              ]
+            }
+          },
+          "html": {
+            "class": "ui-step-flow",
+            "attributes": {
+              "data-first": [
+                "even",
+                "large"
+              ],
+              "data-weakest": [
+                "false",
+                "true"
+              ],
+              "data-bound": [
+                "false",
+                "true"
+              ],
+              "data-unknown": [
+                "false",
+                "true"
+              ],
+              "data-orientation": [
+                "auto",
+                "vertical"
+              ],
+              "data-height": [
+                "own",
+                "fill"
+              ],
+              "data-view": [
+                "chart",
+                "table"
+              ]
+            }
+          },
+          "defaults": {
+            "first": "even",
+            "weakest": "false",
+            "bound": "false",
+            "unknown": "false",
+            "orientation": "auto",
+            "height": "own",
+            "view": "chart"
+          },
+          "parts": {
+            "그려지는 자리": "plot",
+            "단계": "bar",
+            "단계 사이": "piece",
+            "끊긴 자리": "tear",
+            "넘어간 비율": "share",
+            "이름": "name",
+            "수": "count"
+          },
+          "slots": {},
+          "tokens": [
+            "color/surface",
+            "color/track",
+            "color/ink",
+            "color/ink-2",
+            "color/ink-3",
+            "color/line",
+            "type/body",
+            "type/label",
+            "type/small",
+            "weight/body",
+            "weight/title",
+            "space/1",
+            "space/2",
+            "space/3",
+            "radius/s",
+            "line/hair",
+            "line/mark"
+          ]
         }
       ]
     },

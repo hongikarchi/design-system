@@ -23,7 +23,7 @@
 		"\"": "&quot;"
 	})[c]);
 	// src/lib/ui/count-words.ts
-	var countWords = (n, words = `${n}개`) => `<span class="ui-vh"> ${esc$11(words)}</span><span aria-hidden="true">${n}</span>`;
+	var countWords$1 = (n, words = `${n}개`) => `<span class="ui-vh"> ${esc$11(words)}</span><span aria-hidden="true">${n}</span>`;
 	/** What such a count shows once it has moved by `by`; a plain number too, as markup drawn before the hidden words has
 	it. Written as it was: 1,234 goes on to 1,235, and 1234 to 1235. */
 	var countMoved = (el, by) => {
@@ -328,7 +328,7 @@
 	UI.esc = esc$11;
 	var uid = 0;
 	UI.uid = (p = "u") => `${p}-${++uid}`;
-	UI.countWords = countWords;
+	UI.countWords = countWords$1;
 	UI.attrs = (id, p = {}, more = "") => `class="${UI.prefix(id)}${id}${more ? " " + more : ""}"` + Object.entries(p).map(([k, v]) => v === void 0 || v === null ? "" : ` data-${k}="${UI.esc(v)}"`).join("");
 	UI.icons = icons;
 	UI.icon = icon$32;
@@ -384,7 +384,7 @@
 	}
 	// src/lib/ui/above-keyboard.ts
 	/** Less than this, in px, is no keyboard: the bar that stays with a hardware one, a scrollbar, rounding. */
-	var LEAST$2 = 100;
+	var LEAST$3 = 100;
 	/** The window's height, behind the keyboard too: on an iPhone innerHeight loses what the page is moved up by, where the
 	page itself does not scroll. */
 	var windowHeight = () => Math.max(window.innerHeight, document.documentElement.clientHeight);
@@ -419,7 +419,7 @@
 	var MOVED = "ui-keyboard";
 	function keyboardUp() {
 		const view = window.visualViewport;
-		return !!view && !zoomed(view) && windowHeight() - view.height >= LEAST$2;
+		return !!view && !zoomed(view) && windowHeight() - view.height >= LEAST$3;
 	}
 	/** What the keyboard leaves of the window, from edge to edge as what is fixed counts; nothing where there is none. */
 	function overKeyboard() {
@@ -498,7 +498,7 @@
 		};
 		/** Without a keyboard. Looked at again as something in it scrolls: by then what came in later is there. */
 		const still = () => {
-			if (!frame && was < LEAST$2) lead();
+			if (!frame && was < LEAST$3) lead();
 		};
 		/** The layer has scrolled under a head that stays, or its body under the title. */
 		const passed = ({ target }) => {
@@ -513,13 +513,13 @@
 			const field = typed();
 			const keyboard = field ? windowHeight() - view.height : 0;
 			if (field && zoomed(view)) return;
-			if (keyboard >= LEAST$2 && field?.closest("[popover]")?.contains(box) === false) return;
-			if (Math.max(keyboard, was) < LEAST$2) return still();
-			if (frame && was < LEAST$2 && box.offsetHeight > windowHeight() + 1) return;
+			if (keyboard >= LEAST$3 && field?.closest("[popover]")?.contains(box) === false) return;
+			if (Math.max(keyboard, was) < LEAST$3) return still();
+			if (frame && was < LEAST$3 && box.offsetHeight > windowHeight() + 1) return;
 			const rose = keyboard > was;
 			was = keyboard;
 			const stood = box.style.cssText, running = transitions$1(box);
-			if (keyboard < LEAST$2) {
+			if (keyboard < LEAST$3) {
 				rest();
 				still();
 			} else {
@@ -548,7 +548,7 @@
 		/** The answers lie over what scrolls, and so may the head: the field comes out from under them. `by`: only if that is
 		what the answers have grown by, since a field further down was out of sight before. */
 		const clear = (by = 1e400) => {
-			const field = frame || was < LEAST$2 ? null : typed();
+			const field = frame || was < LEAST$3 ? null : typed();
 			if (!field || field.closest("[popover], .ui-float")?.contains(box) === false) return;
 			const [it, room] = [field.getBoundingClientRect(), seenIn(box, field)];
 			const under = it.bottom - room.bottom;
@@ -564,7 +564,7 @@
 			clear(high() - before);
 		});
 		const grown = () => {
-			const writing = was < LEAST$2 ? null : typed()?.closest(WRITING);
+			const writing = was < LEAST$3 ? null : typed()?.closest(WRITING);
 			if (writing) show$1(writing, box, true);
 		};
 		const back = () => {
@@ -1286,7 +1286,7 @@
 		return /\d/.test(text) ? Number(plain(text).replace(/[^\d.-]/g, "")) : null;
 	}
 	/** A number of places the field can use: a whole number from 0 to 20. */
-	var places$4 = (decimals) => Math.min(20, Math.max(0, Math.trunc(Number(decimals)) || 0));
+	var places$5 = (decimals) => Math.min(20, Math.max(0, Math.trunc(Number(decimals)) || 0));
 	/** Any number with its whole part grouped by threes, the decimals as they are: `12480.5` as `12,480.5`. */
 	var groupNumber = (n) => groupDigits(String(n));
 	/** The text as it is left when the field loses focus: a point with nothing after it goes, and a text with no
@@ -2119,6 +2119,156 @@
 	})} tabindex="0" aria-label="${label}"><thead><tr>${heads.map((h, i) => `<th${i ? " data-type=\"num\"" : ""}><span class="ui-table__label">${h}</span></th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr><th scope="row">${r.name}</th>${r.cells.map((c) => `<td data-type="num"${c.long ? " data-wrap=\"\"" : ""}>${c.words}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>`;
 	var noteMarks = (notes) => notes.length ? `<div class="ui-line-chart__marks" aria-hidden="true">${notes.map((n) => `<span style="--_x:${n.x};--_place:${n.place}"><i></i><b>${n.number}</b><em>${n.words}</em></span>`).join("")}</div>` : "";
 	var noteList = (notes) => notes.length ? `<ol class="ui-line-chart__notes" aria-label="표시한 일">${notes.map((n) => `<li><b aria-hidden="true">${n.number}</b><span>${n.words} <small>${n.date}</small></span></li>`).join("")}</ol>` : "";
+	/** How thick the largest later step is beside a broken first one. */
+	var AFTER = 60;
+	/** The least that can be seen, about 3 of 160. Only zero is less. */
+	var LEAST$2 = 2;
+	/** How many points of a hundred part the largest loss from the next one. */
+	var CLEAR = 10;
+	var places$4 = (n) => Number(n.toFixed(2)) || 0;
+	var known = (s) => !!s && s.value !== null;
+	/** How much of `from` went on to `to`. `null` where that cannot be said: one is not known, `from` is zero, or the two
+	bounds leave it open. */
+	function shareOf$1(from, to) {
+		if (!known(from) || !known(to)) return null;
+		const grew = to.value > from.value;
+		if (from.atLeast && (to.atLeast || grew)) return null;
+		if (grew) return {
+			part: 100,
+			bound: "",
+			words: "늘어남"
+		};
+		if (!from.value) return null;
+		const part = to.value / from.value * 100;
+		const number = part > 0 && part < .1 ? "0.1% 미만" : `${part >= 10 && Math.round(part) < 100 ? Math.round(part) : part < 100 ? Math.min(99.9, Number(part.toFixed(1))) : 100}%`;
+		const bound = from.atLeast ? " 이하" : to.atLeast ? " 이상" : "";
+		return {
+			part,
+			bound,
+			words: number.endsWith("미만") ? number : number + bound
+		};
+	}
+	var countWords = (s, unit) => known(s) ? fullAmount(s.value, unit) + (s.atLeast ? " 이상" : "") : s.reason || "모름";
+	/** What a step says in full: its count, and what of the step before and of the first one it is. */
+	function said$3(steps, i, unit) {
+		const [first, before, step] = [
+			steps[0],
+			steps[i - 1],
+			steps[i]
+		];
+		const lines = [known(step) ? `${step.name} ${countWords(step, unit)}` : `${step.name} 모름${step.reason ? `: ${step.reason}` : ""}`];
+		const share = shareOf$1(before, step);
+		if (share && known(before) && known(step)) {
+			const by = step.value - before.value;
+			if (by <= 0) lines.push(`앞 단계의 ${share.words}`);
+			if (by) lines.push(`${fullAmount(Math.abs(by), unit)}${share.bound && " 이상"} ${by < 0 ? "줄어듦" : "늘어남"}`);
+		}
+		const all = i > 1 ? shareOf$1(first, step) : null;
+		if (all) lines.push(all.words === "늘어남" ? "처음보다 많음" : `처음의 ${all.words}`);
+		return lines;
+	}
+	/** Which piece loses the largest share, when that is certain and plain; otherwise -1. */
+	function weakest(shares) {
+		if (shares.length < 2 || shares.some((s) => !s)) return -1;
+		const [low, ...others] = shares.map((s, i) => ({
+			...s,
+			i
+		})).sort((a, b) => a.part - b.part);
+		return low.bound !== " 이상" && others.every((s) => s.bound !== " 이하") && others[0].part - low.part >= CLEAR ? low.i : -1;
+	}
+	/** A piece of the body from one step to the next, in a box of 100 by 100 along the flow: level where it meets a step. */
+	var side = (a, b, up) => {
+		const [from, to] = [50 - up * a / 2, 50 - up * b / 2].map(places$4);
+		return {
+			from,
+			to,
+			path: `M0 ${from}C50 ${from} 50 ${to} 100 ${to}`
+		};
+	};
+	var TEAR = Array.from({ length: 9 }, (_, i) => `${i ? "L" : "M"}${i % 2 ? 56 : 44} ${places$4(i * 12.5)}`).join("");
+	function piece(a, b, broken) {
+		if (broken) {
+			const edge = (at, x1, x2) => `M${x1} ${places$4(at)}H${x2}`;
+			const rest = [50 - b / 2, 50 + b / 2];
+			return {
+				shape: `M0 0H50V100H0ZM50 ${places$4(rest[0])}H100V${places$4(rest[1])}H50Z`,
+				edges: [
+					edge(0, 0, 50),
+					edge(100, 0, 50),
+					...rest.map((y) => edge(y, 50, 100))
+				].join(""),
+				tear: TEAR
+			};
+		}
+		const [top, foot] = [side(a, b, 1), side(a, b, -1)];
+		return {
+			shape: `${top.path}V${foot.to}C50 ${foot.to} 50 ${foot.from} 0 ${foot.from}Z`,
+			edges: top.path + foot.path,
+			tear: ""
+		};
+	}
+	function flowFigure({ steps, unit = "", markWeakest = false }) {
+		const counts = steps.map((s) => known(s) ? Math.max(0, s.value) : null);
+		const later = Math.max(0, ...counts.slice(1).map((n) => n ?? 0));
+		const broken = counts[0] !== null && later > 0 && later < counts[0] * .1;
+		const scale = broken ? AFTER / later : 100 / (Math.max(later, counts[0] ?? 0) || 1);
+		const thick = counts.map((n, i) => n === null ? null : n && Math.max(LEAST$2, broken && !i ? 100 : n * scale));
+		const at = (i) => {
+			if (thick[i] !== null) return thick[i];
+			const to = thick.findIndex((t, k) => k > i && t !== null);
+			let from = i - 1;
+			while (from >= 0 && (thick[from] === null || broken && !from)) from--;
+			if (from < 0 || to < 0) return thick[Math.max(from, to)] ?? AFTER;
+			return thick[from] + (thick[to] - thick[from]) * (i - from) / (to - from);
+		};
+		const shares = steps.slice(1).map((s, i) => shareOf$1(steps[i], s));
+		const marked = markWeakest ? weakest(shares) : -1;
+		return {
+			broken,
+			steps: steps.map((s, i) => {
+				const lines = said$3(steps, i, unit);
+				if (marked === i - 1 && i) lines.push("가장 많이 잃은 곳");
+				return {
+					key: i,
+					name: s.name,
+					count: countWords(s, unit),
+					unknown: !known(s),
+					thick: counts[i] ? places$4(thick[i]) : null,
+					unmeasured: broken && !i,
+					words: lines.join(", "),
+					tip: lines.join("\n")
+				};
+			}),
+			pieces: steps.slice(1).map((_, i) => ({
+				key: i,
+				...piece(at(i), at(i + 1), broken && !i),
+				unknown: counts[i] === null || counts[i + 1] === null,
+				share: shares[i]?.words ?? "",
+				weakest: marked === i
+			}))
+		};
+	}
+	/** The same figures as a table: the count, and what of the step before and of the first one it is. */
+	function flowTable({ steps, unit = "" }) {
+		return {
+			heads: [
+				"단계",
+				"수",
+				"앞 단계 대비",
+				"처음 대비"
+			],
+			rows: steps.map((s, i) => ({
+				name: s.name,
+				cells: [{
+					words: known(s) ? countWords(s, unit) : `모름${s.reason ? `: ${s.reason}` : ""}`,
+					long: !known(s) && !!s.reason
+				}, ...[steps[i - 1], i ? steps[0] : void 0].map((from) => ({
+					words: shareOf$1(from, s)?.words ?? "",
+					long: false
+				}))]
+			}))
+		};
+	}
 	// src/lib/ui/mini-figure.ts
 	var places$3 = (n) => Number(n.toFixed(2)) || 0;
 	var isKnown = (p) => p.value !== null;
@@ -2931,6 +3081,73 @@
 		return `<div ${attrs$30("swing-bars", { height: p.height === "fill" ? p.height : void 0 })} data-ui="swing-bars"><div class="ui-swing-bars__plot"${both ? "" : " data-sides=\"one\""} style="--_room:${room}"><div class="ui-swing-bars__head" aria-hidden="true">${both ? head("left", sides[0]) : ""}${head("right", sides[1])}</div><ul class="ui-swing-bars__rows" aria-label="${label}">${rows.map((r, i) => `<li class="ui-swing-bars__row"><span class="ui-swing-bars__name">${noted(r.name, r.note)}</span>${mark(r.left, !i)}${mark(r.right, !i && !r.left)}</li>`).join("")}</ul></div></div>`;
 	};
 	UI.part("swing-bars", wireFigureMarks);
+	var FLOWS = {
+		large: [
+			{
+				name: "편지를 받음",
+				value: 42e3
+			},
+			{
+				name: "열어 봄",
+				value: 1150
+			},
+			{
+				name: "자리를 잡음",
+				value: 44
+			}
+		],
+		even: [
+			{
+				name: "신청",
+				value: 320
+			},
+			{
+				name: "자리 배정",
+				value: 262
+			},
+			{
+				name: "수업료를 냄",
+				value: 118
+			},
+			{
+				name: "끝까지 들음",
+				value: 97
+			}
+		]
+	};
+	var stepFlow = (p = {}, most = 6) => {
+		const even = p.first !== "large";
+		const label = even ? "도자기 수업을 신청해서 끝까지 들은 사람" : "편지를 받고 자리를 잡은 손님";
+		const steps = FLOWS[even ? "even" : "large"].slice(0, most).map((s, i) => {
+			if (p.unknown === "true" && i === 1) return {
+				name: s.name,
+				value: null,
+				reason: "세지 않음"
+			};
+			return p.bound === "true" && !i ? {
+				...s,
+				atLeast: true
+			} : s;
+		});
+		const height = p.height === "fill" ? p.height : void 0;
+		const orientation = p.orientation === "vertical" ? p.orientation : void 0;
+		const given = {
+			steps,
+			unit: "명",
+			markWeakest: p.weakest === "true"
+		};
+		if (p.view === "table") return figureTable(attrs$30("step-flow", {
+			height,
+			view: p.view
+		}), label, flowTable(given));
+		const { steps: drawn, pieces } = flowFigure(given);
+		const line = (name, d) => `<path class="ui-step-flow__${name}" d="${d}"></path>`;
+		return `<div ${attrs$30("step-flow", {
+			height,
+			orientation
+		})} style="--_n:${drawn.length}" data-ui="step-flow"><div class="ui-step-flow__place"><div class="ui-step-flow__body"><div class="ui-step-flow__plot" aria-hidden="true">${pieces.map((b) => `<svg class="ui-step-flow__piece"${flag$1("unknown", b.unknown)} viewBox="0 0 100 100" preserveAspectRatio="none" style="--_i:${b.key}"><g>${line("shape", b.shape)}${line("edge", b.edges)}${b.tear ? line("tear", b.tear) + line("gap", b.tear) : ""}</g></svg>`).join("")}${drawn.map((s) => s.thick === null ? "" : `<i class="ui-step-flow__bar"${flag$1("unmeasured", s.unmeasured)} style="--_i:${s.key};--_thick:${s.thick}"></i>`).join("")}${pieces.map((b) => b.share ? `<span class="ui-step-flow__share"${flag$1("weakest", b.weakest)} style="--_i:${b.key}">${b.weakest ? "<small>가장 낮음</small>" : ""}<span>${b.share}</span></span>` : "").join("")}</div><ol aria-label="${label}">${drawn.map((s) => `<li><span class="ui-step-flow__step ui-tooltip-anchor" role="img" aria-label="${s.words}" tabindex="${s.key ? -1 : 0}"><span class="ui-step-flow__words"><span class="ui-step-flow__name">${s.name}</span><span class="ui-step-flow__count"${flag$1("unknown", s.unknown)}>${s.count}</span></span><span class="ui-tooltip" data-side="top" role="tooltip">${s.tip}</span></span></li>`).join("")}</ol></div></div></div>`;
+	};
+	UI.part("step-flow", (el) => on$31(el, "keydown", moveMark));
 	var charts = {
 		id: "charts",
 		ko: "대시보드 그래프",
@@ -3367,6 +3584,95 @@
 						rows: [given.rows[1], given.rows[0]]
 					})}</div>`;
 				}
+			},
+			{
+				id: "step-flow",
+				ko: "단계 흐름 그래프",
+				en: "Step flow",
+				also: [
+					"퍼널",
+					"깔때기 그래프",
+					"전환 단계"
+				],
+				keywords: [
+					"어느 단계에서 사람이 빠지는지",
+					"단계마다 좁아지는 그림",
+					"본 사람 가운데 몇이 신청했는지",
+					"다음 단계로 넘어간 비율"
+				],
+				use: "같은 사람들이 차례로 거치는 단계 가운데 어디에서 가장 많이 빠지는지 볼 때.",
+				rules: [
+					"두께가 곧 수다. 작은 단계를 일부러 두껍게 그리지 않고, 너무 가늘면 보이는 만큼만 남긴다.",
+					"첫 단계가 나머지보다 열 배 넘게 크면 그 단계만 끊어 그린다. 끊긴 곳 다음부터는 서로 같은 자로 잰 두께다.",
+					"넘어간 비율은 단계 사이에 적는다. 적어도 그만큼인 수(atLeast)에서 나온 비율에는 ‘이하’가 붙는다.",
+					"가장 낮은 비율은 markWeakest를 줄 때만 표시한다. 비율이 비슷하거나 모르는 단계가 있으면 주어도 표시하지 않는다.",
+					"모르는 단계는 0이 아니다. 점선으로 잇고 까닭을 적으며 앞뒤의 비율은 비운다.",
+					"둘에서 여섯 단계까지. 좁은 곳에서는 아래로 흐르고, 넓은 곳의 작은 카드에는 orientation=\"vertical\"을 준다."
+				],
+				diff: {
+					"rank-bars": "서로 다른 것의 순위가 아니라 같은 사람들이 거치는 차례",
+					"split-bar": "한 전체를 나눈 몫이 아니라 단계마다 남은 수",
+					"step-indicator": "지금 어느 단계에 있는지가 아니라 단계마다 몇이 남았는지"
+				},
+				props: {
+					first: ["even", "large"],
+					weakest: ["false", "true"],
+					bound: ["false", "true"],
+					unknown: ["false", "true"],
+					orientation: ["auto", "vertical"],
+					height: ["own", "fill"],
+					view: ["chart", "table"]
+				},
+				labels: {
+					first: "첫 단계",
+					even: "나머지와 견줄 만함",
+					large: "나머지보다 훨씬 큼",
+					weakest: "가장 낮은 비율 표시",
+					bound: "적어도 그만큼인 수",
+					unknown: "모르는 단계",
+					orientation: "흐르는 쪽",
+					auto: "자리의 너비에 따라",
+					vertical: "아래로",
+					height: "높이",
+					own: "정해진 높이",
+					fill: "놓인 자리를 채움",
+					view: "보기",
+					chart: "그래프",
+					table: "표"
+				},
+				parts: {
+					"그려지는 자리": "plot",
+					단계: "bar",
+					"단계 사이": "piece",
+					"끊긴 자리": "tear",
+					"넘어간 비율": "share",
+					이름: "name",
+					수: "count"
+				},
+				slots: {},
+				needs: ["basics", "feedback"],
+				tokens: [
+					"color/surface",
+					"color/track",
+					"color/ink",
+					"color/ink-2",
+					"color/ink-3",
+					"color/line",
+					"type/body",
+					"type/label",
+					"type/small",
+					"weight/body",
+					"weight/title",
+					"space/1",
+					"space/2",
+					"space/3",
+					"radius/s",
+					"line/hair",
+					"line/mark"
+				],
+				wide: true,
+				render: (p) => stepFlow(p),
+				stage: () => `<div class="demo-charts-flow">${stepFlow({}, 3)}</div>`
 			}
 		]
 	};
@@ -6121,7 +6427,7 @@
 			el.append(help);
 		}
 		help.setAttribute("aria-live", "polite");
-		const min = el.dataset.min ? Number(el.dataset.min) : 0, max = el.dataset.max ? Number(el.dataset.max) : 1e400, decimals = places$4(el.dataset.decimals), note = help.dataset.tone === "error" ? help.dataset.note ?? "" : help.innerHTML;
+		const min = el.dataset.min ? Number(el.dataset.min) : 0, max = el.dataset.max ? Number(el.dataset.max) : 1e400, decimals = places$5(el.dataset.decimals), note = help.dataset.tone === "error" ? help.dataset.note ?? "" : help.innerHTML;
 		const say = (text) => {
 			help.dataset.tone = "error";
 			help.innerHTML = icon$32("alert", "s") + text;
@@ -19682,7 +19988,7 @@
 	// src/lib/ui/behaviours/rating/emoji-reactions.ts
 	/** One reaction's chip: its sign, its word, its count, and whether one of them is yours. Its name is the hidden word and
 	the count's words (좋아요 4개); an aria-label would hide the count's words. */
-	var reaction = (g, t, n, mine) => `<button type="button" class="ui-emoji-reactions__chip" aria-pressed="${mine}" data-g="${esc$11(g)}" data-t="${esc$11(t)}">${icon$32(g)}<span class="ui-vh">${esc$11(t)}</span><span class="ui-emoji-reactions__count">${countWords(n)}</span></button>`;
+	var reaction = (g, t, n, mine) => `<button type="button" class="ui-emoji-reactions__chip" aria-pressed="${mine}" data-g="${esc$11(g)}" data-t="${esc$11(t)}">${icon$32(g)}<span class="ui-vh">${esc$11(t)}</span><span class="ui-emoji-reactions__count">${countWords$1(n)}</span></button>`;
 	function wireEmojiReactions(el) {
 		const add = $$31("[data-add]", el), pick = $$31(".ui-emoji-reactions__pick", el);
 		let last = false;
@@ -19696,7 +20002,7 @@
 			chip.setAttribute("aria-pressed", String(mine));
 			if (c) {
 				const next = countMoved(c, mine ? 1 : -1);
-				c.innerHTML = countWords(next);
+				c.innerHTML = countWords$1(next);
 				if (next === "0") drop(chip);
 				return;
 			}
@@ -19733,7 +20039,7 @@
 		on$31(el, "click", () => {
 			const now = el.getAttribute("aria-pressed") !== "true", c = $$31(".ui-like-button__count", el);
 			el.setAttribute("aria-pressed", String(now));
-			if (c) c.innerHTML = countWords(countMoved(c, now ? 1 : -1));
+			if (c) c.innerHTML = countWords$1(countMoved(c, now ? 1 : -1));
 			el.classList.remove("is-popped");
 			el.offsetWidth;
 			if (now) el.classList.add("is-popped");
@@ -19778,7 +20084,7 @@
 			if (h) {
 				const now = h.getAttribute("aria-pressed") !== "true", c = $$31(".ui-review-card__count", h);
 				h.setAttribute("aria-pressed", String(now));
-				if (c) c.innerHTML = countWords(countMoved(c, now ? 1 : -1));
+				if (c) c.innerHTML = countWords$1(countMoved(c, now ? 1 : -1));
 				else {
 					const n = $$31("span", h);
 					n.textContent = countMoved(n, now ? 1 : -1);

@@ -115,6 +115,7 @@ export function plan(fast: boolean, only: System | undefined): Check[] {
     ...NODE,
     `${CHECK}/steps-and-swings.ts`,
   ]);
+  add('ui', 'the flow between steps', [...NODE, `${CHECK}/step-flow.ts`]);
   add('ui', 'the window as panels, and a look with edges', [...NODE, `${CHECK}/panels.ts`]);
   add('ui', 'the parts where they stand', [...NODE, `${CHECK}/in-place.ts`]);
   add('ui', 'every part, its rings and its edges', [...NODE, `${CHECK}/edges-look.ts`]);
@@ -191,6 +192,7 @@ export const SECONDS: Record<string, number> = {
   'amounts over two things, in steps of colour': 10,
   'parts of a whole over time, and numbered marks': 10,
   'what comes off a whole, and what changes it most': 17,
+  'the flow between steps': 10,
   'the window as panels, and a look with edges': 25,
   'the parts where they stand': 17,
   'every part, its rings and its edges': 16,
@@ -380,6 +382,10 @@ export const COVERS: [RegExp, string[] | 'all' | 'screen' | 'none'][] = [
     ['parts of a whole over time, and numbered marks'],
   ],
   [
+    /^src\/lib\/ui\/(flow-figure\.ts|topics\/(basics|charts|layout)\.css)$/,
+    ['the flow between steps'],
+  ],
+  [
     /^src\/lib\/ui\/topics\/(basics|date|form|indicators|layout|login|navigation)\.ts$/,
     ['the window as panels, and a look with edges'],
   ],
@@ -494,6 +500,7 @@ const PAGES: Record<string, string> = {
   'amounts over two things, in steps of colour': `${CHECK}/heat-grid.ts`,
   'parts of a whole over time, and numbered marks': `${CHECK}/stacked-areas.ts`,
   'what comes off a whole, and what changes it most': `${CHECK}/steps-and-swings.ts`,
+  'the flow between steps': `${CHECK}/step-flow.ts`,
   'the window as panels, and a look with edges': `${CHECK}/panels.ts`,
   'the parts where they stand': `${CHECK}/in-place.ts`,
   'the look with edges, phone to wide': `${CHECK}/phone-wide.ts`,

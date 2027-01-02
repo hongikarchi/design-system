@@ -36,3 +36,12 @@
   border-radius: var(--radius-s);
   background: var(--color-surface);
 }
+.demo-charts-flow {
+  width: 100%;
+}
+.demo-charts-flow > .ui-step-flow {
+  --_row: 2.125rem;
+}
+.demo-charts-flow .ui-step-flow__count {
+  display: none;
+}
