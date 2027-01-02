@@ -391,7 +391,8 @@ foot and a comment box at the screen's end stay over it.
   has a prop for it. Two faces can be near each other in hue: the edge parts them, and the names stand beside them. What
   says no category keeps its colours (steps of an order, gain and loss, meters), a marked column stays ink, and high contrast draws
   as without it. What a mark says by its drawing it still says: a cross of `count-dots` is ink, a dot that is not sure keeps
-  its broken edge on the ground, a month to come its dashes.
+  its broken edge on the ground, a month to come its dashes. Two faces are hardly told apart in a dot of 11px: groups in
+  a `dot-map` need names there, or `size`.
 - A name is written whole, in more lines where it has to be: two that begin alike would read the same when cut.
 - Charts side by side take one scale: `sharedScale(a, b, c)` gives `min` and `max`. A chart has one scale, never two.
 - `target` is one line across with its words, always shown; the amount of the current month is left out where no place is

@@ -1749,6 +1749,17 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
     var(--_ground-edge)
   );
 }
+/* beside one with `mark` the others are paler than its face, in an edge of their grey */
+.ui-dot-map__dot[data-category][data-faded],
+[data-faded] .ui-dot-rows__dot[data-category] {
+  --_grey: var(--_dot-faded, var(--color-ink-3));
+  --_rim: color-mix(
+    in srgb,
+    var(--_dot-edge, var(--color-ink-3)) calc(var(--figure-light) * 100%),
+    var(--_ground-edge)
+  );
+  --_quiet: color-mix(in srgb, var(--color-surface) calc(var(--figure-light) * 60%), var(--_grey));
+}
 .ui-dot-map__dot.ui-tooltip-anchor {
   position: absolute;
   left: calc(var(--_x) * 1% + (var(--_dx) * 0.8 - 0.5) * var(--_d));
@@ -1765,7 +1776,7 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
   isolation: isolate;
 }
 .ui-dot-map__dot[data-faded] {
-  background: var(--_dot-faded, var(--color-ink-3));
+  background: var(--_quiet, var(--_dot-faded, var(--color-ink-3)));
 }
 .ui-dot-map__dot[data-mark] {
   --_d: 0.875rem;
@@ -3179,7 +3190,7 @@ li[data-marked] > .ui-share-tiles__tile,
   background: var(--_hue);
 }
 [data-faded] .ui-dot-rows__dot:not([data-unknown]) {
-  --_hue: var(--_dot-faded, var(--color-ink-3));
+  --_hue: var(--_quiet, var(--_dot-faded, var(--color-ink-3)));
 }
 [data-mark] .ui-dot-rows__dot:not([data-unknown]) {
   --_hue: var(--_area, var(--_dot-mark, var(--color-ink)));
@@ -3344,7 +3355,7 @@ li[data-marked] > .ui-share-tiles__tile,
   stroke-width: 0;
 }
 .ui-share-rings__ring[data-category] > svg > .ui-share-rings__rim {
-  stroke-width: calc(var(--figure-light) * 14);
+  stroke-width: calc(var(--figure-light) * 14px);
 }
 .ui-share-rings__ring[data-category] {
   --_in: calc(
@@ -3353,7 +3364,7 @@ li[data-marked] > .ui-share-tiles__tile,
   --_end: calc(var(--_in) / 2.7 * min(1, (100 - var(--_at)) * 1000));
 }
 .ui-share-rings__ring[data-category] > svg > .ui-share-rings__value {
-  stroke-width: calc(14 - 2 * var(--_in));
+  stroke-width: calc(14px - 2px * var(--_in));
   stroke-dasharray: max(0px, (var(--_at) * 1.0004 - 2 * var(--_end)) * 1px) 100;
   stroke-dashoffset: calc(var(--_end) * -1px);
 }

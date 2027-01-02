@@ -9604,6 +9604,7 @@
             "color/ink",
             "color/ink-2",
             "color/ink-3",
+            "figure/light",
             "type/small",
             "weight/body",
             "weight/control",
@@ -10356,6 +10357,7 @@
           "tokens": [
             "color/ink",
             "color/ink-2",
+            "figure/light",
             "type/label",
             "type/small",
             "weight/body",
@@ -10365,6 +10367,7 @@
             "space/4",
             "radius/s",
             "radius/pill",
+            "line/hair",
             "line/mark"
           ]
         },
@@ -10607,6 +10610,7 @@
             "color/ink-3",
             "color/line",
             "color/cta",
+            "figure/light",
             "type/label",
             "type/small",
             "weight/title",

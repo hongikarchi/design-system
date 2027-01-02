@@ -60,7 +60,7 @@ window.faults = () => {
     for (const e of all('.ui-share-rings__ring:not([data-unknown])', s)) {
       const [value, rim] = ['value', 'rim'].map((n) => getComputedStyle(e.querySelector('.ui-share-rings__' + n)));
       const face = role('--color-category-' + e.dataset.category + '-face', s), edge = (parseFloat(rim.strokeWidth) - parseFloat(value.strokeWidth)) / 200 * e.offsetWidth;
-      if (!near(value.stroke, face) || edge < 0.99 || contrast(rim.stroke, face) < 3 || contrast(rim.stroke, surface) < 3) say('a ring ' + value.stroke + ' in an edge of ' + edge);
+      if (!near(value.stroke, face) || !(edge >= 0.99) || contrast(rim.stroke, face) < 3 || contrast(rim.stroke, surface) < 3) say('a ring ' + value.stroke + ' in an edge of ' + edge);
     }
     for (const e of marks) {
       const n = e.closest('[data-category]').dataset.category, bar = e.matches('.ui-mini-chart__bars > i');
