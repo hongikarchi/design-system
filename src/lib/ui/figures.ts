@@ -613,22 +613,30 @@ export function huesOf(parts: { category?: Category }[]) {
 /** The share of each part in words, with `digits` after the point, and its step of the ramp: 1 to 4 from strong to pale,
     5 white, 6 grey, 7 to 12 the same again with stripes, as the last of which every further part is drawn too. With a
     `category` on any part, those without one and without a `tone` get a free hue in place of a step. A part that is not
-    known has no share; the others are shares of what is known. */
+    known has no share; the others are shares of what is known. `within` is its share of its `group`, where others are
+    in that too. */
 export function splitFigure(
-  parts: { value: number | null; tone?: number; category?: Category }[],
+  parts: { value: number | null; group?: string; tone?: number; category?: Category }[],
   digits = 0,
-): { share: number; words: string; tone?: string; category?: string }[] {
-  const sum = parts.reduce((all, p) => all + Math.max(0, p.value ?? 0), 0) || 1;
+): { share: number; words: string; within?: string; tone?: string; category?: string }[] {
   const least = 10 ** -digits;
+  const shareIn = (value: number, all: typeof parts) => {
+    const sum = all.reduce((n, p) => n + Math.max(0, p.value ?? 0), 0) || 1;
+    const share = (Math.max(0, value) / sum) * 100;
+    const words = share > 0 && share < least / 2 ? `${least}% 미만` : `${share.toFixed(digits)}%`;
+    return { share, words };
+  };
   const own = parts.some((p) => p.category);
   /* the steps of the ramp are of the first hue */
   const hues = huesOf(parts.map((p) => (p.category || !p.tone ? p : { category: 1 })));
   return parts.map((p, i) => {
     if (p.value === null) return { share: 0, words: '', tone: 'none' };
-    const share = (Math.max(0, p.value) / sum) * 100;
+    const { share, words } = shareIn(p.value, parts);
+    const group = p.group ? parts.filter((q) => q.group === p.group) : [];
     return {
       share: tidy(share),
-      words: share > 0 && share < least / 2 ? `${least}% 미만` : `${share.toFixed(digits)}%`,
+      words,
+      ...(group.length > 1 && { within: `${p.group} 가운데 ${shareIn(p.value, group).words}` }),
       ...(own && (p.category || !p.tone)
         ? { category: hues[i]!.category }
         : { tone: String(p.tone ?? Math.min(12, i + 1)) }),

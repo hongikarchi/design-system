@@ -455,6 +455,22 @@ svg:where([class^='ui-'], [class*=' ui-'], [class^='ui-'] *, [class*=' ui-'] *) 
   --_cat: var(--color-category-12);
   --_face: var(--color-category-12-face);
 }
+/* What a chart fills a category with (--_area), and the pattern on it (--_stripe): the full colour under stripes of the
+   ground, or with --figure-light the face under stripes of its colour. The edge of ink that parts two faces is each
+   chart's own. */
+[class*='ui-'][data-category]:where(
+    [class^='ui-'],
+    [class*=' ui-'],
+    [class^='ui-'] *,
+    [class*=' ui-'] *
+  ) {
+  --_area: color-mix(in srgb, var(--_face) calc(var(--figure-light) * 100%), var(--_cat));
+  --_stripe: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--_cat) 45%, var(--_face)) calc(var(--figure-light) * 100%),
+    var(--color-surface)
+  );
+}
 /* A chart without patterns: its parts are told by colour alone. High contrast has no colours and keeps them. */
 [class*='ui-'][data-fill='plain']:where(
     [class^='ui-'],
@@ -473,6 +489,7 @@ svg:where([class^='ui-'], [class*=' ui-'], [class^='ui-'] *, [class*=' ui-'] *) 
       [class*=' ui-'] *
     ) {
     --figure-pattern: 1;
+    --figure-light: 0;
   }
 }
 

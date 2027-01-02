@@ -104,3 +104,18 @@ test('a part of which only the minimum is known says so in its amount, the share
   expect(rest.tiles[1]).toMatchObject({ amount: '102원 이상', share: '25% 이상' });
   expect(rest.tiles[1]!.said).toContain('가2 2원 이상');
 });
+
+test('shares to one decimal when asked, never a 0 or a 100 that is not true', () => {
+  const figure = shareFigure({ parts: parts([9993, 4, 3]), digits: 1 });
+  expect(figure.tiles.map((t) => t.share)).toEqual(['99.9%', '0.1% 미만', '0.1% 미만']);
+  expect(shareFigure({ parts: parts([2, 1]), digits: 1 }).tiles[0]!.share).toBe('66.7%');
+});
+
+test('values that are shares already: no amount in a tile, its words, the list or the table', () => {
+  const figure = shareFigure({ parts: parts([60, 30, 6, 4, 0]), amounts: 'none', limit: 3 });
+  expect(figure.tiles[0]).toMatchObject({ amount: '', said: '가0 60%', listed: '60%' });
+  expect(figure.tiles[2]!.said).toContain('가3 4%');
+  expect(figure.none).toEqual(['가4 0%']);
+  expect(figure.table.heads).toEqual(['이름', '몫']);
+  expect(figure.table.rows.every((r) => r.cells.length === 1)).toBe(true);
+});

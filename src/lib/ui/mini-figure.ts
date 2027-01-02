@@ -3,11 +3,13 @@
 import { fullAmount, type MonthFigure } from './figures';
 
 /** One figure of the row: `month` is `YYYY-MM`, or `YYYY-MM-DD` for a day or the first day of a week; `value` null where
-    it is not known, with what is `known` of it. */
-export type MiniPoint = Pick<MonthFigure, 'month' | 'value' | 'known'>;
+    it is not known, with what is `known` of it. `words` are said of it in place of its time and amount. */
+export type MiniPoint = Pick<MonthFigure, 'month' | 'value' | 'known'> & { words?: string };
 
 const places = (n: number) => Number(n.toFixed(2)) || 0;
 const timed = (p: MiniPoint) => p.month.replaceAll('-', '.');
+const sayOf = (p: MiniPoint, unit: string) =>
+  p.words ?? `${timed(p)} ${isKnown(p) ? fullAmount(p.value, unit) : p.known || '모름'}`;
 const isKnown = (p: MiniPoint): p is MiniPoint & { value: number } => p.value !== null;
 
 /** The first and the last figure that is known, each with its time, and how many are not: those of which the same is known
@@ -20,7 +22,7 @@ function said(points: MiniPoint[], unit: string): string[] {
   );
   const gaps = points.filter((p) => !isKnown(p) && !p.known).length;
   return [
-    ...ends.map((p) => `${timed(p)} ${fullAmount(p.value, unit)}`),
+    ...ends.map((p) => sayOf(p, unit)),
     ...parted.map(({ words, n }) => `${words}: ${n}개`),
     ...(gaps ? [gaps < points.length ? `모르는 값 ${gaps}개` : '모름'] : []),
   ];
@@ -31,7 +33,7 @@ function marksOf(points: MiniPoint[], unit: string) {
   const last = points.map(isKnown).lastIndexOf(true);
   return points.map((p, i) => ({
     key: p.month,
-    words: `${timed(p)} ${isKnown(p) ? fullAmount(p.value, unit) : p.known || '모름'}`,
+    words: sayOf(p, unit),
     stop: i === (last < 0 ? points.length - 1 : last),
   }));
 }

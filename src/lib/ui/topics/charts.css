@@ -1,7 +1,8 @@
 /* charts.css: the look of the topic 대시보드 그래프 (charts.ts). */
 
 /* ===== mini-chart · 작은 그래프 =====
-   Figma: Charts / Mini chart   Form=Line|Bars|Squares  Below zero=False|True  Unknown=False|True  Height=Own|Fill
+   Figma: Charts / Mini chart   Form=Line|Bars|Squares  Below zero=False|True  Unknown=False|True
+   Height=Own|Fill|Inset  Light=False|True
    Category=None|1-12  Gain loss=False|True
    A picture as wide as its place and 2.5rem high, with no axis, under the figure it belongs to. All forms have one height
    and stand on its foot, so that the pictures of a row of tiles stand on one line.
@@ -11,7 +12,7 @@
    A category's hue (--_hue) is that of the line, the bars and the squares; gain and loss have the two of the theme.
    Over a line and bars lie the marks that say the points, a column each. Their own box is as wide as one point, so one
    query says whether there is room to point at it; where there is none, one mark over the whole says the ends.
-   Height=Fill: as high as its place, in a stat tile out to its edges (basics.css). */
+   Height=Fill: as high as its place, in a stat tile out to its edges (basics.css); Height=Inset: within its padding. */
 .ui-mini-chart[data-form] {
   position: relative;
   display: block;
@@ -26,14 +27,27 @@
   inset: -0.125rem 0;
 }
 .ui-mini-chart[data-category] {
-  --_hue: var(--_cat);
-  --_thin: oklch(from var(--_cat) min(l, 0.64) c h); /* a pale hue is too faint for a fine line */
+  --_hue: var(--_area);
+  /* a pale hue is too faint for a fine line; over its light face the line is ink */
+  --_thin: color-mix(
+    in srgb,
+    var(--color-ink) calc(var(--figure-light) * 100%),
+    oklch(from var(--_cat) min(l, 0.64) c h)
+  );
+  --_shade: color-mix(
+    in srgb,
+    var(--_face) calc(var(--figure-light) * 100%),
+    color-mix(in srgb, var(--_cat) 9%, transparent)
+  );
+}
+.ui-mini-chart[data-category]:not([data-gain-loss]) {
+  --_thick: max(var(--line-mark), var(--figure-light) * var(--line-hair));
 }
 .ui-mini-chart[data-gain-loss] {
   --_gain: var(--color-diverging-high-2);
   --_loss: var(--color-diverging-low-2);
 }
-.ui-mini-chart[data-height='fill'] {
+.ui-mini-chart:is([data-height='fill'], [data-height='inset']) {
   height: 100%;
   min-height: 2.5rem;
 }
@@ -55,7 +69,7 @@
   overflow: visible;
 }
 .ui-mini-chart__ground {
-  fill: color-mix(in srgb, var(--_hue, var(--color-ink)) 9%, transparent);
+  fill: var(--_shade, color-mix(in srgb, var(--color-ink) 9%, transparent));
 }
 .ui-mini-chart__line {
   fill: none;
@@ -109,7 +123,7 @@
   position: absolute;
   inset: auto 0 calc(100% - var(--_zero) * 1%);
   height: max(0.125rem, var(--_run) * 1%);
-  border: var(--line-mark) solid var(--color-ink);
+  border: var(--_thick, var(--line-mark)) solid var(--color-ink);
   border-bottom: 0;
   border-radius: 0.0625rem 0.0625rem 0 0;
   background: var(--_sign, var(--_hue, var(--color-bar)));
@@ -120,7 +134,7 @@
 .ui-mini-chart__bars > i[data-below]::before {
   inset: calc(var(--_zero) * 1%) 0 auto;
   border-top: 0;
-  border-bottom: var(--line-mark) solid var(--color-ink);
+  border-bottom: var(--_thick, var(--line-mark)) solid var(--color-ink);
   border-radius: 0 0 0.0625rem 0.0625rem;
 }
 .ui-mini-chart__bars > i[data-now]::before {
@@ -216,6 +230,7 @@
   background: var(--color-track);
 }
 .ui-mini-chart__squares > i[data-on] {
+  border-width: var(--_thick, var(--line-mark));
   background: var(--_hue, var(--color-ink));
 }
 /* not known: an edge, and nothing said of how many */
@@ -240,7 +255,8 @@
     forced-color-adjust: none;
     background: CanvasText;
   }
-  .ui-mini-chart__squares > i {
+  .ui-mini-chart__squares > i,
+  .ui-mini-chart__squares > i[data-on] {
     border: var(--line-hair) solid CanvasText;
   }
   .ui-mini-chart__bars > i::before {
@@ -597,10 +613,12 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
 /* ===== stacked-areas · 쌓은 면 그래프 =====
    Figma: Charts / Stacked areas   Parts=4|2|6|8  Order=Steady|Given  Marks=False|True|Page  Least=False|True
    Unknown=False|True  Height=Own|Fill  View=Chart|Table  Category=False|True  Fill=Pattern|Plain
+   Names=Beside|Under  Light=False|True
    The plot, the axis, the months and the numbered marks are line-chart's (indicators.css); its line in ink is the whole.
    Under it one area a part, in its category's colour and a pattern (column-chart has them), cut out of the plot
    (clip-path, percent), with a seam of the panel's ground between two. At the right the names, each at the middle of its layer or moved off it
-   (--_place, stack-figure.ts), and a fine line that leads to it; narrow, they are a legend over the chart. */
+   (--_place, stack-figure.ts), and a fine line that leads to it; narrow, they are a legend over the chart.
+   Names=Under: a list under the months at any width, each name whole in as many lines as it needs. */
 .ui-stacked-areas {
   --_step: 1.125rem;
   grid-template-columns: auto minmax(0, 1fr) auto minmax(0.875rem, auto);
@@ -652,12 +670,15 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
   position: relative;
   width: 0.75rem;
   height: 0.75rem;
-  border: var(--line-mark) solid var(--color-ink);
+  border: max(var(--line-mark), var(--figure-light) * var(--line-hair)) solid var(--color-ink);
   border-radius: min(var(--radius-meter), 0.1875rem);
   vertical-align: -0.125rem;
 }
 :is(.ui-stacked-areas__area, .ui-stacked-areas__swatch) {
-  background: var(--_cat, var(--color-bar));
+  background: var(
+    --_area,
+    color-mix(in srgb, var(--color-surface) calc(var(--figure-light) * 60%), var(--color-bar))
+  );
 }
 .ui-line-chart__line > .ui-stacked-areas__seam {
   stroke: var(--color-surface);
@@ -665,7 +686,7 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
   stroke-linecap: butt;
 }
 .ui-line-chart__line > .ui-stacked-areas__edge {
-  stroke-width: var(--line-mark);
+  stroke-width: max(var(--line-mark), var(--figure-light) * var(--line-hair));
   stroke-linecap: butt;
 }
 /* what is not known is empty from the last time that is to the next, with its words where they fit in one line */
@@ -761,6 +782,38 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
     display: inline-block;
     margin-right: var(--space-1);
   }
+}
+.ui-stacked-areas[data-names='under'] > .ui-stacked-areas__leads {
+  display: none;
+}
+.ui-stacked-areas[data-names='under'] > .ui-stacked-areas__names {
+  grid-area: 6 / 1 / auto / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin: var(--space-3) 0 0;
+}
+.ui-stacked-areas[data-names='under'] > .ui-line-chart__notes {
+  grid-row: 7;
+}
+.ui-stacked-areas[data-names='under'] .ui-stacked-areas__names > li {
+  position: static;
+  height: auto;
+  margin-top: 0;
+  white-space: normal;
+}
+.ui-stacked-areas[data-names='under'] .ui-stacked-areas__names > li + li {
+  padding-left: 1rem;
+}
+.ui-stacked-areas[data-names='under'] .ui-stacked-areas__swatch {
+  display: inline-block;
+  margin: 0 0.25rem 0 -1rem;
+}
+.ui-stacked-areas[data-names='under'][data-height='fill']:not([data-view]) {
+  grid-template-rows: auto 0.5rem minmax(8rem, 1fr);
+}
+.ui-stacked-areas[data-names='under'][data-height='fill']:not([data-view])[data-marks] {
+  grid-template-rows: auto 1.875rem minmax(8rem, 1fr);
 }
 /* high contrast draws no grounds: the patterns tell the parts apart */
 @media (forced-colors: active) {
@@ -1526,7 +1579,7 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
 
 /* ===== dot-map · 점 지도 =====
    Figma: Charts / Dot map   Form=Quarters|Equal  Dots=8|24|140  Unknown=False|True  Height=Own|Fill  View=Chart|Table
-   Size=False|True  Unsure=False|True
+   Size=False|True  Unsure=False|True  Category=False|True  Light=False|True
    Dots over two amounts (map-figure.ts): --_x and --_y are places in the plot in percent, from the top left. The words of
    the quarters stand in bands over and under the plot, inside its frame, so that no dot and no name meets them. A name
    stands beside its dot, where a script that measures the chart says it is free (name-place.ts), and a fine line leads to
@@ -1683,9 +1736,33 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
   box-sizing: border-box;
   width: var(--_d);
   height: var(--_d);
-  border: max(var(--line-mark), 0.0625rem) solid var(--_dot-edge, var(--color-surface));
+  border: max(var(--line-mark), 0.0625rem) solid var(--_rim, var(--_dot-edge, var(--color-surface)));
   border-radius: var(--radius-pill);
-  background: var(--_dot, var(--color-ink));
+  background: var(--_area, var(--_dot, var(--color-ink)));
+}
+/* a light face lies in an edge of ink, where a full colour has one of the ground that parts it from the next */
+:is(.ui-dot-map__dot, .ui-dot-rows__dot)[data-category] {
+  --_ground-edge: var(--_dot-edge, var(--color-surface));
+  --_rim: color-mix(
+    in srgb,
+    var(--color-ink) calc(var(--figure-light) * 100%),
+    var(--_ground-edge)
+  );
+}
+/* beside one with `mark` the others are paler than its face, in an edge of their grey */
+.ui-dot-map__dot[data-category][data-faded],
+[data-faded] .ui-dot-rows__dot[data-category] {
+  --_unmarked: var(--_dot-faded, var(--color-ink-3));
+  --_rim: color-mix(
+    in srgb,
+    var(--_dot-edge, var(--color-ink-3)) calc(var(--figure-light) * 100%),
+    var(--_ground-edge)
+  );
+  --_quiet: color-mix(
+    in srgb,
+    var(--color-surface) calc(var(--figure-light) * 60%),
+    var(--_unmarked)
+  );
 }
 .ui-dot-map__dot.ui-tooltip-anchor {
   position: absolute;
@@ -1703,11 +1780,11 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
   isolation: isolate;
 }
 .ui-dot-map__dot[data-faded] {
-  background: var(--_dot-faded, var(--color-ink-3));
+  background: var(--_quiet, var(--_dot-faded, var(--color-ink-3)));
 }
 .ui-dot-map__dot[data-mark] {
   --_d: 0.875rem;
-  background: var(--_dot-mark, var(--color-ink));
+  background: var(--_area, var(--_dot-mark, var(--color-ink)));
 }
 :is(.ui-dot-map__dot, .ui-dot-map__sizes i)[data-size='ten'] {
   --_d: 1.0625rem;
@@ -1749,7 +1826,8 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
   border: inherit;
   border-radius: inherit;
   background: inherit;
-  box-shadow: 0 0 0 max(var(--line-mark), 0.0625rem) var(--_dot-edge, var(--color-surface));
+  box-shadow: 0 0 0 max(var(--line-mark), 0.0625rem)
+    var(--_rim, var(--_dot-edge, var(--color-surface)));
 }
 .ui-dot-map[data-sized] .ui-dot-map__dot[data-unsure]::after {
   inset: -0.125rem;
@@ -2395,6 +2473,7 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
 /* ===== share-tiles · 몫 네모 =====
    Figma: Charts / Share tiles   Parts=8|5|14  Mark=False|True  Unknown=False|True  Height=Own|Fill  View=Chart|Table
    Category=False|True  Fill=Pattern|Plain  Low=False|True  Bound=False|True
+   Digits=0|1  Amounts=Own|None  Light=False|True
    One rectangle cut into tiles: --_x, --_y, --_w and --_h in percent (share-figure.ts), the gaps taken from the tiles on
    every side alike. A tile is in its category's colour and pattern. Its words are black or white by the lightness of the
    colour, as in heat-grid, and the pattern goes the other way, so that it never takes from their contrast. Where a tile
@@ -2438,14 +2517,37 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
 }
 .ui-share-tiles__tile,
 .ui-share-tiles__sign {
-  --_fill: var(--_cat, var(--color-bar));
+  --_fill: var(
+    --_area,
+    color-mix(in srgb, var(--color-surface) calc(var(--figure-light) * 60%), var(--color-bar))
+  );
   --_word: oklch(from var(--_fill) clamp(0, (0.5655 - l) * 1000000, 1) 0 0);
-  --_line: oklch(from var(--_fill) clamp(0, (l - 0.5655) * 1000000, 1) 0 0 / 0.28);
+  --_line: color-mix(
+    in srgb,
+    var(--_stripe, transparent) calc(var(--figure-light) * 100%),
+    oklch(from var(--_fill) clamp(0, (l - 0.5655) * 1000000, 1) 0 0 / 0.28)
+  );
   box-sizing: border-box;
   border: var(--line-mark) solid var(--color-ink);
   border-radius: min(var(--radius-s), 0.25rem);
   background: var(--_fill);
   color: var(--_word);
+}
+/* the edge of a light face takes no room, so that high contrast, which has none, moves nothing */
+:is(.ui-share-tiles__tile, .ui-share-tiles__sign):not(:focus-visible) {
+  outline: calc(var(--figure-light) * var(--line-hair)) solid var(--color-ink);
+  outline-offset: calc(-1 * var(--line-hair));
+}
+/* ...and lies over the pattern and the ground of the words */
+.ui-share-tiles__tile,
+.ui-share-tiles__sign {
+  isolation: isolate;
+}
+.ui-share-tiles__words,
+.ui-share-tiles__number,
+.ui-share-tiles__tile::before,
+.ui-share-tiles__sign::before {
+  z-index: calc(-1 * var(--figure-light));
 }
 /* the pattern stands clear of the words: in a tile it begins under them, in the list it is a strip beside the number */
 .ui-share-tiles__row:not([data-words='none']) > .ui-share-tiles__sign:not([data-marked]) {
@@ -2489,6 +2591,7 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
 li[data-marked] > .ui-share-tiles__tile,
 .ui-share-tiles__sign[data-marked] {
   outline: 0.125rem solid var(--color-ink);
+  outline-offset: 0;
   box-shadow: inset 0 0 0 0.125rem var(--color-surface);
 }
 .ui-share-tiles__words,
@@ -2836,6 +2939,7 @@ li[data-marked] > .ui-share-tiles__tile,
 
 /* ===== count-dots · 세는 점 =====
    Figma: Charts / Count dots   People=41|430  Unknown=False|True  Category=False|True  Height=Own|Fill  View=Chart|Table
+   Light=False|True
    A group a row: its name, its number and what has changed, and a dot for each of them, in fives (count-figure.ts). The
    dots are as large as lets the longest group (--_n fives) stand in one line, between two sizes; then they wrap by fives.
    Who dropped out is a cross each. Under 28rem the words stand over the dots. */
@@ -2881,7 +2985,7 @@ li[data-marked] > .ui-share-tiles__tile,
 }
 .ui-count-dots__dots {
   --_d: clamp(0.6875rem, var(--_room) / (var(--_n) * 6.8), 1.125rem);
-  --_hue: var(--_cat, var(--_dot, var(--color-ink)));
+  --_hue: var(--_area, var(--_dot, var(--color-ink)));
   display: flex;
   flex-wrap: wrap;
   align-content: center;
@@ -2900,25 +3004,32 @@ li[data-marked] > .ui-share-tiles__tile,
   box-sizing: border-box;
   width: var(--_d);
   height: var(--_d);
-  border: var(--line-mark) solid var(--color-ink);
+  border: max(var(--line-mark), var(--_fine, 0px)) solid var(--color-ink);
   border-radius: var(--radius-pill);
   background: var(--_hue);
 }
 .ui-count-dots i[data-rest] {
   margin-inline: calc(var(--_d) * -0.2);
   scale: 0.6;
+  border-width: max(var(--line-mark), var(--_fine, 0px) / 0.6); /* as fine as round the others */
+}
+.ui-count-dots [data-category] {
+  --_fine: calc(var(--figure-light) * var(--line-hair));
 }
 .ui-count-dots [data-crossed] i {
   border: 0;
   border-radius: 0;
   background: none;
 }
+.ui-count-dots [data-crossed][data-category] {
+  --_cross: color-mix(in srgb, var(--color-ink) calc(var(--figure-light) * 100%), var(--_cat));
+}
 .ui-count-dots [data-crossed] i::before,
 .ui-count-dots [data-crossed] i::after {
   content: '';
   position: absolute;
   inset: calc(50% - 0.0625rem) -8% auto;
-  border-top: 0.125rem solid var(--_cat, var(--color-ink-2));
+  border-top: 0.125rem solid var(--_cross, var(--color-ink-2));
   rotate: 45deg;
 }
 .ui-count-dots [data-crossed] i::after {
@@ -2979,7 +3090,7 @@ li[data-marked] > .ui-share-tiles__tile,
 
 /* ===== dot-rows · 눈금 위의 점 =====
    Figma: Charts / Dot rows   Line=Target|Average|Both|None  Scale=Zero|Own  Mark=False|True  Unknown=False|True
-   Height=Own|Fill  View=Chart|Table
+   Height=Own|Fill  View=Chart|Table  Light=False|True
    A row a thing: its name, a dot on the one scale (--_x in percent of it, row-figure.ts), its amount. The lines of the
    scale run through all rows; what the two heavier ones are stands over the chart, where no dot can meet the words. Under
    28rem the name and the amount stand over their own piece of the scale. */
@@ -3072,21 +3183,21 @@ li[data-marked] > .ui-share-tiles__tile,
 }
 .ui-dot-rows__dot:not([data-unknown]) {
   --_d: 0.875rem;
-  --_hue: var(--_cat, var(--_dot, var(--color-ink)));
+  --_hue: var(--_area, var(--_dot, var(--color-ink)));
   position: absolute;
   left: calc(var(--_x) * 1% - var(--_d) / 2);
   box-sizing: border-box;
   width: var(--_d);
   height: var(--_d);
-  border: max(var(--line-mark), 0.0625rem) solid var(--_dot-edge, var(--color-surface));
+  border: max(var(--line-mark), 0.0625rem) solid var(--_rim, var(--_dot-edge, var(--color-surface)));
   border-radius: var(--radius-pill);
   background: var(--_hue);
 }
 [data-faded] .ui-dot-rows__dot:not([data-unknown]) {
-  --_hue: var(--_dot-faded, var(--color-ink-3));
+  --_hue: var(--_quiet, var(--_dot-faded, var(--color-ink-3)));
 }
 [data-mark] .ui-dot-rows__dot:not([data-unknown]) {
-  --_hue: var(--_cat, var(--_dot-mark, var(--color-ink)));
+  --_hue: var(--_area, var(--_dot-mark, var(--color-ink)));
 }
 /* to the side no further than the air beside the scale */
 .ui-dot-rows__dot:not([data-unknown])::before {
@@ -3187,7 +3298,7 @@ li[data-marked] > .ui-share-tiles__tile,
 
 /* ===== share-rings · 몫 고리 =====
    Figma: Charts / Share rings   Small=False|True  Unknown=False|True  Category=False|True  Height=Own|Fill
-   View=Chart|Table
+   View=Chart|Table  Light=False|True
    A ring a group, its area as the size of the group (--_d is how wide it is, ring-figure.ts), filled to the share
    (--_at) that stands in it. The names stand on one line under the rings of a row. In a small card the words stand beside
    their ring. */
@@ -3235,16 +3346,38 @@ li[data-marked] > .ui-share-tiles__tile,
   stroke: var(--color-track);
 }
 /* a hair past the value: an end exactly where two pieces of the curve meet (50%) is cut askew */
-.ui-share-rings__value {
-  stroke: var(--_cat, var(--_ring, var(--color-cta)));
+.ui-share-rings__value,
+.ui-share-rings__ring > svg > .ui-share-rings__rim {
+  stroke: var(--_area, var(--_ring, var(--color-cta)));
   stroke-dasharray: calc(var(--_at) * 1.0004px) 100;
+}
+/* a light face lies on a piece of ink, in by a line on each side and at its ends; a whole ring has no ends. --_in is how
+   much of the drawing, 100 wide, such a line is (an angle turns two lengths into a number), and the way round is 2.7 times
+   as long as the 100 it is counted in */
+.ui-share-rings__ring > svg > .ui-share-rings__rim {
+  stroke: var(--color-ink);
+  stroke-width: 0;
+}
+.ui-share-rings__ring[data-category] > svg > .ui-share-rings__rim {
+  stroke-width: calc(var(--figure-light) * 14 * 1px);
+}
+.ui-share-rings__ring[data-category] {
+  --_in: calc(
+    var(--figure-light) * tan(atan2(100 * max(var(--line-mark), var(--line-hair)), var(--_d)))
+  );
+  --_end: calc(var(--_in) / 2.7 * min(1, (100 - var(--_at)) * 1000));
+}
+.ui-share-rings__ring[data-category] > svg > .ui-share-rings__value {
+  stroke-width: calc((14 - 2 * var(--_in)) * 1px);
+  stroke-dasharray: max(0px, (var(--_at) * 1.0004 - 2 * var(--_end)) * 1px) 100;
+  stroke-dashoffset: calc(var(--_end) * -1px);
 }
 .ui-share-rings__ring > svg > .ui-share-rings__edge {
   stroke: var(--color-line);
   stroke-width: var(--line-mark);
   vector-effect: non-scaling-stroke;
 }
-[data-unknown] > svg > :is(.ui-share-rings__value, .ui-share-rings__track) {
+[data-unknown] > svg > :is(.ui-share-rings__value, .ui-share-rings__rim, .ui-share-rings__track) {
   display: none;
 }
 .ui-share-rings__ring[data-unknown] > svg > .ui-share-rings__edge {

@@ -1215,7 +1215,7 @@
   width: 0.75rem;
   height: 0.75rem;
   margin-right: var(--space-1);
-  border: var(--line-mark) solid var(--color-ink);
+  border: var(--_thick, var(--line-mark)) solid var(--color-ink);
   border-radius: min(var(--radius-meter), 0.1875rem);
   vertical-align: -0.125rem;
 }
@@ -1239,14 +1239,14 @@
   top: calc(var(--_top) * 1%);
   width: var(--_w);
   height: calc(var(--_run) * 1%);
-  border: var(--line-mark) solid var(--color-ink);
+  border: var(--_thick, var(--line-mark)) solid var(--color-ink);
   border-bottom: 0; /* the line at zero closes it */
   border-radius: var(--_r) var(--_r) 0 0;
   background: var(--color-bar);
 }
 .ui-column-chart__plot :is(.ui-column-chart__column, .ui-column-chart__part)[data-below] {
   border-top: 0;
-  border-bottom: var(--line-mark) solid var(--color-ink);
+  border-bottom: var(--_thick, var(--line-mark)) solid var(--color-ink);
   border-radius: 0 0 var(--_r) var(--_r);
 }
 .ui-column-chart__plot .ui-column-chart__column:is([data-now], [data-mark]) {
@@ -1266,8 +1266,9 @@
   --_w: calc(100% / var(--_s));
   left: calc(var(--_at) * var(--_w));
 }
-:is(.ui-column-chart__part, .ui-column-chart__swatch)[data-category] {
-  background: var(--_cat);
+:is(.ui-column-chart__column, .ui-column-chart__part, .ui-column-chart__swatch)[data-category] {
+  --_thick: max(var(--line-mark), var(--figure-light) * var(--line-hair));
+  background: var(--_area);
 }
 /* the patterns of the charts: the shape is the mask, the colour the ground of ::before, --figure-pattern whether there are
    any. Drawn as gradients: a page may refuse pictures written as data: (issue #795). The slanted lines lie 5 apart each
@@ -1324,7 +1325,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: var(--color-surface);
+  background: var(--_stripe, var(--color-surface));
   mask: var(--_mask, var(--_whole));
   opacity: var(--figure-pattern);
 }
@@ -1339,8 +1340,8 @@
   --_rim: var(--color-ink-2);
 }
 .ui-column-chart .ui-column-chart__part {
-  --_of: var(--_cat);
-  --_rim: var(--_cat);
+  --_of: var(--_area);
+  --_rim: color-mix(in srgb, var(--color-ink) calc(var(--figure-light) * 100%), var(--_cat));
 }
 .ui-column-chart
   :is(.ui-column-chart__column, .ui-column-chart__part, .ui-column-chart__swatch):is(
@@ -1588,13 +1589,14 @@
   position: absolute;
   inset: 0 auto 0 calc(var(--_from, 0) * 1%);
   width: calc(var(--_run) * 1%);
-  border: var(--line-mark) solid var(--color-ink);
+  border: var(--_thick, var(--line-mark)) solid var(--color-ink);
   border-radius: min(var(--radius-meter), 0.25rem);
   background: var(--color-sequential-3);
 }
 .ui-rank-bars[data-category] .ui-rank-bars__bar,
 .ui-rank-bars__row[data-category] .ui-rank-bars__bar {
-  background: var(--_cat);
+  --_thick: max(var(--line-mark), var(--figure-light) * var(--line-hair));
+  background: var(--_area);
 }
 .ui-rank-bars[data-below] .ui-rank-bars__track::after {
   content: '';
@@ -1666,7 +1668,7 @@
 
 /* ===== split-bar · 나눔 막대 =====
    Figma: Indicators / Split bar   Targets=True|False  Height=Own|Fill  Many=False|True  Unknown=False|True
-   Category=False|True  Digits=0|1  Amounts=Own|Beside  Fill=Pattern|Plain
+   Category=False|True  Digits=0|1  Amounts=Own|Beside|None  Fill=Pattern|Plain  Groups=False|True  Light=False|True
    One bar in its parts, by data-tone: 1 to 4 one hue from strong to pale (the chart scale), 5 white, 6 grey, 7 to 12 the
    same six again with stripes, parted by the bar's own edge. Under it a row a part: a swatch, the name, the amount, the share in a heavier weight and the
    share it should have, which takes a colour of its own and that weight when it is off. A part that is not known has
@@ -1688,15 +1690,18 @@
   flex: none;
   display: flex;
   height: 3.125rem;
-  border: var(--line-edge) solid var(--color-line);
+  border: var(--line-edge) solid var(--_rim, var(--color-line));
   border-radius: var(--radius-m);
+}
+.ui-split-bar__bar:has(> [data-category]) {
+  --_rim: color-mix(in srgb, var(--color-ink) calc(var(--figure-light) * 100%), var(--color-line));
 }
 .ui-split-bar__part {
   flex: var(--_run) 1 0;
   min-width: 0.25rem;
 }
 .ui-split-bar__part + .ui-split-bar__part {
-  border-left: var(--line-edge) solid var(--color-line);
+  border-left: var(--line-edge) solid var(--_rim, var(--color-line));
 }
 .ui-split-bar__part:first-child {
   border-radius: calc(var(--radius-m) - var(--line-edge)) 0 0
@@ -1747,7 +1752,7 @@
   background: var(--color-surface);
 }
 .ui-split-bar [data-category] {
-  background-color: var(--_cat);
+  background-color: var(--_area);
 }
 .ui-split-bar__swatch[data-tone='none'] {
   border-style: dashed;
@@ -1757,6 +1762,9 @@
   grid-template-columns: auto minmax(0, 1fr) auto auto auto;
   column-gap: var(--space-3);
   margin-top: var(--space-2);
+}
+.ui-split-bar[data-amounts='none'] > .ui-split-bar__rows {
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
 }
 .ui-split-bar__rows > li {
   display: grid;
@@ -1776,11 +1784,23 @@
   border: max(var(--line-mark), var(--line-hair)) solid var(--color-line-control);
   border-radius: min(var(--radius-meter), 0.1875rem);
 }
+.ui-split-bar__swatch[data-category] {
+  border-color: color-mix(
+    in srgb,
+    var(--color-ink) calc(var(--figure-light) * 100%),
+    var(--color-line-control)
+  );
+}
 .ui-split-bar__amount,
 .ui-split-bar__share,
 .ui-split-bar__target {
   text-align: right;
   white-space: nowrap;
+}
+.ui-split-bar__name > small {
+  display: block;
+  color: var(--color-ink-3);
+  font-size: var(--type-small);
 }
 .ui-split-bar__share {
   font-weight: var(--weight-title);
@@ -1793,24 +1813,26 @@
   font-weight: var(--weight-title);
 }
 @container (width < 26rem) {
-  .ui-split-bar:not([data-amounts='beside']) > .ui-split-bar__rows {
+  .ui-split-bar:not([data-amounts='beside'], [data-amounts='none']) > .ui-split-bar__rows {
     grid-template-columns: auto minmax(0, 1fr) auto;
   }
-  .ui-split-bar:not([data-amounts='beside']) > .ui-split-bar__rows > li {
+  .ui-split-bar:not([data-amounts='beside'], [data-amounts='none']) > .ui-split-bar__rows > li {
     padding: var(--space-2) 0;
   }
-  .ui-split-bar[data-height='fill']:not([data-amounts='beside']) > .ui-split-bar__rows > li {
+  .ui-split-bar[data-height='fill']:not([data-amounts='beside'], [data-amounts='none'])
+    > .ui-split-bar__rows
+    > li {
     padding: 0.125rem 0;
   }
-  .ui-split-bar:not([data-amounts='beside']) .ui-split-bar__amount {
+  .ui-split-bar:not([data-amounts='beside'], [data-amounts='none']) .ui-split-bar__amount {
     grid-area: 2 / 2;
     color: var(--color-ink-3);
     text-align: left;
   }
-  .ui-split-bar:not([data-amounts='beside']) .ui-split-bar__share {
+  .ui-split-bar:not([data-amounts='beside'], [data-amounts='none']) .ui-split-bar__share {
     grid-area: 1 / 3;
   }
-  .ui-split-bar:not([data-amounts='beside']) .ui-split-bar__target {
+  .ui-split-bar:not([data-amounts='beside'], [data-amounts='none']) .ui-split-bar__target {
     grid-area: 2 / 3;
   }
 }

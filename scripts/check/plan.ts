@@ -124,6 +124,8 @@ export function plan(fast: boolean, only: System | undefined): Check[] {
     ...NODE,
     `${CHECK}/tiles-and-seats.ts`,
   ]);
+  add('ui', 'light faces under an edge of ink', [...NODE, `${CHECK}/light-faces.ts`]);
+  add('ui', 'a whole, its parts and their own words', [...NODE, `${CHECK}/whole-and-parts.ts`]);
   add('ui', 'dots that are counted, dots on one scale, rings by size', [
     ...NODE,
     `${CHECK}/dots-and-rings.ts`,
@@ -395,6 +397,11 @@ export const COVERS: [RegExp, string[] | 'all' | 'screen' | 'none'][] = [
     /^src\/lib\/ui\/((seat|share|swing)-figure\.ts|topics\/(basics|charts|layout)\.css)$/,
     ['what is the large part, and how many seats are taken'],
   ],
+  [/^src\/lib\/ui\/topics\/(charts|indicators)\.(css|ts)$/, ['light faces under an edge of ink']],
+  [
+    /^src\/lib\/ui\/((mini|share|stack)-figure\.ts|topics\/(basics|charts|indicators)\.css)$/,
+    ['a whole, its parts and their own words'],
+  ],
   [
     /^src\/lib\/ui\/((count|dot|ring|row)-figure\.ts|topics\/(basics|charts|layout)\.css)$/,
     ['dots that are counted, dots on one scale, rings by size'],
@@ -533,6 +540,7 @@ const PAGES: Record<string, string> = {
   'the flow between steps': `${CHECK}/step-flow.ts`,
   'charts of dots: where, before and after, as expected': `${CHECK}/dot-figures.ts`,
   'what is the large part, and how many seats are taken': `${CHECK}/tiles-and-seats.ts`,
+  'a whole, its parts and their own words': `${CHECK}/whole-and-parts.ts`,
   'dots that are counted, dots on one scale, rings by size': `${CHECK}/dots-and-rings.ts`,
   'the window as panels, and a look with edges': `${CHECK}/panels.ts`,
   'the parts where they stand': `${CHECK}/in-place.ts`,

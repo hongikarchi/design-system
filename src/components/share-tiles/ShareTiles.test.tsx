@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { expect, test } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { normalizeMarkup, registryVariants } from '../../lib/catalog/markup';
@@ -21,6 +22,7 @@ const paid: [string, number][] = [
 ];
 const sample = (p: Record<string, any>) => (
   <ShareTiles
+    style={p.light === 'true' ? ({ '--figure-light': 1 } as CSSProperties) : undefined}
     label="한 달에 쓴 돈"
     parts={paid.slice(0, Number(p.parts ?? 8)).map(([name, value], i) => {
       if (p.category === 'true') return { name, value, category: ([5, 2, 3, 7] as const)[i] };
@@ -33,6 +35,8 @@ const sample = (p: Record<string, any>) => (
     mark={p.mark === 'true' ? { name: '포장 그릇', words: '줄여 볼 것' } : undefined}
     height={p.height}
     fill={p.fill}
+    digits={p.digits === '1' ? 1 : undefined}
+    amounts={p.amounts}
     low={p.low === 'true'}
     view={p.view}
   />

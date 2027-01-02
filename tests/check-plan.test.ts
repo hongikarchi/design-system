@@ -30,6 +30,7 @@ const STEPS = 'what comes off a whole, and what changes it most';
 const FLOW = 'the flow between steps';
 const DOTS = 'charts of dots: where, before and after, as expected';
 const TILES = 'what is the large part, and how many seats are taken';
+const WORDS = 'a whole, its parts and their own words';
 const RINGS = 'dots that are counted, dots on one scale, rings by size';
 const LANES = 'a board of lanes, radios by keys';
 const SIZES = 'the parts of a phone, a tablet and a PC';
@@ -187,6 +188,7 @@ test('several files ask for what each of them does, in the order of the plan', (
     FLOW,
     DOTS,
     TILES,
+    WORDS,
     RINGS,
     PLACES,
     BENTO,
@@ -254,15 +256,16 @@ test.each([
       FLOW,
       DOTS,
       TILES,
+      WORDS,
       RINGS,
       PLACES,
       BENTO,
       WHOLE,
     ],
   ],
-  ['mini-chart/MiniChart.tsx', [CHARTS, KEYS, BENTO, WHOLE]],
+  ['mini-chart/MiniChart.tsx', [CHARTS, KEYS, WORDS, BENTO, WHOLE]],
   ['heat-grid/HeatGrid.tsx', [CHARTS, HEAT]],
-  ['stacked-areas/StackedAreas.tsx', [CHARTS, STACK]],
+  ['stacked-areas/StackedAreas.tsx', [CHARTS, STACK, WORDS]],
   ['swing-bars/SwingBars.tsx', [CHARTS, STEPS]],
   ['waterfall-chart/WaterfallChart.tsx', [CHARTS, STEPS]],
   ['step-flow/StepFlow.tsx', [CHARTS, FLOW]],
@@ -270,7 +273,7 @@ test.each([
   ['before-after/BeforeAfter.tsx', [CHARTS, DOTS]],
   ['limit-dots/LimitDots.tsx', [CHARTS, DOTS]],
   ['slope-chart/SlopeChart.tsx', [CHARTS, DOTS]],
-  ['share-tiles/ShareTiles.tsx', [CHARTS, TILES]],
+  ['share-tiles/ShareTiles.tsx', [CHARTS, TILES, WORDS]],
   ['seat-squares/SeatSquares.tsx', [CHARTS, TILES]],
   ['count-dots/CountDots.tsx', [CHARTS, RINGS]],
   ['dot-rows/DotRows.tsx', [CHARTS, RINGS]],

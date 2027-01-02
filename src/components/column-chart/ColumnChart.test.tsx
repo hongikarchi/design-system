@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { expect, test } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { matchRegistry, normalizeMarkup, registryVariants } from '../../lib/catalog/markup';
@@ -68,9 +69,11 @@ const sample = ({
   forecast,
   category,
   things: named,
+  light,
   ...p
 }: Record<string, any>) => (
   <ColumnChart
+    style={light === 'true' ? ({ '--figure-light': 1 } as CSSProperties) : undefined}
     things={things[named]}
     axis={axis === 'true'}
     series={
@@ -78,7 +81,9 @@ const sample = ({
         ? series.slice(0, Number(many))
         : category === 'true'
           ? series.slice(0, 2).map((s, i) => ({ ...s, category: ([5, 2] as const)[i] }))
-          : undefined
+          : light === 'true'
+            ? series.slice(0, 2)
+            : undefined
     }
     label={ofThings[named] ?? (below === 'true' ? '달마다 남은 돈' : '달마다 쓴 돈')}
     unit={things[named] ? '명' : '원'}
@@ -121,4 +126,17 @@ test('as a table it has a column a series, and says why a month is not known', (
   expect(renderToStaticMarkup(sample({ view: 'table', forecast: 'true' }))).toMatch(
     /진행 중 [\d,]+원.*예상 [\d,]+원/,
   );
+});
+
+test('a column that is no month takes the hue of its category', () => {
+  const html = renderToStaticMarkup(
+    <ColumnChart
+      label="요일마다 온 손님"
+      things={[
+        { name: '금', value: 52, category: 4 },
+        { name: '토', value: 88 },
+      ]}
+    />,
+  );
+  expect(html.match(/data-category="4"/g)).toHaveLength(1);
 });

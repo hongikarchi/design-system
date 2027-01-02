@@ -149,7 +149,11 @@ export function ColumnChart({
             <li key={i}>
               <span
                 className="ui-column-chart__column ui-tooltip-anchor"
-                {...dataProps({ mark: c.mark ? 'true' : undefined, ...stateOf(c) })}
+                {...dataProps({
+                  category: c.category,
+                  mark: c.mark ? 'true' : undefined,
+                  ...stateOf(c),
+                })}
                 role="img"
                 aria-label={c.words}
                 tabIndex={c.stop ? 0 : -1}

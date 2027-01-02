@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { expect, test } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { normalizeMarkup, registryVariants } from '../../lib/catalog/markup';
@@ -33,7 +34,16 @@ const dotsOf = (count: string, unknown?: string) =>
         mark: i === 4 || i === 11,
       }));
 const left = [12, 30, 60, 24, 8, 45, 16, 50];
-const sample = ({ form, dots = '8', unknown, size, unsure, ...p }: Record<string, any>) =>
+const sample = ({
+  form,
+  dots = '8',
+  unknown,
+  size,
+  unsure,
+  category,
+  light,
+  ...p
+}: Record<string, any>) =>
   form === 'equal' ? (
     <DotMap
       label="화분마다 본 것과 팔린 것"
@@ -46,11 +56,13 @@ const sample = ({ form, dots = '8', unknown, size, unsure, ...p }: Record<string
     />
   ) : (
     <DotMap
+      style={light === 'true' ? ({ '--figure-light': 1 } as CSSProperties) : undefined}
       label="화분마다 팔린 수와 남는 돈"
       dots={dotsOf(dots, unknown).map((d, i) => ({
         ...d,
         ...(size ? { size: left[i] } : {}),
         ...(unsure && (i === 0 || i === 4) ? { unsure: true, reason: '두 주만 셈' } : {}),
+        ...(category || light ? { category: ([5, 2, 3, 1] as const)[i % 4] } : {}),
       }))}
       size={size && { name: '남은 수', unit: '개' }}
       x={{ name: '한 달에 팔린 수', unit: '개' }}

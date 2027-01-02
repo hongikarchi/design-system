@@ -23,7 +23,7 @@ export interface ShareTilesProps
   /** `fill` takes the height of the place it stands in, down to what can be read. */
   height?: 'own' | 'fill';
   /** With `height="fill"`, for a low place: the tiles go down to 6rem, not to 14rem. More of them are then named in the
-      list. */
+      list, as many as have room, and the last row says how many more there are (외 3개). */
   low?: boolean;
   /** `table`: the same figures as a table, every part in full, also those gathered in 그 밖. A page puts a
       SegmentedControl (차트, 표) in the panel's head and gives its value here. */
@@ -36,6 +36,8 @@ export function ShareTiles({
   unit,
   mark: given,
   limit,
+  digits,
+  amounts,
   fill,
   height,
   low,
@@ -44,7 +46,14 @@ export function ShareTiles({
   onKeyDown,
   ...others
 }: ShareTilesProps) {
-  const { tiles, mark, none, unknown, table } = shareFigure({ parts, unit, mark: given, limit });
+  const { tiles, mark, none, unknown, table } = shareFigure({
+    parts,
+    unit,
+    mark: given,
+    limit,
+    digits,
+    amounts,
+  });
   const root = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => placeTiles(root.current!));
   const filled = height === 'fill' ? height : undefined;
@@ -101,7 +110,7 @@ export function ShareTiles({
                 >
                   <span className="ui-share-tiles__words">
                     <b>{t.name}</b>
-                    <span>{t.amount}</span>
+                    {t.amount && <span>{t.amount}</span>}
                     <span>{t.share}</span>
                   </span>
                   <i className="ui-share-tiles__number">{t.number}</i>
@@ -124,11 +133,14 @@ export function ShareTiles({
                 {t.number}
               </i>
               <b>{t.name}</b>
-              <span>{`${t.amount} (${t.share})`}</span>
+              <span>{t.listed}</span>
             </li>
           ))}
+          {low && filled && (
+            <li className="ui-share-tiles__row" data-more="" hidden aria-hidden="true" />
+          )}
           {none.map((words) => (
-            <li key={words} className="ui-share-tiles__row">
+            <li key={words} className="ui-share-tiles__row" data-none="">
               {words}
             </li>
           ))}

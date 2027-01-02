@@ -251,3 +251,20 @@ test('what lies under or over a limit is shaded and said, and the shade is alway
   const rows = beforeAfterTable({ ...given, zone: { over: 110, words: '넘침' } }).rows;
   expect(rows[3]!.cells[1]!.words).toBe('120명 (넘침)');
 });
+
+test('a dot of a map takes its category, and ten are of one category', () => {
+  const dots = Array.from({ length: 80 }, (_, i) => ({
+    name: `${i}`,
+    x: 10 + (i % 5),
+    y: 20 + (i % 4),
+    category: i % 2 ? (2 as const) : (5 as const),
+  }));
+  const given = { x: { name: '가' }, y: { name: '나' } };
+  expect(new Set(mapFigure({ ...given, dots }).dots.map((d) => d.category))).toEqual(
+    new Set(['2', '5']),
+  );
+  expect(mapFigure({ ...given, dots: dots.slice(0, 2) }).dots.map((d) => d.category)).toEqual([
+    '5',
+    '2',
+  ]);
+});

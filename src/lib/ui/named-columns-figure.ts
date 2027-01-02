@@ -12,6 +12,7 @@ import {
   type tableFigure,
   type Unknown,
 } from './figures';
+import type { Category } from './react';
 
 /** One thing of its own name; `null` where its amount is not known, with what is `known` of it and the `reason`. */
 export interface NamedFigure extends Unknown {
@@ -19,6 +20,8 @@ export interface NamedFigure extends Unknown {
   value: number | null;
   /** The one the title speaks of: its column is filled with ink. */
   mark?: boolean;
+  /** The category it is, by its number: its column takes the hue. The one with `mark` stays in ink. */
+  category?: Category;
 }
 
 /** How wide words are drawn, in em, where that decides whether they have room: a Korean letter is 0.92 in every look. */
@@ -65,6 +68,7 @@ export function namedColumns(
       /* a span of amounts or hours goes on after its sign: 1~ 6시간 */
       pieces: t.name.replaceAll('~', '\u2060~\u200b'),
       mark: !!t.mark,
+      category: t.category === undefined ? undefined : String(t.category),
       ...columnOf(t.value),
       unknown: t.value === null,
       amount: t.value === null || scale.axis ? undefined : shortAmount(t.value),

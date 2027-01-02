@@ -102,6 +102,7 @@
   "color/flow-left": "#f3efe8",
   "color/flow-short": "#f3efe8",
   "figure/pattern": "1",
+  "figure/light": "0",
   "type/display": "20",
   "type/title": "16",
   "type/body": "14",
