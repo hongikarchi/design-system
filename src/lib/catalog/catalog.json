@@ -9139,6 +9139,10 @@
                 "Even",
                 "Large"
               ],
+              "Steps": [
+                "4",
+                "8"
+              ],
               "Weakest": [
                 "False",
                 "True"
@@ -9148,6 +9152,10 @@
                 "True"
               ],
               "Unknown": [
+                "False",
+                "True"
+              ],
+              "Apart": [
                 "False",
                 "True"
               ],
@@ -9176,6 +9184,10 @@
                 "even",
                 "large"
               ],
+              "data-steps": [
+                "4",
+                "8"
+              ],
               "data-weakest": [
                 "false",
                 "true"
@@ -9185,6 +9197,10 @@
                 "true"
               ],
               "data-unknown": [
+                "false",
+                "true"
+              ],
+              "data-apart": [
                 "false",
                 "true"
               ],
@@ -9208,9 +9224,11 @@
           },
           "defaults": {
             "first": "even",
+            "steps": "4",
             "weakest": "false",
             "bound": "false",
             "unknown": "false",
+            "apart": "false",
             "digits": "0",
             "orientation": "auto",
             "height": "own",

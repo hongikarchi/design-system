@@ -2,6 +2,7 @@
 //   a bar is as thick as its count; a first step that is broken has an open bar and a torn gap, and nothing else has
 //   no words are cut or touch one another: names, counts, shares; the shares are clear of the bars beside them
 //   it runs across from 7rem a step, otherwise down, and down where that is asked for
+//   ten steps are as clear as four; nothing but words leads to a step that does not follow from the one before (#820)
 //   one stop of the Tab key, arrows, Home and End; a step says all it has on hover, on focus and on a tap
 //   panels of a row end on one line; high contrast keeps the bars, the pieces and the torn gap
 //
@@ -30,6 +31,8 @@ const given = {
   six: of(1800, 640, 210, 230, 2, 0).map((s, i) => (i === 2 ? { ...s, name: LONG } : s)),
   unknown: of(320, null, 118).map((s) => (s.value === null ? { ...s, reason: '세지 않음' } : s)),
   two: of(320, 90),
+  ten: of(1800, 1640, 1210, 1100, 980, 760, 450, 440, 120, 90),
+  apart: of(320, 262, 400, 97).map((s, i) => ({ ...s, apart: i === 2 })),
 };
 const base = { label: '손님', unit: '명' };
 const pages = {
@@ -63,6 +66,7 @@ window.flow = (of = document) => {
     middle: bars.every((e) => Math.abs(down ? box(e).l + box(e).r - plot.l - plot.r : box(e).t + box(e).b - plot.t - plot.b) < 2),
     meet: pairs([...shares, ...words]) + shares.filter((s) => bars.some((e) => meet(box(s), box(e)))).length,
     out: [...shares, ...words].filter((e) => { const a = box(e); return a.l < c.l - 1 || a.r > c.r + 1 || a.t < c.t - 1 || a.b > c.b + 1; }).length,
+    pieces: all('.ui-step-flow__piece', chart).length,
     cut: words.filter((e) => e.scrollWidth > e.clientWidth + 1).length,
     shares: shares.map((e) => e.textContent),
     wide: document.documentElement.scrollWidth > innerWidth,
@@ -108,6 +112,7 @@ interface Flow {
   meet: number;
   out: number;
   cut: number;
+  pieces: number;
   shares: string[];
   wide: boolean;
 }
@@ -121,7 +126,12 @@ const THICK: Record<string, number[]> = {
   six: [100, 35.6, 11.7, 12.8, 2],
   unknown: [100, 36.9],
   two: [100, 28.1],
+  ten: [100, 91.1, 67.2, 61.1, 54.4, 42.2, 25, 24.4, 6.7, 5],
+  apart: [80, 65.5, 100, 24.3],
 };
+
+/** Between every two steps but where one begins anew. */
+const PIECES: Record<string, number> = { even: 3, large: 2, six: 5, unknown: 2, two: 1, ten: 9, apart: 2 }; // prettier-ignore
 
 /** Every flow at one width: true, whole and clear, in the way it is to run. */
 async function flows(
@@ -136,7 +146,11 @@ async function flows(
     await page.show(look, width, 'alone', name);
     const f = await page.ask<Flow>('flow()');
     const broken = name === 'large' ? 1 : 0;
-    const right = near(f.thick, THICK[name]!) && f.open === broken && f.torn === broken;
+    const right =
+      near(f.thick, THICK[name]!) &&
+      f.open === broken &&
+      f.torn === broken &&
+      f.pieces === PIECES[name];
     if (!right || f.down !== down || !clear(f)) wrong.push(`${name} ${JSON.stringify(f)}`);
   }
   await ok(
@@ -149,8 +163,9 @@ async function onPc() {
   const pc = await open(1440, 1100);
   const { pg, ask, show } = pc;
   for (const look of LOOKS) {
-    await flows(pc, look, 680, false);
-    await flows(pc, look, 450, false, ['even', 'large', 'unknown', 'two']);
+    await flows(pc, look, 680, false, ['even', 'large', 'six', 'unknown', 'two', 'apart']);
+    await flows(pc, look, 1160, false);
+    await flows(pc, look, 450, false, ['even', 'large', 'unknown', 'two', 'apart']);
     await flows(pc, look, 440, true);
     await show(look, 1160, 'panels');
     const row = await ask<{ foot: number[]; inside: boolean; flows: Flow[] }>(

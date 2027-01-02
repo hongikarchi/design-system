@@ -293,14 +293,29 @@ const FLOWS: Record<string, FlowStep[]> = {
     { name: '수업료를 냄', value: 118 },
     { name: '끝까지 들음', value: 97 },
   ],
+  eight: [
+    { name: '신청', value: 320 },
+    { name: '연락이 닿음', value: 296 },
+    { name: '자리 배정', value: 262 },
+    { name: '날짜를 정함', value: 241 },
+    { name: '수업료를 냄', value: 118 },
+    { name: '첫 시간에 옴', value: 112 },
+    { name: '절반을 들음', value: 101 },
+    { name: '끝까지 들음', value: 97 },
+  ],
 };
-const stepFlow = (p: Props = {}, most = 6) => {
+const stepFlow = (p: Props = {}, most = 8) => {
   const even = p.first !== 'large';
   const label = even ? '도자기 수업을 신청해서 끝까지 들은 사람' : '편지를 받고 자리를 잡은 손님';
-  const steps = FLOWS[even ? 'even' : 'large']!.slice(0, most).map((s, i): FlowStep => {
-    if (p.unknown === 'true' && i === 1) return { name: s.name, value: null, reason: '세지 않음' };
-    return p.bound === 'true' && !i ? { ...s, atLeast: true } : s;
-  });
+  const steps = FLOWS[!even ? 'large' : p.steps === '8' ? 'eight' : 'even']!.slice(0, most).map(
+    (s, i): FlowStep => {
+      if (p.apart === 'true' && i === 3)
+        return { name: '다음 수업을 신청', value: 140, apart: true };
+      if (p.unknown === 'true' && i === 1)
+        return { name: s.name, value: null, reason: '세지 않음' };
+      return p.bound === 'true' && !i ? { ...s, atLeast: true } : s;
+    },
+  );
   const height = p.height === 'fill' ? p.height : undefined;
   const orientation = p.orientation === 'vertical' ? p.orientation : undefined;
   const given: FlowGiven = {
@@ -314,13 +329,14 @@ const stepFlow = (p: Props = {}, most = 6) => {
   const { steps: drawn, pieces } = flowFigure(given);
   const line = (name: string, d: string) => `<path class="ui-step-flow__${name}" d="${d}"></path>`;
   return `<div ${attrs('step-flow', { height, orientation })} style="--_n:${drawn.length}" data-ui="step-flow"><div class="ui-step-flow__place"><div class="ui-step-flow__body"><div class="ui-step-flow__plot" aria-hidden="true">${pieces
+    .filter((b) => !b.apart)
     .map(
       (b) =>
         `<svg class="ui-step-flow__piece"${flag('unknown', b.unknown)} viewBox="0 0 100 100" preserveAspectRatio="none" style="--_i:${b.key}"><g>${line('shape', b.shape)}${line('edge', b.edges)}${b.tear ? line('tear', b.tear) + line('gap', b.tear) : ''}</g></svg>`,
     )
     .join(
       '',
-    )}${drawn.map((s) => (s.thick === null ? '' : `<i class="ui-step-flow__bar"${flag('unmeasured', s.unmeasured)} style="--_i:${s.key};--_thick:${s.thick}"></i>`)).join('')}${pieces.map((b) => (b.share ? `<span class="ui-step-flow__share"${flag('weakest', b.weakest)} style="--_i:${b.key}">${b.weakest ? '<small>가장 낮음</small>' : ''}<span>${b.share}</span></span>` : '')).join('')}</div><ol aria-label="${label}">${drawn.map((s) => `<li><span class="ui-step-flow__step ui-tooltip-anchor" role="img" aria-label="${s.words}" tabindex="${s.key ? -1 : 0}"><span class="ui-step-flow__words"><span class="ui-step-flow__name">${s.name}</span><span class="ui-step-flow__count"${flag('unknown', s.unknown)}>${s.count}</span></span><span class="ui-tooltip" data-side="top" role="tooltip">${s.tip}</span></span></li>`).join('')}</ol></div></div></div>`;
+    )}${drawn.map((s) => (s.thick === null ? '' : `<i class="ui-step-flow__bar"${flag('unmeasured', s.unmeasured)} style="--_i:${s.key};--_thick:${s.thick}"></i>`)).join('')}${pieces.map((b) => (b.share ? `<span class="ui-step-flow__share"${flag('weakest', b.weakest)}${flag('apart', b.apart)} style="--_i:${b.key}">${b.weakest ? '<small>가장 낮음</small>' : ''}<span>${b.share}</span></span>` : '')).join('')}</div><ol aria-label="${label}">${drawn.map((s) => `<li><span class="ui-step-flow__step ui-tooltip-anchor" role="img" aria-label="${s.words}" tabindex="${s.key ? -1 : 0}"><span class="ui-step-flow__words"><span class="ui-step-flow__name">${s.name}</span><span class="ui-step-flow__count"${flag('unknown', s.unknown)}>${s.count}</span></span><span class="ui-tooltip" data-side="top" role="tooltip">${s.tip}</span></span></li>`).join('')}</ol></div></div></div>`;
 };
 UI.part('step-flow', (el) => on(el, 'keydown', moveMark));
 
@@ -1057,7 +1073,8 @@ export const charts: Topic = {
         '가장 낮은 비율은 markWeakest를 줄 때만 표시한다. 비율이 비슷하거나 모르는 단계가 있으면 주어도 표시하지 않는다.',
         '모르는 단계는 0이 아니다. 점선으로 잇고 까닭을 적으며 앞뒤의 비율은 비운다.',
         '비율을 소수 한 자리까지 적으려면 digits={1}을 준다.',
-        '둘에서 여섯 단계까지. 좁은 곳에서는 아래로 흐르고, 넓은 곳의 작은 카드에는 orientation="vertical"을 준다.',
+        '앞 단계에서 이어지지 않는 단계는 apart로 준다. 몸통을 잇지 않고 ‘따로 셈’이라고 적으며, 그 뒤의 비율은 그 단계부터 다시 센다.',
+        '둘에서 열 단계까지. 좁은 곳에서는 아래로 흐르고, 넓은 곳의 작은 카드에는 orientation="vertical"을 준다.',
       ],
       diff: {
         'rank-bars': '서로 다른 것의 순위가 아니라 같은 사람들이 거치는 차례',
@@ -1066,9 +1083,11 @@ export const charts: Topic = {
       },
       props: {
         first: ['even', 'large'],
+        steps: ['4', '8'],
         weakest: ['false', 'true'],
         bound: ['false', 'true'],
         unknown: ['false', 'true'],
+        apart: ['false', 'true'],
         digits: ['0', '1'],
         orientation: ['auto', 'vertical'],
         height: ['own', 'fill'],
@@ -1078,6 +1097,8 @@ export const charts: Topic = {
         first: '첫 단계',
         even: '나머지와 견줄 만함',
         large: '나머지보다 훨씬 큼',
+        steps: '단계 수',
+        apart: '이어지지 않는 단계',
         weakest: '가장 낮은 비율 표시',
         bound: '적어도 그만큼인 수',
         unknown: '모르는 단계',

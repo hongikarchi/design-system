@@ -424,13 +424,16 @@ foot and a comment box at the screen's end stay over it.
 - `swing-bars` change one thing at a time and sort themselves, the longest first; `note` says by how much (2,500원 올림). The
   side says what is done, `sides` in its words (반대로 하면, 이렇게 하면); the sign and the colour say gain or loss. `opposite`
   is `null` where the other way is not known; without any `opposite` there is one side. One amount a row is `rank-bars`.
-- `step-flow` is for the same people going through two to six steps in order. Things without an order are `rank-bars`; where
+- `step-flow` is for the same people going through two to ten steps in order; past four it runs down sooner, as each needs
+  7rem to run across. Things without an order are `rank-bars`; where
   one person stands now is a `step-indicator`.
   - Its thickness is the count, never eased. A later step too thin to be seen keeps 2 % of the room, and its count says the
     rest; zero comes to a point.
   - When every later step is under a tenth of the first, the first is broken: an open bar, a torn gap, and one true scale
     for all steps after it. Under a tenth a step is thinner than a line of its own words, and the next one a hairline. No
     other step is ever broken, and no note is needed.
+  - A step that does not follow from the one before (others are counted, or it is known from elsewhere) has `apart`: the
+    body ends, 따로 셈 stands in the gap, and the shares after it are of that step, by its name.
   - The share between two steps is of the step just before. `atLeast` makes a count a lower bound (이상): the share out of it
     is 이하, the share into it 이상, and between two such steps there is none.
   - `digits={1}` gives every share to one decimal (36.9%).
