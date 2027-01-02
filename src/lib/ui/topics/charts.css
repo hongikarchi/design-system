@@ -165,12 +165,19 @@
   position: absolute;
   inset: -0.375rem 0 -0.125rem;
 }
-.ui-mini-chart__mark:is(:hover, :focus) {
+.ui-mini-chart__mark:is(:hover:where(:active), :focus) {
+  --_dot: '';
   background: color-mix(in srgb, var(--color-ink) 9%, transparent);
 }
+@media (hover: hover) {
+  .ui-mini-chart__mark:hover {
+    --_dot: '';
+    background: color-mix(in srgb, var(--color-ink) 9%, transparent);
+  }
+}
 /* a point's place in its column is its place in the line */
-.ui-mini-chart__mark[style]:is(:hover, :focus)::after {
-  content: '';
+.ui-mini-chart__mark[style]::after {
+  content: var(--_dot, none);
   position: absolute;
   left: calc(var(--_x) * 1% - 0.1875rem);
   top: calc(var(--_y) * 1% - 0.1875rem);
@@ -228,7 +235,7 @@
     border-color: CanvasText;
   }
   .ui-mini-chart__dot,
-  .ui-mini-chart__mark[style]:is(:hover, :focus)::after,
+  .ui-mini-chart__mark[style]::after,
   .ui-mini-chart__squares > i[data-on] {
     forced-color-adjust: none;
     background: CanvasText;
@@ -521,6 +528,10 @@ td[data-now] > .ui-heat-grid__cell {
 @media (forced-colors: active) {
   .ui-heat-grid__cell {
     border: var(--line-hair) solid GrayText;
+  }
+  /* the edge is taken from the room beside the number, so that a column is as wide as without */
+  .ui-heat-grid[data-narrow='fit'] .ui-heat-grid__cell:not([data-tone='none']) {
+    padding-inline: calc(0.125rem + var(--line-mark) - var(--line-hair));
   }
   .ui-heat-grid__ramp > i {
     border: var(--line-hair) solid CanvasText;
