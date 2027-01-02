@@ -783,6 +783,8 @@ const countDots = (p: Props = {}, given = countSample(p)) => {
     .join('')}</ul>${note ? `<p class="ui-count-dots__note">${note}</p>` : ''}</div>`;
 };
 
+/* data-size is written only when asked for */
+const small = (p: Props) => (p.size === 's' ? p.size : undefined);
 const rowSample = (p: Props = {}): RowsGiven => ({
   things: (
     [
@@ -807,12 +809,17 @@ const dotRows = (p: Props = {}, given = rowSample({ line: 'target', ...p })) => 
   const label = '수업마다 준 점수';
   const height = p.height === 'fill' ? p.height : undefined;
   if (p.view === 'table')
-    return figureTable(attrs('dot-rows', { height, view: p.view }), label, rowTable(given));
+    return figureTable(
+      attrs('dot-rows', { size: small(p), height, view: p.view }),
+      label,
+      rowTable(given),
+    );
+  const size = small(p);
   const { lines, marks, rows } = rowFigure(given);
   const rules =
     lines.map((l) => `<i${flag('zero', l.zero)} style="--_x:${l.x}"></i>`).join('') +
     marks.map((m) => `<i data-line="${m.kind}" style="--_x:${m.x}"></i>`).join('');
-  return `<div ${attrs('dot-rows', { height })}${litOf(p)} data-ui="dot-rows">${marks.length ? `<ul class="ui-dot-rows__keys">${marks.map((m) => `<li><i data-line="${m.kind}"></i>${m.words}</li>`).join('')}</ul>` : ''}<div class="ui-dot-rows__body"><ul class="ui-dot-rows__rows" aria-label="${label}">${rows
+  return `<div ${attrs('dot-rows', { size, height })}${litOf(p)} data-ui="dot-rows">${marks.length ? `<ul class="ui-dot-rows__keys">${marks.map((m) => `<li><i data-line="${m.kind}"></i>${m.words}</li>`).join('')}</ul>` : ''}<div class="ui-dot-rows__body"><ul class="ui-dot-rows__rows" aria-label="${label}">${rows
     .map((r) => {
       const dot = mark('ui-dot-rows__dot', r.said, r.stop, (r.category ? ` data-category="${r.category}"` : '') + flag('least', r.atLeast) + (r.at === undefined ? flag('unknown', true) : ` style="--_x:${r.at}"`), r.side); // prettier-ignore
       return `<li${flag('mark', r.mark)}${flag('faded', r.faded)}><span class="ui-dot-rows__name" aria-hidden="true">${r.name}</span><span class="ui-dot-rows__track">${rules}<span ${dot.replace('{}', r.at === undefined ? r.amount : '')}</span></span>${r.at === undefined ? '' : `<b class="ui-dot-rows__amount" aria-hidden="true">${r.amount}</b>`}</li>`;
@@ -841,15 +848,20 @@ const ringSample = (p: Props = {}): RingsGiven => ({
 });
 const shareRings = (p: Props = {}, given = ringSample(p)) => {
   const label = '나이마다 다시 온 사람';
+  const size = small(p);
   const height = p.height === 'fill' ? p.height : undefined;
   if (p.view === 'table')
-    return figureTable(attrs('share-rings', { height, view: p.view }), label, ringTable(given));
-  const { rings, note } = ringFigure(given);
-  return `<div ${attrs('share-rings', { height })}${litOf(p)} data-ui="share-rings"><ul class="ui-share-rings__rings" aria-label="${label}" style="--_n:${rings.length}">${rings
+    return figureTable(
+      attrs('share-rings', { size, height, view: p.view }),
+      label,
+      ringTable(given),
+    );
+  const { rings, note } = ringFigure(given, size);
+  return `<div ${attrs('share-rings', { size, height })}${litOf(p)} data-ui="share-rings"><ul class="ui-share-rings__rings" aria-label="${label}" style="--_n:${rings.length}">${rings
     .map((r, i) => {
-      const inside = `<svg viewBox="0 0 100 100" aria-hidden="true"><circle class="ui-share-rings__track" cx="50" cy="50" r="43"></circle><path class="ui-share-rings__rim" d="${RING}" pathLength="100"></path><path class="ui-share-rings__value" d="${RING}" pathLength="100"></path><circle class="ui-share-rings__edge" cx="50" cy="50" r="50"></circle><circle class="ui-share-rings__edge" cx="50" cy="50" r="36"></circle></svg><span class="ui-share-rings__share"><b>${r.share?.percent ?? '–'}</b>${r.share?.bound ? `<small>${r.share.bound}</small>` : ''}</span>`;
+      const inside = `<svg viewBox="0 0 100 100" aria-hidden="true"><circle class="ui-share-rings__track" cx="50" cy="50" r="43"></circle><path class="ui-share-rings__rim" d="${RING}" pathLength="100"></path><path class="ui-share-rings__value" d="${RING}" pathLength="100"></path><circle class="ui-share-rings__edge" cx="50" cy="50" r="50"></circle><circle class="ui-share-rings__edge" cx="50" cy="50" r="36"></circle></svg>${size ? '' : `<span class="ui-share-rings__share"><b>${r.share?.percent ?? '–'}</b>${r.share?.bound ? `<small>${r.share.bound}</small>` : ''}</span>`}`;
       const ring = mark('ui-share-rings__ring', r.said, !i, (r.category ? ` data-category="${r.category}"` : '') + flag('unknown', r.unknown) + ` style="--_d:${r.d}rem;--_at:${r.share?.at ?? 0}"`); // prettier-ignore
-      return `<li><span ${ring.replace('{}', inside)}</span><span class="ui-share-rings__words" aria-hidden="true"><b>${r.name}</b><span>${r.count}</span></span></li>`;
+      return `<li><span ${ring.replace('{}', inside)}</span><span class="ui-share-rings__words" aria-hidden="true">${size ? `<span>${r.name}</span><b>${r.brief}</b>` : `<b>${r.name}</b><span>${r.count}</span>`}</span></li>`;
     })
     .join('')}</ul>${note ? `<p class="ui-share-rings__note">${note}</p>` : ''}</div>`;
 };
@@ -2001,6 +2013,7 @@ export const charts: Topic = {
         '모르는 것은 점 자리에 말이 선다. 적어도 얼마인지만 알면 점 옆에 화살표가 붙고 ‘이상’이라고 적힌다(atLeast).',
         '제목이 말하는 하나나 둘에만 mark를 준다. 나머지는 회색이 된다.',
         '줄은 준 순서로 선다. 정해진 순서가 없으면 큰 것부터 준다.',
+        '작은 카드에는 낮은 모양(size=s)을 쓴다. 눈금의 수가 없고, 좁아도 이름과 점과 값이 한 줄에 선다. 넷까지가 알맞다.',
       ],
       diff: {
         'rank-bars': '길이로 크기를 견주는 것이 아니라 눈금과 선을 기준으로 자리를 볼 때',
@@ -2013,6 +2026,7 @@ export const charts: Topic = {
         scale: ['zero', 'own'],
         mark: ['false', 'true'],
         unknown: ['false', 'true'],
+        size: ['m', 's'],
         height: ['own', 'fill'],
         light: ['false', 'true'],
         view: ['chart', 'table'],
@@ -2027,6 +2041,9 @@ export const charts: Topic = {
         scale: '눈금',
         zero: '0에서 시작',
         'scale.own': '따로 정한 눈금',
+        size: '크기',
+        m: '보통',
+        s: '낮은 모양',
         mark: '하나를 표시함',
         unknown: '모르는 것과 적어도 그만큼인 것',
         height: '높이',
@@ -2091,6 +2108,7 @@ export const charts: Topic = {
         '모임은 준 순서로 선다. 나이처럼 순서가 있으면 그 순서로, 없으면 큰 모임부터 준다.',
         '몇 명 안 되는 모임의 비율은 한두 명에도 크게 바뀐다. 제목에서 그 비율을 내세우지 않는다.',
         '비율의 작은 차이를 견주는 것이 먼저면 meter-list를 쓴다.',
+        '작은 카드에는 낮은 모양(size=s)을 쓴다. 작은 고리가 한 줄로 서고 비율은 고리 밑에 적힌다. 몇 명인지는 가리키거나 누르면 나온다.',
       ],
       diff: {
         gauge: '비율 하나가 아니라 크기가 다른 여러 모임의 비율',
@@ -2101,6 +2119,7 @@ export const charts: Topic = {
         small: ['false', 'true'],
         unknown: ['false', 'true'],
         category: ['false', 'true'],
+        size: ['m', 's'],
         height: ['own', 'fill'],
         light: ['false', 'true'],
         view: ['chart', 'table'],
@@ -2108,6 +2127,9 @@ export const charts: Topic = {
       labels: {
         light: '연한 면',
         small: '아주 작은 모임이 있음',
+        size: '크기',
+        m: '보통',
+        s: '낮은 모양',
         unknown: '모르는 것과 적어도 그만큼인 것',
         category: '정한 색',
         height: '높이',
