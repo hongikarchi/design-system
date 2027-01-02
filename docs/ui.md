@@ -521,7 +521,8 @@ foot and a comment box at the screen's end stay over it.
   - The share between two steps is of the step just before. `atLeast` makes a count a lower bound (이상): the share out of it
     is 이하, the share into it 이상, and between two such steps there is none.
   - `words` on a step (평균 3일) stand between it and the one before in the place of the share, which is still said on hover
-    and in the table. `category` colours the bar of a step, for what has that hue in a chart beside it.
+    and in the table. `category` colours the bar of a step, for what has that hue in a chart beside it. `unit` on a step is
+    its own (신청 320건, then 명); between two units no difference is said, only the share.
   - `digits={1}` gives every share to one decimal (36.9%).
   - A step larger than the one before it widens the body and says 늘어남 in place of a share: a share of those who went on
     cannot pass 100 %. What it says on hover gives how many more.
@@ -529,8 +530,7 @@ foot and a comment box at the screen's end stay over it.
     side.
   - `markWeakest` marks the piece with the lowest share, 가장 낮음. It stays unmarked when the next lowest is less than ten
     points away, or when a share is unknown or its bound leaves the order open.
-  - It runs across from 7rem a step (at least 28rem), otherwise down; `orientation="vertical"` runs it down in a wide place
-    too, for a small card.
+  - `orientation="vertical"` runs it down in a wide place too, for a small card.
 - `dot-map`, `before-after`, `limit-dots` and `slope-chart` are four parts, one for each question, since they take different figures; the
   dots, their sizes and the words for what is not known are the same in all.
   - A thing with an unknown amount is `null` with a `reason`. It is not drawn; the words under the chart count and name it

@@ -1352,7 +1352,8 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
 
 /* ===== step-flow · 단계 흐름 그래프 =====
    Figma: Charts / Step flow   First=Even|Large  Weakest=False|True  Bound=False|True  Unknown=False|True
-   Steps=4|8  Apart=False|True  Category=False|True  Words=False|True  Size=M|S  Orientation=Auto|Vertical  Height=Own|Fill  View=Chart|Table
+   Steps=4|8  Apart=False|True  Category=False|True  Words=False|True  Units=False|True  Size=M|S  Orientation=Auto|Vertical
+   Height=Own|Fill  View=Chart|Table
    A bar in ink at each step, as thick as its count (--_thick, percent), and between two a light piece that goes from the
    one thickness to the other, with the share that went on in the middle of it (flow-figure.ts). It runs down, a row a
    step, with the names at the left; where its own place is wide enough for its steps it runs across, the names over

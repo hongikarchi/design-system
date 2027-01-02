@@ -380,6 +380,7 @@ const stepFlow = (p: Props = {}, most = 8) => {
       if (p.unknown === 'true' && i === 1)
         return { name: s.name, value: null, reason: '세지 않음' };
       if (p.words === 'true' && i) return { ...s, words: DAYS_ON[i - 1] };
+      if (p.units === 'true' && !i) return { ...s, unit: '건' };
       if (p.category === 'true') return { ...s, category: i < 2 ? '1' : '2' };
       return p.bound === 'true' && !i ? { ...s, atLeast: true } : s;
     },
@@ -1394,6 +1395,7 @@ export const charts: Topic = {
         '모르는 단계는 0이 아니다. 점선으로 잇고 까닭을 적으며 앞뒤의 비율은 비운다.',
         '비율을 소수 한 자리까지 적으려면 digits={1}을 준다.',
         '비율보다 먼저 알릴 것(평균 3일)이 있으면 그 단계에 words를 준다. 비율 자리에 그 말이 서고, 비율은 가리키거나 표로 볼 때 나온다.',
+        '단계마다 세는 말이 다르면(신청 320건, 자리 배정 262명) 그 단계에 단위(unit)를 준다.',
         '단계의 색(category)은 막대에만 든다. 옆 그래프에서 같은 것을 가리키는 색일 때만 준다.',
         '앞 단계에서 이어지지 않는 단계는 apart로 준다. 몸통을 잇지 않고 ‘따로 셈’이라고 적으며, 그 뒤의 비율은 그 단계부터 다시 센다.',
         '둘에서 열 단계까지. 이름과 비율이 들어가지 않는 곳에서는 아래로 흐르고, 늘 아래로 흐르게 하려면 orientation="vertical"을 준다. 낮은 카드에는 size=s를 쓴다.',
@@ -1413,6 +1415,7 @@ export const charts: Topic = {
         digits: ['0', '1'],
         words: ['false', 'true'],
         category: ['false', 'true'],
+        units: ['false', 'true'],
         size: ['m', 's'],
         orientation: ['auto', 'vertical'],
         height: ['own', 'fill'],
@@ -1430,6 +1433,7 @@ export const charts: Topic = {
         digits: '비율의 소수 자리',
         words: '비율 자리에 제 말',
         category: '단계의 색',
+        units: '단위가 다른 단계',
         size: '크기',
         m: '보통',
         s: '낮은 모양',
