@@ -8707,6 +8707,224 @@
             "line/hair",
             "line/mark"
           ]
+        },
+        {
+          "id": "waterfall-chart",
+          "ko": "계단 막대",
+          "en": "Waterfall chart",
+          "also": [
+            "폭포 차트",
+            "워터폴",
+            "브리지 차트"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "번 돈에서 무엇이 빠지고 얼마가 남는지",
+            "계단처럼 내려가는 막대",
+            "처음과 끝 사이에 더하고 뺀 것",
+            "매출에서 이익까지"
+          ],
+          "use": "처음 값에서 무엇이 얼마씩 빠지거나 더해져서 마지막 값이 되는지 보일 때.",
+          "diff": {
+            "split-bar": "몫이 아니라 빼고 더하는 차례를 보일 때",
+            "column-chart": "달마다의 값이 아니라 한 값이 다른 값이 되는 길"
+          },
+          "figma": {
+            "component": "Charts / Waterfall chart",
+            "properties": {
+              "Adds": [
+                "False",
+                "True"
+              ],
+              "Below zero": [
+                "False",
+                "True"
+              ],
+              "Unknown": [
+                "False",
+                "True"
+              ],
+              "Tiny": [
+                "False",
+                "True"
+              ],
+              "Height": [
+                "Own",
+                "Fill"
+              ],
+              "View": [
+                "Chart",
+                "Table"
+              ]
+            }
+          },
+          "html": {
+            "class": "ui-waterfall-chart",
+            "attributes": {
+              "data-adds": [
+                "false",
+                "true"
+              ],
+              "data-below-zero": [
+                "false",
+                "true"
+              ],
+              "data-unknown": [
+                "false",
+                "true"
+              ],
+              "data-tiny": [
+                "false",
+                "true"
+              ],
+              "data-height": [
+                "own",
+                "fill"
+              ],
+              "data-view": [
+                "chart",
+                "table"
+              ]
+            }
+          },
+          "defaults": {
+            "adds": "false",
+            "below-zero": "false",
+            "unknown": "false",
+            "tiny": "false",
+            "height": "own",
+            "view": "chart"
+          },
+          "parts": {
+            "들어갈 자리를 재는 틀": "fit",
+            "칸 모두": "columns",
+            "칸 하나": "column",
+            "가리키는 자리": "mark",
+            "막대": "bar",
+            "이어 주는 점선": "link",
+            "값": "amount",
+            "이름": "name"
+          },
+          "slots": {},
+          "tokens": [
+            "color/surface",
+            "color/ink",
+            "color/ink-2",
+            "color/ink-3",
+            "color/diverging-low-2",
+            "color/diverging-high-2",
+            "type/small",
+            "weight/body",
+            "weight/control",
+            "weight/title",
+            "space/2",
+            "space/3",
+            "radius/s",
+            "radius/meter",
+            "line/hair",
+            "line/mark"
+          ]
+        },
+        {
+          "id": "swing-bars",
+          "ko": "양쪽 막대",
+          "en": "Swing bars",
+          "also": [
+            "토네이도 차트",
+            "민감도 막대",
+            "나비 막대"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "무엇을 바꾸면 결과가 가장 많이 달라지는지",
+            "가운데 줄에서 양쪽으로 뻗는 막대",
+            "올리면 얼마, 내리면 얼마",
+            "무엇부터 손댈지"
+          ],
+          "use": "바꿀 수 있는 것 여럿 가운데 어느 하나가 결과를 가장 많이 바꾸는지 견줄 때.",
+          "diff": {
+            "rank-bars": "한 값의 크기 순서가 아니라, 바꿨을 때 양쪽으로 달라지는 폭",
+            "heat-grid": "두 가지를 함께 바꿀 때가 아니라 하나씩 바꿀 때"
+          },
+          "figma": {
+            "component": "Charts / Swing bars",
+            "properties": {
+              "Opposite": [
+                "True",
+                "False"
+              ],
+              "Unknown": [
+                "False",
+                "True"
+              ],
+              "Height": [
+                "Own",
+                "Fill"
+              ],
+              "View": [
+                "Chart",
+                "Table"
+              ]
+            }
+          },
+          "html": {
+            "class": "ui-swing-bars",
+            "attributes": {
+              "data-opposite": [
+                "true",
+                "false"
+              ],
+              "data-unknown": [
+                "false",
+                "true"
+              ],
+              "data-height": [
+                "own",
+                "fill"
+              ],
+              "data-view": [
+                "chart",
+                "table"
+              ]
+            }
+          },
+          "defaults": {
+            "opposite": "true",
+            "unknown": "false",
+            "height": "own",
+            "view": "chart"
+          },
+          "parts": {
+            "그림 전체": "plot",
+            "머리": "head",
+            "쪽의 이름": "side",
+            "줄 모두": "rows",
+            "줄 하나": "row",
+            "이름": "name",
+            "가리키는 자리": "mark",
+            "막대": "bar",
+            "값": "amount"
+          },
+          "slots": {},
+          "tokens": [
+            "color/ink",
+            "color/ink-2",
+            "color/ink-3",
+            "color/diverging-low-2",
+            "color/diverging-high-2",
+            "type/label",
+            "type/small",
+            "weight/body",
+            "weight/control",
+            "weight/title",
+            "space/2",
+            "space/3",
+            "radius/meter",
+            "line/hair",
+            "line/mark"
+          ]
         }
       ]
     },

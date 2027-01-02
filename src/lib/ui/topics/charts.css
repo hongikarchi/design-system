@@ -638,3 +638,420 @@ td[data-now] > .ui-heat-grid__cell {
     stroke: Canvas;
   }
 }
+
+/* ===== waterfall-chart · 계단 막대 =====
+   Figma: Charts / Waterfall chart   Adds=False|True  Below zero=False|True  Unknown=False|True  Tiny=False|True
+   Height=Own|Fill  View=Chart|Table
+   The whole and the rest stand on the line at zero in ink. A step hangs from the level the one before left, in the low
+   hue of the two-sided scale; one that adds rises from it in the high hue. A fine dashed line hands the level on. A rest
+   under zero hangs from the line and is striped. --_top and --_run are a column's place and height in percent, --_zero the
+   line's, --_y a dashed line's; on their side they are the same places from the right. The least height of a column is one
+   that is seen; its amount says the truth.
+   __fit is as wide as one column may be, and the list in it as all of them: so one container query asks whether the words
+   have room, for any number of columns, and a place under 27rem has rows. */
+.ui-waterfall-chart {
+  --_edge: max(var(--line-mark), var(--line-hair));
+  --_least: max(0.25rem, 2 * var(--line-mark) + 0.125rem);
+  width: 100%;
+  color: var(--color-ink);
+  font-size: var(--type-small);
+  line-height: 1rem;
+}
+.ui-waterfall-chart__fit {
+  --_m: max(var(--_n), 5.4);
+  container-type: inline-size;
+  width: calc(100% / var(--_m));
+}
+.ui-waterfall-chart__columns {
+  display: grid;
+  grid-template: 11rem auto / repeat(var(--_n), minmax(0, 1fr));
+  width: calc(100cqi * var(--_m));
+  padding-top: 1.25rem; /* the amount over the highest column */
+}
+.ui-waterfall-chart__column {
+  display: grid;
+  grid-row: 1 / -1;
+  grid-template-rows: subgrid;
+  min-width: 0;
+}
+.ui-waterfall-chart__column > * {
+  grid-column: 1;
+}
+.ui-waterfall-chart__mark {
+  --_w: min(3rem, 64%);
+  grid-row: 1;
+  display: block;
+  border-radius: min(var(--radius-s), 0.25rem);
+}
+.ui-waterfall-chart__mark::after {
+  content: '';
+  position: absolute;
+  inset: calc(var(--_zero) * 1%) 0 auto;
+  border-top: var(--_edge) solid var(--color-ink);
+  pointer-events: none;
+}
+.ui-waterfall-chart__bar {
+  --_r: min(var(--radius-meter), 0.1875rem);
+  position: absolute;
+  inset: auto calc(50% - var(--_w) / 2) calc((100 - var(--_top) - var(--_run)) * 1%);
+  height: max(var(--_least), var(--_run) * 1%);
+  border: var(--line-mark) solid var(--color-ink);
+  border-radius: var(--_r);
+  background: var(--color-diverging-high-2);
+}
+.ui-waterfall-chart__column[data-falls] .ui-waterfall-chart__bar {
+  inset-block: calc(var(--_top) * 1%) auto;
+  background: var(--color-diverging-low-2);
+}
+.ui-waterfall-chart__column:not([data-kind='step']) .ui-waterfall-chart__bar {
+  border-radius: var(--_r) var(--_r) 0 0;
+  background: var(--color-ink);
+}
+.ui-waterfall-chart__column[data-falls]:not([data-kind='step']) .ui-waterfall-chart__bar {
+  border: max(var(--line-mark), 0.09375rem) solid var(--color-ink);
+  border-radius: 0 0 var(--_r) var(--_r);
+  background: repeating-linear-gradient(
+    135deg,
+    var(--color-ink) 0 0.125rem,
+    var(--color-surface) 0.125rem 0.3125rem
+  );
+} /* look: ok, stripes that tell a rest under zero by more than its colour, no shading */
+.ui-waterfall-chart__link {
+  position: absolute;
+  top: calc(var(--_y) * 1%);
+  left: 0;
+  width: calc(50% - var(--_w) / 2);
+  border-top: var(--line-hair) dashed var(--color-ink-3);
+}
+.ui-waterfall-chart__link[data-out] {
+  left: auto;
+  right: 0;
+}
+.ui-waterfall-chart__column[data-empty] .ui-waterfall-chart__link {
+  width: 50%;
+}
+.ui-waterfall-chart__amount {
+  --_gap: 0.1875rem;
+  position: relative;
+  grid-row: 1;
+  align-self: end;
+  bottom: max(
+    calc((100 - var(--_top)) * 1%),
+    calc((100 - var(--_top) - var(--_run)) * 1% + var(--_least))
+  );
+  margin-bottom: var(--_gap);
+  font-weight: var(--weight-title);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.ui-waterfall-chart__column[data-falls] .ui-waterfall-chart__amount {
+  bottom: calc((100 - var(--_top)) * 1%);
+}
+.ui-waterfall-chart__column[data-under] .ui-waterfall-chart__amount {
+  align-self: start;
+  top: max(calc((var(--_top) + var(--_run)) * 1%), calc(var(--_top) * 1% + var(--_least)));
+  bottom: auto;
+  margin: var(--_gap) 0 0;
+}
+.ui-waterfall-chart__name {
+  grid-row: 2;
+  margin-top: var(--space-2);
+  padding-inline: 0.25rem; /* two names never touch */
+  color: var(--color-ink-2);
+  text-align: center;
+  text-wrap: balance;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+/* the amount under the lowest column */
+.ui-waterfall-chart__columns[data-hangs] .ui-waterfall-chart__name {
+  margin-top: 1.5rem;
+}
+.ui-waterfall-chart__column:not([data-kind='step']) .ui-waterfall-chart__name {
+  color: var(--color-ink);
+  font-weight: var(--weight-control);
+}
+.ui-waterfall-chart__name > small {
+  display: block;
+  color: var(--color-ink-3);
+  font-weight: var(--weight-body);
+}
+.ui-waterfall-chart[data-height='fill'] {
+  flex: 1 1 auto;
+  height: 100%;
+}
+.ui-waterfall-chart[data-height='fill'] > .ui-waterfall-chart__fit {
+  height: 100%;
+}
+.ui-waterfall-chart[data-height='fill'] .ui-waterfall-chart__columns {
+  grid-template-rows: minmax(7.5rem, 1fr) auto;
+  box-sizing: border-box;
+  min-height: 100%;
+}
+.ui-waterfall-chart[data-view='table'][data-height='fill'] > .ui-table-wrap {
+  height: 100%;
+}
+.ui-waterfall-chart[data-view='table'] .ui-table:focus-visible {
+  outline-offset: -0.1875rem;
+}
+/* rows from top to bottom: the name, the same steps sideways, the amount */
+@container (width < 5rem) {
+  .ui-waterfall-chart__columns,
+  .ui-waterfall-chart[data-height='fill'] .ui-waterfall-chart__columns {
+    grid-template: none / minmax(0, max-content) minmax(40%, 1fr) auto;
+    grid-auto-rows: minmax(max-content, 1fr);
+    column-gap: var(--space-3);
+    padding: 0;
+  }
+  .ui-waterfall-chart__column {
+    grid-area: auto / 1 / auto / -1;
+    grid-template: auto / subgrid;
+    min-height: 2.5rem;
+  }
+  .ui-waterfall-chart__column > * {
+    grid-row: 1;
+  }
+  .ui-waterfall-chart__mark {
+    --_w: 1rem;
+    grid-column: 2;
+  }
+  .ui-waterfall-chart__mark::after {
+    inset: 0 calc(var(--_zero) * 1%) 0 auto;
+    border: 0;
+    border-right: var(--_edge) solid var(--color-ink);
+  }
+  .ui-waterfall-chart__bar {
+    inset: calc(50% - var(--_w) / 2) auto auto calc((100 - var(--_top) - var(--_run)) * 1%);
+    width: max(var(--_least), var(--_run) * 1%);
+    height: var(--_w);
+  }
+  .ui-waterfall-chart__column[data-falls] .ui-waterfall-chart__bar {
+    inset: calc(50% - var(--_w) / 2) calc(var(--_top) * 1%) auto auto;
+  }
+  .ui-waterfall-chart__column:not([data-kind='step']) .ui-waterfall-chart__bar {
+    border-radius: 0 var(--_r) var(--_r) 0;
+  }
+  .ui-waterfall-chart__column[data-falls]:not([data-kind='step']) .ui-waterfall-chart__bar {
+    border-radius: var(--_r) 0 0 var(--_r);
+  }
+  .ui-waterfall-chart__link,
+  .ui-waterfall-chart__link[data-out],
+  .ui-waterfall-chart__column[data-empty] .ui-waterfall-chart__link {
+    inset: 0 calc(var(--_y) * 1%) auto auto;
+    width: 0;
+    height: calc(50% - var(--_w) / 2);
+    border: 0;
+    border-right: var(--line-hair) dashed var(--color-ink-3);
+  }
+  .ui-waterfall-chart__column .ui-waterfall-chart__link[data-out] {
+    top: auto;
+    bottom: 0;
+  }
+  .ui-waterfall-chart__column[data-empty] .ui-waterfall-chart__link {
+    height: 50%;
+  }
+  .ui-waterfall-chart__column .ui-waterfall-chart__amount,
+  .ui-waterfall-chart__column:is([data-falls], [data-under]) .ui-waterfall-chart__amount {
+    inset: auto;
+    grid-column: 3;
+    align-self: center;
+    margin: 0;
+    text-align: right;
+  }
+  .ui-waterfall-chart__column .ui-waterfall-chart__name,
+  .ui-waterfall-chart__columns[data-hangs] .ui-waterfall-chart__name {
+    grid-column: 1;
+    align-self: center;
+    margin: 0;
+    padding: 0.25rem 0;
+    text-align: left;
+  }
+}
+@media (pointer: coarse) {
+  @container (width < 5rem) {
+    .ui-waterfall-chart__column {
+      min-height: 2.75rem;
+    }
+  }
+}
+/* high contrast draws no grounds: a step has an edge, the whole and the rest are filled, a rest under zero is striped */
+@media (forced-colors: active) {
+  .ui-waterfall-chart__bar {
+    border: var(--_edge) solid CanvasText;
+  }
+  .ui-waterfall-chart__column:not([data-kind='step']) .ui-waterfall-chart__bar {
+    --color-ink: CanvasText;
+    --color-surface: Canvas;
+    forced-color-adjust: none;
+  }
+}
+
+/* ===== swing-bars · 양쪽 막대 =====
+   Figma: Charts / Swing bars   Opposite=True|False  Unknown=False|True  Height=Own|Fill  View=Chart|Table
+   Rows with a name, a small line under it, and a bar to each side of one line in ink. The side is what is done, and its
+   words stand over it; the hue and the sign are what comes of it: the high hue of the two-sided scale for a gain, the low
+   one for a loss. --_run is a bar's length in percent of the longest, --_room how wide the widest amount is, in em: the
+   bars leave that free, so that an amount stands at the end of its bar. Narrow, the name stands over its bars. */
+.ui-swing-bars {
+  container-type: inline-size;
+  width: 100%;
+  color: var(--color-ink);
+  font-size: var(--type-label);
+  line-height: 1.3;
+}
+.ui-swing-bars__plot {
+  --_edge: max(var(--line-mark), var(--line-hair));
+  display: grid;
+  grid-template-columns: minmax(0, max-content) minmax(33%, 1fr) minmax(33%, 1fr);
+}
+.ui-swing-bars__plot[data-sides='one'] {
+  grid-template-columns: minmax(0, max-content) minmax(60%, 1fr);
+}
+.ui-swing-bars__head,
+.ui-swing-bars__rows,
+.ui-swing-bars__row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+}
+.ui-swing-bars__side {
+  align-self: end;
+  grid-column: -2;
+  padding: 0 var(--space-3) var(--space-2);
+  font-size: var(--type-small);
+  font-weight: var(--weight-control);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.ui-swing-bars__side[data-side='left'] {
+  grid-column: 2;
+  text-align: right;
+}
+.ui-swing-bars__row {
+  grid-auto-flow: column;
+  min-height: 2.75rem;
+}
+.ui-swing-bars__row + .ui-swing-bars__row {
+  border-top: var(--line-hair) solid color-mix(in srgb, var(--color-ink) 22%, transparent);
+}
+.ui-swing-bars__name {
+  grid-column: 1;
+  align-self: center;
+  padding: 0.25rem var(--space-3) 0.25rem 0;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.ui-swing-bars__name > small {
+  display: block;
+  color: var(--color-ink-3);
+}
+.ui-swing-bars__mark {
+  --_far: calc((100% - var(--_room) * 1em - 0.625rem) * var(--_run) / 100);
+  grid-column: -2;
+  display: block;
+  min-height: 2.25rem;
+  font-size: var(--type-small);
+}
+.ui-swing-bars__mark[data-side='left'] {
+  grid-column: 2;
+}
+/* the line in the middle, from row to row */
+.ui-swing-bars__mark[data-side='right']::after {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--line-hair)) auto 0 calc(var(--_edge) / -2);
+  border-left: var(--_edge) solid var(--color-ink);
+  pointer-events: none;
+}
+.ui-swing-bars__bar {
+  --_r: min(var(--radius-meter), 0.25rem);
+  position: absolute;
+  inset: calc(50% - 0.5rem) auto auto 0;
+  width: max(0.25rem, var(--_far));
+  height: 1rem;
+  border: var(--line-mark) solid var(--color-ink);
+  border-radius: 0 var(--_r) var(--_r) 0;
+  background: var(--color-diverging-high-2);
+}
+.ui-swing-bars__mark[data-side='left'] > .ui-swing-bars__bar {
+  inset-inline: auto 0;
+  border-radius: var(--_r) 0 0 var(--_r);
+}
+.ui-swing-bars__mark[data-way='loss'] > .ui-swing-bars__bar {
+  background: var(--color-diverging-low-2);
+}
+.ui-swing-bars__amount {
+  position: absolute;
+  inset: calc(50% - 0.65em) auto auto calc(max(0.25rem, var(--_far)) + 0.375rem);
+  font-weight: var(--weight-title);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.ui-swing-bars__mark[data-side='left'] > .ui-swing-bars__amount {
+  inset-inline: auto calc(max(0.25rem, var(--_far)) + 0.375rem);
+}
+/* nothing to draw: not known, or zero */
+.ui-swing-bars__mark:not([data-way]) > .ui-swing-bars__amount {
+  color: var(--color-ink-2);
+  font-weight: var(--weight-body);
+}
+.ui-swing-bars__mark > .ui-tooltip,
+.ui-waterfall-chart__mark > .ui-tooltip {
+  width: max-content;
+  max-width: 14rem;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  white-space: pre-line;
+}
+@container (width < 30rem) {
+  .ui-swing-bars__plot {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ui-swing-bars__plot[data-sides='one'] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ui-swing-bars__name {
+    grid-column: 1 / -1;
+    padding: 0.375rem 0 0;
+  }
+  .ui-swing-bars__side[data-side='left'],
+  .ui-swing-bars__mark[data-side='left'] {
+    grid-column: 1;
+  }
+  .ui-swing-bars__row {
+    grid-auto-flow: row;
+  }
+  .ui-swing-bars__mark {
+    grid-row: 2;
+  }
+}
+@media (pointer: coarse) {
+  .ui-swing-bars__mark {
+    min-height: 2.75rem;
+  }
+}
+.ui-swing-bars[data-height='fill'] {
+  flex: 1 1 auto;
+  height: 100%;
+}
+.ui-swing-bars[data-height='fill'] > .ui-swing-bars__plot {
+  grid-template-rows: auto minmax(0, 1fr);
+  min-height: 100%;
+}
+.ui-swing-bars[data-height='fill'] .ui-swing-bars__rows {
+  grid-auto-rows: minmax(max-content, 1fr);
+}
+.ui-swing-bars[data-view='table'][data-height='fill'] > .ui-table-wrap {
+  height: 100%;
+}
+.ui-swing-bars[data-view='table'] .ui-table:focus-visible {
+  outline-offset: -0.1875rem;
+}
+/* high contrast draws no grounds: a bar has an edge, and its sign says the rest */
+@media (forced-colors: active) {
+  .ui-swing-bars__bar {
+    border: max(var(--line-mark), var(--line-hair)) solid CanvasText;
+  }
+}

@@ -336,7 +336,8 @@ foot and a comment box at the screen's end stay over it.
   whole, a `meter-list` (`max={100}`, `unit="%"`, `note` the amount; without `note` the row says 한도 100%). Not for counts
   that a filter, a tab or a tile already shows.
 
-**Figures** (`line-chart`, `column-chart`, `rank-bars`, `split-bar`, `mini-chart`, `heat-grid`, `stacked-areas`; which answers which question: `docs/screens.md`,
+**Figures** (`line-chart`, `column-chart`, `rank-bars`, `split-bar`, `mini-chart`, `heat-grid`, `stacked-areas`,
+`waterfall-chart`, `swing-bars`; which answers which question: `docs/screens.md`,
 "Figures")
 
 - They have no edge and no ground: put them in a `box` with `content="text"`. They are as wide as their place;
@@ -352,7 +353,7 @@ foot and a comment box at the screen's end stay over it.
 - Charts side by side take one scale: `sharedScale(a, b, c)` gives `min` and `max`. A chart has one scale, never two.
 - `target` is one line across with its words, always shown; the amount of the current month is left out where no place is
   free.
-- `view="table"` shows `line-chart`, `column-chart`, `heat-grid` and `stacked-areas` as a table; the page switches with a `segmented-control` (차트, 표)
+- `view="table"` shows `line-chart`, `column-chart`, `heat-grid`, `stacked-areas`, `waterfall-chart` and `swing-bars` as a table; the page switches with a `segmented-control` (차트, 표)
   in the panel's head and keeps the choice.
 - Two or three amounts a month are `series` of a `column-chart`; more are a table. `axis` gives a value axis, for a panel
   whose head has no total.
@@ -382,6 +383,13 @@ foot and a comment box at the screen's end stay over it.
 - `marks` (`line-chart`, `stacked-areas`) says what was done and when: `{ month, words }`, a number over an upright line.
   The words stand beside the numbers where all of them fit, otherwise in a list under the chart, never cut. Mark what we
   did, not what the figures did; a mark beside a rise is no proof, so the title does not say that it caused it.
+- A `waterfall-chart` takes the whole and the steps, never the rest: the rest is their sum. A step taken off is a negative
+  amount, one that adds a positive one. What is not known is `null` with its `reason` (고지서가 아직 안 옴); the rest then
+  says what it is counted without. A tiny step is drawn larger than it is, and its amount says the truth. Where a column
+  would be too narrow for its words, the columns turn into rows.
+- `swing-bars` change one thing at a time and sort themselves, the longest first; `note` says by how much (2,500원 올림). The
+  side says what is done, `sides` in its words (반대로 하면, 이렇게 하면); the sign and the colour say gain or loss. `opposite`
+  is `null` where the other way is not known; without any `opposite` there is one side. One amount a row is `rank-bars`.
 - A panel's title may be its finding, a sentence; the `caption` under it then says of what, of when and in which unit
   (달마다 들어온 문의 · 2025.12–2026.11 · 건). `note` stays the short word after a title. A title claims only what the numbers
   carry: a few counts, values that are nearly equal and a period that is not over make no finding. Then the title is the
@@ -462,7 +470,7 @@ panels, above):
 | The window as panels         | `app-frame` `ground="panels"`; `side-nav` `look="framed"` with `choices` (the chooser and its list; `onSwitch` where the page opens its own), `searchKeys` and `foot`; `switchOpen`: is it open, `switchPopup`: what is that                                             |
 | Panels and cards             | `box` `tone="highlight"`, `category`, `face`, `note`, `caption`, `rule`; `stat-tile` `size="l"`, `frame="flush"`, `chart`                                                                                                                                                                    |
 | Fields and states            | `tag` `category`, `width="even"`; `status-tag` `look="sign"`, `"quiet"` or `"text"` (as the words of its row), `sign="pie"`; `linear-meter` and `meter-list` `bound="none"`, `status`, `category`; `gauge` `form="ring"`                                                 |
-| Figures                      | `line-chart`, `column-chart`, `rank-bars`, `split-bar`, `mini-chart`, `heat-grid`, `stacked-areas`                                                                                                                                                                                                   |
+| Figures                      | `line-chart`, `column-chart`, `rank-bars`, `split-bar`, `mini-chart`, `heat-grid`, `stacked-areas`, `waterfall-chart`, `swing-bars`                                                                                                                                                                    |
 | Rows with an amount          | `list` `leading="square"` (the icon in a small square), `lines="after"` (a short `meta` after the title), `amount`                                                                                                                                                       |
 | A board                      | `kanban-board` `look="framed"` with a `status` per lane, `refuses` on a lane that takes no card; `laneWidth="least"`: lanes that stay wide enough to read, `narrow="tabs"`: on a phone one lane under tabs (in plain HTML `data-lane-width`, `data-narrow`); `task-card` |
 | A schedule and a calendar    | `schedule-bars`, with `label` for the name a row's link or button is read by; `month-view` `namesShown`, `height="fill"` in a column with a height                                                                                                                       |
