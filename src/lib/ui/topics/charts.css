@@ -27,6 +27,7 @@
 }
 .ui-mini-chart[data-category] {
   --_hue: var(--_cat);
+  --_thin: oklch(from var(--_cat) min(l, 0.64) c h); /* a pale hue is too faint for a fine line */
 }
 .ui-mini-chart[data-gain-loss] {
   --_gain: var(--color-diverging-high-2);
@@ -58,7 +59,7 @@
 }
 .ui-mini-chart__line {
   fill: none;
-  stroke: var(--_hue, var(--color-ink-3));
+  stroke: var(--_thin, var(--color-ink-3));
   stroke-width: 0.109375rem;
   stroke-linejoin: round;
   stroke-linecap: round;
@@ -177,6 +178,14 @@
   height: 0.375rem;
   border-radius: var(--radius-pill);
   background: var(--color-ink);
+}
+/* at the tile's edges the dots of the two ends stand within it too */
+.ui-mini-chart[data-height='fill'] li:first-child > .ui-mini-chart__mark::after {
+  left: 0;
+}
+.ui-mini-chart[data-height='fill'] li:last-child > .ui-mini-chart__mark::after {
+  left: auto;
+  right: 0;
 }
 @container (width >= 0.625rem) {
   .ui-mini-chart .ui-mini-chart__whole {
