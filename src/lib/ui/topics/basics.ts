@@ -749,7 +749,6 @@ export const basics: Topic = {
         'color/line',
         'space/1',
         'space/3',
-        'space/4',
         'radius/m',
         'line/hair',
         'line/edge',

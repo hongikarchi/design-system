@@ -35,8 +35,8 @@ const under = { ...steps, whole: { ...whole, name: '이번 달에 들어온 돈 
 const row = (name, note, value, opposite) => ({ name, note, value, opposite });
 const swings = { label: '바꾸는 것', unit: '원', rows: [row('단골에게 보내는 생일 축하 쿠폰을 다시 시작하기', '한 사람에 2,500원씩', 420000, -420000), row('한 잔 값', '2,500원 올림', 12345678, -9876543), row('우유바꾸기와시럽바꾸기를한꺼번에', '한 통에 300원 쌈', -4000, null)] };
 const one = { ...swings, rows: swings.rows.map(({ opposite, ...r }) => r) };
-const costs = ['강사료', '재료비', '임대료', '카드 수수료', '환불한 돈', '받은 지원금', '관리비', '세금'].map((name, i) => step(name, i === 5 ? 1500000 : -12300000 / (i + 1)));
-const many = (n) => ({ ...steps, whole: { ...whole, value: 412000000 }, steps: costs.slice(0, n - 2) });
+const costs = ['강사료', '재료비', '임대료', '카드 수수료', '환불한 돈', '받은 지원금', '관리비', '세금'].map((name, i) => step(name, i === 5 ? 1500000 : [-12300000, -4100000, -6200000, -820000, -2400000, 0, -760000, -1900000][i]));
+const many = (n) => ({ ...steps, whole: { ...whole, value: 41200000 }, steps: costs.slice(0, n - 2) });
 const given = { steps, under, swings, one, seven: many(7), eight: many(8), nine: many(9), ten: many(10) };
 const part = (name, more) => (name === 'swings' || name === 'one' ? <SwingBars {...given[name]} {...more} /> : <WaterfallChart {...given[name]} {...more} />);
 const pages = {
@@ -181,12 +181,12 @@ for (const look of LOOKS) {
     for (const width of [400, 440, 480, 535, 600, 680, 800]) {
       await show(look, width, 'alone', name);
       const { turned, joined } = await ask<Stairs>('stairs()');
-      if ((stood && turned) || !joined || (width >= 535 && turned && name !== 'ten')) wrong.push(`${name} ${width}: ${turned ? 'rows' : 'columns'}`); // prettier-ignore
+      if ((stood && turned) || !joined || (width >= 535 && turned)) wrong.push(`${name} ${width}: ${turned ? 'rows' : 'columns'}`); // prettier-ignore
       stood ||= !turned;
       wrong.push(...(await ask<string[]>('faults()')).map((f) => `${name} ${width}: ${f}`));
     }
   }
-  await ok(!wrong.length, `${look}: up to nine steps stand upright in 535, all words apart ${wrong.slice(0, 4).join('; ')}`); // prettier-ignore
+  await ok(!wrong.length, `${look}: up to ten columns stand upright in 535, all words apart ${wrong.slice(0, 4).join('; ')}`); // prettier-ignore
   await show(look, 700, 'alone', 'swings');
   const s = await ask<Swing>('swing()');
   await ok(

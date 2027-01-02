@@ -806,7 +806,7 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
     27rem / var(--_m),
     min(
       5rem,
-      max(var(--_name) * var(--type-small) + 0.5rem, var(--_amount) * var(--type-small) + 0.1875rem)
+      max(var(--_name) * var(--type-small) + 0.5rem, var(--_amount) * var(--type-small) + 0.0625rem)
     )
   ); /* look: ok, no words stand in it: a width for the query */
 }
