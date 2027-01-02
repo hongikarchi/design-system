@@ -5,7 +5,10 @@ import { Box } from '../box/Box';
 import { PanelGrid } from './PanelGrid';
 
 const sample = ({ columns, ...p }: Record<string, any>) => (
-  <PanelGrid columns={columns && columns !== 'weighted' ? columns : undefined} {...p}>
+  <PanelGrid
+    columns={columns === 'rows' ? ['7-5', '5-7'] : columns === 'weighted' ? undefined : columns}
+    {...p}
+  >
     {['이번 달 시간', '마감이 가까운 일', '건물'].map((t) => (
       <Box key={t} content="text">
         {t}

@@ -21,13 +21,16 @@ export interface NamedFigure extends Unknown {
   mark?: boolean;
 }
 
-/** How wide a name is at the least, in em, when it goes on in a second line. */
-const inTwoLines = (pieces: string[]) =>
+/** How wide words are drawn, in em, where that decides whether they have room: a Korean letter is 0.92 in every look. */
+export const drawnWide = (words: string) =>
+  wideOf(words) - 0.08 * (words.match(/[가-힣]/g)?.length ?? 0);
+/** How wide words are at the least, in em, when they go on in a second line between two of their `pieces`. */
+export const inTwoLines = (pieces: string[], wide = wideOf) =>
   Math.min(
     ...pieces.map((_, i) =>
       Math.max(
         ...[pieces.slice(0, i), pieces.slice(i)].map((line) =>
-          wideOf(
+          wide(
             line
               .join('')
               .replaceAll(/[\u200b\u2060]/g, '')

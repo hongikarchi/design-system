@@ -1,7 +1,9 @@
 /* flow-figure.ts: how thick the body of `step-flow` is at each step, where it is broken, and what the steps and the
    pieces between them say. The registry and the React component draw from the same answers. Thickness is in percent of
    the room across the body, and is the count: never eased. No DOM. */
-import { fullAmount, unknownWords, type Unknown } from './figures';
+import { fullAmount, unknownWords, wideOf, type Unknown } from './figures';
+import { drawnWide, inTwoLines } from './named-columns-figure';
+import type { Category } from './react';
 
 /** One step: how many came so far. */
 export interface FlowStep extends Unknown {
@@ -13,6 +15,11 @@ export interface FlowStep extends Unknown {
   /** It does not follow from the step before: others are counted, or from another source. No share between the two and no
       body; the shares after it are of this one. */
   apart?: boolean;
+  /** The page's own words between the step before and this one, in the place of the share (평균 3일). The share is still
+      said on hover and in the table. */
+  words?: string;
+  /** The hue of its bar, the same as in the other charts; ink without one. */
+  category?: Category;
 }
 export interface FlowGiven {
   /** Two to ten, in order. */
@@ -35,6 +42,8 @@ const AFTER = 60;
 const LEAST = 2;
 /** How many points of a hundred part the largest loss from the next one. */
 const CLEAR = 10;
+
+const LOWEST = '가장 낮음';
 
 const places = (n: number) => Number(n.toFixed(2)) || 0;
 type Known = FlowStep & { value: number };
@@ -77,6 +86,7 @@ function said(steps: FlowStep[], i: number, unit: string, digits?: 1): string[] 
     known(step) ? `${step.name} ${countWords(step, unit)}` : `${step.name} ${unknownWords(step)}`,
   ];
   const share = shareOf(before, step, digits);
+  if (i && step.words) lines.push(step.words);
   if (share && known(before) && known(step)) {
     const by = step.value - before.value;
     if (by <= 0) lines.push(`앞 단계의 ${share.words}`);
@@ -148,15 +158,35 @@ export function flowFigure({ steps, unit = '', markWeakest = false, digits }: Fl
   };
   const shares = steps.slice(1).map((s, i) => (s.apart ? null : shareOf(steps[i], s, digits)));
   const marked = markWeakest ? weakest(shares, steps) : -1;
+  const pieces = steps.slice(1).map((s, i) => ({
+    key: i,
+    apart: !!s.apart,
+    ...piece(at(i), at(i + 1), broken && !i),
+    unknown: counts[i] === null || counts[i + 1] === null,
+    share: s.words ?? (s.apart ? APART : (shares[i]?.words ?? '')),
+    own: !!s.words,
+    /* beside the page's own words it would say something of them */
+    lowest: marked === i && !s.words ? LOWEST : undefined,
+  }));
+  const twoLines = (words: string) => inTwoLines(words.split(/(?<= )/), drawnWide);
+  const widest = (wide: number[]) => Number((Math.max(0, ...wide) + 0.3).toFixed(2));
+  const counted = steps.map((s) => countWords(s, unit));
   return {
     broken,
+    /* how wide the words of a step are at most, in letters: as long as it has that room it runs across */
+    vars: {
+      '--_name': widest(steps.map((s) => twoLines(s.name))),
+      '--_count': widest(counted.map(twoLines)),
+      '--_share': widest(pieces.flatMap((p) => [p.own ? twoLines(p.share) : wideOf(p.share), wideOf(p.lowest ?? '')])), // prettier-ignore
+    },
     steps: steps.map((s, i) => {
       const lines = said(steps, i, unit, digits);
       if (marked === i - 1 && i) lines.push('가장 많이 잃은 곳');
       return {
         key: i,
         name: s.name,
-        count: countWords(s, unit),
+        count: counted[i]!,
+        category: s.category,
         unknown: !known(s),
         /* nothing stands where the count is zero or not known */
         thick: counts[i] ? places(thick[i]!) : null,
@@ -165,14 +195,7 @@ export function flowFigure({ steps, unit = '', markWeakest = false, digits }: Fl
         tip: lines.join('\n'),
       };
     }),
-    pieces: steps.slice(1).map((s, i) => ({
-      key: i,
-      apart: !!s.apart,
-      ...piece(at(i), at(i + 1), broken && !i),
-      unknown: counts[i] === null || counts[i + 1] === null,
-      share: s.apart ? APART : (shares[i]?.words ?? ''),
-      weakest: marked === i,
-    })),
+    pieces,
   };
 }
 
@@ -198,7 +221,10 @@ export function flowTable({ steps, unit = '', digits }: FlowGiven) {
           words: known(s) ? countWords(s, unit) : unknownWords(s),
           long: !known(s) && !!s.reason,
         },
-        ...sharesOf(steps, i, digits).map((words) => ({ words, long: false })),
+        ...sharesOf(steps, i, digits).map((words, k) => ({
+          words: k || !i || !s.words ? words : words ? `${words} (${s.words})` : s.words,
+          long: !k && !!i && !!s.words,
+        })),
       ],
     })),
   };

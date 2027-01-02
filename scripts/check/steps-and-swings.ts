@@ -7,7 +7,8 @@
 //   the bars of both sides begin at one line, and their lengths are as their amounts; the words of the sides stand over
 //   their side, at the top
 //   one stop of the Tab key, arrows, Home and End; the whole amount on hover, on focus and on a tap
-//   in a place with a height they fill it; as a table the same figures in full
+//   seven to nine steps stand upright as long as their words have room, and are rows below that, never in between (#829)
+//   in a place with a height they fill it, the two-sided bars thicker with it; as a table the same figures in full
 //
 // node scripts/check/steps-and-swings.ts        (about 10 s)
 import fs from 'node:fs';
@@ -34,7 +35,12 @@ const under = { ...steps, whole: { ...whole, name: '이번 달에 들어온 돈 
 const row = (name, note, value, opposite) => ({ name, note, value, opposite });
 const swings = { label: '바꾸는 것', unit: '원', rows: [row('단골에게 보내는 생일 축하 쿠폰을 다시 시작하기', '한 사람에 2,500원씩', 420000, -420000), row('한 잔 값', '2,500원 올림', 12345678, -9876543), row('우유바꾸기와시럽바꾸기를한꺼번에', '한 통에 300원 쌈', -4000, null)] };
 const one = { ...swings, rows: swings.rows.map(({ opposite, ...r }) => r) };
-const given = { steps, under, swings, one };
+const costs = ['강사료', '재료비', '임대료', '카드 수수료', '환불한 돈', '받은 지원금', '관리비', '세금'].map((name, i) => step(name, i === 5 ? 1500000 : [-12300000, -4100000, -6200000, -820000, -2400000, 0, -760000, -1900000][i]));
+const many = (n) => ({ ...steps, whole: { ...whole, value: 41200000 }, steps: costs.slice(0, n - 2) });
+/* long names over short amounts, and names and amounts that both just have room */
+const paper = { ...steps, whole: { ...whole, value: 350 }, steps: ['원두와 우유', '포장·배달과 상자', '가게 세', '전기와 물', '카드 수수료', '함께 일하는 사람'].map((name, i) => step(name, [-96, -35, -60, -18, -12, -47][i])) };
+const rent = { ...many(9), steps: many(9).steps.map((s, i) => (i === 2 ? { ...s, name: '가게 빌리는 값' } : s)) };
+const given = { paper, rent, steps, under, swings, one, seven: many(7), eight: many(8), nine: many(9), ten: many(10) };
 const part = (name, more) => (name === 'swings' || name === 'one' ? <SwingBars {...given[name]} {...more} /> : <WaterfallChart {...given[name]} {...more} />);
 const pages = {
   alone: part,
@@ -54,7 +60,7 @@ const all = window.all = (s, of = document) => [...of.querySelectorAll(s)];
 const box = window.box = (e) => e.getBoundingClientRect();
 const inked = (e) => { const r = document.createRange(); r.selectNodeContents(e); return [...r.getClientRects()].filter((b) => b.width); };
 const meet = (a, b, room = 0) => a.left < b.right + room && b.left < a.right + room && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
-/* words of two neighbours nearer than 6px on one line, words out of the part, and words over a bar */
+/* words of two neighbours nearer than 6px on one line (two names: 3px), words out of the part, and words over a bar */
 window.faults = () => {
   const host = document.querySelector('#app').firstElementChild, edge = box(host);
   const words = all('[class$=__name], [class$=__amount], [class$=__side]', host).map((e) => [e, inked(e)]);
@@ -64,7 +70,7 @@ window.faults = () => {
     for (const r of rects) {
       if (r.left < edge.left - 1 || r.right > edge.right + 1) out.push('out: ' + e.textContent);
       if (bars.some((b) => meet(r, b))) out.push('on a bar: ' + e.textContent);
-      for (const [f, others] of words.slice(i + 1)) if (others.some((o) => meet(r, o, 6))) out.push(e.textContent + ' | ' + f.textContent);
+      for (const [f, others] of words.slice(i + 1)) if (others.some((o) => meet(r, o, [e, f].every((w) => w.className.endsWith('__name')) ? 3 : 6))) out.push(e.textContent + ' | ' + f.textContent);
     }
   });
   if (document.documentElement.scrollWidth > innerWidth) out.push('the page is wider than the window');
@@ -96,6 +102,7 @@ window.swing = () => {
     widths: bars.map(([, b]) => b.width),
     over: side('left').every((r) => r.right < at[0]) && side('right').every((r) => r.left > at[0]),
     top: Math.max(...all('.ui-swing-bars__side').map((e) => box(e).bottom)) <= Math.min(...all('.ui-swing-bars__row').map((e) => box(e).top)) + 1,
+    thick: box(all('.ui-swing-bars__bar')[0]).height,
   };
 };
 window.stops = () => all('[tabindex="0"]').length;
@@ -141,6 +148,7 @@ interface Swing {
   widths: number[];
   over: boolean;
   top: boolean;
+  thick: number;
 }
 
 const { pg, ask, show } = await open(1440);
@@ -170,6 +178,18 @@ for (const look of LOOKS) {
       `${look}, upright at ${width}: rows, one after the other ${JSON.stringify(s)} ${wrong}`,
     );
   }
+  const wrong: string[] = [];
+  for (const name of ['seven', 'eight', 'nine', 'ten', 'paper', 'rent']) {
+    let stood = false;
+    for (const width of [400, 440, 480, 535, 600, 680, 800]) {
+      await show(look, width, 'alone', name);
+      const { turned, joined } = await ask<Stairs>('stairs()');
+      if ((stood && turned) || !joined || (turned && width >= (name === 'ten' ? 600 : 535))) wrong.push(`${name} ${width}: ${turned ? 'rows' : 'columns'}`); // prettier-ignore
+      stood ||= !turned;
+      wrong.push(...(await ask<string[]>('faults()')).map((f) => `${name} ${width}: ${f}`));
+    }
+  }
+  await ok(!wrong.length, `${look}: up to nine columns stand upright in 535, ten from 600, all words apart ${wrong.slice(0, 4).join('; ')}`); // prettier-ignore
   await show(look, 700, 'alone', 'swings');
   const s = await ask<Swing>('swing()');
   await ok(
@@ -194,6 +214,15 @@ for (const name of ['steps', 'swings']) {
     `${name} fills the height of its place ${last}`,
   );
 }
+const thick = (await ask<Swing>('swing()')).thick;
+await show('default', 700, 'alone', 'swings', { digits: 1 });
+const own = (await ask<Swing>('swing()')).thick;
+await ok(thick > own * 1.5 && thick <= 40, `a bar grows with its row: ${own}, ${thick}`);
+await ok(
+  (await pg.locator('.ui-swing-bars__amount').allTextContents()).join() ===
+    '−987.7만,+1,234.6만,−42만,+42만,모름,−4,000',
+  'amounts to one decimal where they are asked so',
+);
 await ask("document.documentElement.style.setProperty('--color-flow-short', 'rgb(0, 0, 255)')");
 for (const look of ['default', 'neobrutalism']) {
   await show(look, 560, 'alone', 'under');

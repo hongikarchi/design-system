@@ -17,8 +17,13 @@ const sample = (p: Record<string, any>) => (
         value: 6,
         opposite: p.unknown === 'true' ? null : -4,
       },
-    ].map((r) => (p.opposite === 'false' ? { ...r, opposite: undefined } : r))}
-    unit="만원"
+    ]
+      .map((r) => (p.opposite === 'false' ? { ...r, opposite: undefined } : r))
+      .map((r) =>
+        p.digits === '1' ? { ...r, value: r.value * 10400, opposite: r.opposite! * 10300 } : r,
+      )}
+    unit={p.digits === '1' ? '원' : '만원'}
+    digits={p.digits === '1' ? 1 : undefined}
     height={p.height}
     view={p.view}
   />

@@ -7,6 +7,8 @@
 //   close to point at; what is not known is not joined over
 //   the figures of a row of tiles are level where one name needs more lines, and nothing in a tile is cut (#819)
 //   a picture that fills goes to the edges of its tile, in the colour of a category too, and panels of two widths (#819)
+//   rows of panels with widths of their own close up where one is missing; a figure that fills its tile has its unit under
+//   it, and a longer one goes on after a comma, in every kind of tile (#829)
 //   the small marks are told from their ground, and in high contrast they are there
 //
 // node scripts/check/key-figures.ts        (about 10 s)
@@ -46,6 +48,7 @@ const pages = {
   panels: (columns, n, height) => <PanelGrid columns={columns} height={height}>
     {Array.from({ length: n }, (_, i) => <Box key={i} content="text" heading={i === 1 ? long : '짧은 제목 ' + i} caption="지난 12달 · 명" foot={i === 0 && '모두 셋'} action={i === 2 && <button>더</button>}><i data-figure>그림</i></Box>)}
   </PanelGrid>,
+  money: (size, type) => <StatRow type={type}>{['128,450,000', '−12,345,678', '1,284', '12'].map((n, i) => <StatTile key={i} size={size} frame={type === 'strip' ? 'none' : 'box'} label="이름" unit={i === 3 ? '명 / 반' : '원'} delta="none">{n}</StatTile>)}</StatRow>,
   bare: () => <PanelGrid columns={2}><Box content="text" heading="제목" caption="명">가</Box><Box content="text">나</Box></PanelGrid>,
 };
 let root;
@@ -58,6 +61,8 @@ window.show = (theme, name, width, ...more) => {
 };
 const all = (s, of = document) => [...of.querySelectorAll(s)];
 const box = (e) => e.getBoundingClientRect();
+/* figures and units that leave the inside of their tile, or whose letters meet */
+window.money = () => all('.ui-stat-tile').flatMap((t) => { const inner = box(t), f = t.querySelector('.ui-stat-tile__figure'), u = t.querySelector('.ui-stat-tile__unit'); const ink = (e) => { const r = document.createRange(); r.selectNodeContents(e); return [...r.getClientRects()].filter((b) => b.width); }; const [a, b] = [ink(f), ink(u)]; return [[...a, ...b].some((r) => r.left < inner.left || r.right > inner.right - (t.dataset.frame === 'box' ? 4 : 1) || r.bottom > inner.bottom) && 'out: ' + t.textContent, a.some((x) => b.some((y) => x.left < y.right - 0.5 && y.left < x.right - 0.5 && x.top < y.bottom - 8 && y.top < x.bottom - 8)) && 'on: ' + t.textContent].filter(Boolean); });
 /* the things side by side: those whose upper edges are level */
 const rows = (s) => { const by = new Map(); for (const e of all(s)) { const y = Math.round(box(e).top); by.set(y, [...(by.get(y) ?? []), e]); } return [...by.values()]; };
 const level = (ys) => ys.length < 2 || Math.max(...ys) - Math.min(...ys) < 0.6;
@@ -175,6 +180,15 @@ for (const [columns, width, n, wanted] of [
   ['1-2', 1200, 2, '33 66'],
   ['2-1', 700, 2, '49 49'],
   ['1-2', 326, 2, '100 100'],
+  ['7-5', 1200, 4, '58 41 58 41'],
+  ['5-7', 1200, 2, '41 58'],
+  ['7-5', 1200, 3, '58 41 100'],
+  ['7-5', 700, 2, '49 49'],
+  [['7-5', '5-7', '2-1'], 1200, 6, '58 41 41 58 66 32'],
+  [['7-5', '5-7', '2-1'], 1200, 5, '58 41 41 58 100'],
+  [['7-5', '5-7', '2-1'], 1200, 8, '58 41 41 58 66 32 58 41'],
+  [['7-5', '5-7', '2-1'], 700, 3, '49 49 100'],
+  [['7-5', '5-7'], 326, 2, '100 100'],
 ] as const) {
   await show('default', 'panels', width, columns, n);
   const w = (await ask<number[]>('width()')).join(' ');
@@ -218,6 +232,14 @@ for (const look of LOOKS) {
         faults.push(...(await ask<string[]>('uneven()')).map((f) => where + f));
     }
   await ok(!faults.length, `${look}: uneven tiles are level, nothing cut ${faults.join('; ')}`);
+  const out: string[] = [];
+  for (const type of ['tiles', 'strip'])
+    for (const size of ['s', 'm'])
+      for (const width of [358, 480, 635, 900, 1160]) {
+        await show(look, 'money', width, size, type);
+        out.push(...(await ask<string[]>('money()')).map((f) => `${type} ${size} ${width} ${f}`));
+      }
+  await ok(!out.length, `${look}: long figures and their units stay in their tiles ${out.slice(0, 4).join('; ')}`); // prettier-ignore
   for (const n of [3, 4, 5]) {
     await show(look, 'timed', 1160, n, true);
     const alone = await ask<number>('high()');
