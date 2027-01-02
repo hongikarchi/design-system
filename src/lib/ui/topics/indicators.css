@@ -491,8 +491,7 @@
 }
 .ui-linear-meter[data-falls] .ui-linear-meter__fill {
   inset-inline: auto 50%;
-  border-radius: var(--radius-meter) 0 0 var(--radius-meter);
-  box-shadow: calc(-1 * var(--line-mark)) 0 0 var(--color-line);
+  scale: -1 1;
 }
 .ui-linear-meter[data-sides] .ui-linear-meter__limit {
   left: calc(50% + var(--_max));
