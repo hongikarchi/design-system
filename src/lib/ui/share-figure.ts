@@ -205,8 +205,14 @@ export function placeTiles(root: HTMLElement): (() => void) | undefined {
   const fits = (i: number, what: 'words' | 'number') => {
     const tile = tiles[i]!.firstElementChild!;
     const words = tile.querySelector<HTMLElement>(`.ui-share-tiles__${what}`)!;
+    /* as much air at the right as at the left: the box in the tile, and the words in their box */
+    const even = (outer: DOMRect, all: Element[]) => {
+      const inner = all.map((e) => e.getBoundingClientRect());
+      return inner.every((b) => outer.right - b.right > inner[0]!.left - outer.left - 0.1);
+    };
     return (
-      Math.max(words.scrollWidth, words.offsetWidth) <= tile.clientWidth &&
+      even(tile.getBoundingClientRect(), [words]) &&
+      even(words.getBoundingClientRect(), [...words.children]) &&
       words.offsetHeight <= tile.clientHeight
     );
   };

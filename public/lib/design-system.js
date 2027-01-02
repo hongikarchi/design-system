@@ -3512,7 +3512,11 @@
 		const fits = (i, what) => {
 			const tile = tiles[i].firstElementChild;
 			const words = tile.querySelector(`.ui-share-tiles__${what}`);
-			return Math.max(words.scrollWidth, words.offsetWidth) <= tile.clientWidth && words.offsetHeight <= tile.clientHeight;
+			const even = (outer, all) => {
+				const inner = all.map((e) => e.getBoundingClientRect());
+				return inner.every((b) => outer.right - b.right > inner[0].left - outer.left - .1);
+			};
+			return even(tile.getBoundingClientRect(), [words]) && even(words.getBoundingClientRect(), [...words.children]) && words.offsetHeight <= tile.clientHeight;
 		};
 		const place = () => {
 			if (!box.offsetWidth) return;

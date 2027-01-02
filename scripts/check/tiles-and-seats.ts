@@ -71,7 +71,8 @@ window.faults = () => {
     if (Math.abs((r.width * r.height) / (place.width * place.height) * 100 - share) > 0.1) out.push('area: ' + said);
     if (share >= 1 && Math.max(r.width / r.height, r.height / r.width) > 5) out.push('a strip: ' + said);
     const shown = all('.ui-share-tiles__words > *, .ui-share-tiles__number', li).filter((e) => getComputedStyle(e).visibility === 'visible' && e.offsetWidth);
-    for (const e of shown) for (const b of inked(e)) if (b.left < r.left || b.right > r.right || b.top < r.top || b.bottom > r.bottom) out.push('cut: ' + e.textContent);
+    const inner = box(tile), rim = parseFloat(getComputedStyle(tile).borderRightWidth);
+    for (const e of shown) for (const b of inked(e)) if (b.left < r.left || b.right > inner.right - rim - parseFloat(getComputedStyle(e.closest('.ui-share-tiles__words, .ui-share-tiles__number')).paddingRight) + 0.1 || b.top < r.top || b.bottom > r.bottom) out.push('cut: ' + e.textContent);
     const begins = (e) => { const c = getComputedStyle(e).backgroundColor; return c === 'rgba(0, 0, 0, 0)' || c !== getComputedStyle(tile).backgroundColor; };
     if (all('.ui-share-tiles__words, .ui-share-tiles__number', li).some((e) => box(e).width && begins(e))) out.push('the pattern runs through the words: ' + said);
     if (shown.length && contrast(tile) < 4.5) out.push('contrast ' + contrast(tile) + ': ' + said);
