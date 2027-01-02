@@ -116,6 +116,10 @@ export function plan(fast: boolean, only: System | undefined): Check[] {
     `${CHECK}/steps-and-swings.ts`,
   ]);
   add('ui', 'the flow between steps', [...NODE, `${CHECK}/step-flow.ts`]);
+  add('ui', 'charts of dots: where, before and after, as expected', [
+    ...NODE,
+    `${CHECK}/dot-figures.ts`,
+  ]);
   add('ui', 'what is the large part, and how many seats are taken', [
     ...NODE,
     `${CHECK}/tiles-and-seats.ts`,
@@ -197,6 +201,7 @@ export const SECONDS: Record<string, number> = {
   'parts of a whole over time, and numbered marks': 10,
   'what comes off a whole, and what changes it most': 17,
   'the flow between steps': 10,
+  'charts of dots: where, before and after, as expected': 20,
   'what is the large part, and how many seats are taken': 17,
   'the window as panels, and a look with edges': 25,
   'the parts where they stand': 17,
@@ -395,6 +400,10 @@ export const COVERS: [RegExp, string[] | 'all' | 'screen' | 'none'][] = [
     ['the flow between steps'],
   ],
   [
+    /^src\/lib\/ui\/((before-after-figure|dot-figure|map-figure|name-place|slope-figure)\.ts|topics\/(basics|charts|layout)\.css)$/,
+    ['charts of dots: where, before and after, as expected'],
+  ],
+  [
     /^src\/lib\/ui\/topics\/(basics|date|form|indicators|layout|login|navigation)\.ts$/,
     ['the window as panels, and a look with edges'],
   ],
@@ -510,6 +519,7 @@ const PAGES: Record<string, string> = {
   'parts of a whole over time, and numbered marks': `${CHECK}/stacked-areas.ts`,
   'what comes off a whole, and what changes it most': `${CHECK}/steps-and-swings.ts`,
   'the flow between steps': `${CHECK}/step-flow.ts`,
+  'charts of dots: where, before and after, as expected': `${CHECK}/dot-figures.ts`,
   'what is the large part, and how many seats are taken': `${CHECK}/tiles-and-seats.ts`,
   'the window as panels, and a look with edges': `${CHECK}/panels.ts`,
   'the parts where they stand': `${CHECK}/in-place.ts`,

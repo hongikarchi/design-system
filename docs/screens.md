@@ -92,6 +92,10 @@ The question picks the figure. One figure answers one question; two questions ar
 | What comes off what we earn, and how much is left? | `waterfall-chart`: the whole, a hanging step for each thing taken off, and the rest, which it works out itself |
 | Which one thing changes the result the most? | `swing-bars`: a row for each thing we could change, the gain and the loss from one middle line, the longest at the top |
 | At which step are people lost? | `step-flow`, two to six steps the same people go through, with `markWeakest` when the title speaks of it |
+| Where do things crowd over two amounts? | `dot-map` with `quarters`, each named by what lying there means; `mark` the few that the title speaks of |
+| Did it come out as expected? | `dot-map` with `equal`: expected across, actual up, one scale, and the line where both are equal |
+| Is it different after the day of a change? | `before-after`: a dot for each single time, the average of each side, `even` for where nothing is won or lost. It shows a difference, never its cause |
+| Which of many things went up and which down between two times? | `slope-chart`, up to ten, with `mark` for the one or two the title speaks of |
 | How is a whole divided, and is that as it was meant? | `split-bar` |
 | What is the large part? | `share-tiles` for 5 to 12 parts of one whole that differ much; up to four parts are a `split-bar`, and amounts close to one another are compared in `rank-bars` |
 | How many of how many seats are taken? | `seat-squares` up to 40 seats; above that a `completion-meter`, or a `split-bar` where some are held |

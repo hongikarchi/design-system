@@ -3,13 +3,17 @@
    stacked-areas is drawn on the plot, the axis and the names of the months of line-chart there. */
 import { UI, type Topic, type Props } from '../ui';
 import { on } from '../dom';
+import { beforeAfterFigure, beforeAfterTable, type BeforeAfterGiven } from '../before-after-figure';
+import { wireDots } from '../behaviours/charts/dots';
 import { wireHeat } from '../behaviours/charts/heat-grid';
 import { wireFigureMarks } from '../behaviours/indicators/figure-marks';
 import { figureTable, noteList, noteMarks, periodRow } from '../figure-markup';
 import { fullAmount, moveMark } from '../figures';
 import { flowFigure, flowTable, type FlowStep } from '../flow-figure';
 import { heatFigure, type HeatGiven, type HeatRow } from '../heat-figure';
+import { mapFigure, mapTable, type MapDot, type MapGiven } from '../map-figure';
 import { miniBars, miniLine, miniSquares } from '../mini-figure';
+import { slopeFigure, slopeTable, type SlopeGiven } from '../slope-figure';
 import { stackFigure, stackTable, type StackPart } from '../stack-figure';
 import { swingFigure, type SwingGiven } from '../swing-figure';
 import { noteFigure, type TimeNote } from '../time-notes';
@@ -287,6 +291,213 @@ const stepFlow = (p: Props = {}, most = 6) => {
     )}${drawn.map((s) => (s.thick === null ? '' : `<i class="ui-step-flow__bar"${flag('unmeasured', s.unmeasured)} style="--_i:${s.key};--_thick:${s.thick}"></i>`)).join('')}${pieces.map((b) => (b.share ? `<span class="ui-step-flow__share"${flag('weakest', b.weakest)} style="--_i:${b.key}">${b.weakest ? '<small>가장 낮음</small>' : ''}<span>${b.share}</span></span>` : '')).join('')}</div><ol aria-label="${label}">${drawn.map((s) => `<li><span class="ui-step-flow__step ui-tooltip-anchor" role="img" aria-label="${s.words}" tabindex="${s.key ? -1 : 0}"><span class="ui-step-flow__words"><span class="ui-step-flow__name">${s.name}</span><span class="ui-step-flow__count"${flag('unknown', s.unknown)}>${s.count}</span></span><span class="ui-tooltip" data-side="top" role="tooltip">${s.tip}</span></span></li>`).join('')}</ol></div></div></div>`;
 };
 UI.part('step-flow', (el) => on(el, 'keydown', moveMark));
+
+/* ---- charts of dots ---- */
+const at = (vars: Record<string, string | number>) =>
+  Object.entries(vars)
+    .map(([k, v]) => `${k}:${v}`)
+    .join(';');
+type Dot = {
+  words: string;
+  tip: string;
+  side: string;
+  size: string;
+  stop: boolean;
+  dx: number;
+  dy: number;
+  mark?: boolean;
+  faded?: boolean;
+};
+const dotMark = (d: Dot, place: Record<string, number>) =>
+  `<li><span class="ui-dot-map__dot ui-tooltip-anchor"${d.size === 'one' ? '' : ` data-size="${d.size}"`}${flag('mark', !!d.mark)}${flag('faded', !!d.faded)} role="img" aria-label="${d.words}" tabindex="${d.stop ? 0 : -1}" style="${at({ ...place, '--_dx': d.dx, '--_dy': d.dy })}"><span class="ui-tooltip" data-side="${d.side}" role="tooltip">${d.tip}</span></span></li>`;
+const dotNotes = (sizes: { size: string; words: string }[], missing?: string) =>
+  (sizes.length
+    ? `<ul class="ui-dot-map__sizes" aria-label="점의 뜻">${sizes.map((s) => `<li><i${s.size === 'one' ? '' : ` data-size="${s.size}"`}></i>${s.words}</li>`).join('')}</ul>`
+    : '') + (missing ? `<p class="ui-dot-map__missing">${missing}</p>` : '');
+
+const plants: [string, number, number][] = [
+  ['몬스테라', 46, 12400],
+  ['고무나무', 18, 15800],
+  ['선인장', 72, 3100],
+  ['스투키', 58, 9200],
+  ['올리브나무', 12, 21500],
+  ['아이비', 34, 2600],
+  ['유칼립투스', 27, 7400],
+  ['로즈마리', 64, 1900],
+];
+const kindsOf = (many: string, unknown: boolean): MapDot[] => {
+  const few = plants.map(([name, x, y]) => ({ name, x, y }));
+  if (unknown)
+    return few.map((d, i) => (i === 6 ? { ...d, y: null, reason: '들인 값을 모름' } : d));
+  if (many === '8') return few;
+  return Array.from({ length: Number(many) }, (_, i) => ({
+    name: `화분 ${i + 1}`,
+    x: 6 + ((i * 37) % 71),
+    y: 1500 + ((i * i * 410 + i * 1730) % 19000),
+    mark: i === 4 || i === 11,
+  }));
+};
+const dotMap = (p: Props = {}) => {
+  const equal = p.form === 'equal';
+  const dots = equal
+    ? plants.map(([name, x], i) => ({ name, x, y: x + [14, -6, 9, -21, 3, 0, 11, -12][i]! }))
+    : kindsOf(p.dots ?? '8', p.unknown === 'true');
+  const given: MapGiven = {
+    dots,
+    x: { name: equal ? '팔릴 것으로 본 수' : '한 달에 팔린 수', unit: '개' },
+    y: equal ? { name: '팔린 수', unit: '개' } : { name: '하나를 팔고 남는 돈', unit: '원' },
+    quarters: equal
+      ? undefined
+      : {
+          topLeft: '적게 팔리고 많이 남음',
+          topRight: '많이 팔리고 많이 남음',
+          bottomLeft: '적게 팔리고 적게 남음',
+          bottomRight: '많이 팔리고 적게 남음',
+        },
+    equal,
+    counted: '가지',
+  };
+  const label = equal ? '화분마다 본 것과 팔린 것' : '화분마다 팔린 수와 남는 돈';
+  const fill = p.height === 'fill' ? { height: 'fill' } : {};
+  if (p.view === 'table')
+    return figureTable(attrs('dot-map', { ...fill, view: 'table' }), label, mapTable(given));
+  const f = mapFigure(given);
+  const named = f.dots
+    .map((d, i) => ({ ...d, i }))
+    .filter((d) => d.named)
+    .sort((a, b) => Number(b.mark) - Number(a.mark));
+  const axisName = (way: string, n: { name: string; line?: string }) =>
+    `<div class="ui-dot-map__axis-name" data-axis="${way}" aria-hidden="true">${n.name}${n.line ? ` <small>${n.line}</small>` : ''}</div>`;
+  const corners = (edge: string, left: string, right: string) =>
+    left || right
+      ? `<div class="ui-dot-map__corners" data-edge="${edge}"><span>${left}</span><span>${right}</span></div>`
+      : '';
+  return (
+    `<div ${attrs('dot-map', { ...(f.equal ? { form: 'equal' } : {}), ...fill })} data-ui="dot-map">` +
+    axisName('y', f.yName) +
+    `<div class="ui-dot-map__frame" aria-hidden="true"></div>` +
+    (f.corners ? corners('top', f.corners.topLeft, f.corners.topRight) : '') +
+    `<div class="ui-dot-map__ticks" data-axis="y" aria-hidden="true">${f.yTicks.map((t) => `<span style="--_at:${t.at}">${t.words}</span>`).join('')}</div>` +
+    `<div class="ui-dot-map__plot">` +
+    (f.lines
+      ? `<div class="ui-dot-map__split" aria-hidden="true" style="${at({ '--_x': f.lines.x, '--_y': f.lines.y })}"><i></i><i></i></div>`
+      : '') +
+    (f.equal
+      ? '<svg class="ui-dot-map__equal" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 100L100 0"></path></svg>'
+      : '') +
+    `<ul aria-label="${label}">${f.dots.map((d) => dotMark(d, { '--_x': d.x, '--_y': d.y })).join('')}</ul>` +
+    named
+      .map(
+        (d) =>
+          `<span class="ui-dot-map__name"${flag('mark', d.mark)} data-at="${d.i}" aria-hidden="true" style="${at({ '--_x': d.x, '--_y': d.y })}"><i></i>${d.name}</span>`,
+      )
+      .join('') +
+    '</div>' +
+    (f.corners ? corners('bottom', f.corners.bottomLeft, f.corners.bottomRight) : '') +
+    `<div class="ui-dot-map__ticks" data-axis="x" aria-hidden="true">${f.xTicks.map((t) => `<span style="--_at:${t.at}">${t.words}</span>`).join('')}</div>` +
+    axisName('x', f.xName) +
+    dotNotes(f.sizes, f.missing) +
+    '</div>'
+  );
+};
+
+const daysBefore = [84, 97, 76, 102, 88, 91, 79, 95, 110, 83, 90, 86];
+const daysAfter = [93, 118, 104, 121, 99, 126, 88, 115, 131, 108, 112, 119];
+const beforeAfter = (p: Props = {}) => {
+  const many = p.times === 'many';
+  const days = (values: number[], month: number, n: number) =>
+    Array.from({ length: n }, (_, i) => ({
+      name: many ? `${i + 1}번째 날` : `${month}.${i + 1}`,
+      value: values[i % values.length]! + Math.floor(i / values.length) * ((i % 3) - 1) * 3,
+    }));
+  const given: BeforeAfterGiven = {
+    before: { name: '문을 일찍 열기 전', times: days(daysBefore, 4, many ? 72 : 12) },
+    after: {
+      name: '일찍 연 뒤',
+      times: days(daysAfter, 5, many ? 65 : p.times === 'few' ? 3 : 12).map((t, i) =>
+        p.unknown === 'true' && i === 1 ? { ...t, value: null, reason: '세지 않음' } : t,
+      ),
+    },
+    unit: '명',
+    even: p.even === 'true' ? { value: 100, words: '본전' } : undefined,
+    counted: '일',
+  };
+  const label = '하루에 온 손님';
+  const fill = p.height === 'fill' ? { height: 'fill' } : {};
+  if (p.view === 'table')
+    return figureTable(
+      attrs('before-after', { ...fill, view: 'table' }),
+      label,
+      beforeAfterTable(given),
+    );
+  const f = beforeAfterFigure(given);
+  return (
+    `<div ${attrs('before-after', fill)} data-ui="before-after"><div class="ui-before-after__body">` +
+    `<div class="ui-before-after__axis" aria-hidden="true">${f.lines.map((l) => `<span style="--_v:${l.v}">${l.words}</span>`).join('')}</div>` +
+    f.sides
+      .map(
+        (s) =>
+          `<div class="ui-before-after__side" data-side="${s.kind}" style="--_n:${s.slots}"><div class="ui-before-after__head"><span>${s.name}</span>${s.average ? `<span class="ui-before-after__mean"${flag('few', s.average.few)}><i aria-hidden="true"></i>${s.average.words} <b>${s.average.amount}</b></span>` : ''}</div><div class="ui-before-after__plot">${f.lines.map((l) => `<i class="ui-before-after__rule" style="--_v:${l.v}"></i>`).join('')}${f.even ? `<i class="ui-before-after__even" style="--_v:${f.even.v}"></i>` : ''}${s.average ? `<i class="ui-before-after__average"${flag('few', s.average.few)} style="--_v:${s.average.v}"></i>` : ''}<ul aria-label="${label}, ${s.name}">${s.dots.map((d) => dotMark(d, { '--_t': d.t, '--_v': d.v })).join('')}</ul></div></div>`,
+      )
+      .join('') +
+    (f.even
+      ? `<div class="ui-before-after__even-words"><span style="--_v:${f.even.v}">${f.even.words}</span></div>`
+      : '') +
+    `</div>${dotNotes(f.sizes, f.missing)}</div>`
+  );
+};
+
+const slopes: [string, number, number][] = [
+  ['몬스테라', 410000, 568000],
+  ['고무나무', 322000, 284000],
+  ['선인장', 196000, 223000],
+  ['스투키', 389000, 402000],
+  ['손으로 빚은 작은 화분', 141000, 388000],
+  ['흙과 비료', 205000, 197000],
+];
+const slopeChart = (p: Props = {}, most = 6) => {
+  const given: SlopeGiven = {
+    things: slopes.slice(0, most).map(([name, before, after], i) => ({
+      name,
+      before,
+      after: p.unknown === 'true' && i === 2 ? null : after,
+      ...(p.unknown === 'true' && i === 2 ? { reason: '아직 세지 않음' } : {}),
+      mark: p.mark === 'true' && i === 4,
+    })),
+    times: ['4월', '5월'],
+    unit: '원',
+    counted: '가지',
+  };
+  const label = '물건마다 두 달의 판 돈';
+  const fill = p.height === 'fill' ? { height: 'fill' } : {};
+  if (p.view === 'table')
+    return figureTable(attrs('slope-chart', { ...fill, view: 'table' }), label, slopeTable(given));
+  const f = slopeFigure(given);
+  const ends = (kind: string, all: typeof f.before) =>
+    `<ul class="ui-slope-chart__ends" data-end="${kind}" aria-hidden="true">${all.map((e) => `<li${flag('mark', e.mark)}${flag('faded', e.faded)} style="--_y:${e.y};--_place:${e.place}"><span>${e.name}</span> <b>${e.words}</b></li>`).join('')}</ul>`;
+  const leads = (kind: string, all: typeof f.before) =>
+    `<div class="ui-slope-chart__leads" data-end="${kind}" aria-hidden="true">${all.map((e) => `<i style="--_y:${e.y};--_place:${e.place}"></i>`).join('')}</div>`;
+  return (
+    `<div ${attrs('slope-chart', fill)} data-ui="slope-chart" style="--_n:${f.lines.length}">` +
+    `<div class="ui-slope-chart__time" data-end="before">${given.times[0]}</div><div class="ui-slope-chart__time" data-end="after">${given.times[1]}</div>` +
+    ends('before', f.before) +
+    leads('before', f.before) +
+    `<ul class="ui-slope-chart__plot" aria-label="${label}">${f.lines
+      .map(
+        (l) =>
+          `<li${flag('mark', l.mark)}${flag('faded', l.faded)}><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 ${l.from}L100 ${l.to}"></path></svg><i style="--_y:${l.from}"></i><span class="ui-slope-chart__dot ui-tooltip-anchor" role="img" aria-label="${l.words}" tabindex="${l.stop ? 0 : -1}" style="--_y:${l.to}"><span class="ui-tooltip" data-side="left" role="tooltip">${l.tip}</span></span></li>`,
+      )
+      .join('')}</ul>` +
+    leads('after', f.after) +
+    ends('after', f.after) +
+    dotNotes([], f.missing) +
+    '</div>'
+  );
+};
+
+UI.part('dot-map', wireDots);
+UI.part('before-after', wireDots);
+UI.part('slope-chart', wireDots);
 
 const paid: [string, number][] = [
   ['원두와 우유', 3120000],
@@ -833,6 +1044,222 @@ export const charts: Topic = {
       wide: true,
       render: (p) => stepFlow(p),
       stage: () => `<div class="demo-charts-flow">${stepFlow({}, 3)}</div>`,
+    },
+    {
+      id: 'dot-map',
+      ko: '점 지도',
+      en: 'Dot map',
+      also: ['산점도', '분산형 차트', '사분면 그래프'],
+      keywords: [
+        '두 가지를 함께 견주어 어디에 몰려 있는지',
+        '네 칸으로 나눈 그래프',
+        '생각한 것과 실제가 맞았는지',
+        '자주 사고 많이 쓰는 손님',
+      ],
+      use: '저마다 두 가지 값이 있는 것들이 어디에 몰려 있는지, 또는 생각한 값과 실제 값이 맞았는지 볼 때.',
+      rules: [
+        '네 칸에는 그 자리의 뜻을 짧게 적는다(quarters). 나누는 선은 정해 준 값에, 값이 없으면 가운데값에 선다.',
+        '여덟 개까지는 모두 이름이 붙는다. 더 많으면 mark를 준 것만 붙고, 나머지는 가리키거나 누르면 나온다.',
+        '생각과 실제를 견줄 때는 equal을 준다. 두 축이 같은 자를 쓰고, 둘이 같은 자리에 선이 그어진다.',
+        '60개가 넘으면 점 하나가 열 개를 뜻하고 그렇게 적힌다. 표시한 것은 따로 그린다.',
+        '모르는 것은 0이 아니다. 그리지 않고 그래프 아래에 이름과 까닭을 적는다.',
+        '몰려 있다고 해서 하나가 다른 하나의 까닭이라고 적지 않는다.',
+      ],
+      diff: {
+        'heat-grid': '정해진 칸마다 얼마인지가 아니라 하나하나가 놓인 자리',
+        'rank-bars': '한 가지 값의 순위가 아니라 두 가지 값을 함께 견줌',
+      },
+      props: {
+        form: ['quarters', 'equal'],
+        dots: ['8', '24', '140'],
+        unknown: ['false', 'true'],
+        height: ['own', 'fill'],
+        view: ['chart', 'table'],
+      },
+      labels: {
+        form: '묻는 것',
+        quarters: '어디에 몰려 있나',
+        equal: '생각이 맞았나',
+        dots: '점의 수',
+        unknown: '모르는 것',
+        height: '높이',
+        own: '정해진 높이',
+        fill: '놓인 자리를 채움',
+        view: '보기',
+        chart: '그래프',
+        table: '표',
+      },
+      parts: {
+        '그려지는 자리': 'plot',
+        점: 'dot',
+        이름: 'name',
+        '칸의 뜻': 'corners',
+        '나누는 선': 'split',
+        '같은 자리의 선': 'equal',
+        '모르는 것': 'missing',
+      },
+      /* slots: none; the figures come from a data prop */
+      slots: {},
+      needs: ['basics', 'feedback'],
+      tokens: [
+        'color/surface',
+        'color/ink',
+        'color/ink-2',
+        'color/ink-3',
+        'type/small',
+        'weight/body',
+        'weight/control',
+        'weight/title',
+        'space/1',
+        'space/2',
+        'space/3',
+        'space/4',
+        'radius/pill',
+        'line/hair',
+        'line/mark',
+      ],
+      wide: true,
+      render: (p) => dotMap(p),
+      stage: () => `<div class="demo-charts-dots">${dotMap({ dots: '24' })}</div>`,
+    },
+    {
+      id: 'before-after',
+      ko: '앞뒤 점 그래프',
+      en: 'Before and after',
+      also: ['전후 비교', '평균 비교', '바꾸기 전과 뒤'],
+      keywords: [
+        '바꾼 날 앞뒤로 달라졌는지',
+        '앞뒤 평균 견주기',
+        '하루하루를 점으로',
+        '본전을 넘은 날',
+      ],
+      use: '무엇을 바꾼 날의 앞과 뒤가 다른지, 한 번 한 번의 값과 평균으로 볼 때.',
+      rules: [
+        '점 하나가 한 번이다. 양쪽은 같은 자를 쓰고, 저마다의 평균이 선과 수로 나온다.',
+        '다섯 번이 안 되는 쪽의 평균은 점선이고 ‘3번의 평균’처럼 몇 번인지 말한다.',
+        '달라진 까닭이나 증거라고 적지 않는다. 제목도 ‘일찍 연 뒤 손님이 더 왔다’까지만 쓴다.',
+        '얻지도 잃지도 않는 값이 있으면 even으로 준다. 양쪽을 지나는 선과 말이 나온다.',
+        '모르는 날은 0이 아니다. 그 자리를 비우고 그래프 아래에 날과 까닭을 적는다.',
+        '한쪽이 60번을 넘으면 양쪽 모두 점 하나가 열 번을 뜻하고 그렇게 적힌다.',
+      ],
+      diff: {
+        'line-chart': '흐름이 아니라 어느 날 앞과 뒤의 차이',
+        'slope-chart': '여러 가지가 아니라 한 가지의 여러 번',
+      },
+      props: {
+        times: ['12', 'few', 'many'],
+        even: ['false', 'true'],
+        unknown: ['false', 'true'],
+        height: ['own', 'fill'],
+        view: ['chart', 'table'],
+      },
+      labels: {
+        times: '한쪽의 횟수',
+        few: '뒤가 세 번뿐',
+        many: '60번 넘음',
+        even: '본전 선',
+        unknown: '모르는 날',
+        height: '높이',
+        own: '정해진 높이',
+        fill: '놓인 자리를 채움',
+        view: '보기',
+        chart: '그래프',
+        table: '표',
+      },
+      parts: {
+        '그려지는 자리': 'plot',
+        '앞과 뒤': 'side',
+        '이름과 평균': 'head',
+        '평균 선': 'average',
+        '본전 선': 'even',
+        '값의 눈금': 'axis',
+      },
+      /* slots: none; the figures come from a data prop */
+      slots: {},
+      needs: ['basics', 'feedback'],
+      tokens: [
+        'color/ink',
+        'color/ink-2',
+        'color/ink-3',
+        'type/body',
+        'type/small',
+        'weight/title',
+        'space/1',
+        'space/2',
+        'space/3',
+        'line/hair',
+        'line/mark',
+      ],
+      wide: true,
+      render: (p) => beforeAfter(p),
+      stage: () => `<div class="demo-charts-dots">${beforeAfter({})}</div>`,
+    },
+    {
+      id: 'slope-chart',
+      ko: '앞뒤 선 그래프',
+      en: 'Slope chart',
+      also: ['기울기 그래프', '슬로프 차트', '두 때 비교'],
+      keywords: [
+        '여러 가지가 두 달 사이에 어떻게 달라졌는지',
+        '무엇이 오르고 무엇이 내렸는지',
+        '앞과 뒤를 선으로 잇기',
+      ],
+      use: '여러 가지가 두 때 사이에 저마다 늘었는지 줄었는지 한눈에 볼 때.',
+      rules: [
+        '선 하나가 한 가지다. 왼쪽 끝이 앞, 오른쪽 끝이 뒤이고 두 끝에 이름과 값이 선다.',
+        '제목이 말하는 하나나 둘에만 mark를 준다. 나머지는 회색이 된다.',
+        '열 가지까지. 더 많으면 표나 rank-bars로 보인다.',
+        '긴 이름은 다음 줄로 넘어가고, 서로 닿으면 비켜서며 가는 선으로 이어진다.',
+        '한쪽이라도 모르면 선을 긋지 않고 그래프 아래에 이름과 까닭을 적는다.',
+        '눈금은 0에서 시작하지 않는다. 얼마나 큰지가 아니라 어느 쪽으로 움직였는지를 본다.',
+      ],
+      diff: {
+        'before-after': '한 가지의 여러 번이 아니라 여러 가지의 두 때',
+        'line-chart': '여러 달의 흐름이 아니라 처음과 끝 둘',
+        'rank-bars': '지금의 순위가 아니라 두 때 사이의 움직임',
+      },
+      props: {
+        mark: ['false', 'true'],
+        unknown: ['false', 'true'],
+        height: ['own', 'fill'],
+        view: ['chart', 'table'],
+      },
+      labels: {
+        mark: '하나를 표시함',
+        unknown: '모르는 것',
+        height: '높이',
+        own: '정해진 높이',
+        fill: '놓인 자리를 채움',
+        view: '보기',
+        chart: '그래프',
+        table: '표',
+      },
+      parts: {
+        '그려지는 자리': 'plot',
+        '때의 이름': 'time',
+        '끝의 이름과 값': 'ends',
+        '비켜선 이름을 잇는 선': 'leads',
+        '뒤의 점': 'dot',
+      },
+      /* slots: none; the figures come from a data prop */
+      slots: {},
+      needs: ['basics', 'feedback'],
+      tokens: [
+        'color/ink',
+        'color/ink-2',
+        'color/ink-3',
+        'type/small',
+        'weight/body',
+        'weight/control',
+        'weight/title',
+        'space/2',
+        'radius/pill',
+        'line/hair',
+        'line/mark',
+      ],
+      wide: true,
+      render: (p) => slopeChart(p),
+      stage: () => `<div class="demo-charts-dots">${slopeChart({ mark: 'true' }, 3)}</div>`,
     },
     {
       id: 'share-tiles',

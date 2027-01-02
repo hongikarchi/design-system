@@ -1302,6 +1302,645 @@ td[data-now] > .ui-heat-grid__cell {
   }
 }
 
+/* ===== dot-map · 점 지도 =====
+   Figma: Charts / Dot map   Form=Quarters|Equal  Dots=8|24|140  Unknown=False|True  Height=Own|Fill  View=Chart|Table
+   Dots over two amounts (map-figure.ts): --_x and --_y are places in the plot in percent, from the top left. The words of
+   the quarters stand in bands over and under the plot, inside its frame, so that no dot and no name meets them. A name
+   stands beside its dot, where a script that measures the chart says it is free (name-place.ts), and a fine line leads to
+   it where that is further off. Dots at one place stand side by side (--_dx, --_dy, in widths of a dot).
+   Equal: one scale on both axes, a square, and the line where both amounts are equal. Narrow, every form is a square. */
+.ui-dot-map {
+  --_h: 17rem;
+  --_air: 0.75rem;
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  width: 100%;
+  color: var(--color-ink);
+  font-size: var(--type-small);
+  line-height: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+.ui-dot-map[data-form='equal'] {
+  grid-template-columns: auto minmax(0, 20rem);
+  justify-content: center;
+  align-content: center;
+}
+.ui-dot-map[data-view='table'] {
+  display: block;
+  container-type: normal;
+}
+.ui-dot-map__axis-name {
+  color: var(--color-ink-2);
+  font-weight: var(--weight-control);
+  word-break: keep-all;
+}
+.ui-dot-map__axis-name > small {
+  margin-left: var(--space-1);
+  color: var(--color-ink-3);
+  font-size: inherit;
+  font-weight: var(--weight-body);
+}
+.ui-dot-map__axis-name[data-axis='y'] {
+  grid-area: 1 / 1 / auto / -1;
+  margin-bottom: var(--space-2);
+}
+.ui-dot-map__axis-name[data-axis='x'] {
+  grid-area: 6 / 2;
+  margin-top: var(--space-1);
+  text-align: right;
+}
+.ui-dot-map__frame {
+  grid-area: 2 / 2 / 5 / auto;
+  border: solid color-mix(in srgb, var(--color-ink) 40%, transparent);
+  border-width: 0 0 max(var(--line-mark), var(--line-hair)) max(var(--line-mark), var(--line-hair));
+}
+.ui-dot-map__corners {
+  grid-area: 2 / 2;
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: 0 var(--space-1) 0 var(--space-2);
+  color: var(--color-ink-2);
+  word-break: keep-all;
+}
+.ui-dot-map__corners[data-edge='bottom'] {
+  grid-row: 4;
+  align-items: flex-end;
+  padding-bottom: var(--space-1);
+}
+.ui-dot-map__corners > span:last-child {
+  text-align: right;
+}
+.ui-dot-map__plot {
+  grid-area: 3 / 2;
+  position: relative;
+  height: var(--_h);
+  margin: 0.5rem var(--_air);
+}
+.ui-dot-map[data-form='equal'] > .ui-dot-map__plot {
+  height: auto;
+  aspect-ratio: 1;
+}
+.ui-dot-map[data-height='fill'] {
+  flex: 1 1 auto;
+  height: 100%;
+}
+.ui-dot-map[data-height='fill']:not([data-form], [data-view]) {
+  grid-template-rows: auto auto minmax(0, 1fr);
+}
+.ui-dot-map[data-height='fill']:not([data-form]) > .ui-dot-map__plot {
+  height: auto;
+  min-height: 12rem;
+}
+@container (width < 28rem) {
+  .ui-dot-map:not([data-form]) > .ui-dot-map__plot,
+  .ui-dot-map[data-height='fill']:not([data-form]) > .ui-dot-map__plot {
+    height: auto;
+    aspect-ratio: 1;
+  }
+}
+.ui-dot-map__ticks {
+  position: relative;
+  color: var(--color-ink-3);
+  white-space: nowrap;
+}
+.ui-dot-map__ticks[data-axis='y'] {
+  grid-area: 3 / 1;
+  display: grid;
+  grid-template: minmax(0, 1fr) / auto;
+  margin: 0.5rem var(--space-2) 0.5rem 0;
+  text-align: right;
+}
+.ui-dot-map__ticks[data-axis='y'] > span {
+  grid-area: 1 / 1;
+  position: relative;
+  top: calc(var(--_at) * 1%);
+  height: 1rem;
+  margin-top: -0.5rem;
+}
+.ui-dot-map__ticks[data-axis='x'] {
+  grid-area: 5 / 2;
+  height: 1rem;
+  margin: var(--space-1) var(--_air) 0;
+}
+.ui-dot-map__ticks[data-axis='x'] > span {
+  position: absolute;
+  left: calc(var(--_at) * 1%);
+  translate: -50%;
+}
+.ui-dot-map__split > i {
+  position: absolute;
+}
+.ui-dot-map__split > i:first-child {
+  inset: -0.5rem auto -0.5rem calc(var(--_x) * 1%);
+  border-left: max(var(--line-mark), var(--line-hair)) solid var(--color-ink-2);
+}
+.ui-dot-map__split > i:last-child {
+  inset: calc(var(--_y) * 1%) calc(var(--_air) * -1) auto;
+  border-top: max(var(--line-mark), var(--line-hair)) solid var(--color-ink-2);
+}
+.ui-dot-map__equal {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.ui-dot-map__equal > path {
+  stroke: var(--color-ink-2);
+  stroke-width: max(var(--line-mark), var(--line-hair));
+  vector-effect: non-scaling-stroke;
+}
+/* the edge parts dots that lie over one another; the room round it that answers to a pointer lies under all dots */
+.ui-dot-map__dot,
+.ui-dot-map__sizes i {
+  --_d: 0.6875rem;
+  box-sizing: border-box;
+  width: var(--_d);
+  height: var(--_d);
+  border: max(var(--line-mark), 0.0625rem) solid var(--_dot-edge, var(--color-surface));
+  border-radius: var(--radius-pill);
+  background: var(--_dot, var(--color-ink));
+}
+.ui-dot-map__dot.ui-tooltip-anchor {
+  position: absolute;
+  left: calc(var(--_x) * 1% + (var(--_dx) * 0.8 - 0.5) * var(--_d));
+  top: calc(var(--_y) * 1% + (var(--_dy) * 0.8 - 0.5) * var(--_d));
+}
+.ui-dot-map__dot::before {
+  content: '';
+  position: absolute;
+  inset: -0.5rem;
+  z-index: -1;
+}
+.ui-dot-map__plot,
+.ui-before-after__plot {
+  isolation: isolate;
+}
+.ui-dot-map__dot[data-faded] {
+  background: var(--_dot-faded, var(--color-ink-3));
+}
+.ui-dot-map__dot[data-mark] {
+  --_d: 0.875rem;
+  background: var(--_dot-mark, var(--color-ink));
+}
+:is(.ui-dot-map__dot, .ui-dot-map__sizes i)[data-size='ten'] {
+  --_d: 1.0625rem;
+}
+:is(.ui-dot-map__dot, .ui-dot-map__sizes i)[data-size='few'] {
+  --_d: 0.8125rem;
+}
+.ui-dot-map__dot > .ui-tooltip {
+  width: max-content;
+  white-space: pre;
+}
+.ui-dot-map__name {
+  position: absolute;
+  left: var(--_left, calc(var(--_x) * 1% + 0.625rem));
+  top: var(--_top, calc(var(--_y) * 1% - 0.5rem));
+  width: max-content;
+  max-width: 7.5rem;
+  color: var(--color-ink-2);
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+  pointer-events: none;
+}
+.ui-dot-map__name[data-mark] {
+  color: var(--color-ink);
+  font-weight: var(--weight-title);
+}
+/* over a line of the chart, where no other place was free */
+.ui-dot-map__name[data-crossed] {
+  background: var(--color-surface);
+}
+.ui-dot-map__name > i {
+  display: none;
+  position: absolute;
+  border-top: var(--line-hair) solid var(--color-ink-3);
+  transform-origin: 0 0;
+}
+.ui-dot-map__sizes,
+.ui-dot-map__missing {
+  grid-column: 1 / -1;
+  margin: var(--space-3) 0 0;
+  color: var(--color-ink-2);
+}
+.ui-dot-map__sizes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+}
+/* the size alone: the colours say something else */
+.ui-dot-map__sizes i {
+  border-color: var(--color-ink-2);
+  background: none;
+}
+.ui-dot-map__sizes > li {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+.ui-dot-map__missing {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+:is(.ui-dot-map, .ui-before-after, .ui-slope-chart)[data-view='table'][data-height='fill']
+  > .ui-table-wrap {
+  height: 100%;
+}
+:is(.ui-dot-map, .ui-before-after, .ui-slope-chart)[data-view='table'] .ui-table:focus-visible {
+  outline-offset: -0.1875rem;
+}
+
+/* ===== before-after · 앞뒤 점 그래프 =====
+   Figma: Charts / Before and after   Times=12|Few|Many  Even=False|True  Unknown=False|True  Height=Own|Fill
+   View=Chart|Table
+   Two sides on one scale: a dot for each time (dot-map's), the average as a line, and over each side its name and its
+   average in words, where no dot can meet them. --_t is a place along the times, --_v along the amounts, in percent.
+   Wide, the sides stand beside each other and the amounts go up; narrow, they stand under each other, the times go down
+   and the amounts to the right, so that the two averages are still compared on one scale. */
+.ui-before-after {
+  --_h: 13rem;
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  color: var(--color-ink);
+  font-size: var(--type-small);
+  line-height: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+.ui-before-after__body {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / auto minmax(0, 1fr) minmax(0, 1fr) auto;
+  padding-bottom: 0.5rem; /* half of the lowest amount */
+}
+.ui-before-after__side {
+  grid-row: 1 / 3;
+  display: grid;
+  grid-template-rows: subgrid;
+}
+.ui-before-after__axis {
+  grid-area: 2 / 1;
+  display: grid;
+  grid-template: minmax(0, 1fr) / auto;
+  margin-right: var(--space-3);
+  color: var(--color-ink-3);
+  text-align: right;
+  white-space: nowrap;
+}
+.ui-before-after__axis > span,
+.ui-before-after__even-words > span {
+  grid-area: 1 / 1;
+  position: relative;
+  top: calc((100 - var(--_v)) * 1%);
+  height: 1rem;
+  margin-top: -0.5rem;
+}
+.ui-before-after__even-words {
+  grid-area: 2 / 4;
+  display: grid;
+  grid-template: minmax(0, 1fr) / auto;
+  margin-left: var(--space-2);
+  color: var(--color-ink-2);
+  white-space: nowrap;
+}
+.ui-before-after__head {
+  display: grid;
+  gap: var(--space-1);
+  align-content: space-between;
+  padding: 0 var(--space-3) var(--space-3);
+  color: var(--color-ink-2);
+  word-break: keep-all;
+}
+.ui-before-after__mean {
+  white-space: nowrap;
+}
+.ui-before-after__mean b {
+  color: var(--color-ink);
+  font-size: var(--type-body);
+  font-weight: var(--weight-title);
+}
+.ui-before-after__mean > i {
+  display: inline-block;
+  width: 1rem;
+  margin-right: var(--space-2);
+  border-top: 0.1625rem solid var(--color-ink);
+  vertical-align: 0.25rem;
+}
+.ui-before-after__mean[data-few] > i {
+  border-top-style: dashed;
+}
+.ui-before-after__plot {
+  position: relative;
+  min-height: var(--_h);
+}
+.ui-before-after__side[data-side='after'] > .ui-before-after__plot {
+  border-left: max(var(--line-mark), var(--line-hair)) solid var(--color-ink-2);
+}
+.ui-before-after__plot > i {
+  --_line: var(--line-hair) solid color-mix(in srgb, var(--color-ink) 22%, transparent);
+  position: absolute;
+  inset: calc((100 - var(--_v)) * 1%) 0 auto;
+  border-top: var(--_line);
+  translate: 0 -50%;
+}
+.ui-before-after__plot > .ui-before-after__even {
+  --_line: max(var(--line-mark), var(--line-hair)) dashed var(--color-ink-2);
+}
+.ui-before-after__plot > .ui-before-after__average {
+  --_line: 0.1625rem solid var(--color-ink);
+}
+.ui-before-after__plot > .ui-before-after__average[data-few] {
+  --_line: 0.1625rem dashed var(--color-ink);
+}
+.ui-before-after .ui-dot-map__dot {
+  --_x: var(--_t);
+  --_y: calc(100 - var(--_v));
+}
+.ui-before-after__side[data-side='before'] .ui-dot-map__dot {
+  background: var(--_dot-faded, var(--color-ink-3));
+}
+.ui-before-after[data-height='fill'] {
+  flex: 1 1 auto;
+  height: 100%;
+}
+.ui-before-after[data-height='fill'] > .ui-before-after__body {
+  flex: 1 1 auto;
+}
+@container (width < 28rem) {
+  .ui-before-after__body {
+    grid-template: none / minmax(0, 1fr);
+    padding: 0 1rem;
+  }
+  .ui-before-after__side {
+    grid-row: auto;
+    grid-template-rows: auto auto;
+  }
+  .ui-before-after__side[data-side='after'] {
+    grid-row: 2;
+  }
+  .ui-before-after__head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-3);
+    align-items: baseline;
+    justify-content: space-between;
+    margin-inline: -1rem;
+    padding: 0 0 var(--space-2);
+  }
+  .ui-before-after__side[data-side='after'] > .ui-before-after__head {
+    padding-top: var(--space-3);
+  }
+  .ui-before-after__plot {
+    min-height: 0;
+    height: clamp(4.5rem, var(--_n) * 0.625rem, 10rem);
+  }
+  .ui-before-after__side[data-side='after'] > .ui-before-after__plot {
+    border-left: 0;
+  }
+  .ui-before-after__plot > i {
+    inset: 0 auto 0 calc(var(--_v) * 1%);
+    border-top: 0;
+    border-left: var(--_line);
+    translate: -50%;
+  }
+  .ui-before-after__mean > i {
+    width: 0;
+    height: 0.75rem;
+    border-top: 0;
+    border-left: 0.1625rem solid var(--color-ink);
+    vertical-align: -0.0625rem;
+  }
+  .ui-before-after__mean[data-few] > i {
+    height: 1rem;
+    border-left-style: dashed;
+  }
+  .ui-before-after .ui-dot-map__dot {
+    --_x: var(--_v);
+    --_y: var(--_t);
+  }
+  .ui-before-after__axis,
+  .ui-before-after__even-words {
+    grid-area: 3 / 1;
+    display: block;
+    position: relative;
+    height: 1rem;
+    margin: var(--space-1) 0 0;
+  }
+  .ui-before-after__even-words {
+    grid-row: 4;
+  }
+  .ui-before-after__axis > span,
+  .ui-before-after__even-words > span {
+    position: absolute;
+    top: 0;
+    left: calc(var(--_v) * 1%);
+    margin: 0;
+    translate: -50%;
+  }
+  /* near an end its words stay inside */
+  .ui-before-after__even-words > span {
+    translate: calc(var(--_v) * -1%);
+  }
+}
+
+/* ===== slope-chart · 앞뒤 선 그래프 =====
+   Figma: Charts / Slope chart   Mark=False|True  Unknown=False|True  Height=Own|Fill  View=Chart|Table
+   A line a thing, from the time before at the left to the time after at the right, with its name and its amount at both
+   ends. --_y is where a line ends, in percent; --_place where its words stand, moved only as far as keeps them apart. A
+   script that measures the words says how far that is for names of several lines, and how high the chart must be
+   (--_need, name-place.ts); before that there is room for two lines each. */
+.ui-slope-chart {
+  --_p: 1%;
+  --_step: 2.25rem;
+  --_high: max(13rem, var(--_need, var(--_n) * var(--_step)));
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: fit-content(32%) 1.125rem minmax(0, 1fr) 1.125rem fit-content(32%);
+  width: 100%;
+  color: var(--color-ink);
+  font-size: var(--type-small);
+  line-height: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+.ui-slope-chart[data-view='table'] {
+  display: block;
+  container-type: normal;
+}
+.ui-slope-chart[data-height='fill'] {
+  flex: 1 1 auto;
+  height: 100%;
+}
+.ui-slope-chart[data-height='fill']:not([data-view]) {
+  grid-template-rows: auto minmax(var(--_high), 1fr);
+}
+.ui-slope-chart__time {
+  grid-area: 1 / 3;
+  justify-self: start;
+  translate: -50%;
+  margin-bottom: var(--space-2);
+  color: var(--color-ink-2);
+  font-weight: var(--weight-control);
+}
+.ui-slope-chart__time[data-end='after'] {
+  justify-self: end;
+  translate: 50%;
+}
+.ui-slope-chart__plot {
+  grid-area: 2 / 3;
+  position: relative;
+  isolation: isolate;
+  min-height: var(--_high);
+  border: solid color-mix(in srgb, var(--color-ink) 40%, transparent);
+  border-width: 0 var(--line-hair);
+}
+/* a thing lies over the whole plot: only its dot answers to a pointer, or it would cover the dots under it */
+.ui-slope-chart__plot > li {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  color: var(--color-ink);
+}
+.ui-slope-chart__plot > li[data-faded] {
+  color: var(--_line-faded, var(--color-ink-3));
+}
+.ui-slope-chart__plot > li[data-mark] {
+  z-index: 1;
+}
+.ui-slope-chart__plot svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.ui-slope-chart__plot path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 0.09375rem;
+  vector-effect: non-scaling-stroke;
+}
+.ui-slope-chart__plot > [data-mark] path {
+  stroke-width: 0.1875rem;
+}
+.ui-slope-chart__plot i,
+.ui-slope-chart__dot {
+  --_d: 0.5rem;
+  position: absolute;
+  top: calc(var(--_y) * 1% - var(--_d) / 2);
+  left: calc(var(--_d) / -2);
+  box-sizing: border-box;
+  width: var(--_d);
+  height: var(--_d);
+  border-radius: var(--radius-pill);
+  background: currentColor;
+}
+.ui-slope-chart__plot .ui-slope-chart__dot {
+  position: absolute;
+  pointer-events: auto;
+  left: calc(100% - var(--_d) / 2);
+}
+.ui-slope-chart__plot > [data-mark] > :is(i, .ui-slope-chart__dot) {
+  --_d: 0.75rem;
+  border: var(--line-mark) solid var(--color-ink);
+  background: var(--_dot-mark, currentColor);
+}
+.ui-slope-chart__dot::before {
+  content: '';
+  position: absolute;
+  inset: -0.5rem -0.75rem;
+  z-index: -1;
+}
+.ui-slope-chart__dot > .ui-tooltip {
+  width: max-content;
+  white-space: pre;
+}
+.ui-slope-chart__ends,
+.ui-slope-chart__leads {
+  grid-area: 2 / 1;
+  display: grid;
+  grid-template: minmax(0, 1fr) / auto;
+}
+.ui-slope-chart__ends > li {
+  grid-area: 1 / 1;
+  align-self: start;
+  position: relative;
+  top: var(--_place);
+  color: var(--color-ink-2);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  transform: translateY(-50%);
+}
+.ui-slope-chart__ends[data-end='before'] {
+  text-align: right;
+}
+.ui-slope-chart__ends[data-end='after'] {
+  grid-column: 5;
+}
+.ui-slope-chart__ends b {
+  font-weight: var(--weight-control);
+  white-space: nowrap;
+}
+.ui-slope-chart__ends > [data-faded],
+.ui-slope-chart__ends > [data-faded] b {
+  color: var(--color-ink-3);
+  font-weight: var(--weight-body);
+}
+.ui-slope-chart__ends > [data-mark],
+.ui-slope-chart__ends > [data-mark] b {
+  color: var(--color-ink);
+  font-weight: var(--weight-title);
+}
+/* from the words to the end of the line; at the left the other way round */
+.ui-slope-chart__leads {
+  --_p: 1cqb;
+  grid-column: 4;
+  position: relative;
+  container-type: size;
+  width: 0.5rem;
+  margin-inline: 0.4375rem 0.1875rem;
+}
+.ui-slope-chart__leads[data-end='before'] {
+  grid-column: 2;
+  margin-inline: 0.1875rem 0.4375rem;
+  scale: -1 1;
+}
+.ui-slope-chart__leads > i {
+  --_off: calc(var(--_place) - var(--_y) * 1cqb);
+  position: absolute;
+  top: calc(var(--_y) * 1cqb);
+  left: 0;
+  width: hypot(var(--_off), 0.5rem);
+  border-top: var(--line-hair) solid var(--color-ink-3);
+  rotate: atan2(var(--_off), 0.5rem);
+  transform-origin: 0 0;
+}
+/* high contrast, after every rule it has to win over: a dot is filled, a quieter one is a ring */
+@media (forced-colors: active) {
+  .ui-dot-map__dot,
+  .ui-dot-map__sizes i,
+  .ui-slope-chart__plot > li > :is(i, .ui-slope-chart__dot) {
+    forced-color-adjust: none;
+    border-color: Canvas;
+    background: CanvasText;
+  }
+  .ui-slope-chart__plot > li[data-mark] > :is(i, .ui-slope-chart__dot) {
+    border-color: CanvasText;
+    background: CanvasText;
+  }
+  .ui-dot-map__dot[data-faded],
+  .ui-before-after__side[data-side='before'] .ui-dot-map__dot {
+    border-color: CanvasText;
+    background: Canvas;
+    box-shadow: inset 0 0 0 0.0625rem CanvasText;
+  }
+  .ui-dot-map__equal > path {
+    stroke: CanvasText;
+  }
+}
+
 /* ===== share-tiles · 몫 네모 =====
    Figma: Charts / Share tiles   Parts=8|5|14  Mark=False|True  Unknown=False|True  Height=Own|Fill  View=Chart|Table
    One rectangle cut into tiles: --_x, --_y, --_w and --_h in percent (share-figure.ts), the gaps taken from the tiles on

@@ -45,6 +45,37 @@
 .demo-charts-flow .ui-step-flow__count {
   display: none;
 }
-.demo-charts-figure .ui-share-tiles__tiles {
+.demo-charts-dots {
+  width: 100%;
+}
+.demo-charts-dots > .ui-dot-map {
+  --_h: 4rem;
+}
+.demo-charts-dots > .ui-dot-map > .ui-dot-map__plot {
+  height: var(--_h);
+  aspect-ratio: auto;
+}
+.demo-charts-dots
+  :is(
+    .ui-dot-map__axis-name,
+    .ui-dot-map__corners,
+    .ui-dot-map__name,
+    .ui-dot-map__ticks[data-axis='y'] > span:nth-child(even),
+    .ui-before-after__axis,
+    .ui-before-after__head,
+    .ui-slope-chart__time
+  ) {
+  display: none;
+}
+.demo-charts-dots .ui-before-after__side[data-side='after'] {
+  margin-top: var(--space-2);
+}
+.demo-charts-dots .ui-before-after__plot {
+  height: 2.75rem;
+}
+.demo-charts-dots > .ui-slope-chart {
+  --_high: 5.5rem;
+}
+.demo-charts-figure > .ui-share-tiles .ui-share-tiles__body > .ui-share-tiles__tiles {
   min-height: 0;
 }
