@@ -42,6 +42,7 @@ table columns:columns-2 rows:rows-2 kanban:square-kanban gallery:gallery-horizon
 phone monitor tablet bell-off volume:volume-2 camera map shield:shield-check
 share-nodes:share-2 print:printer smartphone align-justify:text-align-justify lock-open file-x
 hourglass rocket circle-dashed calendar-days dashboard:layout-dashboard workflow shapes flask:flask-conical file-key
+book-open arrow-left-right scissors
 `
   .trim()
   .split(/\s+/)
