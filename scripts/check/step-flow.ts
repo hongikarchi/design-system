@@ -164,6 +164,15 @@ async function onPc() {
       `${look}: panels of a row end on one line, and hold all of it ${JSON.stringify(row)}`,
     );
   }
+  const fills = "all('.ui-step-flow__shape').map((e) => getComputedStyle(e).fill)";
+  await show('neobrutalism', 680, 'alone', 'large');
+  const broken = await ask<string[]>(fills);
+  await show('neobrutalism', 680, 'alone', 'unknown');
+  const unknown = await ask<string[]>(fills);
+  await ok(
+    broken.every((f) => f === 'rgb(142, 203, 255)') && unknown.includes('none'),
+    `neobrutalism: a flat colour in the body, none where a step is unknown ${broken} / ${unknown}`,
+  );
   await show('default', 900, 'alone', 'even', { orientation: 'vertical' });
   await ok((await ask<Flow>('flow()')).down, 'down in a wide place where that is asked for');
 
