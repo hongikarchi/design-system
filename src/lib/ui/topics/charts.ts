@@ -4,12 +4,12 @@
 import { UI, type Topic, type Props } from '../ui';
 import { wireHeat } from '../behaviours/charts/heat-grid';
 import { wireFigureMarks } from '../behaviours/indicators/figure-marks';
+import { figureTable, noteList, noteMarks, periodRow } from '../figure-markup';
 import { fullAmount } from '../figures';
 import { heatFigure, type HeatGiven, type HeatRow } from '../heat-figure';
 import { miniBars, miniLine, miniSquares } from '../mini-figure';
 import { stackFigure, stackTable, type StackPart } from '../stack-figure';
 import { noteFigure, type TimeNote } from '../time-notes';
-import { figureTable, noteList, noteMarks, periodRow } from './indicators';
 
 const { attrs } = UI;
 const flag = (name: string, set: boolean) => (set ? ` data-${name}="true"` : '');
