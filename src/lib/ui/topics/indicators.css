@@ -862,11 +862,6 @@
 .ui-line-chart__plot .ui-line-chart__dot[data-now] {
   --_d: 0.6875rem;
 }
-/* a line an amount, where a time has several */
-.ui-line-chart__dot > .ui-tooltip {
-  width: max-content;
-  white-space: pre;
-}
 .ui-line-chart__plot .ui-line-chart__dot[data-forecast] {
   --_d: 0.5rem;
   border: 0.1rem solid var(--color-ink);
@@ -878,7 +873,8 @@
   position: absolute;
   left: calc((var(--_d) - var(--_w)) / 2);
   top: calc(var(--_d) / 2 - var(--_y) / 100 * var(--_h));
-  width: var(--_w);
+  /* after the last month no further than the room beside the plot */
+  width: calc(var(--_w) / 2 + min(var(--_w) / 2, (100 - var(--_x)) * 1cqi + 0.75rem));
   height: calc(var(--_h) + 1.5rem); /* the name of the month too */
 }
 .ui-line-chart__end {
@@ -985,6 +981,12 @@
 }
 .ui-line-chart__months > span[data-whole]:last-child > i {
   margin-right: clamp(-0.875em, (var(--_place) - 1.75rem) * 999, 0px);
+}
+.ui-column-chart__months > span[data-whole]:last-child > i {
+  margin-right: max(
+    0px,
+    1.75rem - var(--_place)
+  ); /* wider than its place it goes to the left, not over the edge */
 }
 /* high contrast has one colour of text, and the weight alone is little: the current month is underlined */
 @media (forced-colors: active) {
@@ -1237,9 +1239,7 @@
   border-top: 0.125rem solid var(--color-ink-3);
 }
 .ui-column-chart__column:is([data-group], [data-unknown]) > .ui-tooltip {
-  width: max-content;
-  max-width: 12rem;
-  white-space: pre-line;
+  max-width: min(12rem, var(--_most, 12rem));
 }
 /* the whole strip of the month answers to a pointer, its name too */
 .ui-column-chart__column::before {
@@ -1259,8 +1259,9 @@
 .ui-column-chart__months > span {
   flex: 1 1 0;
   min-width: 0;
-  margin: 0 -0.5rem; /* a name wider than its place stands over the middle of it all the same */
-  text-align: center;
+  display: flex;
+  align-items: baseline;
+  justify-content: center; /* a name wider than its place stands over the middle of it all the same */
   white-space: nowrap;
 }
 /* high contrast draws no grounds: a column has an edge, the current one is filled. The edge is drawn over the column, so

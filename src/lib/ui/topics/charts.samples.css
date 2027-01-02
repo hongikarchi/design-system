@@ -76,3 +76,6 @@
 .demo-charts-dots > .ui-slope-chart {
   --_high: 5.5rem;
 }
+.demo-charts-figure > .ui-share-tiles .ui-share-tiles__body > .ui-share-tiles__tiles {
+  min-height: 0;
+}

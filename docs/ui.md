@@ -332,12 +332,12 @@ foot and a comment box at the screen's end stay over it.
   pressed. `frame="none"` for a list that scrolls with the page or a panel.
 - `inline-error` takes a text button after its message: `ui-inline-error__action` with the message in
   `ui-inline-error__message`; React `action`, `onAction`.
-- Shares of a whole, best up to six and twelve at most, are a `split-bar`; more, or shares that need no picture of the
-  whole, a `meter-list` (`max={100}`, `unit="%"`, `note` the amount; without `note` the row says 한도 100%). Not for counts
-  that a filter, a tab or a tile already shows.
+- Shares of a whole, best up to six and twelve at most, are a `split-bar`, or `share-tiles` where the large part is asked;
+  more, or shares that need no picture of the whole, a `meter-list` (`max={100}`, `unit="%"`, `note` the amount; without
+  `note` the row says 한도 100%). Not for counts that a filter, a tab or a tile already shows.
 
 **Figures** (`line-chart`, `column-chart`, `rank-bars`, `split-bar`, `mini-chart`, `heat-grid`, `stacked-areas`,
-`step-flow`, `dot-map`, `before-after`, `slope-chart`, `waterfall-chart`, `swing-bars`; which answers which question: `docs/screens.md`,
+`step-flow`, `dot-map`, `before-after`, `slope-chart`, `waterfall-chart`, `swing-bars`, `share-tiles`, `seat-squares`; which answers which question: `docs/screens.md`,
 "Figures")
 
 - They have no edge and no ground: put them in a `box` with `content="text"`. They are as wide as their place;
@@ -353,7 +353,7 @@ foot and a comment box at the screen's end stay over it.
 - Charts side by side take one scale: `sharedScale(a, b, c)` gives `min` and `max`. A chart has one scale, never two.
 - `target` is one line across with its words, always shown; the amount of the current month is left out where no place is
   free.
-- `view="table"` shows `line-chart`, `column-chart`, `heat-grid`, `stacked-areas`, `step-flow`, `dot-map`, `before-after`, `slope-chart`, `waterfall-chart` and `swing-bars` as a table; the page switches with a `segmented-control` (차트, 표)
+- `view="table"` shows `line-chart`, `column-chart`, `heat-grid`, `stacked-areas`, `step-flow`, `dot-map`, `before-after`, `slope-chart`, `waterfall-chart`, `swing-bars`, `share-tiles` and `seat-squares` as a table; the page switches with a `segmented-control` (차트, 표)
   in the panel's head and keeps the choice.
 - Two or three amounts a month are `series` of a `column-chart`; more are a table. `axis` gives a value axis, for a panel
   whose head has no total.
@@ -428,6 +428,14 @@ foot and a comment box at the screen's end stay over it.
 - `slope-chart`: the scale runs from the least amount to the greatest, not from zero, for it is read by which way a line
   goes. Names go on in the next line, stand apart where they would touch, and the chart grows with them. More than ten
   things are a `table` or `rank-bars`.
+- `share-tiles` sort themselves, the largest at the top left; the areas are true, and a small change of the amounts moves no
+  tile to another place. Colour and pattern go by the order given. A tile without room for its words has a number, one too
+  small for that only its colour, and the list under the tiles says the rest. Past `limit` (12) the smallest are one grey
+  tile, 그 밖 N개. `mark` frames the part the title speaks of. `null` (with its `reason`) is said under the tiles, and the
+  shares are then of what is known; 0 is named in the list.
+- `seat-squares` are for seats, places and tickets: `of`, `taken`, and `held` for those not paid yet. More taken than there
+  are seats stand under a line and are said (2명 넘침). Squares in a `stat-tile` stay a `mini-chart`; above 40 seats the part
+  draws none and shows the counts only.
 - A panel's title may be its finding, a sentence; the `caption` under it then says of what, of when and in which unit
   (달마다 들어온 문의 · 2025.12–2026.11 · 건). `note` stays the short word after a title. A title claims only what the numbers
   carry: a few counts, values that are nearly equal and a period that is not over make no finding. Then the title is the
@@ -508,7 +516,7 @@ panels, above):
 | The window as panels         | `app-frame` `ground="panels"`; `side-nav` `look="framed"` with `choices` (the chooser and its list; `onSwitch` where the page opens its own), `searchKeys` and `foot`; `switchOpen`: is it open, `switchPopup`: what is that                                             |
 | Panels and cards             | `box` `tone="highlight"`, `category`, `face`, `note`, `caption`, `rule`; `stat-tile` `size="l"`, `frame="flush"`, `chart`                                                                                                                                                                    |
 | Fields and states            | `tag` `category`, `width="even"`; `status-tag` `look="sign"`, `"quiet"` or `"text"` (as the words of its row), `sign="pie"`; `linear-meter` and `meter-list` `bound="none"`, `status`, `category`; `gauge` `form="ring"`                                                 |
-| Figures                      | `line-chart`, `column-chart`, `rank-bars`, `split-bar`, `mini-chart`, `heat-grid`, `stacked-areas`, `step-flow`, `dot-map`, `before-after`, `slope-chart`, `waterfall-chart`, `swing-bars`                                                                                                              |
+| Figures                      | `line-chart`, `column-chart`, `rank-bars`, `split-bar`, `mini-chart`, `heat-grid`, `stacked-areas`, `step-flow`, `dot-map`, `before-after`, `slope-chart`, `waterfall-chart`, `swing-bars`, `share-tiles`, `seat-squares`                                                                               |
 | Rows with an amount          | `list` `leading="square"` (the icon in a small square), `lines="after"` (a short `meta` after the title), `amount`                                                                                                                                                       |
 | A board                      | `kanban-board` `look="framed"` with a `status` per lane, `refuses` on a lane that takes no card; `laneWidth="least"`: lanes that stay wide enough to read, `narrow="tabs"`: on a phone one lane under tabs (in plain HTML `data-lane-width`, `data-narrow`); `task-card` |
 | A schedule and a calendar    | `schedule-bars`, with `label` for the name a row's link or button is read by; `month-view` `namesShown`, `height="fill"` in a column with a height                                                                                                                       |

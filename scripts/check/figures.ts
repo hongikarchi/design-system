@@ -21,6 +21,9 @@
 //     by the arrows and in the table (#795)
 //   the patterns are drawn on a page that refuses pictures written as data: (#795)
 //   an amount below zero runs to the left of the line at zero, and the others from it to the right
+//   every chart part with words on its marks, as a component and in plain HTML, at the very edge of a phone's page and of a
+//     wide one: the page is no wider than the window, at rest and with the first and the last mark focused, and the words
+//     stay inside the chart (#796)
 //   node scripts/check/figures.ts
 import { launch } from './edge.ts';
 import { bundled } from './bundled.ts';
@@ -31,11 +34,23 @@ import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import './src/tokens/tokens.css';
 import './src/tokens/ui/themes/neobrutalism.css';
+import './src/lib/ui/behaviours';
+import { BeforeAfter } from './src/components/before-after/BeforeAfter';
 import { Box } from './src/components/box/Box';
 import { ColumnChart } from './src/components/column-chart/ColumnChart';
+import { DotMap } from './src/components/dot-map/DotMap';
+import { HeatGrid } from './src/components/heat-grid/HeatGrid';
 import { LineChart } from './src/components/line-chart/LineChart';
+import { MiniChart } from './src/components/mini-chart/MiniChart';
 import { RankBars } from './src/components/rank-bars/RankBars';
+import { SeatSquares } from './src/components/seat-squares/SeatSquares';
+import { ShareTiles } from './src/components/share-tiles/ShareTiles';
+import { SlopeChart } from './src/components/slope-chart/SlopeChart';
 import { SplitBar } from './src/components/split-bar/SplitBar';
+import { StackedAreas } from './src/components/stacked-areas/StackedAreas';
+import { StepFlow } from './src/components/step-flow/StepFlow';
+import { SwingBars } from './src/components/swing-bars/SwingBars';
+import { WaterfallChart } from './src/components/waterfall-chart/WaterfallChart';
 import exported from './src/lib/catalog/markup.json';
 import { UI } from './src/lib/ui/ui';
 import './src/lib/ui/topics';
@@ -60,6 +75,65 @@ const charts = {
   tableOf: (p, name) => charts[name]({ ...p, view: 'table' }),
   rank: (p) => <RankBars rows={rows} {...p} />,
   split: (p) => <SplitBar label="돈" parts={rows.slice(0, 2)} {...p} />,
+};
+const named = rows.map((r) => ({ name: r.label, value: r.value }));
+const sold = [['이름이 길어서 한 줄에 다 들어가지 않는 물건', 4200000], ['흙', 3100000], ['호스', 900000], ['울타리', 60000], ['열쇠', 9000]].map(([name, value]) => ({ name, value }));
+const edges = {
+  'before-after': <BeforeAfter label="손님" unit="명" before={{ name: '문을 일찍 열기 전', times: months(8) }} after={{ name: '일찍 연 뒤', times: months(8, 8) }} />,
+  'column-chart': charts.coming({}),
+  'dot-map': <DotMap label="화분" x={{ name: '한 달에 팔린 수', unit: '개' }} y={{ name: '하나를 팔고 남는 돈', unit: '원' }} dots={sold.map((s, i) => ({ name: s.name, x: i * 20, y: s.value }))} />,
+  'heat-grid': <HeatGrid label="잔" corner="요일" unit="잔" columns={['9시', '10시', '11시']} rows={['월', '화'].map((name) => ({ name, values: [1, { value: null, reason: '기계가 멈추어 세지 못함' }, 30] }))} />,
+  'line-chart': charts.line({}),
+  'mini-chart': <MiniChart label="달마다 온 손님" unit="명" points={months(12)} />,
+  'rank-bars': charts.rankLong({}),
+  'seat-squares': <SeatSquares label="자리" of={14} taken={11} held={1} />,
+  'share-tiles': <ShareTiles label="쓴 돈" unit="원" parts={sold} />,
+  'slope-chart': <SlopeChart label="판 돈" unit="원" times={['4월', '5월']} things={sold.map((s) => ({ name: s.name, before: s.value, after: s.value * 1.2 }))} />,
+  'split-bar': charts.splitLong({}),
+  'stacked-areas': <StackedAreas label="판 것" unit="원" parts={long.map((name) => ({ name, points: months(12) }))} />,
+  'step-flow': <StepFlow label="온 사람" unit="명" steps={sold.slice(0, 4).map((s, i) => (i === 3 ? { ...s, value: null, reason: '집계가 아직 끝나지 않음' } : s))} />,
+  'swing-bars': <SwingBars label="남는 돈" unit="만원" rows={named.map((r) => ({ ...r, note: '한 통에 300원 쌈', opposite: -r.value }))} />,
+  'waterfall-chart': <WaterfallChart label="빠진 것" unit="만원" rest="남는 돈" whole={{ name: '들어온 돈', value: 210 }} steps={[{ name: '가게 세', value: -96 }, { name: '전기와 물', value: null, reason: '고지서가 안 옴' }, { name: '함께 일하는 사람', value: -139 }]} />,
+};
+window.parts = Object.keys(edges);
+/* a part alone at both edges of the page, as the component and as each of its samples in plain HTML: what goes wrong */
+window.edge = async (id) => {
+  place.style.cssText = 'margin: 0';
+  const still = document.querySelector('#still');
+  const two = () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+  const out = new Set();
+  const look = async (how, host) => {
+    await two();
+    const wide = (when) => document.documentElement.scrollWidth > innerWidth && out.add(how + ' ' + when + ': the page is ' + document.documentElement.scrollWidth + ' wide');
+    wide('at rest');
+    const anchors = [...host.querySelectorAll('.ui-tooltip-anchor')].filter((a) => a.querySelector(':scope > .ui-tooltip') && box(a).width);
+    for (const mark of new Set([anchors[0], anchors.at(-1)])) {
+      if (!mark) continue;
+      if (!mark.hasAttribute('tabindex')) mark.tabIndex = -1;
+      mark.focus();
+      if (how === 'component') await two(); // the plain one is placed at once
+      const tip = mark.querySelector(':scope > .ui-tooltip');
+      const t = box(tip), c = box(host.firstElementChild);
+      const [left, right] = c.width < 160 ? [0, innerWidth] : [c.left, c.right];
+      if (!t.width) out.add(how + ': no words at ' + tip.textContent);
+      if (t.left < left - 1 || t.right > right + 1) out.add(how + ': ' + tip.textContent + ' from ' + Math.round(t.left) + ' to ' + Math.round(t.right) + ' of ' + Math.round(right));
+      wide('with a mark focused');
+      marks++;
+      mark.blur();
+    }
+  };
+  let marks = 0;
+  still.innerHTML = '';
+  flushSync(() => root.render(edges[id]));
+  await look('component', document.querySelector('#app'));
+  flushSync(() => root.render(null));
+  for (const v of exported.components.find((c) => c.id === id).variants) {
+    still.innerHTML = v.html;
+    UI.init(still);
+    await look('plain ' + JSON.stringify(v.changed), still);
+  }
+  still.innerHTML = '';
+  return { marks, out: [...out] };
 };
 const root = createRoot(document.querySelector('#app'));
 const place = document.querySelector('#place');
@@ -596,6 +670,16 @@ const sides = await page.evaluate<string>(`(() => {
   return bars.map((x) => (Math.abs(x.left - zero) < 1 ? 'right' : Math.abs(x.right - zero) < 1 ? 'left' : 'off')).join();
 })()`);
 await ok(sides === 'right,right,left,left', `below zero to the left of one line (${sides})`);
+for (const width of [390, 1160]) {
+  await page.setViewportSize({ width, height: 900 });
+  for (const id of await page.evaluate<string[]>('parts')) {
+    const { marks, out } = await page.evaluate<{ marks: number; out: string[] }>(`edge('${id}')`);
+    await ok(
+      marks > 0 && !out.length,
+      `${id} at the edge of a page ${width} wide: ${marks} marks inside it ${out.slice(0, 3).join('; ')}`,
+    );
+  }
+}
 await ok(!errs.length, `no script errors ${errs.join(' | ')}`);
 await b.close();
 process.exit(end() ? 0 : 1);

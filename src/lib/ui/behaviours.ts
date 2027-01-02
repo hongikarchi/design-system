@@ -9,6 +9,7 @@ import { snackbar, toast } from './messages';
 import { wirePick } from './pick';
 import { wireRadios } from './radios';
 import { wireTabs } from './tabs';
+import { keepTip } from './tip-place';
 import { UI, $$, on } from './ui';
 
 const parts = UI.parts;
@@ -58,6 +59,11 @@ UI.part('pick', wirePick);
 /* ---------- on the document ---------- */
 
 wireLayers();
+for (const kind of ['pointerover', 'focusin'])
+  on(document, kind, (e) => {
+    const anchor = e.target.closest?.('.ui-tooltip-anchor');
+    if (anchor) keepTip(anchor);
+  });
 on(document, 'click', (e) => {
   const t = e.target.closest('[data-toast]');
   if (t) UI.toast(t.dataset.toast, { type: t.dataset.toastType });

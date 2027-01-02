@@ -9358,6 +9358,232 @@
             "line/hair",
             "line/mark"
           ]
+        },
+        {
+          "id": "share-tiles",
+          "ko": "몫 네모",
+          "en": "Share tiles",
+          "also": [
+            "트리맵",
+            "나무 지도",
+            "면적 그래프"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "무엇이 큰 몫인지",
+            "네모 하나를 크기대로 나눈 것",
+            "돈이 어디로 가장 많이 나갔는지",
+            "부분이 여럿인 전체"
+          ],
+          "use": "한 전체를 이루는 다섯에서 열두 가지 가운데 무엇이 큰 몫인지 한눈에 볼 때.",
+          "diff": {
+            "split-bar": "넷까지의 몫이 아니라 크기 차이가 큰 다섯에서 열두 가지",
+            "rank-bars": "비슷한 값을 견주는 것이 아니라 전체에서 큰 덩어리를 찾을 때",
+            "stacked-areas": "몫이 변해 온 길이 아니라 한때의 몫"
+          },
+          "figma": {
+            "component": "Charts / Share tiles",
+            "properties": {
+              "Parts": [
+                "8",
+                "5",
+                "14"
+              ],
+              "Mark": [
+                "False",
+                "True"
+              ],
+              "Unknown": [
+                "False",
+                "True"
+              ],
+              "Height": [
+                "Own",
+                "Fill"
+              ],
+              "View": [
+                "Chart",
+                "Table"
+              ]
+            }
+          },
+          "html": {
+            "class": "ui-share-tiles",
+            "attributes": {
+              "data-parts": [
+                "8",
+                "5",
+                "14"
+              ],
+              "data-mark": [
+                "false",
+                "true"
+              ],
+              "data-unknown": [
+                "false",
+                "true"
+              ],
+              "data-height": [
+                "own",
+                "fill"
+              ],
+              "data-view": [
+                "chart",
+                "table"
+              ]
+            }
+          },
+          "defaults": {
+            "parts": "8",
+            "mark": "false",
+            "unknown": "false",
+            "height": "own",
+            "view": "chart"
+          },
+          "parts": {
+            "그림과 목록": "body",
+            "네모 모두": "tiles",
+            "네모 하나": "tile",
+            "네모 안의 말": "words",
+            "번호": "number",
+            "목록": "list",
+            "목록의 줄": "row",
+            "목록의 표시": "sign",
+            "모르는 것": "unknown"
+          },
+          "slots": {},
+          "tokens": [
+            "color/surface",
+            "color/bar",
+            "color/ink",
+            "color/ink-2",
+            "type/label",
+            "type/small",
+            "weight/control",
+            "weight/title",
+            "space/2",
+            "space/4",
+            "radius/s",
+            "line/hair",
+            "line/mark"
+          ]
+        },
+        {
+          "id": "seat-squares",
+          "ko": "자리 네모",
+          "en": "Seat squares",
+          "also": [
+            "좌석 그래프",
+            "와플 차트",
+            "남은 자리"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "몇 자리 가운데 몇 자리가 찼는지",
+            "자리 하나에 네모 하나",
+            "아직 돈을 내지 않은 자리",
+            "정원이 넘쳤는지"
+          ],
+          "use": "마흔 자리까지의 수업이나 모임에서 찬 자리, 잡아 둔 자리, 빈 자리가 몇인지 볼 때.",
+          "diff": {
+            "mini-chart": "숫자 칸에 딸린 그림이 아니라 잡아 둔 자리와 넘친 자리까지 말하는 그림",
+            "completion-meter": "비율이 아니라 낱낱의 자리",
+            "split-bar": "마흔 자리까지, 세어 볼 수 있는 수일 때"
+          },
+          "figma": {
+            "component": "Charts / Seat squares",
+            "properties": {
+              "Seats": [
+                "14",
+                "32"
+              ],
+              "Held": [
+                "True",
+                "False"
+              ],
+              "Over": [
+                "False",
+                "True"
+              ],
+              "Unknown": [
+                "False",
+                "True"
+              ],
+              "Height": [
+                "Own",
+                "Fill"
+              ],
+              "View": [
+                "Chart",
+                "Table"
+              ]
+            }
+          },
+          "html": {
+            "class": "ui-seat-squares",
+            "attributes": {
+              "data-seats": [
+                "14",
+                "32"
+              ],
+              "data-held": [
+                "true",
+                "false"
+              ],
+              "data-over": [
+                "false",
+                "true"
+              ],
+              "data-unknown": [
+                "false",
+                "true"
+              ],
+              "data-height": [
+                "own",
+                "fill"
+              ],
+              "data-view": [
+                "chart",
+                "table"
+              ]
+            }
+          },
+          "defaults": {
+            "seats": "14",
+            "held": "true",
+            "over": "false",
+            "unknown": "false",
+            "height": "own",
+            "view": "chart"
+          },
+          "parts": {
+            "그림과 말": "body",
+            "네모 모두": "seats",
+            "네모 묶음": "block",
+            "말": "words",
+            "찬 수와 모든 수": "count",
+            "표시 설명": "keys"
+          },
+          "slots": {},
+          "tokens": [
+            "color/surface",
+            "color/ink",
+            "color/ink-2",
+            "color/ink-3",
+            "type/title",
+            "type/label",
+            "type/small",
+            "weight/title",
+            "space/1",
+            "space/2",
+            "space/4",
+            "space/6",
+            "radius/s",
+            "line/hair",
+            "line/mark"
+          ]
         }
       ]
     },

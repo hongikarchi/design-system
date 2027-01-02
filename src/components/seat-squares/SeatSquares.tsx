@@ -1,0 +1,101 @@
+import type { CSSProperties, HTMLAttributes } from 'react';
+import '../../lib/ui/ui.css';
+import '../../lib/ui/topics/charts.css';
+import { cx, dataProps } from '../../lib/ui/react';
+import { seatFigure, type SeatGiven, type SeatKind } from '../../lib/ui/seat-figure';
+import { FigureTable } from '../table/FigureTable';
+import { Tooltip } from '../tooltip/Tooltip';
+
+/** 자리 네모 (Seat squares): how many seats of a class are taken, held and free: a square a seat, in fives, and the counts
+    in words beside them. More taken than there are seats stands under a line and is said (2명 넘침). For up to 40 seats;
+    above that no squares are drawn: take a `completion-meter`, or a `split-bar` where seats are held.
+    The picture is one mark: it says the counts and their shares on hover, on focus and on a tap.
+    Registry: `seat-squares` in src/lib/ui/topics/charts.ts. */
+export interface SeatSquaresProps
+  extends Omit<HTMLAttributes<HTMLDivElement>, 'children'>, SeatGiven {
+  /** Whose seats they are, for a screen reader (도자기 수업의 자리). */
+  label: string;
+  /** `fill` takes the height of the place it stands in; the squares grow with it. */
+  height?: 'own' | 'fill';
+  /** `table`: the same counts as a table. */
+  view?: 'chart' | 'table';
+}
+
+const Square = ({ kind }: { kind: SeatKind }) => <i data-kind={kind} />;
+const Block = ({ fives, over }: { fives: SeatKind[][]; over?: boolean }) => (
+  <span className="ui-seat-squares__block" {...dataProps({ over: over ? 'true' : undefined })}>
+    {fives.map((five, i) => (
+      <span key={i}>
+        {five.map((kind, k) => (
+          <Square key={k} kind={kind} />
+        ))}
+      </span>
+    ))}
+  </span>
+);
+
+export function SeatSquares({
+  label,
+  of,
+  taken,
+  held,
+  unit,
+  names,
+  height,
+  view = 'chart',
+  className,
+  style,
+  ...rest
+}: SeatSquaresProps) {
+  const figure = seatFigure({ of, taken, held, unit, names });
+  const fill = height === 'fill' ? height : undefined;
+  if (view === 'table')
+    return (
+      <div
+        className={cx('ui-seat-squares', className)}
+        {...dataProps({ height: fill, view })}
+        style={style}
+        {...rest}
+      >
+        <FigureTable label={label} {...figure.table} />
+      </div>
+    );
+  const { blocks, fives, beyond, count, keys, said } = figure;
+  return (
+    <div
+      className={cx('ui-seat-squares', className)}
+      {...dataProps({ height: fill })}
+      style={{ '--_blocks': blocks, ...style } as CSSProperties}
+      {...rest}
+    >
+      <div
+        className="ui-seat-squares__body ui-tooltip-anchor"
+        role="img"
+        aria-label={[label, ...said].join(', ')}
+        tabIndex={0}
+      >
+        {fives.length > 0 && (
+          <span className="ui-seat-squares__seats">
+            <Block fives={fives} />
+            {beyond.length > 0 && <Block fives={beyond} over />}
+          </span>
+        )}
+        <div className="ui-seat-squares__words">
+          <span className="ui-seat-squares__count">
+            <b>{count.taken}</b> / {count.of}
+          </span>
+          <ul className="ui-seat-squares__keys">
+            {keys.map((k) => (
+              <li key={k.kind}>
+                <Square kind={k.kind} />
+                <span>{k.name}</span>
+                {k.count && <b>{k.count}</b>}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <Tooltip>{said.join('\n')}</Tooltip>
+      </div>
+    </div>
+  );
+}

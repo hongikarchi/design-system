@@ -25,7 +25,7 @@ export interface SwingGiven {
 const plus = (v: number) => (v > 0 ? '+' : '');
 const far = (r: SwingRow) => Math.max(Math.abs(r.value ?? 0), Math.abs(r.opposite ?? 0));
 /** About how wide words are, in em: the bars leave as much free at their ends. */
-const widthOf = (words: string) =>
+export const widthOf = (words: string) =>
   [...words].reduce((sum, c) => sum + (/[\d+−]/.test(c) ? 0.66 : /[.,]/.test(c) ? 0.36 : 1), 0);
 
 export function swingFigure({

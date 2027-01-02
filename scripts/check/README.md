@@ -51,7 +51,7 @@ A PC runs one check at a time, whichever worktree it is started from: two beside
 
 ## Which look a check reads
 
-`bento` is read by `bento.ts`, `key-figures.ts`, `heat-grid.ts`, `stacked-areas.ts`, `steps-and-swings.ts`, `dot-figures.ts`, `step-flow.ts`, `panels.ts` and `dense-tables.ts`. These read `neobrutalism` and not `bento`: `device-parts.ts`, `device-screens.ts`, `edges-look.ts`, `figures.ts`, `in-place.ts`, `long-words.ts`, `overlays-keyboard.ts`, `panels-unasked.ts` and `phone-wide.ts` (but for its side menu). `forced-marks.ts` reads neither; with `bento` it counts the grey of a field as part of the icon in it. To try one with `bento`, run a copy of it beside it with the name changed; what it says of black edges, hard shadows and yellow does not hold for `bento`.
+`bento` is read by `bento.ts`, `key-figures.ts`, `heat-grid.ts`, `stacked-areas.ts`, `steps-and-swings.ts`, `tiles-and-seats.ts`, `dot-figures.ts`, `step-flow.ts`, `panels.ts` and `dense-tables.ts`. These read `neobrutalism` and not `bento`: `device-parts.ts`, `device-screens.ts`, `edges-look.ts`, `figures.ts`, `in-place.ts`, `long-words.ts`, `overlays-keyboard.ts`, `panels-unasked.ts` and `phone-wide.ts` (but for its side menu). `forced-marks.ts` reads neither; with `bento` it counts the grey of a field as part of the icon in it. To try one with `bento`, run a copy of it beside it with the name changed; what it says of black edges, hard shadows and yellow does not hold for `bento`.
 
 ## Token lists
 
