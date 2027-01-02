@@ -125,6 +125,10 @@ export function plan(fast: boolean, only: System | undefined): Check[] {
     `${CHECK}/tiles-and-seats.ts`,
   ]);
   add('ui', 'light faces under an edge of ink', [...NODE, `${CHECK}/light-faces.ts`]);
+  add('ui', 'charts in small cards, and names that lie apart', [
+    ...NODE,
+    `${CHECK}/small-cards.ts`,
+  ]);
   add('ui', 'a whole, its parts and their own words', [...NODE, `${CHECK}/whole-and-parts.ts`]);
   add('ui', 'dots that are counted, dots on one scale, rings by size', [
     ...NODE,
@@ -210,6 +214,7 @@ export const SECONDS: Record<string, number> = {
   'charts of dots: where, before and after, as expected': 20,
   'what is the large part, and how many seats are taken': 17,
   'dots that are counted, dots on one scale, rings by size': 20,
+  'charts in small cards, and names that lie apart': 15,
   'the window as panels, and a look with edges': 25,
   'the parts where they stand': 17,
   'every part, its rings and its edges': 16,
@@ -346,7 +351,7 @@ export const COVERS: [RegExp, string[] | 'all' | 'screen' | 'none'][] = [
     ['a page with a look of its own'],
   ],
   [
-    /^src\/lib\/ui\/(amount-place|beside-opener|copy|count-figure|days|due|figure-markup|figures|fold|git-lanes|hang-side|heat-figure|hsv|limit-figure|login-rules|mention|meter-figure|mini-figure|named-columns-figure|number-text|panel-spans|photo-steps|pinned-names|press-(focus|keeps)|radio-keys|react|ring-figure|row-figure|seat-figure|select|share-figure|stack-figure|sticky-head|swing-figure|tabs-row|time-notes|tip-place|tree-keys|uncut-list|waterfall-figure)\.ts$/,
+    /^src\/lib\/ui\/(amount-place|beside-opener|copy|count-figure|days|due|figure-markup|figures|fold|git-lanes|hang-side|heat-figure|hsv|limit-figure|lines-figure|login-rules|mention|meter-figure|mini-figure|named-columns-figure|number-text|panel-spans|photo-steps|pinned-names|press-(focus|keeps)|radio-keys|react|ring-figure|row-figure|seat-figure|select|share-figure|stack-figure|sticky-head|swing-figure|tabs-row|time-notes|tip-place|tree-keys|uncut-list|waterfall-figure)\.ts$/,
     [...UI, 'open project presses'],
   ],
   [
@@ -398,6 +403,10 @@ export const COVERS: [RegExp, string[] | 'all' | 'screen' | 'none'][] = [
     ['what is the large part, and how many seats are taken'],
   ],
   [/^src\/lib\/ui\/topics\/(charts|indicators)\.(css|ts)$/, ['light faces under an edge of ink']],
+  [
+    /^src\/lib\/ui\/((count|limit|lines|named-columns|ring|row)-figure|figures|figure-markup|topics\/(charts|indicators))\.(css|ts)$/,
+    ['charts in small cards, and names that lie apart'],
+  ],
   [
     /^src\/lib\/ui\/((mini|share|stack)-figure\.ts|topics\/(basics|charts|indicators)\.css)$/,
     ['a whole, its parts and their own words'],
@@ -542,6 +551,7 @@ const PAGES: Record<string, string> = {
   'what is the large part, and how many seats are taken': `${CHECK}/tiles-and-seats.ts`,
   'a whole, its parts and their own words': `${CHECK}/whole-and-parts.ts`,
   'dots that are counted, dots on one scale, rings by size': `${CHECK}/dots-and-rings.ts`,
+  'charts in small cards, and names that lie apart': `${CHECK}/small-cards.ts`,
   'the window as panels, and a look with edges': `${CHECK}/panels.ts`,
   'the parts where they stand': `${CHECK}/in-place.ts`,
   'the look with edges, phone to wide': `${CHECK}/phone-wide.ts`,
