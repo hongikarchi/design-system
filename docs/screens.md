@@ -83,7 +83,7 @@ The question picks the figure. One figure answers one question; two questions ar
 | How much is it now? | `stat-tile`, no chart |
 | How much is it now, and how did it get there? | `stat-tile` with a `mini-chart` as its `chart`, four to six in a `stat-row`: a line for a level, bars for an amount each time, squares for how many of how many |
 | Where do I look first? | rows of panels under them: `panel-grid` with `columns`, each `box` with its finding as the `heading` and what was counted as the `caption` |
-| How did a level (a balance, a stock) go over the months, and where is it heading? | `line-chart`, with `forecast`, `target` and `marks` (what was done and when): its scale need not start at zero |
+| How did a level (a balance, a stock) go over the months, and where is it heading? | `line-chart`, with `forecast` (`low` and `high` for how far it may miss), `target` and `marks` (what was done and when): its scale need not start at zero |
 | How much was it each month, and in which months under zero? | `column-chart`, the total above it or `axis`; two or three amounts: `series` |
 | How did the whole and the share of each part change, and did a change we made do it? | `stacked-areas`, two to six parts, with `marks` for what was done and when; several levels that are not parts of one whole are a `line-chart` each |
 | Which are the largest, and are they more than last time? | `rank-bars`, `RankBarsLegend` once in the panel's head |

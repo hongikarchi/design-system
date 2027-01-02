@@ -558,10 +558,6 @@ td[data-now] > .ui-heat-grid__cell {
   inset: auto 0 0.25rem;
   border-top: 0.125rem solid var(--color-ink-3);
 }
-.ui-stacked-areas .ui-line-chart__dot > .ui-tooltip {
-  width: max-content;
-  white-space: pre;
-}
 .ui-stacked-areas__names,
 .ui-stacked-areas__leads {
   display: grid;

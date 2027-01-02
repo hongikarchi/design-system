@@ -137,6 +137,14 @@ export function placeWords(chart: HTMLElement): (() => void) | undefined {
     const others = [...chart.querySelectorAll('.ui-line-chart__end[data-forecast]')].map(boxOf);
     for (const mark of plot.querySelectorAll('.ui-line-chart__marks > span > i'))
       others.push(boxOf(mark)); // the line of a numbered mark
+    others.push(...[...chart.querySelectorAll('.ui-line-chart__ends > span')].map(boxOf));
+    /* the edges of a range, point by point: their path is in percent of the plot */
+    for (const edge of plot.querySelectorAll<SVGPathElement>('.ui-line-chart__bound'))
+      for (let i = 1; i <= 40; i++) {
+        const at = edge.getPointAtLength((edge.getTotalLength() * i) / 40);
+        const [x, y] = [(at.x / 100) * plot.offsetWidth, (at.y / 100) * plot.offsetHeight];
+        others.push({ left: x, top: y, right: x, bottom: y });
+      }
     const within: Box = { left: 0, top: -8, right: plot.offsetWidth, bottom: plot.offsetHeight };
     const sizeOf = (words: HTMLElement) => ({
       width: words.offsetWidth,

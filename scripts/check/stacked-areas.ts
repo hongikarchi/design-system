@@ -2,6 +2,7 @@
 //   the names at the right never touch and stay within the chart, one a layer; narrow, they are a legend over it
 //   the words of the marks stand beside their numbers, clear of one another, or all in the list under the chart; the
 //   numbers never touch, also at neighbouring times; in a line-chart as well
+//   a range ahead says its three ends, which never touch
 //   one stop of the Tab key, arrows, Home and End; a time says the whole and every part on hover, on focus and on a tap
 //   panels of a row end on one line and nothing leaves them; high contrast keeps the patterns
 //
@@ -27,6 +28,7 @@ const month = (i) => '2026-' + String(i + 1).padStart(2, '0');
 const part = (name, value) => ({ name, points: Array.from({ length: 12 }, (_, i) => ({ month: month(i), ...value(i) })) });
 const thin = ['가게에서 판 것', '배달', '모임', '나', '다', '라'].map((name, k) => part(name, (i) => ({ value: k ? 1000 * (k + i % 3) : 9000000 + i * 100000 })));
 const lost = thin.map((p, k) => (k ? p : part(p.name, (i) => (i === 5 || i === 6 ? { value: null, reason: '장부 없음' } : { value: 100000 }))));
+const ahead = (by) => ({ label: '모은 돈', unit: '원', points: Array.from({ length: 12 }, (_, i) => ({ month: month(i), value: 6000000 + i * 250000, ...(i > 6 && { forecast: true, low: 6000000 + i * 250000 - (i - 6) * by, high: 6000000 + i * 250000 + (i - 6) * by }) })) });
 const few = [{ month: '2026-03', words: '새 메뉴를 내놓음' }, { month: '2026-11', words: '배달을 시작함' }];
 const many = [4, 5, 6, 6].map((i, k) => ({ month: month(i) + (k > 2 ? '-20' : ''), words: '바꾼 일이 제법 긴 ' + (k + 1) + '번째 말' }));
 const base = { label: '판 것', unit: '원' };
@@ -34,6 +36,7 @@ const given = { thin: { parts: thin }, lost: { parts: lost }, few: { parts: thin
 const pages = {
   alone: (name, more) => <StackedAreas {...base} {...given[name]} {...more} />,
   line: (name, more) => <LineChart {...base} points={thin[1].points} marks={given[name].marks} {...more} />,
+  range: (by, more) => <LineChart {...ahead(by)} {...more} />,
   panels: () => <PanelGrid columns={2}>{[['thin'], ['many'], ['few'], ['many', 1]].map(([name, line], i) => <Box key={i} content="text" heading="가" caption="원">{line ? <LineChart {...base} points={thin[1].points} marks={given[name].marks} height="fill" /> : <StackedAreas {...base} {...given[name]} height="fill" />}</Box>)}</PanelGrid>,
 };
 let root;
@@ -53,6 +56,7 @@ const meet = (es) => es.flatMap((a, i) => es.slice(i + 1).map((b) => [box(a), bo
 const out = (es) => es.filter((e) => { const [a, c] = [box(e), box(e.closest('.ui-line-chart'))]; return a.l < c.l - 1 || a.r > c.r + 1 || a.t < c.t - 1 || a.b > c.b + 1; }).length;
 window.names = (of = document) => { const li = all('.ui-stacked-areas__names > li', of); const p = box(of.querySelector('.ui-line-chart__plot')); return { n: li.length, meet: meet(li), out: out(li), over: li.every((e) => box(e).b <= p.t), right: li.every((e) => box(e).l >= p.r), swatches: all('.ui-stacked-areas__swatch', of).filter(seen).length }; };
 window.marks = (of = document) => { const chart = of.querySelector('.ui-line-chart'); const numbers = all('.ui-line-chart__marks b', chart), words = all('.ui-line-chart__marks em', chart).filter(seen), list = all('.ui-line-chart__notes li', chart); return { beside: chart.hasAttribute('data-beside'), words: words.length, listed: list.filter((e) => box(chart.querySelector('ol')).b - box(chart.querySelector('ol')).t > 2).length, meet: meet([...numbers, ...words]), out: out([...numbers, ...words]), cut: words.filter((w) => w.scrollWidth > w.clientWidth + 1).length, wide: document.documentElement.scrollWidth > innerWidth }; };
+window.ends = () => { const e = all('.ui-line-chart__ends > span'); const now = all('.ui-line-chart__end').filter(seen); return { words: e.map((x) => x.textContent), meet: meet([...e, ...now]), out: out(e), wide: document.documentElement.scrollWidth > innerWidth }; };
 window.tip = () => all('.ui-tooltip').filter((t) => getComputedStyle(t).opacity > 0.9).map((t) => t.textContent);
 `);
 
@@ -195,6 +199,34 @@ async function onPhone() {
       );
     }
   }
+  for (const look of LOOKS)
+    for (const by of [1000, 300000]) {
+      await phone.show(look, 326, 'range', by);
+      const range = await phone.ask<{ words: string[]; meet: number; out: number; wide: boolean }>(
+        'ends()',
+      );
+      await ok(
+        range.words.map((w) => w.split(' ')[0]).join() === '높으면,예상,낮으면' &&
+          !range.meet &&
+          !range.out &&
+          !range.wide,
+        `${look}, phone: a range ${by * 5} wide each way says its three ends ${JSON.stringify(range)}`,
+      );
+    }
+  const line = (await phone.pg.locator('.ui-line-chart__plot').boundingBox())!;
+  await phone.pg.touchscreen.tap(line.x + (line.width * 8) / 11, line.y + 5);
+  await ok(
+    async () =>
+      (await phone.ask<string[]>('tip()')).join() ===
+      '2026.09 예상 8,000,000원\n높으면 8,600,000원\n낮으면 7,400,000원',
+    'a month to come says all three on a tap',
+  );
+  await ok(
+    await phone.ask<boolean>(
+      `all('.ui-tooltip').filter((t) => getComputedStyle(t).opacity > 0.9).every((t) => box(t).l >= 0 && box(t).r <= innerWidth)`,
+    ),
+    'on the screen as well',
+  );
   await phone.show('default', 326, 'alone', 'few');
   const small = (await phone.pg.locator('.ui-line-chart__plot').boundingBox())!;
   await phone.pg.touchscreen.tap(small.x + (small.width * 5) / 11, small.y + small.height / 2);
