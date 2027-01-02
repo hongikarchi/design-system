@@ -7,6 +7,7 @@ import { fullAmount, type MonthFigure } from './figures';
 export type MiniPoint = Pick<MonthFigure, 'month' | 'value' | 'known'>;
 
 const places = (n: number) => Number(n.toFixed(2)) || 0;
+const timed = (p: MiniPoint) => p.month.replaceAll('-', '.');
 const isKnown = (p: MiniPoint): p is MiniPoint & { value: number } => p.value !== null;
 
 /** The first and the last figure that is known, each with its time, and how many are not: those of which the same is known
@@ -19,10 +20,20 @@ function said(points: MiniPoint[], unit: string): string[] {
   );
   const gaps = points.filter((p) => !isKnown(p) && !p.known).length;
   return [
-    ...ends.map((p) => `${p.month.replaceAll('-', '.')} ${fullAmount(p.value, unit)}`),
+    ...ends.map((p) => `${timed(p)} ${fullAmount(p.value, unit)}`),
     ...parted.map(({ words, n }) => `${words}: ${n}개`),
     ...(gaps ? [gaps < points.length ? `모르는 값 ${gaps}개` : '모름'] : []),
   ];
+}
+
+/** What each point says, its time and its amount, and which is the stop of the Tab key: the last that is known. */
+function marksOf(points: MiniPoint[], unit: string) {
+  const last = points.map(isKnown).lastIndexOf(true);
+  return points.map((p, i) => ({
+    key: p.month,
+    words: `${timed(p)} ${isKnown(p) ? fullAmount(p.value, unit) : p.known || '모름'}`,
+    stop: i === (last < 0 ? points.length - 1 : last),
+  }));
 }
 
 /** A line over its light ground. The picture has no scale, so values that are nearly equal stay nearly level: it shows at
@@ -49,6 +60,10 @@ export function miniLine(points: MiniPoint[], unit = '') {
     line,
     ground,
     dot: last < 0 ? undefined : { x: x(last), y: y(points[last]!.value!) },
+    marks: marksOf(points, unit).map((m, i) => ({
+      ...m,
+      at: isKnown(points[i]!) ? { x: x(i), y: y(points[i].value) } : undefined,
+    })),
     said: said(points, unit),
   };
 }
@@ -68,6 +83,7 @@ export function miniBars(points: MiniPoint[], unit = '') {
       unknown: p.value === null,
       run: places((Math.abs(p.value ?? 0) / size) * 100),
     })),
+    marks: marksOf(points, unit).map((m) => ({ ...m, at: undefined })),
     said: said(points, unit),
   };
 }

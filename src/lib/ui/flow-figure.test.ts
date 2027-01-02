@@ -42,6 +42,15 @@ test('the share that went on', () => {
   expect(shares(of(100000, 99999, 9))).toEqual(['99.9%', '0.1% 미만']);
 });
 
+test('every share to one decimal when asked, in the picture, the words and the table', () => {
+  const given = { steps: of(320, 118, 117.99, 117.99, 0), unit: '명', digits: 1 as const };
+  const g = flowFigure(given);
+  expect(g.pieces.map((p) => p.share)).toEqual(['36.9%', '99.9%', '100%', '0%']);
+  expect(g.steps[1]!.words).toContain('앞 단계의 36.9%');
+  expect(flowTable(given).rows[1]!.cells[1]!.words).toBe('36.9%');
+  expect(draw(of(200, 100), { digits: 1 }).pieces[0]!.share).toBe('50.0%');
+});
+
 test('a lower bound turns round in the share out of it', () => {
   expect(shares(of([42000], 1150))).toEqual(['2.7% 이하']);
   expect(shares(of(200, [100]))).toEqual(['50% 이상']);

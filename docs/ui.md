@@ -362,8 +362,10 @@ foot and a comment box at the screen's end stay over it.
   in the panel's head and keeps the choice.
 - Two or three amounts a month are `series` of a `column-chart`; more are a table. `axis` gives a value axis, for a panel
   whose head has no total.
-- A `mini-chart` stands at the foot of a `stat-tile` (`chart`). It has no axis, so its first and last known figure are said
-  on hover, focus and a tap. `value: null` is a gap in the line or an empty place, and is counted in the words. Squares go
+- A `mini-chart` stands at the foot of a `stat-tile` (`chart`). It has no axis, so every point says its time and amount on
+  hover, focus and a tap; where a point has less than 0.625rem, one mark says the first and the last known. In a tile
+  `height="fill"` takes the height that is left, out to the tile's edges. `category` gives the whole chart one hue, and
+  `gainLoss` gives bars over and under zero the theme's two. `value: null` is a gap in the line or an empty place, and is counted in the words. Squares go
   up to about 40; more are a `linear-meter`.
 - A `heat-grid` is for an amount that depends on two things, where the place of the many is asked before the number. One
   thing only, such as the months of a year, is a `column-chart`; exact amounts looked up one by one, amounts of different
@@ -375,7 +377,9 @@ foot and a comment box at the screen's end stay over it.
   known is `null` (모름), `{ reason: '안 올림' }` or `{ known: '3명 미만' }`: a dashed cell without
   colour. In the cell `known` stands without its reason.
 - Too narrow for its columns, a `heat-grid` scrolls sideways under the names of its rows. It does not turn into lists: it is
-  read down as well as across, and its line runs through both. Keep those names short.
+  read down as well as across, and its line runs through both. Keep those names short. With `narrow="fit"` it shows up to
+  about twelve columns at once on a phone. Where the numbers do not fit, none is cut: all cells show their colour alone, say
+  their number when pointed at, and the legend says so. High contrast draws no colour, so there it scrolls.
 - `stacked-areas` are for the parts of one whole over time, two to six. Areas are never laid over one another: they are
   read as stacked. Several levels that are not parts of one whole (the price of three things, visitors of two places) are
   lines: a `line-chart` each, on one scale where they are compared. Two or three amounts compared month by month are
@@ -405,6 +409,7 @@ foot and a comment box at the screen's end stay over it.
     other step is ever broken, and no note is needed.
   - The share between two steps is of the step just before. `atLeast` makes a count a lower bound (이상): the share out of it
     is 이하, the share into it 이상, and between two such steps there is none.
+  - `digits={1}` gives every share to one decimal (36.9%).
   - A step larger than the one before it widens the body and says 늘어남 in place of a share: a share of those who went on
     cannot pass 100 %. What it says on hover gives how many more.
   - An unknown step is `value: null` with a `reason`: dashed edges straight to the next known step, and no share on either
@@ -440,13 +445,14 @@ foot and a comment box at the screen's end stay over it.
   tile, 그 밖 N개. `mark` frames the part the title speaks of. `null` (with its `reason`) is said under the tiles, and the
   shares are then of what is known; 0 is named in the list.
 - `seat-squares` are for seats, places and tickets: `of`, `taken`, and `held` for those not paid yet. More taken than there
-  are seats stand under a line and are said (2명 넘침). Squares in a `stat-tile` stay a `mini-chart`; above 40 seats the part
-  draws none and shows the counts only.
+  are seats stand under a line and are said (2명 넘침). In a `stat-tile` they take `size="s"`: the squares alone, with
+  the counts on hover, focus and a tap. Above 40 seats the part draws none and shows the counts only.
 - A panel's title may be its finding, a sentence; the `caption` under it then says of what, of when and in which unit
   (달마다 들어온 문의 · 2025.12–2026.11 · 건). `note` stays the short word after a title. A title claims only what the numbers
   carry: a few counts, values that are nearly equal and a period that is not over make no finding. Then the title is the
   name of the figure.
-- Panels of one weight stand in a `panel-grid` with `columns` (2, 3 or 4): heads, figures and lower edges are level. The
+- Panels side by side stand in a `panel-grid` with `columns` (2, 3 or 4 of one width; `2-1` or `1-2` for two thirds and one
+  third, which are equal under 52rem and one column under 40rem): heads, figures and lower edges are level. The
   longest title sets the height of all heads in its row, so write them about equally long, two lines at most, and give
   every panel of a row a `caption`. Charts in them take `height="fill"`; rows with another number of panels are another
   `panel-grid`.

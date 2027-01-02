@@ -4,6 +4,8 @@
 //   and the marked cell is in sight at first; the names of two columns never touch
 //   one stop of the Tab key, arrows both ways, Home and End; what has the focus is clear of the names
 //   a cell says its row, its column and the whole amount on hover, on focus and on a tap; a reader gets a grid with heads
+//   asked to fit (#819), twelve columns stand on a phone without scrolling, a number whole or all cells by colour alone,
+//   which the legend says, and then a tap says the number
 //   in a place with a height the rows share it; as a table the same figures in full
 //
 // node scripts/check/heat-grid.ts        (about 10 s)
@@ -30,7 +32,8 @@ const two = { ...one, label: '남는 돈', columns: ['3,000원', '3,500원', '4,
 const hours = Array.from({ length: 24 }, (_, i) => i + '시');
 const day = { ...one, columns: hours, mark: { row: '수', column: '18시' }, rows: ['월', '화', '수', '목요일, 장이 서는 날'].map((name, r) => ({ name, values: hours.map((_, i) => ((i * 7 + r * 5) % 40) * 1000) })) };
 const prices = { ...two, mark: undefined, columns: [20000, 22500, 25000, 27500, 30000, 32500].map((n) => n.toLocaleString('ko-KR') + '원'), rows: two.rows.map((r) => ({ ...r, values: [...r.values, 1] })) };
-const given = { ramp, two, day, prices };
+const twelve = (most) => ({ ...one, label: '달마다', unit: '명', narrow: 'fit', corner: '곳', columns: Array.from({ length: 12 }, (_, i) => i + 1 + '월'), rows: ['남쪽', '북쪽 가게', '강 건너'].map((name, r) => ({ name, values: Array.from({ length: 12 }, (_, i) => Math.round((most * (i + 1 + r)) / 14)) })), mark: { row: '강 건너', column: '12월' } });
+const given = { ramp, small: twelve(9), large: twelve(8600), two, day, prices };
 const pages = {
   alone: (name, more) => <HeatGrid {...given[name]} {...more} />,
   place: () => <div style={{ height: 480, display: 'flex' }}><HeatGrid {...ramp} height="fill" /></div>,
@@ -217,6 +220,30 @@ for (const look of LOOKS) {
     `${look}, phone: the names stay, the marked cell is in sight`,
   );
 }
+for (const look of LOOKS)
+  for (const width of [342, 326, 296])
+    for (const name of ['small', 'large']) {
+      await phone.show(look, width, 'alone', name);
+      const fits = await phone.ask<Fits>('fits()');
+      const [bare, said] = await phone.ask<[boolean, boolean]>(
+        `[!!document.querySelector('[data-bare]'), box(document.querySelector('.ui-heat-grid__hint')).width > 0]`,
+      );
+      await ok(
+        fits.scrolls === '' && !fits.cut.length && !fits.wide && bare === (name === 'large') && said === bare, // prettier-ignore
+        `${look}, ${width}: twelve columns, ${name}, ${bare ? 'by colour' : 'in numbers'} ${JSON.stringify(fits)}`,
+      );
+    }
+await phone.pg.locator('td').nth(4).tap();
+await ok(
+  async () => (await phone.ask<string[]>('tip()')).join() === '남쪽, 5월\n3,071명',
+  'a cell without its number says it on a tap',
+);
+await phone.show('default', 700, 'alone', 'large');
+await ok(
+  await phone.ask<boolean>(`!document.querySelector('[data-bare]')`),
+  'with room the numbers are there',
+);
+await phone.show('default', 326, 'alone', 'day');
 await phone.pg.locator('td[data-now]').tap();
 await ok(
   async () => (await phone.ask<string[]>('tip()')).join() === '수, 18시\n16,000원',

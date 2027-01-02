@@ -159,8 +159,8 @@ const box = (p: Props, { head = true, rows = 3, lines = 'two' } = {}) => {
 
 /* a stat tile: one figure with its name and when it was counted; the change, when shown, carries
    its sign (an arrow, or a dash when flat), and colour only when the caller says the direction is good or bad.
-   An icon before the name stands in the name's own element; the root says that there is one, for pictures (no rule
-   reads it) */
+   An icon before the name stands in the name's own element; the root says that there is one, for the name's second
+   line */
 const deltaSigns: Record<string, string> = { up: 'arrow-up', down: 'arrow-down', flat: 'minus' };
 const deltaWords: Record<string, string> = { up: '+12', down: '−12', flat: '0' };
 const statTile = (
@@ -182,14 +182,14 @@ const statTile = (
     frame: 'box',
     ...p,
     icon: sign === 'true' ? 'true' : undefined,
-    chart: chart === 'true' ? 'true' : undefined,
+    chart: chart && chart !== 'false' ? 'true' : undefined,
   };
   const empty = v.state === 'empty';
   const delta =
     v.delta !== 'none' && !empty
       ? `<span class="ui-stat-tile__delta">${icon(deltaSigns[v.delta]!)}<b class="ui-tabular">${by || deltaWords[v.delta]}</b> <span class="ui-stat-tile__since">${since}</span></span>`
       : '';
-  return `<div ${attrs('stat-tile', v)}><span class="ui-stat-tile__label">${sign === 'true' ? icon(statusSigns.doing!) : ''}${label}</span><span class="ui-stat-tile__value"><b class="ui-stat-tile__figure">${empty ? '–' : figure}</b>${empty ? '' : `<span class="ui-stat-tile__unit">${unit}</span>`}</span>${delta}<span class="ui-stat-tile__time">${empty ? '아직 센 값 없음' : time}</span>${v.chart ? `<div class="ui-stat-tile__chart">${miniChart()}</div>` : ''}</div>`;
+  return `<div ${attrs('stat-tile', v)}><span class="ui-stat-tile__label">${sign === 'true' ? icon(statusSigns.doing!) : ''}${label}</span><span class="ui-stat-tile__value"><b class="ui-stat-tile__figure">${empty ? '–' : figure}</b>${empty ? '' : `<span class="ui-stat-tile__unit">${unit}</span>`}</span>${delta}<span class="ui-stat-tile__time">${empty ? '아직 센 값 없음' : time}</span>${v.chart ? `<div class="ui-stat-tile__chart">${miniChart(chart === 'fill' ? { height: 'fill' } : {})}</div>` : ''}</div>`;
 };
 
 /* a stat row: stat tiles on one grid. Separate tiles (the figures at the head of a screen), or one outlined strip
@@ -654,7 +654,7 @@ export const basics: Topic = {
         state: ['default', 'empty'],
         frame: ['box', 'none', 'flush'],
         icon: ['false', 'true'],
-        chart: ['false', 'true'],
+        chart: ['false', 'true', 'fill'],
       },
       labels: {
         delta: '변화',
@@ -670,6 +670,7 @@ export const basics: Topic = {
         flush: '없음, 안쪽 여백도 없음 (상자 안의 숫자)',
         icon: '이름 앞 기호',
         chart: '발의 작은 그래프',
+        fill: '칸의 가장자리까지 채움',
       },
       parts: {
         이름: 'label',

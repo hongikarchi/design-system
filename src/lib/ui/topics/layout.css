@@ -1336,7 +1336,7 @@
 }
 
 /* ===== panel-grid · 판 격자 =====
-   Figma: Layout / Panel grid   Columns=Weighted|2|3|4  Height=Content|Fill
+   Figma: Layout / Panel grid   Columns=Weighted|2|3|4|2-1|1-2  Height=Content|Fill
    Panels of different weight (a chart, a list, a month) in the order of their weight, set by the width of the place they
    stand in and not by the window: one column; from 40rem the first over the whole width and the others two and two
    under it, the last over both columns where it is alone; from 52rem the first at two thirds with the second beside it,
@@ -1344,6 +1344,7 @@
    The panels bring their own look (a box, or words with no edge).
    Height=Fill: in a column with height to spare (a split view's body, an app frame's screen) the first panel takes what
    is left, from two columns up. One column keeps its own height and scrolls.
+   Columns=2-1|1-2: two a row, the wider one at two thirds, from 52rem; equal from 40rem.
    Columns=2|3|4: panels of one weight, so many a row where there is the room (two from 40rem, three from 52rem, four
    from 64rem), and one left alone takes its row. Boxes side by side share their lines: the heads are equally high, the
    content starts at one height and takes what is left, and the feet and the lower edges are level. */
@@ -1404,6 +1405,14 @@
     --_n: 3;
   }
 }
+@container (width >= 52rem) {
+  .ui-panel-grid[data-columns='2-1'] > .ui-panel-grid__panels {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+  .ui-panel-grid[data-columns='1-2'] > .ui-panel-grid__panels {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  }
+}
 @container (width >= 64rem) {
   .ui-panel-grid[data-columns='4'] > .ui-panel-grid__panels {
     --_n: 4;
@@ -1454,7 +1463,9 @@
   }
 }
 @container (width >= 52rem) {
-  .ui-panel-grid[data-columns='2'] > .ui-panel-grid__panels > :last-child:nth-child(odd),
+  .ui-panel-grid:is([data-columns='2'], [data-columns='2-1'], [data-columns='1-2'])
+    > .ui-panel-grid__panels
+    > :last-child:nth-child(odd),
   .ui-panel-grid[data-columns='3'] > .ui-panel-grid__panels > :last-child:nth-child(3n + 1) {
     grid-column: 1 / -1;
   }

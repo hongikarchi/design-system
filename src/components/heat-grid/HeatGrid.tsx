@@ -1,7 +1,7 @@
 import { useEffect, useRef, type CSSProperties, type HTMLAttributes } from 'react';
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/charts.css';
-import { heatFigure, wireHeatGrid, type HeatGiven } from '../../lib/ui/heat-figure';
+import { BARE_HINT, heatFigure, wireHeatGrid, type HeatGiven } from '../../lib/ui/heat-figure';
 import { cx, dataProps } from '../../lib/ui/react';
 import { FigureTable } from '../table/FigureTable';
 import { Tooltip } from '../tooltip/Tooltip';
@@ -10,12 +10,16 @@ import { Tooltip } from '../tooltip/Tooltip';
     `sides`, where a result turns from under zero to over it (price by sales), with a line drawn there. The amount stands
     in every cell. It is a table: a screen reader says row, column and amount, the arrow keys go through the cells in
     both directions, and a cell says its amount in full on hover, on focus and on a tap. In a place too narrow for its
-    columns it scrolls sideways under the names of its rows. Registry: `heat-grid` in src/lib/ui/topics/charts.ts. */
+    columns it scrolls sideways under the names of its rows, or with `narrow="fit"` shows all of them at once. Registry: `heat-grid` in src/lib/ui/topics/charts.ts. */
 export interface HeatGridProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'>, HeatGiven {
   /** What it shows, for a screen reader (요일과 시각마다 온 손님). */
   label: string;
   /** Over the names of the rows: what they are (요일). */
   corner: string;
+  /** In a place too narrow for its columns: `scroll` sideways, or `fit`, all of them at once, for up to about 12. Where
+      the numbers do not fit, the cells show their colour alone, say their amount when they are pointed at, and the
+      legend says so. */
+  narrow?: 'scroll' | 'fit';
   /** `fill` takes the height of the place it stands in, down to what can be read. */
   height?: 'own' | 'fill';
   /** `table`: the same figures as a table, every one of them in full. A page puts a SegmentedControl (차트, 표) in the
@@ -33,6 +37,7 @@ export function HeatGrid({
   mark,
   min,
   max,
+  narrow,
   height,
   view = 'chart',
   className,
@@ -40,9 +45,12 @@ export function HeatGrid({
 }: HeatGridProps) {
   const { heads, rows: drawn, legend, table } = heatFigure({ columns, rows, unit, sides, mark, min, max }); // prettier-ignore
   const fill = height === 'fill' ? height : undefined;
+  const fit = narrow === 'fit' ? narrow : undefined;
   const frame = useRef<HTMLDivElement>(null);
   const place = legend.mark && `${mark!.row} ${mark!.column}`;
-  useEffect(() => (frame.current ? wireHeatGrid(frame.current) : undefined), [view, place]);
+  /* whether the words fit is asked again when they change */
+  const words = fit && [heads.map((h) => h.name), drawn.map((r) => [r.name, r.cells.map((c) => c.words)])].join(); // prettier-ignore
+  useEffect(() => (frame.current ? wireHeatGrid(frame.current) : undefined), [view, place, words]);
   if (view === 'table')
     return (
       <div
@@ -54,7 +62,11 @@ export function HeatGrid({
       </div>
     );
   return (
-    <div className={cx('ui-heat-grid', className)} {...dataProps({ height: fill })} {...rest}>
+    <div
+      className={cx('ui-heat-grid', className)}
+      {...dataProps({ height: fill, narrow: fit })}
+      {...rest}
+    >
       <div ref={frame} className="ui-heat-grid__frame">
         <table
           className="ui-heat-grid__table"
@@ -118,6 +130,7 @@ export function HeatGrid({
             {legend.mark}
           </span>
         )}
+        {fit && <span className="ui-heat-grid__hint">{BARE_HINT}</span>}
       </div>
     </div>
   );

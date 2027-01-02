@@ -30,6 +30,7 @@ export function StepFlow({
   steps,
   unit,
   markWeakest,
+  digits,
   orientation,
   height,
   view = 'chart',
@@ -47,10 +48,10 @@ export function StepFlow({
         style={style}
         {...rest}
       >
-        <FigureTable label={label} {...flowTable({ steps, unit })} />
+        <FigureTable label={label} {...flowTable({ steps, unit, digits })} />
       </div>
     );
-  const { steps: drawn, pieces } = flowFigure({ steps, unit, markWeakest });
+  const { steps: drawn, pieces } = flowFigure({ steps, unit, markWeakest, digits });
   return (
     <div
       className={cx('ui-step-flow', className)}

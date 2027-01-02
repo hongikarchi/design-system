@@ -15,6 +15,9 @@ export interface SeatSquaresProps
   extends Omit<HTMLAttributes<HTMLDivElement>, 'children'>, SeatGiven {
   /** Whose seats they are, for a screen reader (도자기 수업의 자리). */
   label: string;
+  /** `s`: small enough for a `StatTile` (`chart`), whose figure is the count: the squares alone; what they are is said
+      on hover, on focus and on a tap. Above 40 seats there are no squares, and the counts stand there. */
+  size?: 'm' | 's';
   /** `fill` takes the height of the place it stands in; the squares grow with it. */
   height?: 'own' | 'fill';
   /** `table`: the same counts as a table. */
@@ -42,6 +45,7 @@ export function SeatSquares({
   held,
   unit,
   names,
+  size,
   height,
   view = 'chart',
   className,
@@ -61,11 +65,12 @@ export function SeatSquares({
         <FigureTable label={label} {...figure.table} />
       </div>
     );
+  const small = size === 's';
   const { blocks, fives, beyond, count, keys, said } = figure;
   return (
     <div
       className={cx('ui-seat-squares', className)}
-      {...dataProps({ height: fill })}
+      {...dataProps({ height: fill, size: small ? size : undefined })}
       style={{ '--_blocks': blocks, ...style } as CSSProperties}
       {...rest}
     >
@@ -81,20 +86,22 @@ export function SeatSquares({
             {beyond.length > 0 && <Block fives={beyond} over />}
           </span>
         )}
-        <div className="ui-seat-squares__words">
-          <span className="ui-seat-squares__count">
-            <b>{count.taken}</b> / {count.of}
-          </span>
-          <ul className="ui-seat-squares__keys">
-            {keys.map((k) => (
-              <li key={k.kind}>
-                <Square kind={k.kind} />
-                <span>{k.name}</span>
-                {k.count && <b>{k.count}</b>}
-              </li>
-            ))}
-          </ul>
-        </div>
+        {!(small && fives.length) && (
+          <div className="ui-seat-squares__words">
+            <span className="ui-seat-squares__count">
+              <b>{count.taken}</b> / {count.of}
+            </span>
+            <ul className="ui-seat-squares__keys">
+              {keys.map((k) => (
+                <li key={k.kind}>
+                  <Square kind={k.kind} />
+                  <span>{k.name}</span>
+                  {k.count && <b>{k.count}</b>}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
         <Tooltip>{said.join('\n')}</Tooltip>
       </div>
     </div>

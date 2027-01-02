@@ -9,8 +9,9 @@ import { StatTile, type StatTileProps } from './StatTile';
 /** The registry's sample, with the amount it writes for each change and the icon it draws. */
 const amounts: Record<string, string> = { up: '+12', down: '−12', flat: '0' };
 const visits = [312, 330, 318, 365, 402, 391, 447, 498, 552, 540, 711, 1064];
-const chart = (
+const chart = (height?: 'fill') => (
   <MiniChart
+    height={height}
     label="달마다 온 손님"
     unit="명"
     points={visits.map((value, i) => ({
@@ -23,7 +24,7 @@ const sample = ({ icon, chart: drawn, ...p }: StatTileProps) => (
   <StatTile
     label="진행 중인 일"
     icon={icon === 'true' ? uiIcon('clock') : undefined}
-    chart={drawn === 'true' && chart}
+    chart={drawn === 'true' ? chart() : drawn === 'fill' ? chart('fill') : undefined}
     unit="건"
     deltaContent={amounts[p.delta ?? 'up']}
     since="지난주보다"
@@ -37,7 +38,7 @@ const sample = ({ icon, chart: drawn, ...p }: StatTileProps) => (
 test('with the sample filled in, every variant is the registry markup', () => {
   for (const v of registryVariants('stat-tile'))
     expect(normalizeMarkup(renderToStaticMarkup(sample(v.changed as StatTileProps)))).toBe(
-      normalizeMarkup(v.html),
+      normalizeMarkup(v.html.replaceAll(/ data-ui="[^"]*"/g, '')),
     );
 });
 

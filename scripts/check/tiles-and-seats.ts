@@ -4,6 +4,7 @@
 //   its colour
 //   a small change of the amounts moves no tile to another place
 //   a square a seat, all of one size, in fives; taken, held, free and too many are told apart by more than colour
+//   small, in a stat tile (#819): squares alone, as wide as the tile, a finger high, and the counts on a tap
 //   one stop of the Tab key, arrows, Home and End; the whole amount on hover, on focus and on a tap
 //   in a place with a height the tiles fill it; as a table the same figures in full
 //
@@ -24,6 +25,8 @@ import { charts } from './src/lib/ui/topics/charts';
 import { Box } from './src/components/box/Box';
 import { PanelGrid } from './src/components/panel-grid/PanelGrid';
 import { SeatSquares } from './src/components/seat-squares/SeatSquares';
+import { StatRow } from './src/components/stat-row/StatRow';
+import { StatTile } from './src/components/stat-tile/StatTile';
 import { ShareTiles } from './src/components/share-tiles/ShareTiles';
 const named = (values) => values.map((value, i) => ({ name: ['원두와 우유', '함께 일하는 사람', '가게 세', '전기와 물', '포장 그릇', '알림 글', '카드회사가떼어가는수수료', '청소', '보험', '꽃', '음악', '수리', '우표', '열쇠'][i], value }));
 const amounts = [3120000, 2640000, 1800000, 460000, 350000, 210000, 160000, 60000];
@@ -42,6 +45,7 @@ const given = {
 };
 const part = (name, more) => ('of' in given[name] ? <SeatSquares {...given[name]} {...more} /> : <ShareTiles {...given[name]} {...more} />);
 const pages = {
+  small: () => <StatRow columns="2">{['seats', 'over', 'hall', 'unsure'].map((name) => <StatTile key={name} label={name} delta="none" chart={part(name, { size: 's' })}>{given[name].taken ?? '모름'}</StatTile>)}</StatRow>,
   alone: part,
   place: (name) => <div style={{ height: 480, display: 'flex' }}>{part(name, { height: 'fill' })}</div>,
   panels: () => <PanelGrid columns={3}>{['many', 'over', 'hall'].map((name) => <Box key={name} content="text" heading={name} caption="원">{part(name, { height: 'fill' })}</Box>)}</PanelGrid>,
@@ -244,6 +248,23 @@ for (const [name, said] of [
   await phone.pg.locator(`[role=img][aria-label$="${said.replaceAll('\n', ', ')}"]`).tap();
   await ok(async () => (await phone.ask<string[]>('tip()')).join() === said, 'said on a tap');
 }
+for (const look of LOOKS) {
+  await phone.show(look, 326, 'small');
+  const bad = await phone.ask<string[]>(`all('.ui-stat-tile').flatMap((t) => {
+    const s = all('.ui-seat-squares__block i', t).map(box), pad = parseFloat(getComputedStyle(t).paddingLeft), edge = box(t), body = t.querySelector('.ui-seat-squares__body'), c = getComputedStyle(body, '::before');
+    return [
+      s.some((q) => Math.abs(q.width - 10) > 0.5 || Math.abs(q.height - 10) > 0.5) && 'squares of ' + s[0].width,
+      s.some((q) => q.right > edge.right - pad + 0.5 || q.bottom > edge.bottom) && 'over the tile',
+      body.offsetHeight - parseFloat(c.top) - parseFloat(c.bottom) < 43.5 && 'not a finger high',
+    ].filter(Boolean).map((w) => t.firstChild.textContent + ': ' + w);
+  })`);
+  await ok(!bad.length, `${look}: small seats in a tile ${bad}`);
+}
+await phone.pg.locator('.ui-seat-squares__body').first().tap();
+await ok(
+  async () => (await phone.ask<string[]>('tip()')).join().startsWith('14자리\n찬 자리 11'),
+  'small seats say their counts on a tap',
+);
 await phone.pg.close();
 
 const forced = await open(900, 600, { forcedColors: 'active' });

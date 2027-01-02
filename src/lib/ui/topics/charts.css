@@ -1,13 +1,19 @@
 /* charts.css: the look of the topic 대시보드 그래프 (charts.ts). */
 
 /* ===== mini-chart · 작은 그래프 =====
-   Figma: Charts / Mini chart   Form=Line|Bars|Squares  Below zero=False|True  Unknown=False|True
+   Figma: Charts / Mini chart   Form=Line|Bars|Squares  Below zero=False|True  Unknown=False|True  Height=Own|Fill
+   Category=None|1-12  Gain loss=False|True
    A picture as wide as its place and 2.5rem high, with no axis, under the figure it belongs to. All forms have one height
    and stand on its foot, so that the pictures of a row of tiles stand on one line.
    Line: in the quiet ink over a light ground down to the foot, a dot in ink at the last value (--_x, --_y in percent).
    Bars: in the bar colour, the last in ink, from a line at zero (--_zero); --_run is a bar's height in percent. A zero is
-   a stroke, what is not known is nothing. Squares: filled in ink, the rest in the empty colour of a bar, --_n in a row. */
+   a stroke, what is not known is nothing. Squares: filled in ink, the rest in the empty colour of a bar, --_n in a row.
+   A category's hue (--_hue) is that of the line, the bars and the squares; gain and loss have the two of the theme.
+   Over a line and bars lie the marks that say the points, a column each. Their own box is as wide as one point, so one
+   query says whether there is room to point at it; where there is none, one mark over the whole says the ends.
+   Height=Fill: as high as its place, in a stat tile out to its edges (basics.css). */
 .ui-mini-chart[data-form] {
+  position: relative;
   display: block;
   width: 100%;
   height: 2.5rem;
@@ -19,10 +25,28 @@
   position: absolute;
   inset: -0.125rem 0;
 }
+.ui-mini-chart[data-category] {
+  --_hue: var(--_cat);
+  --_thin: oklch(from var(--_cat) min(l, 0.64) c h); /* a pale hue is too faint for a fine line */
+}
+.ui-mini-chart[data-gain-loss] {
+  --_gain: var(--color-diverging-high-2);
+  --_loss: var(--color-diverging-low-2);
+}
+.ui-mini-chart[data-height='fill'] {
+  height: 100%;
+  min-height: 2.5rem;
+}
 /* room for the dot at the end, and for half of it over the line */
 .ui-mini-chart__plot {
   position: absolute;
-  inset: 0.25rem 0.25rem 0 0;
+  inset: 0.25rem var(--_end) 0 0;
+}
+.ui-mini-chart[data-form='line'] {
+  --_end: 0.25rem;
+}
+.ui-mini-chart[data-form='line'][data-height='fill'] {
+  --_end: 0rem;
 }
 .ui-mini-chart__plot > svg {
   display: block;
@@ -31,11 +55,11 @@
   overflow: visible;
 }
 .ui-mini-chart__ground {
-  fill: color-mix(in srgb, var(--color-ink) 9%, transparent);
+  fill: color-mix(in srgb, var(--_hue, var(--color-ink)) 9%, transparent);
 }
 .ui-mini-chart__line {
   fill: none;
-  stroke: var(--color-ink-3);
+  stroke: var(--_thin, var(--color-ink-3));
   stroke-width: 0.109375rem;
   stroke-linejoin: round;
   stroke-linecap: round;
@@ -51,6 +75,16 @@
   border-radius: var(--radius-pill);
   background: var(--color-ink);
 }
+/* at the tile's edge the dot stands within it. The plot is cut to the tile's corners there, so the room over the line is
+   its own */
+.ui-mini-chart[data-height='fill'] .ui-mini-chart__plot {
+  top: 0;
+  padding-top: 0.25rem;
+}
+.ui-mini-chart[data-height='fill'] .ui-mini-chart__dot {
+  left: min(var(--_x) * 1% - var(--_d) / 2, 100% - var(--_d));
+  top: calc(0.25rem + (100% - 0.25rem) * var(--_y) / 100 - var(--_d) / 2);
+}
 .ui-mini-chart__bars {
   position: absolute;
   inset: 0;
@@ -65,6 +99,7 @@
   border-top: var(--line-hair) solid color-mix(in srgb, var(--color-ink) 40%, transparent);
 }
 .ui-mini-chart__bars > i {
+  --_sign: var(--_gain);
   flex: 1 1 0;
   position: relative;
   min-width: 0;
@@ -77,7 +112,10 @@
   border: var(--line-mark) solid var(--color-ink);
   border-bottom: 0;
   border-radius: 0.0625rem 0.0625rem 0 0;
-  background: var(--color-bar);
+  background: var(--_sign, var(--_hue, var(--color-bar)));
+}
+.ui-mini-chart__bars > i[data-below] {
+  --_sign: var(--_loss);
 }
 .ui-mini-chart__bars > i[data-below]::before {
   inset: calc(var(--_zero) * 1%) 0 auto;
@@ -86,7 +124,83 @@
   border-radius: 0 0 0.0625rem 0.0625rem;
 }
 .ui-mini-chart__bars > i[data-now]::before {
+  background: var(--_sign, var(--color-ink));
+}
+.ui-mini-chart__marks {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc((100% - var(--_end, 0rem)) / var(--_n));
+  container-type: inline-size;
+}
+.ui-mini-chart[data-form='line'] > .ui-mini-chart__marks {
+  top: 0.25rem;
+}
+.ui-mini-chart .ui-mini-chart__whole,
+.ui-mini-chart__points {
+  position: absolute;
+  inset: 0 auto 0 0;
+  display: block;
+  width: calc(100% * var(--_n));
+  border-radius: min(var(--radius-s), 0.25rem);
+}
+.ui-mini-chart__points {
+  display: none;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ui-mini-chart__points > li {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.ui-mini-chart .ui-mini-chart__mark {
+  display: block;
+  height: 100%;
+  border-radius: 0.125rem;
+}
+/* a finger's height */
+.ui-mini-chart__mark::before,
+.ui-mini-chart__whole::before {
+  content: '';
+  position: absolute;
+  inset: -0.375rem 0 -0.125rem;
+}
+.ui-mini-chart__mark:is(:hover:where(:active), :focus) {
+  --_dot: '';
+  background: color-mix(in srgb, var(--color-ink) 9%, transparent);
+}
+@media (hover: hover) {
+  .ui-mini-chart__mark:hover {
+    --_dot: '';
+    background: color-mix(in srgb, var(--color-ink) 9%, transparent);
+  }
+}
+/* a point's place in its column is its place in the line */
+.ui-mini-chart__mark[style]::after {
+  content: var(--_dot, none);
+  position: absolute;
+  left: calc(var(--_x) * 1% - 0.1875rem);
+  top: calc(var(--_y) * 1% - 0.1875rem);
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: var(--radius-pill);
   background: var(--color-ink);
+}
+/* at the tile's edges the dots of the two ends stand within it too */
+.ui-mini-chart[data-height='fill'] li:first-child > .ui-mini-chart__mark::after {
+  left: 0;
+}
+.ui-mini-chart[data-height='fill'] li:last-child > .ui-mini-chart__mark::after {
+  left: auto;
+  right: 0;
+}
+@container (width >= 0.625rem) {
+  .ui-mini-chart .ui-mini-chart__whole {
+    display: none;
+  }
+  .ui-mini-chart__points {
+    display: flex;
+  }
 }
 .ui-mini-chart__squares {
   position: absolute;
@@ -102,7 +216,7 @@
   background: var(--color-track);
 }
 .ui-mini-chart__squares > i[data-on] {
-  background: var(--color-ink);
+  background: var(--_hue, var(--color-ink));
 }
 /* not known: an edge, and nothing said of how many */
 .ui-mini-chart__squares[data-unknown] > i {
@@ -121,6 +235,7 @@
     border-color: CanvasText;
   }
   .ui-mini-chart__dot,
+  .ui-mini-chart__mark[style]::after,
   .ui-mini-chart__squares > i[data-on] {
     forced-color-adjust: none;
     background: CanvasText;
@@ -139,14 +254,17 @@
 }
 
 /* ===== heat-grid · 색 칸 그래프 =====
-   Figma: Charts / Heat grid   Sides=One|Two  Mark=True|False  Unknown=False|True  Height=Own|Fill  View=Chart|Table
+   Figma: Charts / Heat grid   Sides=One|Two  Mark=True|False  Unknown=False|True  Narrow=Scroll|Fit  Height=Own|Fill
+   View=Chart|Table
    A table whose cells stand on a step of colour (--_fill, by data-tone) with the amount in them: five steps of one hue,
    or two hues around zero, where a line in ink fills the gap between two cells whose signs differ (data-turn).
    The words on a step are black or white, whichever reads better, worked out from the step's lightness: so they hold in
    every theme and on a project's own ramp. At 0.5655 both have about 4.5:1, and away from it the chosen one has more.
    The marked cell has a frame in ink, parted from its colour by the surface. An empty cell has a dashed edge and words,
    and no colour. A cell is never narrower than reads well: in a place too narrow the columns scroll sideways under the
-   names of the rows, which stay. Rows turned into lists would lose the columns, half of what the grid is read by. */
+   names of the rows, which stay. Rows turned into lists would lose the columns, half of what the grid is read by.
+   Narrow=Fit: no cell has a least width but its number's, and the names of the columns go on in the next line. Where the
+   numbers do not fit even so, all cells show their colour alone (data-bare, heat-figure.ts) and the legend says so. */
 .ui-heat-grid {
   --_gap: 0.125rem;
   --_cell: 2.5rem;
@@ -365,6 +483,30 @@ td[data-now] > .ui-heat-grid__cell {
 .ui-heat-grid__legend > span > i {
   border-width: 0.125rem;
 }
+.ui-heat-grid[data-narrow='fit'] {
+  --_cell: 0.75rem;
+}
+.ui-heat-grid[data-narrow='fit'] thead th {
+  vertical-align: bottom;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.ui-heat-grid[data-narrow='fit'] thead th + th {
+  padding-inline: 0;
+}
+.ui-heat-grid[data-narrow='fit'] .ui-heat-grid__cell {
+  padding-inline: 0.125rem;
+}
+.ui-heat-grid[data-bare] .ui-heat-grid__name {
+  max-width: 5rem;
+}
+.ui-heat-grid[data-bare] .ui-heat-grid__cell {
+  padding: 0;
+  font-size: 0; /* look: ok, the number is not there to be read: the cell says it when it is pointed at */
+}
+.ui-heat-grid:not([data-bare]) .ui-heat-grid__hint {
+  display: none;
+}
 .ui-heat-grid[data-height='fill'] {
   flex: 1 1 auto;
   height: 100%;
@@ -386,6 +528,10 @@ td[data-now] > .ui-heat-grid__cell {
 @media (forced-colors: active) {
   .ui-heat-grid__cell {
     border: var(--line-hair) solid GrayText;
+  }
+  /* the edge is taken from the room beside the number, so that a column is as wide as without */
+  .ui-heat-grid[data-narrow='fit'] .ui-heat-grid__cell:not([data-tone='none']) {
+    padding-inline: calc(0.125rem + var(--line-mark) - var(--line-hair));
   }
   .ui-heat-grid__ramp > i {
     border: var(--line-hair) solid CanvasText;
@@ -2144,11 +2290,12 @@ li[data-marked] > .ui-share-tiles__tile,
 }
 
 /* ===== seat-squares · 자리 네모 =====
-   Figma: Charts / Seat squares   Seats=14|32  Held=True|False  Over=False|True  Unknown=False|True  Height=Own|Fill
-   View=Chart|Table
+   Figma: Charts / Seat squares   Seats=14|32  Held=True|False  Over=False|True  Unknown=False|True  Size=M|S
+   Height=Own|Fill  View=Chart|Table
    A square a seat (--_s), in fives, from 21 seats on two fives in a row (--_blocks): taken is filled, held is striped,
    free is empty. Who has no seat stands under a line, in a heavy edge with a plus. The words at the side are the key
-   too. In a panel the squares grow as long as the words still have their place beside them. */
+   too. In a panel the squares grow as long as the words still have their place beside them.
+   Size=S: for a tile, whose figure is the count: the squares alone, as many fives in a row as fit. */
 .ui-seat-squares {
   container-type: inline-size;
   width: 100%;
@@ -2261,6 +2408,35 @@ li[data-marked] > .ui-share-tiles__tile,
 .ui-seat-squares__keys [data-kind='over'] + span {
   grid-column: 2 / -1;
   font-weight: var(--weight-title);
+}
+.ui-seat-squares[data-size='s'] > .ui-seat-squares__body {
+  --_gap: 0.125rem;
+  --_between: 0.375rem;
+  --_s: 0.625rem;
+  position: relative;
+  width: 100%;
+}
+.ui-seat-squares[data-size='s'] .ui-seat-squares__seats {
+  flex: 1 1 0;
+}
+.ui-seat-squares[data-size='s'] .ui-seat-squares__block {
+  grid-template-columns: repeat(auto-fill, calc(5 * var(--_s) + 4 * var(--_gap)));
+}
+.ui-seat-squares[data-size='s'] i {
+  border-width: max(var(--line-mark), var(--line-hair));
+  border-radius: 0.125rem;
+}
+.ui-seat-squares[data-size='s'] [data-kind='over'] {
+  border-width: 0.125rem;
+}
+.ui-seat-squares[data-size='s'] i[data-kind='over']::before {
+  content: none;
+}
+/* a finger's height */
+.ui-seat-squares[data-size='s'] > .ui-seat-squares__body::before {
+  content: '';
+  position: absolute;
+  inset: min(0px, 50% - 1.375rem) 0;
 }
 .ui-seat-squares[data-height='fill'] {
   flex: 1 1 auto;
