@@ -3,6 +3,7 @@
 import {
   axisLines,
   fullAmount,
+  huesOf,
   lineFigure,
   shortAmount,
   tableFigure,
@@ -10,6 +11,7 @@ import {
   type MonthFigure,
   type MonthSeries,
 } from './figures';
+import type { Category } from './react';
 import { spread } from './time-notes';
 
 /** One time of a part; `value` null where it is not known, with what is `known` of it and the `reason`. */
@@ -17,6 +19,8 @@ export type StackPoint = Pick<MonthFigure, 'month' | 'value' | 'reason' | 'known
 /** One part of the whole: its name, and its amounts in the same times as the others. */
 export interface StackPart {
   name: string;
+  /** Its hue in every chart; by its place in the order when left out. */
+  category?: Category;
   points: StackPoint[];
 }
 export interface StackGiven {
@@ -34,19 +38,28 @@ const amount = (p?: StackPoint) => Math.max(0, p?.value ?? 0); // a part of a wh
 
 /** The parts over the same times, and the smallest gathered into one where there are more than `limit`. */
 function gathered(parts: StackPart[], times: string[], limit: number) {
-  const even = parts.map(({ name, points }) => {
+  const even = parts.map(({ name, category, points }) => {
     const at = new Map(points.map((p) => [p.month, p]));
-    return { name, points: times.map((month) => at.get(month) ?? { month, value: null }) };
+    return {
+      name,
+      category,
+      points: times.map((month) => at.get(month) ?? { month, value: null }),
+    };
   });
-  if (even.length <= limit) return even.map((p, i) => ({ ...p, category: String(i + 1) }));
+  const coloured = (all: typeof even) => {
+    const hues = huesOf(all);
+    return all.map((p, i) => ({ ...p, ...hues[i]! }));
+  };
+  if (even.length <= limit) return coloured(even);
   const size = (p: StackPart) => p.points.reduce((all, q) => all + amount(q), 0);
   const kept = new Set([...even].sort((a, b) => size(b) - size(a)).slice(0, limit - 1));
   const rest = even.filter((p) => !kept.has(p));
   return [
-    ...even.filter((p) => kept.has(p)).map((p, i) => ({ ...p, category: String(i + 1) })),
+    ...coloured(even.filter((p) => kept.has(p))),
     {
       name: `그 밖 ${rest.length}개`,
       category: 'rest',
+      style: undefined,
       points: times.map((month, i): StackPoint => {
         const lost = rest.find((p) => p.points[i]!.value === null);
         /* what is known of one is not known of them all */
@@ -58,7 +71,7 @@ function gathered(parts: StackPart[], times: string[], limit: number) {
 }
 
 /** How far a part goes from its least to its greatest amount. */
-const moves = ({ points }: StackPart) => {
+const moves = ({ points }: Pick<StackPart, 'points'>) => {
   const known = points.filter((p) => p.value !== null).map(amount);
   return known.length ? Math.max(...known) - Math.min(...known) : 0;
 };
@@ -118,12 +131,20 @@ export function stackFigure({ parts, unit = '', order = 'steady', limit = MOST }
     last < 0
       ? []
       : [
-          { key: '', name: '합계', category: undefined, words: shortAmount(sum), y: y(sum) },
+          {
+            key: '',
+            name: '합계',
+            category: undefined,
+            style: undefined,
+            words: shortAmount(sum),
+            y: y(sum),
+          },
           ...layers
             .map((l, k) => ({
               key: l.name,
               name: l.name,
               category: l.category,
+              style: l.style,
               words: shareOf(amount(l.points[last]), sum),
               y: y(feet[k]![last]! + amount(l.points[last]) / 2),
             }))
@@ -140,6 +161,7 @@ export function stackFigure({ parts, unit = '', order = 'steady', limit = MOST }
       return runs.map((run) => ({
         key: `${l.name} ${run[0]}`,
         category: l.category,
+        style: l.style,
         shape: [...edge(run, head), ...edge(run, foot).reverse()]
           .map((p) => p.map((v) => `${v}%`).join(' '))
           .join(', '),

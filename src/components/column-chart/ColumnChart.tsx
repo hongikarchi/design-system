@@ -3,6 +3,7 @@ import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/indicators.css';
 import {
   columnFigure,
+  huesOf,
   moveMark,
   tableFigure,
   type MonthFigure,
@@ -29,7 +30,8 @@ export interface ColumnChartProps extends Omit<HTMLAttributes<HTMLDivElement>, '
       `reason` if it is not known, or what is `known` of it (3명 미만); `forecast` for what is expected, `unfinished` for what a month has so far. Past twelve
       months the years stand under their names. */
   points?: MonthFigure[];
-  /** Instead of `points`: two or three amounts a month, each with its `name` and its `points`. */
+  /** Instead of `points`: two or three amounts a month, each with its `name` and its `points`, and a `category` for the
+      hue it has in every chart. */
   series?: MonthSeries[];
   /** After the amount in full (원, ㎡). */
   unit?: string;
@@ -38,6 +40,9 @@ export interface ColumnChartProps extends Omit<HTMLAttributes<HTMLDivElement>, '
   max?: number;
   /** Four or five lines with their amounts at the left. */
   axis?: boolean;
+  /** `plain`: no patterns, the series are told by colour alone; the theme value `--figure-pattern: 0` says so for a whole
+      product. High contrast keeps them. */
+  fill?: 'pattern' | 'plain';
   /** `fill` takes the height of the place it stands in, down to what can be read. */
   height?: 'own' | 'fill';
   /** `table`: the same figures as a table, every one of them in full. A page puts a SegmentedControl (차트, 표) in the
@@ -66,6 +71,7 @@ export function ColumnChart({
   min,
   max,
   axis,
+  fill,
   height,
   view = 'chart',
   className,
@@ -87,10 +93,14 @@ export function ColumnChart({
     );
   const figure = columnFigure(series ?? points, { min, max, axis }, unit);
   const { zero, lines, marks, periods, legend } = figure;
+  const hues = huesOf(series ?? []);
   return (
     <div
       className={cx('ui-column-chart', className)}
-      {...dataProps({ height: height === 'fill' ? height : undefined })}
+      {...dataProps({
+        height: height === 'fill' ? height : undefined,
+        fill: fill === 'plain' ? fill : undefined,
+      })}
       style={
         {
           '--_n': marks.length,
@@ -109,7 +119,11 @@ export function ColumnChart({
         <div className="ui-column-chart__legend" aria-hidden="true">
           {series?.map((s, i) => (
             <span key={s.name}>
-              <i data-category={i + 1} className="ui-column-chart__swatch" />
+              <i
+                data-category={hues[i]!.category}
+                className="ui-column-chart__swatch"
+                style={hues[i]!.style as CSSProperties}
+              />
               {s.name}
             </span>
           ))}
@@ -155,9 +169,9 @@ export function ColumnChart({
                 <i
                   key={k}
                   className="ui-column-chart__part"
-                  data-category={k + 1}
+                  data-category={hues[k]!.category}
                   {...dataProps(stateOf(c))}
-                  style={{ '--_at': k, ...placeOf(c) } as CSSProperties}
+                  style={{ '--_at': k, ...placeOf(c), ...hues[k]!.style } as CSSProperties}
                 />
               ))}
               <Tooltip side={m.side}>{m.tip}</Tooltip>

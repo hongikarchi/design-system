@@ -6,7 +6,8 @@
 //   a square a seat, all of one size, in fives; taken, held, free and too many are told apart by more than colour
 //   small, in a stat tile (#819): squares alone, as wide as the tile, a finger high, and the counts on a tap
 //   one stop of the Tab key, arrows, Home and End; the whole amount on hover, on focus and on a tap
-//   in a place with a height the tiles fill it; as a table the same figures in full
+//   no patterns when asked, for one chart or by the theme value, but always in high contrast (#818)
+//   in a place with a height the tiles fill it, with `low` also one of 200; as a table the same figures in full
 //
 // node scripts/check/tiles-and-seats.ts        (about 10 s)
 import fs from 'node:fs';
@@ -48,6 +49,7 @@ const pages = {
   small: () => <StatRow columns="2">{['seats', 'over', 'hall', 'unsure'].map((name) => <StatTile key={name} label={name} delta="none" chart={part(name, { size: 's' })}>{given[name].taken ?? '모름'}</StatTile>)}</StatRow>,
   alone: part,
   place: (name) => <div style={{ height: 480, display: 'flex' }}>{part(name, { height: 'fill' })}</div>,
+  low: (name) => <div style={{ height: 200, display: 'flex' }}>{part(name, { height: 'fill', low: true })}</div>,
   panels: () => <PanelGrid columns={3}>{['many', 'over', 'hall'].map((name) => <Box key={name} content="text" heading={name} caption="원">{part(name, { height: 'fill' })}</Box>)}</PanelGrid>,
 };
 let root;
@@ -185,6 +187,26 @@ for (const name of ['tiles', 'gaps']) {
   );
   await ok(Math.abs(last - 480) < 3, `${name} fill the height of their place ${last}`);
 }
+for (const width of [560, 700, 1100]) {
+  await show('default', width, 'low', 'tiles');
+  const [over, words] = await ask<[number, number]>(
+    `[Math.max(...all('.ui-share-tiles__body > *').map((e) => box(e).bottom)) - box(document.querySelector('#app > div')).bottom, all('.ui-share-tiles__tiles > li[data-words=full]').length]`,
+  );
+  const faults = await ask<string[]>('faults()');
+  await ok(over < 1 && words > 0 && !faults.length, `low at ${width}: over ${over}, ${words} with words ${faults.join('; ')}`); // prettier-ignore
+}
+const pattern = "getComputedStyle(all('.ui-share-tiles__tile')[1], '::before').opacity";
+await show('default', 560, 'alone', 'tiles');
+await ok((await ask(pattern)) === '1', 'with patterns when nothing is asked');
+await ask("document.documentElement.style.setProperty('--figure-pattern', 0)");
+await ok((await ask(pattern)) === '0', 'none by the theme value');
+await ask("document.documentElement.style.removeProperty('--figure-pattern')");
+await show('default', 560, 'alone', 'tiles', { fill: 'plain' });
+await ok((await ask(pattern)) === '0', 'none by fill="plain"');
+await pg.emulateMedia({ forcedColors: 'active' });
+await ok((await ask(pattern)) === '1', 'high contrast keeps them');
+await pg.emulateMedia({ forcedColors: 'none' });
+
 for (const width of [326, 700, 1100]) {
   await show('default', width, 'panels');
   const [within, level] = await ask<[boolean, boolean]>(

@@ -1012,13 +1012,14 @@
 
 /* ===== column-chart · 달 기둥 =====
    Figma: Indicators / Column chart   Below zero=False|True  Height=Own|Fill  Series=1|2|3  Axis=False|True
-   Span=Year|Long|Days  Unknown=False|True  View=Chart|Table  Forecast=False|True
+   Span=Year|Long|Days  Unknown=False|True  View=Chart|Table  Forecast=False|True  Category=False|True
+   Fill=Pattern|Plain
    A column a month, 22 wide at most, in the quiet bar colour with the look's mark edge; the current month is ink. A line
    in ink stands at zero, under the feet of the columns; a negative column hangs from it. --_top and --_run are the
    column's place and height in the plot, --_zero the line's, in percent. With a value axis its lines run behind the
    columns. Of several series the columns of a month touch, each in its category's colour and its own pattern (whole,
-   slanted stripes, level stripes), and are one mark together: --_s how many, --_at which. A dash stands where a month is
-   not known. */
+   slanted stripes, level stripes; the place in the order says which), and are one mark together: --_s how many, --_at
+   which. A dash stands where a month is not known. */
 .ui-column-chart {
   --_h: 7.5rem;
   --_edge: max(var(--line-mark), var(--line-hair));
@@ -1155,9 +1156,9 @@
 :is(.ui-column-chart__part, .ui-column-chart__swatch)[data-category] {
   background: var(--_cat);
 }
-/* the patterns of the charts: the shape is the mask, the colour the ground of ::before. Drawn as gradients: a page may
-   refuse pictures written as data: (issue #795). The slanted lines lie 5 apart each way and are 1.5 thick, with an edge
-   as soft as a drawn line has */
+/* the patterns of the charts: the shape is the mask, the colour the ground of ::before, --figure-pattern whether there are
+   any. Drawn as gradients: a page may refuse pictures written as data: (issue #795). The slanted lines lie 5 apart each
+   way and are 1.5 thick, with an edge as soft as a drawn line has */
 :is(.ui-column-chart, .ui-split-bar, .ui-stacked-areas) {
   --_slanted: 0 0 / 0.3125rem 0.3125rem
     linear-gradient(
@@ -1169,19 +1170,50 @@
       var(--color-ink) calc(100% - 0.025rem)
     );
   --_level: 0 0 / 0.25rem 0.25rem linear-gradient(var(--color-ink) 50%, transparent 50%);
-} /* look: ok, a mask of stripes that tells the series apart, no shading */
-:is(.ui-column-chart__part, .ui-column-chart__swatch):is(
-    [data-category='2'],
-    [data-category='3']
-  )::before {
+  --_upright: 0 0 / 0.3125rem 0.3125rem
+    linear-gradient(90deg, var(--color-ink) 30%, transparent 30%);
+  --_counter: 0 0 / 0.3125rem 0.3125rem
+    linear-gradient(
+      45deg,
+      var(--color-ink) 0.025rem,
+      transparent 0.06875rem calc(50% - 0.06875rem),
+      var(--color-ink) calc(50% - 0.025rem) calc(50% + 0.025rem),
+      transparent calc(50% + 0.06875rem) calc(100% - 0.06875rem),
+      var(--color-ink) calc(100% - 0.025rem)
+    );
+  --_dots: 0 0 / 0.3125rem 0.3125rem
+    radial-gradient(circle, var(--color-ink) 0.0625rem, transparent 0.09375rem);
+  --_whole: linear-gradient(transparent, transparent);
+} /* look: ok, masks of stripes that tell the parts apart, no shading */
+/* the first is whole; the same six again with the next six hues. Parts with hues of their own are written with the
+   pattern of their place (--_mask in their style), as two hues may share one */
+:is(.ui-column-chart, .ui-stacked-areas) :is([data-category='2'], [data-category='8']) {
+  --_mask: var(--_slanted);
+}
+:is(.ui-column-chart, .ui-stacked-areas) :is([data-category='3'], [data-category='9']) {
+  --_mask: var(--_level);
+}
+:is(.ui-column-chart, .ui-stacked-areas) :is([data-category='4'], [data-category='10']) {
+  --_mask: var(--_upright);
+}
+:is(.ui-column-chart, .ui-stacked-areas) :is([data-category='5'], [data-category='11']) {
+  --_mask: var(--_counter);
+}
+:is(.ui-column-chart, .ui-stacked-areas) :is([data-category='6'], [data-category='12']) {
+  --_mask: var(--_dots);
+}
+:is(
+    .ui-column-chart__part,
+    .ui-column-chart__swatch,
+    .ui-stacked-areas__area,
+    .ui-stacked-areas__swatch
+  )[data-category]::before {
   content: '';
   position: absolute;
   inset: 0;
   background: var(--color-surface);
-  mask: var(--_slanted);
-}
-:is(.ui-column-chart__part, .ui-column-chart__swatch)[data-category='3']::before {
-  mask: var(--_level);
+  mask: var(--_mask, var(--_whole));
+  opacity: var(--figure-pattern);
 }
 /* a month to come is hollow, one that is not finished pale, both in a broken edge; of several series each keeps its
    colour and its pattern */
@@ -1438,11 +1470,12 @@
 
 /* ===== split-bar · 나눔 막대 =====
    Figma: Indicators / Split bar   Targets=True|False  Height=Own|Fill  Many=False|True  Unknown=False|True
+   Category=False|True  Digits=0|1  Amounts=Own|Beside  Fill=Pattern|Plain
    One bar in its parts, by data-tone: 1 to 4 one hue from strong to pale (the chart scale), 5 white, 6 grey, 7 to 12 the
    same six again with stripes, parted by the bar's own edge. Under it a row a part: a swatch, the name, the amount, the share in a heavier weight and the
    share it should have, which takes a colour of its own and that weight when it is off. A part that is not known has
-   no place in the bar, and a dashed swatch. Narrow, the amount and the
-   target stand under the name and the share. */
+   no place in the bar, and a dashed swatch. Parts without an order have the colour of their category in place of a step.
+   Narrow, the amount and the target stand under the name and the share, but with data-amounts="beside" in its line. */
 .ui-split-bar {
   container-type: inline-size;
   width: 100%;
@@ -1512,9 +1545,13 @@
   border-radius: inherit;
   background: var(--color-ink);
   mask: var(--_slanted);
+  opacity: var(--figure-pattern);
 }
 .ui-split-bar :is([data-tone='7'], [data-tone='8'])::before {
   background: var(--color-surface);
+}
+.ui-split-bar [data-category] {
+  background-color: var(--_cat);
 }
 .ui-split-bar__swatch[data-tone='none'] {
   border-style: dashed;
@@ -1560,30 +1597,30 @@
   font-weight: var(--weight-title);
 }
 @container (width < 26rem) {
-  .ui-split-bar__rows {
+  .ui-split-bar:not([data-amounts='beside']) > .ui-split-bar__rows {
     grid-template-columns: auto minmax(0, 1fr) auto;
   }
-  .ui-split-bar__rows > li {
+  .ui-split-bar:not([data-amounts='beside']) > .ui-split-bar__rows > li {
     padding: var(--space-2) 0;
   }
-  .ui-split-bar[data-height='fill'] > .ui-split-bar__rows > li {
+  .ui-split-bar[data-height='fill']:not([data-amounts='beside']) > .ui-split-bar__rows > li {
     padding: 0.125rem 0;
   }
-  .ui-split-bar__amount {
+  .ui-split-bar:not([data-amounts='beside']) .ui-split-bar__amount {
     grid-area: 2 / 2;
     color: var(--color-ink-3);
     text-align: left;
   }
-  .ui-split-bar__share {
+  .ui-split-bar:not([data-amounts='beside']) .ui-split-bar__share {
     grid-area: 1 / 3;
   }
-  .ui-split-bar__target {
+  .ui-split-bar:not([data-amounts='beside']) .ui-split-bar__target {
     grid-area: 2 / 3;
   }
 }
 /* the colour is what is shown: which part of the bar a row is */
 @media (forced-colors: active) {
-  .ui-split-bar [data-tone] {
+  .ui-split-bar :is([data-tone], [data-category]) {
     forced-color-adjust: none;
     border-color: CanvasText;
   }

@@ -17,7 +17,7 @@ const nine = [380, 210, 140, 90, 60, 45, 35, 25, 15].map((n, i) => ({
   value: n * 1e4,
   target: [35, 20, 15, 10, 5, 5, 5, 3, 2][i]!,
 }));
-const sample = ({ targets, many, unknown, ...p }: Record<string, any>) => (
+const sample = ({ targets, many, unknown, category, digits, ...p }: Record<string, any>) => (
   <SplitBar
     label="정원 예산"
     unit="원"
@@ -25,7 +25,10 @@ const sample = ({ targets, many, unknown, ...p }: Record<string, any>) => (
       ...part,
       ...(targets === 'false' && { target: undefined }),
       ...(unknown === 'true' && i === 2 && { value: null }),
+      ...(category === 'true' &&
+        (i === 5 ? { tone: 6 } : { category: ([4, 2, 9, 1, 7] as const)[i] })),
     }))}
+    digits={digits === '1' ? 1 : undefined}
     {...p}
   />
 );

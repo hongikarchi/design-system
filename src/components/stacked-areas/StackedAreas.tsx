@@ -19,7 +19,8 @@ export interface StackedAreasProps extends Omit<HTMLAttributes<HTMLDivElement>, 
   /** What the whole is, for a screen reader (달마다 판 것). */
   label: string;
   /** The parts, each with its `name` and its `points`: `month` is `YYYY-MM`, or `YYYY-MM-DD` for days; `value` null
-      where it is not known, with what is `known` of it and the `reason`. Such a time is a gap in all layers. Colour and pattern go by this order. */
+      where it is not known, with what is `known` of it and the `reason`. Such a time is a gap in all layers. Colour and
+      pattern go by this order, or the colour by the part's `category`. */
   parts: StackPart[];
   /** After the amount in full (원, ㎡). */
   unit?: string;
@@ -31,6 +32,9 @@ export interface StackedAreasProps extends Omit<HTMLAttributes<HTMLDivElement>, 
   /** What was done and when (새 메뉴): an upright line at its time with a number, and its words beside the number or,
       where they do not fit, in a list under the chart. */
   marks?: TimeNote[];
+  /** `plain`: no patterns, the parts are told by colour alone; the theme value `--figure-pattern: 0` says so for a whole
+      product. High contrast keeps them. */
+  fill?: 'pattern' | 'plain';
   /** `fill` takes the height of the place it stands in, down to what can be read. */
   height?: 'own' | 'fill';
   /** `table`: the same figures as a table, every part and the whole in full. */
@@ -41,7 +45,18 @@ const styleOf = (vars: Record<string, number | string>) => vars as CSSProperties
 
 export function StackedAreas({ view = 'chart', ...props }: StackedAreasProps) {
   if (view === 'chart') return <Areas {...props} />;
-  const { label, parts, unit, order: _o, limit: _l, marks: _m, height, className, ...rest } = props;
+  const {
+    label,
+    parts,
+    unit,
+    order: _o,
+    limit: _l,
+    marks: _m,
+    fill: _f,
+    height,
+    className,
+    ...rest
+  } = props;
   return (
     <div
       className={cx('ui-stacked-areas ui-line-chart', className)}
@@ -60,6 +75,7 @@ function Areas({
   order,
   limit,
   marks: given = [],
+  fill,
   height,
   className,
   style,
@@ -80,6 +96,7 @@ function Areas({
       className={cx('ui-stacked-areas ui-line-chart', className)}
       {...dataProps({
         height: height === 'fill' ? height : undefined,
+        fill: fill === 'plain' ? fill : undefined,
         marks: notes.length ? 'true' : undefined,
       })}
       style={{ ...styleOf({ '--_n': marks.length, '--_k': notes.length }), ...style }}
@@ -92,7 +109,13 @@ function Areas({
       <ul className="ui-stacked-areas__names" aria-hidden="true">
         {names.map((n) => (
           <li key={n.key} style={styleOf({ '--_place': n.place })}>
-            {n.category && <i className="ui-stacked-areas__swatch" data-category={n.category} />}
+            {n.category && (
+              <i
+                className="ui-stacked-areas__swatch"
+                data-category={n.category}
+                style={n.style as CSSProperties}
+              />
+            )}
             {n.name} <b>{n.words}</b>
           </li>
         ))}
@@ -113,7 +136,7 @@ function Areas({
             key={a.key}
             className="ui-stacked-areas__area"
             data-category={a.category}
-            style={{ clipPath: `polygon(${a.shape})` }}
+            style={{ clipPath: `polygon(${a.shape})`, ...a.style }}
           />
         ))}
         <svg

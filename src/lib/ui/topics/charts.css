@@ -550,10 +550,10 @@ td[data-now] > .ui-heat-grid__cell {
 
 /* ===== stacked-areas · 쌓은 면 그래프 =====
    Figma: Charts / Stacked areas   Parts=4|2|6|8  Order=Steady|Given  Marks=False|True  Unknown=False|True
-   Height=Own|Fill  View=Chart|Table
+   Height=Own|Fill  View=Chart|Table  Category=False|True  Fill=Pattern|Plain
    The plot, the axis, the months and the numbered marks are line-chart's (indicators.css); its line in ink is the whole.
-   Under it one area a part, in its category's colour and pattern, cut out of the plot (clip-path, percent), with a seam
-   of the panel's ground between two. At the right the names, each at the middle of its layer or moved off it
+   Under it one area a part, in its category's colour and a pattern (column-chart has them), cut out of the plot
+   (clip-path, percent), with a seam of the panel's ground between two. At the right the names, each at the middle of its layer or moved off it
    (--_place, stack-figure.ts), and a fine line that leads to it; narrow, they are a legend over the chart. */
 .ui-stacked-areas {
   --_step: 1.125rem;
@@ -612,44 +612,6 @@ td[data-now] > .ui-heat-grid__cell {
 }
 :is(.ui-stacked-areas__area, .ui-stacked-areas__swatch) {
   background: var(--_cat, var(--color-bar));
-}
-/* the first is whole, the second and third as in column-chart; then upright, slanted the other way, and dots */
-.ui-stacked-areas {
-  --_upright: 0 0 / 0.3125rem 0.3125rem
-    linear-gradient(90deg, var(--color-ink) 30%, transparent 30%);
-  --_counter: 0 0 / 0.3125rem 0.3125rem
-    linear-gradient(
-      45deg,
-      var(--color-ink) 0.025rem,
-      transparent 0.06875rem calc(50% - 0.06875rem),
-      var(--color-ink) calc(50% - 0.025rem) calc(50% + 0.025rem),
-      transparent calc(50% + 0.06875rem) calc(100% - 0.06875rem),
-      var(--color-ink) calc(100% - 0.025rem)
-    );
-  --_dots: 0 0 / 0.3125rem 0.3125rem
-    radial-gradient(circle, var(--color-ink) 0.0625rem, transparent 0.09375rem);
-} /* look: ok, masks of stripes that tell the parts apart, no shading */
-:is(.ui-stacked-areas__area, .ui-stacked-areas__swatch):not(
-    [data-category='1'],
-    [data-category='rest']
-  )::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: var(--color-surface);
-  mask: var(--_slanted);
-}
-:is(.ui-stacked-areas__area, .ui-stacked-areas__swatch)[data-category='3']::before {
-  mask: var(--_level);
-}
-:is(.ui-stacked-areas__area, .ui-stacked-areas__swatch)[data-category='4']::before {
-  mask: var(--_upright);
-}
-:is(.ui-stacked-areas__area, .ui-stacked-areas__swatch)[data-category='5']::before {
-  mask: var(--_counter);
-}
-:is(.ui-stacked-areas__area, .ui-stacked-areas__swatch)[data-category='6']::before {
-  mask: var(--_dots);
 }
 .ui-line-chart__line > .ui-stacked-areas__seam {
   stroke: var(--color-surface);
@@ -773,8 +735,8 @@ td[data-now] > .ui-heat-grid__cell {
 /* ===== waterfall-chart · 계단 막대 =====
    Figma: Charts / Waterfall chart   Adds=False|True  Below zero=False|True  Unknown=False|True  Tiny=False|True
    Height=Own|Fill  View=Chart|Table
-   The whole and the rest stand on the line at zero in ink. A step hangs from the level the one before left, in the low
-   hue of the two-sided scale; one that adds rises from it in the high hue. A fine dashed line hands the level on. A rest
+   The whole and the rest stand on the line at zero. A step hangs from the level the one before left; one that adds rises
+   from it. Each has its colour by what it does to the whole (--color-flow-*). A fine dashed line hands the level on. A rest
    under zero hangs from the line and is striped. --_top and --_run are a column's place and height in percent, --_zero the
    line's, --_y a dashed line's; on their side they are the same places from the right. The least height of a column is one
    that is seen; its amount says the truth.
@@ -828,23 +790,37 @@ td[data-now] > .ui-heat-grid__cell {
   height: max(var(--_least), var(--_run) * 1%);
   border: var(--line-mark) solid var(--color-ink);
   border-radius: var(--_r);
-  background: var(--color-diverging-high-2);
+  background: var(--color-flow-in);
 }
 .ui-waterfall-chart__column[data-falls] .ui-waterfall-chart__bar {
   inset-block: calc(var(--_top) * 1%) auto;
-  background: var(--color-diverging-low-2);
+  background: var(--color-flow-out);
 }
 .ui-waterfall-chart__column:not([data-kind='step']) .ui-waterfall-chart__bar {
   border-radius: var(--_r) var(--_r) 0 0;
-  background: var(--color-ink);
+  background: var(--color-flow-left);
+}
+.ui-waterfall-chart__column[data-kind='whole'] .ui-waterfall-chart__bar {
+  background: var(--color-flow-whole);
 }
 .ui-waterfall-chart__column[data-falls]:not([data-kind='step']) .ui-waterfall-chart__bar {
-  border: max(var(--line-mark), 0.09375rem) solid var(--color-ink);
+  --_between: color-mix(
+    in srgb,
+    var(--color-surface) calc(var(--figure-pattern) * 100%),
+    var(--color-flow-short)
+  );
+  border: max(var(--line-mark), 0.09375rem) solid var(--color-flow-short);
+  /* in ink where the look gives its marks an edge */
+  border-color: color-mix(
+    in srgb,
+    var(--color-ink) calc(sign(var(--line-mark)) * 100%),
+    var(--color-flow-short)
+  );
   border-radius: 0 0 var(--_r) var(--_r);
   background: repeating-linear-gradient(
     135deg,
-    var(--color-ink) 0 0.125rem,
-    var(--color-surface) 0.125rem 0.3125rem
+    var(--color-flow-short) 0 0.125rem,
+    var(--_between) 0.125rem 0.3125rem
   );
 } /* look: ok, stripes that tell a rest under zero by more than its colour, no shading */
 .ui-waterfall-chart__link {
@@ -1014,6 +990,9 @@ td[data-now] > .ui-heat-grid__cell {
   }
   .ui-waterfall-chart__column:not([data-kind='step']) .ui-waterfall-chart__bar {
     --color-ink: CanvasText;
+    --color-flow-whole: CanvasText;
+    --color-flow-left: CanvasText;
+    --color-flow-short: CanvasText;
     --color-surface: Canvas;
     forced-color-adjust: none;
   }
@@ -2059,6 +2038,7 @@ td[data-now] > .ui-heat-grid__cell {
 
 /* ===== share-tiles · 몫 네모 =====
    Figma: Charts / Share tiles   Parts=8|5|14  Mark=False|True  Unknown=False|True  Height=Own|Fill  View=Chart|Table
+   Category=False|True  Fill=Pattern|Plain  Low=False|True
    One rectangle cut into tiles: --_x, --_y, --_w and --_h in percent (share-figure.ts), the gaps taken from the tiles on
    every side alike. A tile is in its category's colour and pattern. Its words are black or white by the lightness of the
    colour, as in heat-grid, and the pattern goes the other way, so that it never takes from their contrast. Where a tile
@@ -2113,10 +2093,11 @@ td[data-now] > .ui-heat-grid__cell {
 }
 /* the pattern stands clear of the words: in a tile it begins under them, in the list it is a strip beside the number */
 .ui-share-tiles__row:not([data-words='none']) > .ui-share-tiles__sign:not([data-marked]) {
-  padding-left: 0.625rem;
+  padding-inline: calc(0.375rem + var(--figure-pattern) * 0.25rem)
+    calc(0.375rem - var(--figure-pattern) * 0.25rem);
 }
 .ui-share-tiles__row:not([data-words='none']) > .ui-share-tiles__sign::before {
-  width: 0.5rem;
+  width: calc(var(--figure-pattern) * 0.5rem);
   border-radius: min(var(--radius-s), 0.25rem) 0 0 min(var(--radius-s), 0.25rem);
 }
 /* the first is whole; then slanted, level, upright, slanted the other way and dots, and the same again with the next six
@@ -2128,6 +2109,7 @@ td[data-now] > .ui-heat-grid__cell {
   inset: 0;
   border-radius: inherit;
   background: var(--_pattern, none);
+  opacity: var(--figure-pattern);
 }
 .ui-share-tiles :is([data-category='2'], [data-category='8']) {
   --_pattern: repeating-linear-gradient(135deg, var(--_line) 0 0.125rem, transparent 0 0.4375rem);
@@ -2265,6 +2247,10 @@ li[data-marked] > .ui-share-tiles__tile,
 .ui-share-tiles[data-height='fill'] .ui-share-tiles__tiles {
   flex: 1 1 0;
   min-height: 14rem;
+}
+/* the least in which the largest tile still has its words; the list says the others */
+.ui-share-tiles[data-height='fill'][data-low] .ui-share-tiles__tiles {
+  min-height: 6rem;
 }
 .ui-share-tiles[data-view='table'][data-height='fill'] > .ui-table-wrap {
   height: 100%;

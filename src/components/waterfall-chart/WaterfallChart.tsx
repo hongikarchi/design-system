@@ -11,6 +11,7 @@ import { Tooltip } from '../tooltip/Tooltip';
     where the one before ended, and the rest stands on zero again. The rest is the sum of them: it is worked out here and
     cannot be given. A step that is not known is no zero: it has a dash and its reason, and the rest says that it is
     without it. Where its columns would be too narrow for their words it turns into rows from top to bottom.
+    The colours are theme values: `--color-flow-whole`, `-in`, `-out`, `-left`, and `-short` for a rest under zero.
     Each column says its amount in full on hover, on focus and on a tap; the arrow keys go from one to the next.
     Registry: `waterfall-chart` in src/lib/ui/topics/charts.ts. */
 export interface WaterfallChartProps
