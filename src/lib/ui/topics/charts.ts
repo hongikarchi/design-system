@@ -9,8 +9,8 @@ import { wireHeat } from '../behaviours/charts/heat-grid';
 import { wireFigureMarks } from '../behaviours/indicators/figure-marks';
 import { figureTable, noteList, noteMarks, periodRow } from '../figure-markup';
 import { fullAmount, moveMark } from '../figures';
-import { flowFigure, flowTable, type FlowStep } from '../flow-figure';
-import { heatFigure, type HeatGiven, type HeatRow } from '../heat-figure';
+import { flowFigure, flowTable, type FlowGiven, type FlowStep } from '../flow-figure';
+import { BARE_HINT, heatFigure, type HeatGiven, type HeatRow } from '../heat-figure';
 import { mapFigure, mapTable, type MapDot, type MapGiven } from '../map-figure';
 import { miniBars, miniLine, miniSquares } from '../mini-figure';
 import { slopeFigure, slopeTable, type SlopeGiven } from '../slope-figure';
@@ -32,12 +32,29 @@ const months = (values: number[], unknown: boolean) =>
 const visits = [312, 330, 318, 365, 402, 391, 447, 498, 552, 540, 711, 1064];
 const left = [46, 71, -18, 22, -64, 58, 83, -31, 12, 47, 9, 66];
 
+const HUES = ['none', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'];
+
 /** The picture with what it says; also in the sample of a stat tile. */
 export const miniChart = (p: Props = {}) => {
   const form = p.form ?? 'line';
   const below = p['below-zero'] === 'true';
+  const look = {
+    form,
+    height: p.height === 'fill' && form !== 'squares' ? p.height : undefined,
+    category: p.category === 'none' ? undefined : p.category,
+    'gain-loss': p['gain-loss'] === 'true' && form === 'bars' ? 'true' : undefined,
+  };
+  const tip = (words: string) =>
+    `<span class="ui-tooltip" data-side="bottom" role="tooltip">${words}</span>`;
+  const pointed = (
+    label: string,
+    said: string[],
+    marks: ReturnType<typeof miniLine>['marks'] | ReturnType<typeof miniBars>['marks'],
+    picture: string,
+  ) =>
+    `<div ${attrs('mini-chart', look)}>${picture}<div class="ui-mini-chart__marks" style="--_n:${marks.length}"><span class="ui-mini-chart__whole ui-tooltip-anchor" role="img" aria-label="${[label, ...said].join(', ')}" tabindex="0">${tip(said.join('\n'))}</span><ul class="ui-mini-chart__points" aria-label="${label}" data-ui="mini-chart">${marks.map((m) => `<li><span class="ui-mini-chart__mark ui-tooltip-anchor" role="img" aria-label="${m.words}" tabindex="${m.stop ? 0 : -1}"${m.at ? ` style="--_x:${m.at.x};--_y:${m.at.y}"` : ''}>${tip(m.words)}</span></li>`).join('')}</ul></div></div>`;
   const whole = (label: string, said: string[], picture: string) =>
-    `<div ${attrs('mini-chart', { form }, 'ui-tooltip-anchor')} role="img" aria-label="${[label, ...said].join(', ')}" tabindex="0">${picture}<span class="ui-tooltip" data-side="bottom" role="tooltip">${said.join('\n')}</span></div>`;
+    `<div ${attrs('mini-chart', look, 'ui-tooltip-anchor')} role="img" aria-label="${[label, ...said].join(', ')}" tabindex="0">${picture}${tip(said.join('\n'))}</div>`;
   if (form === 'squares') {
     const { columns, squares, said } = miniSquares(14, 20, '장');
     return whole(
@@ -49,20 +66,23 @@ export const miniChart = (p: Props = {}) => {
   const points = months(below ? left : visits, p.unknown === 'true');
   const [label, unit] = below ? ['달마다 남은 돈', '만원'] : ['달마다 온 손님', '명'];
   if (form === 'bars') {
-    const { zero, bars, said } = miniBars(points, unit);
-    return whole(
+    const { zero, bars, marks, said } = miniBars(points, unit);
+    return pointed(
       label,
       said,
+      marks,
       `<span class="ui-mini-chart__bars" style="--_zero:${zero}">${bars.map((b) => `<i${flag('now', b.now)}${flag('below', b.below)}${flag('unknown', b.unknown)} style="--_run:${b.run}"></i>`).join('')}</span>`,
     );
   }
-  const { line, ground, dot, said } = miniLine(points, unit);
-  return whole(
+  const { line, ground, dot, marks, said } = miniLine(points, unit);
+  return pointed(
     label,
     said,
+    marks,
     `<span class="ui-mini-chart__plot"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="ui-mini-chart__ground" d="${ground}"></path><path class="ui-mini-chart__line" d="${line}"></path></svg>${dot ? `<i class="ui-mini-chart__dot" style="--_x:${dot.x};--_y:${dot.y}"></i>` : ''}</span>`,
   );
 };
+UI.part('mini-chart', (el) => on(el, 'keydown', moveMark));
 
 const HOURS = ['9시', '10시', '11시', '12시', '13시', '14시', '15시', '16시', '17시', '18시'];
 const cups = {
@@ -116,11 +136,12 @@ const heatGrid = (p: Props = {}, given = heatSample(p)) => {
   const { label, corner, columns } = given;
   const { heads, rows, legend, table } = heatFigure(given);
   const height = p.height === 'fill' ? p.height : undefined;
+  const narrow = p.narrow === 'fit' ? p.narrow : undefined;
   if (p.view === 'table')
     return `<div ${attrs('heat-grid', { height, view: p.view })}><div class="ui-table-wrap" data-pin="first" data-ui="table-scroll"><table ${attrs('table', { density: 'compact', state: 'default', total: 'false', pin: 'first', 'name-width': 'fixed', scroll: 'own', frame: 'none' })} tabindex="0" aria-label="${label}"><thead><tr>${[corner, ...columns].map((h, i) => `<th${i ? ' data-type="num"' : ''}><span class="ui-table__label">${h}</span></th>`).join('')}</tr></thead><tbody>${table.map((r) => `<tr><th scope="row">${r.name}</th>${r.cells.map((c) => `<td data-type="num"${c.long ? ' data-wrap=""' : ''}>${c.words}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`;
   const cell = (c: (typeof rows)[number]['cells'][number]) =>
     `<td class="ui-tooltip-anchor"${flag('now', c.now)}${c.turn ? ` data-turn="${c.turn}"` : ''} aria-label="${c.said}" tabindex="${c.stop ? 0 : -1}"><span class="ui-heat-grid__cell" data-tone="${c.tone}">${c.words}</span><span class="ui-tooltip" data-side="top" role="tooltip" aria-hidden="true">${c.tip}</span></td>`;
-  return `<div ${attrs('heat-grid', { height })} data-ui="heat-grid"><div class="ui-heat-grid__frame"><table class="ui-heat-grid__table" role="grid" aria-readonly="true" aria-label="${label}" style="--_n:${columns.length}"><thead><tr><th scope="col"><span class="ui-heat-grid__name">${corner}</span></th>${heads.map((h) => `<th scope="col"${flag('now', h.now)}>${h.name}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr><th scope="row"${flag('now', r.now)}><span class="ui-heat-grid__name">${r.name}</span></th>${r.cells.map(cell).join('')}</tr>`).join('')}</tbody></table></div><div class="ui-heat-grid__legend" aria-hidden="true"><span>${legend.ends[0]}<span class="ui-heat-grid__ramp">${legend.steps.map((s) => `<i data-tone="${s.tone}">${s.words}</i>`).join('')}</span>${legend.ends[1]}</span>${legend.mark ? `<span><i></i>${legend.mark}</span>` : ''}</div></div>`;
+  return `<div ${attrs('heat-grid', { height, narrow })} data-ui="heat-grid"><div class="ui-heat-grid__frame"><table class="ui-heat-grid__table" role="grid" aria-readonly="true" aria-label="${label}" style="--_n:${columns.length}"><thead><tr><th scope="col"><span class="ui-heat-grid__name">${corner}</span></th>${heads.map((h) => `<th scope="col"${flag('now', h.now)}>${h.name}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr><th scope="row"${flag('now', r.now)}><span class="ui-heat-grid__name">${r.name}</span></th>${r.cells.map(cell).join('')}</tr>`).join('')}</tbody></table></div><div class="ui-heat-grid__legend" aria-hidden="true"><span>${legend.ends[0]}<span class="ui-heat-grid__ramp">${legend.steps.map((s) => `<i data-tone="${s.tone}">${s.words}</i>`).join('')}</span>${legend.ends[1]}</span>${legend.mark ? `<span><i></i>${legend.mark}</span>` : ''}${narrow ? `<span class="ui-heat-grid__hint">${BARE_HINT}</span>` : ''}</div></div>`;
 };
 UI.part('heat-grid', wireHeat);
 
@@ -277,7 +298,12 @@ const stepFlow = (p: Props = {}, most = 6) => {
   });
   const height = p.height === 'fill' ? p.height : undefined;
   const orientation = p.orientation === 'vertical' ? p.orientation : undefined;
-  const given = { steps, unit: '명', markWeakest: p.weakest === 'true' };
+  const given: FlowGiven = {
+    steps,
+    unit: '명',
+    markWeakest: p.weakest === 'true',
+    digits: p.digits === '1' ? 1 : undefined,
+  };
   if (p.view === 'table')
     return figureTable(attrs('step-flow', { height, view: p.view }), label, flowTable(given));
   const { steps: drawn, pieces } = flowFigure(given);
@@ -559,12 +585,13 @@ const seatSquares = (p: Props = {}) => {
   const label = '도자기 수업의 자리';
   const { blocks, fives, beyond, count, keys, said, table } = seatFigure(seatSample(p));
   const height = p.height === 'fill' ? p.height : undefined;
+  const size = p.size === 's' ? p.size : undefined;
   if (p.view === 'table')
     return figureTable(attrs('seat-squares', { height, view: p.view }), label, table);
   const square = (kind: SeatKind) => `<i data-kind="${kind}"></i>`;
   const block = (all: SeatKind[][], over = false) =>
     `<span class="ui-seat-squares__block"${flag('over', over)}>${all.map((five) => `<span>${five.map(square).join('')}</span>`).join('')}</span>`;
-  return `<div ${attrs('seat-squares', { height })} style="--_blocks:${blocks}"><div class="ui-seat-squares__body ui-tooltip-anchor" role="img" aria-label="${[label, ...said].join(', ')}" tabindex="0">${fives.length ? `<span class="ui-seat-squares__seats">${block(fives)}${beyond.length ? block(beyond, true) : ''}</span>` : ''}<div class="ui-seat-squares__words"><span class="ui-seat-squares__count"><b>${count.taken}</b> / ${count.of}</span><ul class="ui-seat-squares__keys">${keys.map((k) => `<li>${square(k.kind)}<span>${k.name}</span>${k.count ? `<b>${k.count}</b>` : ''}</li>`).join('')}</ul></div>${tipOf(said.join('\n'))}</div></div>`;
+  return `<div ${attrs('seat-squares', { height, size })} style="--_blocks:${blocks}"><div class="ui-seat-squares__body ui-tooltip-anchor" role="img" aria-label="${[label, ...said].join(', ')}" tabindex="0">${fives.length ? `<span class="ui-seat-squares__seats">${block(fives)}${beyond.length ? block(beyond, true) : ''}</span>` : ''}${size && fives.length ? '' : `<div class="ui-seat-squares__words"><span class="ui-seat-squares__count"><b>${count.taken}</b> / ${count.of}</span><ul class="ui-seat-squares__keys">${keys.map((k) => `<li>${square(k.kind)}<span>${k.name}</span>${k.count ? `<b>${k.count}</b>` : ''}</li>`).join('')}</ul></div>`}${tipOf(said.join('\n'))}</div></div>`;
 };
 
 export const charts: Topic = {
@@ -583,8 +610,10 @@ export const charts: Topic = {
         '몇 개 가운데 몇 개를 네모로',
         '끝에 점이 있는 선',
       ],
-      use: '핵심 숫자 하나가 어떻게 움직였는지 그 숫자 칸의 발에 보일 때. 처음과 마지막 값은 가리키거나 누르면 나온다.',
+      use: '핵심 숫자 하나가 어떻게 움직였는지 그 숫자 칸의 발에 보일 때. 점마다 그때의 값이 가리키거나 누르면 나온다. 점이 너무 촘촘하면 처음과 마지막 값만 나온다.',
       rules: [
+        '숫자 칸 안에서 height=fill이면 남은 높이를 칸의 가장자리까지 채운다.',
+        '한 분야의 숫자이면 그 분류 색(category)을, 0 아래로 내려가는 막대에 번 것과 잃은 것을 색으로 보이려면 gainLoss를 준다.',
         '이어지는 값은 선, 달마다 따로 세는 양은 막대, 몇 개 가운데 몇 개는 네모로 그린다.',
         '모르는 값은 null로 준다. 0으로 그리거나 선으로 잇지 않는다. 아는 만큼(known: 3명 미만)은 말로만 나온다.',
         '네모는 마흔 개까지. 더 많으면 가로 막대 측정기(linear-meter)를 쓴다.',
@@ -598,8 +627,17 @@ export const charts: Topic = {
         form: ['line', 'bars', 'squares'],
         'below-zero': ['false', 'true'],
         unknown: ['false', 'true'],
+        height: ['own', 'fill'],
+        category: HUES,
+        'gain-loss': ['false', 'true'],
       },
       labels: {
+        height: '높이',
+        own: '정해진 높이',
+        fill: '놓인 자리를 채움',
+        category: '분류 색',
+        'category.none': '없음',
+        'gain-loss': '막대의 번 것과 잃은 것 색',
         form: '모양',
         line: '선',
         bars: '막대',
@@ -612,6 +650,7 @@ export const charts: Topic = {
         선: 'line',
         '옅은 바탕': 'ground',
         '마지막 점': 'dot',
+        '점마다 가리키는 자리': 'mark',
         막대: 'bars',
         네모: 'squares',
       },
@@ -623,6 +662,8 @@ export const charts: Topic = {
         'color/bar',
         'color/ink',
         'color/ink-3',
+        'color/diverging-low-2',
+        'color/diverging-high-2',
         'radius/s',
         'radius/pill',
         'line/hair',
@@ -651,6 +692,7 @@ export const charts: Topic = {
         '테두리는 지금 칸이나 제목이 말하는 칸 하나에만 두른다. 그 뜻은 표시 설명에 나온다.',
         '모르거나 한 적이 없는 것은 0이 아니다. 까닭(reason)이나 아는 만큼(known: 3명 미만)을 적은 빈칸으로 둔다.',
         '좁은 곳에서는 칸을 줄이지 않는다. 줄 이름은 그대로 있고 칸이 옆으로 밀린다.',
+        '휴대폰에서 모든 칸을 한 번에 보이려면 narrow=fit을 준다. 열두 칸쯤까지 맞고, 숫자가 들어가지 않으면 색만 보이고 숫자는 누르면 나온다.',
       ],
       diff: {
         table: '정확한 수를 하나씩 읽기보다 어디가 짙은지 먼저 볼 때',
@@ -660,6 +702,7 @@ export const charts: Topic = {
         sides: ['one', 'two'],
         mark: ['true', 'false'],
         unknown: ['false', 'true'],
+        narrow: ['scroll', 'fit'],
         height: ['own', 'fill'],
         view: ['chart', 'table'],
       },
@@ -669,6 +712,9 @@ export const charts: Topic = {
         two: '0을 가운데 둔 두 색',
         mark: '테두리를 두른 칸',
         unknown: '값이 없는 칸',
+        narrow: '좁은 곳에서',
+        scroll: '옆으로 밀림',
+        fit: '모든 칸을 한 번에',
         height: '높이',
         own: '정해진 높이',
         fill: '놓인 자리를 채움',
@@ -683,6 +729,7 @@ export const charts: Topic = {
         칸: 'cell',
         '표시 설명': 'legend',
         '색의 단계': 'ramp',
+        '색만 보인다는 말': 'hint',
       },
       /* slots: none; the figures come from a data prop */
       slots: {},
@@ -978,6 +1025,7 @@ export const charts: Topic = {
         '넘어간 비율은 단계 사이에 적는다. 적어도 그만큼인 수(atLeast)에서 나온 비율에는 ‘이하’가 붙는다.',
         '가장 낮은 비율은 markWeakest를 줄 때만 표시한다. 비율이 비슷하거나 모르는 단계가 있으면 주어도 표시하지 않는다.',
         '모르는 단계는 0이 아니다. 점선으로 잇고 까닭을 적으며 앞뒤의 비율은 비운다.',
+        '비율을 소수 한 자리까지 적으려면 digits={1}을 준다.',
         '둘에서 여섯 단계까지. 좁은 곳에서는 아래로 흐르고, 넓은 곳의 작은 카드에는 orientation="vertical"을 준다.',
       ],
       diff: {
@@ -990,6 +1038,7 @@ export const charts: Topic = {
         weakest: ['false', 'true'],
         bound: ['false', 'true'],
         unknown: ['false', 'true'],
+        digits: ['0', '1'],
         orientation: ['auto', 'vertical'],
         height: ['own', 'fill'],
         view: ['chart', 'table'],
@@ -1001,6 +1050,7 @@ export const charts: Topic = {
         weakest: '가장 낮은 비율 표시',
         bound: '적어도 그만큼인 수',
         unknown: '모르는 단계',
+        digits: '비율의 소수 자리',
         orientation: '흐르는 쪽',
         auto: '자리의 너비에 따라',
         vertical: '아래로',
@@ -1353,6 +1403,7 @@ export const charts: Topic = {
       rules: [
         '네모 하나가 한 자리다. 다섯씩 끊어 놓아 세지 않아도 읽힌다.',
         '찬 자리는 채우고, 잡아 둔 자리는 빗금, 빈 자리는 비운다. 수는 옆에 말로 적힌다.',
+        '숫자 칸(stat-tile) 안에는 size=s를 준다. 네모만 남고 수는 칸의 숫자와 가리키거나 누를 때 나오는 말이 맡는다.',
         '자리보다 많으면 선 아래에 따로 그리고 몇 명이 넘쳤는지 적는다.',
         '마흔 자리가 넘으면 네모를 그리지 않는다. 그때는 완료 비율(completion-meter)이나 나눔 막대(split-bar)를 쓴다.',
       ],
@@ -1366,6 +1417,7 @@ export const charts: Topic = {
         held: ['true', 'false'],
         over: ['false', 'true'],
         unknown: ['false', 'true'],
+        size: ['m', 's'],
         height: ['own', 'fill'],
         view: ['chart', 'table'],
       },
@@ -1374,6 +1426,9 @@ export const charts: Topic = {
         held: '잡아 둔 자리',
         over: '자리보다 많음',
         unknown: '찬 자리를 모름',
+        size: '크기',
+        m: '기본',
+        s: '숫자 칸에 들어가는 작은 크기',
         height: '높이',
         own: '정해진 높이',
         fill: '놓인 자리를 채움',

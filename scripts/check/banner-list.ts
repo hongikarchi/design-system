@@ -1188,7 +1188,7 @@ const beside = await pg.evaluate<string[]>(`(() => {
     for (const size of ['m', 's'])
       for (const name of ['남은 날', '구조 검토에서 고칠 도면']) {
         const { label, line, top, right, words, high, icon } = draw(type, size, name, 'true'), sign = at(icon);
-        const lines = type === 'strip' && name.length > 5 ? 2 : 1, left = Math.min(...words.map((r) => r.left));
+        const lines = name.length < 6 ? 1 : type === 'strip' ? 2 : Math.max(2, high), left = Math.min(...words.map((r) => r.left));
         const said = [
           high !== lines && high + ' lines',
           Math.abs((sign.top + sign.bottom) / 2 - top - line / 2) > 0.6 && 'the icon is not on the first line',

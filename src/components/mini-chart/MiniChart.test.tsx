@@ -12,6 +12,10 @@ const sample = ({
   unknown,
   belowZero,
   'below-zero': below = belowZero,
+  gainLoss,
+  'gain-loss': signs = gainLoss,
+  height,
+  category,
 }: Record<string, any>) => {
   if (form === 'squares')
     return <MiniChart form={form} label="확인받은 도면" value={14} of={20} unit="장" />;
@@ -19,6 +23,9 @@ const sample = ({
   return (
     <MiniChart
       form={form}
+      height={height}
+      category={category === 'none' ? undefined : category}
+      gainLoss={signs === 'true'}
       label={below === 'true' ? '달마다 남은 돈' : '달마다 온 손님'}
       unit={below === 'true' ? '만원' : '명'}
       points={points(
@@ -30,15 +37,25 @@ const sample = ({
 
 test('every variant is the registry markup', () => {
   for (const v of registryVariants('mini-chart'))
-    expect(normalizeMarkup(renderToStaticMarkup(sample(v.changed)))).toBe(normalizeMarkup(v.html));
+    expect(normalizeMarkup(renderToStaticMarkup(sample(v.changed)))).toBe(
+      normalizeMarkup(v.html.replaceAll(/ data-ui="[^"]*"/g, '')),
+    );
 });
 
-test('it is one stop of the Tab key, and its name says the first and the last figure', () => {
+test('every point says its time and amount, one of them the stop of the Tab key; where they are too close, one mark says the ends', () => {
   const html = renderToStaticMarkup(
     <MiniChart label="달마다 온 손님" unit="명" points={points(312, null, 1064)} />,
   );
   expect(html).toContain(
     'aria-label="달마다 온 손님, 2026.01 312명, 2026.03 1,064명, 모르는 값 1개"',
   );
-  expect(html.match(/tabindex="0"/g)).toHaveLength(1);
+  const points_ = html.slice(html.indexOf('ui-mini-chart__points'));
+  expect(
+    [...points_.matchAll(/aria-label="([^"]*)" tabindex="([^"]*)"/gi)].map((m) => [m[1], m[2]]),
+  ).toEqual([
+    ['2026.01 312명', '-1'],
+    ['2026.02 모름', '-1'],
+    ['2026.03 1,064명', '0'],
+  ]);
+  expect(html.match(/tabindex="0"/gi)).toHaveLength(2); // CSS shows one of the two
 });

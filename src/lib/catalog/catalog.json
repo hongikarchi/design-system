@@ -591,7 +591,8 @@
               ],
               "Chart": [
                 "False",
-                "True"
+                "True",
+                "Fill"
               ]
             }
           },
@@ -629,7 +630,8 @@
               ],
               "data-chart": [
                 "false",
-                "true"
+                "true",
+                "fill"
               ]
             }
           },
@@ -8405,7 +8407,7 @@
             "몇 개 가운데 몇 개를 네모로",
             "끝에 점이 있는 선"
           ],
-          "use": "핵심 숫자 하나가 어떻게 움직였는지 그 숫자 칸의 발에 보일 때. 처음과 마지막 값은 가리키거나 누르면 나온다.",
+          "use": "핵심 숫자 하나가 어떻게 움직였는지 그 숫자 칸의 발에 보일 때. 점마다 그때의 값이 가리키거나 누르면 나온다. 점이 너무 촘촘하면 처음과 마지막 값만 나온다.",
           "diff": {
             "line-chart": "축과 달 이름이 없고, 숫자 칸에 딸린 그림",
             "column-chart": "한 달 한 달의 값이 아니라 움직임만",
@@ -8426,6 +8428,29 @@
               "Unknown": [
                 "False",
                 "True"
+              ],
+              "Height": [
+                "Own",
+                "Fill"
+              ],
+              "Category": [
+                "None",
+                "1",
+                "2",
+                "3",
+                "4",
+                "5",
+                "6",
+                "7",
+                "8",
+                "9",
+                "10",
+                "11",
+                "12"
+              ],
+              "Gain loss": [
+                "False",
+                "True"
               ]
             }
           },
@@ -8444,19 +8469,46 @@
               "data-unknown": [
                 "false",
                 "true"
+              ],
+              "data-height": [
+                "own",
+                "fill"
+              ],
+              "data-category": [
+                "none",
+                "1",
+                "2",
+                "3",
+                "4",
+                "5",
+                "6",
+                "7",
+                "8",
+                "9",
+                "10",
+                "11",
+                "12"
+              ],
+              "data-gain-loss": [
+                "false",
+                "true"
               ]
             }
           },
           "defaults": {
             "form": "line",
             "below-zero": "false",
-            "unknown": "false"
+            "unknown": "false",
+            "height": "own",
+            "category": "none",
+            "gain-loss": "false"
           },
           "parts": {
             "선의 자리": "plot",
             "선": "line",
             "옅은 바탕": "ground",
             "마지막 점": "dot",
+            "점마다 가리키는 자리": "mark",
             "막대": "bars",
             "네모": "squares"
           },
@@ -8466,6 +8518,8 @@
             "color/bar",
             "color/ink",
             "color/ink-3",
+            "color/diverging-low-2",
+            "color/diverging-high-2",
             "radius/s",
             "radius/pill",
             "line/hair",
@@ -8509,6 +8563,10 @@
                 "False",
                 "True"
               ],
+              "Narrow": [
+                "Scroll",
+                "Fit"
+              ],
               "Height": [
                 "Own",
                 "Fill"
@@ -8534,6 +8592,10 @@
                 "false",
                 "true"
               ],
+              "data-narrow": [
+                "scroll",
+                "fit"
+              ],
               "data-height": [
                 "own",
                 "fill"
@@ -8548,6 +8610,7 @@
             "sides": "one",
             "mark": "true",
             "unknown": "false",
+            "narrow": "scroll",
             "height": "own",
             "view": "chart"
           },
@@ -8557,7 +8620,8 @@
             "줄 이름": "name",
             "칸": "cell",
             "표시 설명": "legend",
-            "색의 단계": "ramp"
+            "색의 단계": "ramp",
+            "색만 보인다는 말": "hint"
           },
           "slots": {},
           "tokens": [
@@ -8968,6 +9032,10 @@
                 "False",
                 "True"
               ],
+              "Digits": [
+                "0",
+                "1"
+              ],
               "Orientation": [
                 "Auto",
                 "Vertical"
@@ -9001,6 +9069,10 @@
                 "false",
                 "true"
               ],
+              "data-digits": [
+                "0",
+                "1"
+              ],
               "data-orientation": [
                 "auto",
                 "vertical"
@@ -9020,6 +9092,7 @@
             "weakest": "false",
             "bound": "false",
             "unknown": "false",
+            "digits": "0",
             "orientation": "auto",
             "height": "own",
             "view": "chart"
@@ -9511,6 +9584,10 @@
                 "False",
                 "True"
               ],
+              "Size": [
+                "M",
+                "S"
+              ],
               "Height": [
                 "Own",
                 "Fill"
@@ -9540,6 +9617,10 @@
                 "false",
                 "true"
               ],
+              "data-size": [
+                "m",
+                "s"
+              ],
               "data-height": [
                 "own",
                 "fill"
@@ -9555,6 +9636,7 @@
             "held": "true",
             "over": "false",
             "unknown": "false",
+            "size": "m",
             "height": "own",
             "view": "chart"
           },
@@ -17108,7 +17190,7 @@
             "넓으면 옆에, 좁으면 아래로",
             "달력 옆에 고른 날"
           ],
-          "use": "무게가 다른 판(차트, 목록, 달력)을 중요한 순서로 놓을 때. 놓인 자리의 너비를 스스로 재서 한 줄, 첫 판 아래 두 줄, 3분의 2와 3분의 1로 바뀐다. 무게가 같은 판은 한 줄에 몇인지(columns)를 정한다. 그러면 머리와 그림이 시작하는 높이와 아래 끝이 서로 맞는다.",
+          "use": "무게가 다른 판(차트, 목록, 달력)을 중요한 순서로 놓을 때. 놓인 자리의 너비를 스스로 재서 한 줄, 첫 판 아래 두 줄, 3분의 2와 3분의 1로 바뀐다. 줄마다 둘씩 놓을 때는 한 줄에 몇인지나 3분의 2와 3분의 1(2-1, 1-2)을 정한다(columns). 그러면 머리와 그림이 시작하는 높이와 아래 끝이 서로 맞는다.",
           "diff": {
             "bento-grid": "칸을 눌러 크기를 바꾸지 않고, 자리의 너비로 바뀐다",
             "split-view": "판마다 따로 스크롤하지 않는다",
@@ -17121,7 +17203,9 @@
                 "Weighted",
                 "2",
                 "3",
-                "4"
+                "4",
+                "2 1",
+                "1 2"
               ],
               "Height": [
                 "Content",
@@ -17136,7 +17220,9 @@
                 "weighted",
                 "2",
                 "3",
-                "4"
+                "4",
+                "2-1",
+                "1-2"
               ],
               "data-height": [
                 "content",

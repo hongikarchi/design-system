@@ -582,22 +582,24 @@
 }
 
 /* ===== stat-tile · 큰 숫자 칸 =====
-   Figma: Basics / Stat tile   Delta=Up|Down|Flat|None  Tone=Neutral|Ok|Danger  Size=M|S  State=Default|Empty  Frame=Box|None
+   Figma: Basics / Stat tile   Delta=Up|Down|Flat|None  Tone=Neutral|Ok|Danger  Size=M|S  State=Default|Empty  Frame=Box|None  Chart=False|True|Fill
    The card's hairline box with no picture: the name in the quiet ink, one figure at the figure size in the text face
    with tabular digits (a figure is compared, it is not a code), the change with its sign, and when it was counted.
    The change is ink unless the caller says its direction is good (ok) or bad (danger); tone colours the change only,
-   so it shows nothing without one. The arrow or dash is always there, so colour never speaks alone; a long period
-   word is cut, never the figure. Empty is a dash.
+   so it shows nothing without one. The arrow or dash is always there, so colour never speaks alone. A long name and a
+   long period word go on in the next line; nothing is cut. Empty is a dash.
    When it was counted stands at the foot, so tiles of one row keep it on one line with or without a change.
    Frame=None: no box of its own (no edge, ground or corners), for a tile inside a box that is already drawn: the
    strip of a stat row. */
 .ui-stat-tile {
+  --_foot: 0.875rem;
+  --_side: var(--space-4);
   display: flex;
   flex-direction: column;
   gap: 0.375rem;
   width: 100%;
   min-width: 0;
-  padding: 0.875rem var(--space-4);
+  padding: var(--_foot) var(--_side);
   background: var(--color-surface);
   color: var(--color-ink);
   border: var(--line-edge) solid var(--color-line);
@@ -605,16 +607,16 @@
   box-shadow: var(--shadow-raised);
 }
 .ui-stat-tile[data-size='s'] {
+  --_foot: var(--space-2);
+  --_side: var(--space-3);
   gap: 0.125rem;
-  padding: var(--space-2) var(--space-3);
 }
 .ui-stat-tile__label {
   font-size: var(--type-body);
   line-height: 1.4;
   color: var(--color-ink-3);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 .ui-stat-tile[data-size='s'] .ui-stat-tile__label {
   font-size: var(--type-label);
@@ -627,6 +629,12 @@
   margin-block: calc((1lh - 0.875rem) / 2);
   margin-inline-end: var(--space-1);
   vertical-align: top;
+}
+/* and a second line starts under the name */
+.ui-stat-tile[data-icon='true'] .ui-stat-tile__label {
+  --_sign: calc(0.875rem + var(--space-1));
+  padding-inline-start: var(--_sign);
+  text-indent: calc(-1 * var(--_sign));
 }
 .ui-stat-tile__value {
   display: flex;
@@ -656,14 +664,15 @@
 .ui-stat-tile__delta {
   --_c: var(--color-ink);
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-1);
+  gap: 0 var(--space-1);
   min-width: 0;
   margin-top: var(--space-1);
   font-size: var(--type-small);
   line-height: 1.35;
   color: var(--color-ink-3);
-  white-space: nowrap;
+  word-break: keep-all;
 }
 .ui-stat-tile[data-size='s'] .ui-stat-tile__delta {
   margin-top: 0;
@@ -675,8 +684,7 @@
 }
 .ui-stat-tile__since {
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 .ui-stat-tile__delta b {
   font-weight: var(--weight-control);
@@ -708,8 +716,9 @@
 
 /* in a box that has the margin and the heading: the figure alone, on the box's own ground */
 .ui-stat-tile[data-frame='flush'] {
+  --_foot: 0px;
+  --_side: 0px;
   width: auto;
-  padding: 0;
 }
 .ui-stat-tile[data-frame='flush'] > :is(.ui-stat-tile__label, .ui-stat-tile__time):empty {
   display: none;
@@ -721,10 +730,30 @@
 }
 
 /* a picture of how the figure moved (a mini chart), over the tile's width. It takes the foot, so that the pictures of a
-   row stand on one line, and when it was counted stands under the change */
+   row stand on one line, and when it was counted stands under the change. One that fills (Chart=Fill) has the height that
+   is left and goes over the tile's margin to its edges */
 .ui-stat-tile__chart {
-  margin-top: auto;
+  flex: 1 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: end;
   padding-top: var(--space-2);
+  border-radius: inherit;
+}
+.ui-stat-tile__chart > .ui-mini-chart[data-height='fill'] {
+  align-self: stretch;
+  width: auto;
+  height: auto;
+  margin: 0 calc(-1 * var(--_side)) calc(-1 * var(--_foot));
+  border-radius: inherit;
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
+}
+.ui-stat-tile__chart
+  > .ui-mini-chart[data-height='fill']
+  > :is(.ui-mini-chart__plot, .ui-mini-chart__bars) {
+  border-radius: inherit;
+  overflow: hidden;
 }
 .ui-stat-tile[data-chart] > .ui-stat-tile__time {
   margin-top: 0;
@@ -735,7 +764,8 @@
    Figma: Basics / Stat row   Type=Tiles|Strip  Columns=Auto|2|3|4
    Stat tiles on one grid, all one width and one height. Columns=Auto: side by side while each keeps the least width
    of a tile (--_min), otherwise two a row; three stay three, and an odd one left at the end takes its whole row, so
-   no tile stands alone beside a hole. The row measures its own width, not the window's, so it holds in a narrow
+   no tile stands alone beside a hole. The tiles of one line share its lines (the name, the figure, the change, the
+   time, the picture), so that the figures stay level where one name needs a second line. The row measures its own width, not the window's, so it holds in a narrow
    column of a wide screen as on a phone: each tile's basis is its share of the row, switched by a length that turns
    from negative to huge where the row gets narrower than the tiles need. A number (2, 3, 4) fixes the tiles per row.
    Type=Strip: one hairline box parted by hairlines, for the figures of one opened thing; the tiles in it have no
@@ -752,19 +782,21 @@
   --_share: calc((100% - (var(--_n) - 1) * var(--_gap)) / var(--_n) - 0.0625rem);
   --_half: calc((100% - var(--_gap)) / 2 - 0.0625rem);
   --_narrow: var(--_half);
-  display: flex;
+  --_basis: clamp(
+    var(--_share),
+    (var(--_n) * var(--_min) + (var(--_n) - 1) * var(--_gap) - 100%) * 999,
+    var(--_narrow)
+  );
+  display: var(--_flow, grid);
   flex-wrap: wrap;
-  gap: var(--_gap);
+  grid-template-columns: repeat(auto-fit, minmax(var(--_basis), 1fr));
+  grid-auto-rows: max-content max-content max-content max-content auto;
+  gap: var(--_between, 0) var(--_gap);
   width: 100%;
   min-width: 0;
 }
 .ui-stat-row > * {
-  flex: 1 1
-    clamp(
-      var(--_share),
-      (var(--_n) * var(--_min) + (var(--_n) - 1) * var(--_gap) - 100%) * 999,
-      var(--_narrow)
-    );
+  flex: 1 1 var(--_basis);
 }
 /* how many tiles the row holds */
 .ui-stat-row:has(> :nth-child(1):last-child) {
@@ -782,6 +814,8 @@
 /* :where(), so that a number (below) wins over a count of five, as it does over four and six */
 .ui-stat-row:where(:has(> :nth-child(5):last-child)) {
   --_n: 5;
+  container-type: inline-size; /* for the fifth, which is alone where they stand two a row */
+  contain-intrinsic-inline-size: 17.75rem;
 }
 .ui-stat-row:has(> :nth-child(6)) {
   --_n: 6;
@@ -806,21 +840,9 @@
   --_gap: var(--line-hair);
   --_min: 6rem;
   --_lines: 2;
-  display: var(--_flow, grid);
-  grid-template-columns:
-    repeat(
-      auto-fit,
-      minmax(
-          clamp(
-            var(--_share),
-            (var(--_n) * var(--_min) + (var(--_n) - 1) * var(--_gap) - 100%) * 999,
-            var(--_narrow)
-          ),
-          1fr
-        )
-        0
-    )
-    0;
+  container-type: normal;
+  grid-template-columns: repeat(auto-fit, minmax(var(--_basis), 1fr) 0) 0;
+  grid-auto-rows: auto;
   gap: var(--_gap) 0;
   flex-shrink: 0;
   overflow: hidden;
@@ -838,22 +860,93 @@
 }
 /* a last row that is not full shares its width out, which the columns of a grid cannot: a wrapping row, as the tiles
    are. Its figures line up at the foot, as long as nothing stands under them. */
-.ui-stat-row[data-type='strip']:is(
-    :not([data-columns='2'], [data-columns='3'], [data-columns='4']):has(> :nth-child(7)),
-    [data-columns='3']:has(> :nth-child(n + 4):last-child:not(:nth-child(3n))),
-    [data-columns='4']:has(> :nth-child(n + 5):last-child:not(:nth-child(4n))),
-    :has(> :where(.ui-stat-tile) > :nth-child(5))
-  ) {
+.ui-stat-row:is(
+  :not([data-columns='2'], [data-columns='3'], [data-columns='4']):has(> :nth-child(7)),
+  [data-columns='3']:has(> :nth-child(n + 4):last-child:not(:nth-child(3n))),
+  [data-columns='4']:has(> :nth-child(n + 5):last-child:not(:nth-child(4n))),
+  [data-type='strip']:has(> :where(.ui-stat-tile) > :nth-child(5))
+) {
   --_flow: flex;
   --_down: auto;
+  --_between: var(--_gap);
+  --_under: 0px;
+  --_ask: none;
 }
 /* so it is in a browser that does not know subgrid (Chrome and Edge before 117, Safari before 16) or cannot count the
    lines (Firefox before 121, no :has()): there the texts of a tile would lie over each other */
 @supports not ((grid-template-rows: subgrid) and selector(:has(a))) {
-  .ui-stat-row[data-type='strip'] {
+  .ui-stat-row {
     --_flow: flex;
     --_down: auto;
+    --_between: var(--_gap);
+    --_under: 0px;
+    --_ask: none;
   }
+}
+/* the lines of a row are those of its tiles. The space under a row is a margin under each tile, not a gap between
+   lines, which would part a tile's own */
+.ui-stat-row:not([data-type='strip']) {
+  margin-bottom: calc(-1 * var(--_under, var(--_gap)));
+}
+.ui-stat-row:not([data-type='strip']) > * {
+  grid-row: span 5;
+  margin-bottom: var(--_under, var(--_gap));
+}
+.ui-stat-row[data-columns='2']:not([data-type='strip']) > :nth-child(odd):last-child {
+  grid-column: 1 / -1;
+}
+@container (width < 45.5rem) {
+  .ui-stat-row:not([data-type='strip'], [data-columns='2']) > :nth-child(5):last-child {
+    grid-column: 1 / -1;
+  }
+}
+.ui-stat-row > .ui-stat-tile {
+  display: var(--_flow, grid);
+  grid-template: subgrid / minmax(0, 1fr);
+  row-gap: 0;
+}
+.ui-stat-row > .ui-stat-tile > :not(:last-child) {
+  margin-bottom: 0.375rem;
+}
+.ui-stat-row > .ui-stat-tile[data-size='s'] > :not(:last-child) {
+  margin-bottom: 0.125rem;
+}
+.ui-stat-row:not([data-type='strip']) > .ui-stat-tile > .ui-stat-tile__label {
+  grid-area: 1 / 1;
+}
+.ui-stat-row:not([data-type='strip']) > .ui-stat-tile > .ui-stat-tile__value {
+  grid-row: 2;
+}
+.ui-stat-row:not([data-type='strip']) > .ui-stat-tile > .ui-stat-tile__delta {
+  grid-row: 3;
+}
+.ui-stat-row:not([data-type='strip']) > .ui-stat-tile > .ui-stat-tile__time {
+  grid-row: 4;
+}
+.ui-stat-row:not([data-type='strip'])
+  > .ui-stat-tile[data-chart]
+  > .ui-stat-tile__value
+  + .ui-stat-tile__time {
+  grid-row: 3;
+}
+.ui-stat-row:not([data-type='strip']) > .ui-stat-tile > .ui-stat-tile__chart {
+  grid-row: 5;
+}
+.ui-stat-row:not([data-type='strip'])
+  > .ui-stat-tile
+  > :is(.ui-stat-tile__delta, .ui-stat-tile__value + .ui-stat-tile__time)
+  + .ui-stat-tile__chart {
+  grid-row: 4;
+}
+.ui-stat-row:not([data-type='strip'])
+  > .ui-stat-tile
+  > .ui-stat-tile__value
+  + .ui-stat-tile__chart {
+  grid-row: 3;
+}
+/* what stands last has the lines its neighbours need and it does not */
+.ui-stat-row:not([data-type='strip']) > .ui-stat-tile > :last-child {
+  grid-row-end: -1;
 }
 .ui-stat-row[data-type='strip']:not(:has(> :where(.ui-stat-tile) > :nth-child(3)))
   .ui-stat-tile__value {
@@ -869,17 +962,6 @@
 }
 .ui-stat-row[data-type='strip'] > :nth-child(odd):last-child {
   grid-column: span 3;
-}
-.ui-stat-row[data-type='strip'] > .ui-stat-tile {
-  display: var(--_flow, grid);
-  grid-template: subgrid / minmax(0, 1fr);
-  row-gap: 0;
-}
-.ui-stat-row[data-type='strip'] > .ui-stat-tile > :not(:last-child) {
-  margin-bottom: 0.375rem;
-}
-.ui-stat-row[data-type='strip'] > .ui-stat-tile[data-size='s'] > :not(:last-child) {
-  margin-bottom: 0.125rem;
 }
 /* what stands last in its tile has the lines its neighbours need and it does not */
 .ui-stat-row[data-type='strip'] .ui-stat-tile__value:last-child {
@@ -926,8 +1008,8 @@
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
-  white-space: normal;
-  overflow-wrap: anywhere;
+  overflow: hidden;
+  text-indent: 0;
 }
 /* that box, which cuts a name after two lines, would give an icon a line of its own: it is placed before the first line,
    and a second one starts under the name. No larger there than the room that is kept for it */
@@ -943,15 +1025,18 @@
   max-width: 0.875rem;
   max-height: 0.875rem;
 }
-/* where the strip is as wide as what it holds (in a flex item, say), a grid asks for one column only: this line, never
+/* where the row is as wide as what it holds (in a flex item, say), a grid asks for one column only: this line, never
    seen, asks for a row of them, and breaks where there is less room */
-.ui-stat-row[data-type='strip'] > .ui-stat-tile:first-child::before {
-  content: '. .';
+.ui-stat-row > .ui-stat-tile:first-child::before {
+  content: var(--_ask, '. .');
   grid-area: 1 / 1;
   height: 0;
   overflow: hidden;
   visibility: hidden;
   word-spacing: calc(var(--_n) * var(--_min));
+}
+.ui-stat-row[data-type='strip'] > .ui-stat-tile:first-child::before {
+  content: '. .';
 }
 
 /* ===== list · 리스트 =====

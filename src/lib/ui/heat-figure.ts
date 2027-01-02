@@ -30,6 +30,9 @@ export interface HeatGiven extends Partial<FigureScale> {
 const ONE = ['1', '2', '3', '4', '5'];
 const TWO = ['low-2', 'low-1', 'mid', 'high-1', 'high-2'];
 
+/** What the legend says while the cells show their colour alone. */
+export const BARE_HINT = '칸이 좁아 색만 보임. 칸을 누르거나 가리키면 수가 나옴';
+
 const noteOf = (v: HeatValue | undefined) =>
   (typeof v === 'object' && v && unknownNote(v)) || '모름';
 
@@ -111,9 +114,12 @@ export function heatStep(key: string, y: number, x: number, rows: number, column
 }
 
 /** Works the grid in its frame (`.ui-heat-grid__frame`): the keys, one stop of the Tab key, the marked cell brought into
-    sight at first, and on which sides there is more to scroll to (data-scrolls). What it returns lets go of it. */
+    sight at first, and on which sides there is more to scroll to (data-scrolls). With data-narrow="fit" the cells show
+    their colour alone (data-bare) where the numbers do not fit, but never in high contrast, which draws no colour. What it
+    returns lets go of it. */
 export function wireHeatGrid(frame: HTMLElement): () => void {
   const body = frame.querySelector('tbody')!;
+  const root = frame.parentElement!;
   const cellOf = (e: Event) =>
     (e.target as Element).closest<HTMLTableCellElement>('tbody > tr > td');
   /* a browser counts a cell under the names that stay as in sight, so it is brought out from behind them here */
@@ -131,6 +137,14 @@ export function wireHeatGrid(frame: HTMLElement): () => void {
       frame.scrollLeft + frame.clientWidth < frame.scrollWidth - 1 && 'end',
     ];
     frame.dataset.scrolls = more.filter(Boolean).join(' ');
+  };
+  const fit = () => {
+    if (root.dataset.narrow === 'fit') {
+      delete root.dataset.bare;
+      const over = frame.scrollWidth > frame.clientWidth + 1;
+      if (over && !matchMedia('(forced-colors: active)').matches) root.dataset.bare = 'true';
+    }
+    read();
   };
   const onKey = (e: KeyboardEvent) => {
     const cell = cellOf(e);
@@ -151,9 +165,10 @@ export function wireHeatGrid(frame: HTMLElement): () => void {
   frame.addEventListener('scroll', read, { passive: true });
   frame.addEventListener('keydown', onKey);
   frame.addEventListener('focusin', onFocus);
-  const sized = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(read);
+  const sized = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(fit);
   sized?.observe(frame);
   sized?.observe(body);
+  fit();
   const now = body.querySelector<HTMLTableCellElement>('td[data-now]');
   if (now) show(now);
   read();

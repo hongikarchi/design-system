@@ -19,6 +19,8 @@ export interface FlowGiven {
   /** Mark the piece where the largest share is lost. Left unmarked where a share is not known for certain, or where the
       next largest loss is less than ten points away. */
   markWeakest?: boolean;
+  /** Every share to one decimal (36.9%), where whole numbers say too little. */
+  digits?: 1;
 }
 
 /** The first step is broken when every later one is under this much of it: at the chart's own height such a step is
@@ -37,7 +39,7 @@ const known = (s?: FlowStep): s is Known => !!s && s.value !== null;
 
 /** How much of `from` went on to `to`. `null` where that cannot be said: one is not known, `from` is zero, or the two
     bounds leave it open. */
-function shareOf(from?: FlowStep, to?: FlowStep) {
+function shareOf(from?: FlowStep, to?: FlowStep, digits?: 1) {
   if (!known(from) || !known(to)) return null;
   const grew = to.value > from.value;
   if (from.atLeast && (to.atLeast || grew)) return null;
@@ -45,10 +47,11 @@ function shareOf(from?: FlowStep, to?: FlowStep) {
   if (!from.value) return null;
   const part = (to.value / from.value) * 100;
   const whole = part >= 10 && Math.round(part) < 100;
+  const tenths = Math.min(99.9, Number(part.toFixed(1)));
   const number =
     part > 0 && part < 0.1
       ? '0.1% 미만'
-      : `${whole ? Math.round(part) : part < 100 ? Math.min(99.9, Number(part.toFixed(1))) : 100}%`;
+      : `${part >= 100 ? 100 : digits && part ? tenths.toFixed(1) : whole ? Math.round(part) : tenths}%`;
   const bound = from.atLeast ? ' 이하' : to.atLeast ? ' 이상' : '';
   return { part, bound, words: number.endsWith('미만') ? number : number + bound };
 }
@@ -57,18 +60,18 @@ const countWords = (s: FlowStep, unit: string) =>
   known(s) ? fullAmount(s.value, unit) + (s.atLeast ? ' 이상' : '') : s.known || s.reason || '모름';
 
 /** What a step says in full: its count, and what of the step before and of the first one it is. */
-function said(steps: FlowStep[], i: number, unit: string): string[] {
+function said(steps: FlowStep[], i: number, unit: string, digits?: 1): string[] {
   const [first, before, step] = [steps[0], steps[i - 1], steps[i]!];
   const lines = [
     known(step) ? `${step.name} ${countWords(step, unit)}` : `${step.name} ${unknownWords(step)}`,
   ];
-  const share = shareOf(before, step);
+  const share = shareOf(before, step, digits);
   if (share && known(before) && known(step)) {
     const by = step.value - before.value;
     if (by <= 0) lines.push(`앞 단계의 ${share.words}`);
     if (by) lines.push(`${fullAmount(Math.abs(by), unit)}${share.bound && ' 이상'} ${by < 0 ? '줄어듦' : '늘어남'}`); // prettier-ignore
   }
-  const all = i > 1 ? shareOf(first, step) : null;
+  const all = i > 1 ? shareOf(first, step, digits) : null;
   if (all) lines.push(all.words === '늘어남' ? '처음보다 많음' : `처음의 ${all.words}`);
   return lines;
 }
@@ -107,7 +110,7 @@ function piece(a: number, b: number, broken: boolean) {
   };
 }
 
-export function flowFigure({ steps, unit = '', markWeakest = false }: FlowGiven) {
+export function flowFigure({ steps, unit = '', markWeakest = false, digits }: FlowGiven) {
   const counts = steps.map((s) => (known(s) ? Math.max(0, s.value) : null));
   const later = Math.max(0, ...counts.slice(1).map((n) => n ?? 0));
   const broken = counts[0] !== null && later > 0 && later < counts[0]! * BREAK;
@@ -125,12 +128,12 @@ export function flowFigure({ steps, unit = '', markWeakest = false }: FlowGiven)
     if (from < 0 || to < 0) return thick[Math.max(from, to)] ?? AFTER;
     return thick[from]! + ((thick[to]! - thick[from]!) * (i - from)) / (to - from);
   };
-  const shares = steps.slice(1).map((s, i) => shareOf(steps[i], s));
+  const shares = steps.slice(1).map((s, i) => shareOf(steps[i], s, digits));
   const marked = markWeakest ? weakest(shares) : -1;
   return {
     broken,
     steps: steps.map((s, i) => {
-      const lines = said(steps, i, unit);
+      const lines = said(steps, i, unit, digits);
       if (marked === i - 1 && i) lines.push('가장 많이 잃은 곳');
       return {
         key: i,
@@ -155,7 +158,7 @@ export function flowFigure({ steps, unit = '', markWeakest = false }: FlowGiven)
 }
 
 /** The same figures as a table: the count, and what of the step before and of the first one it is. */
-export function flowTable({ steps, unit = '' }: FlowGiven) {
+export function flowTable({ steps, unit = '', digits }: FlowGiven) {
   return {
     heads: ['단계', '수', '앞 단계 대비', '처음 대비'],
     rows: steps.map((s, i) => ({
@@ -166,7 +169,7 @@ export function flowTable({ steps, unit = '' }: FlowGiven) {
           long: !known(s) && !!s.reason,
         },
         ...[steps[i - 1], i ? steps[0] : undefined].map((from) => ({
-          words: shareOf(from, s)?.words ?? '',
+          words: shareOf(from, s, digits)?.words ?? '',
           long: false,
         })),
       ],

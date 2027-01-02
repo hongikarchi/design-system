@@ -1,12 +1,15 @@
 import type { CSSProperties, HTMLAttributes } from 'react';
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/charts.css';
+import { moveMark } from '../../lib/ui/figures';
 import { miniBars, miniLine, miniSquares, type MiniPoint } from '../../lib/ui/mini-figure';
-import { cx, dataProps } from '../../lib/ui/react';
+import { cx, dataProps, type Category } from '../../lib/ui/react';
 import { Tooltip } from '../tooltip/Tooltip';
 
-/** 작은 그래프 (Mini chart): how one key figure has moved, at the foot of its `StatTile` (`chart`). It has no axis: the
-    first and the last figure, with their times, are said on hover, on focus and on a tap, and to a screen reader.
+/** 작은 그래프 (Mini chart): how one key figure has moved, at the foot of its `StatTile` (`chart`). It has no axis:
+    each point says its time and its amount on hover, on focus and on a tap, and the arrow keys go through them. Where
+    the points are too close to be pointed at, and for squares, the picture is one mark: it says the first and the last
+    figure, or how many of how many.
     Registry: `mini-chart` in src/lib/ui/topics/charts.ts. */
 export interface MiniChartProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
   /** `line`: a level, with a dot at its last value. `bars`: an amount each time, under the line at zero when it is
@@ -25,6 +28,14 @@ export interface MiniChartProps extends Omit<HTMLAttributes<HTMLDivElement>, 'ch
   of?: number;
   /** After the amount (회, 원). */
   unit?: string;
+  /** For a line and for bars: `fill` takes the height of its place, and in a `StatTile` the height that is left, out to
+      the tile's edges. */
+  height?: 'own' | 'fill';
+  /** The category it belongs to, by its number: the line, the bars or the squares take its hue; the last value stays
+      in ink. */
+  category?: Category;
+  /** For bars with amounts under zero: the colours of gain and loss. */
+  gainLoss?: boolean;
 }
 
 export function MiniChart({
@@ -35,14 +46,54 @@ export function MiniChart({
   known,
   of = 0,
   unit = '',
+  height,
+  category,
+  gainLoss,
   className,
   ...rest
 }: MiniChartProps) {
-  const { picture, said } = draw();
+  const { picture, said, marks } = draw();
+  const look = {
+    form,
+    height: height === 'fill' && form !== 'squares' ? height : undefined,
+    category: category == null ? undefined : String(category),
+    'gain-loss': gainLoss && form === 'bars' ? 'true' : undefined,
+  };
+  if (marks?.length)
+    return (
+      <div className={cx('ui-mini-chart', className)} {...dataProps(look)} {...rest}>
+        {picture}
+        <div className="ui-mini-chart__marks" style={{ '--_n': marks.length } as CSSProperties}>
+          <span
+            className="ui-mini-chart__whole ui-tooltip-anchor"
+            role="img"
+            aria-label={[label, ...said].join(', ')}
+            tabIndex={0}
+          >
+            <Tooltip side="bottom">{said.join('\n')}</Tooltip>
+          </span>
+          <ul className="ui-mini-chart__points" aria-label={label} onKeyDown={moveMark}>
+            {marks.map((m) => (
+              <li key={m.key}>
+                <span
+                  className="ui-mini-chart__mark ui-tooltip-anchor"
+                  role="img"
+                  aria-label={m.words}
+                  tabIndex={m.stop ? 0 : -1}
+                  style={m.at && ({ '--_x': m.at.x, '--_y': m.at.y } as CSSProperties)}
+                >
+                  <Tooltip side="bottom">{m.words}</Tooltip>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    );
   return (
     <div
       className={cx('ui-mini-chart ui-tooltip-anchor', className)}
-      {...dataProps({ form })}
+      {...dataProps(look)}
       role="img"
       aria-label={[label, ...said].join(', ')}
       tabIndex={0}
@@ -70,7 +121,7 @@ export function MiniChart({
       return { picture, said };
     }
     if (form === 'bars') {
-      const { zero, bars, said } = miniBars(points, unit);
+      const { zero, bars, marks, said } = miniBars(points, unit);
       const picture = (
         <span className="ui-mini-chart__bars" style={{ '--_zero': zero } as CSSProperties}>
           {bars.map((b) => (
@@ -86,9 +137,9 @@ export function MiniChart({
           ))}
         </span>
       );
-      return { picture, said };
+      return { picture, said, marks };
     }
-    const { line, ground, dot, said } = miniLine(points, unit);
+    const { line, ground, dot, marks, said } = miniLine(points, unit);
     const picture = (
       <span className="ui-mini-chart__plot">
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
@@ -103,6 +154,6 @@ export function MiniChart({
         )}
       </span>
     );
-    return { picture, said };
+    return { picture, said, marks };
   }
 }

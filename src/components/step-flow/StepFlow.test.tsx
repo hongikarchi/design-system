@@ -22,6 +22,7 @@ const sample = ({ first, weakest, bound, unknown, ...more }: Record<string, any>
           : s,
     )}
     markWeakest={weakest === 'true'}
+    digits={more.digits === '1' ? 1 : undefined}
     orientation={more.orientation}
     height={more.height}
     view={more.view}

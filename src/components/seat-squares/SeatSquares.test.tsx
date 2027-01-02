@@ -12,6 +12,7 @@ const sample = (p: Record<string, any>) => {
       of={many ? 32 : 14}
       taken={p.unknown === 'true' ? null : (many ? 23 : 11) + over}
       held={p.held === 'false' ? undefined : many ? 4 : 1}
+      size={p.size}
       height={p.height}
       view={p.view}
     />
@@ -32,4 +33,8 @@ test('the picture is one mark that says its counts; above forty seats it has no 
   const many = renderToStaticMarkup(<SeatSquares label="가" of={120} taken={86} />);
   expect(many).not.toContain('ui-seat-squares__seats');
   expect(many).toContain('<b>86</b> / 120');
+  const small = (of: number) =>
+    renderToStaticMarkup(<SeatSquares label="가" size="s" of={of} taken={11} />);
+  expect(small(14)).not.toContain('ui-seat-squares__words');
+  expect(small(120)).toContain('<b>11</b> / 120');
 });
