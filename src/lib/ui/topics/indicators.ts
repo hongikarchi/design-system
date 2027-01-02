@@ -412,6 +412,7 @@ const splitBar = (
     ...(p.unknown === 'true' && i === 2 && { value: null }),
     ...(p.groups === 'true' && i < 5 && { group: i < 3 ? '심는 것' : '짓는 것' }),
     /* what is put aside stays grey */
+    ...(p.rest === 'true' && i === given.length - 1 && { category: 'rest' as const }),
     ...((p.category === 'true' || p.light === 'true') &&
       (i === 5 ? { tone: 6 } : { category: ([4, 2, 9, 1, 7] as const)[i] })),
   }));
@@ -1056,6 +1057,7 @@ export const indicators: Topic = {
         '모르는 몫은 0으로 적지 않는다. 줄에 모름이라고, 아는 만큼(known: 10만원 미만)을 주면 그 말이 나오고, 비율은 아는 몫끼리 센다.',
         '비율은 아래 줄에만 적고 막대 안에 또 적지 않는다.',
         '순서가 없는 몫에는 저마다 색을 정해 준다(category). 진한 색에서 옅은 색으로 가는 기본은 큰 순서나 위험한 순서일 때 쓴다.',
+        '묶고 남은 나머지는 category를 rest로 준다. 다른 그래프의 그 밖 N개와 같은 회색이고 무늬가 없다.',
         '값이 이미 비율이면 금액을 적지 않는다(amounts: none).',
         '몇 몫이 한 묶음을 이루면 묶음의 이름을 준다(group). 이름 아래에 그 묶음 안에서의 비율도 적힌다.',
         '무늬를 빼면(fill: plain) 일곱째 몫부터 앞의 것과 같아 보이므로 색을 정해 준다.',
@@ -1075,8 +1077,10 @@ export const indicators: Topic = {
         digits: ['0', '1'],
         amounts: ['own', 'beside', 'none'],
         groups: ['false', 'true'],
+        rest: ['false', 'true'],
       },
       labels: {
+        rest: '회색인 나머지',
         light: '연한 면',
         targets: '목표',
         height: '높이',

@@ -404,6 +404,15 @@ svg {
     var(--color-surface)
   );
 }
+/* The rest: what is no category of its own, in a whole told by category. Grey, paler with light faces, and never with a
+   pattern. */
+[class*='ui-'][data-category='rest'] {
+  --_area: color-mix(
+    in srgb,
+    var(--color-surface) calc(var(--figure-light) * 60%),
+    var(--color-bar)
+  );
+}
 /* A chart without patterns: its parts are told by colour alone. High contrast has no colours and keeps them. */
 [class*='ui-'][data-fill='plain'] {
   --figure-pattern: 0;

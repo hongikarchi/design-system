@@ -1668,11 +1668,11 @@
 
 /* ===== split-bar · 나눔 막대 =====
    Figma: Indicators / Split bar   Targets=True|False  Height=Own|Fill  Many=False|True  Unknown=False|True
-   Category=False|True  Digits=0|1  Amounts=Own|Beside|None  Fill=Pattern|Plain  Groups=False|True  Light=False|True
+   Category=False|True  Digits=0|1  Amounts=Own|Beside|None  Fill=Pattern|Plain  Groups=False|True  Light=False|True  Rest=False|True
    One bar in its parts, by data-tone: 1 to 4 one hue from strong to pale (the chart scale), 5 white, 6 grey, 7 to 12 the
    same six again with stripes, parted by the bar's own edge. Under it a row a part: a swatch, the name, the amount, the share in a heavier weight and the
    share it should have, which takes a colour of its own and that weight when it is off. A part that is not known has
-   no place in the bar, and a dashed swatch. Parts without an order have the colour of their category in place of a step.
+   no place in the bar, and a dashed swatch. Parts without an order have the colour of their category in place of a step; the rest is grey.
    Narrow, the amount and the target stand under the name and the share, but with data-amounts="beside" in its line. */
 .ui-split-bar {
   container-type: inline-size;

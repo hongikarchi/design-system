@@ -48,7 +48,7 @@ const months = (values: number[], unknown: boolean) =>
 const visits = [312, 330, 318, 365, 402, 391, 447, 498, 552, 540, 711, 1064];
 const left = [46, 71, -18, 22, -64, 58, 83, -31, 12, 47, 9, 66];
 
-const HUES = ['none', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'];
+const HUES = ['none', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', 'rest'];
 
 /** The picture with what it says; also in the sample of a stat tile. */
 export const miniChart = (p: Props = {}) => {
@@ -884,7 +884,7 @@ export const charts: Topic = {
         '숫자 칸 안에서 height=fill이면 남은 높이를 칸의 가장자리까지 채운다. 막대가 칸의 둥근 모서리에 닿지 않게 하려면 inset을 준다.',
         '점마다 따로 할 말이 있으면 words로 준다(3월 318명, 하루 쉼). 때와 값 대신 그 말이 나온다.',
         '눈금이나 번호 표시가 있어야 하면 작은 카드에 선 그래프(line-chart)를 넣는다.',
-        '한 분야의 숫자이면 그 분류 색(category)을, 0 아래로 내려가는 막대에 번 것과 잃은 것을 색으로 보이려면 gainLoss를 준다.',
+        '한 분야의 숫자이면 그 분류 색(category)을, 다른 그래프에서 회색인 나머지의 숫자이면 rest를, 0 아래로 내려가는 막대에 번 것과 잃은 것을 색으로 보이려면 gainLoss를 준다.',
         '이어지는 값은 선, 달마다 따로 세는 양은 막대, 몇 개 가운데 몇 개는 네모로 그린다.',
         '모르는 값은 null로 준다. 0으로 그리거나 선으로 잇지 않는다. 아는 만큼(known: 3명 미만)은 말로만 나온다.',
         '네모는 마흔 개까지. 더 많으면 가로 막대 측정기(linear-meter)를 쓴다.',
@@ -911,6 +911,7 @@ export const charts: Topic = {
         inset: '칸의 여백 안에서 채움',
         category: '분류 색',
         'category.none': '없음',
+        'category.rest': '나머지(회색)',
         'gain-loss': '막대의 번 것과 잃은 것 색',
         form: '모양',
         line: '선',
@@ -1143,7 +1144,6 @@ export const charts: Topic = {
       needs: ['basics', 'feedback', 'indicators'],
       tokens: [
         'color/surface',
-        'color/bar',
         'color/ink',
         'color/ink-2',
         'color/ink-3',
@@ -1811,7 +1811,6 @@ export const charts: Topic = {
       needs: ['basics', 'feedback'],
       tokens: [
         'color/surface',
-        'color/bar',
         'color/ink',
         'color/ink-2',
         'figure/pattern',

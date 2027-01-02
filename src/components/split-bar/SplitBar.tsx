@@ -2,7 +2,7 @@ import type { CSSProperties, HTMLAttributes } from 'react';
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/indicators.css';
 import { fullAmount, splitFigure } from '../../lib/ui/figures';
-import { cx, dataProps, type Category } from '../../lib/ui/react';
+import { cx, dataProps, type PartCategory } from '../../lib/ui/react';
 import { Tooltip } from '../tooltip/Tooltip';
 
 /** One part of the whole. */
@@ -25,8 +25,8 @@ export interface SplitPart {
       left out. */
   tone?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
   /** The hue it has in every chart, for parts without an order; it goes before `tone`. With one on any part, those with
-      neither get a free hue. */
-  category?: Category;
+      neither get a free hue. `rest`: the grey of what is left over, after steps or hues alike. */
+  category?: PartCategory;
 }
 
 /** 나눔 막대 (Split bar): how a whole is split: one bar in its parts, in one hue from strong to pale, then white and grey,

@@ -3,7 +3,7 @@
 /* ===== mini-chart · 작은 그래프 =====
    Figma: Charts / Mini chart   Form=Line|Bars|Squares  Below zero=False|True  Unknown=False|True
    Height=Own|Fill|Inset  Light=False|True
-   Category=None|1-12  Gain loss=False|True
+   Category=None|1-12|Rest  Gain loss=False|True
    A picture as wide as its place and 2.5rem high, with no axis, under the figure it belongs to. All forms have one height
    and stand on its foot, so that the pictures of a row of tiles stand on one line.
    Line: in the quiet ink over a light ground down to the foot, a dot in ink at the last value (--_x, --_y in percent).
@@ -38,6 +38,19 @@
     in srgb,
     var(--_face) calc(var(--figure-light) * 100%),
     color-mix(in srgb, var(--_cat) 9%, transparent)
+  );
+}
+/* the grey of the rest: its line as where there is no category */
+.ui-mini-chart[data-category='rest'] {
+  --_thin: color-mix(
+    in srgb,
+    var(--color-ink) calc(var(--figure-light) * 100%),
+    var(--color-ink-3)
+  );
+  --_shade: color-mix(
+    in srgb,
+    var(--_area) calc(var(--figure-light) * 100%),
+    color-mix(in srgb, var(--color-ink) 9%, transparent)
   );
 }
 .ui-mini-chart[data-category]:not([data-gain-loss]) {
@@ -675,10 +688,7 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
   vertical-align: -0.125rem;
 }
 :is(.ui-stacked-areas__area, .ui-stacked-areas__swatch) {
-  background: var(
-    --_area,
-    color-mix(in srgb, var(--color-surface) calc(var(--figure-light) * 60%), var(--color-bar))
-  );
+  background: var(--_area);
 }
 .ui-line-chart__line > .ui-stacked-areas__seam {
   stroke: var(--color-surface);
@@ -2520,10 +2530,7 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
 }
 .ui-share-tiles__tile,
 .ui-share-tiles__sign {
-  --_fill: var(
-    --_area,
-    color-mix(in srgb, var(--color-surface) calc(var(--figure-light) * 60%), var(--color-bar))
-  );
+  --_fill: var(--_area);
   --_word: oklch(from var(--_fill) clamp(0, (0.5655 - l) * 1000000, 1) 0 0);
   --_line: color-mix(
     in srgb,

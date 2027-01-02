@@ -26,6 +26,7 @@ const sample = ({
   digits,
   light,
   groups,
+  rest,
   ...p
 }: Record<string, any>) => (
   <SplitBar
@@ -37,6 +38,7 @@ const sample = ({
       ...(targets === 'false' && { target: undefined }),
       ...(unknown === 'true' && i === 2 && { value: null }),
       ...(groups === 'true' && i < 5 && { group: i < 3 ? '심는 것' : '짓는 것' }),
+      ...(rest === 'true' && i === 5 && { category: 'rest' as const }),
       ...((category === 'true' || light === 'true') &&
         (i === 5 ? { tone: 6 } : { category: ([4, 2, 9, 1, 7] as const)[i] })),
     }))}

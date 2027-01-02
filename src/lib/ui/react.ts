@@ -15,6 +15,9 @@ export function dataProps(p: Record<string, string | undefined>): Record<string,
 /** A category's number: whose thing it is (a team, a field of work, a building), told by the category colours. */
 export type Category = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | `${number}`;
 
+/** The same of a part of a whole in a chart, or `rest`: what is no category of its own, in grey. */
+export type PartCategory = Category | 'rest';
+
 /** The class names given, without the empty ones. */
 export function cx(...names: (string | false | null | undefined)[]): string {
   return names.filter(Boolean).join(' ');

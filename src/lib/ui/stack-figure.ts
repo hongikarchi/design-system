@@ -12,7 +12,7 @@ import {
   unknownWords,
   type LinePoint,
 } from './figures';
-import type { Category } from './react';
+import type { PartCategory } from './react';
 import { spread, type TimeNote } from './time-notes';
 
 /** One time of a part; `value` null where it is not known, with what is `known` of it and the `reason`. With `atLeast`
@@ -25,7 +25,7 @@ export type StackPoint = Pick<
 export interface StackPart {
   name: string;
   /** Its hue in every chart; by its place in the order when left out. */
-  category?: Category;
+  category?: PartCategory;
   points: StackPoint[];
 }
 export interface StackGiven {

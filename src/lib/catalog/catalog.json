@@ -8174,6 +8174,10 @@
               "Groups": [
                 "False",
                 "True"
+              ],
+              "Rest": [
+                "False",
+                "True"
               ]
             }
           },
@@ -8220,6 +8224,10 @@
               "data-groups": [
                 "false",
                 "true"
+              ],
+              "data-rest": [
+                "false",
+                "true"
               ]
             }
           },
@@ -8233,7 +8241,8 @@
             "light": "false",
             "digits": "0",
             "amounts": "own",
-            "groups": "false"
+            "groups": "false",
+            "rest": "false"
           },
           "parts": {
             "막대": "bar",
@@ -8629,7 +8638,8 @@
                 "9",
                 "10",
                 "11",
-                "12"
+                "12",
+                "Rest"
               ],
               "Gain loss": [
                 "False",
@@ -8675,7 +8685,8 @@
                 "9",
                 "10",
                 "11",
-                "12"
+                "12",
+                "rest"
               ],
               "data-gain-loss": [
                 "false",
@@ -9044,7 +9055,6 @@
           "slots": {},
           "tokens": [
             "color/surface",
-            "color/bar",
             "color/ink",
             "color/ink-2",
             "color/ink-3",
@@ -10116,7 +10126,6 @@
           "slots": {},
           "tokens": [
             "color/surface",
-            "color/bar",
             "color/ink",
             "color/ink-2",
             "figure/pattern",

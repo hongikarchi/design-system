@@ -2,7 +2,7 @@
    their amounts are written. The registry and the React components draw from the same answers. Places are in percent.
    Months are `YYYY-MM`, days `YYYY-MM-DD`. No DOM. */
 import { groupNumber } from './number-text';
-import type { Category } from './react';
+import type { Category, PartCategory } from './react';
 import { noteFigure, spread, type TimeNote } from './time-notes';
 
 /** What can be said of an amount that is not known exactly: never drawn as an amount, nor counted in a sum. */
@@ -589,8 +589,8 @@ const NEAR: Record<string, string> = {
 
 /** The hue of each part of a chart, as a number of a category: its own, or by its place in the order; where a given one is
     that hue or almost that, the first that is free, so that two parts are never alike by chance. With any hue given,
-    `style` names the pattern by the place, for two hues may share one. */
-export function huesOf(parts: { category?: Category }[]) {
+    `style` names the pattern by the place, for two hues may share one. The rest is grey and has none. */
+export function huesOf(parts: { category?: PartCategory }[]) {
   const given = parts.map((p) => p.category && String(p.category));
   const used = new Set(given);
   const avoided = new Set([...given, ...given.map((hue) => hue && NEAR[hue])]);
@@ -600,23 +600,27 @@ export function huesOf(parts: { category?: Category }[]) {
     used.add(place);
     return place;
   });
-  const own = given.some(Boolean);
+  const own = given.some((hue) => hue && hue !== 'rest');
   return hues.map((hue, i) => {
     const left = Array.from({ length: 12 }, (_, k) => String(k + 1)).filter((n) => !used.has(n));
     const free = left.find((n) => !avoided.has(n)) ?? left[0];
     const category = hue || (free ?? String((i % 12) + 1));
     used.add(category);
-    return { category, style: own ? { '--_mask': `var(--_${PATTERNS[i % 6]})` } : undefined };
+    return {
+      category,
+      style: own && category !== 'rest' ? { '--_mask': `var(--_${PATTERNS[i % 6]})` } : undefined,
+    };
   });
 }
 
 /** The share of each part in words, with `digits` after the point, and its step of the ramp: 1 to 4 from strong to pale,
     5 white, 6 grey, 7 to 12 the same again with stripes, as the last of which every further part is drawn too. With a
-    `category` on any part, those without one and without a `tone` get a free hue in place of a step. A part that is not
+    `category` on any part, those without one and without a `tone` get a free hue in place of a step; `rest` alone is the
+    grey after the steps and leaves them. A part that is not
     known has no share; the others are shares of what is known. `within` is its share of its `group`, where others are
     in that too. */
 export function splitFigure(
-  parts: { value: number | null; group?: string; tone?: number; category?: Category }[],
+  parts: { value: number | null; group?: string; tone?: number; category?: PartCategory }[],
   digits = 0,
 ): { share: number; words: string; within?: string; tone?: string; category?: string }[] {
   const least = 10 ** -digits;
@@ -626,7 +630,7 @@ export function splitFigure(
     const words = share > 0 && share < least / 2 ? `${least}% 미만` : `${share.toFixed(digits)}%`;
     return { share, words };
   };
-  const own = parts.some((p) => p.category);
+  const own = parts.some((p) => p.category && p.category !== 'rest');
   /* the steps of the ramp are of the first hue */
   const hues = huesOf(parts.map((p) => (p.category || !p.tone ? p : { category: 1 })));
   return parts.map((p, i) => {
@@ -637,7 +641,7 @@ export function splitFigure(
       share: tidy(share),
       words,
       ...(group.length > 1 && { within: `${p.group} 가운데 ${shareIn(p.value, group).words}` }),
-      ...(own && (p.category || !p.tone)
+      ...(p.category || (own && !p.tone)
         ? { category: hues[i]!.category }
         : { tone: String(p.tone ?? Math.min(12, i + 1)) }),
     };

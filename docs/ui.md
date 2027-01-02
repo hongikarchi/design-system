@@ -381,7 +381,9 @@ foot and a comment box at the screen's end stay over it.
   own. With `axis` the amounts stand beside the chart instead. Up to about twelve, one amount each.
 - `category` (1 to 12) on a part of `stacked-areas`, `share-tiles`, `split-bar` or a `series` of a `column-chart` is the hue
   it has in every chart, whatever its place in the order. A part without one keeps the hue of its place, or takes the next
-  free one where a given hue is that or almost that (5 and 9, for one); 그 밖 stays grey. In `stacked-areas` and `column-chart` the
+  free one where a given hue is that or almost that (5 and 9, for one); 그 밖 stays grey. `category="rest"` is that grey for
+  a rest the page gathers itself, in `split-bar` (after steps or hues alike), `share-tiles`, `stacked-areas` and for the
+  `mini-chart` of that rest; it has no pattern and is paler with `--figure-light`. In `stacked-areas` and `column-chart` the
   pattern still goes by the place, since two hues may share one.
 - `fill="plain"` on these four leaves out the patterns, `--figure-pattern: 0` in the theme does so for a whole product.
   Then colour alone tells the parts apart, so the names stand beside them. With high contrast the patterns are always there.

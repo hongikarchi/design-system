@@ -1872,7 +1872,7 @@
 	};
 	/** The hue of each part of a chart, as a number of a category: its own, or by its place in the order; where a given one is
 	that hue or almost that, the first that is free, so that two parts are never alike by chance. With any hue given,
-	`style` names the pattern by the place, for two hues may share one. */
+	`style` names the pattern by the place, for two hues may share one. The rest is grey and has none. */
 	function huesOf(parts) {
 		const given = parts.map((p) => p.category && String(p.category));
 		const used = new Set(given);
@@ -1883,7 +1883,7 @@
 			used.add(place);
 			return place;
 		});
-		const own = given.some(Boolean);
+		const own = given.some((hue) => hue && hue !== "rest");
 		return hues.map((hue, i) => {
 			const left = Array.from({ length: 12 }, (_, k) => String(k + 1)).filter((n) => !used.has(n));
 			const free = left.find((n) => !avoided.has(n)) ?? left[0];
@@ -1891,13 +1891,14 @@
 			used.add(category);
 			return {
 				category,
-				style: own ? { "--_mask": `var(--_${PATTERNS$1[i % 6]})` } : void 0
+				style: own && category !== "rest" ? { "--_mask": `var(--_${PATTERNS$1[i % 6]})` } : void 0
 			};
 		});
 	}
 	/** The share of each part in words, with `digits` after the point, and its step of the ramp: 1 to 4 from strong to pale,
 	5 white, 6 grey, 7 to 12 the same again with stripes, as the last of which every further part is drawn too. With a
-	`category` on any part, those without one and without a `tone` get a free hue in place of a step. A part that is not
+	`category` on any part, those without one and without a `tone` get a free hue in place of a step; `rest` alone is the
+	grey after the steps and leaves them. A part that is not
 	known has no share; the others are shares of what is known. `within` is its share of its `group`, where others are
 	in that too. */
 	function splitFigure(parts, digits = 0) {
@@ -1910,7 +1911,7 @@
 				words: share > 0 && share < least / 2 ? `${least}% 미만` : `${share.toFixed(digits)}%`
 			};
 		};
-		const own = parts.some((p) => p.category);
+		const own = parts.some((p) => p.category && p.category !== "rest");
 		const hues = huesOf(parts.map((p) => p.category || !p.tone ? p : { category: 1 }));
 		return parts.map((p, i) => {
 			if (p.value === null) return {
@@ -1924,7 +1925,7 @@
 				share: tidy$2(share),
 				words,
 				...group.length > 1 && { within: `${p.group} 가운데 ${shareIn(p.value, group).words}` },
-				...own && (p.category || !p.tone) ? { category: hues[i].category } : { tone: String(p.tone ?? Math.min(12, i + 1)) }
+				...p.category || own && !p.tone ? { category: hues[i].category } : { tone: String(p.tone ?? Math.min(12, i + 1)) }
 			};
 		});
 	}
@@ -4582,7 +4583,8 @@
 		"9",
 		"10",
 		"11",
-		"12"
+		"12",
+		"rest"
 	];
 	/** The picture with what it says; also in the sample of a stat tile. */
 	var miniChart = (p = {}) => {
@@ -5843,7 +5845,7 @@
 					"숫자 칸 안에서 height=fill이면 남은 높이를 칸의 가장자리까지 채운다. 막대가 칸의 둥근 모서리에 닿지 않게 하려면 inset을 준다.",
 					"점마다 따로 할 말이 있으면 words로 준다(3월 318명, 하루 쉼). 때와 값 대신 그 말이 나온다.",
 					"눈금이나 번호 표시가 있어야 하면 작은 카드에 선 그래프(line-chart)를 넣는다.",
-					"한 분야의 숫자이면 그 분류 색(category)을, 0 아래로 내려가는 막대에 번 것과 잃은 것을 색으로 보이려면 gainLoss를 준다.",
+					"한 분야의 숫자이면 그 분류 색(category)을, 다른 그래프에서 회색인 나머지의 숫자이면 rest를, 0 아래로 내려가는 막대에 번 것과 잃은 것을 색으로 보이려면 gainLoss를 준다.",
 					"이어지는 값은 선, 달마다 따로 세는 양은 막대, 몇 개 가운데 몇 개는 네모로 그린다.",
 					"모르는 값은 null로 준다. 0으로 그리거나 선으로 잇지 않는다. 아는 만큼(known: 3명 미만)은 말로만 나온다.",
 					"네모는 마흔 개까지. 더 많으면 가로 막대 측정기(linear-meter)를 쓴다."
@@ -5878,6 +5880,7 @@
 					inset: "칸의 여백 안에서 채움",
 					category: "분류 색",
 					"category.none": "없음",
+					"category.rest": "나머지(회색)",
 					"gain-loss": "막대의 번 것과 잃은 것 색",
 					form: "모양",
 					line: "선",
@@ -6140,7 +6143,6 @@
 				],
 				tokens: [
 					"color/surface",
-					"color/bar",
 					"color/ink",
 					"color/ink-2",
 					"color/ink-3",
@@ -6860,7 +6862,6 @@
 				needs: ["basics", "feedback"],
 				tokens: [
 					"color/surface",
-					"color/bar",
 					"color/ink",
 					"color/ink-2",
 					"figure/pattern",
@@ -16814,6 +16815,7 @@
 			...part,
 			...p.unknown === "true" && i === 2 && { value: null },
 			...p.groups === "true" && i < 5 && { group: i < 3 ? "심는 것" : "짓는 것" },
+			...p.rest === "true" && i === given.length - 1 && { category: "rest" },
 			...(p.category === "true" || p.light === "true") && (i === 5 ? { tone: 6 } : { category: [
 				4,
 				2,
@@ -17706,6 +17708,7 @@
 					"모르는 몫은 0으로 적지 않는다. 줄에 모름이라고, 아는 만큼(known: 10만원 미만)을 주면 그 말이 나오고, 비율은 아는 몫끼리 센다.",
 					"비율은 아래 줄에만 적고 막대 안에 또 적지 않는다.",
 					"순서가 없는 몫에는 저마다 색을 정해 준다(category). 진한 색에서 옅은 색으로 가는 기본은 큰 순서나 위험한 순서일 때 쓴다.",
+					"묶고 남은 나머지는 category를 rest로 준다. 다른 그래프의 그 밖 N개와 같은 회색이고 무늬가 없다.",
 					"값이 이미 비율이면 금액을 적지 않는다(amounts: none).",
 					"몇 몫이 한 묶음을 이루면 묶음의 이름을 준다(group). 이름 아래에 그 묶음 안에서의 비율도 적힌다.",
 					"무늬를 빼면(fill: plain) 일곱째 몫부터 앞의 것과 같아 보이므로 색을 정해 준다."
@@ -17728,9 +17731,11 @@
 						"beside",
 						"none"
 					],
-					groups: ["false", "true"]
+					groups: ["false", "true"],
+					rest: ["false", "true"]
 				},
 				labels: {
+					rest: "회색인 나머지",
 					light: "연한 면",
 					targets: "목표",
 					height: "높이",
