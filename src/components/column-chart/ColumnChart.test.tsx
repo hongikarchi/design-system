@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { matchRegistry, normalizeMarkup, registryVariants } from '../../lib/catalog/markup';
+import type { NamedFigure } from '../../lib/ui/named-columns-figure';
 import { ColumnChart, sharedScale } from './ColumnChart';
 
 const months = (values: number[]) =>
@@ -40,6 +41,23 @@ const gaps = spent.map((m, i) =>
       : m,
 );
 const coming = spent.map((m, i) => ({ ...m, unfinished: i === 9, forecast: i > 9 }));
+const things: Record<string, NamedFigure[]> = {
+  weekdays: [18, 24, 21, 37, 52, 88, 64].map((value, i) => ({
+    name: '월화수목금토일'[i]!,
+    value,
+    mark: i === 5,
+  })),
+  steps: [
+    { name: '1시간 안', value: 46, mark: true },
+    { name: '1~6시간', value: 31 },
+    { name: '6~24시간', value: 12 },
+    { name: '하루 넘게', value: null, known: '3명 미만' },
+  ],
+};
+const ofThings: Record<string, string> = {
+  weekdays: '요일마다 온 손님',
+  steps: '답을 기다린 시간마다 사람 수',
+};
 const sample = ({
   belowZero,
   'below-zero': below = belowZero,
@@ -49,9 +67,11 @@ const sample = ({
   unknown,
   forecast,
   category,
+  things: named,
   ...p
 }: Record<string, any>) => (
   <ColumnChart
+    things={things[named]}
     axis={axis === 'true'}
     series={
       many > 1
@@ -60,8 +80,8 @@ const sample = ({
           ? series.slice(0, 2).map((s, i) => ({ ...s, category: ([5, 2] as const)[i] }))
           : undefined
     }
-    label={below === 'true' ? '달마다 남은 돈' : '달마다 쓴 돈'}
-    unit="원"
+    label={ofThings[named] ?? (below === 'true' ? '달마다 남은 돈' : '달마다 쓴 돈')}
+    unit={things[named] ? '명' : '원'}
     points={
       spans[span] ??
       (unknown === 'true' ? gaps : forecast === 'true' ? coming : below === 'true' ? left : spent)

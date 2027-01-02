@@ -2,7 +2,13 @@ import { useLayoutEffect, useRef, type CSSProperties, type HTMLAttributes } from
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/indicators.css';
 import { placeWords } from '../../lib/ui/amount-place';
-import { lineFigure, moveMark, tableFigure, type LinePoint } from '../../lib/ui/figures';
+import {
+  lineFigure,
+  moveMark,
+  tableFigure,
+  type LinePoint,
+  type RangeWords,
+} from '../../lib/ui/figures';
 import { cx, dataProps } from '../../lib/ui/react';
 import { noteFigure, placeNotes, type TimeNote } from '../../lib/ui/time-notes';
 import { FigureTable } from '../table/FigureTable';
@@ -13,7 +19,8 @@ import { NoteList, NoteMarks } from './TimeNotes';
     dot is larger and its amount stands beside it, in short (922만). Each month says its amount in full on hover, on
     focus and on a tap; the arrow keys go from month to month. It fills the width it stands in, on any panel.
     Months marked `forecast` go on from it, dashed; with `low` and `high` they stand in a light range between two dashed
-    lines, each with its word and amount at the end.
+    lines, each with its word and amount at the end. Months that are known may have `low` and `high` too: the line of what
+    came then runs inside what was expected, or out of it.
     Registry: `line-chart` in src/lib/ui/topics/indicators.ts. */
 export interface LineChartProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
   /** What the line is, for a screen reader (달마다 남은 돈). */
@@ -31,6 +38,10 @@ export interface LineChartProps extends Omit<HTMLAttributes<HTMLDivElement>, 'ch
   height?: 'own' | 'fill';
   /** The amount to reach: a line across, with its words (목표 1,000만). */
   target?: number;
+  /** What the edges of the range are called, in a few words (한 번씩 더, 그대로); 높으면 and 낮으면 when left out. */
+  rangeWords?: RangeWords;
+  /** For a sum that may fall below zero: zero is in the scale and has a line of its own. */
+  zero?: boolean;
   /** What was done and when (새 메뉴): an upright line at its month with a number, and its words beside the number or,
       where they do not fit, in a list under the chart; the number says them too, on hover, on focus and on a tap. */
   marks?: TimeNote[];
@@ -54,6 +65,8 @@ export function LineChart({ view = 'chart', ...props }: LineChartProps) {
     size = 'm',
     height,
     target,
+    rangeWords,
+    zero: _zero,
     marks,
     notes: _,
     className,
@@ -65,7 +78,7 @@ export function LineChart({ view = 'chart', ...props }: LineChartProps) {
       {...dataProps({ size, height: height === 'fill' ? height : undefined, view })}
       {...rest}
     >
-      <FigureTable label={label} {...tableFigure(points, unit, target, marks)} />
+      <FigureTable label={label} {...tableFigure(points, unit, target, marks, rangeWords)} />
     </div>
   );
 }
@@ -77,6 +90,8 @@ function Lines({
   size = 'm',
   height,
   target,
+  rangeWords,
+  zero,
   marks: given = [],
   notes: listed,
   className,
@@ -84,8 +99,8 @@ function Lines({
   onKeyDown,
   ...rest
 }: Omit<LineChartProps, 'view'>) {
-  const figure = lineFigure(points, unit, target);
-  const { lines, path, marks, periods, room, end, forecast, range, target: goal } = figure;
+  const figure = lineFigure(points, unit, target, { zero, rangeWords });
+  const { lines, path, marks, spots, periods, room, end, forecast, range, target: goal } = figure;
   const notes = noteFigure(
     given,
     points.map((p) => p.month),
@@ -131,7 +146,12 @@ function Lines({
       </div>
       <div ref={plot} className="ui-line-chart__plot">
         {lines.map((l) => (
-          <i key={l.y} className="ui-line-chart__rule" style={at(l.y)} />
+          <i
+            key={l.y}
+            className="ui-line-chart__rule"
+            {...dataProps({ zero: l.zero ? 'true' : undefined })}
+            style={at(l.y)}
+          />
         ))}
         <svg
           className="ui-line-chart__line"
@@ -141,7 +161,12 @@ function Lines({
         >
           {range && <path className="ui-line-chart__range" d={range.ground} />}
           {range?.bounds.map((d) => (
-            <path key={d} className="ui-line-chart__bound" d={d} />
+            <path
+              key={d}
+              className="ui-line-chart__bound"
+              {...dataProps({ known: range.known ? 'true' : undefined })}
+              d={d}
+            />
           ))}
           <path d={path} />
           {forecast && <path d={forecast.path} data-forecast="true" />}
@@ -159,27 +184,25 @@ function Lines({
         )}
         <NoteMarks notes={notes} />
         <ul aria-label={goal ? `${label}, ${goal.full}` : label}>
-          {marks.map(
-            (m, i) =>
-              m.y !== null && (
-                <li key={m.key}>
-                  <span
-                    className="ui-line-chart__dot ui-tooltip-anchor"
-                    {...dataProps({
-                      now: m.now ? 'true' : undefined,
-                      forecast: points[i]!.forecast ? 'true' : undefined,
-                      least: m.atLeast ? 'true' : undefined,
-                    })}
-                    role="img"
-                    aria-label={m.words}
-                    tabIndex={m.now ? 0 : -1}
-                    style={at(m.y, m.x)}
-                  >
-                    <Tooltip side={m.side}>{m.tip}</Tooltip>
-                  </span>
-                </li>
-              ),
-          )}
+          {spots.map((m) => (
+            <li key={m.key}>
+              <span
+                className="ui-line-chart__dot ui-tooltip-anchor"
+                {...dataProps({
+                  now: m.now ? 'true' : undefined,
+                  forecast: m.forecast ? 'true' : undefined,
+                  least: m.atLeast ? 'true' : undefined,
+                  bare: m.bare ? 'true' : undefined,
+                })}
+                role="img"
+                aria-label={m.words}
+                tabIndex={m.stop ? 0 : -1}
+                style={at(m.y, m.x)}
+              >
+                <Tooltip side={m.side}>{m.tip}</Tooltip>
+              </span>
+            </li>
+          ))}
         </ul>
         {inPlot[0] && ends[0]}
         {inPlot[1] && ends[1]}
@@ -187,7 +210,11 @@ function Lines({
       {!inPlot[0] && ends[0]}
       {!inPlot[1] && ends[1]}
       {range && (
-        <div className="ui-line-chart__ends" aria-hidden="true">
+        <div
+          className="ui-line-chart__ends"
+          aria-hidden="true"
+          {...dataProps({ words: rangeWords ? 'own' : undefined })}
+        >
           {range.ends.map((e) => (
             <span key={e.kind} data-kind={e.kind} style={{ '--_place': e.place } as CSSProperties}>
               {e.name} <b>{e.words}</b>
