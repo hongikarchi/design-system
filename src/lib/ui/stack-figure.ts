@@ -2,10 +2,10 @@
    component draw from the same answers. Places are in percent of the plot. No DOM. */
 import {
   axisLines,
+  axisWords,
   fullAmount,
   huesOf,
   lineFigure,
-  shortAmount,
   tableFigure,
   unknownWords,
   type MonthFigure,
@@ -90,7 +90,9 @@ export function stackFigure({ parts, unit = '', order = 'steady', limit = MOST }
     const lost = layers.find((l) => l.points[i]!.value === null)?.points[i];
     return lost ?? { month, value: layers.reduce((all, l) => all + amount(l.points[i]), 0) };
   });
-  const top = axisLines([0, ...whole.map(amount)]).at(-1)!;
+  const scale = axisLines([0, ...whole.map(amount)]);
+  const write = axisWords(scale);
+  const top = scale.at(-1)!;
   /* the whole is a line of its own, with the names of the times: the scale runs from zero to the same top */
   const line = lineFigure(whole, unit);
   const n = times.length;
@@ -136,7 +138,7 @@ export function stackFigure({ parts, unit = '', order = 'steady', limit = MOST }
             name: '합계',
             category: undefined,
             style: undefined,
-            words: shortAmount(sum),
+            words: write.amount(sum),
             y: y(sum),
           },
           ...layers
@@ -151,10 +153,7 @@ export function stackFigure({ parts, unit = '', order = 'steady', limit = MOST }
             .reverse(),
         ];
   return {
-    lines: axisLines([0, ...whole.map(amount)]).map((v, _, all) => ({
-      y: y(v),
-      words: shortAmount(v, all[1]! - all[0]!),
-    })),
+    lines: scale.map((v) => ({ y: y(v), words: write.line(v) })),
     areas: layers.flatMap((l, k) => {
       const foot = (i: number) => y(feet[k]![i]!);
       const head = (i: number) => y(feet[k]![i]! + amount(l.points[i]));

@@ -14,8 +14,8 @@ import {
 } from './dot-figure';
 import {
   axisLines,
+  axisWords,
   fullAmount,
-  shortAmount,
   unknownWords,
   type tableFigure,
   type Unknown,
@@ -81,7 +81,7 @@ export function mapFigure({ dots, x, y, quarters, split, equal, counted = '개' 
     (v: number) => places(100 - on(yLines, v)),
   ];
   const ticks = (lines: number[], place: (v: number) => number) =>
-    lines.map((v) => ({ at: place(v), words: shortAmount(v, lines[1]! - lines[0]!) }));
+    lines.map((v) => ({ at: place(v), words: axisWords(lines).line(v) }));
 
   /* an amount on a line is over it, or right of it */
   const fieldOf = (d: Known) => {

@@ -71,6 +71,17 @@ export const shortAmount = (n: number, step?: number): string => {
   return signed(n, words);
 };
 
+/** How the amounts on a value axis are written, and those that stand beside it: in short, and in full where two of its
+    lines would read the same in short (1.2345억 twice). */
+export function axisWords(lines: number[]) {
+  const step = lines[1]! - lines[0]!;
+  const full = new Set(lines.map((v) => shortAmount(v, step))).size < lines.length;
+  return {
+    line: (v: number) => (full ? fullAmount(v) : shortAmount(v, step)),
+    amount: (v: number) => (full ? fullAmount(v) : shortAmount(v)),
+  };
+}
+
 const figuresOf = (points: { value: number | null; before?: number }[]) =>
   points.flatMap((p) => [p.value, p.before ?? null]).filter((v): v is number => v !== null);
 
@@ -197,6 +208,7 @@ export function lineFigure(points: MonthFigure[], unit = '', target?: number) {
     ...bounds,
     ...(target === undefined ? [] : [target]),
   ]);
+  const write = axisWords(lines);
   const [low, high] = [lines[0]!, lines[lines.length - 1]!];
   const y = (v: number) => tidy(((high - v) / (high - low)) * 100);
   const marks = points.map((p, i) => ({
@@ -241,9 +253,9 @@ export function lineFigure(points: MonthFigure[], unit = '', target?: number) {
   };
   const last = points[points.map(isRanged).lastIndexOf(true)] as Ranged | undefined;
   const rangeEnds = last && [
-    { kind: 'high', name: BOUNDS.high, words: shortAmount(last.high), y: y(last.high) },
-    { kind: 'forecast', name: KINDS.forecast, words: shortAmount(last.value), y: y(last.value) },
-    { kind: 'low', name: BOUNDS.low, words: shortAmount(last.low), y: y(last.low) },
+    { kind: 'high', name: BOUNDS.high, words: write.amount(last.high), y: y(last.high) },
+    { kind: 'forecast', name: KINDS.forecast, words: write.amount(last.value), y: y(last.value) },
+    { kind: 'low', name: BOUNDS.low, words: write.amount(last.low), y: y(last.low) },
   ];
   const endAt = (i: number) => {
     const last = points[i]?.value;
@@ -252,13 +264,13 @@ export function lineFigure(points: MonthFigure[], unit = '', target?: number) {
     return {
       x: marks[i]!.x,
       y: here,
-      words: shortAmount(last),
+      words: write.amount(last),
       /* a line that goes on from it runs past its words, on the other side */
       side: next == null ? undefined : next < here ? ('below' as const) : ('above' as const),
     };
   };
   return {
-    lines: lines.map((v) => ({ y: y(v), words: shortAmount(v, lines[1]! - low) })),
+    lines: lines.map((v) => ({ y: y(v), words: write.line(v) })),
     path: pathOf((i) => !points[i]!.forecast),
     marks,
     periods: periodsOf(points, (i) => marks[i]!.x),
@@ -278,7 +290,7 @@ export function lineFigure(points: MonthFigure[], unit = '', target?: number) {
         ? undefined
         : {
             y: y(target),
-            words: `목표 ${shortAmount(target)}`,
+            words: `목표 ${write.amount(target)}`,
             full: `목표 ${fullAmount(target, unit)}`,
             ...targetPlace(marks, y(target)),
           },
@@ -371,7 +383,7 @@ export function columnFigure(
   };
   return {
     zero,
-    lines: lines.map((v) => ({ y: y(v), words: shortAmount(v, lines[1]! - lines[0]!) })),
+    lines: lines.map((v) => ({ y: y(v), words: axisWords(lines).line(v) })),
     legend: (['unfinished', 'forecast'] as const)
       .filter((kind) => (series.length ? rows.flat() : points).some((p) => kindOf(p) === kind))
       .map((kind) => ({ kind, words: KINDS[kind] })),

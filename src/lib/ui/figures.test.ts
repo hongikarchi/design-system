@@ -49,6 +49,24 @@ test('the lines of an axis are written so that they can be told apart', () => {
   ]);
 });
 
+test('amounts that would read the same on two lines of an axis are in full, the end and the target too', () => {
+  const near = lineFigure(months(123450000, 123453000), '원', 123452000);
+  expect(near.lines.map((l) => l.words)).toEqual([
+    '123,450,000',
+    '123,451,000',
+    '123,452,000',
+    '123,453,000',
+  ]);
+  expect(near.end!.words).toBe('123,453,000');
+  expect(near.target!.words).toBe('목표 123,452,000');
+  const short = lineFigure(months(6400000, 9220000), '원', 9000000);
+  expect([short.lines[0]!.words, short.end!.words, short.target!.words]).toEqual([
+    '600만',
+    '922만',
+    '목표 900만',
+  ]);
+});
+
 test('an axis has four or five lines, 1, 2 or 5 apart, and holds every value', () => {
   expect(axisLines([6400000, 9220000])).toEqual([6000000, 7000000, 8000000, 9000000, 10000000]);
   for (const values of [

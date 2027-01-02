@@ -15,8 +15,8 @@ import {
 } from './dot-figure';
 import {
   axisLines,
+  axisWords,
   fullAmount,
-  shortAmount,
   unknownWords,
   type tableFigure,
   type Unknown,
@@ -106,7 +106,7 @@ export function beforeAfterFigure(given: BeforeAfterGiven) {
   const sides = [sideFigure(before, 'before'), sideFigure(after, 'after')];
   const first = sides.findIndex((s) => s.dots.length);
   return {
-    lines: lines.map((n) => ({ v: v(n), words: shortAmount(n, lines[1]! - lines[0]!) })),
+    lines: lines.map((n) => ({ v: v(n), words: axisWords(lines).line(n) })),
     even: even && { v: v(even.value), words: `${even.words} ${fullAmount(even.value, unit)}` },
     sides: sides.map((s, k) => ({
       ...s,
