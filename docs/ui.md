@@ -401,6 +401,10 @@ foot and a comment box at the screen's end stay over it.
   free.
 - `view="table"` shows `line-chart`, `column-chart`, `heat-grid`, `stacked-areas`, `step-flow`, `dot-map`, `before-after`, `limit-dots`, `slope-chart`, `waterfall-chart`, `swing-bars`, `share-tiles`, `seat-squares`, `count-dots`, `dot-rows` and `share-rings` as a table; the page switches with a `segmented-control` (차트, 표)
   in the panel's head and keeps the choice.
+- A month of a `column-chart` (`points` or `series`) is chosen by a press with `selected` and `onSelect(month)`, as a row of a
+  `git-graph` is: Enter and Space choose too, arrows, Home and End move as before, and plain HTML says `ui-pick`. The months are
+  then buttons and still one stop of the Tab key, at first on the chosen one. The chosen month has a ground and its name underlined.
+  The table view chooses nothing: a page that needs it there puts its own table with links. `things` are not pressed.
 - Two or three amounts a month are `series` of a `column-chart`; more are a table. `axis` gives a value axis, for a panel
   whose head has no total.
 - A `mini-chart` stands at the foot of a `stat-tile` (`chart`). It has no axis, so every point says its time and amount on
@@ -425,6 +429,12 @@ foot and a comment box at the screen's end stay over it.
   strongest cell is framed with `mark` and `words: '가장 많음'`. `{ value: 0, words: '본전' }` puts the page's own words in
   the place of an amount that is known; the amount is still said on hover and in the table. A cell whose count still runs is
   `{ value: 12, unfinished: true }`: in the colour of what there is so far, with a dashed edge, and 진행 중 in the legend.
+- `href` on a value (`{ value: 12, href: '/day/3' }`, also on an empty cell) makes the cell of a `heat-grid` a real link, and
+  so does `href` on a part of `share-tiles`: Enter, a middle click and the browser's own menu work as on any link. The chart
+  stays one stop of the Tab key: the stop is the link itself, and the arrows go from link to link and over the cells that are
+  none. The name in the table view is a link too. A tap follows the link at once, so what a cell says on a tap is not seen
+  there; let the `caption` say that the cells open something. The tile of 그 밖 N개 is no link. A tile too small for its name
+  has its link in the list under the tiles as well, where the whole row is pressed.
 - Too narrow for its columns, a `heat-grid` scrolls sideways under the names of its rows. It does not turn into lists: it is
   read down as well as across, and its line runs through both. Keep those names short. With `narrow="fit"` it shows up to
   about twelve columns at once on a phone. Where the numbers do not fit, none is cut: all cells show their colour alone, say

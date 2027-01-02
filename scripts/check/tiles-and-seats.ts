@@ -35,6 +35,7 @@ const amounts = [3120000, 2640000, 1800000, 460000, 350000, 210000, 160000, 6000
 const tiles = { label: '쓴 돈', unit: '원', parts: named(amounts), mark: { name: '포장 그릇', words: '줄여 볼 것' } };
 const given = {
   tiles,
+  linked: { ...tiles, limit: 7, parts: tiles.parts.map((p, i) => ({ ...p, href: '#' + i })) },
   changed: { ...tiles, parts: named(amounts.map((v, i) => (i % 2 ? v * 1.08 : v))) },
   least: { ...tiles, parts: tiles.parts.map((p, i) => ({ ...p, atLeast: i === 1 || undefined })) },
   many: { ...tiles, parts: named([...amounts, 52000, 45000, 30000, 28000, 12000, 8000]) },
@@ -274,6 +275,21 @@ await keys([
 ]);
 await show('default', 560, 'alone', 'over');
 await keys([['Tab', '14자리\n찬 자리 14 (100%)\n잡아 둔 자리 0 (0%)\n빈 자리 0 (0%)\n2명 넘침']]);
+// parts that are links: in the tile, and in the list where the tile has no room for the name; the gathered is none
+await show('default', 326, 'alone', 'linked');
+const here = () => ask<string>('location.hash + document.activeElement.tagName');
+await keys([
+  ['Tab', '원두와 우유 3,120,000원 (35%)'],
+  ['End', '그 밖 2개 220,000원 (3%)\n카드회사가떼어가는수수료 160,000원\n청소 60,000원'],
+  ['ArrowLeft', '알림 글 210,000원 (2%)'],
+]);
+await pg.keyboard.press('Enter');
+await ok((await here()) === '#5A', 'Enter follows the link of a tile');
+await pg.locator('.ui-share-tiles__tile').nth(1).click();
+await ok((await here()) === '#1A', 'a press too');
+const row = pg.locator('.ui-share-tiles__row:visible', { hasText: '알림 글' });
+await row.click({ position: { x: 6, y: 12 } });
+await ok((await here()) === '#5A', 'and a press on the row of a tile too small for its name');
 await ask("plain('share-tiles')");
 await settled(pg);
 await ok(

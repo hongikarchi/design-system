@@ -284,7 +284,7 @@
 
 /* ===== heat-grid · 색 칸 그래프 =====
    Figma: Charts / Heat grid   Sides=One|Two  Depths=2|3|4  Mark=True|False  Unknown=False|True  Words=False|True
-   Amounts in=Each|만  Size=M|S  Narrow=Scroll|Fit  Height=Own|Fill
+   Amounts in=Each|만  Size=M|S  Link=False|True  Narrow=Scroll|Fit  Height=Own|Fill
    View=Chart|Table
    A table whose cells stand on a step of colour (--_fill, by data-tone) with the amount in them: five steps of one hue,
    or two hues around zero, where a line in ink fills the gap between two cells whose signs differ (data-turn).
@@ -471,6 +471,21 @@
   border-radius: inherit;
   text-align: center;
   white-space: nowrap;
+}
+/* a link: the ring stands round its place in the grid, clear of the frame of the marked cell */
+a.ui-heat-grid__cell {
+  outline: none;
+  text-decoration: none;
+  text-underline-offset: 0.1875rem;
+}
+.ui-heat-grid__table td:has(> a:focus-visible) {
+  z-index: 1;
+  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) var(--focus-mix), transparent);
+}
+@media (hover: hover) {
+  a.ui-heat-grid__cell:hover {
+    text-decoration: underline;
+  }
 }
 .ui-heat-grid .ui-heat-grid__cell[data-tone='none'] {
   border: max(var(--line-mark), var(--line-hair)) dashed var(--color-ink-3);
@@ -2486,7 +2501,7 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
 /* ===== share-tiles · 몫 네모 =====
    Figma: Charts / Share tiles   Parts=8|5|14  Mark=False|True  Unknown=False|True  Height=Own|Fill  View=Chart|Table
    Category=False|True  Fill=Pattern|Plain  Low=False|True  Bound=False|True
-   Digits=0|1  Amounts=Own|None  Light=False|True
+   Digits=0|1  Amounts=Own|None  Light=False|True  Link=False|True
    One rectangle cut into tiles: --_x, --_y, --_w and --_h in percent (share-figure.ts), the gaps taken from the tiles on
    every side alike. A tile is in its category's colour and pattern. Its words are black or white by the lightness of the
    colour, as in heat-grid, and the pattern goes the other way, so that it never takes from their contrast. Where a tile
@@ -2623,6 +2638,31 @@ li[data-marked] > .ui-share-tiles__tile,
   flex: 1 0 100%;
   font-weight: var(--weight-title);
 }
+/* a link: its name says so, in the tile and in the list, where the whole row is pressed */
+a.ui-share-tiles__tile .ui-share-tiles__words > b,
+.ui-share-tiles__row > b > a {
+  text-decoration: underline;
+  text-decoration-thickness: var(--line-hair);
+  text-underline-offset: 0.1875rem;
+}
+@media (hover: hover) {
+  a.ui-share-tiles__tile:hover .ui-share-tiles__words > b,
+  .ui-share-tiles__row > b > a:hover {
+    text-decoration-thickness: var(--line-strong);
+  }
+}
+.ui-share-tiles__row > b > a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+@media (pointer: coarse) {
+  .ui-share-tiles__row:has(a) {
+    min-width: var(--size-hit-touch);
+    min-height: var(--size-hit-touch);
+    align-items: center;
+  }
+}
 .ui-share-tiles__words > span {
   white-space: nowrap;
 }
@@ -2650,6 +2690,7 @@ li[data-marked] > .ui-share-tiles__tile,
 }
 /* the room over a row is its own: a list with nothing to say takes none */
 .ui-share-tiles__row {
+  position: relative;
   display: inline-flex;
   margin-top: var(--space-2);
   align-items: baseline;

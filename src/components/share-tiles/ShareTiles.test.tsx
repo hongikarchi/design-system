@@ -26,6 +26,7 @@ const sample = (p: Record<string, any>) => (
     label="한 달에 쓴 돈"
     parts={paid.slice(0, Number(p.parts ?? 8)).map(([name, value], i) => {
       if (p.category === 'true') return { name, value, category: ([5, 2, 3, 7] as const)[i] };
+      if (p.link === 'true') return { name, value, href: '#' };
       if (p.bound === 'true' && i === 1) return { name, value, atLeast: true };
       if (p.unknown !== 'true') return { name, value };
       if (i === 3) return { name, value: null, reason: '고지서가 안 옴' };
@@ -47,6 +48,21 @@ test('every variant is the registry markup', () => {
     expect(normalizeMarkup(renderToStaticMarkup(sample(v.changed)))).toBe(
       normalizeMarkup(v.html.replaceAll(/ data-ui="[^"]*"/g, '')),
     );
+});
+
+test('parts that are links, in the tiles, the list and the table; what is gathered is none', () => {
+  const given = {
+    label: '가',
+    limit: 3,
+    parts: [5, 3, 2, 1].map((value) => ({ name: `${value}번`, value, href: `/${value}` })),
+  };
+  const html = renderToStaticMarkup(<ShareTiles {...given} />);
+  expect(html.match(/<a class="ui-share-tiles__tile/g)).toHaveLength(2);
+  expect(html.match(/<a href="[^"]*" tabindex="-1"/gi)).toHaveLength(2);
+  expect(html.match(/role="img"/g)).toHaveLength(1);
+  expect(html.match(/tabindex="0"/gi)).toHaveLength(1);
+  const table = renderToStaticMarkup(<ShareTiles {...given} view="table" />);
+  expect(table.match(/class="ui-link"/g)).toHaveLength(4);
 });
 
 test('one stop of the Tab key; with nothing known there is no picture, only words', () => {

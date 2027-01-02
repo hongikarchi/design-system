@@ -11,7 +11,8 @@ import { Tooltip } from '../tooltip/Tooltip';
     the amounts, the largest first, each with its name, amount and share. A tile with no room for its words has a number,
     and a list under the tiles says the rest. A small change of the amounts moves no tile to another place. Up to four
     parts are a `split-bar`, amounts close to one another `rank-bars`.
-    Each tile says its amount in full on hover, on focus and on a tap; the arrow keys go from one to the next.
+    Each tile says its amount in full on hover, on focus and on a tap; the arrow keys go from one to the next. With
+    `href` a part is a link, in its tile and, where the tile has no room for its name, in the list.
     Registry: `share-tiles` in src/lib/ui/topics/charts.ts. */
 export interface ShareTilesProps
   extends Omit<HTMLAttributes<HTMLDivElement>, 'children'>, ShareGiven {
@@ -87,37 +88,40 @@ export function ShareTiles({
       <div className="ui-share-tiles__body">
         {tiles.length > 0 && (
           <ul className="ui-share-tiles__tiles" aria-label={label}>
-            {tiles.map((t, i) => (
-              <li
-                key={t.name}
-                {...dataProps({ words: t.words, marked: t.marked ? 'true' : undefined })}
-                style={
-                  {
-                    '--_x': t.x,
-                    '--_y': t.y,
-                    '--_w': t.w,
-                    '--_h': t.h,
-                    '--_part': t.part,
-                  } as CSSProperties
-                }
-              >
-                <span
-                  className="ui-share-tiles__tile ui-tooltip-anchor"
-                  data-category={t.category}
-                  role="img"
-                  aria-label={t.said.replaceAll('\n', ', ')}
-                  tabIndex={i ? -1 : 0}
+            {tiles.map((t, i) => {
+              const Tile = t.href === undefined ? 'span' : 'a';
+              return (
+                <li
+                  key={t.name}
+                  {...dataProps({ words: t.words, marked: t.marked ? 'true' : undefined })}
+                  style={
+                    {
+                      '--_x': t.x,
+                      '--_y': t.y,
+                      '--_w': t.w,
+                      '--_h': t.h,
+                      '--_part': t.part,
+                    } as CSSProperties
+                  }
                 >
-                  <span className="ui-share-tiles__words">
-                    <b>{t.name}</b>
-                    {t.amount && <span>{t.amount}</span>}
-                    <span>{t.share}</span>
-                  </span>
-                  <i className="ui-share-tiles__number">{t.number}</i>
-                  <Tooltip>{t.said}</Tooltip>
-                </span>
-              </li>
-            ))}
+                  <Tile
+                    className="ui-share-tiles__tile ui-tooltip-anchor"
+                    data-category={t.category}
+                    {...(Tile === 'a' ? { href: t.href } : { role: 'img' })}
+                    aria-label={t.said.replaceAll('\n', ', ')}
+                    tabIndex={i ? -1 : 0}
+                  >
+                    <span className="ui-share-tiles__words">
+                      <b>{t.name}</b>
+                      {t.amount && <span>{t.amount}</span>}
+                      <span>{t.share}</span>
+                    </span>
+                    <i className="ui-share-tiles__number">{t.number}</i>
+                    <Tooltip>{t.said}</Tooltip>
+                  </Tile>
+                </li>
+              );
+            })}
           </ul>
         )}
         <ul className="ui-share-tiles__list">
@@ -132,7 +136,15 @@ export function ShareTiles({
               <i className="ui-share-tiles__sign" data-category={t.category}>
                 {t.number}
               </i>
-              <b>{t.name}</b>
+              <b>
+                {t.href === undefined ? (
+                  t.name
+                ) : (
+                  <a href={t.href} tabIndex={-1}>
+                    {t.name}
+                  </a>
+                )}
+              </b>
               <span>{t.listed}</span>
             </li>
           ))}

@@ -404,6 +404,16 @@ const monthRows = (series: LineSeries[]) =>
       ),
     );
 
+/** A chart as a table: a name for each row and its words; `href` makes a name or an amount a link. */
+export interface FigureRows {
+  heads: string[];
+  rows: {
+    name: string;
+    href?: string;
+    cells: { words: string; long: boolean; href?: string }[];
+  }[];
+}
+
 /** The figures of a line or column chart as a table: a row a month, a column a series, every amount in full, one that is
     expected or not known in the words the chart says it with. The amount to reach is a last row, what was done a last
     column, on the time it stands on or after. */
@@ -659,7 +669,9 @@ export function moveMark(e: {
   const numbers = '.ui-line-chart__marks';
   const own = (m: EventTarget | null) => (m as HTMLElement).closest(numbers);
   const marks = [
-    ...(e.currentTarget as HTMLElement).querySelectorAll<HTMLElement>('[role=img]'),
+    ...(e.currentTarget as HTMLElement).querySelectorAll<HTMLElement>(
+      '[role=img], :is(a, button).ui-tooltip-anchor',
+    ),
   ].filter((m) => own(m) === own(e.target));
   const at = marks.indexOf(e.target as HTMLElement);
   if (at < 0) return;
@@ -674,7 +686,10 @@ export function moveMark(e: {
   if (to === undefined) return;
   e.preventDefault();
   const next = marks[to];
-  if (!next) return;
-  marks.forEach((m) => (m.tabIndex = m === next ? 0 : -1));
+  if (next) stopAt(next, marks);
+}
+/** The one of the marks that the Tab key stops at, and now. */
+export function stopAt(next: HTMLElement, marks: Iterable<HTMLElement>): void {
+  for (const m of marks) m.tabIndex = m === next ? 0 : -1;
   next.focus();
 }

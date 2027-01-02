@@ -13,6 +13,8 @@ export interface SharePart extends Unknown {
   value: number | null;
   /** Only the minimum is known: its amount and the sum say 이상, and so does its share, while the others' say 이하. */
   atLeast?: boolean;
+  /** Where its tile goes: the tile is a link, and so is its name in the list and in the table. */
+  href?: string;
 }
 /** The part the title speaks of. */
 export interface ShareMark {
@@ -142,6 +144,7 @@ export function shareFigure({ parts, unit = '', mark, limit = MOST, digits, amou
       category: hues[named.indexOf(p)]!.category,
       of: [p] as SharePart[],
       holds: [] as string[],
+      href: p.href,
     })),
     ...(rest.length
       ? [
@@ -151,6 +154,7 @@ export function shareFigure({ parts, unit = '', mark, limit = MOST, digits, amou
             category: 'rest',
             of: rest as SharePart[],
             holds: rest.map((p) => `${p.name} ${sizeOf(p)}`),
+            href: undefined,
           },
         ]
       : []),
@@ -162,6 +166,7 @@ export function shareFigure({ parts, unit = '', mark, limit = MOST, digits, amou
   const unknown = parts.filter((p) => p.value === null);
   const row = (p: SharePart) => ({
     name: p.name,
+    href: p.href,
     cells: [
       {
         words: p.value === null ? unknownWords(p) : sizeOf({ ...p, value: p.value }),
@@ -196,6 +201,7 @@ export function shareFigure({ parts, unit = '', mark, limit = MOST, digits, amou
         share,
         listed: bare ? share : `${amount} (${share})`,
         category: t.category,
+        href: t.href,
         marked,
         part: Number(shareOf(t.value).toFixed(4)),
         words: words as 'full' | 'number' | 'none',

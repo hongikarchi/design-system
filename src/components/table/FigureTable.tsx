@@ -1,5 +1,14 @@
-import type { tableFigure } from '../../lib/ui/figures';
+import type { FigureRows } from '../../lib/ui/figures';
 import { Table, TableCell, TableHead, TableRow } from './Table';
+
+const linked = (words: string, href?: string) =>
+  href === undefined ? (
+    words
+  ) : (
+    <a className="ui-link" href={href}>
+      {words}
+    </a>
+  );
 
 /** The figures of a chart as a table (figures.ts, tableFigure): what `line-chart` and `column-chart` hold with
     `view="table"`, and `heat-grid`, whose many columns scroll under the names of its rows (`pin`). It is one stop of the
@@ -9,7 +18,7 @@ export function FigureTable({
   heads,
   rows,
   pin,
-}: ReturnType<typeof tableFigure> & { label: string; pin?: 'first' }) {
+}: FigureRows & { label: string; pin?: 'first' }) {
   return (
     <Table
       density="compact"
@@ -25,10 +34,10 @@ export function FigureTable({
     >
       {rows.map((r) => (
         <TableRow key={r.name}>
-          <TableCell header>{r.name}</TableCell>
+          <TableCell header>{linked(r.name, r.href)}</TableCell>
           {r.cells.map((c, i) => (
             <TableCell key={i} num wrap={c.long}>
-              {c.words}
+              {linked(c.words, c.href)}
             </TableCell>
           ))}
         </TableRow>

@@ -30,6 +30,7 @@ const sample = ({
   size,
   depths,
   words,
+  link,
   view,
   ...more
 }: Record<string, any>) => {
@@ -48,9 +49,11 @@ const sample = ({
               ? { value: v, unfinished: true }
               : words === 'true' && i === 2 && k === 2
                 ? { value: 0, words: '본전' }
-                : won
-                  ? v * 10000
-                  : v,
+                : link === 'true'
+                  ? { value: v, href: '#' }
+                  : won
+                    ? v * 10000
+                    : v,
     ),
   }));
   const marked = mark !== 'false';
@@ -87,6 +90,21 @@ test('every variant is the registry markup', () => {
     expect(normalizeMarkup(renderToStaticMarkup(sample(v.changed)))).toBe(
       normalizeMarkup(v.html.replaceAll(/ data-ui="[^"]*"/g, '')),
     );
+});
+
+test('cells that are links: one stop of the Tab key with the others, and links in the table too', () => {
+  const given = {
+    label: '가',
+    corner: '나',
+    columns: ['1월', '2월', '3월'],
+    rows: [{ name: '남쪽', values: [{ value: 3, href: '/a' }, { reason: '쉼', href: '/b' }, 5] }],
+  };
+  const html = renderToStaticMarkup(<HeatGrid {...given} />);
+  expect(html.match(/<a class="ui-heat-grid__cell"/g)).toHaveLength(2);
+  expect(html.match(/<td[^>]*aria-label/g)).toHaveLength(1);
+  expect(html.match(/tabindex="0"/gi)).toHaveLength(1);
+  const table = renderToStaticMarkup(<HeatGrid {...given} view="table" />);
+  expect(table).toContain('<a class="ui-link" href="/a">3</a>');
 });
 
 test('a table with names for its rows and columns, and one stop of the Tab key', () => {

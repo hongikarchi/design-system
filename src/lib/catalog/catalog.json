@@ -7877,6 +7877,10 @@
                 "False",
                 "True"
               ],
+              "Press": [
+                "False",
+                "True"
+              ],
               "Fill": [
                 "Pattern",
                 "Plain"
@@ -7933,6 +7937,10 @@
                 "false",
                 "true"
               ],
+              "data-press": [
+                "false",
+                "true"
+              ],
               "data-fill": [
                 "pattern",
                 "plain"
@@ -7957,6 +7965,7 @@
             "unknown": "false",
             "forecast": "false",
             "category": "false",
+            "press": "false",
             "fill": "pattern",
             "light": "false",
             "view": "chart"
@@ -8784,6 +8793,10 @@
                 "False",
                 "True"
               ],
+              "Link": [
+                "False",
+                "True"
+              ],
               "Size": [
                 "M",
                 "S"
@@ -8833,6 +8846,10 @@
                 "false",
                 "true"
               ],
+              "data-link": [
+                "false",
+                "true"
+              ],
               "data-size": [
                 "m",
                 "s"
@@ -8859,6 +8876,7 @@
             "mark": "true",
             "unknown": "false",
             "unfinished": "false",
+            "link": "false",
             "size": "m",
             "narrow": "scroll",
             "height": "own",
@@ -8880,6 +8898,7 @@
             "color/ink-2",
             "color/ink-3",
             "color/line",
+            "color/focus",
             "color/sequential-1",
             "color/sequential-2",
             "color/sequential-3",
@@ -10022,6 +10041,10 @@
                 "Own",
                 "None"
               ],
+              "Link": [
+                "False",
+                "True"
+              ],
               "Fill": [
                 "Pattern",
                 "Plain"
@@ -10076,6 +10099,10 @@
                 "own",
                 "none"
               ],
+              "data-link": [
+                "false",
+                "true"
+              ],
               "data-fill": [
                 "pattern",
                 "plain"
@@ -10106,6 +10133,7 @@
             "category": "false",
             "digits": "0",
             "amounts": "own",
+            "link": "false",
             "fill": "pattern",
             "light": "false",
             "height": "own",
@@ -10136,9 +10164,11 @@
             "weight/title",
             "space/2",
             "space/4",
+            "size/hit-touch",
             "radius/s",
             "line/hair",
-            "line/mark"
+            "line/mark",
+            "line/strong"
           ]
         },
         {

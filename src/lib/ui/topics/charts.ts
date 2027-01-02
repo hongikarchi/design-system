@@ -134,6 +134,8 @@ export const heatSample = (p: Props = {}): HeatGiven & { label: string; corner: 
   }
   if (p.unfinished === 'true') rows[4]!.values[4] = { value: two ? 22 : 23, unfinished: true };
   if (words) rows[2]!.values[2] = { value: 0, words: '본전' };
+  if (p.link === 'true')
+    for (const r of rows) r.values = r.values.map((v) => ({ value: v as number, href: '#' }));
   const marked = p.mark !== 'false';
   return two
     ? {
@@ -164,9 +166,16 @@ const heatGrid = (p: Props = {}, given = heatSample(p)) => {
   const size = p.size === 's' ? p.size : undefined;
   const deep = (s: { deep?: number }) => (s.deep === undefined ? '' : ` style="--_deep:${s.deep}"`);
   if (p.view === 'table')
-    return `<div ${attrs('heat-grid', { height, size, view: p.view })}><div class="ui-table-wrap" data-pin="first" data-ui="table-scroll"><table ${attrs('table', { density: 'compact', state: 'default', total: 'false', pin: 'first', 'name-width': 'fixed', scroll: 'own', frame: 'none' })} tabindex="0" aria-label="${label}"><thead><tr>${[corner, ...columns].map((h, i) => `<th${i ? ' data-type="num"' : ''}><span class="ui-table__label">${h}</span></th>`).join('')}</tr></thead><tbody>${table.map((r) => `<tr><th scope="row">${r.name}</th>${r.cells.map((c) => `<td data-type="num"${c.long ? ' data-wrap=""' : ''}>${c.words}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`;
-  const cell = (c: (typeof rows)[number]['cells'][number]) =>
-    `<td class="ui-tooltip-anchor"${flag('now', c.now)}${c.turn ? ` data-turn="${c.turn}"` : ''} aria-label="${c.said}" tabindex="${c.stop ? 0 : -1}"><span class="ui-heat-grid__cell" data-tone="${c.tone}"${flag('unfinished', c.unfinished)}${flag('own', c.own)}${deep(c)}>${c.words}</span><span class="ui-tooltip" data-side="top" role="tooltip" aria-hidden="true">${c.tip}</span></td>`;
+    return figureTable(
+      attrs('heat-grid', { height, size, view: p.view }),
+      label,
+      { heads: [corner, ...columns], rows: table },
+      'first',
+    );
+  type Cell = (typeof rows)[number]['cells'][number];
+  const stop = (c: Cell) => ` aria-label="${c.said}" tabindex="${c.stop ? 0 : -1}"`;
+  const cell = (c: Cell) =>
+    `<td class="ui-tooltip-anchor"${flag('now', c.now)}${c.turn ? ` data-turn="${c.turn}"` : ''}${c.href === undefined ? stop(c) : ''}><${c.href === undefined ? 'span' : `a href="${c.href}"${stop(c)}`} class="ui-heat-grid__cell" data-tone="${c.tone}"${flag('unfinished', c.unfinished)}${flag('own', c.own)}${deep(c)}>${c.words}</${c.href === undefined ? 'span' : 'a'}><span class="ui-tooltip" data-side="top" role="tooltip" aria-hidden="true">${c.tip}</span></td>`;
   return `<div ${attrs('heat-grid', { height, narrow, size })} data-ui="heat-grid"><div class="ui-heat-grid__frame"><table class="ui-heat-grid__table" role="grid" aria-readonly="true" aria-label="${label}" style="--_n:${columns.length}"><thead><tr><th scope="col"><span class="ui-heat-grid__name">${corner}</span></th>${heads.map((h) => `<th scope="col"${flag('now', h.now)}>${h.name}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr><th scope="row"${flag('now', r.now)}><span class="ui-heat-grid__name">${r.name}</span></th>${r.cells.map(cell).join('')}</tr>`).join('')}</tbody></table></div><div class="ui-heat-grid__legend" aria-hidden="true"><span>${legend.ends[0]}<span class="ui-heat-grid__ramp">${legend.steps.map((s) => `<i data-tone="${s.tone}"${deep(s)}>${s.words}</i>`).join('')}</span>${legend.ends[1]}</span>${legend.unit ? `<span>${legend.unit}</span>` : ''}${legend.mark ? `<span><i></i>${legend.mark}</span>` : ''}${legend.unfinished ? `<span><i data-unfinished="true"></i>${legend.unfinished}</span>` : ''}${narrow ? `<span class="ui-heat-grid__hint">${BARE_HINT}</span>` : ''}</div></div>`;
 };
 UI.part('heat-grid', wireHeat);
@@ -681,6 +690,7 @@ const paid: [string, number][] = [
 ];
 const shareSample = (p: Props = {}): ShareGiven => ({
   parts: paid.slice(0, Number(p.parts ?? 8)).map(([name, value], i) => {
+    if (p.link === 'true') return { name, value, href: '#' };
     if (p.category === 'true') return { name, value, category: ([5, 2, 3, 7] as const)[i] };
     if (p.bound === 'true' && i === 1) return { name, value, atLeast: true };
     if (p.unknown !== 'true') return { name, value };
@@ -701,7 +711,7 @@ const shareTiles = (p: Props = {}, given = shareSample(p)) => {
   const sign = (category: string, words: string) =>
     `<i class="ui-share-tiles__sign" data-category="${category}">${words}</i>`;
   const list =
-    tiles.map((t) => `<li class="ui-share-tiles__row" data-words="${t.words}"${t.words === 'full' ? ' hidden=""' : ''} aria-hidden="true">${sign(t.category, String(t.number))}<b>${t.name}</b><span>${t.listed}</span></li>`).join('') + // prettier-ignore
+    tiles.map((t) => `<li class="ui-share-tiles__row" data-words="${t.words}"${t.words === 'full' ? ' hidden=""' : ''} aria-hidden="true">${sign(t.category, String(t.number))}<b>${t.href === undefined ? t.name : `<a href="${t.href}" tabindex="-1">${t.name}</a>`}</b><span>${t.listed}</span></li>`).join('') + // prettier-ignore
     (height && p.low === 'true'
       ? '<li class="ui-share-tiles__row" data-more="" hidden="" aria-hidden="true"></li>'
       : '') + // prettier-ignore
@@ -710,7 +720,7 @@ const shareTiles = (p: Props = {}, given = shareSample(p)) => {
       ? `<li class="ui-share-tiles__row" aria-hidden="true"><i class="ui-share-tiles__sign" data-marked="true"></i>${mark}</li>`
       : '');
   const low = p.low === 'true' ? p.low : undefined;
-  return `<div ${attrs('share-tiles', { height, fill: plain(p), low })}${litOf(p)} data-ui="share-tiles"><div class="ui-share-tiles__body">${tiles.length ? `<ul class="ui-share-tiles__tiles" aria-label="${label}">${tiles.map((t, i) => `<li data-words="${t.words}"${flag('marked', t.marked)} style="--_x:${t.x};--_y:${t.y};--_w:${t.w};--_h:${t.h};--_part:${t.part}"><span class="ui-share-tiles__tile ui-tooltip-anchor" data-category="${t.category}" role="img" aria-label="${t.said.replaceAll('\n', ', ')}" tabindex="${i ? -1 : 0}"><span class="ui-share-tiles__words"><b>${t.name}</b>${t.amount && `<span>${t.amount}</span>`}<span>${t.share}</span></span><i class="ui-share-tiles__number">${t.number}</i>${tipOf(t.said)}</span></li>`).join('')}</ul>` : ''}<ul class="ui-share-tiles__list">${list}</ul>${unknown ? `<p class="ui-share-tiles__unknown">${unknown}</p>` : ''}</div></div>`;
+  return `<div ${attrs('share-tiles', { height, fill: plain(p), low })}${litOf(p)} data-ui="share-tiles"><div class="ui-share-tiles__body">${tiles.length ? `<ul class="ui-share-tiles__tiles" aria-label="${label}">${tiles.map((t, i) => `<li data-words="${t.words}"${flag('marked', t.marked)} style="--_x:${t.x};--_y:${t.y};--_w:${t.w};--_h:${t.h};--_part:${t.part}"><${t.href === undefined ? 'span role="img"' : `a href="${t.href}"`} class="ui-share-tiles__tile ui-tooltip-anchor" data-category="${t.category}" aria-label="${t.said.replaceAll('\n', ', ')}" tabindex="${i ? -1 : 0}"><span class="ui-share-tiles__words"><b>${t.name}</b>${t.amount && `<span>${t.amount}</span>`}<span>${t.share}</span></span><i class="ui-share-tiles__number">${t.number}</i>${tipOf(t.said)}</${t.href === undefined ? 'span' : 'a'}></li>`).join('')}</ul>` : ''}<ul class="ui-share-tiles__list">${list}</ul>${unknown ? `<p class="ui-share-tiles__unknown">${unknown}</p>` : ''}</div></div>`;
 };
 UI.part('share-tiles', (el) => {
   wireFigureMarks(el);
@@ -973,6 +983,7 @@ export const charts: Topic = {
         '모르거나 한 적이 없는 것은 0이 아니다. 까닭(reason: 휴무)이나 아는 만큼(known: 3명 미만)을 적은 빈칸으로 둔다.',
         '아직 다 세지 않은 칸은 지금까지의 수를 그 색으로 보이고 점선을 두른다(unfinished). 뜻은 표시 설명에 나온다.',
         '좁은 곳에서는 칸을 줄이지 않는다. 줄 이름은 그대로 있고 칸이 옆으로 밀린다.',
+        '칸에 자세한 것을 여는 주소(href)를 주면 칸이 링크가 된다. 누르면 바로 열리므로, 누를 수 있다는 것을 그래프의 설명에 적는다.',
         '휴대폰에서 모든 칸을 한 번에 보이려면 narrow=fit을 준다. 열두 칸쯤까지 맞고, 숫자가 들어가지 않으면 색만 보이고 숫자는 누르면 나온다.',
       ],
       diff: {
@@ -987,6 +998,7 @@ export const charts: Topic = {
         mark: ['true', 'false'],
         unknown: ['false', 'true'],
         unfinished: ['false', 'true'],
+        link: ['false', 'true'],
         size: ['m', 's'],
         narrow: ['scroll', 'fit'],
         height: ['own', 'fill'],
@@ -1007,6 +1019,7 @@ export const charts: Topic = {
         s: '낮은 모양',
         unknown: '값이 없는 칸',
         unfinished: '아직 진행 중인 칸',
+        link: '칸이 링크',
         narrow: '좁은 곳에서',
         scroll: '옆으로 밀림',
         fit: '모든 칸을 한 번에',
@@ -1035,6 +1048,7 @@ export const charts: Topic = {
         'color/ink-2',
         'color/ink-3',
         'color/line',
+        'color/focus',
         'color/sequential-1',
         'color/sequential-2',
         'color/sequential-3',
@@ -1752,6 +1766,7 @@ export const charts: Topic = {
         '같은 것이 여러 그래프에 나오면 그것에 색을 정해 준다(category). 순서가 바뀌어도, 다른 그래프에서도 같은 색이다.',
         '모르는 것은 null과 까닭(reason), 아는 만큼(known)으로 준다. 네모도 0도 아니고 아래에 말로 적힌다.',
         '적어도 그만큼인 값은 atLeast로 준다. 값과 몫과 합계에 ‘이상’이, 나머지의 몫에는 ‘이하’가 붙는다.',
+        '부분에 자세한 것을 여는 주소(href)를 주면 네모가 링크가 된다. 네모에 이름이 안 들어가면 아래 목록의 이름도 링크다.',
         '크기가 비슷한 것을 견주지 않는다. 그때는 순위 막대(rank-bars)를 쓴다.',
       ],
       diff: {
@@ -1767,6 +1782,7 @@ export const charts: Topic = {
         category: ['false', 'true'],
         digits: ['0', '1'],
         amounts: ['own', 'none'],
+        link: ['false', 'true'],
         fill: ['pattern', 'plain'],
         light: ['false', 'true'],
         height: ['own', 'fill'],
@@ -1783,6 +1799,7 @@ export const charts: Topic = {
         amounts: '금액',
         'amounts.own': '비율과 함께',
         none: '적지 않음(값이 이미 비율)',
+        link: '네모가 링크',
         category: '정한 색',
         fill: '칠',
         pattern: '무늬 있음',
@@ -1821,9 +1838,11 @@ export const charts: Topic = {
         'weight/title',
         'space/2',
         'space/4',
+        'size/hit-touch',
         'radius/s',
         'line/hair',
         'line/mark',
+        'line/strong',
       ],
       wide: true,
       render: (p) => shareTiles(p),

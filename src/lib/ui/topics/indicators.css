@@ -1098,6 +1098,12 @@
     1.75rem - var(--_place)
   ); /* wider than its place it goes to the left, not over the edge */
 }
+.ui-column-chart__months > span[data-chosen] {
+  color: var(--color-ink);
+  font-weight: var(--weight-title);
+  text-decoration: underline 0.125rem;
+  text-underline-offset: 0.125rem;
+}
 /* high contrast has one colour of text, and the weight alone is little: the current month is underlined */
 @media (forced-colors: active) {
   :is(.ui-line-chart__months, .ui-column-chart__months) > span[data-now] {
@@ -1126,7 +1132,7 @@
 /* ===== column-chart · 달 기둥 =====
    Figma: Indicators / Column chart   Below zero=False|True  Height=Own|Fill  Series=1|2|3  Axis=False|True
    Things=False|Weekdays|Steps  Span=Year|Long|Days  Unknown=False|True  View=Chart|Table  Forecast=False|True  Category=False|True
-   Fill=Pattern|Plain
+   Press=False|True  Fill=Pattern|Plain
    A column a month, 22 wide at most, in the quiet bar colour with the look's mark edge; the current month is ink. A line
    in ink stands at zero, under the feet of the columns; a negative column hangs from it. --_top and --_run are the
    column's place and height in the plot, --_zero the line's, in percent. With a value axis its lines run behind the
@@ -1396,6 +1402,24 @@
   top: calc(var(--_top) / -100 * var(--_h));
   width: var(--_strip);
   height: calc(var(--_h) + 1.5rem);
+}
+/* months that are pressed: the strip of the chosen one has a ground, its name is ink and underlined; pointed at, a paler
+   ground */
+.ui-column-chart__plot > li:has(> [aria-current])::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--color-ink) 10%, transparent);
+  pointer-events: none;
+}
+@media (hover: hover) {
+  .ui-column-chart__plot > li:has(> button:hover:not([aria-current]))::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: color-mix(in srgb, var(--color-ink) 5%, transparent);
+    pointer-events: none;
+  }
 }
 .ui-column-chart__months {
   display: flex;

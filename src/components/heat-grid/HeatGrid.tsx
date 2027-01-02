@@ -9,7 +9,7 @@ import { Tooltip } from '../tooltip/Tooltip';
 /** 색 칸 그래프 (Heat grid): when or where it is much and when little, over two things at once (weekday by hour); or, with
     `sides`, where a result turns from under zero to over it (price by sales), with a line drawn there. The amount stands
     in every cell. It is a table: a screen reader says row, column and amount, the arrow keys go through the cells in
-    both directions, and a cell says its amount in full on hover, on focus and on a tap. In a place too narrow for its
+    both directions, and a cell says its amount in full on hover, on focus and on a tap. With `href` a cell is a link. In a place too narrow for its
     columns it scrolls sideways under the names of its rows, or with `narrow="fit"` shows all of them at once. Registry: `heat-grid` in src/lib/ui/topics/charts.ts. */
 export interface HeatGridProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'>, HeatGiven {
   /** What it shows, for a screen reader (요일과 시각마다 온 손님). */
@@ -101,28 +101,32 @@ export function HeatGrid({
                 <th scope="row" {...dataProps({ now: r.now ? 'true' : undefined })}>
                   <span className="ui-heat-grid__name">{r.name}</span>
                 </th>
-                {r.cells.map((c, i) => (
-                  <td
-                    key={columns[i]}
-                    className="ui-tooltip-anchor"
-                    {...dataProps({ now: c.now ? 'true' : undefined, turn: c.turn })}
-                    aria-label={c.said}
-                    tabIndex={c.stop ? 0 : -1}
-                  >
-                    <span
-                      className="ui-heat-grid__cell"
-                      data-tone={c.tone}
-                      {...dataProps({
-                        unfinished: c.unfinished ? 'true' : undefined,
-                        own: c.own ? 'true' : undefined,
-                      })}
-                      style={deepOf(c)}
+                {r.cells.map((c, i) => {
+                  const stop = { 'aria-label': c.said, tabIndex: c.stop ? 0 : -1 };
+                  const Cell = c.href === undefined ? 'span' : 'a';
+                  return (
+                    <td
+                      key={columns[i]}
+                      className="ui-tooltip-anchor"
+                      {...dataProps({ now: c.now ? 'true' : undefined, turn: c.turn })}
+                      {...(Cell === 'span' && stop)}
                     >
-                      {c.words}
-                    </span>
-                    <Tooltip aria-hidden="true">{c.tip}</Tooltip>
-                  </td>
-                ))}
+                      <Cell
+                        className="ui-heat-grid__cell"
+                        data-tone={c.tone}
+                        {...dataProps({
+                          unfinished: c.unfinished ? 'true' : undefined,
+                          own: c.own ? 'true' : undefined,
+                        })}
+                        style={deepOf(c)}
+                        {...(Cell === 'a' && { href: c.href, ...stop })}
+                      >
+                        {c.words}
+                      </Cell>
+                      <Tooltip aria-hidden="true">{c.tip}</Tooltip>
+                    </td>
+                  );
+                })}
               </tr>
             ))}
           </tbody>

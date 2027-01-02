@@ -70,6 +70,7 @@ const sample = ({
   category,
   things: named,
   light,
+  press,
   ...p
 }: Record<string, any>) => (
   <ColumnChart
@@ -81,11 +82,13 @@ const sample = ({
         ? series.slice(0, Number(many))
         : category === 'true'
           ? series.slice(0, 2).map((s, i) => ({ ...s, category: ([5, 2] as const)[i] }))
-          : light === 'true'
+          : light === 'true' || press === 'true'
             ? series.slice(0, 2)
             : undefined
     }
     label={ofThings[named] ?? (below === 'true' ? '달마다 남은 돈' : '달마다 쓴 돈')}
+    onSelect={press === 'true' ? () => {} : undefined}
+    selected={press === 'true' ? '2026-10' : undefined}
     unit={things[named] ? '명' : '원'}
     points={
       spans[span] ??
@@ -104,6 +107,13 @@ test('every variant is the registry markup', () => {
     expect(normalizeMarkup(renderToStaticMarkup(sample(v.changed)))).toBe(
       normalizeMarkup(v.html.replaceAll(/ data-ui="[^"]*"/g, '')),
     );
+});
+
+test('months that are pressed are buttons, one stop of the Tab key, at the chosen one', () => {
+  const html = renderToStaticMarkup(sample({ press: 'true' }));
+  expect(html.match(/<button type="button" data-month="2026-/g)).toHaveLength(6);
+  expect(html.match(/tabindex="0"/gi)).toHaveLength(1);
+  expect(html).toMatch(/data-month="2026-10" aria-current="true"[^>]*tabindex="0"/i);
 });
 
 test('on a shared scale the same amount is as high in every chart', () => {
