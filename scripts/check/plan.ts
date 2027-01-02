@@ -339,7 +339,7 @@ export const COVERS: [RegExp, string[] | 'all' | 'screen' | 'none'][] = [
     ['a page with a look of its own'],
   ],
   [
-    /^src\/lib\/ui\/(amount-place|beside-opener|copy|days|due|figure-markup|figures|fold|git-lanes|hang-side|heat-figure|hsv|login-rules|mention|mini-figure|number-text|photo-steps|pinned-names|press-(focus|keeps)|radio-keys|react|seat-figure|select|share-figure|stack-figure|sticky-head|swing-figure|tabs-row|time-notes|tip-place|tree-keys|uncut-list|waterfall-figure)\.ts$/,
+    /^src\/lib\/ui\/(amount-place|beside-opener|copy|days|due|figure-markup|figures|fold|git-lanes|hang-side|heat-figure|hsv|login-rules|mention|meter-figure|mini-figure|number-text|photo-steps|pinned-names|press-(focus|keeps)|radio-keys|react|seat-figure|select|share-figure|stack-figure|sticky-head|swing-figure|tabs-row|time-notes|tip-place|tree-keys|uncut-list|waterfall-figure)\.ts$/,
     [...UI, 'open project presses'],
   ],
   [

@@ -99,7 +99,7 @@ The question picks the figure. One figure answers one question; two questions ar
 | How is a whole divided, and is that as it was meant? | `split-bar`; parts without an order take a `category` each |
 | What is the large part? | `share-tiles` for 5 to 12 parts of one whole that differ much; up to four parts are a `split-bar`, and amounts close to one another are compared in `rank-bars` |
 | How many of how many seats are taken? | `seat-squares` up to 40 seats, with `goal` where so many must come; above that a `completion-meter`, or a `split-bar` where some are held |
-| How much of a limit or a goal is used? | `linear-meter`, several of them `meter-list`; one alone: `gauge` |
+| How much of a limit or a goal is used? | `linear-meter`, several of them `meter-list`; one alone: `gauge`; over or under zero: `sides` |
 | Which exact amounts? | `table`, or the same chart with `view="table"`; a few places with an amount each: `list` with `amount` |
 
 An amount too small to be shown is `null` with `known: '3명 미만'`, in every figure (`docs/ui.md`, "Figures").
