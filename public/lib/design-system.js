@@ -896,7 +896,7 @@
 	/** The longest between two presses that are one double press, in ms. Android takes 300, a computer 500. */
 	var HASTE = 400;
 	/** The furthest apart they are, in px: half of what a finger needs (--size-hit-touch). */
-	var NEAR$3 = 22;
+	var NEAR$4 = 22;
 	/** The last press that counted, and the layer it was in. */
 	var last;
 	/** The press now heard is the second of two: told when it begins, for all that comes of it. */
@@ -905,7 +905,7 @@
 		if (!e.isTrusted) return;
 		const { type, clientX: x, clientY: y, timeStamp: at } = e;
 		if (type === "pointerdown") {
-			second = !!last?.layer && at - last.at < HASTE && Math.hypot(x - last.x, y - last.y) < NEAR$3 && (last.layer.matches(".is-closing") || !last.layer.getClientRects().length);
+			second = !!last?.layer && at - last.at < HASTE && Math.hypot(x - last.x, y - last.y) < NEAR$4 && (last.layer.matches(".is-closing") || !last.layer.getClientRects().length);
 			const layer = e.composedPath().find((el) => el.matches?.(".ui-layer, [class*=\"__scrim\"]"));
 			if (!second) last = {
 				x,
@@ -1508,9 +1508,18 @@
 		high: "높으면",
 		low: "낮으면"
 	};
-	/** A month to come that says how low and how high it may come. */
-	var isRanged = (p) => !!p?.forecast && p.value !== null && p.low !== void 0 && p.high !== void 0;
-	var rangeWords = (p, unit) => isRanged(p) ? [`${BOUNDS.high} ${fullAmount(p.high, unit)}`, `${BOUNDS.low} ${fullAmount(p.low, unit)}`] : [];
+	/** A month that says how low and how high it may come, or was expected to. */
+	var isRanged = (p) => p?.low !== void 0 && p.high !== void 0;
+	/** What a month says, and after it the two edges of its range; of one that has the range alone, those. */
+	var lineWords = (p, unit, bounds) => {
+		if (!isRanged(p)) return [`${dateWords$1(p)} ${amountWords(p, unit)}`];
+		const own = p.value !== null || unknownNote(p) ? ` ${amountWords(p, unit)}` : "";
+		return [
+			dateWords$1(p) + own,
+			`${bounds.high} ${fullAmount(p.high, unit)}`,
+			`${bounds.low} ${fullAmount(p.low, unit)}`
+		];
+	};
 	/** When it is: 2026.09.07, or with a name of its own 37주 (2026.09.07). */
 	var dateWords$1 = ({ month, name }) => {
 		const date = month.replaceAll("-", ".");
@@ -1518,12 +1527,10 @@
 	};
 	/** The number a month or a day is named by, or its own name. */
 	var nameOf$1 = ({ month, name }) => name ?? String(Number(month.slice(-2)));
+	/** About how wide words are, in em. */
+	var wideOf = (words) => [...words].reduce((all, c) => all + (c === " " ? .3 : c < "Ā" ? .62 : 1), 0);
 	/** How wide the names of a chart are at most, in em, with the air to the next one; nothing where none has its own. */
-	var roomOf = (points) => {
-		if (!points.some((p) => p.name)) return void 0;
-		const wide = (name) => [...name].reduce((all, c) => all + (c === " " ? .3 : c < "Ā" ? .62 : 1), .6);
-		return Number(Math.max(...points.map((p) => wide(nameOf$1(p)))).toFixed(2));
-	};
+	var roomOf = (points) => points.some((p) => p.name) ? Number(Math.max(...points.map((p) => wideOf(nameOf$1(p)) + .6)).toFixed(2)) : void 0;
 	/** What stands once under the names, where it begins: the year when there are more than twelve months, or two of one
 	name, and with days their month, unless their own names say it (9월 3주). The first is left out when the next one
 	follows so soon that they would touch. */
@@ -1568,26 +1575,40 @@
 			side
 		};
 	};
-	function lineFigure(points, unit = "", target) {
+	/** `zero`: the scale has zero in it, and a line of its own stands there. */
+	function lineFigure(points, unit = "", target, { zero, rangeWords = BOUNDS } = {}) {
 		const n = points.length;
 		const now = currentOf(points);
 		const bounds = points.filter(isRanged).flatMap((p) => [p.low, p.high]);
 		const lines = axisLines([
 			...figuresOf(points),
 			...bounds,
-			...target === void 0 ? [] : [target]
+			...target === void 0 ? [] : [target],
+			...zero ? [0] : []
 		]);
 		const write = axisWords(lines);
 		const [low, high] = [lines[0], lines[lines.length - 1]];
 		const y = (v) => tidy$2((high - v) / (high - low) * 100);
 		const marks = points.map((p, i) => ({
 			...monthMark(p, i, n, now, unit),
-			words: [`${dateWords$1(p)} ${amountWords(p, unit)}`, ...rangeWords(p, unit)].join(", "),
-			tip: [`${dateWords$1(p)} ${amountWords(p, unit)}`, ...rangeWords(p, unit)].join("\n"),
+			words: lineWords(p, unit, rangeWords).join(", "),
+			tip: lineWords(p, unit, rangeWords).join("\n"),
 			atLeast: !!boundOf(p),
 			x: n > 1 ? tidy$2(i / (n - 1) * 100) : 100,
 			y: p.value === null ? null : y(p.value)
 		}));
+		const spots = marks.flatMap((m, i) => {
+			const p = points[i];
+			const bare = m.y === null;
+			const at = bare && isRanged(p) ? y((p.low + p.high) / 2) : m.y;
+			return at === null ? [] : [{
+				...m,
+				y: at,
+				bare,
+				forecast: !!p.forecast
+			}];
+		});
+		const stop = Math.max(0, spots.findIndex((m) => m.now));
 		const pathOf = (drawn) => {
 			let pen = "M";
 			let path = "";
@@ -1616,30 +1637,32 @@
 			return path;
 		};
 		const last = points[points.map(isRanged).lastIndexOf(true)];
+		const lead = last?.forecast && last.value !== null ? last : points[ahead] ?? points[n - 1];
 		const rangeEnds = last && [
 			{
 				kind: "high",
-				name: BOUNDS.high,
+				name: rangeWords.high,
 				words: write.amount(last.high),
 				y: y(last.high)
 			},
-			{
-				kind: "forecast",
-				name: KINDS.forecast,
-				words: write.amount(last.value),
-				y: y(last.value)
-			},
+			...lead && lead.value !== null ? [{
+				kind: lead.forecast ? "forecast" : "now",
+				name: lead.forecast ? KINDS.forecast : "",
+				words: write.amount(lead.value) + boundOf(lead),
+				y: y(lead.value)
+			}] : [],
 			{
 				kind: "low",
-				name: BOUNDS.low,
+				name: rangeWords.low,
 				words: write.amount(last.low),
 				y: y(last.low)
 			}
-		];
+		].sort((a, b) => a.y - b.y);
 		const endAt = (i) => {
 			const last = points[i]?.value;
 			if (last == null) return void 0;
-			const [here, next] = [marks[i].y, marks[i + 1]?.y];
+			const [here, after] = [marks[i].y, points[i + 1]];
+			const next = marks[i + 1]?.y ?? (after && isRanged(after) ? y((after.low + after.high) / 2) : void 0);
 			return {
 				x: marks[i].x,
 				y: here,
@@ -1650,19 +1673,25 @@
 		return {
 			lines: lines.map((v) => ({
 				y: y(v),
-				words: write.line(v)
+				words: write.line(v),
+				zero: !!zero && v === 0
 			})),
 			path: pathOf((i) => !points[i].forecast),
 			marks,
+			spots: spots.map((m, i) => ({
+				...m,
+				stop: i === stop
+			})),
 			periods: periodsOf(points, (i) => marks[i].x),
 			room: roomOf(points),
-			end: endAt(now),
+			end: last && now === n - 1 ? void 0 : endAt(now),
 			forecast: ahead < 0 ? void 0 : {
 				path: pathOf((i) => i === now || !!points[i].forecast),
 				end: endAt(ahead)
 			},
 			range: rangeEnds && {
 				ground: ground(),
+				known: points.some((p) => isRanged(p) && !p.forecast && p.value !== null),
 				bounds: [drawn("high"), drawn("low")],
 				ends: spread$1(rangeEnds.map((e) => e.y)).map((place, i) => ({
 					...rangeEnds[i],
@@ -1685,7 +1714,7 @@
 	/** The figures of a line or column chart as a table: a row a month, a column a series, every amount in full, one that is
 	expected or not known in the words the chart says it with. The amount to reach is a last row, what was done a last
 	column, on the time it stands on or after. */
-	function tableFigure(given, unit = "", target, notes = []) {
+	function tableFigure(given, unit = "", target, notes = [], bounds = BOUNDS) {
 		const series = given.filter((s) => "points" in s);
 		const rows = series.length ? monthRows(series) : given.map((p) => [p]);
 		const named = (row) => row.find((p) => p.name) ?? row[0];
@@ -1703,7 +1732,7 @@
 			heads: [
 				rows.some((row) => named(row).name) ? "때" : rows.some(([p]) => p.month.length > 7) ? "날" : "달",
 				...series.length ? series.map((s) => s.name) : ["값"],
-				...sides.map((side) => BOUNDS[side]),
+				...sides.map((side) => bounds[side]),
 				...done.length ? ["표시한 일"] : []
 			],
 			rows: [...rows.map((row, i) => ({
@@ -1728,38 +1757,49 @@
 			}]]
 		};
 	}
-	/** One column a month, or with several series as many side by side in one mark. With `axis` the scale runs from line to
-	line of a value axis. */
-	function columnFigure(given, scale = {}, unit = "") {
-		const series = given.filter((s) => "points" in s);
-		const own = sharedScale(...series.length ? series.map((s) => s.points) : [given]);
-		let min = Math.min(0, scale.min ?? own.min);
-		let max = Math.max(0, scale.max ?? own.max);
-		const lines = scale.axis ? axisLines([min, max]) : [];
+	/** Where the columns of a chart stand between its least and its greatest amount, or from line to line of its `axis`. */
+	function columnScale(least, most, axis) {
+		let min = Math.min(0, least);
+		let max = Math.max(0, most);
+		const lines = axis ? axisLines([min, max]) : [];
 		if (lines.length) [min, max] = [lines[0], lines[lines.length - 1]];
 		const size = max - min || 1;
-		const rows = monthRows(series);
-		const points = series.length ? rows.map((row) => row.find((p) => p.value !== null && !p.forecast) ?? row[0]) : given;
-		const now = currentOf(points);
 		const y = (v) => tidy$2((max - Math.min(max, Math.max(min, v))) / size * 100);
 		const zero = max || min ? y(0) : 100;
-		const columnOf = (p) => {
-			const at = p.value ? y(p.value) : zero;
-			return {
-				kind: kindOf(p),
-				empty: !p.value,
-				unknown: p.value === null && !!unknownNote(p),
-				below: (p.value ?? 0) < 0,
-				top: Math.min(at, zero),
-				height: tidy$2(Math.abs(zero - at))
-			};
-		};
 		return {
 			zero,
 			lines: lines.map((v) => ({
 				y: y(v),
 				words: axisWords(lines).line(v)
 			})),
+			columnOf: (value) => {
+				const at = value ? y(value) : zero;
+				return {
+					empty: !value,
+					below: (value ?? 0) < 0,
+					top: Math.min(at, zero),
+					height: tidy$2(Math.abs(zero - at))
+				};
+			}
+		};
+	}
+	/** One column a month, or with several series as many side by side in one mark. With `axis` the scale runs from line to
+	line of a value axis. */
+	function columnFigure(given, scale = {}, unit = "") {
+		const series = given.filter((s) => "points" in s);
+		const own = sharedScale(...series.length ? series.map((s) => s.points) : [given]);
+		const { zero, lines, columnOf } = columnScale(scale.min ?? own.min, scale.max ?? own.max, scale.axis);
+		const rows = monthRows(series);
+		const points = series.length ? rows.map((row) => row.find((p) => p.value !== null && !p.forecast) ?? row[0]) : given;
+		const now = currentOf(points);
+		const drawn = (p) => ({
+			...columnOf(p.value),
+			kind: kindOf(p),
+			unknown: p.value === null && !!unknownNote(p)
+		});
+		return {
+			zero,
+			lines,
 			legend: ["unfinished", "forecast"].filter((kind) => (series.length ? rows.flat() : points).some((p) => kindOf(p) === kind)).map((kind) => ({
 				kind,
 				words: KINDS[kind]
@@ -1768,7 +1808,7 @@
 			marks: points.map((p, i) => {
 				const mark = {
 					...monthMark(p, i, points.length, now, unit),
-					...columnOf(p)
+					...drawn(p)
 				};
 				const row = rows[i];
 				if (!row) return {
@@ -1781,7 +1821,7 @@
 					...mark,
 					words: `${dateWords$1(p)} ${said.join(", ")}`,
 					tip: [dateWords$1(p), ...said].join("\n"),
-					columns: row.map(columnOf)
+					columns: row.map(drawn)
 				};
 			})
 		};
@@ -1811,7 +1851,7 @@
 		"counter",
 		"dots"
 	];
-	var NEAR$2 = {
+	var NEAR$3 = {
 		1: "11",
 		3: "10",
 		4: "12",
@@ -1827,7 +1867,7 @@
 	function huesOf(parts) {
 		const given = parts.map((p) => p.category && String(p.category));
 		const used = new Set(given);
-		const avoided = /* @__PURE__ */ new Set([...given, ...given.map((hue) => hue && NEAR$2[hue])]);
+		const avoided = /* @__PURE__ */ new Set([...given, ...given.map((hue) => hue && NEAR$3[hue])]);
 		const hues = given.map((own, i) => {
 			const place = String(i + 1);
 			if (own || i > 11 || avoided.has(place)) return own;
@@ -1893,7 +1933,7 @@
 		next.focus();
 	}
 	/** Nearer than this, in percent of the plot, two dots are seen as one. */
-	var NEAR$1 = 1.5;
+	var NEAR$2 = 1.5;
 	var places$5 = (n) => Number(n.toFixed(2)) || 0;
 	function median(values) {
 		const all = [...values].sort((a, b) => a - b);
@@ -1931,7 +1971,7 @@
 		dots.forEach((dot, i) => {
 			const heap = heaps.find(([first]) => {
 				const f = dots[first];
-				return Math.abs(f.x - dot.x) < NEAR$1 && Math.abs(f.y - dot.y) < NEAR$1;
+				return Math.abs(f.x - dot.x) < NEAR$2 && Math.abs(f.y - dot.y) < NEAR$2;
 			});
 			if (heap) heap.push(i);
 			else heaps.push([i]);
@@ -2021,6 +2061,11 @@
 	}
 	// src/lib/ui/before-after-figure.ts
 	var dayOf = (date) => Date.parse(date) / 864e5;
+	/** How the days between two of them are written: 4.11, or over more than one year 26.4.11. */
+	var dayWords$1 = (first, last) => (date) => {
+		const [year, ...rest] = date.split("-").map(Number);
+		return (first.slice(0, 4) === last.slice(0, 4) ? rest : [year % 100, ...rest]).join(".");
+	};
 	/** The days of both sides, from the first day to the day after the last, parted where the side after begins. */
 	function daysOf(before, after) {
 		const dates = [before, after].map((side) => side.times.map((t) => t.date));
@@ -2033,10 +2078,7 @@
 			dayOf(last) + 1
 		];
 		if (from >= mid) return void 0;
-		const words = (date) => {
-			const [year, ...rest] = date.split("-").map(Number);
-			return (first.slice(0, 4) === last.slice(0, 4) ? rest : [year % 100, ...rest]).join(".");
-		};
+		const words = dayWords$1(first, last);
 		const at = places$5((mid - from) / (end - from) * 100);
 		return {
 			before: mid - from,
@@ -2274,8 +2316,9 @@
 		].flatMap((more) => round(radius + more, true))];
 	}
 	/** The place of each name, all in px of the plot; nothing for a name that finds none. All names find one where that can be;
-	else the first ones come first. `lines` are crossed only where no other place is free. */
-	function freeNames(names, dots, within, lines = () => false) {
+	else the first ones come first. `lines` are crossed only where no other place is free. Without `leads` a name stands
+	beside its dot or nowhere. */
+	function freeNames(names, dots, within, lines = () => false, leads = true) {
 		const choices = names.map(({ dot, size }) => {
 			const [x, y] = [(dot.left + dot.right) / 2, (dot.top + dot.bottom) / 2];
 			const free = spotsOf(size, (dot.right - dot.left) / 2).flatMap((spot) => {
@@ -2287,7 +2330,7 @@
 					right: left + size.width,
 					bottom: top + size.height
 				};
-				return box.left >= within.left && box.top >= within.top && box.right <= within.right && box.bottom <= within.bottom && !dots.some((d) => meet$1(box, d, 2)) ? [{
+				return box.left >= within.left && box.top >= within.top && box.right <= within.right && box.bottom <= within.bottom && (leads || !spot.far) && !dots.some((d) => meet$1(box, d, 2)) ? [{
 					spot,
 					box
 				}] : [];
@@ -2383,7 +2426,7 @@
 				top: -airY,
 				right: wide + airX,
 				bottom: high + airY
-			}, crossed);
+			}, crossed, !chart.matches(".ui-limit-dots"));
 			names.forEach((name, i) => {
 				const spot = spots[i];
 				name.style.visibility = spot ? "" : "hidden";
@@ -2758,7 +2801,7 @@
 					bottom: (bottom - origin.top) / scale
 				};
 			};
-			const dots = [...plot.querySelectorAll(".ui-line-chart__dot")];
+			const dots = [...plot.querySelectorAll(".ui-line-chart__dot:not([data-bare])")];
 			const line = dots.map((dot) => {
 				const { left, top, right, bottom } = boxOf(dot);
 				return {
@@ -3012,6 +3055,137 @@
 					long: false
 				}))]
 			}))
+		};
+	}
+	// src/lib/ui/limit-figure.ts
+	/** So many that broke the limit have their days beside them; of more each dot says its own. */
+	var NAMED$1 = 8;
+	/** How far apart two days under the chart stand at the least, in percent: words of a small card. */
+	var [NEAR$1, NEAR_WITH_YEAR] = [20, 30];
+	/** What both the chart and the table ask: how a day is written, and which times broke the limit. */
+	function read$3({ times, limit, unit = "" }) {
+		const dates = times.map((t) => t.date).sort();
+		const [first = "", last = ""] = [dates[0], dates.at(-1)];
+		const at = limit.over ?? limit.under;
+		const day = dayWords$1(first, last);
+		return {
+			first,
+			last,
+			at,
+			day,
+			title: (t) => t.name ? `${t.name} (${day(t.date)})` : day(t.date),
+			broke: (value) => limit.over === void 0 ? value < at : value > at,
+			line: `${limit.words} ${fullAmount(at, unit)}`,
+			beyond: limit.over === void 0 ? "아래" : "넘음"
+		};
+	}
+	function limitFigure(given) {
+		const { times, limit, unit = "", counted = "번" } = given;
+		const { first, last, at, day, title, broke, line, beyond } = read$3(given);
+		const all = times.flatMap((t) => t.value === null ? [] : [t.value]);
+		const room = (Math.max(at, ...all) - Math.min(at, ...all) || Math.abs(at) || 1) / 20;
+		const lines = axisLines([
+			...all,
+			at,
+			at + (limit.over === void 0 ? -room : room)
+		]);
+		const y = (v) => places$5((lines.at(-1) - v) / (lines.at(-1) - lines[0]) * 100);
+		const [from, to] = [dayOf(first), dayOf(last)];
+		const x = (date) => places$5(to > from ? (dayOf(date) - from) / (to - from) * 100 : 50);
+		const known = times.flatMap(({ value, ...t }) => value === null ? [] : [{
+			title: title(t),
+			date: t.date,
+			value,
+			x: x(t.date),
+			y: y(value)
+		}]);
+		const over = known.filter((t) => broke(t.value));
+		const within = known.filter((t) => !broke(t.value));
+		const many = known.length > 60;
+		const groups = [...many ? tens(within, (t) => [t.x, t.y]) : within.map((t) => [t]), ...over.map((t) => [t])];
+		const mean = (values) => places$5(values.reduce((a, b) => a + b, 0) / values.length);
+		const dots = groups.map((group) => {
+			const mark = broke(group[0].value);
+			const said = [
+				group.length > 1 ? `${group.length}${counted}` : group[0].title,
+				range$1(group.map((t) => t.value), unit),
+				...mark ? [`${limit.words} ${beyond}`] : []
+			];
+			return {
+				x: mean(group.map((t) => t.x)),
+				y: mean(group.map((t) => t.y)),
+				size: mark ? "one" : sizeOf$1(group.length, many),
+				mark,
+				faded: !mark,
+				label: mark && over.length <= NAMED$1 ? day(group[0].date) : void 0,
+				words: said.join(", "),
+				tip: said.join("\n")
+			};
+		}).sort((a, b) => a.x - b.x || a.y - b.y);
+		const moved = apart(dots);
+		const ticks = first ? [{
+			at: x(first),
+			words: day(first)
+		}] : [];
+		const near = first.slice(0, 4) === last.slice(0, 4) ? NEAR$1 : NEAR_WITH_YEAR;
+		const month = new Date(first.slice(0, 7) || 0);
+		for (month.setUTCMonth(month.getUTCMonth() + 1); dayOf(last) > +month / 864e5;) {
+			const date = month.toISOString().slice(0, 10);
+			if (x(date) - ticks.at(-1).at >= near && 100 - x(date) >= near) ticks.push({
+				at: x(date),
+				words: day(date)
+			});
+			month.setUTCMonth(month.getUTCMonth() + 1);
+		}
+		if (last !== first) ticks.push({
+			at: 100,
+			words: day(last)
+		});
+		return {
+			lines: lines.map((v) => ({
+				at: y(v),
+				words: axisWords(lines).line(v)
+			})),
+			ticks,
+			limit: {
+				y: y(at),
+				words: limit.words,
+				amount: fullAmount(at, unit),
+				said: line
+			},
+			dots: dots.map((d, i) => ({
+				...d,
+				...moved[i],
+				side: sideOf(d.x),
+				stop: i === 0
+			})),
+			sizes: [{
+				size: "over",
+				words: `${line} ${beyond}: ${over.length ? `${over.length}${counted}` : "없음"}`
+			}, ...sizeWords(dots.filter((d) => d.faded), counted)],
+			missing: leftOut(times.filter((t) => t.value === null).map((t) => ({
+				...t,
+				name: title(t)
+			})), counted)
+		};
+	}
+	/** Every time in full, and how many broke the limit at its foot. */
+	function limitTable(given) {
+		const { times, limit, unit = "", counted = "번" } = given;
+		const { title, broke, line, beyond } = read$3(given);
+		const cell = (words, long = false) => ({
+			words,
+			long
+		});
+		return {
+			heads: ["때", "값"],
+			rows: [...times.map((t) => ({
+				name: title(t),
+				cells: [t.value === null ? cell(unknownWords(t), !!t.reason) : cell(fullAmount(t.value, unit) + (broke(t.value) ? ` (${limit.words} ${beyond})` : ""))]
+			})), {
+				name: `${line} ${beyond}`,
+				cells: [cell(`${times.filter((t) => t.value !== null && broke(t.value)).length}${counted}`)]
+			}]
 		};
 	}
 	// src/lib/ui/map-figure.ts
@@ -4858,6 +5032,58 @@
 			"--_v": d.v
 		})).join("")}</ul></div></div>`).join("") + (f.even ? `<div class="ui-before-after__even-words"><span style="--_v:${f.even.v}">${f.even.words}</span></div>` : "") + (f.days ? `<div class="ui-before-after__days" aria-hidden="true">${f.days.ticks.map((t) => `<span${t.end ? ` data-end="${t.end}"` : ""} style="--_at:${t.at}">${t.words}</span>`).join("")}</div>` : "") + `</div>${dotNotes(f.sizes, f.missing)}</div>`;
 	};
+	var waited = [
+		12,
+		18,
+		9,
+		34,
+		15,
+		22,
+		11,
+		41,
+		17,
+		8,
+		26,
+		14,
+		19,
+		37,
+		10,
+		16
+	];
+	var limitDots = (p = {}) => {
+		const many = p.times === "many";
+		const given = {
+			times: Array.from({ length: many ? 80 : 16 }, (_, i) => ({
+				date: new Date(Date.UTC(2026, 2, 3 + i * (many ? 2 : 9))).toISOString().slice(0, 10),
+				value: waited[i % 16] + (i > 15 ? i % 5 - 2 : 0),
+				...p.unknown === "true" && i === 5 ? {
+					value: null,
+					reason: "적어 두지 않음"
+				} : {}
+			})),
+			limit: p.under === "true" ? {
+				under: 10,
+				words: "최소"
+			} : {
+				over: 30,
+				words: "한도"
+			},
+			unit: "분"
+		};
+		const label = "답을 기다린 시간";
+		const fill = p.height === "fill" ? { height: "fill" } : {};
+		const root = (more = {}) => attrs$30("limit-dots", {
+			...fill,
+			...more
+		}, "ui-dot-map");
+		if (p.view === "table") return figureTable(root({ view: "table" }), label, limitTable(given));
+		const f = limitFigure(given);
+		const ticks = (axis, all) => `<div class="ui-dot-map__ticks" data-axis="${axis}" aria-hidden="true">${all.map((t) => `<span style="--_at:${t.at}">${t.words}</span>`).join("")}</div>`;
+		return `<div ${root()} data-ui="limit-dots"><div class="ui-dot-map__frame" aria-hidden="true"></div>${ticks("y", f.lines)}<div class="ui-dot-map__plot"><div class="ui-dot-map__split" aria-hidden="true" style="--_y:${f.limit.y}"><i></i></div><ul aria-label="${label}, ${f.limit.said}">${f.dots.map((d) => dotMark(d, {
+			"--_x": d.x,
+			"--_y": d.y
+		})).join("")}</ul>${f.dots.map((d, i) => d.label ? `<span class="ui-dot-map__name" data-mark="true" data-at="${i}" aria-hidden="true" style="--_x:${d.x};--_y:${d.y}"><i></i>${d.label}</span>` : "").join("")}</div><div class="ui-limit-dots__limit" aria-hidden="true"><span style="--_y:${f.limit.y}">${f.limit.words} <b>${f.limit.amount}</b></span></div>${ticks("x", f.ticks)}${dotNotes(f.sizes, f.missing)}</div>`;
+	};
 	var slopes = [
 		[
 			"몬스테라",
@@ -4917,6 +5143,7 @@
 	};
 	UI.part("dot-map", wireDots);
 	UI.part("before-after", wireDots);
+	UI.part("limit-dots", wireDots);
 	UI.part("slope-chart", wireDots);
 	var paid = [
 		["원두와 우유", 312e4],
@@ -5787,6 +6014,68 @@
 				wide: true,
 				render: (p) => beforeAfter(p),
 				stage: () => `<div class="demo-charts-dots">${beforeAfter({})}</div>`
+			},
+			{
+				id: "limit-dots",
+				ko: "한도 점 그래프",
+				en: "Limit dots",
+				also: [
+					"기준 초과",
+					"한도 초과",
+					"기준선 점 그래프"
+				],
+				keywords: [
+					"언제 한도를 넘었나",
+					"한도 선 위의 점",
+					"기준을 어긴 날",
+					"몇 번 넘었는지"
+				],
+				use: "띄엄띄엄 있었던 일이 언제 한도를 넘었는지, 몇 번 넘었는지 볼 때.",
+				rules: [
+					"점 하나가 한 번이고 제 날짜에 선다. 점을 선으로 잇지 않는다. 그 사이에는 값이 없기 때문이다.",
+					"한도를 넘은 점은 크고 진하다. 여덟 번까지는 날짜가 옆에 붙고, 몇 번인지는 그래프 아래에 말로 나온다.",
+					"한도와 같은 값은 넘은 것이 아니다. 밑으로 내려가면 안 되는 것은 under로 준다.",
+					"이름이 날짜보다 더 말해 줄 때만 name을 준다(정기 점검). 가리키면 날짜와 함께 나온다.",
+					"모르는 때는 0이 아니다. 그리지 않고 그래프 아래에 날짜와 까닭을 적는다.",
+					"60번을 넘으면 한도 안의 점은 하나가 열 번을 뜻한다. 넘은 것은 언제나 하나씩 그린다."
+				],
+				diff: {
+					"before-after": "바꾼 날의 앞뒤 평균이 아니라 한도를 넘은 때",
+					"line-chart": "달마다 이어지는 값이 아니라 띄엄띄엄 있었던 일"
+				},
+				props: {
+					times: ["16", "many"],
+					under: ["false", "true"],
+					unknown: ["false", "true"],
+					height: ["own", "fill"],
+					view: ["chart", "table"]
+				},
+				labels: {
+					times: "횟수",
+					many: "60번 넘음",
+					under: "아래로 내려가면 안 되는 한도",
+					unknown: "모르는 때",
+					height: "높이",
+					own: "정해진 높이",
+					fill: "놓인 자리를 채움",
+					view: "보기",
+					chart: "그래프",
+					table: "표"
+				},
+				parts: { "한도의 말": "limit" },
+				slots: {},
+				needs: ["basics", "feedback"],
+				tokens: [
+					"color/surface",
+					"color/ink",
+					"color/ink-2",
+					"weight/title",
+					"space/2",
+					"line/mark"
+				],
+				wide: true,
+				render: (p) => limitDots(p),
+				stage: () => `<div class="demo-charts-dots">${limitDots({})}</div>`
 			},
 			{
 				id: "slope-chart",
@@ -15066,6 +15355,56 @@
 			max: `${part(max)}%`
 		};
 	}
+	// src/lib/ui/named-columns-figure.ts
+	/** How wide a name is at the least, in em, when it goes on in a second line. */
+	var inTwoLines = (pieces) => Math.min(...pieces.map((_, i) => Math.max(...[pieces.slice(0, i), pieces.slice(i)].map((line) => wideOf(line.join("").replaceAll(/[\u200b\u2060]/g, "").trim())))));
+	var em = (wide) => Number((Math.max(0, ...wide) + .3).toFixed(2));
+	function namedColumns(things, scale = {}, unit = "") {
+		const own = sharedScale(things);
+		const { zero, lines, columnOf } = columnScale(scale.min ?? own.min, scale.max ?? own.max, scale.axis);
+		const n = things.length;
+		const marked = things.findIndex((t) => t.mark);
+		const values = things.map((t) => t.value);
+		const greatest = values.indexOf(Math.max(...values.filter((v) => v !== null)));
+		const columns = things.map((t, i) => {
+			const said = t.value === null ? unknownWords(t) : fullAmount(t.value, unit);
+			return {
+				name: t.name,
+				pieces: t.name.replaceAll("~", "⁠~​"),
+				mark: !!t.mark,
+				...columnOf(t.value),
+				unknown: t.value === null,
+				amount: t.value === null || scale.axis ? void 0 : shortAmount(t.value),
+				kept: marked < 0 ? i === greatest : !!t.mark,
+				words: `${t.name} ${said}`,
+				tip: `${t.name}\n${said}`,
+				x: Number(((i + .5) / n * 100).toFixed(2)),
+				room: i === Math.max(0, marked) ? 64 : Math.max(0, marked) - i & i - Math.max(0, marked),
+				side: n > 4 && i < 2 ? "right" : n > 4 && i > n - 3 ? "left" : "top",
+				stop: i === Math.max(0, marked)
+			};
+		});
+		return {
+			zero,
+			lines,
+			columns,
+			vars: {
+				"--_name": `${em(columns.map((c) => inTwoLines(c.pieces.split(/(?<=[ \u200b])/))))}em`,
+				"--_amount": `${em(columns.map((c) => wideOf(c.amount ?? "")))}em`
+			}
+		};
+	}
+	/** Every thing with its amount in full. */
+	var namedTable = (things, unit = "") => ({
+		heads: ["이름", "값"],
+		rows: things.map((t) => ({
+			name: t.name,
+			cells: [{
+				words: t.value === null ? unknownWords(t) : fullAmount(t.value, unit),
+				long: t.value === null && !!t.reason
+			}]
+		}))
+	});
 	// src/lib/ui/topics/indicators.ts
 	var { icon: icon$25, attrs: attrs$23, $: $$23, $$: $$$19, on: on$23 } = UI;
 	var btn$4 = UI.button;
@@ -15197,65 +15536,101 @@
 		low: m.value - (i - 8) * 4e5,
 		high: m.value + (i - 8) * 5e5
 	} : m);
+	var longer = Array.from({ length: 18 }, (_, i) => ({
+		month: `${i < 6 ? 2025 : 2026}-${String((i + 6) % 12 + 1).padStart(2, "0")}`,
+		value: [
+			97,
+			105,
+			88,
+			112,
+			120,
+			143,
+			131,
+			118,
+			126,
+			109,
+			135,
+			148,
+			122,
+			98,
+			117,
+			129,
+			140,
+			126
+		][i] * 1e4
+	}));
+	var daily = [
+		12,
+		9,
+		14,
+		0,
+		7,
+		18,
+		16,
+		11,
+		13,
+		8,
+		0,
+		15,
+		19,
+		10
+	].map((n, i) => ({
+		month: `2026-${i < 5 ? 11 : 12}-${String(i < 5 ? 26 + i : i - 4).padStart(2, "0")}`,
+		value: n * 1e4
+	}));
+	var weekly = [
+		310,
+		295,
+		342,
+		360,
+		351,
+		388,
+		402,
+		376,
+		415,
+		431
+	].map((n, i) => ({
+		month: new Date(Date.UTC(2026, 8, 7 + i * 7)).toISOString().slice(0, 10),
+		name: `${37 + i}주`,
+		value: n * 1e4
+	}));
+	var came = [
+		-42,
+		-51,
+		-38,
+		-24,
+		6,
+		11,
+		38,
+		47
+	];
+	var sums = [
+		-40,
+		-44,
+		-36,
+		-22,
+		-8,
+		8,
+		22,
+		36,
+		52,
+		66,
+		82,
+		96
+	].map((n, i) => ({
+		month: `2026-${String(i + 1).padStart(2, "0")}`,
+		value: came[i] === void 0 ? null : came[i] * 1e5,
+		low: (n - 3 - i) * 1e5,
+		high: (n + 3 + i * 2) * 1e5
+	}));
+	var sumWords = {
+		high: "한 번씩 더",
+		low: "그대로"
+	};
 	var spans$2 = {
-		long: Array.from({ length: 18 }, (_, i) => ({
-			month: `${i < 6 ? 2025 : 2026}-${String((i + 6) % 12 + 1).padStart(2, "0")}`,
-			value: [
-				97,
-				105,
-				88,
-				112,
-				120,
-				143,
-				131,
-				118,
-				126,
-				109,
-				135,
-				148,
-				122,
-				98,
-				117,
-				129,
-				140,
-				126
-			][i] * 1e4
-		})),
-		days: [
-			12,
-			9,
-			14,
-			0,
-			7,
-			18,
-			16,
-			11,
-			13,
-			8,
-			0,
-			15,
-			19,
-			10
-		].map((n, i) => ({
-			month: `2026-${i < 5 ? 11 : 12}-${String(i < 5 ? 26 + i : i - 4).padStart(2, "0")}`,
-			value: n * 1e4
-		})),
-		weeks: [
-			310,
-			295,
-			342,
-			360,
-			351,
-			388,
-			402,
-			376,
-			415,
-			431
-		].map((n, i) => ({
-			month: new Date(Date.UTC(2026, 8, 7 + i * 7)).toISOString().slice(0, 10),
-			name: `${37 + i}주`,
-			value: n * 1e4
-		}))
+		long: longer,
+		days: daily,
+		weeks: weekly
 	};
 	var done = [{
 		month: "2026-04",
@@ -15264,7 +15639,9 @@
 		month: "2026-08",
 		words: "온라인 주문을 받음"
 	}];
-	var lineChart = (p, points = spans$2[p.span] ?? (p.forecast === "range" ? ranged : p.forecast === "true" ? expected : p.least === "true" ? partly : savings), label = "달마다 모은 돈") => {
+	var lineChart = (p, points = spans$2[p.span] ?? (p.sum === "true" ? sums : p.forecast === "all" ? ranged.slice(9) : p.forecast === "range" ? ranged : p.forecast === "true" ? expected : p.least === "true" ? partly : savings), label = "달마다 모은 돈") => {
+		const sum = p.sum === "true";
+		const rangeWords = sum ? sumWords : void 0;
 		const goal = p.target === "true" ? 1e7 : void 0;
 		const page = p.marks === "page" ? p.marks : void 0;
 		const given = page ? done.map((n, i) => ({
@@ -15275,8 +15652,11 @@
 			size: p.size,
 			height: filled$1(p),
 			view: p.view
-		}), label, tableFigure(points, "원", goal, given));
-		const { lines, path, marks, periods, room, end, forecast, range, target } = lineFigure(points, "원", goal);
+		}), label, tableFigure(points, "원", goal, given, rangeWords));
+		const { lines, path, marks, spots, periods, room, end, forecast, range, target } = lineFigure(points, "원", goal, {
+			zero: sum,
+			rangeWords
+		});
 		const notes = noteFigure(given, points.map((m) => m.month));
 		const last = (inPlot) => [end, range ? void 0 : forecast?.end].map((e, i) => e && e.x < 100 === inPlot ? `<b class="ui-line-chart__end" aria-hidden="true"${e.side ? ` data-side="${e.side}"` : ""}${flag("forecast", i === 1)} style="--_y:${e.y}${inPlot ? `;--_x:${e.x}` : ""}">${e.words}${i === 1 ? "<small>예상</small>" : ""}</b>` : "").join("");
 		return `<div ${attrs$23("line-chart", {
@@ -15284,7 +15664,7 @@
 			height: filled$1(p),
 			marks: notes.length ? "true" : void 0,
 			notes: page
-		})} style="--_n:${points.length}" data-ui="line-chart"><div class="ui-line-chart__axis" aria-hidden="true">${lines.map((l) => `<span style="--_y:${l.y}">${l.words}</span>`).join("")}</div><div class="ui-line-chart__plot">${lines.map((l) => `<i class="ui-line-chart__rule" style="--_y:${l.y}"></i>`).join("")}<svg class="ui-line-chart__line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${range ? `<path class="ui-line-chart__range" d="${range.ground}"></path>${range.bounds.map((d) => `<path class="ui-line-chart__bound" d="${d}"></path>`).join("")}` : ""}<path d="${path}"></path>${forecast ? `<path d="${forecast.path}" data-forecast="true"></path>` : ""}</svg>${target ? `<span class="ui-line-chart__target" aria-hidden="true" data-at="${target.at}" data-side="${target.side}" style="--_y:${target.y}"><span>${target.words}</span></span>` : ""}${noteMarks(notes)}<ul aria-label="${label}${target ? `, ${target.full}` : ""}">${marks.map((m, i) => m.y === null ? "" : `<li>${markOf("ui-line-chart__dot", m.words, m.now, `--_y:${m.y};--_x:${m.x}`, m.side, flag("now", m.now) + flag("forecast", !!points[i].forecast) + flag("least", m.atLeast), m.tip)}</li>`).join("")}</ul>${last(true)}</div>${last(false)}${range ? `<div class="ui-line-chart__ends" aria-hidden="true">${range.ends.map((e) => `<span data-kind="${e.kind}" style="--_place:${e.place}">${e.name} <b>${e.words}</b></span>`).join("")}</div>` : ""}${monthNames(marks, room)}${periodRow("line-chart", periods)}${noteList(notes)}</div>`;
+		})} style="--_n:${points.length}" data-ui="line-chart"><div class="ui-line-chart__axis" aria-hidden="true">${lines.map((l) => `<span style="--_y:${l.y}">${l.words}</span>`).join("")}</div><div class="ui-line-chart__plot">${lines.map((l) => `<i class="ui-line-chart__rule"${flag("zero", l.zero)} style="--_y:${l.y}"></i>`).join("")}<svg class="ui-line-chart__line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${range ? `<path class="ui-line-chart__range" d="${range.ground}"></path>${range.bounds.map((d) => `<path class="ui-line-chart__bound"${flag("known", range.known)} d="${d}"></path>`).join("")}` : ""}<path d="${path}"></path>${forecast ? `<path d="${forecast.path}" data-forecast="true"></path>` : ""}</svg>${target ? `<span class="ui-line-chart__target" aria-hidden="true" data-at="${target.at}" data-side="${target.side}" style="--_y:${target.y}"><span>${target.words}</span></span>` : ""}${noteMarks(notes)}<ul aria-label="${label}${target ? `, ${target.full}` : ""}">${spots.map((m) => `<li>${markOf("ui-line-chart__dot", m.words, m.stop, `--_y:${m.y};--_x:${m.x}`, m.side, flag("now", m.now) + flag("forecast", m.forecast) + flag("least", m.atLeast) + flag("bare", m.bare), m.tip)}</li>`).join("")}</ul>${last(true)}</div>${last(false)}${range ? `<div class="ui-line-chart__ends" aria-hidden="true"${rangeWords ? " data-words=\"own\"" : ""}>${range.ends.map((e) => `<span data-kind="${e.kind}" style="--_place:${e.place}">${e.name} <b>${e.words}</b></span>`).join("")}</div>` : ""}${monthNames(marks, room)}${periodRow("line-chart", periods)}${noteList(notes)}</div>`;
 	};
 	var filled$1 = (p) => p.height === "fill" ? p.height : void 0;
 	var plain = (p) => p.fill === "plain" ? p.fill : void 0;
@@ -15351,6 +15731,55 @@
 		forecast: i > 9
 	}));
 	var columnState = (c) => flag("below", c.below) + flag("empty", c.empty) + flag("unknown", c.unknown) + (c.kind ? flag(c.kind, true) : "");
+	var thingsOf = {
+		weekdays: [[
+			18,
+			24,
+			21,
+			37,
+			52,
+			88,
+			64
+		].map((value, i) => ({
+			name: "월화수목금토일"[i],
+			value,
+			mark: i === 5
+		})), "요일마다 온 손님"],
+		steps: [[
+			{
+				name: "1시간 안",
+				value: 46,
+				mark: true
+			},
+			{
+				name: "1~6시간",
+				value: 31
+			},
+			{
+				name: "6~24시간",
+				value: 12
+			},
+			{
+				name: "하루 넘게",
+				value: null,
+				known: "3명 미만"
+			}
+		], "답을 기다린 시간마다 사람 수"]
+	};
+	var axisOf = (lines) => `<div class="ui-column-chart__axis" aria-hidden="true">${lines.map((l) => `<span style="--_y:${l.y}">${l.words}</span>`).join("")}</div><div class="ui-column-chart__rules" aria-hidden="true">${lines.map((l) => `<i style="--_y:${l.y}"></i>`).join("")}</div>`;
+	var namedChart = (p, [things, label]) => {
+		if (p.view === "table") return figureTable(attrs$23("column-chart", {
+			height: filled$1(p),
+			view: p.view
+		}), label, namedTable(things, "명"));
+		const axis = p.axis === "true";
+		const { zero, lines, columns, vars } = namedColumns(things, { axis }, "명");
+		const styleOf = Object.entries(vars).map(([k, v]) => `;${k}:${v}`).join("");
+		return `<div ${attrs$23("column-chart", {
+			height: filled$1(p),
+			named: "true"
+		})} style="--_n:${things.length};--_zero:${zero}${styleOf}" data-ui="column-chart">${axis ? axisOf(lines) : ""}<ul class="ui-column-chart__plot" aria-label="${label}">${columns.map((c) => `<li>${markOf("ui-column-chart__column", c.words, c.stop, `--_top:${c.top};--_run:${c.height}`, c.side, flag("mark", c.mark) + columnState(c), c.tip)}${c.amount ? `<b class="ui-column-chart__amount" aria-hidden="true"${flag("below", c.below)}${flag("kept", c.kept)} style="--_top:${c.top};--_run:${c.height};--_x:${c.x}">${c.amount}</b>` : ""}</li>`).join("")}</ul><div class="ui-column-chart__names" aria-hidden="true">${columns.map((c) => `<span${flag("mark", c.mark)} style="--_x:${c.x};--_room:${c.room}">${c.pieces}</span>`).join("")}</div></div>`;
+	};
 	var columnChart = (p, points = Number(p.series) > 1 ? several.slice(0, Number(p.series)) : p.category === "true" ? several.slice(0, 2).map((s, i) => ({
 		...s,
 		category: [5, 2][i]
@@ -15367,7 +15796,7 @@
 		const names = points.flatMap((s) => "name" in s ? [s.name] : []);
 		const hues = huesOf(points.flatMap((s) => "name" in s ? [s] : []));
 		const legend = names.length || kinds.length ? `<div class="ui-column-chart__legend" aria-hidden="true">${names.map((name, i) => `<span><i data-category="${hues[i].category}" class="ui-column-chart__swatch"${hues[i].style ? ` style="${maskOf(hues[i].style).slice(1)}"` : ""}></i>${name}</span>`).join("")}${kinds.map((k) => `<span><i class="ui-column-chart__swatch"${flag(k.kind, true)}></i>${k.words}</span>`).join("")}</div>` : "";
-		const scaled = axis ? `<div class="ui-column-chart__axis" aria-hidden="true">${lines.map((l) => `<span style="--_y:${l.y}">${l.words}</span>`).join("")}</div><div class="ui-column-chart__rules" aria-hidden="true">${lines.map((l) => `<i style="--_y:${l.y}"></i>`).join("")}</div>` : "";
+		const scaled = axis ? axisOf(lines) : "";
 		return `<div ${attrs$23("column-chart", {
 			height: filled$1(p),
 			fill: plain(p)
@@ -16075,6 +16504,8 @@
 					"적어도 얼마인지만 아는 달은 그만큼 그리고 위로 화살표를 붙인다(atLeast). 말에는 ‘이상’이 붙는다.",
 					"주나 분기처럼 한 달이나 하루가 아닌 때에는 이름을 준다(name). 날짜는 가리키면 함께 나온다.",
 					"예상이 얼마나 벗어날 수 있는지 알면 달마다 낮은 값과 높은 값을 준다(low, high). 모르면 지어내지 않는다.",
+					"지난 달에도 그때 본 낮은 값과 높은 값을 주면, 온 값의 선이 그 폭 안으로 가는지 벗어나는지 보인다. 두 끝의 이름은 rangeWords로 바꾼다.",
+					"쌓인 합이 0을 지나면 zero를 준다. 0에 선이 하나 선다.",
 					"예상은 끊어진 선으로 잇고 목표는 가로선 하나로 긋는다. 눈금은 하나를 함께 쓴다.",
 					"정확한 숫자가 필요한 사람을 위해 판의 머리에 세그먼트(차트, 표)를 두고 같은 숫자를 표로 바꿔 보인다(view)."
 				],
@@ -16088,8 +16519,10 @@
 					forecast: [
 						"false",
 						"true",
-						"range"
+						"range",
+						"all"
 					],
+					sum: ["false", "true"],
 					target: ["false", "true"],
 					marks: [
 						"false",
@@ -16121,6 +16554,8 @@
 					fill: "놓인 자리를 채움",
 					forecast: "예상",
 					range: "낮을 때와 높을 때까지",
+					all: "모두 다가올 달",
+					sum: "쌓인 합과 예상한 폭",
 					target: "목표 선",
 					span: "기간",
 					year: "열두 달",
@@ -16175,6 +16610,8 @@
 				],
 				keywords: [
 					"달마다 하나씩 선 기둥",
+					"요일마다",
+					"시간대마다",
 					"이번 달만 검은 기둥",
 					"0 아래로 내려가는 막대"
 				],
@@ -16182,6 +16619,8 @@
 				rules: [
 					"나란히 놓은 그래프는 눈금 하나를 함께 쓴다(sharedScale). 그래야 기둥의 높이를 서로 견줄 수 있다.",
 					"값 축이 없으면 합계나 이번 달 값을 판의 머리에 적는다.",
+					"달이 아니어도 제 차례가 있으면(요일, 시각, 양의 단계) 기둥으로 세운다(things). 준 차례대로 서고 이름은 두 줄까지 간다. 크기 순서로 볼 것은 순위 막대로 눕힌다.",
+					"제목이 말하는 기둥 하나에 mark를 준다. 그 기둥만 검다. 수는 기둥 위에 서고, 자리가 모자라면 그 기둥의 수만 남는다.",
 					"한 달에 기둥은 셋까지 세운다. 넷부터는 표가 낫다.",
 					"값을 모르는 달은 비워 두지 말고 까닭(reason)을 적는다. 얼마쯤인지는 알면 그 말(known: 200만원 미만)을 준다. 모름 없이 그대로 나온다.",
 					"같은 것이 여러 그래프에 나오면 그것에 색을 정해 준다(category). 순서가 바뀌어도, 다른 그래프에서도 같은 색이다.",
@@ -16201,6 +16640,11 @@
 						"3"
 					],
 					axis: ["false", "true"],
+					things: [
+						"false",
+						"weekdays",
+						"steps"
+					],
 					span: [
 						"year",
 						"long",
@@ -16219,6 +16663,9 @@
 					"below-zero": "0 아래로 내려간 달",
 					series: "한 달의 기둥 수",
 					axis: "값 축",
+					things: "달이 아닌 기둥",
+					weekdays: "요일",
+					steps: "양의 단계",
 					span: "기간",
 					year: "열두 달",
 					long: "열두 달보다 긺",
@@ -16241,6 +16688,8 @@
 					"값 축": "axis",
 					눈금선: "rules",
 					"0 선": "plot",
+					"기둥 위의 수": "amount",
+					"기둥 이름": "names",
 					"달 이름": "months",
 					"해 이름": "periods"
 				},
@@ -16258,6 +16707,8 @@
 					"color/ink-3",
 					"figure/pattern",
 					"type/small",
+					"weight/control",
+					"weight/title",
 					"space/1",
 					"space/2",
 					"space/3",
@@ -16266,7 +16717,7 @@
 					"line/mark"
 				],
 				wide: true,
-				render: (p) => columnChart(p),
+				render: (p) => thingsOf[p.things] ? namedChart(p, thingsOf[p.things]) : columnChart(p),
 				stage: () => {
 					const [out, rest] = [spent.slice(6), left.slice(6)];
 					const scale = sharedScale(out, rest);

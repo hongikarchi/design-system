@@ -7965,6 +7965,8 @@
             "color/ink-3",
             "figure/pattern",
             "type/small",
+            "weight/control",
+            "weight/title",
             "space/1",
             "space/2",
             "space/3",
@@ -9670,10 +9672,12 @@
           },
           "slots": {},
           "tokens": [
+            "color/surface",
             "color/ink",
             "color/ink-2",
+            "weight/title",
             "space/2",
-            "weight/title"
+            "line/mark"
           ]
         },
         {
