@@ -3779,7 +3779,7 @@ a.ui-share-tiles__tile:hover:where(:active) .ui-share-tiles__words > b,
   /* a quieter one is thinner */
   [data-faded] > .ui-share-rings__ring[class] > svg > .ui-share-rings__value {
     stroke: CanvasText;
-    stroke-width: 6px;
+    stroke-width: 6;
   }
   .ui-share-rings__ring > svg > .ui-share-rings__track {
     display: none;

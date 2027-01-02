@@ -289,7 +289,7 @@ async function charts(page: Open, look: string, width: number) {
     await show(look, width, 'stretched', name);
     const p = await ask<Parted>('parted()');
     const once = p.beside ? p.shown === 2 && !p.over : !p.shown && p.over === 2;
-    const room = name !== 'some' || phone || p.beside;
+    const room = name !== 'some' || width < 600 || p.beside;
     if (!once || !room || p.line || p.meet || p.off || p.out || p.wide)
       wrong.push(`stretched ${name} ${JSON.stringify(p)}`);
   }

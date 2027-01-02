@@ -1005,7 +1005,9 @@
 .ui-line-chart[data-category] {
   --_light: 14%;
 }
-:is(.ui-line-chart[data-category], .ui-line-chart__course, .ui-line-chart__point) {
+.ui-line-chart[data-category],
+.ui-line-chart__course,
+.ui-line-chart__point {
   --_hue: oklch(from var(--_cat) min(l, 0.6) c h);
 }
 .ui-line-chart__line > .ui-line-chart__course {

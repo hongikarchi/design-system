@@ -1746,6 +1746,7 @@ export const charts: Topic = {
         'color/surface',
         'color/ink',
         'color/ink-2',
+        'figure/light',
         'weight/title',
         'space/1',
         'space/2',
@@ -2271,6 +2272,7 @@ export const charts: Topic = {
       slots: {},
       needs: ['basics', 'feedback'],
       tokens: [
+        'color/surface',
         'color/track',
         'color/ink',
         'color/ink-2',
@@ -2280,6 +2282,7 @@ export const charts: Topic = {
         'figure/light',
         'type/label',
         'type/small',
+        'weight/control',
         'weight/title',
         'space/1',
         'space/2',
