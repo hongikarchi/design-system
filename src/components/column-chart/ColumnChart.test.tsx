@@ -60,9 +60,24 @@ const things: Record<string, NamedFigure[]> = {
     { name: '6~24시간', value: 12 },
     { name: '하루 넘게', value: null, known: '3명 미만' },
   ],
+  of: [
+    { name: '요가', value: 18, of: 20 },
+    { name: '그림', value: 9, of: 16 },
+    { name: '노래', value: 24, of: 30, mark: true },
+    { name: '목공', value: null, known: '5명 미만', of: 12 },
+    { name: '사진', value: 7, of: 10 },
+  ],
+  chosen: [18, 24, 21, 37, 52, 88, 64].map((value, i) => ({
+    name: '월화수목금토일'[i]!,
+    value,
+    category: i > 4 ? 2 : 4,
+    mark: i === 5 && 'category',
+  })),
 };
 const ofThings: Record<string, string> = {
   weekdays: '요일마다 온 손님',
+  of: '수업마다 온 사람',
+  chosen: '요일마다 온 손님',
   before: '이번 주에 온 손님',
   steps: '답을 기다린 시간마다 사람 수',
 };
@@ -84,6 +99,7 @@ const sample = ({
     style={light === 'true' ? ({ '--figure-light': 1 } as CSSProperties) : undefined}
     things={things[named]}
     beforeLabel={named === 'before' ? '지난주' : undefined}
+    ofLabel={named === 'of' ? '신청' : undefined}
     axis={axis === 'true'}
     series={
       many > 1

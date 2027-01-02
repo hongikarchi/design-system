@@ -133,7 +133,7 @@ export const heatSample = (p: Props = {}): HeatGiven & { label: string; corner: 
     rows[3]!.values[1] = { known: two ? '2만원 안쪽' : '10잔 미만' };
   }
   if (p.unfinished === 'true') rows[4]!.values[4] = { value: two ? 22 : 23, unfinished: true };
-  if (words) rows[2]!.values[2] = { value: 0, words: '본전' };
+  if (words) rows[2]!.values[2] = { value: 0, words: '본전', note: '재료비와 가게 세만 나옴' };
   if (p.link === 'true')
     for (const r of rows) r.values = r.values.map((v) => ({ value: v as number, href: '#' }));
   const marked = p.mark !== 'false';
@@ -289,7 +289,7 @@ const waterfallChart = (p: Props = {}, given = waterfallSample(p)) => {
     y === undefined
       ? ''
       : `<i class="ui-waterfall-chart__link"${flag('out', out)} style="--_y:${y}"></i>`;
-  return `<div ${attrs('waterfall-chart', { height: p.height === 'fill' ? p.height : undefined, orientation: p.orientation === 'vertical' ? p.orientation : undefined })} data-ui="waterfall-chart"><div class="ui-waterfall-chart__fit" style="--_n:${columns.length};--_zero:${zero};${styled(vars)}"><ul class="ui-waterfall-chart__columns" aria-label="${label}"${flag('hangs', hangs)}>${columns
+  return `<div ${attrs('waterfall-chart', { size: p.size === 's' ? p.size : undefined, height: p.height === 'fill' ? p.height : undefined, orientation: p.orientation === 'vertical' ? p.orientation : undefined })} data-ui="waterfall-chart"><div class="ui-waterfall-chart__fit" style="--_n:${columns.length};--_zero:${zero};${styled(vars)}"><ul class="ui-waterfall-chart__columns" aria-label="${label}"${flag('hangs', hangs)}>${columns
     .map(
       (c, i) =>
         `<li class="ui-waterfall-chart__column" data-kind="${c.kind}"${flag('falls', c.falls)}${flag('empty', c.empty)}${flag('under', c.under)} style="--_top:${c.top};--_run:${c.run}"><span class="ui-waterfall-chart__mark ui-tooltip-anchor" role="img" aria-label="${c.said}" tabindex="${i ? -1 : 0}">${link(c.from)}${link(c.to, true)}${c.empty ? '' : '<i class="ui-waterfall-chart__bar"></i>'}${tipOf(c.said)}</span><b class="ui-waterfall-chart__amount" aria-hidden="true">${c.words}</b><span class="ui-waterfall-chart__name" aria-hidden="true">${noted(c.name, c.note)}</span></li>`,
@@ -341,7 +341,7 @@ const swingBars = (p: Props = {}, given = swingSample(p)) => {
     s
       ? `<span class="ui-swing-bars__mark ui-tooltip-anchor" data-side="${s.side}"${s.way ? ` data-way="${s.way}"` : ''} role="img" aria-label="${s.said.replace('\n', ', ')}" tabindex="${stop ? 0 : -1}" style="--_run:${s.run}">${s.way ? '<i class="ui-swing-bars__bar"></i>' : ''}<b class="ui-swing-bars__amount">${s.words}</b>${tipOf(s.said)}</span>`
       : '';
-  return `<div ${attrs('swing-bars', { height: p.height === 'fill' ? p.height : undefined })} data-ui="swing-bars"><div class="ui-swing-bars__plot"${both ? '' : ' data-sides="one"'} style="--_room:${room}"><div class="ui-swing-bars__head" aria-hidden="true">${both ? head('left', sides[0]) : ''}${head('right', sides[1])}</div><ul class="ui-swing-bars__rows" aria-label="${label}">${rows.map((r, i) => `<li class="ui-swing-bars__row"><span class="ui-swing-bars__name">${noted(r.name, r.note)}</span>${mark(r.left, !i)}${mark(r.right, !i && !r.left)}</li>`).join('')}</ul></div></div>`;
+  return `<div ${attrs('swing-bars', { height: p.height === 'fill' ? p.height : undefined, narrow: p.narrow === 'line' ? p.narrow : undefined })} data-ui="swing-bars"><div class="ui-swing-bars__plot"${both ? '' : ' data-sides="one"'} style="--_room:${room}"><div class="ui-swing-bars__head" aria-hidden="true">${both ? head('left', sides[0]) : ''}${head('right', sides[1])}</div><ul class="ui-swing-bars__rows" aria-label="${label}">${rows.map((r, i) => `<li class="ui-swing-bars__row"><span class="ui-swing-bars__name">${noted(r.name, r.note)}</span>${mark(r.left, !i)}${mark(r.right, !i && !r.left)}</li>`).join('')}</ul></div></div>`;
 };
 UI.part('swing-bars', wireFigureMarks);
 
@@ -380,6 +380,7 @@ const stepFlow = (p: Props = {}, most = 8) => {
       if (p.unknown === 'true' && i === 1)
         return { name: s.name, value: null, reason: '세지 않음' };
       if (p.words === 'true' && i) return { ...s, words: DAYS_ON[i - 1] };
+      if (p.units === 'true' && !i) return { ...s, unit: '건' };
       if (p.category === 'true') return { ...s, category: i < 2 ? '1' : '2' };
       return p.bound === 'true' && !i ? { ...s, atLeast: true } : s;
     },
@@ -705,6 +706,7 @@ const shareSample = (p: Props = {}): ShareGiven => ({
   unit: '원',
   digits: p.digits === '1' ? 1 : 0,
   amounts: p.amounts === 'none' ? p.amounts : undefined,
+  lead: p.lead === 'share' ? p.lead : undefined,
   mark: p.mark === 'true' ? { name: '포장 그릇', words: '줄여 볼 것' } : undefined,
 });
 const shareTiles = (p: Props = {}, given = shareSample(p)) => {
@@ -725,7 +727,7 @@ const shareTiles = (p: Props = {}, given = shareSample(p)) => {
       ? `<li class="ui-share-tiles__row" aria-hidden="true"><i class="ui-share-tiles__sign" data-marked="true"></i>${mark}</li>`
       : '');
   const low = p.low === 'true' ? p.low : undefined;
-  return `<div ${attrs('share-tiles', { height, fill: plain(p), low })}${litOf(p)} data-ui="share-tiles"><div class="ui-share-tiles__body">${tiles.length ? `<ul class="ui-share-tiles__tiles" aria-label="${label}">${tiles.map((t, i) => `<li data-words="${t.words}"${flag('marked', t.marked)} style="--_x:${t.x};--_y:${t.y};--_w:${t.w};--_h:${t.h};--_part:${t.part}"><${t.href === undefined ? 'span role="img"' : `a href="${t.href}"`} class="ui-share-tiles__tile ui-tooltip-anchor" data-category="${t.category}" aria-label="${t.said.replaceAll('\n', ', ')}" tabindex="${i ? -1 : 0}"><span class="ui-share-tiles__words"><b>${t.name}</b>${t.amount && `<span>${t.amount}</span>`}<span>${t.share}</span></span><i class="ui-share-tiles__number">${t.number}</i>${tipOf(t.said)}</${t.href === undefined ? 'span' : 'a'}></li>`).join('')}</ul>` : ''}<ul class="ui-share-tiles__list">${list}</ul>${unknown ? `<p class="ui-share-tiles__unknown">${unknown}</p>` : ''}</div></div>`;
+  return `<div ${attrs('share-tiles', { height, fill: plain(p), low, lead: given.lead })}${litOf(p)} data-ui="share-tiles"><div class="ui-share-tiles__body">${tiles.length ? `<ul class="ui-share-tiles__tiles" aria-label="${label}">${tiles.map((t, i) => `<li data-words="${t.words}"${flag('marked', t.marked)} style="--_x:${t.x};--_y:${t.y};--_w:${t.w};--_h:${t.h};--_part:${t.part}"><${t.href === undefined ? 'span role="img"' : `a href="${t.href}"`} class="ui-share-tiles__tile ui-tooltip-anchor" data-category="${t.category}" aria-label="${t.said.replaceAll('\n', ', ')}" tabindex="${i ? -1 : 0}"><span class="ui-share-tiles__words"><b>${t.name}</b>${t.amount && `<span>${t.amount}</span>`}<span>${t.share}</span></span><i class="ui-share-tiles__number">${t.number}</i>${tipOf(t.said)}</${t.href === undefined ? 'span' : 'a'}></li>`).join('')}</ul>` : ''}<ul class="ui-share-tiles__list">${list}</ul>${unknown ? `<p class="ui-share-tiles__unknown">${unknown}</p>` : ''}</div></div>`;
 };
 UI.part('share-tiles', (el) => {
   wireFigureMarks(el);
@@ -996,7 +998,7 @@ export const charts: Topic = {
         '두 색일 때는 부호가 바뀌는 칸 사이에 선이 그어진다. 0은 어느 쪽도 아니고 가운데 색이다.',
         '이익과 손해를 더 잘게 나누려면 한쪽의 단계를 셋이나 넷으로 한다(depths). 단계의 폭은 0에서 가장 큰 값까지 고르다.',
         '칸마다 9,000과 1.2만이 섞이면 amountsIn="만"으로 한 단위에 맞춘다. 단위는 표시 설명에 한 번만 적힌다.',
-        '숫자보다 뜻이 먼저인 칸(본전)에는 짧은 말(words)을 준다. 두 줄까지 쓰고, 금액은 가리키거나 표로 볼 때 나온다.',
+        '숫자보다 뜻이 먼저인 칸(본전)에는 짧은 말(words)을 준다. 두 줄까지 쓰고, 금액은 가리키거나 표로 볼 때 나온다. 그때 덧붙일 긴 말은 따로 준다(note).',
         '작은 카드에는 낮은 모양(size=s)을 쓴다.',
         '테두리는 지금 칸이나 제목이 말하는 칸 하나에만 두른다. 그 뜻은 표시 설명에 나온다.',
         '모르거나 한 적이 없는 것은 0이 아니다. 까닭(reason: 휴무)이나 아는 만큼(known: 3명 미만)을 적은 빈칸으로 둔다.',
@@ -1214,6 +1216,7 @@ export const charts: Topic = {
         '색은 테마에서 정한다: 처음 값(color/flow-whole), 더해진 것(flow-in), 빠진 것(flow-out), 남은 것(flow-left), 모자란 것(flow-short).',
         '아주 작은 단계도 보이도록 가장 낮은 높이가 있다. 정확한 크기는 적힌 숫자로 읽는다.',
         '좁은 곳에서는 줄이지 않고 위에서 아래로 가는 줄로 바뀐다. 단계가 많거나 이름이 길면 넓은 곳에서도 그렇게 세운다(orientation="vertical").',
+        '좁은 곳에 여러 부품을 쌓을 때는 낮은 모양(size="s")으로 한 줄을 32px로 낮춘다.',
       ],
       diff: {
         'split-bar': '몫이 아니라 빼고 더하는 차례를 보일 때',
@@ -1224,6 +1227,7 @@ export const charts: Topic = {
         'below-zero': ['false', 'true'],
         unknown: ['false', 'true'],
         tiny: ['false', 'true'],
+        size: ['m', 's'],
         orientation: ['auto', 'vertical'],
         height: ['own', 'fill'],
         view: ['chart', 'table'],
@@ -1233,6 +1237,9 @@ export const charts: Topic = {
         'below-zero': '0 아래로 끝남',
         unknown: '모르는 단계',
         tiny: '아주 작은 단계',
+        size: '크기',
+        m: '보통',
+        s: '낮은 모양',
         orientation: '가는 쪽',
         auto: '자리의 너비에 따라',
         vertical: '위에서 아래로',
@@ -1305,6 +1312,7 @@ export const charts: Topic = {
         '짧게 적은 금액이 서로 같아 보이면 digits={1}로 소수 한 자리까지 적는다(12.3만).',
         '모르는 쪽은 null, 할 수 없거나 묻지 않는 쪽은 비워 둔다. 비운 쪽은 그리지 않고 표에는 없음이라고 나온다. 달라지지 않는 것은 0으로 준다.',
         '반대쪽(opposite)을 모두 비우면 한쪽만 그린다.',
+        '좁은 곳에서는 이름이 막대 위에 선다. 짧은 이름이 여럿이면 한 줄에 하나씩 두어 높이를 줄인다(narrow="line").',
       ],
       diff: {
         'rank-bars': '한 값의 크기 순서가 아니라, 바꿨을 때 양쪽으로 달라지는 폭',
@@ -1315,6 +1323,7 @@ export const charts: Topic = {
         'one-sided': ['false', 'true'],
         unknown: ['false', 'true'],
         digits: ['0', '1'],
+        narrow: ['stack', 'line'],
         height: ['own', 'fill'],
         view: ['chart', 'table'],
       },
@@ -1323,6 +1332,9 @@ export const charts: Topic = {
         'one-sided': '한쪽만 있는 줄',
         unknown: '모르는 쪽',
         digits: '짧은 금액의 소수 자리',
+        narrow: '좁은 곳에서',
+        stack: '이름이 막대 위에',
+        line: '한 줄에 하나씩',
         height: '높이',
         own: '정해진 높이',
         fill: '놓인 자리를 채움',
@@ -1389,6 +1401,7 @@ export const charts: Topic = {
         '모르는 단계는 0이 아니다. 점선으로 잇고 까닭을 적으며 앞뒤의 비율은 비운다.',
         '비율을 소수 한 자리까지 적으려면 digits={1}을 준다.',
         '비율보다 먼저 알릴 것(평균 3일)이 있으면 그 단계에 words를 준다. 비율 자리에 그 말이 서고, 비율은 가리키거나 표로 볼 때 나온다.',
+        '단계마다 세는 말이 다르면(신청 320건, 자리 배정 262명) 그 단계에 단위(unit)를 준다.',
         '단계의 색(category)은 막대에만 든다. 옆 그래프에서 같은 것을 가리키는 색일 때만 준다.',
         '앞 단계에서 이어지지 않는 단계는 apart로 준다. 몸통을 잇지 않고 ‘따로 셈’이라고 적으며, 그 뒤의 비율은 그 단계부터 다시 센다.',
         '둘에서 열 단계까지. 이름과 비율이 들어가지 않는 곳에서는 아래로 흐르고, 늘 아래로 흐르게 하려면 orientation="vertical"을 준다. 낮은 카드에는 size=s를 쓴다.',
@@ -1408,6 +1421,7 @@ export const charts: Topic = {
         digits: ['0', '1'],
         words: ['false', 'true'],
         category: ['false', 'true'],
+        units: ['false', 'true'],
         size: ['m', 's'],
         orientation: ['auto', 'vertical'],
         height: ['own', 'fill'],
@@ -1425,6 +1439,7 @@ export const charts: Topic = {
         digits: '비율의 소수 자리',
         words: '비율 자리에 제 말',
         category: '단계의 색',
+        units: '단위가 다른 단계',
         size: '크기',
         m: '보통',
         s: '낮은 모양',
@@ -1804,6 +1819,7 @@ export const charts: Topic = {
         '색은 준 순서를 따른다. 열둘이 넘으면 작은 것들이 ‘그 밖 N개’ 한 네모가 된다(limit).',
         '낮은 자리에는 low를 준다. 네모가 더 낮아지고, 말이 들어가지 않는 것은 자리가 되는 만큼 목록에 적힌다. 나머지는 ‘외 N개’이고 네모를 가리키면 나온다.',
         '값이 이미 비율이면 금액을 적지 않는다(amounts="none"). 작은 차이가 중요하면 비율을 소수 한 자리까지 적는다(digits).',
+        '작은 카드에서는 비율을 앞세운다(lead="share"). 비율이 이름보다 크게 서고, 금액은 가리키거나 표로 볼 때 나온다.',
         '같은 것이 여러 그래프에 나오면 그것에 색을 정해 준다(category). 순서가 바뀌어도, 다른 그래프에서도 같은 색이다.',
         '모르는 것은 null과 까닭(reason), 아는 만큼(known)으로 준다. 네모도 0도 아니고 아래에 말로 적힌다.',
         '적어도 그만큼인 값은 atLeast로 준다. 값과 몫과 합계에 ‘이상’이, 나머지의 몫에는 ‘이하’가 붙는다.',
@@ -1823,6 +1839,7 @@ export const charts: Topic = {
         category: ['false', 'true'],
         digits: ['0', '1'],
         amounts: ['own', 'none'],
+        lead: ['name', 'share'],
         link: ['false', 'true'],
         fill: ['pattern', 'plain'],
         light: ['false', 'true'],
@@ -1840,6 +1857,9 @@ export const charts: Topic = {
         amounts: '금액',
         'amounts.own': '비율과 함께',
         none: '적지 않음(값이 이미 비율)',
+        lead: '앞세우는 것',
+        name: '이름과 금액',
+        share: '비율을 크게',
         link: '네모가 링크',
         category: '정한 색',
         fill: '칠',

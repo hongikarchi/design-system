@@ -1295,7 +1295,7 @@
 
 /* ===== column-chart · 달 기둥 =====
    Figma: Indicators / Column chart   Below zero=False|True  Height=Own|Fill  Series=1|2|3  Axis=False|True
-   Things=False|Weekdays|Steps|Before  Span=Year|Long|Days  Unknown=False|True  View=Chart|Table  Forecast=False|True  Category=False|True
+   Things=False|Weekdays|Steps|Before|Of|Chosen  Span=Year|Long|Days  Unknown=False|True  View=Chart|Table  Forecast=False|True  Category=False|True
    Press=False|True  Fill=Pattern|Plain
    A column a month, 22 wide at most, in the quiet bar colour with the look's mark edge; the current month is ink. A line
    in ink stands at zero, under the feet of the columns; a negative column hangs from it. --_top and --_run are the
@@ -1530,6 +1530,22 @@
   )[data-unfinished]:not([data-empty]) {
   background: var(--_pale);
 }
+/* the one the title speaks of in the full colour of its category, the others light */
+.ui-column-chart__plot .ui-column-chart__column[data-mark='category'] {
+  --_of: var(--_cat);
+  background: var(--_cat);
+}
+.ui-column-chart__plot .ui-column-chart__column[data-quiet] {
+  --_of: var(--_face);
+  --_thick: max(var(--line-mark), var(--line-hair));
+  /* in ink where the look gives its marks an edge, or faces have one */
+  border-color: color-mix(
+    in srgb,
+    var(--color-ink) calc(max(var(--figure-light), sign(var(--line-mark))) * 100%),
+    var(--_cat)
+  );
+  background: var(--_face);
+}
 /* the line at zero closes it */
 .ui-column-chart__plot
   :is(.ui-column-chart__column, .ui-column-chart__part):is([data-forecast], [data-unfinished]):not(
@@ -1646,6 +1662,29 @@
   background: var(--color-surface);
   font-weight: var(--weight-title);
 }
+/* the larger amount a column is a part of: a hollow one around it */
+.ui-column-chart__of {
+  --_r: min(var(--radius-meter), 0.25rem);
+  position: absolute;
+  top: calc(var(--_top) * 1%);
+  left: 50%;
+  box-sizing: border-box;
+  width: min(3.5rem, 68cqi / var(--_n));
+  height: calc(var(--_run) * 1%);
+  border: var(--_edge) solid var(--color-ink-3);
+  border-bottom: 0;
+  border-radius: var(--_r) var(--_r) 0 0;
+  translate: -50%;
+  pointer-events: none;
+}
+.ui-column-chart__of[data-below] {
+  border-top: 0;
+  border-bottom: var(--_edge) solid var(--color-ink-3);
+  border-radius: 0 0 var(--_r) var(--_r);
+}
+.ui-column-chart__swatch[data-of] {
+  border: var(--_edge) solid var(--color-ink-3);
+}
 /* what is known of an amount, over its dash */
 .ui-column-chart__amount[data-unknown] {
   bottom: calc(100% - var(--_top) * 1% + 0.875rem);
@@ -1691,7 +1730,7 @@
   text-wrap: balance;
   word-break: keep-all;
 }
-/* with marks of the last period the amounts stand under the plot, each over its name: none is then beside a mark */
+/* with marks of the last period or columns around them the amounts stand under the plot, each over its name: none is then beside a mark */
 .ui-column-chart[data-named]:has(> .ui-column-chart__feet) {
   --_over: 0.5rem;
 }
@@ -1773,6 +1812,12 @@
     forced-color-adjust: none;
     background: CanvasText;
   }
+  /* within a hollow column what there is is filled */
+  .ui-column-chart__of
+    + .ui-column-chart__column:not([data-mark], [data-empty], [data-unfinished]) {
+    forced-color-adjust: none;
+    background: GrayText;
+  }
   .ui-column-chart__column[data-group]::after,
   .ui-column-chart__column:is([data-forecast], [data-unfinished])::after {
     display: none;
@@ -1813,12 +1858,14 @@
 }
 
 /* ===== rank-bars · 순위 막대 =====
-   Figma: Indicators / Rank bars   Before=True|False  Category=None|1-12  Below zero=False|True  Height=Own|Fill
+   Figma: Indicators / Rank bars   Before=True|False  Category=None|1-12  Below zero=False|True  Unknown=False|True
+   Unfinished=False|True  Height=Own|Fill
    Rows by size: the name, as wide as it is while the bar keeps a quarter of the row, then in more lines and never cut
    (two that begin alike would read the same); a bar of 14 in the hue of its category, or of the chart scale, with the
    look's mark edge; the amount on one right edge. An upright mark in ink stands over the bar where the last period was;
    the legend draws the same mark once. --_run and --_x are percent of the longest. An amount below zero runs to the left
-   of a line at zero (--_zero), from --_from. */
+   of a line at zero (--_zero), from --_from. A row that is not known has its words and no bar; one that still runs is pale
+   in a dashed edge, as in column-chart. */
 .ui-rank-bars {
   display: grid;
   grid-template-columns: minmax(0, max-content) minmax(max(3rem, 25%), 1fr) auto;
@@ -1868,7 +1915,18 @@
 .ui-rank-bars[data-category] .ui-rank-bars__bar,
 .ui-rank-bars__row[data-category] .ui-rank-bars__bar {
   --_thick: max(var(--line-mark), var(--figure-light) * var(--line-hair));
+  --_of: var(--_area);
+  --_rim: color-mix(in srgb, var(--color-ink) calc(var(--figure-light) * 100%), var(--_cat));
   background: var(--_area);
+}
+.ui-rank-bars .ui-rank-bars__row .ui-rank-bars__bar[data-unfinished] {
+  border: max(var(--line-mark), 0.09375rem) dashed var(--_rim, var(--color-ink-2));
+  background: color-mix(in srgb, var(--_of, var(--color-sequential-3)) 45%, var(--color-surface));
+}
+.ui-rank-bars__name > small {
+  color: var(--color-ink-2);
+  font-size: var(--type-small);
+  white-space: nowrap;
 }
 .ui-rank-bars[data-below] .ui-rank-bars__track::after {
   content: '';
@@ -1908,6 +1966,19 @@
   font-variant-numeric: tabular-nums;
   text-align: right;
   white-space: nowrap;
+}
+.ui-rank-bars__amount[data-unknown] {
+  max-width: 8rem; /* beside a mark of the last period the bars keep their room */
+  justify-self: end;
+  color: var(--color-ink-2);
+  font-weight: var(--weight-body);
+  line-height: 1.3;
+  white-space: normal;
+  word-break: keep-all;
+}
+.ui-rank-bars__name + .ui-rank-bars__amount {
+  grid-column: 2 / -1;
+  max-width: none;
 }
 .ui-rank-bars__legend {
   display: inline-flex;

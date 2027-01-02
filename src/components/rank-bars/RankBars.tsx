@@ -1,19 +1,28 @@
 import type { CSSProperties, HTMLAttributes } from 'react';
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/indicators.css';
-import { fullAmount, moveMark, rankFigure } from '../../lib/ui/figures';
+import {
+  fullAmount,
+  KINDS,
+  moveMark,
+  rankFigure,
+  unknownWords,
+  type Unknown,
+} from '../../lib/ui/figures';
 import { useOneStop } from '../../lib/ui/one-stop';
 import { cx, dataProps, type Category } from '../../lib/ui/react';
 import { Tooltip } from '../tooltip/Tooltip';
 
 export { sharedScale } from '../../lib/ui/figures';
 
-/** One row: a thing and its amount. */
-export interface RankRow {
+/** One row: a thing and its amount; `null` where it is not known, with what is `known` of it and the `reason`. */
+export interface RankRow extends Unknown {
   /** Kept across renders; the index when left out. */
   id?: string;
   label: string;
-  value: number;
+  value: number | null;
+  /** What it has so far, of a time that still runs: a pale bar with a dashed edge, and 진행 중 beside the name. */
+  unfinished?: boolean;
   /** The amount of the last period: an upright mark at its place. */
   before?: number;
   /** The category it is, by its number: its bar takes the hue. */
@@ -54,7 +63,7 @@ export function RankBars({
   ...rest
 }: RankBarsProps) {
   const root = useOneStop<HTMLUListElement>();
-  const { zero, runs } = rankFigure(rows, { min, max });
+  const { zero, runs: places } = rankFigure(rows, { min, max });
   const first = rows.findIndex((r) => r.before !== undefined);
   return (
     <ul
@@ -73,7 +82,8 @@ export function RankBars({
       {...rest}
     >
       {rows.map((r, i) => {
-        const { from, width, before } = runs[i]!;
+        const { from, width, before } = places[i]!;
+        const runs = r.unfinished && r.value !== null;
         const words =
           r.before === undefined ? '' : `${r.label} ${beforeLabel} ${fullAmount(r.before, unit)}`;
         return (
@@ -84,29 +94,43 @@ export function RankBars({
           >
             <span className="ui-rank-bars__name" title={r.label}>
               {r.label}
-            </span>
-            <span className="ui-rank-bars__track">
-              {width > 0 && (
-                <i
-                  className="ui-rank-bars__bar"
-                  style={
-                    { '--_run': width, ...(from > 0 ? { '--_from': from } : {}) } as CSSProperties
-                  }
-                />
-              )}
-              {before !== undefined && (
-                <span
-                  className="ui-rank-bars__before ui-tooltip-anchor"
-                  role="img"
-                  aria-label={words}
-                  tabIndex={i === first ? 0 : -1}
-                  style={{ '--_x': before } as CSSProperties}
-                >
-                  <Tooltip>{words}</Tooltip>
-                </span>
+              {runs && (
+                <>
+                  {' '}
+                  <small>{KINDS.unfinished}</small>
+                </>
               )}
             </span>
-            <b className="ui-rank-bars__amount">{fullAmount(r.value, unit)}</b>
+            {(r.value !== null || before !== undefined) && (
+              <span className="ui-rank-bars__track">
+                {width > 0 && (
+                  <i
+                    className="ui-rank-bars__bar"
+                    {...dataProps({ unfinished: runs ? 'true' : undefined })}
+                    style={
+                      { '--_run': width, ...(from > 0 ? { '--_from': from } : {}) } as CSSProperties
+                    }
+                  />
+                )}
+                {before !== undefined && (
+                  <span
+                    className="ui-rank-bars__before ui-tooltip-anchor"
+                    role="img"
+                    aria-label={words}
+                    tabIndex={i === first ? 0 : -1}
+                    style={{ '--_x': before } as CSSProperties}
+                  >
+                    <Tooltip>{words}</Tooltip>
+                  </span>
+                )}
+              </span>
+            )}
+            <b
+              className="ui-rank-bars__amount"
+              {...dataProps({ unknown: r.value === null ? 'true' : undefined })}
+            >
+              {r.value === null ? unknownWords(r) : fullAmount(r.value, unit)}
+            </b>
           </li>
         );
       })}

@@ -1,7 +1,8 @@
 // The flow between steps (issue #796), in five looks, across and down, alone and in a row of panels:
 //   a bar is as thick as its count; a first step that is broken has an open bar and a torn gap, and nothing else has
 //   no words are cut or touch one another: names, counts, shares; the shares are clear of the bars beside them
-//   it runs across where its words have room, otherwise down, and down where that is asked for; eight steps in 635 (#829)
+//   it runs across where its words have room, otherwise down, and down where that is asked for; eight steps in 635 (#829),
+//   seven with names of their own in 620 (#847)
 //   low, in a small card, and with the page's own words in place of a share all is as clear; a step has its hue (#829)
 //   ten steps are as clear as four; nothing but words leads to a step that does not follow from the one before (#820)
 //   one stop of the Tab key, arrows, Home and End; a step says all it has on hover, on focus and on a tap
@@ -35,6 +36,7 @@ const given = {
   ten: of(1800, 1640, 1210, 1100, 980, 760, 450, 440, 120, 90),
   apart: of(320, 262, 400, 97).map((s, i) => ({ ...s, apart: i === 2 })),
   eight: of(1840, 1210, 980, 610, 540, 320, 301, 184),
+  seven: [['신청', 412], ['연락이 닿음', 355], ['자리 배정', 318], ['날짜를 정함', 290], ['수업료를 냄', 176], ['첫 시간에 옴', 168], ['끝까지 들음', 131]].map(([name, value], i) => ({ name, value, unit: i ? undefined : '건', category: i < 4 ? 4 : 2 })),
   words: of(320, 262, 118, 97).map((s, i) => ({ ...s, words: ['', '평균 3일', '', '하루 안에 거의 모두'][i], category: i < 2 ? 5 : undefined })),
 };
 const base = { label: '손님', unit: '명' };
@@ -133,10 +135,11 @@ const THICK: Record<string, number[]> = {
   apart: [80, 65.5, 100, 24.3],
   eight: [100, 65.8, 53.3, 33.2, 29.3, 17.4, 16.4, 10],
   words: [100, 81.9, 36.9, 30.3],
+  seven: [100, 86.2, 77.2, 70.4, 42.7, 40.8, 31.8],
 };
 
 /** Between every two steps but where one begins anew. */
-const PIECES: Record<string, number> = { even: 3, large: 2, six: 5, unknown: 2, two: 1, ten: 9, apart: 2, eight: 7, words: 3 }; // prettier-ignore
+const PIECES: Record<string, number> = { even: 3, large: 2, six: 5, unknown: 2, two: 1, ten: 9, apart: 2, eight: 7, words: 3, seven: 6 }; // prettier-ignore
 
 /** Every flow at one width: true, whole and clear, in the way it is to run. */
 async function flows(
@@ -175,7 +178,11 @@ async function onPc() {
     await flows(pc, look, 440, true);
     await flows(pc, look, 635, false, ['eight', 'words']);
     await flows(pc, look, 635, false, ['eight', 'even', 'words'], { size: 's' });
-    await flows(pc, look, 256, true, ['even', 'large', 'eight', 'apart', 'words'], { size: 's' });
+    await flows(pc, look, 620, false, ['seven'], { digits: 1 });
+    await flows(pc, look, 620, false, ['seven'], { size: 's' });
+    await flows(pc, look, 256, true, ['even', 'large', 'eight', 'apart', 'words', 'seven'], {
+      size: 's',
+    });
     await show(look, 1160, 'panels');
     const row = await ask<{ foot: number[]; inside: boolean; flows: Flow[] }>(
       `(() => { const p = all('.ui-box'); return { foot: p.map((e) => Math.round(box(e).b)), inside: p.every((e) => box(e.querySelector('.ui-step-flow')).b <= box(e).b), flows: p.map((e) => flow(e)) }; })()`,

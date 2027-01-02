@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { matchRegistry, normalizeMarkup, registryVariants } from '../../lib/catalog/markup';
-import { RankBars, RankBarsLegend, sharedScale } from './RankBars';
+import { RankBars, RankBarsLegend, sharedScale, type RankRow } from './RankBars';
 
 const rows = [
   { label: '묘목과 씨앗', value: 1240000, before: 980000 },
@@ -19,13 +19,21 @@ const sample = ({
   before,
   belowZero,
   'below-zero': below = belowZero,
+  unknown,
+  unfinished,
   ...p
 }: Record<string, any>) => {
-  const all = below === 'true' ? rest : rows;
+  const all: RankRow[] = (below === 'true' ? rest : rows).map((r, i) => ({
+    ...r,
+    ...(unknown === 'true' && i === 2 && { value: null, known: '50만원 미만' }),
+    ...(unknown === 'true' &&
+      i === 3 && { value: null, reason: '영수증이 안 옴', before: undefined }),
+    ...(unfinished === 'true' && i === 0 && { unfinished: true }),
+  }));
   return (
     <RankBars
       unit="원"
-      rows={before === 'false' ? all.map(({ label, value }) => ({ label, value })) : all}
+      rows={before === 'false' ? all.map((r) => ({ ...r, before: undefined })) : all}
       {...p}
     />
   );
@@ -70,6 +78,23 @@ test('an amount of nothing has no bar', () => {
     />,
   );
   expect(html.match(/ui-rank-bars__bar"/g)).toHaveLength(1);
+});
+
+test('a row that is not known has its words and no bar, and no place for one without a mark', () => {
+  const html = renderToStaticMarkup(
+    <RankBars
+      rows={[
+        { label: '흙', value: 10 },
+        { label: '물', value: null, known: '5 미만', before: 4 },
+        { label: '씨앗', value: null, reason: '분실', unfinished: true },
+      ]}
+    />,
+  );
+  expect(html.match(/ui-rank-bars__bar"/g)).toHaveLength(1);
+  expect(html.match(/ui-rank-bars__track"/g)).toHaveLength(2);
+  expect(html).toContain('data-unknown="true">5 미만</b>');
+  expect(html).toContain('data-unknown="true">모름: 분실</b>');
+  expect(html).not.toContain('진행 중');
 });
 
 test('an amount below zero runs to the left of the line at zero', () => {

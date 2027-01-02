@@ -119,3 +119,14 @@ test('values that are shares already: no amount in a tile, its words, the list o
   expect(figure.table.heads).toEqual(['이름', '몫']);
   expect(figure.table.rows.every((r) => r.cells.length === 1)).toBe(true);
 });
+
+test('where the share leads the tile and the list leave out the amount, which is still said', () => {
+  const parts = [{ name: '가', value: 750000 }, { name: '나', value: 250000 }]; // prettier-ignore
+  const { tiles, table } = shareFigure({ parts, unit: '원', lead: 'share' });
+  expect(tiles.map((t) => [t.amount, t.share, t.listed])).toEqual([
+    ['', '75%', '75%'],
+    ['', '25%', '25%'],
+  ]);
+  expect(tiles[0]!.said).toBe('가 750,000원 (75%)');
+  expect(table.rows[0]!.cells[0]!.words).toBe('750,000원');
+});

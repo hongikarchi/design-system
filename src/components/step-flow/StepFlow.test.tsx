@@ -24,9 +24,11 @@ const sample = ({ first, weakest, bound, unknown, apart, ...more }: Record<strin
             ? { ...s, atLeast: true }
             : more.words === 'true' && i
               ? { ...s, words: ['평균 3일', '하루 안에', '여덟 주 동안'][i - 1] }
-              : more.category === 'true'
-                ? { ...s, category: i < 2 ? 1 : 2 }
-                : s,
+              : more.units === 'true' && !i
+                ? { ...s, unit: '건' }
+                : more.category === 'true'
+                  ? { ...s, category: i < 2 ? 1 : 2 }
+                  : s,
     )}
     markWeakest={weakest === 'true'}
     digits={more.digits === '1' ? 1 : undefined}

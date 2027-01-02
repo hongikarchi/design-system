@@ -10,6 +10,8 @@ export interface FlowStep extends Unknown {
   name: string;
   /** How many; `null` where it is not known, with what is `known` of it or the `reason`, in a word or two. Zero is a real count. */
   value: number | null;
+  /** After its count, where that is another one than the chart's (신청 320건, then 명). */
+  unit?: string;
   /** The count is a lower bound: it says 이상, and the share out of it 이하. */
   atLeast?: boolean;
   /** It does not follow from the step before: others are counted, or from another source. No share between the two and no
@@ -69,7 +71,9 @@ function shareOf(from?: FlowStep, to?: FlowStep, digits?: 1) {
 }
 
 const countWords = (s: FlowStep, unit: string) =>
-  known(s) ? fullAmount(s.value, unit) + (s.atLeast ? ' 이상' : '') : s.known || s.reason || '모름';
+  known(s)
+    ? fullAmount(s.value, s.unit ?? unit) + (s.atLeast ? ' 이상' : '')
+    : s.known || s.reason || '모름';
 
 /** Where the run of steps that `i` belongs to begins. */
 const startOf = (steps: FlowStep[], i: number): number =>
@@ -90,7 +94,8 @@ function said(steps: FlowStep[], i: number, unit: string, digits?: 1): string[] 
   if (share && known(before) && known(step)) {
     const by = step.value - before.value;
     if (by <= 0) lines.push(`앞 단계의 ${share.words}`);
-    if (by) lines.push(`${fullAmount(Math.abs(by), unit)}${share.bound && ' 이상'} ${by < 0 ? '줄어듦' : '늘어남'}`); // prettier-ignore
+    /* no difference between 건 and 명 */
+    if (by && (step.unit ?? unit) === (before.unit ?? unit)) lines.push(`${fullAmount(Math.abs(by), step.unit ?? unit)}${share.bound && ' 이상'} ${by < 0 ? '줄어듦' : '늘어남'}`); // prettier-ignore
   }
   const all = i > start + 1 ? shareOf(steps[start], step, digits) : null;
   /* after a step counted apart, the first is that one, by its name */

@@ -19,13 +19,16 @@ import type { Category } from './react';
 export interface NamedFigure extends Unknown {
   name: string;
   value: number | null;
-  /** The one the title speaks of: its column is filled with ink. */
-  mark?: boolean;
+  /** The one the title speaks of: its column is filled with ink, or with `category` in the full colour of its category
+      while those of the others are light. */
+  mark?: boolean | 'category';
   /** The amount of the last period: a level mark at its height. */
   before?: number;
+  /** The larger amount this one is a part of (the seats there were): a hollow column around it. */
+  of?: number;
   /** What it has so far, of a time that still runs. */
   unfinished?: boolean;
-  /** The category it is, by its number: its column takes the hue. The one with `mark` stays in ink. */
+  /** The category it is, by its number: its column takes the hue. */
   category?: Category;
 }
 
@@ -59,6 +62,7 @@ export function namedColumns(
   scale: Partial<FigureScale> & { axis?: boolean } = {},
   unit = '',
   beforeLabel = '지난달',
+  ofLabel = '전체',
 ) {
   const own = sharedScale(things);
   const {
@@ -72,27 +76,34 @@ export function namedColumns(
   const values = things.map((t) => t.value);
   /* the amounts that stay where not all have room: of those marked, else the greatest */
   const greatest = values.indexOf(Math.max(...values.filter((v) => v !== null)));
-  /* with a mark of the last period no amount stands in the plot, where it would read as the amount of the mark */
+  /* with a mark of the last period, or a column around it, no amount stands in the plot, where it would read as theirs */
   const last = things.some((t) => t.before !== undefined);
+  const around = things.some((t) => t.of !== undefined);
+  const coloured = things.some((t) => t.mark === 'category');
   const columns = things.map((t, i) => {
-    const said = amountOf(t, unit);
+    const said =
+      (t.of === undefined ? '' : `${ofLabel} ${fullAmount(t.of, unit)} 가운데 `) +
+      amountOf(t, unit);
     const was = t.before === undefined ? [] : [`${beforeLabel} ${fullAmount(t.before, unit)}`];
     const amount = t.value === null || scale.axis ? undefined : shortAmount(t.value);
     const known = t.value === null ? t.known : undefined;
+    const alone = t.before === undefined && t.of === undefined;
     return {
       name: t.name,
       /* a span of amounts or hours goes on after its sign: 1~ 6시간 */
       pieces: t.name.replaceAll('~', '\u2060~\u200b'),
-      mark: !!t.mark,
+      mark: t.mark === 'category' && t.category ? 'category' : t.mark ? 'true' : undefined,
+      quiet: coloured && !t.mark && !!t.category,
       category: t.category === undefined ? undefined : String(t.category),
       ...columnOf(t.value),
       kind: t.value !== null && t.unfinished ? ('unfinished' as const) : undefined,
       unknown: t.value === null,
-      known: t.before === undefined ? known : undefined,
+      known: alone ? known : undefined,
       before: t.before === undefined ? undefined : atOf(t.before),
-      amount: last ? undefined : amount,
+      of: t.of === undefined ? undefined : columnOf(t.of),
+      amount: last || around ? undefined : amount,
       /* under the plot, over the name */
-      foot: last ? (amount ?? (t.before === undefined ? undefined : known)) : undefined,
+      foot: last || around ? (amount ?? (alone ? undefined : known)) : undefined,
       kept: marked < 0 ? i === greatest : !!t.mark,
       words: [`${t.name} ${said}`, ...was].join(', '),
       tip: [t.name, said, ...was].join('\n'),
@@ -108,8 +119,9 @@ export function namedColumns(
     lines,
     columns,
     feet: columns.some((c) => c.foot),
-    /* what stands over the chart: the mark of the last period, and a column that still runs */
+    /* what stands over the chart: the column around, the mark of the last period, and a column that still runs */
     legend: [
+      ...(around ? [{ kind: 'of' as const, words: ofLabel }] : []),
       ...(last ? [{ kind: 'before' as const, words: beforeLabel }] : []),
       ...(columns.some((c) => c.kind)
         ? [{ kind: 'unfinished' as const, words: KINDS.unfinished }]
@@ -126,22 +138,27 @@ export function namedColumns(
   };
 }
 
-/** Every thing with its amount in full, and that of the last period where one is given. */
+/** Every thing with its amount in full, and the one it is a part of and that of the last period where they are given. */
 export function namedTable(
   things: NamedFigure[],
   unit = '',
   beforeLabel = '지난달',
+  ofLabel = '전체',
 ): ReturnType<typeof tableFigure> {
-  const before = things.some((t) => t.before !== undefined);
+  const more = [
+    { head: ofLabel, amounts: things.map((t) => t.of) },
+    { head: beforeLabel, amounts: things.map((t) => t.before) },
+  ].filter((m) => m.amounts.some((v) => v !== undefined));
   return {
-    heads: ['이름', '값', ...(before ? [beforeLabel] : [])],
-    rows: things.map((t) => ({
+    heads: ['이름', '값', ...more.map((m) => m.head)],
+    rows: things.map((t, i) => ({
       name: t.name,
       cells: [
         { words: amountOf(t, unit), long: t.value === null && !!t.reason },
-        ...(before
-          ? [{ words: t.before === undefined ? '' : fullAmount(t.before, unit), long: false }]
-          : []),
+        ...more.map(({ amounts: { [i]: v } }) => ({
+          words: v === undefined ? '' : fullAmount(v, unit),
+          long: false,
+        })),
       ],
     })),
   };

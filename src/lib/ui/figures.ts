@@ -118,8 +118,11 @@ export function axisWords(lines: number[]) {
   };
 }
 
-const figuresOf = (points: { value: number | null; before?: number }[]) =>
-  points.flatMap((p) => [p.value, p.before ?? null]).filter((v): v is number => v !== null);
+type Sized = { value: number | null; before?: number; of?: number };
+const figuresOf = (points: Sized[]) =>
+  points
+    .flatMap((p) => [p.value, p.before ?? null, p.of ?? null])
+    .filter((v): v is number => v !== null);
 
 /** The lines of a value axis: 1, 2 or 5 times a power of ten apart, four or five of them, from under the least value to
     over the greatest. It need not start at zero, and does not cross it for the values' sake alone. Whole values have
@@ -148,7 +151,7 @@ export function axisLines(values: number[], most = 4): number[] {
 
 /** One scale for several column charts or rank bars, so that they can be compared: zero, and the least and the greatest
     of all their values. */
-export function sharedScale(...series: { value: number | null; before?: number }[][]): FigureScale {
+export function sharedScale(...series: Sized[][]): FigureScale {
   const all = series.flatMap(figuresOf);
   return { min: Math.min(0, ...all), max: Math.max(0, ...all) };
 }
@@ -619,7 +622,7 @@ export function columnFigure(
 /** Where each bar begins and how far it runs, and where the mark of the last period stands, between the least and the
     greatest of them all or on the scale given; `zero` is the place a bar begins at, or ends when it is below zero. */
 export function rankFigure(
-  rows: { value: number; before?: number }[],
+  rows: { value: number | null; before?: number }[],
   scale: Partial<FigureScale> = {},
 ) {
   const own = sharedScale(rows);
@@ -630,8 +633,8 @@ export function rankFigure(
   return {
     zero,
     runs: rows.map((r) => ({
-      from: Math.min(zero, x(r.value)),
-      width: tidy(Math.abs(x(r.value) - zero)),
+      from: Math.min(zero, x(r.value ?? 0)),
+      width: tidy(Math.abs(x(r.value ?? 0) - zero)),
       before: r.before === undefined ? undefined : x(r.before),
     })),
   };

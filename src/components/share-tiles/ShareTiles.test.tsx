@@ -38,6 +38,7 @@ const sample = (p: Record<string, any>) => (
     fill={p.fill}
     digits={p.digits === '1' ? 1 : undefined}
     amounts={p.amounts}
+    lead={p.lead}
     low={p.low === 'true'}
     view={p.view}
   />

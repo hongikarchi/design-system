@@ -48,7 +48,7 @@ const sample = ({
             : unfinished === 'true' && i === 4 && k === 4
               ? { value: v, unfinished: true }
               : words === 'true' && i === 2 && k === 2
-                ? { value: 0, words: '본전' }
+                ? { value: 0, words: '본전', note: '재료비와 가게 세만 나옴' }
                 : link === 'true'
                   ? { value: v, href: '#' }
                   : won

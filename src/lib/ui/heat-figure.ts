@@ -13,12 +13,19 @@ import {
 
 /** An amount, one that still runs (what there is so far), or what stands in an empty cell: null where it is not known
     (모름), what is known of it (3명 미만), or the reason there is none (휴무). `words` are the page's own for an amount
-    (본전): they stand in the cell in its place, and the amount is still said on hover and in the table. `href` makes the
-    cell a link, to what the amount is made of. */
+    (본전): they stand in the cell in its place, and the amount is still said on hover and in the table. `note` is what is
+    said there after the amount, in place of `words`, where the cell has no room for it. `href` makes the cell a link, to
+    what the amount is made of. */
 export type HeatValue =
   | number
   | null
-  | ({ value: number | null; unfinished?: boolean; words?: string; href?: string } & Unknown)
+  | ({
+      value: number | null;
+      unfinished?: boolean;
+      words?: string;
+      note?: string;
+      href?: string;
+    } & Unknown)
   | (Unknown & { href?: string } & ({ known: string } | { reason: string }));
 export interface HeatRow {
   name: string;
@@ -81,6 +88,8 @@ const runs = (v: HeatValue | undefined) =>
 /** The page's own words for an amount that is known. */
 const ownOf = (v: HeatValue | undefined) =>
   v && typeof v === 'object' && 'value' in v && v.value !== null ? v.words : undefined;
+const moreOf = (v: HeatValue | undefined) =>
+  v && typeof v === 'object' && 'value' in v && v.value !== null ? v.note : undefined;
 const hrefOf = (v: HeatValue | undefined) => (v && typeof v === 'object' ? v.href : undefined);
 const noteOf = (v: HeatValue | undefined) =>
   (v && typeof v === 'object' && unknownNote(v)) || '모름';
@@ -106,7 +115,7 @@ export function heatFigure({
   const wordsOf = (given: HeatValue | undefined) => {
     const v = numberOf(given);
     return typeof v === 'number'
-      ? [(runs(given) ? `${KINDS.unfinished} ` : '') + full(v), ownOf(given)]
+      ? [(runs(given) ? `${KINDS.unfinished} ` : '') + full(v), moreOf(given) ?? ownOf(given)]
           .filter(Boolean)
           .join(', ')
       : noteOf(given);
@@ -179,7 +188,7 @@ export function heatFigure({
         const [given, v] = [r.values[k], numberOf(r.values[k])];
         return {
           words: wordsOf(given),
-          long: typeof v !== 'number' && (!v?.known || !!v.reason),
+          long: typeof v === 'number' ? !!moreOf(given) : !v?.known || !!v.reason,
           href: hrefOf(given),
         };
       }),

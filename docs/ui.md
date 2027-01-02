@@ -385,7 +385,8 @@ foot and a comment box at the screen's end stay over it.
 - `area` fills a `line-chart` of one line lightly down to zero, which is then in its scale: for an amount that is there (stock,
   savings), not for a price or a score.
 - `size="s"` is the low form for a card about 130px high, its heading included, and 16 to 22rem wide: `line-chart` (one line),
-  `dot-rows` up to three rows, `share-rings` up to four rings; also `heat-grid` and `step-flow`. Names, amounts and what a mark
+  `dot-rows` up to three rows, `share-rings` up to four rings; also `heat-grid`, `step-flow` and `waterfall-chart` (its
+  rows are then 2rem, as is the place a finger can hit, and never overlap). Names, amounts and what a mark
   says stay; the numbers of a scale are fewer or none, a line has a dot only at the current month, the last one expected and one
   alone between two gaps (the others show when pointed at), and the count of a ring is said on hover, focus and a tap only.
 - `things` of a `column-chart` are columns that are no months, in the order given: a `name` each, in up to two lines, and
@@ -393,7 +394,9 @@ foot and a comment box at the screen's end stay over it.
   own. With `axis` the amounts stand beside the chart instead. Up to about twelve, one amount each. `before` is a level mark
   at the amount of the last period, named over the chart by `beforeLabel` (지난주), as in `rank-bars`; the amounts then all
   stand under the columns, over the names, so that none reads as the amount of a mark; `unfinished` is drawn as
-  for a month.
+  for a month. `of` is the larger amount a column is a part of (seats sold of the seats there were): a hollow column around
+  it, named over the chart by `ofLabel`, with the amounts under the columns too. `mark: 'category'` in place of `true` fills
+  the marked column with the full colour of its `category` and makes the others light.
 - `category` (1 to 12) on a part of `stacked-areas`, `share-tiles`, `split-bar` or a `series` of a `column-chart` is the hue
   it has in every chart, whatever its place in the order. A part without one keeps the hue of its place, or takes the next
   free one where a given hue is that or almost that (5 and 9, for one); 그 밖 stays grey. `category="rest"` is that grey for
@@ -442,7 +445,8 @@ foot and a comment box at the screen's end stay over it.
   known is `null` (모름), `{ reason: '안 올림' }` or `{ known: '3명 미만' }`: a dashed cell without
   colour. In the cell `known` stands without its reason. A word in place of a number (휴무) is such a `reason`; the
   strongest cell is framed with `mark` and `words: '가장 많음'`. `{ value: 0, words: '본전' }` puts the page's own words in
-  the place of an amount that is known; the amount is still said on hover and in the table. A cell whose count still runs is
+  the place of an amount that is known; the amount is still said on hover and in the table, and after it these words, or
+  `note` in their place (`{ value: 12, words: '많음', note: '비가 와서 안에 앉은 손님' }`; `words` may be left out). A cell whose count still runs is
   `{ value: 12, unfinished: true }`: in the colour of what there is so far, with a dashed edge, and 진행 중 in the legend.
 - `href` on a value (`{ value: 12, href: '/day/3' }`, also on an empty cell) makes the cell of a `heat-grid` a real link, and
   so does `href` on a part of `share-tiles`: Enter, a middle click and the browser's own menu work as on any link. The chart
@@ -495,11 +499,16 @@ foot and a comment box at the screen's end stay over it.
   would be too narrow for its amount and its name in two lines, or the whole for 27rem, the columns turn into rows: nine
   short names stand in about 535px. `orientation="vertical"` asks for the rows in a wide place
   too, for many steps or long names.
+- A row of `rank-bars` that is not known is `null` with its `reason` or what is `known`: the words in place of the amount, no
+  bar. `unfinished` is drawn as for a month, with 진행 중 beside the name. `before` is named by a `RankBarsLegend` in the
+  panel's head, in the same words as `beforeLabel`.
 - `swing-bars` change one thing at a time and sort themselves, the longest first; `note` says by how much (2,500원 올림). The
   side says what is done, `sides` in its words (반대로 하면, 이렇게 하면); the sign and the colour say gain or loss. A side that
   is not known is `null`, one that cannot be done is left out (`value` or `opposite`): it is not drawn, is no stop of the
   keys, and the table says 없음. An amount of 0 is known and stays a stop. Without any `opposite` there is one side. `digits={1}` gives the amounts one
-  decimal. With `height="fill"` the bars grow with their rows, up to 2.5rem. One amount a row is `rank-bars`.
+  decimal. With `height="fill"` the bars grow with their rows, up to 2.5rem. Under 30rem each name stands over its bars;
+  `narrow="line"` keeps one line for each row down to 18rem, or 12rem with one side only, for short names. One amount a row
+  is `rank-bars`.
 - `step-flow` is for the same people going through two to ten steps in order. It runs across from 28rem where each step has
   room for its name in two lines and for the share beside its bar (eight short names in about 635px), otherwise down;
   `size="s"` is the low form for a card, both ways. Things without an order are `rank-bars`; where
@@ -514,7 +523,8 @@ foot and a comment box at the screen's end stay over it.
   - The share between two steps is of the step just before. `atLeast` makes a count a lower bound (이상): the share out of it
     is 이하, the share into it 이상, and between two such steps there is none.
   - `words` on a step (평균 3일) stand between it and the one before in the place of the share, which is still said on hover
-    and in the table. `category` colours the bar of a step, for what has that hue in a chart beside it.
+    and in the table. `category` colours the bar of a step, for what has that hue in a chart beside it. `unit` on a step is
+    its own (신청 320건, then 명); between two units no difference is said, only the share.
   - `digits={1}` gives every share to one decimal (36.9%).
   - A step larger than the one before it widens the body and says 늘어남 in place of a share: a share of those who went on
     cannot pass 100 %. What it says on hover gives how many more.
@@ -522,8 +532,7 @@ foot and a comment box at the screen's end stay over it.
     side.
   - `markWeakest` marks the piece with the lowest share, 가장 낮음. It stays unmarked when the next lowest is less than ten
     points away, or when a share is unknown or its bound leaves the order open.
-  - It runs across from 7rem a step (at least 28rem), otherwise down; `orientation="vertical"` runs it down in a wide place
-    too, for a small card.
+  - `orientation="vertical"` runs it down in a wide place too, for a small card.
 - `dot-map`, `before-after`, `limit-dots` and `slope-chart` are four parts, one for each question, since they take different figures; the
   dots, their sizes and the words for what is not known are the same in all.
   - A thing with an unknown amount is `null` with a `reason`. It is not drawn; the words under the chart count and name it
@@ -566,7 +575,8 @@ foot and a comment box at the screen's end stay over it.
   tile to another place. Colour and pattern go by the order given. A tile without room for its words has a number, one too
   small for that only its colour, and the list under the tiles says the rest. Past `limit` (12) the smallest are one grey
   tile, 그 밖 N개, which says what it holds on hover, focus and a tap; the table names every part. `digits={1}` gives the
-  shares one decimal. `mark` frames the part the title speaks of. `null` (with its `reason`) is said under the tiles, and the
+  shares one decimal. `lead="share"`, for a small card, has the share larger than the name; the amount is then said on hover,
+  focus and a tap and in the table only. `mark` frames the part the title speaks of. `null` (with its `reason`) is said under the tiles, and the
   shares are then of what is known; 0 is named in the list. `atLeast` on a part of which only the minimum is known adds 이상
   to it, to its share and to the sum, and 이하 to the other shares; with two such parts the shares have no such word and a note
   says so. With `height="fill"` they go down to 14rem, with `low` to 6rem,

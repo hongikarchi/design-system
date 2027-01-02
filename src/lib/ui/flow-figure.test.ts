@@ -154,3 +154,12 @@ test('a category is for the bar of its step', () => {
   const steps = of(3, 2).map((s, i) => (i ? { ...s, category: 2 as const } : s));
   expect(draw(steps).steps.map((s) => s.category)).toEqual([undefined, 2]);
 });
+
+test('a step has a unit of its own, and no difference is said between two units', () => {
+  const steps = of(320, 262, 118).map((s, i) => (i ? s : { ...s, unit: '건' }));
+  const g = draw(steps);
+  expect(g.steps.map((s) => s.count)).toEqual(['320건', '262명', '118명']);
+  expect(g.steps[1]!.tip).toBe('s1 262명\n앞 단계의 82%');
+  expect(g.steps[2]!.tip).toContain('144명 줄어듦');
+  expect(flowTable({ steps, unit: '명' }).rows[0]!.cells[0]!.words).toBe('320건');
+});

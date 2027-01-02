@@ -119,6 +119,14 @@ test('all amounts in one unit, said once; own words stand for an amount, which i
   expect(g.table[0]!.cells[1]!.words).toBe('12,300원');
 });
 
+test('a note is said after the amount in the place of the words of the cell', () => {
+  const values = [{ value: 0, words: '본전', note: '가게 세만 나옴' }, { value: 3, note: '비' }, { value: null, known: '5 미만' }]; // prettier-ignore
+  const g = heatFigure({ columns: ['a', 'b', 'c'], rows: [{ name: '가', values }], unit: '원' });
+  expect(g.rows[0]!.cells.map((c) => c.words)).toEqual(['본전', '3', '5 미만']);
+  expect(g.rows[0]!.cells.map((c) => c.said)).toEqual(['0원, 가게 세만 나옴', '3원, 비', '5 미만']);
+  expect(g.table[0]!.cells.map((c) => c.long)).toEqual([true, true, false]);
+});
+
 test('the words under cells by colour alone say only what is true of links', () => {
   const words = (...values: HeatValue[]) =>
     heatFigure({ columns: ['가', '나'], rows: [{ name: '월', values }] }).legend.bare;

@@ -6,6 +6,7 @@
 //   in a small card the dots that are seen lie apart, and the others are seen when they are pointed at
 //   the amounts of columns with a mark of the last period stand under the plot, clear of one another and of the names
 //   how many broke the limit is said over the chart, and no name of a dot is cut by the line of a turn
+//   rows that are not known or still run, and amounts out of a larger one or beside the one chosen, are whole (#847)
 //   every line of several is drawn, as is the mark of the last period, and the words of what is not known are seen
 //
 // node scripts/check/small-cards.ts        (about 20 s)
@@ -75,6 +76,10 @@ window.below = (width, axis) => {
 };
 /* pointed at by the keys a quiet dot is seen */
 window.pointed = () => { const e = document.querySelector('.ui-line-chart__dot[data-quiet]'); e.focus(); return getComputedStyle(e).backgroundColor !== 'rgba(0, 0, 0, 0)'; };
+/* an amount inside a larger one: both are drawn, each its own way, the one within the other */
+const face = (e) => [undefined, '::before', '::after'].map((of) => { const c = getComputedStyle(e, of); return [c.content, c.backgroundColor, c.backgroundImage, c.borderTopStyle, c.borderTopWidth, c.borderTopColor].join(); }).join();
+window.inner = () => { const all2 = all('.ui-column-chart__of'); return all2.length > 0 && all2.every((o) => { const c = o.parentElement.querySelector('.ui-column-chart__column'), a = o.getBoundingClientRect(), b = c.getBoundingClientRect(); return a.height > 2 && a.top <= b.top + 1 && face(o) !== face(c); }); };
+window.chosen = () => { const s = all('section')[1], quiet = all('.ui-column-chart__column[data-quiet]', s), one = all('.ui-column-chart__column:not([data-quiet])', s); return one.length === 1 && quiet.length > 0 && quiet.every((q) => face(q) !== face(one[0])); };
 /* over the lines stands only what has no ground */
 window.covers = () => all('.ui-line-chart__dot[data-dotless]').filter((e) => getComputedStyle(e).backgroundColor !== 'rgba(0, 0, 0, 0)').length;
 const row = (from, n, now) => Array.from({ length: n }, (_, i) => ({ month: new Date(Date.UTC(2025, from - 1 + i, 1)).toISOString().slice(0, 7), value: 100 + ((i * 37) % 50), forecast: i >= now }));
@@ -112,6 +117,10 @@ const REST = [
   ['column-chart', { things: 'before' }],
   ['column-chart', { things: 'before', axis: 'true' }],
   ['column-chart', { things: 'steps' }],
+  ['column-chart', { things: 'of' }],
+  ['column-chart', { things: 'chosen' }],
+  ['rank-bars', { unknown: 'true', unfinished: 'true' }],
+  ['rank-bars', { unknown: 'true', unfinished: 'true', before: 'false' }],
   ['count-dots', { people: '114' }],
   ['limit-dots', { order: 'true' }],
   ['limit-dots', { stretches: 'true' }],
@@ -174,6 +183,21 @@ await Promise.all(
 );
 const ask = await open();
 await ask(`show('default', 256, ${JSON.stringify(SMALL)})`);
+for (const [theme, more] of [
+  ['default', open()],
+  ['dark', open()],
+  ['high contrast', open(true)],
+] as const) {
+  const seen = await more;
+  await seen(
+    `show('${theme === 'dark' ? theme : 'default'}', 390, [['column-chart', { things: 'of' }], ['column-chart', { things: 'chosen' }]])`,
+  );
+  await ok(
+    await seen('inner()'),
+    `${theme}: the amount is told from the larger one it is a part of`,
+  );
+  await ok(await seen('chosen()'), `${theme}: the one chosen is drawn apart from the others`);
+}
 await ok(await ask('pointed()'), 'a dot that is pointed at is seen');
 await ok((await ask<number>("noted('chart')")) > 0, 'the words of a mark are in the chart');
 await ok((await ask<number>("noted('page')")) === 0, 'with notes="page" they are not');
