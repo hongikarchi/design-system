@@ -339,7 +339,7 @@ export const COVERS: [RegExp, string[] | 'all' | 'screen' | 'none'][] = [
     ],
   ],
   [
-    /^src\/lib\/ui\/(topics\/(basics|content|date|feedback|form|layout|list-views|navigation|search|share)|select)\.ts$/,
+    /^src\/lib\/ui\/(topics\/(basics|content|date|feedback|form|layout|list-views|navigation|search|share)\.ts|topics\/form\.css|select\.ts)$/,
     ['split view banners, grouped list by keys'],
   ],
   [
