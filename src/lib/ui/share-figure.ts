@@ -1,6 +1,6 @@
 /* share-figure.ts: the tiles of `share-tiles`: which parts have one, where each stands and what it says; and, in the
    browser, which of them have room for their words. The registry and the React component draw from the same answers. */
-import { fullAmount, huesOf, shortAmount, unknownWords, type Unknown } from './figures';
+import { fullAmount, huesOf, shareWords, shortAmount, unknownWords, type Unknown } from './figures';
 import type { PartCategory } from './react';
 import { widthOf } from './swing-figure';
 
@@ -42,14 +42,6 @@ const MOST = 12;
 /* the size the words are fitted to until the browser measures: the chart's own, in a wide panel */
 const [WIDE, HIGH] = [560, 272];
 
-const shareWords = (share: number, bound = '', digits = 0) => {
-  const least = 10 ** -digits;
-  const [low, high] = [share < least / 2, share > 100 - least / 2 && share < 100];
-  const words = (Math.round(share / least) * least).toFixed(digits);
-  if (bound && share < 100 && !(bound === ' 이하' && low))
-    return `${low || high ? Number(share.toFixed(digits + 1)) : words}%${bound}`;
-  return low ? `${least}% 미만` : high ? `${100 - least}% 넘음` : `${words}%`;
-};
 /** An amount as short as it can be told beside its unit: 312만원, but 12,000만원. */
 const amountIn = (v: number, unit: string) =>
   v < 1e4 || /^[천만억]/.test(unit) ? fullAmount(v, unit) : shortAmount(v) + unit;

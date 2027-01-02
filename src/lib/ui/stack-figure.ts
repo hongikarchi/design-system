@@ -8,6 +8,7 @@ import {
   fullAmount,
   huesOf,
   lineFigure,
+  shareWords,
   tableFigure,
   unknownWords,
   type LinePoint,
@@ -97,11 +98,9 @@ const moves = ({ points }: Pick<StackPart, 'points'>) => {
 const shareOf = (p: StackPoint, all: StackPoint[]) => {
   const sum = all.reduce((n, q) => n + amount(q), 0);
   const share = sum ? (amount(p) / sum) * 100 : 0;
-  const tiny = share > 0 && share < 0.5;
-  const words = tiny ? '1% 미만' : `${Math.round(share)}%`;
   const others = all.some((q) => q !== p && q.atLeast);
-  if (p.atLeast) return others || tiny ? '' : words + (share < 100 ? ' 이상' : '');
-  return others && share && !tiny ? `${words} 이하` : words;
+  if (p.atLeast && (others || (share > 0 && share < 0.5))) return '';
+  return shareWords(share, p.atLeast ? ' 이상' : others && share ? ' 이하' : '');
 };
 
 export function stackFigure({ parts, unit = '', order = 'steady', limit = MOST }: StackGiven) {

@@ -1924,20 +1924,27 @@
 			};
 		});
 	}
+	/** A share in words: never 0% or 100% of what is not nothing or not all, but 1% 미만 and 99% 넘음. `bound` (이상, 이하) is
+	for a share of which only the least or the most is known. */
+	var shareWords = (share, bound = "", digits = 0) => {
+		const least = 10 ** -digits;
+		const [low, high] = [share > 0 && share < least / 2, share >= 100 - least / 2 && share < 100];
+		const words = (Math.round(share / least) * least).toFixed(digits);
+		if (bound && (bound === " 이하" ? !low : share < 100)) return `${low || high ? Number(share.toFixed(digits + 1)) : words}%${bound}`;
+		return low ? `${least}% 미만` : high ? `${100 - least}% 넘음` : `${words}%`;
+	};
 	/** The share of each part in words, with `digits` after the point, and its step of the ramp: 1 to 4 from strong to pale,
 	5 white, 6 grey, 7 to 12 the same again with stripes, as the last of which every further part is drawn too. With a
 	`category` on any part, those without one and without a `tone` get a free hue in place of a step; `rest` alone is the
-	grey after the steps and leaves them. A part that is not
-	known has no share; the others are shares of what is known. `within` is its share of its `group`, where others are
-	in that too. */
+	grey after the steps and leaves them. A part that is not known has no share, nor has one below zero; the others are
+	shares of what is left. `within` is its share of its `group`, where others are in that too. */
 	function splitFigure(parts, digits = 0) {
-		const least = 10 ** -digits;
 		const shareIn = (value, all) => {
 			const sum = all.reduce((n, p) => n + Math.max(0, p.value ?? 0), 0) || 1;
 			const share = Math.max(0, value) / sum * 100;
 			return {
 				share,
-				words: share > 0 && share < least / 2 ? `${least}% 미만` : `${share.toFixed(digits)}%`
+				words: value < 0 ? "" : shareWords(share, "", digits)
 			};
 		};
 		const own = parts.some((p) => p.category && p.category !== "rest");
@@ -1953,7 +1960,7 @@
 			return {
 				share: tidy$2(share),
 				words,
-				...group.length > 1 && { within: `${p.group} 가운데 ${shareIn(p.value, group).words}` },
+				...group.length > 1 && words && { within: `${p.group} 가운데 ${shareIn(p.value, group).words}` },
 				...p.category || own && !p.tone ? { category: hues[i].category } : { tone: String(p.tone ?? Math.min(12, i + 1)) }
 			};
 		});
@@ -4043,11 +4050,9 @@
 	var shareOf = (p, all) => {
 		const sum = all.reduce((n, q) => n + amount(q), 0);
 		const share = sum ? amount(p) / sum * 100 : 0;
-		const tiny = share > 0 && share < .5;
-		const words = tiny ? "1% 미만" : `${Math.round(share)}%`;
 		const others = all.some((q) => q !== p && q.atLeast);
-		if (p.atLeast) return others || tiny ? "" : words + (share < 100 ? " 이상" : "");
-		return others && share && !tiny ? `${words} 이하` : words;
+		if (p.atLeast && (others || share > 0 && share < .5)) return "";
+		return shareWords(share, p.atLeast ? " 이상" : others && share ? " 이하" : "");
 	};
 	function stackFigure({ parts, unit = "", order = "steady", limit = MOST$2 }) {
 		const times = [...new Set(parts.flatMap((p) => p.points.map((q) => q.month)))].sort();
@@ -4377,7 +4382,7 @@
 		const blocks = of > 20 ? 2 : 1;
 		const row = Math.min(over, blocks * 5);
 		const outside = seatsOf([["over", row], ["none", tidy(Math.ceil(row) - row)]]);
-		const share = (n) => of ? ` (${Math.round(n / of * 100)}%)` : "";
+		const share = (n) => of ? ` (${shareWords(n / of * 100)})` : "";
 		const aim = goal === void 0 ? void 0 : `${called.goal} ${fullAmount(goal)}`;
 		const said = [
 			`${fullAmount(of)}자리`,
@@ -4433,13 +4438,6 @@
 	// src/lib/ui/share-figure.ts
 	var MOST = 12;
 	var [WIDE, HIGH] = [560, 272];
-	var shareWords = (share, bound = "", digits = 0) => {
-		const least = 10 ** -digits;
-		const [low, high] = [share < least / 2, share > 100 - least / 2 && share < 100];
-		const words = (Math.round(share / least) * least).toFixed(digits);
-		if (bound && share < 100 && !(bound === " 이하" && low)) return `${low || high ? Number(share.toFixed(digits + 1)) : words}%${bound}`;
-		return low ? `${least}% 미만` : high ? `${100 - least}% 넘음` : `${words}%`;
-	};
 	/** An amount as short as it can be told beside its unit: 312만원, but 12,000만원. */
 	var amountIn = (v, unit) => v < 1e4 || /^[천만억]/.test(unit) ? fullAmount(v, unit) : shortAmount(v) + unit;
 	/** Tiles whose areas are the amounts, in their order from the top left, as near to squares as their order allows; in
@@ -18173,6 +18171,7 @@
 					"칸은 여섯이 읽기 좋고 열둘까지 둘 수 있다. 일곱째부터 빗금이 붙는다. 더 있으면 기타로 묶는다.",
 					"모르는 몫은 0으로 적지 않는다. 줄에 모름이라고, 아는 만큼(known: 10만원 미만)을 주면 그 말이 나오고, 비율은 아는 몫끼리 센다.",
 					"비율은 아래 줄에만 적고 막대 안에 또 적지 않는다.",
+					"전부가 아니면 100%라고, 없는 것이 아니면 0%라고 적지 않는다(99% 넘음, 1% 미만). 0보다 작은 몫은 금액만 적는다.",
 					"순서가 없는 몫에는 저마다 색을 정해 준다(category). 진한 색에서 옅은 색으로 가는 기본은 큰 순서나 위험한 순서일 때 쓴다.",
 					"묶고 남은 나머지는 category를 rest로 준다. 다른 그래프의 그 밖 N개와 같은 회색이고 무늬가 없다.",
 					"값이 이미 비율이면 금액을 적지 않는다(amounts: none).",

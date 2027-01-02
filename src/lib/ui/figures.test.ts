@@ -20,6 +20,7 @@ import {
   sharedScale,
   shortAmount,
   huesOf,
+  shareWords,
   splitFigure,
   tableFigure,
   type MonthFigure,
@@ -264,6 +265,31 @@ test('the rest is grey: it takes no hue from another part and leaves steps as th
     ['3', 'var(--_whole)'],
     ['2', 'var(--_slanted)'],
     ['rest', undefined],
+  ]);
+});
+
+test('a share is 0% or 100% only where it is nothing or all', () => {
+  const said = (...shares: number[]) => shares.map((s) => shareWords(s));
+  expect(said(0, 0.3, 0.5, 99.4, 99.5, 99.99, 100)).toEqual([
+    '0%',
+    '1% 미만',
+    '1%',
+    '99%',
+    '99% 넘음',
+    '99% 넘음',
+    '100%',
+  ]);
+  expect([99.95, 99.94, 0.04].map((s) => shareWords(s, '', 1))).toEqual([
+    '99.9% 넘음',
+    '99.9%',
+    '0.1% 미만',
+  ]);
+  expect([99.7, 100].map((s) => shareWords(s, ' 이상'))).toEqual(['99.7% 이상', '100%']);
+  expect([99.7, 100].map((s) => shareWords(s, ' 이하'))).toEqual(['99.7% 이하', '100% 이하']);
+  expect(seatFigure({ of: 300, taken: 299 }).said).toEqual([
+    '300자리',
+    '찬 자리 299 (99% 넘음)',
+    '빈 자리 1 (1% 미만)',
   ]);
 });
 

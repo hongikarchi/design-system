@@ -67,3 +67,23 @@ test('a target that is off says so in words too; a part of nothing has a row and
   expect(none.match(/ui-split-bar__part/g)).toHaveLength(1);
   expect(none.match(/<li>/g)).toHaveLength(2);
 });
+
+test('a part below zero has its amount and no share, which is never said to be 0%', () => {
+  const html = (given: object) =>
+    renderToStaticMarkup(
+      <SplitBar
+        label="예산"
+        parts={[
+          { label: '꽃', value: 997 },
+          { label: '길', value: 3 },
+          { label: '연못', value: -40 },
+        ]}
+        {...given}
+      />,
+    );
+  const own = html({ unit: '원' });
+  expect(own).toContain('>−40원</span><b class="ui-split-bar__share"></b>');
+  expect(own).toContain('99% 넘음');
+  expect(html({ amounts: 'none' })).toContain('<b class="ui-split-bar__share">−40%</b>');
+  expect(own).not.toContain('0%<');
+});

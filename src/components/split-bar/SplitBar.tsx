@@ -10,7 +10,8 @@ export interface SplitPart {
   /** Kept across renders; the index when left out. */
   id?: string;
   label: string;
-  /** `null` where it is not known: its row says 모름, and the shares are of what is known. */
+  /** `null` where it is not known: its row says 모름, and the shares are of what is known. One below zero has its amount
+      in its row, no share and no place in the bar. */
   value: number | null;
   /** What is known of it where `value` is null (3명 미만): its row says this in place of 모름. */
   known?: string;
@@ -110,7 +111,11 @@ export function SplitBar({
               </span>
             )}
             <b className="ui-split-bar__share">
-              {bare && p.value === null ? (p.known ?? '모름') : shares[i]!.words}
+              {!bare || shares[i]!.words
+                ? shares[i]!.words
+                : p.value === null
+                  ? (p.known ?? '모름')
+                  : fullAmount(p.value, unit || '%')}
             </b>
             {p.target !== undefined && (
               <span
