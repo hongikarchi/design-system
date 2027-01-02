@@ -871,7 +871,7 @@
 }
 
 /* ===== photo-attachment · 사진 첨부 =====
-   Figma: Text and photos / Photo attachment   State=Done|Uploading|Failed  Caption=Empty|Filled
+   Figma: Text and photos / Photo attachment   State=Done|Uploading|Failed|Local  Caption=Empty|Filled
    An outlined item: a hairline box at the middle radius, a square thumbnail in a hairline at the left, the name at
    weight 500 with its size beside it, quiet, in tabular figures (or the small progress bar, or the inline error
    with its sign and a button to try again, which goes under the words where the box is narrow), the caption in the

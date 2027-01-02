@@ -162,6 +162,9 @@ const dateField = (p: Props, value = '2026-12-14') => {
     : [String(d.getFullYear()), pad(d.getMonth() + 1), pad(d.getDate())];
   const id = UI.uid('df');
   const off = p.state === 'disabled' ? ' disabled' : '';
+  /* with the names of the boxes shown, an empty one: value and placeholder */
+  const box = (v: string, name: string) =>
+    p.placeholders === 'true' ? `value="" placeholder="${name}"` : `value="${v}"`;
   const [opener, layer] =
     p.calendar === 'false'
       ? ['', '']
@@ -169,7 +172,7 @@ const dateField = (p: Props, value = '2026-12-14') => {
           `<button type="button" class="ui-date-field__open" data-open="#${id}-days" aria-haspopup="dialog" aria-label="달력 열기"${off}>${icon('calendar')}</button>`,
           `<dialog class="ui-layer ui-bottom-sheet ui-responsive-modal" data-type="content" data-closable="true" data-size="s" id="${id}-days" aria-labelledby="${id}"><span class="ui-bottom-sheet__handle"></span><header class="ui-bottom-sheet__head"><h2 class="ui-bottom-sheet__title">제출일</h2><button type="button" class="ui-button" data-variant="ghost" data-size="s" data-icon="only" aria-label="닫기" data-close>${icon('close')}</button></header><div class="ui-bottom-sheet__text"><div class="ui-inline-calendar ui-date-field__days" data-ui="calendar" data-dates="numbers"></div></div></dialog>`,
         ];
-  return `<div ${attrs('date-field', { state: p.state, calendar: p.calendar === 'false' ? 'false' : undefined })} data-ui="date-field" role="group" aria-labelledby="${id}"><span class="ui-label" id="${id}">제출일</span><div class="ui-input ui-date-field__box"${err ? ' aria-invalid="true"' : ''}><input data-seg="y" inputmode="numeric" maxlength="4" value="${y}" aria-label="년"${err ? ' aria-invalid="true"' : ''}${p.state === 'disabled' ? ' disabled' : ''}><i>.</i><input data-seg="m" inputmode="numeric" maxlength="2" value="${m}" aria-label="월"${err ? ' aria-invalid="true"' : ''}${p.state === 'disabled' ? ' disabled' : ''}><i>.</i><input data-seg="d" inputmode="numeric" maxlength="2" value="${dd}" aria-label="일"${err ? ' aria-invalid="true"' : ''}${p.state === 'disabled' ? ' disabled' : ''}><span class="ui-date-field__wd">${err ? '' : `(${WD[d.getDay()]})`}</span>${opener}</div><span class="ui-help" aria-live="polite"${err ? ' data-tone="error"' : ''}>${err ? icon('alert', 's') + '2월에는 30일이 없습니다' : '↑ ↓ 키로 하나씩 바꿉니다'}</span>${layer}</div>`;
+  return `<div ${attrs('date-field', { state: p.state, calendar: p.calendar === 'false' ? 'false' : undefined })} data-ui="date-field" role="group" aria-labelledby="${id}"><span class="ui-label" id="${id}">제출일</span><div class="ui-input ui-date-field__box"${err ? ' aria-invalid="true"' : ''}><input data-seg="y" inputmode="numeric" maxlength="4" ${box(y, '연도')} aria-label="년"${err ? ' aria-invalid="true"' : ''}${p.state === 'disabled' ? ' disabled' : ''}><i>.</i><input data-seg="m" inputmode="numeric" maxlength="2" ${box(m, '월')} aria-label="월"${err ? ' aria-invalid="true"' : ''}${p.state === 'disabled' ? ' disabled' : ''}><i>.</i><input data-seg="d" inputmode="numeric" maxlength="2" ${box(dd, '일')} aria-label="일"${err ? ' aria-invalid="true"' : ''}${p.state === 'disabled' ? ' disabled' : ''}><span class="ui-date-field__wd">${err || p.placeholders === 'true' ? '' : `(${WD[d.getDay()]})`}</span>${opener}</div><span class="ui-help" aria-live="polite"${err ? ' data-tone="error"' : ''}>${err ? icon('alert', 's') + '2월에는 30일이 없습니다' : '↑ ↓ 키로 하나씩 바꿉니다'}</span>${layer}</div>`;
 };
 
 const pickerField = (value: string, open: boolean) => {
@@ -290,8 +293,12 @@ export const date: Topic = {
         'text-field': '연월일 칸이 나뉜다',
       },
       needs: ['form', 'basics', 'feedback'],
-      props: { state: ['default', 'error', 'disabled'], calendar: ['true', 'false'] },
-      labels: { calendar: '달력 버튼' },
+      props: {
+        state: ['default', 'error', 'disabled'],
+        calendar: ['true', 'false'],
+        placeholders: ['false', 'true'],
+      },
+      labels: { calendar: '달력 버튼', placeholders: '빈칸에 이름' },
       parts: {
         라벨: 'label',
         연: 'year',
@@ -299,9 +306,10 @@ export const date: Topic = {
         일: 'day',
         요일: 'weekday',
         '달력 버튼': 'open',
+        '달력 버튼 자리의 것': 'end',
         도움말: 'helper-text',
       },
-      slots: { props: ['label', 'helper-text'] },
+      slots: { props: ['label', 'helper-text', 'end'] },
       tokens: [
         'color/surface',
         'color/hover',

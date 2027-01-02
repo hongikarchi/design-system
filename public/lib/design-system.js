@@ -1426,6 +1426,16 @@
 		const man = inUnit(1e4, 10);
 		return signed$1(n, man >= 1e4 ? `${groupNumber(inUnit(1e8, 100))}억` : abs >= 1e4 ? `${groupNumber(man)}만` : groupNumber(tidy$1(abs)));
 	};
+	/** How the amounts on a value axis are written, and those that stand beside it: in short, and in full where two of its
+	lines would read the same in short (1.2345억 twice). */
+	function axisWords(lines) {
+		const step = lines[1] - lines[0];
+		const full = new Set(lines.map((v) => shortAmount(v, step))).size < lines.length;
+		return {
+			line: (v) => full ? fullAmount(v) : shortAmount(v, step),
+			amount: (v) => full ? fullAmount(v) : shortAmount(v)
+		};
+	}
 	var figuresOf = (points) => points.flatMap((p) => [p.value, p.before ?? null]).filter((v) => v !== null);
 	/** The lines of a value axis: 1, 2 or 5 times a power of ten apart, four or five of them, from under the least value to
 	over the greatest. It need not start at zero, and does not cross it for the values' sake alone. Whole values have
@@ -1533,6 +1543,7 @@
 			...bounds,
 			...target === void 0 ? [] : [target]
 		]);
+		const write = axisWords(lines);
 		const [low, high] = [lines[0], lines[lines.length - 1]];
 		const y = (v) => tidy$1((high - v) / (high - low) * 100);
 		const marks = points.map((p, i) => ({
@@ -1574,19 +1585,19 @@
 			{
 				kind: "high",
 				name: BOUNDS.high,
-				words: shortAmount(last.high),
+				words: write.amount(last.high),
 				y: y(last.high)
 			},
 			{
 				kind: "forecast",
 				name: KINDS.forecast,
-				words: shortAmount(last.value),
+				words: write.amount(last.value),
 				y: y(last.value)
 			},
 			{
 				kind: "low",
 				name: BOUNDS.low,
-				words: shortAmount(last.low),
+				words: write.amount(last.low),
 				y: y(last.low)
 			}
 		];
@@ -1597,14 +1608,14 @@
 			return {
 				x: marks[i].x,
 				y: here,
-				words: shortAmount(last),
+				words: write.amount(last),
 				side: next == null ? void 0 : next < here ? "below" : "above"
 			};
 		};
 		return {
 			lines: lines.map((v) => ({
 				y: y(v),
-				words: shortAmount(v, lines[1] - low)
+				words: write.line(v)
 			})),
 			path: pathOf((i) => !points[i].forecast),
 			marks,
@@ -1624,7 +1635,7 @@
 			},
 			target: target === void 0 ? void 0 : {
 				y: y(target),
-				words: `목표 ${shortAmount(target)}`,
+				words: `목표 ${write.amount(target)}`,
 				full: `목표 ${fullAmount(target, unit)}`,
 				...targetPlace(marks, y(target))
 			}
@@ -1695,7 +1706,7 @@
 			zero,
 			lines: lines.map((v) => ({
 				y: y(v),
-				words: shortAmount(v, lines[1] - lines[0])
+				words: axisWords(lines).line(v)
 			})),
 			legend: ["unfinished", "forecast"].filter((kind) => (series.length ? rows.flat() : points).some((p) => kindOf(p) === kind)).map((kind) => ({
 				kind,
@@ -1984,7 +1995,7 @@
 		return {
 			lines: lines.map((n) => ({
 				v: v(n),
-				words: shortAmount(n, lines[1] - lines[0])
+				words: axisWords(lines).line(n)
 			})),
 			even: even && {
 				v: v(even.value),
@@ -2834,7 +2845,7 @@
 		const [px, py] = [(v) => places$5(on(xLines, v)), (v) => places$5(100 - on(yLines, v))];
 		const ticks = (lines, place) => lines.map((v) => ({
 			at: place(v),
-			words: shortAmount(v, lines[1] - lines[0])
+			words: axisWords(lines).line(v)
 		}));
 		const fieldOf = (d) => {
 			if (sides) return d.y > d.x ? sides.over : d.y < d.x ? sides.under : "같음";
@@ -3162,7 +3173,9 @@
 				value: layers.reduce((all, l) => all + amount(l.points[i]), 0)
 			};
 		});
-		const top = axisLines([0, ...whole.map(amount)]).at(-1);
+		const scale = axisLines([0, ...whole.map(amount)]);
+		const write = axisWords(scale);
+		const top = scale.at(-1);
 		const line = lineFigure(whole, unit);
 		const n = times.length;
 		const x = (i) => places$2(n > 1 ? i / (n - 1) * 100 : 100);
@@ -3183,7 +3196,7 @@
 			name: "합계",
 			category: void 0,
 			style: void 0,
-			words: shortAmount(sum),
+			words: write.amount(sum),
 			y: y(sum)
 		}, ...layers.map((l, k) => ({
 			key: l.name,
@@ -3194,9 +3207,9 @@
 			y: y(feet[k][last] + amount(l.points[last]) / 2)
 		})).reverse()];
 		return {
-			lines: axisLines([0, ...whole.map(amount)]).map((v, _, all) => ({
+			lines: scale.map((v) => ({
 				y: y(v),
-				words: shortAmount(v, all[1] - all[0])
+				words: write.line(v)
 			})),
 			areas: layers.flatMap((l, k) => {
 				const foot = (i) => y(feet[k][i]);
@@ -8287,6 +8300,7 @@
 		on$31(el, "drop", (e) => {
 			e.preventDefault();
 			if (off()) return;
+			if (input.webkitdirectory) return show();
 			const files = droppedFiles(e.dataTransfer, input.multiple);
 			if (!files) return show();
 			input.files = files;
@@ -9207,9 +9221,11 @@
 						"dragover",
 						"filled"
 					],
-					disabled: ["false", "true"]
+					disabled: ["false", "true"],
+					folder: ["false", "true"]
 				},
 				labels: {
+					folder: "폴더째 고르기",
 					dragover: "끌어 올림",
 					filled: "올린 뒤",
 					disabled: "사용",
@@ -9250,7 +9266,7 @@
 					"motion/fast"
 				],
 				wide: true,
-				render: (p) => p.state === "filled" ? `<div ${attrs$28("file-upload", p)}><input type="file" class="ui-vh" hidden multiple${p.disabled === "true" ? " disabled" : ""}><span class="ui-file-upload__file">${icon$30("file")}<span>평면도.pdf</span><i>2.4MB</i><button type="button" aria-label="평면도.pdf 빼기"${p.disabled === "true" ? " disabled" : ""}>${icon$30("close", "s")}</button></span></div>` : `<label ${attrs$28("file-upload", p)} data-ui="file-upload"><input type="file" class="ui-vh" multiple${p.disabled === "true" ? " disabled" : ""}>${icon$30("upload")}<span class="ui-file-upload__text">끌어다 놓거나 <u>파일 고르기</u></span><span class="ui-file-upload__hint">PDF, JPG / 20MB까지</span></label>`
+				render: ({ folder, ...p }) => p.state === "filled" ? `<div ${attrs$28("file-upload", p)}><input type="file" class="ui-vh" hidden multiple${p.disabled === "true" ? " disabled" : ""}><span class="ui-file-upload__file">${icon$30("file")}<span>평면도.pdf</span><i>2.4MB</i><button type="button" aria-label="평면도.pdf 빼기"${p.disabled === "true" ? " disabled" : ""}>${icon$30("close", "s")}</button></span></div>` : `<label ${attrs$28("file-upload", p)} data-ui="file-upload"><input type="file" class="ui-vh" multiple${folder === "true" ? " webkitdirectory=\"\"" : ""}${p.disabled === "true" ? " disabled" : ""}>${icon$30("upload")}<span class="ui-file-upload__text">끌어다 놓거나 <u>${folder === "true" ? "폴더" : "파일"} 고르기</u></span><span class="ui-file-upload__hint">PDF, JPG / 20MB까지</span></label>`
 			},
 			{
 				id: "form-sections",
@@ -11097,7 +11113,8 @@
 	/** So much of a panel is seen at least, in px, over its opener where neither side of that has it. */
 	var LEAST$1 = 96;
 	/** Once per opened panel, when it is shown: under its opener, or over it where there is no room, lined up with its start
-	edge, or its end edge with data-align="end". `side`: the side it keeps where neither has the room. */
+	edge, or its end edge with data-align="end". `side`: the side it keeps where neither has the room. There it moves up
+	over its opener, so that all of it is in the window; higher than the window, it scrolls. */
 	function besideOpener(opener, panel, { gap = 4, side } = {}) {
 		const size = () => `${innerWidth} ${windowHeight()}`;
 		let placed = size();
@@ -11146,7 +11163,9 @@
 			const [fitsAbove, fitsBelow] = [high <= over, high <= under];
 			if (seen && !typedIn) onTop = fitsAbove !== fitsBelow ? fitsAbove : fitsAbove ? side === "top" : over > under;
 			else if (!seen) onTop = side === "top" || hidden(b) === "below" ? fitsAbove || !fitsBelow : !fitsBelow && (fitsAbove || side !== "bottom");
+			const neither = !keyboardUp() && !fitsAbove && !fitsBelow;
 			if (seen) high = Math.min(high, Math.max(onTop ? over : under, LEAST$1), to - from);
+			else if (neither) high = Math.min(high, to - from);
 			const cut = high < r.height;
 			const top = onTop ? b.top - gap - high : below;
 			const left = panel.dataset.align === "end" ? b.right - r.width : b.left;
@@ -11154,7 +11173,7 @@
 				position: "fixed",
 				inset: "auto",
 				margin: "0",
-				top: `${seen ? Math.max(from, Math.min(top, to - high)) : onTop || side ? Math.max(8, top) : top}px`,
+				top: `${seen || neither ? Math.max(from, Math.min(top, to - high)) : onTop || side ? Math.max(8, top) : top}px`,
 				left: `${Math.max(8, Math.min(left, innerWidth - r.width - 8))}px`,
 				...cut && {
 					maxHeight: `${high}px`,
@@ -11956,11 +11975,12 @@
 		];
 		const id = UI.uid("df");
 		const off = p.state === "disabled" ? " disabled" : "";
+		const box = (v, name) => p.placeholders === "true" ? `value="" placeholder="${name}"` : `value="${v}"`;
 		const [opener, layer] = p.calendar === "false" ? ["", ""] : [`<button type="button" class="ui-date-field__open" data-open="#${id}-days" aria-haspopup="dialog" aria-label="달력 열기"${off}>${icon$28("calendar")}</button>`, `<dialog class="ui-layer ui-bottom-sheet ui-responsive-modal" data-type="content" data-closable="true" data-size="s" id="${id}-days" aria-labelledby="${id}"><span class="ui-bottom-sheet__handle"></span><header class="ui-bottom-sheet__head"><h2 class="ui-bottom-sheet__title">제출일</h2><button type="button" class="ui-button" data-variant="ghost" data-size="s" data-icon="only" aria-label="닫기" data-close>${icon$28("close")}</button></header><div class="ui-bottom-sheet__text"><div class="ui-inline-calendar ui-date-field__days" data-ui="calendar" data-dates="numbers"></div></div></dialog>`];
 		return `<div ${attrs$26("date-field", {
 			state: p.state,
 			calendar: p.calendar === "false" ? "false" : void 0
-		})} data-ui="date-field" role="group" aria-labelledby="${id}"><span class="ui-label" id="${id}">제출일</span><div class="ui-input ui-date-field__box"${err ? " aria-invalid=\"true\"" : ""}><input data-seg="y" inputmode="numeric" maxlength="4" value="${y}" aria-label="년"${err ? " aria-invalid=\"true\"" : ""}${p.state === "disabled" ? " disabled" : ""}><i>.</i><input data-seg="m" inputmode="numeric" maxlength="2" value="${m}" aria-label="월"${err ? " aria-invalid=\"true\"" : ""}${p.state === "disabled" ? " disabled" : ""}><i>.</i><input data-seg="d" inputmode="numeric" maxlength="2" value="${dd}" aria-label="일"${err ? " aria-invalid=\"true\"" : ""}${p.state === "disabled" ? " disabled" : ""}><span class="ui-date-field__wd">${err ? "" : `(${WEEKDAYS[d.getDay()]})`}</span>${opener}</div><span class="ui-help" aria-live="polite"${err ? " data-tone=\"error\"" : ""}>${err ? icon$28("alert", "s") + "2월에는 30일이 없습니다" : "↑ ↓ 키로 하나씩 바꿉니다"}</span>${layer}</div>`;
+		})} data-ui="date-field" role="group" aria-labelledby="${id}"><span class="ui-label" id="${id}">제출일</span><div class="ui-input ui-date-field__box"${err ? " aria-invalid=\"true\"" : ""}><input data-seg="y" inputmode="numeric" maxlength="4" ${box(y, "연도")} aria-label="년"${err ? " aria-invalid=\"true\"" : ""}${p.state === "disabled" ? " disabled" : ""}><i>.</i><input data-seg="m" inputmode="numeric" maxlength="2" ${box(m, "월")} aria-label="월"${err ? " aria-invalid=\"true\"" : ""}${p.state === "disabled" ? " disabled" : ""}><i>.</i><input data-seg="d" inputmode="numeric" maxlength="2" ${box(dd, "일")} aria-label="일"${err ? " aria-invalid=\"true\"" : ""}${p.state === "disabled" ? " disabled" : ""}><span class="ui-date-field__wd">${err || p.placeholders === "true" ? "" : `(${WEEKDAYS[d.getDay()]})`}</span>${opener}</div><span class="ui-help" aria-live="polite"${err ? " data-tone=\"error\"" : ""}>${err ? icon$28("alert", "s") + "2월에는 30일이 없습니다" : "↑ ↓ 키로 하나씩 바꿉니다"}</span>${layer}</div>`;
 	};
 	var pickerField = (value, open) => {
 		const id = UI.uid("dp");
@@ -12133,9 +12153,13 @@
 						"error",
 						"disabled"
 					],
-					calendar: ["true", "false"]
+					calendar: ["true", "false"],
+					placeholders: ["false", "true"]
 				},
-				labels: { calendar: "달력 버튼" },
+				labels: {
+					calendar: "달력 버튼",
+					placeholders: "빈칸에 이름"
+				},
 				parts: {
 					라벨: "label",
 					연: "year",
@@ -12143,9 +12167,14 @@
 					일: "day",
 					요일: "weekday",
 					"달력 버튼": "open",
+					"달력 버튼 자리의 것": "end",
 					도움말: "helper-text"
 				},
-				slots: { props: ["label", "helper-text"] },
+				slots: { props: [
+					"label",
+					"helper-text",
+					"end"
+				] },
 				tokens: [
 					"color/surface",
 					"color/hover",
@@ -24695,7 +24724,8 @@
 					state: [
 						"done",
 						"uploading",
-						"failed"
+						"failed",
+						"local"
 					],
 					caption: ["empty", "filled"]
 				},
@@ -24705,6 +24735,7 @@
 					done: "올림",
 					uploading: "올리는 중",
 					failed: "실패",
+					local: "아직 기기에만 있음",
 					empty: "비었음",
 					filled: "씀"
 				},

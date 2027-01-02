@@ -3521,6 +3521,10 @@
               "Disabled": [
                 "False",
                 "True"
+              ],
+              "Folder": [
+                "False",
+                "True"
               ]
             }
           },
@@ -3536,12 +3540,17 @@
               "data-disabled": [
                 "false",
                 "true"
+              ],
+              "data-folder": [
+                "false",
+                "true"
               ]
             }
           },
           "defaults": {
             "state": "default",
-            "disabled": "false"
+            "disabled": "false",
+            "folder": "false"
           },
           "parts": {
             "놓는 곳": "dropzone",
@@ -4704,6 +4713,10 @@
               "Calendar": [
                 "True",
                 "False"
+              ],
+              "Placeholders": [
+                "False",
+                "True"
               ]
             }
           },
@@ -4718,12 +4731,17 @@
               "data-calendar": [
                 "true",
                 "false"
+              ],
+              "data-placeholders": [
+                "false",
+                "true"
               ]
             }
           },
           "defaults": {
             "state": "default",
-            "calendar": "true"
+            "calendar": "true",
+            "placeholders": "false"
           },
           "parts": {
             "라벨": "label",
@@ -4732,12 +4750,14 @@
             "일": "day",
             "요일": "weekday",
             "달력 버튼": "open",
+            "달력 버튼 자리의 것": "end",
             "도움말": "helper-text"
           },
           "slots": {
             "props": [
               "label",
-              "helper-text"
+              "helper-text",
+              "end"
             ]
           },
           "tokens": [
@@ -16305,7 +16325,8 @@
               "State": [
                 "Done",
                 "Uploading",
-                "Failed"
+                "Failed",
+                "Local"
               ],
               "Caption": [
                 "Empty",
@@ -16319,7 +16340,8 @@
               "data-state": [
                 "done",
                 "uploading",
-                "failed"
+                "failed",
+                "local"
               ],
               "data-caption": [
                 "empty",

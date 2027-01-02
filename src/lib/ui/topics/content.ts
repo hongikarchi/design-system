@@ -570,7 +570,7 @@ export const content: Topic = {
         'file-upload': '놓는 곳이 아니라 놓은 뒤의 사진 하나',
       },
       props: {
-        state: ['done', 'uploading', 'failed'],
+        state: ['done', 'uploading', 'failed', 'local'],
         caption: ['empty', 'filled'],
       },
       labels: {
@@ -579,6 +579,7 @@ export const content: Topic = {
         done: '올림',
         uploading: '올리는 중',
         failed: '실패',
+        local: '아직 기기에만 있음',
         empty: '비었음',
         filled: '씀',
       },

@@ -21,10 +21,10 @@ import { ResponsiveModal } from '../responsive-modal/ResponsiveModal';
 const WD = ['일', '월', '화', '수', '목', '금', '토'];
 const pad = (n: number) => String(n).padStart(2, '0');
 type Seg = 'y' | 'm' | 'd';
-const SEGS: { seg: Seg; max: number; name: string }[] = [
-  { seg: 'y', max: 4, name: '년' },
-  { seg: 'm', max: 2, name: '월' },
-  { seg: 'd', max: 2, name: '일' },
+const SEGS: { seg: Seg; max: number; name: string; empty: string }[] = [
+  { seg: 'y', max: 4, name: '년', empty: '연도' },
+  { seg: 'm', max: 2, name: '월', empty: '월' },
+  { seg: 'd', max: 2, name: '일', empty: '일' },
 ];
 const LIMITS: Record<Seg, [number, number]> = { y: [1900, 2100], m: [1, 12], d: [1, 31] };
 
@@ -57,7 +57,7 @@ const check = ({ y, m, d }: Record<Seg, string>): { date?: Date; wrong?: string 
     `date-field` in src/lib/ui/topics/date.ts. The arrow keys up and down step a box round its range, left and right
     move between boxes at their ends, a full box moves on; a date that does not exist marks the field invalid and
     says why in the help line. The button at the well's end opens a calendar for the same date, in a ResponsiveModal; a
-    well narrower than 12rem (half a row of a phone) has no room for it and keeps the boxes alone. `className` and the root's attributes go to the root. */
+    well narrower than 12rem (half a row of a phone) has no room for it and keeps the boxes alone. `inputMode` goes to the boxes, `className` and the root's other attributes to the root. */
 export interface DateFieldProps extends Omit<
   HTMLAttributes<HTMLDivElement>,
   'onChange' | 'defaultValue'
@@ -66,6 +66,11 @@ export interface DateFieldProps extends Omit<
   state?: 'default' | 'error' | 'disabled';
   /** `false` leaves the calendar button out: for a date that is known by heart, such as a birthday. */
   calendar?: 'true' | 'false';
+  /** What closes the field in place of the calendar button, with `calendar="false"`: a button that opens the page's own
+      calendar. With `inputMode="none"` a touch screen shows no keyboard beside that. */
+  end?: ReactNode;
+  /** An empty box says what goes in it: 연도, 월, 일. */
+  placeholders?: boolean;
   /** The name above the field. */
   label?: ReactNode;
   /** The line below the field; a date that does not exist replaces it with what is wrong. */
@@ -80,6 +85,9 @@ export interface DateFieldProps extends Omit<
 export function DateField({
   state = 'default',
   calendar = 'true',
+  end,
+  placeholders = false,
+  inputMode = 'numeric',
   label,
   helperText,
   value,
@@ -156,7 +164,7 @@ export function DateField({
         </span>
       )}
       <div className="ui-input ui-date-field__box" {...invalid}>
-        {SEGS.map(({ seg, max, name }, i) => (
+        {SEGS.map(({ seg, max, name, empty }, i) => (
           <Fragment key={seg}>
             {i > 0 && <i>.</i>}
             <input
@@ -164,9 +172,10 @@ export function DateField({
                 boxes.current[i] = el;
               }}
               data-seg={seg}
-              inputMode="numeric"
+              inputMode={inputMode}
               maxLength={max}
               value={parts[seg]}
+              placeholder={placeholders ? empty : undefined}
               aria-label={name}
               {...invalid}
               disabled={off}
@@ -196,6 +205,7 @@ export function DateField({
             {uiIcon('calendar')}
           </button>
         )}
+        {end !== undefined && <span className="ui-date-field__end">{end}</span>}
       </div>
       {/* always there, so a screen reader hears the error when it comes */}
       <span className="ui-help" aria-live="polite" {...(wrong ? { 'data-tone': 'error' } : {})}>

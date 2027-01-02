@@ -43,7 +43,7 @@ export interface FileUploadProps extends Omit<HTMLAttributes<HTMLElement>, 'onCh
   /** Turned off: the input and the cross are the elements' own `disabled`, a drop is refused, and it is drawn
       turned off, with or without a file shown. */
   disabled?: boolean;
-  /** The words of the empty place; by default 끌어다 놓거나 파일 고르기. Put what is pressed in a `<u>`. */
+  /** The words of the empty place; by default 끌어다 놓거나 파일 고르기 (폴더 고르기). Put what is pressed in a `<u>`. */
   label?: ReactNode;
   /** What may be uploaded, under the words (types, size). */
   hint?: ReactNode;
@@ -58,6 +58,9 @@ export interface FileUploadProps extends Omit<HTMLAttributes<HTMLElement>, 'onCh
   accept?: string;
   multiple?: boolean;
   name?: string;
+  /** The picker asks for a whole folder, and `onFiles` gets all files in it. A drop is the page's own, by `onDrop`: its
+      list of files does not say what lies in a folder. */
+  folder?: boolean;
 }
 
 export function FileUpload({
@@ -71,6 +74,7 @@ export function FileUpload({
   accept,
   multiple = true,
   name,
+  folder = false,
   className,
   onDragOver,
   onDragLeave,
@@ -115,7 +119,7 @@ export function FileUpload({
   });
   const drop = (e: DragEvent<HTMLElement>) => {
     e.preventDefault();
-    const got = disabled ? null : droppedFiles(e.dataTransfer, multiple);
+    const got = disabled || folder ? null : droppedFiles(e.dataTransfer, multiple);
     if (!got) return;
     input.current!.files = got;
     input.current!.dispatchEvent(new Event('change', { bubbles: true }));
@@ -131,6 +135,7 @@ export function FileUpload({
       multiple={multiple}
       accept={accept}
       name={name}
+      {...(folder ? { webkitdirectory: '' } : {})}
       disabled={disabled}
       onChange={(e: ChangeEvent<HTMLInputElement>) => {
         const got = [...e.target.files!];
@@ -211,7 +216,7 @@ export function FileUpload({
       <span className="ui-file-upload__text">
         {label ?? (
           <>
-            끌어다 놓거나 <u>파일 고르기</u>
+            끌어다 놓거나 <u>{folder ? '폴더' : '파일'} 고르기</u>
           </>
         )}
       </span>

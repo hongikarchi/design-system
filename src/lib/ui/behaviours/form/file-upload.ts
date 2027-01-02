@@ -2,7 +2,8 @@
    input holds, so a form sends it: a dropped file is put in the input and told as a chosen one is, by one `change`. The
    input stays in the page while a file is shown, hidden. Turned off (data-disabled="true", which may change while the
    page is open), it takes no file and keeps the one shown: the input and the cross follow it as their own `disabled`,
-   and a drop is refused, not opened by the browser. */
+   and a drop is refused, not opened by the browser. With `webkitdirectory` on the input a whole folder is chosen, and a
+   drop is left to the page's own listener. */
 import { $, esc, on, type El } from '../../dom';
 import { droppedFiles } from '../../dropped-files';
 import { icon } from '../../icons';
@@ -49,6 +50,7 @@ export function wireFileUpload(el: El): void {
   on(el, 'drop', (e) => {
     e.preventDefault();
     if (off()) return;
+    if (input.webkitdirectory) return show(); // what lies in a folder is for the page's own `drop`
     const files = droppedFiles(e.dataTransfer, input.multiple);
     if (!files) return show(); // a text, a link, a folder: as it was
     input.files = files;
