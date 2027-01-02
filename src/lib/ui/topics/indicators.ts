@@ -109,14 +109,19 @@ const markOf = (
   style: string,
   side?: string,
   data = '',
+  tip = words,
 ) =>
-  `<span class="${cls} ui-tooltip-anchor"${data} role="img" aria-label="${words}" tabindex="${stop ? 0 : -1}" style="${style}">${markTip(words, side)}</span>`;
+  `<span class="${cls} ui-tooltip-anchor"${data} role="img" aria-label="${words}" tabindex="${stop ? 0 : -1}" style="${style}">${markTip(tip, side)}</span>`;
 
 const savings = months(
   ...[641, 655, 702, 688, 731, 764, 752, 801, 836, 829, 878, 922].map((n) => n * 1e4),
 );
 /* the same, with the last three months still to come */
 const expected = savings.map((m, i) => (i > 8 ? { ...m, forecast: true } : m));
+/* and how low and how high they may come, wider from month to month */
+const ranged = expected.map((m, i) =>
+  m.forecast ? { ...m, low: m.value! - (i - 8) * 4e5, high: m.value! + (i - 8) * 5e5 } : m,
+);
 /* a year and a half, and two weeks of days */
 const longer = Array.from({ length: 18 }, (_, i) => ({
   month: `${i < 6 ? 2025 : 2026}-${String(((i + 6) % 12) + 1).padStart(2, '0')}`,
@@ -135,7 +140,8 @@ const done: TimeNote[] = [
 ];
 const lineChart = (
   p: Props,
-  points = spans[p.span!] ?? (p.forecast === 'true' ? expected : savings),
+  points = spans[p.span!] ??
+    (p.forecast === 'range' ? ranged : p.forecast === 'true' ? expected : savings),
   label = '달마다 모은 돈',
 ) => {
   const goal = p.target === 'true' ? 1e7 : undefined;
@@ -145,28 +151,29 @@ const lineChart = (
       label,
       tableFigure(points, '원', goal),
     );
-  const { lines, path, marks, periods, end, forecast, target } = lineFigure(points, '원', goal);
+  const figure = lineFigure(points, '원', goal);
+  const { lines, path, marks, periods, end, forecast, range, target } = figure;
   const notes = noteFigure(
     p.marks === 'true' ? done : [],
     points.map((m) => m.month),
   );
   const last = (inPlot: boolean) =>
-    [end, forecast?.end]
+    [end, range ? undefined : forecast?.end]
       .map((e, i) =>
         e && e.x < 100 === inPlot
           ? `<b class="ui-line-chart__end" aria-hidden="true"${e.side ? ` data-side="${e.side}"` : ''}${flag('forecast', i === 1)} style="--_y:${e.y}${inPlot ? `;--_x:${e.x}` : ''}">${e.words}${i === 1 ? '<small>예상</small>' : ''}</b>`
           : '',
       )
       .join('');
-  return `<div ${attrs('line-chart', { size: p.size, height: filled(p) })} style="--_n:${points.length}" data-ui="line-chart"><div class="ui-line-chart__axis" aria-hidden="true">${lines.map((l) => `<span style="--_y:${l.y}">${l.words}</span>`).join('')}</div><div class="ui-line-chart__plot">${lines.map((l) => `<i class="ui-line-chart__rule" style="--_y:${l.y}"></i>`).join('')}<svg class="ui-line-chart__line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${path}"></path>${forecast ? `<path d="${forecast.path}" data-forecast="true"></path>` : ''}</svg>${target ? `<span class="ui-line-chart__target" aria-hidden="true" data-at="${target.at}" data-side="${target.side}" style="--_y:${target.y}"><span>${target.words}</span></span>` : ''}${noteMarks(notes)}<ul aria-label="${label}${target ? `, ${target.full}` : ''}">${marks
+  return `<div ${attrs('line-chart', { size: p.size, height: filled(p) })} style="--_n:${points.length}" data-ui="line-chart"><div class="ui-line-chart__axis" aria-hidden="true">${lines.map((l) => `<span style="--_y:${l.y}">${l.words}</span>`).join('')}</div><div class="ui-line-chart__plot">${lines.map((l) => `<i class="ui-line-chart__rule" style="--_y:${l.y}"></i>`).join('')}<svg class="ui-line-chart__line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${range ? `<path class="ui-line-chart__range" d="${range.ground}"></path>${range.bounds.map((d) => `<path class="ui-line-chart__bound" d="${d}"></path>`).join('')}` : ''}<path d="${path}"></path>${forecast ? `<path d="${forecast.path}" data-forecast="true"></path>` : ''}</svg>${target ? `<span class="ui-line-chart__target" aria-hidden="true" data-at="${target.at}" data-side="${target.side}" style="--_y:${target.y}"><span>${target.words}</span></span>` : ''}${noteMarks(notes)}<ul aria-label="${label}${target ? `, ${target.full}` : ''}">${marks
     .map((m, i) =>
       m.y === null
         ? ''
-        : `<li>${markOf('ui-line-chart__dot', m.words, m.now, `--_y:${m.y};--_x:${m.x}`, m.side, flag('now', m.now) + flag('forecast', !!points[i]!.forecast))}</li>`,
+        : `<li>${markOf('ui-line-chart__dot', m.words, m.now, `--_y:${m.y};--_x:${m.x}`, m.side, flag('now', m.now) + flag('forecast', !!points[i]!.forecast), m.tip)}</li>`,
     )
     .join(
       '',
-    )}</ul>${last(true)}</div>${last(false)}<div class="ui-line-chart__months" aria-hidden="true">${marks.map((m) => `<span${flag('now', m.now)}${flag('whole', m.whole)} style="--_x:${m.x};--_room:${m.room}">${m.name}<i>${m.suffix}</i></span>`).join('')}</div>${periodRow('line-chart', periods)}${noteList(notes)}</div>`;
+    )}</ul>${last(true)}</div>${last(false)}${range ? `<div class="ui-line-chart__ends" aria-hidden="true">${range.ends.map((e) => `<span data-kind="${e.kind}" style="--_place:${e.place}">${e.name} <b>${e.words}</b></span>`).join('')}</div>` : ''}<div class="ui-line-chart__months" aria-hidden="true">${marks.map((m) => `<span${flag('now', m.now)}${flag('whole', m.whole)} style="--_x:${m.x};--_room:${m.room}">${m.name}<i>${m.suffix}</i></span>`).join('')}</div>${periodRow('line-chart', periods)}${noteList(notes)}</div>`;
 };
 
 /* data-height is written only when asked for */
@@ -644,6 +651,7 @@ export const indicators: Topic = {
         '값이 있는 마지막 달이 이번 달이다. 그 값만 그래프에 적히고, 나머지는 가리키거나 누르면 나온다.',
         '같은 값을 판의 머리에 크게 적었으면 그 옆에 또 적지 않는다.',
         '우리가 바꾼 일은 그 달에 번호로 표시한다(marks). 말은 번호 옆에, 자리가 모자라면 그래프 밑 목록에 적힌다.',
+        '예상이 얼마나 벗어날 수 있는지 알면 달마다 낮은 값과 높은 값을 준다(low, high). 모르면 지어내지 않는다.',
         '예상은 끊어진 선으로 잇고 목표는 가로선 하나로 긋는다. 눈금은 하나를 함께 쓴다.',
         '정확한 숫자가 필요한 사람을 위해 판의 머리에 세그먼트(차트, 표)를 두고 같은 숫자를 표로 바꿔 보인다(view).',
       ],
@@ -654,7 +662,7 @@ export const indicators: Topic = {
       props: {
         size: ['m', 'l'],
         height: ['own', 'fill'],
-        forecast: ['false', 'true'],
+        forecast: ['false', 'true', 'range'],
         target: ['false', 'true'],
         marks: ['false', 'true'],
         span: ['year', 'long', 'days'],
@@ -672,6 +680,7 @@ export const indicators: Topic = {
         own: '정해진 높이',
         fill: '놓인 자리를 채움',
         forecast: '예상',
+        range: '낮을 때와 높을 때까지',
         target: '목표 선',
         span: '기간',
         year: '열두 달',
@@ -684,6 +693,8 @@ export const indicators: Topic = {
         선: 'line',
         점: 'dot',
         '이번 달 값': 'end',
+        '예상의 범위': 'range',
+        '범위의 끝 값': 'ends',
         '목표 선': 'target',
         '번호 표시': 'marks',
         '표시한 일': 'notes',

@@ -780,6 +780,49 @@
 .ui-line-chart__line > [data-forecast] {
   stroke-dasharray: 0.375rem 0.375rem;
 }
+/* how low and how high it may come: a light ground between two broken lines; the expected one between them is whole */
+.ui-line-chart__line > .ui-line-chart__range {
+  fill: color-mix(in srgb, var(--color-ink) 8%, transparent);
+  stroke: none;
+}
+.ui-line-chart__line > .ui-line-chart__bound {
+  stroke: var(--color-ink-2);
+  stroke-width: 0.09375rem;
+  stroke-dasharray: 0.25rem 0.25rem;
+  stroke-linecap: butt;
+}
+.ui-line-chart__bound ~ [data-forecast] {
+  stroke-dasharray: none;
+}
+.ui-line-chart__ends {
+  --_p: 1%;
+  --_step: 1.125rem;
+  display: grid;
+  grid-template: minmax(0, 1fr) / auto;
+  margin-left: 0.75rem;
+  color: var(--color-ink-2);
+  white-space: nowrap;
+}
+.ui-line-chart__ends > span {
+  grid-area: 1 / 1;
+  position: relative;
+  top: var(--_place);
+  height: 1rem;
+  margin-top: -0.5rem;
+}
+.ui-line-chart__ends b {
+  font-weight: var(--weight-control);
+}
+.ui-line-chart__ends > [data-kind='forecast'],
+.ui-line-chart__ends > [data-kind='forecast'] b {
+  color: var(--color-ink);
+  font-weight: var(--weight-title);
+}
+@media (forced-colors: active) {
+  .ui-line-chart__line > .ui-line-chart__range {
+    fill: none;
+  }
+}
 /* one line across in full ink, thinner than the amounts' and whole, with its words on it. A script that measures the
    chart says where they are free of the lines (amount-place.ts); where no place is, they have the panel's ground */
 .ui-line-chart__target {
@@ -819,6 +862,11 @@
 }
 .ui-line-chart__plot .ui-line-chart__dot[data-now] {
   --_d: 0.6875rem;
+}
+/* a line an amount, where a time has several */
+.ui-line-chart__dot > .ui-tooltip {
+  width: max-content;
+  white-space: pre;
 }
 .ui-line-chart__plot .ui-line-chart__dot[data-forecast] {
   --_d: 0.5rem;
