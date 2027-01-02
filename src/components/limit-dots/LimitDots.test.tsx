@@ -4,7 +4,16 @@ import { normalizeMarkup, registryVariants } from '../../lib/catalog/markup';
 import { LimitDots } from './LimitDots';
 
 const waited = [12, 18, 9, 34, 15, 22, 11, 41, 17, 8, 26, 14, 19, 37, 10, 16];
-const sample = ({ times, under, unknown, order, stretches, ...p }: Record<string, any>) => (
+const sample = ({
+  times,
+  under,
+  unknown,
+  order,
+  stretches,
+  limit,
+  category,
+  ...p
+}: Record<string, any>) => (
   <LimitDots
     label="답을 기다린 시간"
     times={Array.from({ length: times === 'many' ? 80 : 16 }, (_, i) => ({
@@ -15,11 +24,19 @@ const sample = ({ times, under, unknown, order, stretches, ...p }: Record<string
               .toISOString()
               .slice(0, 10),
           }),
-      stretch: stretches === 'true' ? (i < 12 ? '창구를 늘리기 전' : '늘린 뒤') : undefined,
+      stretch: stretches || category ? (i < 12 ? '창구를 늘리기 전' : '늘린 뒤') : undefined,
+      category: category ? (i < 12 ? 2 : 5) : undefined,
       value: waited[i % 16]! + (i > 15 ? (i % 5) - 2 : 0),
       ...(unknown === 'true' && i === 5 ? { value: null, reason: '적어 두지 않음' } : {}),
     }))}
-    limit={under === 'true' ? { under: 10, words: '최소' } : { over: 30, words: '한도' }}
+    limit={
+      limit === 'false'
+        ? undefined
+        : under === 'true'
+          ? { under: 10, words: '최소' }
+          : { over: 30, words: '한도' }
+    }
+    averages={stretches === 'beside' ? stretches : undefined}
     unit="분"
     {...p}
   />

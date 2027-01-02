@@ -43,13 +43,17 @@ export interface MapAxis {
   name: string;
   /** After the amount in full (원, 회). */
   unit?: string;
+  /** Its scale has zero in it, for an amount whose size is asked and not only its order. */
+  zero?: boolean;
 }
+/** What a quarter is called, and with a `category` the hue of its light ground. */
+export type MapQuarter = string | { words: string; category?: Category };
 /** What lying in each quarter means, in a few words (많이 팔리고 많이 남음). */
 export interface MapQuarters {
-  topLeft: string;
-  topRight: string;
-  bottomLeft: string;
-  bottomRight: string;
+  topLeft: MapQuarter;
+  topRight: MapQuarter;
+  bottomLeft: MapQuarter;
+  bottomRight: MapQuarter;
 }
 export interface MapGiven {
   dots: MapDot[];
@@ -70,6 +74,14 @@ export interface MapGiven {
 
 /** Up to so many dots all have their names. */
 const NAMED = 8;
+const quarterWords = (q: MapQuarter) => (typeof q === 'string' ? q : q.words);
+/** Each quarter with its edge and its side. */
+const QUARTERS = [
+  ['topLeft', 'top', 'left'],
+  ['topRight', 'top', 'right'],
+  ['bottomLeft', 'bottom', 'left'],
+  ['bottomRight', 'bottom', 'right'],
+] as const;
 type Known = MapDot & { x: number; y: number };
 const UNSURE = '확실하지 않음';
 const unsureWords = (d: MapDot) => [UNSURE, unknownNote(d)].filter(Boolean).join(', ');
@@ -93,10 +105,12 @@ export function mapFigure({ dots, x, y, size, quarters, split, equal, counted = 
     y: split?.y ?? median(known.map((d) => d.y)),
   };
   const [xs, ys] = [known.map((d) => d.x), known.map((d) => d.y)];
-  const own = (all: number[], line: number) => axisLines(parted ? [...all, line] : all, 5);
+  const own = (all: number[], line: number, axis: MapAxis) =>
+    axisLines([...all, ...(parted ? [line] : []), ...(axis.zero ? [0] : [])], 5);
+  const both = [...xs, ...ys, ...(x.zero || y.zero ? [0] : [])];
   const [xLines, yLines] = sides
-    ? [axisLines([...xs, ...ys], 5), axisLines([...xs, ...ys], 5)]
-    : [own(xs, at.x), own(ys, at.y)];
+    ? [axisLines(both, 5), axisLines(both, 5)]
+    : [own(xs, at.x, x), own(ys, at.y, y)];
   const on = (lines: number[], v: number) => ((v - lines[0]!) / (lines.at(-1)! - lines[0]!)) * 100;
   const [px, py] = [
     (v: number) => places(on(xLines, v)),
@@ -110,7 +124,7 @@ export function mapFigure({ dots, x, y, size, quarters, split, equal, counted = 
     if (sides) return d.y > d.x ? sides.over : d.y < d.x ? sides.under : '같음';
     if (!parted) return '';
     const side = d.x >= at.x ? 'Right' : 'Left';
-    return quarters?.[`${d.y >= at.y ? 'top' : 'bottom'}${side}`] ?? '';
+    return quarterWords(quarters?.[`${d.y >= at.y ? 'top' : 'bottom'}${side}`] ?? '');
   };
   const marking = known.some((d) => d.mark);
   /* tens never reach over a line: a dot says on which side all of its things are; and they are of one category */
@@ -185,9 +199,19 @@ export function mapFigure({ dots, x, y, size, quarters, split, equal, counted = 
     lines: parted && known.length ? { x: px(at.x), y: py(at.y) } : undefined,
     corners: sides
       ? { topLeft: sides.over, topRight: '같음', bottomLeft: '', bottomRight: sides.under }
-      : parted
-        ? quarters
-        : undefined,
+      : quarters && {
+          topLeft: quarterWords(quarters.topLeft),
+          topRight: quarterWords(quarters.topRight),
+          bottomLeft: quarterWords(quarters.bottomLeft),
+          bottomRight: quarterWords(quarters.bottomRight),
+        },
+    /* the quarters that have a ground */
+    grounds: QUARTERS.flatMap(([key, edge, side]) => {
+      const q = parted && known.length ? quarters?.[key] : undefined;
+      return typeof q === 'object' && q.category
+        ? [{ edge, side, category: String(q.category), at: { '--_x': px(at.x), '--_y': py(at.y) } }]
+        : [];
+    }),
     equal: !!sides,
     dots: drawn.map((d, i) => ({
       ...d,

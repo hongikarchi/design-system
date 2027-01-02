@@ -1,7 +1,7 @@
 /* name-place.ts: where the names in the charts of dots stand clear of the dots, of one another and of the edge. What is free
    depends on how large the chart is drawn, so it is measured; before that, or with no script, they stand beside their
    dots. */
-import type { Box } from './amount-place';
+import { freeTarget, type Box } from './amount-place';
 
 interface Spot {
   /** The left and the top of the words, from the middle of their dot, in px. */
@@ -124,11 +124,36 @@ const watched = (of: Element[], place: () => void) => {
   return () => watch.disconnect();
 };
 
+/** Puts the average of each stretch of `limit-dots` at its line, over or under it, clear of the dots and of the other
+    words; `data-beside` says that all of them found room. In px of the plot. */
+function placeMeans(chart: HTMLElement, means: HTMLElement[], plot: HTMLElement, others: Box[]) {
+  const on = (mean: HTMLElement, name: string) => Number(mean.style.getPropertyValue(name)) / 100;
+  const free = means.map((mean) => {
+    const [from, to] = ['--_from', '--_to'].map((name) => on(mean, name) * plot.offsetWidth);
+    const y = on(mean, '--_y') * plot.offsetHeight;
+    const size = { width: mean.offsetWidth, height: mean.offsetHeight };
+    const off = size.height / 2 + 4;
+    const at = freeTarget(
+      [],
+      size,
+      { x: 4, y: y - off },
+      y + off,
+      { left: 0, top: -8, right: to! - from!, bottom: plot.offsetHeight + 8 },
+      others.map((o) => ({ ...o, left: o.left - from!, right: o.right - from! })),
+    );
+    mean.style.setProperty('--_left', `${from! + at.x}px`);
+    mean.style.setProperty('--_top', `${at.y - size.height / 2}px`);
+    return !at.crossed;
+  });
+  chart.toggleAttribute('data-beside', free.length > 0 && free.every(Boolean));
+}
+
 /** Puts the names of a `dot-map` in their places, now and whenever the chart changes its size. Gives back what ends it. */
 export function placeNames(chart: HTMLElement): (() => void) | undefined {
   const plot = chart.querySelector<HTMLElement>('.ui-dot-map__plot');
   const names = [...chart.querySelectorAll<HTMLElement>('.ui-dot-map__name')];
-  if (!plot || !names.length || typeof ResizeObserver === 'undefined') return;
+  const means = [...chart.querySelectorAll<HTMLElement>('.ui-limit-dots__mean')];
+  if (!plot || !(names.length || means.length) || typeof ResizeObserver === 'undefined') return;
   const place = () => {
     const origin = plot.getBoundingClientRect();
     const scale = origin.width / plot.offsetWidth;
@@ -197,9 +222,22 @@ export function placeNames(chart: HTMLElement): (() => void) | undefined {
         ? `display:block;left:${from.x}px;top:${from.y}px;width:${Math.hypot(to.x, to.y)}px;rotate:${Math.atan2(to.y, to.x)}rad`
         : '';
     });
+    const named = names.flatMap((name, i): Box[] => {
+      const [spot, dot] = [spots[i], own[i]!];
+      if (!spot) return [];
+      const left = (dot.left + dot.right) / 2 + spot.x;
+      const top = (dot.top + dot.bottom) / 2 + spot.y;
+      return [{ left, top, right: left + name.offsetWidth, bottom: top + name.offsetHeight }];
+    });
+    const atY = (y! / 100) * high;
+    placeMeans(chart, means, plot, [
+      ...boxes,
+      ...named,
+      { left: 0, top: atY, right: wide, bottom: atY },
+    ]);
   };
   place();
-  return watched([plot, ...names], place);
+  return watched([plot, ...names, ...means], place);
 }
 
 /** Moves the words at the two ends of a `slope-chart` apart, as high as they are, now and whenever the chart changes its

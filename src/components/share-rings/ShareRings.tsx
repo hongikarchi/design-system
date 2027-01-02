@@ -19,6 +19,8 @@ export interface ShareRingsProps
   /** `s`: small rings in one row with the share under each, for a small card; how many they are is said on hover, on
       focus and on a tap. */
   size?: RingSize;
+  /** `fill`: the small rings are as large as their place lets them be, up to those of `m`. */
+  width?: 'own' | 'fill';
   /** `fill` takes the height of the place it stands in; the rings stand in its middle. */
   height?: 'own' | 'fill';
   /** `table`: the same groups as a table. */
@@ -32,6 +34,7 @@ export function ShareRings({
   groups,
   unit,
   size = 'm',
+  width,
   height,
   view = 'chart',
   className,
@@ -41,6 +44,7 @@ export function ShareRings({
   const root = useOneStop();
   const table = view === 'table';
   const small = size === 's';
+  const wide = small && width === 'fill';
   const { rings, note } = ringFigure({ groups, unit }, size);
   return (
     <div
@@ -48,6 +52,7 @@ export function ShareRings({
       className={cx('ui-share-rings', className)}
       {...dataProps({
         size: small ? size : undefined,
+        width: wide ? width : undefined,
         height: height === 'fill' ? height : undefined,
         view: table ? view : undefined,
       })}
@@ -67,17 +72,28 @@ export function ShareRings({
             style={{ '--_n': rings.length } as CSSProperties}
           >
             {rings.map((r, i) => (
-              <li key={i}>
+              <li
+                key={i}
+                {...dataProps({
+                  mark: r.mark ? 'true' : undefined,
+                  faded: r.faded ? 'true' : undefined,
+                })}
+              >
                 <span
                   className="ui-share-rings__ring ui-tooltip-anchor"
                   {...dataProps({
                     category: r.category,
                     unknown: r.unknown ? 'true' : undefined,
                   })}
-                  style={{ '--_d': `${r.d}rem`, '--_at': r.share?.at ?? 0 } as CSSProperties}
+                  style={
+                    {
+                      [wide ? '--_part' : '--_d']: wide ? r.part : `${r.d}rem`,
+                      '--_at': r.share?.at ?? 0,
+                    } as CSSProperties
+                  }
                   role="img"
                   aria-label={r.said.join(', ')}
-                  tabIndex={i ? -1 : 0}
+                  tabIndex={r.stop ? 0 : -1}
                 >
                   <svg viewBox="0 0 100 100" aria-hidden="true">
                     <circle className="ui-share-rings__track" cx="50" cy="50" r="43" />

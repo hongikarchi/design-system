@@ -9628,6 +9628,14 @@
                 "False",
                 "True"
               ],
+              "Ground": [
+                "False",
+                "True"
+              ],
+              "Zero": [
+                "False",
+                "True"
+              ],
               "Height": [
                 "Own",
                 "Fill"
@@ -9670,6 +9678,14 @@
                 "false",
                 "true"
               ],
+              "data-ground": [
+                "false",
+                "true"
+              ],
+              "data-zero": [
+                "false",
+                "true"
+              ],
               "data-height": [
                 "own",
                 "fill"
@@ -9691,6 +9707,8 @@
             "size": "false",
             "unsure": "false",
             "category": "false",
+            "ground": "false",
+            "zero": "false",
             "height": "own",
             "light": "false",
             "view": "chart"
@@ -9700,6 +9718,7 @@
             "점": "dot",
             "이름": "name",
             "칸의 뜻": "corners",
+            "칸의 바탕": "ground",
             "나누는 선": "split",
             "같은 자리의 선": "equal",
             "모르는 것": "missing"
@@ -9888,6 +9907,15 @@
               ],
               "Stretches": [
                 "False",
+                "True",
+                "Beside"
+              ],
+              "Limit": [
+                "True",
+                "False"
+              ],
+              "Category": [
+                "False",
                 "True"
               ],
               "Unknown": [
@@ -9921,6 +9949,15 @@
               ],
               "data-stretches": [
                 "false",
+                "true",
+                "beside"
+              ],
+              "data-limit": [
+                "true",
+                "false"
+              ],
+              "data-category": [
+                "false",
                 "true"
               ],
               "data-unknown": [
@@ -9942,6 +9979,8 @@
             "under": "false",
             "order": "false",
             "stretches": "false",
+            "limit": "true",
+            "category": "false",
             "unknown": "false",
             "height": "own",
             "view": "chart"
@@ -9950,6 +9989,7 @@
             "한도의 말": "limit",
             "구간의 평균": "means",
             "평균 선": "average",
+            "선 옆의 평균": "mean",
             "구간의 경계": "turn"
           },
           "slots": {},
@@ -10564,6 +10604,14 @@
                 "M",
                 "S"
               ],
+              "Axis": [
+                "False",
+                "True"
+              ],
+              "Lead": [
+                "False",
+                "True"
+              ],
               "Height": [
                 "Own",
                 "Fill"
@@ -10603,6 +10651,14 @@
                 "m",
                 "s"
               ],
+              "data-axis": [
+                "false",
+                "true"
+              ],
+              "data-lead": [
+                "false",
+                "true"
+              ],
               "data-height": [
                 "own",
                 "fill"
@@ -10623,6 +10679,8 @@
             "mark": "false",
             "unknown": "false",
             "size": "m",
+            "axis": "false",
+            "lead": "false",
             "height": "own",
             "light": "false",
             "view": "chart"
@@ -10634,6 +10692,7 @@
             "이름": "name",
             "점이 서는 자리": "track",
             "점": "dot",
+            "점까지의 선": "lead",
             "값": "amount",
             "눈금의 수": "scale"
           },
@@ -10694,9 +10753,17 @@
                 "False",
                 "True"
               ],
+              "Mark": [
+                "False",
+                "True"
+              ],
               "Size": [
                 "M",
                 "S"
+              ],
+              "Width": [
+                "Own",
+                "Fill"
               ],
               "Height": [
                 "Own",
@@ -10727,9 +10794,17 @@
                 "false",
                 "true"
               ],
+              "data-mark": [
+                "false",
+                "true"
+              ],
               "data-size": [
                 "m",
                 "s"
+              ],
+              "data-width": [
+                "own",
+                "fill"
               ],
               "data-height": [
                 "own",
@@ -10749,7 +10824,9 @@
             "small": "false",
             "unknown": "false",
             "category": "false",
+            "mark": "false",
             "size": "m",
+            "width": "own",
             "height": "own",
             "light": "false",
             "view": "chart"

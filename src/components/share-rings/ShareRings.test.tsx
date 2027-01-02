@@ -12,9 +12,10 @@ const ages: [string, number, number, Category][] = [
   ['50대 이상', 21, 17, 7],
 ];
 const on = (v: unknown) => v === true || v === 'true';
-const sample = ({ small, unknown, category, light, ...p }: Record<string, any>) => (
+const sample = ({ small, unknown, category, light, mark, ...p }: Record<string, any>) => (
   <ShareRings
     style={light === 'true' ? ({ '--figure-light': 1 } as CSSProperties) : undefined}
+    size={p.width === 'fill' ? 's' : undefined}
     label="나이마다 다시 온 사람"
     groups={ages.map(([name, of, value, own], i) => ({
       name,
@@ -22,6 +23,7 @@ const sample = ({ small, unknown, category, light, ...p }: Record<string, any>) 
       ...(on(unknown) && i === 0 ? { value: null, known: '10명 미만' } : {}),
       atLeast: on(unknown) && i === 2,
       category: on(category) || on(light) ? own : undefined,
+      mark: on(mark) && i === 2,
     }))}
     {...p}
   />

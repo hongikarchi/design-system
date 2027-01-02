@@ -20,6 +20,10 @@ export interface DotRowsProps
   label: string;
   /** `s`: low rows, each in one line however narrow it is, and no numbers under the scale, for a small card. */
   size?: 'm' | 's';
+  /** A thin line from each name to its dot, for short rows far from their dots. */
+  lead?: boolean;
+  /** The numbers of the scale with `size="s"` too; where it is narrow, the first and the last. */
+  axis?: boolean;
   /** `fill` takes the height of the place it stands in, a row an even part of it. */
   height?: 'own' | 'fill';
   /** `table`: the same amounts as a table, the goal and the average at its foot. */
@@ -37,6 +41,8 @@ export function DotRows({
   min,
   max,
   size,
+  lead,
+  axis,
   height,
   view = 'chart',
   className,
@@ -53,6 +59,8 @@ export function DotRows({
       className={cx('ui-dot-rows', className)}
       {...dataProps({
         size: size === 's' ? size : undefined,
+        lead: lead && !table ? 'true' : undefined,
+        axis: axis && size === 's' && !table ? 'true' : undefined,
         height: height === 'fill' ? height : undefined,
         view: table ? view : undefined,
       })}
@@ -100,6 +108,9 @@ export function DotRows({
                     {marks.map((m) => (
                       <i key={m.kind} data-line={m.kind} style={at(m.x)} />
                     ))}
+                    {lead && r.at !== undefined && (
+                      <i className="ui-dot-rows__lead" style={at(r.at)} />
+                    )}
                     <span
                       className="ui-dot-rows__dot ui-tooltip-anchor"
                       {...dataProps({

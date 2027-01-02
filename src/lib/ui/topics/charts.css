@@ -1633,7 +1633,7 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
 
 /* ===== dot-map · 점 지도 =====
    Figma: Charts / Dot map   Form=Quarters|Equal  Dots=8|24|140  Unknown=False|True  Height=Own|Fill  View=Chart|Table
-   Size=False|True  Unsure=False|True  Category=False|True  Light=False|True
+   Size=False|True  Unsure=False|True  Category=False|True  Ground=False|True  Zero=False|True  Light=False|True
    Dots over two amounts (map-figure.ts): --_x and --_y are places in the plot in percent, from the top left. The words of
    the quarters stand in bands over and under the plot, inside its frame, so that no dot and no name meets them. A name
    stands beside its dot, where a script that measures the chart says it is free (name-place.ts), and a fine line leads to
@@ -1759,6 +1759,44 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
   position: absolute;
   left: calc(var(--_at) * 1%);
   translate: -50%;
+}
+/* the light ground of a quarter with a category: one piece in the plot, out to the frame, and one in the band of its words */
+.ui-dot-map[data-grounds] {
+  isolation: isolate;
+}
+.ui-dot-map[data-grounds] > .ui-dot-map__plot {
+  z-index: 1; /* what a dot says lies over the bands too */
+}
+.ui-dot-map[data-grounds] > .ui-dot-map__corners {
+  position: relative;
+  z-index: 0;
+}
+.ui-dot-map__ground {
+  position: absolute;
+  background: color-mix(in srgb, var(--_cat) 14%, transparent);
+}
+.ui-dot-map__plot > [data-side='left'] {
+  inset-inline: calc(var(--_air) * -1) calc((100 - var(--_x)) * 1%);
+}
+.ui-dot-map__plot > [data-side='right'] {
+  inset-inline: calc(var(--_x) * 1%) calc(var(--_air) * -1);
+}
+.ui-dot-map__plot > [data-edge='top'] {
+  inset-block: calc(var(--_over) * -1) calc((100 - var(--_y)) * 1%);
+}
+.ui-dot-map__plot > [data-edge='bottom'] {
+  inset-block: calc(var(--_y) * 1%) calc(var(--_over) * -1);
+}
+.ui-dot-map__corners > .ui-dot-map__ground {
+  --_in: calc(var(--_air) + (100% - 2 * var(--_air)) * var(--_x) / 100);
+  inset-block: 0;
+  z-index: -1;
+}
+.ui-dot-map__corners > [data-side='left'] {
+  inset-inline: 0 calc(100% - var(--_in));
+}
+.ui-dot-map__corners > [data-side='right'] {
+  inset-inline: var(--_in) 0;
 }
 .ui-dot-map__split > i {
   position: absolute;
@@ -2216,8 +2254,8 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
 }
 
 /* ===== limit-dots · 한도 점 그래프 =====
-   Figma: Charts / Limit dots   Times=16|Many  Under=False|True  Order=False|True  Stretches=False|True
-   Unknown=False|True  Height=Own|Fill  View=Chart|Table
+   Figma: Charts / Limit dots   Times=16|Many  Under=False|True  Order=False|True  Stretches=False|True|Beside
+   Limit=True|False  Category=False|True  Unknown=False|True  Height=Own|Fill  View=Chart|Table
    Dots along the days under or over one line: the frame, the dots, their names and the words that count them are dot-map's;
    here those words stand over the chart.
    The words of the limit stand at the end of its line, outside the plot, where no dot can meet them. */
@@ -2225,7 +2263,7 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
   --_h: 11rem;
 }
 .ui-limit-dots:not([data-view]) {
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr) minmax(0.75rem, auto); /* without a limit, half of the last day */
 }
 /* as wide as its days at every width: no square in a narrow place */
 .ui-limit-dots.ui-dot-map:not([data-form]) > .ui-dot-map__plot {
@@ -2242,6 +2280,15 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
   border-top: max(var(--line-mark), 0.09375rem) solid var(--color-ink);
   border-left: 0;
   translate: 0 -50%;
+}
+/* a category is told by the quiet dots too; they stay smaller than those over the limit */
+.ui-limit-dots .ui-dot-map__dot[data-category][data-faded] {
+  --_quiet: var(--_area);
+  --_rim: color-mix(
+    in srgb,
+    var(--color-ink) calc(var(--figure-light) * 100%),
+    var(--_ground-edge)
+  );
 }
 /* the averages of the stretches, as before-after draws them */
 .ui-limit-dots__means {
@@ -2272,6 +2319,31 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
 }
 .ui-limit-dots__average[data-few] {
   border-top-style: dashed;
+}
+.ui-limit-dots__average[data-category],
+.ui-limit-dots .ui-before-after__mean[data-category] > i {
+  border-top-color: oklch(from var(--_cat) min(l, 0.6) c h);
+}
+/* each average at its line, where a script that measures the chart finds room for all of them (name-place.ts); then the
+   words over the chart say it to a screen reader alone */
+.ui-limit-dots__mean {
+  position: absolute;
+  left: var(--_left, 0);
+  top: var(--_top, 0);
+  color: var(--color-ink-2);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.ui-limit-dots__mean > b {
+  color: var(--color-ink);
+  font-weight: var(--weight-title);
+}
+.ui-limit-dots:not([data-beside]) .ui-limit-dots__mean {
+  visibility: hidden;
+}
+.ui-limit-dots[data-averages][data-beside] .ui-before-after__mean,
+.ui-limit-dots[data-averages][data-beside] .ui-before-after__mean > b {
+  font-size: 0;
 }
 .ui-limit-dots__turn {
   position: absolute;
@@ -3212,7 +3284,7 @@ a.ui-share-tiles__tile:hover:where(:active) .ui-share-tiles__words > b,
 
 /* ===== dot-rows · 눈금 위의 점 =====
    Figma: Charts / Dot rows   Line=Target|Average|Both|None  Scale=Zero|Own  Mark=False|True  Unknown=False|True
-   Size=M|S  Height=Own|Fill  View=Chart|Table  Light=False|True
+   Size=M|S  Axis=False|True  Lead=False|True  Height=Own|Fill  View=Chart|Table  Light=False|True
    A row a thing: its name, a dot on the one scale (--_x in percent of it, row-figure.ts), its amount. The lines of the
    scale run through all rows; what the two heavier ones are stands over the chart, where no dot can meet the words. Under
    28rem the name and the amount stand over their own piece of the scale. */
@@ -3298,6 +3370,25 @@ a.ui-share-tiles__tile:hover:where(:active) .ui-share-tiles__words > b,
   inset-block: 0;
   left: calc(var(--_x) * 1%);
   translate: -50%;
+}
+/* from the name's end to the track, and from there to the dot */
+.ui-dot-rows[data-lead] .ui-dot-rows__name {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+.ui-dot-rows[data-lead] .ui-dot-rows__name::after,
+.ui-dot-rows .ui-dot-rows__lead {
+  border: 0;
+  border-top: max(var(--line-mark), var(--line-hair)) solid var(--color-ink-3);
+}
+.ui-dot-rows[data-lead] .ui-dot-rows__name::after {
+  content: '';
+  flex: 1 1 0;
+}
+.ui-dot-rows .ui-dot-rows__lead {
+  inset: 50% calc((100 - var(--_x)) * 1%) auto calc(var(--_air, 1rem) * -1);
+  translate: 0 -50%;
 }
 /* air between the pieces, so that the dashes run on evenly from row to row */
 .ui-dot-rows__track > i[data-line='target'] {
@@ -3395,6 +3486,13 @@ a.ui-share-tiles__tile:hover:where(:active) .ui-share-tiles__words > b,
   .ui-dot-rows__scale > span {
     grid-area: 1 / 1 / auto / -1;
   }
+  /* the name stands over the scale: the line begins with the scale */
+  .ui-dot-rows[data-lead]:not([data-size='s']) .ui-dot-rows__name::after {
+    display: none;
+  }
+  .ui-dot-rows:not([data-size='s']) .ui-dot-rows__lead {
+    left: 0;
+  }
 }
 /* for a small card: the scale without its numbers, and each row in one line at any width */
 .ui-dot-rows[data-size='s'] {
@@ -3430,8 +3528,21 @@ a.ui-share-tiles__tile:hover:where(:active) .ui-share-tiles__words > b,
   max-width: calc(100% + 2.75rem); /* into the place of the amount, which it has none of */
   padding-block: 0;
 }
-.ui-dot-rows[data-size='s'] .ui-dot-rows__scale {
+.ui-dot-rows[data-size='s']:not([data-axis]) .ui-dot-rows__scale {
   display: none;
+}
+.ui-dot-rows[data-size='s'] .ui-dot-rows__lead {
+  --_air: 0.75rem;
+}
+.ui-dot-rows[data-axis] .ui-dot-rows__scale > span {
+  grid-area: 1 / 2;
+  margin-left: 0.75rem;
+  left: calc((100% - 1.5rem) * var(--_x) / 100);
+}
+@container (width < 28rem) {
+  .ui-dot-rows[data-axis] .ui-dot-rows__scale > span:not(:first-child, :last-child) {
+    display: none;
+  }
 }
 @media (pointer: coarse) {
   .ui-dot-rows:not([data-size='s']) .ui-dot-rows__rows > li {
@@ -3456,8 +3567,8 @@ a.ui-share-tiles__tile:hover:where(:active) .ui-share-tiles__words > b,
 }
 
 /* ===== share-rings · 몫 고리 =====
-   Figma: Charts / Share rings   Small=False|True  Unknown=False|True  Category=False|True  Size=M|S  Height=Own|Fill
-   View=Chart|Table  Light=False|True
+   Figma: Charts / Share rings   Small=False|True  Unknown=False|True  Category=False|True  Mark=False|True  Size=M|S
+   Width=Own|Fill  Height=Own|Fill  View=Chart|Table  Light=False|True
    A ring a group, its area as the size of the group (--_d is how wide it is, ring-figure.ts), filled to the share
    (--_at) that stands in it. The names stand on one line under the rings of a row. In a small card the words stand beside
    their ring. */
@@ -3531,6 +3642,20 @@ a.ui-share-tiles__tile:hover:where(:active) .ui-share-tiles__words > b,
   stroke-dasharray: max(0px, (var(--_at) * 1.0004 - 2 * var(--_end)) * 1px) 100;
   stroke-dashoffset: calc(var(--_end) * -1px);
 }
+/* beside one with `mark` the others are grey, as the dots of dot-map are */
+[data-faded] > .ui-share-rings__ring > svg > .ui-share-rings__value {
+  stroke: color-mix(
+    in srgb,
+    var(--color-surface) calc(var(--_pale, 0) * var(--figure-light) * 60%),
+    var(--_dot-faded, var(--color-ink-3))
+  );
+}
+[data-faded] > .ui-share-rings__ring[data-category] {
+  --_pale: 1;
+}
+[data-faded] > .ui-share-rings__ring[data-category] > svg > .ui-share-rings__rim {
+  stroke: var(--_dot-edge, var(--color-ink-3));
+}
 .ui-share-rings__ring > svg > .ui-share-rings__edge {
   stroke: var(--color-line);
   stroke-width: var(--line-mark);
@@ -3573,6 +3698,11 @@ a.ui-share-tiles__tile:hover:where(:active) .ui-share-tiles__words > b,
   color: var(--color-ink-2);
   font-size: var(--type-small);
 }
+[data-faded] > .ui-share-rings__words > b,
+[data-faded] .ui-share-rings__share > b {
+  color: var(--color-ink-2);
+  font-weight: var(--weight-control);
+}
 .ui-share-rings[data-height='fill'] > .ui-share-rings__rings {
   flex: 1 1 auto;
   width: 100%;
@@ -3599,6 +3729,7 @@ a.ui-share-tiles__tile:hover:where(:active) .ui-share-tiles__words > b,
 }
 /* for a small card: one row at any width, each ring with its name and its share under it */
 .ui-share-rings[data-size='s'] {
+  --_full: 2.75rem; /* the ring of the largest group */
   font-size: var(--type-small);
 }
 .ui-share-rings[data-size='s'] > .ui-share-rings__rings {
@@ -3618,7 +3749,20 @@ a.ui-share-tiles__tile:hover:where(:active) .ui-share-tiles__words > b,
 .ui-share-rings[data-size='s'] .ui-share-rings__ring::before {
   content: '';
   position: absolute;
-  inset: calc(var(--_d) - 2.75rem) calc((var(--_d) - 2.75rem) / 2) -2rem;
+  inset: calc(var(--_d) - var(--_full)) calc((var(--_d) - var(--_full)) / 2) -2rem;
+}
+/* as large as an even part of the row, up to the large form's; in the height of a place no higher than the words leave */
+.ui-share-rings[data-width='fill'] > .ui-share-rings__rings {
+  --_full: clamp(2.75rem, min(100cqi / var(--_n) - var(--space-2), var(--_high, 8rem)), 8rem);
+  max-width: calc(var(--_n) * 9rem);
+}
+.ui-share-rings[data-width='fill'] .ui-share-rings__ring {
+  --_d: calc(var(--_part) * var(--_full));
+}
+.ui-share-rings[data-width='fill'][data-height='fill']:not([data-view]) {
+  --_high: calc(100cqb - 4.5rem); /* a name of two lines, its share, and a line under them all */
+  container-type: size;
+  min-height: 7.25rem;
 }
 .ui-share-rings[data-size='s'] .ui-share-rings__words {
   justify-self: center;
@@ -3631,6 +3775,11 @@ a.ui-share-tiles__tile:hover:where(:active) .ui-share-tiles__words > b,
 @media (forced-colors: active) {
   .ui-share-rings__ring > svg > .ui-share-rings__value {
     stroke: CanvasText;
+  }
+  /* a quieter one is thinner */
+  [data-faded] > .ui-share-rings__ring[class] > svg > .ui-share-rings__value {
+    stroke: CanvasText;
+    stroke-width: 6px;
   }
   .ui-share-rings__ring > svg > .ui-share-rings__track {
     display: none;

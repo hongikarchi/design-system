@@ -67,7 +67,7 @@ function Dots({
   ...rest
 }: Omit<DotMapProps, 'view'>) {
   const figure = mapFigure({ dots, x, y, size, quarters, split, equal, counted });
-  const { corners, lines } = figure;
+  const { corners, lines, grounds } = figure;
   const named = figure.dots
     .map((d, i) => ({ ...d, i }))
     .filter((d) => d.named)
@@ -82,6 +82,7 @@ function Dots({
         form: figure.equal ? 'equal' : undefined,
         height: height === 'fill' ? height : undefined,
         sized: figure.sized ? 'true' : undefined,
+        grounds: grounds.length ? 'true' : undefined,
       })}
       onKeyDown={(e) => {
         onKeyDown?.(e);
@@ -91,9 +92,12 @@ function Dots({
     >
       <AxisName axis="y" {...figure.yName} />
       <div className="ui-dot-map__frame" aria-hidden="true" />
-      {corners && <Corners edge="top" left={corners.topLeft} right={corners.topRight} />}
+      {corners && (
+        <Corners edge="top" left={corners.topLeft} right={corners.topRight} grounds={grounds} />
+      )}
       <Ticks axis="y" ticks={figure.yTicks} />
       <div className="ui-dot-map__plot">
+        <Grounds of={grounds} />
         {lines && (
           <div
             className="ui-dot-map__split"
@@ -132,7 +136,14 @@ function Dots({
           </span>
         ))}
       </div>
-      {corners && <Corners edge="bottom" left={corners.bottomLeft} right={corners.bottomRight} />}
+      {corners && (
+        <Corners
+          edge="bottom"
+          left={corners.bottomLeft}
+          right={corners.bottomRight}
+          grounds={grounds}
+        />
+      )}
       <Ticks axis="x" ticks={figure.xTicks} />
       <AxisName axis="x" {...figure.xName} />
       <DotNotes sizes={figure.sizes} missing={figure.missing} />
@@ -166,10 +177,37 @@ function Ticks({ axis, ticks }: { axis: 'x' | 'y'; ticks: { at: number; words: s
   );
 }
 
-function Corners({ edge, left, right }: { edge: 'top' | 'bottom'; left: string; right: string }) {
+type Ground = ReturnType<typeof mapFigure>['grounds'][number];
+
+function Grounds({ of }: { of: Ground[] }) {
+  return of.map((g) => (
+    <i
+      key={g.edge + g.side}
+      className="ui-dot-map__ground"
+      data-category={g.category}
+      data-edge={g.edge}
+      data-side={g.side}
+      aria-hidden="true"
+      style={styleOf(g.at)}
+    />
+  ));
+}
+
+function Corners({
+  edge,
+  left,
+  right,
+  grounds,
+}: {
+  edge: 'top' | 'bottom';
+  left: string;
+  right: string;
+  grounds: Ground[];
+}) {
   if (!left && !right) return null;
   return (
     <div className="ui-dot-map__corners" data-edge={edge}>
+      <Grounds of={grounds.filter((g) => g.edge === edge)} />
       <span>{left}</span>
       <span>{right}</span>
     </div>

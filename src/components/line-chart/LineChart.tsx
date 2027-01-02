@@ -167,7 +167,7 @@ function Lines({
         notes: listed === 'page' ? listed : undefined,
         series: several ? 'true' : undefined,
         fill: fill === 'plain' ? fill : undefined,
-        category: several ? undefined : category,
+        category: several || category === undefined ? undefined : String(category),
       })}
       style={
         {
