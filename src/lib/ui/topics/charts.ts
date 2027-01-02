@@ -289,7 +289,7 @@ const waterfallChart = (p: Props = {}, given = waterfallSample(p)) => {
     y === undefined
       ? ''
       : `<i class="ui-waterfall-chart__link"${flag('out', out)} style="--_y:${y}"></i>`;
-  return `<div ${attrs('waterfall-chart', { height: p.height === 'fill' ? p.height : undefined, orientation: p.orientation === 'vertical' ? p.orientation : undefined })} data-ui="waterfall-chart"><div class="ui-waterfall-chart__fit" style="--_n:${columns.length};--_zero:${zero};${styled(vars)}"><ul class="ui-waterfall-chart__columns" aria-label="${label}"${flag('hangs', hangs)}>${columns
+  return `<div ${attrs('waterfall-chart', { size: p.size === 's' ? p.size : undefined, height: p.height === 'fill' ? p.height : undefined, orientation: p.orientation === 'vertical' ? p.orientation : undefined })} data-ui="waterfall-chart"><div class="ui-waterfall-chart__fit" style="--_n:${columns.length};--_zero:${zero};${styled(vars)}"><ul class="ui-waterfall-chart__columns" aria-label="${label}"${flag('hangs', hangs)}>${columns
     .map(
       (c, i) =>
         `<li class="ui-waterfall-chart__column" data-kind="${c.kind}"${flag('falls', c.falls)}${flag('empty', c.empty)}${flag('under', c.under)} style="--_top:${c.top};--_run:${c.run}"><span class="ui-waterfall-chart__mark ui-tooltip-anchor" role="img" aria-label="${c.said}" tabindex="${i ? -1 : 0}">${link(c.from)}${link(c.to, true)}${c.empty ? '' : '<i class="ui-waterfall-chart__bar"></i>'}${tipOf(c.said)}</span><b class="ui-waterfall-chart__amount" aria-hidden="true">${c.words}</b><span class="ui-waterfall-chart__name" aria-hidden="true">${noted(c.name, c.note)}</span></li>`,
@@ -1214,6 +1214,7 @@ export const charts: Topic = {
         '색은 테마에서 정한다: 처음 값(color/flow-whole), 더해진 것(flow-in), 빠진 것(flow-out), 남은 것(flow-left), 모자란 것(flow-short).',
         '아주 작은 단계도 보이도록 가장 낮은 높이가 있다. 정확한 크기는 적힌 숫자로 읽는다.',
         '좁은 곳에서는 줄이지 않고 위에서 아래로 가는 줄로 바뀐다. 단계가 많거나 이름이 길면 넓은 곳에서도 그렇게 세운다(orientation="vertical").',
+        '좁은 곳에 여러 부품을 쌓을 때는 낮은 모양(size="s")으로 한 줄을 32px로 낮춘다.',
       ],
       diff: {
         'split-bar': '몫이 아니라 빼고 더하는 차례를 보일 때',
@@ -1224,6 +1225,7 @@ export const charts: Topic = {
         'below-zero': ['false', 'true'],
         unknown: ['false', 'true'],
         tiny: ['false', 'true'],
+        size: ['m', 's'],
         orientation: ['auto', 'vertical'],
         height: ['own', 'fill'],
         view: ['chart', 'table'],
@@ -1233,6 +1235,9 @@ export const charts: Topic = {
         'below-zero': '0 아래로 끝남',
         unknown: '모르는 단계',
         tiny: '아주 작은 단계',
+        size: '크기',
+        m: '보통',
+        s: '낮은 모양',
         orientation: '가는 쪽',
         auto: '자리의 너비에 따라',
         vertical: '위에서 아래로',

@@ -619,7 +619,7 @@ export function columnFigure(
 /** Where each bar begins and how far it runs, and where the mark of the last period stands, between the least and the
     greatest of them all or on the scale given; `zero` is the place a bar begins at, or ends when it is below zero. */
 export function rankFigure(
-  rows: { value: number; before?: number }[],
+  rows: { value: number | null; before?: number }[],
   scale: Partial<FigureScale> = {},
 ) {
   const own = sharedScale(rows);
@@ -630,8 +630,8 @@ export function rankFigure(
   return {
     zero,
     runs: rows.map((r) => ({
-      from: Math.min(zero, x(r.value)),
-      width: tidy(Math.abs(x(r.value) - zero)),
+      from: Math.min(zero, x(r.value ?? 0)),
+      width: tidy(Math.abs(x(r.value ?? 0) - zero)),
       before: r.before === undefined ? undefined : x(r.before),
     })),
   };

@@ -23,6 +23,8 @@ export interface WaterfallChartProps
   /** `auto`: columns where there is room for their words, otherwise rows from top to bottom. `vertical`: rows also in a
       wide place, for many steps or long names. */
   orientation?: 'auto' | 'vertical';
+  /** `s`: lower, for a place where much stands under another: rows of 2rem, and columns of two thirds of the height. */
+  size?: 'm' | 's';
   /** `fill` takes the height of the place it stands in, down to what can be read. */
   height?: 'own' | 'fill';
   /** `table`: the same figures as a table, every one of them in full. A page puts a SegmentedControl (차트, 표) in the
@@ -41,6 +43,7 @@ export function WaterfallChart({
   min,
   max,
   orientation,
+  size,
   height,
   view = 'chart',
   className,
@@ -73,6 +76,7 @@ export function WaterfallChart({
       ref={root}
       className={cx('ui-waterfall-chart', className)}
       {...dataProps({
+        size: size === 's' ? size : undefined,
         height: fill,
         orientation: orientation === 'vertical' ? orientation : undefined,
       })}

@@ -884,7 +884,7 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
 
 /* ===== waterfall-chart · 계단 막대 =====
    Figma: Charts / Waterfall chart   Adds=False|True  Below zero=False|True  Unknown=False|True  Tiny=False|True
-   Orientation=Auto|Vertical  Height=Own|Fill  View=Chart|Table
+   Size=M|S  Orientation=Auto|Vertical  Height=Own|Fill  View=Chart|Table
    The whole and the rest stand on the line at zero. A step hangs from the level the one before left; one that adds rises
    from it. Each has its colour by what it does to the whole (--color-flow-*). A fine dashed line hands the level on. A rest
    under zero hangs from the line and is striped. --_top and --_run are a column's place and height in percent, --_zero the
@@ -893,7 +893,9 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
    __fit is as wide as one column may be, and the list in it as all of them. Its font size is the width a column needs: that
    of its words (--_name in two lines, --_amount, in letters), 5rem at most, and never less than makes a place under
    27rem have rows. So one container query, in em, asks whether the words have room, for any number of columns.
-   Orientation=Vertical asks for so much that the answer is always rows, up to a place of 200rem. */
+   Orientation=Vertical asks for so much that the answer is always rows, up to a place of 200rem.
+   Size=S has lower columns, and rows that are each as low as their words allow. A row is its mark's whole place to hit, so
+   low rows never overlap. */
 .ui-waterfall-chart {
   --_edge: max(var(--line-mark), var(--line-hair));
   --_least: max(0.25rem, 2 * var(--line-mark) + 0.125rem);
@@ -901,6 +903,10 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
   color: var(--color-ink);
   font-size: var(--type-small);
   line-height: 1rem;
+}
+.ui-waterfall-chart[data-size='s'] {
+  --_row: 2rem;
+  --_plot: 7.5rem;
 }
 .ui-waterfall-chart__fit {
   --_m: max(var(--_n), 5.4);
@@ -923,7 +929,7 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
 }
 .ui-waterfall-chart__columns {
   display: grid;
-  grid-template: 11rem auto / repeat(var(--_n), minmax(0, 1fr));
+  grid-template: var(--_plot, 11rem) auto / repeat(var(--_n), minmax(0, 1fr));
   width: calc(100cqi * var(--_m));
   font-size: var(--type-small);
   padding-top: 1.25rem; /* the amount over the highest column */
@@ -1079,10 +1085,13 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
     column-gap: var(--space-3);
     padding: 0;
   }
+  .ui-waterfall-chart[data-size='s']:not([data-height='fill']) .ui-waterfall-chart__columns {
+    grid-auto-rows: auto;
+  }
   .ui-waterfall-chart__column {
     grid-area: auto / 1 / auto / -1;
     grid-template: auto / subgrid;
-    min-height: 2.5rem;
+    min-height: var(--_row, 2.5rem);
   }
   .ui-waterfall-chart__column > * {
     grid-row: 1;
@@ -1142,11 +1151,14 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
     padding: 0.25rem 0;
     text-align: left;
   }
+  .ui-waterfall-chart[data-size='s'] .ui-waterfall-chart__name {
+    padding-block: 0;
+  }
 }
 @media (pointer: coarse) {
   @container (width < 1em) {
     .ui-waterfall-chart__column {
-      min-height: 2.75rem;
+      min-height: var(--_row, 2.75rem);
     }
   }
 }

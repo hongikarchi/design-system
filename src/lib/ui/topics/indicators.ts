@@ -9,16 +9,19 @@ import {
   columnFigure,
   fullAmount,
   huesOf,
+  KINDS,
   lineFigure,
   rankFigure,
   sharedScale,
   tableFigure,
   splitFigure,
+  unknownWords,
   type FigureScale,
   type LinePoint,
   type LineSeries,
   type MonthFigure,
   type MonthSeries,
+  type Unknown,
 } from '../figures';
 import { linesFigure } from '../lines-figure';
 import { meterFigure } from '../meter-figure';
@@ -404,10 +407,23 @@ const restRows = [
   { label: '물뿌리개와 호스, 연결 부속', value: -145000, before: 60000 },
   { label: '울타리', value: -380000, before: -210000 },
 ];
+type RankSample = {
+  label: string;
+  value: number | null;
+  before?: number;
+  unfinished?: boolean;
+} & Unknown;
 const rankLegend = '<span class="ui-rank-bars__legend"><i aria-hidden="true"></i>지난달</span>';
 const rankBars = (p: Props, rows = p['below-zero'] === 'true' ? restRows : rankRows) => {
   const { before, category } = p;
-  const shown = rows.map((r) => (before === 'false' ? { ...r, before: undefined } : r));
+  const shown = rows.map((r, i): RankSample => ({
+    ...r,
+    ...(p.unknown === 'true' && i === 2 && { value: null, known: '50만원 미만' }),
+    ...(p.unknown === 'true' &&
+      i === 3 && { value: null, reason: '영수증이 안 옴', before: undefined }),
+    ...(p.unfinished === 'true' && i === 0 && { unfinished: true }),
+    ...(before === 'false' && { before: undefined }),
+  }));
   const { zero, runs } = rankFigure(shown);
   return `<ul ${attrs('rank-bars', { category: category === 'none' ? undefined : category, height: filled(p), below: zero > 0 ? 'true' : undefined })}${zero > 0 ? ` style="--_zero:${zero}"` : ''} data-ui="rank-bars">${shown
     .map((r, i) => {
@@ -421,7 +437,7 @@ const rankBars = (p: Props, rows = p['below-zero'] === 'true' ? restRows : rankR
               i === 0,
               `--_x:${run.before}`,
             );
-      return `<li class="ui-rank-bars__row"><span class="ui-rank-bars__name" title="${r.label}">${r.label}</span><span class="ui-rank-bars__track">${run.width > 0 ? `<i class="ui-rank-bars__bar" style="--_run:${run.width}${run.from > 0 ? `;--_from:${run.from}` : ''}"></i>` : ''}${mark}</span><b class="ui-rank-bars__amount">${fullAmount(r.value, '원')}</b></li>`;
+      return `<li class="ui-rank-bars__row"><span class="ui-rank-bars__name" title="${r.label}">${r.label}${r.unfinished ? ` <small>${KINDS.unfinished}</small>` : ''}</span>${r.value === null && r.before === undefined ? '' : `<span class="ui-rank-bars__track">${run.width > 0 ? `<i class="ui-rank-bars__bar"${flag('unfinished', !!r.unfinished)} style="--_run:${run.width}${run.from > 0 ? `;--_from:${run.from}` : ''}"></i>` : ''}${mark}</span>`}<b class="ui-rank-bars__amount"${flag('unknown', r.value === null)}>${r.value === null ? unknownWords(r) : fullAmount(r.value, '원')}</b></li>`;
     })
     .join('')}</ul>`;
 };
@@ -1061,6 +1077,8 @@ export const indicators: Topic = {
         '큰 것부터 놓고, 기타는 맨 끝에 둔다.',
         '세로 표시가 무엇인지는 판의 머리에 한 번만 적는다.',
         '나란히 놓은 목록은 눈금 하나를 함께 쓴다(sharedScale).',
+        '모르는 값은 0이 아니라 null과 까닭(reason), 아는 만큼(known)으로 준다. 막대 없이 그 말이 적힌다.',
+        '아직 끝나지 않은 기간의 값은 진행 중(unfinished)으로 준다. 막대가 옅어지고 이름 옆에 적힌다.',
       ],
       diff: {
         'meter-list': '한도나 목표가 아니라 서로의 크기를 견준다',
@@ -1071,12 +1089,16 @@ export const indicators: Topic = {
         before: ['true', 'false'],
         category: ['none', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'],
         'below-zero': ['false', 'true'],
+        unknown: ['false', 'true'],
+        unfinished: ['false', 'true'],
         height: ['own', 'fill'],
       },
       labels: {
         before: '지난 기간 표시',
         category: '분류 색',
         'below-zero': '0 아래로 내려간 항목',
+        unknown: '모르는 항목',
+        unfinished: '아직 진행 중인 항목',
         height: '높이',
         own: '정해진 높이',
         fill: '놓인 자리를 채움',
