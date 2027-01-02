@@ -7641,6 +7641,10 @@
                 "False",
                 "True"
               ],
+              "Marks": [
+                "False",
+                "True"
+              ],
               "Span": [
                 "Year",
                 "Long",
@@ -7671,6 +7675,10 @@
                 "false",
                 "true"
               ],
+              "data-marks": [
+                "false",
+                "true"
+              ],
               "data-span": [
                 "year",
                 "long",
@@ -7687,6 +7695,7 @@
             "height": "own",
             "forecast": "false",
             "target": "false",
+            "marks": "false",
             "span": "year",
             "view": "chart"
           },
@@ -7697,6 +7706,8 @@
             "점": "dot",
             "이번 달 값": "end",
             "목표 선": "target",
+            "번호 표시": "marks",
+            "표시한 일": "notes",
             "달 이름": "months",
             "해 이름": "periods"
           },
@@ -7710,8 +7721,10 @@
             "type/small",
             "weight/control",
             "weight/title",
+            "space/1",
             "space/2",
             "space/3",
+            "space/4",
             "radius/pill",
             "line/hair",
             "line/mark"
@@ -8568,6 +8581,125 @@
             "space/3",
             "space/4",
             "radius/s",
+            "line/hair",
+            "line/mark"
+          ]
+        },
+        {
+          "id": "stacked-areas",
+          "ko": "쌓은 면 그래프",
+          "en": "Stacked areas",
+          "also": [
+            "누적 영역 그래프",
+            "영역 차트",
+            "면적 그래프"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "전체와 그 안의 몫이 어떻게 변했는지",
+            "층층이 쌓은 면",
+            "오른쪽 끝에 이름이 있는 층",
+            "바꾼 날에 번호를 붙인 그래프"
+          ],
+          "use": "전체가 어떻게 변했고 그 안에서 저마다의 몫이 어떻게 달라졌는지, 우리가 바꾼 일 때문인지 볼 때.",
+          "diff": {
+            "line-chart": "한 양의 오르내림이 아니라 전체와 그 안의 몫",
+            "column-chart": "달마다 견주는 두세 가지 양이 아니라 이어지는 전체",
+            "split-bar": "한때의 몫이 아니라 몫이 변해 온 길"
+          },
+          "figma": {
+            "component": "Charts / Stacked areas",
+            "properties": {
+              "Parts": [
+                "4",
+                "2",
+                "6",
+                "8"
+              ],
+              "Order": [
+                "Steady",
+                "Given"
+              ],
+              "Marks": [
+                "False",
+                "True"
+              ],
+              "Unknown": [
+                "False",
+                "True"
+              ],
+              "Height": [
+                "Own",
+                "Fill"
+              ],
+              "View": [
+                "Chart",
+                "Table"
+              ]
+            }
+          },
+          "html": {
+            "class": "ui-stacked-areas",
+            "attributes": {
+              "data-parts": [
+                "4",
+                "2",
+                "6",
+                "8"
+              ],
+              "data-order": [
+                "steady",
+                "given"
+              ],
+              "data-marks": [
+                "false",
+                "true"
+              ],
+              "data-unknown": [
+                "false",
+                "true"
+              ],
+              "data-height": [
+                "own",
+                "fill"
+              ],
+              "data-view": [
+                "chart",
+                "table"
+              ]
+            }
+          },
+          "defaults": {
+            "parts": "4",
+            "order": "steady",
+            "marks": "false",
+            "unknown": "false",
+            "height": "own",
+            "view": "chart"
+          },
+          "parts": {
+            "이름과 몫": "names",
+            "층": "area",
+            "층 사이": "seam",
+            "층의 테두리": "edge",
+            "이름을 잇는 선": "leads",
+            "모르는 때": "gap",
+            "이름의 색": "swatch"
+          },
+          "slots": {},
+          "tokens": [
+            "color/surface",
+            "color/bar",
+            "color/ink",
+            "color/ink-2",
+            "color/ink-3",
+            "weight/body",
+            "weight/title",
+            "space/1",
+            "space/2",
+            "space/3",
+            "radius/meter",
             "line/hair",
             "line/mark"
           ]

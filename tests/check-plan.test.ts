@@ -25,6 +25,7 @@ const FOUND = 'what is found and what waits, by keys';
 const CHARTS = 'charts in the place they are given';
 const KEYS = 'key figures over rows of panels';
 const HEAT = 'amounts over two things, in steps of colour';
+const STACK = 'parts of a whole over time, and numbered marks';
 const LANES = 'a board of lanes, radios by keys';
 const SIZES = 'the parts of a phone, a tablet and a PC';
 const WHOLE = 'the example screens at every width';
@@ -176,6 +177,7 @@ test('several files ask for what each of them does, in the order of the plan', (
     CHARTS,
     KEYS,
     HEAT,
+    STACK,
     PLACES,
     BENTO,
     WHOLE,
@@ -229,9 +231,10 @@ test('what a part on a page is made of asks for the check of that page', () => {
 // together they tell the pages apart: a page that cannot be read, or another one in its place, fails here
 test.each([
   ['text-field/TextField.tsx', [...SCREENS, WIDE, BENTO, SIZES, WHOLE]],
-  ['tooltip/Tooltip.tsx', [OVERLAYS, BANNERS, CHARTS, KEYS, HEAT, PLACES, BENTO, WHOLE]],
+  ['tooltip/Tooltip.tsx', [OVERLAYS, BANNERS, CHARTS, KEYS, HEAT, STACK, PLACES, BENTO, WHOLE]],
   ['mini-chart/MiniChart.tsx', [KEYS, BENTO, WHOLE]],
   ['heat-grid/HeatGrid.tsx', [HEAT]],
+  ['stacked-areas/StackedAreas.tsx', [STACK]],
   ['date-field/DateField.tsx', [OVERLAYS, BANNERS, PLACES, BENTO, WHOLE]],
   ['avatar/Avatar.tsx', [DENSE, PLACES, BENTO, WHOLE]],
   ['sort-control/SortControl.tsx', [BANNERS, PLACES, LISTS]],

@@ -4,8 +4,10 @@ import '../../lib/ui/topics/indicators.css';
 import { placeWords } from '../../lib/ui/amount-place';
 import { lineFigure, moveMark, tableFigure, type MonthFigure } from '../../lib/ui/figures';
 import { cx, dataProps } from '../../lib/ui/react';
+import { noteFigure, placeNotes, type TimeNote } from '../../lib/ui/time-notes';
 import { FigureTable } from '../table/FigureTable';
 import { Tooltip } from '../tooltip/Tooltip';
+import { NoteList, NoteMarks } from './TimeNotes';
 
 /** 선 그래프 (Line chart): how one amount went from month to month. The last month that has a figure is the current one: its
     dot is larger and its amount stands beside it, in short (922만). Each month says its amount in full on hover, on
@@ -26,6 +28,9 @@ export interface LineChartProps extends Omit<HTMLAttributes<HTMLDivElement>, 'ch
   height?: 'own' | 'fill';
   /** The amount to reach: a line across, with its words (목표 1,000만). */
   target?: number;
+  /** What was done and when (새 메뉴): an upright line at its month with a number, and its words beside the number or,
+      where they do not fit, in a list under the chart. */
+  marks?: TimeNote[];
   /** `table`: the same figures as a table, every one of them in full. A page puts a SegmentedControl (차트, 표) in the
       panel's head and gives its value here. */
   view?: 'chart' | 'table';
@@ -36,7 +41,7 @@ const at = (y: number, x?: number) =>
 
 export function LineChart({ view = 'chart', ...props }: LineChartProps) {
   if (view === 'chart') return <Lines {...props} />;
-  const { label, points, unit, size = 'm', height, target, className, ...rest } = props;
+  const { label, points, unit, size = 'm', height, target, marks: _, className, ...rest } = props;
   return (
     <div
       className={cx('ui-line-chart', className)}
@@ -55,6 +60,7 @@ function Lines({
   size = 'm',
   height,
   target,
+  marks: given = [],
   className,
   style,
   onKeyDown,
@@ -62,8 +68,13 @@ function Lines({
 }: Omit<LineChartProps, 'view'>) {
   const figure = lineFigure(points, unit, target);
   const { lines, path, marks, periods, end, forecast, target: goal } = figure;
+  const notes = noteFigure(
+    given,
+    points.map((p) => p.month),
+  );
   const plot = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => placeWords(plot.current!.parentElement!));
+  useLayoutEffect(() => placeNotes(plot.current!.parentElement!));
   const endOf = (e: NonNullable<typeof end>, ahead = false) => (
     <b
       className="ui-line-chart__end"
@@ -119,6 +130,7 @@ function Lines({
             <span>{goal.words}</span>
           </span>
         )}
+        <NoteMarks notes={notes} />
         <ul aria-label={goal ? `${label}, ${goal.full}` : label}>
           {marks.map(
             (m, i) =>
@@ -170,6 +182,7 @@ function Lines({
           ))}
         </div>
       )}
+      <NoteList notes={notes} />
     </div>
   );
 }
