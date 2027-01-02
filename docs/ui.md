@@ -80,7 +80,7 @@ pale grounds of a face (`avatar`, `tone` `tint-1` to `tint-6`) are mixed from th
 
 | To say | Roles | Who draws with them |
 | --- | --- | --- |
-| gain and loss | `--color-diverging-high-1`, `-2` and `--color-diverging-low-1`, `-2` | `swing-bars`, `heat-grid` with `sides`, and the flow roles below unless they are set |
+| gain and loss | `--color-diverging-high-1`, `-2` and `--color-diverging-low-1`, `-2` | `swing-bars`, `heat-grid` and `linear-meter` with `sides`, and the flow roles below unless they are set |
 | what comes in, goes out, is left, falls short | `--color-flow-whole` (the first amount), `-in`, `-out`, `-left`, `-short` | `waterfall-chart` |
 | no patterns anywhere | `--figure-pattern: 0` (1 by default) | every chart with patterns that tell its parts apart |
 | which thing it is | `category` on the part: "Figures" | the charts named there |
@@ -342,6 +342,10 @@ foot and a comment box at the screen's end stay over it.
 - Shares of a whole, best up to six and twelve at most, are a `split-bar`, or `share-tiles` where the large part is asked;
   more, or shares that need no picture of the whole, a `meter-list` (`max={100}`, `unit="%"`, `note` the amount; without
   `note` the row says 한도 100%). Not for counts that a filter, a tab or a tile already shows.
+- A `linear-meter` names its mark with `maxWords` (법으로 정한 한도 60%, the amount with it) and the end of its track with
+  `endWords` (대지 전체). The note then stands only past the limit or at the target. `sides` (모자람, 남음) puts zero in the
+  middle, the track running to `scale` both ways; a limit then counts on both sides (한도 ±300만원), a target on its own. On
+  one line (`layout="inline"`, `meter-list`) there is no room for these words: the sign and the colour say the side.
 
 **Figures** (`line-chart`, `column-chart`, `rank-bars`, `split-bar`, `mini-chart`, `heat-grid`, `stacked-areas`,
 `step-flow`, `dot-map`, `before-after`, `slope-chart`, `waterfall-chart`, `swing-bars`, `share-tiles`, `seat-squares`; which answers which question: `docs/screens.md`,
@@ -388,7 +392,9 @@ foot and a comment box at the screen's end stay over it.
   Words on a step are black or white by its lightness, also on a project's own ramp.
 - `mark` frames one cell, the one of now or the one the title speaks of, and `words` says which in the legend. What is not
   known is `null` (모름), `{ reason: '안 올림' }` or `{ known: '3명 미만' }`: a dashed cell without
-  colour. In the cell `known` stands without its reason.
+  colour. In the cell `known` stands without its reason. A word in place of a number (휴무) is such a `reason`; the
+  strongest cell is framed with `mark` and `words: '가장 많음'`. A cell whose count still runs is
+  `{ value: 12, unfinished: true }`: in the colour of what there is so far, with a dashed edge, and 진행 중 in the legend.
 - Too narrow for its columns, a `heat-grid` scrolls sideways under the names of its rows. It does not turn into lists: it is
   read down as well as across, and its line runs through both. Keep those names short. With `narrow="fit"` it shows up to
   about twelve columns at once on a phone. Where the numbers do not fit, none is cut: all cells show their colour alone, say

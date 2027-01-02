@@ -110,7 +110,8 @@ export function sharedScale(...series: { value: number | null; before?: number }
 const currentOf = (points: MonthFigure[]) =>
   points.map((p) => p.value !== null && !p.forecast).lastIndexOf(true);
 
-const KINDS = { unfinished: '진행 중', forecast: '예상' };
+/** The word for an amount that is not final. */
+export const KINDS = { unfinished: '진행 중', forecast: '예상' };
 /** What sets a month's amount apart from one that is settled. */
 const kindOf = (p: MonthFigure) =>
   p.value === null

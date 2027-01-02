@@ -114,6 +114,7 @@ export const heatSample = (p: Props = {}): HeatGiven & { label: string; corner: 
     rows[2]!.values[2] = null;
     rows[3]!.values[1] = { known: two ? '2만원 안쪽' : '10잔 미만' };
   }
+  if (p.unfinished === 'true') rows[4]!.values[4] = { value: two ? 22 : 23, unfinished: true };
   const marked = p.mark !== 'false';
   return two
     ? {
@@ -142,8 +143,8 @@ const heatGrid = (p: Props = {}, given = heatSample(p)) => {
   if (p.view === 'table')
     return `<div ${attrs('heat-grid', { height, view: p.view })}><div class="ui-table-wrap" data-pin="first" data-ui="table-scroll"><table ${attrs('table', { density: 'compact', state: 'default', total: 'false', pin: 'first', 'name-width': 'fixed', scroll: 'own', frame: 'none' })} tabindex="0" aria-label="${label}"><thead><tr>${[corner, ...columns].map((h, i) => `<th${i ? ' data-type="num"' : ''}><span class="ui-table__label">${h}</span></th>`).join('')}</tr></thead><tbody>${table.map((r) => `<tr><th scope="row">${r.name}</th>${r.cells.map((c) => `<td data-type="num"${c.long ? ' data-wrap=""' : ''}>${c.words}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`;
   const cell = (c: (typeof rows)[number]['cells'][number]) =>
-    `<td class="ui-tooltip-anchor"${flag('now', c.now)}${c.turn ? ` data-turn="${c.turn}"` : ''} aria-label="${c.said}" tabindex="${c.stop ? 0 : -1}"><span class="ui-heat-grid__cell" data-tone="${c.tone}">${c.words}</span><span class="ui-tooltip" data-side="top" role="tooltip" aria-hidden="true">${c.tip}</span></td>`;
-  return `<div ${attrs('heat-grid', { height, narrow })} data-ui="heat-grid"><div class="ui-heat-grid__frame"><table class="ui-heat-grid__table" role="grid" aria-readonly="true" aria-label="${label}" style="--_n:${columns.length}"><thead><tr><th scope="col"><span class="ui-heat-grid__name">${corner}</span></th>${heads.map((h) => `<th scope="col"${flag('now', h.now)}>${h.name}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr><th scope="row"${flag('now', r.now)}><span class="ui-heat-grid__name">${r.name}</span></th>${r.cells.map(cell).join('')}</tr>`).join('')}</tbody></table></div><div class="ui-heat-grid__legend" aria-hidden="true"><span>${legend.ends[0]}<span class="ui-heat-grid__ramp">${legend.steps.map((s) => `<i data-tone="${s.tone}">${s.words}</i>`).join('')}</span>${legend.ends[1]}</span>${legend.mark ? `<span><i></i>${legend.mark}</span>` : ''}${narrow ? `<span class="ui-heat-grid__hint">${BARE_HINT}</span>` : ''}</div></div>`;
+    `<td class="ui-tooltip-anchor"${flag('now', c.now)}${c.turn ? ` data-turn="${c.turn}"` : ''} aria-label="${c.said}" tabindex="${c.stop ? 0 : -1}"><span class="ui-heat-grid__cell" data-tone="${c.tone}"${flag('unfinished', c.unfinished)}>${c.words}</span><span class="ui-tooltip" data-side="top" role="tooltip" aria-hidden="true">${c.tip}</span></td>`;
+  return `<div ${attrs('heat-grid', { height, narrow })} data-ui="heat-grid"><div class="ui-heat-grid__frame"><table class="ui-heat-grid__table" role="grid" aria-readonly="true" aria-label="${label}" style="--_n:${columns.length}"><thead><tr><th scope="col"><span class="ui-heat-grid__name">${corner}</span></th>${heads.map((h) => `<th scope="col"${flag('now', h.now)}>${h.name}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr><th scope="row"${flag('now', r.now)}><span class="ui-heat-grid__name">${r.name}</span></th>${r.cells.map(cell).join('')}</tr>`).join('')}</tbody></table></div><div class="ui-heat-grid__legend" aria-hidden="true"><span>${legend.ends[0]}<span class="ui-heat-grid__ramp">${legend.steps.map((s) => `<i data-tone="${s.tone}">${s.words}</i>`).join('')}</span>${legend.ends[1]}</span>${legend.mark ? `<span><i></i>${legend.mark}</span>` : ''}${legend.unfinished ? `<span><i data-unfinished="true"></i>${legend.unfinished}</span>` : ''}${narrow ? `<span class="ui-heat-grid__hint">${BARE_HINT}</span>` : ''}</div></div>`;
 };
 UI.part('heat-grid', wireHeat);
 
@@ -700,7 +701,8 @@ export const charts: Topic = {
         '많고 적음은 한 색의 짙기로, 0을 가운데 둔 값은 두 색으로 보인다(sides). 숫자는 늘 칸 안에 적는다.',
         '두 색일 때는 부호가 바뀌는 칸 사이에 선이 그어진다. 0은 어느 쪽도 아니고 가운데 색이다.',
         '테두리는 지금 칸이나 제목이 말하는 칸 하나에만 두른다. 그 뜻은 표시 설명에 나온다.',
-        '모르거나 한 적이 없는 것은 0이 아니다. 까닭(reason)이나 아는 만큼(known: 3명 미만)을 적은 빈칸으로 둔다.',
+        '모르거나 한 적이 없는 것은 0이 아니다. 까닭(reason: 휴무)이나 아는 만큼(known: 3명 미만)을 적은 빈칸으로 둔다.',
+        '아직 다 세지 않은 칸은 지금까지의 수를 그 색으로 보이고 점선을 두른다(unfinished). 뜻은 표시 설명에 나온다.',
         '좁은 곳에서는 칸을 줄이지 않는다. 줄 이름은 그대로 있고 칸이 옆으로 밀린다.',
         '휴대폰에서 모든 칸을 한 번에 보이려면 narrow=fit을 준다. 열두 칸쯤까지 맞고, 숫자가 들어가지 않으면 색만 보이고 숫자는 누르면 나온다.',
       ],
@@ -712,6 +714,7 @@ export const charts: Topic = {
         sides: ['one', 'two'],
         mark: ['true', 'false'],
         unknown: ['false', 'true'],
+        unfinished: ['false', 'true'],
         narrow: ['scroll', 'fit'],
         height: ['own', 'fill'],
         view: ['chart', 'table'],
@@ -722,6 +725,7 @@ export const charts: Topic = {
         two: '0을 가운데 둔 두 색',
         mark: '테두리를 두른 칸',
         unknown: '값이 없는 칸',
+        unfinished: '아직 진행 중인 칸',
         narrow: '좁은 곳에서',
         scroll: '옆으로 밀림',
         fit: '모든 칸을 한 번에',

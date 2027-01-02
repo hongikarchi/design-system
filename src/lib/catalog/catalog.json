@@ -7433,6 +7433,15 @@
                 "10",
                 "11",
                 "12"
+              ],
+              "Words": [
+                "None",
+                "Marked"
+              ],
+              "Sides": [
+                "None",
+                "High",
+                "Low"
               ]
             }
           },
@@ -7476,6 +7485,15 @@
                 "10",
                 "11",
                 "12"
+              ],
+              "data-words": [
+                "none",
+                "marked"
+              ],
+              "data-sides": [
+                "none",
+                "high",
+                "low"
               ]
             }
           },
@@ -7484,7 +7502,9 @@
             "bound": "limit",
             "state": "under",
             "status": "none",
-            "category": "none"
+            "category": "none",
+            "words": "none",
+            "sides": "none"
           },
           "parts": {
             "이름": "label",
@@ -7492,6 +7512,7 @@
             "채움": "fill",
             "눈금": "limit",
             "값": "value",
+            "눈금과 끝의 말": "words",
             "기준": "note"
           },
           "slots": {
@@ -7513,6 +7534,8 @@
             "color/info",
             "color/review",
             "color/ask",
+            "color/diverging-low-2",
+            "color/diverging-high-2",
             "type/label",
             "type/small",
             "weight/control",
@@ -8619,6 +8642,10 @@
                 "False",
                 "True"
               ],
+              "Unfinished": [
+                "False",
+                "True"
+              ],
               "Narrow": [
                 "Scroll",
                 "Fit"
@@ -8648,6 +8675,10 @@
                 "false",
                 "true"
               ],
+              "data-unfinished": [
+                "false",
+                "true"
+              ],
               "data-narrow": [
                 "scroll",
                 "fit"
@@ -8666,6 +8697,7 @@
             "sides": "one",
             "mark": "true",
             "unknown": "false",
+            "unfinished": "false",
             "narrow": "scroll",
             "height": "own",
             "view": "chart"

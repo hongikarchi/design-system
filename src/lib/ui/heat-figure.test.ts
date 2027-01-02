@@ -49,6 +49,20 @@ test('what is not known has no colour and says why, and a missing value is not k
   expect(all(short, 'words')).toEqual([['1', '모름']]);
 });
 
+test('a cell that still runs has its colour and says so, in the legend and the table too', () => {
+  const g = grid([[-4, { value: 5, unfinished: true }]], { sides, unit: '만원' });
+  expect(g.rows[0]!.cells[1]).toMatchObject({
+    tone: 'high-2',
+    words: '+5',
+    said: '진행 중 +5만원',
+    unfinished: true,
+  });
+  expect(g.rows[0]!.cells[0]).toMatchObject({ turn: 'end', unfinished: false });
+  expect(g.legend.unfinished).toBe('진행 중');
+  expect(g.table[0]!.cells[1]).toEqual({ words: '진행 중 +5만원', long: false });
+  expect(grid([[1]]).legend.unfinished).toBeUndefined();
+});
+
 test('the marked cell: its names, its words, and the Tab key; one that is not there marks nothing', () => {
   const values = [
     [1, 2],

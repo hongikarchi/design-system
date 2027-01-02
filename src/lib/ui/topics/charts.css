@@ -439,6 +439,22 @@ td[data-now] > .ui-heat-grid__cell {
   box-shadow: inset 0 0 0 0.125rem var(--color-surface);
   font-weight: var(--weight-title);
 }
+/* what still runs: its colour is that of what there is so far, its edge is dashed. The line takes no room. */
+.ui-heat-grid__cell[data-unfinished] {
+  position: relative;
+  border-color: transparent;
+}
+.ui-heat-grid__cell[data-unfinished]::after {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--line-mark));
+  border: max(var(--line-mark), 0.09375rem) dashed currentColor;
+  border-radius: inherit;
+  pointer-events: none;
+}
+td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
+  inset: 0.125rem;
+}
 /* the line lies in the gap and runs on through its corners, so that from cell to cell it is one */
 .ui-heat-grid__table td[data-turn~='end']::before,
 .ui-heat-grid__table td[data-turn~='below']::after {
@@ -482,6 +498,9 @@ td[data-now] > .ui-heat-grid__cell {
 }
 .ui-heat-grid__legend > span > i {
   border-width: 0.125rem;
+}
+.ui-heat-grid__legend > span > i[data-unfinished] {
+  border: max(var(--line-mark), 0.09375rem) dashed var(--color-ink);
 }
 .ui-heat-grid[data-narrow='fit'] {
   --_cell: 0.75rem;

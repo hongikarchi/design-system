@@ -101,7 +101,11 @@ export function HeatGrid({
                     aria-label={c.said}
                     tabIndex={c.stop ? 0 : -1}
                   >
-                    <span className="ui-heat-grid__cell" data-tone={c.tone}>
+                    <span
+                      className="ui-heat-grid__cell"
+                      data-tone={c.tone}
+                      {...dataProps({ unfinished: c.unfinished ? 'true' : undefined })}
+                    >
                       {c.words}
                     </span>
                     <Tooltip aria-hidden="true">{c.tip}</Tooltip>
@@ -128,6 +132,12 @@ export function HeatGrid({
           <span>
             <i />
             {legend.mark}
+          </span>
+        )}
+        {legend.unfinished && (
+          <span>
+            <i data-unfinished="true" />
+            {legend.unfinished}
           </span>
         )}
         {fit && <span className="ui-heat-grid__hint">{BARE_HINT}</span>}
