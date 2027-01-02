@@ -10,7 +10,7 @@ const draw = (steps: FlowStep[], more = {}) => flowFigure({ steps, unit: '명', 
 const thick = (steps: FlowStep[]) => draw(steps).steps.map((s) => s.thick);
 const shares = (steps: FlowStep[]) => draw(steps).pieces.map((p) => p.share);
 const marked = (steps: FlowStep[]) =>
-  draw(steps, { markWeakest: true }).pieces.findIndex((p) => p.weakest);
+  draw(steps, { markWeakest: true }).pieces.findIndex((p) => p.lowest);
 
 test('the thickness is the count, on one scale', () => {
   expect(thick(of(320, 160, 80))).toEqual([100, 50, 25]);
@@ -92,7 +92,7 @@ test('the weakest is marked only where it is plain and certain', () => {
   expect(draw(of(320, 262, 118, 97), { markWeakest: true }).steps[2]!.words).toContain(
     '가장 많이 잃은 곳',
   );
-  expect(draw(of(320, 262, 118, 97)).pieces.some((p) => p.weakest)).toBe(false);
+  expect(draw(of(320, 262, 118, 97)).pieces.some((p) => p.lowest)).toBe(false);
   expect(marked(of(1000, 500, 245))).toBe(-1); // 50 and 49
   expect(marked(of(320, null, 118, 20))).toBe(-1);
   expect(marked(of(320, 100))).toBe(-1);
@@ -120,7 +120,7 @@ test('a step that does not follow from the one before: no share and no body betw
     [false, '75%'],
     [false, '40%'],
   ]);
-  expect(g.pieces.findIndex((p) => p.weakest)).toBe(3);
+  expect(g.pieces.findIndex((p) => p.lowest)).toBe(3);
   expect(g.steps.map((s) => s.thick)).toEqual([100, 50, 62.5, 46.88, 18.75]);
   expect(g.steps[2]!.words).toBe('s2 200명, 앞 단계와 따로 셈');
   expect(g.steps[4]!.words).toContain('s2의 30%');
@@ -137,4 +137,20 @@ test('a step that does not follow from the one before: no share and no body betw
   /* the dashed edges of a step that is not known do not reach into another run */
   const open = of(100, null, 40).map((s, i) => ({ ...s, apart: i === 2 }));
   expect(draw(open).pieces[0]!.edges).toContain('100 0');
+});
+
+test("the page's own words stand for a share, which is still said", () => {
+  const steps = of(320, 100, 90).map((s, i) => (i === 1 ? { ...s, words: '평균 3일' } : s));
+  const g = draw(steps, { markWeakest: true });
+  expect(g.pieces.map((p) => [p.share, p.own, p.lowest])).toEqual([
+    ['평균 3일', true, undefined],
+    ['90%', false, undefined],
+  ]);
+  expect(g.steps[1]!.tip).toContain('평균 3일\n앞 단계의 31%');
+  expect(flowTable({ steps }).rows[1]!.cells[1]!.words).toBe('31% (평균 3일)');
+});
+
+test('a category is for the bar of its step', () => {
+  const steps = of(3, 2).map((s, i) => (i ? { ...s, category: 2 as const } : s));
+  expect(draw(steps).steps.map((s) => s.category)).toEqual([undefined, 2]);
 });

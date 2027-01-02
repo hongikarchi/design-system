@@ -413,16 +413,20 @@ foot and a comment box at the screen's end stay over it.
   kinds side by side, or three columns and fewer are a `table`.
 - Its amounts run from zero to the greatest in five even steps; `min` and `max` give grids side by side one scale. `sides`
   (손해, 이익) makes it two hues around zero, as deep for as far on both sides; zero is the middle and belongs to neither.
+  `depths={3}` or `{4}` gives each side more than its two depths. `amountsIn="만"` puts every cell in that unit, which the
+  legend then says once.
   Words on a step are black or white by its lightness, also on a project's own ramp.
 - `mark` frames one cell, the one of now or the one the title speaks of, and `words` says which in the legend. What is not
   known is `null` (모름), `{ reason: '안 올림' }` or `{ known: '3명 미만' }`: a dashed cell without
   colour. In the cell `known` stands without its reason. A word in place of a number (휴무) is such a `reason`; the
-  strongest cell is framed with `mark` and `words: '가장 많음'`. A cell whose count still runs is
+  strongest cell is framed with `mark` and `words: '가장 많음'`. `{ value: 0, words: '본전' }` puts the page's own words in
+  the place of an amount that is known; the amount is still said on hover and in the table. A cell whose count still runs is
   `{ value: 12, unfinished: true }`: in the colour of what there is so far, with a dashed edge, and 진행 중 in the legend.
 - Too narrow for its columns, a `heat-grid` scrolls sideways under the names of its rows. It does not turn into lists: it is
   read down as well as across, and its line runs through both. Keep those names short. With `narrow="fit"` it shows up to
   about twelve columns at once on a phone. Where the numbers do not fit, none is cut: all cells show their colour alone, say
-  their number when pointed at, and the legend says so. High contrast draws no colour, so there it scrolls.
+  their number when pointed at, and the legend says so. High contrast draws no colour, so there it scrolls. `size="s"` has
+  lower rows, for a small card.
 - `stacked-areas` are for the parts of one whole over time, two to six. Areas are never laid over one another: they are
   read as stacked. Several levels that are not parts of one whole (the price of three things, visitors of two places) are
   lines: a `line-chart` each, on one scale where they are compared. Two or three amounts compared month by month are
@@ -456,13 +460,16 @@ foot and a comment box at the screen's end stay over it.
 - A `waterfall-chart` takes the whole and the steps, never the rest: the rest is their sum. A step taken off is a negative
   amount, one that adds a positive one. What is not known is `null` with its `reason` (고지서가 아직 안 옴); the rest then
   says what it is counted without. A tiny step is drawn larger than it is, and its amount says the truth. Where a column
-  would be too narrow for its words, the columns turn into rows; `orientation="vertical"` asks for the rows in a wide place
+  would be too narrow for its amount and its name in two lines, or the whole for 27rem, the columns turn into rows: nine
+  short names stand in about 535px. `orientation="vertical"` asks for the rows in a wide place
   too, for many steps or long names.
 - `swing-bars` change one thing at a time and sort themselves, the longest first; `note` says by how much (2,500원 올림). The
   side says what is done, `sides` in its words (반대로 하면, 이렇게 하면); the sign and the colour say gain or loss. `opposite`
-  is `null` where the other way is not known; without any `opposite` there is one side. One amount a row is `rank-bars`.
-- `step-flow` is for the same people going through two to ten steps in order; past four it runs down sooner, as each needs
-  7rem to run across. Things without an order are `rank-bars`; where
+  is `null` where the other way is not known; without any `opposite` there is one side. `digits={1}` gives the amounts one
+  decimal. With `height="fill"` the bars grow with their rows, up to 2.5rem. One amount a row is `rank-bars`.
+- `step-flow` is for the same people going through two to ten steps in order. It runs across from 28rem where each step has
+  room for its name in two lines and for the share beside its bar (eight short names in about 635px), otherwise down;
+  `size="s"` is the low form for a card, both ways. Things without an order are `rank-bars`; where
   one person stands now is a `step-indicator`.
   - Its thickness is the count, never eased. A later step too thin to be seen keeps 2 % of the room, and its count says the
     rest; zero comes to a point.
@@ -473,6 +480,8 @@ foot and a comment box at the screen's end stay over it.
     body ends, 따로 셈 stands in the gap, and the shares after it are of that step, by its name.
   - The share between two steps is of the step just before. `atLeast` makes a count a lower bound (이상): the share out of it
     is 이하, the share into it 이상, and between two such steps there is none.
+  - `words` on a step (평균 3일) stand between it and the one before in the place of the share, which is still said on hover
+    and in the table. `category` colours the bar of a step, for what has that hue in a chart beside it.
   - `digits={1}` gives every share to one decimal (36.9%).
   - A step larger than the one before it widens the body and says 늘어남 in place of a share: a share of those who went on
     cannot pass 100 %. What it says on hover gives how many more.
@@ -552,10 +561,11 @@ foot and a comment box at the screen's end stay over it.
   carry: a few counts, values that are nearly equal and a period that is not over make no finding. Then the title is the
   name of the figure.
 - Panels side by side stand in a `panel-grid` with `columns` (2, 3 or 4 of one width; `2-1` or `1-2` for two thirds and one
-  third, which are equal under 52rem and one column under 40rem): heads, figures and lower edges are level. The
-  longest title sets the height of all heads in its row, so write them about equally long, two lines at most, and give
-  every panel of a row a `caption`. Charts in them take `height="fill"`; rows with another number of panels are another
-  `panel-grid`.
+  third, `7-5` or `5-7` for nearly equal, all equal under 52rem and one column under 40rem): heads, figures and lower
+  edges are level. The longest title sets the height of all heads in its row, so write them about equally long, two lines at most, and give
+  every panel of a row a `caption`. Charts in them take `height="fill"`; rows of two with widths of their own are a list
+  (`columns={['7-5', '5-7', '2-1']}`), which closes up where a panel is missing; rows with another number of panels are
+  another `panel-grid`.
 - The marks of a chart are one stop of the Tab key; arrows, Home and End go through them. The numbers of what was done are a
   stop of their own. In a `heat-grid` the arrows go
   both ways, Home and End along the row.

@@ -2,6 +2,8 @@
    the whole and the steps, never given. The registry and the React component draw from the same answers. Places are in
    percent of the plot. No DOM. */
 import { fullAmount, shortAmount, unknownNote, type FigureScale, type Unknown } from './figures';
+import { drawnWide, inTwoLines } from './named-columns-figure';
+import { widthOf } from './swing-figure';
 
 /** One thing that comes off the whole, or adds to it. */
 export interface WaterfallStep extends Unknown {
@@ -72,7 +74,18 @@ export function waterfallFigure(given: WaterfallGiven) {
     ),
     columnOf('rest', rest, left, [0, left], without.length ? `${without.join(', ')} 없이 셈` : undefined), // prettier-ignore
   ];
+  const widest = (wide: number[]) => Number(Math.max(...wide).toFixed(2));
   return {
+    /* in letters, how wide the names, in two lines, and the amounts are at most: as long as a column has that room it stands */
+    vars: {
+      '--_name': widest(
+        columns.flatMap((c) => [
+          inTwoLines(c.name.split(/(?<= )/), drawnWide),
+          ...(c.note ?? '').split(' ').map(drawnWide),
+        ]),
+      ),
+      '--_amount': widest(columns.map((c) => widthOf(c.words))),
+    },
     zero: y(0),
     hangs: columns.some((c) => c.under),
     columns,

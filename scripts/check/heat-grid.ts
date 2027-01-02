@@ -7,6 +7,7 @@
 //   asked to fit (#819), twelve columns stand on a phone without scrolling, a number whole or all cells by colour alone,
 //   which the legend says, and then a tap says the number
 //   a cell that still runs is as large as any other, its edge dashed and told from its colour, in high contrast too (#820)
+//   three and four depths a side are told apart and read (#829); a unit said once; own words whole in their cell; a low form
 //   in a place with a height the rows share it; as a table the same figures in full
 //
 // node scripts/check/heat-grid.ts        (about 10 s)
@@ -35,7 +36,8 @@ const day = { ...one, columns: hours, mark: { row: '수', column: '18시' }, row
 const prices = { ...two, mark: undefined, columns: [20000, 22500, 25000, 27500, 30000, 32500].map((n) => n.toLocaleString('ko-KR') + '원'), rows: two.rows.map((r) => ({ ...r, values: [...r.values, 1] })) };
 const twelve = (most) => ({ ...one, label: '달마다', unit: '명', narrow: 'fit', corner: '곳', columns: Array.from({ length: 12 }, (_, i) => i + 1 + '월'), rows: ['남쪽', '북쪽 가게', '강 건너'].map((name, r) => ({ name, values: Array.from({ length: 12 }, (_, i) => Math.round((most * (i + 1 + r)) / 14)) })), mark: { row: '강 건너', column: '12월' } });
 const open = { ...two, mark: { row: '40잔', column: '3,000원' }, rows: two.rows.map((r, i) => ({ ...r, values: r.values.map((value, k) => ((i + k) % 3 ? value : { value, unfinished: true })) })) };
-const given = { open, ramp, small: twelve(9), large: twelve(8600), two, day, prices };
+const deep = { ...two, columns: ['가', '나', '다', '라', '마', '바', '사', '아'], mark: undefined, rows: [{ name: '월', values: [-4, -3, -2, -1, 1, 2, 3, 4].map((n) => n * 91300) }, { name: '화', values: [-500, { value: 0, words: '본전' }, { value: 365200, words: '가장 많이 남음' }, null, 1, 2, 3, 4] }] };
+const given = { deep, open, ramp, small: twelve(9), large: twelve(8600), two, day, prices };
 const pages = {
   alone: (name, more) => <HeatGrid {...given[name]} {...more} />,
   place: () => <div style={{ height: 480, display: 'flex' }}><HeatGrid {...ramp} height="fill" /></div>,
@@ -116,6 +118,23 @@ for (const look of LOOKS) {
     tones.size === 10 && least >= 4.5,
     `${look}: words on ${tones.size} steps, the least ${least.toFixed(2)} on ${tone}`,
   );
+  for (const depths of [3, 4]) {
+    await show(look, 700, 'alone', 'deep', { depths, amountsIn: '만' });
+    const deep = await ask<[string, number][]>('tones()');
+    const fills = await ask<string[]>(
+      "[...new Set(all('tbody tr:first-child .ui-heat-grid__cell').map((e) => getComputedStyle(e).backgroundColor))]",
+    );
+    const worst = Math.min(...deep.map(([, ratio]) => ratio));
+    await ok(
+      fills.length === depths * 2 && worst >= 4.5,
+      `${look}: ${depths} depths a side, ${fills.length} colours, words at ${worst.toFixed(2)} at the least`,
+    );
+  }
+  for (const size of ['m', 's']) {
+    await show(look, 480, 'alone', 'deep', { size, amountsIn: '만' });
+    const fits = await ask<Fits>('fits()');
+    await ok(!fits.cut.length && !fits.wide, `${look}: own words are whole, ${size} ${fits.cut}`);
+  }
   for (const width of [326, 700]) {
     await show(look, width, 'alone', 'two', { mark: { row: '40잔', column: '3,000원' } });
     const before = await ask<string[]>('sizes()');
@@ -134,6 +153,25 @@ for (const look of LOOKS) {
   );
   await ok(high - low < 1, `${look}: two grids in a row of panels end on one line`);
 }
+
+await show('default', 700, 'alone', 'deep', { amountsIn: '만' });
+const cells = await pg.locator('.ui-heat-grid__cell').allTextContents();
+await ok(
+  cells.slice(0, 9).join() === '−37,−27,−18,−9.1,+9.1,+18,+27,+37,−0.1' &&
+    (await pg.locator('.ui-heat-grid__legend').textContent())!.includes('단위 만원'),
+  `all in one unit, which the legend says: ${cells.slice(0, 9)}`,
+);
+await pg.locator('td').nth(9).hover();
+await ok(
+  async () => (await ask<string[]>('tip()')).join() === '화, 나\n0원, 본전',
+  'own words say their amount on hover',
+);
+await pg.mouse.move(0, 0);
+await show('default', 260, 'alone', 'two', { size: 's', amountsIn: '만' });
+const low = await ask<number>("box(document.querySelector('.ui-heat-grid')).height");
+await show('default', 260, 'alone', 'two', { amountsIn: '만' });
+const usual = await ask<number>("box(document.querySelector('.ui-heat-grid')).height");
+await ok(low <= usual - 32, `low, for a card: ${low} for ${usual}`);
 
 // a place with a height, and the same figures as a table
 await show('default', 700, 'place');
@@ -209,6 +247,9 @@ await pg.close();
 // a phone
 const phone = await open(390, 844, { hasTouch: true, isMobile: true });
 for (const look of LOOKS) {
+  await phone.show(look, 256, 'alone', 'two', { size: 's', amountsIn: '만' });
+  const card = await phone.ask<Fits>('fits()');
+  await ok(!card.cut.length && !card.wide && card.least >= 24, `${look}, phone: low in a card ${JSON.stringify(card)}`); // prettier-ignore
   await phone.show(look, 326, 'alone', 'two');
   const few = await phone.ask<Fits>('fits()');
   await ok(

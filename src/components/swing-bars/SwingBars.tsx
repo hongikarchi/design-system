@@ -17,7 +17,8 @@ export interface SwingBarsProps
   extends Omit<HTMLAttributes<HTMLDivElement>, 'children'>, SwingGiven {
   /** What it shows, for a screen reader (한 달에 남는 돈을 바꾸는 것). */
   label: string;
-  /** `fill` takes the height of the place it stands in, a row an even part of it, down to what can be read. */
+  /** `fill` takes the height of the place it stands in, a row an even part of it and its bars thicker with it,
+      down to what can be read. */
   height?: 'own' | 'fill';
   /** `table`: the same figures as a table, every one of them in full. A page puts a SegmentedControl (차트, 표) in the
       panel's head and gives its value here. */
@@ -30,13 +31,14 @@ export function SwingBars({
   sides,
   unit,
   max,
+  digits,
   height,
   view = 'chart',
   className,
   onKeyDown,
   ...others
 }: SwingBarsProps) {
-  const figure = swingFigure({ rows, sides, unit, max });
+  const figure = swingFigure({ rows, sides, unit, max, digits });
   const fill = height === 'fill' ? height : undefined;
   if (view === 'table')
     return (

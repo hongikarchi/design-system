@@ -22,6 +22,8 @@ export interface SwingGiven {
   unit?: string;
   /** The longest amount of the scale it shares with others, whichever way it goes. */
   max?: number;
+  /** Every amount beside a bar with up to one decimal (12.3만), where whole numbers say too little. */
+  digits?: 1;
 }
 
 const plus = (v: number) => (v > 0 ? '+' : '');
@@ -35,6 +37,7 @@ export function swingFigure({
   sides = ['반대로 하면', '이렇게 하면'],
   unit = '',
   max = 0,
+  digits,
 }: SwingGiven) {
   // prettier-ignore
   const sorted = [...rows].sort((a, b) => far(b) - far(a));
@@ -49,7 +52,7 @@ export function swingFigure({
       side: side ? ('right' as const) : ('left' as const),
       way: !v ? undefined : v < 0 ? ('loss' as const) : ('gain' as const),
       run: Number(((Math.abs(v ?? 0) / longest) * 100).toFixed(2)),
-      words: v === null ? (r.known ?? '모름') : plus(v) + shortAmount(v),
+      words: v === null ? (r.known ?? '모름') : plus(v) + shortAmount(v, undefined, digits),
       said: `${[r.name, r.note].filter(Boolean).join(', ')}\n${sides[side]} ${full(v, r.known)}`,
     };
   };

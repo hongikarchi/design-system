@@ -117,11 +117,14 @@ const SOLD = [40, 60, 80, 100, 120];
 /** Cups sold by weekday and hour; or what a day leaves, by price and by cups sold, when a cup costs 1,500 to make and a
     day 200,000. */
 export const heatSample = (p: Props = {}): HeatGiven & { label: string; corner: string } => {
-  const two = p.sides === 'two';
+  const won = p['amounts-in'] === 'man';
+  const words = p.words === 'true';
+  const depths = p.depths === '4' ? 4 : undefined;
+  const two = p.sides === 'two' || !!depths || won || words;
   const rows: HeatRow[] = two
     ? SOLD.map((n) => ({
         name: `${n}잔`,
-        values: PRICES.map((price) => ((price - 1500) * n - 200000) / 10000),
+        values: PRICES.map((price) => ((price - 1500) * n - 200000) / (won ? 1 : 10000)),
       }))
     : Object.entries(cups).map(([name, values]) => ({ name, values: [...values] }));
   if (p.unknown === 'true') {
@@ -130,6 +133,7 @@ export const heatSample = (p: Props = {}): HeatGiven & { label: string; corner: 
     rows[3]!.values[1] = { known: two ? '2만원 안쪽' : '10잔 미만' };
   }
   if (p.unfinished === 'true') rows[4]!.values[4] = { value: two ? 22 : 23, unfinished: true };
+  if (words) rows[2]!.values[2] = { value: 0, words: '본전' };
   const marked = p.mark !== 'false';
   return two
     ? {
@@ -137,8 +141,10 @@ export const heatSample = (p: Props = {}): HeatGiven & { label: string; corner: 
         corner: '하루에',
         columns: PRICES.map((n) => fullAmount(n, '원')),
         rows,
-        unit: '만원',
+        unit: won ? '원' : '만원',
         sides: ['손해', '이익'],
+        depths,
+        amountsIn: won ? '만' : undefined,
         mark: marked ? { row: '80잔', column: '4,000원' } : undefined,
       }
     : {
@@ -155,11 +161,13 @@ const heatGrid = (p: Props = {}, given = heatSample(p)) => {
   const { heads, rows, legend, table } = heatFigure(given);
   const height = p.height === 'fill' ? p.height : undefined;
   const narrow = p.narrow === 'fit' ? p.narrow : undefined;
+  const size = p.size === 's' ? p.size : undefined;
+  const deep = (s: { deep?: number }) => (s.deep === undefined ? '' : ` style="--_deep:${s.deep}"`);
   if (p.view === 'table')
-    return `<div ${attrs('heat-grid', { height, view: p.view })}><div class="ui-table-wrap" data-pin="first" data-ui="table-scroll"><table ${attrs('table', { density: 'compact', state: 'default', total: 'false', pin: 'first', 'name-width': 'fixed', scroll: 'own', frame: 'none' })} tabindex="0" aria-label="${label}"><thead><tr>${[corner, ...columns].map((h, i) => `<th${i ? ' data-type="num"' : ''}><span class="ui-table__label">${h}</span></th>`).join('')}</tr></thead><tbody>${table.map((r) => `<tr><th scope="row">${r.name}</th>${r.cells.map((c) => `<td data-type="num"${c.long ? ' data-wrap=""' : ''}>${c.words}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`;
+    return `<div ${attrs('heat-grid', { height, size, view: p.view })}><div class="ui-table-wrap" data-pin="first" data-ui="table-scroll"><table ${attrs('table', { density: 'compact', state: 'default', total: 'false', pin: 'first', 'name-width': 'fixed', scroll: 'own', frame: 'none' })} tabindex="0" aria-label="${label}"><thead><tr>${[corner, ...columns].map((h, i) => `<th${i ? ' data-type="num"' : ''}><span class="ui-table__label">${h}</span></th>`).join('')}</tr></thead><tbody>${table.map((r) => `<tr><th scope="row">${r.name}</th>${r.cells.map((c) => `<td data-type="num"${c.long ? ' data-wrap=""' : ''}>${c.words}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`;
   const cell = (c: (typeof rows)[number]['cells'][number]) =>
-    `<td class="ui-tooltip-anchor"${flag('now', c.now)}${c.turn ? ` data-turn="${c.turn}"` : ''} aria-label="${c.said}" tabindex="${c.stop ? 0 : -1}"><span class="ui-heat-grid__cell" data-tone="${c.tone}"${flag('unfinished', c.unfinished)}>${c.words}</span><span class="ui-tooltip" data-side="top" role="tooltip" aria-hidden="true">${c.tip}</span></td>`;
-  return `<div ${attrs('heat-grid', { height, narrow })} data-ui="heat-grid"><div class="ui-heat-grid__frame"><table class="ui-heat-grid__table" role="grid" aria-readonly="true" aria-label="${label}" style="--_n:${columns.length}"><thead><tr><th scope="col"><span class="ui-heat-grid__name">${corner}</span></th>${heads.map((h) => `<th scope="col"${flag('now', h.now)}>${h.name}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr><th scope="row"${flag('now', r.now)}><span class="ui-heat-grid__name">${r.name}</span></th>${r.cells.map(cell).join('')}</tr>`).join('')}</tbody></table></div><div class="ui-heat-grid__legend" aria-hidden="true"><span>${legend.ends[0]}<span class="ui-heat-grid__ramp">${legend.steps.map((s) => `<i data-tone="${s.tone}">${s.words}</i>`).join('')}</span>${legend.ends[1]}</span>${legend.mark ? `<span><i></i>${legend.mark}</span>` : ''}${legend.unfinished ? `<span><i data-unfinished="true"></i>${legend.unfinished}</span>` : ''}${narrow ? `<span class="ui-heat-grid__hint">${BARE_HINT}</span>` : ''}</div></div>`;
+    `<td class="ui-tooltip-anchor"${flag('now', c.now)}${c.turn ? ` data-turn="${c.turn}"` : ''} aria-label="${c.said}" tabindex="${c.stop ? 0 : -1}"><span class="ui-heat-grid__cell" data-tone="${c.tone}"${flag('unfinished', c.unfinished)}${flag('own', c.own)}${deep(c)}>${c.words}</span><span class="ui-tooltip" data-side="top" role="tooltip" aria-hidden="true">${c.tip}</span></td>`;
+  return `<div ${attrs('heat-grid', { height, narrow, size })} data-ui="heat-grid"><div class="ui-heat-grid__frame"><table class="ui-heat-grid__table" role="grid" aria-readonly="true" aria-label="${label}" style="--_n:${columns.length}"><thead><tr><th scope="col"><span class="ui-heat-grid__name">${corner}</span></th>${heads.map((h) => `<th scope="col"${flag('now', h.now)}>${h.name}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr><th scope="row"${flag('now', r.now)}><span class="ui-heat-grid__name">${r.name}</span></th>${r.cells.map(cell).join('')}</tr>`).join('')}</tbody></table></div><div class="ui-heat-grid__legend" aria-hidden="true"><span>${legend.ends[0]}<span class="ui-heat-grid__ramp">${legend.steps.map((s) => `<i data-tone="${s.tone}"${deep(s)}>${s.words}</i>`).join('')}</span>${legend.ends[1]}</span>${legend.unit ? `<span>${legend.unit}</span>` : ''}${legend.mark ? `<span><i></i>${legend.mark}</span>` : ''}${legend.unfinished ? `<span><i data-unfinished="true"></i>${legend.unfinished}</span>` : ''}${narrow ? `<span class="ui-heat-grid__hint">${BARE_HINT}</span>` : ''}</div></div>`;
 };
 UI.part('heat-grid', wireHeat);
 
@@ -250,11 +258,15 @@ const waterfallSample = (p: Props = {}): WaterfallGiven => ({
 const RING = 'M50 7a43 43 0 0 1 0 86a43 43 0 0 1 0-86';
 const tipOf = (words: string) =>
   `<span class="ui-tooltip" data-side="top" role="tooltip">${words}</span>`;
+const styled = (vars: Record<string, string | number>) =>
+  Object.entries(vars)
+    .map(([k, v]) => `${k}:${v}`)
+    .join(';');
 const noted = (name: string, note?: string) => name + (note ? `<small>${note}</small>` : '');
 
 const waterfallChart = (p: Props = {}, given = waterfallSample(p)) => {
   const label = '한 달에 들어온 돈에서 빠진 것';
-  const { zero, hangs, columns, table } = waterfallFigure(given);
+  const { zero, hangs, columns, table, vars } = waterfallFigure(given);
   if (p.view === 'table')
     return figureTable(
       attrs('waterfall-chart', {
@@ -268,7 +280,7 @@ const waterfallChart = (p: Props = {}, given = waterfallSample(p)) => {
     y === undefined
       ? ''
       : `<i class="ui-waterfall-chart__link"${flag('out', out)} style="--_y:${y}"></i>`;
-  return `<div ${attrs('waterfall-chart', { height: p.height === 'fill' ? p.height : undefined, orientation: p.orientation === 'vertical' ? p.orientation : undefined })} data-ui="waterfall-chart"><div class="ui-waterfall-chart__fit" style="--_n:${columns.length};--_zero:${zero}"><ul class="ui-waterfall-chart__columns" aria-label="${label}"${flag('hangs', hangs)}>${columns
+  return `<div ${attrs('waterfall-chart', { height: p.height === 'fill' ? p.height : undefined, orientation: p.orientation === 'vertical' ? p.orientation : undefined })} data-ui="waterfall-chart"><div class="ui-waterfall-chart__fit" style="--_n:${columns.length};--_zero:${zero};${styled(vars)}"><ul class="ui-waterfall-chart__columns" aria-label="${label}"${flag('hangs', hangs)}>${columns
     .map(
       (c, i) =>
         `<li class="ui-waterfall-chart__column" data-kind="${c.kind}"${flag('falls', c.falls)}${flag('empty', c.empty)}${flag('under', c.under)} style="--_top:${c.top};--_run:${c.run}"><span class="ui-waterfall-chart__mark ui-tooltip-anchor" role="img" aria-label="${c.said}" tabindex="${i ? -1 : 0}">${link(c.from)}${link(c.to, true)}${c.empty ? '' : '<i class="ui-waterfall-chart__bar"></i>'}${tipOf(c.said)}</span><b class="ui-waterfall-chart__amount" aria-hidden="true">${c.words}</b><span class="ui-waterfall-chart__name" aria-hidden="true">${noted(c.name, c.note)}</span></li>`,
@@ -289,8 +301,13 @@ const swingSample = (p: Props = {}): SwingGiven => ({
       value: 6,
       opposite: p.unknown === 'true' ? null : -4,
     },
-  ].map((r) => (p.opposite === 'false' ? { ...r, opposite: undefined } : r)),
-  unit: '만원',
+  ]
+    .map((r) => (p.opposite === 'false' ? { ...r, opposite: undefined } : r))
+    .map((r) =>
+      p.digits === '1' ? { ...r, value: r.value * 10400, opposite: (r.opposite ?? 0) * 10300 } : r,
+    ),
+  unit: p.digits === '1' ? '원' : '만원',
+  digits: p.digits === '1' ? 1 : undefined,
 });
 const swingBars = (p: Props = {}, given = swingSample(p)) => {
   const label = '한 달에 남는 돈을 바꾸는 것';
@@ -335,6 +352,7 @@ const FLOWS: Record<string, FlowStep[]> = {
     { name: '끝까지 들음', value: 97 },
   ],
 };
+const DAYS_ON = ['평균 3일', '하루 안에', '여덟 주 동안'];
 const stepFlow = (p: Props = {}, most = 8) => {
   const even = p.first !== 'large';
   const label = even ? '도자기 수업을 신청해서 끝까지 들은 사람' : '편지를 받고 자리를 잡은 손님';
@@ -344,11 +362,14 @@ const stepFlow = (p: Props = {}, most = 8) => {
         return { name: '다음 수업을 신청', value: 140, apart: true };
       if (p.unknown === 'true' && i === 1)
         return { name: s.name, value: null, reason: '세지 않음' };
+      if (p.words === 'true' && i) return { ...s, words: DAYS_ON[i - 1] };
+      if (p.category === 'true') return { ...s, category: i < 2 ? '1' : '2' };
       return p.bound === 'true' && !i ? { ...s, atLeast: true } : s;
     },
   );
   const height = p.height === 'fill' ? p.height : undefined;
   const orientation = p.orientation === 'vertical' ? p.orientation : undefined;
+  const size = p.size === 's' ? p.size : undefined;
   const given: FlowGiven = {
     steps,
     unit: '명',
@@ -356,10 +377,10 @@ const stepFlow = (p: Props = {}, most = 8) => {
     digits: p.digits === '1' ? 1 : undefined,
   };
   if (p.view === 'table')
-    return figureTable(attrs('step-flow', { height, view: p.view }), label, flowTable(given));
-  const { steps: drawn, pieces } = flowFigure(given);
+    return figureTable(attrs('step-flow', { height, size, view: p.view }), label, flowTable(given));
+  const { steps: drawn, pieces, vars } = flowFigure(given);
   const line = (name: string, d: string) => `<path class="ui-step-flow__${name}" d="${d}"></path>`;
-  return `<div ${attrs('step-flow', { height, orientation })} style="--_n:${drawn.length}" data-ui="step-flow"><div class="ui-step-flow__place"><div class="ui-step-flow__body"><div class="ui-step-flow__plot" aria-hidden="true">${pieces
+  return `<div ${attrs('step-flow', { height, orientation, size })} style="--_n:${drawn.length};${styled(vars)}" data-ui="step-flow"><div class="ui-step-flow__place"><div class="ui-step-flow__body"><div class="ui-step-flow__plot" aria-hidden="true">${pieces
     .filter((b) => !b.apart)
     .map(
       (b) =>
@@ -367,7 +388,7 @@ const stepFlow = (p: Props = {}, most = 8) => {
     )
     .join(
       '',
-    )}${drawn.map((s) => (s.thick === null ? '' : `<i class="ui-step-flow__bar"${flag('unmeasured', s.unmeasured)} style="--_i:${s.key};--_thick:${s.thick}"></i>`)).join('')}${pieces.map((b) => (b.share ? `<span class="ui-step-flow__share"${flag('weakest', b.weakest)}${flag('apart', b.apart)} style="--_i:${b.key}">${b.weakest ? '<small>가장 낮음</small>' : ''}<span>${b.share}</span></span>` : '')).join('')}</div><ol aria-label="${label}">${drawn.map((s) => `<li><span class="ui-step-flow__step ui-tooltip-anchor" role="img" aria-label="${s.words}" tabindex="${s.key ? -1 : 0}"><span class="ui-step-flow__words"><span class="ui-step-flow__name">${s.name}</span><span class="ui-step-flow__count"${flag('unknown', s.unknown)}>${s.count}</span></span><span class="ui-tooltip" data-side="top" role="tooltip">${s.tip}</span></span></li>`).join('')}</ol></div></div></div>`;
+    )}${drawn.map((s) => (s.thick === null ? '' : `<i class="ui-step-flow__bar"${flag('unmeasured', s.unmeasured)}${s.category ? ` data-category="${s.category}"` : ''} style="--_i:${s.key};--_thick:${s.thick}"></i>`)).join('')}${pieces.map((b) => (b.share ? `<span class="ui-step-flow__share"${flag('weakest', !!b.lowest)}${flag('apart', b.apart)}${flag('own', b.own)} style="--_i:${b.key}">${b.lowest ? `<small>${b.lowest}</small>` : ''}<span>${b.share}</span></span>` : '')).join('')}</div><ol aria-label="${label}">${drawn.map((s) => `<li><span class="ui-step-flow__step ui-tooltip-anchor" role="img" aria-label="${s.words}" tabindex="${s.key ? -1 : 0}"><span class="ui-step-flow__words"><span class="ui-step-flow__name">${s.name}</span><span class="ui-step-flow__count"${flag('unknown', s.unknown)}>${s.count}</span></span><span class="ui-tooltip" data-side="top" role="tooltip">${s.tip}</span></span></li>`).join('')}</ol></div></div></div>`;
 };
 UI.part('step-flow', (el) => on(el, 'keydown', moveMark));
 
@@ -935,6 +956,10 @@ export const charts: Topic = {
       rules: [
         '많고 적음은 한 색의 짙기로, 0을 가운데 둔 값은 두 색으로 보인다(sides). 숫자는 늘 칸 안에 적는다.',
         '두 색일 때는 부호가 바뀌는 칸 사이에 선이 그어진다. 0은 어느 쪽도 아니고 가운데 색이다.',
+        '이익과 손해를 더 잘게 나누려면 한쪽의 단계를 셋이나 넷으로 한다(depths). 단계의 폭은 0에서 가장 큰 값까지 고르다.',
+        '칸마다 9,000과 1.2만이 섞이면 amountsIn="만"으로 한 단위에 맞춘다. 단위는 표시 설명에 한 번만 적힌다.',
+        '숫자보다 뜻이 먼저인 칸(본전)에는 짧은 말(words)을 준다. 두 줄까지 쓰고, 금액은 가리키거나 표로 볼 때 나온다.',
+        '작은 카드에는 낮은 모양(size=s)을 쓴다.',
         '테두리는 지금 칸이나 제목이 말하는 칸 하나에만 두른다. 그 뜻은 표시 설명에 나온다.',
         '모르거나 한 적이 없는 것은 0이 아니다. 까닭(reason: 휴무)이나 아는 만큼(known: 3명 미만)을 적은 빈칸으로 둔다.',
         '아직 다 세지 않은 칸은 지금까지의 수를 그 색으로 보이고 점선을 두른다(unfinished). 뜻은 표시 설명에 나온다.',
@@ -947,9 +972,13 @@ export const charts: Topic = {
       },
       props: {
         sides: ['one', 'two'],
+        depths: ['2', '4'],
+        'amounts-in': ['each', 'man'],
+        words: ['false', 'true'],
         mark: ['true', 'false'],
         unknown: ['false', 'true'],
         unfinished: ['false', 'true'],
+        size: ['m', 's'],
         narrow: ['scroll', 'fit'],
         height: ['own', 'fill'],
         view: ['chart', 'table'],
@@ -958,7 +987,15 @@ export const charts: Topic = {
         sides: '색',
         one: '한 색의 짙기',
         two: '0을 가운데 둔 두 색',
+        depths: '두 색일 때 한쪽의 단계',
+        'amounts-in': '칸의 단위',
+        each: '칸마다 짧게',
+        man: '모두 만 단위로',
+        words: '제 말을 적은 칸',
         mark: '테두리를 두른 칸',
+        size: '크기',
+        m: '보통',
+        s: '낮은 모양',
         unknown: '값이 없는 칸',
         unfinished: '아직 진행 중인 칸',
         narrow: '좁은 곳에서',
@@ -1224,6 +1261,7 @@ export const charts: Topic = {
         '한 줄에 한 가지만 바꾼다. 얼마나 바꾸는지는 이름 밑의 작은 줄(note)에 적는다.',
         '줄의 차례는 주지 않아도 된다. 가장 긴 막대가 맨 위로 간다.',
         '왼쪽과 오른쪽은 무엇을 하는지이고, 이익인지 손해인지는 부호와 색이 말한다.',
+        '짧게 적은 금액이 서로 같아 보이면 digits={1}로 소수 한 자리까지 적는다(12.3만).',
         '반대쪽을 모르면 null, 아예 묻지 않으면 비워 둔다. 모두 비우면 한쪽만 그린다.',
       ],
       diff: {
@@ -1233,12 +1271,14 @@ export const charts: Topic = {
       props: {
         opposite: ['true', 'false'],
         unknown: ['false', 'true'],
+        digits: ['0', '1'],
         height: ['own', 'fill'],
         view: ['chart', 'table'],
       },
       labels: {
         opposite: '반대쪽 막대',
         unknown: '모르는 쪽',
+        digits: '짧은 금액의 소수 자리',
         height: '높이',
         own: '정해진 높이',
         fill: '놓인 자리를 채움',
@@ -1304,8 +1344,10 @@ export const charts: Topic = {
         '가장 낮은 비율은 markWeakest를 줄 때만 표시한다. 비율이 비슷하거나 모르는 단계가 있으면 주어도 표시하지 않는다.',
         '모르는 단계는 0이 아니다. 점선으로 잇고 까닭을 적으며 앞뒤의 비율은 비운다.',
         '비율을 소수 한 자리까지 적으려면 digits={1}을 준다.',
+        '비율보다 먼저 알릴 것(평균 3일)이 있으면 그 단계에 words를 준다. 비율 자리에 그 말이 서고, 비율은 가리키거나 표로 볼 때 나온다.',
+        '단계의 색(category)은 막대에만 든다. 옆 그래프에서 같은 것을 가리키는 색일 때만 준다.',
         '앞 단계에서 이어지지 않는 단계는 apart로 준다. 몸통을 잇지 않고 ‘따로 셈’이라고 적으며, 그 뒤의 비율은 그 단계부터 다시 센다.',
-        '둘에서 열 단계까지. 좁은 곳에서는 아래로 흐르고, 넓은 곳의 작은 카드에는 orientation="vertical"을 준다.',
+        '둘에서 열 단계까지. 이름과 비율이 들어가지 않는 곳에서는 아래로 흐르고, 늘 아래로 흐르게 하려면 orientation="vertical"을 준다. 낮은 카드에는 size=s를 쓴다.',
       ],
       diff: {
         'rank-bars': '서로 다른 것의 순위가 아니라 같은 사람들이 거치는 차례',
@@ -1320,6 +1362,9 @@ export const charts: Topic = {
         unknown: ['false', 'true'],
         apart: ['false', 'true'],
         digits: ['0', '1'],
+        words: ['false', 'true'],
+        category: ['false', 'true'],
+        size: ['m', 's'],
         orientation: ['auto', 'vertical'],
         height: ['own', 'fill'],
         view: ['chart', 'table'],
@@ -1334,6 +1379,11 @@ export const charts: Topic = {
         bound: '적어도 그만큼인 수',
         unknown: '모르는 단계',
         digits: '비율의 소수 자리',
+        words: '비율 자리에 제 말',
+        category: '단계의 색',
+        size: '크기',
+        m: '보통',
+        s: '낮은 모양',
         orientation: '흐르는 쪽',
         auto: '자리의 너비에 따라',
         vertical: '아래로',

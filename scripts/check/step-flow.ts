@@ -1,7 +1,8 @@
 // The flow between steps (issue #796), in five looks, across and down, alone and in a row of panels:
 //   a bar is as thick as its count; a first step that is broken has an open bar and a torn gap, and nothing else has
 //   no words are cut or touch one another: names, counts, shares; the shares are clear of the bars beside them
-//   it runs across from 7rem a step, otherwise down, and down where that is asked for
+//   it runs across where its words have room, otherwise down, and down where that is asked for; eight steps in 635 (#829)
+//   low, in a small card, and with the page's own words in place of a share all is as clear; a step has its hue (#829)
 //   ten steps are as clear as four; nothing but words leads to a step that does not follow from the one before (#820)
 //   one stop of the Tab key, arrows, Home and End; a step says all it has on hover, on focus and on a tap
 //   panels of a row end on one line; high contrast keeps the bars, the pieces and the torn gap
@@ -33,6 +34,8 @@ const given = {
   two: of(320, 90),
   ten: of(1800, 1640, 1210, 1100, 980, 760, 450, 440, 120, 90),
   apart: of(320, 262, 400, 97).map((s, i) => ({ ...s, apart: i === 2 })),
+  eight: of(1840, 1210, 980, 610, 540, 320, 301, 184),
+  words: of(320, 262, 118, 97).map((s, i) => ({ ...s, words: ['', '평균 3일', '', '하루 안에 거의 모두'][i], category: i < 2 ? 5 : undefined })),
 };
 const base = { label: '손님', unit: '명' };
 const pages = {
@@ -128,10 +131,12 @@ const THICK: Record<string, number[]> = {
   two: [100, 28.1],
   ten: [100, 91.1, 67.2, 61.1, 54.4, 42.2, 25, 24.4, 6.7, 5],
   apart: [80, 65.5, 100, 24.3],
+  eight: [100, 65.8, 53.3, 33.2, 29.3, 17.4, 16.4, 10],
+  words: [100, 81.9, 36.9, 30.3],
 };
 
 /** Between every two steps but where one begins anew. */
-const PIECES: Record<string, number> = { even: 3, large: 2, six: 5, unknown: 2, two: 1, ten: 9, apart: 2 }; // prettier-ignore
+const PIECES: Record<string, number> = { even: 3, large: 2, six: 5, unknown: 2, two: 1, ten: 9, apart: 2, eight: 7, words: 3 }; // prettier-ignore
 
 /** Every flow at one width: true, whole and clear, in the way it is to run. */
 async function flows(
@@ -140,10 +145,11 @@ async function flows(
   width: number,
   down: boolean,
   names = Object.keys(THICK),
+  more = {},
 ) {
   const wrong: string[] = [];
   for (const name of names) {
-    await page.show(look, width, 'alone', name);
+    await page.show(look, width, 'alone', name, more);
     const f = await page.ask<Flow>('flow()');
     const broken = name === 'large' ? 1 : 0;
     const right =
@@ -167,6 +173,9 @@ async function onPc() {
     await flows(pc, look, 1160, false);
     await flows(pc, look, 450, false, ['even', 'large', 'unknown', 'two', 'apart']);
     await flows(pc, look, 440, true);
+    await flows(pc, look, 635, false, ['eight', 'words']);
+    await flows(pc, look, 635, false, ['eight', 'even', 'words'], { size: 's' });
+    await flows(pc, look, 256, true, ['even', 'large', 'eight', 'apart', 'words'], { size: 's' });
     await show(look, 1160, 'panels');
     const row = await ask<{ foot: number[]; inside: boolean; flows: Flow[] }>(
       `(() => { const p = all('.ui-box'); return { foot: p.map((e) => Math.round(box(e).b)), inside: p.every((e) => box(e.querySelector('.ui-step-flow')).b <= box(e).b), flows: p.map((e) => flow(e)) }; })()`,
@@ -190,6 +199,31 @@ async function onPc() {
   );
   await show('default', 900, 'alone', 'even', { orientation: 'vertical' });
   await ok((await ask<Flow>('flow()')).down, 'down in a wide place where that is asked for');
+
+  const high = async (...args: unknown[]) => {
+    await show('default', ...args);
+    return ask<number>("box(document.querySelector('.ui-step-flow')).h");
+  };
+  const highs = [
+    await high(256, 'alone', 'even', { size: 's' }),
+    await high(460, 'alone', 'even', { size: 's' }),
+  ];
+  await ok(Math.max(...highs) <= 165, `low: four steps in ${highs.map(Math.round)}`);
+  await show('default', 680, 'alone', 'words');
+  await ok(
+    await ask<boolean>(
+      `(() => { const c = all('.ui-step-flow__bar').map((e) => getComputedStyle(e).backgroundColor); return c[0] === c[1] && c[1] !== c[2] && c[2] === c[3]; })()`,
+    ),
+    'a bar in the hue of its step',
+  );
+  await pg.locator('.ui-step-flow__step').nth(1).hover();
+  await ok(
+    async () =>
+      (await ask<string[]>('tip().map((t) => t.textContent)')).join() ===
+      '단계 2 262명\n평균 3일\n앞 단계의 82%\n58명 줄어듦',
+    "the page's own words, and the share they stand for",
+  );
+  await pg.mouse.move(0, 0);
 
   const focus = 'document.activeElement';
   const at = () => ask<string>(`${focus}.getAttribute('aria-label') ?? ''`);
@@ -271,6 +305,13 @@ async function inHighContrast() {
   await ok(
     seen[0] === seen[2] && seen[2] === seen[3] && seen[1] === seen[4] && seen[0] !== seen[1],
     `high contrast: bars, edges and the torn gap ${seen}`,
+  );
+  await forced.show('default', 680, 'alone', 'words');
+  await ok(
+    await forced.ask<boolean>(
+      `new Set(all('.ui-step-flow__bar').map((e) => getComputedStyle(e).backgroundColor)).size === 1`,
+    ),
+    'high contrast: no hue in a bar',
   );
   await forced.pg.close();
 }

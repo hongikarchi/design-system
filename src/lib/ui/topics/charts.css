@@ -270,7 +270,8 @@
 }
 
 /* ===== heat-grid · 색 칸 그래프 =====
-   Figma: Charts / Heat grid   Sides=One|Two  Mark=True|False  Unknown=False|True  Narrow=Scroll|Fit  Height=Own|Fill
+   Figma: Charts / Heat grid   Sides=One|Two  Depths=2|3|4  Mark=True|False  Unknown=False|True  Words=False|True
+   Amounts in=Each|만  Size=M|S  Narrow=Scroll|Fit  Height=Own|Fill
    View=Chart|Table
    A table whose cells stand on a step of colour (--_fill, by data-tone) with the amount in them: five steps of one hue,
    or two hues around zero, where a line in ink fills the gap between two cells whose signs differ (data-turn).
@@ -333,6 +334,21 @@
 }
 .ui-heat-grid [data-tone='high-2'] {
   --_fill: var(--color-diverging-high-2);
+}
+/* more than two depths a side: as far between the two of the theme as the amount is between zero and the greatest */
+.ui-heat-grid [data-tone='low'] {
+  --_fill: color-mix(
+    in oklab,
+    var(--color-diverging-low-2) calc(var(--_deep) * 100%),
+    var(--color-diverging-low-1)
+  );
+}
+.ui-heat-grid [data-tone='high'] {
+  --_fill: color-mix(
+    in oklab,
+    var(--color-diverging-high-2) calc(var(--_deep) * 100%),
+    var(--color-diverging-high-1)
+  );
 }
 /* --_edge: room for the ring and the frame of a cell at the side, which a scrolling frame cuts. The names stand at the
    other two sides, where they stay. */
@@ -450,6 +466,11 @@
   white-space: normal;
   word-break: keep-all;
 }
+/* the page's own words go on in the next line */
+.ui-heat-grid__cell[data-own] {
+  white-space: normal;
+  word-break: keep-all;
+}
 td[data-now] > .ui-heat-grid__cell {
   outline: 0.125rem solid var(--color-ink);
   box-shadow: inset 0 0 0 0.125rem var(--color-surface);
@@ -517,6 +538,12 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
 }
 .ui-heat-grid__legend > span > i[data-unfinished] {
   border: max(var(--line-mark), 0.09375rem) dashed var(--color-ink);
+}
+/* low, for a card: as high as a finger still finds, the same under a mouse */
+.ui-heat-grid[data-size='s'] {
+  --_cell: 2rem;
+  --_high: 1.5rem;
+  gap: var(--space-2);
 }
 .ui-heat-grid[data-narrow='fit'] {
   --_cell: 0.75rem;
@@ -812,9 +839,10 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
    under zero hangs from the line and is striped. --_top and --_run are a column's place and height in percent, --_zero the
    line's, --_y a dashed line's; on their side they are the same places from the right. The least height of a column is one
    that is seen; its amount says the truth.
-   __fit is as wide as one column may be, and the list in it as all of them: so one container query asks whether the words
-   have room, for any number of columns, and a place under 27rem has rows. Orientation=Vertical makes __fit so narrow that
-   the answer is always rows, up to a place of 200rem. */
+   __fit is as wide as one column may be, and the list in it as all of them. Its font size is the width a column needs: that
+   of its words (--_name in two lines, --_amount, in letters), 5rem at most, and never less than makes a place under
+   27rem have rows. So one container query, in em, asks whether the words have room, for any number of columns.
+   Orientation=Vertical asks for so much that the answer is always rows, up to a place of 200rem. */
 .ui-waterfall-chart {
   --_edge: max(var(--line-mark), var(--line-hair));
   --_least: max(0.25rem, 2 * var(--line-mark) + 0.125rem);
@@ -827,14 +855,26 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
   --_m: max(var(--_n), 5.4);
   container-type: inline-size;
   width: calc(100% / var(--_m));
+  font-size: max(
+    27rem / var(--_m),
+    min(
+      5rem,
+      max(
+        var(--_name) * var(--type-small) + 0.25rem,
+        var(--_amount) * var(--type-small) + 0.1875rem
+      )
+    )
+  ); /* look: ok, no words stand in it: a width for the query */
 }
 .ui-waterfall-chart[data-orientation='vertical'] > .ui-waterfall-chart__fit {
   --_m: max(var(--_n), 40);
+  font-size: calc(200rem / var(--_m)); /* look: ok, as above */
 }
 .ui-waterfall-chart__columns {
   display: grid;
   grid-template: 11rem auto / repeat(var(--_n), minmax(0, 1fr));
   width: calc(100cqi * var(--_m));
+  font-size: var(--type-small);
   padding-top: 1.25rem; /* the amount over the highest column */
 }
 .ui-waterfall-chart__column {
@@ -941,7 +981,7 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
 .ui-waterfall-chart__name {
   grid-row: 2;
   margin-top: var(--space-2);
-  padding-inline: 0.25rem; /* two names never touch */
+  padding-inline: 0.125rem; /* two names never touch */
   color: var(--color-ink-2);
   text-align: center;
   text-wrap: balance;
@@ -980,7 +1020,7 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
   outline-offset: -0.1875rem;
 }
 /* rows from top to bottom: the name, the same steps sideways, the amount */
-@container (width < 5rem) {
+@container (width < 1em) {
   .ui-waterfall-chart__columns,
   .ui-waterfall-chart[data-height='fill'] .ui-waterfall-chart__columns {
     grid-template: none / minmax(0, max-content) minmax(40%, 1fr) auto;
@@ -1053,7 +1093,7 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
   }
 }
 @media (pointer: coarse) {
-  @container (width < 5rem) {
+  @container (width < 1em) {
     .ui-waterfall-chart__column {
       min-height: 2.75rem;
     }
@@ -1225,6 +1265,12 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
 .ui-swing-bars[data-height='fill'] .ui-swing-bars__rows {
   grid-auto-rows: minmax(max-content, 1fr);
 }
+/* a bar grows with its row, past the height it has in a row of its own */
+.ui-swing-bars[data-height='fill'] .ui-swing-bars__bar {
+  inset-block: 0;
+  height: clamp(1rem, 36%, 2.5rem);
+  margin-block: auto;
+}
 .ui-swing-bars[data-view='table'][data-height='fill'] > .ui-table-wrap {
   height: 100%;
 }
@@ -1240,7 +1286,7 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
 
 /* ===== step-flow · 단계 흐름 그래프 =====
    Figma: Charts / Step flow   First=Even|Large  Weakest=False|True  Bound=False|True  Unknown=False|True
-   Steps=4|8  Apart=False|True  Orientation=Auto|Vertical  Height=Own|Fill  View=Chart|Table
+   Steps=4|8  Apart=False|True  Category=False|True  Words=False|True  Size=M|S  Orientation=Auto|Vertical  Height=Own|Fill  View=Chart|Table
    A bar in ink at each step, as thick as its count (--_thick, percent), and between two a light piece that goes from the
    one thickness to the other, with the share that went on in the middle of it (flow-figure.ts). It runs down, a row a
    step, with the names at the left; where its own place is wide enough for its steps it runs across, the names over
@@ -1255,15 +1301,41 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
   line-height: 1rem;
   font-variant-numeric: tabular-nums;
 }
-/* as wide as four steps are, whose own number it is measured by: one query says how wide a step is */
+/* low, for a card */
+.ui-step-flow[data-size='s'] {
+  --_bar: 0.5rem;
+  --_row: 2.5rem;
+  --_plot: 5rem;
+}
+@media (pointer: coarse) {
+  .ui-step-flow[data-size='s'] {
+    --_row: 2.75rem;
+  }
+}
+/* as wide as four steps are, and its font size is the width four need to run across: four times that of the words of one
+   (--_share, --_name in two lines, --_count, in letters), 28rem at most, and never under 28rem for all. So one query in em
+   says whether they have it */
 .ui-step-flow__place {
   --_by: calc(max(4, var(--_n)) / 4);
   container-type: inline-size;
   width: calc(100% / var(--_by));
+  font-size: max(
+    28rem / var(--_by),
+    min(
+      28rem,
+      4 *
+        max(
+          var(--_share) * var(--type-small) + var(--_bar) + 1rem,
+          var(--_name) * var(--type-small) + 0.25rem,
+          var(--_count) * var(--type-body) + 0.25rem
+        )
+    )
+  ); /* look: ok, no words stand in it: a width for the query */
 }
 .ui-step-flow__body {
   display: grid;
   width: calc(100% * var(--_by));
+  font-size: var(--type-small);
   grid-template: repeat(var(--_n), minmax(var(--_row), 1fr)) / minmax(5.5rem, 2fr) minmax(0, 3fr);
   column-gap: var(--space-3);
 }
@@ -1325,6 +1397,9 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
   border-radius: 0.125rem;
   background: var(--color-ink);
 }
+.ui-step-flow__bar[data-category] {
+  background: var(--_cat);
+}
 .ui-step-flow__bar[data-unmeasured] {
   border-width: max(var(--line-mark), var(--line-hair));
   background: var(--color-track);
@@ -1382,6 +1457,14 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
   white-space: nowrap;
   transform: translate(-50%, -50%);
 }
+/* the page's own words: they wrap */
+.ui-step-flow__share[data-own] {
+  box-sizing: border-box;
+  width: max-content;
+  max-width: 100%;
+  white-space: normal;
+  word-break: keep-all;
+}
 .ui-step-flow__share > small {
   font-size: var(--type-label);
 }
@@ -1410,11 +1493,11 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
 .ui-step-flow[data-view='table'] .ui-table:focus-visible {
   outline-offset: -0.1875rem;
 }
-/* across: a step has 7rem at least, the room of a share beside its bar */
-@container (width >= 28rem) {
+/* across, where a step has the room of its words and of a share beside its bar */
+@container (width >= 1em) {
   .ui-step-flow:not([data-orientation='vertical']) {
     .ui-step-flow__body {
-      grid-template: auto minmax(10rem, 1fr) / repeat(var(--_n), minmax(0, 1fr));
+      grid-template: auto minmax(var(--_plot, 10rem), 1fr) / repeat(var(--_n), minmax(0, 1fr));
       gap: var(--space-2) 0;
     }
     .ui-step-flow__plot {
@@ -1434,7 +1517,7 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
     .ui-step-flow__words {
       align-self: end;
       max-width: none;
-      padding-inline: var(--space-1);
+      padding-inline: 0.125rem;
       text-align: center;
     }
     .ui-step-flow__bar {
@@ -1458,11 +1541,15 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
       flex-direction: column;
       align-items: center;
     }
+    .ui-step-flow__share[data-own] {
+      max-width: calc(100% / var(--_n) - var(--_bar) - 0.125rem);
+    }
   }
 }
 /* high contrast draws no grounds: the bars keep theirs, and a piece has an edge */
 @media (forced-colors: active) {
-  .ui-step-flow__bar {
+  .ui-step-flow__bar,
+  .ui-step-flow__bar[data-category] {
     forced-color-adjust: none;
     border-color: CanvasText;
     background: CanvasText;

@@ -25,6 +25,8 @@ test('two hues: as deep for as far on both sides, and only zero is the middle', 
   expect(all(g, 'words')).toEqual([['−20', '−5', '0', '+1', '+11', '+10']]);
   expect(g.rows[0]!.cells[3]!.said).toBe('+1만원');
   expect(g.legend.ends).toEqual(sides);
+  for (const depths of [2, 4])
+    expect(all(grid([[0, 0]], { sides, depths }), 'tone')).toEqual([['mid', 'mid']]);
 });
 
 test('a line where the sign turns, both sides of a zero, and none beside what is not known', () => {
@@ -88,4 +90,31 @@ test('the keys stay within the grid', () => {
   expect(to('Home')).toEqual([1, 0]);
   expect(to('End')).toEqual([1, 3]);
   expect(to('a')).toEqual([]);
+});
+
+test('more depths a side are even steps, two are the four tones of the theme', () => {
+  const tones = (depths?: 2 | 3 | 4) =>
+    heatFigure({
+      columns: ['a', 'b', 'c', 'd', 'e'],
+      rows: [{ name: '가', values: [-100, -40, 0, 20, 70] }],
+      sides: ['손해', '이익'],
+      depths,
+    });
+  const of = (g: ReturnType<typeof tones>) => g.rows[0]!.cells.map((c) => [c.tone, c.deep]);
+  expect(of(tones()).map(([tone]) => tone)).toEqual(['low-2', 'low-1', 'mid', 'high-1', 'high-2']);
+  expect(of(tones(4))).toEqual([['low', 1], ['low', 0.33], ['mid', undefined], ['high', 0], ['high', 0.67]]); // prettier-ignore
+  expect(tones(4).legend.steps).toHaveLength(9);
+});
+
+test('all amounts in one unit, said once; own words stand for an amount, which is still said', () => {
+  const g = heatFigure({
+    columns: ['a', 'b', 'c', 'd'],
+    rows: [{ name: '가', values: [9220000, 12300, 300, { value: 0, words: '본전' }] }],
+    unit: '원',
+    amountsIn: '만',
+  });
+  expect(g.rows[0]!.cells.map((c) => c.words)).toEqual(['922', '1.2', '0.03', '본전']);
+  expect([g.legend.ends, g.legend.unit]).toEqual([['0', '922'], '단위 만원']);
+  expect(g.rows[0]!.cells[3]!.said).toBe('0원, 본전');
+  expect(g.table[0]!.cells[1]!.words).toBe('12,300원');
 });

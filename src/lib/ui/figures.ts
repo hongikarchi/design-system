@@ -61,14 +61,23 @@ const signed = (n: number, words: string) => (n < 0 && /[1-9]/.test(words) ? `�
 export const fullAmount = (n: number, unit = ''): string =>
   signed(n, groupNumber(Math.abs(n))) + unit;
 
+/** With so many decimals at most; a smaller amount keeps its first digit, for it is not zero. */
+const inDigits = (n: number, digits: number) =>
+  tidy(Number(n.toFixed(digits))) || tidy(Number(n.toPrecision(1)));
+/** An amount in this unit, which is said once beside all of them: 922 of 만, 1.2 and 0.03 too. */
+export const amountIn = (n: number, unit: '만' | '억'): string => {
+  const abs = Math.abs(n) / (unit === '억' ? 1e8 : 1e4);
+  return signed(n, groupNumber(inDigits(abs, abs < 10 ? 1 : 0)));
+};
+
 /** An amount in short: 922만, 1.2억. `step` is the distance between the lines of an axis: as many decimals as tell its
-    lines apart, where the amount alone gets one below 10만 and 100억. */
-export const shortAmount = (n: number, step?: number): string => {
+    lines apart, where the amount alone gets one below 10만 and 100억; with `digits` every amount has up to so many. */
+export const shortAmount = (n: number, step?: number, digits?: number): string => {
   const abs = Math.abs(n);
   const inUnit = (unit: number, below: number) => {
-    let places = abs / unit < below ? 1 : 0;
+    let places = digits ?? (abs / unit < below ? 1 : 0);
     if (step) for (places = 0; places < 4 && tidy((step / unit) * 10 ** places) % 1;) places++;
-    return tidy(Number((abs / unit).toFixed(places)));
+    return inDigits(abs / unit, places);
   };
   const man = inUnit(1e4, 10);
   const words =
@@ -76,7 +85,7 @@ export const shortAmount = (n: number, step?: number): string => {
       ? `${groupNumber(inUnit(1e8, 100))}억`
       : abs >= 1e4
         ? `${groupNumber(man)}만`
-        : groupNumber(tidy(abs));
+        : groupNumber(digits === undefined ? tidy(abs) : inDigits(abs, digits));
   return signed(n, words);
 };
 

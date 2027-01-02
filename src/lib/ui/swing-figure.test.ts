@@ -31,3 +31,11 @@ test('not known is no zero, and a side nobody asks for is not drawn', () => {
   expect([one.both, one.rows[0]!.left, one.rows[0]!.right.words]).toEqual([false, undefined, '0']);
   expect(one.table.heads).toEqual(['이름', '이렇게 하면']);
 });
+
+test('amounts to one decimal when asked; in full they are as before', () => {
+  const given = { rows: [{ name: '가', value: 123456, opposite: -40 }], unit: '원' };
+  expect(swingFigure(given).rows[0]!.right.words).toBe('+12만');
+  const { left, right } = swingFigure({ ...given, digits: 1 }).rows[0]!;
+  expect([left!.words, right.words]).toEqual(['−40', '+12.3만']);
+  expect(right.said).toContain('+123,456원');
+});
