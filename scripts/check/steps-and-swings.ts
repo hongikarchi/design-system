@@ -10,6 +10,8 @@
 //   seven to nine steps stand upright as long as their words have room, and are rows below that, never in between (#829)
 //   in a place with a height they fill it, the two-sided bars thicker with it; as a table the same figures in full
 //   a row that goes one way only has one mark, and the line in the middle runs through it (#836)
+//   the low waterfall lies in rows of 32px, and the two-sided bars keep one line a row where asked to; words apart, and no
+//   place for a finger over the next one (#847)
 //
 // node scripts/check/steps-and-swings.ts        (about 10 s)
 import fs from 'node:fs';
@@ -43,8 +45,11 @@ const many = (n) => ({ ...steps, whole: { ...whole, value: 41200000 }, steps: co
 /* long names over short amounts, and names and amounts that both just have room */
 const paper = { ...steps, whole: { ...whole, value: 350 }, steps: ['원두와 우유', '포장·배달과 상자', '가게 세', '전기와 물', '카드 수수료', '함께 일하는 사람'].map((name, i) => step(name, [-96, -35, -60, -18, -12, -47][i])) };
 const rent = { ...many(9), steps: many(9).steps.map((s, i) => (i === 2 ? { ...s, name: '가게 빌리는 값' } : s)) };
-const given = { paper, rent, steps, under, swings, one, half, seven: many(7), eight: many(8), nine: many(9), ten: many(10) };
-const part = (name, more) => (['swings', 'one', 'half'].includes(name) ? <SwingBars {...given[name]} {...more} /> : <WaterfallChart {...given[name]} {...more} />);
+/* names as short as one line a row asks for */
+const brief = { ...swings, rows: [row('수강료', undefined, 1230000, -980000), row('강사료', undefined, 640000, -640000), row('정원', undefined, 420000, -210000), row('재료비', undefined, -4000, null)] };
+const lone = { ...brief, rows: brief.rows.map(({ opposite, ...r }) => r) };
+const given = { brief, lone, paper, rent, steps, under, swings, one, half, seven: many(7), eight: many(8), nine: many(9), ten: many(10) };
+const part = (name, more) => (['swings', 'one', 'half', 'brief', 'lone'].includes(name) ? <SwingBars {...given[name]} {...more} /> : <WaterfallChart {...given[name]} {...more} />);
 const pages = {
   alone: part,
   place: (name) => <div style={{ height: 480, display: 'flex' }}>{part(name, { height: 'fill' })}</div>,
@@ -118,6 +123,10 @@ window.middle = () => {
   });
   return pieces.length === all('.ui-swing-bars__row').length && pieces.every(([x, top], i) => !i || (Math.abs(x - pieces[0][0]) < 0.6 && top <= pieces[i - 1][2] + 0.6));
 };
+/* the least height of a row, and how far the place of a mark reaches over that of the next row's */
+window.rows = (s) => { const r = all(s).map(box), m = all('[role=img]').map(box), over = m.flatMap((a, i) => m.slice(i + 1).map((b) => (a.left < b.right - 1 && b.left < a.right - 1 ? Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) : 0))); return { heights: [...new Set(r.slice(1).map((b) => Math.round(b.height)))], over: Math.max(...over) }; };
+/* whether each name stands beside its bars, and not over them */
+window.beside = () => all('.ui-swing-bars__row').every((r) => { const n = box(r.children[0]), m = box(r.children[1]); return n.right <= m.left + 1 && n.top < m.bottom && m.top < n.bottom; });
 window.stops = () => all('[tabindex="0"]').length;
 window.tip = () => all('.ui-tooltip').filter((t) => getComputedStyle(t).opacity > 0.9).map((t) => t.textContent);
 `);
@@ -155,6 +164,10 @@ interface Stairs {
   least: number;
   joined: boolean;
   crossed: number;
+}
+interface Rows {
+  heights: number[];
+  over: number;
 }
 interface Swing {
   apart: number;
@@ -203,6 +216,29 @@ for (const look of LOOKS) {
     }
   }
   await ok(!wrong.length, `${look}: up to nine columns stand upright in 535, ten from 600, all words apart ${wrong.slice(0, 4).join('; ')}`); // prettier-ignore
+  for (const width of [232, 326]) {
+    await show(look, width, 'alone', 'seven', { size: 's' });
+    const s = await ask<Rows>("rows('.ui-waterfall-chart__column')");
+    const cut = await ask<string[]>('faults()');
+    await ok(
+      s.heights.join() === '32' && s.over < 0.6 && !cut.length,
+      `${look}: the low waterfall at ${width} ${JSON.stringify(s)} ${cut.slice(0, 4).join('; ')}`,
+    );
+  }
+  for (const [name, width, line] of [
+    ['brief', 326, true],
+    ['brief', 290, true],
+    ['brief', 232, false],
+    ['lone', 232, true],
+    ['lone', 180, false],
+  ] as const) {
+    await show(look, width, 'alone', name, { narrow: 'line' });
+    const cut = await ask<string[]>('faults()');
+    await ok(
+      (await ask<boolean>('beside()')) === line && !cut.length,
+      `${look}: ${name} at ${width}, ${line ? 'one line a row' : 'the names over the bars'} ${cut.slice(0, 4).join('; ')}`,
+    );
+  }
   await show(look, 700, 'alone', 'swings');
   const s = await ask<Swing>('swing()');
   await ok(
@@ -331,6 +367,17 @@ for (const [name, said] of [
   await phone.pg.locator(`[role=img][aria-label="${said.replace('\n', ', ')}"]`).tap();
   await ok(async () => (await phone.ask<string[]>('tip()')).join() === said, 'said on a tap');
 }
+await phone.show('default', 326, 'alone', 'seven', { size: 's' });
+const low = await phone.ask<Rows>("rows('.ui-waterfall-chart__column')");
+await ok(
+  low.over < 0.6,
+  `phone: no place of a low row reaches over the next ${JSON.stringify(low)}`,
+);
+await phone.show('default', 326, 'alone', 'brief', { narrow: 'line' });
+await ok(
+  await phone.ask<boolean>(`beside() && all('[role=img]').every((m) => box(m).height >= 44)`),
+  'phone: one line a row, a finger high',
+);
 await phone.pg.close();
 
 const forced = await open(900, 600, { forcedColors: 'active' });

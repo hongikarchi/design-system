@@ -40,7 +40,8 @@ const open = { ...two, mark: { row: '40잔', column: '3,000원' }, rows: two.row
 const deep = { ...two, columns: ['가', '나', '다', '라', '마', '바', '사', '아'], mark: undefined, rows: [{ name: '월', values: [-4, -3, -2, -1, 1, 2, 3, 4].map((n) => n * 91300) }, { name: '화', values: [-500, { value: 0, words: '본전' }, { value: 365200, words: '가장 많이 남음' }, null, 1, 2, 3, 4] }] };
 const linked = { ...two, rows: two.rows.map((r, y) => ({ ...r, values: r.values.map((value, x) => (x === 4 ? value : { value, href: '#' + y + '-' + x })) })) };
 const opens = (left) => ({ ...twelve(8600), rows: twelve(8600).rows.map((r, y) => ({ ...r, values: r.values.map((value, x) => (x < left ? value : { value, href: '#' + y + '-' + x })) })) });
-const given = { opens: opens(0), some: opens(2), linked, deep, open, ramp, small: twelve(9), large: twelve(8600), two, day, prices };
+const noted = { ...two, mark: undefined, rows: two.rows.map((r) => ({ ...r, values: [{ value: -12000, words: '밑짐', note: '비가 온 날' }, ...r.values.slice(1)] })) };
+const given = { noted, opens: opens(0), some: opens(2), linked, deep, open, ramp, small: twelve(9), large: twelve(8600), two, day, prices };
 const pages = {
   alone: (name, more) => <HeatGrid {...given[name]} {...more} />,
   place: () => <div style={{ height: 480, display: 'flex' }}><HeatGrid {...ramp} height="fill" /></div>,
@@ -233,6 +234,17 @@ await ok(await ask<boolean>(`!${focus}.closest('.ui-heat-grid')`), 'Tab leaves i
 await show('default', 700, 'alone', 'two');
 await pg.locator('td').nth(1).hover();
 await ok(async () => (await ask<string[]>('tip()')).length === 1, 'said on hover');
+await show('default', 700, 'alone', 'noted');
+await pg.locator('td').first().hover();
+await ok(async () => {
+  const [tip = ''] = await ask<string[]>('tip()');
+  return tip.includes('비가 온 날') && !tip.includes('밑짐');
+}, 'the words for pointing are said then, in place of those in the cell (#847)');
+await ok(
+  await ask<boolean>("all('.ui-heat-grid__cell')[0].innerText.startsWith('밑짐')"),
+  'and those of the cell stand in it',
+);
+await show('default', 700, 'alone', 'two');
 const grid = pg.getByRole('grid', { name: '남는 돈' });
 await ok(
   (await grid.getByRole('columnheader').count()) === 6 &&

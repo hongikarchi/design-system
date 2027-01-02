@@ -8,6 +8,7 @@
 //   small, in a stat tile (#819): squares alone, as wide as the tile, a finger high, and the counts on a tap
 //   one stop of the Tab key, arrows, Home and End; the whole amount on hover, on focus and on a tap
 //   no patterns when asked, for one chart or by the theme value, but always in high contrast (#818)
+//   with the share before the amount it is larger than the name, and five names are in their tiles in a small card (#847)
 //   in a place with a height the tiles fill it, with `low` also one of 200; as a table the same figures in full
 //
 // node scripts/check/tiles-and-seats.ts        (about 10 s)
@@ -37,6 +38,8 @@ const given = {
   tiles,
   linked: { ...tiles, limit: 7, parts: tiles.parts.map((p, i) => ({ ...p, href: '#' + i })) },
   changed: { ...tiles, parts: named(amounts.map((v, i) => (i % 2 ? v * 1.08 : v))) },
+  lead: { ...tiles, lead: 'share', mark: undefined },
+  five: { ...tiles, lead: 'share', mark: undefined, parts: named([3120000, 2640000, 1800000, 900000, 700000]) },
   least: { ...tiles, parts: tiles.parts.map((p, i) => ({ ...p, atLeast: i === 1 || undefined })) },
   many: { ...tiles, parts: named([...amounts, 52000, 45000, 30000, 28000, 12000, 8000]) },
   near: { ...tiles, parts: named([412, 390, 368, 346, 324, 302, 280, 258, 236]), unit: '개' },
@@ -89,7 +92,7 @@ window.faults = () => {
     if (all('.ui-share-tiles__words, .ui-share-tiles__number', li).some((e) => box(e).width && begins(e))) out.push('the pattern runs through the words: ' + said);
     if (shown.length && contrast(tile) < 4.5) out.push('contrast ' + contrast(tile) + ': ' + said);
     const row = rows[i], full = li.dataset.words === 'full';
-    if (shown.length !== { full: 3, number: 1, none: 0 }[li.dataset.words]) out.push('words: ' + said);
+    if (shown.length !== { full: host.dataset.lead ? 2 : 3, number: 1, none: 0 }[li.dataset.words]) out.push('words: ' + said);
     if (full === !!row.offsetWidth) out.push((full ? 'twice: ' : 'in no list: ') + said);
     const sign = row.firstElementChild, [digits] = inked(sign);
     if (li.dataset.words === 'number' && digits.left < box(sign).left + parseFloat(getComputedStyle(sign, '::before').width)) out.push('the pattern runs through the number: ' + said);
@@ -114,6 +117,7 @@ const b = await launch();
 const errs: string[] = [];
 const LOOKS = ['default', 'dark', 'neobrutalism', 'bento', 'sample'];
 const PARTS = [
+  'lead',
   'tiles',
   'many',
   'least',
@@ -161,6 +165,19 @@ for (const look of LOOKS) {
       faults.push(...(await ask<string[]>('faults()')).map((f) => `${name} ${width}: ${f}`));
     }
   await ok(!faults.length, `${look}: true areas, whole words, every part named ${faults.slice(0, 4).join('; ')}`); // prettier-ignore
+  const plainly: string[] = [];
+  for (const width of [232, 326, 560]) {
+    await show(look, width, 'alone', 'five');
+    plainly.push(...(await ask<string[]>('faults()')));
+    plainly.push(
+      ...(
+        await ask<string[]>(
+          `all('.ui-share-tiles__tiles > li').filter((li) => li.dataset.words !== 'full' || parseFloat(getComputedStyle(li.querySelector('.ui-share-tiles__words > span')).fontSize) <= parseFloat(getComputedStyle(li.querySelector('.ui-share-tiles__words > b')).fontSize)).map((li) => li.textContent)`,
+        )
+      ).map((f) => `${width}: ${f}`),
+    );
+  }
+  await ok(!plainly.length, `${look}: five names in their tiles, each share larger ${plainly.slice(0, 4).join('; ')}`); // prettier-ignore
   await show(look, 560, 'alone', 'seats');
   const seats = await ask<Drawn>('drawn()');
   await show(look, 560, 'alone', 'over');
