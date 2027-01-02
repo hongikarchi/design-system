@@ -1606,14 +1606,17 @@
 			x: n > 1 ? tidy$2(i / (n - 1) * 100) : 100,
 			y: p.value === null ? null : y(p.value)
 		}));
+		const ahead = points.map((p) => p.value !== null && !!p.forecast).lastIndexOf(true);
 		const spots = marks.flatMap((m, i) => {
 			const p = points[i];
 			const bare = m.y === null;
 			const at = bare && isRanged(p) ? y((p.low + p.high) / 2) : m.y;
+			const quiet = !bare && i !== now && i !== ahead && [i - 1, i + 1].some((k) => marks[k] && marks[k].y !== null);
 			return at === null ? [] : [{
 				...m,
 				y: at,
 				bare,
+				quiet,
 				forecast: !!p.forecast
 			}];
 		});
@@ -1636,7 +1639,6 @@
 				`${marks[run.at(-1)].x} ${y(0)}`
 			].join("L")}Z`;
 		}).join("");
-		const ahead = points.map((p) => p.value !== null && !!p.forecast).lastIndexOf(true);
 		const edge = (side) => points.flatMap((p, i) => isRanged(p) || i === now && isRanged(points[i + 1]) ? [{
 			i,
 			at: `${marks[i].x} ${y(isRanged(p) ? p[side] : p.value)}`
@@ -2462,13 +2464,14 @@
 			const [wide, high] = [plot.offsetWidth, plot.offsetHeight];
 			const line = plot.querySelector(".ui-dot-map__split");
 			const [x, y] = ["--_x", "--_y"].map((v) => Number(line?.style.getPropertyValue(v) || -99));
+			const uprights = [x, ...[...plot.querySelectorAll(".ui-limit-dots__turn")].map((turn) => Number(turn.style.getPropertyValue("--_x")))].map((at) => at / 100 * wide);
 			const crossed = (b) => {
 				if (plot.querySelector(".ui-dot-map__equal")) {
 					const over = (bx, by) => by / high + bx / wide - 1;
 					return over(b.left, b.top) < 0 && over(b.right, b.bottom) > 0;
 				}
-				const [atX, atY] = [x / 100 * wide, y / 100 * high];
-				return b.left < atX && atX < b.right || b.top < atY && atY < b.bottom;
+				const atY = y / 100 * high;
+				return uprights.some((at) => b.left < at && at < b.right) || b.top < atY && atY < b.bottom;
 			};
 			const own = names.map((name) => boxes[Number(name.dataset.at)]);
 			const spots = freeNames(names.map((name, i) => ({
@@ -3029,31 +3032,30 @@
 		const marked = things.findIndex((t) => t.mark);
 		const values = things.map((t) => t.value);
 		const greatest = values.indexOf(Math.max(...values.filter((v) => v !== null)));
+		const last = things.some((t) => t.before !== void 0);
 		const columns = things.map((t, i) => {
 			const said = amountOf$2(t, unit);
-			const last = t.before === void 0 ? [] : [`${beforeLabel} ${fullAmount(t.before, unit)}`];
-			const place = columnOf(t.value);
-			const before = t.before === void 0 ? void 0 : atOf(t.before);
-			const end = place.below ? place.top + place.height : place.top;
-			const beyond = before === void 0 ? -1 : place.below ? before - end : end - before;
+			const was = t.before === void 0 ? [] : [`${beforeLabel} ${fullAmount(t.before, unit)}`];
+			const amount = t.value === null || scale.axis ? void 0 : shortAmount(t.value);
+			const known = t.value === null ? t.known : void 0;
 			return {
 				name: t.name,
 				pieces: t.name.replaceAll("~", "⁠~​"),
 				mark: !!t.mark,
 				category: t.category === void 0 ? void 0 : String(t.category),
-				...place,
+				...columnOf(t.value),
 				kind: t.value !== null && t.unfinished ? "unfinished" : void 0,
 				unknown: t.value === null,
-				known: t.value === null ? t.known : void 0,
-				before,
-				gap: beyond < 0 ? void 0 : Number(beyond.toFixed(2)),
-				amount: t.value === null || scale.axis ? void 0 : shortAmount(t.value),
+				known: t.before === void 0 ? known : void 0,
+				before: t.before === void 0 ? void 0 : atOf(t.before),
+				amount: last ? void 0 : amount,
+				foot: last ? amount ?? (t.before === void 0 ? void 0 : known) : void 0,
 				kept: marked < 0 ? i === greatest : !!t.mark,
-				words: [`${t.name} ${said}`, ...last].join(", "),
+				words: [`${t.name} ${said}`, ...was].join(", "),
 				tip: [
 					t.name,
 					said,
-					...last
+					...was
 				].join("\n"),
 				x: Number(((i + .5) / n * 100).toFixed(2)),
 				room: i === Math.max(0, marked) ? 64 : Math.max(0, marked) - i & i - Math.max(0, marked),
@@ -3065,7 +3067,8 @@
 			zero,
 			lines,
 			columns,
-			legend: [...things.some((t) => t.before !== void 0) ? [{
+			feet: columns.some((c) => c.foot),
+			legend: [...last ? [{
 				kind: "before",
 				words: beforeLabel
 			}] : [], ...columns.some((c) => c.kind) ? [{
@@ -3074,8 +3077,8 @@
 			}] : []],
 			vars: {
 				"--_name": `${em(columns.map((c) => inTwoLines(c.pieces.split(/(?<=[ \u200b])/))))}em`,
-				"--_amount": `${em(columns.map((c) => wideOf(c.amount ?? "")))}em`,
-				...columns.some((c) => c.known) && { "--_known": `${em(columns.map((c) => c.known ? inTwoLines(c.known.split(/(?<= )/)) : 0))}em` }
+				"--_amount": `${em(columns.map((c) => c.unknown ? 0 : wideOf(c.amount ?? c.foot ?? "")))}em`,
+				...things.some((t) => t.value === null && t.known) && { "--_known": `${em(things.map((t) => t.value === null && t.known ? inTwoLines(t.known.split(/(?<= )/)) : 0))}em` }
 			}
 		};
 	}
@@ -6790,7 +6793,7 @@
 				use: "띄엄띄엄 있었던 일이 언제 한도를 넘었는지, 몇 번 넘었는지 볼 때.",
 				rules: [
 					"점 하나가 한 번이고 제 날짜에 선다. 점을 선으로 잇지 않는다. 그 사이에는 값이 없기 때문이다.",
-					"한도를 넘은 점은 크고 진하다. 여덟 번까지는 날짜가 옆에 붙고, 몇 번인지는 그래프 아래에 말로 나온다.",
+					"한도를 넘은 점은 크고 진하다. 여덟 번까지는 날짜가 옆에 붙고, 몇 번인지는 그래프 위에 말로 나온다.",
 					"한도와 같은 값은 넘은 것이 아니다. 밑으로 내려가면 안 되는 것은 under로 준다.",
 					"이름이 날짜보다 더 말해 줄 때만 name을 준다(정기 점검). 가리키면 날짜와 함께 나온다.",
 					"모르는 때는 0이 아니다. 그리지 않고 그래프 아래에 날짜와 까닭을 적는다.",
@@ -16852,7 +16855,7 @@
 			notes: page,
 			series: several ? "true" : void 0,
 			fill: plain(p)
-		})} style="--_n:${marks.length}${several ? `;--_k:${several.series.length}` : ""}" data-ui="line-chart"><div class="ui-line-chart__axis" aria-hidden="true">${lines.map((l) => `<span style="--_y:${l.y}">${l.words}</span>`).join("")}</div><div class="ui-line-chart__plot">${lines.map((l) => `<i class="ui-line-chart__rule"${flag("zero", l.zero)} style="--_y:${l.y}"></i>`).join("")}<svg class="ui-line-chart__line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${figure.area ? `<path class="ui-line-chart__area" d="${figure.area}"></path>` : ""}${range ? `<path class="ui-line-chart__range" d="${range.ground}"></path>${range.bounds.map((d) => `<path class="ui-line-chart__bound"${flag("known", range.known)} d="${d}"></path>`).join("")}` : ""}${several ? several.series.map((s) => lineOf(s, s.path) + lineOf(s, s.forecast, " data-ahead=\"true\"")).join("") : `<path d="${path}"></path>`}${forecast ? `<path d="${forecast.path}" data-forecast="true"></path>` : ""}</svg>${several ? several.series.map((s) => s.dots.map((d) => `<i class="ui-line-chart__point" data-category="${s.category}"${flag("forecast", d.forecast)} style="--_y:${d.y};--_x:${d.x}"></i>`).join("")).join("") : ""}${target ? `<span class="ui-line-chart__target" aria-hidden="true" data-at="${target.at}" data-side="${target.side}" style="--_y:${target.y}"><span>${target.words}</span></span>` : ""}${noteMarks(notes)}<ul aria-label="${label}${target ? `, ${target.full}` : ""}">${spots.map((m) => `<li>${markOf("ui-line-chart__dot", m.words, m.stop, `--_y:${m.y};--_x:${m.x}`, m.side, flag("now", m.now) + flag("forecast", m.forecast) + flag("least", m.atLeast) + flag("dotless", m.bare), m.tip)}</li>`).join("")}</ul>${last(true)}</div>${last(false)}${several ? `<div class="ui-line-chart__ends" aria-hidden="true">${several.ends.map((e) => `<span style="--_place:${e.place}"><svg class="ui-line-chart__line ui-line-chart__swatch" viewBox="0 0 100 100" preserveAspectRatio="none">${lineOf(e, "M0 50H100")}</svg>${e.name} <b>${e.words}</b></span>`).join("")}</div>` : ""}${range ? `<div class="ui-line-chart__ends" aria-hidden="true"${rangeWords ? " data-words=\"own\"" : ""}>${range.ends.map((e) => `<span data-kind="${e.kind}" style="--_place:${e.place}">${e.name} <b>${e.words}</b></span>`).join("")}</div>` : ""}${monthNames(marks, room)}${periodRow("line-chart", periods)}${noteList(notes)}</div>`;
+		})} style="--_n:${marks.length}${several ? `;--_k:${several.series.length}` : ""}" data-ui="line-chart"><div class="ui-line-chart__axis" aria-hidden="true">${lines.map((l) => `<span style="--_y:${l.y}">${l.words}</span>`).join("")}</div><div class="ui-line-chart__plot">${lines.map((l) => `<i class="ui-line-chart__rule"${flag("zero", l.zero)} style="--_y:${l.y}"></i>`).join("")}<svg class="ui-line-chart__line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${figure.area ? `<path class="ui-line-chart__area" d="${figure.area}"></path>` : ""}${range ? `<path class="ui-line-chart__range" d="${range.ground}"></path>${range.bounds.map((d) => `<path class="ui-line-chart__bound"${flag("known", range.known)} d="${d}"></path>`).join("")}` : ""}${several ? several.series.map((s) => lineOf(s, s.path) + lineOf(s, s.forecast, " data-ahead=\"true\"")).join("") : `<path d="${path}"></path>`}${forecast ? `<path d="${forecast.path}" data-forecast="true"></path>` : ""}</svg>${several ? several.series.map((s) => s.dots.map((d) => `<i class="ui-line-chart__point" data-category="${s.category}"${flag("forecast", d.forecast)} style="--_y:${d.y};--_x:${d.x}"></i>`).join("")).join("") : ""}${target ? `<span class="ui-line-chart__target" aria-hidden="true" data-at="${target.at}" data-side="${target.side}" style="--_y:${target.y}"><span>${target.words}</span></span>` : ""}${noteMarks(notes)}<ul aria-label="${label}${target ? `, ${target.full}` : ""}">${spots.map((m) => `<li>${markOf("ui-line-chart__dot", m.words, m.stop, `--_y:${m.y};--_x:${m.x}`, m.side, flag("now", m.now) + flag("forecast", m.forecast) + flag("least", m.atLeast) + flag("dotless", m.bare) + flag("quiet", p.size === "s" && m.quiet), m.tip)}</li>`).join("")}</ul>${last(true)}</div>${last(false)}${several ? `<div class="ui-line-chart__ends" aria-hidden="true">${several.ends.map((e) => `<span style="--_place:${e.place}"><svg class="ui-line-chart__line ui-line-chart__swatch" viewBox="0 0 100 100" preserveAspectRatio="none">${lineOf(e, "M0 50H100")}</svg>${e.name} <b>${e.words}</b></span>`).join("")}</div>` : ""}${range ? `<div class="ui-line-chart__ends" aria-hidden="true"${rangeWords ? " data-words=\"own\"" : ""}>${range.ends.map((e) => `<span data-kind="${e.kind}" style="--_place:${e.place}">${e.name} <b>${e.words}</b></span>`).join("")}</div>` : ""}${monthNames(marks, room)}${periodRow("line-chart", periods)}${noteList(notes)}</div>`;
 	};
 	var filled$1 = (p) => p.height === "fill" ? p.height : void 0;
 	var plain = (p) => p.fill === "plain" ? p.fill : void 0;
@@ -16978,7 +16981,6 @@
 		], "답을 기다린 시간마다 사람 수"]
 	};
 	var axisOf = (lines) => `<div class="ui-column-chart__axis" aria-hidden="true">${lines.map((l) => `<span style="--_y:${l.y}">${l.words}</span>`).join("")}</div><div class="ui-column-chart__rules" aria-hidden="true">${lines.map((l) => `<i style="--_y:${l.y}"></i>`).join("")}</div>`;
-	var gapOf = (c) => c.gap === void 0 ? "" : `;--_gap:${c.gap}`;
 	var namedChart = (p, [things, label, last]) => {
 		if (p.view === "table") return figureTable(attrs$23("column-chart", {
 			height: filled$1(p),
@@ -16997,12 +16999,12 @@
 				2
 			][i]
 		}));
-		const { zero, lines, columns, vars, legend } = namedColumns(things, { axis }, "명", last);
+		const { zero, lines, columns, feet, vars, legend } = namedColumns(things, { axis }, "명", last);
 		const styleOf = Object.entries(vars).map(([k, v]) => `;${k}:${v}`).join("");
 		return `<div ${attrs$23("column-chart", {
 			height: filled$1(p),
 			named: "true"
-		})} style="--_n:${things.length};--_zero:${zero}${styleOf}${lightOf(p)}" data-ui="column-chart">${legend.length ? `<div class="ui-column-chart__legend" aria-hidden="true">${legend.map((l) => `<span><i class="ui-column-chart__swatch"${flag(l.kind, true)}></i>${l.words}</span>`).join("")}</div>` : ""}${axis ? axisOf(lines) : ""}<ul class="ui-column-chart__plot" aria-label="${label}">${columns.map((c) => `<li>${markOf("ui-column-chart__column", c.words, c.stop, `--_top:${c.top};--_run:${c.height}`, c.side, (c.category ? ` data-category="${c.category}"` : "") + flag("mark", c.mark) + columnState(c), c.tip)}${c.before === void 0 ? "" : `<i class="ui-column-chart__before" aria-hidden="true" style="--_y:${c.before}"></i>`}${c.known ? `<b class="ui-column-chart__amount" aria-hidden="true" data-unknown="true" style="--_top:${c.top};--_run:${c.height};--_x:${c.x}${gapOf(c)}">${c.known}</b>` : ""}${c.amount ? `<b class="ui-column-chart__amount" aria-hidden="true"${flag("below", c.below)}${flag("kept", c.kept)} style="--_top:${c.top};--_run:${c.height};--_x:${c.x}${gapOf(c)}">${c.amount}</b>` : ""}</li>`).join("")}</ul><div class="ui-column-chart__names" aria-hidden="true">${columns.map((c) => `<span${flag("mark", c.mark)} style="--_x:${c.x};--_room:${c.room}">${c.pieces}</span>`).join("")}</div></div>`;
+		})} style="--_n:${things.length};--_zero:${zero}${styleOf}${lightOf(p)}" data-ui="column-chart">${legend.length ? `<div class="ui-column-chart__legend" aria-hidden="true">${legend.map((l) => `<span><i class="ui-column-chart__swatch"${flag(l.kind, true)}></i>${l.words}</span>`).join("")}</div>` : ""}${axis ? axisOf(lines) : ""}<ul class="ui-column-chart__plot" aria-label="${label}">${columns.map((c) => `<li>${markOf("ui-column-chart__column", c.words, c.stop, `--_top:${c.top};--_run:${c.height}`, c.side, (c.category ? ` data-category="${c.category}"` : "") + flag("mark", c.mark) + columnState(c), c.tip)}${c.before === void 0 ? "" : `<i class="ui-column-chart__before" aria-hidden="true" style="--_y:${c.before}"></i>`}${c.known ? `<b class="ui-column-chart__amount" aria-hidden="true" data-unknown="true" style="--_top:${c.top};--_run:${c.height};--_x:${c.x}">${c.known}</b>` : ""}${c.amount ? `<b class="ui-column-chart__amount" aria-hidden="true"${flag("below", c.below)}${flag("kept", c.kept)} style="--_top:${c.top};--_run:${c.height};--_x:${c.x}">${c.amount}</b>` : ""}</li>`).join("")}</ul>${feet ? `<div class="ui-column-chart__feet" aria-hidden="true">${columns.map((c) => `<b${flag("unknown", c.unknown)}${flag("kept", c.kept)} style="--_x:${c.x}">${c.foot ?? ""}</b>`).join("")}</div>` : ""}<div class="ui-column-chart__names" aria-hidden="true">${columns.map((c) => `<span${flag("mark", c.mark)} style="--_x:${c.x};--_room:${c.room}">${c.pieces}</span>`).join("")}</div></div>`;
 	};
 	var columnChart = (p, points = Number(p.series) > 1 ? several.slice(0, Number(p.series)) : p.category === "true" ? several.slice(0, 2).map((s, i) => ({
 		...s,
@@ -17941,6 +17943,7 @@
 					"0 선": "plot",
 					"기둥 위의 수": "amount",
 					"앞선 값의 표시": "before",
+					"기둥 아래의 수": "feet",
 					"기둥 이름": "names",
 					"달 이름": "months",
 					"해 이름": "periods"
