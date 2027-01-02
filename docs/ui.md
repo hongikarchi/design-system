@@ -389,7 +389,9 @@ foot and a comment box at the screen's end stay over it.
   `stacked-areas`, `share-tiles`, `split-bar`, `rank-bars`, `mini-chart` and the `series` of a `column-chart`, with the
   swatches of their names. The theme says so for a product, an element for what is in it, `style` for one chart; no part
   has a prop for it. Two faces can be near each other in hue: the edge parts them, and the names stand beside them. What
-  says no category keeps its colours (steps of an order, gain and loss, meters), and high contrast draws as without it.
+  says no category keeps its colours (steps of an order, gain and loss, meters), so do dots and rings (`count-dots`,
+  `dot-rows`, `share-rings`, `dot-map`), which lie on a ground and not beside one another, and high contrast draws as
+  without it.
 - A name is written whole, in more lines where it has to be: two that begin alike would read the same when cut.
 - Charts side by side take one scale: `sharedScale(a, b, c)` gives `min` and `max`. A chart has one scale, never two.
 - `target` is one line across with its words, always shown; the amount of the current month is left out where no place is
