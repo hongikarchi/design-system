@@ -7703,6 +7703,14 @@
                 "Pattern",
                 "Plain"
               ],
+              "Category": [
+                "False",
+                "True"
+              ],
+              "Amounts": [
+                "Own",
+                "None"
+              ],
               "Area": [
                 "False",
                 "True"
@@ -7763,6 +7771,14 @@
                 "pattern",
                 "plain"
               ],
+              "data-category": [
+                "false",
+                "true"
+              ],
+              "data-amounts": [
+                "own",
+                "none"
+              ],
               "data-area": [
                 "false",
                 "true"
@@ -7802,6 +7818,8 @@
             "forecast": "false",
             "series": "1",
             "fill": "pattern",
+            "category": "false",
+            "amounts": "own",
             "area": "false",
             "sum": "false",
             "target": "false",

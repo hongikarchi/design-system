@@ -71,6 +71,7 @@ const sample = ({
   least,
   series,
   area,
+  category,
   ...p
 }: Record<string, any>) => (
   <LineChart
@@ -93,6 +94,7 @@ const sample = ({
     series={series === '4' || p.fill === 'plain' ? courses : undefined}
     zero={sum === 'true'}
     area={area === 'true'}
+    category={category === 'true' ? 5 : undefined}
     rangeWords={sum === 'true' ? words : forecast === 'named' ? named : undefined}
     target={target === 'true' ? 1e7 : undefined}
     marks={
@@ -265,6 +267,14 @@ test('as a table it has every amount, the expected and the one to reach too', ()
   expect(html).toContain('<th scope="row">2026.10</th><td data-type="num">예상 8,290,000원</td>');
   expect(html).toContain('<th scope="row">목표</th><td data-type="num">10,000,000원</td>');
   expect(html).toContain('tabindex="0"');
+});
+
+test('without its amounts the ends of the lines keep their names alone', () => {
+  const html = (p: object) => renderToStaticMarkup(sample({ amounts: 'none', ...p }));
+  expect(html({ forecast: 'true' })).not.toContain('__end"');
+  expect(html({ forecast: 'true' })).toContain('aria-label="2026.12 예상 9,220,000원"');
+  expect(html({ forecast: 'range' })).toMatch(/data-kind="high"[^>]*>높으면<\/span>/);
+  expect(html({ series: '4' })).toMatch(/<\/svg>유약<\/span>/);
 });
 
 test('a mark says its words on its number, which is a stop of the Tab key of its own', () => {

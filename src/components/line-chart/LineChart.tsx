@@ -12,7 +12,7 @@ import {
 } from '../../lib/ui/figures';
 import { linesFigure } from '../../lib/ui/lines-figure';
 import { useOneStop } from '../../lib/ui/one-stop';
-import { cx, dataProps } from '../../lib/ui/react';
+import { cx, dataProps, type Category } from '../../lib/ui/react';
 import { noteFigure, placeNotes, type TimeNote } from '../../lib/ui/time-notes';
 import { FigureTable } from '../table/FigureTable';
 import { Tooltip } from '../tooltip/Tooltip';
@@ -57,6 +57,12 @@ export interface LineChartProps extends Omit<HTMLAttributes<HTMLDivElement>, 'ch
   /** `plain`: the lines of `series` are all whole, told by colour and by their names; the theme value
       `--figure-pattern: 0` says so for a whole product. High contrast keeps them broken. */
   fill?: 'pattern' | 'plain';
+  /** The hue of the one line, with its dots, its ground and its range: whose it is in every chart. Each of `series` has
+      its own. */
+  category?: Category;
+  /** `none`: no amount stands at the end of the line, where the page says it already. The ends of a range, and of
+      `series`, keep their names. */
+  amounts?: 'own' | 'none';
   /** What was done and when (새 메뉴): an upright line at its month with a number, and its words beside the number or,
       where they do not fit, in a list under the chart; the number says them too, on hover, on focus and on a tap. */
   marks?: TimeNote[];
@@ -85,6 +91,8 @@ export function LineChart({ view = 'chart', ...props }: LineChartProps) {
     zero: _zero,
     area: _area,
     fill: _fill,
+    category: _category,
+    amounts: _amounts,
     marks,
     notes: _,
     className,
@@ -116,6 +124,8 @@ function Lines({
   zero,
   area,
   fill,
+  category,
+  amounts,
   marks: given = [],
   notes: listed,
   className,
@@ -144,7 +154,8 @@ function Lines({
       {ahead && <small>예상</small>}
     </b>
   );
-  const ends = [end && endOf(end), forecast && !range && endOf(forecast.end, true)];
+  const bare = amounts === 'none';
+  const ends = bare ? [] : [end && endOf(end), forecast && !range && endOf(forecast.end, true)];
   const inPlot = [end, forecast?.end].map((e) => !!e && e.x < 100);
   return (
     <div
@@ -156,6 +167,7 @@ function Lines({
         notes: listed === 'page' ? listed : undefined,
         series: several ? 'true' : undefined,
         fill: fill === 'plain' ? fill : undefined,
+        category: several ? undefined : category,
       })}
       style={
         {
@@ -292,7 +304,13 @@ function Lines({
                   d="M0 50H100"
                 />
               </svg>
-              {e.name} <b>{e.words}</b>
+              {e.name}
+              {!bare && (
+                <>
+                  {' '}
+                  <b>{e.words}</b>
+                </>
+              )}
             </span>
           ))}
         </div>
@@ -301,11 +319,17 @@ function Lines({
         <div
           className="ui-line-chart__ends"
           aria-hidden="true"
-          {...dataProps({ words: rangeWords ? 'own' : undefined })}
+          {...dataProps({ words: rangeWords && !bare ? 'own' : undefined })}
         >
           {range.ends.map((e) => (
             <span key={e.kind} data-kind={e.kind} style={{ '--_place': e.place } as CSSProperties}>
-              {e.name} <b>{e.words}</b>
+              {e.name}
+              {!bare && (
+                <>
+                  {' '}
+                  <b>{e.words}</b>
+                </>
+              )}
             </span>
           ))}
         </div>

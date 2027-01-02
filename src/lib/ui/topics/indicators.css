@@ -626,7 +626,7 @@
 
 /* ===== line-chart · 선 그래프 =====
    Figma: Indicators / Line chart   Size=M|L|S  Height=Own|Fill  Forecast=False|True|Range|Named|All  Series=1|4  Fill=Pattern|Plain
-   Area=False|True  Target=False|True
+   Category=False|True  Amounts=Own|None  Area=False|True  Target=False|True
    Sum=False|True  Span=Year|Long|Days|Weeks  Marks=False|True|Page  Least=False|True  View=Chart|Table
    One line in ink over months, on any ground: a dot on each month, a larger one on the current month, whose amount
    stands beside it. Four or five thin lines carry the amounts at the left; the months stand under their dots, short
@@ -794,6 +794,13 @@
   grid-template-rows: minmax(0, 1fr);
   min-height: 11.5rem;
 }
+/* low, with no list under it */
+.ui-line-chart[data-size='s'][data-height='fill'][data-marks]:not([data-series]):is(
+    [data-beside],
+    [data-notes='page']
+  ) {
+  min-height: 6.25rem;
+}
 /* what stands over or under the plot may take several lines: the plot has what they leave, and its own height is what
    its marks go by */
 .ui-line-chart[data-height='fill']:is(.ui-stacked-areas, [data-marks], [data-series]):not(
@@ -865,7 +872,7 @@
 }
 .ui-line-chart__line > path {
   fill: none;
-  stroke: currentColor;
+  stroke: var(--_hue, currentColor);
   stroke-width: 0.1625rem;
   stroke-linejoin: round;
   stroke-linecap: round;
@@ -876,11 +883,11 @@
 }
 /* how low and how high it may come: a light ground between two broken lines; the expected one between them is whole */
 .ui-line-chart__line > :is(.ui-line-chart__range, .ui-line-chart__area) {
-  fill: color-mix(in srgb, var(--color-ink) 8%, transparent);
+  fill: color-mix(in srgb, var(--_hue, var(--color-ink)) var(--_light, 8%), transparent);
   stroke: none;
 }
 .ui-line-chart__line > .ui-line-chart__bound {
-  stroke: var(--color-ink-2);
+  stroke: var(--_hue, var(--color-ink-2));
   stroke-width: 0.09375rem;
   stroke-dasharray: 0.25rem 0.25rem;
   stroke-linecap: butt;
@@ -938,6 +945,9 @@
   .ui-line-chart__line > :is(.ui-line-chart__range, .ui-line-chart__area) {
     fill: none;
   }
+  .ui-line-chart[data-category][data-size] {
+    --_hue: CanvasText;
+  }
   .ui-line-chart :is(.ui-line-chart__course, .ui-line-chart__point) {
     --_hue: CanvasText;
     forced-color-adjust: none;
@@ -991,7 +1001,11 @@
 .ui-line-chart[data-series] > .ui-line-chart__plot {
   grid-column: 2;
 }
-:is(.ui-line-chart__course, .ui-line-chart__point) {
+/* one line has the hue of its category on the chart itself, for its dots, its ground and its range too */
+.ui-line-chart[data-category] {
+  --_light: 14%;
+}
+:is(.ui-line-chart[data-category], .ui-line-chart__course, .ui-line-chart__point) {
   --_hue: oklch(from var(--_cat) min(l, 0.6) c h);
 }
 .ui-line-chart__line > .ui-line-chart__course {
@@ -1088,14 +1102,14 @@
   width: var(--_d);
   height: var(--_d);
   border-radius: var(--radius-pill);
-  background: var(--color-ink);
+  background: var(--_hue, var(--color-ink));
 }
 .ui-line-chart__plot .ui-line-chart__dot[data-now] {
   --_d: 0.6875rem;
 }
 .ui-line-chart__plot .ui-line-chart__dot[data-forecast] {
   --_d: 0.5rem;
-  border: 0.1rem solid var(--color-ink);
+  border: 0.1rem solid var(--_hue, var(--color-ink));
   background: var(--color-surface);
 }
 /* a range alone: no dot, but what it says answers there */
@@ -1124,7 +1138,7 @@
   left: 50%;
   width: 0.625rem;
   height: 0.6875rem;
-  background: var(--color-ink);
+  background: var(--_hue, var(--color-ink));
   clip-path: polygon(50% 0, 100% 50%, 62% 50%, 62% 100%, 38% 100%, 38% 50%, 0 50%);
   translate: -50%;
   pointer-events: none;

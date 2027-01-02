@@ -247,22 +247,25 @@ const lineChart = (
     d
       ? `<path class="ui-line-chart__course" data-category="${s.category}" data-dash="${s.dash}"${ahead} d="${d}"></path>`
       : '';
+  const bare = p.amounts === 'none';
+  const wordsOf = (e: { name: string; words: string }) =>
+    bare ? e.name : `${e.name} <b>${e.words}</b>`;
   const last = (inPlot: boolean) =>
-    [end, range ? undefined : forecast?.end]
+    (bare ? [] : [end, range ? undefined : forecast?.end])
       .map((e, i) =>
         e && e.x < 100 === inPlot
           ? `<b class="ui-line-chart__end" aria-hidden="true"${e.side ? ` data-side="${e.side}"` : ''}${flag('forecast', i === 1)} style="--_y:${e.y}${inPlot ? `;--_x:${e.x}` : ''}">${e.words}${i === 1 ? '<small>예상</small>' : ''}</b>`
           : '',
       )
       .join('');
-  return `<div ${attrs('line-chart', { size: p.size, height: filled(p), marks: notes.length ? 'true' : undefined, notes: page, series: several ? 'true' : undefined, fill: plain(p) })} style="--_n:${marks.length}${several ? `;--_k:${several.series.length}` : ''}" data-ui="line-chart"><div class="ui-line-chart__axis" aria-hidden="true">${lines.map((l) => `<span style="--_y:${l.y}">${l.words}</span>`).join('')}</div><div class="ui-line-chart__plot">${lines.map((l) => `<i class="ui-line-chart__rule"${flag('zero', l.zero)} style="--_y:${l.y}"></i>`).join('')}<svg class="ui-line-chart__line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${figure.area ? `<path class="ui-line-chart__area" d="${figure.area}"></path>` : ''}${range ? `<path class="ui-line-chart__range" d="${range.ground}"></path>${range.bounds.map((d) => `<path class="ui-line-chart__bound"${flag('known', range.known)} d="${d}"></path>`).join('')}` : ''}${several ? several.series.map((s) => lineOf(s, s.path) + lineOf(s, s.forecast, ' data-ahead="true"')).join('') : `<path d="${path}"></path>`}${forecast ? `<path d="${forecast.path}" data-forecast="true"></path>` : ''}</svg>${several ? several.series.map((s) => s.dots.map((d) => `<i class="ui-line-chart__point" data-category="${s.category}"${flag('forecast', d.forecast)} style="--_y:${d.y};--_x:${d.x}"></i>`).join('')).join('') : ''}${target ? `<span class="ui-line-chart__target" aria-hidden="true" data-at="${target.at}" data-side="${target.side}" style="--_y:${target.y}"><span>${target.words}</span></span>` : ''}${noteMarks(notes)}<ul aria-label="${label}${target ? `, ${target.full}` : ''}">${spots
+  return `<div ${attrs('line-chart', { size: p.size, height: filled(p), marks: notes.length ? 'true' : undefined, notes: page, series: several ? 'true' : undefined, fill: plain(p), category: p.category === 'true' && !several ? '5' : undefined })} style="--_n:${marks.length}${several ? `;--_k:${several.series.length}` : ''}" data-ui="line-chart"><div class="ui-line-chart__axis" aria-hidden="true">${lines.map((l) => `<span style="--_y:${l.y}">${l.words}</span>`).join('')}</div><div class="ui-line-chart__plot">${lines.map((l) => `<i class="ui-line-chart__rule"${flag('zero', l.zero)} style="--_y:${l.y}"></i>`).join('')}<svg class="ui-line-chart__line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${figure.area ? `<path class="ui-line-chart__area" d="${figure.area}"></path>` : ''}${range ? `<path class="ui-line-chart__range" d="${range.ground}"></path>${range.bounds.map((d) => `<path class="ui-line-chart__bound"${flag('known', range.known)} d="${d}"></path>`).join('')}` : ''}${several ? several.series.map((s) => lineOf(s, s.path) + lineOf(s, s.forecast, ' data-ahead="true"')).join('') : `<path d="${path}"></path>`}${forecast ? `<path d="${forecast.path}" data-forecast="true"></path>` : ''}</svg>${several ? several.series.map((s) => s.dots.map((d) => `<i class="ui-line-chart__point" data-category="${s.category}"${flag('forecast', d.forecast)} style="--_y:${d.y};--_x:${d.x}"></i>`).join('')).join('') : ''}${target ? `<span class="ui-line-chart__target" aria-hidden="true" data-at="${target.at}" data-side="${target.side}" style="--_y:${target.y}"><span>${target.words}</span></span>` : ''}${noteMarks(notes)}<ul aria-label="${label}${target ? `, ${target.full}` : ''}">${spots
     .map(
       (m) =>
         `<li>${markOf('ui-line-chart__dot', m.words, m.stop, `--_y:${m.y};--_x:${m.x}`, m.side, flag('now', m.now) + flag('forecast', m.forecast) + flag('least', m.atLeast) + flag('dotless', m.bare) + flag('quiet', p.size === 's' && m.quiet), m.tip)}</li>`,
     )
     .join(
       '',
-    )}</ul>${last(true)}</div>${last(false)}${several ? `<div class="ui-line-chart__ends" aria-hidden="true">${several.ends.map((e) => `<span style="--_place:${e.place}"><svg class="ui-line-chart__line ui-line-chart__swatch" viewBox="0 0 100 100" preserveAspectRatio="none">${lineOf(e, 'M0 50H100')}</svg>${e.name} <b>${e.words}</b></span>`).join('')}</div>` : ''}${range ? `<div class="ui-line-chart__ends" aria-hidden="true"${rangeWords ? ' data-words="own"' : ''}>${range.ends.map((e) => `<span data-kind="${e.kind}" style="--_place:${e.place}">${e.name} <b>${e.words}</b></span>`).join('')}</div>` : ''}${monthNames(marks, room)}${periodRow('line-chart', periods)}${noteList(notes)}</div>`;
+    )}</ul>${last(true)}</div>${last(false)}${several ? `<div class="ui-line-chart__ends" aria-hidden="true">${several.ends.map((e) => `<span style="--_place:${e.place}"><svg class="ui-line-chart__line ui-line-chart__swatch" viewBox="0 0 100 100" preserveAspectRatio="none">${lineOf(e, 'M0 50H100')}</svg>${wordsOf(e)}</span>`).join('')}</div>` : ''}${range ? `<div class="ui-line-chart__ends" aria-hidden="true"${rangeWords && !bare ? ' data-words="own"' : ''}>${range.ends.map((e) => `<span data-kind="${e.kind}" style="--_place:${e.place}">${wordsOf(e)}</span>`).join('')}</div>` : ''}${monthNames(marks, room)}${periodRow('line-chart', periods)}${noteList(notes)}</div>`;
 };
 
 /* data-height is written only when asked for */
@@ -827,7 +830,8 @@ export const indicators: Topic = {
       rules: [
         '선은 하나가 가장 잘 읽힌다. 같은 눈금에서 견주어야 할 때만 여섯까지 함께 긋고(series) 저마다 이름과 분류 색(category)을 준다.',
         '값이 있는 마지막 달이 이번 달이다. 그 값만 그래프에 적히고, 나머지는 가리키거나 누르면 나온다.',
-        '같은 값을 판의 머리에 크게 적었으면 그 옆에 또 적지 않는다.',
+        '같은 값을 판의 머리에 크게 적었으면 선 끝에는 적지 않는다(amounts="none").',
+        '다른 그래프에서 색을 정해 준 것의 선이면 선 하나에도 그 색을 준다(category). 칠과 범위도 그 색이다.',
         '우리가 바꾼 일은 그 달에 번호로 표시한다(marks). 말은 번호 옆에, 자리가 모자라면 그래프 밑 목록에 적힌다. 번호를 가리키거나 눌러도 나온다.',
         '그 일의 목록이 쪽에 이미 있으면 그래프 밑에는 적지 않고(notes="page"), 목록의 번호를 그대로 쓴다(number).',
         '적어도 얼마인지만 아는 달은 그만큼 그리고 위로 화살표를 붙인다(atLeast). 말에는 ‘이상’이 붙는다.',
@@ -850,6 +854,8 @@ export const indicators: Topic = {
         forecast: ['false', 'true', 'range', 'named', 'all'],
         series: ['1', '4'],
         fill: ['pattern', 'plain'],
+        category: ['false', 'true'],
+        amounts: ['own', 'none'],
         area: ['false', 'true'],
         sum: ['false', 'true'],
         target: ['false', 'true'],
@@ -880,6 +886,10 @@ export const indicators: Topic = {
         fill: '여러 선의 모양',
         pattern: '저마다 끊어짐',
         plain: '모두 이어짐',
+        category: '정한 색',
+        amounts: '선 끝의 값',
+        'amounts.own': '적음',
+        'amounts.none': '적지 않음',
         area: '선 밑의 연한 칠',
         all: '모두 다가올 달',
         sum: '쌓인 합과 예상한 폭',
