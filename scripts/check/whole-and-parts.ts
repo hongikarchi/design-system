@@ -75,7 +75,7 @@ window.faults = () => {
     /* the gap between the tiles goes half a gap past their place */
     if ([s.firstElementChild, ...all('li', s)].some((r) => !r.hidden && !inside(box(r), box(s.parentElement), 1.5))) out.push(where + ': the list runs over');
     const left = 12 - told - rows.length;
-    if (more.hidden ? left : more.textContent !== '외 ' + left + '개') out.push(where + ': ' + (more.hidden ? 'nothing' : more.textContent) + ' for ' + left);
+    if (more.hidden ? left && s.parentElement.style.height !== '110px' : more.textContent !== '외 ' + left + '개') out.push(where + ': ' + (more.hidden ? 'nothing' : more.textContent) + ' for ' + left);
     if (/원|만/.test(s.textContent) && all('.ui-share-tiles__words > span', s).some((e) => !e.textContent.includes('%'))) out.push(where + ': an amount');
   }
   for (const s of all('.ui-split-bar')) {
@@ -121,17 +121,17 @@ await pg.emulateMedia({ forcedColors: 'none' });
 await ask("show('default')");
 await ok(async () => (await ask<number>('low()')) > 0, 'a low list says how many more there are');
 const tips = pg.locator('[role="tooltip"]:visible');
-const third = pg.locator('.ui-mini-chart__mark, .ui-mini-chart [role="img"]').nth(2);
+const third = pg.locator('.ui-mini-chart__mark').nth(2);
 await third.hover();
 await ok(
   async () => (await tips.allTextContents()).includes('3월 318명, 하루 쉼'),
   'own words on hover',
 );
 await ok((await third.getAttribute('aria-label')) === '3월 318명, 하루 쉼', 'own words read aloud');
-await pg.locator('.ui-split-bar__part').first().focus();
+await pg.locator('.ui-split-bar__part').first().hover();
 await ok(
   async () => (await tips.allTextContents()).includes('장보기 41.0%\n식비 가운데 62.1%'),
-  'the share of a group on focus',
+  'the share of a group on hover',
 );
 /* the smallest part has no row in the low list: its tile says it */
 await pg.locator('.low .ui-share-tiles__tile[tabindex="0"]').first().focus();

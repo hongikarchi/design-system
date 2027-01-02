@@ -273,6 +273,8 @@ export function placeTiles(root: HTMLElement): (() => void) | undefined {
       more!.hidden = false;
       more!.textContent = `외 ${n}개`;
     }
+    /* no room for one row: the tiles alone, which say all when pointed at */
+    if (ends(box.parentElement!) > low() + 0.5) more!.hidden = true;
   };
   const place = () => {
     if (!box.offsetWidth) return; // not drawn

@@ -526,7 +526,7 @@ foot and a comment box at the screen's end stay over it.
   to it, to its share and to the sum, and 이하 to the other shares; with two such parts the shares have no such word and a note
   says so. With `height="fill"` they go down to 14rem, with `low` to 6rem,
   where more of them are named in the list only, as many as have room, and its last row says how many more there are (외
-  3개).
+  3개); under about 7.75rem there is no room for that row either.
 - `seat-squares` are for seats, places and tickets: `of`, `taken`, and `held` for those not paid yet. More taken than there
   are seats stand under a line and are said (2명 넘침). In a `stat-tile` they take `size="s"`: the squares alone, with
   the counts on hover, focus and a tap. `goal` is how many it takes: the free seats up to it have a broken edge, the taken
