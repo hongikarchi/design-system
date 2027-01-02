@@ -24,6 +24,7 @@
 //   every chart part with words on its marks, as a component and in plain HTML, at the very edge of a phone's page and of a
 //     wide one: the page is no wider than the window, at rest and with the first and the last mark focused, and the words
 //     stay inside the chart (#796)
+//   a sum inside the range it was expected in, and columns that are no months: their words apart, in narrow places too (#821)
 //   the words under a linear meter's mark end at it and never meet those at the end, and with two sides the fill begins at
 //     the line at zero (#820)
 //   node scripts/check/figures.ts
@@ -42,6 +43,7 @@ import { Box } from './src/components/box/Box';
 import { ColumnChart } from './src/components/column-chart/ColumnChart';
 import { DotMap } from './src/components/dot-map/DotMap';
 import { HeatGrid } from './src/components/heat-grid/HeatGrid';
+import { LimitDots } from './src/components/limit-dots/LimitDots';
 import { LineChart } from './src/components/line-chart/LineChart';
 import { MiniChart } from './src/components/mini-chart/MiniChart';
 import { RankBars } from './src/components/rank-bars/RankBars';
@@ -74,6 +76,8 @@ const charts = {
   several: (p, n = 12) => <ColumnChart label="돈" axis series={['묘목', '흙', '호스'].map((name, k) => ({ name, points: months(n).map((m, i) => (k === 2 && i === 3 ? { ...m, value: null, reason: '영수증을 잃어버림' } : { ...m, value: (m.value * (i === 5 ? -1 : 1)) / (k + 1) })) }))} {...p} />,
   twelve: () => <SplitBar label="돈" parts={Array.from({ length: 12 }, (_, i) => ({ label: '몫 ' + i, value: 5, target: 10, off: i === 0 }))} />,
   column: (p, n = 12, from = 0) => <ColumnChart label="돈" points={months(n, from)} {...p} />,
+  sum: (p, known) => <LineChart label="합" unit="원" zero rangeWords={{ high: '한 번씩 더', low: '그대로' }} points={[-42, -51, -38, -24, 6, 11, 38, 47, 60, 68, 75, 90].map((v, i) => ({ month: months(12)[i].month, value: i < known ? v * 1e5 : null, low: (i * 11 - 55 - i) * 1e5, high: (i * 13 - 42) * 1e5 }))} {...p} />,
+  named: (p, names, axis) => <ColumnChart label="양" unit="건" axis={axis} things={names.map((name, i) => ({ name, value: [1240, 862, 431, 118, 1012, 77, 640][i % 7], mark: i === 4 }))} {...p} />,
   tableOf: (p, name) => charts[name]({ ...p, view: 'table' }),
   rank: (p) => <RankBars rows={rows} {...p} />,
   split: (p) => <SplitBar label="돈" parts={rows.slice(0, 2)} {...p} />,
@@ -85,6 +89,7 @@ const edges = {
   'column-chart': charts.coming({}),
   'dot-map': <DotMap label="화분" x={{ name: '한 달에 팔린 수', unit: '개' }} y={{ name: '하나를 팔고 남는 돈', unit: '원' }} dots={sold.map((s, i) => ({ name: s.name, x: i * 20, y: s.value }))} />,
   'heat-grid': <HeatGrid label="잔" corner="요일" unit="잔" columns={['9시', '10시', '11시']} rows={['월', '화'].map((name) => ({ name, values: [1, { value: null, reason: '기계가 멈추어 세지 못함' }, 30] }))} />,
+  'limit-dots': <LimitDots label="기다린 시간" unit="분" limit={{ over: 30, words: '한도' }} times={[12, 41, 18, 35].map((value, i) => ({ date: '2026-03-0' + (i + 1), value, name: '정기 점검' }))} />,
   'line-chart': charts.line({}),
   'mini-chart': <MiniChart label="달마다 온 손님" unit="명" points={months(12)} />,
   'rank-bars': charts.rankLong({}),
@@ -238,6 +243,17 @@ window.missed = () => {
   const plot = box(chart.querySelector('[class$=__plot]'));
   return [...chart.querySelectorAll('[role=img]')].filter((m) =>
     [plot.top + 3, plot.bottom - 3].some((y) => document.elementFromPoint(box(m).x + box(m).width / 2, y)?.closest('[role=img]') !== m)).length;
+};
+/* words of a part as they are seen: how many, how many meet, and how many leave the chart */
+window.apart = (of) => {
+  const chart = box(document.querySelector('.ui-box__content > *'));
+  const all = [...document.querySelectorAll(of)].filter((e) => {
+    const clip = getComputedStyle(e).clipPath;
+    return getComputedStyle(e).visibility !== 'hidden' && !/50%/.test(clip);
+  }).map((e) => { const r = document.createRange(); r.selectNodeContents(e); return box(r); });
+  const meet = (a, b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 3 && b.top < a.bottom - 3;
+  return { seen: all.length, meet: all.flatMap((a, i) => all.slice(i + 1).filter((b) => meet(a, b))).length,
+    out: all.filter((a) => a.left < chart.left - 1 || a.right > chart.right + 1).length };
 };
 /* the names as they are seen (one that is cut away is not hit), and the least room between two of them */
 window.names = () => {
@@ -450,6 +466,61 @@ for (const how of ['React', 'plain']) {
   await settled(page);
   await ok(async () => /2026\.12 예상 /.test(await said()), `${how}: a tap says it too`);
 }
+
+/* a sum against the range it was expected in: the words at its ends apart, the line of zero at its amount, and a month of
+   which only the range is known says it (#821) */
+await page.evaluate('empty()');
+for (const width of [256, 358, 680])
+  for (const known of [2, 8, 12]) {
+    await page.evaluate(`show('sum', ${width}, 0, ${known})`);
+    await painted();
+    const at = await page.evaluate<{ seen: number; meet: number; out: number }>(
+      "apart('.ui-line-chart__ends > span')",
+    );
+    const zero = await page.evaluate<number>(`(() => {
+      const line = box(document.querySelector('.ui-line-chart__rule[data-zero]'));
+      const name = [...document.querySelectorAll('.ui-line-chart__axis > span')].find((s) => s.textContent === '0');
+      return Math.abs(line.y + line.height / 2 - box(name).y - box(name).height / 2);
+    })()`);
+    await ok(
+      at.seen > 1 && !at.meet && !at.out && zero < 1.5,
+      `a sum, ${known} months known, ${width} wide: words apart, zero at its line (${JSON.stringify(at)} ${zero})`,
+    );
+  }
+await page.evaluate("show('sum', 420, 0, 8)");
+await page.locator('[tabindex="0"][role=img]').focus();
+await page.keyboard.press('ArrowRight');
+await ok(
+  async () => /^2026\.09[^]*한 번씩 더 [\d,]+원[^]*그대로 [\d,]+원/.test(await said()),
+  'a sum: the arrow goes on to a month with a range alone',
+);
+
+/* columns that are no months: names and amounts apart and inside, and the one of the title always with its own (#821) */
+const week = ['월', '화', '수', '목', '금', '토', '일'];
+const steps = ['1시간 안', '1~6시간', '6~24시간', '하루~사흘', '사흘 넘음'];
+const hours = Array.from({ length: 12 }, (_, i) => `${i * 2}시~${i * 2 + 2}시`);
+for (const width of [256, 358, 680])
+  for (const [what, all] of Object.entries({ week, steps, hours }))
+    for (const axis of [false, true]) {
+      await page.evaluate(`show('named', ${width}, 0, ${JSON.stringify(all)}, ${axis})`);
+      await settled(page);
+      const kept = await page.evaluate<number>(
+        "document.querySelectorAll('.ui-column-chart__amount[data-kept]').length",
+      );
+      const names = await page.evaluate<{ seen: number; meet: number; out: number }>(
+        "apart('.ui-column-chart__names > span')",
+      );
+      const amounts = await page.evaluate<{ seen: number; meet: number; out: number }>(
+        "apart('.ui-column-chart__amount')",
+      );
+      await ok(
+        names.seen >= (width === 680 || what === 'week' ? all.length : 2) &&
+          ![names, amounts].some((w) => w.meet || w.out) &&
+          kept === (axis ? 0 : 1) &&
+          amounts.seen >= kept,
+        `${what}, axis ${axis}, ${width} wide: names and amounts apart (${JSON.stringify([names, amounts])})`,
+      );
+    }
 
 /* several series, a value axis and more than a year */
 await page.evaluate('empty()');

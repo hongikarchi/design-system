@@ -353,7 +353,7 @@ foot and a comment box at the screen's end stay over it.
   one line (`layout="inline"`, `meter-list`) there is no room for these words: the sign and the colour say the side.
 
 **Figures** (`line-chart`, `column-chart`, `rank-bars`, `split-bar`, `mini-chart`, `heat-grid`, `stacked-areas`,
-`step-flow`, `dot-map`, `before-after`, `slope-chart`, `waterfall-chart`, `swing-bars`, `share-tiles`, `seat-squares`; which answers which question: `docs/screens.md`,
+`step-flow`, `dot-map`, `before-after`, `limit-dots`, `slope-chart`, `waterfall-chart`, `swing-bars`, `share-tiles`, `seat-squares`; which answers which question: `docs/screens.md`,
 "Figures")
 
 - They have no edge and no ground: put them in a `box` with `content="text"`. They are as wide as their place;
@@ -370,6 +370,13 @@ foot and a comment box at the screen's end stay over it.
 - A forecast of a `line-chart` may say how low and how high each month can come (`low`, `high`): a light range that opens
   from the current month, with 높으면, 예상 and 낮으면 and their amounts at its end, and two more columns in the table. Give
   it only when the two come from something, such as how far earlier forecasts missed.
+- Known months of a `line-chart` may have `low` and `high` too: the line of what came then runs inside the range or out of
+  it. A month may have the range alone, with `value: null`, and all months may be a forecast. `rangeWords`
+  (`{ high: '한 번씩 더', low: '그대로' }`) says in a few words what the two edges stand for. `zero` is for a sum that may
+  fall below zero: zero is then in the scale, with a line of its own.
+- `things` of a `column-chart` are columns that are no months, in the order given: a `name` each, in up to two lines, and
+  the amount over each. Where not all amounts have room only the one of `mark` stays, or the greatest; each column says its
+  own. With `axis` the amounts stand beside the chart instead. Up to about twelve, one amount each.
 - `category` (1 to 12) on a part of `stacked-areas`, `share-tiles`, `split-bar` or a `series` of a `column-chart` is the hue
   it has in every chart, whatever its place in the order. A part without one keeps the hue of its place, or takes the next
   free one where a given hue is that or almost that (5 and 9, for one); 그 밖 stays grey. In `stacked-areas` and `column-chart` the
@@ -380,7 +387,7 @@ foot and a comment box at the screen's end stay over it.
 - Charts side by side take one scale: `sharedScale(a, b, c)` gives `min` and `max`. A chart has one scale, never two.
 - `target` is one line across with its words, always shown; the amount of the current month is left out where no place is
   free.
-- `view="table"` shows `line-chart`, `column-chart`, `heat-grid`, `stacked-areas`, `step-flow`, `dot-map`, `before-after`, `slope-chart`, `waterfall-chart`, `swing-bars`, `share-tiles` and `seat-squares` as a table; the page switches with a `segmented-control` (차트, 표)
+- `view="table"` shows `line-chart`, `column-chart`, `heat-grid`, `stacked-areas`, `step-flow`, `dot-map`, `before-after`, `limit-dots`, `slope-chart`, `waterfall-chart`, `swing-bars`, `share-tiles` and `seat-squares` as a table; the page switches with a `segmented-control` (차트, 표)
   in the panel's head and keeps the choice.
 - Two or three amounts a month are `series` of a `column-chart`; more are a table. `axis` gives a value axis, for a panel
   whose head has no total.
@@ -460,7 +467,7 @@ foot and a comment box at the screen's end stay over it.
     points away, or when a share is unknown or its bound leaves the order open.
   - It runs across from 7rem a step (at least 28rem), otherwise down; `orientation="vertical"` runs it down in a wide place
     too, for a small card.
-- `dot-map`, `before-after` and `slope-chart` are three parts, one for each question, since they take different figures; the
+- `dot-map`, `before-after`, `limit-dots` and `slope-chart` are four parts, one for each question, since they take different figures; the
   dots, their sizes and the words for what is not known are the same in all.
   - A thing with an unknown amount is `null` with a `reason`. It is not drawn; the words under the chart count and name it
     (five by name, then 그 밖 N개). `counted` is the word they are counted in (곳, 명, 일).
@@ -487,6 +494,10 @@ foot and a comment box at the screen's end stay over it.
     days, and the two names with their averages stand side by side over it. The side after begins at its first day.
   - `zone` shades the amounts `under` or `over` a limit and says what they are (90명 아래: 한산한 날); so does every dot in
     it. It may stand with `even`, which is a line.
+- `limit-dots`: each time has a `date`, and a `name` only where that says more than its day. `limit` is `{ over: 30, words: '한도' }`,
+  or `under` for what should not fall below it; an amount equal to the limit has not broken it. Those that did are large
+  and dark, up to eight with their days beside them, and stay single also where the others stand for ten. No line joins the
+  dots, for nothing was measured between them.
 - `slope-chart`: the scale runs from the least amount to the greatest, not from zero, for it is read by which way a line
   goes. With `zero` it begins at zero and has a line there, for how large the amounts are. Where the two are not an earlier
   and a later time (예상, 실제), `change` on a thing says its difference in the page's words (예상보다 12,000원 적음). Names go on in the next line, stand apart where they would touch, and the chart grows with them. More than ten
@@ -586,7 +597,7 @@ panels, above):
 | The window as panels         | `app-frame` `ground="panels"`; `side-nav` `look="framed"` with `choices` (the chooser and its list; `onSwitch` where the page opens its own), `searchKeys` and `foot`; `switchOpen`: is it open, `switchPopup`: what is that                                             |
 | Panels and cards             | `box` `tone="highlight"`, `category`, `face`, `note`, `caption`, `rule`; `stat-tile` `size="l"`, `frame="flush"`, `chart`                                                                                                                                                                    |
 | Fields and states            | `tag` `category`, `width="even"`; `status-tag` `look="sign"`, `"quiet"` or `"text"` (as the words of its row), `sign="pie"`; `linear-meter` and `meter-list` `bound="none"`, `status`, `category`; `gauge` `form="ring"`                                                 |
-| Figures                      | `line-chart`, `column-chart`, `rank-bars`, `split-bar`, `mini-chart`, `heat-grid`, `stacked-areas`, `step-flow`, `dot-map`, `before-after`, `slope-chart`, `waterfall-chart`, `swing-bars`, `share-tiles`, `seat-squares`                                                                               |
+| Figures                      | `line-chart`, `column-chart`, `rank-bars`, `split-bar`, `mini-chart`, `heat-grid`, `stacked-areas`, `step-flow`, `dot-map`, `before-after`, `limit-dots`, `slope-chart`, `waterfall-chart`, `swing-bars`, `share-tiles`, `seat-squares`                                                                               |
 | Rows with an amount          | `list` `leading="square"` (the icon in a small square), `lines="after"` (a short `meta` after the title), `amount`                                                                                                                                                       |
 | A board                      | `kanban-board` `look="framed"` with a `status` per lane, `refuses` on a lane that takes no card; `laneWidth="least"`: lanes that stay wide enough to read, `narrow="tabs"`: on a phone one lane under tabs (in plain HTML `data-lane-width`, `data-narrow`); `task-card` |
 | A schedule and a calendar    | `schedule-bars`, with `label` for the name a row's link or button is read by; `month-view` `namesShown`, `height="fill"` in a column with a height                                                                                                                       |
