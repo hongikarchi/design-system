@@ -9,6 +9,7 @@
 //   one stop of the Tab key, arrows, Home and End; the whole amount on hover, on focus and on a tap
 //   seven to nine steps stand upright as long as their words have room, and are rows below that, never in between (#829)
 //   in a place with a height they fill it, the two-sided bars thicker with it; as a table the same figures in full
+//   a row that goes one way only has one mark, and the line in the middle runs through it (#836)
 //
 // node scripts/check/steps-and-swings.ts        (about 10 s)
 import fs from 'node:fs';
@@ -35,13 +36,15 @@ const under = { ...steps, whole: { ...whole, name: '이번 달에 들어온 돈 
 const row = (name, note, value, opposite) => ({ name, note, value, opposite });
 const swings = { label: '바꾸는 것', unit: '원', rows: [row('단골에게 보내는 생일 축하 쿠폰을 다시 시작하기', '한 사람에 2,500원씩', 420000, -420000), row('한 잔 값', '2,500원 올림', 12345678, -9876543), row('우유바꾸기와시럽바꾸기를한꺼번에', '한 통에 300원 쌈', -4000, null)] };
 const one = { ...swings, rows: swings.rows.map(({ opposite, ...r }) => r) };
+/* rows that go one way only, at the top, in the middle and last, and an amount of zero */
+const half = { ...swings, rows: [row('가게 여는 시간', '한 시간 줄임', undefined, -9876543), row('한 잔 값', '2,500원 올림', 5000000, -4200000), row('가게 세', '10만원 내림', undefined, 3100000), row('동네 소식지에 내는 광고', '한 달 쉼', 1200000), row('영수증 종이', '작은 것으로', 0)] };
 const costs = ['강사료', '재료비', '임대료', '카드 수수료', '환불한 돈', '받은 지원금', '관리비', '세금'].map((name, i) => step(name, i === 5 ? 1500000 : [-12300000, -4100000, -6200000, -820000, -2400000, 0, -760000, -1900000][i]));
 const many = (n) => ({ ...steps, whole: { ...whole, value: 41200000 }, steps: costs.slice(0, n - 2) });
 /* long names over short amounts, and names and amounts that both just have room */
 const paper = { ...steps, whole: { ...whole, value: 350 }, steps: ['원두와 우유', '포장·배달과 상자', '가게 세', '전기와 물', '카드 수수료', '함께 일하는 사람'].map((name, i) => step(name, [-96, -35, -60, -18, -12, -47][i])) };
 const rent = { ...many(9), steps: many(9).steps.map((s, i) => (i === 2 ? { ...s, name: '가게 빌리는 값' } : s)) };
-const given = { paper, rent, steps, under, swings, one, seven: many(7), eight: many(8), nine: many(9), ten: many(10) };
-const part = (name, more) => (name === 'swings' || name === 'one' ? <SwingBars {...given[name]} {...more} /> : <WaterfallChart {...given[name]} {...more} />);
+const given = { paper, rent, steps, under, swings, one, half, seven: many(7), eight: many(8), nine: many(9), ten: many(10) };
+const part = (name, more) => (['swings', 'one', 'half'].includes(name) ? <SwingBars {...given[name]} {...more} /> : <WaterfallChart {...given[name]} {...more} />);
 const pages = {
   alone: part,
   place: (name) => <div style={{ height: 480, display: 'flex' }}>{part(name, { height: 'fill' })}</div>,
@@ -105,6 +108,16 @@ window.swing = () => {
     thick: box(all('.ui-swing-bars__bar')[0]).height,
   };
 };
+/* the line in the middle, a piece a row: whether the pieces stand over each other and leave no gap */
+window.middle = () => {
+  const pieces = all('.ui-swing-bars__mark').flatMap((m) => {
+    const s = getComputedStyle(m, '::after'), b = box(m);
+    if (s.content === 'none') return [];
+    const w = parseFloat(s.borderLeftWidth), x = m.dataset.side === 'left' ? b.right - parseFloat(s.right) - w : b.left + parseFloat(s.left);
+    return [[x, b.top + parseFloat(s.top), b.bottom]];
+  });
+  return pieces.length === all('.ui-swing-bars__row').length && pieces.every(([x, top], i) => !i || (Math.abs(x - pieces[0][0]) < 0.6 && top <= pieces[i - 1][2] + 0.6));
+};
 window.stops = () => all('[tabindex="0"]').length;
 window.tip = () => all('.ui-tooltip').filter((t) => getComputedStyle(t).opacity > 0.9).map((t) => t.textContent);
 `);
@@ -113,7 +126,7 @@ const { ok, end } = checks();
 const b = await launch();
 const errs: string[] = [];
 const LOOKS = ['default', 'dark', 'neobrutalism', 'bento', 'sample'];
-const PARTS = ['steps', 'under', 'swings', 'one'];
+const PARTS = ['steps', 'under', 'swings', 'one', 'half'];
 
 async function open(width: number, height = 900, more: object = {}) {
   const pg = await b.newPage({ viewport: { width, height }, ...more });
@@ -203,6 +216,16 @@ for (const look of LOOKS) {
   );
 }
 
+// rows that go one way only
+for (const width of [326, 700]) {
+  await show('default', width, 'alone', 'half');
+  await ok(
+    (await ask<number>("all('[role=img]').length")) === 6 &&
+      (width < 400 || (await ask<boolean>('middle()'))),
+    `one way only at ${width}: no mark on the side that is not there, and the line in the middle whole`,
+  );
+}
+
 // a place with a height, a row of panels, and the same figures as a table
 for (const name of ['steps', 'swings']) {
   await show('default', 700, 'place', name);
@@ -275,6 +298,12 @@ await keys([
   ['Tab', '한 잔 값, 2,500원 올림\n반대로 하면 −9,876,543원'],
   ['ArrowRight', '한 잔 값, 2,500원 올림\n이렇게 하면 +12,345,678원'],
   ['End', '우유바꾸기와시럽바꾸기를한꺼번에, 한 통에 300원 쌈\n이렇게 하면 −4,000원'],
+]);
+await show('default', 700, 'alone', 'half');
+await keys([
+  ['Tab', '가게 여는 시간, 한 시간 줄임\n반대로 하면 −9,876,543원'],
+  ['ArrowDown', '한 잔 값, 2,500원 올림\n반대로 하면 −4,200,000원'],
+  ['End', '영수증 종이, 작은 것으로\n이렇게 하면 0원'],
 ]);
 for (const id of ['waterfall-chart', 'swing-bars']) {
   await ask(`plain('${id}')`);

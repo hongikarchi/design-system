@@ -9,7 +9,7 @@ import { Tooltip } from '../tooltip/Tooltip';
 
 /** 양쪽 막대 (Swing bars): which one thing changes the result the most. A row for each thing that could be changed: from a
     line in the middle a bar to the right for what the result gains when it is done, and one to the left for what it loses
-    when it goes the other way. The rows are sorted here, the longest bar first. The side says what is done, the sign and
+    when it goes the other way; a row that goes one way only has one bar. The rows are sorted here, the longest bar first. The side says what is done, the sign and
     the colour whether the result gains or loses by it. Where no row has an `opposite` there is one side only.
     Each bar says its amount in full on hover, on focus and on a tap; the arrow keys go from one to the next.
     Registry: `swing-bars` in src/lib/ui/topics/charts.ts. */

@@ -4066,7 +4066,7 @@
 			left: sideOf(r, 0),
 			right: sideOf(r, 1)
 		}));
-		const words = drawn.flatMap((r) => [r.left?.words ?? "", r.right.words]);
+		const words = drawn.flatMap((r) => [r.left?.words ?? "", r.right?.words ?? ""]);
 		return {
 			both,
 			sides,
@@ -4077,7 +4077,7 @@
 				rows: sorted.map((r) => ({
 					name: r.note ? `${r.name} (${r.note})` : r.name,
 					cells: (both ? [r.opposite, r.value] : [r.value]).map((v) => ({
-						words: v === void 0 ? "–" : full(v, r.known),
+						words: v === void 0 ? "없음" : full(v, r.known),
 						long: false
 					}))
 				}))
@@ -5028,6 +5028,10 @@
 		})} data-ui="waterfall-chart"><div class="ui-waterfall-chart__fit" style="--_n:${columns.length};--_zero:${zero};${styled(vars)}"><ul class="ui-waterfall-chart__columns" aria-label="${label}"${flag$1("hangs", hangs)}>${columns.map((c, i) => `<li class="ui-waterfall-chart__column" data-kind="${c.kind}"${flag$1("falls", c.falls)}${flag$1("empty", c.empty)}${flag$1("under", c.under)} style="--_top:${c.top};--_run:${c.run}"><span class="ui-waterfall-chart__mark ui-tooltip-anchor" role="img" aria-label="${c.said}" tabindex="${i ? -1 : 0}">${link(c.from)}${link(c.to, true)}${c.empty ? "" : "<i class=\"ui-waterfall-chart__bar\"></i>"}${tipOf(c.said)}</span><b class="ui-waterfall-chart__amount" aria-hidden="true">${c.words}</b><span class="ui-waterfall-chart__name" aria-hidden="true">${noted(c.name, c.note)}</span></li>`).join("")}</ul></div></div>`;
 	};
 	UI.part("waterfall-chart", wireFigureMarks);
+	var ONE_WAY = {
+		"가게 세": { opposite: void 0 },
+		"여는 시간": { value: void 0 }
+	};
 	var swingSample = (p = {}) => ({
 		rows: [
 			{
@@ -5067,6 +5071,9 @@
 			...r,
 			value: r.value * 10400,
 			opposite: (r.opposite ?? 0) * 10300
+		} : r).map((r) => p["one-sided"] === "true" && p.opposite !== "false" ? {
+			...r,
+			...ONE_WAY[r.name]
 		} : r),
 		unit: p.digits === "1" ? "원" : "만원",
 		digits: p.digits === "1" ? 1 : void 0
@@ -6269,7 +6276,8 @@
 					"줄의 차례는 주지 않아도 된다. 가장 긴 막대가 맨 위로 간다.",
 					"왼쪽과 오른쪽은 무엇을 하는지이고, 이익인지 손해인지는 부호와 색이 말한다.",
 					"짧게 적은 금액이 서로 같아 보이면 digits={1}로 소수 한 자리까지 적는다(12.3만).",
-					"반대쪽을 모르면 null, 아예 묻지 않으면 비워 둔다. 모두 비우면 한쪽만 그린다."
+					"모르는 쪽은 null, 할 수 없거나 묻지 않는 쪽은 비워 둔다. 비운 쪽은 그리지 않고 표에는 없음이라고 나온다. 달라지지 않는 것은 0으로 준다.",
+					"반대쪽(opposite)을 모두 비우면 한쪽만 그린다."
 				],
 				diff: {
 					"rank-bars": "한 값의 크기 순서가 아니라, 바꿨을 때 양쪽으로 달라지는 폭",
@@ -6277,6 +6285,7 @@
 				},
 				props: {
 					opposite: ["true", "false"],
+					"one-sided": ["false", "true"],
 					unknown: ["false", "true"],
 					digits: ["0", "1"],
 					height: ["own", "fill"],
@@ -6284,6 +6293,7 @@
 				},
 				labels: {
 					opposite: "반대쪽 막대",
+					"one-sided": "한쪽만 있는 줄",
 					unknown: "모르는 쪽",
 					digits: "짧은 금액의 소수 자리",
 					height: "높이",

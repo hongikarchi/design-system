@@ -7,9 +7,10 @@ export interface SwingRow {
   name: string;
   /** By how much it is changed (2,500원 올림). */
   note?: string;
-  /** What the result changes by when it is done; null where it is not known. */
-  value: number | null;
-  /** What it changes by when it goes the other way; null where it is not known, left out where nobody asks. */
+  /** What the result changes by when it is done; null where it is not known, left out where it cannot be done. */
+  value?: number | null;
+  /** What it changes by when it goes the other way; null where it is not known, left out where it cannot, or where
+      nobody asks. A side left out is not drawn and is no stop of the keys; an amount of 0 is one. */
   opposite?: number | null;
   /** What is known of the one that is null (10만원 미만): said in its place as it is. */
   known?: string;
@@ -60,9 +61,9 @@ export function swingFigure({
     name: r.name,
     note: r.note,
     left: sideOf(r, 0),
-    right: sideOf(r, 1)!,
+    right: sideOf(r, 1),
   }));
-  const words = drawn.flatMap((r) => [r.left?.words ?? '', r.right.words]);
+  const words = drawn.flatMap((r) => [r.left?.words ?? '', r.right?.words ?? '']);
   return {
     both,
     sides,
@@ -73,7 +74,7 @@ export function swingFigure({
       rows: sorted.map((r) => ({
         name: r.note ? `${r.name} (${r.note})` : r.name,
         cells: (both ? [r.opposite, r.value] : [r.value]).map((v) => ({
-          words: v === undefined ? '–' : full(v, r.known),
+          words: v === undefined ? '없음' : full(v, r.known),
           long: false,
         })),
       })),

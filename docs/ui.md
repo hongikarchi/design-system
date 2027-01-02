@@ -465,8 +465,9 @@ foot and a comment box at the screen's end stay over it.
   short names stand in about 535px. `orientation="vertical"` asks for the rows in a wide place
   too, for many steps or long names.
 - `swing-bars` change one thing at a time and sort themselves, the longest first; `note` says by how much (2,500원 올림). The
-  side says what is done, `sides` in its words (반대로 하면, 이렇게 하면); the sign and the colour say gain or loss. `opposite`
-  is `null` where the other way is not known; without any `opposite` there is one side. `digits={1}` gives the amounts one
+  side says what is done, `sides` in its words (반대로 하면, 이렇게 하면); the sign and the colour say gain or loss. A side that
+  is not known is `null`, one that cannot be done is left out (`value` or `opposite`): it is not drawn, is no stop of the
+  keys, and the table says 없음. An amount of 0 is known and stays a stop. Without any `opposite` there is one side. `digits={1}` gives the amounts one
   decimal. With `height="fill"` the bars grow with their rows, up to 2.5rem. One amount a row is `rank-bars`.
 - `step-flow` is for the same people going through two to ten steps in order. It runs across from 28rem where each step has
   room for its name in two lines and for the share beside its bar (eight short names in about 635px), otherwise down;

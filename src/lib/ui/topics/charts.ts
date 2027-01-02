@@ -29,7 +29,7 @@ import { ringFigure, ringTable, type RingsGiven } from '../ring-figure';
 import { rowFigure, rowTable, type RowsGiven } from '../row-figure';
 import { slopeFigure, slopeTable, type SlopeGiven } from '../slope-figure';
 import { stackFigure, stackTable, type StackPart } from '../stack-figure';
-import { swingFigure, type SwingGiven } from '../swing-figure';
+import { swingFigure, type SwingGiven, type SwingRow } from '../swing-figure';
 import { noteFigure, type TimeNote } from '../time-notes';
 import { waterfallFigure, type WaterfallGiven } from '../waterfall-figure';
 import { seatFigure, type Seat, type SeatGiven } from '../seat-figure';
@@ -289,6 +289,11 @@ const waterfallChart = (p: Props = {}, given = waterfallSample(p)) => {
 };
 UI.part('waterfall-chart', wireFigureMarks);
 
+/* rows that go one way only: nobody raises the rent, and the café is open as long as it can be */
+const ONE_WAY: Record<string, Partial<SwingRow>> = {
+  '가게 세': { opposite: undefined },
+  '여는 시간': { value: undefined },
+};
 const swingSample = (p: Props = {}): SwingGiven => ({
   rows: [
     { name: '하루에 파는 잔', note: '10잔 늘림', value: 42, opposite: -42 },
@@ -305,6 +310,9 @@ const swingSample = (p: Props = {}): SwingGiven => ({
     .map((r) => (p.opposite === 'false' ? { ...r, opposite: undefined } : r))
     .map((r) =>
       p.digits === '1' ? { ...r, value: r.value * 10400, opposite: (r.opposite ?? 0) * 10300 } : r,
+    )
+    .map((r) =>
+      p['one-sided'] === 'true' && p.opposite !== 'false' ? { ...r, ...ONE_WAY[r.name] } : r,
     ),
   unit: p.digits === '1' ? '원' : '만원',
   digits: p.digits === '1' ? 1 : undefined,
@@ -1262,7 +1270,8 @@ export const charts: Topic = {
         '줄의 차례는 주지 않아도 된다. 가장 긴 막대가 맨 위로 간다.',
         '왼쪽과 오른쪽은 무엇을 하는지이고, 이익인지 손해인지는 부호와 색이 말한다.',
         '짧게 적은 금액이 서로 같아 보이면 digits={1}로 소수 한 자리까지 적는다(12.3만).',
-        '반대쪽을 모르면 null, 아예 묻지 않으면 비워 둔다. 모두 비우면 한쪽만 그린다.',
+        '모르는 쪽은 null, 할 수 없거나 묻지 않는 쪽은 비워 둔다. 비운 쪽은 그리지 않고 표에는 없음이라고 나온다. 달라지지 않는 것은 0으로 준다.',
+        '반대쪽(opposite)을 모두 비우면 한쪽만 그린다.',
       ],
       diff: {
         'rank-bars': '한 값의 크기 순서가 아니라, 바꿨을 때 양쪽으로 달라지는 폭',
@@ -1270,6 +1279,7 @@ export const charts: Topic = {
       },
       props: {
         opposite: ['true', 'false'],
+        'one-sided': ['false', 'true'],
         unknown: ['false', 'true'],
         digits: ['0', '1'],
         height: ['own', 'fill'],
@@ -1277,6 +1287,7 @@ export const charts: Topic = {
       },
       labels: {
         opposite: '반대쪽 막대',
+        'one-sided': '한쪽만 있는 줄',
         unknown: '모르는 쪽',
         digits: '짧은 금액의 소수 자리',
         height: '높이',

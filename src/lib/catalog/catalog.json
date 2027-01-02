@@ -9210,6 +9210,10 @@
                 "True",
                 "False"
               ],
+              "One sided": [
+                "False",
+                "True"
+              ],
               "Unknown": [
                 "False",
                 "True"
@@ -9235,6 +9239,10 @@
                 "true",
                 "false"
               ],
+              "data-one-sided": [
+                "false",
+                "true"
+              ],
               "data-unknown": [
                 "false",
                 "true"
@@ -9255,6 +9263,7 @@
           },
           "defaults": {
             "opposite": "true",
+            "one-sided": "false",
             "unknown": "false",
             "digits": "0",
             "height": "own",

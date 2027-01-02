@@ -1115,7 +1115,7 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
 }
 
 /* ===== swing-bars · 양쪽 막대 =====
-   Figma: Charts / Swing bars   Opposite=True|False  Unknown=False|True  Height=Own|Fill  View=Chart|Table
+   Figma: Charts / Swing bars   Opposite=True|False  One-sided=False|True  Unknown=False|True  Height=Own|Fill  View=Chart|Table
    Rows with a name, a small line under it, and a bar to each side of one line in ink. The side is what is done, and its
    words stand over it; the hue and the sign are what comes of it: the high hue of the two-sided scale for a gain, the low
    one for a loss. --_run is a bar's length in percent of the longest, --_room how wide the widest amount is, in em: the
@@ -1183,13 +1183,16 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
 .ui-swing-bars__mark[data-side='left'] {
   grid-column: 2;
 }
-/* the line in the middle, from row to row */
-.ui-swing-bars__mark[data-side='right']::after {
+/* the line in the middle, from row to row; a row with a left side only draws it there */
+.ui-swing-bars__mark:is([data-side='right'], [data-side='left']:last-child)::after {
   content: '';
   position: absolute;
   inset: calc(-1 * var(--line-hair)) auto 0 calc(var(--_edge) / -2);
   border-left: var(--_edge) solid var(--color-ink);
   pointer-events: none;
+}
+.ui-swing-bars__mark[data-side='left']:last-child::after {
+  inset-inline: auto calc(var(--_edge) / -2);
 }
 .ui-swing-bars__bar {
   --_r: min(var(--radius-meter), 0.25rem);

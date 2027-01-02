@@ -21,7 +21,12 @@ const sample = (p: Record<string, any>) => (
       .map((r) => (p.opposite === 'false' ? { ...r, opposite: undefined } : r))
       .map((r) =>
         p.digits === '1' ? { ...r, value: r.value * 10400, opposite: r.opposite! * 10300 } : r,
-      )}
+      )
+      .map((r) => {
+        if (p['one-sided'] !== 'true') return r;
+        if (r.name === '가게 세') return { ...r, opposite: undefined };
+        return r.name === '여는 시간' ? { ...r, value: undefined } : r;
+      })}
     unit={p.digits === '1' ? '원' : '만원'}
     digits={p.digits === '1' ? 1 : undefined}
     height={p.height}
@@ -34,6 +39,20 @@ test('every variant is the registry markup', () => {
     expect(normalizeMarkup(renderToStaticMarkup(sample(v.changed)))).toBe(
       normalizeMarkup(v.html.replaceAll(/ data-ui="[^"]*"/g, '')),
     );
+});
+
+test('a side that is not there is no mark, and one stop is left where the first row lacks one', () => {
+  const html = renderToStaticMarkup(
+    <SwingBars
+      label="가"
+      rows={[
+        { name: '나', opposite: -9 },
+        { name: '다', value: 0, opposite: 2 },
+      ]}
+    />,
+  );
+  expect(html.match(/role="img"/g)).toHaveLength(3);
+  expect(html.match(/tabindex="0"/gi)).toHaveLength(1);
 });
 
 test('one stop of the Tab key, also where the first row has one side', () => {
