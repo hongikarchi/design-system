@@ -29,6 +29,7 @@ const sample = (p: Record<string, any>) => (
       })}
     unit={p.digits === '1' ? '원' : '만원'}
     digits={p.digits === '1' ? 1 : undefined}
+    narrow={p.narrow}
     height={p.height}
     view={p.view}
   />

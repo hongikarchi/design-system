@@ -1178,17 +1178,28 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
 }
 
 /* ===== swing-bars · 양쪽 막대 =====
-   Figma: Charts / Swing bars   Opposite=True|False  One-sided=False|True  Unknown=False|True  Height=Own|Fill  View=Chart|Table
+   Figma: Charts / Swing bars   Opposite=True|False  One-sided=False|True  Unknown=False|True  Narrow=Stack|Line  Height=Own|Fill
+   View=Chart|Table
    Rows with a name, a small line under it, and a bar to each side of one line in ink. The side is what is done, and its
    words stand over it; the hue and the sign are what comes of it: the high hue of the two-sided scale for a gain, the low
    one for a loss. --_run is a bar's length in percent of the longest, --_room how wide the widest amount is, in em: the
-   bars leave that free, so that an amount stands at the end of its bar. Narrow, the name stands over its bars. */
+   bars leave that free, so that an amount stands at the end of its bar. Narrow, the name stands over its bars: under 30em
+   of the root, whose font size is there for this query only. With Narrow=Line that is 18rem, or 12rem for one side. */
 .ui-swing-bars {
   container-type: inline-size;
   width: 100%;
   color: var(--color-ink);
-  font-size: var(--type-label);
+  font-size: 1rem; /* look: ok, no words stand in it: a width for the query */
   line-height: 1.3;
+}
+.ui-swing-bars[data-narrow='line'] {
+  font-size: 0.6rem; /* look: ok, as above */
+}
+.ui-swing-bars[data-narrow='line']:has(> [data-sides='one']) {
+  font-size: 0.4rem; /* look: ok, as above */
+}
+.ui-swing-bars > * {
+  font-size: var(--type-label);
 }
 .ui-swing-bars__plot {
   --_edge: max(var(--line-mark), var(--line-hair));
@@ -1293,7 +1304,7 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
 .ui-waterfall-chart__mark > .ui-tooltip {
   max-width: min(14rem, var(--_most, 14rem));
 }
-@container (width < 30rem) {
+@container (width < 30em) {
   .ui-swing-bars__plot {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

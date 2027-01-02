@@ -506,7 +506,9 @@ foot and a comment box at the screen's end stay over it.
   side says what is done, `sides` in its words (반대로 하면, 이렇게 하면); the sign and the colour say gain or loss. A side that
   is not known is `null`, one that cannot be done is left out (`value` or `opposite`): it is not drawn, is no stop of the
   keys, and the table says 없음. An amount of 0 is known and stays a stop. Without any `opposite` there is one side. `digits={1}` gives the amounts one
-  decimal. With `height="fill"` the bars grow with their rows, up to 2.5rem. One amount a row is `rank-bars`.
+  decimal. With `height="fill"` the bars grow with their rows, up to 2.5rem. Under 30rem each name stands over its bars;
+  `narrow="line"` keeps one line for each row down to 18rem, or 12rem with one side only, for short names. One amount a row
+  is `rank-bars`.
 - `step-flow` is for the same people going through two to ten steps in order. It runs across from 28rem where each step has
   room for its name in two lines and for the share beside its bar (eight short names in about 635px), otherwise down;
   `size="s"` is the low form for a card, both ways. Things without an order are `rank-bars`; where

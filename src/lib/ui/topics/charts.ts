@@ -341,7 +341,7 @@ const swingBars = (p: Props = {}, given = swingSample(p)) => {
     s
       ? `<span class="ui-swing-bars__mark ui-tooltip-anchor" data-side="${s.side}"${s.way ? ` data-way="${s.way}"` : ''} role="img" aria-label="${s.said.replace('\n', ', ')}" tabindex="${stop ? 0 : -1}" style="--_run:${s.run}">${s.way ? '<i class="ui-swing-bars__bar"></i>' : ''}<b class="ui-swing-bars__amount">${s.words}</b>${tipOf(s.said)}</span>`
       : '';
-  return `<div ${attrs('swing-bars', { height: p.height === 'fill' ? p.height : undefined })} data-ui="swing-bars"><div class="ui-swing-bars__plot"${both ? '' : ' data-sides="one"'} style="--_room:${room}"><div class="ui-swing-bars__head" aria-hidden="true">${both ? head('left', sides[0]) : ''}${head('right', sides[1])}</div><ul class="ui-swing-bars__rows" aria-label="${label}">${rows.map((r, i) => `<li class="ui-swing-bars__row"><span class="ui-swing-bars__name">${noted(r.name, r.note)}</span>${mark(r.left, !i)}${mark(r.right, !i && !r.left)}</li>`).join('')}</ul></div></div>`;
+  return `<div ${attrs('swing-bars', { height: p.height === 'fill' ? p.height : undefined, narrow: p.narrow === 'line' ? p.narrow : undefined })} data-ui="swing-bars"><div class="ui-swing-bars__plot"${both ? '' : ' data-sides="one"'} style="--_room:${room}"><div class="ui-swing-bars__head" aria-hidden="true">${both ? head('left', sides[0]) : ''}${head('right', sides[1])}</div><ul class="ui-swing-bars__rows" aria-label="${label}">${rows.map((r, i) => `<li class="ui-swing-bars__row"><span class="ui-swing-bars__name">${noted(r.name, r.note)}</span>${mark(r.left, !i)}${mark(r.right, !i && !r.left)}</li>`).join('')}</ul></div></div>`;
 };
 UI.part('swing-bars', wireFigureMarks);
 
@@ -1312,6 +1312,7 @@ export const charts: Topic = {
         '짧게 적은 금액이 서로 같아 보이면 digits={1}로 소수 한 자리까지 적는다(12.3만).',
         '모르는 쪽은 null, 할 수 없거나 묻지 않는 쪽은 비워 둔다. 비운 쪽은 그리지 않고 표에는 없음이라고 나온다. 달라지지 않는 것은 0으로 준다.',
         '반대쪽(opposite)을 모두 비우면 한쪽만 그린다.',
+        '좁은 곳에서는 이름이 막대 위에 선다. 짧은 이름이 여럿이면 한 줄에 하나씩 두어 높이를 줄인다(narrow="line").',
       ],
       diff: {
         'rank-bars': '한 값의 크기 순서가 아니라, 바꿨을 때 양쪽으로 달라지는 폭',
@@ -1322,6 +1323,7 @@ export const charts: Topic = {
         'one-sided': ['false', 'true'],
         unknown: ['false', 'true'],
         digits: ['0', '1'],
+        narrow: ['stack', 'line'],
         height: ['own', 'fill'],
         view: ['chart', 'table'],
       },
@@ -1330,6 +1332,9 @@ export const charts: Topic = {
         'one-sided': '한쪽만 있는 줄',
         unknown: '모르는 쪽',
         digits: '짧은 금액의 소수 자리',
+        narrow: '좁은 곳에서',
+        stack: '이름이 막대 위에',
+        line: '한 줄에 하나씩',
         height: '높이',
         own: '정해진 높이',
         fill: '놓인 자리를 채움',

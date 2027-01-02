@@ -18,6 +18,9 @@ export interface SwingBarsProps
   extends Omit<HTMLAttributes<HTMLDivElement>, 'children'>, SwingGiven {
   /** What it shows, for a screen reader (한 달에 남는 돈을 바꾸는 것). */
   label: string;
+  /** In a place too narrow for its names beside the bars (30rem): `stack`, each name over its bars, or `line`, one line for
+      each row, down to 18rem, or 12rem with one side only. */
+  narrow?: 'stack' | 'line';
   /** `fill` takes the height of the place it stands in, a row an even part of it and its bars thicker with it,
       down to what can be read. */
   height?: 'own' | 'fill';
@@ -33,6 +36,7 @@ export function SwingBars({
   unit,
   max,
   digits,
+  narrow,
   height,
   view = 'chart',
   className,
@@ -58,7 +62,7 @@ export function SwingBars({
     <div
       ref={root}
       className={cx('ui-swing-bars', className)}
-      {...dataProps({ height: fill })}
+      {...dataProps({ height: fill, narrow: narrow === 'line' ? narrow : undefined })}
       onKeyDown={(e) => {
         onKeyDown?.(e);
         moveMark(e);
