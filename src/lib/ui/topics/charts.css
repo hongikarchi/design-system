@@ -2746,3 +2746,488 @@ li[data-marked] > .ui-share-tiles__tile,
     forced-color-adjust: none;
   }
 }
+
+/* ===== count-dots · 세는 점 =====
+   Figma: Charts / Count dots   People=41|430  Unknown=False|True  Category=False|True  Height=Own|Fill  View=Chart|Table
+   A group a row: its name, its number and what has changed, and a dot for each of them, in fives (count-figure.ts). The
+   dots are as large as lets the longest group (--_n fives) stand in one line, between two sizes; then they wrap by fives.
+   Who dropped out is a cross each. Under 28rem the words stand over the dots. */
+.ui-count-dots {
+  container-type: inline-size;
+  width: 100%;
+  color: var(--color-ink);
+  font-size: var(--type-label);
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+.ui-count-dots__groups {
+  --_room: calc(100cqi - 15rem);
+  display: grid;
+  grid-template-columns: fit-content(14rem) minmax(0, 1fr);
+  gap: var(--space-4);
+}
+.ui-count-dots__groups > li {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+}
+.ui-count-dots__words {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.ui-count-dots__words > span {
+  margin-right: var(--space-2);
+}
+.ui-count-dots__words > b {
+  display: inline-block;
+  font-weight: var(--weight-title);
+}
+.ui-count-dots__words > b[data-unknown] {
+  color: var(--color-ink-2);
+  font-weight: var(--weight-body);
+}
+.ui-count-dots__words > small {
+  display: block;
+  color: var(--color-ink-2);
+  font-size: var(--type-small);
+}
+.ui-count-dots__dots {
+  --_d: clamp(0.6875rem, var(--_room) / (var(--_n) * 6.8), 1.125rem);
+  --_hue: var(--_cat, var(--_dot, var(--color-ink)));
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  gap: calc(var(--_d) * 0.4) calc(var(--_d) * 0.75);
+  min-height: 2.25rem;
+  border-radius: min(var(--radius-s), 0.25rem);
+}
+.ui-count-dots__dots > span:not(.ui-tooltip) {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--_d) * 0.25);
+}
+.ui-count-dots i {
+  position: relative;
+  flex: none;
+  box-sizing: border-box;
+  width: var(--_d);
+  height: var(--_d);
+  border: var(--line-mark) solid var(--color-ink);
+  border-radius: var(--radius-pill);
+  background: var(--_hue);
+}
+.ui-count-dots i[data-rest] {
+  margin-inline: calc(var(--_d) * -0.2);
+  scale: 0.6;
+}
+.ui-count-dots [data-crossed] i {
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+.ui-count-dots [data-crossed] i::before,
+.ui-count-dots [data-crossed] i::after {
+  content: '';
+  position: absolute;
+  inset: calc(50% - 0.0625rem) -8% auto;
+  border-top: 0.125rem solid var(--_cat, var(--color-ink-2));
+  rotate: 45deg;
+}
+.ui-count-dots [data-crossed] i::after {
+  rotate: -45deg;
+}
+.ui-count-dots__note,
+.ui-share-rings__note {
+  margin: var(--space-3) 0 0;
+  color: var(--color-ink-2);
+  font-size: var(--type-small);
+  word-break: keep-all;
+}
+:is(.ui-count-dots__dots, .ui-dot-rows__dot, .ui-share-rings__ring) > .ui-tooltip {
+  max-width: min(14rem, var(--_most, 14rem));
+}
+@container (width < 28rem) {
+  .ui-count-dots__groups {
+    --_room: 100cqi;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* no dots: the words alone are the mark */
+  .ui-count-dots__dots[data-none] {
+    grid-area: 1 / 1;
+    align-self: stretch;
+    min-height: 0;
+  }
+}
+@media (pointer: coarse) {
+  .ui-count-dots__dots {
+    min-height: 2.75rem;
+  }
+}
+:is(.ui-count-dots, .ui-dot-rows, .ui-share-rings)[data-height='fill'] {
+  flex: 1 1 auto;
+  height: 100%;
+}
+:is(.ui-count-dots, .ui-dot-rows, .ui-share-rings)[data-height='fill']:not([data-view]) {
+  display: flex;
+  flex-direction: column;
+}
+.ui-count-dots[data-height='fill'] > .ui-count-dots__groups {
+  flex: 1 1 auto;
+  grid-auto-rows: minmax(max-content, 1fr);
+}
+:is(.ui-count-dots, .ui-dot-rows, .ui-share-rings)[data-view='table'][data-height='fill']
+  > .ui-table-wrap {
+  height: 100%;
+}
+:is(.ui-count-dots, .ui-dot-rows, .ui-share-rings)[data-view='table'] .ui-table:focus-visible {
+  outline-offset: -0.1875rem;
+}
+/* high contrast draws no grounds: a dot is filled by its edge */
+@media (forced-colors: active) {
+  .ui-count-dots :not([data-crossed]) > span > i {
+    border: calc(var(--_d) / 2) solid CanvasText;
+  }
+}
+
+/* ===== dot-rows · 눈금 위의 점 =====
+   Figma: Charts / Dot rows   Line=Target|Average|Both|None  Scale=Zero|Own  Mark=False|True  Unknown=False|True
+   Height=Own|Fill  View=Chart|Table
+   A row a thing: its name, a dot on the one scale (--_x in percent of it, row-figure.ts), its amount. The lines of the
+   scale run through all rows; what the two heavier ones are stands over the chart, where no dot can meet the words. Under
+   28rem the name and the amount stand over their own piece of the scale. */
+.ui-dot-rows {
+  container-type: inline-size;
+  width: 100%;
+  color: var(--color-ink);
+  font-size: var(--type-label);
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+.ui-dot-rows__keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin-bottom: var(--space-3);
+  color: var(--color-ink-2);
+  font-size: var(--type-small);
+}
+.ui-dot-rows__keys > li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.ui-dot-rows i {
+  --_line: var(--line-hair) solid color-mix(in srgb, var(--color-ink) 22%, transparent);
+  border-left: var(--_line);
+}
+.ui-dot-rows i[data-zero] {
+  --_line: max(var(--line-mark), var(--line-hair)) solid var(--color-ink-2);
+}
+.ui-dot-rows i[data-line='target'] {
+  --_line: 0.125rem dashed var(--color-ink-2);
+}
+.ui-dot-rows i[data-line='average'] {
+  --_line: 0.1625rem solid var(--color-ink);
+}
+.ui-dot-rows__keys i {
+  height: 0.875rem;
+}
+.ui-dot-rows__body {
+  display: grid;
+  grid-template-columns: fit-content(40%) minmax(0, 1fr) max-content;
+}
+.ui-dot-rows__rows,
+.ui-dot-rows__rows > li,
+.ui-dot-rows__scale {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+}
+.ui-dot-rows__rows > li {
+  min-height: 2.25rem;
+  align-items: center;
+}
+.ui-dot-rows__name {
+  padding-block: 0.25rem;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.ui-dot-rows__amount {
+  grid-column: 3;
+  padding-left: 0.25rem;
+  font-weight: var(--weight-control);
+  text-align: right;
+}
+[data-mark] > :is(.ui-dot-rows__name, .ui-dot-rows__amount) {
+  font-weight: var(--weight-title);
+}
+[data-faded] > :is(.ui-dot-rows__name, .ui-dot-rows__amount) {
+  color: var(--color-ink-2);
+}
+.ui-dot-rows__track {
+  position: relative;
+  grid-column: 2;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  margin-inline: 1rem;
+}
+.ui-dot-rows__track > i {
+  position: absolute;
+  inset-block: 0;
+  left: calc(var(--_x) * 1%);
+  translate: -50%;
+}
+/* air between the pieces, so that the dashes run on evenly from row to row */
+.ui-dot-rows__track > i[data-line='target'] {
+  inset-block: 0.125rem;
+}
+.ui-dot-rows__dot:not([data-unknown]) {
+  --_d: 0.875rem;
+  --_hue: var(--_cat, var(--_dot, var(--color-ink)));
+  position: absolute;
+  left: calc(var(--_x) * 1% - var(--_d) / 2);
+  box-sizing: border-box;
+  width: var(--_d);
+  height: var(--_d);
+  border: max(var(--line-mark), 0.0625rem) solid var(--_dot-edge, var(--color-surface));
+  border-radius: var(--radius-pill);
+  background: var(--_hue);
+}
+[data-faded] .ui-dot-rows__dot:not([data-unknown]) {
+  --_hue: var(--_dot-faded, var(--color-ink-3));
+}
+[data-mark] .ui-dot-rows__dot:not([data-unknown]) {
+  --_hue: var(--_cat, var(--_dot-mark, var(--color-ink)));
+}
+/* to the side no further than the air beside the scale */
+.ui-dot-rows__dot:not([data-unknown])::before {
+  content: '';
+  position: absolute;
+  inset: -0.6875rem -0.5rem;
+}
+/* only the least is known: an arrow on, for it may be more */
+.ui-dot-rows__dot[data-least]::after {
+  content: '';
+  position: absolute;
+  left: 100%;
+  top: 50%;
+  width: 0.5rem;
+  height: 0.5rem;
+  background: var(--color-ink);
+  clip-path: polygon(100% 50%, 50% 0, 50% 36%, 0 36%, 0 64%, 50% 64%, 50% 100%);
+  translate: 0 -50%;
+  pointer-events: none;
+}
+/* the words have the panel's ground, over the lines of the scale */
+.ui-dot-rows__dot[data-unknown] {
+  position: relative;
+  padding: 0.125rem 0.25rem;
+  background: var(--color-surface);
+  color: var(--color-ink-2);
+  font-size: var(--type-small);
+  word-break: keep-all;
+}
+.ui-dot-rows__scale > span {
+  grid-area: 1 / 2;
+  justify-self: start;
+  margin-left: 1rem;
+  position: relative;
+  left: calc((100% - 2rem) * var(--_x) / 100);
+  translate: -50%;
+  color: var(--color-ink-3);
+  font-size: var(--type-small);
+  white-space: nowrap;
+}
+/* under their lines, but the two ends no further out than the chart */
+.ui-dot-rows__scale > span:first-child {
+  translate: max(-50%, -1rem);
+}
+.ui-dot-rows__scale > span:last-child {
+  translate: min(-50%, 1rem - 100%);
+}
+.ui-dot-rows__scale {
+  margin-top: var(--space-1);
+}
+.ui-dot-rows[data-height='fill'] > .ui-dot-rows__body {
+  flex: 1 1 auto;
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+.ui-dot-rows[data-height='fill'] .ui-dot-rows__rows {
+  grid-auto-rows: minmax(max-content, 1fr);
+}
+@container (width < 28rem) {
+  .ui-dot-rows__body {
+    grid-template-columns: minmax(0, 1fr) max-content;
+  }
+  .ui-dot-rows__name {
+    padding: 0.5rem var(--space-3) 0 0;
+  }
+  .ui-dot-rows__amount {
+    grid-area: 1 / 2;
+    padding-top: 0.5rem;
+  }
+  .ui-dot-rows__track {
+    grid-area: 2 / 1 / auto / -1;
+    min-height: 1.75rem;
+  }
+  .ui-dot-rows__scale > span {
+    grid-area: 1 / 1 / auto / -1;
+  }
+}
+@media (pointer: coarse) {
+  .ui-dot-rows__rows > li {
+    min-height: 2.75rem;
+  }
+  .ui-dot-rows__dot:not([data-unknown])::before {
+    inset-block: -0.9375rem;
+  }
+}
+/* high contrast draws no grounds: a dot is filled by its edge, a quieter one is a ring */
+@media (forced-colors: active) {
+  .ui-dot-rows .ui-dot-rows__dot:not([data-unknown]) {
+    border: calc(var(--_d) / 2) solid CanvasText;
+  }
+  .ui-dot-rows [data-faded] .ui-dot-rows__dot:not([data-unknown]) {
+    border-width: 0.125rem;
+  }
+  .ui-dot-rows__dot[data-least]::after {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+}
+
+/* ===== share-rings · 몫 고리 =====
+   Figma: Charts / Share rings   Small=False|True  Unknown=False|True  Category=False|True  Height=Own|Fill
+   View=Chart|Table
+   A ring a group, its area as the size of the group (--_d is how wide it is, ring-figure.ts), filled to the share
+   (--_at) that stands in it. The names stand on one line under the rings of a row. In a small card the words stand beside
+   their ring. */
+.ui-share-rings {
+  container-type: inline-size;
+  width: 100%;
+  color: var(--color-ink);
+  font-size: var(--type-label);
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+.ui-share-rings__rings {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: var(--space-2) var(--space-4);
+  max-width: calc(var(--_n) * 14rem);
+  margin-inline: auto;
+}
+.ui-share-rings__rings > li {
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  justify-items: center;
+  padding-bottom: var(--space-2);
+}
+.ui-share-rings__ring {
+  align-self: end;
+  position: relative;
+  display: block;
+  width: var(--_d);
+  height: var(--_d);
+  border-radius: 50%;
+}
+.ui-share-rings__ring > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.ui-share-rings__ring > svg > * {
+  fill: none;
+  stroke-width: 14;
+}
+.ui-share-rings__track {
+  stroke: var(--color-track);
+}
+/* a hair past the value: an end exactly where two pieces of the curve meet (50%) is cut askew */
+.ui-share-rings__value {
+  stroke: var(--_cat, var(--_ring, var(--color-cta)));
+  stroke-dasharray: calc(var(--_at) * 1.0004px) 100;
+}
+.ui-share-rings__ring > svg > .ui-share-rings__edge {
+  stroke: var(--color-line);
+  stroke-width: var(--line-mark);
+  vector-effect: non-scaling-stroke;
+}
+[data-unknown] > svg > :is(.ui-share-rings__value, .ui-share-rings__track) {
+  display: none;
+}
+.ui-share-rings__ring[data-unknown] > svg > .ui-share-rings__edge {
+  stroke: var(--color-ink-3);
+  stroke-width: max(var(--line-mark), var(--line-hair));
+  stroke-dasharray: 4 5;
+}
+.ui-share-rings__share {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  font-size: max(var(--type-small), var(--_d) * 0.19);
+  line-height: 1.1;
+}
+.ui-share-rings__share > b {
+  font-weight: var(--weight-title);
+}
+.ui-share-rings__share > small {
+  font-size: max(0.6875rem, 0.55em);
+}
+.ui-share-rings__words {
+  display: grid;
+  align-content: start;
+  text-align: center;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.ui-share-rings__words > b {
+  font-weight: var(--weight-title);
+}
+.ui-share-rings__words > span {
+  color: var(--color-ink-2);
+  font-size: var(--type-small);
+}
+.ui-share-rings[data-height='fill'] > .ui-share-rings__rings {
+  flex: 1 1 auto;
+  width: 100%;
+  align-content: center;
+}
+@container (width < 17rem) {
+  .ui-share-rings__rings {
+    grid-template-columns: fit-content(8rem) minmax(0, 1fr);
+  }
+  .ui-share-rings__rings > li {
+    grid-row: auto;
+    grid-column: 1 / -1;
+    grid-template: auto / subgrid;
+    align-items: center;
+    padding: 0;
+  }
+  .ui-share-rings__ring {
+    align-self: center;
+  }
+  .ui-share-rings__words {
+    justify-self: start;
+    text-align: left;
+  }
+}
+/* high contrast leaves a drawing the colours it has: it takes that of the words, and the track is a hairline */
+@media (forced-colors: active) {
+  .ui-share-rings__ring > svg > .ui-share-rings__value {
+    stroke: CanvasText;
+  }
+  .ui-share-rings__ring > svg > .ui-share-rings__track {
+    display: none;
+  }
+  .ui-share-rings .ui-share-rings__ring > svg > .ui-share-rings__edge {
+    stroke: CanvasText;
+    stroke-width: 1px;
+  }
+}
