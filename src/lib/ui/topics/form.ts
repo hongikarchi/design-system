@@ -489,8 +489,13 @@ export const form: Topic = {
       also: ['드롭존', '드래그 앤 드롭', '첨부'],
       keywords: ['점선 네모', '파일 끌어다 놓기', '첨부하는 곳', '올리기'],
       use: '파일을 끌어다 놓거나 골라서 올릴 때.',
-      props: { state: ['default', 'hover', 'dragover', 'filled'], disabled: ['false', 'true'] },
+      props: {
+        state: ['default', 'hover', 'dragover', 'filled'],
+        disabled: ['false', 'true'],
+        folder: ['false', 'true'],
+      },
       labels: {
+        folder: '폴더째 고르기',
         dragover: '끌어 올림',
         filled: '올린 뒤',
         disabled: '사용',
@@ -527,10 +532,10 @@ export const form: Topic = {
         'motion/fast',
       ],
       wide: true,
-      render: (p) =>
+      render: ({ folder, ...p }) =>
         p.state === 'filled'
           ? `<div ${attrs('file-upload', p)}><input type="file" class="ui-vh" hidden multiple${p.disabled === 'true' ? ' disabled' : ''}><span class="ui-file-upload__file">${icon('file')}<span>평면도.pdf</span><i>2.4MB</i><button type="button" aria-label="평면도.pdf 빼기"${p.disabled === 'true' ? ' disabled' : ''}>${icon('close', 's')}</button></span></div>`
-          : `<label ${attrs('file-upload', p)} data-ui="file-upload"><input type="file" class="ui-vh" multiple${p.disabled === 'true' ? ' disabled' : ''}>${icon('upload')}<span class="ui-file-upload__text">끌어다 놓거나 <u>파일 고르기</u></span><span class="ui-file-upload__hint">PDF, JPG / 20MB까지</span></label>`,
+          : `<label ${attrs('file-upload', p)} data-ui="file-upload"><input type="file" class="ui-vh" multiple${folder === 'true' ? ' webkitdirectory=""' : ''}${p.disabled === 'true' ? ' disabled' : ''}>${icon('upload')}<span class="ui-file-upload__text">끌어다 놓거나 <u>${folder === 'true' ? '폴더' : '파일'} 고르기</u></span><span class="ui-file-upload__hint">PDF, JPG / 20MB까지</span></label>`,
     },
     {
       id: 'form-sections',

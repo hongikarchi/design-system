@@ -8,12 +8,12 @@ const sample = (p: Record<string, any>) => (
   <FileUpload hint="PDF, JPG / 20MB까지" files={p.state === 'filled' ? plan : undefined} {...p} />
 );
 const bool = (p: Record<string, string>) =>
-  'disabled' in p ? { ...p, disabled: p.disabled === 'true' } : p;
+  Object.fromEntries(Object.entries(p).map(([k, v]) => [k, k === 'state' ? v : v === 'true']));
 
 test('the root matches the registry for the defaults and every single-prop variant', () => {
   // data-ui="file-upload" is the hook of UI.init; choosing, dropping and removing are React state here.
   expect(
-    matchRegistry('file-upload', sample, { ignoreData: ['ui'], booleans: ['disabled'] }),
+    matchRegistry('file-upload', sample, { ignoreData: ['ui'], booleans: ['disabled', 'folder'] }),
   ).toEqual([]);
 });
 

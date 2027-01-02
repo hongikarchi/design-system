@@ -274,6 +274,7 @@
 
 /* ===== date-field · 날짜 입력 칸 =====
    Figma: Date and time / Date field   State=Default|Error|Disabled   Calendar=True|False
+   Placeholders=False|True
    One well with the field's edges and states holding three number boxes in tabular figures of the text face; the box
    being typed into stands on the press ground, and the weekday, quiet, follows what is typed. At its end a quiet button opens the same date in a calendar,
    which fills the width of its sheet. */
@@ -396,6 +397,28 @@
   transition:
     background var(--motion-fast),
     color var(--motion-fast);
+}
+/* in its place what a page closes the field with */
+.ui-date-field__end {
+  flex: none;
+  display: flex;
+  align-items: center;
+  margin: 0 calc(var(--space-1) - var(--space-2)) 0 auto;
+}
+/* it is never left out, so in half a row it is the weekday that goes, with a mouse too, and the year keeps its digits */
+.ui-date-field__box:has(> .ui-date-field__end) > .ui-date-field__wd {
+  min-width: 0;
+  height: 1lh;
+  overflow: hidden;
+}
+.ui-date-field__box:has(> .ui-date-field__end) > .ui-date-field__wd::before {
+  content: '';
+  display: inline-block;
+}
+@media (pointer: coarse) {
+  .ui-date-field__box:has(> .ui-date-field__end) > input[data-seg='y'] {
+    flex-basis: calc(2.875rem - var(--space-1));
+  }
 }
 .ui-date-field__open > .ui-icon {
   width: 1rem;

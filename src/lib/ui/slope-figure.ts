@@ -11,6 +11,9 @@ export interface SlopeThing extends Unknown {
   after: number | null;
   /** One or two that the title speaks of: strong, where the others are grey. */
   mark?: boolean;
+  /** What is said of its difference in place of 12,000원 늘어남, where the two are not one time and a later one: 예상보다
+      12,000원 적음. */
+  change?: string;
 }
 export interface SlopeGiven {
   things: SlopeThing[];
@@ -19,21 +22,26 @@ export interface SlopeGiven {
   unit?: string;
   /** What the things are counted in (곳, 명). */
   counted?: string;
+  /** The scale begins at zero, with a line there: for how large the amounts are, not only which way they went. */
+  zero?: boolean;
 }
 
-const changeWords = (from: number, to: number, unit: string) =>
-  from === to
-    ? '그대로'
-    : `${fullAmount(Number(Math.abs(to - from).toPrecision(12)), unit)} ${to > from ? '늘어남' : '줄어듦'}`;
+const changeWords = ({ before, after, change }: SlopeThing, unit: string) => {
+  if (change || before === null || after === null) return change || '–';
+  if (before === after) return '그대로';
+  const by = fullAmount(Number(Math.abs(after - before).toPrecision(12)), unit);
+  return `${by} ${after > before ? '늘어남' : '줄어듦'}`;
+};
 
-export function slopeFigure({ things, times, unit = '', counted = '개' }: SlopeGiven) {
+export function slopeFigure({ things, times, unit = '', counted = '개', zero }: SlopeGiven) {
   const known = things.filter(
     (t): t is SlopeThing & { before: number; after: number } =>
       t.before !== null && t.after !== null,
   );
-  const all = known.flatMap((t) => [t.before, t.after]);
+  const all = [...known.flatMap((t) => [t.before, t.after]), ...(zero ? [0] : [])];
   const [low, high] = [Math.min(...all), Math.max(...all)];
-  const y = (v: number) => places(high === low ? 50 : ((high - v) / (high - low)) * 100);
+  const y = (v: number) =>
+    places(high === low ? (zero ? 100 : 50) : ((high - v) / (high - low)) * 100);
   const marking = known.some((t) => t.mark);
   const lines = known
     .map((t) => ({
@@ -42,12 +50,12 @@ export function slopeFigure({ things, times, unit = '', counted = '개' }: Slope
       faded: marking && !t.mark,
       from: y(t.before),
       to: y(t.after),
-      words: `${t.name}, ${times[0]} ${fullAmount(t.before, unit)}, ${times[1]} ${fullAmount(t.after, unit)}, ${changeWords(t.before, t.after, unit)}`,
+      words: `${t.name}, ${times[0]} ${fullAmount(t.before, unit)}, ${times[1]} ${fullAmount(t.after, unit)}, ${changeWords(t, unit)}`,
       tip: [
         t.name,
         `${times[0]} ${fullAmount(t.before, unit)}`,
         `${times[1]} ${fullAmount(t.after, unit)}`,
-        changeWords(t.before, t.after, unit),
+        changeWords(t, unit),
       ].join('\n'),
     }))
     .sort((a, b) => a.to - b.to);
@@ -70,6 +78,7 @@ export function slopeFigure({ things, times, unit = '', counted = '개' }: Slope
   };
   return {
     lines: lines.map((l, i) => ({ ...l, stop: i === stop })),
+    zero: zero && known.length ? y(0) : undefined,
     before: ends('before'),
     after: ends('after'),
     missing: leftOut(
@@ -93,14 +102,7 @@ export function slopeTable({
     heads: ['이름', ...times, '달라진 만큼'],
     rows: things.map((t) => ({
       name: t.name,
-      cells: [
-        cell(t.before, t),
-        cell(t.after, t),
-        {
-          words: t.before === null || t.after === null ? '–' : changeWords(t.before, t.after, unit),
-          long: false,
-        },
-      ],
+      cells: [cell(t.before, t), cell(t.after, t), { words: changeWords(t, unit), long: false }],
     })),
   };
 }

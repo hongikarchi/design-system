@@ -19,6 +19,19 @@ export const periodRow = (id: string, periods: { x: number; words: string }[]) =
   periods.length
     ? `<div class="ui-${id}__periods" aria-hidden="true">${periods.map((p) => `<span style="--_x:${p.x}">${p.words}</span>`).join('')}</div>`
     : '';
+/* the names of the times, under the plot; `room` is how wide names of their own are (figures.ts, roomOf) */
+export const monthNames = (
+  marks: {
+    now: boolean;
+    whole: boolean;
+    x: number;
+    room: number;
+    name: string;
+    suffix: string;
+  }[],
+  room?: number,
+) =>
+  `<div class="ui-line-chart__months" aria-hidden="true"${room ? ` data-named="true" style="--_short:${room}em"` : ''}>${marks.map((m) => `<span${m.now ? ' data-now="true"' : ''}${m.whole ? ' data-whole="true"' : ''} style="--_x:${m.x};--_room:${m.room}">${m.name}<i>${m.suffix}</i></span>`).join('')}</div>`;
 /* the same figures as a table; data-view is written only when asked for */
 export const figureTable = (
   root: string,
@@ -35,7 +48,7 @@ export const figureTable = (
    (time-notes.ts) */
 export const noteMarks = (notes: ReturnType<typeof noteFigure>) =>
   notes.length
-    ? `<div class="ui-line-chart__marks" aria-hidden="true">${notes.map((n) => `<span style="--_x:${n.x};--_place:${n.place}"><i></i><b>${n.number}</b><em>${n.words}</em></span>`).join('')}</div>`
+    ? `<div class="ui-line-chart__marks" role="group" aria-label="번호 표시">${notes.map((n, i) => `<span style="--_x:${n.x};--_place:${n.place}"><i></i><b class="ui-tooltip-anchor" role="img" aria-label="${n.said}" tabindex="${i ? -1 : 0}">${n.number}<span class="ui-tooltip" data-side="top" role="tooltip">${n.tip}</span></b><em aria-hidden="true">${n.words}</em></span>`).join('')}</div>`
     : '';
 export const noteList = (notes: ReturnType<typeof noteFigure>) =>
   notes.length

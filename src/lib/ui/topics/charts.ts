@@ -7,7 +7,7 @@ import { beforeAfterFigure, beforeAfterTable, type BeforeAfterGiven } from '../b
 import { wireDots } from '../behaviours/charts/dots';
 import { wireHeat } from '../behaviours/charts/heat-grid';
 import { wireFigureMarks } from '../behaviours/indicators/figure-marks';
-import { figureTable, maskOf, noteList, noteMarks, periodRow } from '../figure-markup';
+import { figureTable, maskOf, monthNames, noteList, noteMarks, periodRow } from '../figure-markup';
 import { fullAmount, moveMark } from '../figures';
 import { flowFigure, flowTable, type FlowGiven, type FlowStep } from '../flow-figure';
 import { BARE_HINT, heatFigure, type HeatGiven, type HeatRow } from '../heat-figure';
@@ -173,30 +173,37 @@ const soldParts = (p: Props): StackPart[] =>
         ...(p.unknown === 'true' && k === 0 && (i === 5 || i === 6)
           ? { value: null, reason: '장부를 잃어버림' }
           : { value: n * 1e4 }),
+        ...(p.least === 'true' && k === 0 && (i === 4 || i === 11) && { atLeast: true }),
       })),
     }));
 const stackedAreas = (p: Props = {}, parts = soldParts(p)) => {
   const label = '달마다 판 것';
   const height = p.height === 'fill' ? p.height : undefined;
+  const page = p.marks === 'page' ? p.marks : undefined;
+  const given = page
+    ? opened.map((n, i) => ({ ...n, number: 2 + i * 3 }))
+    : p.marks === 'true'
+      ? opened
+      : [];
   const root = (view?: string) =>
     attrs('stacked-areas', { height, view, fill: view ? undefined : plain(p) }, 'ui-line-chart');
   if (p.view === 'table')
-    return figureTable(root(p.view), label, stackTable({ parts, unit: '원' }));
+    return figureTable(root(p.view), label, stackTable({ parts, unit: '원' }, given));
   const order = p.order === 'given' ? p.order : undefined;
   const figure = stackFigure({ parts, unit: '원', order });
-  const { lines, areas, seams, whole, marks, gaps, periods, names } = figure;
+  const { lines, areas, seams, whole, marks, gaps, periods, room, names } = figure;
   const notes = noteFigure(
-    p.marks === 'true' ? opened : [],
+    given,
     marks.map((m) => m.key),
   );
-  return `<div ${root()}${flag('marks', !!notes.length)} style="--_n:${marks.length};--_k:${notes.length}" data-ui="stacked-areas"><ul class="ui-stacked-areas__names" aria-hidden="true">${names.map((n) => `<li style="--_place:${n.place}">${n.category ? `<i class="ui-stacked-areas__swatch" data-category="${n.category}"${n.style ? ` style="${maskOf(n.style).slice(1)}"` : ''}></i>` : ''}${n.name} <b>${n.words}</b></li>`).join('')}</ul><div class="ui-line-chart__axis" aria-hidden="true">${lines.map((l) => `<span style="--_y:${l.y}">${l.words}</span>`).join('')}</div><div class="ui-line-chart__plot">${lines.map((l) => `<i class="ui-line-chart__rule" style="--_y:${l.y}"></i>`).join('')}${areas.map((a) => `<i class="ui-stacked-areas__area" data-category="${a.category}" style="clip-path:polygon(${a.shape})${maskOf(a.style)}"></i>`).join('')}<svg class="ui-line-chart__line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="ui-stacked-areas__seam" d="${seams}"></path><path class="ui-stacked-areas__edge" d="${seams}"></path><path d="${whole}"></path></svg>${gaps.map((g) => `<span class="ui-stacked-areas__gap" aria-hidden="true" style="--_from:${g.from};--_to:${g.to}"><span>${g.words}</span></span>`).join('')}${noteMarks(notes)}<ul aria-label="${label}">${marks
+  return `<div ${root()}${flag('marks', !!notes.length)}${page ? ' data-notes="page"' : ''} style="--_n:${marks.length};--_k:${notes.length}" data-ui="stacked-areas"><ul class="ui-stacked-areas__names" aria-hidden="true">${names.map((n) => `<li style="--_place:${n.place}">${n.category ? `<i class="ui-stacked-areas__swatch" data-category="${n.category}"${n.style ? ` style="${maskOf(n.style).slice(1)}"` : ''}></i>` : ''}${n.name} <b>${n.words}</b></li>`).join('')}</ul><div class="ui-line-chart__axis" aria-hidden="true">${lines.map((l) => `<span style="--_y:${l.y}">${l.words}</span>`).join('')}</div><div class="ui-line-chart__plot">${lines.map((l) => `<i class="ui-line-chart__rule" style="--_y:${l.y}"></i>`).join('')}${areas.map((a) => `<i class="ui-stacked-areas__area" data-category="${a.category}" style="clip-path:polygon(${a.shape})${maskOf(a.style)}"></i>`).join('')}<svg class="ui-line-chart__line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="ui-stacked-areas__seam" d="${seams}"></path><path class="ui-stacked-areas__edge" d="${seams}"></path><path d="${whole}"></path></svg>${gaps.map((g) => `<span class="ui-stacked-areas__gap" aria-hidden="true" style="--_from:${g.from};--_to:${g.to}"><span>${g.words}</span></span>`).join('')}${noteMarks(notes)}<ul aria-label="${label}">${marks
     .map(
       (m) =>
-        `<li><span class="ui-line-chart__dot ui-tooltip-anchor"${flag('now', m.now)}${flag('unknown', m.unknown)} role="img" aria-label="${m.words}" tabindex="${m.stop ? 0 : -1}" style="--_y:${m.y};--_x:${m.x}"><span class="ui-tooltip" data-side="${m.side}" role="tooltip">${m.tip}</span></span></li>`,
+        `<li><span class="ui-line-chart__dot ui-tooltip-anchor"${flag('now', m.now)}${flag('unknown', m.unknown)}${flag('least', m.atLeast)} role="img" aria-label="${m.words}" tabindex="${m.stop ? 0 : -1}" style="--_y:${m.y};--_x:${m.x}"><span class="ui-tooltip" data-side="${m.side}" role="tooltip">${m.tip}</span></span></li>`,
     )
     .join(
       '',
-    )}</ul></div><div class="ui-stacked-areas__leads" aria-hidden="true">${names.map((n) => `<i style="--_y:${n.y};--_place:${n.place}"></i>`).join('')}</div><div class="ui-line-chart__months" aria-hidden="true">${marks.map((m) => `<span${flag('now', m.now)}${flag('whole', m.whole)} style="--_x:${m.x};--_room:${m.room}">${m.name}<i>${m.suffix}</i></span>`).join('')}</div>${periodRow('line-chart', periods)}${noteList(notes)}</div>`;
+    )}</ul></div><div class="ui-stacked-areas__leads" aria-hidden="true">${names.map((n) => `<i style="--_y:${n.y};--_place:${n.place}"></i>`).join('')}</div>${monthNames(marks, room)}${periodRow('line-chart', periods)}${noteList(notes)}</div>`;
 };
 UI.part('stacked-areas', wireFigureMarks);
 
@@ -498,6 +505,7 @@ const slopeChart = (p: Props = {}, most = 6) => {
     times: ['4월', '5월'],
     unit: '원',
     counted: '가지',
+    zero: p.zero === 'true',
   };
   const label = '물건마다 두 달의 판 돈';
   const fill = p.height === 'fill' ? { height: 'fill' } : {};
@@ -509,10 +517,13 @@ const slopeChart = (p: Props = {}, most = 6) => {
   const leads = (kind: string, all: typeof f.before) =>
     `<div class="ui-slope-chart__leads" data-end="${kind}" aria-hidden="true">${all.map((e) => `<i style="--_y:${e.y};--_place:${e.place}"></i>`).join('')}</div>`;
   return (
-    `<div ${attrs('slope-chart', fill)} data-ui="slope-chart" style="--_n:${f.lines.length}">` +
+    `<div ${attrs('slope-chart', fill)}${flag('zero', f.zero !== undefined)} data-ui="slope-chart" style="--_n:${f.lines.length}">` +
     `<div class="ui-slope-chart__time" data-end="before">${given.times[0]}</div><div class="ui-slope-chart__time" data-end="after">${given.times[1]}</div>` +
     ends('before', f.before) +
     leads('before', f.before) +
+    (f.zero === undefined
+      ? ''
+      : `<div class="ui-slope-chart__zero" aria-hidden="true"><i style="--_y:${f.zero}"><span>0</span></i></div>`) +
     `<ul class="ui-slope-chart__plot" aria-label="${label}">${f.lines
       .map(
         (l) =>
@@ -793,7 +804,8 @@ export const charts: Topic = {
         '한 전체를 이루는 둘에서 여섯 가지만 쌓는다. 더 많으면 작은 것들이 ‘그 밖 N개’ 한 층이 된다(limit).',
         '순서를 정하지 않으면 가장 덜 변한 것이 맨 밑, 가장 많이 변한 것이 맨 위에 온다. 늘 같은 순서여야 하면 order="given"을 준다.',
         '한 전체의 부분이 아닌 여러 양은 쌓지 않는다. 겹친 면은 쌓은 면으로 잘못 읽히므로 선 그래프로 나눈다.',
-        '우리가 바꾼 일은 그때에 번호로 표시한다(marks). 말은 번호 옆에, 자리가 모자라면 그래프 밑 목록에 적힌다.',
+        '우리가 바꾼 일은 그때에 번호로 표시한다(marks). 말은 번호 옆에, 자리가 모자라면 그래프 밑 목록에 적힌다. 쪽에 목록이 이미 있으면 번호만 둔다(notes="page", number).',
+        '적어도 얼마인지만 아는 값은 그만큼 쌓는다(atLeast). 전체에도 ‘이상’이 붙고, 몫은 이상이나 이하로 적힌다.',
         '같은 것이 여러 그래프에 나오면 그것에 색을 정해 준다(category). 순서가 바뀌어도, 다른 그래프에서도 같은 색이다.',
         '하나라도 모르는 때는 전체도 모르는 때다. 모든 층을 비우고 까닭을 적는다.',
       ],
@@ -805,7 +817,8 @@ export const charts: Topic = {
       props: {
         parts: ['4', '2', '6', '8'],
         order: ['steady', 'given'],
-        marks: ['false', 'true'],
+        marks: ['false', 'true', 'page'],
+        least: ['false', 'true'],
         unknown: ['false', 'true'],
         category: ['false', 'true'],
         fill: ['pattern', 'plain'],
@@ -818,6 +831,8 @@ export const charts: Topic = {
         steady: '덜 변한 것이 밑',
         given: '준 순서대로',
         marks: '번호 표시',
+        page: '목록은 쪽에 따로 있음',
+        least: '적어도 얼마인지만 아는 때',
         unknown: '모르는 때',
         category: '정한 색',
         fill: '칠',
@@ -1280,7 +1295,8 @@ export const charts: Topic = {
         '열 가지까지. 더 많으면 표나 rank-bars로 보인다.',
         '긴 이름은 다음 줄로 넘어가고, 서로 닿으면 비켜서며 가는 선으로 이어진다.',
         '한쪽이라도 모르면 선을 긋지 않고 그래프 아래에 이름과 까닭을 적는다.',
-        '눈금은 0에서 시작하지 않는다. 얼마나 큰지가 아니라 어느 쪽으로 움직였는지를 본다.',
+        '눈금은 0에서 시작하지 않는다. 어느 쪽으로 움직였는지를 본다. 얼마나 큰지도 함께 보려면 zero로 0부터 긋고 0에 선을 둔다.',
+        '앞과 뒤가 때가 아니라 예상과 실제 같은 둘이면 차이의 말을 준다(change, 예상보다 12만원 적음).',
       ],
       diff: {
         'before-after': '한 가지의 여러 번이 아니라 여러 가지의 두 때',
@@ -1289,12 +1305,14 @@ export const charts: Topic = {
       },
       props: {
         mark: ['false', 'true'],
+        zero: ['false', 'true'],
         unknown: ['false', 'true'],
         height: ['own', 'fill'],
         view: ['chart', 'table'],
       },
       labels: {
         mark: '하나를 표시함',
+        zero: '0에서 시작',
         unknown: '모르는 것',
         height: '높이',
         own: '정해진 높이',
@@ -1305,6 +1323,7 @@ export const charts: Topic = {
       },
       parts: {
         '그려지는 자리': 'plot',
+        '0의 선': 'zero',
         '때의 이름': 'time',
         '끝의 이름과 값': 'ends',
         '비켜선 이름을 잇는 선': 'leads',
@@ -1321,6 +1340,7 @@ export const charts: Topic = {
         'weight/body',
         'weight/control',
         'weight/title',
+        'space/1',
         'space/2',
         'radius/pill',
         'line/hair',

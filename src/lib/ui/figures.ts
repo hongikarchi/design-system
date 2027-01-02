@@ -3,7 +3,7 @@
    Months are `YYYY-MM`, days `YYYY-MM-DD`. No DOM. */
 import { groupNumber } from './number-text';
 import type { Category } from './react';
-import { spread } from './time-notes';
+import { noteFigure, spread, type TimeNote } from './time-notes';
 
 /** What can be said of an amount that is not known exactly: never drawn as an amount, nor counted in a sum. */
 export interface Unknown {
@@ -33,6 +33,14 @@ export interface MonthFigure extends Unknown {
   /** The month still runs: its value is what there is so far. A column draws it paler with a dashed edge and says 진행 중. */
   unfinished?: boolean;
 }
+/** A point of a `line-chart` or of a part of `stacked-areas`. */
+export interface LinePoint extends MonthFigure {
+  /** What the axis calls it, for times that are no single month or day (37주, 9월 3주); its date is said beside it. */
+  name?: string;
+  /** Only the least it can be is known: drawn at that amount with an arrow up, and said as 이상. */
+  atLeast?: boolean;
+}
+type LineSeries = { name: string; points: LinePoint[] };
 /** One of several amounts a month: what it is, and its months. */
 export interface MonthSeries {
   name: string;
@@ -70,6 +78,29 @@ export const shortAmount = (n: number, step?: number): string => {
         : groupNumber(tidy(abs));
   return signed(n, words);
 };
+
+/** What an amount in short says, as a number: 12,340,000 of 1,234만. */
+const saidBy = (words: string) =>
+  tidy(
+    Number(words.replace('−', '-').replace(/[^\d.-]/g, '')) *
+      (words.endsWith('억') ? 1e8 : words.endsWith('만') ? 1e4 : 1),
+  );
+
+/** How the amounts on a value axis are written, and those that stand beside it: in short, and in full where two of its
+    lines would read the same in short (1.2345억 twice). An amount beside it never reads as a line that it is not on, or
+    beyond one: it is as short as that allows, else as fine as the lines (1,234.4만), else in full. */
+export function axisWords(lines: number[]) {
+  const step = lines[1]! - lines[0]!;
+  const full = new Set(lines.map((v) => shortAmount(v, step))).size < lines.length;
+  return {
+    line: (v: number) => (full ? fullAmount(v) : shortAmount(v, step)),
+    amount: (v: number) =>
+      [shortAmount(v), shortAmount(v, step)].find(
+        (words) =>
+          !full && lines.every((l) => Math.sign(saidBy(words) - l) === Math.sign(tidy(v) - l)),
+      ) ?? fullAmount(v),
+  };
+}
 
 const figuresOf = (points: { value: number | null; before?: number }[]) =>
   points.flatMap((p) => [p.value, p.before ?? null]).filter((v): v is number => v !== null);
@@ -121,10 +152,12 @@ const kindOf = (p: MonthFigure) =>
         ? ('unfinished' as const)
         : undefined;
 
-const amountWords = (p: MonthFigure, unit: string) =>
+/** What stands after an amount of which only the least is known. */
+export const boundOf = (p?: LinePoint) => (p?.atLeast && p.value !== null ? ' 이상' : '');
+const amountWords = (p: LinePoint, unit: string) =>
   p.value === null
     ? unknownWords(p, '없음')
-    : [KINDS[kindOf(p)!], fullAmount(p.value, unit)].filter(Boolean).join(' ');
+    : [KINDS[kindOf(p)!], fullAmount(p.value, unit)].filter(Boolean).join(' ') + boundOf(p);
 const BOUNDS = { high: '높으면', low: '낮으면' };
 type Ranged = MonthFigure & { value: number; low: number; high: number };
 /** A month to come that says how low and how high it may come. */
@@ -134,16 +167,29 @@ const rangeWords = (p: MonthFigure, unit: string) =>
   isRanged(p)
     ? [`${BOUNDS.high} ${fullAmount(p.high, unit)}`, `${BOUNDS.low} ${fullAmount(p.low, unit)}`]
     : [];
-const dateWords = (month: string) => month.replaceAll('-', '.');
-/** The number a month or a day is named by. */
-const nameOf = (month: string) => String(Number(month.slice(-2)));
+/** When it is: 2026.09.07, or with a name of its own 37주 (2026.09.07). */
+export const dateWords = ({ month, name }: Pick<LinePoint, 'month' | 'name'>) => {
+  const date = month.replaceAll('-', '.');
+  return name ? `${name} (${date})` : date;
+};
+/** The number a month or a day is named by, or its own name. */
+const nameOf = ({ month, name }: LinePoint) => name ?? String(Number(month.slice(-2)));
+/** How wide the names of a chart are at most, in em, with the air to the next one; nothing where none has its own. */
+const roomOf = (points: LinePoint[]) => {
+  if (!points.some((p) => p.name)) return undefined;
+  const wide = (name: string) =>
+    [...name].reduce((all, c) => all + (c === ' ' ? 0.3 : c < '\u0100' ? 0.62 : 1), 0.6);
+  return Number(Math.max(...points.map((p) => wide(nameOf(p)))).toFixed(2));
+};
 
 /** What stands once under the names, where it begins: the year when there are more than twelve months, or two of one
-    name, and with days their month. The first is left out when the next one follows so soon that they would touch. */
-const periodsOf = (points: MonthFigure[], x: (i: number) => number) => {
+    name, and with days their month, unless their own names say it (9월 3주). The first is left out when the next one
+    follows so soon that they would touch. */
+const periodsOf = (points: LinePoint[], x: (i: number) => number) => {
   const days = points.some((p) => p.month.length > 7);
-  const names = new Set(points.map((p) => nameOf(p.month)));
+  const names = new Set(points.map(nameOf));
   if (!days && points.length <= 12 && names.size === points.length) return [];
+  if (days && points.some((p) => p.name?.includes('월'))) return [];
   const heads = points
     .map((p, i) => ({
       begins: p.month.slice(0, -3) !== points[i - 1]?.month.slice(0, -3),
@@ -157,16 +203,16 @@ const periodsOf = (points: MonthFigure[], x: (i: number) => number) => {
 };
 
 /** What a chart says of a month, and beside its mark on which side: at the ends of the chart, away from its edge. */
-const monthMark = (p: MonthFigure, i: number, n: number, now: number, unit: string) => ({
+const monthMark = (p: LinePoint, i: number, n: number, now: number, unit: string) => ({
   key: p.month,
-  name: nameOf(p.month),
-  suffix: p.month.length > 7 ? '일' : '월',
+  name: nameOf(p),
+  suffix: p.name ? '' : p.month.length > 7 ? '일' : '월',
   now: i === now,
   /* narrow, a name stands without its 월, and only at the ends with it (1월 2 3 … 12월), if the next one leaves room */
-  whole: i === n - 1 || (i === 0 && nameOf(p.month).length < 2),
+  whole: !p.name && (i === n - 1 || (i === 0 && nameOf(p).length < 2)),
   /* narrower still every other name from the current one is left out, then three of four: how many places it has */
   room: i === now ? 64 : (now - i) & (i - now),
-  words: `${dateWords(p.month)} ${amountWords(p, unit)}`,
+  words: `${dateWords(p)} ${amountWords(p, unit)}`,
   side:
     n > 4 && i < 2 ? ('right' as const) : n > 4 && i > n - 3 ? ('left' as const) : ('top' as const),
 });
@@ -188,7 +234,7 @@ const targetPlace = (marks: { x: number; y: number | null }[], y: number) => {
   return { at, side };
 };
 
-export function lineFigure(points: MonthFigure[], unit = '', target?: number) {
+export function lineFigure(points: LinePoint[], unit = '', target?: number) {
   const n = points.length;
   const now = currentOf(points);
   const bounds = points.filter(isRanged).flatMap((p) => [p.low, p.high]);
@@ -197,12 +243,14 @@ export function lineFigure(points: MonthFigure[], unit = '', target?: number) {
     ...bounds,
     ...(target === undefined ? [] : [target]),
   ]);
+  const write = axisWords(lines);
   const [low, high] = [lines[0]!, lines[lines.length - 1]!];
   const y = (v: number) => tidy(((high - v) / (high - low)) * 100);
   const marks = points.map((p, i) => ({
     ...monthMark(p, i, n, now, unit),
-    words: [`${dateWords(p.month)} ${amountWords(p, unit)}`, ...rangeWords(p, unit)].join(', '),
-    tip: [`${dateWords(p.month)} ${amountWords(p, unit)}`, ...rangeWords(p, unit)].join('\n'),
+    words: [`${dateWords(p)} ${amountWords(p, unit)}`, ...rangeWords(p, unit)].join(', '),
+    tip: [`${dateWords(p)} ${amountWords(p, unit)}`, ...rangeWords(p, unit)].join('\n'),
+    atLeast: !!boundOf(p),
     x: n > 1 ? tidy((i / (n - 1)) * 100) : 100,
     y: p.value === null ? null : y(p.value),
   }));
@@ -241,9 +289,9 @@ export function lineFigure(points: MonthFigure[], unit = '', target?: number) {
   };
   const last = points[points.map(isRanged).lastIndexOf(true)] as Ranged | undefined;
   const rangeEnds = last && [
-    { kind: 'high', name: BOUNDS.high, words: shortAmount(last.high), y: y(last.high) },
-    { kind: 'forecast', name: KINDS.forecast, words: shortAmount(last.value), y: y(last.value) },
-    { kind: 'low', name: BOUNDS.low, words: shortAmount(last.low), y: y(last.low) },
+    { kind: 'high', name: BOUNDS.high, words: write.amount(last.high), y: y(last.high) },
+    { kind: 'forecast', name: KINDS.forecast, words: write.amount(last.value), y: y(last.value) },
+    { kind: 'low', name: BOUNDS.low, words: write.amount(last.low), y: y(last.low) },
   ];
   const endAt = (i: number) => {
     const last = points[i]?.value;
@@ -252,16 +300,17 @@ export function lineFigure(points: MonthFigure[], unit = '', target?: number) {
     return {
       x: marks[i]!.x,
       y: here,
-      words: shortAmount(last),
+      words: write.amount(last) + boundOf(points[i]),
       /* a line that goes on from it runs past its words, on the other side */
       side: next == null ? undefined : next < here ? ('below' as const) : ('above' as const),
     };
   };
   return {
-    lines: lines.map((v) => ({ y: y(v), words: shortAmount(v, lines[1]! - low) })),
+    lines: lines.map((v) => ({ y: y(v), words: write.line(v) })),
     path: pathOf((i) => !points[i]!.forecast),
     marks,
     periods: periodsOf(points, (i) => marks[i]!.x),
+    room: roomOf(points),
     end: endAt(now),
     /* the forecast goes on from the current month */
     forecast:
@@ -278,7 +327,7 @@ export function lineFigure(points: MonthFigure[], unit = '', target?: number) {
         ? undefined
         : {
             y: y(target),
-            words: `목표 ${shortAmount(target)}`,
+            words: `목표 ${write.amount(target)}`,
             full: `목표 ${fullAmount(target, unit)}`,
             ...targetPlace(marks, y(target)),
           },
@@ -286,29 +335,56 @@ export function lineFigure(points: MonthFigure[], unit = '', target?: number) {
 }
 
 /** The months of several series, each with its figure in every one of them. */
-const monthRows = (series: MonthSeries[]) =>
+const monthRows = (series: LineSeries[]) =>
   [...new Set(series.flatMap((s) => s.points.map((p) => p.month)))]
     .sort()
     .map((month) =>
-      series.map((s) => s.points.find((p) => p.month === month) ?? { month, value: null }),
+      series.map(
+        (s): LinePoint => s.points.find((p) => p.month === month) ?? { month, value: null },
+      ),
     );
 
 /** The figures of a line or column chart as a table: a row a month, a column a series, every amount in full, one that is
-    expected or not known in the words the chart says it with. The amount to reach is a last row. */
-export function tableFigure(given: MonthFigure[] | MonthSeries[], unit = '', target?: number) {
-  const series = given.filter((s): s is MonthSeries => 'points' in s);
-  const rows = series.length ? monthRows(series) : (given as MonthFigure[]).map((p) => [p]);
+    expected or not known in the words the chart says it with. The amount to reach is a last row, what was done a last
+    column, on the time it stands on or after. */
+export function tableFigure(
+  given: LinePoint[] | LineSeries[],
+  unit = '',
+  target?: number,
+  notes: TimeNote[] = [],
+) {
+  const series = given.filter((s): s is LineSeries => 'points' in s);
+  const rows = series.length ? monthRows(series) : (given as LinePoint[]).map((p) => [p]);
+  const named = (row: LinePoint[]) => row.find((p) => p.name) ?? row[0]!;
+  const done = noteFigure(
+    notes,
+    rows.map(([p]) => p!.month),
+  );
+  const doneAt = (i: number, month: string) =>
+    done
+      .filter((n) => n.at === i)
+      .map((n) => {
+        const own = n.date === month.replaceAll('-', '.');
+        return `${n.number}. ${n.words}${own ? '' : ` (${n.date})`}`;
+      })
+      .join(', ');
+  const last = (words: string) => (done.length ? [{ words, long: true }] : []);
   /* how low and how high it may come: two columns more */
   const sides = !series.length && rows.some(([p]) => isRanged(p)) ? (['low', 'high'] as const) : [];
   return {
     heads: [
-      rows.some(([p]) => p!.month.length > 7) ? '날' : '달',
+      rows.some((row) => named(row).name)
+        ? '때'
+        : rows.some(([p]) => p!.month.length > 7)
+          ? '날'
+          : '달',
       ...(series.length ? series.map((s) => s.name) : ['값']),
       ...sides.map((side) => BOUNDS[side]),
+      ...(done.length ? ['표시한 일'] : []),
     ],
     rows: [
-      ...rows.map((row) => ({
-        name: dateWords(row[0]!.month),
+      ...rows.map((row, i) => ({
+        name: dateWords(named(row)),
         cells: [
           ...row.map((p) => ({
             words: amountWords(p, unit),
@@ -318,6 +394,7 @@ export function tableFigure(given: MonthFigure[] | MonthSeries[], unit = '', tar
             words: isRanged(row[0]) ? fullAmount(row[0][side], unit) : '',
             long: false,
           })),
+          ...last(doneAt(i, row[0]!.month)),
         ],
       })),
       ...(target === undefined
@@ -325,10 +402,13 @@ export function tableFigure(given: MonthFigure[] | MonthSeries[], unit = '', tar
         : [
             {
               name: '목표',
-              cells: [fullAmount(target, unit), ...sides.map(() => '')].map((words) => ({
-                words,
-                long: false,
-              })),
+              cells: [
+                ...[fullAmount(target, unit), ...sides.map(() => '')].map((words) => ({
+                  words,
+                  long: false,
+                })),
+                ...last(''),
+              ],
             },
           ]),
     ],
@@ -371,7 +451,7 @@ export function columnFigure(
   };
   return {
     zero,
-    lines: lines.map((v) => ({ y: y(v), words: shortAmount(v, lines[1]! - lines[0]!) })),
+    lines: lines.map((v) => ({ y: y(v), words: axisWords(lines).line(v) })),
     legend: (['unfinished', 'forecast'] as const)
       .filter((kind) => (series.length ? rows.flat() : points).some((p) => kindOf(p) === kind))
       .map((kind) => ({ kind, words: KINDS[kind] })),
@@ -383,8 +463,8 @@ export function columnFigure(
       const said = row.map((q, k) => `${series[k]!.name} ${amountWords(q, unit)}`);
       return {
         ...mark,
-        words: `${dateWords(p.month)} ${said.join(', ')}`,
-        tip: [dateWords(p.month), ...said].join('\n'),
+        words: `${dateWords(p)} ${said.join(', ')}`,
+        tip: [dateWords(p), ...said].join('\n'),
         columns: row.map(columnOf),
       };
     }),
@@ -475,14 +555,19 @@ export function splitFigure(
   });
 }
 
-/** The arrow keys, Home and End go from mark to mark of a chart, which is one stop of the Tab key. */
+/** The arrow keys, Home and End go from mark to mark of a chart, which is one stop of the Tab key; the numbers of what was
+    done (time-notes.ts) are another. */
 export function moveMark(e: {
   key: string;
   target: EventTarget | null;
   currentTarget: EventTarget | null;
   preventDefault(): void;
 }): void {
-  const marks = [...(e.currentTarget as HTMLElement).querySelectorAll<HTMLElement>('[role=img]')];
+  const numbers = '.ui-line-chart__marks';
+  const own = (m: EventTarget | null) => (m as HTMLElement).closest(numbers);
+  const marks = [
+    ...(e.currentTarget as HTMLElement).querySelectorAll<HTMLElement>('[role=img]'),
+  ].filter((m) => own(m) === own(e.target));
   const at = marks.indexOf(e.target as HTMLElement);
   if (at < 0) return;
   const to = {

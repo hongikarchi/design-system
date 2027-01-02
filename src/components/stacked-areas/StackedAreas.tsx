@@ -19,7 +19,8 @@ export interface StackedAreasProps extends Omit<HTMLAttributes<HTMLDivElement>, 
   /** What the whole is, for a screen reader (달마다 판 것). */
   label: string;
   /** The parts, each with its `name` and its `points`: `month` is `YYYY-MM`, or `YYYY-MM-DD` for days; `value` null
-      where it is not known, with what is `known` of it and the `reason`. Such a time is a gap in all layers. Colour and
+      where it is not known, with what is `known` of it and the `reason`. Such a time is a gap in all layers. `name` is what the
+      axis calls a time (37주); `atLeast`, that only the least an amount can be is known. Colour and
       pattern go by this order, or the colour by the part's `category`. */
   parts: StackPart[];
   /** After the amount in full (원, ㎡). */
@@ -30,8 +31,11 @@ export interface StackedAreasProps extends Omit<HTMLAttributes<HTMLDivElement>, 
   /** At most so many layers, 2 to 6: past it the smallest parts are one layer, 그 밖 N개. */
   limit?: number;
   /** What was done and when (새 메뉴): an upright line at its time with a number, and its words beside the number or,
-      where they do not fit, in a list under the chart. */
+      where they do not fit, in a list under the chart; the number says them too, on hover, on focus and on a tap. */
   marks?: TimeNote[];
+  /** `page`: the page lists the marks itself, so the list under the chart is for a screen reader only. Give each mark the
+      `number` it has in that list. */
+  notes?: 'chart' | 'page';
   /** `plain`: no patterns, the parts are told by colour alone; the theme value `--figure-pattern: 0` says so for a whole
       product. High contrast keeps them. */
   fill?: 'pattern' | 'plain';
@@ -51,7 +55,8 @@ export function StackedAreas({ view = 'chart', ...props }: StackedAreasProps) {
     unit,
     order: _o,
     limit: _l,
-    marks: _m,
+    marks,
+    notes: _n,
     fill: _f,
     height,
     className,
@@ -63,7 +68,7 @@ export function StackedAreas({ view = 'chart', ...props }: StackedAreasProps) {
       {...dataProps({ height: height === 'fill' ? height : undefined, view })}
       {...rest}
     >
-      <FigureTable label={label} {...stackTable({ parts, unit })} />
+      <FigureTable label={label} {...stackTable({ parts, unit }, marks)} />
     </div>
   );
 }
@@ -75,6 +80,7 @@ function Areas({
   order,
   limit,
   marks: given = [],
+  notes: listed,
   fill,
   height,
   className,
@@ -83,7 +89,7 @@ function Areas({
   ...rest
 }: Omit<StackedAreasProps, 'view'>) {
   const figure = stackFigure({ parts, unit, order, limit });
-  const { lines, areas, seams, whole, marks, gaps, periods, names } = figure;
+  const { lines, areas, seams, whole, marks, gaps, periods, room, names } = figure;
   const notes = noteFigure(
     given,
     marks.map((m) => m.key),
@@ -98,6 +104,7 @@ function Areas({
         height: height === 'fill' ? height : undefined,
         fill: fill === 'plain' ? fill : undefined,
         marks: notes.length ? 'true' : undefined,
+        notes: listed === 'page' ? listed : undefined,
       })}
       style={{ ...styleOf({ '--_n': marks.length, '--_k': notes.length }), ...style }}
       onKeyDown={(e) => {
@@ -168,6 +175,7 @@ function Areas({
                 {...dataProps({
                   now: m.now ? 'true' : undefined,
                   unknown: m.unknown ? 'true' : undefined,
+                  least: m.atLeast ? 'true' : undefined,
                 })}
                 role="img"
                 aria-label={m.words}
@@ -185,7 +193,12 @@ function Areas({
           <i key={n.key} style={styleOf({ '--_y': n.y, '--_place': n.place })} />
         ))}
       </div>
-      <div className="ui-line-chart__months" aria-hidden="true">
+      <div
+        className="ui-line-chart__months"
+        aria-hidden="true"
+        {...dataProps({ named: room ? 'true' : undefined })}
+        style={room ? styleOf({ '--_short': `${room}em` }) : undefined}
+      >
         {marks.map((m) => (
           <span
             key={m.key}

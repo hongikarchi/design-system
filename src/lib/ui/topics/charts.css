@@ -549,8 +549,8 @@ td[data-now] > .ui-heat-grid__cell {
 }
 
 /* ===== stacked-areas · 쌓은 면 그래프 =====
-   Figma: Charts / Stacked areas   Parts=4|2|6|8  Order=Steady|Given  Marks=False|True  Unknown=False|True
-   Height=Own|Fill  View=Chart|Table  Category=False|True  Fill=Pattern|Plain
+   Figma: Charts / Stacked areas   Parts=4|2|6|8  Order=Steady|Given  Marks=False|True|Page  Least=False|True
+   Unknown=False|True  Height=Own|Fill  View=Chart|Table  Category=False|True  Fill=Pattern|Plain
    The plot, the axis, the months and the numbered marks are line-chart's (indicators.css); its line in ink is the whole.
    Under it one area a part, in its category's colour and a pattern (column-chart has them), cut out of the plot
    (clip-path, percent), with a seam of the panel's ground between two. At the right the names, each at the middle of its layer or moved off it
@@ -1846,7 +1846,7 @@ td[data-now] > .ui-heat-grid__cell {
 }
 
 /* ===== slope-chart · 앞뒤 선 그래프 =====
-   Figma: Charts / Slope chart   Mark=False|True  Unknown=False|True  Height=Own|Fill  View=Chart|Table
+   Figma: Charts / Slope chart   Mark=False|True  Zero=False|True  Unknown=False|True  Height=Own|Fill  View=Chart|Table
    A line a thing, from the time before at the left to the time after at the right, with its name and its amount at both
    ends. --_y is where a line ends, in percent; --_place where its words stand, moved only as far as keeps them apart. A
    script that measures the words says how far that is for names of several lines, and how high the chart must be
@@ -1894,6 +1894,36 @@ td[data-now] > .ui-heat-grid__cell {
   min-height: var(--_high);
   border: solid color-mix(in srgb, var(--color-ink) 40%, transparent);
   border-width: 0 var(--line-hair);
+}
+/* the line at zero, under the lines of the things, with its 0 on it, half of which hangs under the plot */
+.ui-slope-chart__zero {
+  grid-area: 2 / 3;
+  position: relative;
+}
+.ui-slope-chart[data-zero]
+  > :is(
+    .ui-slope-chart__zero,
+    .ui-slope-chart__plot,
+    .ui-slope-chart__ends,
+    .ui-slope-chart__leads
+  ) {
+  margin-bottom: 0.5rem;
+}
+.ui-slope-chart__zero > i {
+  position: absolute;
+  inset: calc(var(--_y) * 1% - 0.5rem) 0 auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  height: 1rem;
+  color: var(--color-ink-2);
+  font-style: normal;
+}
+.ui-slope-chart__zero > i::before,
+.ui-slope-chart__zero > i::after {
+  content: '';
+  flex: 1;
+  border-top: max(var(--line-mark), var(--line-hair)) solid var(--color-ink-3);
 }
 /* a thing lies over the whole plot: only its dot answers to a pointer, or it would cover the dots under it */
 .ui-slope-chart__plot > li {

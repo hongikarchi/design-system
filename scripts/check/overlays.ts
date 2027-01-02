@@ -20,6 +20,8 @@
 //     closes; the focus goes back to the button; in a narrow well there is no button (#749)
 //   photo-viewer: from one photo to the next by the buttons, the arrow keys and a swipe, the focus inside; at actual size
 //     neither the keys on the photo nor a swipe goes on (#749)
+//   popover: in a low window with no room under or over its opener it moves up over it and is whole; higher than the
+//     window, it scrolls (#824)
 //   tooltip: on each side, a frame that clips does not cut it, by hover and by keys, where in the open it stands at the
 //     same place as the stylesheet alone puts it; it goes along with a scroll until its anchor leaves the frame or is
 //     covered by a dialog, and leaves with the pointer (#370)
@@ -177,6 +179,9 @@ function Album() {
   return <Busy id="album" of={PhotoViewer} title={'사진 ' + (at + 1)} count={3} index={at} onIndexChange={setAt}><div style={{ width: 2000, height: 1500 }} /></Busy>;
 }
 const sides = ['top', 'bottom', 'right', 'left'];
+const Low = ({ high, side }) => <div style={{ position: 'fixed', top: 150, left: 40 }}><PopoverAnchor>
+  <Button aria-haspopup="dialog">더</Button><Popover open side={side}><div id="tall" style={{ flex: 'none', height: high }}>판</div></Popover></PopoverAnchor></div>;
+window.low = (high, side) => { window.lows?.unmount(); const at = document.createElement('div'); document.body.append(at); (window.lows = createRoot(at)).render(<Low high={high} side={side} />); };
 createRoot(document.querySelector('#app')).render(<>
   <Ask />
   <Busy id="modal" of={Modal} header="이름 바꾸기" footer={<Button>저장</Button>}><input aria-label="이름" onBlur={() => window.left.push(window.asked)} /></Busy>
@@ -893,6 +898,23 @@ await ok(stands, 'tooltip: and back with it');
 await ok(async () => (await tip('pinned')).up, 'tooltip: show lifts it without hover');
 await press('ask');
 await ok(async () => !(await tip('pinned')).up, 'tooltip: a dialog covers it');
+
+await pg.keyboard.press('Escape');
+await pg.setViewportSize({ width: 1000, height: 340 });
+const inWindow = (scrolls: boolean) => () =>
+  pg.evaluate<boolean>(`(() => {
+    const p = document.querySelector('#tall')?.closest('.ui-popover'), r = p?.getBoundingClientRect();
+    return !!r && r.height > 200 && r.top >= 0 && r.bottom <= innerHeight && p.scrollHeight > p.clientHeight + 1 === ${scrolls};
+  })()`);
+for (const side of ['bottom', 'top']) {
+  await pg.evaluate(`low(220, '${side}')`);
+  await ok(
+    inWindow(false),
+    `popover, ${side}: in a low window it is whole, over its opener (#824)`,
+  );
+  await pg.evaluate(`low(500, '${side}')`);
+  await ok(inWindow(true), `popover, ${side}: higher than the window it scrolls (#824)`);
+}
 
 await b.close();
 if (errs.length) console.log(`errors: ${JSON.stringify(errs)}`);

@@ -12,6 +12,7 @@ import { swingFigure } from './swing-figure';
 import { waterfallFigure } from './waterfall-figure';
 import {
   axisLines,
+  axisWords,
   columnFigure,
   fullAmount,
   lineFigure,
@@ -47,6 +48,50 @@ test('the lines of an axis are written so that they can be told apart', () => {
     '1.25억',
     '1.3억',
   ]);
+});
+
+test('amounts that would read the same on two lines of an axis are in full, the end and the target too', () => {
+  const near = lineFigure(months(123450000, 123453000), '원', 123452000);
+  expect(near.lines.map((l) => l.words)).toEqual([
+    '123,450,000',
+    '123,451,000',
+    '123,452,000',
+    '123,453,000',
+  ]);
+  expect(near.end!.words).toBe('123,453,000');
+  expect(near.target!.words).toBe('목표 123,452,000');
+  const short = lineFigure(months(6400000, 9220000), '원', 9000000);
+  expect([short.lines[0]!.words, short.end!.words, short.target!.words]).toEqual([
+    '600만',
+    '922만',
+    '목표 900만',
+  ]);
+});
+
+test('an end or a target never reads as a line that it is not on', () => {
+  const near = lineFigure(months(12340000, 12344000), '원', 12343500);
+  expect(near.lines.map((l) => l.words)).toEqual([
+    '1,234만',
+    '1,234.1만',
+    '1,234.2만',
+    '1,234.3만',
+    '1,234.4만',
+  ]);
+  expect(near.end!.words).toBe('1,234.4만');
+  expect(near.target!.words).toBe('목표 12,343,500');
+  const { amount } = axisWords([-12344000, -12342000, -12340000]);
+  expect([-12344000, -12343000, -12341999].map(amount)).toEqual([
+    '−1,234.4만',
+    '−1,234.3만',
+    '−12,341,999',
+  ]);
+  // the rounded words stay where they are on the right side of every line
+  expect(axisWords([0, 5e6, 1e7]).amount(9224000)).toBe('922만');
+  expect(axisWords([0, 5e6, 1e7]).amount(9996000)).toBe('9,996,000');
+  const sum = stackFigure({
+    parts: [{ name: '가', points: months(12340000, 9996000) }],
+  });
+  expect(sum.names[0]!.words).toBe('9,996,000');
 });
 
 test('an axis has four or five lines, 1, 2 or 5 apart, and holds every value', () => {
@@ -372,4 +417,31 @@ test('what is known of an amount is said as it is in every chart, before its rea
   const mini = [{ month, value: 7 }, ...points, { month: '2026-03', value: null }];
   expect(miniLine(mini, '명').said).toEqual(['2026.01 7명', '3명 미만: 2개', '모르는 값 1개']);
   expect(miniSquares(null, 12, '명', '3명 미만').said).toEqual(['12명 가운데 3명 미만']);
+});
+
+test('a point with a name of its own, one of which only the least is known, and what was done', () => {
+  const weeks = [
+    { month: '2026-09-07', name: '37주', value: 10 },
+    { month: '2026-09-14', name: '38주', value: 20, atLeast: true },
+  ];
+  const { marks, end, periods, room } = lineFigure(weeks, '원');
+  expect(marks.map((m) => [m.name, m.suffix, m.words])).toEqual([
+    ['37주', '', '37주 (2026.09.07) 10원'],
+    ['38주', '', '38주 (2026.09.14) 20원 이상'],
+  ]);
+  expect(end!.words).toBe('20 이상');
+  expect(periods.map((p) => p.words)).toEqual(['9월']);
+  expect(room).toBeGreaterThan(2);
+  // names that say the month need no month under them
+  expect(lineFigure(weeks.map((p) => ({ ...p, name: '9월 2주' }))).periods).toEqual([]);
+  const { heads, rows } = tableFigure(weeks, '원', 30, [
+    { month: '2026-09-10', words: '문을 엶' },
+    { month: '2026-09-14', words: '값을 내림', number: 7 },
+  ]);
+  expect(heads).toEqual(['때', '값', '표시한 일']);
+  expect(rows.map((r) => r.cells.map((c) => c.words))).toEqual([
+    ['10원', '1. 문을 엶 (2026.09.10)'],
+    ['20원 이상', '7. 값을 내림'],
+    ['30원', ''],
+  ]);
 });

@@ -7,8 +7,11 @@ const sample = (p: Record<string, any>) => (
   <DateField
     label="제출일"
     helperText="↑ ↓ 키로 하나씩 바꿉니다"
-    defaultValue={p.state === 'error' ? '2026-02-30' : '2026-12-14'}
+    defaultValue={
+      p.placeholders === 'true' ? '' : p.state === 'error' ? '2026-02-30' : '2026-12-14'
+    }
     {...p}
+    placeholders={p.placeholders === 'true'}
   />
 );
 
@@ -29,6 +32,17 @@ test('the markup is the registry field, but its hook, the ids and the layer that
       ids(normalizeMarkup(want)),
     );
   }
+});
+
+test('a page closes the field with its own button, and keeps the keyboard away', () => {
+  const html = renderToStaticMarkup(
+    <DateField calendar="false" inputMode="none" end={<button type="button">고르기</button>} />,
+  );
+  expect(html).toContain(
+    '<span class="ui-date-field__end"><button type="button">고르기</button></span>',
+  );
+  expect(html.match(/inputMode="none"/g)).toHaveLength(3);
+  expect(html).not.toContain('placeholder');
 });
 
 test('the calendar button can be left out, and is off with the field', () => {

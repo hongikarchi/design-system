@@ -1156,7 +1156,7 @@
 }
 
 /* ===== file-upload · 파일 업로드 =====
-   Figma: Form / File upload   State=Default|Hover|Dragover|Filled  Disabled=False|True
+   Figma: Form / File upload   State=Default|Hover|Dragover|Filled  Disabled=False|True  Folder=False|True
    A field one fills with a file: a dashed hairline in the control edge at the middle radius, and inside it the
    empty state's form in small: the sign in its quiet box, a line at weight 500 with the words that open the file
    dialog underlined, a quiet line of what may be given. While a file is held over it, the point colour marks the

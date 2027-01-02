@@ -20,7 +20,7 @@ test('the root matches the registry for the defaults and every single-prop varia
 });
 
 test('each state shows its line, and the buttons and field are named after the file', () => {
-  const at = (state: 'done' | 'uploading' | 'failed') =>
+  const at = (state: 'done' | 'uploading' | 'failed' | 'local') =>
     renderToStaticMarkup(
       <PhotoAttachment name="a.jpg" fileSize="1.8MB" progress={45} state={state} />,
     );
@@ -30,6 +30,8 @@ test('each state shows its line, and the buttons and field are named after the f
   expect(at('failed')).toContain('올리지 못했습니다');
   expect(at('failed')).toContain('aria-label="a.jpg 다시 올리기"');
   expect(at('failed')).toContain('role="status">올리지 못했습니다<');
+  expect(at('local')).toContain('>1.8MB<');
+  expect(at('local')).toContain('role="status"></span>');
   expect(at('done')).toContain('aria-label="a.jpg 빼기"');
   expect(at('done')).toContain('aria-label="a.jpg 설명"');
 });

@@ -3521,6 +3521,10 @@
               "Disabled": [
                 "False",
                 "True"
+              ],
+              "Folder": [
+                "False",
+                "True"
               ]
             }
           },
@@ -3536,12 +3540,17 @@
               "data-disabled": [
                 "false",
                 "true"
+              ],
+              "data-folder": [
+                "false",
+                "true"
               ]
             }
           },
           "defaults": {
             "state": "default",
-            "disabled": "false"
+            "disabled": "false",
+            "folder": "false"
           },
           "parts": {
             "놓는 곳": "dropzone",
@@ -4704,6 +4713,10 @@
               "Calendar": [
                 "True",
                 "False"
+              ],
+              "Placeholders": [
+                "False",
+                "True"
               ]
             }
           },
@@ -4718,12 +4731,17 @@
               "data-calendar": [
                 "true",
                 "false"
+              ],
+              "data-placeholders": [
+                "false",
+                "true"
               ]
             }
           },
           "defaults": {
             "state": "default",
-            "calendar": "true"
+            "calendar": "true",
+            "placeholders": "false"
           },
           "parts": {
             "라벨": "label",
@@ -4732,12 +4750,14 @@
             "일": "day",
             "요일": "weekday",
             "달력 버튼": "open",
+            "달력 버튼 자리의 것": "end",
             "도움말": "helper-text"
           },
           "slots": {
             "props": [
               "label",
-              "helper-text"
+              "helper-text",
+              "end"
             ]
           },
           "tokens": [
@@ -7646,12 +7666,18 @@
               ],
               "Marks": [
                 "False",
+                "True",
+                "Page"
+              ],
+              "Least": [
+                "False",
                 "True"
               ],
               "Span": [
                 "Year",
                 "Long",
-                "Days"
+                "Days",
+                "Weeks"
               ],
               "View": [
                 "Chart",
@@ -7681,12 +7707,18 @@
               ],
               "data-marks": [
                 "false",
+                "true",
+                "page"
+              ],
+              "data-least": [
+                "false",
                 "true"
               ],
               "data-span": [
                 "year",
                 "long",
-                "days"
+                "days",
+                "weeks"
               ],
               "data-view": [
                 "chart",
@@ -7700,6 +7732,7 @@
             "forecast": "false",
             "target": "false",
             "marks": "false",
+            "least": "false",
             "span": "year",
             "view": "chart"
           },
@@ -8747,6 +8780,11 @@
               ],
               "Marks": [
                 "False",
+                "True",
+                "Page"
+              ],
+              "Least": [
+                "False",
                 "True"
               ],
               "Unknown": [
@@ -8786,6 +8824,11 @@
               ],
               "data-marks": [
                 "false",
+                "true",
+                "page"
+              ],
+              "data-least": [
+                "false",
                 "true"
               ],
               "data-unknown": [
@@ -8814,6 +8857,7 @@
             "parts": "4",
             "order": "steady",
             "marks": "false",
+            "least": "false",
             "unknown": "false",
             "category": "false",
             "fill": "pattern",
@@ -9447,6 +9491,10 @@
                 "False",
                 "True"
               ],
+              "Zero": [
+                "False",
+                "True"
+              ],
               "Unknown": [
                 "False",
                 "True"
@@ -9468,6 +9516,10 @@
                 "false",
                 "true"
               ],
+              "data-zero": [
+                "false",
+                "true"
+              ],
               "data-unknown": [
                 "false",
                 "true"
@@ -9484,12 +9536,14 @@
           },
           "defaults": {
             "mark": "false",
+            "zero": "false",
             "unknown": "false",
             "height": "own",
             "view": "chart"
           },
           "parts": {
             "그려지는 자리": "plot",
+            "0의 선": "zero",
             "때의 이름": "time",
             "끝의 이름과 값": "ends",
             "비켜선 이름을 잇는 선": "leads",
@@ -9504,6 +9558,7 @@
             "weight/body",
             "weight/control",
             "weight/title",
+            "space/1",
             "space/2",
             "radius/pill",
             "line/hair",
@@ -16305,7 +16360,8 @@
               "State": [
                 "Done",
                 "Uploading",
-                "Failed"
+                "Failed",
+                "Local"
               ],
               "Caption": [
                 "Empty",
@@ -16319,7 +16375,8 @@
               "data-state": [
                 "done",
                 "uploading",
-                "failed"
+                "failed",
+                "local"
               ],
               "data-caption": [
                 "empty",

@@ -14,11 +14,12 @@ import {
   tableFigure,
   splitFigure,
   type FigureScale,
+  type LinePoint,
   type MonthFigure,
   type MonthSeries,
 } from '../figures';
 import { groupNumber } from '../number-text';
-import { figureTable, maskOf, noteList, noteMarks, periodRow } from '../figure-markup';
+import { figureTable, maskOf, noteList, noteMarks, periodRow, monthNames } from '../figure-markup';
 import { noteFigure, type TimeNote } from '../time-notes';
 
 const { icon, attrs, $, $$, on } = UI;
@@ -119,6 +120,8 @@ const savings = months(
 );
 /* the same, with the last three months still to come */
 const expected = savings.map((m, i) => (i > 8 ? { ...m, forecast: true } : m));
+/* the same, with two months of which only the least is known */
+const partly = savings.map((m, i) => (i === 4 || i === 11 ? { ...m, atLeast: true } : m));
 /* and how low and how high they may come, wider from month to month */
 const ranged = expected.map((m, i) =>
   m.forecast ? { ...m, low: m.value! - (i - 8) * 4e5, high: m.value! + (i - 8) * 5e5 } : m,
@@ -134,28 +137,46 @@ const daily = [12, 9, 14, 0, 7, 18, 16, 11, 13, 8, 0, 15, 19, 10].map((n, i) => 
   month: `2026-${i < 5 ? 11 : 12}-${String(i < 5 ? 26 + i : i - 4).padStart(2, '0')}`,
   value: n * 1e4,
 }));
-const spans: Record<string, MonthFigure[]> = { long: longer, days: daily };
+/* ten weeks, named as the office counts them */
+const weekly = [310, 295, 342, 360, 351, 388, 402, 376, 415, 431].map((n, i) => ({
+  month: new Date(Date.UTC(2026, 8, 7 + i * 7)).toISOString().slice(0, 10),
+  name: `${37 + i}주`,
+  value: n * 1e4,
+}));
+const spans: Record<string, LinePoint[]> = { long: longer, days: daily, weeks: weekly };
 const done: TimeNote[] = [
   { month: '2026-04', words: '가게를 옮김' },
   { month: '2026-08', words: '온라인 주문을 받음' },
 ];
 const lineChart = (
   p: Props,
-  points = spans[p.span!] ??
-    (p.forecast === 'range' ? ranged : p.forecast === 'true' ? expected : savings),
+  points: LinePoint[] = spans[p.span!] ??
+    (p.forecast === 'range'
+      ? ranged
+      : p.forecast === 'true'
+        ? expected
+        : p.least === 'true'
+          ? partly
+          : savings),
   label = '달마다 모은 돈',
 ) => {
   const goal = p.target === 'true' ? 1e7 : undefined;
+  const page = p.marks === 'page' ? p.marks : undefined;
+  const given = page
+    ? done.map((n, i) => ({ ...n, number: 2 + i * 3 }))
+    : p.marks === 'true'
+      ? done
+      : [];
   if (p.view === 'table')
     return figureTable(
       attrs('line-chart', { size: p.size, height: filled(p), view: p.view }),
       label,
-      tableFigure(points, '원', goal),
+      tableFigure(points, '원', goal, given),
     );
   const figure = lineFigure(points, '원', goal);
-  const { lines, path, marks, periods, end, forecast, range, target } = figure;
+  const { lines, path, marks, periods, room, end, forecast, range, target } = figure;
   const notes = noteFigure(
-    p.marks === 'true' ? done : [],
+    given,
     points.map((m) => m.month),
   );
   const last = (inPlot: boolean) =>
@@ -166,15 +187,15 @@ const lineChart = (
           : '',
       )
       .join('');
-  return `<div ${attrs('line-chart', { size: p.size, height: filled(p), marks: notes.length ? 'true' : undefined })} style="--_n:${points.length}" data-ui="line-chart"><div class="ui-line-chart__axis" aria-hidden="true">${lines.map((l) => `<span style="--_y:${l.y}">${l.words}</span>`).join('')}</div><div class="ui-line-chart__plot">${lines.map((l) => `<i class="ui-line-chart__rule" style="--_y:${l.y}"></i>`).join('')}<svg class="ui-line-chart__line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${range ? `<path class="ui-line-chart__range" d="${range.ground}"></path>${range.bounds.map((d) => `<path class="ui-line-chart__bound" d="${d}"></path>`).join('')}` : ''}<path d="${path}"></path>${forecast ? `<path d="${forecast.path}" data-forecast="true"></path>` : ''}</svg>${target ? `<span class="ui-line-chart__target" aria-hidden="true" data-at="${target.at}" data-side="${target.side}" style="--_y:${target.y}"><span>${target.words}</span></span>` : ''}${noteMarks(notes)}<ul aria-label="${label}${target ? `, ${target.full}` : ''}">${marks
+  return `<div ${attrs('line-chart', { size: p.size, height: filled(p), marks: notes.length ? 'true' : undefined, notes: page })} style="--_n:${points.length}" data-ui="line-chart"><div class="ui-line-chart__axis" aria-hidden="true">${lines.map((l) => `<span style="--_y:${l.y}">${l.words}</span>`).join('')}</div><div class="ui-line-chart__plot">${lines.map((l) => `<i class="ui-line-chart__rule" style="--_y:${l.y}"></i>`).join('')}<svg class="ui-line-chart__line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${range ? `<path class="ui-line-chart__range" d="${range.ground}"></path>${range.bounds.map((d) => `<path class="ui-line-chart__bound" d="${d}"></path>`).join('')}` : ''}<path d="${path}"></path>${forecast ? `<path d="${forecast.path}" data-forecast="true"></path>` : ''}</svg>${target ? `<span class="ui-line-chart__target" aria-hidden="true" data-at="${target.at}" data-side="${target.side}" style="--_y:${target.y}"><span>${target.words}</span></span>` : ''}${noteMarks(notes)}<ul aria-label="${label}${target ? `, ${target.full}` : ''}">${marks
     .map((m, i) =>
       m.y === null
         ? ''
-        : `<li>${markOf('ui-line-chart__dot', m.words, m.now, `--_y:${m.y};--_x:${m.x}`, m.side, flag('now', m.now) + flag('forecast', !!points[i]!.forecast), m.tip)}</li>`,
+        : `<li>${markOf('ui-line-chart__dot', m.words, m.now, `--_y:${m.y};--_x:${m.x}`, m.side, flag('now', m.now) + flag('forecast', !!points[i]!.forecast) + flag('least', m.atLeast), m.tip)}</li>`,
     )
     .join(
       '',
-    )}</ul>${last(true)}</div>${last(false)}${range ? `<div class="ui-line-chart__ends" aria-hidden="true">${range.ends.map((e) => `<span data-kind="${e.kind}" style="--_place:${e.place}">${e.name} <b>${e.words}</b></span>`).join('')}</div>` : ''}<div class="ui-line-chart__months" aria-hidden="true">${marks.map((m) => `<span${flag('now', m.now)}${flag('whole', m.whole)} style="--_x:${m.x};--_room:${m.room}">${m.name}<i>${m.suffix}</i></span>`).join('')}</div>${periodRow('line-chart', periods)}${noteList(notes)}</div>`;
+    )}</ul>${last(true)}</div>${last(false)}${range ? `<div class="ui-line-chart__ends" aria-hidden="true">${range.ends.map((e) => `<span data-kind="${e.kind}" style="--_place:${e.place}">${e.name} <b>${e.words}</b></span>`).join('')}</div>` : ''}${monthNames(marks, room)}${periodRow('line-chart', periods)}${noteList(notes)}</div>`;
 };
 
 /* data-height is written only when asked for */
@@ -665,7 +686,10 @@ export const indicators: Topic = {
         '선은 하나만 긋는다. 둘을 견주려면 그래프를 둘로 나눈다.',
         '값이 있는 마지막 달이 이번 달이다. 그 값만 그래프에 적히고, 나머지는 가리키거나 누르면 나온다.',
         '같은 값을 판의 머리에 크게 적었으면 그 옆에 또 적지 않는다.',
-        '우리가 바꾼 일은 그 달에 번호로 표시한다(marks). 말은 번호 옆에, 자리가 모자라면 그래프 밑 목록에 적힌다.',
+        '우리가 바꾼 일은 그 달에 번호로 표시한다(marks). 말은 번호 옆에, 자리가 모자라면 그래프 밑 목록에 적힌다. 번호를 가리키거나 눌러도 나온다.',
+        '그 일의 목록이 쪽에 이미 있으면 그래프 밑에는 적지 않고(notes="page"), 목록의 번호를 그대로 쓴다(number).',
+        '적어도 얼마인지만 아는 달은 그만큼 그리고 위로 화살표를 붙인다(atLeast). 말에는 ‘이상’이 붙는다.',
+        '주나 분기처럼 한 달이나 하루가 아닌 때에는 이름을 준다(name). 날짜는 가리키면 함께 나온다.',
         '예상이 얼마나 벗어날 수 있는지 알면 달마다 낮은 값과 높은 값을 준다(low, high). 모르면 지어내지 않는다.',
         '예상은 끊어진 선으로 잇고 목표는 가로선 하나로 긋는다. 눈금은 하나를 함께 쓴다.',
         '정확한 숫자가 필요한 사람을 위해 판의 머리에 세그먼트(차트, 표)를 두고 같은 숫자를 표로 바꿔 보인다(view).',
@@ -679,12 +703,16 @@ export const indicators: Topic = {
         height: ['own', 'fill'],
         forecast: ['false', 'true', 'range'],
         target: ['false', 'true'],
-        marks: ['false', 'true'],
-        span: ['year', 'long', 'days'],
+        marks: ['false', 'true', 'page'],
+        least: ['false', 'true'],
+        span: ['year', 'long', 'days', 'weeks'],
         view: ['chart', 'table'],
       },
       labels: {
         marks: '번호 표시',
+        page: '목록은 쪽에 따로 있음',
+        least: '적어도 얼마인지만 아는 달',
+        weeks: '이름이 있는 주마다',
         view: '보기',
         chart: '그래프',
         table: '표',

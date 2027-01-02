@@ -41,3 +41,28 @@ test('every line says both amounts and the change; the marked one takes the Tab 
   );
   expect(html.match(/tabindex="0"/g)).toHaveLength(1);
 });
+
+test('from zero the scale has its line there, and the page says what a difference is', () => {
+  const given = (more: object, before = 100) => (
+    <SlopeChart
+      label="든 돈"
+      unit="원"
+      times={['예상', '실제']}
+      things={[
+        { name: '가', before, after: 75, change: '예상보다 25원 적음' },
+        { name: '나', before: 50, after: 60 },
+      ]}
+      {...more}
+    />
+  );
+  const html = renderToStaticMarkup(given({ zero: true }));
+  expect(html).toContain('__zero" aria-hidden="true"><i style="--_y:100">');
+  expect(html).toContain('d="M0 0L100 25"');
+  expect(html).toContain('aria-label="가, 예상 100원, 실제 75원, 예상보다 25원 적음"');
+  expect(html).toContain('실제 60원, 10원 늘어남');
+  expect(renderToStaticMarkup(given({ zero: true }, -25))).toContain('<i style="--_y:75">');
+  expect(renderToStaticMarkup(given({}))).not.toContain('zero');
+  expect(renderToStaticMarkup(given({ view: 'table', zero: true }))).toContain(
+    '예상보다 25원 적음',
+  );
+});

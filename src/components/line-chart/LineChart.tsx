@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, type CSSProperties, type HTMLAttributes } from
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/indicators.css';
 import { placeWords } from '../../lib/ui/amount-place';
-import { lineFigure, moveMark, tableFigure, type MonthFigure } from '../../lib/ui/figures';
+import { lineFigure, moveMark, tableFigure, type LinePoint } from '../../lib/ui/figures';
 import { cx, dataProps } from '../../lib/ui/react';
 import { noteFigure, placeNotes, type TimeNote } from '../../lib/ui/time-notes';
 import { FigureTable } from '../table/FigureTable';
@@ -19,8 +19,10 @@ export interface LineChartProps extends Omit<HTMLAttributes<HTMLDivElement>, 'ch
   /** What the line is, for a screen reader (달마다 남은 돈). */
   label: string;
   /** The months in order, usually twelve: `month` is `YYYY-MM`, or `YYYY-MM-DD` for days; `value` null where there is
-      none: a gap, of which the table says the `reason` or what is `known`. Past twelve months the years stand under their names. */
-  points: MonthFigure[];
+      none: a gap, of which the table says the `reason` or what is `known`. Past twelve months the years stand under their names.
+      `name` is what the axis calls a point that is no single month or day (37주); `atLeast`, that only the least it can be
+      is known. */
+  points: LinePoint[];
   /** After the amount in full (원, ㎡). */
   unit?: string;
   /** How high it is: `m` in a panel among others, `l` for the one large thing of a screen. */
@@ -30,8 +32,11 @@ export interface LineChartProps extends Omit<HTMLAttributes<HTMLDivElement>, 'ch
   /** The amount to reach: a line across, with its words (목표 1,000만). */
   target?: number;
   /** What was done and when (새 메뉴): an upright line at its month with a number, and its words beside the number or,
-      where they do not fit, in a list under the chart. */
+      where they do not fit, in a list under the chart; the number says them too, on hover, on focus and on a tap. */
   marks?: TimeNote[];
+  /** `page`: the page lists the marks itself, so the list under the chart is for a screen reader only. Give each mark the
+      `number` it has in that list. */
+  notes?: 'chart' | 'page';
   /** `table`: the same figures as a table, every one of them in full. A page puts a SegmentedControl (차트, 표) in the
       panel's head and gives its value here. */
   view?: 'chart' | 'table';
@@ -42,14 +47,25 @@ const at = (y: number, x?: number) =>
 
 export function LineChart({ view = 'chart', ...props }: LineChartProps) {
   if (view === 'chart') return <Lines {...props} />;
-  const { label, points, unit, size = 'm', height, target, marks: _, className, ...rest } = props;
+  const {
+    label,
+    points,
+    unit,
+    size = 'm',
+    height,
+    target,
+    marks,
+    notes: _,
+    className,
+    ...rest
+  } = props;
   return (
     <div
       className={cx('ui-line-chart', className)}
       {...dataProps({ size, height: height === 'fill' ? height : undefined, view })}
       {...rest}
     >
-      <FigureTable label={label} {...tableFigure(points, unit, target)} />
+      <FigureTable label={label} {...tableFigure(points, unit, target, marks)} />
     </div>
   );
 }
@@ -62,13 +78,14 @@ function Lines({
   height,
   target,
   marks: given = [],
+  notes: listed,
   className,
   style,
   onKeyDown,
   ...rest
 }: Omit<LineChartProps, 'view'>) {
   const figure = lineFigure(points, unit, target);
-  const { lines, path, marks, periods, end, forecast, range, target: goal } = figure;
+  const { lines, path, marks, periods, room, end, forecast, range, target: goal } = figure;
   const notes = noteFigure(
     given,
     points.map((p) => p.month),
@@ -96,6 +113,7 @@ function Lines({
         size,
         height: height === 'fill' ? height : undefined,
         marks: notes.length ? 'true' : undefined,
+        notes: listed === 'page' ? listed : undefined,
       })}
       style={{ '--_n': points.length, ...style } as CSSProperties}
       onKeyDown={(e) => {
@@ -150,6 +168,7 @@ function Lines({
                     {...dataProps({
                       now: m.now ? 'true' : undefined,
                       forecast: points[i]!.forecast ? 'true' : undefined,
+                      least: m.atLeast ? 'true' : undefined,
                     })}
                     role="img"
                     aria-label={m.words}
@@ -176,7 +195,12 @@ function Lines({
           ))}
         </div>
       )}
-      <div className="ui-line-chart__months" aria-hidden="true">
+      <div
+        className="ui-line-chart__months"
+        aria-hidden="true"
+        {...dataProps({ named: room ? 'true' : undefined })}
+        style={room ? ({ '--_short': `${room}em` } as CSSProperties) : undefined}
+      >
         {marks.map((m) => (
           <span
             key={m.key}

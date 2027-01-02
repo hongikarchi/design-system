@@ -7,6 +7,7 @@
 //   A dropped file is told as a chosen one is: one `change` from the file input, in React one onFiles
 //   While a file is shown, the input is seen by nobody and out of the Tab order, and a press on the box opens nothing
 //   A folder in a drop is left out: with one a form cannot be sent
+//   With `folder` (plain: webkitdirectory) all files of a chosen folder are sent, and a drop is the page's own (#824)
 //   React with `files` from outside: those that are real files are sent, one the page did not take is not
 //   React: a reset that empties the box is told by onRemove; without `name` the file stays, as the page holds it. A box
 //     drawn anew leaves its input alone
@@ -56,7 +57,7 @@ window.show = (way) => {
   const host = document.querySelector('#app');
   if (way === 'plain') {
     host.innerHTML = '<form id="many">' + plain(' multiple') + '</form><form id="one">' + plain('') + '</form><form id="off">'
-      + plain(' multiple', 'true') + '</form>';
+      + plain(' multiple', 'true') + '</form><form id="folder">' + plain(' multiple webkitdirectory') + '</form>';
     return UI.init(host);
   }
   const root = createRoot(host);
@@ -65,6 +66,7 @@ window.show = (way) => {
     <form id="kept" action={() => told.push('action')}><FileUpload onFiles={onFiles} onRemove={onRemove} /><button id="send">보내기</button></form>
     <form id="one"><FileUpload name="files" multiple={false} onFiles={onFiles} /></form>
     <form id="off"><FileUpload name="files" disabled onFiles={onFiles} /></form>
+    <form id="folder"><FileUpload name="files" folder onFiles={onFiles} onDrop={(e) => told.push('own ' + e.dataTransfer.files[0].name)} /></form>
     <form id="given"><Given first={[file('받은 도면.pdf')]} keep /></form>
     <form id="record"><Given first={[{ name: '올린 도면.pdf', size: '2.4MB' }]} keep /></form>
     <form id="refused"><Given first={[]} /></form>
@@ -215,6 +217,24 @@ for (const way of ['plain', 'React']) {
   await holds('#one', '바.pdf', ['바.pdf'], 1, 'several dropped where one is allowed: the first');
   await drop('#off', '아.pdf');
   await holds('#off', '', [], 0, 'turned off, a drop is refused');
+
+  await drop('#folder', '폴더');
+  await ok(
+    async () => (await box('#folder').getAttribute('data-state')) === 'default',
+    `${way}: a drop on a box for folders is not drawn as dragged over any more`,
+  );
+  if (way === 'React')
+    await ok(
+      () => page.evaluate(`told.join() === 'own 폴더'`),
+      'React: it is the page that hears it',
+    );
+  await holds('#folder', '', [], 0, 'and nothing else is taken of it');
+  await box('#folder').locator('input').setInputFiles(path.join(ROOT, 'src/components/date-field'));
+  await ok(
+    () => page.evaluate(`sent('#folder').sort().join() === 'DateField.test.tsx,DateField.tsx'`),
+    `${way}: all files of a chosen folder are sent (#824)`,
+  );
+  await page.evaluate('told.length = 0');
 
   if (way === 'React') {
     await choose('#kept', '카.pdf');

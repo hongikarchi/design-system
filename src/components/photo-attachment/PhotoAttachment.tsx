@@ -13,7 +13,8 @@ import { ProgressBar } from '../progress-bar/ProgressBar';
     button. Registry: `photo-attachment` in src/lib/ui/topics/content.ts. The upload itself is the host's: it sets
     `state` and `progress`, and answers `onRetry` and `onRemove`. */
 export interface PhotoAttachmentProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
-  state?: 'done' | 'uploading' | 'failed';
+  /** `local`: it is on this device only, for now: neither uploaded nor failed, so nothing is said of either. */
+  state?: 'done' | 'uploading' | 'failed' | 'local';
   /** Whether the caption is written, for pictures; on a live screen it follows `captionContent`. */
   caption?: 'empty' | 'filled';
   /** The thumbnail: an `<img>` of the photo, cropped to the square. */

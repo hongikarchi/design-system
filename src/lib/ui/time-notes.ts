@@ -3,10 +3,13 @@
 
 /** Something that was done at a time of the chart, and may be why it changed. */
 export interface TimeNote {
-  /** One of the chart's times, `YYYY-MM` or `YYYY-MM-DD`; a day in a chart of months stands on its month. */
+  /** `YYYY-MM` or `YYYY-MM-DD`: one of the chart's times, or a day between two of them, which stands at its own place
+      there. A day in a chart of months stands on its month, one in the week that the last point begins on that point. */
   month: string;
   /** What was done, in a few words (새 메뉴). */
   words: string;
+  /** The number it has elsewhere on the page, where the chart shows only some of a list; else they count from 1. */
+  number?: number;
 }
 
 /** Places in percent, each at its own or moved as little as keeps them one step (`--_step`) apart, in order and inside:
@@ -23,24 +26,42 @@ export function spread(at: number[]): string[] {
   });
 }
 
-/** The notes that stand in the times of a chart, in order, each with its number and its place. */
+/** Where a time stands among those of a chart: 2 on the third, 2.5 half way to the fourth; -1 outside them. */
+function placeOf(month: string, times: string[]): number {
+  const own = times.indexOf(month);
+  const at = own < 0 ? times.indexOf(month.slice(0, 7)) : own;
+  const days = times.some((t) => t.length > 7);
+  if (at >= 0 || (days && month.length < 8)) return at; // a month has no one place among days
+  const [time, all] = [Date.parse(month), times.map((t) => Date.parse(t))];
+  const next = all.findIndex((t) => t > time);
+  if (next > 0) return next - 1 + (time - all[next - 1]!) / (all[next]! - all[next - 1]!);
+  const last = all.length - 1;
+  return next < 0 && days && time - all[last]! < all[last]! - all[last - 1]! ? last : -1;
+}
+
+/** The notes that stand in the times of a chart, in order, each with its number and its place; `at` is the time it stands
+    on or after. */
 export function noteFigure(notes: TimeNote[], times: string[]) {
   const n = times.length;
   const found = notes
-    .map(({ month, words }) => {
-      const own = times.indexOf(month);
-      return { at: own < 0 ? times.indexOf(month.slice(0, 7)) : own, month, words };
-    })
+    .map((note) => ({ ...note, at: placeOf(note.month, times) }))
     .filter((note) => note.at >= 0)
     .sort((a, b) => a.at - b.at || a.month.localeCompare(b.month));
   const x = found.map(({ at }) => Number((n > 1 ? (at / (n - 1)) * 100 : 100).toFixed(2)));
-  return spread(x).map((place, i) => ({
-    number: i + 1,
-    x: x[i]!,
-    place,
-    words: found[i]!.words,
-    date: found[i]!.month.replaceAll('-', '.'),
-  }));
+  return spread(x).map((place, i) => {
+    const { number = i + 1, words, month, at } = found[i]!;
+    const date = month.replaceAll('-', '.');
+    return {
+      number,
+      x: x[i]!,
+      place,
+      words,
+      date,
+      at: Math.floor(at),
+      tip: `${date}\n${words}`,
+      said: `${number}번 표시, ${date} ${words}`,
+    };
+  });
 }
 
 /** On which side of its number the words of each note stand, so that they meet no other number, no other words and no

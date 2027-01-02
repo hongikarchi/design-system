@@ -26,7 +26,7 @@ const styleOf = (vars: Record<string, number | string>) => vars as CSSProperties
 
 export function SlopeChart({ view = 'chart', ...props }: SlopeChartProps) {
   if (view === 'chart') return <Slopes {...props} />;
-  const { label, things, times, unit, counted: _c, height, className, ...rest } = props;
+  const { label, things, times, unit, counted: _c, zero: _z, height, className, ...rest } = props;
   return (
     <div
       className={cx('ui-slope-chart', className)}
@@ -44,20 +44,25 @@ function Slopes({
   times,
   unit,
   counted,
+  zero: fromZero,
   height,
   className,
   style,
   onKeyDown,
   ...rest
 }: Omit<SlopeChartProps, 'view'>) {
-  const { lines, before, after, missing } = slopeFigure({ things, times, unit, counted });
+  const figure = slopeFigure({ things, times, unit, counted, zero: fromZero });
+  const { lines, before, after, missing, zero } = figure;
   const root = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => placeEnds(root.current!));
   return (
     <div
       ref={root}
       className={cx('ui-slope-chart', className)}
-      {...dataProps({ height: height === 'fill' ? height : undefined })}
+      {...dataProps({
+        height: height === 'fill' ? height : undefined,
+        zero: zero === undefined ? undefined : 'true',
+      })}
       style={{ ...styleOf({ '--_n': lines.length }), ...style }}
       onKeyDown={(e) => {
         onKeyDown?.(e);
@@ -73,6 +78,13 @@ function Slopes({
       </div>
       <Ends end="before" words={before} />
       <Leads end="before" words={before} />
+      {zero !== undefined && (
+        <div className="ui-slope-chart__zero" aria-hidden="true">
+          <i style={styleOf({ '--_y': zero })}>
+            <span>0</span>
+          </i>
+        </div>
+      )}
       <ul className="ui-slope-chart__plot" aria-label={label}>
         {lines.map((l) => (
           <li key={l.key} {...toneOf(l)}>
