@@ -61,6 +61,7 @@ export function CountDots({
                   className="ui-count-dots__dots ui-tooltip-anchor"
                   {...dataProps({
                     crossed: r.crossed ? 'true' : undefined,
+                    none: r.fives.length ? undefined : 'true',
                     category: r.category,
                   })}
                   role="img"

@@ -72,7 +72,7 @@ window.faults = () => {
   const words = all(WORDS, host).flatMap((e) => [...e.childNodes].filter((n) => !n.classList?.contains('ui-tooltip')).flatMap((n) => inked(n).map((b) => ({ b, said: n.textContent }))));
   words.forEach(({ b, said }, i) => {
     if (b.left < edge.left - 1 || b.right > edge.right + 1 || b.bottom > edge.bottom + 1) out.push('out: ' + said);
-    for (const o of words.slice(i + 1)) if (o.said !== said && Math.min(b.right, o.b.right) - Math.max(b.left, o.b.left) > 0.5 && Math.min(b.bottom, o.b.bottom) - Math.max(b.top, o.b.top) > 4) out.push(said + ' over ' + o.said);
+    for (const o of words.slice(i + 1)) if (o.said !== said && Math.min(b.right, o.b.right) - Math.max(b.left, o.b.left) > 0.5 && Math.min(b.bottom, o.b.bottom) - Math.max(b.top, o.b.top) > b.height * 0.3) out.push(said + ' over ' + o.said);
   });
   for (const e of all('.ui-count-dots i, .ui-dot-rows__dot, .ui-share-rings__ring', host)) { const b = box(e); if (b.left < edge.left - 1 || b.right > edge.right + 1 || b.bottom > edge.bottom + 1) out.push('out: a mark'); }
   const dots = all('.ui-count-dots i:not([data-rest])', host).map(box);
@@ -189,7 +189,7 @@ for (const width of [326, 1160]) {
 for (const [name, ...cells] of [
   ['gaps', '10명 미만', '모름: 출석부를 잃어버림', '12명 이상'],
   ['unsure', '모름: 다섯 명만 답함', '100점 이상', '80점'],
-  ['small', '12,400명', '100% 이상', '1% 미만'],
+  ['small', '12,400명', '99% 이상', '1% 미만'],
 ] as const) {
   await show('default', 326, 'alone', name, { view: 'table' });
   const there = await ask<string[]>("all('td').map((c) => c.textContent)");

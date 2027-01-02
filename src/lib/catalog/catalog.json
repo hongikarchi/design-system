@@ -10275,6 +10275,7 @@
             "color/track",
             "color/ink",
             "color/ink-2",
+            "color/ink-3",
             "color/line",
             "color/cta",
             "type/label",
@@ -10282,6 +10283,7 @@
             "weight/title",
             "space/2",
             "space/4",
+            "line/hair",
             "line/mark"
           ]
         }

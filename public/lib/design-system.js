@@ -384,7 +384,7 @@
 	}
 	// src/lib/ui/above-keyboard.ts
 	/** Less than this, in px, is no keyboard: the bar that stays with a hardware one, a scrollbar, rounding. */
-	var LEAST$5 = 100;
+	var LEAST$6 = 100;
 	/** The window's height, behind the keyboard too: on an iPhone innerHeight loses what the page is moved up by, where the
 	page itself does not scroll. */
 	var windowHeight = () => Math.max(window.innerHeight, document.documentElement.clientHeight);
@@ -419,7 +419,7 @@
 	var MOVED = "ui-keyboard";
 	function keyboardUp() {
 		const view = window.visualViewport;
-		return !!view && !zoomed(view) && windowHeight() - view.height >= LEAST$5;
+		return !!view && !zoomed(view) && windowHeight() - view.height >= LEAST$6;
 	}
 	/** What the keyboard leaves of the window, from edge to edge as what is fixed counts; nothing where there is none. */
 	function overKeyboard() {
@@ -498,7 +498,7 @@
 		};
 		/** Without a keyboard. Looked at again as something in it scrolls: by then what came in later is there. */
 		const still = () => {
-			if (!frame && was < LEAST$5) lead();
+			if (!frame && was < LEAST$6) lead();
 		};
 		/** The layer has scrolled under a head that stays, or its body under the title. */
 		const passed = ({ target }) => {
@@ -513,13 +513,13 @@
 			const field = typed();
 			const keyboard = field ? windowHeight() - view.height : 0;
 			if (field && zoomed(view)) return;
-			if (keyboard >= LEAST$5 && field?.closest("[popover]")?.contains(box) === false) return;
-			if (Math.max(keyboard, was) < LEAST$5) return still();
-			if (frame && was < LEAST$5 && box.offsetHeight > windowHeight() + 1) return;
+			if (keyboard >= LEAST$6 && field?.closest("[popover]")?.contains(box) === false) return;
+			if (Math.max(keyboard, was) < LEAST$6) return still();
+			if (frame && was < LEAST$6 && box.offsetHeight > windowHeight() + 1) return;
 			const rose = keyboard > was;
 			was = keyboard;
 			const stood = box.style.cssText, running = transitions$1(box);
-			if (keyboard < LEAST$5) {
+			if (keyboard < LEAST$6) {
 				rest();
 				still();
 			} else {
@@ -548,7 +548,7 @@
 		/** The answers lie over what scrolls, and so may the head: the field comes out from under them. `by`: only if that is
 		what the answers have grown by, since a field further down was out of sight before. */
 		const clear = (by = 1e400) => {
-			const field = frame || was < LEAST$5 ? null : typed();
+			const field = frame || was < LEAST$6 ? null : typed();
 			if (!field || field.closest("[popover], .ui-float")?.contains(box) === false) return;
 			const [it, room] = [field.getBoundingClientRect(), seenIn(box, field)];
 			const under = it.bottom - room.bottom;
@@ -564,7 +564,7 @@
 			clear(high() - before);
 		});
 		const grown = () => {
-			const writing = was < LEAST$5 ? null : typed()?.closest(WRITING);
+			const writing = was < LEAST$6 ? null : typed()?.closest(WRITING);
 			if (writing) show$1(writing, box, true);
 		};
 		const back = () => {
@@ -1161,15 +1161,15 @@
 		});
 	}
 	// src/lib/ui/tip-place.ts
-	var CHARTS = ".ui-before-after, .ui-column-chart, .ui-dot-map, .ui-heat-grid, .ui-line-chart, .ui-mini-chart, .ui-rank-bars, .ui-seat-squares, .ui-share-tiles, .ui-slope-chart, .ui-split-bar, .ui-stacked-areas, .ui-step-flow, .ui-swing-bars, .ui-waterfall-chart";
-	var LEAST$4 = 160;
+	var CHARTS = ".ui-before-after, .ui-column-chart, .ui-count-dots, .ui-dot-map, .ui-dot-rows, .ui-heat-grid, .ui-line-chart, .ui-mini-chart, .ui-rank-bars, .ui-seat-squares, .ui-share-rings, .ui-share-tiles, .ui-slope-chart, .ui-split-bar, .ui-stacked-areas, .ui-step-flow, .ui-swing-bars, .ui-waterfall-chart";
+	var LEAST$5 = 160;
 	var CORNER$1 = 10;
 	function keepTip(anchor) {
 		const tip = anchor.querySelector(":scope > .ui-tooltip");
 		const chart = anchor.closest(CHARTS)?.getBoundingClientRect();
 		if (!tip || !chart) return;
 		const wide = document.documentElement.clientWidth;
-		const [from, to] = chart.width < LEAST$4 ? [4, wide - 4] : [Math.max(0, chart.left), Math.min(wide, chart.right)];
+		const [from, to] = chart.width < LEAST$5 ? [4, wide - 4] : [Math.max(0, chart.left), Math.min(wide, chart.right)];
 		const zoom = tip.currentCSSZoom ?? 1;
 		tip.style.setProperty("--_most", `${(to - from) / zoom}px`);
 		const box = tip.getBoundingClientRect();
@@ -1235,7 +1235,7 @@
 	});
 	// src/lib/ui/pinned-names.ts
 	/** The room the focus ring takes beside a control, in px. */
-	var RING$1 = 4;
+	var RING$2 = 4;
 	/** Heard on the frame (`.ui-table-wrap`) when something in it takes the focus. */
 	function clearNames(frame, focused) {
 		if (!frame.firstElementChild?.matches("[data-pin='first'][data-name-width='longest']")) return;
@@ -1245,7 +1245,7 @@
 		const names = cell.parentElement.cells[0].getBoundingClientRect();
 		const box = focused.getBoundingClientRect();
 		const strip = parseFloat(getComputedStyle(frame).scrollPaddingRight) || 0;
-		const start = box.left - RING$1 - names.right;
+		const start = box.left - RING$2 - names.right;
 		const end = box.right + strip - frame.getBoundingClientRect().right;
 		if (start < 0) frame.scrollLeft += start;
 		else if (end > 0) frame.scrollLeft += Math.min(start, end);
@@ -1993,11 +1993,11 @@
 	/** Where a box of words opens: beside its dot, and over it in the middle, where a phone has no room beside it. */
 	var sideOf = (x) => x < 34 ? "right" : x > 66 ? "left" : "top";
 	/** The widest dot with an amount of its own, and the least that is still seen, in rem. */
-	var [WIDE$1, LEAST$3] = [2.25, .25];
+	var [WIDE$2, LEAST$4] = [2.25, .25];
 	/** Dots whose areas are true to their amounts: how wide one is, and two round amounts that show the scale. */
 	function areas(values, name, unit = "") {
 		const most = Math.max(...values, 0);
-		const wide = (v) => `${places$5(Math.max(LEAST$3, most ? WIDE$1 * Math.sqrt(Math.max(v, 0) / most) : 0))}rem`;
+		const wide = (v) => `${places$5(Math.max(LEAST$4, most ? WIDE$2 * Math.sqrt(Math.max(v, 0) / most) : 0))}rem`;
 		const power = 10 ** Math.floor(Math.log10(most || 1));
 		const round = [
 			5,
@@ -2843,17 +2843,74 @@
 	})} tabindex="0" aria-label="${label}"><thead><tr>${heads.map((h, i) => `<th${i ? " data-type=\"num\"" : ""}><span class="ui-table__label">${h}</span></th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr><th scope="row">${r.name}</th>${r.cells.map((c) => `<td data-type="num"${c.long ? " data-wrap=\"\"" : ""}>${c.words}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>`;
 	var noteMarks = (notes) => notes.length ? `<div class="ui-line-chart__marks" role="group" aria-label="번호 표시">${notes.map((n, i) => `<span style="--_x:${n.x};--_place:${n.place}"><i></i><b class="ui-tooltip-anchor" role="img" aria-label="${n.said}" tabindex="${i ? -1 : 0}">${n.number}<span class="ui-tooltip" data-side="top" role="tooltip">${n.tip}</span></b><em aria-hidden="true">${n.words}</em></span>`).join("")}</div>` : "";
 	var noteList = (notes) => notes.length ? `<ol class="ui-line-chart__notes" aria-label="표시한 일">${notes.map((n) => `<li><b aria-hidden="true">${n.number}</b><span>${n.words} <small>${n.date}</small></span></li>`).join("")}</ol>` : "";
+	// src/lib/ui/count-figure.ts
+	/** How many a dot stands for: 1, then 10, 50, 100, 500 and so on, until there are few enough to be counted. */
+	function stepOf(all) {
+		for (let ten = 10, step = 1;; ten *= 10) for (const next of [ten, ten * 5]) {
+			if (all / step <= 60) return step;
+			step = next;
+		}
+	}
+	var amountOf$2 = (g, unit) => g.value === null ? unknownWords(g) : fullAmount(g.value, unit) + (g.atLeast ? " 이상" : "");
+	function countFigure({ groups, unit = "명" }) {
+		const step = stepOf(groups.reduce((all, g) => all + (g.value ?? 0), 0));
+		const rows = groups.map((g) => {
+			const value = g.value ?? 0;
+			const whole = Math.floor(value / step);
+			const rest = value > whole * step;
+			const dots = Array.from({ length: whole + (rest ? 1 : 0) }, (_, i) => i < whole ? "whole" : "rest");
+			const amount = amountOf$2(g, unit);
+			return {
+				name: g.name,
+				amount,
+				unknown: g.value === null,
+				change: g.change,
+				crossed: !!g.crossed,
+				category: g.category === void 0 ? void 0 : String(g.category),
+				rest,
+				fives: Array.from({ length: Math.ceil(dots.length / 5) }, (_, i) => dots.slice(i * 5, i * 5 + 5)),
+				said: [`${g.name} ${amount}`, ...g.change ? [g.change] : []]
+			};
+		});
+		const one = fullAmount(step, unit);
+		return {
+			rows,
+			most: Math.max(1, ...rows.map((r) => r.fives.length)),
+			note: step > 1 ? `점 하나가 ${one}${rows.some((r) => r.rest) ? `, 작은 점은 ${one}보다 적음` : ""}` : void 0
+		};
+	}
+	/** The same counts as a table, with what has changed where a group says it. */
+	function countTable({ groups, unit = "명" }) {
+		const changes = groups.some((g) => g.change);
+		return {
+			heads: [
+				"이름",
+				"수",
+				...changes ? ["달라진 만큼"] : []
+			],
+			rows: groups.map((g) => ({
+				name: g.name,
+				cells: [{
+					words: amountOf$2(g, unit),
+					long: g.value === null && !!g.reason
+				}, ...changes ? [{
+					words: g.change ?? "",
+					long: true
+				}] : []]
+			}))
+		};
+	}
 	/** How thick the largest later step is beside a broken first one. */
 	var AFTER = 60;
 	/** The least that can be seen, about 3 of 160. Only zero is less. */
-	var LEAST$2 = 2;
+	var LEAST$3 = 2;
 	/** How many points of a hundred part the largest loss from the next one. */
 	var CLEAR = 10;
 	var places$4 = (n) => Number(n.toFixed(2)) || 0;
 	var known = (s) => !!s && s.value !== null;
 	/** How much of `from` went on to `to`. `null` where that cannot be said: one is not known, `from` is zero, or the two
 	bounds leave it open. */
-	function shareOf$1(from, to, digits) {
+	function shareOf$2(from, to, digits) {
 		if (!known(from) || !known(to)) return null;
 		const grew = to.value > from.value;
 		if (from.atLeast && (to.atLeast || grew)) return null;
@@ -2885,13 +2942,13 @@
 		const step = steps[i];
 		const before = i > start ? steps[i - 1] : void 0;
 		const lines = [known(step) ? `${step.name} ${countWords(step, unit)}` : `${step.name} ${unknownWords(step)}`];
-		const share = shareOf$1(before, step, digits);
+		const share = shareOf$2(before, step, digits);
 		if (share && known(before) && known(step)) {
 			const by = step.value - before.value;
 			if (by <= 0) lines.push(`앞 단계의 ${share.words}`);
 			if (by) lines.push(`${fullAmount(Math.abs(by), unit)}${share.bound && " 이상"} ${by < 0 ? "줄어듦" : "늘어남"}`);
 		}
-		const all = i > start + 1 ? shareOf$1(steps[start], step, digits) : null;
+		const all = i > start + 1 ? shareOf$2(steps[start], step, digits) : null;
 		const first = start ? steps[start].name : "처음";
 		if (all) lines.push(all.words === "늘어남" ? `${first}보다 많음` : `${first}의 ${all.words}`);
 		if (i && start === i) lines.push("앞 단계와 따로 셈");
@@ -2946,7 +3003,7 @@
 		const later = Math.max(0, ...counts.slice(1).map((n) => n ?? 0));
 		const broken = !steps[1]?.apart && counts[0] !== null && later > 0 && later < counts[0] * .1;
 		const scale = broken ? AFTER / later : 100 / (Math.max(later, counts[0] ?? 0) || 1);
-		const thick = counts.map((n, i) => n === null ? null : n && Math.max(LEAST$2, broken && !i ? 100 : n * scale));
+		const thick = counts.map((n, i) => n === null ? null : n && Math.max(LEAST$3, broken && !i ? 100 : n * scale));
 		const at = (i) => {
 			if (thick[i] !== null) return thick[i];
 			const start = startOf(steps, i);
@@ -2958,7 +3015,7 @@
 			if (from < 0 || to < 0) return thick[Math.max(from, to)] ?? AFTER;
 			return thick[from] + (thick[to] - thick[from]) * (i - from) / (to - from);
 		};
-		const shares = steps.slice(1).map((s, i) => s.apart ? null : shareOf$1(steps[i], s, digits));
+		const shares = steps.slice(1).map((s, i) => s.apart ? null : shareOf$2(steps[i], s, digits));
 		const marked = markWeakest ? weakest(shares, steps) : -1;
 		return {
 			broken,
@@ -2990,8 +3047,8 @@
 	function sharesOf(steps, i, digits) {
 		const start = startOf(steps, i);
 		if (i === start) return [i ? APART : "", ""];
-		const all = shareOf$1(steps[start], steps[i], digits)?.words ?? "";
-		return [shareOf$1(steps[i - 1], steps[i], digits)?.words ?? "", start && all ? `${steps[start].name} 대비 ${all}` : all];
+		const all = shareOf$2(steps[start], steps[i], digits)?.words ?? "";
+		return [shareOf$2(steps[i - 1], steps[i], digits)?.words ?? "", start && all ? `${steps[start].name} 대비 ${all}` : all];
 	}
 	/** The same figures as a table: the count, and what of the step before and of the first one it is. */
 	function flowTable({ steps, unit = "", digits }) {
@@ -3254,6 +3311,178 @@
 			columns: Math.ceil(of / (of <= 12 ? 1 : of <= 24 ? 2 : 3)),
 			squares: Array.from({ length: of }, (_, i) => i < filled),
 			said: [`${fullAmount(of, unit)} 가운데 ${value === null ? known : fullAmount(value, unit)}`]
+		};
+	}
+	// src/lib/ui/ring-figure.ts
+	/** How wide the ring of the largest group is, and the least in which a share can be read, in rem. */
+	var [WIDE$1, LEAST$2] = [8, 3.5];
+	/** 56%; never 100% or 0% of a group that is not wholly or not at all so. */
+	function shareOf$1({ of, value, atLeast }) {
+		if (value === null || !of) return void 0;
+		const share = value / of * 100;
+		const [percent, bound] = atLeast && share < 100 ? [Math.floor(places$5(share)), "이상"] : share > 0 && share < .5 ? [1, "미만"] : [share > 99 && share < 100 ? 99 : Math.round(share), ""];
+		return {
+			at: places$5(Math.min(100, share)),
+			percent: `${percent}%`,
+			bound
+		};
+	}
+	var wordsOf = (g) => {
+		const share = shareOf$1(g);
+		return share ? [share.percent, share.bound].filter(Boolean).join(" ") : "–";
+	};
+	var amountOf$1 = (g, unit) => g.value === null ? unknownWords(g) : fullAmount(g.value, unit) + (g.atLeast ? " 이상" : "");
+	function ringFigure({ groups, unit = "명" }) {
+		const most = Math.max(...groups.map((g) => g.of), 0) || 1;
+		const sized = groups.map((g) => ({
+			g,
+			d: WIDE$1 * Math.sqrt(Math.max(0, g.of) / most)
+		}));
+		const raised = sized.filter(({ d }) => d < LEAST$2).map(({ g }) => g.name);
+		return {
+			rings: sized.map(({ g, d }) => {
+				const count = `${fullAmount(g.of, unit)} 가운데 ${amountOf$1(g, unit)}`;
+				const share = shareOf$1(g);
+				return {
+					name: g.name,
+					d: places$5(Math.max(LEAST$2, d)),
+					share,
+					unknown: g.value === null,
+					category: g.category === void 0 ? void 0 : String(g.category),
+					count,
+					said: [
+						g.name,
+						count,
+						...share ? [wordsOf(g)] : []
+					]
+				};
+			}),
+			note: raised.length ? `실제 크기보다 크게 그린 고리: ${raised.join(", ")}` : void 0
+		};
+	}
+	/** The same groups as a table. */
+	function ringTable({ groups, unit = "명" }) {
+		return {
+			heads: [
+				"이름",
+				"모두",
+				"그 가운데",
+				"몫"
+			],
+			rows: groups.map((g) => ({
+				name: g.name,
+				cells: [
+					{
+						words: fullAmount(g.of, unit),
+						long: false
+					},
+					{
+						words: amountOf$1(g, unit),
+						long: g.value === null && !!g.reason
+					},
+					{
+						words: wordsOf(g),
+						long: false
+					}
+				]
+			}))
+		};
+	}
+	// src/lib/ui/row-figure.ts
+	var amountOf = (t, unit) => t.value === null ? unknownWords(t) : fullAmount(t.value, unit) + (t.atLeast ? " 이상" : "");
+	/** The lines between two ends that are given (0, 25, 50, 75, 100): whole round steps, or none where there are no such. */
+	function linesBetween(low, high) {
+		for (const n of [
+			4,
+			5,
+			3,
+			2
+		]) {
+			const step = (high - low) / n;
+			if (step >= 1 && /^(1|2|25|5)0*$/.test(String(step))) return Array.from({ length: n + 1 }, (_, i) => low + i * step);
+		}
+	}
+	function rowFigure({ things, unit = "", target, average, min = 0, max }) {
+		const marks = [{
+			kind: "target",
+			name: "목표",
+			same: "목표와",
+			value: target
+		}, {
+			kind: "average",
+			name: "평균",
+			same: "평균과",
+			value: average
+		}].filter((m) => m.value !== void 0);
+		const known = things.flatMap((t) => t.value === null ? [] : [t.value]);
+		const all = [
+			min,
+			max ?? min,
+			...known,
+			...marks.map((m) => m.value)
+		];
+		const lines = min === Math.min(...all) && max === Math.max(...all) && linesBetween(min, max) || axisLines(all);
+		const [low, high] = [lines[0], lines.at(-1)];
+		const x = (v) => places$5((v - low) / (high - low) * 100);
+		const against = (value, mark) => {
+			const by = Number((value - mark.value).toPrecision(12));
+			return by ? `${mark.name}보다 ${fullAmount(Math.abs(by), unit)} ${by > 0 ? "많음" : "적음"}` : `${mark.same} 같음`;
+		};
+		const marking = things.some((t) => t.mark);
+		const stop = Math.max(0, things.findIndex((t) => t.mark));
+		return {
+			lines: lines.map((v) => ({
+				x: x(v),
+				words: axisWords(lines).line(v),
+				zero: !v && low < 0
+			})),
+			marks: marks.map(({ kind, name, value }) => ({
+				kind,
+				x: x(value),
+				words: `${name} ${fullAmount(value, unit)}`
+			})),
+			rows: things.map((t, i) => {
+				const amount = amountOf(t, unit);
+				const beside = t.value === null || t.atLeast ? [] : marks.map((m) => against(t.value, m));
+				const at = t.value === null ? void 0 : x(t.value);
+				return {
+					name: t.name,
+					amount,
+					at,
+					side: sideOf(at ?? 0),
+					atLeast: !!t.atLeast && at !== void 0,
+					mark: !!t.mark,
+					faded: marking && !t.mark,
+					category: t.category === void 0 ? void 0 : String(t.category),
+					stop: i === stop,
+					said: [`${t.name} ${amount}`, ...beside]
+				};
+			})
+		};
+	}
+	/** The same amounts as a table; what they are held against are its last rows. */
+	function rowTable(given) {
+		const { things, unit = "", target, average } = given;
+		const last = (name, value) => value === void 0 ? [] : [{
+			name,
+			cells: [{
+				words: fullAmount(value, unit),
+				long: false
+			}]
+		}];
+		return {
+			heads: ["이름", "값"],
+			rows: [
+				...things.map((t) => ({
+					name: t.name,
+					cells: [{
+						words: amountOf(t, unit),
+						long: t.value === null && !!t.reason
+					}]
+				})),
+				...last("목표", target),
+				...last("평균", average)
+			]
 		};
 	}
 	// src/lib/ui/slope-figure.ts
@@ -4453,6 +4682,7 @@
 		rest: "남는 돈",
 		unit: "만원"
 	});
+	var RING$1 = "M50 7a43 43 0 0 1 0 86a43 43 0 0 1 0-86";
 	var tipOf = (words) => `<span class="ui-tooltip" data-side="top" role="tooltip">${words}</span>`;
 	var noted = (name, note) => name + (note ? `<small>${note}</small>` : "");
 	var waterfallChart = (p = {}, given = waterfallSample(p)) => {
@@ -5027,6 +5257,141 @@
 			size
 		})} style="--_blocks:${blocks}"><div class="ui-seat-squares__body ui-tooltip-anchor" role="img" aria-label="${[label, ...said].join(", ")}" tabindex="0">${fives.length ? `<span class="ui-seat-squares__seats">${block(fives)}${beyond.length ? block(beyond, true) : ""}</span>` : ""}${size && fives.length ? "" : `<div class="ui-seat-squares__words"><span class="ui-seat-squares__count"><b>${count.taken}</b> / ${count.of}${aim ? `<small>${aim}</small>` : ""}</span><ul class="ui-seat-squares__keys">${keys.map((k) => `<li>${square({ kind: k.kind })}<span>${k.name}</span>${k.count ? `<b>${k.count}</b>` : ""}</li>`).join("")}</ul></div>`}${tipOf(said.join("\n"))}</div></div>`;
 	};
+	var mark$2 = (cls, said, stop, more = "", side = "top") => `class="${cls} ui-tooltip-anchor"${more} role="img" aria-label="${said.join(", ")}" tabindex="${stop ? 0 : -1}">{}<span class="ui-tooltip" data-side="${side}" role="tooltip">${said.join("\n")}</span>`;
+	var countSample = (p = {}) => {
+		const many = p.people === "430";
+		const unknown = p.unknown === "true";
+		return { groups: [
+			{
+				name: "처음 온 사람",
+				value: many ? 184 : 14,
+				change: many ? "지난달보다 36명 많음" : "지난달보다 5명 많음",
+				category: p.category === "true" ? 2 : void 0
+			},
+			{
+				name: "다시 온 사람",
+				value: unknown ? null : many ? 203 : 23,
+				known: unknown ? "30명 미만" : void 0,
+				change: unknown ? void 0 : many ? "지난달보다 12명 적음" : "지난달과 같음",
+				category: p.category === "true" ? 5 : void 0
+			},
+			{
+				name: "취소한 사람",
+				value: many ? 43 : 4,
+				crossed: true
+			}
+		] };
+	};
+	var countDots = (p = {}, given = countSample(p)) => {
+		const label = "도자기 수업에 온 사람";
+		const height = p.height === "fill" ? p.height : void 0;
+		if (p.view === "table") return figureTable(attrs$30("count-dots", {
+			height,
+			view: p.view
+		}), label, countTable(given));
+		const { rows, most, note } = countFigure(given);
+		return `<div ${attrs$30("count-dots", { height })} data-ui="count-dots" style="--_n:${most}"><ul class="ui-count-dots__groups" aria-label="${label}">${rows.map((r, i) => {
+			const fives = r.fives.map((five) => `<span>${five.map((d) => `<i${flag$1("rest", d === "rest")}></i>`).join("")}</span>`).join("");
+			const cls = mark$2("ui-count-dots__dots", r.said, !i, flag$1("crossed", r.crossed) + flag$1("none", !r.fives.length) + (r.category ? ` data-category="${r.category}"` : ""));
+			return `<li><div class="ui-count-dots__words" aria-hidden="true"><span>${r.name}</span><b${flag$1("unknown", r.unknown)}>${r.amount}</b>${r.change ? `<small>${r.change}</small>` : ""}</div><span ${cls.replace("{}", fives)}</span></li>`;
+		}).join("")}</ul>${note ? `<p class="ui-count-dots__note">${note}</p>` : ""}</div>`;
+	};
+	var rowSample = (p = {}) => ({
+		things: [
+			["물레 첫걸음", 91],
+			["손으로 빚는 접시", 88],
+			["유약 입히기", 84],
+			["아이와 함께 만드는 컵", 76],
+			["흙 고르기", 62]
+		].map(([name, value], i) => p.unknown === "true" && i === 2 ? {
+			name,
+			value: null,
+			reason: "다섯 명만 답함"
+		} : {
+			name,
+			value,
+			atLeast: p.unknown === "true" && i === 3,
+			mark: p.mark === "true" && i === 4
+		}),
+		unit: "점",
+		target: p.line === "target" || p.line === "both" ? 70 : void 0,
+		average: p.line === "average" || p.line === "both" ? 80.2 : void 0,
+		min: p.scale === "own" ? 50 : void 0,
+		max: 100
+	});
+	var dotRows = (p = {}, given = rowSample({
+		line: "target",
+		...p
+	})) => {
+		const label = "수업마다 준 점수";
+		const height = p.height === "fill" ? p.height : void 0;
+		if (p.view === "table") return figureTable(attrs$30("dot-rows", {
+			height,
+			view: p.view
+		}), label, rowTable(given));
+		const { lines, marks, rows } = rowFigure(given);
+		const rules = lines.map((l) => `<i${flag$1("zero", l.zero)} style="--_x:${l.x}"></i>`).join("") + marks.map((m) => `<i data-line="${m.kind}" style="--_x:${m.x}"></i>`).join("");
+		return `<div ${attrs$30("dot-rows", { height })} data-ui="dot-rows">${marks.length ? `<ul class="ui-dot-rows__keys">${marks.map((m) => `<li><i data-line="${m.kind}"></i>${m.words}</li>`).join("")}</ul>` : ""}<div class="ui-dot-rows__body"><ul class="ui-dot-rows__rows" aria-label="${label}">${rows.map((r) => {
+			const dot = mark$2("ui-dot-rows__dot", r.said, r.stop, (r.category ? ` data-category="${r.category}"` : "") + flag$1("least", r.atLeast) + (r.at === void 0 ? flag$1("unknown", true) : ` style="--_x:${r.at}"`), r.side);
+			return `<li${flag$1("mark", r.mark)}${flag$1("faded", r.faded)}><span class="ui-dot-rows__name" aria-hidden="true">${r.name}</span><span class="ui-dot-rows__track">${rules}<span ${dot.replace("{}", r.at === void 0 ? r.amount : "")}</span></span>${r.at === void 0 ? "" : `<b class="ui-dot-rows__amount" aria-hidden="true">${r.amount}</b>`}</li>`;
+		}).join("")}</ul><div class="ui-dot-rows__scale" aria-hidden="true">${lines.map((l) => `<span style="--_x:${l.x}">${l.words}</span>`).join("")}</div></div></div>`;
+	};
+	var ringSample = (p = {}) => ({ groups: [
+		[
+			"20대",
+			48,
+			15
+		],
+		[
+			"30대",
+			126,
+			71
+		],
+		[
+			"40대",
+			83,
+			52
+		],
+		[
+			"50대 이상",
+			21,
+			17
+		]
+	].map(([name, of, value], i) => ({
+		name,
+		of: p.small === "true" && i === 3 ? 9 : of,
+		...p.unknown === "true" && i === 0 ? {
+			value: null,
+			known: "10명 미만"
+		} : {
+			value: p.small === "true" && i === 3 ? 7 : value,
+			atLeast: p.unknown === "true" && i === 2
+		},
+		category: p.category === "true" ? [
+			5,
+			2,
+			3,
+			7
+		][i] : void 0
+	})) });
+	var shareRings = (p = {}, given = ringSample(p)) => {
+		const label = "나이마다 다시 온 사람";
+		const height = p.height === "fill" ? p.height : void 0;
+		if (p.view === "table") return figureTable(attrs$30("share-rings", {
+			height,
+			view: p.view
+		}), label, ringTable(given));
+		const { rings, note } = ringFigure(given);
+		return `<div ${attrs$30("share-rings", { height })} data-ui="share-rings"><ul class="ui-share-rings__rings" aria-label="${label}" style="--_n:${rings.length}">${rings.map((r, i) => {
+			const inside = `<svg viewBox="0 0 100 100" aria-hidden="true"><circle class="ui-share-rings__track" cx="50" cy="50" r="43"></circle><path class="ui-share-rings__value" d="${RING$1}" pathLength="100"></path><circle class="ui-share-rings__edge" cx="50" cy="50" r="50"></circle><circle class="ui-share-rings__edge" cx="50" cy="50" r="36"></circle></svg><span class="ui-share-rings__share"><b>${r.share?.percent ?? "–"}</b>${r.share?.bound ? `<small>${r.share.bound}</small>` : ""}</span>`;
+			return `<li><span ${mark$2("ui-share-rings__ring", r.said, !i, (r.category ? ` data-category="${r.category}"` : "") + flag$1("unknown", r.unknown) + ` style="--_d:${r.d}rem;--_at:${r.share?.at ?? 0}"`).replace("{}", inside)}</span><span class="ui-share-rings__words" aria-hidden="true"><b>${r.name}</b><span>${r.count}</span></span></li>`;
+		}).join("")}</ul>${note ? `<p class="ui-share-rings__note">${note}</p>` : ""}</div>`;
+	};
+	for (const id of [
+		"count-dots",
+		"dot-rows",
+		"share-rings"
+	]) UI.part(id, wireFigureMarks);
 	var charts = {
 		id: "charts",
 		ko: "대시보드 그래프",
@@ -6057,6 +6422,249 @@
 				wide: true,
 				render: (p) => seatSquares(p),
 				stage: () => `<div class="demo-charts-figure">${seatSquares({ over: "true" })}</div>`
+			},
+			{
+				id: "count-dots",
+				ko: "세는 점",
+				en: "Count dots",
+				also: [
+					"점 그림",
+					"픽토그램",
+					"사람 수 그림"
+				],
+				keywords: [
+					"몇 명이고 어떤 사람들인지",
+					"한 사람에 점 하나",
+					"처음 온 사람과 다시 온 사람",
+					"취소한 사람을 가위표로"
+				],
+				use: "몇 명이고 어떤 사람들인지를 하나씩 셀 수 있는 점으로 볼 때.",
+				rules: [
+					"점 하나가 한 사람이고 다섯씩 끊어 놓는다. 묶음마다 이름과 수가 옆에 선다.",
+					"모두 예순이 넘으면 점 하나가 열 명이나 그보다 많은 사람이 되고, 그래프가 아래에 그렇게 적는다. 남는 수는 작은 점이 된다.",
+					"빠진 묶음에는 crossed를 준다. 점 대신 가위표라서 색이 없어도 갈린다.",
+					"달라진 만큼은 화면의 말로 준다(change, 지난달보다 6명 많음).",
+					"묶음은 준 순서로 선다. 모두 몇 명인지는 패널의 제목이나 숫자 칸이 말한다."
+				],
+				diff: {
+					"seat-squares": "정해진 자리 수가 없을 때. 빈 자리가 없고 온 사람만 있다",
+					"rank-bars": "많고 적음을 견주는 것이 아니라 몇 안 되는 수를 낱낱이 볼 때",
+					"split-bar": "전체의 몫이 아니라 사람의 수"
+				},
+				props: {
+					people: ["41", "430"],
+					unknown: ["false", "true"],
+					category: ["false", "true"],
+					height: ["own", "fill"],
+					view: ["chart", "table"]
+				},
+				labels: {
+					people: "모두 몇 명",
+					unknown: "정확한 수를 모름",
+					category: "정한 색",
+					height: "높이",
+					own: "정해진 높이",
+					fill: "놓인 자리를 채움",
+					view: "보기",
+					chart: "그래프",
+					table: "표"
+				},
+				parts: {
+					"묶음 모두": "groups",
+					"이름과 수": "words",
+					"한 묶음의 점": "dots",
+					"점 하나의 뜻": "note"
+				},
+				slots: {},
+				needs: ["basics", "feedback"],
+				tokens: [
+					"color/ink",
+					"color/ink-2",
+					"type/label",
+					"type/small",
+					"weight/body",
+					"weight/title",
+					"space/2",
+					"space/3",
+					"space/4",
+					"radius/s",
+					"radius/pill",
+					"line/mark"
+				],
+				wide: true,
+				render: (p) => countDots(p),
+				stage: () => `<div class="demo-charts-figure">${countDots()}</div>`
+			},
+			{
+				id: "dot-rows",
+				ko: "눈금 위의 점",
+				en: "Dot rows",
+				also: [
+					"점 줄",
+					"도트 플롯",
+					"한 눈금 비교"
+				],
+				keywords: [
+					"여럿이 눈금 하나에서 어디에 있는지",
+					"줄마다 점 하나",
+					"목표나 평균의 어느 쪽인지",
+					"점수 견주기"
+				],
+				use: "셋에서 여덟 가지가 눈금 하나 위의 어디에 있는지, 목표나 평균의 어느 쪽인지 볼 때.",
+				rules: [
+					"한 줄이 한 가지다. 점은 눈금 위에 서고 값은 줄 끝에 적힌다.",
+					"눈금은 0에서 시작한다. 1점에서 5점처럼 처음과 끝이 따로 정해진 눈금이면 min과 max로 준다.",
+					"목표(target)와 평균(average)은 모든 줄을 지나는 선이고, 뜻과 값은 그래프 위에 적힌다. 평균은 화면이 셈해서 준다.",
+					"모르는 것은 점 자리에 말이 선다. 적어도 얼마인지만 알면 점 옆에 화살표가 붙고 ‘이상’이라고 적힌다(atLeast).",
+					"제목이 말하는 하나나 둘에만 mark를 준다. 나머지는 회색이 된다.",
+					"줄은 준 순서로 선다. 정해진 순서가 없으면 큰 것부터 준다."
+				],
+				diff: {
+					"rank-bars": "길이로 크기를 견주는 것이 아니라 눈금과 선을 기준으로 자리를 볼 때",
+					"slope-chart": "두 때 사이의 움직임이 아니라 한때의 자리",
+					"dot-map": "값이 둘이 아니라 하나일 때",
+					"meter-list": "저마다의 한도가 아니라 모두에게 같은 눈금"
+				},
+				props: {
+					line: [
+						"target",
+						"average",
+						"both",
+						"none"
+					],
+					scale: ["zero", "own"],
+					mark: ["false", "true"],
+					unknown: ["false", "true"],
+					height: ["own", "fill"],
+					view: ["chart", "table"]
+				},
+				labels: {
+					line: "기준선",
+					target: "목표",
+					average: "평균",
+					both: "목표와 평균",
+					none: "없음",
+					scale: "눈금",
+					zero: "0에서 시작",
+					"scale.own": "따로 정한 눈금",
+					mark: "하나를 표시함",
+					unknown: "모르는 것과 적어도 그만큼인 것",
+					height: "높이",
+					own: "정해진 높이",
+					fill: "놓인 자리를 채움",
+					view: "보기",
+					chart: "그래프",
+					table: "표"
+				},
+				parts: {
+					"선의 뜻": "keys",
+					"줄과 눈금": "body",
+					"줄 모두": "rows",
+					이름: "name",
+					"점이 서는 자리": "track",
+					점: "dot",
+					값: "amount",
+					"눈금의 수": "scale"
+				},
+				slots: {},
+				needs: ["basics", "feedback"],
+				tokens: [
+					"color/surface",
+					"color/ink",
+					"color/ink-2",
+					"color/ink-3",
+					"type/label",
+					"type/small",
+					"weight/control",
+					"weight/title",
+					"space/1",
+					"space/2",
+					"space/3",
+					"space/4",
+					"radius/pill",
+					"line/hair",
+					"line/mark"
+				],
+				wide: true,
+				render: (p) => dotRows(p),
+				stage: () => `<div class="demo-charts-figure">${dotRows({ line: "target" })}</div>`
+			},
+			{
+				id: "share-rings",
+				ko: "몫 고리",
+				en: "Share rings",
+				also: [
+					"크기가 다른 도넛",
+					"비율 고리",
+					"도넛 비교"
+				],
+				keywords: [
+					"크기가 다른 모임들의 비율",
+					"모임이 클수록 큰 고리",
+					"나이마다 몇 퍼센트인지",
+					"비율과 사람 수를 함께"
+				],
+				use: "크기가 다른 둘에서 다섯 모임의 비율을 견주면서 어느 모임이 큰지도 함께 볼 때.",
+				rules: [
+					"고리의 넓이가 모임의 크기다. 채운 만큼이 비율이고, 비율은 고리 안에, 이름과 수는 아래에 적힌다.",
+					"가장 큰 모임의 5분의 1보다 작은 모임은 글자가 읽히도록 더 크게 그리고, 그래프가 아래에 그렇게 적는다.",
+					"모임은 준 순서로 선다. 나이처럼 순서가 있으면 그 순서로, 없으면 큰 모임부터 준다.",
+					"몇 명 안 되는 모임의 비율은 한두 명에도 크게 바뀐다. 제목에서 그 비율을 내세우지 않는다.",
+					"비율의 작은 차이를 견주는 것이 먼저면 meter-list를 쓴다."
+				],
+				diff: {
+					gauge: "비율 하나가 아니라 크기가 다른 여러 모임의 비율",
+					"meter-list": "비율만이 아니라 모임의 크기까지 볼 때",
+					"share-tiles": "한 전체의 몫이 아니라 모임마다 따로 셈한 비율"
+				},
+				props: {
+					small: ["false", "true"],
+					unknown: ["false", "true"],
+					category: ["false", "true"],
+					height: ["own", "fill"],
+					view: ["chart", "table"]
+				},
+				labels: {
+					small: "아주 작은 모임이 있음",
+					unknown: "모르는 것과 적어도 그만큼인 것",
+					category: "정한 색",
+					height: "높이",
+					own: "정해진 높이",
+					fill: "놓인 자리를 채움",
+					view: "보기",
+					chart: "그래프",
+					table: "표"
+				},
+				parts: {
+					"고리 모두": "rings",
+					"고리 하나": "ring",
+					"고리의 바탕": "track",
+					"채운 만큼": "value",
+					"고리의 테두리": "edge",
+					비율: "share",
+					"이름과 수": "words",
+					"크게 그린 것": "note"
+				},
+				slots: {},
+				needs: ["basics", "feedback"],
+				tokens: [
+					"color/track",
+					"color/ink",
+					"color/ink-2",
+					"color/ink-3",
+					"color/line",
+					"color/cta",
+					"type/label",
+					"type/small",
+					"weight/title",
+					"space/2",
+					"space/4",
+					"line/hair",
+					"line/mark"
+				],
+				wide: true,
+				render: (p) => shareRings(p),
+				stage: () => `<div class="demo-charts-figure">${shareRings()}</div>`
 			}
 		]
 	};

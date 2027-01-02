@@ -2712,14 +2712,14 @@ li[data-marked] > .ui-share-tiles__tile,
   align-items: center;
 }
 .ui-count-dots__words {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0 var(--space-2);
   word-break: keep-all;
   overflow-wrap: anywhere;
 }
+.ui-count-dots__words > span {
+  margin-right: var(--space-2);
+}
 .ui-count-dots__words > b {
+  display: inline-block;
   font-weight: var(--weight-title);
 }
 .ui-count-dots__words > b[data-unknown] {
@@ -2727,7 +2727,7 @@ li[data-marked] > .ui-share-tiles__tile,
   font-weight: var(--weight-body);
 }
 .ui-count-dots__words > small {
-  flex: 1 0 100%;
+  display: block;
   color: var(--color-ink-2);
   font-size: var(--type-small);
 }
@@ -2757,9 +2757,8 @@ li[data-marked] > .ui-share-tiles__tile,
   background: var(--_hue);
 }
 .ui-count-dots i[data-rest] {
-  --_rest: calc(var(--_d) * 0.6);
-  width: var(--_rest);
-  height: var(--_rest);
+  margin-inline: calc(var(--_d) * -0.2);
+  scale: 0.6;
 }
 .ui-count-dots [data-crossed] i {
   border: 0;
@@ -2792,6 +2791,12 @@ li[data-marked] > .ui-share-tiles__tile,
     --_room: 100cqi;
     grid-template-columns: minmax(0, 1fr);
   }
+  /* no dots: the words alone are the mark */
+  .ui-count-dots__dots[data-none] {
+    grid-area: 1 / 1;
+    align-self: stretch;
+    min-height: 0;
+  }
 }
 @media (pointer: coarse) {
   .ui-count-dots__dots {
@@ -2821,9 +2826,6 @@ li[data-marked] > .ui-share-tiles__tile,
 @media (forced-colors: active) {
   .ui-count-dots :not([data-crossed]) > span > i {
     border: calc(var(--_d) / 2) solid CanvasText;
-  }
-  .ui-count-dots :not([data-crossed]) > span > i[data-rest] {
-    border-width: calc(var(--_rest) / 2);
   }
 }
 
@@ -2892,6 +2894,7 @@ li[data-marked] > .ui-share-tiles__tile,
 }
 .ui-dot-rows__amount {
   grid-column: 3;
+  padding-left: 0.25rem;
   font-weight: var(--weight-control);
   text-align: right;
 }
@@ -2914,6 +2917,10 @@ li[data-marked] > .ui-share-tiles__tile,
   inset-block: 0;
   left: calc(var(--_x) * 1%);
   translate: -50%;
+}
+/* air between the pieces, so that the dashes run on evenly from row to row */
+.ui-dot-rows__track > i[data-line='target'] {
+  inset-block: 0.125rem;
 }
 .ui-dot-rows__dot:not([data-unknown]) {
   --_d: 0.875rem;
@@ -2972,6 +2979,13 @@ li[data-marked] > .ui-share-tiles__tile,
   font-size: var(--type-small);
   white-space: nowrap;
 }
+/* under their lines, but the two ends no further out than the chart */
+.ui-dot-rows__scale > span:first-child {
+  translate: max(-50%, -1rem);
+}
+.ui-dot-rows__scale > span:last-child {
+  translate: min(-50%, 1rem - 100%);
+}
 .ui-dot-rows__scale {
   margin-top: var(--space-1);
 }
@@ -2999,13 +3013,6 @@ li[data-marked] > .ui-share-tiles__tile,
   }
   .ui-dot-rows__scale > span {
     grid-area: 1 / 1 / auto / -1;
-  }
-  /* the numbers of the two ends stay inside the chart */
-  .ui-dot-rows__scale > span:first-child {
-    translate: -1rem;
-  }
-  .ui-dot-rows__scale > span:last-child {
-    translate: calc(1rem - 100%);
   }
 }
 @media (pointer: coarse) {
@@ -3089,10 +3096,12 @@ li[data-marked] > .ui-share-tiles__tile,
   stroke-width: var(--line-mark);
   vector-effect: non-scaling-stroke;
 }
-[data-unknown] > svg > .ui-share-rings__value {
+[data-unknown] > svg > :is(.ui-share-rings__value, .ui-share-rings__track) {
   display: none;
 }
-[data-unknown] > svg > .ui-share-rings__track {
+.ui-share-rings__ring[data-unknown] > svg > .ui-share-rings__edge {
+  stroke: var(--color-ink-3);
+  stroke-width: max(var(--line-mark), var(--line-hair));
   stroke-dasharray: 4 5;
 }
 .ui-share-rings__share {
@@ -3156,11 +3165,8 @@ li[data-marked] > .ui-share-tiles__tile,
   .ui-share-rings__ring > svg > .ui-share-rings__track {
     display: none;
   }
-  .ui-share-rings__ring > svg > .ui-share-rings__edge {
+  .ui-share-rings .ui-share-rings__ring > svg > .ui-share-rings__edge {
     stroke: CanvasText;
     stroke-width: 1px;
-  }
-  .ui-share-rings__ring[data-unknown] > svg > .ui-share-rings__edge {
-    stroke-dasharray: 4 5;
   }
 }

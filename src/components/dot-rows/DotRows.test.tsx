@@ -22,7 +22,7 @@ const sample = ({ line = 'target', scale, mark, unknown, ...p }: Record<string, 
         ...(hidden && i === 2 ? { value: null, reason: '다섯 명만 답함' } : { value }),
       }))}
       unit="점"
-      target={line === 'target' || line === 'both' ? 80 : undefined}
+      target={line === 'target' || line === 'both' ? 70 : undefined}
       average={line === 'average' || line === 'both' ? 80.2 : undefined}
       min={scale === 'own' ? 50 : undefined}
       max={100}

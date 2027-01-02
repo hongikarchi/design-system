@@ -34,13 +34,24 @@ export interface RowsGiven extends Partial<FigureScale> {
 const amountOf = (t: PlacedThing, unit: string) =>
   t.value === null ? unknownWords(t) : fullAmount(t.value, unit) + (t.atLeast ? ' 이상' : '');
 
+/** The lines between two ends that are given (0, 25, 50, 75, 100): whole round steps, or none where there are no such. */
+function linesBetween(low: number, high: number): number[] | undefined {
+  for (const n of [4, 5, 3, 2]) {
+    const step = (high - low) / n;
+    if (step >= 1 && /^(1|2|25|5)0*$/.test(String(step)))
+      return Array.from({ length: n + 1 }, (_, i) => low + i * step);
+  }
+}
+
 export function rowFigure({ things, unit = '', target, average, min = 0, max }: RowsGiven) {
   const marks = [
     { kind: 'target' as const, name: '목표', same: '목표와', value: target },
     { kind: 'average' as const, name: '평균', same: '평균과', value: average },
   ].filter((m): m is typeof m & { value: number } => m.value !== undefined);
   const known = things.flatMap((t) => (t.value === null ? [] : [t.value]));
-  const lines = axisLines([min, max ?? min, ...known, ...marks.map((m) => m.value)]);
+  const all = [min, max ?? min, ...known, ...marks.map((m) => m.value)];
+  const given = min === Math.min(...all) && max === Math.max(...all);
+  const lines = (given && linesBetween(min, max)) || axisLines(all);
   const [low, high] = [lines[0]!, lines.at(-1)!];
   const x = (v: number) => places(((v - low) / (high - low)) * 100);
   const against = (value: number, mark: (typeof marks)[number]) => {

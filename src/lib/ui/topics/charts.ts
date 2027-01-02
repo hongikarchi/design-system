@@ -697,7 +697,7 @@ const countDots = (p: Props = {}, given = countSample(p)) => {
             `<span>${five.map((d) => `<i${flag('rest', d === 'rest')}></i>`).join('')}</span>`,
         ) // prettier-ignore
         .join('');
-      const cls = mark('ui-count-dots__dots', r.said, !i, flag('crossed', r.crossed) + (r.category ? ` data-category="${r.category}"` : '')); // prettier-ignore
+      const cls = mark('ui-count-dots__dots', r.said, !i, flag('crossed', r.crossed) + flag('none', !r.fives.length) + (r.category ? ` data-category="${r.category}"` : '')); // prettier-ignore
       return `<li><div class="ui-count-dots__words" aria-hidden="true"><span>${r.name}</span><b${flag('unknown', r.unknown)}>${r.amount}</b>${r.change ? `<small>${r.change}</small>` : ''}</div><span ${cls.replace('{}', fives)}</span></li>`;
     })
     .join('')}</ul>${note ? `<p class="ui-count-dots__note">${note}</p>` : ''}</div>`;
@@ -718,7 +718,7 @@ const rowSample = (p: Props = {}): RowsGiven => ({
       : { name, value, atLeast: p.unknown === 'true' && i === 3, mark: p.mark === 'true' && i === 4 },
   ), // prettier-ignore
   unit: '점',
-  target: p.line === 'target' || p.line === 'both' ? 80 : undefined,
+  target: p.line === 'target' || p.line === 'both' ? 70 : undefined,
   average: p.line === 'average' || p.line === 'both' ? 80.2 : undefined,
   min: p.scale === 'own' ? 50 : undefined,
   max: 100,
@@ -1936,6 +1936,7 @@ export const charts: Topic = {
         'color/track',
         'color/ink',
         'color/ink-2',
+        'color/ink-3',
         'color/line',
         'color/cta',
         'type/label',
@@ -1943,6 +1944,7 @@ export const charts: Topic = {
         'weight/title',
         'space/2',
         'space/4',
+        'line/hair',
         'line/mark',
       ],
       wide: true,

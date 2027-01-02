@@ -28,11 +28,13 @@ const [WIDE, LEAST] = [8, 3.5];
 function shareOf({ of, value, atLeast }: RingGroup) {
   if (value === null || !of) return undefined;
   const share = (value / of) * 100;
-  const [percent, bound] =
-    share > 0 && share < 0.5
+  const least = atLeast && share < 100;
+  const [percent, bound] = least
+    ? [Math.floor(places(share)), '이상']
+    : share > 0 && share < 0.5
       ? [1, '미만']
       : [share > 99 && share < 100 ? 99 : Math.round(share), ''];
-  return { at: places(Math.min(100, share)), percent: `${percent}%`, bound: atLeast ? '이상' : bound }; // prettier-ignore
+  return { at: places(Math.min(100, share)), percent: `${percent}%`, bound };
 }
 const wordsOf = (g: RingGroup) => {
   const share = shareOf(g);

@@ -510,7 +510,7 @@ foot and a comment box at the screen's end stay over it.
   dropped out: a cross each, in place of a dot. `change` is how a group differs from another time, in the page's words
   (지난달보다 5명 많음). There is no total: whether who dropped out is in it only the page knows, and the `caption` says it.
 - `dot-rows` keep the order given, so sort them where no other order is meant. The scale runs from zero to the next round
-  number over the largest; `max` is the end of a scale that has one (100점, 5점). `min` gives another beginning, for a scale
+  number over the largest; `max` is the end of a scale that has one (100점, 5점) and its last line. `min` gives another beginning, for a scale
   that has no zero or whose lower part nobody uses; two near amounts then look further apart than they are. `target` and
   `average` are a line each through all rows, named over the chart. The page gives the average: one of groups of
   different size is not the average of their amounts. `mark` is the one or two the title speaks of.

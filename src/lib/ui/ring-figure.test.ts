@@ -30,7 +30,7 @@ test('nearly none and nearly all are not said as none and all', () => {
   const said = (value: number, atLeast = false) =>
     ringFigure({ groups: [{ name: '가', of: 1000, value, atLeast }] }).rings[0]!.said[2];
   expect([0, 1, 999, 1000].map((v) => said(v))).toEqual(['0%', '1% 미만', '99%', '100%']);
-  expect(said(560, true)).toBe('56% 이상');
+  expect([2, 566, 1000].map((v) => said(v, true))).toEqual(['0% 이상', '56% 이상', '100%']);
 });
 
 test('not known has no share', () => {

@@ -22,6 +22,18 @@ test('ends of its own, widened for what lies outside them', () => {
   expect(low.rows[0]!.at).toBeGreaterThanOrEqual(0);
 });
 
+test('a scale with an end of its own ends there', () => {
+  const words = (min: number, max: number, value = max) =>
+    rowFigure({ things: [{ name: '가', value }], min, max })
+      .lines.map((l) => l.words)
+      .join(' ');
+  expect(words(0, 100)).toBe('0 25 50 75 100');
+  expect(words(50, 100)).toBe('50 60 70 80 90 100');
+  expect(words(0, 5)).toBe('0 1 2 3 4 5');
+  expect(words(0, 100, 120)).toBe('0 50 100 150');
+  expect(words(0, 97)).toBe('0 50 100 150');
+});
+
 test('a dot says how far it is from the goal and the average; at least does not', () => {
   const { rows, marks } = rowFigure({ things, unit: '점', target: 80, average: 82.3 });
   expect(marks.map((m) => m.words)).toEqual(['목표 80점', '평균 82.3점']);
