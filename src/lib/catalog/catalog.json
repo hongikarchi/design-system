@@ -9686,6 +9686,15 @@
                 "False",
                 "True"
               ],
+              "Goal": [
+                "None",
+                "Needed",
+                "Beyond"
+              ],
+              "Part": [
+                "False",
+                "True"
+              ],
               "Unknown": [
                 "False",
                 "True"
@@ -9719,6 +9728,15 @@
                 "false",
                 "true"
               ],
+              "data-goal": [
+                "none",
+                "needed",
+                "beyond"
+              ],
+              "data-part": [
+                "false",
+                "true"
+              ],
               "data-unknown": [
                 "false",
                 "true"
@@ -9741,6 +9759,8 @@
             "seats": "14",
             "held": "true",
             "over": "false",
+            "goal": "none",
+            "part": "false",
             "unknown": "false",
             "size": "m",
             "height": "own",

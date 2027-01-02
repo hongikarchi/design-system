@@ -5373,54 +5373,75 @@
    ],
    "variants": [
     {
-     "figma": "Seats=14, Held=True, Over=False, Unknown=False, Size=M, Height=Own, View=Chart",
+     "figma": "Seats=14, Held=True, Over=False, Goal=None, Part=False, Unknown=False, Size=M, Height=Own, View=Chart",
      "changed": {},
      "html": "<div class=\"ui-seat-squares\" style=\"--_blocks:1\"><div class=\"ui-seat-squares__body ui-tooltip-anchor\" role=\"img\" aria-label=\"도자기 수업의 자리, 14자리, 찬 자리 11 (79%), 잡아 둔 자리 1 (7%), 빈 자리 2 (14%)\" tabindex=\"0\"><span class=\"ui-seat-squares__seats\"><span class=\"ui-seat-squares__block\"><span><i data-kind=\"taken\"></i><i data-kind=\"taken\"></i><i data-kind=\"taken\"></i><i data-kind=\"taken\"></i><i data-kind=\"taken\"></i></span><span><i data-kind=\"taken\"></i><i data-kind=\"taken\"></i><i data-kind=\"taken\"></i><i data-kind=\"taken\"></i><i data-kind=\"taken\"></i></span><span><i data-kind=\"taken\"></i><i data-kind=\"held\"></i><i data-kind=\"free\"></i><i data-kind=\"free\"></i></span></span></span><div class=\"ui-seat-squares__words\"><span class=\"ui-seat-squares__count\"><b>11</b> / 14</span><ul class=\"ui-seat-squares__keys\"><li><i data-kind=\"taken\"></i><span>찬 자리</span><b>11</b></li><li><i data-kind=\"held\"></i><span>잡아 둔 자리</span><b>1</b></li><li><i data-kind=\"free\"></i><span>빈 자리</span><b>2</b></li></ul></div><span class=\"ui-tooltip\" data-side=\"top\" role=\"tooltip\">14자리\n찬 자리 11 (79%)\n잡아 둔 자리 1 (7%)\n빈 자리 2 (14%)</span></div></div>"
     },
     {
-     "figma": "Seats=32, Held=True, Over=False, Unknown=False, Size=M, Height=Own, View=Chart",
+     "figma": "Seats=32, Held=True, Over=False, Goal=None, Part=False, Unknown=False, Size=M, Height=Own, View=Chart",
      "changed": {
       "seats": "32"
      },
      "html": "<div class=\"ui-seat-squares\" style=\"--_blocks:2\"><div class=\"ui-seat-squares__body ui-tooltip-anchor\" role=\"img\" aria-label=\"도자기 수업의 자리, 32자리, 찬 자리 23 (72%), 잡아 둔 자리 4 (13%), 빈 자리 5 (16%)\" tabindex=\"0\"><span class=\"ui-seat-squares__seats\"><span class=\"ui-seat-squares__block\"><span><i data-kind=\"taken\"></i><i data-kind=\"taken\"></i><i data-kind=\"taken\"></i><i data-kind=\"taken\"></i><i data-kind=\"taken\"></i></span><span><i data-kind=\"taken\"></i><i data-kind=\"taken\"></i><i data-kind=\"taken\"></i><i data-kind=\"taken\"></i><i data-kind=\"taken\"></i></span><span><i data-kind=\"taken\"></i><i data-kind=\"taken\"></i><i data-kind=\"taken\"></i><i data-kind=\"taken\"></i><i data-kind=\"taken\"></i></span><span><i data-kind=\"taken\"></i><i data-kind=\"taken\"></i><i data-kind=\"taken\"></i><i data-kind=\"taken\"></i><i data-kind=\"taken\"></i></span><span><i data-kind=\"taken\"></i><i data-kind=\"taken\"></i><i data-kind=\"taken\"></i><i data-kind=\"held\"></i><i data-kind=\"held\"></i></span><span><i data-kind=\"held\"></i><i data-kind=\"held\"></i><i data-kind=\"free\"></i><i data-kind=\"free\"></i><i data-kind=\"free\"></i></span><span><i data-kind=\"free\"></i><i data-kind=\"free\"></i></span></span></span><div class=\"ui-seat-squares__words\"><span class=\"ui-seat-squares__count\"><b>23</b> / 32</span><ul class=\"ui-seat-squares__keys\"><li><i data-kind=\"taken\"></i><span>찬 자리</span><b>23</b></li><li><i data-kind=\"held\"></i><span>잡아 둔 자리</span><b>4</b></li><li><i data-kind=\"free\"></i><span>빈 자리</span><b>5</b></li></ul></div><span class=\"ui-tooltip\" data-side=\"top\" role=\"tooltip\">32자리\n찬 자리 23 (72%)\n잡아 둔 자리 4 (13%)\n빈 자리 5 (16%)</span></div></div>"
     },
     {
-     "figma": "Seats=14, Held=False, Over=False, Unknown=False, Size=M, Height=Own, View=Chart",
+     "figma": "Seats=14, Held=False, Over=False, Goal=None, Part=False, Unknown=False, Size=M, Height=Own, View=Chart",
      "changed": {
       "held": "false"
      },
      "html": "<div class=\"ui-seat-squares\" style=\"--_blocks:1\"><div class=\"ui-seat-squares__body ui-tooltip-anchor\" role=\"img\" aria-label=\"도자기 수업의 자리, 14자리, 찬 자리 11 (79%), 빈 자리 3 (21%)\" tabindex=\"0\"><span class=\"ui-seat-squares__seats\"><span class=\"ui-seat-squares__block\"><span><i data-kind=\"taken\"></i><i data-kind=\"taken\"></i><i data-kind=\"taken\"></i><i data-kind=\"taken\"></i><i data-kind=\"taken\"></i></span><span><i data-kind=\"taken\"></i><i data-kind=\"taken\"></i><i data-kind=\"taken\"></i><i data-kind=\"taken\"></i><i data-kind=\"taken\"></i></span><span><i data-kind=\"taken\"></i><i data-kind=\"free\"></i><i data-kind=\"free\"></i><i data-kind=\"free\"></i></span></span></span><div class=\"ui-seat-squares__words\"><span class=\"ui-seat-squares__count\"><b>11</b> / 14</span><ul class=\"ui-seat-squares__keys\"><li><i data-kind=\"taken\"></i><span>찬 자리</span><b>11</b></li><li><i data-kind=\"free\"></i><span>빈 자리</span><b>3</b></li></ul></div><span class=\"ui-tooltip\" data-side=\"top\" role=\"tooltip\">14자리\n찬 자리 11 (79%)\n빈 자리 3 (21%)</span></div></div>"
     },
     {
-     "figma": "Seats=14, Held=True, Over=True, Unknown=False, Size=M, Height=Own, View=Chart",
+     "figma": "Seats=14, Held=True, Over=True, Goal=None, Part=False, Unknown=False, Size=M, Height=Own, View=Chart",
      "changed": {
       "over": "true"
      },
      "html": "<div class=\"ui-seat-squares\" style=\"--_blocks:1\"><div class=\"ui-seat-squares__body ui-tooltip-anchor\" role=\"img\" aria-label=\"도자기 수업의 자리, 14자리, 찬 자리 14 (100%), 잡아 둔 자리 0 (0%), 빈 자리 0 (0%), 2명 넘침\" tabindex=\"0\"><span class=\"ui-seat-squares__seats\"><span class=\"ui-seat-squares__block\"><span><i data-kind=\"taken\"></i><i data-kind=\"taken\"></i><i data-kind=\"taken\"></i><i data-kind=\"taken\"></i><i data-kind=\"taken\"></i></span><span><i data-kind=\"taken\"></i><i data-kind=\"taken\"></i><i data-kind=\"taken\"></i><i data-kind=\"taken\"></i><i data-kind=\"taken\"></i></span><span><i data-kind=\"taken\"></i><i data-kind=\"taken\"></i><i data-kind=\"taken\"></i><i data-kind=\"taken\"></i></span></span><span class=\"ui-seat-squares__block\" data-over=\"true\"><span><i data-kind=\"over\"></i><i data-kind=\"over\"></i></span></span></span><div class=\"ui-seat-squares__words\"><span class=\"ui-seat-squares__count\"><b>15</b> / 14</span><ul class=\"ui-seat-squares__keys\"><li><i data-kind=\"taken\"></i><span>찬 자리</span><b>14</b></li><li><i data-kind=\"held\"></i><span>잡아 둔 자리</span><b>0</b></li><li><i data-kind=\"free\"></i><span>빈 자리</span><b>0</b></li><li><i data-kind=\"over\"></i><span>2명 넘침</span></li></ul></div><span class=\"ui-tooltip\" data-side=\"top\" role=\"tooltip\">14자리\n찬 자리 14 (100%)\n잡아 둔 자리 0 (0%)\n빈 자리 0 (0%)\n2명 넘침</span></div></div>"
     },
     {
-     "figma": "Seats=14, Held=True, Over=False, Unknown=True, Size=M, Height=Own, View=Chart",
+     "figma": "Seats=14, Held=True, Over=False, Goal=Needed, Part=False, Unknown=False, Size=M, Height=Own, View=Chart",
+     "changed": {
+      "goal": "needed"
+     },
+     "html": "<div class=\"ui-seat-squares\" style=\"--_blocks:1\"><div class=\"ui-seat-squares__body ui-tooltip-anchor\" role=\"img\" aria-label=\"도자기 수업의 자리, 14자리, 목표 9, 찬 자리 5 (36%), 잡아 둔 자리 1 (7%), 빈 자리 8 (57%), 그중 더 필요한 자리 3 (21%)\" tabindex=\"0\"><span class=\"ui-seat-squares__seats\"><span class=\"ui-seat-squares__block\"><span><i data-kind=\"taken\"></i><i data-kind=\"taken\"></i><i data-kind=\"taken\"></i><i data-kind=\"taken\"></i><i data-kind=\"taken\"></i></span><span><i data-kind=\"held\"></i><i data-kind=\"needed\"></i><i data-kind=\"needed\"></i><i data-kind=\"needed\"></i><i data-kind=\"free\"></i></span><span><i data-kind=\"free\"></i><i data-kind=\"free\"></i><i data-kind=\"free\"></i><i data-kind=\"free\"></i></span></span></span><div class=\"ui-seat-squares__words\"><span class=\"ui-seat-squares__count\"><b>5</b> / 14<small>목표 9</small></span><ul class=\"ui-seat-squares__keys\"><li><i data-kind=\"taken\"></i><span>찬 자리</span><b>5</b></li><li><i data-kind=\"held\"></i><span>잡아 둔 자리</span><b>1</b></li><li><i data-kind=\"free\"></i><span>빈 자리</span><b>8</b></li><li><i data-kind=\"needed\"></i><span>그중 더 필요한 자리</span><b>3</b></li></ul></div><span class=\"ui-tooltip\" data-side=\"top\" role=\"tooltip\">14자리\n목표 9\n찬 자리 5 (36%)\n잡아 둔 자리 1 (7%)\n빈 자리 8 (57%)\n그중 더 필요한 자리 3 (21%)</span></div></div>"
+    },
+    {
+     "figma": "Seats=14, Held=True, Over=False, Goal=Beyond, Part=False, Unknown=False, Size=M, Height=Own, View=Chart",
+     "changed": {
+      "goal": "beyond"
+     },
+     "html": "<div class=\"ui-seat-squares\" style=\"--_blocks:1\"><div class=\"ui-seat-squares__body ui-tooltip-anchor\" role=\"img\" aria-label=\"도자기 수업의 자리, 14자리, 목표 8, 찬 자리 11 (79%), 그중 목표를 넘은 자리 3 (21%), 잡아 둔 자리 1 (7%), 빈 자리 2 (14%)\" tabindex=\"0\"><span class=\"ui-seat-squares__seats\"><span class=\"ui-seat-squares__block\"><span><i data-kind=\"taken\"></i><i data-kind=\"taken\"></i><i data-kind=\"taken\"></i><i data-kind=\"taken\"></i><i data-kind=\"taken\"></i></span><span><i data-kind=\"taken\"></i><i data-kind=\"taken\"></i><i data-kind=\"taken\"></i><i data-kind=\"beyond\"></i><i data-kind=\"beyond\"></i></span><span><i data-kind=\"beyond\"></i><i data-kind=\"held\"></i><i data-kind=\"free\"></i><i data-kind=\"free\"></i></span></span></span><div class=\"ui-seat-squares__words\"><span class=\"ui-seat-squares__count\"><b>11</b> / 14<small>목표 8</small></span><ul class=\"ui-seat-squares__keys\"><li><i data-kind=\"taken\"></i><span>찬 자리</span><b>11</b></li><li><i data-kind=\"beyond\"></i><span>그중 목표를 넘은 자리</span><b>3</b></li><li><i data-kind=\"held\"></i><span>잡아 둔 자리</span><b>1</b></li><li><i data-kind=\"free\"></i><span>빈 자리</span><b>2</b></li></ul></div><span class=\"ui-tooltip\" data-side=\"top\" role=\"tooltip\">14자리\n목표 8\n찬 자리 11 (79%)\n그중 목표를 넘은 자리 3 (21%)\n잡아 둔 자리 1 (7%)\n빈 자리 2 (14%)</span></div></div>"
+    },
+    {
+     "figma": "Seats=14, Held=True, Over=False, Goal=None, Part=True, Unknown=False, Size=M, Height=Own, View=Chart",
+     "changed": {
+      "part": "true"
+     },
+     "html": "<div class=\"ui-seat-squares\" style=\"--_blocks:1\"><div class=\"ui-seat-squares__body ui-tooltip-anchor\" role=\"img\" aria-label=\"도자기 수업의 자리, 14자리, 찬 자리 11.5 (82%), 빈 자리 2.5 (18%)\" tabindex=\"0\"><span class=\"ui-seat-squares__seats\"><span class=\"ui-seat-squares__block\"><span><i data-kind=\"taken\"></i><i data-kind=\"taken\"></i><i data-kind=\"taken\"></i><i data-kind=\"taken\"></i><i data-kind=\"taken\"></i></span><span><i data-kind=\"taken\"></i><i data-kind=\"taken\"></i><i data-kind=\"taken\"></i><i data-kind=\"taken\"></i><i data-kind=\"taken\"></i></span><span><i data-kind=\"taken\"></i><i data-kind=\"free\" data-parts=\"true\"><b data-kind=\"taken\" style=\"--_from:0;--_to:50\"></b><b data-kind=\"free\" style=\"--_from:50;--_to:100\"></b></i><i data-kind=\"free\"></i><i data-kind=\"free\"></i></span></span></span><div class=\"ui-seat-squares__words\"><span class=\"ui-seat-squares__count\"><b>11.5</b> / 14</span><ul class=\"ui-seat-squares__keys\"><li><i data-kind=\"taken\"></i><span>찬 자리</span><b>11.5</b></li><li><i data-kind=\"free\"></i><span>빈 자리</span><b>2.5</b></li></ul></div><span class=\"ui-tooltip\" data-side=\"top\" role=\"tooltip\">14자리\n찬 자리 11.5 (82%)\n빈 자리 2.5 (18%)</span></div></div>"
+    },
+    {
+     "figma": "Seats=14, Held=True, Over=False, Goal=None, Part=False, Unknown=True, Size=M, Height=Own, View=Chart",
      "changed": {
       "unknown": "true"
      },
      "html": "<div class=\"ui-seat-squares\" style=\"--_blocks:1\"><div class=\"ui-seat-squares__body ui-tooltip-anchor\" role=\"img\" aria-label=\"도자기 수업의 자리, 14자리, 찬 자리 모름\" tabindex=\"0\"><span class=\"ui-seat-squares__seats\"><span class=\"ui-seat-squares__block\"><span><i data-kind=\"unknown\"></i><i data-kind=\"unknown\"></i><i data-kind=\"unknown\"></i><i data-kind=\"unknown\"></i><i data-kind=\"unknown\"></i></span><span><i data-kind=\"unknown\"></i><i data-kind=\"unknown\"></i><i data-kind=\"unknown\"></i><i data-kind=\"unknown\"></i><i data-kind=\"unknown\"></i></span><span><i data-kind=\"unknown\"></i><i data-kind=\"unknown\"></i><i data-kind=\"unknown\"></i><i data-kind=\"unknown\"></i></span></span></span><div class=\"ui-seat-squares__words\"><span class=\"ui-seat-squares__count\"><b>모름</b> / 14</span><ul class=\"ui-seat-squares__keys\"><li><i data-kind=\"unknown\"></i><span>찬 자리 모름</span></li></ul></div><span class=\"ui-tooltip\" data-side=\"top\" role=\"tooltip\">14자리\n찬 자리 모름</span></div></div>"
     },
     {
-     "figma": "Seats=14, Held=True, Over=False, Unknown=False, Size=S, Height=Own, View=Chart",
+     "figma": "Seats=14, Held=True, Over=False, Goal=None, Part=False, Unknown=False, Size=S, Height=Own, View=Chart",
      "changed": {
       "size": "s"
      },
      "html": "<div class=\"ui-seat-squares\" data-size=\"s\" style=\"--_blocks:1\"><div class=\"ui-seat-squares__body ui-tooltip-anchor\" role=\"img\" aria-label=\"도자기 수업의 자리, 14자리, 찬 자리 11 (79%), 잡아 둔 자리 1 (7%), 빈 자리 2 (14%)\" tabindex=\"0\"><span class=\"ui-seat-squares__seats\"><span class=\"ui-seat-squares__block\"><span><i data-kind=\"taken\"></i><i data-kind=\"taken\"></i><i data-kind=\"taken\"></i><i data-kind=\"taken\"></i><i data-kind=\"taken\"></i></span><span><i data-kind=\"taken\"></i><i data-kind=\"taken\"></i><i data-kind=\"taken\"></i><i data-kind=\"taken\"></i><i data-kind=\"taken\"></i></span><span><i data-kind=\"taken\"></i><i data-kind=\"held\"></i><i data-kind=\"free\"></i><i data-kind=\"free\"></i></span></span></span><span class=\"ui-tooltip\" data-side=\"top\" role=\"tooltip\">14자리\n찬 자리 11 (79%)\n잡아 둔 자리 1 (7%)\n빈 자리 2 (14%)</span></div></div>"
     },
     {
-     "figma": "Seats=14, Held=True, Over=False, Unknown=False, Size=M, Height=Fill, View=Chart",
+     "figma": "Seats=14, Held=True, Over=False, Goal=None, Part=False, Unknown=False, Size=M, Height=Fill, View=Chart",
      "changed": {
       "height": "fill"
      },
      "html": "<div class=\"ui-seat-squares\" data-height=\"fill\" style=\"--_blocks:1\"><div class=\"ui-seat-squares__body ui-tooltip-anchor\" role=\"img\" aria-label=\"도자기 수업의 자리, 14자리, 찬 자리 11 (79%), 잡아 둔 자리 1 (7%), 빈 자리 2 (14%)\" tabindex=\"0\"><span class=\"ui-seat-squares__seats\"><span class=\"ui-seat-squares__block\"><span><i data-kind=\"taken\"></i><i data-kind=\"taken\"></i><i data-kind=\"taken\"></i><i data-kind=\"taken\"></i><i data-kind=\"taken\"></i></span><span><i data-kind=\"taken\"></i><i data-kind=\"taken\"></i><i data-kind=\"taken\"></i><i data-kind=\"taken\"></i><i data-kind=\"taken\"></i></span><span><i data-kind=\"taken\"></i><i data-kind=\"held\"></i><i data-kind=\"free\"></i><i data-kind=\"free\"></i></span></span></span><div class=\"ui-seat-squares__words\"><span class=\"ui-seat-squares__count\"><b>11</b> / 14</span><ul class=\"ui-seat-squares__keys\"><li><i data-kind=\"taken\"></i><span>찬 자리</span><b>11</b></li><li><i data-kind=\"held\"></i><span>잡아 둔 자리</span><b>1</b></li><li><i data-kind=\"free\"></i><span>빈 자리</span><b>2</b></li></ul></div><span class=\"ui-tooltip\" data-side=\"top\" role=\"tooltip\">14자리\n찬 자리 11 (79%)\n잡아 둔 자리 1 (7%)\n빈 자리 2 (14%)</span></div></div>"
     },
     {
-     "figma": "Seats=14, Held=True, Over=False, Unknown=False, Size=M, Height=Own, View=Table",
+     "figma": "Seats=14, Held=True, Over=False, Goal=None, Part=False, Unknown=False, Size=M, Height=Own, View=Table",
      "changed": {
       "view": "table"
      },

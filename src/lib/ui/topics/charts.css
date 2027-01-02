@@ -2276,10 +2276,10 @@ li[data-marked] > .ui-share-tiles__tile,
 }
 
 /* ===== seat-squares · 자리 네모 =====
-   Figma: Charts / Seat squares   Seats=14|32  Held=True|False  Over=False|True  Unknown=False|True  Size=M|S
-   Height=Own|Fill  View=Chart|Table
+   Figma: Charts / Seat squares   Seats=14|32  Held=True|False  Over=False|True
+   Goal=None|Needed|Beyond  Part=False|True  Unknown=False|True  Size=M|S  Height=Own|Fill  View=Chart|Table
    A square a seat (--_s), in fives, from 21 seats on two fives in a row (--_blocks): taken is filled, held is striped,
-   free is empty. Who has no seat stands under a line, in a heavy edge with a plus. The words at the side are the key
+   free is empty; with a goal, free up to it has a broken edge and taken past it a hole. Who has no seat stands under a line, in a heavy edge with a plus. The words at the side are the key
    too. In a panel the squares grow as long as the words still have their place beside them.
    Size=S: for a tile, whose figure is the count: the squares alone, as many fives in a row as fit. */
 .ui-seat-squares {
@@ -2328,9 +2328,11 @@ li[data-marked] > .ui-share-tiles__tile,
   box-sizing: border-box;
   display: grid;
   place-content: center;
+  position: relative;
   width: var(--_s);
   height: var(--_s);
-  border: max(var(--line-mark), 0.09375rem) solid var(--color-ink);
+  --_line: max(var(--line-mark), 0.09375rem);
+  border: var(--_line) solid var(--color-ink);
   border-radius: min(var(--radius-s), 0.1875rem);
   font-style: normal;
   font-weight: var(--weight-title);
@@ -2350,12 +2352,38 @@ li[data-marked] > .ui-share-tiles__tile,
   border-color: var(--color-ink-3);
 }
 .ui-seat-squares [data-kind='unknown'] {
-  border: max(var(--line-mark), var(--line-hair)) dashed var(--color-ink-3);
+  --_line: max(var(--line-mark), var(--line-hair));
+  border-style: dashed;
+  border-color: var(--color-ink-3);
 }
 .ui-seat-squares [data-kind='over'] {
-  border: 0.1875rem solid var(--color-off-target);
+  --_line: 0.1875rem;
+  border-color: var(--color-off-target);
 }
-.ui-seat-squares i[data-kind='over']::before {
+/* up to the goal: a broken edge, as of everything still to come; past it: filled, with a hole */
+.ui-seat-squares [data-kind='needed'] {
+  --_line: max(var(--line-mark), 0.125rem);
+  border-style: dashed;
+}
+.ui-seat-squares [data-kind='beyond'] {
+  background: radial-gradient(circle, var(--color-surface) 0 24%, var(--color-ink) 26%);
+} /* look: ok, a hole that tells it from a taken seat by more than its colour, no shading */
+.ui-seat-squares [data-kind='none'] {
+  border-color: transparent;
+}
+/* a seat in part: the whole square of each of its kinds, cut where that one begins and ends */
+.ui-seat-squares i[data-parts] {
+  border: 0;
+  background: none;
+}
+.ui-seat-squares i > b {
+  position: absolute;
+  inset: 0;
+  border: var(--_line) solid var(--color-ink);
+  border-radius: inherit;
+  clip-path: inset(0 calc(100% - var(--_to) * 1%) 0 calc(var(--_from) * 1%));
+}
+.ui-seat-squares i[data-kind='over']:not([data-parts])::before {
   content: '+';
   content: '+' / '';
 }
@@ -2365,6 +2393,10 @@ li[data-marked] > .ui-share-tiles__tile,
 }
 .ui-seat-squares__count {
   color: var(--color-ink-2);
+}
+.ui-seat-squares__count > small {
+  margin-left: var(--space-2);
+  font-size: inherit;
 }
 .ui-seat-squares__count > b {
   color: var(--color-ink);
@@ -2409,11 +2441,11 @@ li[data-marked] > .ui-share-tiles__tile,
   grid-template-columns: repeat(auto-fill, calc(5 * var(--_s) + 4 * var(--_gap)));
 }
 .ui-seat-squares[data-size='s'] i {
-  border-width: max(var(--line-mark), var(--line-hair));
+  --_line: max(var(--line-mark), var(--line-hair));
   border-radius: 0.125rem;
 }
 .ui-seat-squares[data-size='s'] [data-kind='over'] {
-  border-width: 0.125rem;
+  --_line: 0.125rem;
 }
 .ui-seat-squares[data-size='s'] i[data-kind='over']::before {
   content: none;
@@ -2439,7 +2471,7 @@ li[data-marked] > .ui-share-tiles__tile,
 }
 /* high contrast draws no grounds: what is taken and held keep theirs */
 @media (forced-colors: active) {
-  .ui-seat-squares :is([data-kind='taken'], [data-kind='held']) {
+  .ui-seat-squares :is([data-kind='taken'], [data-kind='beyond'], [data-kind='held']) {
     --color-ink: CanvasText;
     --color-surface: Canvas;
     forced-color-adjust: none;

@@ -18,7 +18,7 @@ import { stackFigure, stackTable, type StackPart } from '../stack-figure';
 import { swingFigure, type SwingGiven } from '../swing-figure';
 import { noteFigure, type TimeNote } from '../time-notes';
 import { waterfallFigure, type WaterfallGiven } from '../waterfall-figure';
-import { seatFigure, type SeatGiven, type SeatKind } from '../seat-figure';
+import { seatFigure, type Seat, type SeatGiven } from '../seat-figure';
 import { placeTiles, shareFigure, type ShareGiven } from '../share-figure';
 
 const { attrs } = UI;
@@ -580,8 +580,11 @@ UI.part('share-tiles', (el) => {
 
 const seatSample = (p: Props = {}): SeatGiven => {
   const many = p.seats === '32';
+  if (p.goal === 'needed') return { of: 14, taken: 5, held: 1, goal: 9 };
+  if (p.part === 'true') return { of: 14, taken: 11.5 };
   return {
     of: many ? 32 : 14,
+    goal: p.goal === 'beyond' ? 8 : undefined,
     taken:
       p.unknown === 'true' ? null : (many ? 23 : 11) + (p.over === 'true' ? (many ? 9 : 4) : 0),
     held: p.held === 'false' ? undefined : many ? 4 : 1,
@@ -589,15 +592,16 @@ const seatSample = (p: Props = {}): SeatGiven => {
 };
 const seatSquares = (p: Props = {}) => {
   const label = '도자기 수업의 자리';
-  const { blocks, fives, beyond, count, keys, said, table } = seatFigure(seatSample(p));
+  const { blocks, fives, beyond, count, aim, keys, said, table } = seatFigure(seatSample(p));
   const height = p.height === 'fill' ? p.height : undefined;
   const size = p.size === 's' ? p.size : undefined;
   if (p.view === 'table')
     return figureTable(attrs('seat-squares', { height, view: p.view }), label, table);
-  const square = (kind: SeatKind) => `<i data-kind="${kind}"></i>`;
-  const block = (all: SeatKind[][], over = false) =>
+  const square = ({ kind, parts = [] }: Partial<Seat>) =>
+    `<i data-kind="${kind}"${flag('parts', !!parts.length)}>${parts.map((q) => `<b data-kind="${q.kind}" style="--_from:${q.from};--_to:${q.to}"></b>`).join('')}</i>`;
+  const block = (all: Seat[][], over = false) =>
     `<span class="ui-seat-squares__block"${flag('over', over)}>${all.map((five) => `<span>${five.map(square).join('')}</span>`).join('')}</span>`;
-  return `<div ${attrs('seat-squares', { height, size })} style="--_blocks:${blocks}"><div class="ui-seat-squares__body ui-tooltip-anchor" role="img" aria-label="${[label, ...said].join(', ')}" tabindex="0">${fives.length ? `<span class="ui-seat-squares__seats">${block(fives)}${beyond.length ? block(beyond, true) : ''}</span>` : ''}${size && fives.length ? '' : `<div class="ui-seat-squares__words"><span class="ui-seat-squares__count"><b>${count.taken}</b> / ${count.of}</span><ul class="ui-seat-squares__keys">${keys.map((k) => `<li>${square(k.kind)}<span>${k.name}</span>${k.count ? `<b>${k.count}</b>` : ''}</li>`).join('')}</ul></div>`}${tipOf(said.join('\n'))}</div></div>`;
+  return `<div ${attrs('seat-squares', { height, size })} style="--_blocks:${blocks}"><div class="ui-seat-squares__body ui-tooltip-anchor" role="img" aria-label="${[label, ...said].join(', ')}" tabindex="0">${fives.length ? `<span class="ui-seat-squares__seats">${block(fives)}${beyond.length ? block(beyond, true) : ''}</span>` : ''}${size && fives.length ? '' : `<div class="ui-seat-squares__words"><span class="ui-seat-squares__count"><b>${count.taken}</b> / ${count.of}${aim ? `<small>${aim}</small>` : ''}</span><ul class="ui-seat-squares__keys">${keys.map((k) => `<li>${square({ kind: k.kind })}<span>${k.name}</span>${k.count ? `<b>${k.count}</b>` : ''}</li>`).join('')}</ul></div>`}${tipOf(said.join('\n'))}</div></div>`;
 };
 
 export const charts: Topic = {
@@ -1433,6 +1437,8 @@ export const charts: Topic = {
         '네모 하나가 한 자리다. 다섯씩 끊어 놓아 세지 않아도 읽힌다.',
         '찬 자리는 채우고, 잡아 둔 자리는 빗금, 빈 자리는 비운다. 수는 옆에 말로 적힌다.',
         '숫자 칸(stat-tile) 안에는 size=s를 준다. 네모만 남고 수는 칸의 숫자와 가리키거나 누를 때 나오는 말이 맡는다.',
+        '모여야 하는 수가 있으면 goal을 준다. 거기까지 더 필요한 빈 자리는 끊긴 굵은 테두리로, 그것을 넘어 찬 자리는 가운데에 구멍을 내어 그린다. 잡아 둔 자리도 모인 것으로 센다.',
+        '반만 찬 자리(11.5)는 네모 하나를 그만큼만 채운다.',
         '자리보다 많으면 선 아래에 따로 그리고 몇 명이 넘쳤는지 적는다.',
         '마흔 자리가 넘으면 네모를 그리지 않는다. 그때는 완료 비율(completion-meter)이나 나눔 막대(split-bar)를 쓴다.',
       ],
@@ -1445,6 +1451,8 @@ export const charts: Topic = {
         seats: ['14', '32'],
         held: ['true', 'false'],
         over: ['false', 'true'],
+        goal: ['none', 'needed', 'beyond'],
+        part: ['false', 'true'],
         unknown: ['false', 'true'],
         size: ['m', 's'],
         height: ['own', 'fill'],
@@ -1454,6 +1462,11 @@ export const charts: Topic = {
         seats: '모든 자리',
         held: '잡아 둔 자리',
         over: '자리보다 많음',
+        goal: '모여야 하는 수',
+        none: '없음',
+        needed: '아직 모자람',
+        beyond: '넘음',
+        part: '일부만 찬 네모',
         unknown: '찬 자리를 모름',
         size: '크기',
         m: '기본',

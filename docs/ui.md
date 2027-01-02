@@ -464,7 +464,9 @@ foot and a comment box at the screen's end stay over it.
   where more of them are named in the list only.
 - `seat-squares` are for seats, places and tickets: `of`, `taken`, and `held` for those not paid yet. More taken than there
   are seats stand under a line and are said (2명 넘침). In a `stat-tile` they take `size="s"`: the squares alone, with
-  the counts on hover, focus and a tap. Above 40 seats the part draws none and shows the counts only.
+  the counts on hover, focus and a tap. `goal` is how many it takes: the free seats up to it have a broken edge, the taken
+  ones past it a hole, and both are said as part of the others (그중 더 필요한 자리 3); a held seat counts toward it.
+  `taken: 11.5` fills half a square. Above 40 seats the part draws none and shows the counts only.
 - A panel's title may be its finding, a sentence; the `caption` under it then says of what, of when and in which unit
   (달마다 들어온 문의 · 2025.12–2026.11 · 건). `note` stays the short word after a title. A title claims only what the numbers
   carry: a few counts, values that are nearly equal and a period that is not over make no finding. Then the title is the
