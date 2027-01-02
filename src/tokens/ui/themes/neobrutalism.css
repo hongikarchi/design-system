@@ -84,6 +84,13 @@
   --color-sequential-3: #8ecbff;
   --color-sequential-4: #4fa6f2;
   --color-sequential-5: #1f6fc4;
+  /* two-sided: the blue of the first category against the orange of the fourth, as deep on both sides. The ends stay
+     light enough for black words: a deeper orange turns brown. */
+  --color-diverging-low-2: #3d9df2;
+  --color-diverging-low-1: #b9ddff;
+  --color-diverging-mid: #ececec;
+  --color-diverging-high-1: #ffcdb3;
+  --color-diverging-high-2: #ff7f45;
 
   --font-sans: 'Pretendard Variable', 'Noto Sans KR Variable', 'Malgun Gothic', sans-serif;
   --font-mono:

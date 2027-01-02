@@ -36,7 +36,7 @@ A document page keeps its own light or dark steps under any UI theme (`src/token
 
 - Continuous magnitude (a heatmap, a choropleth) takes all five sequential steps. Discrete ordered marks (stages, tiers) start at `sequential-2`: on a light ground step 1 is under the 2:1 a discrete mark needs.
 - `diverging-mid` is the baseline, never a hue. Discrete marks on either side of it take the ends, `diverging-low-2` and `diverging-high-2`; the inner steps are for continuous fills.
-- Some steps are under 3:1 against the ground (light `sequential-1` and `-2`, `diverging-low-1` and `-high-1`; dark `sequential-1`, `diverging-low-1` and `-high-1`; `diverging-mid` in both), so a chart with these ramps carries a legend, and visible labels or a table view. A number on a fill wears the ink roles, never a chart colour.
+- Some steps are under 3:1 against the ground (light `sequential-1` and `-2`, `diverging-low-1` and `-high-1`; dark `sequential-1`, `diverging-low-1` and `-high-1`; `diverging-mid` in both), so a chart with these ramps carries a legend, and visible labels or a table view. A number on a fill wears the ink roles, never a chart colour; in a `heat-grid`, whose steps run from pale to dark, it is black or white by the lightness of the step (at least 4.5:1).
 - No chart step is a state or point colour. Under colour blindness the orange arm comes close to `danger`, `ok`, `warn`, `accent-strong` and a document page's accent, and the blue steps to `info`, under the `dataviz` skill's target of ΔE 8 (the lowest: light `diverging-high-2` and `danger`, 2.1). That is accepted because a state always carries its sign and label, a chart its legend, and chart text wears ink.
 
 ### Checks

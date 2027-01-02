@@ -65,6 +65,11 @@ await ok(
   async () => (await page.locator('.look__samples :is(button, a):not([inert] *)').count()) === 0,
   'a sample that dresses no project has nothing to press',
 );
+await page.getByRole('radio', { name: '지표' }).click();
+await ok(
+  show('figures default', 'figures dark', 'figures neobrutalism', 'figures bento'),
+  'the charts, in every look',
+);
 await page.getByRole('radio', { name: '문의' }).click();
 await ok(
   show('questions default', 'questions dark', 'questions neobrutalism', 'questions bento'),

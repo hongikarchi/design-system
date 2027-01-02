@@ -1,9 +1,16 @@
 /* Topic: 대시보드 그래프 (Charts). Registry; the look is in charts.css.
-   The figures of a screen made of panels. The charts by month, the ranked bars and the split bar are in indicators.ts. */
+   The figures of a screen made of panels. The charts by month, the ranked bars and the split bar are in indicators.ts;
+   stacked-areas is drawn on the plot, the axis and the names of the months of line-chart there. */
 import { UI, type Topic, type Props } from '../ui';
+import { wireHeat } from '../behaviours/charts/heat-grid';
 import { wireFigureMarks } from '../behaviours/indicators/figure-marks';
+import { figureTable, noteList, noteMarks, periodRow } from '../figure-markup';
+import { fullAmount } from '../figures';
+import { heatFigure, type HeatGiven, type HeatRow } from '../heat-figure';
 import { miniBars, miniLine, miniSquares } from '../mini-figure';
+import { stackFigure, stackTable, type StackPart } from '../stack-figure';
 import { swingFigure, type SwingGiven } from '../swing-figure';
+import { noteFigure, type TimeNote } from '../time-notes';
 import { waterfallFigure, type WaterfallGiven } from '../waterfall-figure';
 
 const { attrs } = UI;
@@ -49,6 +56,116 @@ export const miniChart = (p: Props = {}) => {
   );
 };
 
+const HOURS = ['9시', '10시', '11시', '12시', '13시', '14시', '15시', '16시', '17시', '18시'];
+const cups = {
+  월: [4, 7, 12, 21, 18, 11, 9, 8, 13, 16],
+  화: [3, 8, 10, 19, 17, 9, 10, 7, 12, 15],
+  수: [5, 6, 13, 24, 20, 12, 11, 9, 14, 18],
+  목: [4, 9, 11, 22, 16, 13, 9, 10, 15, 17],
+  금: [6, 8, 15, 26, 23, 14, 13, 12, 19, 25],
+  토: [9, 16, 24, 33, 38, 35, 31, 27, 22, 20],
+  일: [8, 14, 22, 30, 34, 32, 26, 19, 14, 10],
+};
+const PRICES = [3000, 3500, 4000, 4500, 5000];
+const SOLD = [40, 60, 80, 100, 120];
+
+/** Cups sold by weekday and hour; or what a day leaves, by price and by cups sold, when a cup costs 1,500 to make and a
+    day 200,000. */
+export const heatSample = (p: Props = {}): HeatGiven & { label: string; corner: string } => {
+  const two = p.sides === 'two';
+  const rows: HeatRow[] = two
+    ? SOLD.map((n) => ({
+        name: `${n}잔`,
+        values: PRICES.map((price) => ((price - 1500) * n - 200000) / 10000),
+      }))
+    : Object.entries(cups).map(([name, values]) => ({ name, values: [...values] }));
+  if (p.unknown === 'true') {
+    rows[1]!.values[0] = { reason: '쉼' };
+    rows[2]!.values[2] = null;
+  }
+  const marked = p.mark !== 'false';
+  return two
+    ? {
+        label: '값과 잔 수에 따라 하루에 남는 돈',
+        corner: '하루에',
+        columns: PRICES.map((n) => fullAmount(n, '원')),
+        rows,
+        unit: '만원',
+        sides: ['손해', '이익'],
+        mark: marked ? { row: '80잔', column: '4,000원' } : undefined,
+      }
+    : {
+        label: '요일과 시각마다 판 잔',
+        corner: '요일',
+        columns: HOURS,
+        rows,
+        unit: '잔',
+        mark: marked ? { row: '금', column: '14시' } : undefined,
+      };
+};
+const heatGrid = (p: Props = {}, given = heatSample(p)) => {
+  const { label, corner, columns } = given;
+  const { heads, rows, legend, table } = heatFigure(given);
+  const height = p.height === 'fill' ? p.height : undefined;
+  if (p.view === 'table')
+    return `<div ${attrs('heat-grid', { height, view: p.view })}><div class="ui-table-wrap" data-pin="first" data-ui="table-scroll"><table ${attrs('table', { density: 'compact', state: 'default', total: 'false', pin: 'first', 'name-width': 'fixed', scroll: 'own', frame: 'none' })} tabindex="0" aria-label="${label}"><thead><tr>${[corner, ...columns].map((h, i) => `<th${i ? ' data-type="num"' : ''}><span class="ui-table__label">${h}</span></th>`).join('')}</tr></thead><tbody>${table.map((r) => `<tr><th scope="row">${r.name}</th>${r.cells.map((c) => `<td data-type="num"${c.long ? ' data-wrap=""' : ''}>${c.words}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`;
+  const cell = (c: (typeof rows)[number]['cells'][number]) =>
+    `<td class="ui-tooltip-anchor"${flag('now', c.now)}${c.turn ? ` data-turn="${c.turn}"` : ''} aria-label="${c.said}" tabindex="${c.stop ? 0 : -1}"><span class="ui-heat-grid__cell" data-tone="${c.tone}">${c.words}</span><span class="ui-tooltip" data-side="top" role="tooltip" aria-hidden="true">${c.tip}</span></td>`;
+  return `<div ${attrs('heat-grid', { height })} data-ui="heat-grid"><div class="ui-heat-grid__frame"><table class="ui-heat-grid__table" role="grid" aria-readonly="true" aria-label="${label}" style="--_n:${columns.length}"><thead><tr><th scope="col"><span class="ui-heat-grid__name">${corner}</span></th>${heads.map((h) => `<th scope="col"${flag('now', h.now)}>${h.name}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr><th scope="row"${flag('now', r.now)}><span class="ui-heat-grid__name">${r.name}</span></th>${r.cells.map(cell).join('')}</tr>`).join('')}</tbody></table></div><div class="ui-heat-grid__legend" aria-hidden="true"><span>${legend.ends[0]}<span class="ui-heat-grid__ramp">${legend.steps.map((s) => `<i data-tone="${s.tone}">${s.words}</i>`).join('')}</span>${legend.ends[1]}</span>${legend.mark ? `<span><i></i>${legend.mark}</span>` : ''}</div></div>`;
+};
+UI.part('heat-grid', wireHeat);
+
+/* what a café sells, by month: coffee and bread as ever, and ices from the spring on */
+const sold: Record<string, number[]> = {
+  커피: [412, 405, 420, 418, 431, 436, 428, 440, 437, 445, 452, 460],
+  얼음과자: [20, 24, 38, 61, 118, 186, 254, 291, 263, 240, 262, 318],
+  빵: [180, 176, 190, 195, 188, 201, 210, 205, 214, 220, 226, 231],
+  차: [96, 92, 84, 78, 70, 66, 60, 58, 72, 84, 95, 104],
+  원두: [60, 58, 64, 70, 72, 69, 75, 80, 78, 84, 90, 96],
+  잔: [18, 15, 22, 25, 20, 24, 28, 26, 30, 29, 34, 41],
+  달력: [0, 0, 0, 0, 0, 0, 0, 0, 0, 12, 20, 28],
+  엽서: [6, 5, 7, 8, 9, 9, 10, 12, 11, 10, 12, 14],
+};
+const opened: TimeNote[] = [
+  { month: '2026-04', words: '얼음과자를 내놓음' },
+  { month: '2026-10', words: '배달을 시작함' },
+];
+const soldParts = (p: Props): StackPart[] =>
+  Object.entries(sold)
+    .slice(0, Number(p.parts ?? 4))
+    .map(([name, values], k) => ({
+      name,
+      points: values.map((n, i) => ({
+        month: `2026-${String(i + 1).padStart(2, '0')}`,
+        ...(p.unknown === 'true' && k === 0 && (i === 5 || i === 6)
+          ? { value: null, reason: '장부를 잃어버림' }
+          : { value: n * 1e4 }),
+      })),
+    }));
+const stackedAreas = (p: Props = {}, parts = soldParts(p)) => {
+  const label = '달마다 판 것';
+  const height = p.height === 'fill' ? p.height : undefined;
+  const root = (view?: string) => attrs('stacked-areas', { height, view }, 'ui-line-chart');
+  if (p.view === 'table')
+    return figureTable(root(p.view), label, stackTable({ parts, unit: '원' }));
+  const order = p.order === 'given' ? p.order : undefined;
+  const figure = stackFigure({ parts, unit: '원', order });
+  const { lines, areas, seams, whole, marks, gaps, periods, names } = figure;
+  const notes = noteFigure(
+    p.marks === 'true' ? opened : [],
+    marks.map((m) => m.key),
+  );
+  return `<div ${root()} style="--_n:${marks.length};--_k:${notes.length}" data-ui="stacked-areas"><ul class="ui-stacked-areas__names" aria-hidden="true">${names.map((n) => `<li style="--_place:${n.place}">${n.category ? `<i class="ui-stacked-areas__swatch" data-category="${n.category}"></i>` : ''}${n.name} <b>${n.words}</b></li>`).join('')}</ul><div class="ui-line-chart__axis" aria-hidden="true">${lines.map((l) => `<span style="--_y:${l.y}">${l.words}</span>`).join('')}</div><div class="ui-line-chart__plot">${lines.map((l) => `<i class="ui-line-chart__rule" style="--_y:${l.y}"></i>`).join('')}${areas.map((a) => `<i class="ui-stacked-areas__area" data-category="${a.category}" style="clip-path:polygon(${a.shape})"></i>`).join('')}<svg class="ui-line-chart__line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="ui-stacked-areas__seam" d="${seams}"></path><path class="ui-stacked-areas__edge" d="${seams}"></path><path d="${whole}"></path></svg>${gaps.map((g) => `<span class="ui-stacked-areas__gap" aria-hidden="true" style="--_from:${g.from};--_to:${g.to}"><span>${g.words}</span></span>`).join('')}${noteMarks(notes)}<ul aria-label="${label}">${marks
+    .map(
+      (m) =>
+        `<li><span class="ui-line-chart__dot ui-tooltip-anchor"${flag('now', m.now)}${flag('unknown', m.unknown)} role="img" aria-label="${m.words}" tabindex="${m.stop ? 0 : -1}" style="--_y:${m.y};--_x:${m.x}"><span class="ui-tooltip" data-side="${m.side}" role="tooltip">${m.tip}</span></span></li>`,
+    )
+    .join(
+      '',
+    )}</ul></div><div class="ui-stacked-areas__leads" aria-hidden="true">${names.map((n) => `<i style="--_y:${n.y};--_place:${n.place}"></i>`).join('')}</div><div class="ui-line-chart__months" aria-hidden="true">${marks.map((m) => `<span${flag('now', m.now)}${flag('whole', m.whole)} style="--_x:${m.x};--_room:${m.room}">${m.name}<i>${m.suffix}</i></span>`).join('')}</div>${periodRow('line-chart', periods)}${noteList(notes)}</div>`;
+};
+UI.part('stacked-areas', wireFigureMarks);
+
 /* one month of a small café, in 만원 */
 const waterfallSample = (p: Props = {}): WaterfallGiven => ({
   whole: { name: '들어온 돈', value: p['below-zero'] === 'true' ? 210 : 350 },
@@ -65,14 +182,6 @@ const waterfallSample = (p: Props = {}): WaterfallGiven => ({
   rest: '남는 돈',
   unit: '만원',
 });
-/** The figures of a chart as a table. */
-const tableOf = (
-  id: string,
-  p: Props,
-  label: string,
-  { heads, rows }: ReturnType<typeof swingFigure>['table'],
-) =>
-  `<div ${attrs(id, { height: p.height === 'fill' ? p.height : undefined, view: p.view })}><div class="ui-table-wrap" data-ui="table-scroll"><table ${attrs('table', { density: 'compact', state: 'default', total: 'false', pin: 'none', 'name-width': 'fixed', scroll: 'own', frame: 'none' })} tabindex="0" aria-label="${label}"><thead><tr>${heads.map((h, i) => `<th${i ? ' data-type="num"' : ''}><span class="ui-table__label">${h}</span></th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr><th scope="row">${r.name}</th>${r.cells.map((c) => `<td data-type="num"${c.long ? ' data-wrap=""' : ''}>${c.words}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`;
 const tipOf = (words: string) =>
   `<span class="ui-tooltip" data-side="top" role="tooltip">${words}</span>`;
 const noted = (name: string, note?: string) => name + (note ? `<small>${note}</small>` : '');
@@ -80,7 +189,15 @@ const noted = (name: string, note?: string) => name + (note ? `<small>${note}</s
 const waterfallChart = (p: Props = {}, given = waterfallSample(p)) => {
   const label = '한 달에 들어온 돈에서 빠진 것';
   const { zero, hangs, columns, table } = waterfallFigure(given);
-  if (p.view === 'table') return tableOf('waterfall-chart', p, label, table);
+  if (p.view === 'table')
+    return figureTable(
+      attrs('waterfall-chart', {
+        height: p.height === 'fill' ? p.height : undefined,
+        view: p.view,
+      }),
+      label,
+      table,
+    );
   const link = (y: number | undefined, out = false) =>
     y === undefined
       ? ''
@@ -112,7 +229,12 @@ const swingSample = (p: Props = {}): SwingGiven => ({
 const swingBars = (p: Props = {}, given = swingSample(p)) => {
   const label = '한 달에 남는 돈을 바꾸는 것';
   const { both, sides, room, rows, table } = swingFigure(given);
-  if (p.view === 'table') return tableOf('swing-bars', p, label, table);
+  if (p.view === 'table')
+    return figureTable(
+      attrs('swing-bars', { height: p.height === 'fill' ? p.height : undefined, view: p.view }),
+      label,
+      table,
+    );
   const head = (side: 'left' | 'right', words: string) =>
     `<span class="ui-swing-bars__side" data-side="${side}">${words}</span>`;
   const mark = (s: (typeof rows)[number]['left'], stop: boolean) =>
@@ -188,6 +310,174 @@ export const charts: Topic = {
       render: (p) => miniChart(p),
       stage: () =>
         `<div class="demo-charts-minis">${[{ form: 'line' }, { form: 'bars', 'below-zero': 'true' }, { form: 'squares' }].map((p) => miniChart(p)).join('')}</div>`,
+    },
+    {
+      id: 'heat-grid',
+      ko: '색 칸 그래프',
+      en: 'Heat grid',
+      also: ['히트맵', '열지도', '색 표'],
+      keywords: [
+        '많을수록 짙은 칸',
+        '요일과 시각마다 얼마나 많은지',
+        '값과 수량에 따라 이익이 되는 곳',
+        '0을 가운데 둔 두 색',
+      ],
+      use: '두 가지를 가로와 세로에 놓고 언제 어디가 많은지, 또는 어디서부터 이익인지 볼 때.',
+      rules: [
+        '많고 적음은 한 색의 짙기로, 0을 가운데 둔 값은 두 색으로 보인다(sides). 숫자는 늘 칸 안에 적는다.',
+        '두 색일 때는 부호가 바뀌는 칸 사이에 선이 그어진다. 0은 어느 쪽도 아니고 가운데 색이다.',
+        '테두리는 지금 칸이나 제목이 말하는 칸 하나에만 두른다. 그 뜻은 표시 설명에 나온다.',
+        '모르거나 한 적이 없는 것은 0이 아니다. 까닭을 적은 빈칸으로 둔다.',
+        '좁은 곳에서는 칸을 줄이지 않는다. 줄 이름은 그대로 있고 칸이 옆으로 밀린다.',
+      ],
+      diff: {
+        table: '정확한 수를 하나씩 읽기보다 어디가 짙은지 먼저 볼 때',
+        'column-chart': '한 가지가 아니라 두 가지(요일과 시각)에 따라 달라지는 양',
+      },
+      props: {
+        sides: ['one', 'two'],
+        mark: ['true', 'false'],
+        unknown: ['false', 'true'],
+        height: ['own', 'fill'],
+        view: ['chart', 'table'],
+      },
+      labels: {
+        sides: '색',
+        one: '한 색의 짙기',
+        two: '0을 가운데 둔 두 색',
+        mark: '테두리를 두른 칸',
+        unknown: '값이 없는 칸',
+        height: '높이',
+        own: '정해진 높이',
+        fill: '놓인 자리를 채움',
+        view: '보기',
+        chart: '그래프',
+        table: '표',
+      },
+      parts: {
+        '밀리는 자리': 'frame',
+        표: 'table',
+        '줄 이름': 'name',
+        칸: 'cell',
+        '표시 설명': 'legend',
+        '색의 단계': 'ramp',
+      },
+      /* slots: none; the figures come from a data prop */
+      slots: {},
+      needs: ['basics', 'feedback'],
+      tokens: [
+        'color/surface',
+        'color/ink',
+        'color/ink-2',
+        'color/ink-3',
+        'color/line',
+        'color/sequential-1',
+        'color/sequential-2',
+        'color/sequential-3',
+        'color/sequential-4',
+        'color/sequential-5',
+        'color/diverging-low-2',
+        'color/diverging-low-1',
+        'color/diverging-mid',
+        'color/diverging-high-1',
+        'color/diverging-high-2',
+        'type/label',
+        'type/small',
+        'weight/body',
+        'weight/title',
+        'space/1',
+        'space/2',
+        'space/3',
+        'space/4',
+        'radius/s',
+        'line/hair',
+        'line/mark',
+      ],
+      wide: true,
+      render: (p) => heatGrid(p),
+      stage: () => {
+        /* two rows and four columns: a cell of the catalogue has no more room */
+        const two = heatSample({ sides: 'two' });
+        const rows = two.rows.slice(1, 3).map((r) => ({ ...r, values: r.values.slice(1) }));
+        return `<div class="demo-charts-heat">${heatGrid({}, { ...two, columns: two.columns.slice(1), rows })}</div>`;
+      },
+    },
+    {
+      id: 'stacked-areas',
+      ko: '쌓은 면 그래프',
+      en: 'Stacked areas',
+      also: ['누적 영역 그래프', '영역 차트', '면적 그래프'],
+      keywords: [
+        '전체와 그 안의 몫이 어떻게 변했는지',
+        '층층이 쌓은 면',
+        '오른쪽 끝에 이름이 있는 층',
+        '바꾼 날에 번호를 붙인 그래프',
+      ],
+      use: '전체가 어떻게 변했고 그 안에서 저마다의 몫이 어떻게 달라졌는지, 우리가 바꾼 일 때문인지 볼 때.',
+      rules: [
+        '한 전체를 이루는 둘에서 여섯 가지만 쌓는다. 더 많으면 작은 것들이 ‘그 밖 N개’ 한 층이 된다(limit).',
+        '순서를 정하지 않으면 가장 덜 변한 것이 맨 밑, 가장 많이 변한 것이 맨 위에 온다. 늘 같은 순서여야 하면 order="given"을 준다.',
+        '한 전체의 부분이 아닌 여러 양은 쌓지 않는다. 겹친 면은 쌓은 면으로 잘못 읽히므로 선 그래프로 나눈다.',
+        '우리가 바꾼 일은 그때에 번호로 표시한다(marks). 말은 번호 옆에, 자리가 모자라면 그래프 밑 목록에 적힌다.',
+        '하나라도 모르는 때는 전체도 모르는 때다. 모든 층을 비우고 까닭을 적는다.',
+      ],
+      diff: {
+        'line-chart': '한 양의 오르내림이 아니라 전체와 그 안의 몫',
+        'column-chart': '달마다 견주는 두세 가지 양이 아니라 이어지는 전체',
+        'split-bar': '한때의 몫이 아니라 몫이 변해 온 길',
+      },
+      props: {
+        parts: ['4', '2', '6', '8'],
+        order: ['steady', 'given'],
+        marks: ['false', 'true'],
+        unknown: ['false', 'true'],
+        height: ['own', 'fill'],
+        view: ['chart', 'table'],
+      },
+      labels: {
+        parts: '몇 가지',
+        order: '쌓는 순서',
+        steady: '덜 변한 것이 밑',
+        given: '준 순서대로',
+        marks: '번호 표시',
+        unknown: '모르는 때',
+        height: '높이',
+        own: '정해진 높이',
+        fill: '놓인 자리를 채움',
+        view: '보기',
+        chart: '그래프',
+        table: '표',
+      },
+      parts: {
+        '이름과 몫': 'names',
+        층: 'area',
+        '층 사이': 'seam',
+        '층의 테두리': 'edge',
+        '이름을 잇는 선': 'leads',
+        '모르는 때': 'gap',
+        '이름의 색': 'swatch',
+      },
+      /* slots: none; the figures come from a data prop */
+      slots: {},
+      needs: ['basics', 'feedback', 'indicators'],
+      tokens: [
+        'color/surface',
+        'color/bar',
+        'color/ink',
+        'color/ink-2',
+        'color/ink-3',
+        'weight/body',
+        'weight/title',
+        'space/1',
+        'space/2',
+        'space/3',
+        'radius/meter',
+        'line/hair',
+        'line/mark',
+      ],
+      wide: true,
+      render: (p) => stackedAreas(p),
+      stage: () => `<div class="demo-charts-stack">${stackedAreas({ parts: '3' })}</div>`,
     },
     {
       id: 'waterfall-chart',
@@ -291,6 +581,7 @@ export const charts: Topic = {
       ],
       diff: {
         'rank-bars': '한 값의 크기 순서가 아니라, 바꿨을 때 양쪽으로 달라지는 폭',
+        'heat-grid': '두 가지를 함께 바꿀 때가 아니라 하나씩 바꿀 때',
       },
       props: {
         opposite: ['true', 'false'],

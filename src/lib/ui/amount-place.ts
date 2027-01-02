@@ -135,6 +135,8 @@ export function placeWords(chart: HTMLElement): (() => void) | undefined {
       return { x: (left + right) / 2, y: (top + bottom) / 2 };
     });
     const others = [...chart.querySelectorAll('.ui-line-chart__end[data-forecast]')].map(boxOf);
+    for (const mark of plot.querySelectorAll('.ui-line-chart__marks > span > i'))
+      others.push(boxOf(mark)); // the line of a numbered mark
     const within: Box = { left: 0, top: -8, right: plot.offsetWidth, bottom: plot.offsetHeight };
     const sizeOf = (words: HTMLElement) => ({
       width: words.offsetWidth,

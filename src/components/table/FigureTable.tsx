@@ -2,16 +2,19 @@ import type { tableFigure } from '../../lib/ui/figures';
 import { Table, TableCell, TableHead, TableRow } from './Table';
 
 /** The figures of a chart as a table (figures.ts, tableFigure): what `line-chart` and `column-chart` hold with
-    `view="table"`. It is one stop of the Tab key, so it can be scrolled and read without a mouse. */
+    `view="table"`, and `heat-grid`, whose many columns scroll under the names of its rows (`pin`). It is one stop of the
+    Tab key, so it can be scrolled and read without a mouse. */
 export function FigureTable({
   label,
   heads,
   rows,
-}: ReturnType<typeof tableFigure> & { label: string }) {
+  pin,
+}: ReturnType<typeof tableFigure> & { label: string; pin?: 'first' }) {
   return (
     <Table
       density="compact"
       frame="none"
+      pin={pin}
       tabIndex={0}
       aria-label={label}
       headerRow={heads.map((h, i) => (

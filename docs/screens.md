@@ -83,9 +83,12 @@ The question picks the figure. One figure answers one question; two questions ar
 | How much is it now? | `stat-tile`, no chart |
 | How much is it now, and how did it get there? | `stat-tile` with a `mini-chart` as its `chart`, four to six in a `stat-row`: a line for a level, bars for an amount each time, squares for how many of how many |
 | Where do I look first? | rows of panels under them: `panel-grid` with `columns`, each `box` with its finding as the `heading` and what was counted as the `caption` |
-| How did a level (a balance, a stock) go over the months, and where is it heading? | `line-chart`, with `forecast` and `target`: its scale need not start at zero |
+| How did a level (a balance, a stock) go over the months, and where is it heading? | `line-chart`, with `forecast`, `target` and `marks` (what was done and when): its scale need not start at zero |
 | How much was it each month, and in which months under zero? | `column-chart`, the total above it or `axis`; two or three amounts: `series` |
+| How did the whole and the share of each part change, and did a change we made do it? | `stacked-areas`, two to six parts, with `marks` for what was done and when; several levels that are not parts of one whole are a `line-chart` each |
 | Which are the largest, and are they more than last time? | `rank-bars`, `RankBarsLegend` once in the panel's head |
+| When or where is it much, and when little? | `heat-grid`: two things (weekday by hour, subject by route), the amount as the depth of one hue, and a frame round the cell of now |
+| How far must two things go until there is a profit? | `heat-grid` with `sides`: price over the columns, sales over the rows, the result in the cell, two hues around zero and a line where the sign turns |
 | What comes off what we earn, and how much is left? | `waterfall-chart`: the whole, a hanging step for each thing taken off, and the rest, which it works out itself |
 | Which one thing changes the result the most? | `swing-bars`: a row for each thing we could change, the gain and the loss from one middle line, the longest at the top |
 | How is a whole divided, and is that as it was meant? | `split-bar` |

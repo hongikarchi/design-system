@@ -1,0 +1,124 @@
+import { useEffect, useRef, type CSSProperties, type HTMLAttributes } from 'react';
+import '../../lib/ui/ui.css';
+import '../../lib/ui/topics/charts.css';
+import { heatFigure, wireHeatGrid, type HeatGiven } from '../../lib/ui/heat-figure';
+import { cx, dataProps } from '../../lib/ui/react';
+import { FigureTable } from '../table/FigureTable';
+import { Tooltip } from '../tooltip/Tooltip';
+
+/** 색 칸 그래프 (Heat grid): when or where it is much and when little, over two things at once (weekday by hour); or, with
+    `sides`, where a result turns from under zero to over it (price by sales), with a line drawn there. The amount stands
+    in every cell. It is a table: a screen reader says row, column and amount, the arrow keys go through the cells in
+    both directions, and a cell says its amount in full on hover, on focus and on a tap. In a place too narrow for its
+    columns it scrolls sideways under the names of its rows. Registry: `heat-grid` in src/lib/ui/topics/charts.ts. */
+export interface HeatGridProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'>, HeatGiven {
+  /** What it shows, for a screen reader (요일과 시각마다 온 손님). */
+  label: string;
+  /** Over the names of the rows: what they are (요일). */
+  corner: string;
+  /** `fill` takes the height of the place it stands in, down to what can be read. */
+  height?: 'own' | 'fill';
+  /** `table`: the same figures as a table, every one of them in full. A page puts a SegmentedControl (차트, 표) in the
+      panel's head and gives its value here. */
+  view?: 'chart' | 'table';
+}
+
+export function HeatGrid({
+  label,
+  columns,
+  rows,
+  corner,
+  unit,
+  sides,
+  mark,
+  min,
+  max,
+  height,
+  view = 'chart',
+  className,
+  ...rest
+}: HeatGridProps) {
+  const { heads, rows: drawn, legend, table } = heatFigure({ columns, rows, unit, sides, mark, min, max }); // prettier-ignore
+  const fill = height === 'fill' ? height : undefined;
+  const frame = useRef<HTMLDivElement>(null);
+  const place = legend.mark && `${mark!.row} ${mark!.column}`;
+  useEffect(() => (frame.current ? wireHeatGrid(frame.current) : undefined), [view, place]);
+  if (view === 'table')
+    return (
+      <div
+        className={cx('ui-heat-grid', className)}
+        {...dataProps({ height: fill, view })}
+        {...rest}
+      >
+        <FigureTable label={label} heads={[corner, ...columns]} rows={table} pin="first" />
+      </div>
+    );
+  return (
+    <div className={cx('ui-heat-grid', className)} {...dataProps({ height: fill })} {...rest}>
+      <div ref={frame} className="ui-heat-grid__frame">
+        <table
+          className="ui-heat-grid__table"
+          role="grid"
+          aria-readonly="true"
+          aria-label={label}
+          style={{ '--_n': columns.length } as CSSProperties}
+        >
+          <thead>
+            <tr>
+              <th scope="col">
+                <span className="ui-heat-grid__name">{corner}</span>
+              </th>
+              {heads.map((h) => (
+                <th key={h.name} scope="col" {...dataProps({ now: h.now ? 'true' : undefined })}>
+                  {h.name}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {drawn.map((r) => (
+              <tr key={r.name}>
+                <th scope="row" {...dataProps({ now: r.now ? 'true' : undefined })}>
+                  <span className="ui-heat-grid__name">{r.name}</span>
+                </th>
+                {r.cells.map((c, i) => (
+                  <td
+                    key={columns[i]}
+                    className="ui-tooltip-anchor"
+                    {...dataProps({ now: c.now ? 'true' : undefined, turn: c.turn })}
+                    aria-label={c.said}
+                    tabIndex={c.stop ? 0 : -1}
+                  >
+                    <span className="ui-heat-grid__cell" data-tone={c.tone}>
+                      {c.words}
+                    </span>
+                    <Tooltip aria-hidden="true">{c.tip}</Tooltip>
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div className="ui-heat-grid__legend" aria-hidden="true">
+        <span>
+          {legend.ends[0]}
+          <span className="ui-heat-grid__ramp">
+            {legend.steps.map((s) => (
+              <i key={s.tone} data-tone={s.tone}>
+                {s.words}
+              </i>
+            ))}
+          </span>
+          {legend.ends[1]}
+        </span>
+        {legend.mark && (
+          <span>
+            <i />
+            {legend.mark}
+          </span>
+        )}
+      </div>
+    </div>
+  );
+}
