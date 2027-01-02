@@ -284,6 +284,7 @@ await ok(
   (await ask<string>('location.hash + window.routed')) === '#2-3#0-0',
   'a page with a router of its own takes the press at the chart',
 );
+await pg.mouse.move(0, 0);
 const POINTED = '칸이 좁아 색만 보임. 칸을 가리키거나 키보드로 옮겨 가면 수가 나옴';
 for (const name of ['opens', 'some']) {
   await show('default', 326, 'alone', name);
