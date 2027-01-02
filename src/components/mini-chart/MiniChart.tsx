@@ -3,6 +3,7 @@ import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/charts.css';
 import { moveMark } from '../../lib/ui/figures';
 import { miniBars, miniLine, miniSquares, type MiniPoint } from '../../lib/ui/mini-figure';
+import { useOneStop } from '../../lib/ui/one-stop';
 import { cx, dataProps, type PartCategory } from '../../lib/ui/react';
 import { Tooltip } from '../tooltip/Tooltip';
 
@@ -54,6 +55,7 @@ export function MiniChart({
   className,
   ...rest
 }: MiniChartProps) {
+  const list = useOneStop<HTMLUListElement>();
   const { picture, said, marks } = draw();
   const look = {
     form,
@@ -74,7 +76,7 @@ export function MiniChart({
           >
             <Tooltip side="bottom">{said.join('\n')}</Tooltip>
           </span>
-          <ul className="ui-mini-chart__points" aria-label={label} onKeyDown={moveMark}>
+          <ul ref={list} className="ui-mini-chart__points" aria-label={label} onKeyDown={moveMark}>
             {marks.map((m) => (
               <li key={m.key}>
                 <span

@@ -118,3 +118,19 @@ test('all amounts in one unit, said once; own words stand for an amount, which i
   expect(g.rows[0]!.cells[3]!.said).toBe('0원, 본전');
   expect(g.table[0]!.cells[1]!.words).toBe('12,300원');
 });
+
+test('the words under cells by colour alone say only what is true of links', () => {
+  const words = (...values: HeatValue[]) =>
+    heatFigure({ columns: ['가', '나'], rows: [{ name: '월', values }] }).legend.bare;
+  const link = { value: 1, href: '#' };
+  expect(words(1, 2)).toEqual([{ words: '칸이 좁아 색만 보임. 칸을 누르거나 가리키면 수가 나옴' }]);
+  const hover = {
+    words: '칸이 좁아 색만 보임. 칸을 가리키거나 키보드로 옮겨 가면 수가 나옴',
+    on: 'hover',
+  };
+  expect(words(link, link)).toEqual([hover, { words: '칸이 좁아 색만 보임', on: 'touch' }]);
+  expect(words(link, 2)).toEqual([
+    hover,
+    { words: '칸이 좁아 색만 보임. 링크가 아닌 칸은 누르면 수가 나옴', on: 'touch' },
+  ]);
+});

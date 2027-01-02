@@ -30,12 +30,15 @@
 //     the line at zero (#820)
 //   months that are pressed: a press, a tap and Enter choose one, seen by its strip, one stop of the Tab key, as large as
 //     without, the patterns of the chosen one still there in high contrast (#836)
+//   every chart is one stop of the Tab key, also when its values change after the arrows went to its first or last mark,
+//     and the numbers in a plot are another: the mark one left, or where it is gone the one a new chart starts with (#844)
 //   node scripts/check/figures.ts
 import { launch } from './edge.ts';
 import { bundled } from './bundled.ts';
 import { checks, settled } from './wait.ts';
 
 const app = `
+import { cloneElement } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import './src/tokens/tokens.css';
@@ -152,6 +155,55 @@ window.edge = async (id) => {
   }
   still.innerHTML = '';
   return { marks, out: [...out] };
+};
+/* charts under the arrow keys, each with values that lose their last mark: those of a product's page that is read again */
+const linked = (list) => list.map((one) => ({ ...one, href: '#' }));
+const moved = {
+  ...edges,
+  'line-chart, numbers': <LineChart label="돈" points={months(12)} marks={[2, 5, 9].map((i) => ({ month: months(12)[i].month, words: '배달' }))} />,
+  'stacked-areas, numbers': cloneElement(edges['stacked-areas'], { marks: [2, 5, 9].map((i) => ({ month: months(12)[i].month, words: '배달' })) }),
+  'column-chart, no month to come': charts.column({}),
+  'column-chart, pressed': charts.column({ onSelect: () => {} }),
+  'column-chart, things': charts.named({}, ['월', '화', '수', '목', '금']),
+  'heat-grid, links': cloneElement(edges['heat-grid'], { rows: ['월', '화', '수'].map((name) => ({ name, values: linked([{ value: 1 }, { value: 2 }, { value: 3 }]) })) }),
+  'rank-bars': <RankBars rows={rows.map((r) => ({ ...r, before: 20 }))} beforeLabel="지난달" />,
+  'share-tiles, links': cloneElement(edges['share-tiles'], { parts: linked(sold) }),
+};
+delete moved['split-bar'];
+delete moved['seat-squares'];
+window.movedParts = Object.keys(moved);
+const shorter = (v) => (v?.times ? { ...v, times: v.times.slice(0, -1) } : !Array.isArray(v) || typeof v[0] !== 'object' ? v : v[0].points ? v.map((s) => ({ ...s, points: s.points.slice(0, -1) })) : v.slice(0, -1));
+window.marksOf = (numbers) => [...document.querySelectorAll('#app [tabindex]:not(.ui-mini-chart__whole, .ui-share-tiles__list a)')].filter((m) => !!m.closest('.ui-line-chart__marks') === numbers);
+/* what is wrong with the stops of a chart after the arrows went \`keys\` and its last mark went away, and came back */
+window.restop = (id, keys, held) => {
+  const draw = (chart) => flushSync(() => root.render(chart));
+  const full = moved[id];
+  const less = cloneElement(full, { ...Object.fromEntries(Object.entries(full.props).filter(([k]) => k !== 'before').map(([k, v]) => [k, shorter(v)])) });
+  const out = [];
+  for (const numbers of [false, true]) {
+    if (numbers && !id.endsWith('numbers')) continue;
+    const stops = () => marksOf(numbers).filter((m) => m.tabIndex === 0);
+    draw(null);
+    draw(less);
+    const first = marksOf(numbers).indexOf(stops()[0]);
+    draw(null);
+    draw(full);
+    stops()[0].focus();
+    for (let i = 0; i < 40; i++) document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: keys[i % keys.length], bubbles: true, cancelable: true }));
+    const left = document.activeElement;
+    if (!held) left.blur();
+    for (const [when, chart] of [['less', less], ['again', full]]) {
+      draw(chart);
+      const now = stops();
+      const wants = left.isConnected ? left : when === 'less' ? marksOf(numbers)[first] : now[0];
+      const what = (numbers ? 'numbers, ' : '') + when + ': ';
+      if (now.length !== 1) out.push(what + now.length + ' stops');
+      else if (now[0] !== wants) out.push(what + 'another stop');
+      if (held && document.activeElement !== (left.isConnected ? left : document.body)) out.push(what + 'the focus moved');
+    }
+    document.activeElement.blur();
+  }
+  return out;
 };
 const root = createRoot(document.querySelector('#app'));
 const place = document.querySelector('#place');
@@ -849,6 +901,23 @@ for (const width of [390, 1160]) {
     );
   }
 }
+for (const id of await page.evaluate<string[]>('movedParts')) {
+  const out: string[] = [];
+  for (const keys of [['ArrowDown'], ['ArrowUp', 'Home']])
+    for (const held of [false, true])
+      out.push(
+        ...(await page.evaluate<string[]>(`restop('${id}', ${JSON.stringify(keys)}, ${held})`)).map(
+          (o) => `${keys[0]}${held ? ', held' : ''}, ${o}`,
+        ),
+      );
+  await ok(!out.length, `${id}: one stop of the Tab key when its values change ${out.join('; ')}`);
+}
+await page.evaluate("restop('share-tiles', ['ArrowDown'], false)");
+await page.keyboard.press('Shift+Tab'); // from where the last tile was
+await ok(
+  await page.evaluate<boolean>('marksOf(false).includes(document.activeElement)'),
+  'Tab reaches a chart whose mark went away',
+);
 await ok(!errs.length, `no script errors ${errs.join(' | ')}`);
 await b.close();
 process.exit(end() ? 0 : 1);

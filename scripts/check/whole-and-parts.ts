@@ -5,6 +5,7 @@
 //   in a low place the list under the tiles stays inside, and its last row says how many parts more there are
 //     also when the font comes only after it was drawn, and when its width changes then
 //   values that are shares already have no amount beside them; a part says its share of its group
+//   rows end at the right edge of their bar or list, with a target or a note on all, on one and on none (issue #846)
 //   nothing is cut and no page is wider than its window
 //
 // node scripts/check/whole-and-parts.ts        (about 10 s)
@@ -19,6 +20,7 @@ import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import './src/tokens/tokens.css';
 import './src/lib/ui/ui.css';
+import { MeterList } from './src/components/meter-list/MeterList';
 import { MiniChart } from './src/components/mini-chart/MiniChart';
 import { ShareTiles } from './src/components/share-tiles/ShareTiles';
 import { SplitBar } from './src/components/split-bar/SplitBar';
@@ -90,6 +92,20 @@ window.faults = () => {
 const paid = [['원두와 우유', 312], ['함께 일하는 사람', 264], ['가게 세', 180], ['전기와 물', 46], ['포장 그릇', 35], ['알림 글', 21], ['카드 수수료', 16], ['청소', 6], ['보험', 5.2]].map(([name, value]) => ({ name, value }));
 window.late = (less) => flushSync(() => root.render(<>{Array.from({ length: 46 }, (_, i) => <div key={i} style={{ width: 300 + i * 10 - less }}><Low high={120} as="block" parts={paid} /></div>)}</>));
 window.under = () => all('.low').filter((l) => all('li, .ui-share-tiles__body', l).some((e) => !e.hidden && !inside(box(e), box(l), 1.5))).map((l) => l.parentElement.style.width);
+/* what stands last in the rows, against the edge: of all rows the one that reaches furthest, and each where all have it */
+const budget = (targets) => spent.map(({ label, value }, i) => ({ label, value, target: i < targets ? 20 : undefined }));
+const rates = (notes) => [['건폐율', 54], ['용적률', 31]].map(([label, value], i) => ({ label, value, unit: '%', max: 60, bound: i < notes ? 'limit' : 'none' }));
+window.ends = () => {
+  flushSync(() => root.render(<>{[560, 320].map((width) => <div key={width} style={{ width }}>
+    {['own', 'beside', 'none'].map((amounts) => [0, 1, 5].map((n) => <div key={amounts + n} data-case={['split-bar', width, amounts, n].join(' ')}><SplitBar label="살림" unit="만원" parts={budget(n)} amounts={amounts} /></div>))}
+    {[0, 1, 2].map((n) => <div key={n} data-case={['meter-list', width, n].join(' ')}><MeterList items={rates(n)} /></div>)}
+  </div>)}</>));
+  return all('[data-case]').flatMap((c) => {
+    const ends = (s) => all(s, c).map((e) => box(e).right - box(c).right), last = ends('.ui-split-bar__target, .ui-linear-meter__note'), figures = ends('.ui-split-bar__share, .ui-linear-meter__value');
+    const off = Math.max(...(last.length ? last : figures)), uneven = Math.max(...figures) - Math.min(...figures);
+    return Math.abs(off) > 0.6 || uneven > 0.6 ? [c.dataset.case + ': ' + off.toFixed(1) + ' off the edge, ' + uneven.toFixed(1) + ' apart'] : [];
+  });
+};
 window.low = () => all('.low').map((l) => l.querySelector('[data-more]')).filter((m) => !m.hidden).length;
 `);
 
@@ -142,6 +158,11 @@ await ok(
 await pg.locator('.low .ui-share-tiles__tile[tabindex="0"]').first().focus();
 await pg.keyboard.press('End');
 await ok(async () => (await tips.allTextContents()).includes('실 0.4%'), 'the last tile by keys');
+for (const width of [1160, 390]) {
+  await pg.setViewportSize({ width, height: 900 });
+  const off = await ask<string[]>('ends()');
+  await ok(!off.length, `rows end at the edge, ${width} ${off.join('; ')}`);
+}
 /* the font comes late: the list was measured in the one that stood in for it */
 let come = () => {};
 const held = new Promise<void>((go) => (come = go));

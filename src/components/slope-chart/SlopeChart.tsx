@@ -1,8 +1,9 @@
-import { useLayoutEffect, useRef, type CSSProperties, type HTMLAttributes } from 'react';
+import { useLayoutEffect, type CSSProperties, type HTMLAttributes } from 'react';
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/charts.css';
 import { moveMark } from '../../lib/ui/figures';
 import { placeEnds } from '../../lib/ui/name-place';
+import { useOneStop } from '../../lib/ui/one-stop';
 import { cx, dataProps } from '../../lib/ui/react';
 import { slopeFigure, slopeTable, type SlopeGiven } from '../../lib/ui/slope-figure';
 import { DotNotes } from '../dot-map/DotMark';
@@ -53,7 +54,7 @@ function Slopes({
 }: Omit<SlopeChartProps, 'view'>) {
   const figure = slopeFigure({ things, times, unit, counted, zero: fromZero });
   const { lines, before, after, missing, zero } = figure;
-  const root = useRef<HTMLDivElement>(null);
+  const root = useOneStop();
   useLayoutEffect(() => placeEnds(root.current!));
   return (
     <div

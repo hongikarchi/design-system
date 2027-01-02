@@ -20,7 +20,7 @@ import {
 import { countFigure, countTable, type CountGiven } from '../count-figure';
 import { fullAmount, moveMark } from '../figures';
 import { flowFigure, flowTable, type FlowGiven, type FlowStep } from '../flow-figure';
-import { BARE_HINT, heatFigure, type HeatGiven, type HeatRow } from '../heat-figure';
+import { heatFigure, type HeatGiven, type HeatRow } from '../heat-figure';
 import type { DotNote } from '../dot-figure';
 import { limitFigure, limitTable, type LimitGiven } from '../limit-figure';
 import { mapFigure, mapTable, type MapDot, type MapGiven } from '../map-figure';
@@ -176,7 +176,7 @@ const heatGrid = (p: Props = {}, given = heatSample(p)) => {
   const stop = (c: Cell) => ` aria-label="${c.said}" tabindex="${c.stop ? 0 : -1}"`;
   const cell = (c: Cell) =>
     `<td class="ui-tooltip-anchor"${flag('now', c.now)}${c.turn ? ` data-turn="${c.turn}"` : ''}${c.href === undefined ? stop(c) : ''}><${c.href === undefined ? 'span' : `a href="${c.href}"${stop(c)}`} class="ui-heat-grid__cell" data-tone="${c.tone}"${flag('unfinished', c.unfinished)}${flag('own', c.own)}${deep(c)}>${c.words}</${c.href === undefined ? 'span' : 'a'}><span class="ui-tooltip" data-side="top" role="tooltip" aria-hidden="true">${c.tip}</span></td>`;
-  return `<div ${attrs('heat-grid', { height, narrow, size })} data-ui="heat-grid"><div class="ui-heat-grid__frame"><table class="ui-heat-grid__table" role="grid" aria-readonly="true" aria-label="${label}" style="--_n:${columns.length}"><thead><tr><th scope="col"><span class="ui-heat-grid__name">${corner}</span></th>${heads.map((h) => `<th scope="col"${flag('now', h.now)}>${h.name}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr><th scope="row"${flag('now', r.now)}><span class="ui-heat-grid__name">${r.name}</span></th>${r.cells.map(cell).join('')}</tr>`).join('')}</tbody></table></div><div class="ui-heat-grid__legend" aria-hidden="true"><span>${legend.ends[0]}<span class="ui-heat-grid__ramp">${legend.steps.map((s) => `<i data-tone="${s.tone}"${deep(s)}>${s.words}</i>`).join('')}</span>${legend.ends[1]}</span>${legend.unit ? `<span>${legend.unit}</span>` : ''}${legend.mark ? `<span><i></i>${legend.mark}</span>` : ''}${legend.unfinished ? `<span><i data-unfinished="true"></i>${legend.unfinished}</span>` : ''}${narrow ? `<span class="ui-heat-grid__hint">${BARE_HINT}</span>` : ''}</div></div>`;
+  return `<div ${attrs('heat-grid', { height, narrow, size })} data-ui="heat-grid"><div class="ui-heat-grid__frame"><table class="ui-heat-grid__table" role="grid" aria-readonly="true" aria-label="${label}" style="--_n:${columns.length}"><thead><tr><th scope="col"><span class="ui-heat-grid__name">${corner}</span></th>${heads.map((h) => `<th scope="col"${flag('now', h.now)}>${h.name}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr><th scope="row"${flag('now', r.now)}><span class="ui-heat-grid__name">${r.name}</span></th>${r.cells.map(cell).join('')}</tr>`).join('')}</tbody></table></div><div class="ui-heat-grid__legend" aria-hidden="true"><span>${legend.ends[0]}<span class="ui-heat-grid__ramp">${legend.steps.map((s) => `<i data-tone="${s.tone}"${deep(s)}>${s.words}</i>`).join('')}</span>${legend.ends[1]}</span>${legend.unit ? `<span>${legend.unit}</span>` : ''}${legend.mark ? `<span><i></i>${legend.mark}</span>` : ''}${legend.unfinished ? `<span><i data-unfinished="true"></i>${legend.unfinished}</span>` : ''}${narrow ? legend.bare.map((h) => `<span class="ui-heat-grid__hint"${h.on ? ` data-on="${h.on}"` : ''}>${h.words}</span>`).join('') : ''}</div></div>`;
 };
 UI.part('heat-grid', wireHeat);
 
@@ -1003,7 +1003,7 @@ export const charts: Topic = {
         '아직 다 세지 않은 칸은 지금까지의 수를 그 색으로 보이고 점선을 두른다(unfinished). 뜻은 표시 설명에 나온다.',
         '좁은 곳에서는 칸을 줄이지 않는다. 줄 이름은 그대로 있고 칸이 옆으로 밀린다.',
         '칸에 자세한 것을 여는 주소(href)를 주면 칸이 링크가 된다. 누르면 바로 열리므로, 누를 수 있다는 것을 그래프의 설명에 적는다.',
-        '휴대폰에서 모든 칸을 한 번에 보이려면 narrow=fit을 준다. 열두 칸쯤까지 맞고, 숫자가 들어가지 않으면 색만 보이고 숫자는 누르면 나온다.',
+        '휴대폰에서 모든 칸을 한 번에 보이려면 narrow=fit을 준다. 열두 칸쯤까지 맞고, 숫자가 들어가지 않으면 색만 보이고 숫자는 누르면 나온다. 칸이 링크이면 휴대폰에서 숫자를 볼 수 없으니, 표로 보이거나 narrow=fit을 쓰지 않는다.',
       ],
       diff: {
         table: '정확한 수를 하나씩 읽기보다 어디가 짙은지 먼저 볼 때',

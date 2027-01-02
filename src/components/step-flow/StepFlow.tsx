@@ -3,6 +3,7 @@ import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/charts.css';
 import { moveMark } from '../../lib/ui/figures';
 import { flowFigure, flowTable, type FlowGiven } from '../../lib/ui/flow-figure';
+import { useOneStop } from '../../lib/ui/one-stop';
 import { cx, dataProps } from '../../lib/ui/react';
 import { FigureTable } from '../table/FigureTable';
 import { Tooltip } from '../tooltip/Tooltip';
@@ -42,6 +43,7 @@ export function StepFlow({
   onKeyDown,
   ...rest
 }: StepFlowProps) {
+  const root = useOneStop();
   const fill = height === 'fill' ? height : undefined;
   if (view === 'table')
     return (
@@ -57,6 +59,7 @@ export function StepFlow({
   const { steps: drawn, pieces, vars } = flowFigure({ steps, unit, markWeakest, digits });
   return (
     <div
+      ref={root}
       className={cx('ui-step-flow', className)}
       {...dataProps({
         height: fill,

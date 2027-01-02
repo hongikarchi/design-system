@@ -2,6 +2,7 @@ import type { CSSProperties, HTMLAttributes } from 'react';
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/charts.css';
 import { moveMark } from '../../lib/ui/figures';
+import { useOneStop } from '../../lib/ui/one-stop';
 import { cx, dataProps } from '../../lib/ui/react';
 import { waterfallFigure, type WaterfallGiven } from '../../lib/ui/waterfall-figure';
 import { FigureTable } from '../table/FigureTable';
@@ -46,6 +47,7 @@ export function WaterfallChart({
   onKeyDown,
   ...others
 }: WaterfallChartProps) {
+  const root = useOneStop();
   const { zero, hangs, columns, table, vars } = waterfallFigure({
     whole,
     steps,
@@ -68,6 +70,7 @@ export function WaterfallChart({
     );
   return (
     <div
+      ref={root}
       className={cx('ui-waterfall-chart', className)}
       {...dataProps({
         height: fill,

@@ -1,4 +1,4 @@
-import { Fragment, useLayoutEffect, useRef, type CSSProperties, type HTMLAttributes } from 'react';
+import { Fragment, useLayoutEffect, type CSSProperties, type HTMLAttributes } from 'react';
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/indicators.css';
 import { placeWords } from '../../lib/ui/amount-place';
@@ -11,6 +11,7 @@ import {
   type RangeWords,
 } from '../../lib/ui/figures';
 import { linesFigure } from '../../lib/ui/lines-figure';
+import { useOneStop } from '../../lib/ui/one-stop';
 import { cx, dataProps } from '../../lib/ui/react';
 import { noteFigure, placeNotes, type TimeNote } from '../../lib/ui/time-notes';
 import { FigureTable } from '../table/FigureTable';
@@ -129,7 +130,7 @@ function Lines({
     given,
     marks.map((m) => m.key),
   );
-  const plot = useRef<HTMLDivElement>(null);
+  const plot = useOneStop();
   useLayoutEffect(() => placeWords(plot.current!.parentElement!));
   useLayoutEffect(() => placeNotes(plot.current!.parentElement!));
   const endOf = (e: NonNullable<typeof end>, ahead = false) => (

@@ -721,6 +721,14 @@ export function splitFigure(
   });
 }
 
+/* what the Tab key may stop at in a chart: a mark, or in a `heat-grid` a cell or its link */
+const marksIn = (chart: HTMLElement) => [
+  ...chart.querySelectorAll<HTMLElement>(
+    ':is([role=img], :is(a, button, td).ui-tooltip-anchor, a.ui-heat-grid__cell)[tabindex]',
+  ),
+];
+const numbersOf = (m: HTMLElement) => m.closest('.ui-line-chart__marks');
+
 /** The arrow keys, Home and End go from mark to mark of a chart, which is one stop of the Tab key; the numbers of what was
     done (time-notes.ts) are another. */
 export function moveMark(e: {
@@ -729,13 +737,8 @@ export function moveMark(e: {
   currentTarget: EventTarget | null;
   preventDefault(): void;
 }): void {
-  const numbers = '.ui-line-chart__marks';
-  const own = (m: EventTarget | null) => (m as HTMLElement).closest(numbers);
-  const marks = [
-    ...(e.currentTarget as HTMLElement).querySelectorAll<HTMLElement>(
-      '[role=img], :is(a, button).ui-tooltip-anchor',
-    ),
-  ].filter((m) => own(m) === own(e.target));
+  const own = numbersOf(e.target as HTMLElement);
+  const marks = marksIn(e.currentTarget as HTMLElement).filter((m) => numbersOf(m) === own);
   const at = marks.indexOf(e.target as HTMLElement);
   if (at < 0) return;
   const to = {
@@ -753,6 +756,34 @@ export function moveMark(e: {
 }
 /** The one of the marks that the Tab key stops at, and now. */
 export function stopAt(next: HTMLElement, marks: Iterable<HTMLElement>): void {
-  for (const m of marks) m.tabIndex = m === next ? 0 : -1;
+  holdStop([...marks], next);
   next.focus();
+}
+
+/* the marks someone went to, each the stop of its group from then on */
+const reached = new WeakSet<HTMLElement>();
+/* In place of 0 on the mark the chart starts with, while another is the stop. React writes a tabindex only when its own
+   value changes: so the start is still known after a render, and a new start is the 0 that nobody went to. */
+const START = -2;
+
+/** Leaves one stop of the Tab key in a group of marks: `next`, or else the one in focus, the one someone went to, the one
+    the chart starts with. */
+export function holdStop(marks: HTMLElement[], next?: HTMLElement): void {
+  const stops = marks.filter((m) => m.tabIndex === 0);
+  const start =
+    marks.find((m) => m.tabIndex === START) ?? stops.find((m) => !reached.has(m)) ?? stops[0];
+  const held = next ?? marks.find((m) => m.matches(':focus')) ?? marks.find((m) => reached.has(m));
+  const stop = held ?? start ?? marks[0];
+  for (const m of marks) {
+    const to = m === stop ? 0 : m === start ? START : -1;
+    if (m.tabIndex !== to) m.tabIndex = to;
+    if (m === held) reached.add(m);
+    else reached.delete(m);
+  }
+}
+/** The same in each group of a chart: its marks, and the numbers of what was done. */
+export function holdStops(chart: HTMLElement): void {
+  const marks = marksIn(chart);
+  holdStop(marks.filter((m) => !numbersOf(m)));
+  holdStop(marks.filter(numbersOf));
 }

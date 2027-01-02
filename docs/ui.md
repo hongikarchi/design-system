@@ -448,8 +448,10 @@ foot and a comment box at the screen's end stay over it.
   so does `href` on a part of `share-tiles`: Enter, a middle click and the browser's own menu work as on any link. The chart
   stays one stop of the Tab key: the stop is the link itself, and the arrows go from link to link and over the cells that are
   none. The name in the table view is a link too. A tap follows the link at once, so what a cell says on a tap is not seen
-  there; let the `caption` say that the cells open something. A page with a router of its own takes a plain left click, without a
-  modifier key, at the chart: `onClick` on the root, `closest('a')`, `preventDefault()`. The tile of 그 밖 N개 is no link. A tile too small for its name
+  there; let the `caption` say that the cells open something. A page for phones gives such a grid the table view or leaves
+  `narrow="fit"` out, because cells that show their colour alone cannot tell their amount there. A page with a router of
+  its own takes a plain left click, without a modifier key, at the chart: `onClick` on the root, `closest('a')`,
+  `preventDefault()`. The tile of 그 밖 N개 is no link. A tile too small for its name
   has its link in the list under the tiles as well, where the whole row is pressed.
 - Too narrow for its columns, a `heat-grid` scrolls sideways under the names of its rows. It does not turn into lists: it is
   read down as well as across, and its line runs through both. Keep those names short. With `narrow="fit"` it shows up to
@@ -463,10 +465,11 @@ foot and a comment box at the screen's end stay over it.
 - The part that moves least lies at the foot and the one that moves most on top, because only the lowest layer and the
   whole have a level edge to read by; `order="given"` keeps the caller's order, first at the foot, for charts side by
   side. Colour and pattern go by the order given either way. Past `limit` (6) the smallest are one grey layer,
-  그 밖 N개. A time of which one part is not known is a gap in all layers, as the whole is not known either.
+  그 밖 N개. A time of which one part is not known is a gap in all layers, as the whole is not known either; its words
+  stand there only where they fit whole, and are always said by the time itself and the table.
 - The names stand at the right, each at its layer with its share at the end, moved apart where layers are thin; under 28rem
   they are a legend over the chart. Keep them short; long ones go with `names="under"` into a list under the chart, each
-  whole.
+  whole, for which the plot gives way in a place with a height.
 - A point of a `line-chart` or of a part of `stacked-areas` takes a `name` where it is no single month or day (37주, 9월
   3주): the axis shows it, as many as have room, and the tooltip and the table say its date beside it. `month` is then the
   first day of it.

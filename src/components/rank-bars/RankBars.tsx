@@ -2,6 +2,7 @@ import type { CSSProperties, HTMLAttributes } from 'react';
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/indicators.css';
 import { fullAmount, moveMark, rankFigure } from '../../lib/ui/figures';
+import { useOneStop } from '../../lib/ui/one-stop';
 import { cx, dataProps, type Category } from '../../lib/ui/react';
 import { Tooltip } from '../tooltip/Tooltip';
 
@@ -52,10 +53,12 @@ export function RankBars({
   onKeyDown,
   ...rest
 }: RankBarsProps) {
+  const root = useOneStop<HTMLUListElement>();
   const { zero, runs } = rankFigure(rows, { min, max });
   const first = rows.findIndex((r) => r.before !== undefined);
   return (
     <ul
+      ref={root}
       className={cx('ui-rank-bars', className)}
       {...dataProps({
         category: category == null ? undefined : String(category),

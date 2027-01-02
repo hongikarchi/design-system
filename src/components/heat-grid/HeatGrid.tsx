@@ -1,7 +1,8 @@
-import { useEffect, useRef, type CSSProperties, type HTMLAttributes } from 'react';
+import { useEffect, type CSSProperties, type HTMLAttributes } from 'react';
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/charts.css';
-import { BARE_HINT, heatFigure, wireHeatGrid, type HeatGiven } from '../../lib/ui/heat-figure';
+import { heatFigure, wireHeatGrid, type HeatGiven } from '../../lib/ui/heat-figure';
+import { useOneStop } from '../../lib/ui/one-stop';
 import { cx, dataProps } from '../../lib/ui/react';
 import { FigureTable } from '../table/FigureTable';
 import { Tooltip } from '../tooltip/Tooltip';
@@ -54,7 +55,7 @@ export function HeatGrid({
   const { heads, rows: drawn, legend, table } = heatFigure({ columns, rows, unit, sides, depths, amountsIn, mark, min, max }); // prettier-ignore
   const fill = height === 'fill' ? height : undefined;
   const fit = narrow === 'fit' ? narrow : undefined;
-  const frame = useRef<HTMLDivElement>(null);
+  const frame = useOneStop();
   const place = legend.mark && `${mark!.row} ${mark!.column}`;
   /* whether the words fit is asked again when they change */
   const words = fit && [heads.map((h) => h.name), drawn.map((r) => [r.name, r.cells.map((c) => c.words)])].join(); // prettier-ignore
@@ -157,7 +158,12 @@ export function HeatGrid({
             {legend.unfinished}
           </span>
         )}
-        {fit && <span className="ui-heat-grid__hint">{BARE_HINT}</span>}
+        {fit &&
+          legend.bare.map((h) => (
+            <span key={h.words} className="ui-heat-grid__hint" {...dataProps({ on: h.on })}>
+              {h.words}
+            </span>
+          ))}
       </div>
     </div>
   );

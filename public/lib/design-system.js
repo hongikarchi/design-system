@@ -1965,12 +1965,13 @@
 			};
 		});
 	}
+	var marksIn = (chart) => [...chart.querySelectorAll(":is([role=img], :is(a, button, td).ui-tooltip-anchor, a.ui-heat-grid__cell)[tabindex]")];
+	var numbersOf = (m) => m.closest(".ui-line-chart__marks");
 	/** The arrow keys, Home and End go from mark to mark of a chart, which is one stop of the Tab key; the numbers of what was
 	done (time-notes.ts) are another. */
 	function moveMark(e) {
-		const numbers = ".ui-line-chart__marks";
-		const own = (m) => m.closest(numbers);
-		const marks = [...e.currentTarget.querySelectorAll("[role=img], :is(a, button).ui-tooltip-anchor")].filter((m) => own(m) === own(e.target));
+		const own = numbersOf(e.target);
+		const marks = marksIn(e.currentTarget).filter((m) => numbersOf(m) === own);
 		const at = marks.indexOf(e.target);
 		if (at < 0) return;
 		const to = {
@@ -1988,8 +1989,24 @@
 	}
 	/** The one of the marks that the Tab key stops at, and now. */
 	function stopAt$1(next, marks) {
-		for (const m of marks) m.tabIndex = m === next ? 0 : -1;
+		holdStop([...marks], next);
 		next.focus();
+	}
+	var reached = /* @__PURE__ */ new WeakSet();
+	var START = -2;
+	/** Leaves one stop of the Tab key in a group of marks: `next`, or else the one in focus, the one someone went to, the one
+	the chart starts with. */
+	function holdStop(marks, next) {
+		const stops = marks.filter((m) => m.tabIndex === 0);
+		const start = marks.find((m) => m.tabIndex === START) ?? stops.find((m) => !reached.has(m)) ?? stops[0];
+		const held = next ?? marks.find((m) => m.matches(":focus")) ?? marks.find((m) => reached.has(m));
+		const stop = held ?? start ?? marks[0];
+		for (const m of marks) {
+			const to = m === stop ? 0 : m === start ? START : -1;
+			if (m.tabIndex !== to) m.tabIndex = to;
+			if (m === held) reached.add(m);
+			else reached.delete(m);
+		}
 	}
 	/** Nearer than this, in percent of the plot, two dots are seen as one. */
 	var NEAR$2 = 1.5;
@@ -2583,8 +2600,14 @@
 		tone: step < 0 ? "low" : "high",
 		deep: Number(((Math.abs(step) - 1) / (depths - 1)).toFixed(2))
 	} : { tone: TWO[2 + step] };
-	/** What the legend says while the cells show their colour alone. */
-	var BARE_HINT = "칸이 좁아 색만 보임. 칸을 누르거나 가리키면 수가 나옴";
+	var BARE = "칸이 좁아 색만 보임";
+	var bareHints = (linked, all) => linked ? [{
+		words: `${BARE}. 칸을 가리키거나 키보드로 옮겨 가면 수가 나옴`,
+		on: "hover"
+	}, {
+		words: all ? BARE : `${BARE}. 링크가 아닌 칸은 누르면 수가 나옴`,
+		on: "touch"
+	}] : [{ words: `${BARE}. 칸을 누르거나 가리키면 수가 나옴` }];
 	var numberOf = (v) => v && typeof v === "object" && "value" in v ? v.value ?? v : v;
 	var runs = (v) => !!v && typeof v === "object" && "value" in v && v.value !== null && !!v.unfinished;
 	/** The page's own words for an amount that is known. */
@@ -2616,6 +2639,7 @@
 		};
 		const shown = rows.some((r) => r.name === mark?.row) && columns.includes(mark.column);
 		const end = (v) => short(v) + (amountsIn ? "" : unit);
+		const links = rows.flatMap((r) => columns.map((_, k) => hrefOf(r.values[k]) !== void 0));
 		return {
 			heads: columns.map((name) => ({
 				name,
@@ -2651,7 +2675,8 @@
 				})),
 				unit: amountsIn && `단위 ${amountsIn}${unit}`,
 				mark: shown ? mark.words ?? "지금" : void 0,
-				unfinished: rows.some((r) => r.values.some(runs)) ? KINDS.unfinished : void 0
+				unfinished: rows.some((r) => r.values.some(runs)) ? KINDS.unfinished : void 0,
+				bare: bareHints(links.some(Boolean), links.every(Boolean))
 			},
 			/** The same figures for a table, every amount in full. */
 			table: rows.map((r) => ({
@@ -2724,7 +2749,7 @@
 		const onFocus = (e) => {
 			const cell = cellOf(e);
 			if (!cell) return;
-			body.querySelectorAll("td").forEach((c) => stopOf(c).tabIndex = c === cell ? 0 : -1);
+			holdStop([...body.querySelectorAll("td")].map(stopOf), stopOf(cell));
 			show(cell);
 		};
 		frame.addEventListener("scroll", read, { passive: true });
@@ -4944,7 +4969,7 @@
 			height,
 			narrow,
 			size
-		})} data-ui="heat-grid"><div class="ui-heat-grid__frame"><table class="ui-heat-grid__table" role="grid" aria-readonly="true" aria-label="${label}" style="--_n:${columns.length}"><thead><tr><th scope="col"><span class="ui-heat-grid__name">${corner}</span></th>${heads.map((h) => `<th scope="col"${flag$1("now", h.now)}>${h.name}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr><th scope="row"${flag$1("now", r.now)}><span class="ui-heat-grid__name">${r.name}</span></th>${r.cells.map(cell).join("")}</tr>`).join("")}</tbody></table></div><div class="ui-heat-grid__legend" aria-hidden="true"><span>${legend.ends[0]}<span class="ui-heat-grid__ramp">${legend.steps.map((s) => `<i data-tone="${s.tone}"${deep(s)}>${s.words}</i>`).join("")}</span>${legend.ends[1]}</span>${legend.unit ? `<span>${legend.unit}</span>` : ""}${legend.mark ? `<span><i></i>${legend.mark}</span>` : ""}${legend.unfinished ? `<span><i data-unfinished="true"></i>${legend.unfinished}</span>` : ""}${narrow ? `<span class="ui-heat-grid__hint">${BARE_HINT}</span>` : ""}</div></div>`;
+		})} data-ui="heat-grid"><div class="ui-heat-grid__frame"><table class="ui-heat-grid__table" role="grid" aria-readonly="true" aria-label="${label}" style="--_n:${columns.length}"><thead><tr><th scope="col"><span class="ui-heat-grid__name">${corner}</span></th>${heads.map((h) => `<th scope="col"${flag$1("now", h.now)}>${h.name}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr><th scope="row"${flag$1("now", r.now)}><span class="ui-heat-grid__name">${r.name}</span></th>${r.cells.map(cell).join("")}</tr>`).join("")}</tbody></table></div><div class="ui-heat-grid__legend" aria-hidden="true"><span>${legend.ends[0]}<span class="ui-heat-grid__ramp">${legend.steps.map((s) => `<i data-tone="${s.tone}"${deep(s)}>${s.words}</i>`).join("")}</span>${legend.ends[1]}</span>${legend.unit ? `<span>${legend.unit}</span>` : ""}${legend.mark ? `<span><i></i>${legend.mark}</span>` : ""}${legend.unfinished ? `<span><i data-unfinished="true"></i>${legend.unfinished}</span>` : ""}${narrow ? legend.bare.map((h) => `<span class="ui-heat-grid__hint"${h.on ? ` data-on="${h.on}"` : ""}>${h.words}</span>`).join("") : ""}</div></div>`;
 	};
 	UI.part("heat-grid", wireHeat);
 	var sold = {
@@ -6116,7 +6141,7 @@
 					"아직 다 세지 않은 칸은 지금까지의 수를 그 색으로 보이고 점선을 두른다(unfinished). 뜻은 표시 설명에 나온다.",
 					"좁은 곳에서는 칸을 줄이지 않는다. 줄 이름은 그대로 있고 칸이 옆으로 밀린다.",
 					"칸에 자세한 것을 여는 주소(href)를 주면 칸이 링크가 된다. 누르면 바로 열리므로, 누를 수 있다는 것을 그래프의 설명에 적는다.",
-					"휴대폰에서 모든 칸을 한 번에 보이려면 narrow=fit을 준다. 열두 칸쯤까지 맞고, 숫자가 들어가지 않으면 색만 보이고 숫자는 누르면 나온다."
+					"휴대폰에서 모든 칸을 한 번에 보이려면 narrow=fit을 준다. 열두 칸쯤까지 맞고, 숫자가 들어가지 않으면 색만 보이고 숫자는 누르면 나온다. 칸이 링크이면 휴대폰에서 숫자를 볼 수 없으니, 표로 보이거나 narrow=fit을 쓰지 않는다."
 				],
 				diff: {
 					table: "정확한 수를 하나씩 읽기보다 어디가 짙은지 먼저 볼 때",

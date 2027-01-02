@@ -2,6 +2,7 @@ import type { CSSProperties, HTMLAttributes } from 'react';
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/charts.css';
 import { moveMark } from '../../lib/ui/figures';
+import { useOneStop } from '../../lib/ui/one-stop';
 import { cx, dataProps } from '../../lib/ui/react';
 import { rowFigure, rowTable, type RowsGiven } from '../../lib/ui/row-figure';
 import { FigureTable } from '../table/FigureTable';
@@ -42,11 +43,13 @@ export function DotRows({
   onKeyDown,
   ...rest
 }: DotRowsProps) {
+  const root = useOneStop();
   const given = { things, unit, target, average, min, max };
   const table = view === 'table';
   const { lines, marks, rows } = rowFigure(given);
   return (
     <div
+      ref={root}
       className={cx('ui-dot-rows', className)}
       {...dataProps({
         size: size === 's' ? size : undefined,

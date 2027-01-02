@@ -2,6 +2,7 @@ import type { CSSProperties, HTMLAttributes } from 'react';
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/charts.css';
 import { moveMark } from '../../lib/ui/figures';
+import { useOneStop } from '../../lib/ui/one-stop';
 import { cx, dataProps } from '../../lib/ui/react';
 import { swingFigure, type SwingGiven } from '../../lib/ui/swing-figure';
 import { FigureTable } from '../table/FigureTable';
@@ -38,6 +39,7 @@ export function SwingBars({
   onKeyDown,
   ...others
 }: SwingBarsProps) {
+  const root = useOneStop();
   const figure = swingFigure({ rows, sides, unit, max, digits });
   const fill = height === 'fill' ? height : undefined;
   if (view === 'table')
@@ -54,6 +56,7 @@ export function SwingBars({
   const [left, right] = figure.sides;
   return (
     <div
+      ref={root}
       className={cx('ui-swing-bars', className)}
       {...dataProps({ height: fill })}
       onKeyDown={(e) => {

@@ -2,6 +2,7 @@ import type { CSSProperties, HTMLAttributes } from 'react';
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/charts.css';
 import { moveMark } from '../../lib/ui/figures';
+import { useOneStop } from '../../lib/ui/one-stop';
 import { cx, dataProps } from '../../lib/ui/react';
 import { ringFigure, ringTable, type RingsGiven, type RingSize } from '../../lib/ui/ring-figure';
 import { FigureTable } from '../table/FigureTable';
@@ -37,11 +38,13 @@ export function ShareRings({
   onKeyDown,
   ...rest
 }: ShareRingsProps) {
+  const root = useOneStop();
   const table = view === 'table';
   const small = size === 's';
   const { rings, note } = ringFigure({ groups, unit }, size);
   return (
     <div
+      ref={root}
       className={cx('ui-share-rings', className)}
       {...dataProps({
         size: small ? size : undefined,

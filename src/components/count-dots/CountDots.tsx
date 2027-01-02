@@ -3,6 +3,7 @@ import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/charts.css';
 import { countFigure, countTable, type CountGiven } from '../../lib/ui/count-figure';
 import { moveMark } from '../../lib/ui/figures';
+import { useOneStop } from '../../lib/ui/one-stop';
 import { cx, dataProps } from '../../lib/ui/react';
 import { FigureTable } from '../table/FigureTable';
 import { Tooltip } from '../tooltip/Tooltip';
@@ -33,11 +34,13 @@ export function CountDots({
   onKeyDown,
   ...rest
 }: CountDotsProps) {
+  const root = useOneStop();
   const fill = height === 'fill' ? height : undefined;
   const table = view === 'table';
   const { rows, most, note } = countFigure({ groups, unit, per });
   return (
     <div
+      ref={root}
       className={cx('ui-count-dots', className)}
       {...dataProps({
         height: fill,

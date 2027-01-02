@@ -7,6 +7,7 @@ import {
   type BeforeAfterGiven,
 } from '../../lib/ui/before-after-figure';
 import { moveMark } from '../../lib/ui/figures';
+import { useOneStop } from '../../lib/ui/one-stop';
 import { cx, dataProps } from '../../lib/ui/react';
 import { DotMark, DotNotes } from '../dot-map/DotMark';
 import { FigureTable } from '../table/FigureTable';
@@ -45,6 +46,7 @@ export function BeforeAfter({
   onKeyDown,
   ...rest
 }: BeforeAfterProps) {
+  const root = useOneStop();
   const given = { before, after, unit, even, zone, counted };
   const fill = height === 'fill' ? height : undefined;
   if (view === 'table')
@@ -61,6 +63,7 @@ export function BeforeAfter({
   const figure = beforeAfterFigure(given);
   return (
     <div
+      ref={root}
       className={cx('ui-before-after', className)}
       {...dataProps({ form: figure.days ? 'dates' : undefined, height: fill })}
       onKeyDown={(e) => {

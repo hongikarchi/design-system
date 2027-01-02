@@ -5,6 +5,8 @@
 //   a mark says its words on its number too, on hover, on focus and on a tap, and is a stop of the Tab key of its own; a
 //   page that lists the marks itself has no list for the eye; times with names of their own show whole names, apart
 //   a range ahead says its three ends, which never touch
+//   the words over a gap are whole, or left out where it is too narrow for them; names under the chart stay in the height
+//   of its place, and the plot gives way (#846)
 //   one stop of the Tab key, arrows, Home and End; a time says the whole and every part on hover, on focus and on a tap
 //   panels of a row end on one line and nothing leaves them; high contrast keeps the patterns
 //
@@ -34,10 +36,14 @@ const ahead = (by) => ({ label: '모은 돈', unit: '원', points: Array.from({ 
 const few = [{ month: '2026-03', words: '새 메뉴를 내놓음' }, { month: '2026-11', words: '배달을 시작함' }];
 const many = [4, 5, 6, 6].map((i, k) => ({ month: month(i) + (k > 2 ? '-20' : ''), words: '바꾼 일이 제법 긴 ' + (k + 1) + '번째 말' }));
 const base = { label: '판 것', unit: '원' };
+const run = (name, n, value) => ({ name, points: Array.from({ length: n }, (_, i) => ({ month: 2025 + Math.floor(i / 12) + '-' + String((i % 12) + 1).padStart(2, '0'), ...value(i) })) });
+const six = ['가게에서 판 것', '배달로 나간 것', '모임 자리', '원두와 잔', '빵과 과자', '그 밖의 것'].map((name, k) => run(name, 18, (i) => ({ value: 1000000 * (k + 1) + i })));
 const given = { thin: { parts: thin }, lost: { parts: lost }, few: { parts: thin.slice(0, 3), marks: few }, many: { parts: thin.slice(0, 3), marks: many } };
 const weeks = (long, k = 1) => Array.from({ length: 12 }, (_, i) => ({ month: new Date(Date.UTC(2026, 8, 7 + i * 7)).toISOString().slice(0, 10), name: long ? 9 + Math.floor(i / 4) + '월 ' + (i % 4 + 1) + '주' : 37 + i + '주', value: (300 + ((i * 7) % 5) * 30) * 10000 / k, atLeast: k === 1 && i > 9 }));
 const own = { notes: 'page', marks: [{ month: '2026-09-24', words: '새 메뉴를 내놓음', number: 2 }, { month: '2026-09-28', words: '배달을 시작하고 그릇을 바꿈', number: 5 }, { month: '2026-10-07', words: '값을 내림', number: 7 }] };
 const pages = {
+  gap: (n, reason) => <StackedAreas {...base} parts={['가', '나'].map((name, k) => run(name, n, (i) => (!k && i === 5 ? { value: null, reason } : { value: 1000 + i })))} />,
+  under: (height, n) => <div id="place" style={{ height }}><StackedAreas {...base} names="under" height="fill" parts={six.slice(0, n)} /></div>,
   weeks: (long, more) => <LineChart {...base} points={weeks(long)} {...own} {...more} />,
   layers: (long, more) => <StackedAreas {...base} parts={['가', '나'].map((name, k) => ({ name, points: weeks(long, k + 1) }))} {...own} {...more} />,
   alone: (name, more) => <StackedAreas {...base} {...given[name]} {...more} />,
@@ -64,6 +70,8 @@ window.names = (of = document) => { const li = all('.ui-stacked-areas__names > l
 window.marks = (of = document) => { const chart = of.querySelector('.ui-line-chart'); const numbers = all('.ui-line-chart__marks b', chart), words = all('.ui-line-chart__marks em', chart).filter(seen), list = all('.ui-line-chart__notes li', chart); return { beside: chart.hasAttribute('data-beside'), words: words.length, listed: list.filter((e) => box(chart.querySelector('ol')).b - box(chart.querySelector('ol')).t > 2).length, meet: meet([...numbers, ...words]), out: out([...numbers, ...words]), cut: words.filter((w) => w.scrollWidth > w.clientWidth + 1).length, wide: document.documentElement.scrollWidth > innerWidth }; };
 window.weeks = () => { const chart = document.querySelector('.ui-line-chart'); const months = all('.ui-line-chart__months > span').filter((e) => { const b = box(e); return document.elementsFromPoint((b.l + b.r) / 2, (b.t + b.b) / 2).includes(e); }); const plot = box(document.querySelector('.ui-line-chart__plot')); const at = all('.ui-line-chart__marks > span > i').map((e) => Math.round((box(e).l + box(e).r - 2 * plot.l) / 2 / (plot.r - plot.l) * 77)); const arrows = all('[data-least]').map((e) => getComputedStyle(e, '::after')).filter((s) => parseFloat(s.height) > 5 && s.clipPath.startsWith('polygon')); return { names: months.length, meet: meet(months), out: out(months), cut: months.filter((e) => !e.textContent.endsWith('주')).length, last: months.at(-1)?.textContent, days: at.join(), arrows: arrows.length, list: box(chart.querySelector('ol')).b - box(chart.querySelector('ol')).t > 2, wide: document.documentElement.scrollWidth > innerWidth }; };
 window.ends = () => { const e = all('.ui-line-chart__ends > span'); const now = all('.ui-line-chart__end').filter(seen); return { words: e.map((x) => x.textContent), meet: meet([...e, ...now]), out: out(e), wide: document.documentElement.scrollWidth > innerWidth }; };
+window.gap = () => { const g = document.querySelector('.ui-stacked-areas__gap'), [a, w] = [box(g), box(g.firstElementChild)]; return w.t >= a.b || w.b <= a.t ? 'left out' : w.l >= a.l && w.r <= a.r && w.b <= a.b + 0.5 ? 'whole' : 'cut'; };
+window.under = () => { const names = all('.ui-stacked-areas__names > li'), plot = box(document.querySelector('.ui-line-chart__plot')); return { over: Math.round(Math.max(...names.map((e) => box(e).b)) - box(document.querySelector('#place')).b), cut: names.filter((e) => e.scrollWidth > e.clientWidth + 1).length + out(names) + meet(names), plot: Math.round(plot.b - plot.t) }; };
 window.tip = () => all('.ui-tooltip').filter((t) => getComputedStyle(t).opacity > 0.9).map((t) => t.textContent);
 `);
 
@@ -330,8 +338,39 @@ async function weeksOnly(widths: number[], width: number, more = {}) {
   await inWeeks(page, widths);
   await page.pg.close();
 }
+async function inLowPlaces(width: number, wide: number, more = {}) {
+  const { pg, ask, show } = await open(width, 900, more);
+  const long = '장부를 잃어버려서 알 수 없음';
+  const gaps: string[] = [];
+  for (const [n, reason] of [
+    [36, long],
+    [12, long],
+    [12, '쉼'],
+  ]) {
+    await show('default', wide, 'gap', n, reason);
+    gaps.push(await ask<string>('gap()'));
+  }
+  const wants = ['left out', wide > 1000 ? 'whole' : 'left out', 'whole'];
+  await ok(gaps.join() === wants.join(), `${width}: words over a gap of a month: ${gaps}`);
+  for (const look of LOOKS)
+    for (const [high, n] of [
+      [240, 4],
+      [240, 6],
+      [210, 6],
+    ]) {
+      await show(look, wide, 'under', high, n);
+      const low = await ask<{ over: number; cut: number; plot: number }>('under()');
+      await ok(
+        low.over <= 0 && !low.cut && low.plot >= 88,
+        `${look}, ${width}: ${n} names under a chart ${high} high ${JSON.stringify(low)}`,
+      );
+    }
+  await pg.close();
+}
 await Promise.all([
   onPc(),
+  inLowPlaces(1160, 1100),
+  inLowPlaces(390, 326, { hasTouch: true, isMobile: true }),
   onPhone(),
   inHighContrast(),
   weeksOnly([1160, 560], 1200),

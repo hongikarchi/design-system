@@ -15,6 +15,7 @@ import {
   axisWords,
   columnFigure,
   fullAmount,
+  holdStop,
   lineFigure,
   rankFigure,
   sharedScale,
@@ -518,4 +519,23 @@ test('in a small card a line has a dot now, at the last one expected and alone b
   const points = values.map((value, i) => ({ month: `2026-0${i + 1}`, value, forecast: i > 6 }));
   const dots = lineFigure(points).spots.filter((m) => !m.quiet);
   expect(dots.map((m) => m.name)).toEqual(['4', '7', '9']);
+});
+
+test('a group of marks keeps one stop of the Tab key when its marks change', () => {
+  const mark = (tabIndex: number) => ({ tabIndex, matches: () => false }) as unknown as HTMLElement;
+  const at = (marks: HTMLElement[]) => marks.map((m) => (m.tabIndex === 0 ? 1 : 0)).join('');
+  const [a, b, c, d] = [mark(0), mark(-1), mark(-1), mark(-1)];
+  holdStop([a, b, c]);
+  expect(at([a, b, c])).toBe('100');
+  holdStop([a, b, c], c);
+  expect(at([a, b, c])).toBe('001');
+  holdStop([a, b]); // c is gone: the one it starts with
+  expect(at([a, b])).toBe('10');
+  holdStop([a, b, d], b);
+  d.tabIndex = 0; // as React gives the start to another
+  a.tabIndex = -1;
+  holdStop([a, b, d]);
+  expect(at([a, b, d])).toBe('010');
+  holdStop([a, d]);
+  expect(at([a, d])).toBe('01');
 });
