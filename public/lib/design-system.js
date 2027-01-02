@@ -1381,7 +1381,7 @@
 		return () => watch.disconnect();
 	}
 	// src/lib/ui/figures.ts
-	var tidy = (n) => Number(n.toPrecision(12)) || 0;
+	var tidy$1 = (n) => Number(n.toPrecision(12)) || 0;
 	var signed$1 = (n, words) => n < 0 && /[1-9]/.test(words) ? `−${words}` : words;
 	/** An amount in full: 9,220,000원, with a true minus sign. */
 	var fullAmount = (n, unit = "") => signed$1(n, groupNumber(Math.abs(n))) + unit;
@@ -1391,11 +1391,11 @@
 		const abs = Math.abs(n);
 		const inUnit = (unit, below) => {
 			let places = abs / unit < below ? 1 : 0;
-			if (step) for (places = 0; places < 4 && tidy(step / unit * 10 ** places) % 1;) places++;
-			return tidy(Number((abs / unit).toFixed(places)));
+			if (step) for (places = 0; places < 4 && tidy$1(step / unit * 10 ** places) % 1;) places++;
+			return tidy$1(Number((abs / unit).toFixed(places)));
 		};
 		const man = inUnit(1e4, 10);
-		return signed$1(n, man >= 1e4 ? `${groupNumber(inUnit(1e8, 100))}억` : abs >= 1e4 ? `${groupNumber(man)}만` : groupNumber(tidy(abs)));
+		return signed$1(n, man >= 1e4 ? `${groupNumber(inUnit(1e8, 100))}억` : abs >= 1e4 ? `${groupNumber(man)}만` : groupNumber(tidy$1(abs)));
 	};
 	var figuresOf = (points) => points.flatMap((p) => [p.value, p.before ?? null]).filter((v) => v !== null);
 	/** The lines of a value axis: 1, 2 or 5 times a power of ten apart, four or five of them, from under the least value to
@@ -1415,13 +1415,13 @@
 			2,
 			5
 		]) {
-			const step = tidy(times * 10 ** power);
-			let from = Math.floor(tidy(low / step));
-			let to = Math.ceil(tidy(high / step));
+			const step = tidy$1(times * 10 ** power);
+			let from = Math.floor(tidy$1(low / step));
+			let to = Math.ceil(tidy$1(high / step));
 			if (to - from > 4) continue;
 			while (to - from < 3) if (low / step - from < to - high / step && !(from <= 0 && low >= 0)) from--;
 			else to++;
-			return Array.from({ length: to - from + 1 }, (_, i) => tidy((from + i) * step));
+			return Array.from({ length: to - from + 1 }, (_, i) => tidy$1((from + i) * step));
 		}
 	}
 	/** One scale for several column charts or rank bars, so that they can be compared: zero, and the least and the greatest
@@ -1504,12 +1504,12 @@
 			...target === void 0 ? [] : [target]
 		]);
 		const [low, high] = [lines[0], lines[lines.length - 1]];
-		const y = (v) => tidy((high - v) / (high - low) * 100);
+		const y = (v) => tidy$1((high - v) / (high - low) * 100);
 		const marks = points.map((p, i) => ({
 			...monthMark(p, i, n, now, unit),
 			words: [`${dateWords$1(p.month)} ${amountWords(p, unit)}`, ...rangeWords(p, unit)].join(", "),
 			tip: [`${dateWords$1(p.month)} ${amountWords(p, unit)}`, ...rangeWords(p, unit)].join("\n"),
-			x: n > 1 ? tidy(i / (n - 1) * 100) : 100,
+			x: n > 1 ? tidy$1(i / (n - 1) * 100) : 100,
 			y: p.value === null ? null : y(p.value)
 		}));
 		const pathOf = (drawn) => {
@@ -1648,7 +1648,7 @@
 		const rows = monthRows(series);
 		const points = series.length ? rows.map((row) => row.find((p) => p.value !== null && !p.forecast) ?? row[0]) : given;
 		const now = currentOf(points);
-		const y = (v) => tidy((max - Math.min(max, Math.max(min, v))) / size * 100);
+		const y = (v) => tidy$1((max - Math.min(max, Math.max(min, v))) / size * 100);
 		const zero = max || min ? y(0) : 100;
 		const columnOf = (p) => {
 			const at = p.value ? y(p.value) : zero;
@@ -1658,7 +1658,7 @@
 				unknown: p.value === null && !!p.reason,
 				below: (p.value ?? 0) < 0,
 				top: Math.min(at, zero),
-				height: tidy(Math.abs(zero - at))
+				height: tidy$1(Math.abs(zero - at))
 			};
 		};
 		return {
@@ -1671,7 +1671,7 @@
 				kind,
 				words: KINDS[kind]
 			})),
-			periods: periodsOf(points, (i) => tidy((i + .5) / points.length * 100)),
+			periods: periodsOf(points, (i) => tidy$1((i + .5) / points.length * 100)),
 			marks: points.map((p, i) => {
 				const mark = {
 					...monthMark(p, i, points.length, now, unit),
@@ -1699,13 +1699,13 @@
 		const own = sharedScale(rows);
 		const min = Math.min(0, scale.min ?? own.min);
 		const max = Math.max(0, scale.max ?? own.max);
-		const x = (v) => tidy((Math.min(max, Math.max(min, v)) - min) / (max - min || 1) * 100);
+		const x = (v) => tidy$1((Math.min(max, Math.max(min, v)) - min) / (max - min || 1) * 100);
 		const zero = x(0);
 		return {
 			zero,
 			runs: rows.map((r) => ({
 				from: Math.min(zero, x(r.value)),
-				width: tidy(Math.abs(x(r.value) - zero)),
+				width: tidy$1(Math.abs(x(r.value) - zero)),
 				before: r.before === void 0 ? void 0 : x(r.before)
 			}))
 		};
@@ -1723,7 +1723,7 @@
 			};
 			const share = Math.max(0, p.value) / sum * 100;
 			return {
-				share: tidy(share),
+				share: tidy$1(share),
 				words: share > 0 && share < .5 ? "1% 미만" : `${Math.round(share)}%`,
 				tone: String(p.tone ?? Math.min(12, i + 1))
 			};
@@ -2504,6 +2504,107 @@
 		};
 		return tableFigure([...parts, all], unit);
 	}
+	// src/lib/ui/swing-figure.ts
+	var plus = (v) => v > 0 ? "+" : "";
+	var far$1 = (r) => Math.max(Math.abs(r.value ?? 0), Math.abs(r.opposite ?? 0));
+	/** About how wide words are, in em: the bars leave as much free at their ends. */
+	var widthOf = (words) => [...words].reduce((sum, c) => sum + (/[\d+−]/.test(c) ? .66 : /[.,]/.test(c) ? .36 : 1), 0);
+	function swingFigure({ rows, sides = ["반대로 하면", "이렇게 하면"], unit = "", max = 0 }) {
+		const sorted = [...rows].sort((a, b) => far$1(b) - far$1(a));
+		const longest = Math.max(max, ...rows.map(far$1)) || 1;
+		const both = rows.some((r) => r.opposite !== void 0);
+		const full = (v) => v === null ? "모름" : plus(v) + fullAmount(v, unit);
+		const sideOf = (r, side) => {
+			const v = side ? r.value : r.opposite;
+			if (v === void 0) return void 0;
+			return {
+				side: side ? "right" : "left",
+				way: !v ? void 0 : v < 0 ? "loss" : "gain",
+				run: Number((Math.abs(v ?? 0) / longest * 100).toFixed(2)),
+				words: v === null ? "모름" : plus(v) + shortAmount(v),
+				said: `${[r.name, r.note].filter(Boolean).join(", ")}\n${sides[side]} ${full(v)}`
+			};
+		};
+		const drawn = sorted.map((r) => ({
+			name: r.name,
+			note: r.note,
+			left: sideOf(r, 0),
+			right: sideOf(r, 1)
+		}));
+		const words = drawn.flatMap((r) => [r.left?.words ?? "", r.right.words]);
+		return {
+			both,
+			sides,
+			room: Number(Math.max(0, ...words.map(widthOf)).toFixed(2)),
+			rows: drawn,
+			table: {
+				heads: ["이름", ...both ? sides : [sides[1]]],
+				rows: sorted.map((r) => ({
+					name: r.note ? `${r.name} (${r.note})` : r.name,
+					cells: (both ? [r.opposite, r.value] : [r.value]).map((v) => ({
+						words: v === void 0 ? "–" : full(v),
+						long: false
+					}))
+				}))
+			}
+		};
+	}
+	// src/lib/ui/waterfall-figure.ts
+	var tidy = (n) => Number(n.toPrecision(12)) || 0;
+	function waterfallFigure(given) {
+		const { whole, steps, rest = "남는 돈", unit = "" } = given;
+		const levels = [0, whole.value];
+		for (const s of steps) levels.push(tidy(levels.at(-1) + (s.value ?? 0)));
+		const left = levels.at(-1);
+		const [min, max] = [Math.min(given.min ?? 0, ...levels), Math.max(given.max ?? 0, ...levels)];
+		const size = max - min || 1;
+		const y = (v) => tidy((max - v) / size * 100);
+		const without = steps.filter((s) => s.value === null).map((s) => s.name);
+		const columnOf = (kind, name, value, [from, to], note) => {
+			const plus = kind === "step" && value !== null && value > 0 ? "+" : "";
+			const full = value === null ? "모름" : plus + fullAmount(value, unit);
+			const high = Math.max(from, to);
+			return {
+				kind,
+				name,
+				note,
+				/** Stands in the place of the amount, in short; its whole is in `said`. */
+				words: value === null ? "–" : plus + shortAmount(value),
+				said: `${name} ${full}${note ? `, ${note}` : ""}`,
+				cell: {
+					words: note ? `${full}, ${note}` : full,
+					long: !!note
+				},
+				falls: (value ?? 0) < 0,
+				/** Nothing to draw: not known, or zero. */
+				empty: !value,
+				/** The amount stands under it: over it is the line at zero. */
+				under: high <= 0 && Math.min(from, to) < 0,
+				top: y(high),
+				run: tidy(Math.abs(to - from) / size * 100),
+				/** The level it takes over from the one before, and the one it hands on. */
+				from: kind === "whole" ? void 0 : y(kind === "rest" ? to : from),
+				to: kind === "rest" ? void 0 : y(to)
+			};
+		};
+		const columns = [
+			columnOf("whole", whole.name, whole.value, [0, whole.value]),
+			...steps.map((s, i) => columnOf("step", s.name, s.value, [levels[i + 1], levels[i + 2]], s.value === null ? s.reason : void 0)),
+			columnOf("rest", rest, left, [0, left], without.length ? `${without.join(", ")} 없이 셈` : void 0)
+		];
+		return {
+			zero: y(0),
+			hangs: columns.some((c) => c.under),
+			columns,
+			table: {
+				heads: ["이름", "값"],
+				rows: columns.map((c) => ({
+					name: c.name,
+					cells: [c.cell]
+				}))
+			}
+		};
+	}
 	// src/lib/ui/topics/charts.ts
 	var { attrs: attrs$30 } = UI;
 	var flag$1 = (name, set) => set ? ` data-${name}="true"` : "";
@@ -2879,6 +2980,107 @@
 		return `<div ${root()}${flag$1("marks", !!notes.length)} style="--_n:${marks.length};--_k:${notes.length}" data-ui="stacked-areas"><ul class="ui-stacked-areas__names" aria-hidden="true">${names.map((n) => `<li style="--_place:${n.place}">${n.category ? `<i class="ui-stacked-areas__swatch" data-category="${n.category}"></i>` : ""}${n.name} <b>${n.words}</b></li>`).join("")}</ul><div class="ui-line-chart__axis" aria-hidden="true">${lines.map((l) => `<span style="--_y:${l.y}">${l.words}</span>`).join("")}</div><div class="ui-line-chart__plot">${lines.map((l) => `<i class="ui-line-chart__rule" style="--_y:${l.y}"></i>`).join("")}${areas.map((a) => `<i class="ui-stacked-areas__area" data-category="${a.category}" style="clip-path:polygon(${a.shape})"></i>`).join("")}<svg class="ui-line-chart__line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="ui-stacked-areas__seam" d="${seams}"></path><path class="ui-stacked-areas__edge" d="${seams}"></path><path d="${whole}"></path></svg>${gaps.map((g) => `<span class="ui-stacked-areas__gap" aria-hidden="true" style="--_from:${g.from};--_to:${g.to}"><span>${g.words}</span></span>`).join("")}${noteMarks(notes)}<ul aria-label="${label}">${marks.map((m) => `<li><span class="ui-line-chart__dot ui-tooltip-anchor"${flag$1("now", m.now)}${flag$1("unknown", m.unknown)} role="img" aria-label="${m.words}" tabindex="${m.stop ? 0 : -1}" style="--_y:${m.y};--_x:${m.x}"><span class="ui-tooltip" data-side="${m.side}" role="tooltip">${m.tip}</span></span></li>`).join("")}</ul></div><div class="ui-stacked-areas__leads" aria-hidden="true">${names.map((n) => `<i style="--_y:${n.y};--_place:${n.place}"></i>`).join("")}</div><div class="ui-line-chart__months" aria-hidden="true">${marks.map((m) => `<span${flag$1("now", m.now)}${flag$1("whole", m.whole)} style="--_x:${m.x};--_room:${m.room}">${m.name}<i>${m.suffix}</i></span>`).join("")}</div>${periodRow("line-chart", periods)}${noteList(notes)}</div>`;
 	};
 	UI.part("stacked-areas", wireFigureMarks);
+	var waterfallSample = (p = {}) => ({
+		whole: {
+			name: "들어온 돈",
+			value: p["below-zero"] === "true" ? 210 : 350
+		},
+		steps: [
+			{
+				name: "원두와 우유",
+				value: -96
+			},
+			...p.adds === "true" ? [{
+				name: "받은 지원금",
+				value: 40
+			}] : [],
+			{
+				name: "가게 세",
+				value: -80
+			},
+			...p.tiny === "true" ? [{
+				name: "은행 수수료",
+				value: -1
+			}] : [],
+			p.unknown === "true" ? {
+				name: "전기와 물",
+				value: null,
+				reason: "고지서가 안 옴"
+			} : {
+				name: "전기와 물",
+				value: -18
+			},
+			{
+				name: "함께 일하는 사람",
+				value: -74
+			}
+		],
+		rest: "남는 돈",
+		unit: "만원"
+	});
+	var tipOf = (words) => `<span class="ui-tooltip" data-side="top" role="tooltip">${words}</span>`;
+	var noted = (name, note) => name + (note ? `<small>${note}</small>` : "");
+	var waterfallChart = (p = {}, given = waterfallSample(p)) => {
+		const label = "한 달에 들어온 돈에서 빠진 것";
+		const { zero, hangs, columns, table } = waterfallFigure(given);
+		if (p.view === "table") return figureTable(attrs$30("waterfall-chart", {
+			height: p.height === "fill" ? p.height : void 0,
+			view: p.view
+		}), label, table);
+		const link = (y, out = false) => y === void 0 ? "" : `<i class="ui-waterfall-chart__link"${flag$1("out", out)} style="--_y:${y}"></i>`;
+		return `<div ${attrs$30("waterfall-chart", { height: p.height === "fill" ? p.height : void 0 })} data-ui="waterfall-chart"><div class="ui-waterfall-chart__fit" style="--_n:${columns.length};--_zero:${zero}"><ul class="ui-waterfall-chart__columns" aria-label="${label}"${flag$1("hangs", hangs)}>${columns.map((c, i) => `<li class="ui-waterfall-chart__column" data-kind="${c.kind}"${flag$1("falls", c.falls)}${flag$1("empty", c.empty)}${flag$1("under", c.under)} style="--_top:${c.top};--_run:${c.run}"><span class="ui-waterfall-chart__mark ui-tooltip-anchor" role="img" aria-label="${c.said}" tabindex="${i ? -1 : 0}">${link(c.from)}${link(c.to, true)}${c.empty ? "" : "<i class=\"ui-waterfall-chart__bar\"></i>"}${tipOf(c.said)}</span><b class="ui-waterfall-chart__amount" aria-hidden="true">${c.words}</b><span class="ui-waterfall-chart__name" aria-hidden="true">${noted(c.name, c.note)}</span></li>`).join("")}</ul></div></div>`;
+	};
+	UI.part("waterfall-chart", wireFigureMarks);
+	var swingSample = (p = {}) => ({
+		rows: [
+			{
+				name: "하루에 파는 잔",
+				note: "10잔 늘림",
+				value: 42,
+				opposite: -42
+			},
+			{
+				name: "한 잔 값",
+				note: "500원 올림",
+				value: 65,
+				opposite: -71
+			},
+			{
+				name: "가게 세",
+				note: "10만원 내림",
+				value: 10,
+				opposite: -10
+			},
+			{
+				name: "여는 시간",
+				note: "한 시간 늘림",
+				value: 24,
+				opposite: -31
+			},
+			{
+				name: "우유 바꾸기",
+				note: "한 통에 300원 쌈",
+				value: 6,
+				opposite: p.unknown === "true" ? null : -4
+			}
+		].map((r) => p.opposite === "false" ? {
+			...r,
+			opposite: void 0
+		} : r),
+		unit: "만원"
+	});
+	var swingBars = (p = {}, given = swingSample(p)) => {
+		const label = "한 달에 남는 돈을 바꾸는 것";
+		const { both, sides, room, rows, table } = swingFigure(given);
+		if (p.view === "table") return figureTable(attrs$30("swing-bars", {
+			height: p.height === "fill" ? p.height : void 0,
+			view: p.view
+		}), label, table);
+		const head = (side, words) => `<span class="ui-swing-bars__side" data-side="${side}">${words}</span>`;
+		const mark = (s, stop) => s ? `<span class="ui-swing-bars__mark ui-tooltip-anchor" data-side="${s.side}"${s.way ? ` data-way="${s.way}"` : ""} role="img" aria-label="${s.said.replace("\n", ", ")}" tabindex="${stop ? 0 : -1}" style="--_run:${s.run}">${s.way ? "<i class=\"ui-swing-bars__bar\"></i>" : ""}<b class="ui-swing-bars__amount">${s.words}</b>${tipOf(s.said)}</span>` : "";
+		return `<div ${attrs$30("swing-bars", { height: p.height === "fill" ? p.height : void 0 })} data-ui="swing-bars"><div class="ui-swing-bars__plot"${both ? "" : " data-sides=\"one\""} style="--_room:${room}"><div class="ui-swing-bars__head" aria-hidden="true">${both ? head("left", sides[0]) : ""}${head("right", sides[1])}</div><ul class="ui-swing-bars__rows" aria-label="${label}">${rows.map((r, i) => `<li class="ui-swing-bars__row"><span class="ui-swing-bars__name">${noted(r.name, r.note)}</span>${mark(r.left, !i)}${mark(r.right, !i && !r.left)}</li>`).join("")}</ul></div></div>`;
+	};
+	UI.part("swing-bars", wireFigureMarks);
 	var FLOWS = {
 		large: [
 			{
@@ -3213,6 +3415,175 @@
 				wide: true,
 				render: (p) => stackedAreas(p),
 				stage: () => `<div class="demo-charts-stack">${stackedAreas({ parts: "3" })}</div>`
+			},
+			{
+				id: "waterfall-chart",
+				ko: "계단 막대",
+				en: "Waterfall chart",
+				also: [
+					"폭포 차트",
+					"워터폴",
+					"브리지 차트"
+				],
+				keywords: [
+					"번 돈에서 무엇이 빠지고 얼마가 남는지",
+					"계단처럼 내려가는 막대",
+					"처음과 끝 사이에 더하고 뺀 것",
+					"매출에서 이익까지"
+				],
+				use: "처음 값에서 무엇이 얼마씩 빠지거나 더해져서 마지막 값이 되는지 보일 때.",
+				rules: [
+					"마지막 값은 주지 않는다. 처음 값과 단계를 더해 부품이 스스로 셈한다.",
+					"빠지는 것은 0보다 작은 수로, 더해지는 것은 0보다 큰 수로 준다.",
+					"모르는 단계는 null과 까닭(reason)으로 준다. 마지막 칸이 그것 없이 셈했다고 밝힌다.",
+					"아주 작은 단계도 보이도록 가장 낮은 높이가 있다. 정확한 크기는 적힌 숫자로 읽는다.",
+					"좁은 곳에서는 줄이지 않고 위에서 아래로 가는 줄로 바뀐다."
+				],
+				diff: {
+					"split-bar": "몫이 아니라 빼고 더하는 차례를 보일 때",
+					"column-chart": "달마다의 값이 아니라 한 값이 다른 값이 되는 길"
+				},
+				props: {
+					adds: ["false", "true"],
+					"below-zero": ["false", "true"],
+					unknown: ["false", "true"],
+					tiny: ["false", "true"],
+					height: ["own", "fill"],
+					view: ["chart", "table"]
+				},
+				labels: {
+					adds: "더해지는 단계",
+					"below-zero": "0 아래로 끝남",
+					unknown: "모르는 단계",
+					tiny: "아주 작은 단계",
+					height: "높이",
+					own: "정해진 높이",
+					fill: "놓인 자리를 채움",
+					view: "보기",
+					chart: "그래프",
+					table: "표"
+				},
+				parts: {
+					"들어갈 자리를 재는 틀": "fit",
+					"칸 모두": "columns",
+					"칸 하나": "column",
+					"가리키는 자리": "mark",
+					막대: "bar",
+					"이어 주는 점선": "link",
+					값: "amount",
+					이름: "name"
+				},
+				slots: {},
+				needs: ["basics", "feedback"],
+				tokens: [
+					"color/surface",
+					"color/ink",
+					"color/ink-2",
+					"color/ink-3",
+					"color/diverging-low-2",
+					"color/diverging-high-2",
+					"type/small",
+					"weight/body",
+					"weight/control",
+					"weight/title",
+					"space/2",
+					"space/3",
+					"radius/s",
+					"radius/meter",
+					"line/hair",
+					"line/mark"
+				],
+				wide: true,
+				render: (p) => waterfallChart(p),
+				stage: () => {
+					const given = waterfallSample();
+					return `<div class="demo-charts-figure"><p class="ui-box__caption">이번 달에 들어오고 나간 돈 · 원</p>${waterfallChart({ height: "fill" }, {
+						...given,
+						steps: given.steps.slice(0, 3)
+					})}</div>`;
+				}
+			},
+			{
+				id: "swing-bars",
+				ko: "양쪽 막대",
+				en: "Swing bars",
+				also: [
+					"토네이도 차트",
+					"민감도 막대",
+					"나비 막대"
+				],
+				keywords: [
+					"무엇을 바꾸면 결과가 가장 많이 달라지는지",
+					"가운데 줄에서 양쪽으로 뻗는 막대",
+					"올리면 얼마, 내리면 얼마",
+					"무엇부터 손댈지"
+				],
+				use: "바꿀 수 있는 것 여럿 가운데 어느 하나가 결과를 가장 많이 바꾸는지 견줄 때.",
+				rules: [
+					"한 줄에 한 가지만 바꾼다. 얼마나 바꾸는지는 이름 밑의 작은 줄(note)에 적는다.",
+					"줄의 차례는 주지 않아도 된다. 가장 긴 막대가 맨 위로 간다.",
+					"왼쪽과 오른쪽은 무엇을 하는지이고, 이익인지 손해인지는 부호와 색이 말한다.",
+					"반대쪽을 모르면 null, 아예 묻지 않으면 비워 둔다. 모두 비우면 한쪽만 그린다."
+				],
+				diff: {
+					"rank-bars": "한 값의 크기 순서가 아니라, 바꿨을 때 양쪽으로 달라지는 폭",
+					"heat-grid": "두 가지를 함께 바꿀 때가 아니라 하나씩 바꿀 때"
+				},
+				props: {
+					opposite: ["true", "false"],
+					unknown: ["false", "true"],
+					height: ["own", "fill"],
+					view: ["chart", "table"]
+				},
+				labels: {
+					opposite: "반대쪽 막대",
+					unknown: "모르는 쪽",
+					height: "높이",
+					own: "정해진 높이",
+					fill: "놓인 자리를 채움",
+					view: "보기",
+					chart: "그래프",
+					table: "표"
+				},
+				parts: {
+					"그림 전체": "plot",
+					머리: "head",
+					"쪽의 이름": "side",
+					"줄 모두": "rows",
+					"줄 하나": "row",
+					이름: "name",
+					"가리키는 자리": "mark",
+					막대: "bar",
+					값: "amount"
+				},
+				slots: {},
+				needs: ["basics", "feedback"],
+				tokens: [
+					"color/ink",
+					"color/ink-2",
+					"color/ink-3",
+					"color/diverging-low-2",
+					"color/diverging-high-2",
+					"type/label",
+					"type/small",
+					"weight/body",
+					"weight/control",
+					"weight/title",
+					"space/2",
+					"space/3",
+					"radius/meter",
+					"line/hair",
+					"line/mark"
+				],
+				wide: true,
+				render: (p) => swingBars(p),
+				stage: () => {
+					const given = swingSample();
+					return `<div class="demo-charts-figure"><p class="ui-box__caption">한 달에 남는 돈이 달라지는 만큼 · 원</p>${swingBars({}, {
+						...given,
+						rows: [given.rows[1], given.rows[0]]
+					})}</div>`;
+				}
 			},
 			{
 				id: "step-flow",

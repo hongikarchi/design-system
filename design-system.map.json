@@ -134,6 +134,7 @@
     "src/components/status-dot": "status-dot",
     "src/components/status-tag": "status-tag",
     "src/components/sticky-header": "sticky-header",
+    "src/components/swing-bars": "swing-bars",
     "src/components/switch": "switch",
     "src/components/tab-bar": "tab-bar",
     "src/components/table": "table",
@@ -148,7 +149,8 @@
     "src/components/top-loading-bar": "top-loading-bar",
     "src/components/top-tabs": "top-tabs",
     "src/components/tree-view": "tree-view",
-    "src/components/value-swatch": "value-swatch"
+    "src/components/value-swatch": "value-swatch",
+    "src/components/waterfall-chart": "waterfall-chart"
   },
   "lib": {
     "src/lib/ui": "ui",

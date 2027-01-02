@@ -111,6 +111,10 @@ export function plan(fast: boolean, only: System | undefined): Check[] {
     ...NODE,
     `${CHECK}/stacked-areas.ts`,
   ]);
+  add('ui', 'what comes off a whole, and what changes it most', [
+    ...NODE,
+    `${CHECK}/steps-and-swings.ts`,
+  ]);
   add('ui', 'the flow between steps', [...NODE, `${CHECK}/step-flow.ts`]);
   add('ui', 'the window as panels, and a look with edges', [...NODE, `${CHECK}/panels.ts`]);
   add('ui', 'the parts where they stand', [...NODE, `${CHECK}/in-place.ts`]);
@@ -187,6 +191,7 @@ export const SECONDS: Record<string, number> = {
   'key figures over rows of panels': 10,
   'amounts over two things, in steps of colour': 10,
   'parts of a whole over time, and numbered marks': 10,
+  'what comes off a whole, and what changes it most': 17,
   'the flow between steps': 10,
   'the window as panels, and a look with edges': 25,
   'the parts where they stand': 17,
@@ -324,7 +329,7 @@ export const COVERS: [RegExp, string[] | 'all' | 'screen' | 'none'][] = [
     ['a page with a look of its own'],
   ],
   [
-    /^src\/lib\/ui\/(amount-place|beside-opener|copy|days|due|figure-markup|figures|fold|git-lanes|hang-side|heat-figure|hsv|login-rules|mention|mini-figure|number-text|photo-steps|pinned-names|press-(focus|keeps)|radio-keys|react|select|stack-figure|sticky-head|tabs-row|time-notes|tree-keys|uncut-list)\.ts$/,
+    /^src\/lib\/ui\/(amount-place|beside-opener|copy|days|due|figure-markup|figures|fold|git-lanes|hang-side|heat-figure|hsv|login-rules|mention|mini-figure|number-text|photo-steps|pinned-names|press-(focus|keeps)|radio-keys|react|select|stack-figure|sticky-head|swing-figure|tabs-row|time-notes|tree-keys|uncut-list|waterfall-figure)\.ts$/,
     [...UI, 'open project presses'],
   ],
   [
@@ -363,6 +368,10 @@ export const COVERS: [RegExp, string[] | 'all' | 'screen' | 'none'][] = [
   [
     /^src\/lib\/ui\/(mini-figure\.ts|topics\/(basics|charts|layout)\.css)$/,
     ['key figures over rows of panels'],
+  ],
+  [
+    /^src\/lib\/ui\/((swing|waterfall)-figure\.ts|topics\/(basics|charts|layout)\.css)$/,
+    ['what comes off a whole, and what changes it most'],
   ],
   [
     /^src\/lib\/ui\/(heat-figure\.ts|topics\/(basics|charts|layout)\.css)$/,
@@ -490,6 +499,7 @@ const PAGES: Record<string, string> = {
   'key figures over rows of panels': `${CHECK}/key-figures.ts`,
   'amounts over two things, in steps of colour': `${CHECK}/heat-grid.ts`,
   'parts of a whole over time, and numbered marks': `${CHECK}/stacked-areas.ts`,
+  'what comes off a whole, and what changes it most': `${CHECK}/steps-and-swings.ts`,
   'the flow between steps': `${CHECK}/step-flow.ts`,
   'the window as panels, and a look with edges': `${CHECK}/panels.ts`,
   'the parts where they stand': `${CHECK}/in-place.ts`,

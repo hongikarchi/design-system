@@ -283,6 +283,9 @@ pub struct Writes {
     /// Called when a change is worked out and before it is held against the disk: a test saves a file there.
     #[cfg(test)]
     pub planned: Box<dyn Fn() + Send + Sync>,
+    /// Called when the files are written and before anybody is told: a test looks at the project there.
+    #[cfg(test)]
+    pub wrote: Box<dyn Fn() + Send + Sync>,
 }
 
 impl Default for Writes {
@@ -294,6 +297,8 @@ impl Default for Writes {
             begun: RwLock::default(),
             #[cfg(test)]
             planned: Box::new(|| {}),
+            #[cfg(test)]
+            wrote: Box::new(|| {}),
         }
     }
 }
@@ -378,7 +383,10 @@ pub fn run(
         program.tell("previewed", &entry);
         return Ok(Answer::Preview(Box::new(preview)));
     }
+    let _unwatched = program.unwatched();
     let (files, entry) = writes.write(request)?;
+    #[cfg(test)]
+    (writes.wrote)();
     program.tell("written", &entry);
     Ok(Answer::Written(files))
 }

@@ -11,7 +11,9 @@ import { flowFigure, flowTable, type FlowStep } from '../flow-figure';
 import { heatFigure, type HeatGiven, type HeatRow } from '../heat-figure';
 import { miniBars, miniLine, miniSquares } from '../mini-figure';
 import { stackFigure, stackTable, type StackPart } from '../stack-figure';
+import { swingFigure, type SwingGiven } from '../swing-figure';
 import { noteFigure, type TimeNote } from '../time-notes';
+import { waterfallFigure, type WaterfallGiven } from '../waterfall-figure';
 
 const { attrs } = UI;
 const flag = (name: string, set: boolean) => (set ? ` data-${name}="true"` : '');
@@ -165,6 +167,85 @@ const stackedAreas = (p: Props = {}, parts = soldParts(p)) => {
     )}</ul></div><div class="ui-stacked-areas__leads" aria-hidden="true">${names.map((n) => `<i style="--_y:${n.y};--_place:${n.place}"></i>`).join('')}</div><div class="ui-line-chart__months" aria-hidden="true">${marks.map((m) => `<span${flag('now', m.now)}${flag('whole', m.whole)} style="--_x:${m.x};--_room:${m.room}">${m.name}<i>${m.suffix}</i></span>`).join('')}</div>${periodRow('line-chart', periods)}${noteList(notes)}</div>`;
 };
 UI.part('stacked-areas', wireFigureMarks);
+
+/* one month of a small café, in 만원 */
+const waterfallSample = (p: Props = {}): WaterfallGiven => ({
+  whole: { name: '들어온 돈', value: p['below-zero'] === 'true' ? 210 : 350 },
+  steps: [
+    { name: '원두와 우유', value: -96 },
+    ...(p.adds === 'true' ? [{ name: '받은 지원금', value: 40 }] : []),
+    { name: '가게 세', value: -80 },
+    ...(p.tiny === 'true' ? [{ name: '은행 수수료', value: -1 }] : []),
+    p.unknown === 'true'
+      ? { name: '전기와 물', value: null, reason: '고지서가 안 옴' }
+      : { name: '전기와 물', value: -18 },
+    { name: '함께 일하는 사람', value: -74 },
+  ],
+  rest: '남는 돈',
+  unit: '만원',
+});
+const tipOf = (words: string) =>
+  `<span class="ui-tooltip" data-side="top" role="tooltip">${words}</span>`;
+const noted = (name: string, note?: string) => name + (note ? `<small>${note}</small>` : '');
+
+const waterfallChart = (p: Props = {}, given = waterfallSample(p)) => {
+  const label = '한 달에 들어온 돈에서 빠진 것';
+  const { zero, hangs, columns, table } = waterfallFigure(given);
+  if (p.view === 'table')
+    return figureTable(
+      attrs('waterfall-chart', {
+        height: p.height === 'fill' ? p.height : undefined,
+        view: p.view,
+      }),
+      label,
+      table,
+    );
+  const link = (y: number | undefined, out = false) =>
+    y === undefined
+      ? ''
+      : `<i class="ui-waterfall-chart__link"${flag('out', out)} style="--_y:${y}"></i>`;
+  return `<div ${attrs('waterfall-chart', { height: p.height === 'fill' ? p.height : undefined })} data-ui="waterfall-chart"><div class="ui-waterfall-chart__fit" style="--_n:${columns.length};--_zero:${zero}"><ul class="ui-waterfall-chart__columns" aria-label="${label}"${flag('hangs', hangs)}>${columns
+    .map(
+      (c, i) =>
+        `<li class="ui-waterfall-chart__column" data-kind="${c.kind}"${flag('falls', c.falls)}${flag('empty', c.empty)}${flag('under', c.under)} style="--_top:${c.top};--_run:${c.run}"><span class="ui-waterfall-chart__mark ui-tooltip-anchor" role="img" aria-label="${c.said}" tabindex="${i ? -1 : 0}">${link(c.from)}${link(c.to, true)}${c.empty ? '' : '<i class="ui-waterfall-chart__bar"></i>'}${tipOf(c.said)}</span><b class="ui-waterfall-chart__amount" aria-hidden="true">${c.words}</b><span class="ui-waterfall-chart__name" aria-hidden="true">${noted(c.name, c.note)}</span></li>`,
+    )
+    .join('')}</ul></div></div>`;
+};
+UI.part('waterfall-chart', wireFigureMarks);
+
+const swingSample = (p: Props = {}): SwingGiven => ({
+  rows: [
+    { name: '하루에 파는 잔', note: '10잔 늘림', value: 42, opposite: -42 },
+    { name: '한 잔 값', note: '500원 올림', value: 65, opposite: -71 },
+    { name: '가게 세', note: '10만원 내림', value: 10, opposite: -10 },
+    { name: '여는 시간', note: '한 시간 늘림', value: 24, opposite: -31 },
+    {
+      name: '우유 바꾸기',
+      note: '한 통에 300원 쌈',
+      value: 6,
+      opposite: p.unknown === 'true' ? null : -4,
+    },
+  ].map((r) => (p.opposite === 'false' ? { ...r, opposite: undefined } : r)),
+  unit: '만원',
+});
+const swingBars = (p: Props = {}, given = swingSample(p)) => {
+  const label = '한 달에 남는 돈을 바꾸는 것';
+  const { both, sides, room, rows, table } = swingFigure(given);
+  if (p.view === 'table')
+    return figureTable(
+      attrs('swing-bars', { height: p.height === 'fill' ? p.height : undefined, view: p.view }),
+      label,
+      table,
+    );
+  const head = (side: 'left' | 'right', words: string) =>
+    `<span class="ui-swing-bars__side" data-side="${side}">${words}</span>`;
+  const mark = (s: (typeof rows)[number]['left'], stop: boolean) =>
+    s
+      ? `<span class="ui-swing-bars__mark ui-tooltip-anchor" data-side="${s.side}"${s.way ? ` data-way="${s.way}"` : ''} role="img" aria-label="${s.said.replace('\n', ', ')}" tabindex="${stop ? 0 : -1}" style="--_run:${s.run}">${s.way ? '<i class="ui-swing-bars__bar"></i>' : ''}<b class="ui-swing-bars__amount">${s.words}</b>${tipOf(s.said)}</span>`
+      : '';
+  return `<div ${attrs('swing-bars', { height: p.height === 'fill' ? p.height : undefined })} data-ui="swing-bars"><div class="ui-swing-bars__plot"${both ? '' : ' data-sides="one"'} style="--_room:${room}"><div class="ui-swing-bars__head" aria-hidden="true">${both ? head('left', sides[0]) : ''}${head('right', sides[1])}</div><ul class="ui-swing-bars__rows" aria-label="${label}">${rows.map((r, i) => `<li class="ui-swing-bars__row"><span class="ui-swing-bars__name">${noted(r.name, r.note)}</span>${mark(r.left, !i)}${mark(r.right, !i && !r.left)}</li>`).join('')}</ul></div></div>`;
+};
+UI.part('swing-bars', wireFigureMarks);
 
 /* a shop's letter to its guests, and a class in pottery: made up */
 const FLOWS: Record<string, FlowStep[]> = {
@@ -438,6 +519,165 @@ export const charts: Topic = {
       wide: true,
       render: (p) => stackedAreas(p),
       stage: () => `<div class="demo-charts-stack">${stackedAreas({ parts: '3' })}</div>`,
+    },
+    {
+      id: 'waterfall-chart',
+      ko: '계단 막대',
+      en: 'Waterfall chart',
+      also: ['폭포 차트', '워터폴', '브리지 차트'],
+      keywords: [
+        '번 돈에서 무엇이 빠지고 얼마가 남는지',
+        '계단처럼 내려가는 막대',
+        '처음과 끝 사이에 더하고 뺀 것',
+        '매출에서 이익까지',
+      ],
+      use: '처음 값에서 무엇이 얼마씩 빠지거나 더해져서 마지막 값이 되는지 보일 때.',
+      rules: [
+        '마지막 값은 주지 않는다. 처음 값과 단계를 더해 부품이 스스로 셈한다.',
+        '빠지는 것은 0보다 작은 수로, 더해지는 것은 0보다 큰 수로 준다.',
+        '모르는 단계는 null과 까닭(reason)으로 준다. 마지막 칸이 그것 없이 셈했다고 밝힌다.',
+        '아주 작은 단계도 보이도록 가장 낮은 높이가 있다. 정확한 크기는 적힌 숫자로 읽는다.',
+        '좁은 곳에서는 줄이지 않고 위에서 아래로 가는 줄로 바뀐다.',
+      ],
+      diff: {
+        'split-bar': '몫이 아니라 빼고 더하는 차례를 보일 때',
+        'column-chart': '달마다의 값이 아니라 한 값이 다른 값이 되는 길',
+      },
+      props: {
+        adds: ['false', 'true'],
+        'below-zero': ['false', 'true'],
+        unknown: ['false', 'true'],
+        tiny: ['false', 'true'],
+        height: ['own', 'fill'],
+        view: ['chart', 'table'],
+      },
+      labels: {
+        adds: '더해지는 단계',
+        'below-zero': '0 아래로 끝남',
+        unknown: '모르는 단계',
+        tiny: '아주 작은 단계',
+        height: '높이',
+        own: '정해진 높이',
+        fill: '놓인 자리를 채움',
+        view: '보기',
+        chart: '그래프',
+        table: '표',
+      },
+      parts: {
+        '들어갈 자리를 재는 틀': 'fit',
+        '칸 모두': 'columns',
+        '칸 하나': 'column',
+        '가리키는 자리': 'mark',
+        막대: 'bar',
+        '이어 주는 점선': 'link',
+        값: 'amount',
+        이름: 'name',
+      },
+      /* slots: none; the figures come from a data prop */
+      slots: {},
+      needs: ['basics', 'feedback'],
+      tokens: [
+        'color/surface',
+        'color/ink',
+        'color/ink-2',
+        'color/ink-3',
+        'color/diverging-low-2',
+        'color/diverging-high-2',
+        'type/small',
+        'weight/body',
+        'weight/control',
+        'weight/title',
+        'space/2',
+        'space/3',
+        'radius/s',
+        'radius/meter',
+        'line/hair',
+        'line/mark',
+      ],
+      wide: true,
+      render: (p) => waterfallChart(p),
+      stage: () => {
+        /* three steps: with more the columns have no room here and turn into rows */
+        const given = waterfallSample();
+        return `<div class="demo-charts-figure"><p class="ui-box__caption">이번 달에 들어오고 나간 돈 · 원</p>${waterfallChart({ height: 'fill' }, { ...given, steps: given.steps.slice(0, 3) })}</div>`;
+      },
+    },
+    {
+      id: 'swing-bars',
+      ko: '양쪽 막대',
+      en: 'Swing bars',
+      also: ['토네이도 차트', '민감도 막대', '나비 막대'],
+      keywords: [
+        '무엇을 바꾸면 결과가 가장 많이 달라지는지',
+        '가운데 줄에서 양쪽으로 뻗는 막대',
+        '올리면 얼마, 내리면 얼마',
+        '무엇부터 손댈지',
+      ],
+      use: '바꿀 수 있는 것 여럿 가운데 어느 하나가 결과를 가장 많이 바꾸는지 견줄 때.',
+      rules: [
+        '한 줄에 한 가지만 바꾼다. 얼마나 바꾸는지는 이름 밑의 작은 줄(note)에 적는다.',
+        '줄의 차례는 주지 않아도 된다. 가장 긴 막대가 맨 위로 간다.',
+        '왼쪽과 오른쪽은 무엇을 하는지이고, 이익인지 손해인지는 부호와 색이 말한다.',
+        '반대쪽을 모르면 null, 아예 묻지 않으면 비워 둔다. 모두 비우면 한쪽만 그린다.',
+      ],
+      diff: {
+        'rank-bars': '한 값의 크기 순서가 아니라, 바꿨을 때 양쪽으로 달라지는 폭',
+        'heat-grid': '두 가지를 함께 바꿀 때가 아니라 하나씩 바꿀 때',
+      },
+      props: {
+        opposite: ['true', 'false'],
+        unknown: ['false', 'true'],
+        height: ['own', 'fill'],
+        view: ['chart', 'table'],
+      },
+      labels: {
+        opposite: '반대쪽 막대',
+        unknown: '모르는 쪽',
+        height: '높이',
+        own: '정해진 높이',
+        fill: '놓인 자리를 채움',
+        view: '보기',
+        chart: '그래프',
+        table: '표',
+      },
+      parts: {
+        '그림 전체': 'plot',
+        머리: 'head',
+        '쪽의 이름': 'side',
+        '줄 모두': 'rows',
+        '줄 하나': 'row',
+        이름: 'name',
+        '가리키는 자리': 'mark',
+        막대: 'bar',
+        값: 'amount',
+      },
+      /* slots: none; the figures come from a data prop */
+      slots: {},
+      needs: ['basics', 'feedback'],
+      tokens: [
+        'color/ink',
+        'color/ink-2',
+        'color/ink-3',
+        'color/diverging-low-2',
+        'color/diverging-high-2',
+        'type/label',
+        'type/small',
+        'weight/body',
+        'weight/control',
+        'weight/title',
+        'space/2',
+        'space/3',
+        'radius/meter',
+        'line/hair',
+        'line/mark',
+      ],
+      wide: true,
+      render: (p) => swingBars(p),
+      stage: () => {
+        /* two rows: a cell of the catalogue has no more room */
+        const given = swingSample();
+        return `<div class="demo-charts-figure"><p class="ui-box__caption">한 달에 남는 돈이 달라지는 만큼 · 원</p>${swingBars({}, { ...given, rows: [given.rows[1]!, given.rows[0]!] })}</div>`;
+      },
     },
     {
       id: 'step-flow',
