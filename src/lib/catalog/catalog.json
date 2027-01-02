@@ -8925,6 +8925,311 @@
             "line/hair",
             "line/mark"
           ]
+        },
+        {
+          "id": "dot-map",
+          "ko": "점 지도",
+          "en": "Dot map",
+          "also": [
+            "산점도",
+            "분산형 차트",
+            "사분면 그래프"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "두 가지를 함께 견주어 어디에 몰려 있는지",
+            "네 칸으로 나눈 그래프",
+            "생각한 것과 실제가 맞았는지",
+            "자주 사고 많이 쓰는 손님"
+          ],
+          "use": "저마다 두 가지 값이 있는 것들이 어디에 몰려 있는지, 또는 생각한 값과 실제 값이 맞았는지 볼 때.",
+          "diff": {
+            "heat-grid": "정해진 칸마다 얼마인지가 아니라 하나하나가 놓인 자리",
+            "rank-bars": "한 가지 값의 순위가 아니라 두 가지 값을 함께 견줌"
+          },
+          "figma": {
+            "component": "Charts / Dot map",
+            "properties": {
+              "Form": [
+                "Quarters",
+                "Equal"
+              ],
+              "Dots": [
+                "8",
+                "24",
+                "140"
+              ],
+              "Unknown": [
+                "False",
+                "True"
+              ],
+              "Height": [
+                "Own",
+                "Fill"
+              ],
+              "View": [
+                "Chart",
+                "Table"
+              ]
+            }
+          },
+          "html": {
+            "class": "ui-dot-map",
+            "attributes": {
+              "data-form": [
+                "quarters",
+                "equal"
+              ],
+              "data-dots": [
+                "8",
+                "24",
+                "140"
+              ],
+              "data-unknown": [
+                "false",
+                "true"
+              ],
+              "data-height": [
+                "own",
+                "fill"
+              ],
+              "data-view": [
+                "chart",
+                "table"
+              ]
+            }
+          },
+          "defaults": {
+            "form": "quarters",
+            "dots": "8",
+            "unknown": "false",
+            "height": "own",
+            "view": "chart"
+          },
+          "parts": {
+            "그려지는 자리": "plot",
+            "점": "dot",
+            "이름": "name",
+            "칸의 뜻": "corners",
+            "나누는 선": "split",
+            "같은 자리의 선": "equal",
+            "모르는 것": "missing"
+          },
+          "slots": {},
+          "tokens": [
+            "color/surface",
+            "color/ink",
+            "color/ink-2",
+            "color/ink-3",
+            "type/small",
+            "weight/body",
+            "weight/control",
+            "weight/title",
+            "space/1",
+            "space/2",
+            "space/3",
+            "space/4",
+            "radius/pill",
+            "line/hair",
+            "line/mark"
+          ]
+        },
+        {
+          "id": "before-after",
+          "ko": "앞뒤 점 그래프",
+          "en": "Before and after",
+          "also": [
+            "전후 비교",
+            "평균 비교",
+            "바꾸기 전과 뒤"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "바꾼 날 앞뒤로 달라졌는지",
+            "앞뒤 평균 견주기",
+            "하루하루를 점으로",
+            "본전을 넘은 날"
+          ],
+          "use": "무엇을 바꾼 날의 앞과 뒤가 다른지, 한 번 한 번의 값과 평균으로 볼 때.",
+          "diff": {
+            "line-chart": "흐름이 아니라 어느 날 앞과 뒤의 차이",
+            "slope-chart": "여러 가지가 아니라 한 가지의 여러 번"
+          },
+          "figma": {
+            "component": "Charts / Before and after",
+            "properties": {
+              "Times": [
+                "12",
+                "Few",
+                "Many"
+              ],
+              "Even": [
+                "False",
+                "True"
+              ],
+              "Unknown": [
+                "False",
+                "True"
+              ],
+              "Height": [
+                "Own",
+                "Fill"
+              ],
+              "View": [
+                "Chart",
+                "Table"
+              ]
+            }
+          },
+          "html": {
+            "class": "ui-before-after",
+            "attributes": {
+              "data-times": [
+                "12",
+                "few",
+                "many"
+              ],
+              "data-even": [
+                "false",
+                "true"
+              ],
+              "data-unknown": [
+                "false",
+                "true"
+              ],
+              "data-height": [
+                "own",
+                "fill"
+              ],
+              "data-view": [
+                "chart",
+                "table"
+              ]
+            }
+          },
+          "defaults": {
+            "times": "12",
+            "even": "false",
+            "unknown": "false",
+            "height": "own",
+            "view": "chart"
+          },
+          "parts": {
+            "그려지는 자리": "plot",
+            "앞과 뒤": "side",
+            "이름과 평균": "head",
+            "평균 선": "average",
+            "본전 선": "even",
+            "값의 눈금": "axis"
+          },
+          "slots": {},
+          "tokens": [
+            "color/ink",
+            "color/ink-2",
+            "color/ink-3",
+            "type/body",
+            "type/small",
+            "weight/title",
+            "space/1",
+            "space/2",
+            "space/3",
+            "line/hair",
+            "line/mark"
+          ]
+        },
+        {
+          "id": "slope-chart",
+          "ko": "앞뒤 선 그래프",
+          "en": "Slope chart",
+          "also": [
+            "기울기 그래프",
+            "슬로프 차트",
+            "두 때 비교"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "여러 가지가 두 달 사이에 어떻게 달라졌는지",
+            "무엇이 오르고 무엇이 내렸는지",
+            "앞과 뒤를 선으로 잇기"
+          ],
+          "use": "여러 가지가 두 때 사이에 저마다 늘었는지 줄었는지 한눈에 볼 때.",
+          "diff": {
+            "before-after": "한 가지의 여러 번이 아니라 여러 가지의 두 때",
+            "line-chart": "여러 달의 흐름이 아니라 처음과 끝 둘",
+            "rank-bars": "지금의 순위가 아니라 두 때 사이의 움직임"
+          },
+          "figma": {
+            "component": "Charts / Slope chart",
+            "properties": {
+              "Mark": [
+                "False",
+                "True"
+              ],
+              "Unknown": [
+                "False",
+                "True"
+              ],
+              "Height": [
+                "Own",
+                "Fill"
+              ],
+              "View": [
+                "Chart",
+                "Table"
+              ]
+            }
+          },
+          "html": {
+            "class": "ui-slope-chart",
+            "attributes": {
+              "data-mark": [
+                "false",
+                "true"
+              ],
+              "data-unknown": [
+                "false",
+                "true"
+              ],
+              "data-height": [
+                "own",
+                "fill"
+              ],
+              "data-view": [
+                "chart",
+                "table"
+              ]
+            }
+          },
+          "defaults": {
+            "mark": "false",
+            "unknown": "false",
+            "height": "own",
+            "view": "chart"
+          },
+          "parts": {
+            "그려지는 자리": "plot",
+            "때의 이름": "time",
+            "끝의 이름과 값": "ends",
+            "비켜선 이름을 잇는 선": "leads",
+            "뒤의 점": "dot"
+          },
+          "slots": {},
+          "tokens": [
+            "color/ink",
+            "color/ink-2",
+            "color/ink-3",
+            "type/small",
+            "weight/body",
+            "weight/control",
+            "weight/title",
+            "space/2",
+            "radius/pill",
+            "line/hair",
+            "line/mark"
+          ]
         }
       ]
     },

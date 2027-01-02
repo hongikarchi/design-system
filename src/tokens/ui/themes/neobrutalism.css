@@ -274,6 +274,16 @@
   flex: 0 1 auto;
 }
 
+/* dots are flat colours with the black edge; the one that the title speaks of is orange, and those beside it are grey */
+:root[data-theme='neobrutalism'] :is(.ui-dot-map, .ui-before-after, .ui-slope-chart),
+:root[data-mode='neobrutalism'] :is(.ui-dot-map, .ui-before-after, .ui-slope-chart) {
+  --_dot: var(--color-sequential-3);
+  --_dot-edge: var(--color-ink);
+  --_dot-faded: var(--color-press);
+  --_dot-mark: var(--color-diverging-high-2);
+  --_line-faded: var(--color-ink-4);
+}
+
 /* rows keep clear of the thick edge of their box */
 :root[data-theme='neobrutalism'] .ui-box[data-content='rows'] > .ui-box__content,
 :root[data-mode='neobrutalism'] .ui-box[data-content='rows'] > .ui-box__content {

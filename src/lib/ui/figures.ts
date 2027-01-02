@@ -60,8 +60,9 @@ const figuresOf = (points: { value: number | null; before?: number }[]) =>
 
 /** The lines of a value axis: 1, 2 or 5 times a power of ten apart, four or five of them, from under the least value to
     over the greatest. It need not start at zero, and does not cross it for the values' sake alone. Whole values have
-    whole lines; where all are one amount, whole in the 만 or 억 that it is written in too. */
-export function axisLines(values: number[]): number[] {
+    whole lines; where all are one amount, whole in the 만 or 억 that it is written in too. `most`: how many steps at
+    most, where the room is worth more than few lines. */
+export function axisLines(values: number[], most = 4): number[] {
   const low = values.length ? Math.min(...values) : 0;
   const high = values.length ? Math.max(...values) : 0;
   const size = high - low || Math.abs(high) || 1;
@@ -72,7 +73,7 @@ export function axisLines(values: number[]): number[] {
       const step = tidy(times * 10 ** power);
       let from = Math.floor(tidy(low / step));
       let to = Math.ceil(tidy(high / step));
-      if (to - from > 4) continue;
+      if (to - from > most) continue;
       while (to - from < 3) {
         const under = low / step - from < to - high / step && !(from <= 0 && low >= 0);
         if (under) from--;
