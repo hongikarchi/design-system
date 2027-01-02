@@ -3,6 +3,7 @@
 //   bars that fill a stat tile stand within its padding, clear of its round corners; a point says the page's own words
 //   long names of stacked areas are a list under the chart, whole, each with the swatch of its layer; 모름 touches no layer
 //   in a low place the list under the tiles stays inside, and its last row says how many parts more there are
+//     also when the font comes only after it was drawn, and when its width changes then
 //   values that are shares already have no amount beside them; a part says its share of its group
 //   nothing is cut and no page is wider than its window
 //
@@ -29,7 +30,7 @@ const names = ['아침에 내린 커피와 우유', '집에서 만든 얼음과�
 const sold = names.map((name, k) => ({ name, points: [40, 44, 39, 52, 61, 58].map((n, i) => ({ month: month(i), value: k === 1 && i === 3 ? null : (n * (4 - k)) * 1e4 })) }));
 const many = [30, 18, 12, 9, 8, 6, 5, 4, 3, 3, 1.6, 0.4].map((value, i) => ({ name: ['커피', '빵', '얼음과자', '차', '원두', '잔', '달력', '엽서', '꽃', '초', '비누', '실'][i], value }));
 const spent = [['장보기', 41, '식비'], ['밖에서 먹기', 25, '식비'], ['월세', 22, '집'], ['전기와 물', 8, '집'], ['책', 4]].map(([label, value, group], i) => ({ label, value, group, category: i + 1 }));
-const Low = (p) => <div className="low" style={{ height: p.high, display: p.as }}><ShareTiles label="달마다 판 것" parts={many} amounts="none" digits={1} height="fill" low /></div>;
+const Low = (p) => <div className="low" style={{ height: p.high, display: p.as }}><ShareTiles label="달마다 판 것" parts={p.parts ?? many} amounts="none" digits={1} height="fill" low /></div>;
 const All = () => <>
   <div className="card tall" data-of="mini"><StatTile label="달마다 온 손님" unit="명" chart={<MiniChart form="bars" height="inset" label="달마다 온 손님" unit="명" points={visits} />}>391</StatTile></div>
   {['card', 'panel'].map((c) => <section className={c} key={c}>
@@ -85,6 +86,10 @@ window.faults = () => {
   }
   return out;
 };
+/* in many widths: in some of them the last row just finds room in the font that stands in */
+const paid = [['원두와 우유', 312], ['함께 일하는 사람', 264], ['가게 세', 180], ['전기와 물', 46], ['포장 그릇', 35], ['알림 글', 21], ['카드 수수료', 16], ['청소', 6], ['보험', 5.2]].map(([name, value]) => ({ name, value }));
+window.late = (less) => flushSync(() => root.render(<>{Array.from({ length: 46 }, (_, i) => <div key={i} style={{ width: 300 + i * 10 - less }}><Low high={120} as="block" parts={paid} /></div>)}</>));
+window.under = () => all('.low').filter((l) => all('li, .ui-share-tiles__body', l).some((e) => !e.hidden && !inside(box(e), box(l), 1.5))).map((l) => l.parentElement.style.width);
 window.low = () => all('.low').map((l) => l.querySelector('[data-more]')).filter((m) => !m.hidden).length;
 `);
 
@@ -137,6 +142,34 @@ await ok(
 await pg.locator('.low .ui-share-tiles__tile[tabindex="0"]').first().focus();
 await pg.keyboard.press('End');
 await ok(async () => (await tips.allTextContents()).includes('실 0.4%'), 'the last tile by keys');
+/* the font comes late: the list was measured in the one that stood in for it */
+let come = () => {};
+const held = new Promise<void>((go) => (come = go));
+await pg.route('http://page.test/**', async (r) => {
+  const font = path.join(ROOT, 'public', new URL(r.request().url()).pathname);
+  if (!fs.existsSync(font) || !fs.statSync(font).isFile())
+    return r.fulfill({
+      contentType: 'text/html',
+      body: '<!doctype html><html lang="ko"><meta charset="utf-8"><div id="app"></div>',
+    });
+  if (font.endsWith('.woff2')) await held;
+  return r.fulfill({ path: font });
+});
+await pg.goto('http://page.test/');
+await pg.addStyleTag({ content: file('.css') });
+await pg.addScriptTag({ content: file('.js') });
+await ask('late(0)');
+await settled(pg);
+await ok((await ask('document.fonts.status')) === 'loading', 'the font is still to come');
+await ok(!(await ask<string[]>('under()')).length, 'a low list before its font stays inside');
+come();
+await ask('document.fonts.ready.then(() => 1)');
+await settled(pg);
+const under = await ask<string[]>('under()');
+await ok(!under.length, `and after the font has come ${under.join(', ')}`);
+await ask('late(25)');
+await settled(pg);
+await ok(!(await ask<string[]>('under()')).length, 'and in another width then');
 await ok(!errs.length, `page errors: ${JSON.stringify(errs)}`);
 await b.close();
 process.exitCode = end() ? 0 : 1;
