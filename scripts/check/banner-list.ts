@@ -1345,7 +1345,8 @@ for (const forcedColors of ['none', 'active'] as const) {
 await pg.emulateMedia({ forcedColors: null });
 
 /* form.css draws the marks of the date and the time field as gradients: held to the icons, dot by dot */
-/** How much of the ink of `icon`, over `blank`, is not where `mark` has it, or is there too much. */
+/** How much of the ink of `icon`, over `blank`, is not where `mark` has it, or is there too much. A step of less than a
+    fifth of full ink is left out: a PC with a graphics card and one without smooth the same edge that far apart. */
 const astray = (mark: Buffer, icon: Buffer, blank: Buffer) =>
   pg.evaluate<number>(`(async (pictures) => {
     const [a, b, none] = await Promise.all(pictures.map(async (data) => {
@@ -1354,16 +1355,18 @@ const astray = (mark: Buffer, icon: Buffer, blank: Buffer) =>
       c.drawImage(image, 0, 0);
       return c.getImageData(0, 0, image.width, image.height).data;
     }));
-    const far = (x, y) => x.reduce((sum, v, i) => sum + Math.abs(v - y[i]), 0);
-    return far(a, b) / far(b, none);
+    const steps = (x, y) => Array.from(x, (v, i) => Math.abs(v - y[i]));
+    const sum = (x) => x.reduce((all, v) => all + v, 0);
+    const ink = steps(b, none), least = Math.max(...ink) / 5;
+    return sum(steps(a, b).filter((v) => v > least)) / sum(ink);
   })(${JSON.stringify([mark, icon, blank].map((picture) => picture.toString('base64')))})`);
 const drawn = (
   icon: string,
 ) => `<div style="position: relative">${input()}<svg viewBox="0 0 24 24" fill="none"
   stroke="var(--color-ink-3)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position: absolute;
   width: var(--size-icon); height: var(--size-icon); right: calc(var(--space-3) + 1px); top: 50%; translate: 0 -50%">${iconDefs[icon]}</svg></div>`;
-/** Less than any other icon is off: a calendar with days in it is by 0.14. */
-const ASTRAY = 0.08;
+/** The icon itself is off by 0.01 at most, one without its short hand by 0.018, a calendar with days in it by 0.08. */
+const ASTRAY = 0.015;
 const plainEnd = await pictured(input());
 for (const [type, icon, other] of [
   ['date', 'calendar', 'calendar-days'],
