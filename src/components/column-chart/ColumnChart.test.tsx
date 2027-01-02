@@ -57,7 +57,7 @@ const sample = ({
       many > 1
         ? series.slice(0, Number(many))
         : category === 'true'
-          ? series.slice(0, 2).map((s, i) => ({ ...s, category: ([5, 9] as const)[i] }))
+          ? series.slice(0, 2).map((s, i) => ({ ...s, category: ([5, 2] as const)[i] }))
           : undefined
     }
     label={below === 'true' ? '달마다 남은 돈' : '달마다 쓴 돈'}

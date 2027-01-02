@@ -210,7 +210,7 @@ const columnChart = (
   points: MonthFigure[] | MonthSeries[] = Number(p.series) > 1
     ? several.slice(0, Number(p.series))
     : p.category === 'true'
-      ? several.slice(0, 2).map((s, i) => ({ ...s, category: ([5, 9] as const)[i] }))
+      ? several.slice(0, 2).map((s, i) => ({ ...s, category: ([5, 2] as const)[i] }))
       : (spans[p.span!] ??
         (p.unknown === 'true'
           ? gaps

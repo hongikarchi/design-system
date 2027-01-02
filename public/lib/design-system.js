@@ -896,7 +896,7 @@
 	/** The longest between two presses that are one double press, in ms. Android takes 300, a computer 500. */
 	var HASTE = 400;
 	/** The furthest apart they are, in px: half of what a finger needs (--size-hit-touch). */
-	var NEAR$2 = 22;
+	var NEAR$3 = 22;
 	/** The last press that counted, and the layer it was in. */
 	var last;
 	/** The press now heard is the second of two: told when it begins, for all that comes of it. */
@@ -905,7 +905,7 @@
 		if (!e.isTrusted) return;
 		const { type, clientX: x, clientY: y, timeStamp: at } = e;
 		if (type === "pointerdown") {
-			second = !!last?.layer && at - last.at < HASTE && Math.hypot(x - last.x, y - last.y) < NEAR$2 && (last.layer.matches(".is-closing") || !last.layer.getClientRects().length);
+			second = !!last?.layer && at - last.at < HASTE && Math.hypot(x - last.x, y - last.y) < NEAR$3 && (last.layer.matches(".is-closing") || !last.layer.getClientRects().length);
 			const layer = e.composedPath().find((el) => el.matches?.(".ui-layer, [class*=\"__scrim\"]"));
 			if (!second) last = {
 				x,
@@ -1748,21 +1748,33 @@
 		"counter",
 		"dots"
 	];
-	/** The hue of each part of a chart, as a number of a category: its own, or by its place in the order; where another part
-	has that one, the first that is free, so that two parts are never alike by chance. With any hue given, `style` names
-	the pattern by the place, for two hues may share one. */
+	var NEAR$2 = {
+		1: "11",
+		3: "10",
+		4: "12",
+		5: "9",
+		9: "5",
+		10: "3",
+		11: "1",
+		12: "4"
+	};
+	/** The hue of each part of a chart, as a number of a category: its own, or by its place in the order; where a given one is
+	that hue or almost that, the first that is free, so that two parts are never alike by chance. With any hue given,
+	`style` names the pattern by the place, for two hues may share one. */
 	function huesOf(parts) {
 		const given = parts.map((p) => p.category && String(p.category));
 		const used = new Set(given);
+		const avoided = /* @__PURE__ */ new Set([...given, ...given.map((hue) => hue && NEAR$2[hue])]);
 		const hues = given.map((own, i) => {
 			const place = String(i + 1);
-			if (own || i > 11 || used.has(place)) return own;
+			if (own || i > 11 || avoided.has(place)) return own;
 			used.add(place);
 			return place;
 		});
 		const own = given.some(Boolean);
 		return hues.map((hue, i) => {
-			const free = Array.from({ length: 12 }, (_, k) => String(k + 1)).find((n) => !used.has(n));
+			const left = Array.from({ length: 12 }, (_, k) => String(k + 1)).filter((n) => !used.has(n));
+			const free = left.find((n) => !avoided.has(n)) ?? left[0];
 			const category = hue || (free ?? String(i % 12 + 1));
 			used.add(category);
 			return {
@@ -3958,7 +3970,7 @@
 		name,
 		...p.category === "true" && { category: [
 			5,
-			9,
+			2,
 			3,
 			7
 		][k] },
@@ -4439,7 +4451,7 @@
 				value,
 				category: [
 					5,
-					9,
+					2,
 					3,
 					7
 				][i]
@@ -14646,7 +14658,7 @@
 	var columnState = (c) => flag("below", c.below) + flag("empty", c.empty) + flag("unknown", c.unknown) + (c.kind ? flag(c.kind, true) : "");
 	var columnChart = (p, points = Number(p.series) > 1 ? several.slice(0, Number(p.series)) : p.category === "true" ? several.slice(0, 2).map((s, i) => ({
 		...s,
-		category: [5, 9][i]
+		category: [5, 2][i]
 	})) : spans$2[p.span] ?? (p.unknown === "true" ? gaps : p.forecast === "true" ? coming : p["below-zero"] === "true" ? left : spent), scale = {}, label = p["below-zero"] === "true" ? "달마다 남은 돈" : "달마다 쓴 돈") => {
 		if (p.view === "table") return figureTable(attrs$23("column-chart", {
 			height: filled$1(p),

@@ -363,7 +363,7 @@ foot and a comment box at the screen's end stay over it.
   it only when the two come from something, such as how far earlier forecasts missed.
 - `category` (1 to 12) on a part of `stacked-areas`, `share-tiles`, `split-bar` or a `series` of a `column-chart` is the hue
   it has in every chart, whatever its place in the order. A part without one keeps the hue of its place, or takes the next
-  free one where a given hue has that; 그 밖 stays grey. In `stacked-areas` and `column-chart` the
+  free one where a given hue is that or almost that (5 and 9, for one); 그 밖 stays grey. In `stacked-areas` and `column-chart` the
   pattern still goes by the place, since two hues may share one.
 - `fill="plain"` on these four leaves out the patterns, `--figure-pattern: 0` in the theme does so for a whole product.
   Then colour alone tells the parts apart, so the names stand beside them. With high contrast the patterns are always there.

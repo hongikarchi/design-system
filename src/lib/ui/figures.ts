@@ -414,21 +414,35 @@ export function rankFigure(
 
 const PATTERNS = ['whole', 'slanted', 'level', 'upright', 'counter', 'dots'];
 
-/** The hue of each part of a chart, as a number of a category: its own, or by its place in the order; where another part
-    has that one, the first that is free, so that two parts are never alike by chance. With any hue given, `style` names
-    the pattern by the place, for two hues may share one. */
+/* hues that are almost one: in the default values, or in a theme's darker ones */
+const NEAR: Record<string, string> = {
+  1: '11',
+  3: '10',
+  4: '12',
+  5: '9',
+  9: '5',
+  10: '3',
+  11: '1',
+  12: '4',
+};
+
+/** The hue of each part of a chart, as a number of a category: its own, or by its place in the order; where a given one is
+    that hue or almost that, the first that is free, so that two parts are never alike by chance. With any hue given,
+    `style` names the pattern by the place, for two hues may share one. */
 export function huesOf(parts: { category?: Category }[]) {
   const given = parts.map((p) => p.category && String(p.category));
   const used = new Set(given);
+  const avoided = new Set([...given, ...given.map((hue) => hue && NEAR[hue])]);
   const hues = given.map((own, i) => {
     const place = String(i + 1);
-    if (own || i > 11 || used.has(place)) return own;
+    if (own || i > 11 || avoided.has(place)) return own;
     used.add(place);
     return place;
   });
   const own = given.some(Boolean);
   return hues.map((hue, i) => {
-    const free = Array.from({ length: 12 }, (_, k) => String(k + 1)).find((n) => !used.has(n));
+    const left = Array.from({ length: 12 }, (_, k) => String(k + 1)).filter((n) => !used.has(n));
+    const free = left.find((n) => !avoided.has(n)) ?? left[0];
     const category = hue || (free ?? String((i % 12) + 1));
     used.add(category);
     return { category, style: own ? { '--_mask': `var(--_${PATTERNS[i % 6]})` } : undefined };

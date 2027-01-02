@@ -21,7 +21,7 @@ const sample = ({ parts = '4', unknown, marks, category, ...p }: Record<string, 
       .slice(0, Number(parts))
       .map(([name, values], k) => ({
         name,
-        ...(category === 'true' && { category: ([5, 9, 3, 7] as const)[k] }),
+        ...(category === 'true' && { category: ([5, 2, 3, 7] as const)[k] }),
         points: values.map((n, i) => ({
           month: `2026-${String(i + 1).padStart(2, '0')}`,
           ...(unknown === 'true' && k === 0 && (i === 5 || i === 6)

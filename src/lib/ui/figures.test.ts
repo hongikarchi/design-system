@@ -182,6 +182,8 @@ test('a hue is the one given, and no other part gets it by chance', () => {
   expect(hues(...Array(13).fill(undefined)).at(-1)).toBe('1');
   const many = hues(12, 1, ...Array(10).fill(undefined));
   expect(new Set(many).size).toBe(12);
+  /* 9 is almost 5 */
+  expect(hues(9, undefined, undefined, undefined, undefined)).toEqual(['9', '2', '3', '4', '1']);
   /* two hues may share a pattern, two places do not */
   expect(huesOf([{ category: 2 }, { category: 8 }]).map((h) => h.style?.['--_mask'])).toEqual([
     'var(--_whole)',

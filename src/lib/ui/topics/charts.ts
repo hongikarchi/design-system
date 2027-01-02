@@ -146,7 +146,7 @@ const soldParts = (p: Props): StackPart[] =>
     .slice(0, Number(p.parts ?? 4))
     .map(([name, values], k) => ({
       name,
-      ...(p.category === 'true' && { category: ([5, 9, 3, 7] as const)[k] }),
+      ...(p.category === 'true' && { category: ([5, 2, 3, 7] as const)[k] }),
       points: values.map((n, i) => ({
         month: `2026-${String(i + 1).padStart(2, '0')}`,
         ...(p.unknown === 'true' && k === 0 && (i === 5 || i === 6)
@@ -522,7 +522,7 @@ const paid: [string, number][] = [
 ];
 const shareSample = (p: Props = {}): ShareGiven => ({
   parts: paid.slice(0, Number(p.parts ?? 8)).map(([name, value], i) => {
-    if (p.category === 'true') return { name, value, category: ([5, 9, 3, 7] as const)[i] };
+    if (p.category === 'true') return { name, value, category: ([5, 2, 3, 7] as const)[i] };
     if (p.unknown !== 'true') return { name, value };
     if (i === 3) return { name, value: null, reason: '고지서가 안 옴' };
     return { name, value: i === 5 ? 0 : value };

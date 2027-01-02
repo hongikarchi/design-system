@@ -664,6 +664,12 @@ td[data-now] > .ui-heat-grid__cell {
     var(--color-flow-short)
   );
   border: max(var(--line-mark), 0.09375rem) solid var(--color-flow-short);
+  /* in ink where the look gives its marks an edge */
+  border-color: color-mix(
+    in srgb,
+    var(--color-ink) calc(sign(var(--line-mark)) * 100%),
+    var(--color-flow-short)
+  );
   border-radius: 0 0 var(--_r) var(--_r);
   background: repeating-linear-gradient(
     135deg,
