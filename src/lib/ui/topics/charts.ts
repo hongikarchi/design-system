@@ -706,6 +706,7 @@ const shareSample = (p: Props = {}): ShareGiven => ({
   unit: '원',
   digits: p.digits === '1' ? 1 : 0,
   amounts: p.amounts === 'none' ? p.amounts : undefined,
+  lead: p.lead === 'share' ? p.lead : undefined,
   mark: p.mark === 'true' ? { name: '포장 그릇', words: '줄여 볼 것' } : undefined,
 });
 const shareTiles = (p: Props = {}, given = shareSample(p)) => {
@@ -726,7 +727,7 @@ const shareTiles = (p: Props = {}, given = shareSample(p)) => {
       ? `<li class="ui-share-tiles__row" aria-hidden="true"><i class="ui-share-tiles__sign" data-marked="true"></i>${mark}</li>`
       : '');
   const low = p.low === 'true' ? p.low : undefined;
-  return `<div ${attrs('share-tiles', { height, fill: plain(p), low })}${litOf(p)} data-ui="share-tiles"><div class="ui-share-tiles__body">${tiles.length ? `<ul class="ui-share-tiles__tiles" aria-label="${label}">${tiles.map((t, i) => `<li data-words="${t.words}"${flag('marked', t.marked)} style="--_x:${t.x};--_y:${t.y};--_w:${t.w};--_h:${t.h};--_part:${t.part}"><${t.href === undefined ? 'span role="img"' : `a href="${t.href}"`} class="ui-share-tiles__tile ui-tooltip-anchor" data-category="${t.category}" aria-label="${t.said.replaceAll('\n', ', ')}" tabindex="${i ? -1 : 0}"><span class="ui-share-tiles__words"><b>${t.name}</b>${t.amount && `<span>${t.amount}</span>`}<span>${t.share}</span></span><i class="ui-share-tiles__number">${t.number}</i>${tipOf(t.said)}</${t.href === undefined ? 'span' : 'a'}></li>`).join('')}</ul>` : ''}<ul class="ui-share-tiles__list">${list}</ul>${unknown ? `<p class="ui-share-tiles__unknown">${unknown}</p>` : ''}</div></div>`;
+  return `<div ${attrs('share-tiles', { height, fill: plain(p), low, lead: given.lead })}${litOf(p)} data-ui="share-tiles"><div class="ui-share-tiles__body">${tiles.length ? `<ul class="ui-share-tiles__tiles" aria-label="${label}">${tiles.map((t, i) => `<li data-words="${t.words}"${flag('marked', t.marked)} style="--_x:${t.x};--_y:${t.y};--_w:${t.w};--_h:${t.h};--_part:${t.part}"><${t.href === undefined ? 'span role="img"' : `a href="${t.href}"`} class="ui-share-tiles__tile ui-tooltip-anchor" data-category="${t.category}" aria-label="${t.said.replaceAll('\n', ', ')}" tabindex="${i ? -1 : 0}"><span class="ui-share-tiles__words"><b>${t.name}</b>${t.amount && `<span>${t.amount}</span>`}<span>${t.share}</span></span><i class="ui-share-tiles__number">${t.number}</i>${tipOf(t.said)}</${t.href === undefined ? 'span' : 'a'}></li>`).join('')}</ul>` : ''}<ul class="ui-share-tiles__list">${list}</ul>${unknown ? `<p class="ui-share-tiles__unknown">${unknown}</p>` : ''}</div></div>`;
 };
 UI.part('share-tiles', (el) => {
   wireFigureMarks(el);
@@ -1813,6 +1814,7 @@ export const charts: Topic = {
         '색은 준 순서를 따른다. 열둘이 넘으면 작은 것들이 ‘그 밖 N개’ 한 네모가 된다(limit).',
         '낮은 자리에는 low를 준다. 네모가 더 낮아지고, 말이 들어가지 않는 것은 자리가 되는 만큼 목록에 적힌다. 나머지는 ‘외 N개’이고 네모를 가리키면 나온다.',
         '값이 이미 비율이면 금액을 적지 않는다(amounts="none"). 작은 차이가 중요하면 비율을 소수 한 자리까지 적는다(digits).',
+        '작은 카드에서는 비율을 앞세운다(lead="share"). 비율이 이름보다 크게 서고, 금액은 가리키거나 표로 볼 때 나온다.',
         '같은 것이 여러 그래프에 나오면 그것에 색을 정해 준다(category). 순서가 바뀌어도, 다른 그래프에서도 같은 색이다.',
         '모르는 것은 null과 까닭(reason), 아는 만큼(known)으로 준다. 네모도 0도 아니고 아래에 말로 적힌다.',
         '적어도 그만큼인 값은 atLeast로 준다. 값과 몫과 합계에 ‘이상’이, 나머지의 몫에는 ‘이하’가 붙는다.',
@@ -1832,6 +1834,7 @@ export const charts: Topic = {
         category: ['false', 'true'],
         digits: ['0', '1'],
         amounts: ['own', 'none'],
+        lead: ['name', 'share'],
         link: ['false', 'true'],
         fill: ['pattern', 'plain'],
         light: ['false', 'true'],
@@ -1849,6 +1852,9 @@ export const charts: Topic = {
         amounts: '금액',
         'amounts.own': '비율과 함께',
         none: '적지 않음(값이 이미 비율)',
+        lead: '앞세우는 것',
+        name: '이름과 금액',
+        share: '비율을 크게',
         link: '네모가 링크',
         category: '정한 색',
         fill: '칠',

@@ -40,6 +40,7 @@ export function ShareTiles({
   limit,
   digits,
   amounts,
+  lead,
   fill,
   height,
   low,
@@ -55,6 +56,7 @@ export function ShareTiles({
     limit,
     digits,
     amounts,
+    lead,
   });
   const root = useOneStop();
   useLayoutEffect(() => placeTiles(root.current!));
@@ -79,6 +81,7 @@ export function ShareTiles({
         height: filled,
         fill: fill === 'plain' ? fill : undefined,
         low: low ? 'true' : undefined,
+        lead: lead === 'share' ? lead : undefined,
       })}
       onKeyDown={(e) => {
         onKeyDown?.(e);

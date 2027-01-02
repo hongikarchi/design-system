@@ -573,7 +573,8 @@ foot and a comment box at the screen's end stay over it.
   tile to another place. Colour and pattern go by the order given. A tile without room for its words has a number, one too
   small for that only its colour, and the list under the tiles says the rest. Past `limit` (12) the smallest are one grey
   tile, 그 밖 N개, which says what it holds on hover, focus and a tap; the table names every part. `digits={1}` gives the
-  shares one decimal. `mark` frames the part the title speaks of. `null` (with its `reason`) is said under the tiles, and the
+  shares one decimal. `lead="share"`, for a small card, has the share larger than the name; the amount is then said on hover,
+  focus and a tap and in the table only. `mark` frames the part the title speaks of. `null` (with its `reason`) is said under the tiles, and the
   shares are then of what is known; 0 is named in the list. `atLeast` on a part of which only the minimum is known adds 이상
   to it, to its share and to the sum, and 이하 to the other shares; with two such parts the shares have no such word and a note
   says so. With `height="fill"` they go down to 14rem, with `low` to 6rem,

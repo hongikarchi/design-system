@@ -2577,11 +2577,12 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
 /* ===== share-tiles · 몫 네모 =====
    Figma: Charts / Share tiles   Parts=8|5|14  Mark=False|True  Unknown=False|True  Height=Own|Fill  View=Chart|Table
    Category=False|True  Fill=Pattern|Plain  Low=False|True  Bound=False|True
-   Digits=0|1  Amounts=Own|None  Light=False|True  Link=False|True
+   Digits=0|1  Amounts=Own|None  Lead=Name|Share  Light=False|True  Link=False|True
    One rectangle cut into tiles: --_x, --_y, --_w and --_h in percent (share-figure.ts), the gaps taken from the tiles on
    every side alike. A tile is in its category's colour and pattern. Its words are black or white by the lightness of the
    colour, as in heat-grid, and the pattern goes the other way, so that it never takes from their contrast. Where a tile
-   has no room for its words (data-words) it has its number, and a row of the list under the tiles says the rest. */
+   has no room for its words (data-words) it has its number, and a row of the list under the tiles says the rest. Where the
+   share leads it goes with the size of its tile, and in a narrow place the names are small, so that more of them fit. */
 .ui-share-tiles {
   container-type: inline-size;
   width: 100%;
@@ -2746,6 +2747,21 @@ a.ui-share-tiles__tile:hover:where(:active) .ui-share-tiles__words > b,
 .ui-share-tiles__words > span {
   white-space: nowrap;
 }
+.ui-share-tiles[data-lead] .ui-share-tiles__tiles > li {
+  container-type: size;
+}
+.ui-share-tiles[data-lead] .ui-share-tiles__words {
+  padding: var(--_pad, 0.3125rem 0.4375rem);
+  font-size: var(--_names, inherit);
+}
+.ui-share-tiles[data-lead] .ui-share-tiles__words > b {
+  font-weight: var(--weight-control);
+}
+.ui-share-tiles[data-lead] .ui-share-tiles__words > span {
+  font-size: clamp(var(--type-body), 20cqmin, var(--type-figure));
+  font-weight: var(--weight-title);
+  line-height: 1.2;
+}
 .ui-share-tiles__number {
   inset: 0;
   width: fit-content;
@@ -2823,6 +2839,10 @@ a.ui-share-tiles__tile:hover:where(:active) .ui-share-tiles__words > b,
 @container (width < 28rem) {
   .ui-share-tiles__tiles {
     height: 21rem;
+  }
+  .ui-share-tiles[data-lead] .ui-share-tiles__tiles {
+    --_names: var(--type-small);
+    --_pad: 0.1875rem 0.3125rem;
   }
 }
 .ui-share-tiles[data-height='fill'] {

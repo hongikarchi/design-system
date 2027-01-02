@@ -31,6 +31,9 @@ export interface ShareGiven {
   digits?: 0 | 1;
   /** `none`: the values are shares already, all of the whole, so no amount stands beside a share. */
   amounts?: 'own' | 'none';
+  /** What a tile says first: `share` has the share larger than the name, and the amount only when pointed at and in the
+      table, for a small card. */
+  lead?: 'name' | 'share';
   /** How many tiles there are at most, twelve or fewer: the smallest parts past it are one tile, 그 밖 N개. */
   limit?: number;
 }
@@ -100,8 +103,17 @@ export function tileRects(amounts: number[], aspect: number, before?: TileCuts) 
   };
 }
 
-export function shareFigure({ parts, unit = '', mark, limit = MOST, digits, amounts }: ShareGiven) {
+export function shareFigure({
+  parts,
+  unit = '',
+  mark,
+  limit = MOST,
+  digits,
+  amounts,
+  lead,
+}: ShareGiven) {
   const bare = amounts === 'none';
+  const large = lead === 'share';
   const sized = parts.filter((p): p is SharePart & { value: number } => (p.value ?? 0) > 0);
   const largest = [...sized].sort((a, b) => b.value - a.value);
   const most = Math.min(MOST, Math.max(2, limit));
@@ -173,12 +185,22 @@ export function shareFigure({ parts, unit = '', mark, limit = MOST, digits, amou
     tiles: tiles.map((t, i) => {
       const share = shareIn(t.value, t.of);
       const marked = t.name === mark?.name;
-      const amount = bare ? '' : amountIn(t.value, unit) + over(t.of);
+      const amount = bare || large ? '' : amountIn(t.value, unit) + over(t.of);
       const [w, h] = [(rects[i]!.w * WIDE) / 100 - 14, (rects[i]!.h * HIGH) / 100 - 14];
       /* words of 13px in lines of 17px, never broken inside a word */
-      const lines = Math.ceil((widthOf(t.name) * 13) / w) + (bare ? 1 : 2);
-      const widest = Math.max(...[...t.name.split(' '), amount || share].map(widthOf)) * 13;
-      const words = widest <= w && lines * 17 <= h ? 'full' : w > 4 && h > 4 ? 'number' : 'none';
+      const lines = Math.ceil((widthOf(t.name) * 13) / w) + (amount ? 1 : 0);
+      /* the share is a line too; where it leads, a fifth of the shorter side */
+      const size = large ? Math.max(15, Math.min(w, h) / 5) : 13;
+      const widest = Math.max(
+        ...[...t.name.split(' '), amount].map((word) => widthOf(word) * 13),
+        amount ? 0 : widthOf(share) * size,
+      );
+      const words =
+        widest <= w && lines * 17 + (large ? size * 1.3 : 17) <= h
+          ? 'full'
+          : w > 4 && h > 4
+            ? 'number'
+            : 'none';
       const said = [
         bare
           ? `${t.name} ${share}`
@@ -191,7 +213,7 @@ export function shareFigure({ parts, unit = '', mark, limit = MOST, digits, amou
         name: t.name,
         amount,
         share,
-        listed: bare ? share : `${amount} (${share})`,
+        listed: bare || large ? share : `${amount} (${share})`,
         category: t.category,
         href: t.href,
         marked,
