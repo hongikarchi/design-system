@@ -4889,6 +4889,10 @@
               "Dates": [
                 "Words",
                 "Numbers"
+              ],
+              "Limits": [
+                "False",
+                "True"
               ]
             }
           },
@@ -4906,13 +4910,18 @@
               "data-dates": [
                 "words",
                 "numbers"
+              ],
+              "data-limits": [
+                "false",
+                "true"
               ]
             }
           },
           "defaults": {
             "state": "default",
             "form": "grid",
-            "dates": "words"
+            "dates": "words",
+            "limits": "false"
           },
           "parts": {
             "해": "year",
@@ -4923,6 +4932,7 @@
             "color/hover",
             "color/press",
             "color/ink",
+            "color/ink-2",
             "color/line-control",
             "color/cta",
             "color/cta-hover",
@@ -7903,6 +7913,10 @@
                 "False",
                 "True"
               ],
+              "Press": [
+                "False",
+                "True"
+              ],
               "Fill": [
                 "Pattern",
                 "Plain"
@@ -7960,6 +7974,10 @@
                 "false",
                 "true"
               ],
+              "data-press": [
+                "false",
+                "true"
+              ],
               "data-fill": [
                 "pattern",
                 "plain"
@@ -7984,6 +8002,7 @@
             "unknown": "false",
             "forecast": "false",
             "category": "false",
+            "press": "false",
             "fill": "pattern",
             "light": "false",
             "view": "chart"
@@ -8204,6 +8223,10 @@
               "Groups": [
                 "False",
                 "True"
+              ],
+              "Rest": [
+                "False",
+                "True"
               ]
             }
           },
@@ -8250,6 +8273,10 @@
               "data-groups": [
                 "false",
                 "true"
+              ],
+              "data-rest": [
+                "false",
+                "true"
               ]
             }
           },
@@ -8263,7 +8290,8 @@
             "light": "false",
             "digits": "0",
             "amounts": "own",
-            "groups": "false"
+            "groups": "false",
+            "rest": "false"
           },
           "parts": {
             "막대": "bar",
@@ -8659,7 +8687,8 @@
                 "9",
                 "10",
                 "11",
-                "12"
+                "12",
+                "Rest"
               ],
               "Gain loss": [
                 "False",
@@ -8705,7 +8734,8 @@
                 "9",
                 "10",
                 "11",
-                "12"
+                "12",
+                "rest"
               ],
               "data-gain-loss": [
                 "false",
@@ -8803,6 +8833,10 @@
                 "False",
                 "True"
               ],
+              "Link": [
+                "False",
+                "True"
+              ],
               "Size": [
                 "M",
                 "S"
@@ -8852,6 +8886,10 @@
                 "false",
                 "true"
               ],
+              "data-link": [
+                "false",
+                "true"
+              ],
               "data-size": [
                 "m",
                 "s"
@@ -8878,6 +8916,7 @@
             "mark": "true",
             "unknown": "false",
             "unfinished": "false",
+            "link": "false",
             "size": "m",
             "narrow": "scroll",
             "height": "own",
@@ -8899,6 +8938,7 @@
             "color/ink-2",
             "color/ink-3",
             "color/line",
+            "color/focus",
             "color/sequential-1",
             "color/sequential-2",
             "color/sequential-3",
@@ -9074,7 +9114,6 @@
           "slots": {},
           "tokens": [
             "color/surface",
-            "color/bar",
             "color/ink",
             "color/ink-2",
             "color/ink-3",
@@ -9250,6 +9289,10 @@
                 "True",
                 "False"
               ],
+              "One sided": [
+                "False",
+                "True"
+              ],
               "Unknown": [
                 "False",
                 "True"
@@ -9275,6 +9318,10 @@
                 "true",
                 "false"
               ],
+              "data-one-sided": [
+                "false",
+                "true"
+              ],
               "data-unknown": [
                 "false",
                 "true"
@@ -9295,6 +9342,7 @@
           },
           "defaults": {
             "opposite": "true",
+            "one-sided": "false",
             "unknown": "false",
             "digits": "0",
             "height": "own",
@@ -10058,6 +10106,10 @@
                 "Own",
                 "None"
               ],
+              "Link": [
+                "False",
+                "True"
+              ],
               "Fill": [
                 "Pattern",
                 "Plain"
@@ -10112,6 +10164,10 @@
                 "own",
                 "none"
               ],
+              "data-link": [
+                "false",
+                "true"
+              ],
               "data-fill": [
                 "pattern",
                 "plain"
@@ -10142,6 +10198,7 @@
             "category": "false",
             "digits": "0",
             "amounts": "own",
+            "link": "false",
             "fill": "pattern",
             "light": "false",
             "height": "own",
@@ -10162,7 +10219,6 @@
           "slots": {},
           "tokens": [
             "color/surface",
-            "color/bar",
             "color/ink",
             "color/ink-2",
             "figure/pattern",
@@ -10173,9 +10229,11 @@
             "weight/title",
             "space/2",
             "space/4",
+            "size/hit-touch",
             "radius/s",
             "line/hair",
-            "line/mark"
+            "line/mark",
+            "line/strong"
           ]
         },
         {

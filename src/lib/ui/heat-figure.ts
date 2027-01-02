@@ -12,12 +12,13 @@ import {
 
 /** An amount, one that still runs (what there is so far), or what stands in an empty cell: null where it is not known
     (모름), what is known of it (3명 미만), or the reason there is none (휴무). `words` are the page's own for an amount
-    (본전): they stand in the cell in its place, and the amount is still said on hover and in the table. */
+    (본전): they stand in the cell in its place, and the amount is still said on hover and in the table. `href` makes the
+    cell a link, to what the amount is made of. */
 export type HeatValue =
   | number
   | null
-  | ({ value: number | null; unfinished?: boolean; words?: string } & Unknown)
-  | (Unknown & ({ known: string } | { reason: string }));
+  | ({ value: number | null; unfinished?: boolean; words?: string; href?: string } & Unknown)
+  | (Unknown & { href?: string } & ({ known: string } | { reason: string }));
 export interface HeatRow {
   name: string;
   /** One for each column, in order. */
@@ -71,6 +72,7 @@ const runs = (v: HeatValue | undefined) =>
 /** The page's own words for an amount that is known. */
 const ownOf = (v: HeatValue | undefined) =>
   v && typeof v === 'object' && 'value' in v && v.value !== null ? v.words : undefined;
+const hrefOf = (v: HeatValue | undefined) => (v && typeof v === 'object' ? v.href : undefined);
 const noteOf = (v: HeatValue | undefined) =>
   (v && typeof v === 'object' && unknownNote(v)) || '모름';
 
@@ -140,6 +142,7 @@ export function heatFigure({
             ownOf(r.values[k]) ?? (typeof v === 'number' ? plus(v) + short(v) : v?.known || said),
           said: now ? `${said}, ${mark!.words ?? '지금'}` : said,
           tip: `${r.name}, ${column}\n${said}`,
+          href: hrefOf(r.values[k]),
           unfinished: runs(r.values[k]),
           turn: turn.filter(Boolean).join(' ') || undefined,
           now,
@@ -163,7 +166,11 @@ export function heatFigure({
       name: r.name,
       cells: columns.map((_, k) => {
         const [given, v] = [r.values[k], numberOf(r.values[k])];
-        return { words: wordsOf(given), long: typeof v !== 'number' && (!v?.known || !!v.reason) };
+        return {
+          words: wordsOf(given),
+          long: typeof v !== 'number' && (!v?.known || !!v.reason),
+          href: hrefOf(given),
+        };
       }),
     })),
   };
@@ -182,6 +189,9 @@ export function heatStep(key: string, y: number, x: number, rows: number, column
   const within = (n: number, count: number) => Math.min(count - 1, Math.max(0, n));
   return to && { row: within(to[0]!, rows), column: within(to[1]!, columns) };
 }
+
+/* what takes the focus in a cell: its link, or else the cell */
+const stopOf = (cell: HTMLTableCellElement) => cell.querySelector('a') ?? cell;
 
 /** Works the grid in its frame (`.ui-heat-grid__frame`): the keys, one stop of the Tab key, the marked cell brought into
     sight at first, and on which sides there is more to scroll to (data-scrolls). With data-narrow="fit" the cells show
@@ -224,12 +234,12 @@ export function wireHeatGrid(frame: HTMLElement): () => void {
     const to = heatStep(e.key, row.sectionRowIndex, cell.cellIndex - 1, body.rows.length, columns);
     if (!to) return;
     e.preventDefault();
-    body.rows[to.row]!.cells[to.column + 1]!.focus();
+    stopOf(body.rows[to.row]!.cells[to.column + 1]!).focus();
   };
   const onFocus = (e: FocusEvent) => {
     const cell = cellOf(e);
     if (!cell) return;
-    body.querySelectorAll('td').forEach((c) => (c.tabIndex = c === cell ? 0 : -1));
+    body.querySelectorAll('td').forEach((c) => (stopOf(c).tabIndex = c === cell ? 0 : -1));
     show(cell);
   };
   frame.addEventListener('scroll', read, { passive: true });

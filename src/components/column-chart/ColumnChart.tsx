@@ -1,10 +1,11 @@
-import type { CSSProperties, HTMLAttributes, KeyboardEvent } from 'react';
+import { useState, type CSSProperties, type HTMLAttributes, type KeyboardEvent } from 'react';
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/indicators.css';
 import {
   columnFigure,
   huesOf,
   moveMark,
+  stopAt,
   tableFigure,
   type MonthFigure,
   type MonthSeries,
@@ -25,9 +26,13 @@ export { sharedScale } from '../../lib/ui/figures';
     What is no month (월 화 수; 1시간 안, 1~6시간) comes as `things`, in an order of their own: a name under each column, its
     amount over it, and the one the title speaks of filled with ink. `before` is a level mark at the amount of the last
     period, as in `RankBars`, and a thing that still runs is `unfinished`, as a month is.
-    Each month says its amount on hover, on focus and on a tap; the arrow keys go from month to month.
+    Each month says its amount on hover, on focus and on a tap; the arrow keys go from month to month. With
+    `onSelect` a month is chosen by a press.
     Registry: `column-chart` in src/lib/ui/topics/indicators.ts. */
-export interface ColumnChartProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
+export interface ColumnChartProps extends Omit<
+  HTMLAttributes<HTMLDivElement>,
+  'children' | 'onSelect'
+> {
   /** What the columns are, for a screen reader (달마다 쓴 돈). */
   label: string;
   /** The months in order: `month` is `YYYY-MM`, or `YYYY-MM-DD` for days; `value` null where there is none, with the
@@ -42,6 +47,12 @@ export interface ColumnChartProps extends Omit<HTMLAttributes<HTMLDivElement>, '
       or what is `known`, which stands in its place. Their amounts stand over them, under the chart's foot where any has a `before`,
       or with `axis` beside the chart. */
   things?: NamedFigure[];
+  /** The chosen month, as its `month` is written. Given, the chart follows it (with `onSelect`); left out, the chart keeps
+      its own choice. */
+  selected?: string | null;
+  /** Called with a month when it is pressed, or chosen with Enter or Space: the months of `points` or `series` are then
+      buttons. */
+  onSelect?: (month: string) => void;
   /** What `before` of the `things` is, as the legend says it (지난달). */
   beforeLabel?: string;
   /** After the amount in full (원, ㎡). */
@@ -99,6 +110,8 @@ export function ColumnChart({
   points = [],
   series,
   things,
+  selected,
+  onSelect,
   beforeLabel,
   unit = '',
   min,
@@ -112,6 +125,9 @@ export function ColumnChart({
   onKeyDown,
   ...rest
 }: ColumnChartProps) {
+  const [own, setOwn] = useState<string | null>(null);
+  const [first] = useState(selected);
+  const chosen = selected !== undefined ? selected : own;
   if (view === 'table')
     return (
       <div
@@ -244,6 +260,13 @@ export function ColumnChart({
   const figure = columnFigure(series ?? points, { min, max, axis }, unit);
   const { zero, lines, marks, periods, legend } = figure;
   const hues = huesOf(series ?? []);
+  /* the stop of the Tab key at first; then the keys and a press move it */
+  const stop = marks.some((m) => m.key === first) ? first : marks.find((m) => m.now)?.key;
+  const press = (month: string, mark: HTMLElement) => {
+    stopAt(mark, mark.closest('ul')!.querySelectorAll('button'));
+    setOwn(month);
+    onSelect!(month);
+  };
   return (
     <div
       className={cx('ui-column-chart', className)}
@@ -284,19 +307,19 @@ export function ColumnChart({
       )}
       {axis && <Axis lines={lines} />}
       <ul className="ui-column-chart__plot" aria-label={label}>
-        {marks.map((m) => (
-          <li key={m.key}>
-            <span
-              className="ui-column-chart__column ui-tooltip-anchor"
-              {...dataProps({
-                now: m.now ? 'true' : undefined,
-                ...(m.columns ? { group: 'true' } : stateOf(m)),
-              })}
-              role="img"
-              aria-label={m.words}
-              tabIndex={m.now ? 0 : -1}
-              style={m.columns ? undefined : placeOf(m)}
-            >
+        {marks.map((m) => {
+          const mark = {
+            className: 'ui-column-chart__column ui-tooltip-anchor',
+            ...dataProps({
+              now: m.now ? 'true' : undefined,
+              ...(m.columns ? { group: 'true' } : stateOf(m)),
+            }),
+            'aria-label': m.words,
+            tabIndex: m.key === stop ? 0 : -1,
+            style: m.columns ? undefined : placeOf(m),
+          };
+          const inner = (
+            <>
               {m.columns?.map((c, k) => (
                 <i
                   key={k}
@@ -307,9 +330,28 @@ export function ColumnChart({
                 />
               ))}
               <Tooltip side={m.side}>{m.tip}</Tooltip>
-            </span>
-          </li>
-        ))}
+            </>
+          );
+          return (
+            <li key={m.key}>
+              {onSelect ? (
+                <button
+                  type="button"
+                  data-month={m.key}
+                  aria-current={m.key === chosen ? 'true' : undefined}
+                  onClick={(e) => press(m.key, e.currentTarget)}
+                  {...mark}
+                >
+                  {inner}
+                </button>
+              ) : (
+                <span role="img" {...mark}>
+                  {inner}
+                </span>
+              )}
+            </li>
+          );
+        })}
       </ul>
       <div className="ui-column-chart__months" aria-hidden="true">
         {marks.map((m) => (
@@ -318,6 +360,7 @@ export function ColumnChart({
             {...dataProps({
               now: m.now ? 'true' : undefined,
               whole: m.whole ? 'true' : undefined,
+              chosen: onSelect && m.key === chosen ? 'true' : undefined,
             })}
             style={{ '--_room': m.room } as CSSProperties}
           >

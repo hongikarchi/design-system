@@ -37,7 +37,8 @@ const prices = { ...two, mark: undefined, columns: [20000, 22500, 25000, 27500, 
 const twelve = (most) => ({ ...one, label: '달마다', unit: '명', narrow: 'fit', corner: '곳', columns: Array.from({ length: 12 }, (_, i) => i + 1 + '월'), rows: ['남쪽', '북쪽 가게', '강 건너'].map((name, r) => ({ name, values: Array.from({ length: 12 }, (_, i) => Math.round((most * (i + 1 + r)) / 14)) })), mark: { row: '강 건너', column: '12월' } });
 const open = { ...two, mark: { row: '40잔', column: '3,000원' }, rows: two.rows.map((r, i) => ({ ...r, values: r.values.map((value, k) => ((i + k) % 3 ? value : { value, unfinished: true })) })) };
 const deep = { ...two, columns: ['가', '나', '다', '라', '마', '바', '사', '아'], mark: undefined, rows: [{ name: '월', values: [-4, -3, -2, -1, 1, 2, 3, 4].map((n) => n * 91300) }, { name: '화', values: [-500, { value: 0, words: '본전' }, { value: 365200, words: '가장 많이 남음' }, null, 1, 2, 3, 4] }] };
-const given = { deep, open, ramp, small: twelve(9), large: twelve(8600), two, day, prices };
+const linked = { ...two, rows: two.rows.map((r, y) => ({ ...r, values: r.values.map((value, x) => (x === 4 ? value : { value, href: '#' + y + '-' + x })) })) };
+const given = { linked, deep, open, ramp, small: twelve(9), large: twelve(8600), two, day, prices };
 const pages = {
   alone: (name, more) => <HeatGrid {...given[name]} {...more} />,
   place: () => <div style={{ height: 480, display: 'flex' }}><HeatGrid {...ramp} height="fill" /></div>,
@@ -235,6 +236,50 @@ await ok(
     (await grid.getByRole('rowheader').count()) === 4 &&
     (await grid.getByRole('gridcell', { name: '0원, 지금' }).count()) === 1,
   'a reader gets a grid, the heads of its rows and columns, and the amount in full',
+);
+// cells that are links, and one column that is none: as large, one stop, the same arrows; Enter and a press follow
+await show('default', 700, 'alone', 'two');
+await pg.mouse.move(0, 0);
+const spans = await ask<string[]>('sizes()');
+await show('default', 700, 'alone', 'linked');
+await ok(
+  (await ask<string[]>('sizes()')).join() === spans.join(),
+  'a cell that is a link is as large',
+);
+const here = () => ask<string>('location.hash + document.activeElement.tagName');
+await pg.keyboard.press('Tab');
+await ok(
+  (await ask<number>('stops()')) === 1 && (await at()) === '' && (await here()) === 'A',
+  'Tab goes to the link of the marked cell, one stop',
+);
+await ok(
+  async () => (await ask<string[]>('tip()')).join() === '80잔, 4,000원\n0원',
+  `which says its amount ${await ask('tip()')}`,
+);
+await ok(
+  await ask<boolean>(
+    "(([c, a]) => c.outlineStyle === 'solid' && a.outlineColor !== c.outlineColor)([document.activeElement.parentElement, document.activeElement].map((e) => getComputedStyle(e)))",
+  ),
+  'its ring stands apart from the frame',
+);
+for (const [key, tag] of [
+  ['ArrowRight', 'A'],
+  ['ArrowRight', 'TD'],
+  ['ArrowUp', 'TD'],
+  ['Home', 'A'],
+])
+  await pg.keyboard.press(key!).then(async () => ok((await here()) === tag, `${key}: ${tag}`));
+await pg.keyboard.press('Enter');
+await ok((await here()) === '#1-0A', 'Enter follows the link');
+await pg.getByRole('link', { name: '+40,000원' }).first().click();
+await ok((await here()) === '#2-3A', 'a press too');
+await ask(
+  "show('default', 700, 'alone', 'linked', { onClick: (e) => { const a = e.target.closest('a'); if (a) { e.preventDefault(); window.routed = a.hash; } } })",
+);
+await pg.locator('td a').first().click();
+await ok(
+  (await ask<string>('location.hash + window.routed')) === '#2-3#0-0',
+  'a page with a router of its own takes the press at the chart',
 );
 await ask('plain()');
 await pg.locator('td').nth(3).hover();

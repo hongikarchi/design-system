@@ -1901,7 +1901,7 @@
 	};
 	/** The hue of each part of a chart, as a number of a category: its own, or by its place in the order; where a given one is
 	that hue or almost that, the first that is free, so that two parts are never alike by chance. With any hue given,
-	`style` names the pattern by the place, for two hues may share one. */
+	`style` names the pattern by the place, for two hues may share one. The rest is grey and has none. */
 	function huesOf(parts) {
 		const given = parts.map((p) => p.category && String(p.category));
 		const used = new Set(given);
@@ -1912,7 +1912,7 @@
 			used.add(place);
 			return place;
 		});
-		const own = given.some(Boolean);
+		const own = given.some((hue) => hue && hue !== "rest");
 		return hues.map((hue, i) => {
 			const left = Array.from({ length: 12 }, (_, k) => String(k + 1)).filter((n) => !used.has(n));
 			const free = left.find((n) => !avoided.has(n)) ?? left[0];
@@ -1920,13 +1920,14 @@
 			used.add(category);
 			return {
 				category,
-				style: own ? { "--_mask": `var(--_${PATTERNS$1[i % 6]})` } : void 0
+				style: own && category !== "rest" ? { "--_mask": `var(--_${PATTERNS$1[i % 6]})` } : void 0
 			};
 		});
 	}
 	/** The share of each part in words, with `digits` after the point, and its step of the ramp: 1 to 4 from strong to pale,
 	5 white, 6 grey, 7 to 12 the same again with stripes, as the last of which every further part is drawn too. With a
-	`category` on any part, those without one and without a `tone` get a free hue in place of a step. A part that is not
+	`category` on any part, those without one and without a `tone` get a free hue in place of a step; `rest` alone is the
+	grey after the steps and leaves them. A part that is not
 	known has no share; the others are shares of what is known. `within` is its share of its `group`, where others are
 	in that too. */
 	function splitFigure(parts, digits = 0) {
@@ -1939,7 +1940,7 @@
 				words: share > 0 && share < least / 2 ? `${least}% 미만` : `${share.toFixed(digits)}%`
 			};
 		};
-		const own = parts.some((p) => p.category);
+		const own = parts.some((p) => p.category && p.category !== "rest");
 		const hues = huesOf(parts.map((p) => p.category || !p.tone ? p : { category: 1 }));
 		return parts.map((p, i) => {
 			if (p.value === null) return {
@@ -1953,7 +1954,7 @@
 				share: tidy$2(share),
 				words,
 				...group.length > 1 && { within: `${p.group} 가운데 ${shareIn(p.value, group).words}` },
-				...own && (p.category || !p.tone) ? { category: hues[i].category } : { tone: String(p.tone ?? Math.min(12, i + 1)) }
+				...p.category || own && !p.tone ? { category: hues[i].category } : { tone: String(p.tone ?? Math.min(12, i + 1)) }
 			};
 		});
 	}
@@ -1962,7 +1963,7 @@
 	function moveMark(e) {
 		const numbers = ".ui-line-chart__marks";
 		const own = (m) => m.closest(numbers);
-		const marks = [...e.currentTarget.querySelectorAll("[role=img]")].filter((m) => own(m) === own(e.target));
+		const marks = [...e.currentTarget.querySelectorAll("[role=img], :is(a, button).ui-tooltip-anchor")].filter((m) => own(m) === own(e.target));
 		const at = marks.indexOf(e.target);
 		if (at < 0) return;
 		const to = {
@@ -1976,8 +1977,11 @@
 		if (to === void 0) return;
 		e.preventDefault();
 		const next = marks[to];
-		if (!next) return;
-		marks.forEach((m) => m.tabIndex = m === next ? 0 : -1);
+		if (next) stopAt$1(next, marks);
+	}
+	/** The one of the marks that the Tab key stops at, and now. */
+	function stopAt$1(next, marks) {
+		for (const m of marks) m.tabIndex = m === next ? 0 : -1;
 		next.focus();
 	}
 	/** Nearer than this, in percent of the plot, two dots are seen as one. */
@@ -2578,6 +2582,7 @@
 	var runs = (v) => !!v && typeof v === "object" && "value" in v && v.value !== null && !!v.unfinished;
 	/** The page's own words for an amount that is known. */
 	var ownOf = (v) => v && typeof v === "object" && "value" in v && v.value !== null ? v.words : void 0;
+	var hrefOf = (v) => v && typeof v === "object" ? v.href : void 0;
 	var noteOf = (v) => v && typeof v === "object" && unknownNote(v) || "모름";
 	function heatFigure({ columns, rows, unit = "", sides, depths = 2, amountsIn, mark, min, max }) {
 		const short = (v) => amountsIn ? amountIn$1(v, amountsIn) : shortAmount(v);
@@ -2623,6 +2628,7 @@
 						words: ownOf(r.values[k]) ?? (typeof v === "number" ? plus(v) + short(v) : v?.known || said),
 						said: now ? `${said}, ${mark.words ?? "지금"}` : said,
 						tip: `${r.name}, ${column}\n${said}`,
+						href: hrefOf(r.values[k]),
 						unfinished: runs(r.values[k]),
 						turn: turn.filter(Boolean).join(" ") || void 0,
 						now,
@@ -2647,7 +2653,8 @@
 					const [given, v] = [r.values[k], numberOf(r.values[k])];
 					return {
 						words: wordsOf(given),
-						long: typeof v !== "number" && (!v?.known || !!v.reason)
+						long: typeof v !== "number" && (!v?.known || !!v.reason),
+						href: hrefOf(given)
 					};
 				})
 			}))
@@ -2669,6 +2676,7 @@
 			column: within(to[1], columns)
 		};
 	}
+	var stopOf = (cell) => cell.querySelector("a") ?? cell;
 	/** Works the grid in its frame (`.ui-heat-grid__frame`): the keys, one stop of the Tab key, the marked cell brought into
 	sight at first, and on which sides there is more to scroll to (data-scrolls). With data-narrow="fit" the cells show
 	their colour alone (data-bare) where the numbers do not fit, but never in high contrast, which draws no colour. What it
@@ -2704,12 +2712,12 @@
 			const to = heatStep(e.key, row.sectionRowIndex, cell.cellIndex - 1, body.rows.length, columns);
 			if (!to) return;
 			e.preventDefault();
-			body.rows[to.row].cells[to.column + 1].focus();
+			stopOf(body.rows[to.row].cells[to.column + 1]).focus();
 		};
 		const onFocus = (e) => {
 			const cell = cellOf(e);
 			if (!cell) return;
-			body.querySelectorAll("td").forEach((c) => c.tabIndex = c === cell ? 0 : -1);
+			body.querySelectorAll("td").forEach((c) => stopOf(c).tabIndex = c === cell ? 0 : -1);
 			show(cell);
 		};
 		frame.addEventListener("scroll", read, { passive: true });
@@ -2946,15 +2954,16 @@
 	var maskOf = (style) => style ? Object.entries(style).map((s) => `;${s.join(":")}`).join("") : "";
 	var periodRow = (id, periods) => periods.length ? `<div class="ui-${id}__periods" aria-hidden="true">${periods.map((p) => `<span style="--_x:${p.x}${p.room === void 0 ? "" : `;--_room:${p.room}`}">${p.words}</span>`).join("")}</div>` : "";
 	var monthNames = (marks, room) => `<div class="ui-line-chart__months" aria-hidden="true"${room ? ` data-named="true" style="--_short:${room}em"` : ""}>${marks.map((m) => `<span${m.now ? " data-now=\"true\"" : ""}${m.whole ? " data-whole=\"true\"" : ""} style="--_x:${m.x};--_room:${m.room}">${m.name}<i>${m.suffix}</i></span>`).join("")}</div>`;
-	var figureTable = (root, label, { heads, rows }) => `<div ${root}><div class="ui-table-wrap" data-ui="table-scroll"><table ${attrs$31("table", {
+	var linked = (words, href) => href === void 0 ? words : `<a class="ui-link" href="${href}">${words}</a>`;
+	var figureTable = (root, label, { heads, rows }, pin = "none") => `<div ${root}><div class="ui-table-wrap"${pin === "first" ? " data-pin=\"first\"" : ""} data-ui="table-scroll"><table ${attrs$31("table", {
 		density: "compact",
 		state: "default",
 		total: "false",
-		pin: "none",
+		pin,
 		"name-width": "fixed",
 		scroll: "own",
 		frame: "none"
-	})} tabindex="0" aria-label="${label}"><thead><tr>${heads.map((h, i) => `<th${i ? " data-type=\"num\"" : ""}><span class="ui-table__label">${h}</span></th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr><th scope="row">${r.name}</th>${r.cells.map((c) => `<td data-type="num"${c.long ? " data-wrap=\"\"" : ""}>${c.words}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>`;
+	})} tabindex="0" aria-label="${label}"><thead><tr>${heads.map((h, i) => `<th${i ? " data-type=\"num\"" : ""}><span class="ui-table__label">${h}</span></th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr><th scope="row">${linked(r.name, r.href)}</th>${r.cells.map((c) => `<td data-type="num"${c.long ? " data-wrap=\"\"" : ""}>${linked(c.words, c.href)}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>`;
 	var noteMarks = (notes) => notes.length ? `<div class="ui-line-chart__marks" role="group" aria-label="번호 표시">${notes.map((n, i) => `<span style="--_x:${n.x};--_place:${n.place}"><i></i><b class="ui-tooltip-anchor" role="img" aria-label="${n.said}" tabindex="${i ? -1 : 0}">${n.number}<span class="ui-tooltip" data-side="top" role="tooltip">${n.tip}</span></b><em aria-hidden="true">${n.words}</em></span>`).join("")}</div>` : "";
 	var noteList = (notes) => notes.length ? `<ol class="ui-line-chart__notes" aria-label="표시한 일">${notes.map((n) => `<li><b aria-hidden="true">${n.number}</b><span>${n.words} <small>${n.date}</small></span></li>`).join("")}</ol>` : "";
 	// src/lib/ui/count-figure.ts
@@ -4196,7 +4205,7 @@
 			left: sideOf(r, 0),
 			right: sideOf(r, 1)
 		}));
-		const words = drawn.flatMap((r) => [r.left?.words ?? "", r.right.words]);
+		const words = drawn.flatMap((r) => [r.left?.words ?? "", r.right?.words ?? ""]);
 		return {
 			both,
 			sides,
@@ -4207,7 +4216,7 @@
 				rows: sorted.map((r) => ({
 					name: r.note ? `${r.name} (${r.note})` : r.name,
 					cells: (both ? [r.opposite, r.value] : [r.value]).map((v) => ({
-						words: v === void 0 ? "–" : full(v, r.known),
+						words: v === void 0 ? "없음" : full(v, r.known),
 						long: false
 					}))
 				}))
@@ -4520,18 +4529,21 @@
 			value: p.value,
 			category: hues[named.indexOf(p)].category,
 			of: [p],
-			holds: []
+			holds: [],
+			href: p.href
 		})), ...rest.length ? [{
 			name: `그 밖 ${rest.length}개`,
 			value: rest.reduce((all, p) => all + p.value, 0),
 			category: "rest",
 			of: rest,
-			holds: rest.map((p) => `${p.name} ${sizeOf(p)}`)
+			holds: rest.map((p) => `${p.name} ${sizeOf(p)}`),
+			href: void 0
 		}] : []];
 		const { rects } = tileRects(tiles.map((t) => t.value), WIDE / HIGH);
 		const unknown = parts.filter((p) => p.value === null);
 		const row = (p) => ({
 			name: p.name,
+			href: p.href,
 			cells: [{
 				words: p.value === null ? unknownWords(p) : sizeOf({
 					...p,
@@ -4560,6 +4572,7 @@
 					share,
 					listed: bare ? share : `${amount} (${share})`,
 					category: t.category,
+					href: t.href,
 					marked,
 					part: Number(shareOf(t.value).toFixed(4)),
 					words,
@@ -4712,7 +4725,8 @@
 		"9",
 		"10",
 		"11",
-		"12"
+		"12",
+		"rest"
 	];
 	/** The picture with what it says; also in the sample of a stat tile. */
 	var miniChart = (p = {}) => {
@@ -4881,6 +4895,10 @@
 			value: 0,
 			words: "본전"
 		};
+		if (p.link === "true") for (const r of rows) r.values = r.values.map((v) => ({
+			value: v,
+			href: "#"
+		}));
 		const marked = p.mark !== "false";
 		return two ? {
 			label: "값과 잔 수에 따라 하루에 남는 돈",
@@ -4914,20 +4932,16 @@
 		const narrow = p.narrow === "fit" ? p.narrow : void 0;
 		const size = p.size === "s" ? p.size : void 0;
 		const deep = (s) => s.deep === void 0 ? "" : ` style="--_deep:${s.deep}"`;
-		if (p.view === "table") return `<div ${attrs$30("heat-grid", {
+		if (p.view === "table") return figureTable(attrs$30("heat-grid", {
 			height,
 			size,
 			view: p.view
-		})}><div class="ui-table-wrap" data-pin="first" data-ui="table-scroll"><table ${attrs$30("table", {
-			density: "compact",
-			state: "default",
-			total: "false",
-			pin: "first",
-			"name-width": "fixed",
-			scroll: "own",
-			frame: "none"
-		})} tabindex="0" aria-label="${label}"><thead><tr>${[corner, ...columns].map((h, i) => `<th${i ? " data-type=\"num\"" : ""}><span class="ui-table__label">${h}</span></th>`).join("")}</tr></thead><tbody>${table.map((r) => `<tr><th scope="row">${r.name}</th>${r.cells.map((c) => `<td data-type="num"${c.long ? " data-wrap=\"\"" : ""}>${c.words}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>`;
-		const cell = (c) => `<td class="ui-tooltip-anchor"${flag$1("now", c.now)}${c.turn ? ` data-turn="${c.turn}"` : ""} aria-label="${c.said}" tabindex="${c.stop ? 0 : -1}"><span class="ui-heat-grid__cell" data-tone="${c.tone}"${flag$1("unfinished", c.unfinished)}${flag$1("own", c.own)}${deep(c)}>${c.words}</span><span class="ui-tooltip" data-side="top" role="tooltip" aria-hidden="true">${c.tip}</span></td>`;
+		}), label, {
+			heads: [corner, ...columns],
+			rows: table
+		}, "first");
+		const stop = (c) => ` aria-label="${c.said}" tabindex="${c.stop ? 0 : -1}"`;
+		const cell = (c) => `<td class="ui-tooltip-anchor"${flag$1("now", c.now)}${c.turn ? ` data-turn="${c.turn}"` : ""}${c.href === void 0 ? stop(c) : ""}><${c.href === void 0 ? "span" : `a href="${c.href}"${stop(c)}`} class="ui-heat-grid__cell" data-tone="${c.tone}"${flag$1("unfinished", c.unfinished)}${flag$1("own", c.own)}${deep(c)}>${c.words}</${c.href === void 0 ? "span" : "a"}><span class="ui-tooltip" data-side="top" role="tooltip" aria-hidden="true">${c.tip}</span></td>`;
 		return `<div ${attrs$30("heat-grid", {
 			height,
 			narrow,
@@ -5158,6 +5172,10 @@
 		})} data-ui="waterfall-chart"><div class="ui-waterfall-chart__fit" style="--_n:${columns.length};--_zero:${zero};${styled(vars)}"><ul class="ui-waterfall-chart__columns" aria-label="${label}"${flag$1("hangs", hangs)}>${columns.map((c, i) => `<li class="ui-waterfall-chart__column" data-kind="${c.kind}"${flag$1("falls", c.falls)}${flag$1("empty", c.empty)}${flag$1("under", c.under)} style="--_top:${c.top};--_run:${c.run}"><span class="ui-waterfall-chart__mark ui-tooltip-anchor" role="img" aria-label="${c.said}" tabindex="${i ? -1 : 0}">${link(c.from)}${link(c.to, true)}${c.empty ? "" : "<i class=\"ui-waterfall-chart__bar\"></i>"}${tipOf(c.said)}</span><b class="ui-waterfall-chart__amount" aria-hidden="true">${c.words}</b><span class="ui-waterfall-chart__name" aria-hidden="true">${noted(c.name, c.note)}</span></li>`).join("")}</ul></div></div>`;
 	};
 	UI.part("waterfall-chart", wireFigureMarks);
+	var ONE_WAY = {
+		"가게 세": { opposite: void 0 },
+		"여는 시간": { value: void 0 }
+	};
 	var swingSample = (p = {}) => ({
 		rows: [
 			{
@@ -5197,6 +5215,9 @@
 			...r,
 			value: r.value * 10400,
 			opposite: (r.opposite ?? 0) * 10300
+		} : r).map((r) => p["one-sided"] === "true" && p.opposite !== "false" ? {
+			...r,
+			...ONE_WAY[r.name]
 		} : r),
 		unit: p.digits === "1" ? "원" : "만원",
 		digits: p.digits === "1" ? 1 : void 0
@@ -5706,6 +5727,11 @@
 	];
 	var shareSample = (p = {}) => ({
 		parts: paid.slice(0, Number(p.parts ?? 8)).map(([name, value], i) => {
+			if (p.link === "true") return {
+				name,
+				value,
+				href: "#"
+			};
 			if (p.category === "true") return {
 				name,
 				value,
@@ -5752,13 +5778,13 @@
 			view: p.view
 		}), label, table);
 		const sign = (category, words) => `<i class="ui-share-tiles__sign" data-category="${category}">${words}</i>`;
-		const list = tiles.map((t) => `<li class="ui-share-tiles__row" data-words="${t.words}"${t.words === "full" ? " hidden=\"\"" : ""} aria-hidden="true">${sign(t.category, String(t.number))}<b>${t.name}</b><span>${t.listed}</span></li>`).join("") + (height && p.low === "true" ? "<li class=\"ui-share-tiles__row\" data-more=\"\" hidden=\"\" aria-hidden=\"true\"></li>" : "") + none.map((words) => `<li class="ui-share-tiles__row" data-none="">${words}</li>`).join("") + (mark ? `<li class="ui-share-tiles__row" aria-hidden="true"><i class="ui-share-tiles__sign" data-marked="true"></i>${mark}</li>` : "");
+		const list = tiles.map((t) => `<li class="ui-share-tiles__row" data-words="${t.words}"${t.words === "full" ? " hidden=\"\"" : ""} aria-hidden="true">${sign(t.category, String(t.number))}<b>${t.href === void 0 ? t.name : `<a href="${t.href}" tabindex="-1">${t.name}</a>`}</b><span>${t.listed}</span></li>`).join("") + (height && p.low === "true" ? "<li class=\"ui-share-tiles__row\" data-more=\"\" hidden=\"\" aria-hidden=\"true\"></li>" : "") + none.map((words) => `<li class="ui-share-tiles__row" data-none="">${words}</li>`).join("") + (mark ? `<li class="ui-share-tiles__row" aria-hidden="true"><i class="ui-share-tiles__sign" data-marked="true"></i>${mark}</li>` : "");
 		const low = p.low === "true" ? p.low : void 0;
 		return `<div ${attrs$30("share-tiles", {
 			height,
 			fill: plain$1(p),
 			low
-		})}${litOf(p)} data-ui="share-tiles"><div class="ui-share-tiles__body">${tiles.length ? `<ul class="ui-share-tiles__tiles" aria-label="${label}">${tiles.map((t, i) => `<li data-words="${t.words}"${flag$1("marked", t.marked)} style="--_x:${t.x};--_y:${t.y};--_w:${t.w};--_h:${t.h};--_part:${t.part}"><span class="ui-share-tiles__tile ui-tooltip-anchor" data-category="${t.category}" role="img" aria-label="${t.said.replaceAll("\n", ", ")}" tabindex="${i ? -1 : 0}"><span class="ui-share-tiles__words"><b>${t.name}</b>${t.amount && `<span>${t.amount}</span>`}<span>${t.share}</span></span><i class="ui-share-tiles__number">${t.number}</i>${tipOf(t.said)}</span></li>`).join("")}</ul>` : ""}<ul class="ui-share-tiles__list">${list}</ul>${unknown ? `<p class="ui-share-tiles__unknown">${unknown}</p>` : ""}</div></div>`;
+		})}${litOf(p)} data-ui="share-tiles"><div class="ui-share-tiles__body">${tiles.length ? `<ul class="ui-share-tiles__tiles" aria-label="${label}">${tiles.map((t, i) => `<li data-words="${t.words}"${flag$1("marked", t.marked)} style="--_x:${t.x};--_y:${t.y};--_w:${t.w};--_h:${t.h};--_part:${t.part}"><${t.href === void 0 ? "span role=\"img\"" : `a href="${t.href}"`} class="ui-share-tiles__tile ui-tooltip-anchor" data-category="${t.category}" aria-label="${t.said.replaceAll("\n", ", ")}" tabindex="${i ? -1 : 0}"><span class="ui-share-tiles__words"><b>${t.name}</b>${t.amount && `<span>${t.amount}</span>`}<span>${t.share}</span></span><i class="ui-share-tiles__number">${t.number}</i>${tipOf(t.said)}</${t.href === void 0 ? "span" : "a"}></li>`).join("")}</ul>` : ""}<ul class="ui-share-tiles__list">${list}</ul>${unknown ? `<p class="ui-share-tiles__unknown">${unknown}</p>` : ""}</div></div>`;
 	};
 	UI.part("share-tiles", (el) => {
 		wireFigureMarks(el);
@@ -5985,7 +6011,7 @@
 					"숫자 칸 안에서 height=fill이면 남은 높이를 칸의 가장자리까지 채운다. 막대가 칸의 둥근 모서리에 닿지 않게 하려면 inset을 준다.",
 					"점마다 따로 할 말이 있으면 words로 준다(3월 318명, 하루 쉼). 때와 값 대신 그 말이 나온다.",
 					"눈금이나 번호 표시가 있어야 하면 작은 카드에 선 그래프(line-chart)를 넣는다.",
-					"한 분야의 숫자이면 그 분류 색(category)을, 0 아래로 내려가는 막대에 번 것과 잃은 것을 색으로 보이려면 gainLoss를 준다.",
+					"한 분야의 숫자이면 그 분류 색(category)을, 다른 그래프에서 회색인 나머지의 숫자이면 rest를, 0 아래로 내려가는 막대에 번 것과 잃은 것을 색으로 보이려면 gainLoss를 준다.",
 					"이어지는 값은 선, 달마다 따로 세는 양은 막대, 몇 개 가운데 몇 개는 네모로 그린다.",
 					"모르는 값은 null로 준다. 0으로 그리거나 선으로 잇지 않는다. 아는 만큼(known: 3명 미만)은 말로만 나온다.",
 					"네모는 마흔 개까지. 더 많으면 가로 막대 측정기(linear-meter)를 쓴다."
@@ -6020,6 +6046,7 @@
 					inset: "칸의 여백 안에서 채움",
 					category: "분류 색",
 					"category.none": "없음",
+					"category.rest": "나머지(회색)",
 					"gain-loss": "막대의 번 것과 잃은 것 색",
 					form: "모양",
 					line: "선",
@@ -6090,6 +6117,7 @@
 					"모르거나 한 적이 없는 것은 0이 아니다. 까닭(reason: 휴무)이나 아는 만큼(known: 3명 미만)을 적은 빈칸으로 둔다.",
 					"아직 다 세지 않은 칸은 지금까지의 수를 그 색으로 보이고 점선을 두른다(unfinished). 뜻은 표시 설명에 나온다.",
 					"좁은 곳에서는 칸을 줄이지 않는다. 줄 이름은 그대로 있고 칸이 옆으로 밀린다.",
+					"칸에 자세한 것을 여는 주소(href)를 주면 칸이 링크가 된다. 누르면 바로 열리므로, 누를 수 있다는 것을 그래프의 설명에 적는다.",
 					"휴대폰에서 모든 칸을 한 번에 보이려면 narrow=fit을 준다. 열두 칸쯤까지 맞고, 숫자가 들어가지 않으면 색만 보이고 숫자는 누르면 나온다."
 				],
 				diff: {
@@ -6104,6 +6132,7 @@
 					mark: ["true", "false"],
 					unknown: ["false", "true"],
 					unfinished: ["false", "true"],
+					link: ["false", "true"],
 					size: ["m", "s"],
 					narrow: ["scroll", "fit"],
 					height: ["own", "fill"],
@@ -6124,6 +6153,7 @@
 					s: "낮은 모양",
 					unknown: "값이 없는 칸",
 					unfinished: "아직 진행 중인 칸",
+					link: "칸이 링크",
 					narrow: "좁은 곳에서",
 					scroll: "옆으로 밀림",
 					fit: "모든 칸을 한 번에",
@@ -6151,6 +6181,7 @@
 					"color/ink-2",
 					"color/ink-3",
 					"color/line",
+					"color/focus",
 					"color/sequential-1",
 					"color/sequential-2",
 					"color/sequential-3",
@@ -6282,7 +6313,6 @@
 				],
 				tokens: [
 					"color/surface",
-					"color/bar",
 					"color/ink",
 					"color/ink-2",
 					"color/ink-3",
@@ -6418,7 +6448,8 @@
 					"줄의 차례는 주지 않아도 된다. 가장 긴 막대가 맨 위로 간다.",
 					"왼쪽과 오른쪽은 무엇을 하는지이고, 이익인지 손해인지는 부호와 색이 말한다.",
 					"짧게 적은 금액이 서로 같아 보이면 digits={1}로 소수 한 자리까지 적는다(12.3만).",
-					"반대쪽을 모르면 null, 아예 묻지 않으면 비워 둔다. 모두 비우면 한쪽만 그린다."
+					"모르는 쪽은 null, 할 수 없거나 묻지 않는 쪽은 비워 둔다. 비운 쪽은 그리지 않고 표에는 없음이라고 나온다. 달라지지 않는 것은 0으로 준다.",
+					"반대쪽(opposite)을 모두 비우면 한쪽만 그린다."
 				],
 				diff: {
 					"rank-bars": "한 값의 크기 순서가 아니라, 바꿨을 때 양쪽으로 달라지는 폭",
@@ -6426,6 +6457,7 @@
 				},
 				props: {
 					opposite: ["true", "false"],
+					"one-sided": ["false", "true"],
 					unknown: ["false", "true"],
 					digits: ["0", "1"],
 					height: ["own", "fill"],
@@ -6433,6 +6465,7 @@
 				},
 				labels: {
 					opposite: "반대쪽 막대",
+					"one-sided": "한쪽만 있는 줄",
 					unknown: "모르는 쪽",
 					digits: "짧은 금액의 소수 자리",
 					height: "높이",
@@ -6952,6 +6985,7 @@
 					"같은 것이 여러 그래프에 나오면 그것에 색을 정해 준다(category). 순서가 바뀌어도, 다른 그래프에서도 같은 색이다.",
 					"모르는 것은 null과 까닭(reason), 아는 만큼(known)으로 준다. 네모도 0도 아니고 아래에 말로 적힌다.",
 					"적어도 그만큼인 값은 atLeast로 준다. 값과 몫과 합계에 ‘이상’이, 나머지의 몫에는 ‘이하’가 붙는다.",
+					"부분에 자세한 것을 여는 주소(href)를 주면 네모가 링크가 된다. 네모에 이름이 안 들어가면 아래 목록의 이름도 링크다.",
 					"크기가 비슷한 것을 견주지 않는다. 그때는 순위 막대(rank-bars)를 쓴다."
 				],
 				diff: {
@@ -6971,6 +7005,7 @@
 					category: ["false", "true"],
 					digits: ["0", "1"],
 					amounts: ["own", "none"],
+					link: ["false", "true"],
 					fill: ["pattern", "plain"],
 					light: ["false", "true"],
 					height: ["own", "fill"],
@@ -6987,6 +7022,7 @@
 					amounts: "금액",
 					"amounts.own": "비율과 함께",
 					none: "적지 않음(값이 이미 비율)",
+					link: "네모가 링크",
 					category: "정한 색",
 					fill: "칠",
 					pattern: "무늬 있음",
@@ -7014,7 +7050,6 @@
 				needs: ["basics", "feedback"],
 				tokens: [
 					"color/surface",
-					"color/bar",
 					"color/ink",
 					"color/ink-2",
 					"figure/pattern",
@@ -7025,9 +7060,11 @@
 					"weight/title",
 					"space/2",
 					"space/4",
+					"size/hit-touch",
 					"radius/s",
 					"line/hair",
-					"line/mark"
+					"line/mark",
+					"line/strong"
 				],
 				wide: true,
 				render: (p) => shareTiles(p),
@@ -12749,6 +12786,18 @@
 		d.setMonth(d.getMonth() + n);
 		return iso(d).slice(0, 7);
 	};
+	/** A month, or the first or the last one that can be chosen where it lies past it. */
+	var keepMonth = (month, min, max) => min && month < min ? min : max && month > max ? max : month;
+	/** The month `k` on, no further than the first or the last one; the same month where there is none that way. */
+	var turnMonth = (month, k, min, max) => {
+		const to = keepMonth(addMonths(month, k), min, max);
+		return to > month === k > 0 ? to : month;
+	};
+	/** The same of a year: it goes on as long as a year holds a month that can be chosen. */
+	var turnYear = (year, k, min, max) => {
+		const to = +keepMonth(`${year + k}-06`, min, max).slice(0, 4);
+		return to > year === k > 0 ? to : year;
+	};
 	/** The same day of another month, or that month's last day when it is shorter. */
 	var sameDay = (s, months) => {
 		const month = addMonths(s.slice(0, 7), months);
@@ -13251,46 +13300,53 @@
 		});
 	}
 	// src/lib/ui/behaviours/date/month-picker.ts
+	var stopped = (stop) => stop ? " aria-disabled=\"true\"" : "";
 	/** The inside of .ui-month-picker. */
-	var yearInner = (year, value, now) => `<div class="ui-month-picker__head"><button type="button" class="ui-inline-calendar__step" data-step="-1" aria-label="이전 해">${icon$32("chevron-left")}</button><b class="ui-tabular">${year}</b><button type="button" class="ui-inline-calendar__step" data-step="1" aria-label="다음 해">${icon$32("chevron-right")}</button></div><div class="ui-month-picker__grid">${Array.from({ length: 12 }, (_, i) => {
+	var yearInner = (year, value, now, min, max) => `<div class="ui-month-picker__head"><button type="button" class="ui-inline-calendar__step" data-step="-1" aria-label="이전 해"${stopped(turnYear(year, -1, min, max) === year)}>${icon$32("chevron-left")}</button><b class="ui-tabular">${year}</b><button type="button" class="ui-inline-calendar__step" data-step="1" aria-label="다음 해"${stopped(turnYear(year, 1, min, max) === year)}>${icon$32("chevron-right")}</button></div><div class="ui-month-picker__grid">${Array.from({ length: 12 }, (_, i) => {
 		const v = `${year}-${pad(i + 1)}`;
-		return `<button type="button" data-month="${v}" aria-pressed="${v === value}"${v === now ? " data-now" : ""}>${i + 1}월</button>`;
+		return `<button type="button" data-month="${v}" aria-pressed="${v === value}"${v === now ? " data-now" : ""}${keepMonth(v, min, max) === v ? "" : " disabled"}>${i + 1}월</button>`;
 	}).join("")}</div>`;
 	var monthWords = (month, dates) => dates === "numbers" ? numberDay(month) : monthTitle(month);
 	/** The inside of .ui-month-picker[data-form='row']. */
-	var monthRowInner = (month, dates) => {
-		const turn = (k) => `<button type="button" class="ui-button" data-variant="ghost" data-size="m" data-icon="only" data-state="default"${k < 0 ? " data-flush=\"start\"" : ""} data-step="${k}" aria-label="${k < 0 ? "이전 달" : "다음 달"}">${icon$32(k < 0 ? "chevron-left" : "chevron-right")}</button>`;
-		return `${turn(-1)}<b class="ui-month-picker__month" aria-live="polite">${monthWords(month, dates)}</b>${turn(1)}<button type="button" class="ui-button" data-variant="secondary" data-size="s" data-icon="none" data-state="default" data-now>이번 달</button>`;
+	var monthRowInner = (month, dates, min, max, now) => {
+		const turn = (k) => `<button type="button" class="ui-button" data-variant="ghost" data-size="m" data-icon="only" data-state="default"${k < 0 ? " data-flush=\"start\"" : ""} data-step="${k}" aria-label="${k < 0 ? "이전 달" : "다음 달"}"${stopped(turnMonth(month, k, min, max) === month)}>${icon$32(k < 0 ? "chevron-left" : "chevron-right")}</button>`;
+		return `${turn(-1)}<b class="ui-month-picker__month" aria-live="polite">${monthWords(month, dates)}</b>${turn(1)}<button type="button" class="ui-button" data-variant="secondary" data-size="s" data-icon="none" data-state="default" data-now${stopped(!!now && keepMonth(now, min, max) !== now)}>이번 달</button>`;
 	};
 	function wireMonthPicker(el, { now } = {}) {
 		const thisMonth = () => now ?? iso(/* @__PURE__ */ new Date()).slice(0, 7);
+		const limits = () => [el.dataset.min, el.dataset.max];
+		const stop = (button, off) => off ? button.setAttribute("aria-disabled", "true") : button.removeAttribute("aria-disabled");
 		const tell = (value) => el.dispatchEvent(new CustomEvent("ui-change", {
 			bubbles: true,
 			detail: { value }
 		}));
 		if (el.dataset.form === "row") {
 			firstDraw(el, () => {
-				el.dataset.value ||= thisMonth();
-				el.innerHTML = monthRowInner(el.dataset.value, el.dataset.dates);
+				el.dataset.value ||= keepMonth(thisMonth(), ...limits());
+				el.innerHTML = monthRowInner(el.dataset.value, el.dataset.dates, ...limits(), thisMonth());
 			});
 			on$31(el, "click", (e) => {
 				const button = e.target.closest("button");
-				if (!button) return;
+				if (!button || button.ariaDisabled === "true") return;
 				const { step } = button.dataset;
-				el.dataset.value = step ? addMonths(el.dataset.value, +step) : thisMonth();
+				const month = step ? turnMonth(el.dataset.value, +step, ...limits()) : keepMonth(thisMonth(), ...limits());
+				el.dataset.value = month;
+				$$$23("[data-step]", el).forEach((b) => stop(b, turnMonth(month, +b.dataset.step, ...limits()) === month));
 				$$31(".ui-month-picker__month", el).textContent = monthWords(el.dataset.value, el.dataset.dates);
 				tell(el.dataset.value);
 			});
 			return;
 		}
 		firstDraw(el, () => {
-			el.dataset.year ||= (el.dataset.value || thisMonth()).slice(0, 4);
-			el.innerHTML = yearInner(+el.dataset.year, el.dataset.value, thisMonth());
+			el.dataset.year ||= (el.dataset.value || keepMonth(thisMonth(), ...limits())).slice(0, 4);
+			el.innerHTML = yearInner(+el.dataset.year, el.dataset.value, thisMonth(), ...limits());
 		});
 		on$31(el, "click", (e) => {
 			const step = e.target.closest("[data-step]");
 			if (step) {
-				const y = +el.dataset.year + +step.dataset.step;
+				if (step.ariaDisabled === "true") return;
+				const y = turnYear(+el.dataset.year, +step.dataset.step, ...limits());
+				$$$23("[data-step]", el).forEach((b) => stop(b, turnYear(y, +b.dataset.step, ...limits()) === y));
 				el.dataset.year = y;
 				$$31(".ui-month-picker__head b", el).textContent = y;
 				$$$23("[data-month]", el).forEach((b, i) => {
@@ -13298,6 +13354,7 @@
 					b.dataset.month = v;
 					b.setAttribute("aria-pressed", String(v === el.dataset.value));
 					b.toggleAttribute("data-now", v === thisMonth());
+					b.disabled = keepMonth(v, ...limits()) !== v;
 				});
 				return;
 			}
@@ -13845,12 +13902,14 @@
 	};
 	var monthPicker = (p, value = "2026-12") => {
 		const y = +value.slice(0, 4);
+		const [min, max] = p.limits === "true" ? ["2026-04", "2026-12"] : [];
+		const limits = min ? ` data-min="${min}" data-max="${max}"` : "";
 		if (p.form === "row") return `<div ${attrs$26("month-picker", {
 			state: p.state,
 			form: "row",
 			dates: p.dates === "numbers" ? p.dates : void 0
-		})} data-ui="month-picker" data-value="${value}" role="group" aria-label="달">${monthRowInner(value, p.dates)}</div>`;
-		return `<div ${attrs$26("month-picker", { state: p.state })} data-ui="month-picker" data-year="${y}" data-value="${value}">${yearInner(y, value, TODAY.slice(0, 7))}</div>`;
+		})} data-ui="month-picker" data-value="${value}"${limits} role="group" aria-label="달">${monthRowInner(value, p.dates, min, max)}</div>`;
+		return `<div ${attrs$26("month-picker", { state: p.state })} data-ui="month-picker" data-year="${y}" data-value="${value}"${limits}>${yearInner(y, value, TODAY.slice(0, 7), min, max)}</div>`;
 	};
 	var times = Array.from({ length: 19 }, (_, i) => `${pad(9 + Math.floor(i / 2))}:${i % 2 ? "30" : "00"}`);
 	var timePicker = (p, value = "14:30") => {
@@ -14095,14 +14154,17 @@
 					"이번 달 버튼"
 				],
 				use: "날까지는 필요 없고 달만 고를 때. 한 달 치 내용(가계부, 근무표) 위에서는 한 줄(form=\"row\")로 놓고 앞뒤로 넘긴다.",
+				rules: ["아직 오지 않은 달이나 기록이 없는 달은 고르지 못하게 처음(min)과 마지막(max) 달을 준다. 그 밖의 달은 흐려지고 화살표도 거기에서 멈춘다."],
 				diff: { "date-picker": "날이 아니라 달을 고른다" },
 				needs: ["basics"],
 				props: {
 					state: ["default", "hover"],
 					form: ["grid", "row"],
-					dates: ["words", "numbers"]
+					dates: ["words", "numbers"],
+					limits: ["false", "true"]
 				},
 				labels: {
+					limits: "고를 수 있는 처음과 마지막 달",
 					form: "모양",
 					grid: "열두 달",
 					row: "한 줄",
@@ -14119,6 +14181,7 @@
 					"color/hover",
 					"color/press",
 					"color/ink",
+					"color/ink-2",
 					"color/line-control",
 					"color/cta",
 					"color/cta-hover",
@@ -16372,6 +16435,27 @@
 			put($$31("[aria-selected=\"true\"]", el) || list[0]);
 		}).observe(el);
 	}
+	// src/lib/ui/behaviours/indicators/columns.ts
+	function wireColumns(el) {
+		wireFigureMarks(el);
+		const marks = $$$23("button.ui-column-chart__column", el);
+		const names = $$$23(".ui-column-chart__months > span", el);
+		on$31(el, "click", (e) => {
+			const mark = e.target.closest("button.ui-column-chart__column");
+			if (!mark) return;
+			marks.forEach((m, i) => {
+				m.toggleAttribute("aria-current", false);
+				delete names[i].dataset.chosen;
+			});
+			mark.setAttribute("aria-current", "true");
+			names[marks.indexOf(mark)].dataset.chosen = "true";
+			stopAt$1(mark, marks);
+			el.dispatchEvent(new CustomEvent("ui-pick", {
+				bubbles: true,
+				detail: mark
+			}));
+		});
+	}
 	// src/lib/ui/lines-figure.ts
 	/** The ways a line may be broken, of which the first is whole. */
 	var DASHES = 6;
@@ -17009,7 +17093,7 @@
 	var columnChart = (p, points = Number(p.series) > 1 ? several.slice(0, Number(p.series)) : p.category === "true" ? several.slice(0, 2).map((s, i) => ({
 		...s,
 		category: [5, 2][i]
-	})) : p.light === "true" ? several.slice(0, 2) : spans$2[p.span] ?? (p.unknown === "true" ? gaps : p.forecast === "true" ? coming : p["below-zero"] === "true" ? left : spent), scale = {}, label = p["below-zero"] === "true" ? "달마다 남은 돈" : "달마다 쓴 돈") => {
+	})) : p.light === "true" || p.press === "true" ? several.slice(0, 2) : spans$2[p.span] ?? (p.unknown === "true" ? gaps : p.forecast === "true" ? coming : p["below-zero"] === "true" ? left : spent), scale = {}, label = p["below-zero"] === "true" ? "달마다 남은 돈" : "달마다 쓴 돈") => {
 		if (p.view === "table") return figureTable(attrs$23("column-chart", {
 			height: filled$1(p),
 			view: p.view
@@ -17023,10 +17107,13 @@
 		const hues = huesOf(points.flatMap((s) => "name" in s ? [s] : []));
 		const legend = names.length || kinds.length ? `<div class="ui-column-chart__legend" aria-hidden="true">${names.map((name, i) => `<span><i data-category="${hues[i].category}" class="ui-column-chart__swatch"${hues[i].style ? ` style="${maskOf(hues[i].style).slice(1)}"` : ""}></i>${name}</span>`).join("")}${kinds.map((k) => `<span><i class="ui-column-chart__swatch"${flag(k.kind, true)}></i>${k.words}</span>`).join("")}</div>` : "";
 		const scaled = axis ? axisOf(lines) : "";
+		const chosen = p.press === "true" ? "2026-10" : void 0;
+		const tag = chosen ? "button" : "span";
+		const open = (m, data) => `<${tag} class="ui-column-chart__column ui-tooltip-anchor"${flag("now", m.now)}${data} ${chosen ? `type="button" data-month="${m.key}"${m.key === chosen ? " aria-current=\"true\"" : ""}` : "role=\"img\""} aria-label="${m.words}" tabindex="${(chosen ? m.key === chosen : m.now) ? 0 : -1}"`;
 		return `<div ${attrs$23("column-chart", {
 			height: filled$1(p),
 			fill: plain(p)
-		})} style="--_n:${marks.length}${names.length ? `;--_s:${names.length}` : ""};--_zero:${zero}${lightOf(p)}" data-ui="column-chart">${legend}${scaled}<ul class="ui-column-chart__plot" aria-label="${label}">${marks.map((m) => m.columns ? `<li><span class="ui-column-chart__column ui-tooltip-anchor"${flag("now", m.now)} data-group="true" role="img" aria-label="${m.words}" tabindex="${m.now ? 0 : -1}">${m.columns.map((c, k) => `<i class="ui-column-chart__part" data-category="${hues[k].category}"${columnState(c)} style="--_at:${k};--_top:${c.top};--_run:${c.height}${maskOf(hues[k].style)}"></i>`).join("")}${markTip(m.tip, m.side)}</span></li>` : `<li>${markOf("ui-column-chart__column", m.words, m.now, `--_top:${m.top};--_run:${m.height}`, m.side, flag("now", m.now) + columnState(m))}</li>`).join("")}</ul><div class="ui-column-chart__months" aria-hidden="true">${marks.map((m) => `<span${flag("now", m.now)}${flag("whole", m.whole)} style="--_room:${m.room}">${m.name}<i>${m.suffix}</i></span>`).join("")}</div>${periodRow("column-chart", periods)}</div>`;
+		})} style="--_n:${marks.length}${names.length ? `;--_s:${names.length}` : ""};--_zero:${zero}${lightOf(p)}" data-ui="column-chart">${legend}${scaled}<ul class="ui-column-chart__plot" aria-label="${label}">${marks.map((m) => m.columns ? `<li>${open(m, " data-group=\"true\"")}>${m.columns.map((c, k) => `<i class="ui-column-chart__part" data-category="${hues[k].category}"${columnState(c)} style="--_at:${k};--_top:${c.top};--_run:${c.height}${maskOf(hues[k].style)}"></i>`).join("")}${markTip(m.tip, m.side)}</${tag}></li>` : `<li>${open(m, columnState(m))} style="--_top:${m.top};--_run:${m.height}">${markTip(m.tip, m.side)}</${tag}></li>`).join("")}</ul><div class="ui-column-chart__months" aria-hidden="true">${marks.map((m) => `<span${flag("now", m.now)}${flag("whole", m.whole)}${flag("chosen", m.key === chosen)} style="--_room:${m.room}">${m.name}<i>${m.suffix}</i></span>`).join("")}</div>${periodRow("column-chart", periods)}</div>`;
 	};
 	var rankRows = [
 		{
@@ -17164,6 +17251,7 @@
 			...part,
 			...p.unknown === "true" && i === 2 && { value: null },
 			...p.groups === "true" && i < 5 && { group: i < 3 ? "심는 것" : "짓는 것" },
+			...p.rest === "true" && i === given.length - 1 && { category: "rest" },
 			...(p.category === "true" || p.light === "true") && (i === 5 ? { tone: 6 } : { category: [
 				4,
 				2,
@@ -17874,6 +17962,7 @@
 					"값을 모르는 달은 비워 두지 말고 까닭(reason)을 적는다. 얼마쯤인지는 알면 그 말(known: 200만원 미만)을 준다. 모름 없이 그대로 나온다.",
 					"같은 것이 여러 그래프에 나오면 그것에 색을 정해 준다(category). 순서가 바뀌어도, 다른 그래프에서도 같은 색이다.",
 					"다가올 달은 예상(forecast), 아직 끝나지 않은 달은 진행 중(unfinished)으로 준다. 끝난 달과 모양이 달라진다.",
+					"달을 눌러 그 달의 자세한 것을 옆에 보일 때는 onSelect와 selected를 준다. 고른 달은 바탕과 밑줄 그은 이름으로 드러난다.",
 					"정확한 숫자가 필요한 사람을 위해 판의 머리에 세그먼트(차트, 표)를 두고 같은 숫자를 표로 바꿔 보인다(view)."
 				],
 				diff: {
@@ -17903,6 +17992,7 @@
 					unknown: ["false", "true"],
 					forecast: ["false", "true"],
 					category: ["false", "true"],
+					press: ["false", "true"],
 					fill: ["pattern", "plain"],
 					light: ["false", "true"],
 					view: ["chart", "table"]
@@ -17912,6 +18002,7 @@
 					view: "보기",
 					chart: "그래프",
 					table: "표",
+					press: "눌러서 고르는 달",
 					"below-zero": "0 아래로 내려간 달",
 					series: "한 달의 기둥 수",
 					axis: "값 축",
@@ -18083,6 +18174,7 @@
 					"모르는 몫은 0으로 적지 않는다. 줄에 모름이라고, 아는 만큼(known: 10만원 미만)을 주면 그 말이 나오고, 비율은 아는 몫끼리 센다.",
 					"비율은 아래 줄에만 적고 막대 안에 또 적지 않는다.",
 					"순서가 없는 몫에는 저마다 색을 정해 준다(category). 진한 색에서 옅은 색으로 가는 기본은 큰 순서나 위험한 순서일 때 쓴다.",
+					"묶고 남은 나머지는 category를 rest로 준다. 다른 그래프의 그 밖 N개와 같은 회색이고 무늬가 없다.",
 					"값이 이미 비율이면 금액을 적지 않는다(amounts: none).",
 					"몇 몫이 한 묶음을 이루면 묶음의 이름을 준다(group). 이름 아래에 그 묶음 안에서의 비율도 적힌다.",
 					"무늬를 빼면(fill: plain) 일곱째 몫부터 앞의 것과 같아 보이므로 색을 정해 준다."
@@ -18105,9 +18197,11 @@
 						"beside",
 						"none"
 					],
-					groups: ["false", "true"]
+					groups: ["false", "true"],
+					rest: ["false", "true"]
 				},
 				labels: {
+					rest: "회색인 나머지",
 					light: "연한 면",
 					targets: "목표",
 					height: "높이",
@@ -18487,7 +18581,7 @@
 	});
 	UI.part("active-indicator", wireActiveIndicator);
 	UI.part("line-chart", wireFigureMarks);
-	UI.part("column-chart", wireFigureMarks);
+	UI.part("column-chart", wireColumns);
 	UI.part("rank-bars", wireFigureMarks);
 	UI.part("ind-view", (el) => {
 		const views = $$$19(".demo-ind-chart", el);

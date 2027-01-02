@@ -20,10 +20,10 @@ import { UI } from './src/lib/ui/ui';
 import './src/lib/ui/topics';
 const all = (s, of = document) => [...of.querySelectorAll(s)];
 const given = {
-  'mini-chart': [{ category: '6' }, { category: '11', form: 'bars' }, { category: '8', form: 'squares' }],
+  'mini-chart': [{ category: '6' }, { category: '11', form: 'bars' }, { category: '8', form: 'squares' }, { category: 'rest' }, { category: 'rest', form: 'bars' }],
   'stacked-areas': [{ parts: '6' }],
   'share-tiles': [{ parts: '14' }],
-  'split-bar': [{ category: 'true' }],
+  'split-bar': [{ category: 'true' }, { rest: 'true' }],
   'column-chart': [{ series: '3' }, { things: 'weekdays', category: 'true' }],
   'rank-bars': [{ category: '5' }],
   'count-dots': [{ category: 'true' }, { category: 'true', people: '430' }],
@@ -50,11 +50,12 @@ const light = (c) => { const [r, g, b] = rgb(c).map((v) => { v /= 255; return v 
 const contrast = (a, b) => { const [x, y] = [light(a), light(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
 const MARKS = '.ui-stacked-areas__area, .ui-stacked-areas__swatch, .ui-share-tiles__tile, .ui-share-tiles__sign:not([data-marked]), .ui-split-bar__part, .ui-split-bar__swatch, .ui-column-chart__part, .ui-column-chart__swatch, .ui-rank-bars__bar, .ui-mini-chart__bars > i:not([data-now], [data-unknown]), .ui-mini-chart__squares > i[data-on], .ui-column-chart__column[data-category]:not([data-mark]), .ui-count-dots__dots:not([data-crossed]) i, .ui-dot-rows__dot:not([data-unknown]), .ui-dot-map__dot:not([data-unsure])';
 /* a length or a colour a theme has, as the browser reckons it where the chart stands */
-const role = (name, of) => { const i = document.createElement('i'); i.style.backgroundColor = 'var(' + name + ')'; of.append(i); const c = getComputedStyle(i).backgroundColor; i.remove(); return c; };
+const role = (name, of) => { const i = document.createElement('i'); i.style.backgroundColor = name[0] === '-' ? 'var(' + name + ')' : name; of.append(i); const c = getComputedStyle(i).backgroundColor; i.remove(); return c; };
+const faceOf = (n, of) => role(n === 'rest' ? 'color-mix(in srgb, var(--color-surface) 60%, var(--color-bar))' : '--color-category-' + n + '-face', of);
 window.faults = () => {
   const out = [];
   for (const s of all('section')) {
-    const surface = role('--color-surface', s), marks = all(MARKS, s).filter((e) => (e.closest('[data-category]')?.dataset.category ?? 'rest') !== 'rest');
+    const surface = role('--color-surface', s), marks = all(MARKS, s).filter((e) => e.closest('[data-category]'));
     const say = (what) => out.push(s.dataset.of + ': ' + what);
     if (!marks.length && !s.querySelector('.ui-mini-chart__ground, .ui-share-rings__value')) say('nothing to see');
     for (const e of all('.ui-share-rings__ring:not([data-unknown])', s)) {
@@ -64,7 +65,7 @@ window.faults = () => {
     }
     for (const e of marks) {
       const n = e.closest('[data-category]').dataset.category, bar = e.matches('.ui-mini-chart__bars > i');
-      const c = getComputedStyle(e, bar ? '::before' : undefined), face = role('--color-category-' + n + '-face', s);
+      const c = getComputedStyle(e, bar ? '::before' : undefined), face = faceOf(n, s);
       if (!near(c.backgroundColor, face)) say(e.className + ' ' + n + ' is ' + c.backgroundColor + ', its face ' + face);
       let edge = parseFloat(c.borderLeftWidth) ? [c.borderLeftColor, parseFloat(c.borderLeftWidth)] : [c.outlineColor, parseFloat(c.outlineWidth)];
       if (e.matches('.ui-stacked-areas__area')) { const line = getComputedStyle(s.querySelector('.ui-stacked-areas__edge')); edge = [line.stroke, parseFloat(line.strokeWidth)]; }
@@ -74,7 +75,7 @@ window.faults = () => {
     }
     for (const e of all('.ui-share-tiles [data-category="rest"]', s)) { const c = getComputedStyle(e); if (rgb(c.backgroundColor)[3] < 255 || contrast(c.color, c.backgroundColor) < 4.5) say('words on the rest'); }
     const ground = s.querySelector('.ui-mini-chart__ground');
-    if (ground && !near(getComputedStyle(ground).fill, role('--color-category-' + ground.closest('[data-category]').dataset.category + '-face', s))) say('the ground under the line');
+    if (ground && !near(getComputedStyle(ground).fill, faceOf(ground.closest('[data-category]').dataset.category, s))) say('the ground under the line');
     if (ground && contrast(getComputedStyle(s.querySelector('.ui-mini-chart__line')).stroke, surface) < 3) say('the line');
   }
   return out;

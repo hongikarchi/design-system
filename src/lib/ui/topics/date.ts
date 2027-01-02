@@ -199,9 +199,11 @@ const rangeField = (from: string, to: string, { expanded, dates }: Props) => {
 
 const monthPicker = (p: Props, value = '2026-12') => {
   const y = +value.slice(0, 4);
+  const [min, max] = p.limits === 'true' ? ['2026-04', '2026-12'] : [];
+  const limits = min ? ` data-min="${min}" data-max="${max}"` : '';
   if (p.form === 'row')
-    return `<div ${attrs('month-picker', { state: p.state, form: 'row', dates: p.dates === 'numbers' ? p.dates : undefined })} data-ui="month-picker" data-value="${value}" role="group" aria-label="달">${monthRowInner(value, p.dates)}</div>`;
-  return `<div ${attrs('month-picker', { state: p.state })} data-ui="month-picker" data-year="${y}" data-value="${value}">${yearInner(y, value, TODAY.slice(0, 7))}</div>`;
+    return `<div ${attrs('month-picker', { state: p.state, form: 'row', dates: p.dates === 'numbers' ? p.dates : undefined })} data-ui="month-picker" data-value="${value}"${limits} role="group" aria-label="달">${monthRowInner(value, p.dates, min, max)}</div>`;
+  return `<div ${attrs('month-picker', { state: p.state })} data-ui="month-picker" data-year="${y}" data-value="${value}"${limits}>${yearInner(y, value, TODAY.slice(0, 7), min, max)}</div>`;
 };
 
 const times = Array.from(
@@ -374,14 +376,19 @@ export const date: Topic = {
         '이번 달 버튼',
       ],
       use: '날까지는 필요 없고 달만 고를 때. 한 달 치 내용(가계부, 근무표) 위에서는 한 줄(form="row")로 놓고 앞뒤로 넘긴다.',
+      rules: [
+        '아직 오지 않은 달이나 기록이 없는 달은 고르지 못하게 처음(min)과 마지막(max) 달을 준다. 그 밖의 달은 흐려지고 화살표도 거기에서 멈춘다.',
+      ],
       diff: { 'date-picker': '날이 아니라 달을 고른다' },
       needs: ['basics'],
       props: {
         state: ['default', 'hover'],
         form: ['grid', 'row'],
         dates: ['words', 'numbers'],
+        limits: ['false', 'true'],
       },
       labels: {
+        limits: '고를 수 있는 처음과 마지막 달',
         form: '모양',
         grid: '열두 달',
         row: '한 줄',
@@ -396,6 +403,7 @@ export const date: Topic = {
         'color/hover',
         'color/press',
         'color/ink',
+        'color/ink-2',
         'color/line-control',
         'color/cta',
         'color/cta-hover',

@@ -1,6 +1,6 @@
 /* figure-markup.ts: what the charts of two topics (indicators.ts, charts.ts) write in the same words. A topic does not
    import another one: it would be read before what it is built on. */
-import type { tableFigure } from './figures';
+import type { FigureRows } from './figures';
 import type { noteFigure } from './time-notes';
 import { UI } from './ui';
 
@@ -37,16 +37,19 @@ export const monthNames = (
   room?: number,
 ) =>
   `<div class="ui-line-chart__months" aria-hidden="true"${room ? ` data-named="true" style="--_short:${room}em"` : ''}>${marks.map((m) => `<span${m.now ? ' data-now="true"' : ''}${m.whole ? ' data-whole="true"' : ''} style="--_x:${m.x};--_room:${m.room}">${m.name}<i>${m.suffix}</i></span>`).join('')}</div>`;
+const linked = (words: string, href?: string) =>
+  href === undefined ? words : `<a class="ui-link" href="${href}">${words}</a>`;
 /* the same figures as a table; data-view is written only when asked for */
 export const figureTable = (
   root: string,
   label: string,
-  { heads, rows }: ReturnType<typeof tableFigure>,
+  { heads, rows }: FigureRows,
+  pin: 'none' | 'first' = 'none',
 ) =>
-  `<div ${root}><div class="ui-table-wrap" data-ui="table-scroll"><table ${attrs('table', { density: 'compact', state: 'default', total: 'false', pin: 'none', 'name-width': 'fixed', scroll: 'own', frame: 'none' })} tabindex="0" aria-label="${label}"><thead><tr>${heads.map((h, i) => `<th${i ? ' data-type="num"' : ''}><span class="ui-table__label">${h}</span></th>`).join('')}</tr></thead><tbody>${rows
+  `<div ${root}><div class="ui-table-wrap"${pin === 'first' ? ' data-pin="first"' : ''} data-ui="table-scroll"><table ${attrs('table', { density: 'compact', state: 'default', total: 'false', pin, 'name-width': 'fixed', scroll: 'own', frame: 'none' })} tabindex="0" aria-label="${label}"><thead><tr>${heads.map((h, i) => `<th${i ? ' data-type="num"' : ''}><span class="ui-table__label">${h}</span></th>`).join('')}</tr></thead><tbody>${rows
     .map(
       (r) =>
-        `<tr><th scope="row">${r.name}</th>${r.cells.map((c) => `<td data-type="num"${c.long ? ' data-wrap=""' : ''}>${c.words}</td>`).join('')}</tr>`,
+        `<tr><th scope="row">${linked(r.name, r.href)}</th>${r.cells.map((c) => `<td data-type="num"${c.long ? ' data-wrap=""' : ''}>${linked(c.words, c.href)}</td>`).join('')}</tr>`,
     )
     .join('')}</tbody></table></div></div>`;
 /* what was done at a time: an upright line and its number in the plot, its words beside them or in a list under it all

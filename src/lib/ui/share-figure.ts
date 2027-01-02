@@ -1,18 +1,20 @@
 /* share-figure.ts: the tiles of `share-tiles`: which parts have one, where each stands and what it says; and, in the
    browser, which of them have room for their words. The registry and the React component draw from the same answers. */
 import { fullAmount, huesOf, shortAmount, unknownWords, type Unknown } from './figures';
-import type { Category } from './react';
+import type { PartCategory } from './react';
 import { widthOf } from './swing-figure';
 
 /** One part of the whole. */
 export interface SharePart extends Unknown {
   name: string;
   /** Its hue in every chart; by its place in the order given when left out. */
-  category?: Category;
+  category?: PartCategory;
   /** Null where it is not known, with what is `known` of it and the `reason`. */
   value: number | null;
   /** Only the minimum is known: its amount and the sum say 이상, and so does its share, while the others' say 이하. */
   atLeast?: boolean;
+  /** Where its tile goes: the tile is a link, and so is its name in the list and in the table. */
+  href?: string;
 }
 /** The part the title speaks of. */
 export interface ShareMark {
@@ -142,6 +144,7 @@ export function shareFigure({ parts, unit = '', mark, limit = MOST, digits, amou
       category: hues[named.indexOf(p)]!.category,
       of: [p] as SharePart[],
       holds: [] as string[],
+      href: p.href,
     })),
     ...(rest.length
       ? [
@@ -151,6 +154,7 @@ export function shareFigure({ parts, unit = '', mark, limit = MOST, digits, amou
             category: 'rest',
             of: rest as SharePart[],
             holds: rest.map((p) => `${p.name} ${sizeOf(p)}`),
+            href: undefined,
           },
         ]
       : []),
@@ -162,6 +166,7 @@ export function shareFigure({ parts, unit = '', mark, limit = MOST, digits, amou
   const unknown = parts.filter((p) => p.value === null);
   const row = (p: SharePart) => ({
     name: p.name,
+    href: p.href,
     cells: [
       {
         words: p.value === null ? unknownWords(p) : sizeOf({ ...p, value: p.value }),
@@ -196,6 +201,7 @@ export function shareFigure({ parts, unit = '', mark, limit = MOST, digits, amou
         share,
         listed: bare ? share : `${amount} (${share})`,
         category: t.category,
+        href: t.href,
         marked,
         part: Number(shareOf(t.value).toFixed(4)),
         words: words as 'full' | 'number' | 'none',

@@ -252,6 +252,21 @@ test('with a category on any part of a whole the others get a free hue, unless t
   ]);
 });
 
+test('the rest is grey: it takes no hue from another part and leaves steps as they are', () => {
+  const looks = (...given: ('rest' | 3 | undefined)[]) =>
+    splitFigure(given.map((category) => ({ value: 1, category }))).map(
+      (p) => p.category ?? `tone ${p.tone}`,
+    );
+  expect(looks(undefined, undefined, 'rest')).toEqual(['tone 1', 'tone 2', 'rest']);
+  expect(looks(3, undefined, 'rest')).toEqual(['3', '2', 'rest']);
+  const hues = huesOf([{ category: 3 }, {}, { category: 'rest' }]);
+  expect(hues.map((h) => [h.category, h.style?.['--_mask']])).toEqual([
+    ['3', 'var(--_whole)'],
+    ['2', 'var(--_slanted)'],
+    ['rest', undefined],
+  ]);
+});
+
 test('shares to one decimal when asked', () => {
   const words = splitFigure([{ value: 665.6 }, { value: 334 }, { value: 0.4 }], 1);
   expect(words.map((p) => p.words)).toEqual(['66.6%', '33.4%', '0.1% 미만']);

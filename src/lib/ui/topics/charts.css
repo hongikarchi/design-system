@@ -3,7 +3,7 @@
 /* ===== mini-chart · 작은 그래프 =====
    Figma: Charts / Mini chart   Form=Line|Bars|Squares  Below zero=False|True  Unknown=False|True
    Height=Own|Fill|Inset  Light=False|True
-   Category=None|1-12  Gain loss=False|True
+   Category=None|1-12|Rest  Gain loss=False|True
    A picture as wide as its place and 2.5rem high, with no axis, under the figure it belongs to. All forms have one height
    and stand on its foot, so that the pictures of a row of tiles stand on one line.
    Line: in the quiet ink over a light ground down to the foot, a dot in ink at the last value (--_x, --_y in percent).
@@ -38,6 +38,19 @@
     in srgb,
     var(--_face) calc(var(--figure-light) * 100%),
     color-mix(in srgb, var(--_cat) 9%, transparent)
+  );
+}
+/* the grey of the rest: its line as where there is no category */
+.ui-mini-chart[data-category='rest'] {
+  --_thin: color-mix(
+    in srgb,
+    var(--color-ink) calc(var(--figure-light) * 100%),
+    var(--color-ink-3)
+  );
+  --_shade: color-mix(
+    in srgb,
+    var(--_area) calc(var(--figure-light) * 100%),
+    color-mix(in srgb, var(--color-ink) 9%, transparent)
   );
 }
 .ui-mini-chart[data-category]:not([data-gain-loss]) {
@@ -271,7 +284,7 @@
 
 /* ===== heat-grid · 색 칸 그래프 =====
    Figma: Charts / Heat grid   Sides=One|Two  Depths=2|3|4  Mark=True|False  Unknown=False|True  Words=False|True
-   Amounts in=Each|만  Size=M|S  Narrow=Scroll|Fit  Height=Own|Fill
+   Amounts in=Each|만  Size=M|S  Link=False|True  Narrow=Scroll|Fit  Height=Own|Fill
    View=Chart|Table
    A table whose cells stand on a step of colour (--_fill, by data-tone) with the amount in them: five steps of one hue,
    or two hues around zero, where a line in ink fills the gap between two cells whose signs differ (data-turn).
@@ -458,6 +471,24 @@
   border-radius: inherit;
   text-align: center;
   white-space: nowrap;
+}
+/* a link: the ring stands round its place in the grid, clear of the frame of the marked cell */
+a.ui-heat-grid__cell {
+  outline: none;
+  text-decoration: none;
+  text-underline-offset: 0.1875rem;
+}
+.ui-heat-grid__table td:has(> a:focus-visible) {
+  z-index: 1;
+  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) var(--focus-mix), transparent);
+}
+a.ui-heat-grid__cell:hover:where(:active) {
+  text-decoration: underline;
+}
+@media (hover: hover) {
+  a.ui-heat-grid__cell:hover {
+    text-decoration: underline;
+  }
 }
 .ui-heat-grid .ui-heat-grid__cell[data-tone='none'] {
   border: max(var(--line-mark), var(--line-hair)) dashed var(--color-ink-3);
@@ -675,10 +706,7 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
   vertical-align: -0.125rem;
 }
 :is(.ui-stacked-areas__area, .ui-stacked-areas__swatch) {
-  background: var(
-    --_area,
-    color-mix(in srgb, var(--color-surface) calc(var(--figure-light) * 60%), var(--color-bar))
-  );
+  background: var(--_area);
 }
 .ui-line-chart__line > .ui-stacked-areas__seam {
   stroke: var(--color-surface);
@@ -1115,7 +1143,7 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
 }
 
 /* ===== swing-bars · 양쪽 막대 =====
-   Figma: Charts / Swing bars   Opposite=True|False  Unknown=False|True  Height=Own|Fill  View=Chart|Table
+   Figma: Charts / Swing bars   Opposite=True|False  One-sided=False|True  Unknown=False|True  Height=Own|Fill  View=Chart|Table
    Rows with a name, a small line under it, and a bar to each side of one line in ink. The side is what is done, and its
    words stand over it; the hue and the sign are what comes of it: the high hue of the two-sided scale for a gain, the low
    one for a loss. --_run is a bar's length in percent of the longest, --_room how wide the widest amount is, in em: the
@@ -1183,13 +1211,16 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
 .ui-swing-bars__mark[data-side='left'] {
   grid-column: 2;
 }
-/* the line in the middle, from row to row */
-.ui-swing-bars__mark[data-side='right']::after {
+/* the line in the middle, from row to row; a row with a left side only draws it there */
+.ui-swing-bars__mark:is([data-side='right'], [data-side='left']:last-child)::after {
   content: '';
   position: absolute;
   inset: calc(-1 * var(--line-hair)) auto 0 calc(var(--_edge) / -2);
   border-left: var(--_edge) solid var(--color-ink);
   pointer-events: none;
+}
+.ui-swing-bars__mark[data-side='left']:last-child::after {
+  inset-inline: auto calc(var(--_edge) / -2);
 }
 .ui-swing-bars__bar {
   --_r: min(var(--radius-meter), 0.25rem);
@@ -2510,7 +2541,7 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
 /* ===== share-tiles · 몫 네모 =====
    Figma: Charts / Share tiles   Parts=8|5|14  Mark=False|True  Unknown=False|True  Height=Own|Fill  View=Chart|Table
    Category=False|True  Fill=Pattern|Plain  Low=False|True  Bound=False|True
-   Digits=0|1  Amounts=Own|None  Light=False|True
+   Digits=0|1  Amounts=Own|None  Light=False|True  Link=False|True
    One rectangle cut into tiles: --_x, --_y, --_w and --_h in percent (share-figure.ts), the gaps taken from the tiles on
    every side alike. A tile is in its category's colour and pattern. Its words are black or white by the lightness of the
    colour, as in heat-grid, and the pattern goes the other way, so that it never takes from their contrast. Where a tile
@@ -2554,10 +2585,7 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
 }
 .ui-share-tiles__tile,
 .ui-share-tiles__sign {
-  --_fill: var(
-    --_area,
-    color-mix(in srgb, var(--color-surface) calc(var(--figure-light) * 60%), var(--color-bar))
-  );
+  --_fill: var(--_area);
   --_word: oklch(from var(--_fill) clamp(0, (0.5655 - l) * 1000000, 1) 0 0);
   --_line: color-mix(
     in srgb,
@@ -2650,6 +2678,35 @@ li[data-marked] > .ui-share-tiles__tile,
   flex: 1 0 100%;
   font-weight: var(--weight-title);
 }
+/* a link: its name says so, in the tile and in the list, where the whole row is pressed */
+a.ui-share-tiles__tile .ui-share-tiles__words > b,
+.ui-share-tiles__row > b > a {
+  text-decoration: underline;
+  text-decoration-thickness: var(--line-hair);
+  text-underline-offset: 0.1875rem;
+}
+a.ui-share-tiles__tile:hover:where(:active) .ui-share-tiles__words > b,
+.ui-share-tiles__row > b > a:hover:where(:active) {
+  text-decoration-thickness: var(--line-strong);
+}
+@media (hover: hover) {
+  a.ui-share-tiles__tile:hover .ui-share-tiles__words > b,
+  .ui-share-tiles__row > b > a:hover {
+    text-decoration-thickness: var(--line-strong);
+  }
+}
+.ui-share-tiles__row > b > a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+@media (pointer: coarse) {
+  .ui-share-tiles__row:has(a) {
+    min-width: var(--size-hit-touch);
+    min-height: var(--size-hit-touch);
+    align-items: center;
+  }
+}
 .ui-share-tiles__words > span {
   white-space: nowrap;
 }
@@ -2677,6 +2734,7 @@ li[data-marked] > .ui-share-tiles__tile,
 }
 /* the room over a row is its own: a list with nothing to say takes none */
 .ui-share-tiles__row {
+  position: relative;
   display: inline-flex;
   margin-top: var(--space-2);
   align-items: baseline;

@@ -3,7 +3,7 @@ import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/charts.css';
 import { moveMark } from '../../lib/ui/figures';
 import { miniBars, miniLine, miniSquares, type MiniPoint } from '../../lib/ui/mini-figure';
-import { cx, dataProps, type Category } from '../../lib/ui/react';
+import { cx, dataProps, type PartCategory } from '../../lib/ui/react';
 import { Tooltip } from '../tooltip/Tooltip';
 
 /** 작은 그래프 (Mini chart): how one key figure has moved, at the foot of its `StatTile` (`chart`). It has no axis:
@@ -34,8 +34,8 @@ export interface MiniChartProps extends Omit<HTMLAttributes<HTMLDivElement>, 'ch
       round corners. */
   height?: 'own' | 'fill' | 'inset';
   /** The category it belongs to, by its number: the line, the bars or the squares take its hue; the last value stays
-      in ink. */
-  category?: Category;
+      in ink. `rest`: the grey it has as the rest of a whole in the charts beside it. */
+  category?: PartCategory;
   /** For bars with amounts under zero: the colours of gain and loss. */
   gainLoss?: boolean;
 }

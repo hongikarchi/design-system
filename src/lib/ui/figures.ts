@@ -2,7 +2,7 @@
    their amounts are written. The registry and the React components draw from the same answers. Places are in percent.
    Months are `YYYY-MM`, days `YYYY-MM-DD`. No DOM. */
 import { groupNumber } from './number-text';
-import type { Category } from './react';
+import type { Category, PartCategory } from './react';
 import { noteFigure, spread, type TimeNote } from './time-notes';
 
 /** What can be said of an amount that is not known exactly: never drawn as an amount, nor counted in a sum. */
@@ -454,6 +454,16 @@ export const monthRows = (series: LineSeries[]) =>
       ),
     );
 
+/** A chart as a table: a name for each row and its words; `href` makes a name or an amount a link. */
+export interface FigureRows {
+  heads: string[];
+  rows: {
+    name: string;
+    href?: string;
+    cells: { words: string; long: boolean; href?: string }[];
+  }[];
+}
+
 /** The figures of a line or column chart as a table: a row a month, a column a series, every amount in full, one that is
     expected or not known in the words the chart says it with. The amount to reach is a last row, what was done a last
     column, on the time it stands on or after. */
@@ -643,8 +653,8 @@ const NEAR: Record<string, string> = {
 
 /** The hue of each part of a chart, as a number of a category: its own, or by its place in the order; where a given one is
     that hue or almost that, the first that is free, so that two parts are never alike by chance. With any hue given,
-    `style` names the pattern by the place, for two hues may share one. */
-export function huesOf(parts: { category?: Category }[]) {
+    `style` names the pattern by the place, for two hues may share one. The rest is grey and has none. */
+export function huesOf(parts: { category?: PartCategory }[]) {
   const given = parts.map((p) => p.category && String(p.category));
   const used = new Set(given);
   const avoided = new Set([...given, ...given.map((hue) => hue && NEAR[hue])]);
@@ -654,23 +664,27 @@ export function huesOf(parts: { category?: Category }[]) {
     used.add(place);
     return place;
   });
-  const own = given.some(Boolean);
+  const own = given.some((hue) => hue && hue !== 'rest');
   return hues.map((hue, i) => {
     const left = Array.from({ length: 12 }, (_, k) => String(k + 1)).filter((n) => !used.has(n));
     const free = left.find((n) => !avoided.has(n)) ?? left[0];
     const category = hue || (free ?? String((i % 12) + 1));
     used.add(category);
-    return { category, style: own ? { '--_mask': `var(--_${PATTERNS[i % 6]})` } : undefined };
+    return {
+      category,
+      style: own && category !== 'rest' ? { '--_mask': `var(--_${PATTERNS[i % 6]})` } : undefined,
+    };
   });
 }
 
 /** The share of each part in words, with `digits` after the point, and its step of the ramp: 1 to 4 from strong to pale,
     5 white, 6 grey, 7 to 12 the same again with stripes, as the last of which every further part is drawn too. With a
-    `category` on any part, those without one and without a `tone` get a free hue in place of a step. A part that is not
+    `category` on any part, those without one and without a `tone` get a free hue in place of a step; `rest` alone is the
+    grey after the steps and leaves them. A part that is not
     known has no share; the others are shares of what is known. `within` is its share of its `group`, where others are
     in that too. */
 export function splitFigure(
-  parts: { value: number | null; group?: string; tone?: number; category?: Category }[],
+  parts: { value: number | null; group?: string; tone?: number; category?: PartCategory }[],
   digits = 0,
 ): { share: number; words: string; within?: string; tone?: string; category?: string }[] {
   const least = 10 ** -digits;
@@ -680,7 +694,7 @@ export function splitFigure(
     const words = share > 0 && share < least / 2 ? `${least}% 미만` : `${share.toFixed(digits)}%`;
     return { share, words };
   };
-  const own = parts.some((p) => p.category);
+  const own = parts.some((p) => p.category && p.category !== 'rest');
   /* the steps of the ramp are of the first hue */
   const hues = huesOf(parts.map((p) => (p.category || !p.tone ? p : { category: 1 })));
   return parts.map((p, i) => {
@@ -691,7 +705,7 @@ export function splitFigure(
       share: tidy(share),
       words,
       ...(group.length > 1 && { within: `${p.group} 가운데 ${shareIn(p.value, group).words}` }),
-      ...(own && (p.category || !p.tone)
+      ...(p.category || (own && !p.tone)
         ? { category: hues[i]!.category }
         : { tone: String(p.tone ?? Math.min(12, i + 1)) }),
     };
@@ -709,7 +723,9 @@ export function moveMark(e: {
   const numbers = '.ui-line-chart__marks';
   const own = (m: EventTarget | null) => (m as HTMLElement).closest(numbers);
   const marks = [
-    ...(e.currentTarget as HTMLElement).querySelectorAll<HTMLElement>('[role=img]'),
+    ...(e.currentTarget as HTMLElement).querySelectorAll<HTMLElement>(
+      '[role=img], :is(a, button).ui-tooltip-anchor',
+    ),
   ].filter((m) => own(m) === own(e.target));
   const at = marks.indexOf(e.target as HTMLElement);
   if (at < 0) return;
@@ -724,7 +740,10 @@ export function moveMark(e: {
   if (to === undefined) return;
   e.preventDefault();
   const next = marks[to];
-  if (!next) return;
-  marks.forEach((m) => (m.tabIndex = m === next ? 0 : -1));
+  if (next) stopAt(next, marks);
+}
+/** The one of the marks that the Tab key stops at, and now. */
+export function stopAt(next: HTMLElement, marks: Iterable<HTMLElement>): void {
+  for (const m of marks) m.tabIndex = m === next ? 0 : -1;
   next.focus();
 }

@@ -1254,6 +1254,12 @@
     1.75rem - var(--_place)
   ); /* wider than its place it goes to the left, not over the edge */
 }
+.ui-column-chart__months > span[data-chosen] {
+  color: var(--color-ink);
+  font-weight: var(--weight-title);
+  text-decoration: underline 0.125rem;
+  text-underline-offset: 0.125rem;
+}
 /* high contrast has one colour of text, and the weight alone is little: the current month is underlined */
 @media (forced-colors: active) {
   :is(.ui-line-chart__months, .ui-column-chart__months) > span[data-now] {
@@ -1286,7 +1292,7 @@
 /* ===== column-chart · 달 기둥 =====
    Figma: Indicators / Column chart   Below zero=False|True  Height=Own|Fill  Series=1|2|3  Axis=False|True
    Things=False|Weekdays|Steps|Before  Span=Year|Long|Days  Unknown=False|True  View=Chart|Table  Forecast=False|True  Category=False|True
-   Fill=Pattern|Plain
+   Press=False|True  Fill=Pattern|Plain
    A column a month, 22 wide at most, in the quiet bar colour with the look's mark edge; the current month is ink. A line
    in ink stands at zero, under the feet of the columns; a negative column hangs from it. --_top and --_run are the
    column's place and height in the plot, --_zero the line's, in percent. With a value axis its lines run behind the
@@ -1557,6 +1563,19 @@
   width: var(--_strip);
   height: calc(var(--_h) + 1.5rem);
 }
+/* months that are pressed: the strip of the chosen one has a ground, its name is ink and underlined; pointed at, a paler
+   ground */
+.ui-column-chart__plot > li:has(> [aria-current]) {
+  background: color-mix(in srgb, var(--color-ink) 10%, transparent);
+}
+.ui-column-chart__plot > li:has(> button:hover:where(:active):not([aria-current])) {
+  background: color-mix(in srgb, var(--color-ink) 5%, transparent);
+}
+@media (hover: hover) {
+  .ui-column-chart__plot > li:has(> button:hover:not([aria-current])) {
+    background: color-mix(in srgb, var(--color-ink) 5%, transparent);
+  }
+}
 .ui-column-chart__months {
   display: flex;
   margin-top: var(--space-2);
@@ -1765,6 +1784,13 @@
     background: CanvasText;
     outline: var(--_edge) solid CanvasText;
   }
+  :is(.ui-column-chart__part, .ui-column-chart__swatch)[data-category='rest'] {
+    background: GrayText;
+  }
+  .ui-column-chart__plot > li:has(> [aria-current]) {
+    outline: 0.125rem solid Highlight;
+    outline-offset: -0.125rem;
+  }
   .ui-column-chart__part[data-empty] {
     outline: 0;
   }
@@ -1910,11 +1936,11 @@
 
 /* ===== split-bar · 나눔 막대 =====
    Figma: Indicators / Split bar   Targets=True|False  Height=Own|Fill  Many=False|True  Unknown=False|True
-   Category=False|True  Digits=0|1  Amounts=Own|Beside|None  Fill=Pattern|Plain  Groups=False|True  Light=False|True
+   Category=False|True  Digits=0|1  Amounts=Own|Beside|None  Fill=Pattern|Plain  Groups=False|True  Light=False|True  Rest=False|True
    One bar in its parts, by data-tone: 1 to 4 one hue from strong to pale (the chart scale), 5 white, 6 grey, 7 to 12 the
    same six again with stripes, parted by the bar's own edge. Under it a row a part: a swatch, the name, the amount, the share in a heavier weight and the
    share it should have, which takes a colour of its own and that weight when it is off. A part that is not known has
-   no place in the bar, and a dashed swatch. Parts without an order have the colour of their category in place of a step.
+   no place in the bar, and a dashed swatch. Parts without an order have the colour of their category in place of a step; the rest is grey.
    Narrow, the amount and the target stand under the name and the share, but with data-amounts="beside" in its line. */
 .ui-split-bar {
   container-type: inline-size;

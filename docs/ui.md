@@ -395,7 +395,9 @@ foot and a comment box at the screen's end stay over it.
   for a month.
 - `category` (1 to 12) on a part of `stacked-areas`, `share-tiles`, `split-bar` or a `series` of a `column-chart` is the hue
   it has in every chart, whatever its place in the order. A part without one keeps the hue of its place, or takes the next
-  free one where a given hue is that or almost that (5 and 9, for one); 그 밖 stays grey. In `stacked-areas` and `column-chart` the
+  free one where a given hue is that or almost that (5 and 9, for one); 그 밖 stays grey. `category="rest"` is that grey for
+  a rest the page gathers itself, in `split-bar` (after steps or hues alike), `share-tiles`, `stacked-areas` and for the
+  `mini-chart` of that rest; it has no pattern and is paler with `--figure-light`. In `stacked-areas` and `column-chart` the
   pattern still goes by the place, since two hues may share one.
 - `fill="plain"` on these and on the `series` of a `line-chart` leaves out the patterns, `--figure-pattern: 0` in the theme does so for a whole product.
   Then colour alone tells the parts apart, so the names stand beside them. With high contrast the patterns are always there.
@@ -413,6 +415,10 @@ foot and a comment box at the screen's end stay over it.
   free.
 - `view="table"` shows `line-chart`, `column-chart`, `heat-grid`, `stacked-areas`, `step-flow`, `dot-map`, `before-after`, `limit-dots`, `slope-chart`, `waterfall-chart`, `swing-bars`, `share-tiles`, `seat-squares`, `count-dots`, `dot-rows` and `share-rings` as a table; the page switches with a `segmented-control` (차트, 표)
   in the panel's head and keeps the choice.
+- A month of a `column-chart` (`points` or `series`) is chosen by a press with `selected` and `onSelect(month)`, as a row of a
+  `git-graph` is: Enter and Space choose too, arrows, Home and End move as before, and plain HTML says `ui-pick`. The months are
+  then buttons and still one stop of the Tab key, at first on the chosen one. The chosen month has a ground and its name underlined.
+  The table view chooses nothing: a page that needs it there puts its own table with links. `things` are not pressed.
 - Two or three amounts a month are `series` of a `column-chart`; more are a table. `axis` gives a value axis, for a panel
   whose head has no total.
 - A `mini-chart` stands at the foot of a `stat-tile` (`chart`). It has no axis, so every point says its time and amount on
@@ -437,6 +443,13 @@ foot and a comment box at the screen's end stay over it.
   strongest cell is framed with `mark` and `words: '가장 많음'`. `{ value: 0, words: '본전' }` puts the page's own words in
   the place of an amount that is known; the amount is still said on hover and in the table. A cell whose count still runs is
   `{ value: 12, unfinished: true }`: in the colour of what there is so far, with a dashed edge, and 진행 중 in the legend.
+- `href` on a value (`{ value: 12, href: '/day/3' }`, also on an empty cell) makes the cell of a `heat-grid` a real link, and
+  so does `href` on a part of `share-tiles`: Enter, a middle click and the browser's own menu work as on any link. The chart
+  stays one stop of the Tab key: the stop is the link itself, and the arrows go from link to link and over the cells that are
+  none. The name in the table view is a link too. A tap follows the link at once, so what a cell says on a tap is not seen
+  there; let the `caption` say that the cells open something. A page with a router of its own takes a plain left click, without a
+  modifier key, at the chart: `onClick` on the root, `closest('a')`, `preventDefault()`. The tile of 그 밖 N개 is no link. A tile too small for its name
+  has its link in the list under the tiles as well, where the whole row is pressed.
 - Too narrow for its columns, a `heat-grid` scrolls sideways under the names of its rows. It does not turn into lists: it is
   read down as well as across, and its line runs through both. Keep those names short. With `narrow="fit"` it shows up to
   about twelve columns at once on a phone. Where the numbers do not fit, none is cut: all cells show their colour alone, say
@@ -479,8 +492,9 @@ foot and a comment box at the screen's end stay over it.
   short names stand in about 535px. `orientation="vertical"` asks for the rows in a wide place
   too, for many steps or long names.
 - `swing-bars` change one thing at a time and sort themselves, the longest first; `note` says by how much (2,500원 올림). The
-  side says what is done, `sides` in its words (반대로 하면, 이렇게 하면); the sign and the colour say gain or loss. `opposite`
-  is `null` where the other way is not known; without any `opposite` there is one side. `digits={1}` gives the amounts one
+  side says what is done, `sides` in its words (반대로 하면, 이렇게 하면); the sign and the colour say gain or loss. A side that
+  is not known is `null`, one that cannot be done is left out (`value` or `opposite`): it is not drawn, is no stop of the
+  keys, and the table says 없음. An amount of 0 is known and stays a stop. Without any `opposite` there is one side. `digits={1}` gives the amounts one
   decimal. With `height="fill"` the bars grow with their rows, up to 2.5rem. One amount a row is `rank-bars`.
 - `step-flow` is for the same people going through two to ten steps in order. It runs across from 28rem where each step has
   room for its name in two lines and for the share beside its bar (eight short names in about 635px), otherwise down;
@@ -666,7 +680,7 @@ panels, above):
 | Files and accounts           | `grid-view` and a compact `table`; `masked-value` `look="line"` in a cell                                                                                                                                                                                                |
 | The search over the screen   | `command-palette` `size="l"`; `status` on a group that is still looked for or could not be, `onRetry` where it can be tried again                                                                                                                                        |
 | Dates                        | `due-date`, `month-view`, `inline-calendar`, `date-range-picker` `dates="numbers"` (2026.12.30)                                                                                                                                                                          |
-| Going a month back and forth | `month-picker` `form="row"`: the month between two arrows, for a list or a sum of one month; `dates="numbers"` (2027.03)                                                                                                                                                 |
+| Going a month back and forth | `month-picker` `form="row"`: the month between two arrows, for a list or a sum of one month; `dates="numbers"` (2027.03); `min`, `max`: the first and the last month that can be chosen                                                                                  |
 | A phone and a wide window    | `app-frame` `topBarIn="phone"` (in plain HTML `data-top-bar-in`): the top bar in the phone form alone, where the side column says the same; `bottom-sheet` `closable="true"`: a button that closes it beside the title                                                   |
 | A tablet                     | `app-frame` `rail="tablet"` (in plain HTML `data-rail`): the tab bar under 600 of the window, the rail with names to 1279, the side column from 1280                                                                                                                     |
 | Two panes in their own place | `split-view` `form="place"`: two panes from 672 of its own width, one under it; `SplitAlone` (`ui-split-view__alone`): what is seen only where one pane is                                                                                                               |

@@ -516,7 +516,7 @@
 }
 
 /* ===== month-picker · 월 선택 =====
-   Figma: Date and time / Month picker   State=Default|Hover   Form=Grid|Row   Dates=Words|Numbers
+   Figma: Date and time / Month picker   State=Default|Hover   Form=Grid|Row   Dates=Words|Numbers   Limits=False|True
    The month grid's look for a year: the year at weight 500 between two small steps, twelve months in four columns. The
    picked month is filled with the action colour; the current one, when it is not picked, is the quiet ground inside a
    hairline, as today is in the month grid.
@@ -594,6 +594,17 @@
 }
 .ui-month-picker__grid button[aria-pressed='true']:active {
   background: var(--color-cta-hover);
+}
+/* past the first or the last month that can be chosen */
+.ui-month-picker__grid button:disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+.ui-month-picker .ui-inline-calendar__step[aria-disabled='true'] {
+  background: none;
+  color: var(--color-ink-2);
+  opacity: 0.5;
+  cursor: default;
 }
 @media (pointer: coarse) {
   .ui-month-picker {

@@ -20,6 +20,19 @@ export const addMonths = (month: string, n: number): string => {
   d.setMonth(d.getMonth() + n);
   return iso(d).slice(0, 7);
 };
+/** A month, or the first or the last one that can be chosen where it lies past it. */
+export const keepMonth = (month: string, min?: string, max?: string): string =>
+  min && month < min ? min : max && month > max ? max : month;
+/** The month `k` on, no further than the first or the last one; the same month where there is none that way. */
+export const turnMonth = (month: string, k: number, min?: string, max?: string): string => {
+  const to = keepMonth(addMonths(month, k), min, max);
+  return to > month === k > 0 ? to : month;
+};
+/** The same of a year: it goes on as long as a year holds a month that can be chosen. */
+export const turnYear = (year: number, k: number, min?: string, max?: string): number => {
+  const to = +keepMonth(`${year + k}-06`, min, max).slice(0, 4);
+  return to > year === k > 0 ? to : year;
+};
 /** The same day of another month, or that month's last day when it is shorter. */
 export const sameDay = (s: string, months: number): string => {
   const month = addMonths(s.slice(0, 7), months);

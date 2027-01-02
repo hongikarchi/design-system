@@ -1,7 +1,7 @@
 import { useState, type HTMLAttributes } from 'react';
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/date.css';
-import { addMonths, monthTitle, numberDay } from '../../lib/ui/days';
+import { keepMonth, monthTitle, numberDay, turnMonth, turnYear } from '../../lib/ui/days';
 import { cx, dataProps, uiIcon } from '../../lib/ui/react';
 import { Button } from '../button/Button';
 
@@ -13,8 +13,9 @@ const thisMonth = () => {
 
 /** 월 선택 (Month picker): a year with its twelve months; the arrows step the year, a press chooses a month. As a
     row (`form="row"`) it is the month chosen between two arrows that go to the one before and after, and a button back
-    to this month: over what one month holds. Registry: `month-picker` in src/lib/ui/topics/date.ts. Months are `YYYY-MM`. `className` and the root's attributes go to the
-    root. */
+    to this month: over what one month holds. Past `min` and `max` no month can be chosen, and the arrows stop there.
+    Registry: `month-picker` in src/lib/ui/topics/date.ts. Months are `YYYY-MM`. `className` and the root's attributes
+    go to the root. */
 export interface MonthPickerProps extends Omit<
   HTMLAttributes<HTMLDivElement>,
   'onChange' | 'defaultValue'
@@ -36,6 +37,9 @@ export interface MonthPickerProps extends Omit<
   defaultYear?: number;
   /** Called with the year the arrows step to. */
   onYearChange?: (year: number) => void;
+  /** The first and the last month that can be chosen. */
+  min?: string;
+  max?: string;
   /** This month (`YYYY-MM`), marked on the grid; the real one when left out. */
   now?: string;
 }
@@ -50,13 +54,17 @@ export function MonthPicker({
   year,
   defaultYear,
   onYearChange,
+  min,
+  max,
   now = thisMonth(),
   className,
   ...rest
 }: MonthPickerProps) {
   const [ownValue, setOwnValue] = useState(defaultValue);
   const chosen = value ?? ownValue;
-  const [ownYear, setOwnYear] = useState(defaultYear ?? +(chosen ?? now).slice(0, 4));
+  const [ownYear, setOwnYear] = useState(
+    defaultYear ?? +(chosen ?? keepMonth(now, min, max)).slice(0, 4),
+  );
   /* a controlled month set from outside brings its year into view when the year is the picker's own; checked while
      rendering, as InlineCalendar does */
   const [seen, setSeen] = useState(value);
@@ -66,27 +74,38 @@ export function MonthPicker({
       setOwnYear(+value.slice(0, 4));
   }
   const shown = year ?? ownYear;
+  /* an arrow with nothing past it is not `disabled`: it keeps the focus of whoever pressed it until there */
+  const press = (stop: boolean, go: () => void) => ({
+    'aria-disabled': stop || undefined,
+    onClick: stop ? undefined : go,
+  });
   const step = (k: number) => {
-    if (year === undefined) setOwnYear(shown + k);
-    onYearChange?.(shown + k);
+    const to = turnYear(shown, k, min, max);
+    return press(to === shown, () => {
+      if (year === undefined) setOwnYear(to);
+      onYearChange?.(to);
+    });
   };
   const choose = (m: string) => {
     if (value === undefined) setOwnValue(m);
     onChange?.(m);
   };
   if (form === 'row') {
-    const month = chosen ?? now;
-    const turn = (k: number) => (
-      <Button
-        variant="ghost"
-        icon="only"
-        flush={k < 0 ? 'start' : 'none'}
-        iconContent={uiIcon(k < 0 ? 'chevron-left' : 'chevron-right')}
-        data-step={k}
-        aria-label={k < 0 ? '이전 달' : '다음 달'}
-        onClick={() => choose(addMonths(month, k))}
-      />
-    );
+    const month = chosen ?? keepMonth(now, min, max);
+    const turn = (k: number) => {
+      const to = turnMonth(month, k, min, max);
+      return (
+        <Button
+          variant="ghost"
+          icon="only"
+          flush={k < 0 ? 'start' : 'none'}
+          iconContent={uiIcon(k < 0 ? 'chevron-left' : 'chevron-right')}
+          data-step={k}
+          aria-label={k < 0 ? '이전 달' : '다음 달'}
+          {...press(to === month, () => choose(to))}
+        />
+      );
+    };
     return (
       <div
         className={cx('ui-month-picker', className)}
@@ -95,6 +114,8 @@ export function MonthPicker({
           form,
           dates: dates === 'numbers' ? dates : undefined,
           value: month,
+          min,
+          max,
         })}
         role="group"
         aria-label="달"
@@ -105,7 +126,12 @@ export function MonthPicker({
           {dates === 'numbers' ? numberDay(month) : monthTitle(month)}
         </b>
         {turn(1)}
-        <Button variant="secondary" size="s" data-now="" onClick={() => choose(now)}>
+        <Button
+          variant="secondary"
+          size="s"
+          data-now=""
+          {...press(keepMonth(now, min, max) !== now, () => choose(now))}
+        >
           이번 달
         </Button>
       </div>
@@ -114,7 +140,7 @@ export function MonthPicker({
   return (
     <div
       className={cx('ui-month-picker', className)}
-      {...dataProps({ state, year: String(shown), value: chosen })}
+      {...dataProps({ state, year: String(shown), value: chosen, min, max })}
       {...rest}
     >
       <div className="ui-month-picker__head">
@@ -123,7 +149,7 @@ export function MonthPicker({
           className="ui-inline-calendar__step"
           data-step="-1"
           aria-label="이전 해"
-          onClick={() => step(-1)}
+          {...step(-1)}
         >
           {uiIcon('chevron-left')}
         </button>
@@ -133,7 +159,7 @@ export function MonthPicker({
           className="ui-inline-calendar__step"
           data-step="1"
           aria-label="다음 해"
-          onClick={() => step(1)}
+          {...step(1)}
         >
           {uiIcon('chevron-right')}
         </button>
@@ -147,6 +173,7 @@ export function MonthPicker({
               type="button"
               data-month={m}
               aria-pressed={m === chosen}
+              disabled={keepMonth(m, min, max) !== m}
               {...(m === now ? { 'data-now': '' } : {})}
               onClick={() => choose(m)}
             >

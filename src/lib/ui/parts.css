@@ -188,7 +188,8 @@ svg:where([class^='ui-'], [class*=' ui-'], [class^='ui-'] *, [class*=' ui-'] *) 
    system's grey. Inside, the colour roles are that pair too: the inks and the marks are the text, the grounds are the
    ground, so a tag, a tick or a button in a chosen row stays readable. The mark of the state is what is asked for
    here, so a new part needs no rule of its own; what shows its state with a drawn mark (a switch, a dot, today) has a
-   rule beside the part. A breadcrumb's last step and a star say it by their place and their fill.
+   rule beside the part. A breadcrumb's last step and a star say it by their place and their fill,
+   and the columns of a chosen month keep the looks of the legend in a frame.
    Ours is what has a class of ours, or none and stands right in one that has: a project's own chosen button keeps
    what the system gives it. So does what a project puts into a chosen part of ours, if it has a class or a style of
    its own or is a picture or a field (the first rule inside); its plain words take the pair (the second).
@@ -201,7 +202,8 @@ svg:where([class^='ui-'], [class*=' ui-'], [class^='ui-'] *, [class*=' ui-'] *) 
       [aria-current='false'],
       [aria-current='date'],
       [aria-current='step'],
-      [class*='breadcrumb'] *
+      [class*='breadcrumb'] *,
+      [class~='ui-column-chart__column']
     ),
     [aria-current='step'] [class*='__mark'],
     [aria-selected='true'],
@@ -471,6 +473,20 @@ svg:where([class^='ui-'], [class*=' ui-'], [class^='ui-'] *, [class*=' ui-'] *) 
     var(--color-surface)
   );
 }
+/* The rest: what is no category of its own, in a whole told by category. Grey, paler with light faces, and never with a
+   pattern. */
+[class*='ui-'][data-category='rest']:where(
+    [class^='ui-'],
+    [class*=' ui-'],
+    [class^='ui-'] *,
+    [class*=' ui-'] *
+  ) {
+  --_area: color-mix(
+    in srgb,
+    var(--color-surface) calc(var(--figure-light) * 60%),
+    var(--color-bar)
+  );
+}
 /* A chart without patterns: its parts are told by colour alone. High contrast has no colours and keeps them. */
 [class*='ui-'][data-fill='plain']:where(
     [class^='ui-'],
@@ -738,7 +754,7 @@ svg:where([class^='ui-'], [class*=' ui-'], [class^='ui-'] *, [class*=' ui-'] *) 
    - links whose ::after already covers their card (card, product card), and controls with a mark placed against an
      outer box (checkout steps, the label of a markdown task, whose box has an area of its own in content.css), which a
      relative position would move; links in running text;
-   - controls that touch their neighbours (rows of a list, tree or menu, calendar days, the cells of a month, stars,
+   - controls that touch their neighbours (rows of a list, tree or menu, calendar days, the cells of a month, the marks of a chart, stars,
      scale numbers, page numbers, stacked ticks, the items of a menu bar, the controls in a table's rows, and its sort
      buttons while a row holds one), text fields and the buttons inside them: the later one is drawn above the earlier,
      so an unseen area would take taps from the earlier one's box. These are seen larger under a finger instead: each
@@ -820,6 +836,9 @@ svg:where([class^='ui-'], [class*=' ui-'], [class^='ui-'] *, [class*=' ui-'] *) 
         .ui-rating-distribution *,
         .ui-access-level *,
         .ui-git-graph *,
+        .ui-heat-grid__cell,
+        .ui-share-tiles__tile,
+        .ui-column-chart__column,
         .ui-spacing-scale *,
         .ui-terms-consent *,
         .ui-regenerate *,
@@ -949,6 +968,9 @@ svg:where([class^='ui-'], [class*=' ui-'], [class^='ui-'] *, [class*=' ui-'] *) 
         .ui-rating-distribution *,
         .ui-access-level *,
         .ui-git-graph *,
+        .ui-heat-grid__cell,
+        .ui-share-tiles__tile,
+        .ui-column-chart__column,
         .ui-spacing-scale *,
         .ui-terms-consent *,
         .ui-regenerate *,

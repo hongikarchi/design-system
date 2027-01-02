@@ -3,6 +3,7 @@
    with a word or a sign; the point colour appears only on the live dot (something is happening now). */
 import { UI, type Topic, type Props } from '../ui';
 import { wireActiveIndicator } from '../behaviours/indicators/active-indicator';
+import { wireColumns } from '../behaviours/indicators/columns';
 import { wireFigureMarks } from '../behaviours/indicators/figure-marks';
 import {
   columnFigure,
@@ -346,7 +347,7 @@ const columnChart = (
     ? several.slice(0, Number(p.series))
     : p.category === 'true'
       ? several.slice(0, 2).map((s, i) => ({ ...s, category: ([5, 2] as const)[i] }))
-      : p.light === 'true'
+      : p.light === 'true' || p.press === 'true'
         ? several.slice(0, 2)
         : (spans[p.span!] ??
           (p.unknown === 'true'
@@ -375,15 +376,19 @@ const columnChart = (
       ? `<div class="ui-column-chart__legend" aria-hidden="true">${names.map((name, i) => `<span><i data-category="${hues[i]!.category}" class="ui-column-chart__swatch"${hues[i]!.style ? ` style="${maskOf(hues[i]!.style).slice(1)}"` : ''}></i>${name}</span>`).join('')}${kinds.map((k) => `<span><i class="ui-column-chart__swatch"${flag(k.kind, true)}></i>${k.words}</span>`).join('')}</div>`
       : '';
   const scaled = axis ? axisOf(lines) : '';
+  const chosen = p.press === 'true' ? '2026-10' : undefined;
+  const tag = chosen ? 'button' : 'span';
+  const open = (m: (typeof marks)[number], data: string) =>
+    `<${tag} class="ui-column-chart__column ui-tooltip-anchor"${flag('now', m.now)}${data} ${chosen ? `type="button" data-month="${m.key}"${m.key === chosen ? ' aria-current="true"' : ''}` : 'role="img"'} aria-label="${m.words}" tabindex="${(chosen ? m.key === chosen : m.now) ? 0 : -1}"`;
   return `<div ${attrs('column-chart', { height: filled(p), fill: plain(p) })} style="--_n:${marks.length}${names.length ? `;--_s:${names.length}` : ''};--_zero:${zero}${lightOf(p)}" data-ui="column-chart">${legend}${scaled}<ul class="ui-column-chart__plot" aria-label="${label}">${marks
     .map((m) =>
       m.columns
-        ? `<li><span class="ui-column-chart__column ui-tooltip-anchor"${flag('now', m.now)} data-group="true" role="img" aria-label="${m.words}" tabindex="${m.now ? 0 : -1}">${m.columns.map((c, k) => `<i class="ui-column-chart__part" data-category="${hues[k]!.category}"${columnState(c)} style="--_at:${k};--_top:${c.top};--_run:${c.height}${maskOf(hues[k]!.style)}"></i>`).join('')}${markTip(m.tip, m.side)}</span></li>`
-        : `<li>${markOf('ui-column-chart__column', m.words, m.now, `--_top:${m.top};--_run:${m.height}`, m.side, flag('now', m.now) + columnState(m))}</li>`,
+        ? `<li>${open(m, ' data-group="true"')}>${m.columns.map((c, k) => `<i class="ui-column-chart__part" data-category="${hues[k]!.category}"${columnState(c)} style="--_at:${k};--_top:${c.top};--_run:${c.height}${maskOf(hues[k]!.style)}"></i>`).join('')}${markTip(m.tip, m.side)}</${tag}></li>`
+        : `<li>${open(m, columnState(m))} style="--_top:${m.top};--_run:${m.height}">${markTip(m.tip, m.side)}</${tag}></li>`,
     )
     .join(
       '',
-    )}</ul><div class="ui-column-chart__months" aria-hidden="true">${marks.map((m) => `<span${flag('now', m.now)}${flag('whole', m.whole)} style="--_room:${m.room}">${m.name}<i>${m.suffix}</i></span>`).join('')}</div>${periodRow('column-chart', periods)}</div>`;
+    )}</ul><div class="ui-column-chart__months" aria-hidden="true">${marks.map((m) => `<span${flag('now', m.now)}${flag('whole', m.whole)}${flag('chosen', m.key === chosen)} style="--_room:${m.room}">${m.name}<i>${m.suffix}</i></span>`).join('')}</div>${periodRow('column-chart', periods)}</div>`;
 };
 
 const rankRows = [
@@ -449,6 +454,7 @@ const splitBar = (
     ...(p.unknown === 'true' && i === 2 && { value: null }),
     ...(p.groups === 'true' && i < 5 && { group: i < 3 ? '심는 것' : '짓는 것' }),
     /* what is put aside stays grey */
+    ...(p.rest === 'true' && i === given.length - 1 && { category: 'rest' as const }),
     ...((p.category === 'true' || p.light === 'true') &&
       (i === 5 ? { tone: 6 } : { category: ([4, 2, 9, 1, 7] as const)[i] })),
   }));
@@ -948,6 +954,7 @@ export const indicators: Topic = {
         '값을 모르는 달은 비워 두지 말고 까닭(reason)을 적는다. 얼마쯤인지는 알면 그 말(known: 200만원 미만)을 준다. 모름 없이 그대로 나온다.',
         '같은 것이 여러 그래프에 나오면 그것에 색을 정해 준다(category). 순서가 바뀌어도, 다른 그래프에서도 같은 색이다.',
         '다가올 달은 예상(forecast), 아직 끝나지 않은 달은 진행 중(unfinished)으로 준다. 끝난 달과 모양이 달라진다.',
+        '달을 눌러 그 달의 자세한 것을 옆에 보일 때는 onSelect와 selected를 준다. 고른 달은 바탕과 밑줄 그은 이름으로 드러난다.',
         '정확한 숫자가 필요한 사람을 위해 판의 머리에 세그먼트(차트, 표)를 두고 같은 숫자를 표로 바꿔 보인다(view).',
       ],
       diff: {
@@ -964,6 +971,7 @@ export const indicators: Topic = {
         unknown: ['false', 'true'],
         forecast: ['false', 'true'],
         category: ['false', 'true'],
+        press: ['false', 'true'],
         fill: ['pattern', 'plain'],
         light: ['false', 'true'],
         view: ['chart', 'table'],
@@ -973,6 +981,7 @@ export const indicators: Topic = {
         view: '보기',
         chart: '그래프',
         table: '표',
+        press: '눌러서 고르는 달',
         'below-zero': '0 아래로 내려간 달',
         series: '한 달의 기둥 수',
         axis: '값 축',
@@ -1114,6 +1123,7 @@ export const indicators: Topic = {
         '모르는 몫은 0으로 적지 않는다. 줄에 모름이라고, 아는 만큼(known: 10만원 미만)을 주면 그 말이 나오고, 비율은 아는 몫끼리 센다.',
         '비율은 아래 줄에만 적고 막대 안에 또 적지 않는다.',
         '순서가 없는 몫에는 저마다 색을 정해 준다(category). 진한 색에서 옅은 색으로 가는 기본은 큰 순서나 위험한 순서일 때 쓴다.',
+        '묶고 남은 나머지는 category를 rest로 준다. 다른 그래프의 그 밖 N개와 같은 회색이고 무늬가 없다.',
         '값이 이미 비율이면 금액을 적지 않는다(amounts: none).',
         '몇 몫이 한 묶음을 이루면 묶음의 이름을 준다(group). 이름 아래에 그 묶음 안에서의 비율도 적힌다.',
         '무늬를 빼면(fill: plain) 일곱째 몫부터 앞의 것과 같아 보이므로 색을 정해 준다.',
@@ -1133,8 +1143,10 @@ export const indicators: Topic = {
         digits: ['0', '1'],
         amounts: ['own', 'beside', 'none'],
         groups: ['false', 'true'],
+        rest: ['false', 'true'],
       },
       labels: {
+        rest: '회색인 나머지',
         light: '연한 면',
         targets: '목표',
         height: '높이',
@@ -1464,7 +1476,7 @@ UI.part('ind-read', (el) => {
 
 UI.part('active-indicator', wireActiveIndicator);
 UI.part('line-chart', wireFigureMarks);
-UI.part('column-chart', wireFigureMarks);
+UI.part('column-chart', wireColumns);
 UI.part('rank-bars', wireFigureMarks);
 
 /* ind-view (sample): 차트 or 표 */
