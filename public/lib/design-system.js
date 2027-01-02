@@ -1234,6 +1234,173 @@
 		sized.observe(head);
 		return () => sized.disconnect();
 	}
+	// src/lib/ui/amount-place.ts
+	var GAP$1 = 3;
+	var DOT = 6;
+	var grown = (b, by) => ({
+		left: b.left - by,
+		top: b.top - by,
+		right: b.right + by,
+		bottom: b.bottom + by
+	});
+	var meet = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+	/** Whether the line from `p` to `q` runs through the box: what is left of it between the box's sides. */
+	var runsThrough = (p, q, box) => {
+		let [from, to] = [0, 1];
+		for (const [start, run, low, high] of [[
+			p.x,
+			q.x - p.x,
+			box.left,
+			box.right
+		], [
+			p.y,
+			q.y - p.y,
+			box.top,
+			box.bottom
+		]]) {
+			if (!run && (start <= low || start >= high)) return false;
+			if (!run) continue;
+			const ends = [(low - start) / run, (high - start) / run];
+			from = Math.max(from, Math.min(...ends));
+			to = Math.min(to, Math.max(...ends));
+		}
+		return from < to;
+	};
+	/** Whether the box meets a dot of the line, but for the one that is `own`. */
+	var onDot = (box, line, own) => line.some((p, i) => i !== own && meet({
+		left: p.x,
+		top: p.y,
+		right: p.x,
+		bottom: p.y
+	}, grown(box, DOT)));
+	var onLine = (box, line) => line.some((p, i) => i > 0 && runsThrough(line[i - 1], p, grown(box, GAP$1)));
+	var onOther = (box, within, others) => box.left < within.left || box.top < within.top || box.right > within.right || box.bottom > within.bottom || others.some((o) => meet(o, grown(box, GAP$1)));
+	/** The middle of the words, from the dot, in px; nothing where no place is free. `line` is all the dots in order, `now`
+	the current one, `within` what the words stay in, `others` what else they keep clear of. */
+	function freePlace(line, now, words, within, others) {
+		const dot = line[now];
+		const next = line[now + 1];
+		const [half, off] = [words.width / 2, words.height / 2 + 11];
+		const side = next && next.y < dot.y ? 1 : -1;
+		return [...[side, -side].flatMap((s) => [
+			1,
+			.5,
+			0,
+			-.5,
+			-1
+		].map((at) => ({
+			x: at * half,
+			y: s * off
+		}))), {
+			x: -half - 10,
+			y: 0
+		}].find(({ x, y }) => {
+			const box = {
+				left: dot.x + x - half,
+				top: dot.y + y - words.height / 2,
+				right: dot.x + x + half,
+				bottom: dot.y + y + words.height / 2
+			};
+			return !onOther(box, within, others) && !onDot(box, line, now) && !onLine(box, line);
+		});
+	}
+	/** Where the words of the target stand: their left edge and the middle of their height, in px, and whether they lie over
+	a line there. `own` is where the look puts them, `over` the other side of the target's line; along the line they keep
+	to the ends as long as one is free. */
+	function freeTarget(line, words, own, over, within, others) {
+		const far = within.right - words.width;
+		const steps = Array.from({ length: 19 }, (_, i) => far * (i + 1) / 20);
+		const places = [[own.x, far - own.x], steps].flatMap((xs) => [own.y, over].flatMap((y) => xs.map((x) => ({
+			x,
+			y
+		}))));
+		const boxOf = ({ x, y }) => ({
+			left: x,
+			top: y - words.height / 2,
+			right: x + words.width,
+			bottom: y + words.height / 2
+		});
+		const open = places.filter((at) => {
+			const box = boxOf(at);
+			return !onOther(box, within, others) && !onDot(box, line);
+		});
+		const free = open.find((at) => !onLine(boxOf(at), line));
+		return {
+			...free ?? open[0] ?? own,
+			crossed: !free
+		};
+	}
+	/** Puts the words in their places, now and whenever the chart or the words change their size. Gives back what ends it. */
+	function placeWords(chart) {
+		const plot = chart.querySelector(".ui-line-chart__plot");
+		const amount = plot?.querySelector(":scope > .ui-line-chart__end[data-side]");
+		const target = plot?.querySelector(".ui-line-chart__target");
+		const said = target?.querySelector("span");
+		if (!plot || !amount && !said || typeof ResizeObserver === "undefined") return;
+		const place = () => {
+			const origin = plot.getBoundingClientRect();
+			const scale = origin.width / plot.offsetWidth;
+			if (!scale) return;
+			const boxOf = (what) => {
+				const { left, top, right, bottom } = what.getBoundingClientRect();
+				return {
+					left: (left - origin.left) / scale,
+					top: (top - origin.top) / scale,
+					right: (right - origin.left) / scale,
+					bottom: (bottom - origin.top) / scale
+				};
+			};
+			const dots = [...plot.querySelectorAll(".ui-line-chart__dot")];
+			const line = dots.map((dot) => {
+				const { left, top, right, bottom } = boxOf(dot);
+				return {
+					x: (left + right) / 2,
+					y: (top + bottom) / 2
+				};
+			});
+			const others = [...chart.querySelectorAll(".ui-line-chart__end[data-forecast]")].map(boxOf);
+			const within = {
+				left: 0,
+				top: -8,
+				right: plot.offsetWidth,
+				bottom: plot.offsetHeight
+			};
+			const sizeOf = (words) => ({
+				width: words.offsetWidth,
+				height: parseFloat(getComputedStyle(words).fontSize)
+			});
+			if (target && said) {
+				const high = target.offsetHeight;
+				const own = {
+					x: said.offsetLeft,
+					y: target.offsetTop + said.offsetTop + said.offsetHeight / 2
+				};
+				const over = target.dataset.side === "above" ? high : -high;
+				const at = freeTarget(line, sizeOf(said), own, own.y + over, within, others);
+				said.style.setProperty("--_dx", `${at.x - own.x}px`);
+				said.style.setProperty("--_dy", `${at.y - own.y}px`);
+				said.toggleAttribute("data-crossed", at.crossed);
+				const y = target.offsetTop + (over > 0 ? high : 0);
+				others.push(boxOf(said), {
+					...within,
+					top: y,
+					bottom: y
+				});
+			}
+			if (!amount) return;
+			const free = freePlace(line, dots.findIndex((dot) => dot.matches("[data-now]")), sizeOf(amount), {
+				...within,
+				right: boxOf(chart).right
+			}, others);
+			amount.style.setProperty("--_dx", `${free ? free.x - amount.offsetWidth / 2 : 0}px`);
+			amount.style.setProperty("--_dy", `${free?.y ?? 0}px`);
+			amount.style.setProperty("--_shown", free ? "visible" : "hidden");
+		};
+		const watch = new ResizeObserver(place);
+		watch.observe(plot);
+		for (const words of [amount, said]) if (words) watch.observe(words);
+		return () => watch.disconnect();
+	}
 	// src/lib/ui/number-text.ts
 	/** The whole part of `s` grouped by threes, the point and what follows it left as they are: `12480.25` is
 	`12,480.25`. A leading minus is kept. */
@@ -1312,7 +1479,7 @@
 		return null;
 	}
 	// src/lib/ui/figures.ts
-	var tidy = (n) => Number(n.toPrecision(12)) || 0;
+	var tidy$1 = (n) => Number(n.toPrecision(12)) || 0;
 	var signed$1 = (n, words) => n < 0 && /[1-9]/.test(words) ? `−${words}` : words;
 	/** An amount in full: 9,220,000원, with a true minus sign. */
 	var fullAmount = (n, unit = "") => signed$1(n, groupNumber(Math.abs(n))) + unit;
@@ -1322,11 +1489,11 @@
 		const abs = Math.abs(n);
 		const inUnit = (unit, below) => {
 			let places = abs / unit < below ? 1 : 0;
-			if (step) for (places = 0; places < 4 && tidy(step / unit * 10 ** places) % 1;) places++;
-			return tidy(Number((abs / unit).toFixed(places)));
+			if (step) for (places = 0; places < 4 && tidy$1(step / unit * 10 ** places) % 1;) places++;
+			return tidy$1(Number((abs / unit).toFixed(places)));
 		};
 		const man = inUnit(1e4, 10);
-		return signed$1(n, man >= 1e4 ? `${groupNumber(inUnit(1e8, 100))}억` : abs >= 1e4 ? `${groupNumber(man)}만` : groupNumber(tidy(abs)));
+		return signed$1(n, man >= 1e4 ? `${groupNumber(inUnit(1e8, 100))}억` : abs >= 1e4 ? `${groupNumber(man)}만` : groupNumber(tidy$1(abs)));
 	};
 	var figuresOf = (points) => points.flatMap((p) => [p.value, p.before ?? null]).filter((v) => v !== null);
 	/** The lines of a value axis: 1, 2 or 5 times a power of ten apart, four or five of them, from under the least value to
@@ -1346,13 +1513,13 @@
 			2,
 			5
 		]) {
-			const step = tidy(times * 10 ** power);
-			let from = Math.floor(tidy(low / step));
-			let to = Math.ceil(tidy(high / step));
+			const step = tidy$1(times * 10 ** power);
+			let from = Math.floor(tidy$1(low / step));
+			let to = Math.ceil(tidy$1(high / step));
 			if (to - from > 4) continue;
 			while (to - from < 3) if (low / step - from < to - high / step && !(from <= 0 && low >= 0)) from--;
 			else to++;
-			return Array.from({ length: to - from + 1 }, (_, i) => tidy((from + i) * step));
+			return Array.from({ length: to - from + 1 }, (_, i) => tidy$1((from + i) * step));
 		}
 	}
 	/** One scale for several column charts or rank bars, so that they can be compared: zero, and the least and the greatest
@@ -1423,10 +1590,10 @@
 		const now = currentOf(points);
 		const lines = axisLines([...figuresOf(points), ...target === void 0 ? [] : [target]]);
 		const [low, high] = [lines[0], lines[lines.length - 1]];
-		const y = (v) => tidy((high - v) / (high - low) * 100);
+		const y = (v) => tidy$1((high - v) / (high - low) * 100);
 		const marks = points.map((p, i) => ({
 			...monthMark(p, i, n, now, unit),
-			x: n > 1 ? tidy(i / (n - 1) * 100) : 100,
+			x: n > 1 ? tidy$1(i / (n - 1) * 100) : 100,
 			y: p.value === null ? null : y(p.value)
 		}));
 		const pathOf = (drawn) => {
@@ -1512,7 +1679,7 @@
 		const rows = monthRows(series);
 		const points = series.length ? rows.map((row) => row.find((p) => p.value !== null && !p.forecast) ?? row[0]) : given;
 		const now = currentOf(points);
-		const y = (v) => tidy((max - Math.min(max, Math.max(min, v))) / size * 100);
+		const y = (v) => tidy$1((max - Math.min(max, Math.max(min, v))) / size * 100);
 		const zero = max || min ? y(0) : 100;
 		const columnOf = (p) => {
 			const at = p.value ? y(p.value) : zero;
@@ -1522,7 +1689,7 @@
 				unknown: p.value === null && !!p.reason,
 				below: (p.value ?? 0) < 0,
 				top: Math.min(at, zero),
-				height: tidy(Math.abs(zero - at))
+				height: tidy$1(Math.abs(zero - at))
 			};
 		};
 		return {
@@ -1535,7 +1702,7 @@
 				kind,
 				words: KINDS[kind]
 			})),
-			periods: periodsOf(points, (i) => tidy((i + .5) / points.length * 100)),
+			periods: periodsOf(points, (i) => tidy$1((i + .5) / points.length * 100)),
 			marks: points.map((p, i) => {
 				const mark = {
 					...monthMark(p, i, points.length, now, unit),
@@ -1563,13 +1730,13 @@
 		const own = sharedScale(rows);
 		const min = Math.min(0, scale.min ?? own.min);
 		const max = Math.max(0, scale.max ?? own.max);
-		const x = (v) => tidy((Math.min(max, Math.max(min, v)) - min) / (max - min || 1) * 100);
+		const x = (v) => tidy$1((Math.min(max, Math.max(min, v)) - min) / (max - min || 1) * 100);
 		const zero = x(0);
 		return {
 			zero,
 			runs: rows.map((r) => ({
 				from: Math.min(zero, x(r.value)),
-				width: tidy(Math.abs(x(r.value) - zero)),
+				width: tidy$1(Math.abs(x(r.value) - zero)),
 				before: r.before === void 0 ? void 0 : x(r.before)
 			}))
 		};
@@ -1587,7 +1754,7 @@
 			};
 			const share = Math.max(0, p.value) / sum * 100;
 			return {
-				share: tidy(share),
+				share: tidy$1(share),
 				words: share > 0 && share < .5 ? "1% 미만" : `${Math.round(share)}%`,
 				tone: String(p.tone ?? Math.min(12, i + 1))
 			};
@@ -1612,6 +1779,11 @@
 		if (!next) return;
 		marks.forEach((m) => m.tabIndex = m === next ? 0 : -1);
 		next.focus();
+	}
+	// src/lib/ui/behaviours/indicators/figure-marks.ts
+	function wireFigureMarks(el) {
+		on$31(el, "keydown", moveMark);
+		placeWords(el);
 	}
 	// src/lib/ui/mini-figure.ts
 	var places$2 = (n) => Number(n.toFixed(2)) || 0;
@@ -1680,6 +1852,107 @@
 			said: [`${fullAmount(of, unit)} 가운데 ${value === null ? "모름" : fullAmount(value, unit)}`]
 		};
 	}
+	// src/lib/ui/swing-figure.ts
+	var plus = (v) => v > 0 ? "+" : "";
+	var far$1 = (r) => Math.max(Math.abs(r.value ?? 0), Math.abs(r.opposite ?? 0));
+	/** About how wide words are, in em: the bars leave as much free at their ends. */
+	var widthOf = (words) => [...words].reduce((sum, c) => sum + (/[\d+−]/.test(c) ? .66 : /[.,]/.test(c) ? .36 : 1), 0);
+	function swingFigure({ rows, sides = ["반대로 하면", "이렇게 하면"], unit = "", max = 0 }) {
+		const sorted = [...rows].sort((a, b) => far$1(b) - far$1(a));
+		const longest = Math.max(max, ...rows.map(far$1)) || 1;
+		const both = rows.some((r) => r.opposite !== void 0);
+		const full = (v) => v === null ? "모름" : plus(v) + fullAmount(v, unit);
+		const sideOf = (r, side) => {
+			const v = side ? r.value : r.opposite;
+			if (v === void 0) return void 0;
+			return {
+				side: side ? "right" : "left",
+				way: !v ? void 0 : v < 0 ? "loss" : "gain",
+				run: Number((Math.abs(v ?? 0) / longest * 100).toFixed(2)),
+				words: v === null ? "모름" : plus(v) + shortAmount(v),
+				said: `${[r.name, r.note].filter(Boolean).join(", ")}\n${sides[side]} ${full(v)}`
+			};
+		};
+		const drawn = sorted.map((r) => ({
+			name: r.name,
+			note: r.note,
+			left: sideOf(r, 0),
+			right: sideOf(r, 1)
+		}));
+		const words = drawn.flatMap((r) => [r.left?.words ?? "", r.right.words]);
+		return {
+			both,
+			sides,
+			room: Number(Math.max(0, ...words.map(widthOf)).toFixed(2)),
+			rows: drawn,
+			table: {
+				heads: ["이름", ...both ? sides : [sides[1]]],
+				rows: sorted.map((r) => ({
+					name: r.note ? `${r.name} (${r.note})` : r.name,
+					cells: (both ? [r.opposite, r.value] : [r.value]).map((v) => ({
+						words: v === void 0 ? "–" : full(v),
+						long: false
+					}))
+				}))
+			}
+		};
+	}
+	// src/lib/ui/waterfall-figure.ts
+	var tidy = (n) => Number(n.toPrecision(12)) || 0;
+	function waterfallFigure(given) {
+		const { whole, steps, rest = "남는 돈", unit = "" } = given;
+		const levels = [0, whole.value];
+		for (const s of steps) levels.push(tidy(levels.at(-1) + (s.value ?? 0)));
+		const left = levels.at(-1);
+		const [min, max] = [Math.min(given.min ?? 0, ...levels), Math.max(given.max ?? 0, ...levels)];
+		const size = max - min || 1;
+		const y = (v) => tidy((max - v) / size * 100);
+		const without = steps.filter((s) => s.value === null).map((s) => s.name);
+		const columnOf = (kind, name, value, [from, to], note) => {
+			const plus = kind === "step" && value !== null && value > 0 ? "+" : "";
+			const full = value === null ? "모름" : plus + fullAmount(value, unit);
+			const high = Math.max(from, to);
+			return {
+				kind,
+				name,
+				note,
+				/** Stands in the place of the amount, in short; its whole is in `said`. */
+				words: value === null ? "–" : plus + shortAmount(value),
+				said: `${name} ${full}${note ? `, ${note}` : ""}`,
+				cell: {
+					words: note ? `${full}, ${note}` : full,
+					long: !!note
+				},
+				falls: (value ?? 0) < 0,
+				/** Nothing to draw: not known, or zero. */
+				empty: !value,
+				/** The amount stands under it: over it is the line at zero. */
+				under: high <= 0 && Math.min(from, to) < 0,
+				top: y(high),
+				run: tidy(Math.abs(to - from) / size * 100),
+				/** The level it takes over from the one before, and the one it hands on. */
+				from: kind === "whole" ? void 0 : y(kind === "rest" ? to : from),
+				to: kind === "rest" ? void 0 : y(to)
+			};
+		};
+		const columns = [
+			columnOf("whole", whole.name, whole.value, [0, whole.value]),
+			...steps.map((s, i) => columnOf("step", s.name, s.value, [levels[i + 1], levels[i + 2]], s.value === null ? s.reason : void 0)),
+			columnOf("rest", rest, left, [0, left], without.length ? `${without.join(", ")} 없이 셈` : void 0)
+		];
+		return {
+			zero: y(0),
+			hangs: columns.some((c) => c.under),
+			columns,
+			table: {
+				heads: ["이름", "값"],
+				rows: columns.map((c) => ({
+					name: c.name,
+					cells: [c.cell]
+				}))
+			}
+		};
+	}
 	// src/lib/ui/topics/charts.ts
 	var { attrs: attrs$30 } = UI;
 	var flag$1 = (name, set) => set ? ` data-${name}="true"` : "";
@@ -1733,84 +2006,360 @@
 		const { line, ground, dot, said } = miniLine(points, unit);
 		return whole(label, said, `<span class="ui-mini-chart__plot"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="ui-mini-chart__ground" d="${ground}"></path><path class="ui-mini-chart__line" d="${line}"></path></svg>${dot ? `<i class="ui-mini-chart__dot" style="--_x:${dot.x};--_y:${dot.y}"></i>` : ""}</span>`);
 	};
+	var waterfallSample = (p = {}) => ({
+		whole: {
+			name: "들어온 돈",
+			value: p["below-zero"] === "true" ? 210 : 350
+		},
+		steps: [
+			{
+				name: "원두와 우유",
+				value: -96
+			},
+			...p.adds === "true" ? [{
+				name: "받은 지원금",
+				value: 40
+			}] : [],
+			{
+				name: "가게 세",
+				value: -80
+			},
+			...p.tiny === "true" ? [{
+				name: "은행 수수료",
+				value: -1
+			}] : [],
+			p.unknown === "true" ? {
+				name: "전기와 물",
+				value: null,
+				reason: "고지서가 안 옴"
+			} : {
+				name: "전기와 물",
+				value: -18
+			},
+			{
+				name: "함께 일하는 사람",
+				value: -74
+			}
+		],
+		rest: "남는 돈",
+		unit: "만원"
+	});
+	/** The figures of a chart as a table. */
+	var tableOf = (id, p, label, { heads, rows }) => `<div ${attrs$30(id, {
+		height: p.height === "fill" ? p.height : void 0,
+		view: p.view
+	})}><div class="ui-table-wrap" data-ui="table-scroll"><table ${attrs$30("table", {
+		density: "compact",
+		state: "default",
+		total: "false",
+		pin: "none",
+		"name-width": "fixed",
+		scroll: "own",
+		frame: "none"
+	})} tabindex="0" aria-label="${label}"><thead><tr>${heads.map((h, i) => `<th${i ? " data-type=\"num\"" : ""}><span class="ui-table__label">${h}</span></th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr><th scope="row">${r.name}</th>${r.cells.map((c) => `<td data-type="num"${c.long ? " data-wrap=\"\"" : ""}>${c.words}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>`;
+	var tipOf = (words) => `<span class="ui-tooltip" data-side="top" role="tooltip">${words}</span>`;
+	var noted = (name, note) => name + (note ? `<small>${note}</small>` : "");
+	var waterfallChart = (p = {}, given = waterfallSample(p)) => {
+		const label = "한 달에 들어온 돈에서 빠진 것";
+		const { zero, hangs, columns, table } = waterfallFigure(given);
+		if (p.view === "table") return tableOf("waterfall-chart", p, label, table);
+		const link = (y, out = false) => y === void 0 ? "" : `<i class="ui-waterfall-chart__link"${flag$1("out", out)} style="--_y:${y}"></i>`;
+		return `<div ${attrs$30("waterfall-chart", { height: p.height === "fill" ? p.height : void 0 })} data-ui="waterfall-chart"><div class="ui-waterfall-chart__fit" style="--_n:${columns.length};--_zero:${zero}"><ul class="ui-waterfall-chart__columns" aria-label="${label}"${flag$1("hangs", hangs)}>${columns.map((c, i) => `<li class="ui-waterfall-chart__column" data-kind="${c.kind}"${flag$1("falls", c.falls)}${flag$1("empty", c.empty)}${flag$1("under", c.under)} style="--_top:${c.top};--_run:${c.run}"><span class="ui-waterfall-chart__mark ui-tooltip-anchor" role="img" aria-label="${c.said}" tabindex="${i ? -1 : 0}">${link(c.from)}${link(c.to, true)}${c.empty ? "" : "<i class=\"ui-waterfall-chart__bar\"></i>"}${tipOf(c.said)}</span><b class="ui-waterfall-chart__amount" aria-hidden="true">${c.words}</b><span class="ui-waterfall-chart__name" aria-hidden="true">${noted(c.name, c.note)}</span></li>`).join("")}</ul></div></div>`;
+	};
+	UI.part("waterfall-chart", wireFigureMarks);
+	var swingSample = (p = {}) => ({
+		rows: [
+			{
+				name: "하루에 파는 잔",
+				note: "10잔 늘림",
+				value: 42,
+				opposite: -42
+			},
+			{
+				name: "한 잔 값",
+				note: "500원 올림",
+				value: 65,
+				opposite: -71
+			},
+			{
+				name: "가게 세",
+				note: "10만원 내림",
+				value: 10,
+				opposite: -10
+			},
+			{
+				name: "여는 시간",
+				note: "한 시간 늘림",
+				value: 24,
+				opposite: -31
+			},
+			{
+				name: "우유 바꾸기",
+				note: "한 통에 300원 쌈",
+				value: 6,
+				opposite: p.unknown === "true" ? null : -4
+			}
+		].map((r) => p.opposite === "false" ? {
+			...r,
+			opposite: void 0
+		} : r),
+		unit: "만원"
+	});
+	var swingBars = (p = {}, given = swingSample(p)) => {
+		const label = "한 달에 남는 돈을 바꾸는 것";
+		const { both, sides, room, rows, table } = swingFigure(given);
+		if (p.view === "table") return tableOf("swing-bars", p, label, table);
+		const head = (side, words) => `<span class="ui-swing-bars__side" data-side="${side}">${words}</span>`;
+		const mark = (s, stop) => s ? `<span class="ui-swing-bars__mark ui-tooltip-anchor" data-side="${s.side}"${s.way ? ` data-way="${s.way}"` : ""} role="img" aria-label="${s.said.replace("\n", ", ")}" tabindex="${stop ? 0 : -1}" style="--_run:${s.run}">${s.way ? "<i class=\"ui-swing-bars__bar\"></i>" : ""}<b class="ui-swing-bars__amount">${s.words}</b>${tipOf(s.said)}</span>` : "";
+		return `<div ${attrs$30("swing-bars", { height: p.height === "fill" ? p.height : void 0 })} data-ui="swing-bars"><div class="ui-swing-bars__plot"${both ? "" : " data-sides=\"one\""} style="--_room:${room}"><div class="ui-swing-bars__head" aria-hidden="true">${both ? head("left", sides[0]) : ""}${head("right", sides[1])}</div><ul class="ui-swing-bars__rows" aria-label="${label}">${rows.map((r, i) => `<li class="ui-swing-bars__row"><span class="ui-swing-bars__name">${noted(r.name, r.note)}</span>${mark(r.left, !i)}${mark(r.right, !i && !r.left)}</li>`).join("")}</ul></div></div>`;
+	};
+	UI.part("swing-bars", wireFigureMarks);
 	var charts = {
 		id: "charts",
 		ko: "대시보드 그래프",
 		en: "Charts",
-		items: [{
-			id: "mini-chart",
-			ko: "작은 그래프",
-			en: "Mini chart",
-			also: [
-				"스파크라인",
-				"숫자 밑 그래프",
-				"미니 차트"
-			],
-			keywords: [
-				"큰 숫자 밑의 작은 선",
-				"축이 없는 작은 막대",
-				"몇 개 가운데 몇 개를 네모로",
-				"끝에 점이 있는 선"
-			],
-			use: "핵심 숫자 하나가 어떻게 움직였는지 그 숫자 칸의 발에 보일 때. 처음과 마지막 값은 가리키거나 누르면 나온다.",
-			rules: [
-				"이어지는 값은 선, 달마다 따로 세는 양은 막대, 몇 개 가운데 몇 개는 네모로 그린다.",
-				"모르는 값은 null로 준다. 0으로 그리거나 선으로 잇지 않는다.",
-				"네모는 마흔 개까지. 더 많으면 가로 막대 측정기(linear-meter)를 쓴다."
-			],
-			diff: {
-				"line-chart": "축과 달 이름이 없고, 숫자 칸에 딸린 그림",
-				"column-chart": "한 달 한 달의 값이 아니라 움직임만",
-				"linear-meter": "비율이 아니라 낱개를 센다"
-			},
-			props: {
-				form: [
-					"line",
-					"bars",
-					"squares"
+		items: [
+			{
+				id: "mini-chart",
+				ko: "작은 그래프",
+				en: "Mini chart",
+				also: [
+					"스파크라인",
+					"숫자 밑 그래프",
+					"미니 차트"
 				],
-				"below-zero": ["false", "true"],
-				unknown: ["false", "true"]
-			},
-			labels: {
-				form: "모양",
-				line: "선",
-				bars: "막대",
-				squares: "네모",
-				"below-zero": "0 아래로 내려간 값",
-				unknown: "모르는 값"
-			},
-			parts: {
-				"선의 자리": "plot",
-				선: "line",
-				"옅은 바탕": "ground",
-				"마지막 점": "dot",
-				막대: "bars",
-				네모: "squares"
-			},
-			slots: {},
-			needs: ["feedback"],
-			tokens: [
-				"color/track",
-				"color/bar",
-				"color/ink",
-				"color/ink-3",
-				"radius/s",
-				"radius/pill",
-				"line/hair",
-				"line/mark"
-			],
-			wide: true,
-			render: (p) => miniChart(p),
-			stage: () => `<div class="demo-charts-minis">${[
-				{ form: "line" },
-				{
-					form: "bars",
-					"below-zero": "true"
+				keywords: [
+					"큰 숫자 밑의 작은 선",
+					"축이 없는 작은 막대",
+					"몇 개 가운데 몇 개를 네모로",
+					"끝에 점이 있는 선"
+				],
+				use: "핵심 숫자 하나가 어떻게 움직였는지 그 숫자 칸의 발에 보일 때. 처음과 마지막 값은 가리키거나 누르면 나온다.",
+				rules: [
+					"이어지는 값은 선, 달마다 따로 세는 양은 막대, 몇 개 가운데 몇 개는 네모로 그린다.",
+					"모르는 값은 null로 준다. 0으로 그리거나 선으로 잇지 않는다.",
+					"네모는 마흔 개까지. 더 많으면 가로 막대 측정기(linear-meter)를 쓴다."
+				],
+				diff: {
+					"line-chart": "축과 달 이름이 없고, 숫자 칸에 딸린 그림",
+					"column-chart": "한 달 한 달의 값이 아니라 움직임만",
+					"linear-meter": "비율이 아니라 낱개를 센다"
 				},
-				{ form: "squares" }
-			].map((p) => miniChart(p)).join("")}</div>`
-		}]
+				props: {
+					form: [
+						"line",
+						"bars",
+						"squares"
+					],
+					"below-zero": ["false", "true"],
+					unknown: ["false", "true"]
+				},
+				labels: {
+					form: "모양",
+					line: "선",
+					bars: "막대",
+					squares: "네모",
+					"below-zero": "0 아래로 내려간 값",
+					unknown: "모르는 값"
+				},
+				parts: {
+					"선의 자리": "plot",
+					선: "line",
+					"옅은 바탕": "ground",
+					"마지막 점": "dot",
+					막대: "bars",
+					네모: "squares"
+				},
+				slots: {},
+				needs: ["feedback"],
+				tokens: [
+					"color/track",
+					"color/bar",
+					"color/ink",
+					"color/ink-3",
+					"radius/s",
+					"radius/pill",
+					"line/hair",
+					"line/mark"
+				],
+				wide: true,
+				render: (p) => miniChart(p),
+				stage: () => `<div class="demo-charts-minis">${[
+					{ form: "line" },
+					{
+						form: "bars",
+						"below-zero": "true"
+					},
+					{ form: "squares" }
+				].map((p) => miniChart(p)).join("")}</div>`
+			},
+			{
+				id: "waterfall-chart",
+				ko: "계단 막대",
+				en: "Waterfall chart",
+				also: [
+					"폭포 차트",
+					"워터폴",
+					"브리지 차트"
+				],
+				keywords: [
+					"번 돈에서 무엇이 빠지고 얼마가 남는지",
+					"계단처럼 내려가는 막대",
+					"처음과 끝 사이에 더하고 뺀 것",
+					"매출에서 이익까지"
+				],
+				use: "처음 값에서 무엇이 얼마씩 빠지거나 더해져서 마지막 값이 되는지 보일 때.",
+				rules: [
+					"마지막 값은 주지 않는다. 처음 값과 단계를 더해 부품이 스스로 셈한다.",
+					"빠지는 것은 0보다 작은 수로, 더해지는 것은 0보다 큰 수로 준다.",
+					"모르는 단계는 null과 까닭(reason)으로 준다. 마지막 칸이 그것 없이 셈했다고 밝힌다.",
+					"아주 작은 단계도 보이도록 가장 낮은 높이가 있다. 정확한 크기는 적힌 숫자로 읽는다.",
+					"좁은 곳에서는 줄이지 않고 위에서 아래로 가는 줄로 바뀐다."
+				],
+				diff: {
+					"split-bar": "몫이 아니라 빼고 더하는 차례를 보일 때",
+					"column-chart": "달마다의 값이 아니라 한 값이 다른 값이 되는 길"
+				},
+				props: {
+					adds: ["false", "true"],
+					"below-zero": ["false", "true"],
+					unknown: ["false", "true"],
+					tiny: ["false", "true"],
+					height: ["own", "fill"],
+					view: ["chart", "table"]
+				},
+				labels: {
+					adds: "더해지는 단계",
+					"below-zero": "0 아래로 끝남",
+					unknown: "모르는 단계",
+					tiny: "아주 작은 단계",
+					height: "높이",
+					own: "정해진 높이",
+					fill: "놓인 자리를 채움",
+					view: "보기",
+					chart: "그래프",
+					table: "표"
+				},
+				parts: {
+					"들어갈 자리를 재는 틀": "fit",
+					"칸 모두": "columns",
+					"칸 하나": "column",
+					"가리키는 자리": "mark",
+					막대: "bar",
+					"이어 주는 점선": "link",
+					값: "amount",
+					이름: "name"
+				},
+				slots: {},
+				needs: ["basics", "feedback"],
+				tokens: [
+					"color/surface",
+					"color/ink",
+					"color/ink-2",
+					"color/ink-3",
+					"color/diverging-low-2",
+					"color/diverging-high-2",
+					"type/small",
+					"weight/body",
+					"weight/control",
+					"weight/title",
+					"space/2",
+					"space/3",
+					"radius/s",
+					"radius/meter",
+					"line/hair",
+					"line/mark"
+				],
+				wide: true,
+				render: (p) => waterfallChart(p),
+				stage: () => {
+					const given = waterfallSample();
+					return `<div class="demo-charts-figure"><p class="ui-box__caption">이번 달에 들어오고 나간 돈 · 원</p>${waterfallChart({ height: "fill" }, {
+						...given,
+						steps: given.steps.slice(0, 3)
+					})}</div>`;
+				}
+			},
+			{
+				id: "swing-bars",
+				ko: "양쪽 막대",
+				en: "Swing bars",
+				also: [
+					"토네이도 차트",
+					"민감도 막대",
+					"나비 막대"
+				],
+				keywords: [
+					"무엇을 바꾸면 결과가 가장 많이 달라지는지",
+					"가운데 줄에서 양쪽으로 뻗는 막대",
+					"올리면 얼마, 내리면 얼마",
+					"무엇부터 손댈지"
+				],
+				use: "바꿀 수 있는 것 여럿 가운데 어느 하나가 결과를 가장 많이 바꾸는지 견줄 때.",
+				rules: [
+					"한 줄에 한 가지만 바꾼다. 얼마나 바꾸는지는 이름 밑의 작은 줄(note)에 적는다.",
+					"줄의 차례는 주지 않아도 된다. 가장 긴 막대가 맨 위로 간다.",
+					"왼쪽과 오른쪽은 무엇을 하는지이고, 이익인지 손해인지는 부호와 색이 말한다.",
+					"반대쪽을 모르면 null, 아예 묻지 않으면 비워 둔다. 모두 비우면 한쪽만 그린다."
+				],
+				diff: { "rank-bars": "한 값의 크기 순서가 아니라, 바꿨을 때 양쪽으로 달라지는 폭" },
+				props: {
+					opposite: ["true", "false"],
+					unknown: ["false", "true"],
+					height: ["own", "fill"],
+					view: ["chart", "table"]
+				},
+				labels: {
+					opposite: "반대쪽 막대",
+					unknown: "모르는 쪽",
+					height: "높이",
+					own: "정해진 높이",
+					fill: "놓인 자리를 채움",
+					view: "보기",
+					chart: "그래프",
+					table: "표"
+				},
+				parts: {
+					"그림 전체": "plot",
+					머리: "head",
+					"쪽의 이름": "side",
+					"줄 모두": "rows",
+					"줄 하나": "row",
+					이름: "name",
+					"가리키는 자리": "mark",
+					막대: "bar",
+					값: "amount"
+				},
+				slots: {},
+				needs: ["basics", "feedback"],
+				tokens: [
+					"color/ink",
+					"color/ink-2",
+					"color/ink-3",
+					"color/diverging-low-2",
+					"color/diverging-high-2",
+					"type/label",
+					"type/small",
+					"weight/body",
+					"weight/control",
+					"weight/title",
+					"space/2",
+					"space/3",
+					"radius/meter",
+					"line/hair",
+					"line/mark"
+				],
+				wide: true,
+				render: (p) => swingBars(p),
+				stage: () => {
+					const given = swingSample();
+					return `<div class="demo-charts-figure"><p class="ui-box__caption">한 달에 남는 돈이 달라지는 만큼 · 원</p>${swingBars({}, {
+						...given,
+						rows: [given.rows[1], given.rows[0]]
+					})}</div>`;
+				}
+			}
+		]
 	};
 	// src/lib/ui/topics/basics.ts
 	var { icon: icon$31, attrs: attrs$29, pic: pic$10, $: $$30, $$: $$$22, on: on$30 } = UI;
@@ -10754,178 +11303,6 @@
 			el.dataset.ready = "";
 			put($$31("[aria-selected=\"true\"]", el) || list[0]);
 		}).observe(el);
-	}
-	// src/lib/ui/amount-place.ts
-	var GAP$1 = 3;
-	var DOT = 6;
-	var grown = (b, by) => ({
-		left: b.left - by,
-		top: b.top - by,
-		right: b.right + by,
-		bottom: b.bottom + by
-	});
-	var meet = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
-	/** Whether the line from `p` to `q` runs through the box: what is left of it between the box's sides. */
-	var runsThrough = (p, q, box) => {
-		let [from, to] = [0, 1];
-		for (const [start, run, low, high] of [[
-			p.x,
-			q.x - p.x,
-			box.left,
-			box.right
-		], [
-			p.y,
-			q.y - p.y,
-			box.top,
-			box.bottom
-		]]) {
-			if (!run && (start <= low || start >= high)) return false;
-			if (!run) continue;
-			const ends = [(low - start) / run, (high - start) / run];
-			from = Math.max(from, Math.min(...ends));
-			to = Math.min(to, Math.max(...ends));
-		}
-		return from < to;
-	};
-	/** Whether the box meets a dot of the line, but for the one that is `own`. */
-	var onDot = (box, line, own) => line.some((p, i) => i !== own && meet({
-		left: p.x,
-		top: p.y,
-		right: p.x,
-		bottom: p.y
-	}, grown(box, DOT)));
-	var onLine = (box, line) => line.some((p, i) => i > 0 && runsThrough(line[i - 1], p, grown(box, GAP$1)));
-	var onOther = (box, within, others) => box.left < within.left || box.top < within.top || box.right > within.right || box.bottom > within.bottom || others.some((o) => meet(o, grown(box, GAP$1)));
-	/** The middle of the words, from the dot, in px; nothing where no place is free. `line` is all the dots in order, `now`
-	the current one, `within` what the words stay in, `others` what else they keep clear of. */
-	function freePlace(line, now, words, within, others) {
-		const dot = line[now];
-		const next = line[now + 1];
-		const [half, off] = [words.width / 2, words.height / 2 + 11];
-		const side = next && next.y < dot.y ? 1 : -1;
-		return [...[side, -side].flatMap((s) => [
-			1,
-			.5,
-			0,
-			-.5,
-			-1
-		].map((at) => ({
-			x: at * half,
-			y: s * off
-		}))), {
-			x: -half - 10,
-			y: 0
-		}].find(({ x, y }) => {
-			const box = {
-				left: dot.x + x - half,
-				top: dot.y + y - words.height / 2,
-				right: dot.x + x + half,
-				bottom: dot.y + y + words.height / 2
-			};
-			return !onOther(box, within, others) && !onDot(box, line, now) && !onLine(box, line);
-		});
-	}
-	/** Where the words of the target stand: their left edge and the middle of their height, in px, and whether they lie over
-	a line there. `own` is where the look puts them, `over` the other side of the target's line; along the line they keep
-	to the ends as long as one is free. */
-	function freeTarget(line, words, own, over, within, others) {
-		const far = within.right - words.width;
-		const steps = Array.from({ length: 19 }, (_, i) => far * (i + 1) / 20);
-		const places = [[own.x, far - own.x], steps].flatMap((xs) => [own.y, over].flatMap((y) => xs.map((x) => ({
-			x,
-			y
-		}))));
-		const boxOf = ({ x, y }) => ({
-			left: x,
-			top: y - words.height / 2,
-			right: x + words.width,
-			bottom: y + words.height / 2
-		});
-		const open = places.filter((at) => {
-			const box = boxOf(at);
-			return !onOther(box, within, others) && !onDot(box, line);
-		});
-		const free = open.find((at) => !onLine(boxOf(at), line));
-		return {
-			...free ?? open[0] ?? own,
-			crossed: !free
-		};
-	}
-	/** Puts the words in their places, now and whenever the chart or the words change their size. Gives back what ends it. */
-	function placeWords(chart) {
-		const plot = chart.querySelector(".ui-line-chart__plot");
-		const amount = plot?.querySelector(":scope > .ui-line-chart__end[data-side]");
-		const target = plot?.querySelector(".ui-line-chart__target");
-		const said = target?.querySelector("span");
-		if (!plot || !amount && !said || typeof ResizeObserver === "undefined") return;
-		const place = () => {
-			const origin = plot.getBoundingClientRect();
-			const scale = origin.width / plot.offsetWidth;
-			if (!scale) return;
-			const boxOf = (what) => {
-				const { left, top, right, bottom } = what.getBoundingClientRect();
-				return {
-					left: (left - origin.left) / scale,
-					top: (top - origin.top) / scale,
-					right: (right - origin.left) / scale,
-					bottom: (bottom - origin.top) / scale
-				};
-			};
-			const dots = [...plot.querySelectorAll(".ui-line-chart__dot")];
-			const line = dots.map((dot) => {
-				const { left, top, right, bottom } = boxOf(dot);
-				return {
-					x: (left + right) / 2,
-					y: (top + bottom) / 2
-				};
-			});
-			const others = [...chart.querySelectorAll(".ui-line-chart__end[data-forecast]")].map(boxOf);
-			const within = {
-				left: 0,
-				top: -8,
-				right: plot.offsetWidth,
-				bottom: plot.offsetHeight
-			};
-			const sizeOf = (words) => ({
-				width: words.offsetWidth,
-				height: parseFloat(getComputedStyle(words).fontSize)
-			});
-			if (target && said) {
-				const high = target.offsetHeight;
-				const own = {
-					x: said.offsetLeft,
-					y: target.offsetTop + said.offsetTop + said.offsetHeight / 2
-				};
-				const over = target.dataset.side === "above" ? high : -high;
-				const at = freeTarget(line, sizeOf(said), own, own.y + over, within, others);
-				said.style.setProperty("--_dx", `${at.x - own.x}px`);
-				said.style.setProperty("--_dy", `${at.y - own.y}px`);
-				said.toggleAttribute("data-crossed", at.crossed);
-				const y = target.offsetTop + (over > 0 ? high : 0);
-				others.push(boxOf(said), {
-					...within,
-					top: y,
-					bottom: y
-				});
-			}
-			if (!amount) return;
-			const free = freePlace(line, dots.findIndex((dot) => dot.matches("[data-now]")), sizeOf(amount), {
-				...within,
-				right: boxOf(chart).right
-			}, others);
-			amount.style.setProperty("--_dx", `${free ? free.x - amount.offsetWidth / 2 : 0}px`);
-			amount.style.setProperty("--_dy", `${free?.y ?? 0}px`);
-			amount.style.setProperty("--_shown", free ? "visible" : "hidden");
-		};
-		const watch = new ResizeObserver(place);
-		watch.observe(plot);
-		for (const words of [amount, said]) if (words) watch.observe(words);
-		return () => watch.disconnect();
-	}
-	// src/lib/ui/behaviours/indicators/figure-marks.ts
-	function wireFigureMarks(el) {
-		on$31(el, "keydown", moveMark);
-		placeWords(el);
 	}
 	// src/lib/ui/topics/indicators.ts
 	var { icon: icon$25, attrs: attrs$23, $: $$23, $$: $$$19, on: on$23 } = UI;
