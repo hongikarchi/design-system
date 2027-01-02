@@ -8,6 +8,7 @@ import { wireDots } from '../behaviours/charts/dots';
 import { wireHeat } from '../behaviours/charts/heat-grid';
 import { wireFigureMarks } from '../behaviours/indicators/figure-marks';
 import { figureTable, maskOf, monthNames, noteList, noteMarks, periodRow } from '../figure-markup';
+import { countFigure, countTable, type CountGiven } from '../count-figure';
 import { fullAmount, moveMark } from '../figures';
 import { flowFigure, flowTable, type FlowGiven, type FlowStep } from '../flow-figure';
 import { BARE_HINT, heatFigure, type HeatGiven, type HeatRow } from '../heat-figure';
@@ -15,6 +16,8 @@ import type { DotNote } from '../dot-figure';
 import { limitFigure, limitTable, type LimitGiven } from '../limit-figure';
 import { mapFigure, mapTable, type MapDot, type MapGiven } from '../map-figure';
 import { miniBars, miniLine, miniSquares } from '../mini-figure';
+import { ringFigure, ringTable, type RingsGiven } from '../ring-figure';
+import { rowFigure, rowTable, type RowsGiven } from '../row-figure';
 import { slopeFigure, slopeTable, type SlopeGiven } from '../slope-figure';
 import { stackFigure, stackTable, type StackPart } from '../stack-figure';
 import { swingFigure, type SwingGiven } from '../swing-figure';
@@ -234,6 +237,7 @@ const waterfallSample = (p: Props = {}): WaterfallGiven => ({
   rest: '남는 돈',
   unit: '만원',
 });
+const RING = 'M50 7a43 43 0 0 1 0 86a43 43 0 0 1 0-86';
 const tipOf = (words: string) =>
   `<span class="ui-tooltip" data-side="top" role="tooltip">${words}</span>`;
 const styled = (vars: Record<string, string | number>) =>
@@ -703,6 +707,125 @@ const seatSquares = (p: Props = {}) => {
     `<span class="ui-seat-squares__block"${flag('over', over)}>${all.map((five) => `<span>${five.map(square).join('')}</span>`).join('')}</span>`;
   return `<div ${attrs('seat-squares', { height, size })} style="--_blocks:${blocks}"><div class="ui-seat-squares__body ui-tooltip-anchor" role="img" aria-label="${[label, ...said].join(', ')}" tabindex="0">${fives.length ? `<span class="ui-seat-squares__seats">${block(fives)}${beyond.length ? block(beyond, true) : ''}</span>` : ''}${size && fives.length ? '' : `<div class="ui-seat-squares__words"><span class="ui-seat-squares__count"><b>${count.taken}</b> / ${count.of}${aim ? `<small>${aim}</small>` : ''}</span><ul class="ui-seat-squares__keys">${keys.map((k) => `<li>${square({ kind: k.kind })}<span>${k.name}</span>${k.count ? `<b>${k.count}</b>` : ''}</li>`).join('')}</ul></div>`}${tipOf(said.join('\n'))}</div></div>`;
 };
+
+/* ---- how many and who; where on one scale; shares of groups of different size ---- */
+const mark = (cls: string, said: string[], stop: boolean, more = '', side = 'top') =>
+  `class="${cls} ui-tooltip-anchor"${more} role="img" aria-label="${said.join(', ')}" tabindex="${stop ? 0 : -1}">` +
+  `{}<span class="ui-tooltip" data-side="${side}" role="tooltip">${said.join('\n')}</span>`;
+
+const countSample = (p: Props = {}): CountGiven => {
+  const many = p.people === '430';
+  const unknown = p.unknown === 'true';
+  return {
+    groups: [
+      {
+        name: '처음 온 사람',
+        value: many ? 184 : 14,
+        change: many ? '지난달보다 36명 많음' : '지난달보다 5명 많음',
+        category: p.category === 'true' ? 2 : undefined,
+      },
+      {
+        name: '다시 온 사람',
+        value: unknown ? null : many ? 203 : 23,
+        known: unknown ? '30명 미만' : undefined,
+        change: unknown ? undefined : many ? '지난달보다 12명 적음' : '지난달과 같음',
+        category: p.category === 'true' ? 5 : undefined,
+      },
+      { name: '취소한 사람', value: many ? 43 : 4, crossed: true },
+    ],
+  };
+};
+const countDots = (p: Props = {}, given = countSample(p)) => {
+  const label = '도자기 수업에 온 사람';
+  const height = p.height === 'fill' ? p.height : undefined;
+  if (p.view === 'table')
+    return figureTable(attrs('count-dots', { height, view: p.view }), label, countTable(given));
+  const { rows, most, note } = countFigure(given);
+  return `<div ${attrs('count-dots', { height })} data-ui="count-dots" style="--_n:${most}"><ul class="ui-count-dots__groups" aria-label="${label}">${rows
+    .map((r, i) => {
+      const fives = r.fives
+        .map(
+          (five) =>
+            `<span>${five.map((d) => `<i${flag('rest', d === 'rest')}></i>`).join('')}</span>`,
+        ) // prettier-ignore
+        .join('');
+      const cls = mark('ui-count-dots__dots', r.said, !i, flag('crossed', r.crossed) + flag('none', !r.fives.length) + (r.category ? ` data-category="${r.category}"` : '')); // prettier-ignore
+      return `<li><div class="ui-count-dots__words" aria-hidden="true"><span>${r.name}</span><b${flag('unknown', r.unknown)}>${r.amount}</b>${r.change ? `<small>${r.change}</small>` : ''}</div><span ${cls.replace('{}', fives)}</span></li>`;
+    })
+    .join('')}</ul>${note ? `<p class="ui-count-dots__note">${note}</p>` : ''}</div>`;
+};
+
+const rowSample = (p: Props = {}): RowsGiven => ({
+  things: (
+    [
+      ['물레 첫걸음', 91],
+      ['손으로 빚는 접시', 88],
+      ['유약 입히기', 84],
+      ['아이와 함께 만드는 컵', 76],
+      ['흙 고르기', 62],
+    ] as const
+  ).map(([name, value], i) =>
+    p.unknown === 'true' && i === 2
+      ? { name, value: null, reason: '다섯 명만 답함' }
+      : { name, value, atLeast: p.unknown === 'true' && i === 3, mark: p.mark === 'true' && i === 4 },
+  ), // prettier-ignore
+  unit: '점',
+  target: p.line === 'target' || p.line === 'both' ? 70 : undefined,
+  average: p.line === 'average' || p.line === 'both' ? 80.2 : undefined,
+  min: p.scale === 'own' ? 50 : undefined,
+  max: 100,
+});
+const dotRows = (p: Props = {}, given = rowSample({ line: 'target', ...p })) => {
+  const label = '수업마다 준 점수';
+  const height = p.height === 'fill' ? p.height : undefined;
+  if (p.view === 'table')
+    return figureTable(attrs('dot-rows', { height, view: p.view }), label, rowTable(given));
+  const { lines, marks, rows } = rowFigure(given);
+  const rules =
+    lines.map((l) => `<i${flag('zero', l.zero)} style="--_x:${l.x}"></i>`).join('') +
+    marks.map((m) => `<i data-line="${m.kind}" style="--_x:${m.x}"></i>`).join('');
+  return `<div ${attrs('dot-rows', { height })} data-ui="dot-rows">${marks.length ? `<ul class="ui-dot-rows__keys">${marks.map((m) => `<li><i data-line="${m.kind}"></i>${m.words}</li>`).join('')}</ul>` : ''}<div class="ui-dot-rows__body"><ul class="ui-dot-rows__rows" aria-label="${label}">${rows
+    .map((r) => {
+      const dot = mark('ui-dot-rows__dot', r.said, r.stop, (r.category ? ` data-category="${r.category}"` : '') + flag('least', r.atLeast) + (r.at === undefined ? flag('unknown', true) : ` style="--_x:${r.at}"`), r.side); // prettier-ignore
+      return `<li${flag('mark', r.mark)}${flag('faded', r.faded)}><span class="ui-dot-rows__name" aria-hidden="true">${r.name}</span><span class="ui-dot-rows__track">${rules}<span ${dot.replace('{}', r.at === undefined ? r.amount : '')}</span></span>${r.at === undefined ? '' : `<b class="ui-dot-rows__amount" aria-hidden="true">${r.amount}</b>`}</li>`;
+    })
+    .join(
+      '',
+    )}</ul><div class="ui-dot-rows__scale" aria-hidden="true">${lines.map((l) => `<span style="--_x:${l.x}">${l.words}</span>`).join('')}</div></div></div>`;
+};
+
+const ringSample = (p: Props = {}): RingsGiven => ({
+  groups: (
+    [
+      ['20대', 48, 15],
+      ['30대', 126, 71],
+      ['40대', 83, 52],
+      ['50대 이상', 21, 17],
+    ] as const
+  ).map(([name, of, value], i) => ({
+    name,
+    of: p.small === 'true' && i === 3 ? 9 : of,
+    ...(p.unknown === 'true' && i === 0
+      ? { value: null, known: '10명 미만' }
+      : { value: p.small === 'true' && i === 3 ? 7 : value, atLeast: p.unknown === 'true' && i === 2 }), // prettier-ignore
+    category: p.category === 'true' ? ([5, 2, 3, 7] as const)[i] : undefined,
+  })),
+});
+const shareRings = (p: Props = {}, given = ringSample(p)) => {
+  const label = '나이마다 다시 온 사람';
+  const height = p.height === 'fill' ? p.height : undefined;
+  if (p.view === 'table')
+    return figureTable(attrs('share-rings', { height, view: p.view }), label, ringTable(given));
+  const { rings, note } = ringFigure(given);
+  return `<div ${attrs('share-rings', { height })} data-ui="share-rings"><ul class="ui-share-rings__rings" aria-label="${label}" style="--_n:${rings.length}">${rings
+    .map((r, i) => {
+      const inside = `<svg viewBox="0 0 100 100" aria-hidden="true"><circle class="ui-share-rings__track" cx="50" cy="50" r="43"></circle><path class="ui-share-rings__value" d="${RING}" pathLength="100"></path><circle class="ui-share-rings__edge" cx="50" cy="50" r="50"></circle><circle class="ui-share-rings__edge" cx="50" cy="50" r="36"></circle></svg><span class="ui-share-rings__share"><b>${r.share?.percent ?? '–'}</b>${r.share?.bound ? `<small>${r.share.bound}</small>` : ''}</span>`;
+      const ring = mark('ui-share-rings__ring', r.said, !i, (r.category ? ` data-category="${r.category}"` : '') + flag('unknown', r.unknown) + ` style="--_d:${r.d}rem;--_at:${r.share?.at ?? 0}"`); // prettier-ignore
+      return `<li><span ${ring.replace('{}', inside)}</span><span class="ui-share-rings__words" aria-hidden="true"><b>${r.name}</b><span>${r.count}</span></span></li>`;
+    })
+    .join('')}</ul>${note ? `<p class="ui-share-rings__note">${note}</p>` : ''}</div>`;
+};
+for (const id of ['count-dots', 'dot-rows', 'share-rings']) UI.part(id, wireFigureMarks);
 
 export const charts: Topic = {
   id: 'charts',
@@ -1726,6 +1849,239 @@ export const charts: Topic = {
       wide: true,
       render: (p) => seatSquares(p),
       stage: () => `<div class="demo-charts-figure">${seatSquares({ over: 'true' })}</div>`,
+    },
+    {
+      id: 'count-dots',
+      ko: '세는 점',
+      en: 'Count dots',
+      also: ['점 그림', '픽토그램', '사람 수 그림'],
+      keywords: [
+        '몇 명이고 어떤 사람들인지',
+        '한 사람에 점 하나',
+        '처음 온 사람과 다시 온 사람',
+        '취소한 사람을 가위표로',
+      ],
+      use: '몇 명이고 어떤 사람들인지를 하나씩 셀 수 있는 점으로 볼 때.',
+      rules: [
+        '점 하나가 한 사람이고 다섯씩 끊어 놓는다. 묶음마다 이름과 수가 옆에 선다.',
+        '모두 예순이 넘으면 점 하나가 열 명이나 그보다 많은 사람이 되고, 그래프가 아래에 그렇게 적는다. 남는 수는 작은 점이 된다.',
+        '빠진 묶음에는 crossed를 준다. 점 대신 가위표라서 색이 없어도 갈린다.',
+        '달라진 만큼은 화면의 말로 준다(change, 지난달보다 6명 많음).',
+        '묶음은 준 순서로 선다. 모두 몇 명인지는 패널의 제목이나 숫자 칸이 말한다.',
+      ],
+      diff: {
+        'seat-squares': '정해진 자리 수가 없을 때. 빈 자리가 없고 온 사람만 있다',
+        'rank-bars': '많고 적음을 견주는 것이 아니라 몇 안 되는 수를 낱낱이 볼 때',
+        'split-bar': '전체의 몫이 아니라 사람의 수',
+      },
+      props: {
+        people: ['41', '430'],
+        unknown: ['false', 'true'],
+        category: ['false', 'true'],
+        height: ['own', 'fill'],
+        view: ['chart', 'table'],
+      },
+      labels: {
+        people: '모두 몇 명',
+        unknown: '정확한 수를 모름',
+        category: '정한 색',
+        height: '높이',
+        own: '정해진 높이',
+        fill: '놓인 자리를 채움',
+        view: '보기',
+        chart: '그래프',
+        table: '표',
+      },
+      parts: {
+        '묶음 모두': 'groups',
+        '이름과 수': 'words',
+        '한 묶음의 점': 'dots',
+        '점 하나의 뜻': 'note',
+      },
+      /* slots: none; the figures come from a data prop */
+      slots: {},
+      needs: ['basics', 'feedback'],
+      tokens: [
+        'color/ink',
+        'color/ink-2',
+        'type/label',
+        'type/small',
+        'weight/body',
+        'weight/title',
+        'space/2',
+        'space/3',
+        'space/4',
+        'radius/s',
+        'radius/pill',
+        'line/mark',
+      ],
+      wide: true,
+      render: (p) => countDots(p),
+      stage: () => `<div class="demo-charts-figure">${countDots()}</div>`,
+    },
+    {
+      id: 'dot-rows',
+      ko: '눈금 위의 점',
+      en: 'Dot rows',
+      also: ['점 줄', '도트 플롯', '한 눈금 비교'],
+      keywords: [
+        '여럿이 눈금 하나에서 어디에 있는지',
+        '줄마다 점 하나',
+        '목표나 평균의 어느 쪽인지',
+        '점수 견주기',
+      ],
+      use: '셋에서 여덟 가지가 눈금 하나 위의 어디에 있는지, 목표나 평균의 어느 쪽인지 볼 때.',
+      rules: [
+        '한 줄이 한 가지다. 점은 눈금 위에 서고 값은 줄 끝에 적힌다.',
+        '눈금은 0에서 시작한다. 1점에서 5점처럼 처음과 끝이 따로 정해진 눈금이면 min과 max로 준다.',
+        '목표(target)와 평균(average)은 모든 줄을 지나는 선이고, 뜻과 값은 그래프 위에 적힌다. 평균은 화면이 셈해서 준다.',
+        '모르는 것은 점 자리에 말이 선다. 적어도 얼마인지만 알면 점 옆에 화살표가 붙고 ‘이상’이라고 적힌다(atLeast).',
+        '제목이 말하는 하나나 둘에만 mark를 준다. 나머지는 회색이 된다.',
+        '줄은 준 순서로 선다. 정해진 순서가 없으면 큰 것부터 준다.',
+      ],
+      diff: {
+        'rank-bars': '길이로 크기를 견주는 것이 아니라 눈금과 선을 기준으로 자리를 볼 때',
+        'slope-chart': '두 때 사이의 움직임이 아니라 한때의 자리',
+        'dot-map': '값이 둘이 아니라 하나일 때',
+        'meter-list': '저마다의 한도가 아니라 모두에게 같은 눈금',
+      },
+      props: {
+        line: ['target', 'average', 'both', 'none'],
+        scale: ['zero', 'own'],
+        mark: ['false', 'true'],
+        unknown: ['false', 'true'],
+        height: ['own', 'fill'],
+        view: ['chart', 'table'],
+      },
+      labels: {
+        line: '기준선',
+        target: '목표',
+        average: '평균',
+        both: '목표와 평균',
+        none: '없음',
+        scale: '눈금',
+        zero: '0에서 시작',
+        'scale.own': '따로 정한 눈금',
+        mark: '하나를 표시함',
+        unknown: '모르는 것과 적어도 그만큼인 것',
+        height: '높이',
+        own: '정해진 높이',
+        fill: '놓인 자리를 채움',
+        view: '보기',
+        chart: '그래프',
+        table: '표',
+      },
+      parts: {
+        '선의 뜻': 'keys',
+        '줄과 눈금': 'body',
+        '줄 모두': 'rows',
+        이름: 'name',
+        '점이 서는 자리': 'track',
+        점: 'dot',
+        값: 'amount',
+        '눈금의 수': 'scale',
+      },
+      /* slots: none; the figures come from a data prop */
+      slots: {},
+      needs: ['basics', 'feedback'],
+      tokens: [
+        'color/surface',
+        'color/ink',
+        'color/ink-2',
+        'color/ink-3',
+        'type/label',
+        'type/small',
+        'weight/control',
+        'weight/title',
+        'space/1',
+        'space/2',
+        'space/3',
+        'space/4',
+        'radius/pill',
+        'line/hair',
+        'line/mark',
+      ],
+      wide: true,
+      render: (p) => dotRows(p),
+      stage: () => {
+        const given = rowSample({ line: 'target' });
+        return `<div class="demo-charts-figure">${dotRows({}, { ...given, things: given.things.slice(0, 4) })}</div>`;
+      },
+    },
+    {
+      id: 'share-rings',
+      ko: '몫 고리',
+      en: 'Share rings',
+      also: ['크기가 다른 도넛', '비율 고리', '도넛 비교'],
+      keywords: [
+        '크기가 다른 모임들의 비율',
+        '모임이 클수록 큰 고리',
+        '나이마다 몇 퍼센트인지',
+        '비율과 사람 수를 함께',
+      ],
+      use: '크기가 다른 둘에서 다섯 모임의 비율을 견주면서 어느 모임이 큰지도 함께 볼 때.',
+      rules: [
+        '고리의 넓이가 모임의 크기다. 채운 만큼이 비율이고, 비율은 고리 안에, 이름과 수는 아래에 적힌다.',
+        '가장 큰 모임의 5분의 1보다 작은 모임은 글자가 읽히도록 더 크게 그리고, 그래프가 아래에 그렇게 적는다.',
+        '모임은 준 순서로 선다. 나이처럼 순서가 있으면 그 순서로, 없으면 큰 모임부터 준다.',
+        '몇 명 안 되는 모임의 비율은 한두 명에도 크게 바뀐다. 제목에서 그 비율을 내세우지 않는다.',
+        '비율의 작은 차이를 견주는 것이 먼저면 meter-list를 쓴다.',
+      ],
+      diff: {
+        gauge: '비율 하나가 아니라 크기가 다른 여러 모임의 비율',
+        'meter-list': '비율만이 아니라 모임의 크기까지 볼 때',
+        'share-tiles': '한 전체의 몫이 아니라 모임마다 따로 셈한 비율',
+      },
+      props: {
+        small: ['false', 'true'],
+        unknown: ['false', 'true'],
+        category: ['false', 'true'],
+        height: ['own', 'fill'],
+        view: ['chart', 'table'],
+      },
+      labels: {
+        small: '아주 작은 모임이 있음',
+        unknown: '모르는 것과 적어도 그만큼인 것',
+        category: '정한 색',
+        height: '높이',
+        own: '정해진 높이',
+        fill: '놓인 자리를 채움',
+        view: '보기',
+        chart: '그래프',
+        table: '표',
+      },
+      parts: {
+        '고리 모두': 'rings',
+        '고리 하나': 'ring',
+        '고리의 바탕': 'track',
+        '채운 만큼': 'value',
+        '고리의 테두리': 'edge',
+        비율: 'share',
+        '이름과 수': 'words',
+        '크게 그린 것': 'note',
+      },
+      /* slots: none; the figures come from a data prop */
+      slots: {},
+      needs: ['basics', 'feedback'],
+      tokens: [
+        'color/track',
+        'color/ink',
+        'color/ink-2',
+        'color/ink-3',
+        'color/line',
+        'color/cta',
+        'type/label',
+        'type/small',
+        'weight/title',
+        'space/2',
+        'space/4',
+        'line/hair',
+        'line/mark',
+      ],
+      wide: true,
+      render: (p) => shareRings(p),
+      stage: () =>
+        `<div class="demo-charts-figure">${shareRings({}, { groups: ringSample().groups.slice(0, 3) })}</div>`,
     },
   ],
 };
