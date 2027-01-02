@@ -896,7 +896,7 @@
   font-weight: var(--weight-control);
 }
 .ui-line-chart__ends > [data-kind='forecast'],
-.ui-line-chart__ends > [data-kind='forecast'] b {
+.ui-line-chart__ends > :is([data-kind='forecast'], [data-kind='now']) b {
   color: var(--color-ink);
   font-weight: var(--weight-title);
 }
@@ -1418,6 +1418,14 @@
   --_head: 1.25rem;
   --_foot: 1rem;
 }
+/* an amount under the lowest column stands between it and the names */
+.ui-column-chart[data-named]:has(.ui-column-chart__amount[data-below]) {
+  --_low: 1.125rem;
+  --_foot: 2.125rem;
+}
+.ui-column-chart[data-named][data-height='fill'] > .ui-column-chart__names {
+  min-height: 2rem;
+}
 .ui-column-chart[data-named]:has(> .ui-column-chart__axis) {
   --_over: 0.5rem;
   --_head: 0.5rem;
@@ -1458,8 +1466,7 @@
   container-type: inline-size;
   display: grid;
   grid-template-columns: repeat(var(--_n), minmax(0, 1fr));
-  min-height: 2rem;
-  margin-top: var(--space-2);
+  margin-top: calc(var(--space-2) + var(--_low, 0rem));
   color: var(--color-ink-3);
   text-align: center;
   text-wrap: balance;
@@ -1469,7 +1476,7 @@
   --_place: calc(100cqi / var(--_n));
   justify-self: center;
   width: max-content;
-  max-width: max(var(--_place), var(--_name));
+  max-width: max(var(--_place) - 0.5em, var(--_name) - 0.3em);
   translate: calc(max(0px, 50% - var(--_x) * 1cqi) + min(0px, (100 - var(--_x)) * 1cqi - 50%));
   clip-path: inset(0 clamp(-2rem, (var(--_name) - var(--_room) * var(--_place)) * 999, 50%));
 }

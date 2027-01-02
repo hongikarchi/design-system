@@ -46,12 +46,14 @@ function spotsOf({ width, height }: Size, radius: number): Spot[] {
 }
 
 /** The place of each name, all in px of the plot; nothing for a name that finds none. All names find one where that can be;
-    else the first ones come first. `lines` are crossed only where no other place is free. */
+    else the first ones come first. `lines` are crossed only where no other place is free. Without `leads` a name stands
+    beside its dot or nowhere. */
 export function freeNames(
   names: { dot: Box; size: Size }[],
   dots: Box[],
   within: Box,
   lines: (box: Box) => boolean = () => false,
+  leads = true,
 ): (Spot | undefined)[] {
   const choices = names.map(({ dot, size }) => {
     const [x, y] = [(dot.left + dot.right) / 2, (dot.top + dot.bottom) / 2];
@@ -64,7 +66,9 @@ export function freeNames(
         box.top >= within.top &&
         box.right <= within.right &&
         box.bottom <= within.bottom;
-      return inside && !dots.some((d) => meet(box, d, AIR - 1)) ? [{ spot, box }] : [];
+      return inside && (leads || !spot.far) && !dots.some((d) => meet(box, d, AIR - 1))
+        ? [{ spot, box }]
+        : [];
     });
     const near = free.filter((f) => !f.spot.far);
     const far = free.filter((f) => f.spot.far);
@@ -161,6 +165,7 @@ export function placeNames(chart: HTMLElement): (() => void) | undefined {
       boxes,
       { left: -airX, top: -airY, right: wide + airX, bottom: high + airY },
       crossed,
+      !chart.matches('.ui-limit-dots'), // days in a row would be a knot of lines
     );
     names.forEach((name, i) => {
       const spot = spots[i];

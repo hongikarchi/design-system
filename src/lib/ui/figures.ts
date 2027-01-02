@@ -340,7 +340,10 @@ export function lineFigure(
   const endAt = (i: number) => {
     const last = points[i]?.value;
     if (last == null) return undefined;
-    const [here, next] = [marks[i]!.y!, marks[i + 1]?.y];
+    const [here, after] = [marks[i]!.y!, points[i + 1]];
+    /* a month with a range alone has no amount: its range goes on */
+    const next =
+      marks[i + 1]?.y ?? (after && isRanged(after) ? y((after.low + after.high) / 2) : undefined);
     return {
       x: marks[i]!.x,
       y: here,

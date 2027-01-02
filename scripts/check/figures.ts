@@ -77,7 +77,7 @@ const charts = {
   twelve: () => <SplitBar label="돈" parts={Array.from({ length: 12 }, (_, i) => ({ label: '몫 ' + i, value: 5, target: 10, off: i === 0 }))} />,
   column: (p, n = 12, from = 0) => <ColumnChart label="돈" points={months(n, from)} {...p} />,
   sum: (p, known) => <LineChart label="합" unit="원" zero rangeWords={{ high: '한 번씩 더', low: '그대로' }} points={[-42, -51, -38, -24, 6, 11, 38, 47, 60, 68, 75, 90].map((v, i) => ({ month: months(12)[i].month, value: i < known ? v * 1e5 : null, low: (i * 11 - 55 - i) * 1e5, high: (i * 13 - 42) * 1e5 }))} {...p} />,
-  named: (p, names, axis) => <ColumnChart label="양" unit="건" axis={axis} things={names.map((name, i) => ({ name, value: [1240, 862, 431, 118, 1012, 77, 640][i % 7], mark: i === 4 }))} {...p} />,
+  named: (p, names, axis) => <ColumnChart label="양" unit="건" axis={axis} things={names.map((name, i) => ({ name, value: [1240, 862, -431, 118, 1012, 77, 640][i % 7], mark: i === 4 }))} {...p} />,
   tableOf: (p, name) => charts[name]({ ...p, view: 'table' }),
   rank: (p) => <RankBars rows={rows} {...p} />,
   split: (p) => <SplitBar label="돈" parts={rows.slice(0, 2)} {...p} />,
@@ -204,8 +204,8 @@ window.into = () => {
   if ([...plot.querySelectorAll('[role=img]')].some((d) => meets(box(d)))) hit.push('a dot');
   const target = plot.querySelector('.ui-line-chart__target');
   const said = document.createRange();
-  said.selectNodeContents(target);
-  if (meets(box(target)) && (meets(box(said)) || meets({ ...box(target).toJSON(), [target.dataset.side === 'above' ? 'top' : 'bottom']: box(target)[target.dataset.side === 'above' ? 'bottom' : 'top'] }))) hit.push('the target');
+  if (target) said.selectNodeContents(target);
+  if (target && meets(box(target)) && (meets(box(said)) || meets({ ...box(target).toJSON(), [target.dataset.side === 'above' ? 'top' : 'bottom']: box(target)[target.dataset.side === 'above' ? 'bottom' : 'top'] }))) hit.push('the target');
   const end = document.querySelector('.ui-line-chart__end[data-forecast]');
   if (end && meets(box(end))) hit.push('the end');
   if (words.left < box(plot).left - 1 || words.right > box(plot.parentElement).right + 1) hit.push('the edge');
@@ -248,8 +248,9 @@ window.missed = () => {
 window.apart = (of) => {
   const chart = box(document.querySelector('.ui-box__content > *'));
   const all = [...document.querySelectorAll(of)].filter((e) => {
-    const clip = getComputedStyle(e).clipPath;
-    return getComputedStyle(e).visibility !== 'hidden' && !/50%/.test(clip);
+    e.style.pointerEvents = 'auto'; // one that is cut away is not hit
+    const r = box(e);
+    return document.elementsFromPoint(r.x + r.width / 2, r.y + r.height / 2).includes(e);
   }).map((e) => { const r = document.createRange(); r.selectNodeContents(e); return box(r); });
   const meet = (a, b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 3 && b.top < a.bottom - 3;
   return { seen: all.length, meet: all.flatMap((a, i) => all.slice(i + 1).filter((b) => meet(a, b))).length,
@@ -478,13 +479,15 @@ for (const width of [256, 358, 680])
       "apart('.ui-line-chart__ends > span')",
     );
     const zero = await page.evaluate<number>(`(() => {
+      const box = (e) => e.getBoundingClientRect();
       const line = box(document.querySelector('.ui-line-chart__rule[data-zero]'));
       const name = [...document.querySelectorAll('.ui-line-chart__axis > span')].find((s) => s.textContent === '0');
       return Math.abs(line.y + line.height / 2 - box(name).y - box(name).height / 2);
     })()`);
+    const into = known < 12 ? await page.evaluate<string>('into()') : 'free';
     await ok(
-      at.seen > 1 && !at.meet && !at.out && zero < 1.5,
-      `a sum, ${known} months known, ${width} wide: words apart, zero at its line (${JSON.stringify(at)} ${zero})`,
+      /free|left out/.test(into) && at.seen > 1 && !at.meet && !at.out && zero < 1.5,
+      `a sum, ${known} months known, ${width} wide: words apart, zero at its line (${JSON.stringify(at)} ${zero} ${into})`,
     );
   }
 await page.evaluate("show('sum', 420, 0, 8)");
@@ -513,12 +516,16 @@ for (const width of [256, 358, 680])
       const amounts = await page.evaluate<{ seen: number; meet: number; out: number }>(
         "apart('.ui-column-chart__amount')",
       );
+      const both = await page.evaluate<{ seen: number; meet: number; out: number }>(
+        "apart('.ui-column-chart__names > span, .ui-column-chart__amount')",
+      );
       await ok(
-        names.seen >= (width === 680 || what === 'week' ? all.length : 2) &&
-          ![names, amounts].some((w) => w.meet || w.out) &&
+        names.seen >=
+          (width === 680 || (what !== 'hours' && !(axis && what === 'steps')) ? all.length : 2) &&
+          ![names, amounts, both].some((w) => w.meet || w.out) &&
           kept === (axis ? 0 : 1) &&
           amounts.seen >= kept,
-        `${what}, axis ${axis}, ${width} wide: names and amounts apart (${JSON.stringify([names, amounts])})`,
+        `${what}, axis ${axis}, ${width} wide: names and amounts apart (${JSON.stringify([names, amounts, both])})`,
       );
     }
 

@@ -496,7 +496,7 @@ foot and a comment box at the screen's end stay over it.
     it. It may stand with `even`, which is a line.
 - `limit-dots`: each time has a `date`, and a `name` only where that says more than its day. `limit` is `{ over: 30, words: '한도' }`,
   or `under` for what should not fall below it; an amount equal to the limit has not broken it. Those that did are large
-  and dark, up to eight with their days beside them, and stay single also where the others stand for ten. No line joins the
+  and dark, up to eight with their days beside them where there is room, and stay single also where the others stand for ten. No line joins the
   dots, for nothing was measured between them.
 - `slope-chart`: the scale runs from the least amount to the greatest, not from zero, for it is read by which way a line
   goes. With `zero` it begins at zero and has a line there, for how large the amounts are. Where the two are not an earlier

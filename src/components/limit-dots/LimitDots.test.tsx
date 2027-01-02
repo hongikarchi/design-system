@@ -11,7 +11,7 @@ const sample = ({ times, under, unknown, ...p }: Record<string, any>) => (
       date: new Date(Date.UTC(2026, 2, 3 + i * (times === 'many' ? 2 : 9)))
         .toISOString()
         .slice(0, 10),
-      value: waited[i % 16]! + (i > 15 ? (i % 5) - 9 : 0),
+      value: waited[i % 16]! + (i > 15 ? (i % 5) - 2 : 0),
       ...(unknown === 'true' && i === 5 ? { value: null, reason: '적어 두지 않음' } : {}),
     }))}
     limit={under === 'true' ? { under: 10, words: '최소' } : { over: 30, words: '한도' }}

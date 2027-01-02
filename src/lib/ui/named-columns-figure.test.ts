@@ -9,7 +9,9 @@ const steps = [
 
 test('the order is the one given, and the marked column keeps its amount and the focus', () => {
   const { columns } = namedColumns(steps, {}, '건');
-  expect(columns.map((c) => c.pieces.replaceAll('\u200b', ''))).toEqual(steps.map((s) => s.name));
+  expect(columns.map((c) => c.pieces.replaceAll(/[\u200b\u2060]/g, ''))).toEqual(
+    steps.map((s) => s.name),
+  );
   expect(columns.map((c) => !!c.kept)).toEqual([false, true, false]);
   expect(columns.filter((c) => c.stop)).toHaveLength(1);
   expect(columns[2]!.unknown).toBeTruthy();

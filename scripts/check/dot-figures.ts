@@ -234,7 +234,7 @@ async function charts(page: Open, look: string, width: number) {
   for (const [name, over, named] of [
     ['some', 3, 3],
     ['many', 15, 0],
-    ['close', 5, 2],
+    ['close', 5, 1],
     ['none', 0, 0],
     ['one', 0, 0],
   ] as const) {

@@ -2022,6 +2022,9 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
   border-left: 0;
   translate: 0 -50%;
 }
+.ui-limit-dots .ui-dot-map__sizes {
+  margin-bottom: var(--space-2);
+}
 .ui-limit-dots__limit {
   grid-area: 3 / 3;
   position: relative;

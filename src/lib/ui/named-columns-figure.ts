@@ -26,7 +26,14 @@ const inTwoLines = (pieces: string[]) =>
   Math.min(
     ...pieces.map((_, i) =>
       Math.max(
-        ...[pieces.slice(0, i), pieces.slice(i)].map((line) => wideOf(line.join('').trim())),
+        ...[pieces.slice(0, i), pieces.slice(i)].map((line) =>
+          wideOf(
+            line
+              .join('')
+              .replaceAll(/[\u200b\u2060]/g, '')
+              .trim(),
+          ),
+        ),
       ),
     ),
   );
@@ -53,7 +60,7 @@ export function namedColumns(
     return {
       name: t.name,
       /* a span of amounts or hours goes on after its sign: 1~ 6시간 */
-      pieces: t.name.replaceAll('~', '~\u200b'),
+      pieces: t.name.replaceAll('~', '\u2060~\u200b'),
       mark: !!t.mark,
       ...columnOf(t.value),
       unknown: t.value === null,

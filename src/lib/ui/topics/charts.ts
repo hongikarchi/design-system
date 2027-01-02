@@ -528,7 +528,7 @@ const limitDots = (p: Props = {}) => {
   const given: LimitGiven = {
     times: Array.from({ length: many ? 80 : 16 }, (_, i) => ({
       date: new Date(Date.UTC(2026, 2, 3 + i * (many ? 2 : 9))).toISOString().slice(0, 10),
-      value: waited[i % 16]! + (i > 15 ? (i % 5) - 9 : 0),
+      value: waited[i % 16]! + (i > 15 ? (i % 5) - 2 : 0),
       ...(p.unknown === 'true' && i === 5 ? { value: null, reason: '적어 두지 않음' } : {}),
     })),
     limit: p.under === 'true' ? { under: 10, words: '최소' } : { over: 30, words: '한도' },
