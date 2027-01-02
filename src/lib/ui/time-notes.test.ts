@@ -53,3 +53,20 @@ test('words stand right of their numbers, left where that is needed, or nowhere'
   expect(besideNotes([20, 390], [80, 80], 10, [0, 400])).toEqual(['right', 'left']);
   expect(besideNotes([50, 100, 150], [80, 80, 80], 10, [0, 400])).toBeUndefined();
 });
+
+test('a day between two points stands at its own place, with the number the page gave it', () => {
+  const weeks = ['2026-09-07', '2026-09-14', '2026-09-21'];
+  const on = (month: string, times = weeks) =>
+    noteFigure([{ month, words: '가', number: 5 }], times).map((n) => [n.number, n.x, n.at]);
+  expect(on('2026-09-14')).toEqual([[5, 50, 1]]);
+  expect(on('2026-09-10')).toEqual([[5, 21.43, 0]]);
+  // in the week that the last point begins, and after it
+  expect(on('2026-09-27')).toEqual([[5, 100, 2]]);
+  expect(on('2026-09-28')).toEqual([]);
+  expect(on('2026-09-06')).toEqual([]);
+  // a month has no one place among days
+  expect(on('2026-09')).toEqual([]);
+  expect(on('2026-04-02', ['2026-01', '2026-02', '2026-03'])).toEqual([]);
+  expect(on('2026-09-07', ['2026-09-07'])).toEqual([[5, 100, 0]]);
+  expect(on('2026-09-08', ['2026-09-07'])).toEqual([]);
+});

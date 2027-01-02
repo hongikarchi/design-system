@@ -13,7 +13,7 @@ const sold: Record<string, number[]> = {
   달력: [0, 0, 0, 0, 0, 0, 0, 0, 0, 12, 20, 28],
   엽서: [6, 5, 7, 8, 9, 9, 10, 12, 11, 10, 12, 14],
 };
-const sample = ({ parts = '4', unknown, marks, category, ...p }: Record<string, any>) => (
+const sample = ({ parts = '4', unknown, marks, category, least, ...p }: Record<string, any>) => (
   <StackedAreas
     label="달마다 판 것"
     unit="원"
@@ -27,16 +27,18 @@ const sample = ({ parts = '4', unknown, marks, category, ...p }: Record<string, 
           ...(unknown === 'true' && k === 0 && (i === 5 || i === 6)
             ? { value: null, reason: '장부를 잃어버림' }
             : { value: n * 1e4 }),
+          ...(least === 'true' && k === 0 && (i === 4 || i === 11) && { atLeast: true }),
         })),
       }))}
     marks={
-      marks === 'true'
+      marks === 'true' || marks === 'page'
         ? [
             { month: '2026-04', words: '얼음과자를 내놓음' },
             { month: '2026-10', words: '배달을 시작함' },
-          ]
+          ].map((n, i) => (marks === 'page' ? { ...n, number: 2 + i * 3 } : n))
         : undefined
     }
+    notes={marks === 'page' ? 'page' : undefined}
     {...p}
   />
 );

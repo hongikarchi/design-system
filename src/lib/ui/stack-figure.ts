@@ -3,19 +3,24 @@
 import {
   axisLines,
   axisWords,
+  boundOf,
+  dateWords,
   fullAmount,
   huesOf,
   lineFigure,
   tableFigure,
   unknownWords,
-  type MonthFigure,
-  type MonthSeries,
+  type LinePoint,
 } from './figures';
 import type { Category } from './react';
-import { spread } from './time-notes';
+import { spread, type TimeNote } from './time-notes';
 
-/** One time of a part; `value` null where it is not known, with what is `known` of it and the `reason`. */
-export type StackPoint = Pick<MonthFigure, 'month' | 'value' | 'reason' | 'known'>;
+/** One time of a part; `value` null where it is not known, with what is `known` of it and the `reason`. With `atLeast`
+    on one part the whole is known no better, and its shares are bounds. */
+export type StackPoint = Pick<
+  LinePoint,
+  'month' | 'value' | 'reason' | 'known' | 'name' | 'atLeast'
+>;
 /** One part of the whole: its name, and its amounts in the same times as the others. */
 export interface StackPart {
   name: string;
@@ -35,6 +40,17 @@ export interface StackGiven {
 const MOST = 6;
 const places = (n: number) => Number(n.toFixed(2)) || 0;
 const amount = (p?: StackPoint) => Math.max(0, p?.value ?? 0); // a part of a whole is never under zero
+
+/** Of amounts of which one is known only as the least it can be, the sum is no better known. */
+const sumOf = (points: (StackPoint | undefined)[]) => ({
+  value: points.reduce((all, p) => all + amount(p), 0),
+  ...(points.some((p) => p?.atLeast) && { atLeast: true }),
+});
+/** The name of a time, from the first part that has one. */
+const nameAt = (parts: { points: StackPoint[] }[], month: string) => {
+  const name = parts.flatMap((p) => p.points).find((p) => p.month === month && p.name)?.name;
+  return name ? { name } : {};
+};
 
 /** The parts over the same times, and the smallest gathered into one where there are more than `limit`. */
 function gathered(parts: StackPart[], times: string[], limit: number) {
@@ -64,7 +80,7 @@ function gathered(parts: StackPart[], times: string[], limit: number) {
         const lost = rest.find((p) => p.points[i]!.value === null);
         /* what is known of one is not known of them all */
         if (lost) return { ...lost.points[i]!, month, known: undefined };
-        return { month, value: rest.reduce((all, p) => all + amount(p.points[i]), 0) };
+        return { month, ...sumOf(rest.map((p) => p.points[i])) };
       }),
     },
   ];
@@ -76,9 +92,16 @@ const moves = ({ points }: Pick<StackPart, 'points'>) => {
   return known.length ? Math.max(...known) - Math.min(...known) : 0;
 };
 
-const shareOf = (value: number, sum: number) => {
-  const share = sum ? (value / sum) * 100 : 0;
-  return share > 0 && share < 0.5 ? '1% 미만' : `${Math.round(share)}%`;
+/** The share of a part at one time in all of them. Out of a whole that may be larger it is 이하, of a part that may be
+    larger itself 이상; where both may be, nothing can be said. */
+const shareOf = (p: StackPoint, all: StackPoint[]) => {
+  const sum = all.reduce((n, q) => n + amount(q), 0);
+  const share = sum ? (amount(p) / sum) * 100 : 0;
+  const tiny = share > 0 && share < 0.5;
+  const words = tiny ? '1% 미만' : `${Math.round(share)}%`;
+  const others = all.some((q) => q !== p && q.atLeast);
+  if (p.atLeast) return others || tiny ? '' : words + (share < 100 ? ' 이상' : '');
+  return others && share && !tiny ? `${words} 이하` : words;
 };
 
 export function stackFigure({ parts, unit = '', order = 'steady', limit = MOST }: StackGiven) {
@@ -88,7 +111,10 @@ export function stackFigure({ parts, unit = '', order = 'steady', limit = MOST }
   /* a whole with a part that is not known is not known either */
   const whole = times.map((month, i): StackPoint => {
     const lost = layers.find((l) => l.points[i]!.value === null)?.points[i];
-    return lost ?? { month, value: layers.reduce((all, l) => all + amount(l.points[i]), 0) };
+    return {
+      ...(lost ?? { month, ...sumOf(layers.map((l) => l.points[i])) }),
+      ...nameAt(parts, month),
+    };
   });
   const scale = axisLines([0, ...whole.map(amount)]);
   const write = axisWords(scale);
@@ -138,7 +164,7 @@ export function stackFigure({ parts, unit = '', order = 'steady', limit = MOST }
             name: '합계',
             category: undefined,
             style: undefined,
-            words: write.amount(sum),
+            words: write.amount(sum) + boundOf(whole[last]),
             y: y(sum),
           },
           ...layers
@@ -147,7 +173,10 @@ export function stackFigure({ parts, unit = '', order = 'steady', limit = MOST }
               name: l.name,
               category: l.category,
               style: l.style,
-              words: shareOf(amount(l.points[last]), sum),
+              words: shareOf(
+                l.points[last]!,
+                layers.map((o) => o.points[last]!),
+              ),
               y: y(feet[k]![last]! + amount(l.points[last]) / 2),
             }))
             .reverse(),
@@ -175,14 +204,19 @@ export function stackFigure({ parts, unit = '', order = 'steady', limit = MOST }
     marks: line.marks.map((m, i) => {
       const said = [...layers].reverse().map((l) => {
         const p = l.points[i]!;
-        const share = whole[i]!.value ? ` (${shareOf(amount(p), whole[i]!.value!)})` : '';
+        const share =
+          whole[i]!.value &&
+          shareOf(
+            p,
+            layers.map((o) => o.points[i]!),
+          );
         return p.value === null
           ? `${l.name} ${unknownWords(p)}`
-          : `${l.name} ${fullAmount(p.value, unit)}${share}`;
+          : `${l.name} ${fullAmount(p.value, unit)}${boundOf(p)}${share ? ` (${share})` : ''}`;
       });
-      const date = times[i]!.replaceAll('-', '.');
+      const date = dateWords(whole[i]!);
       const all = whole[i]!.value;
-      const head = all === null ? '합계 모름' : `합계 ${fullAmount(all, unit)}`;
+      const head = all === null ? '합계 모름' : `합계 ${fullAmount(all, unit)}${boundOf(whole[i])}`;
       return {
         ...m,
         y: all === null ? 100 : y(all),
@@ -197,6 +231,7 @@ export function stackFigure({ parts, unit = '', order = 'steady', limit = MOST }
     /* what is not known, in words, from the last time that is to the next */
     gaps: gapsOf(whole, x),
     periods: line.periods,
+    room: line.room,
     names: spread(names.map((p) => p.y)).map((place, i) => ({ ...names[i]!, place })),
   };
 }
@@ -215,20 +250,18 @@ function gapsOf(whole: StackPoint[], x: (i: number) => number) {
   return gaps;
 }
 
-/** The figures as a table: a column a part, as they were given, and the whole as the last one. */
-export function stackTable({ parts, unit = '' }: Pick<StackGiven, 'parts' | 'unit'>) {
+/** The figures as a table: a column a part, as they were given, the whole after them, and what was done. */
+export function stackTable(
+  { parts, unit = '' }: Pick<StackGiven, 'parts' | 'unit'>,
+  notes?: TimeNote[],
+) {
   const times = [...new Set(parts.flatMap((p) => p.points.map((q) => q.month)))].sort();
-  const all: MonthSeries = {
+  const all = {
     name: '합계',
-    points: times.map((month) => {
+    points: times.map((month): StackPoint => {
       const row = parts.map((p) => p.points.find((q) => q.month === month));
-      return {
-        month,
-        value: row.some((p) => p?.value == null)
-          ? null
-          : row.reduce((sum, p) => sum + amount(p), 0),
-      };
+      return row.some((p) => p?.value == null) ? { month, value: null } : { month, ...sumOf(row) };
     }),
   };
-  return tableFigure([...parts, all], unit);
+  return tableFigure([...parts, all], unit, undefined, notes);
 }

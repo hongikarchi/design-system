@@ -7666,12 +7666,18 @@
               ],
               "Marks": [
                 "False",
+                "True",
+                "Page"
+              ],
+              "Least": [
+                "False",
                 "True"
               ],
               "Span": [
                 "Year",
                 "Long",
-                "Days"
+                "Days",
+                "Weeks"
               ],
               "View": [
                 "Chart",
@@ -7701,12 +7707,18 @@
               ],
               "data-marks": [
                 "false",
+                "true",
+                "page"
+              ],
+              "data-least": [
+                "false",
                 "true"
               ],
               "data-span": [
                 "year",
                 "long",
-                "days"
+                "days",
+                "weeks"
               ],
               "data-view": [
                 "chart",
@@ -7720,6 +7732,7 @@
             "forecast": "false",
             "target": "false",
             "marks": "false",
+            "least": "false",
             "span": "year",
             "view": "chart"
           },
@@ -8767,6 +8780,11 @@
               ],
               "Marks": [
                 "False",
+                "True",
+                "Page"
+              ],
+              "Least": [
+                "False",
                 "True"
               ],
               "Unknown": [
@@ -8806,6 +8824,11 @@
               ],
               "data-marks": [
                 "false",
+                "true",
+                "page"
+              ],
+              "data-least": [
+                "false",
                 "true"
               ],
               "data-unknown": [
@@ -8834,6 +8857,7 @@
             "parts": "4",
             "order": "steady",
             "marks": "false",
+            "least": "false",
             "unknown": "false",
             "category": "false",
             "fill": "pattern",
@@ -9467,6 +9491,10 @@
                 "False",
                 "True"
               ],
+              "Zero": [
+                "False",
+                "True"
+              ],
               "Unknown": [
                 "False",
                 "True"
@@ -9488,6 +9516,10 @@
                 "false",
                 "true"
               ],
+              "data-zero": [
+                "false",
+                "true"
+              ],
               "data-unknown": [
                 "false",
                 "true"
@@ -9504,12 +9536,14 @@
           },
           "defaults": {
             "mark": "false",
+            "zero": "false",
             "unknown": "false",
             "height": "own",
             "view": "chart"
           },
           "parts": {
             "그려지는 자리": "plot",
+            "0의 선": "zero",
             "때의 이름": "time",
             "끝의 이름과 값": "ends",
             "비켜선 이름을 잇는 선": "leads",

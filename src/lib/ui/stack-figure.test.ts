@@ -83,3 +83,35 @@ test('the table has every part as given, and the whole', () => {
     ['없음', '3원', '없음'],
   ]);
 });
+
+test('with a least amount in it the whole is 이상, and the shares are bounds', () => {
+  const parts = [part('가', 60, 60), part('나', 40, 40)];
+  parts[0]!.points[1]!.atLeast = true;
+  const { marks, names } = stackFigure({ parts, unit: '원' });
+  expect(marks.map((m) => m.atLeast)).toEqual([false, true]);
+  expect(marks[0]!.words).toBe('2026.01 합계 100원, 나 40원 (40%), 가 60원 (60%)');
+  expect(marks[1]!.words).toBe(
+    '2026.02 합계 100원 이상, 나 40원 (40% 이하), 가 60원 이상 (60% 이상)',
+  );
+  expect(names.map((n) => n.words)).toEqual(['100 이상', '40% 이하', '60% 이상']);
+  // of two such parts neither share can be told
+  parts[1]!.points[1]!.atLeast = true;
+  expect(stackFigure({ parts }).marks[1]!.words).toBe(
+    '2026.02 합계 100 이상, 나 40 이상, 가 60 이상',
+  );
+  expect(stackFigure({ parts: [...parts, part('다', 1, 1)], limit: 2 }).marks[1]!.words).toContain(
+    '그 밖 2개 41 이상',
+  );
+  expect(stackTable({ parts }).rows[1]!.cells.map((c) => c.words)).toEqual([
+    '60 이상',
+    '40 이상',
+    '100 이상',
+  ]);
+});
+
+test('a time has the name that one of the parts gives it', () => {
+  const parts = [part('가', 1, 2), part('나', 3, 4)];
+  parts[1]!.points[0]!.name = '37주';
+  expect(stackFigure({ parts }).marks.map((m) => m.name)).toEqual(['37주', '2']);
+  expect(stackTable({ parts }).rows.map((r) => r.name)).toEqual(['37주 (2026.01)', '2026.02']);
+});

@@ -3,6 +3,7 @@
 //   two dots at one place are seen as two; the map is a square on a phone, and with `equal` everywhere
 //   the averages stand over their sides and never on a dot; before and after stand beside each other, narrow under each other
 //   the words at the two ends of a slope stand apart, long ones in lines, and the chart grows with them
+//   a slope from zero has its line at the foot, with its 0 inside the chart
 //   one stop of the Tab key, arrows, Home and End; a dot says all it has on hover, on focus and on a tap
 //   panels of a row end on one line; high contrast keeps the dots and tells the two sides apart
 //
@@ -83,7 +84,7 @@ window.turned = (of = document) => {
 window.sloped = (of = document) => {
   const c = of.querySelector('.ui-slope-chart'), plot = box(c.querySelector('.ui-slope-chart__plot'));
   const ends = all('.ui-slope-chart__ends', c).map((u) => [...u.children].map(box));
-  return { meet: ends.reduce((n, e) => n + pairs(e), 0) + ends.flat().filter((e) => meet(e, plot)).length, out: ends.flat().filter((e) => e.t < plot.t - 1 || e.b > plot.b + 1).length, plot: plot.w, lines: Math.max(...ends.flat().map((e) => Math.round(e.h / 16))), wide: wide() };
+  return { meet: ends.reduce((n, e) => n + pairs(e), 0) + ends.flat().filter((e) => meet(e, plot)).length, out: ends.flat().filter((e) => e.t < plot.t - 1 || e.b > plot.b + 1).length, zero: [all('.ui-slope-chart__zero', c).length, all('.ui-slope-chart__zero span', c).every((e) => e.textContent === '0' && box(e).b <= box(c).b + 0.5 && Math.abs((box(e).t + box(e).b) / 2 - plot.b) < 1)], plot: plot.w, lines: Math.max(...ends.flat().map((e) => Math.round(e.h / 16))), wide: wide() };
 };
 window.tip = () => all('.ui-tooltip').filter((t) => getComputedStyle(t).opacity > 0.9);
 `);
@@ -135,6 +136,8 @@ interface Turned {
   wide: boolean;
 }
 interface Sloped {
+  /** How many lines at zero, and whether their 0 stands at the foot of the plot, inside the chart. */
+  zero: [number, boolean];
   meet: number;
   out: number;
   plot: number;
@@ -167,12 +170,21 @@ async function charts(page: Open, look: string, width: number) {
     if (t.down !== phone || !said || t.meet || t.out || t.wide)
       wrong.push(`before-after ${name} ${JSON.stringify(t)}`);
   }
-  for (const n of [5, 10]) {
-    await show(look, width, 'slope', n);
-    const s = await ask<Sloped>('sloped()');
-    if (s.meet || s.out || s.wide || s.plot < 80 || (phone && s.lines < 2))
-      wrong.push(`slope ${n} ${JSON.stringify(s)}`);
-  }
+  for (const n of [5, 10])
+    for (const zero of [false, true]) {
+      await show(look, width, 'slope', n, { zero });
+      const s = await ask<Sloped>('sloped()');
+      const line = zero ? [1, true] : [0, true];
+      if (
+        s.meet ||
+        s.out ||
+        s.wide ||
+        s.plot < 80 ||
+        (phone && s.lines < 2) ||
+        s.zero.join() !== line.join()
+      )
+        wrong.push(`slope ${n} ${JSON.stringify(s)}`);
+    }
   await ok(!wrong.length, `${look}, ${width}: dots and words whole and apart ${wrong}`);
 }
 

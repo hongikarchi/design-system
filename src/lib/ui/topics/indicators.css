@@ -562,8 +562,8 @@
 }
 
 /* ===== line-chart · 선 그래프 =====
-   Figma: Indicators / Line chart   Size=M|L  Height=Own|Fill  Forecast=False|True  Target=False|True  Span=Year|Long|Days
-   View=Chart|Table
+   Figma: Indicators / Line chart   Size=M|L  Height=Own|Fill  Forecast=False|True  Target=False|True
+   Span=Year|Long|Days|Weeks  Marks=False|True|Page  Least=False|True  View=Chart|Table
    One line in ink over months, on any ground: a dot on each month, a larger one on the current month, whose amount
    stands beside it. Four or five thin lines carry the amounts at the left; the months stand under their dots, short
    where the chart is narrow (below). The months run from edge to edge of the plot: --_x and --_y are places
@@ -617,10 +617,18 @@
   line-height: calc(1.25rem - 2 * max(var(--line-mark), var(--line-hair)));
   text-align: center;
 }
+/* it says its words, so more than the ring answers to a pointer */
 .ui-line-chart__marks b {
+  display: block;
+  pointer-events: auto;
   position: absolute;
   top: -1.875rem;
   left: calc(var(--_place) - 0.625rem);
+}
+.ui-line-chart__marks b::before {
+  content: '';
+  position: absolute;
+  inset: -0.5rem -0.125rem;
 }
 /* until it is known that they fit they take no room, and can be measured all the same */
 .ui-line-chart__marks em {
@@ -665,7 +673,7 @@
   font-size: inherit;
   white-space: nowrap;
 }
-.ui-line-chart[data-beside] > .ui-line-chart__notes {
+.ui-line-chart:is([data-beside], [data-notes='page']) > .ui-line-chart__notes {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -867,6 +875,19 @@
   border: 0.1rem solid var(--color-ink);
   background: var(--color-surface);
 }
+/* only the least is known: an arrow up, for it may be more */
+.ui-line-chart__dot[data-least]::after {
+  content: '';
+  position: absolute;
+  bottom: calc(100% + 0.125rem);
+  left: 50%;
+  width: 0.625rem;
+  height: 0.6875rem;
+  background: var(--color-ink);
+  clip-path: polygon(50% 0, 100% 50%, 62% 50%, 62% 100%, 38% 100%, 38% 50%, 0 50%);
+  translate: -50%;
+  pointer-events: none;
+}
 .ui-line-chart__dot::before {
   --_w: calc(100cqi / max(1, var(--_n) - 1));
   content: '';
@@ -973,6 +994,12 @@
 :is(.ui-line-chart__months, .ui-column-chart__months) > span[data-whole] > i {
   font-size: inherit;
 }
+/* names of their own (37주, 9월 3주): whole, as many as have room (--_short is their width), and inside the chart */
+.ui-line-chart__months[data-named] > span {
+  transform: translateX(
+    clamp(var(--_x) * -1cqi - 1rem, -50%, (100 - var(--_x)) * 1cqi + 0.875rem - 100%)
+  );
+}
 /* names as pages made before wrote them, whose 월 cannot go */
 @container (width < 21rem) {
   :is(.ui-line-chart__months, .ui-column-chart__months) > span[data-spare] {
@@ -999,6 +1026,9 @@
 @media (forced-colors: active) {
   .ui-line-chart__plot .ui-line-chart__dot {
     forced-color-adjust: none;
+    background: CanvasText;
+  }
+  .ui-line-chart__dot[data-least]::after {
     background: CanvasText;
   }
   .ui-line-chart__plot .ui-line-chart__dot[data-forecast] {

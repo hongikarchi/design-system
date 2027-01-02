@@ -408,9 +408,19 @@ foot and a comment box at the screen's end stay over it.
   그 밖 N개. A time of which one part is not known is a gap in all layers, as the whole is not known either.
 - The names stand at the right, each at its layer with its share at the end, moved apart where layers are thin; under 28rem
   they are a legend over the chart. Keep them short.
+- A point of a `line-chart` or of a part of `stacked-areas` takes a `name` where it is no single month or day (37주, 9월
+  3주): the axis shows it, as many as have room, and the tooltip and the table say its date beside it. `month` is then the
+  first day of it.
+- `atLeast` on such a point: only the least it can be is known. It is drawn at that amount with an arrow up and said as
+  이상, and so is the whole it is part of. Its share is 이상, those of the other parts are 이하, and where two parts of one
+  time are known only so, neither has a share.
 - `marks` (`line-chart`, `stacked-areas`) says what was done and when: `{ month, words }`, a number over an upright line.
-  The words stand beside the numbers where all of them fit, otherwise in a list under the chart, never cut. Mark what we
-  did, not what the figures did; a mark beside a rise is no proof, so the title does not say that it caused it.
+  A day between two points stands at its own place; in a chart of months it stands on its month, and what lies outside the
+  chart is left out. The words stand beside the numbers where all of them fit, otherwise in a list under the chart, never
+  cut; the number says them on hover, on focus and on a tap, and the table has them in a column. On a page that lists them
+  itself give each the `number` it has there and the chart `notes="page"`: its own list is then for a screen reader only.
+  Mark what we did, not what the figures did; a mark beside a rise is no proof, so the title does not say that it caused
+  it.
 - A `split-bar` runs from strong to pale: an order, such as size or risk. Parts without an order take a `category` each;
   one with a `tone` beside them keeps its step (6 is grey, for what is put aside). Without stripes the seventh part looks
   like the first, so with `fill="plain"` these need a `category`. `digits={1}` gives the shares one decimal.
@@ -459,7 +469,8 @@ foot and a comment box at the screen's end stay over it.
   evenly in their order, and one that is not known leaves its place empty. Under 28rem the sides stand under each other on one
   scale. No word in it speaks of a cause or a proof, and the title does not either.
 - `slope-chart`: the scale runs from the least amount to the greatest, not from zero, for it is read by which way a line
-  goes. Names go on in the next line, stand apart where they would touch, and the chart grows with them. More than ten
+  goes. With `zero` it begins at zero and has a line there, for how large the amounts are. Where the two are not an earlier
+  and a later time (예상, 실제), `change` on a thing says its difference in the page's words (예상보다 12,000원 적음). Names go on in the next line, stand apart where they would touch, and the chart grows with them. More than ten
   things are a `table` or `rank-bars`.
 - `share-tiles` sort themselves, the largest at the top left; the areas are true, and a small change of the amounts moves no
   tile to another place. Colour and pattern go by the order given. A tile without room for its words has a number, one too
@@ -479,7 +490,8 @@ foot and a comment box at the screen's end stay over it.
   longest title sets the height of all heads in its row, so write them about equally long, two lines at most, and give
   every panel of a row a `caption`. Charts in them take `height="fill"`; rows with another number of panels are another
   `panel-grid`.
-- The marks of a chart are one stop of the Tab key; arrows, Home and End go through them. In a `heat-grid` the arrows go
+- The marks of a chart are one stop of the Tab key; arrows, Home and End go through them. The numbers of what was done are a
+  stop of their own. In a `heat-grid` the arrows go
   both ways, Home and End along the row.
 
 **Movement.** A sample whose subject is movement sits inside `[data-demo-motion]`; it replays when pressed and does not

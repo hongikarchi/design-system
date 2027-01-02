@@ -391,3 +391,30 @@ test('what is known of an amount is said as it is in every chart, before its rea
   expect(miniLine(mini, '명').said).toEqual(['2026.01 7명', '3명 미만: 2개', '모르는 값 1개']);
   expect(miniSquares(null, 12, '명', '3명 미만').said).toEqual(['12명 가운데 3명 미만']);
 });
+
+test('a point with a name of its own, one of which only the least is known, and what was done', () => {
+  const weeks = [
+    { month: '2026-09-07', name: '37주', value: 10 },
+    { month: '2026-09-14', name: '38주', value: 20, atLeast: true },
+  ];
+  const { marks, end, periods, room } = lineFigure(weeks, '원');
+  expect(marks.map((m) => [m.name, m.suffix, m.words])).toEqual([
+    ['37주', '', '37주 (2026.09.07) 10원'],
+    ['38주', '', '38주 (2026.09.14) 20원 이상'],
+  ]);
+  expect(end!.words).toBe('20 이상');
+  expect(periods.map((p) => p.words)).toEqual(['9월']);
+  expect(room).toBeGreaterThan(2);
+  // names that say the month need no month under them
+  expect(lineFigure(weeks.map((p) => ({ ...p, name: '9월 2주' }))).periods).toEqual([]);
+  const { heads, rows } = tableFigure(weeks, '원', 30, [
+    { month: '2026-09-10', words: '문을 엶' },
+    { month: '2026-09-14', words: '값을 내림', number: 7 },
+  ]);
+  expect(heads).toEqual(['때', '값', '표시한 일']);
+  expect(rows.map((r) => r.cells.map((c) => c.words))).toEqual([
+    ['10원', '1. 문을 엶 (2026.09.10)'],
+    ['20원 이상', '7. 값을 내림'],
+    ['30원', ''],
+  ]);
+});

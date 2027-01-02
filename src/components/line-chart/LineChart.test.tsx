@@ -22,7 +22,13 @@ const spans: Record<string, { month: string; value: number }[]> = {
     month: i < 5 ? at(2026, 11, 26 + i) : at(2026, 12, i - 4),
     value: n * 1e4,
   })),
+  weeks: [310, 295, 342, 360, 351, 388, 402, 376, 415, 431].map((n, i) => ({
+    month: new Date(Date.UTC(2026, 8, 7 + i * 7)).toISOString().slice(0, 10),
+    name: `${37 + i}주`,
+    value: n * 1e4,
+  })),
 };
+const partly = points.map((m, i) => (i === 4 || i === 11 ? { ...m, atLeast: true } : m));
 const done = [
   { month: '2026-04', words: '가게를 옮김' },
   { month: '2026-08', words: '온라인 주문을 받음' },
@@ -31,13 +37,29 @@ const ahead = points.map((m, i) => ({ ...m, forecast: i > 8 }));
 const ranged = ahead.map((m, i) =>
   m.forecast ? { ...m, low: m.value - (i - 8) * 4e5, high: m.value + (i - 8) * 5e5 } : m,
 );
-const sample = ({ forecast, target, span, marks, ...p }: Record<string, any>) => (
+const sample = ({ forecast, target, span, marks, least, ...p }: Record<string, any>) => (
   <LineChart
     label="달마다 모은 돈"
     unit="원"
-    points={spans[span] ?? (forecast === 'range' ? ranged : forecast === 'true' ? ahead : points)}
+    points={
+      spans[span] ??
+      (forecast === 'range'
+        ? ranged
+        : forecast === 'true'
+          ? ahead
+          : least === 'true'
+            ? partly
+            : points)
+    }
     target={target === 'true' ? 1e7 : undefined}
-    marks={marks === 'true' ? done : undefined}
+    marks={
+      marks === 'true'
+        ? done
+        : marks === 'page'
+          ? done.map((n, i) => ({ ...n, number: 2 + i * 3 }))
+          : undefined
+    }
+    notes={marks === 'page' ? 'page' : undefined}
     {...p}
   />
 );
@@ -107,4 +129,14 @@ test('as a table it has every amount, the expected and the one to reach too', ()
   expect(html).toContain('<th scope="row">2026.10</th><td data-type="num">예상 8,290,000원</td>');
   expect(html).toContain('<th scope="row">목표</th><td data-type="num">10,000,000원</td>');
   expect(html).toContain('tabindex="0"');
+});
+
+test('a mark says its words on its number, which is a stop of the Tab key of its own', () => {
+  const html = renderToStaticMarkup(sample({ marks: 'page' }));
+  expect(html).toContain('aria-label="2번 표시, 2026.04 가게를 옮김" tabindex="0"');
+  expect(html).toContain('aria-label="5번 표시, 2026.08 온라인 주문을 받음" tabindex="-1"');
+  expect(html.match(/tabindex="0"/g)).toHaveLength(2);
+  // the list stays for a screen reader
+  expect(html).toContain('data-notes="page"');
+  expect(html).toContain('<ol class="ui-line-chart__notes" aria-label="표시한 일">');
 });
