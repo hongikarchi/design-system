@@ -337,7 +337,7 @@ foot and a comment box at the screen's end stay over it.
   that a filter, a tab or a tile already shows.
 
 **Figures** (`line-chart`, `column-chart`, `rank-bars`, `split-bar`, `mini-chart`, `heat-grid`, `stacked-areas`,
-`dot-map`, `before-after`, `slope-chart`, `waterfall-chart`, `swing-bars`; which answers which question: `docs/screens.md`,
+`step-flow`, `dot-map`, `before-after`, `slope-chart`, `waterfall-chart`, `swing-bars`; which answers which question: `docs/screens.md`,
 "Figures")
 
 - They have no edge and no ground: put them in a `box` with `content="text"`. They are as wide as their place;
@@ -353,7 +353,7 @@ foot and a comment box at the screen's end stay over it.
 - Charts side by side take one scale: `sharedScale(a, b, c)` gives `min` and `max`. A chart has one scale, never two.
 - `target` is one line across with its words, always shown; the amount of the current month is left out where no place is
   free.
-- `view="table"` shows `line-chart`, `column-chart`, `heat-grid`, `stacked-areas`, `dot-map`, `before-after`, `slope-chart`, `waterfall-chart` and `swing-bars` as a table; the page switches with a `segmented-control` (차트, 표)
+- `view="table"` shows `line-chart`, `column-chart`, `heat-grid`, `stacked-areas`, `step-flow`, `dot-map`, `before-after`, `slope-chart`, `waterfall-chart` and `swing-bars` as a table; the page switches with a `segmented-control` (차트, 표)
   in the panel's head and keeps the choice.
 - Two or three amounts a month are `series` of a `column-chart`; more are a table. `axis` gives a value axis, for a panel
   whose head has no total.
@@ -390,6 +390,23 @@ foot and a comment box at the screen's end stay over it.
 - `swing-bars` change one thing at a time and sort themselves, the longest first; `note` says by how much (2,500원 올림). The
   side says what is done, `sides` in its words (반대로 하면, 이렇게 하면); the sign and the colour say gain or loss. `opposite`
   is `null` where the other way is not known; without any `opposite` there is one side. One amount a row is `rank-bars`.
+- `step-flow` is for the same people going through two to six steps in order. Things without an order are `rank-bars`; where
+  one person stands now is a `step-indicator`.
+  - Its thickness is the count, never eased. A later step too thin to be seen keeps 2 % of the room, and its count says the
+    rest; zero comes to a point.
+  - When every later step is under a tenth of the first, the first is broken: an open bar, a torn gap, and one true scale
+    for all steps after it. Under a tenth a step is thinner than a line of its own words, and the next one a hairline. No
+    other step is ever broken, and no note is needed.
+  - The share between two steps is of the step just before. `atLeast` makes a count a lower bound (이상): the share out of it
+    is 이하, the share into it 이상, and between two such steps there is none.
+  - A step larger than the one before it widens the body and says 늘어남 in place of a share: a share of those who went on
+    cannot pass 100 %. What it says on hover gives how many more.
+  - An unknown step is `value: null` with a `reason`: dashed edges straight to the next known step, and no share on either
+    side.
+  - `markWeakest` marks the piece with the lowest share, 가장 낮음. It stays unmarked when the next lowest is less than ten
+    points away, or when a share is unknown or its bound leaves the order open.
+  - It runs across from 7rem a step (at least 28rem), otherwise down; `orientation="vertical"` runs it down in a wide place
+    too, for a small card.
 - `dot-map`, `before-after` and `slope-chart` are three parts, one for each question, since they take different figures; the
   dots, their sizes and the words for what is not known are the same in all.
   - A thing with an unknown amount is `null` with a `reason`. It is not drawn; the words under the chart count and name it
@@ -491,7 +508,7 @@ panels, above):
 | The window as panels         | `app-frame` `ground="panels"`; `side-nav` `look="framed"` with `choices` (the chooser and its list; `onSwitch` where the page opens its own), `searchKeys` and `foot`; `switchOpen`: is it open, `switchPopup`: what is that                                             |
 | Panels and cards             | `box` `tone="highlight"`, `category`, `face`, `note`, `caption`, `rule`; `stat-tile` `size="l"`, `frame="flush"`, `chart`                                                                                                                                                                    |
 | Fields and states            | `tag` `category`, `width="even"`; `status-tag` `look="sign"`, `"quiet"` or `"text"` (as the words of its row), `sign="pie"`; `linear-meter` and `meter-list` `bound="none"`, `status`, `category`; `gauge` `form="ring"`                                                 |
-| Figures                      | `line-chart`, `column-chart`, `rank-bars`, `split-bar`, `mini-chart`, `heat-grid`, `stacked-areas`, `dot-map`, `before-after`, `slope-chart`, `waterfall-chart`, `swing-bars`                                                                                                                          |
+| Figures                      | `line-chart`, `column-chart`, `rank-bars`, `split-bar`, `mini-chart`, `heat-grid`, `stacked-areas`, `step-flow`, `dot-map`, `before-after`, `slope-chart`, `waterfall-chart`, `swing-bars`                                                                                                              |
 | Rows with an amount          | `list` `leading="square"` (the icon in a small square), `lines="after"` (a short `meta` after the title), `amount`                                                                                                                                                       |
 | A board                      | `kanban-board` `look="framed"` with a `status` per lane, `refuses` on a lane that takes no card; `laneWidth="least"`: lanes that stay wide enough to read, `narrow="tabs"`: on a phone one lane under tabs (in plain HTML `data-lane-width`, `data-narrow`); `task-card` |
 | A schedule and a calendar    | `schedule-bars`, with `label` for the name a row's link or button is read by; `month-view` `namesShown`, `height="fill"` in a column with a height                                                                                                                       |

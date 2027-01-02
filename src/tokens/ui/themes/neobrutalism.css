@@ -274,6 +274,13 @@
   flex: 0 1 auto;
 }
 
+/* the body of a flow is a flat colour of the charts, as their other faces are: the white track between two black edges
+   reads as empty */
+:root[data-theme='neobrutalism'] .ui-step-flow,
+:root[data-mode='neobrutalism'] .ui-step-flow {
+  --color-track: var(--color-sequential-3);
+}
+
 /* dots are flat colours with the black edge; the one that the title speaks of is orange, and those beside it are grey */
 :root[data-theme='neobrutalism'] :is(.ui-dot-map, .ui-before-after, .ui-slope-chart),
 :root[data-mode='neobrutalism'] :is(.ui-dot-map, .ui-before-after, .ui-slope-chart) {

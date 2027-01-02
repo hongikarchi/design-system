@@ -1,0 +1,179 @@
+/* flow-figure.ts: how thick the body of `step-flow` is at each step, where it is broken, and what the steps and the
+   pieces between them say. The registry and the React component draw from the same answers. Thickness is in percent of
+   the room across the body, and is the count: never eased. No DOM. */
+import { fullAmount } from './figures';
+
+/** One step: how many came so far. */
+export interface FlowStep {
+  name: string;
+  /** How many; `null` where it is not known, with the `reason`. Zero is a real count. */
+  value: number | null;
+  /** Why it is not known, in a word or two (집계 전). */
+  reason?: string;
+  /** The count is a lower bound: it says 이상, and the share out of it 이하. */
+  atLeast?: boolean;
+}
+export interface FlowGiven {
+  /** Two to six, in order. */
+  steps: FlowStep[];
+  /** After the count (명, 건). */
+  unit?: string;
+  /** Mark the piece where the largest share is lost. Left unmarked where a share is not known for certain, or where the
+      next largest loss is less than ten points away. */
+  markWeakest?: boolean;
+}
+
+/** The first step is broken when every later one is under this much of it: at the chart's own height such a step is
+    thinner than a line of its words (16 of 160), and the one after it a hairline. */
+export const BREAK = 0.1;
+/** How thick the largest later step is beside a broken first one. */
+const AFTER = 60;
+/** The least that can be seen, about 3 of 160. Only zero is less. */
+const LEAST = 2;
+/** How many points of a hundred part the largest loss from the next one. */
+const CLEAR = 10;
+
+const places = (n: number) => Number(n.toFixed(2)) || 0;
+type Known = FlowStep & { value: number };
+const known = (s?: FlowStep): s is Known => !!s && s.value !== null;
+
+/** How much of `from` went on to `to`. `null` where that cannot be said: one is not known, `from` is zero, or the two
+    bounds leave it open. */
+function shareOf(from?: FlowStep, to?: FlowStep) {
+  if (!known(from) || !known(to)) return null;
+  const grew = to.value > from.value;
+  if (from.atLeast && (to.atLeast || grew)) return null;
+  if (grew) return { part: 100, bound: '', words: '늘어남' };
+  if (!from.value) return null;
+  const part = (to.value / from.value) * 100;
+  const whole = part >= 10 && Math.round(part) < 100;
+  const number =
+    part > 0 && part < 0.1
+      ? '0.1% 미만'
+      : `${whole ? Math.round(part) : part < 100 ? Math.min(99.9, Number(part.toFixed(1))) : 100}%`;
+  const bound = from.atLeast ? ' 이하' : to.atLeast ? ' 이상' : '';
+  return { part, bound, words: number.endsWith('미만') ? number : number + bound };
+}
+
+const countWords = (s: FlowStep, unit: string) =>
+  known(s) ? fullAmount(s.value, unit) + (s.atLeast ? ' 이상' : '') : s.reason || '모름';
+
+/** What a step says in full: its count, and what of the step before and of the first one it is. */
+function said(steps: FlowStep[], i: number, unit: string): string[] {
+  const [first, before, step] = [steps[0], steps[i - 1], steps[i]!];
+  const lines = [
+    known(step)
+      ? `${step.name} ${countWords(step, unit)}`
+      : `${step.name} 모름${step.reason ? `: ${step.reason}` : ''}`,
+  ];
+  const share = shareOf(before, step);
+  if (share && known(before) && known(step)) {
+    const by = step.value - before.value;
+    if (by <= 0) lines.push(`앞 단계의 ${share.words}`);
+    if (by) lines.push(`${fullAmount(Math.abs(by), unit)}${share.bound && ' 이상'} ${by < 0 ? '줄어듦' : '늘어남'}`); // prettier-ignore
+  }
+  const all = i > 1 ? shareOf(first, step) : null;
+  if (all) lines.push(all.words === '늘어남' ? '처음보다 많음' : `처음의 ${all.words}`);
+  return lines;
+}
+
+/** Which piece loses the largest share, when that is certain and plain; otherwise -1. */
+function weakest(shares: ReturnType<typeof shareOf>[]): number {
+  if (shares.length < 2 || shares.some((s) => !s)) return -1;
+  const order = shares.map((s, i) => ({ ...s!, i })).sort((a, b) => a.part - b.part);
+  const [low, ...others] = order;
+  const certain = low!.bound !== ' 이상' && others.every((s) => s.bound !== ' 이하');
+  return certain && others[0]!.part - low!.part >= CLEAR ? low!.i : -1;
+}
+
+/** A piece of the body from one step to the next, in a box of 100 by 100 along the flow: level where it meets a step. */
+const side = (a: number, b: number, up: 1 | -1) => {
+  const [from, to] = [50 - (up * a) / 2, 50 - (up * b) / 2].map(places);
+  return { from, to, path: `M0 ${from}C50 ${from} 50 ${to} 100 ${to}` };
+};
+const TEAR = Array.from({ length: 9 }, (_, i) => `${i ? 'L' : 'M'}${i % 2 ? 56 : 44} ${places(i * 12.5)}`).join(''); // prettier-ignore
+
+function piece(a: number, b: number, broken: boolean) {
+  if (broken) {
+    const edge = (at: number, x1: number, x2: number) => `M${x1} ${places(at)}H${x2}`;
+    const rest = [50 - b / 2, 50 + b / 2];
+    return {
+      shape: `M0 0H50V100H0ZM50 ${places(rest[0]!)}H100V${places(rest[1]!)}H50Z`,
+      edges: [edge(0, 0, 50), edge(100, 0, 50), ...rest.map((y) => edge(y, 50, 100))].join(''),
+      tear: TEAR,
+    };
+  }
+  const [top, foot] = [side(a, b, 1), side(a, b, -1)];
+  return {
+    shape: `${top.path}V${foot.to}C50 ${foot.to} 50 ${foot.from} 0 ${foot.from}Z`,
+    edges: top.path + foot.path,
+    tear: '',
+  };
+}
+
+export function flowFigure({ steps, unit = '', markWeakest = false }: FlowGiven) {
+  const counts = steps.map((s) => (known(s) ? Math.max(0, s.value) : null));
+  const later = Math.max(0, ...counts.slice(1).map((n) => n ?? 0));
+  const broken = counts[0] !== null && later > 0 && later < counts[0]! * BREAK;
+  const scale = broken ? AFTER / later : 100 / (Math.max(later, counts[0] ?? 0) || 1);
+  const thick = counts.map((n, i) =>
+    n === null ? null : n && Math.max(LEAST, broken && !i ? 100 : n * scale),
+  );
+  /* across a step that is not known the dashed edges go straight from the one before it to the one after. What stands
+     before a break is no measure for them. */
+  const at = (i: number): number => {
+    if (thick[i] !== null) return thick[i]!;
+    const to = thick.findIndex((t, k) => k > i && t !== null);
+    let from = i - 1;
+    while (from >= 0 && (thick[from] === null || (broken && !from))) from--;
+    if (from < 0 || to < 0) return thick[Math.max(from, to)] ?? AFTER;
+    return thick[from]! + ((thick[to]! - thick[from]!) * (i - from)) / (to - from);
+  };
+  const shares = steps.slice(1).map((s, i) => shareOf(steps[i], s));
+  const marked = markWeakest ? weakest(shares) : -1;
+  return {
+    broken,
+    steps: steps.map((s, i) => {
+      const lines = said(steps, i, unit);
+      if (marked === i - 1 && i) lines.push('가장 많이 잃은 곳');
+      return {
+        key: i,
+        name: s.name,
+        count: countWords(s, unit),
+        unknown: !known(s),
+        /* nothing stands where the count is zero or not known */
+        thick: counts[i] ? places(thick[i]!) : null,
+        unmeasured: broken && !i,
+        words: lines.join(', '),
+        tip: lines.join('\n'),
+      };
+    }),
+    pieces: steps.slice(1).map((_, i) => ({
+      key: i,
+      ...piece(at(i), at(i + 1), broken && !i),
+      unknown: counts[i] === null || counts[i + 1] === null,
+      share: shares[i]?.words ?? '',
+      weakest: marked === i,
+    })),
+  };
+}
+
+/** The same figures as a table: the count, and what of the step before and of the first one it is. */
+export function flowTable({ steps, unit = '' }: FlowGiven) {
+  return {
+    heads: ['단계', '수', '앞 단계 대비', '처음 대비'],
+    rows: steps.map((s, i) => ({
+      name: s.name,
+      cells: [
+        {
+          words: known(s) ? countWords(s, unit) : `모름${s.reason ? `: ${s.reason}` : ''}`,
+          long: !known(s) && !!s.reason,
+        },
+        ...[steps[i - 1], i ? steps[0] : undefined].map((from) => ({
+          words: shareOf(from, s)?.words ?? '',
+          long: false,
+        })),
+      ],
+    })),
+  };
+}
