@@ -91,6 +91,7 @@ The question picks the figure. One figure answers one question; two questions ar
 | How far must two things go until there is a profit? | `heat-grid` with `sides`: price over the columns, sales over the rows, the result in the cell, two hues around zero and a line where the sign turns |
 | What comes off what we earn, and how much is left? | `waterfall-chart`: the whole, a hanging step for each thing taken off, and the rest, which it works out itself |
 | Which one thing changes the result the most? | `swing-bars`: a row for each thing we could change, the gain and the loss from one middle line, the longest at the top |
+| At which step are people lost? | `step-flow`, two to six steps the same people go through, with `markWeakest` when the title speaks of it |
 | How is a whole divided, and is that as it was meant? | `split-bar` |
 | What is the large part? | `share-tiles` for 5 to 12 parts of one whole that differ much; up to four parts are a `split-bar`, and amounts close to one another are compared in `rank-bars` |
 | How many of how many seats are taken? | `seat-squares` up to 40 seats; above that a `completion-meter`, or a `split-bar` where some are held |

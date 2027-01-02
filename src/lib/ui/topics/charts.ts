@@ -2,18 +2,20 @@
    The figures of a screen made of panels. The charts by month, the ranked bars and the split bar are in indicators.ts;
    stacked-areas is drawn on the plot, the axis and the names of the months of line-chart there. */
 import { UI, type Topic, type Props } from '../ui';
+import { on } from '../dom';
 import { wireHeat } from '../behaviours/charts/heat-grid';
 import { wireFigureMarks } from '../behaviours/indicators/figure-marks';
 import { figureTable, noteList, noteMarks, periodRow } from '../figure-markup';
-import { fullAmount } from '../figures';
+import { fullAmount, moveMark } from '../figures';
+import { flowFigure, flowTable, type FlowStep } from '../flow-figure';
 import { heatFigure, type HeatGiven, type HeatRow } from '../heat-figure';
 import { miniBars, miniLine, miniSquares } from '../mini-figure';
-import { seatFigure, type SeatGiven, type SeatKind } from '../seat-figure';
-import { placeTiles, shareFigure, type ShareGiven } from '../share-figure';
 import { stackFigure, stackTable, type StackPart } from '../stack-figure';
 import { swingFigure, type SwingGiven } from '../swing-figure';
 import { noteFigure, type TimeNote } from '../time-notes';
 import { waterfallFigure, type WaterfallGiven } from '../waterfall-figure';
+import { seatFigure, type SeatGiven, type SeatKind } from '../seat-figure';
+import { placeTiles, shareFigure, type ShareGiven } from '../share-figure';
 
 const { attrs } = UI;
 const flag = (name: string, set: boolean) => (set ? ` data-${name}="true"` : '');
@@ -247,7 +249,45 @@ const swingBars = (p: Props = {}, given = swingSample(p)) => {
 };
 UI.part('swing-bars', wireFigureMarks);
 
-/* what a café paid for in a month */
+/* a shop's letter to its guests, and a class in pottery: made up */
+const FLOWS: Record<string, FlowStep[]> = {
+  large: [
+    { name: '편지를 받음', value: 42000 },
+    { name: '열어 봄', value: 1150 },
+    { name: '자리를 잡음', value: 44 },
+  ],
+  even: [
+    { name: '신청', value: 320 },
+    { name: '자리 배정', value: 262 },
+    { name: '수업료를 냄', value: 118 },
+    { name: '끝까지 들음', value: 97 },
+  ],
+};
+const stepFlow = (p: Props = {}, most = 6) => {
+  const even = p.first !== 'large';
+  const label = even ? '도자기 수업을 신청해서 끝까지 들은 사람' : '편지를 받고 자리를 잡은 손님';
+  const steps = FLOWS[even ? 'even' : 'large']!.slice(0, most).map((s, i): FlowStep => {
+    if (p.unknown === 'true' && i === 1) return { name: s.name, value: null, reason: '세지 않음' };
+    return p.bound === 'true' && !i ? { ...s, atLeast: true } : s;
+  });
+  const height = p.height === 'fill' ? p.height : undefined;
+  const orientation = p.orientation === 'vertical' ? p.orientation : undefined;
+  const given = { steps, unit: '명', markWeakest: p.weakest === 'true' };
+  if (p.view === 'table')
+    return figureTable(attrs('step-flow', { height, view: p.view }), label, flowTable(given));
+  const { steps: drawn, pieces } = flowFigure(given);
+  const line = (name: string, d: string) => `<path class="ui-step-flow__${name}" d="${d}"></path>`;
+  return `<div ${attrs('step-flow', { height, orientation })} style="--_n:${drawn.length}" data-ui="step-flow"><div class="ui-step-flow__place"><div class="ui-step-flow__body"><div class="ui-step-flow__plot" aria-hidden="true">${pieces
+    .map(
+      (b) =>
+        `<svg class="ui-step-flow__piece"${flag('unknown', b.unknown)} viewBox="0 0 100 100" preserveAspectRatio="none" style="--_i:${b.key}"><g>${line('shape', b.shape)}${line('edge', b.edges)}${b.tear ? line('tear', b.tear) + line('gap', b.tear) : ''}</g></svg>`,
+    )
+    .join(
+      '',
+    )}${drawn.map((s) => (s.thick === null ? '' : `<i class="ui-step-flow__bar"${flag('unmeasured', s.unmeasured)} style="--_i:${s.key};--_thick:${s.thick}"></i>`)).join('')}${pieces.map((b) => (b.share ? `<span class="ui-step-flow__share"${flag('weakest', b.weakest)} style="--_i:${b.key}">${b.weakest ? '<small>가장 낮음</small>' : ''}<span>${b.share}</span></span>` : '')).join('')}</div><ol aria-label="${label}">${drawn.map((s) => `<li><span class="ui-step-flow__step ui-tooltip-anchor" role="img" aria-label="${s.words}" tabindex="${s.key ? -1 : 0}"><span class="ui-step-flow__words"><span class="ui-step-flow__name">${s.name}</span><span class="ui-step-flow__count"${flag('unknown', s.unknown)}>${s.count}</span></span><span class="ui-tooltip" data-side="top" role="tooltip">${s.tip}</span></span></li>`).join('')}</ol></div></div></div>`;
+};
+UI.part('step-flow', (el) => on(el, 'keydown', moveMark));
+
 const paid: [string, number][] = [
   ['원두와 우유', 3120000],
   ['함께 일하는 사람', 2640000],
@@ -709,6 +749,92 @@ export const charts: Topic = {
       },
     },
     {
+      id: 'step-flow',
+      ko: '단계 흐름 그래프',
+      en: 'Step flow',
+      also: ['퍼널', '깔때기 그래프', '전환 단계'],
+      keywords: [
+        '어느 단계에서 사람이 빠지는지',
+        '단계마다 좁아지는 그림',
+        '본 사람 가운데 몇이 신청했는지',
+        '다음 단계로 넘어간 비율',
+      ],
+      use: '같은 사람들이 차례로 거치는 단계 가운데 어디에서 가장 많이 빠지는지 볼 때.',
+      rules: [
+        '두께가 곧 수다. 작은 단계를 일부러 두껍게 그리지 않고, 너무 가늘면 보이는 만큼만 남긴다.',
+        '첫 단계가 나머지보다 열 배 넘게 크면 그 단계만 끊어 그린다. 끊긴 곳 다음부터는 서로 같은 자로 잰 두께다.',
+        '넘어간 비율은 단계 사이에 적는다. 적어도 그만큼인 수(atLeast)에서 나온 비율에는 ‘이하’가 붙는다.',
+        '가장 낮은 비율은 markWeakest를 줄 때만 표시한다. 비율이 비슷하거나 모르는 단계가 있으면 주어도 표시하지 않는다.',
+        '모르는 단계는 0이 아니다. 점선으로 잇고 까닭을 적으며 앞뒤의 비율은 비운다.',
+        '둘에서 여섯 단계까지. 좁은 곳에서는 아래로 흐르고, 넓은 곳의 작은 카드에는 orientation="vertical"을 준다.',
+      ],
+      diff: {
+        'rank-bars': '서로 다른 것의 순위가 아니라 같은 사람들이 거치는 차례',
+        'split-bar': '한 전체를 나눈 몫이 아니라 단계마다 남은 수',
+        'step-indicator': '지금 어느 단계에 있는지가 아니라 단계마다 몇이 남았는지',
+      },
+      props: {
+        first: ['even', 'large'],
+        weakest: ['false', 'true'],
+        bound: ['false', 'true'],
+        unknown: ['false', 'true'],
+        orientation: ['auto', 'vertical'],
+        height: ['own', 'fill'],
+        view: ['chart', 'table'],
+      },
+      labels: {
+        first: '첫 단계',
+        even: '나머지와 견줄 만함',
+        large: '나머지보다 훨씬 큼',
+        weakest: '가장 낮은 비율 표시',
+        bound: '적어도 그만큼인 수',
+        unknown: '모르는 단계',
+        orientation: '흐르는 쪽',
+        auto: '자리의 너비에 따라',
+        vertical: '아래로',
+        height: '높이',
+        own: '정해진 높이',
+        fill: '놓인 자리를 채움',
+        view: '보기',
+        chart: '그래프',
+        table: '표',
+      },
+      parts: {
+        '그려지는 자리': 'plot',
+        단계: 'bar',
+        '단계 사이': 'piece',
+        '끊긴 자리': 'tear',
+        '넘어간 비율': 'share',
+        이름: 'name',
+        수: 'count',
+      },
+      /* slots: none; the figures come from a data prop */
+      slots: {},
+      needs: ['basics', 'feedback'],
+      tokens: [
+        'color/surface',
+        'color/track',
+        'color/ink',
+        'color/ink-2',
+        'color/ink-3',
+        'color/line',
+        'type/body',
+        'type/label',
+        'type/small',
+        'weight/body',
+        'weight/title',
+        'space/1',
+        'space/2',
+        'space/3',
+        'radius/s',
+        'line/hair',
+        'line/mark',
+      ],
+      wide: true,
+      render: (p) => stepFlow(p),
+      stage: () => `<div class="demo-charts-flow">${stepFlow({}, 3)}</div>`,
+    },
+    {
       id: 'share-tiles',
       ko: '몫 네모',
       en: 'Share tiles',
@@ -845,6 +971,7 @@ export const charts: Topic = {
         'color/ink-3',
         'type/title',
         'type/label',
+        'type/small',
         'weight/title',
         'space/1',
         'space/2',
@@ -856,7 +983,7 @@ export const charts: Topic = {
       ],
       wide: true,
       render: (p) => seatSquares(p),
-      stage: () => seatSquares({ over: 'true' }),
+      stage: () => `<div class="demo-charts-figure">${seatSquares({ over: 'true' })}</div>`,
     },
   ],
 };

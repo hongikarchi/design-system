@@ -23,7 +23,7 @@
 		"\"": "&quot;"
 	})[c]);
 	// src/lib/ui/count-words.ts
-	var countWords = (n, words = `${n}개`) => `<span class="ui-vh"> ${esc$11(words)}</span><span aria-hidden="true">${n}</span>`;
+	var countWords$1 = (n, words = `${n}개`) => `<span class="ui-vh"> ${esc$11(words)}</span><span aria-hidden="true">${n}</span>`;
 	/** What such a count shows once it has moved by `by`; a plain number too, as markup drawn before the hidden words has
 	it. Written as it was: 1,234 goes on to 1,235, and 1234 to 1235. */
 	var countMoved = (el, by) => {
@@ -328,7 +328,7 @@
 	UI.esc = esc$11;
 	var uid = 0;
 	UI.uid = (p = "u") => `${p}-${++uid}`;
-	UI.countWords = countWords;
+	UI.countWords = countWords$1;
 	UI.attrs = (id, p = {}, more = "") => `class="${UI.prefix(id)}${id}${more ? " " + more : ""}"` + Object.entries(p).map(([k, v]) => v === void 0 || v === null ? "" : ` data-${k}="${UI.esc(v)}"`).join("");
 	UI.icons = icons;
 	UI.icon = icon$32;
@@ -384,7 +384,7 @@
 	}
 	// src/lib/ui/above-keyboard.ts
 	/** Less than this, in px, is no keyboard: the bar that stays with a hardware one, a scrollbar, rounding. */
-	var LEAST$2 = 100;
+	var LEAST$3 = 100;
 	/** The window's height, behind the keyboard too: on an iPhone innerHeight loses what the page is moved up by, where the
 	page itself does not scroll. */
 	var windowHeight = () => Math.max(window.innerHeight, document.documentElement.clientHeight);
@@ -419,7 +419,7 @@
 	var MOVED = "ui-keyboard";
 	function keyboardUp() {
 		const view = window.visualViewport;
-		return !!view && !zoomed(view) && windowHeight() - view.height >= LEAST$2;
+		return !!view && !zoomed(view) && windowHeight() - view.height >= LEAST$3;
 	}
 	/** What the keyboard leaves of the window, from edge to edge as what is fixed counts; nothing where there is none. */
 	function overKeyboard() {
@@ -498,7 +498,7 @@
 		};
 		/** Without a keyboard. Looked at again as something in it scrolls: by then what came in later is there. */
 		const still = () => {
-			if (!frame && was < LEAST$2) lead();
+			if (!frame && was < LEAST$3) lead();
 		};
 		/** The layer has scrolled under a head that stays, or its body under the title. */
 		const passed = ({ target }) => {
@@ -513,13 +513,13 @@
 			const field = typed();
 			const keyboard = field ? windowHeight() - view.height : 0;
 			if (field && zoomed(view)) return;
-			if (keyboard >= LEAST$2 && field?.closest("[popover]")?.contains(box) === false) return;
-			if (Math.max(keyboard, was) < LEAST$2) return still();
-			if (frame && was < LEAST$2 && box.offsetHeight > windowHeight() + 1) return;
+			if (keyboard >= LEAST$3 && field?.closest("[popover]")?.contains(box) === false) return;
+			if (Math.max(keyboard, was) < LEAST$3) return still();
+			if (frame && was < LEAST$3 && box.offsetHeight > windowHeight() + 1) return;
 			const rose = keyboard > was;
 			was = keyboard;
 			const stood = box.style.cssText, running = transitions$1(box);
-			if (keyboard < LEAST$2) {
+			if (keyboard < LEAST$3) {
 				rest();
 				still();
 			} else {
@@ -548,7 +548,7 @@
 		/** The answers lie over what scrolls, and so may the head: the field comes out from under them. `by`: only if that is
 		what the answers have grown by, since a field further down was out of sight before. */
 		const clear = (by = 1e400) => {
-			const field = frame || was < LEAST$2 ? null : typed();
+			const field = frame || was < LEAST$3 ? null : typed();
 			if (!field || field.closest("[popover], .ui-float")?.contains(box) === false) return;
 			const [it, room] = [field.getBoundingClientRect(), seenIn(box, field)];
 			const under = it.bottom - room.bottom;
@@ -564,7 +564,7 @@
 			clear(high() - before);
 		});
 		const grown = () => {
-			const writing = was < LEAST$2 ? null : typed()?.closest(WRITING);
+			const writing = was < LEAST$3 ? null : typed()?.closest(WRITING);
 			if (writing) show$1(writing, box, true);
 		};
 		const back = () => {
@@ -1286,7 +1286,7 @@
 		return /\d/.test(text) ? Number(plain(text).replace(/[^\d.-]/g, "")) : null;
 	}
 	/** A number of places the field can use: a whole number from 0 to 20. */
-	var places$4 = (decimals) => Math.min(20, Math.max(0, Math.trunc(Number(decimals)) || 0));
+	var places$5 = (decimals) => Math.min(20, Math.max(0, Math.trunc(Number(decimals)) || 0));
 	/** Any number with its whole part grouped by threes, the decimals as they are: `12480.5` as `12,480.5`. */
 	var groupNumber = (n) => groupDigits(String(n));
 	/** The text as it is left when the field loses focus: a point with nothing after it goes, and a text with no
@@ -2119,6 +2119,156 @@
 	})} tabindex="0" aria-label="${label}"><thead><tr>${heads.map((h, i) => `<th${i ? " data-type=\"num\"" : ""}><span class="ui-table__label">${h}</span></th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr><th scope="row">${r.name}</th>${r.cells.map((c) => `<td data-type="num"${c.long ? " data-wrap=\"\"" : ""}>${c.words}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>`;
 	var noteMarks = (notes) => notes.length ? `<div class="ui-line-chart__marks" aria-hidden="true">${notes.map((n) => `<span style="--_x:${n.x};--_place:${n.place}"><i></i><b>${n.number}</b><em>${n.words}</em></span>`).join("")}</div>` : "";
 	var noteList = (notes) => notes.length ? `<ol class="ui-line-chart__notes" aria-label="표시한 일">${notes.map((n) => `<li><b aria-hidden="true">${n.number}</b><span>${n.words} <small>${n.date}</small></span></li>`).join("")}</ol>` : "";
+	/** How thick the largest later step is beside a broken first one. */
+	var AFTER = 60;
+	/** The least that can be seen, about 3 of 160. Only zero is less. */
+	var LEAST$2 = 2;
+	/** How many points of a hundred part the largest loss from the next one. */
+	var CLEAR = 10;
+	var places$4 = (n) => Number(n.toFixed(2)) || 0;
+	var known = (s) => !!s && s.value !== null;
+	/** How much of `from` went on to `to`. `null` where that cannot be said: one is not known, `from` is zero, or the two
+	bounds leave it open. */
+	function shareOf$1(from, to) {
+		if (!known(from) || !known(to)) return null;
+		const grew = to.value > from.value;
+		if (from.atLeast && (to.atLeast || grew)) return null;
+		if (grew) return {
+			part: 100,
+			bound: "",
+			words: "늘어남"
+		};
+		if (!from.value) return null;
+		const part = to.value / from.value * 100;
+		const number = part > 0 && part < .1 ? "0.1% 미만" : `${part >= 10 && Math.round(part) < 100 ? Math.round(part) : part < 100 ? Math.min(99.9, Number(part.toFixed(1))) : 100}%`;
+		const bound = from.atLeast ? " 이하" : to.atLeast ? " 이상" : "";
+		return {
+			part,
+			bound,
+			words: number.endsWith("미만") ? number : number + bound
+		};
+	}
+	var countWords = (s, unit) => known(s) ? fullAmount(s.value, unit) + (s.atLeast ? " 이상" : "") : s.reason || "모름";
+	/** What a step says in full: its count, and what of the step before and of the first one it is. */
+	function said$3(steps, i, unit) {
+		const [first, before, step] = [
+			steps[0],
+			steps[i - 1],
+			steps[i]
+		];
+		const lines = [known(step) ? `${step.name} ${countWords(step, unit)}` : `${step.name} 모름${step.reason ? `: ${step.reason}` : ""}`];
+		const share = shareOf$1(before, step);
+		if (share && known(before) && known(step)) {
+			const by = step.value - before.value;
+			if (by <= 0) lines.push(`앞 단계의 ${share.words}`);
+			if (by) lines.push(`${fullAmount(Math.abs(by), unit)}${share.bound && " 이상"} ${by < 0 ? "줄어듦" : "늘어남"}`);
+		}
+		const all = i > 1 ? shareOf$1(first, step) : null;
+		if (all) lines.push(all.words === "늘어남" ? "처음보다 많음" : `처음의 ${all.words}`);
+		return lines;
+	}
+	/** Which piece loses the largest share, when that is certain and plain; otherwise -1. */
+	function weakest(shares) {
+		if (shares.length < 2 || shares.some((s) => !s)) return -1;
+		const [low, ...others] = shares.map((s, i) => ({
+			...s,
+			i
+		})).sort((a, b) => a.part - b.part);
+		return low.bound !== " 이상" && others.every((s) => s.bound !== " 이하") && others[0].part - low.part >= CLEAR ? low.i : -1;
+	}
+	/** A piece of the body from one step to the next, in a box of 100 by 100 along the flow: level where it meets a step. */
+	var side = (a, b, up) => {
+		const [from, to] = [50 - up * a / 2, 50 - up * b / 2].map(places$4);
+		return {
+			from,
+			to,
+			path: `M0 ${from}C50 ${from} 50 ${to} 100 ${to}`
+		};
+	};
+	var TEAR = Array.from({ length: 9 }, (_, i) => `${i ? "L" : "M"}${i % 2 ? 56 : 44} ${places$4(i * 12.5)}`).join("");
+	function piece(a, b, broken) {
+		if (broken) {
+			const edge = (at, x1, x2) => `M${x1} ${places$4(at)}H${x2}`;
+			const rest = [50 - b / 2, 50 + b / 2];
+			return {
+				shape: `M0 0H50V100H0ZM50 ${places$4(rest[0])}H100V${places$4(rest[1])}H50Z`,
+				edges: [
+					edge(0, 0, 50),
+					edge(100, 0, 50),
+					...rest.map((y) => edge(y, 50, 100))
+				].join(""),
+				tear: TEAR
+			};
+		}
+		const [top, foot] = [side(a, b, 1), side(a, b, -1)];
+		return {
+			shape: `${top.path}V${foot.to}C50 ${foot.to} 50 ${foot.from} 0 ${foot.from}Z`,
+			edges: top.path + foot.path,
+			tear: ""
+		};
+	}
+	function flowFigure({ steps, unit = "", markWeakest = false }) {
+		const counts = steps.map((s) => known(s) ? Math.max(0, s.value) : null);
+		const later = Math.max(0, ...counts.slice(1).map((n) => n ?? 0));
+		const broken = counts[0] !== null && later > 0 && later < counts[0] * .1;
+		const scale = broken ? AFTER / later : 100 / (Math.max(later, counts[0] ?? 0) || 1);
+		const thick = counts.map((n, i) => n === null ? null : n && Math.max(LEAST$2, broken && !i ? 100 : n * scale));
+		const at = (i) => {
+			if (thick[i] !== null) return thick[i];
+			const to = thick.findIndex((t, k) => k > i && t !== null);
+			let from = i - 1;
+			while (from >= 0 && (thick[from] === null || broken && !from)) from--;
+			if (from < 0 || to < 0) return thick[Math.max(from, to)] ?? AFTER;
+			return thick[from] + (thick[to] - thick[from]) * (i - from) / (to - from);
+		};
+		const shares = steps.slice(1).map((s, i) => shareOf$1(steps[i], s));
+		const marked = markWeakest ? weakest(shares) : -1;
+		return {
+			broken,
+			steps: steps.map((s, i) => {
+				const lines = said$3(steps, i, unit);
+				if (marked === i - 1 && i) lines.push("가장 많이 잃은 곳");
+				return {
+					key: i,
+					name: s.name,
+					count: countWords(s, unit),
+					unknown: !known(s),
+					thick: counts[i] ? places$4(thick[i]) : null,
+					unmeasured: broken && !i,
+					words: lines.join(", "),
+					tip: lines.join("\n")
+				};
+			}),
+			pieces: steps.slice(1).map((_, i) => ({
+				key: i,
+				...piece(at(i), at(i + 1), broken && !i),
+				unknown: counts[i] === null || counts[i + 1] === null,
+				share: shares[i]?.words ?? "",
+				weakest: marked === i
+			}))
+		};
+	}
+	/** The same figures as a table: the count, and what of the step before and of the first one it is. */
+	function flowTable({ steps, unit = "" }) {
+		return {
+			heads: [
+				"단계",
+				"수",
+				"앞 단계 대비",
+				"처음 대비"
+			],
+			rows: steps.map((s, i) => ({
+				name: s.name,
+				cells: [{
+					words: known(s) ? countWords(s, unit) : `모름${s.reason ? `: ${s.reason}` : ""}`,
+					long: !known(s) && !!s.reason
+				}, ...[steps[i - 1], i ? steps[0] : void 0].map((from) => ({
+					words: shareOf$1(from, s)?.words ?? "",
+					long: false
+				}))]
+			}))
+		};
+	}
 	// src/lib/ui/mini-figure.ts
 	var places$3 = (n) => Number(n.toFixed(2)) || 0;
 	var isKnown = (p) => p.value !== null;
@@ -2186,329 +2336,8 @@
 			said: [`${fullAmount(of, unit)} 가운데 ${value === null ? "모름" : fullAmount(value, unit)}`]
 		};
 	}
-	// src/lib/ui/seat-figure.ts
-	var MOST$2 = 40;
-	var NAMES$1 = {
-		taken: "찬 자리",
-		held: "잡아 둔 자리",
-		free: "빈 자리"
-	};
-	function seatFigure({ of, taken, held, unit = "명", names }) {
-		const called = {
-			...NAMES$1,
-			...names
-		};
-		const asked = (taken ?? 0) + (held ?? 0);
-		const over = taken === null ? 0 : Math.max(0, asked - of);
-		const sat = Math.min(of, taken ?? 0);
-		const kept = Math.min(of - sat, held ?? 0);
-		const counts = [
-			["taken", sat],
-			...held === void 0 ? [] : [["held", kept]],
-			["free", of - sat - kept]
-		];
-		const keys = taken === null ? [{
-			kind: "unknown",
-			name: `${called.taken} 모름`,
-			count: ""
-		}] : [...counts.map(([kind, n]) => ({
-			kind,
-			name: called[kind],
-			count: fullAmount(n)
-		})), ...over ? [{
-			kind: "over",
-			name: `${fullAmount(over)}${unit} 넘침`,
-			count: ""
-		}] : []];
-		const squares = taken === null ? Array.from({ length: of }, () => "unknown") : counts.flatMap(([kind, n]) => Array.from({ length: n }, () => kind));
-		const fives = (all) => Array.from({ length: Math.ceil(all.length / 5) }, (_, i) => all.slice(i * 5, i * 5 + 5));
-		const blocks = of > 20 ? 2 : 1;
-		const beyond = Array.from({ length: Math.min(over, blocks * 5) }, () => "over");
-		const share = (n) => of ? ` (${Math.round(n / of * 100)}%)` : "";
-		const said = [
-			`${fullAmount(of)}자리`,
-			...taken === null ? [keys[0].name] : counts.map(([kind, n]) => `${called[kind]} ${fullAmount(n)}${share(n)}`),
-			...over ? [`${fullAmount(over)}${unit} 넘침`] : []
-		];
-		return {
-			blocks,
-			fives: of > MOST$2 ? [] : fives(squares),
-			beyond: of > MOST$2 ? [] : fives(beyond),
-			count: {
-				taken: taken === null ? "모름" : fullAmount(taken),
-				of: fullAmount(of)
-			},
-			keys,
-			said,
-			table: {
-				heads: ["이름", "자리"],
-				rows: [...keys.map((k) => k.kind === "over" ? {
-					name: "넘침",
-					cells: [{
-						words: fullAmount(over, unit),
-						long: false
-					}]
-				} : {
-					name: k.kind === "unknown" ? called.taken : k.name,
-					cells: [{
-						words: k.count || "모름",
-						long: false
-					}]
-				}), {
-					name: "모든 자리",
-					cells: [{
-						words: fullAmount(of),
-						long: false
-					}]
-				}]
-			}
-		};
-	}
-	// src/lib/ui/swing-figure.ts
-	var plus = (v) => v > 0 ? "+" : "";
-	var far$1 = (r) => Math.max(Math.abs(r.value ?? 0), Math.abs(r.opposite ?? 0));
-	/** About how wide words are, in em: the bars leave as much free at their ends. */
-	var widthOf = (words) => [...words].reduce((sum, c) => sum + (/[\d+−]/.test(c) ? .66 : /[.,]/.test(c) ? .36 : 1), 0);
-	function swingFigure({ rows, sides = ["반대로 하면", "이렇게 하면"], unit = "", max = 0 }) {
-		const sorted = [...rows].sort((a, b) => far$1(b) - far$1(a));
-		const longest = Math.max(max, ...rows.map(far$1)) || 1;
-		const both = rows.some((r) => r.opposite !== void 0);
-		const full = (v) => v === null ? "모름" : plus(v) + fullAmount(v, unit);
-		const sideOf = (r, side) => {
-			const v = side ? r.value : r.opposite;
-			if (v === void 0) return void 0;
-			return {
-				side: side ? "right" : "left",
-				way: !v ? void 0 : v < 0 ? "loss" : "gain",
-				run: Number((Math.abs(v ?? 0) / longest * 100).toFixed(2)),
-				words: v === null ? "모름" : plus(v) + shortAmount(v),
-				said: `${[r.name, r.note].filter(Boolean).join(", ")}\n${sides[side]} ${full(v)}`
-			};
-		};
-		const drawn = sorted.map((r) => ({
-			name: r.name,
-			note: r.note,
-			left: sideOf(r, 0),
-			right: sideOf(r, 1)
-		}));
-		const words = drawn.flatMap((r) => [r.left?.words ?? "", r.right.words]);
-		return {
-			both,
-			sides,
-			room: Number(Math.max(0, ...words.map(widthOf)).toFixed(2)),
-			rows: drawn,
-			table: {
-				heads: ["이름", ...both ? sides : [sides[1]]],
-				rows: sorted.map((r) => ({
-					name: r.note ? `${r.name} (${r.note})` : r.name,
-					cells: (both ? [r.opposite, r.value] : [r.value]).map((v) => ({
-						words: v === void 0 ? "–" : full(v),
-						long: false
-					}))
-				}))
-			}
-		};
-	}
-	// src/lib/ui/share-figure.ts
-	var MOST$1 = 12;
-	var [WIDE, HIGH] = [560, 272];
-	var shareWords = (share) => share < .5 ? "1% 미만" : share > 99.5 && share < 100 ? "99% 넘음" : `${Math.round(share)}%`;
-	/** An amount as short as it can be told beside its unit: 312만원, but 12,000만원. */
-	var amountIn = (v, unit) => v < 1e4 || /^[천만억]/.test(unit) ? fullAmount(v, unit) : shortAmount(v) + unit;
-	/** Tiles whose areas are the amounts, in their order from the top left, as near to squares as their order allows; in
-	percent of a place `aspect` times as wide as high. Where the cuts of the last time (`before`) still do about as well
-	they are kept, so that a small change of the amounts moves no tile to another place. */
-	function tileRects(amounts, aspect, before) {
-		const sum = amounts.reduce((all, v) => all + v, 0) || 1;
-		const areas = amounts.map((v) => v / sum * aspect);
-		const draw = (kept) => {
-			const cuts = [];
-			const rects = [];
-			let [x, y, w, h] = [
-				0,
-				0,
-				aspect,
-				1
-			];
-			while (rects.length < areas.length) {
-				const from = rects.length;
-				const upright = kept?.[cuts.length]?.upright ?? w >= h;
-				const side = upright ? h : w;
-				const row = (n) => areas.slice(from, from + n);
-				const deep = (n) => row(n).reduce((all, a) => all + a, 0) / side;
-				const worst = (n) => Math.max(...row(n).map((a) => Math.max(deep(n) ** 2 / a, a / deep(n) ** 2)));
-				let count = kept?.[cuts.length]?.count ?? 1;
-				while (!kept && from + count < areas.length && worst(count + 1) <= worst(count)) count++;
-				cuts.push({
-					count,
-					upright
-				});
-				let at = 0;
-				for (const a of row(count)) {
-					const long = a / deep(count);
-					rects.push(upright ? {
-						x,
-						y: y + at,
-						w: deep(count),
-						h: long
-					} : {
-						x: x + at,
-						y,
-						w: long,
-						h: deep(count)
-					});
-					at += long;
-				}
-				if (upright) [x, w] = [x + deep(count), w - deep(count)];
-				else [y, h] = [y + deep(count), h - deep(count)];
-			}
-			return {
-				cuts,
-				rects,
-				far: rects.reduce((all, r) => all + Math.max(r.w / r.h, r.h / r.w), 0)
-			};
-		};
-		const fresh = draw();
-		const kept = before?.reduce((all, c) => all + c.count, 0) === amounts.length ? draw(before) : fresh;
-		const { cuts, rects } = kept.far <= fresh.far * 1.25 ? kept : fresh;
-		const places = (n) => Number(n.toFixed(3));
-		return {
-			cuts,
-			rects: rects.map((r) => ({
-				x: places(r.x / aspect * 100),
-				y: places(r.y * 100),
-				w: places(r.w / aspect * 100),
-				h: places(r.h * 100)
-			}))
-		};
-	}
-	function shareFigure({ parts, unit = "", mark, limit = MOST$1 }) {
-		const sized = parts.filter((p) => (p.value ?? 0) > 0);
-		const largest = [...sized].sort((a, b) => b.value - a.value);
-		const most = Math.min(MOST$1, Math.max(2, limit));
-		const rest = largest.length > most ? largest.slice(most - 1) : [];
-		const named = parts.filter((p) => !rest.some((r) => r === p));
-		const sum = sized.reduce((all, p) => all + p.value, 0);
-		const shareOf = (v) => v / sum * 100;
-		const tiles = [...largest.slice(0, largest.length - rest.length).map((p) => ({
-			name: p.name,
-			value: p.value,
-			category: String(named.indexOf(p) % MOST$1 + 1),
-			holds: []
-		})), ...rest.length ? [{
-			name: `그 밖 ${rest.length}개`,
-			value: rest.reduce((all, p) => all + p.value, 0),
-			category: "rest",
-			holds: rest.map((p) => `${p.name} ${fullAmount(p.value, unit)}`)
-		}] : []];
-		const { rects } = tileRects(tiles.map((t) => t.value), WIDE / HIGH);
-		const unknown = parts.filter((p) => p.value === null);
-		const row = (p) => ({
-			name: p.name,
-			cells: [{
-				words: p.value === null ? `모름${p.reason ? `: ${p.reason}` : ""}` : fullAmount(p.value, unit),
-				long: p.value === null && !!p.reason
-			}, {
-				words: p.value && p.value > 0 ? shareWords(shareOf(p.value)) : "",
-				long: false
-			}]
-		});
-		return {
-			tiles: tiles.map((t, i) => {
-				const share = shareWords(shareOf(t.value));
-				const marked = t.name === mark?.name;
-				const amount = amountIn(t.value, unit);
-				const [w, h] = [rects[i].w * WIDE / 100 - 14, rects[i].h * HIGH / 100 - 14];
-				const lines = Math.ceil(widthOf(t.name) * 13 / w) + 2;
-				const words = Math.max(...[...t.name.split(" "), amount].map(widthOf)) * 13 <= w && lines * 17 <= h ? "full" : w > 4 && h > 4 ? "number" : "none";
-				const said = [`${t.name} ${fullAmount(t.value, unit)} (${share})`, marked ? mark.words : ""];
-				return {
-					...rects[i],
-					number: i + 1,
-					name: t.name,
-					amount,
-					share,
-					category: t.category,
-					marked,
-					part: Number(shareOf(t.value).toFixed(4)),
-					words,
-					said: [...said, ...t.holds].filter(Boolean).join("\n")
-				};
-			}),
-			mark: tiles.some((t) => t.name === mark?.name) ? mark.words : void 0,
-			none: parts.filter((p) => p.value !== null && p.value <= 0).map((p) => `${p.name} ${fullAmount(p.value, unit)}`),
-			unknown: unknown.length ? [...unknown.map((p) => `${p.name} 모름${p.reason ? `: ${p.reason}` : ""}`), ...tiles.length ? ["몫은 아는 것만으로 셈"] : []].join(" · ") : void 0,
-			table: {
-				heads: [
-					"이름",
-					"값",
-					"몫"
-				],
-				rows: [
-					...largest.map(row),
-					...parts.filter((p) => !sized.some((s) => s === p)).map(row),
-					{
-						name: unknown.length ? "아는 것의 합계" : "합계",
-						cells: [{
-							words: fullAmount(sum, unit),
-							long: false
-						}, {
-							words: sum ? "100%" : "",
-							long: false
-						}]
-					}
-				]
-			}
-		};
-	}
-	var drawn$1 = /* @__PURE__ */ new WeakMap();
-	/** Cuts the tiles to the real size of their place, now and whenever it changes, and has those that are too small for
-	their words named in the list under them. Gives back what ends it. */
-	function placeTiles(root) {
-		const box = root.querySelector(".ui-share-tiles__tiles");
-		if (!box?.children.length || typeof ResizeObserver === "undefined") return;
-		const tiles = [...box.children];
-		const rows = [...root.querySelectorAll(".ui-share-tiles__row[data-words]")];
-		const amounts = tiles.map((t) => Number(t.style.getPropertyValue("--_part")));
-		const say = (i, words) => {
-			tiles[i].dataset.words = rows[i].dataset.words = words;
-			rows[i].hidden = words === "full";
-		};
-		const fits = (i, what) => {
-			const words = tiles[i].querySelector(`.ui-share-tiles__${what}`);
-			return words.scrollWidth <= words.clientWidth && words.scrollHeight <= words.clientHeight;
-		};
-		const place = () => {
-			if (!box.offsetWidth) return;
-			tiles.forEach((_, i) => say(i, "full"));
-			const small = /* @__PURE__ */ new Set();
-			for (let more = true; more;) {
-				const width = box.clientWidth;
-				const last = drawn$1.get(root);
-				const { rects, cuts } = tileRects(amounts, width / box.clientHeight, last?.width === width ? last.cuts : void 0);
-				rects.forEach((r, i) => {
-					for (const [key, v] of Object.entries(r)) tiles[i].style.setProperty(`--_${key}`, `${v}`);
-				});
-				const late = tiles.flatMap((_, i) => small.has(i) || fits(i, "words") ? [] : [i]);
-				for (const i of late) {
-					small.add(i);
-					say(i, "number");
-				}
-				more = late.length > 0;
-				if (!more) drawn$1.set(root, {
-					width,
-					cuts
-				});
-			}
-			for (const i of small) if (!fits(i, "number")) say(i, "none");
-		};
-		place();
-		const watch = new ResizeObserver(place);
-		watch.observe(root);
-		return () => watch.disconnect();
-	}
 	// src/lib/ui/stack-figure.ts
-	var MOST = 6;
+	var MOST$2 = 6;
 	var places$2 = (n) => Number(n.toFixed(2)) || 0;
 	var amount = (p) => Math.max(0, p?.value ?? 0);
 	/** The parts over the same times, and the smallest gathered into one where there are more than `limit`. */
@@ -2558,9 +2387,9 @@
 		const share = sum ? value / sum * 100 : 0;
 		return share > 0 && share < .5 ? "1% 미만" : `${Math.round(share)}%`;
 	};
-	function stackFigure({ parts, unit = "", order = "steady", limit = MOST }) {
+	function stackFigure({ parts, unit = "", order = "steady", limit = MOST$2 }) {
 		const times = [...new Set(parts.flatMap((p) => p.points.map((q) => q.month)))].sort();
-		const layers = gathered(parts, times, Math.min(MOST, Math.max(2, limit)));
+		const layers = gathered(parts, times, Math.min(MOST$2, Math.max(2, limit)));
 		if (order === "steady") layers.sort((a, b) => moves(a) - moves(b));
 		const whole = times.map((month, i) => {
 			return layers.find((l) => l.points[i].value === null)?.points[i] ?? {
@@ -2675,6 +2504,51 @@
 		};
 		return tableFigure([...parts, all], unit);
 	}
+	// src/lib/ui/swing-figure.ts
+	var plus = (v) => v > 0 ? "+" : "";
+	var far$1 = (r) => Math.max(Math.abs(r.value ?? 0), Math.abs(r.opposite ?? 0));
+	/** About how wide words are, in em: the bars leave as much free at their ends. */
+	var widthOf = (words) => [...words].reduce((sum, c) => sum + (/[\d+−]/.test(c) ? .66 : /[.,]/.test(c) ? .36 : 1), 0);
+	function swingFigure({ rows, sides = ["반대로 하면", "이렇게 하면"], unit = "", max = 0 }) {
+		const sorted = [...rows].sort((a, b) => far$1(b) - far$1(a));
+		const longest = Math.max(max, ...rows.map(far$1)) || 1;
+		const both = rows.some((r) => r.opposite !== void 0);
+		const full = (v) => v === null ? "모름" : plus(v) + fullAmount(v, unit);
+		const sideOf = (r, side) => {
+			const v = side ? r.value : r.opposite;
+			if (v === void 0) return void 0;
+			return {
+				side: side ? "right" : "left",
+				way: !v ? void 0 : v < 0 ? "loss" : "gain",
+				run: Number((Math.abs(v ?? 0) / longest * 100).toFixed(2)),
+				words: v === null ? "모름" : plus(v) + shortAmount(v),
+				said: `${[r.name, r.note].filter(Boolean).join(", ")}\n${sides[side]} ${full(v)}`
+			};
+		};
+		const drawn = sorted.map((r) => ({
+			name: r.name,
+			note: r.note,
+			left: sideOf(r, 0),
+			right: sideOf(r, 1)
+		}));
+		const words = drawn.flatMap((r) => [r.left?.words ?? "", r.right.words]);
+		return {
+			both,
+			sides,
+			room: Number(Math.max(0, ...words.map(widthOf)).toFixed(2)),
+			rows: drawn,
+			table: {
+				heads: ["이름", ...both ? sides : [sides[1]]],
+				rows: sorted.map((r) => ({
+					name: r.note ? `${r.name} (${r.note})` : r.name,
+					cells: (both ? [r.opposite, r.value] : [r.value]).map((v) => ({
+						words: v === void 0 ? "–" : full(v),
+						long: false
+					}))
+				}))
+			}
+		};
+	}
 	// src/lib/ui/waterfall-figure.ts
 	var tidy = (n) => Number(n.toPrecision(12)) || 0;
 	function waterfallFigure(given) {
@@ -2730,6 +2604,282 @@
 				}))
 			}
 		};
+	}
+	// src/lib/ui/seat-figure.ts
+	var MOST$1 = 40;
+	var NAMES$1 = {
+		taken: "찬 자리",
+		held: "잡아 둔 자리",
+		free: "빈 자리"
+	};
+	function seatFigure({ of, taken, held, unit = "명", names }) {
+		const called = {
+			...NAMES$1,
+			...names
+		};
+		const asked = (taken ?? 0) + (held ?? 0);
+		const over = taken === null ? 0 : Math.max(0, asked - of);
+		const sat = Math.min(of, taken ?? 0);
+		const kept = Math.min(of - sat, held ?? 0);
+		const counts = [
+			["taken", sat],
+			...held === void 0 ? [] : [["held", kept]],
+			["free", of - sat - kept]
+		];
+		const keys = taken === null ? [{
+			kind: "unknown",
+			name: `${called.taken} 모름`,
+			count: ""
+		}] : [...counts.map(([kind, n]) => ({
+			kind,
+			name: called[kind],
+			count: fullAmount(n)
+		})), ...over ? [{
+			kind: "over",
+			name: `${fullAmount(over)}${unit} 넘침`,
+			count: ""
+		}] : []];
+		const squares = taken === null ? Array.from({ length: of }, () => "unknown") : counts.flatMap(([kind, n]) => Array.from({ length: n }, () => kind));
+		const fives = (all) => Array.from({ length: Math.ceil(all.length / 5) }, (_, i) => all.slice(i * 5, i * 5 + 5));
+		const blocks = of > 20 ? 2 : 1;
+		const beyond = Array.from({ length: Math.min(over, blocks * 5) }, () => "over");
+		const share = (n) => of ? ` (${Math.round(n / of * 100)}%)` : "";
+		const said = [
+			`${fullAmount(of)}자리`,
+			...taken === null ? [keys[0].name] : counts.map(([kind, n]) => `${called[kind]} ${fullAmount(n)}${share(n)}`),
+			...over ? [`${fullAmount(over)}${unit} 넘침`] : []
+		];
+		return {
+			blocks,
+			fives: of > MOST$1 ? [] : fives(squares),
+			beyond: of > MOST$1 ? [] : fives(beyond),
+			count: {
+				taken: taken === null ? "모름" : fullAmount(taken),
+				of: fullAmount(of)
+			},
+			keys,
+			said,
+			table: {
+				heads: ["이름", "자리"],
+				rows: [...keys.map((k) => k.kind === "over" ? {
+					name: "넘침",
+					cells: [{
+						words: fullAmount(over, unit),
+						long: false
+					}]
+				} : {
+					name: k.kind === "unknown" ? called.taken : k.name,
+					cells: [{
+						words: k.count || "모름",
+						long: false
+					}]
+				}), {
+					name: "모든 자리",
+					cells: [{
+						words: fullAmount(of),
+						long: false
+					}]
+				}]
+			}
+		};
+	}
+	// src/lib/ui/share-figure.ts
+	var MOST = 12;
+	var [WIDE, HIGH] = [560, 272];
+	var shareWords = (share) => share < .5 ? "1% 미만" : share > 99.5 && share < 100 ? "99% 넘음" : `${Math.round(share)}%`;
+	/** An amount as short as it can be told beside its unit: 312만원, but 12,000만원. */
+	var amountIn = (v, unit) => v < 1e4 || /^[천만억]/.test(unit) ? fullAmount(v, unit) : shortAmount(v) + unit;
+	/** Tiles whose areas are the amounts, in their order from the top left, as near to squares as their order allows; in
+	percent of a place `aspect` times as wide as high. Where the cuts of the last time (`before`) still do about as well
+	they are kept, so that a small change of the amounts moves no tile to another place. */
+	function tileRects(amounts, aspect, before) {
+		const sum = amounts.reduce((all, v) => all + v, 0) || 1;
+		const areas = amounts.map((v) => v / sum * aspect);
+		const draw = (kept) => {
+			const cuts = [];
+			const rects = [];
+			let [x, y, w, h] = [
+				0,
+				0,
+				aspect,
+				1
+			];
+			while (rects.length < areas.length) {
+				const from = rects.length;
+				const upright = kept?.[cuts.length]?.upright ?? w >= h;
+				const side = upright ? h : w;
+				const row = (n) => areas.slice(from, from + n);
+				const deep = (n) => row(n).reduce((all, a) => all + a, 0) / side;
+				const worst = (n) => Math.max(...row(n).map((a) => Math.max(deep(n) ** 2 / a, a / deep(n) ** 2)));
+				let count = kept?.[cuts.length]?.count ?? 1;
+				while (!kept && from + count < areas.length && worst(count + 1) <= worst(count)) count++;
+				cuts.push({
+					count,
+					upright
+				});
+				let at = 0;
+				for (const a of row(count)) {
+					const long = a / deep(count);
+					rects.push(upright ? {
+						x,
+						y: y + at,
+						w: deep(count),
+						h: long
+					} : {
+						x: x + at,
+						y,
+						w: long,
+						h: deep(count)
+					});
+					at += long;
+				}
+				if (upright) [x, w] = [x + deep(count), w - deep(count)];
+				else [y, h] = [y + deep(count), h - deep(count)];
+			}
+			return {
+				cuts,
+				rects,
+				far: rects.reduce((all, r) => all + Math.max(r.w / r.h, r.h / r.w), 0)
+			};
+		};
+		const fresh = draw();
+		const kept = before?.reduce((all, c) => all + c.count, 0) === amounts.length ? draw(before) : fresh;
+		const { cuts, rects } = kept.far <= fresh.far * 1.25 ? kept : fresh;
+		const places = (n) => Number(n.toFixed(3));
+		return {
+			cuts,
+			rects: rects.map((r) => ({
+				x: places(r.x / aspect * 100),
+				y: places(r.y * 100),
+				w: places(r.w / aspect * 100),
+				h: places(r.h * 100)
+			}))
+		};
+	}
+	function shareFigure({ parts, unit = "", mark, limit = MOST }) {
+		const sized = parts.filter((p) => (p.value ?? 0) > 0);
+		const largest = [...sized].sort((a, b) => b.value - a.value);
+		const most = Math.min(MOST, Math.max(2, limit));
+		const rest = largest.length > most ? largest.slice(most - 1) : [];
+		const named = parts.filter((p) => !rest.some((r) => r === p));
+		const sum = sized.reduce((all, p) => all + p.value, 0);
+		const shareOf = (v) => v / sum * 100;
+		const tiles = [...largest.slice(0, largest.length - rest.length).map((p) => ({
+			name: p.name,
+			value: p.value,
+			category: String(named.indexOf(p) % MOST + 1),
+			holds: []
+		})), ...rest.length ? [{
+			name: `그 밖 ${rest.length}개`,
+			value: rest.reduce((all, p) => all + p.value, 0),
+			category: "rest",
+			holds: rest.map((p) => `${p.name} ${fullAmount(p.value, unit)}`)
+		}] : []];
+		const { rects } = tileRects(tiles.map((t) => t.value), WIDE / HIGH);
+		const unknown = parts.filter((p) => p.value === null);
+		const row = (p) => ({
+			name: p.name,
+			cells: [{
+				words: p.value === null ? `모름${p.reason ? `: ${p.reason}` : ""}` : fullAmount(p.value, unit),
+				long: p.value === null && !!p.reason
+			}, {
+				words: p.value && p.value > 0 ? shareWords(shareOf(p.value)) : "",
+				long: false
+			}]
+		});
+		return {
+			tiles: tiles.map((t, i) => {
+				const share = shareWords(shareOf(t.value));
+				const marked = t.name === mark?.name;
+				const amount = amountIn(t.value, unit);
+				const [w, h] = [rects[i].w * WIDE / 100 - 14, rects[i].h * HIGH / 100 - 14];
+				const lines = Math.ceil(widthOf(t.name) * 13 / w) + 2;
+				const words = Math.max(...[...t.name.split(" "), amount].map(widthOf)) * 13 <= w && lines * 17 <= h ? "full" : w > 4 && h > 4 ? "number" : "none";
+				const said = [`${t.name} ${fullAmount(t.value, unit)} (${share})`, marked ? mark.words : ""];
+				return {
+					...rects[i],
+					number: i + 1,
+					name: t.name,
+					amount,
+					share,
+					category: t.category,
+					marked,
+					part: Number(shareOf(t.value).toFixed(4)),
+					words,
+					said: [...said, ...t.holds].filter(Boolean).join("\n")
+				};
+			}),
+			mark: tiles.some((t) => t.name === mark?.name) ? mark.words : void 0,
+			none: parts.filter((p) => p.value !== null && p.value <= 0).map((p) => `${p.name} ${fullAmount(p.value, unit)}`),
+			unknown: unknown.length ? [...unknown.map((p) => `${p.name} 모름${p.reason ? `: ${p.reason}` : ""}`), ...tiles.length ? ["몫은 아는 것만으로 셈"] : []].join(" · ") : void 0,
+			table: {
+				heads: [
+					"이름",
+					"값",
+					"몫"
+				],
+				rows: [
+					...largest.map(row),
+					...parts.filter((p) => !sized.some((s) => s === p)).map(row),
+					{
+						name: unknown.length ? "아는 것의 합계" : "합계",
+						cells: [{
+							words: fullAmount(sum, unit),
+							long: false
+						}, {
+							words: sum ? "100%" : "",
+							long: false
+						}]
+					}
+				]
+			}
+		};
+	}
+	var drawn$1 = /* @__PURE__ */ new WeakMap();
+	/** Cuts the tiles to the real size of their place, now and whenever it changes, and has those that are too small for
+	their words named in the list under them. Gives back what ends it. */
+	function placeTiles(root) {
+		const box = root.querySelector(".ui-share-tiles__tiles");
+		if (!box?.children.length || typeof ResizeObserver === "undefined") return;
+		const tiles = [...box.children];
+		const rows = [...root.querySelectorAll(".ui-share-tiles__row[data-words]")];
+		const amounts = tiles.map((t) => Number(t.style.getPropertyValue("--_part")));
+		const say = (i, words) => {
+			tiles[i].dataset.words = rows[i].dataset.words = words;
+			rows[i].hidden = words === "full";
+		};
+		const fits = (i, what) => {
+			const words = tiles[i].querySelector(`.ui-share-tiles__${what}`);
+			return words.scrollWidth <= words.clientWidth && words.scrollHeight <= words.clientHeight;
+		};
+		const place = () => {
+			if (!box.offsetWidth) return;
+			tiles.forEach((_, i) => say(i, "full"));
+			const small = /* @__PURE__ */ new Set();
+			for (let more = true; more;) {
+				const width = box.clientWidth;
+				const last = drawn$1.get(root);
+				const { rects, cuts } = tileRects(amounts, width / box.clientHeight, last?.width === width ? last.cuts : void 0);
+				rects.forEach((r, i) => {
+					for (const [key, v] of Object.entries(r)) tiles[i].style.setProperty(`--_${key}`, `${v}`);
+				});
+				const late = tiles.flatMap((_, i) => small.has(i) || fits(i, "words") ? [] : [i]);
+				for (const i of late) {
+					small.add(i);
+					say(i, "number");
+				}
+				more = late.length > 0;
+				if (!more) drawn$1.set(root, {
+					width,
+					cuts
+				});
+			}
+			for (const i of small) if (!fits(i, "number")) say(i, "none");
+		};
+		place();
+		const watch = new ResizeObserver(place);
+		watch.observe(root);
+		return () => watch.disconnect();
 	}
 	// src/lib/ui/topics/charts.ts
 	var { attrs: attrs$30 } = UI;
@@ -3207,6 +3357,73 @@
 		return `<div ${attrs$30("swing-bars", { height: p.height === "fill" ? p.height : void 0 })} data-ui="swing-bars"><div class="ui-swing-bars__plot"${both ? "" : " data-sides=\"one\""} style="--_room:${room}"><div class="ui-swing-bars__head" aria-hidden="true">${both ? head("left", sides[0]) : ""}${head("right", sides[1])}</div><ul class="ui-swing-bars__rows" aria-label="${label}">${rows.map((r, i) => `<li class="ui-swing-bars__row"><span class="ui-swing-bars__name">${noted(r.name, r.note)}</span>${mark(r.left, !i)}${mark(r.right, !i && !r.left)}</li>`).join("")}</ul></div></div>`;
 	};
 	UI.part("swing-bars", wireFigureMarks);
+	var FLOWS = {
+		large: [
+			{
+				name: "편지를 받음",
+				value: 42e3
+			},
+			{
+				name: "열어 봄",
+				value: 1150
+			},
+			{
+				name: "자리를 잡음",
+				value: 44
+			}
+		],
+		even: [
+			{
+				name: "신청",
+				value: 320
+			},
+			{
+				name: "자리 배정",
+				value: 262
+			},
+			{
+				name: "수업료를 냄",
+				value: 118
+			},
+			{
+				name: "끝까지 들음",
+				value: 97
+			}
+		]
+	};
+	var stepFlow = (p = {}, most = 6) => {
+		const even = p.first !== "large";
+		const label = even ? "도자기 수업을 신청해서 끝까지 들은 사람" : "편지를 받고 자리를 잡은 손님";
+		const steps = FLOWS[even ? "even" : "large"].slice(0, most).map((s, i) => {
+			if (p.unknown === "true" && i === 1) return {
+				name: s.name,
+				value: null,
+				reason: "세지 않음"
+			};
+			return p.bound === "true" && !i ? {
+				...s,
+				atLeast: true
+			} : s;
+		});
+		const height = p.height === "fill" ? p.height : void 0;
+		const orientation = p.orientation === "vertical" ? p.orientation : void 0;
+		const given = {
+			steps,
+			unit: "명",
+			markWeakest: p.weakest === "true"
+		};
+		if (p.view === "table") return figureTable(attrs$30("step-flow", {
+			height,
+			view: p.view
+		}), label, flowTable(given));
+		const { steps: drawn, pieces } = flowFigure(given);
+		const line = (name, d) => `<path class="ui-step-flow__${name}" d="${d}"></path>`;
+		return `<div ${attrs$30("step-flow", {
+			height,
+			orientation
+		})} style="--_n:${drawn.length}" data-ui="step-flow"><div class="ui-step-flow__place"><div class="ui-step-flow__body"><div class="ui-step-flow__plot" aria-hidden="true">${pieces.map((b) => `<svg class="ui-step-flow__piece"${flag$1("unknown", b.unknown)} viewBox="0 0 100 100" preserveAspectRatio="none" style="--_i:${b.key}"><g>${line("shape", b.shape)}${line("edge", b.edges)}${b.tear ? line("tear", b.tear) + line("gap", b.tear) : ""}</g></svg>`).join("")}${drawn.map((s) => s.thick === null ? "" : `<i class="ui-step-flow__bar"${flag$1("unmeasured", s.unmeasured)} style="--_i:${s.key};--_thick:${s.thick}"></i>`).join("")}${pieces.map((b) => b.share ? `<span class="ui-step-flow__share"${flag$1("weakest", b.weakest)} style="--_i:${b.key}">${b.weakest ? "<small>가장 낮음</small>" : ""}<span>${b.share}</span></span>` : "").join("")}</div><ol aria-label="${label}">${drawn.map((s) => `<li><span class="ui-step-flow__step ui-tooltip-anchor" role="img" aria-label="${s.words}" tabindex="${s.key ? -1 : 0}"><span class="ui-step-flow__words"><span class="ui-step-flow__name">${s.name}</span><span class="ui-step-flow__count"${flag$1("unknown", s.unknown)}>${s.count}</span></span><span class="ui-tooltip" data-side="top" role="tooltip">${s.tip}</span></span></li>`).join("")}</ol></div></div></div>`;
+	};
+	UI.part("step-flow", (el) => on$31(el, "keydown", moveMark));
 	var paid = [
 		["원두와 우유", 312e4],
 		["함께 일하는 사람", 264e4],
@@ -3719,6 +3936,95 @@
 				}
 			},
 			{
+				id: "step-flow",
+				ko: "단계 흐름 그래프",
+				en: "Step flow",
+				also: [
+					"퍼널",
+					"깔때기 그래프",
+					"전환 단계"
+				],
+				keywords: [
+					"어느 단계에서 사람이 빠지는지",
+					"단계마다 좁아지는 그림",
+					"본 사람 가운데 몇이 신청했는지",
+					"다음 단계로 넘어간 비율"
+				],
+				use: "같은 사람들이 차례로 거치는 단계 가운데 어디에서 가장 많이 빠지는지 볼 때.",
+				rules: [
+					"두께가 곧 수다. 작은 단계를 일부러 두껍게 그리지 않고, 너무 가늘면 보이는 만큼만 남긴다.",
+					"첫 단계가 나머지보다 열 배 넘게 크면 그 단계만 끊어 그린다. 끊긴 곳 다음부터는 서로 같은 자로 잰 두께다.",
+					"넘어간 비율은 단계 사이에 적는다. 적어도 그만큼인 수(atLeast)에서 나온 비율에는 ‘이하’가 붙는다.",
+					"가장 낮은 비율은 markWeakest를 줄 때만 표시한다. 비율이 비슷하거나 모르는 단계가 있으면 주어도 표시하지 않는다.",
+					"모르는 단계는 0이 아니다. 점선으로 잇고 까닭을 적으며 앞뒤의 비율은 비운다.",
+					"둘에서 여섯 단계까지. 좁은 곳에서는 아래로 흐르고, 넓은 곳의 작은 카드에는 orientation=\"vertical\"을 준다."
+				],
+				diff: {
+					"rank-bars": "서로 다른 것의 순위가 아니라 같은 사람들이 거치는 차례",
+					"split-bar": "한 전체를 나눈 몫이 아니라 단계마다 남은 수",
+					"step-indicator": "지금 어느 단계에 있는지가 아니라 단계마다 몇이 남았는지"
+				},
+				props: {
+					first: ["even", "large"],
+					weakest: ["false", "true"],
+					bound: ["false", "true"],
+					unknown: ["false", "true"],
+					orientation: ["auto", "vertical"],
+					height: ["own", "fill"],
+					view: ["chart", "table"]
+				},
+				labels: {
+					first: "첫 단계",
+					even: "나머지와 견줄 만함",
+					large: "나머지보다 훨씬 큼",
+					weakest: "가장 낮은 비율 표시",
+					bound: "적어도 그만큼인 수",
+					unknown: "모르는 단계",
+					orientation: "흐르는 쪽",
+					auto: "자리의 너비에 따라",
+					vertical: "아래로",
+					height: "높이",
+					own: "정해진 높이",
+					fill: "놓인 자리를 채움",
+					view: "보기",
+					chart: "그래프",
+					table: "표"
+				},
+				parts: {
+					"그려지는 자리": "plot",
+					단계: "bar",
+					"단계 사이": "piece",
+					"끊긴 자리": "tear",
+					"넘어간 비율": "share",
+					이름: "name",
+					수: "count"
+				},
+				slots: {},
+				needs: ["basics", "feedback"],
+				tokens: [
+					"color/surface",
+					"color/track",
+					"color/ink",
+					"color/ink-2",
+					"color/ink-3",
+					"color/line",
+					"type/body",
+					"type/label",
+					"type/small",
+					"weight/body",
+					"weight/title",
+					"space/1",
+					"space/2",
+					"space/3",
+					"radius/s",
+					"line/hair",
+					"line/mark"
+				],
+				wide: true,
+				render: (p) => stepFlow(p),
+				stage: () => `<div class="demo-charts-flow">${stepFlow({}, 3)}</div>`
+			},
+			{
 				id: "share-tiles",
 				ko: "몫 네모",
 				en: "Share tiles",
@@ -3867,6 +4173,7 @@
 					"color/ink-3",
 					"type/title",
 					"type/label",
+					"type/small",
 					"weight/title",
 					"space/1",
 					"space/2",
@@ -3878,7 +4185,7 @@
 				],
 				wide: true,
 				render: (p) => seatSquares(p),
-				stage: () => seatSquares({ over: "true" })
+				stage: () => `<div class="demo-charts-figure">${seatSquares({ over: "true" })}</div>`
 			}
 		]
 	};
@@ -6633,7 +6940,7 @@
 			el.append(help);
 		}
 		help.setAttribute("aria-live", "polite");
-		const min = el.dataset.min ? Number(el.dataset.min) : 0, max = el.dataset.max ? Number(el.dataset.max) : 1e400, decimals = places$4(el.dataset.decimals), note = help.dataset.tone === "error" ? help.dataset.note ?? "" : help.innerHTML;
+		const min = el.dataset.min ? Number(el.dataset.min) : 0, max = el.dataset.max ? Number(el.dataset.max) : 1e400, decimals = places$5(el.dataset.decimals), note = help.dataset.tone === "error" ? help.dataset.note ?? "" : help.innerHTML;
 		const say = (text) => {
 			help.dataset.tone = "error";
 			help.innerHTML = icon$32("alert", "s") + text;
@@ -20194,7 +20501,7 @@
 	// src/lib/ui/behaviours/rating/emoji-reactions.ts
 	/** One reaction's chip: its sign, its word, its count, and whether one of them is yours. Its name is the hidden word and
 	the count's words (좋아요 4개); an aria-label would hide the count's words. */
-	var reaction = (g, t, n, mine) => `<button type="button" class="ui-emoji-reactions__chip" aria-pressed="${mine}" data-g="${esc$11(g)}" data-t="${esc$11(t)}">${icon$32(g)}<span class="ui-vh">${esc$11(t)}</span><span class="ui-emoji-reactions__count">${countWords(n)}</span></button>`;
+	var reaction = (g, t, n, mine) => `<button type="button" class="ui-emoji-reactions__chip" aria-pressed="${mine}" data-g="${esc$11(g)}" data-t="${esc$11(t)}">${icon$32(g)}<span class="ui-vh">${esc$11(t)}</span><span class="ui-emoji-reactions__count">${countWords$1(n)}</span></button>`;
 	function wireEmojiReactions(el) {
 		const add = $$31("[data-add]", el), pick = $$31(".ui-emoji-reactions__pick", el);
 		let last = false;
@@ -20208,7 +20515,7 @@
 			chip.setAttribute("aria-pressed", String(mine));
 			if (c) {
 				const next = countMoved(c, mine ? 1 : -1);
-				c.innerHTML = countWords(next);
+				c.innerHTML = countWords$1(next);
 				if (next === "0") drop(chip);
 				return;
 			}
@@ -20245,7 +20552,7 @@
 		on$31(el, "click", () => {
 			const now = el.getAttribute("aria-pressed") !== "true", c = $$31(".ui-like-button__count", el);
 			el.setAttribute("aria-pressed", String(now));
-			if (c) c.innerHTML = countWords(countMoved(c, now ? 1 : -1));
+			if (c) c.innerHTML = countWords$1(countMoved(c, now ? 1 : -1));
 			el.classList.remove("is-popped");
 			el.offsetWidth;
 			if (now) el.classList.add("is-popped");
@@ -20290,7 +20597,7 @@
 			if (h) {
 				const now = h.getAttribute("aria-pressed") !== "true", c = $$31(".ui-review-card__count", h);
 				h.setAttribute("aria-pressed", String(now));
-				if (c) c.innerHTML = countWords(countMoved(c, now ? 1 : -1));
+				if (c) c.innerHTML = countWords$1(countMoved(c, now ? 1 : -1));
 				else {
 					const n = $$31("span", h);
 					n.textContent = countMoved(n, now ? 1 : -1);

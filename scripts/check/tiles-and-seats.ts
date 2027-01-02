@@ -244,7 +244,7 @@ const forced = await open(900, 600, { forcedColors: 'active' });
 await forced.show('default', 560, 'alone', 'tiles');
 await ok(
   await forced.ask<boolean>(
-    "all('.ui-share-tiles__tile').every((i) => parseFloat(getComputedStyle(i).borderTopWidth) > 0)",
+    "all('.ui-share-tiles__tile').every((i) => parseFloat(getComputedStyle(i, '::before').borderTopWidth) > 0)",
   ),
   'high contrast: every tile has an edge',
 );
