@@ -39,7 +39,11 @@ export function CountDots({
   return (
     <div
       className={cx('ui-count-dots', className)}
-      {...dataProps({ height: fill, view: table ? view : undefined })}
+      {...dataProps({
+        height: fill,
+        per: per && !table ? 'own' : undefined,
+        view: table ? view : undefined,
+      })}
       style={table ? style : ({ '--_n': most, ...style } as CSSProperties)}
       onKeyDown={(e) => {
         onKeyDown?.(e);

@@ -222,7 +222,7 @@ function Areas({
       {periods.length > 0 && (
         <div className="ui-line-chart__periods" aria-hidden="true">
           {periods.map((p) => (
-            <span key={p.x} style={styleOf({ '--_x': p.x })}>
+            <span key={p.x} style={{ '--_x': p.x, '--_room': p.room } as CSSProperties}>
               {p.words}
             </span>
           ))}

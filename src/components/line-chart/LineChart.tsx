@@ -204,9 +204,17 @@ function Lines({
           {!several && <path d={path} />}
           {several?.series.map((s, i) => (
             <Fragment key={i}>
-              {s.path && <path data-category={s.category} data-dash={s.dash} d={s.path} />}
+              {s.path && (
+                <path
+                  className="ui-line-chart__course"
+                  data-category={s.category}
+                  data-dash={s.dash}
+                  d={s.path}
+                />
+              )}
               {s.forecast && (
                 <path
+                  className="ui-line-chart__course"
                   data-category={s.category}
                   data-dash={s.dash}
                   data-ahead="true"
@@ -275,7 +283,12 @@ function Lines({
                 viewBox="0 0 100 100"
                 preserveAspectRatio="none"
               >
-                <path data-category={e.category} data-dash={e.dash} d="M0 50H100" />
+                <path
+                  className="ui-line-chart__course"
+                  data-category={e.category}
+                  data-dash={e.dash}
+                  d="M0 50H100"
+                />
               </svg>
               {e.name} <b>{e.words}</b>
             </span>
@@ -318,7 +331,7 @@ function Lines({
       {periods.length > 0 && (
         <div className="ui-line-chart__periods" aria-hidden="true">
           {periods.map((p) => (
-            <span key={p.x} style={{ '--_x': p.x } as CSSProperties}>
+            <span key={p.x} style={{ '--_x': p.x, '--_room': p.room } as CSSProperties}>
               {p.words}
             </span>
           ))}

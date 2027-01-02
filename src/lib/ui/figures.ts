@@ -229,7 +229,12 @@ const periodsOf = (points: LinePoint[], x: (i: number) => number) => {
     }))
     .filter((p) => p.begins);
   if (heads[1] && heads[1].i < points.length / 8) heads.shift();
-  return heads.map(({ x, words }) => ({ x, words }));
+  /* how far the next one is, in percent: narrow, one that would touch it is left out */
+  return heads.map(({ x, words }, i) => ({
+    x,
+    words,
+    room: heads[i + 1] && tidy(heads[i + 1]!.x - x),
+  }));
 };
 
 /** What a chart says of a month, and beside its mark on which side: at the ends of the chart, away from its edge. */
@@ -533,6 +538,7 @@ export function columnScale(least: number, most: number, axis?: boolean) {
   const zero = max || min ? y(0) : 100;
   return {
     zero,
+    y,
     lines: lines.map((v) => ({ y: y(v), words: axisWords(lines).line(v) })),
     columnOf: (value: number | null) => {
       const at = value ? y(value) : zero;

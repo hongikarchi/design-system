@@ -89,6 +89,18 @@ const within = (zone: BeforeAfterGiven['zone']) => (value: number) =>
 
 /** An average of fewer says on how many it stands. */
 const FEW = 5;
+/** An average as it is said and drawn: on how many it stands where they are few, and there its line is broken. */
+export function averageOf(values: number[], unit: string, counted: string) {
+  if (!values.length) return undefined;
+  const middle = average(values);
+  const few = values.length < FEW;
+  return {
+    middle,
+    few,
+    words: few ? `${values.length}${counted}의 평균` : '평균',
+    amount: fullAmount(middle, unit),
+  };
+}
 
 export function beforeAfterFigure(given: BeforeAfterGiven) {
   const { before, after, unit = '', even, zone, counted = '번' } = given;
@@ -151,20 +163,16 @@ export function beforeAfterFigure(given: BeforeAfterGiven) {
       })
       .sort((a, b) => a.t - b.t || a.v - b.v);
     const moved = apart(dots.map((d) => ({ x: d.t, y: d.v })));
-    const middle = known.length ? average(known.map((d) => d.value)) : undefined;
+    const mid = averageOf(
+      known.map((d) => d.value),
+      unit,
+      counted,
+    );
     return {
       kind,
       name: side.name,
       slots: side.times.length,
-      average:
-        middle === undefined
-          ? undefined
-          : {
-              v: v(middle),
-              few: known.length < FEW,
-              words: known.length < FEW ? `${known.length}${counted}의 평균` : '평균',
-              amount: fullAmount(middle, unit),
-            },
+      average: mid && { ...mid, v: v(mid.middle) },
       dots: dots.map((d, i) => ({
         ...d,
         ...moved[i]!,

@@ -846,6 +846,12 @@
   border-top: max(var(--line-mark), 0.09375rem) solid var(--color-ink);
   translate: 0 -50%;
 }
+.ui-line-chart[data-size='s'] .ui-line-chart__rule:not(:first-child, [data-zero]) {
+  display: none; /* as of the amounts, only the first and the last */
+}
+.ui-line-chart[data-size='s'] .ui-line-chart__rule:has(+ .ui-line-chart__line) {
+  display: block;
+}
 .ui-line-chart__line {
   position: absolute;
   inset: 0;
@@ -928,10 +934,7 @@
   .ui-line-chart__line > :is(.ui-line-chart__range, .ui-line-chart__area) {
     fill: none;
   }
-  .ui-line-chart__line > [data-category] {
-    stroke: CanvasText;
-  }
-  .ui-line-chart .ui-line-chart__point {
+  .ui-line-chart :is(.ui-line-chart__course, .ui-line-chart__point) {
     --_hue: CanvasText;
     forced-color-adjust: none;
   }
@@ -969,16 +972,25 @@
   > :is(.ui-line-chart__axis, .ui-line-chart__plot, .ui-line-chart__ends) {
   grid-row: 3;
 }
+.ui-line-chart[data-series] > .ui-line-chart__months {
+  grid-row: 4;
+}
+.ui-line-chart[data-series] > .ui-line-chart__periods {
+  grid-row: 5;
+}
+.ui-line-chart[data-series] > .ui-line-chart__notes {
+  grid-row: 6;
+}
 .ui-line-chart[data-series] > .ui-line-chart__axis {
   grid-column: 1;
 }
 .ui-line-chart[data-series] > .ui-line-chart__plot {
   grid-column: 2;
 }
-:is(.ui-line-chart__line > path, .ui-line-chart__point)[data-category] {
+:is(.ui-line-chart__course, .ui-line-chart__point) {
   --_hue: oklch(from var(--_cat) min(l, 0.6) c h);
 }
-.ui-line-chart__line > path[data-category] {
+.ui-line-chart__line > .ui-line-chart__course {
   stroke: var(--_hue);
 }
 .ui-line-chart__line > [data-dash] {
@@ -1022,7 +1034,7 @@
   position: static;
   width: 1.5rem;
   height: 0.5rem;
-  margin-right: 0.125rem;
+  margin-right: 0.375rem;
 }
 @container (width < 28rem) {
   .ui-line-chart[data-series] > .ui-line-chart__ends {
@@ -1174,11 +1186,13 @@
   left: calc(var(--_x) * 1%);
   transform: translateX(-50%);
   white-space: nowrap;
+  /* one that would touch the next (--_room percent on) is left out */
+  clip-path: inset(-1rem clamp(-2rem, (2.5em - var(--_room, 999) * 1cqi) * 999, 50%));
 }
-/* under a narrow column at an end of the chart it stays inside; a line leaves room at both ends */
-.ui-column-chart__periods {
+:is(.ui-line-chart__periods, .ui-column-chart__periods) {
   container-type: inline-size;
 }
+/* under a narrow column at an end of the chart it stays inside; a line leaves room at both ends */
 .ui-column-chart__periods > span {
   transform: translateX(clamp(var(--_x) * -1cqi, -50%, (100 - var(--_x)) * 1cqi - 100%));
 }
@@ -1247,6 +1261,10 @@
     border-color: CanvasText;
     background: Canvas;
   }
+  /* what answers over several lines hides none of them */
+  [data-series] .ui-line-chart__dot[data-dotless] {
+    background: none;
+  }
   :is(.ui-line-chart__dot, .ui-column-chart__column, .ui-rank-bars__before) > .ui-tooltip {
     forced-color-adjust: auto;
   }
@@ -1254,7 +1272,7 @@
 
 /* ===== column-chart · 달 기둥 =====
    Figma: Indicators / Column chart   Below zero=False|True  Height=Own|Fill  Series=1|2|3  Axis=False|True
-   Things=False|Weekdays|Steps  Span=Year|Long|Days  Unknown=False|True  View=Chart|Table  Forecast=False|True  Category=False|True
+   Things=False|Weekdays|Steps|Before  Span=Year|Long|Days  Unknown=False|True  View=Chart|Table  Forecast=False|True  Category=False|True
    Fill=Pattern|Plain
    A column a month, 22 wide at most, in the quiet bar colour with the look's mark edge; the current month is ink. A line
    in ink stands at zero, under the feet of the columns; a negative column hangs from it. --_top and --_run are the
@@ -1468,7 +1486,7 @@
   ); /* a look's bar may be white */
   --_rim: var(--color-ink-2);
 }
-.ui-column-chart .ui-column-chart__part {
+.ui-column-chart :is(.ui-column-chart__part, .ui-column-chart__column[data-category]) {
   --_of: var(--_area);
   --_rim: color-mix(in srgb, var(--color-ink) calc(var(--figure-light) * 100%), var(--_cat));
 }
@@ -1571,9 +1589,16 @@
   inset-inline: max(0px, 50% - 0.6875rem);
 }
 .ui-column-chart__amount {
+  --_foot-room: 0.125rem;
+  --_tall: 1.25rem;
+  /* past the mark of the last period (--_gap beyond the column, in percent) where it would stand in the words */
+  --_off: max(
+    var(--_foot-room),
+    clamp(0rem, (var(--_tall) - var(--_gap, 999) * 1%) * 999, var(--_gap, 0) * 1% + 0.2rem)
+  );
   position: absolute;
   left: 50%;
-  bottom: calc(100% - var(--_top) * 1% + 0.125rem);
+  bottom: calc(100% - var(--_top) * 1% + var(--_off));
   padding-inline: 0.0625rem;
   font-weight: var(--weight-control);
   font-variant-numeric: tabular-nums;
@@ -1583,7 +1608,7 @@
   pointer-events: none;
 }
 .ui-column-chart__amount[data-below] {
-  top: calc((var(--_top) + var(--_run)) * 1% + 0.125rem);
+  top: calc((var(--_top) + var(--_run)) * 1% + var(--_off));
   bottom: auto;
 }
 .ui-column-chart__amount[data-kept] {
@@ -1591,6 +1616,42 @@
   clip-path: none;
   background: var(--color-surface);
   font-weight: var(--weight-title);
+}
+/* what is known of an amount, over its dash */
+.ui-column-chart__amount[data-unknown] {
+  --_foot-room: 0.875rem;
+  --_tall: 2.875rem;
+  width: max-content;
+  max-width: max(100cqi / var(--_n) - 0.25em, var(--_known));
+  color: var(--color-ink-2);
+  font-weight: var(--weight-body);
+  text-align: center;
+  white-space: normal;
+  word-break: keep-all;
+  clip-path: inset(0 clamp(-2rem, (var(--_known) - 100cqi / var(--_n)) * 999, 50%));
+}
+/* the amount of the last period, as in rank-bars */
+.ui-column-chart__before,
+.ui-column-chart__swatch[data-before] {
+  height: 0.15625rem;
+  background: var(--color-ink);
+}
+.ui-column-chart__before {
+  position: absolute;
+  top: calc(var(--_y) * 1%);
+  left: 50%;
+  width: min(4rem, 84cqi / var(--_n));
+  translate: -50% -50%;
+  box-shadow: 0 0 0 var(--line-hair) var(--color-surface); /* look: ok, a thin band of the surface, so the mark is seen over the column */
+  pointer-events: none;
+}
+.ui-column-chart__swatch[data-before] {
+  border: 0;
+  border-radius: 0;
+  vertical-align: 0.1875rem;
+}
+.ui-column-chart[data-named] > .ui-column-chart__legend {
+  margin-bottom: 0; /* the plot has its room over it */
 }
 .ui-column-chart__names {
   container-type: inline-size;
@@ -1627,6 +1688,12 @@
     border: var(--_edge) solid CanvasText;
     border-radius: inherit;
     pointer-events: none;
+  }
+  .ui-column-chart__before,
+  .ui-column-chart__swatch[data-before] {
+    --color-surface: Canvas;
+    forced-color-adjust: none;
+    background: CanvasText;
   }
   .ui-column-chart__names > span[data-mark] {
     text-decoration: underline;

@@ -2158,7 +2158,8 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
 }
 
 /* ===== limit-dots · 한도 점 그래프 =====
-   Figma: Charts / Limit dots   Times=16|Many  Under=False|True  Unknown=False|True  Height=Own|Fill  View=Chart|Table
+   Figma: Charts / Limit dots   Times=16|Many  Under=False|True  Order=False|True  Stretches=False|True
+   Unknown=False|True  Height=Own|Fill  View=Chart|Table
    Dots along the days under or over one line: the frame, the dots, their names and the words under them are dot-map's.
    The words of the limit stand at the end of its line, outside the plot, where no dot can meet them. */
 .ui-limit-dots {
@@ -2182,6 +2183,33 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
   border-top: max(var(--line-mark), 0.09375rem) solid var(--color-ink);
   border-left: 0;
   translate: 0 -50%;
+}
+/* the averages of the stretches, as before-after draws them */
+.ui-limit-dots__means {
+  grid-area: 1 / 1 / auto / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin-bottom: var(--space-3);
+  color: var(--color-ink-2);
+  word-break: keep-all;
+}
+.ui-limit-dots__means .ui-before-after__mean {
+  margin-left: var(--space-2);
+}
+.ui-limit-dots__average {
+  position: absolute;
+  inset: calc(var(--_y) * 1%) calc((100 - var(--_to)) * 1%) auto calc(var(--_from) * 1%);
+  border-top: 0.1625rem solid var(--color-ink);
+  translate: 0 -50%;
+}
+.ui-limit-dots__average[data-few] {
+  border-top-style: dashed;
+}
+.ui-limit-dots__turn {
+  position: absolute;
+  inset: calc(var(--_over) * -1) auto calc(var(--_over) * -1) calc(var(--_x) * 1%);
+  border-left: max(var(--line-mark), var(--line-hair)) solid var(--color-ink-2);
 }
 .ui-limit-dots .ui-dot-map__sizes {
   margin-bottom: var(--space-2);
@@ -2934,7 +2962,7 @@ li[data-marked] > .ui-share-tiles__tile,
 }
 
 /* ===== count-dots · 세는 점 =====
-   Figma: Charts / Count dots   People=41|430  Unknown=False|True  Category=False|True  Height=Own|Fill  View=Chart|Table
+   Figma: Charts / Count dots   People=41|430|114  Unknown=False|True  Category=False|True  Height=Own|Fill  View=Chart|Table
    Light=False|True
    A group a row: its name, its number and what has changed, and a dot for each of them, in fives (count-figure.ts). The
    dots are as large as lets the longest group (--_n fives) stand in one line, between two sizes; then they wrap by fives.
@@ -3045,6 +3073,10 @@ li[data-marked] > .ui-share-tiles__tile,
   .ui-count-dots__groups {
     --_room: 100cqi;
     grid-template-columns: minmax(0, 1fr);
+  }
+  /* so many dots fill their place: some air under the words */
+  .ui-count-dots[data-per] .ui-count-dots__groups > li {
+    row-gap: var(--space-1);
   }
   /* no dots: the words alone are the mark */
   .ui-count-dots__dots[data-none] {
@@ -3300,6 +3332,8 @@ li[data-marked] > .ui-share-tiles__tile,
   --_d: 0.625rem;
 }
 .ui-dot-rows[data-size='s'] .ui-dot-rows__dot[data-unknown] {
+  flex: none;
+  max-width: calc(100% + 2.75rem); /* into the place of the amount, which it has none of */
   padding-block: 0;
 }
 .ui-dot-rows[data-size='s'] .ui-dot-rows__scale {

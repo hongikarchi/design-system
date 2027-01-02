@@ -574,7 +574,12 @@ const limitDots = (p: Props = {}) => {
   const many = p.times === 'many';
   const given: LimitGiven = {
     times: Array.from({ length: many ? 80 : 16 }, (_, i) => ({
-      date: new Date(Date.UTC(2026, 2, 3 + i * (many ? 2 : 9))).toISOString().slice(0, 10),
+      ...(p.order === 'true'
+        ? { name: `${i + 1}번 손님` }
+        : {
+            date: new Date(Date.UTC(2026, 2, 3 + i * (many ? 2 : 9))).toISOString().slice(0, 10),
+          }),
+      stretch: p.stretches === 'true' ? (i < 12 ? '창구를 늘리기 전' : '늘린 뒤') : undefined,
       value: waited[i % 16]! + (i > 15 ? (i % 5) - 2 : 0),
       ...(p.unknown === 'true' && i === 5 ? { value: null, reason: '적어 두지 않음' } : {}),
     })),
@@ -589,8 +594,8 @@ const limitDots = (p: Props = {}) => {
   const ticks = (axis: string, all: { at: number; words: string }[]) =>
     `<div class="ui-dot-map__ticks" data-axis="${axis}" aria-hidden="true">${all.map((t) => `<span style="--_at:${t.at}">${t.words}</span>`).join('')}</div>`;
   return (
-    `<div ${root()} data-ui="limit-dots"><div class="ui-dot-map__frame" aria-hidden="true"></div>${ticks('y', f.lines)}` +
-    `<div class="ui-dot-map__plot"><div class="ui-dot-map__split" aria-hidden="true" style="--_y:${f.limit.y}"><i></i></div>` +
+    `<div ${root()} data-ui="limit-dots">${f.stretches.length ? `<ul class="ui-limit-dots__means" aria-label="구간마다 평균">${f.stretches.map((s) => `<li>${s.name} ${s.average ? `<span class="ui-before-after__mean"${flag('few', s.average.few)}><i aria-hidden="true"></i>${s.average.words} <b>${s.average.amount}</b></span>` : ''}</li>`).join('')}</ul>` : ''}<div class="ui-dot-map__frame" aria-hidden="true"></div>${ticks('y', f.lines)}` +
+    `<div class="ui-dot-map__plot"><div class="ui-dot-map__split" aria-hidden="true" style="--_y:${f.limit.y}"><i></i></div>${f.stretches.map((s, i) => `${i ? `<i class="ui-limit-dots__turn" style="--_x:${s.from}"></i>` : ''}${s.average ? `<i class="ui-limit-dots__average"${flag('few', s.average.few)} style="--_y:${s.average.y};--_from:${s.from};--_to:${s.to}"></i>` : ''}`).join('')}` +
     `<ul aria-label="${label}, ${f.limit.said}">${f.dots.map((d) => dotMark(d, { '--_x': d.x, '--_y': d.y })).join('')}</ul>` +
     `${f.dots.map((d, i) => (d.label ? `<span class="ui-dot-map__name" data-mark="true" data-at="${i}" aria-hidden="true" style="--_x:${d.x};--_y:${d.y}"><i></i>${d.label}</span>` : '')).join('')}</div>` +
     `<div class="ui-limit-dots__limit" aria-hidden="true"><span style="--_y:${f.limit.y}">${f.limit.words} <b>${f.limit.amount}</b></span></div>` +
@@ -771,7 +776,7 @@ const countDots = (p: Props = {}, given = countSample(p)) => {
   if (p.view === 'table')
     return figureTable(attrs('count-dots', { height, view: p.view }), label, countTable(given));
   const { rows, most, note } = countFigure(given);
-  return `<div ${attrs('count-dots', { height })} data-ui="count-dots" style="--_n:${most}${lightOf(p)}"><ul class="ui-count-dots__groups" aria-label="${label}">${rows
+  return `<div ${attrs('count-dots', { height, per: given.per ? 'own' : undefined })} data-ui="count-dots" style="--_n:${most}${lightOf(p)}"><ul class="ui-count-dots__groups" aria-label="${label}">${rows
     .map((r, i) => {
       const fives = r.fives
         .map(
@@ -1628,6 +1633,8 @@ export const charts: Topic = {
         '한도와 같은 값은 넘은 것이 아니다. 밑으로 내려가면 안 되는 것은 under로 준다.',
         '이름이 날짜보다 더 말해 줄 때만 name을 준다(정기 점검). 가리키면 날짜와 함께 나온다.',
         '모르는 때는 0이 아니다. 그리지 않고 그래프 아래에 날짜와 까닭을 적는다.',
+        '날짜를 모르거나 날짜가 뜻이 없으면 date를 빼고 차례대로 준다. 같은 사이를 두고 서고, name이 날짜를 대신한다.',
+        '형편이 달라진 때가 있으면 stretch로 구간을 나눈다. 구간마다 평균이 앞뒤 점 그래프와 같은 선으로 서고, 다섯 번이 안 되면 몇 번의 평균인지 말한다.',
         '60번을 넘으면 한도 안의 점은 하나가 열 번을 뜻한다. 넘은 것은 언제나 하나씩 그린다.',
       ],
       diff: {
@@ -1637,6 +1644,8 @@ export const charts: Topic = {
       props: {
         times: ['16', 'many'],
         under: ['false', 'true'],
+        order: ['false', 'true'],
+        stretches: ['false', 'true'],
         unknown: ['false', 'true'],
         height: ['own', 'fill'],
         view: ['chart', 'table'],
@@ -1645,6 +1654,8 @@ export const charts: Topic = {
         times: '횟수',
         many: '60번 넘음',
         under: '아래로 내려가면 안 되는 한도',
+        order: '날짜 없이 차례로',
+        stretches: '구간마다 평균',
         unknown: '모르는 때',
         height: '높이',
         own: '정해진 높이',
@@ -1653,7 +1664,12 @@ export const charts: Topic = {
         chart: '그래프',
         table: '표',
       },
-      parts: { '한도의 말': 'limit' },
+      parts: {
+        '한도의 말': 'limit',
+        '구간의 평균': 'means',
+        '평균 선': 'average',
+        '구간의 경계': 'turn',
+      },
       /* slots: none; the figures come from a data prop */
       slots: {},
       needs: ['basics', 'feedback'],

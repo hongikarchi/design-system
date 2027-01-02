@@ -460,3 +460,14 @@ test('a share within its own group, of what is known there; none for the only on
     undefined,
   ]);
 });
+
+test('a year says how far the next one is, so that two of them never touch', () => {
+  const from = (n: number) =>
+    Array.from({ length: n }, (_, i) => ({
+      month: new Date(Date.UTC(2025, 7 + i, 1)).toISOString().slice(0, 7),
+      value: i,
+    }));
+  const [first, last] = lineFigure(from(14)).periods;
+  expect(first).toEqual({ words: '2025', x: 0, room: last!.x });
+  expect(last!.room).toBeUndefined();
+});
