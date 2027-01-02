@@ -40,7 +40,7 @@ export interface LineChartProps extends Omit<HTMLAttributes<HTMLDivElement>, 'ch
   /** After the amount in full (원, ㎡). */
   unit?: string;
   /** How high it is: `m` in a panel among others, `l` for the one large thing of a screen, `s` in a small card, with
-      the least and the greatest amount of the axis alone. */
+      the least and the greatest amount of the axis alone, and a dot for the current month and the last one expected. */
   size?: 'm' | 'l' | 's';
   /** `fill` takes the height of the place it stands in, down to what can be read. */
   height?: 'own' | 'fill';
@@ -258,6 +258,7 @@ function Lines({
                   forecast: m.forecast ? 'true' : undefined,
                   least: m.atLeast ? 'true' : undefined,
                   dotless: m.bare ? 'true' : undefined,
+                  quiet: size === 's' && m.quiet ? 'true' : undefined,
                 })}
                 role="img"
                 aria-label={m.words}

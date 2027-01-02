@@ -300,12 +300,19 @@ export function lineFigure(
     x: n > 1 ? tidy((i / (n - 1)) * 100) : 100,
     y: p.value === null ? null : y(p.value),
   }));
+  const ahead = points.map((p) => p.value !== null && !!p.forecast).lastIndexOf(true);
   /* what answers to a pointer and to the keys: a month with an amount, or with a range alone, which has no dot */
   const spots = marks.flatMap((m, i) => {
     const p = points[i]!;
     const bare = m.y === null;
     const at = bare && isRanged(p) ? y((p.low + p.high) / 2) : m.y;
-    return at === null ? [] : [{ ...m, y: at, bare, forecast: !!p.forecast }];
+    /* in a small card only the current month, the last one expected and one alone between two gaps have a dot */
+    const quiet =
+      !bare &&
+      i !== now &&
+      i !== ahead &&
+      [i - 1, i + 1].some((k) => marks[k] && marks[k].y !== null);
+    return at === null ? [] : [{ ...m, y: at, bare, quiet, forecast: !!p.forecast }];
   });
   const stop = Math.max(
     0,
@@ -328,7 +335,6 @@ export function lineFigure(
         return `M${[`${marks[run[0]!]!.x} ${y(0)}`, ...over, `${marks[run.at(-1)!]!.x} ${y(0)}`].join('L')}Z`;
       })
       .join('');
-  const ahead = points.map((p) => p.value !== null && !!p.forecast).lastIndexOf(true);
   /* where the current month has no range of its own, that of the next one opens from it: low and high are still one */
   const edge = (side: 'low' | 'high') =>
     points.flatMap((p, i) =>

@@ -39,7 +39,8 @@ export interface ColumnChartProps extends Omit<HTMLAttributes<HTMLDivElement>, '
   series?: MonthSeries[];
   /** Instead of `points`: columns that are no months, in the order they have (weekdays, hours, steps of an amount). Each has
       a `name`, in up to two lines; `mark` is the one the title speaks of. What is not known is `null`, with the `reason`
-      or what is `known`, which stands in its place. Their amounts stand over them, or with `axis` beside the chart. */
+      or what is `known`, which stands in its place. Their amounts stand over them, under the chart's foot where any has a `before`,
+      or with `axis` beside the chart. */
   things?: NamedFigure[];
   /** What `before` of the `things` is, as the legend says it (지난달). */
   beforeLabel?: string;
@@ -189,7 +190,7 @@ export function ColumnChart({
                   className="ui-column-chart__amount"
                   aria-hidden="true"
                   data-unknown="true"
-                  style={{ ...placeOf(c), '--_x': c.x, '--_gap': c.gap } as CSSProperties}
+                  style={{ ...placeOf(c), '--_x': c.x } as CSSProperties}
                 >
                   {c.known}
                 </b>
@@ -202,7 +203,7 @@ export function ColumnChart({
                     below: c.below ? 'true' : undefined,
                     kept: c.kept ? 'true' : undefined,
                   })}
-                  style={{ ...placeOf(c), '--_x': c.x, '--_gap': c.gap } as CSSProperties}
+                  style={{ ...placeOf(c), '--_x': c.x } as CSSProperties}
                 >
                   {c.amount}
                 </b>
@@ -210,6 +211,22 @@ export function ColumnChart({
             </li>
           ))}
         </ul>
+        {named.feet && (
+          <div className="ui-column-chart__feet" aria-hidden="true">
+            {named.columns.map((c, i) => (
+              <b
+                key={i}
+                {...dataProps({
+                  unknown: c.unknown ? 'true' : undefined,
+                  kept: c.kept ? 'true' : undefined,
+                })}
+                style={{ '--_x': c.x } as CSSProperties}
+              >
+                {c.foot}
+              </b>
+            ))}
+          </div>
+        )}
         <div className="ui-column-chart__names" aria-hidden="true">
           {named.columns.map((c, i) => (
             <span

@@ -9,7 +9,7 @@ import { DotMark, DotNotes } from '../dot-map/DotMark';
 import { FigureTable } from '../table/FigureTable';
 
 /** 한도 점 그래프 (Limit dots): when did it go over the limit? A dot for each time, at its day, and the limit as a line with
-    its words. Those beyond it are large and dark and, up to eight, have their days beside them; under the chart stands how
+    its words. Those beyond it are large and dark and, up to eight, have their days beside them; over the chart stands how
     many they are. Without a `date` on every time they stand in their order. Times of a `stretch` have their average as a
     line, drawn as in `BeforeAfter`, and in words over the chart. What lies within the limit is small and pale, above sixty a dot for ten.
     Registry: `limit-dots` in src/lib/ui/topics/charts.ts. */

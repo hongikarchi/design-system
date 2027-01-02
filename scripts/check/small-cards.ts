@@ -3,6 +3,9 @@
 //   a chart of size="s" in a card with a heading is about 130px high, and nothing of it stands outside
 //   no two names of months lie on one another, at any width; nor do two years under them
 //   with notes="page" no words of a mark are in the chart
+//   in a small card the dots that are seen lie apart, and the others are seen when they are pointed at
+//   the amounts of columns with a mark of the last period stand under the plot, clear of one another and of the names
+//   how many broke the limit is said over the chart, and no name of a dot is cut by the line of a turn
 //   every line of several is drawn, as is the mark of the last period, and the words of what is not known are seen
 //
 // node scripts/check/small-cards.ts        (about 20 s)
@@ -45,8 +48,33 @@ window.faults = () => all('section').flatMap((s) => {
     const c = getComputedStyle(e), b = e.getBoundingClientRect(), pen = e.localName === 'path' ? c.stroke : e.matches('.ui-line-chart__point') ? c.borderTopColor : c.backgroundColor;
     if (b.width < 3 || pen === 'none' || pen === 'rgba(0, 0, 0, 0)') say('not drawn: ' + e.getAttribute('class'));
   }
+  const box2 = (e) => e.getBoundingClientRect(), meet = (a, b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
+  if (s.querySelector('.ui-line-chart[data-size=s]')) {
+    const seen = all('.ui-line-chart__dot', s).filter((e) => { const c = getComputedStyle(e); return c.backgroundColor !== 'rgba(0, 0, 0, 0)' || (parseFloat(c.borderTopWidth) && c.borderTopColor !== 'rgba(0, 0, 0, 0)'); });
+    if (!seen.length || seen.length > 2) say(seen.length + ' dots');
+    if (seen.some((a, i) => seen.slice(i + 1).some((b) => meet(box2(a), box2(b))))) say('dots on one another');
+  }
+  const plot = s.querySelector('.ui-column-chart__plot'), feet = s.querySelector('.ui-column-chart__feet');
+  if (feet) {
+    const names = s.querySelector('.ui-column-chart__names');
+    if (box2(feet).top < box2(plot).bottom || box2(names).top < box2(feet).bottom || all('.ui-column-chart__before', s).some((m) => box2(m).bottom > box2(feet).top)) say('the amounts are not between the plot and the names');
+    touching(s, '.ui-column-chart__feet > b').forEach((t) => say('amounts ' + t));
+  } else if (s.querySelector('.ui-column-chart__before') && !s.querySelector('.ui-column-chart__axis')) say('no amounts');
+  const limit = s.querySelector('.ui-limit-dots');
+  if (limit) {
+    const count = box2(limit.querySelector('.ui-dot-map__sizes')), frame = box2(limit.querySelector('.ui-dot-map__frame')), means = limit.querySelector('.ui-limit-dots__means');
+    if (count.bottom > frame.top || (means && box2(means).bottom > count.top)) say('the count is not between the averages and the chart');
+    for (const t of all('.ui-limit-dots__turn', s)) for (const n of all('.ui-dot-map__name', s)) if (n.style.visibility !== 'hidden' && meet(box2(n), { ...box2(t).toJSON(), right: box2(t).left + 1.5 }) && getComputedStyle(n).backgroundColor === 'rgba(0, 0, 0, 0)') say('a turn through ' + n.textContent);
+  }
   return out;
 });
+/* columns the sample has none of: below zero, and one known in words alone that has a mark */
+window.below = (width, axis) => {
+  const h = host(), root = createRoot(h); h.style.width = width + 'px';
+  flushSync(() => root.render(<section data-of={'columns below zero ' + axis}><ColumnChart label="x" axis={axis} things={[{ name: '월', value: 18, before: -4 }, { name: '화', value: -9, before: -14 }, { name: '수', value: null, known: '3명 미만', before: 12 }, { name: '목', value: 7 }]} /></section>));
+};
+/* pointed at by the keys a quiet dot is seen */
+window.pointed = () => { const e = document.querySelector('.ui-line-chart__dot[data-quiet]'); e.focus(); return getComputedStyle(e).backgroundColor !== 'rgba(0, 0, 0, 0)'; };
 /* over the lines stands only what has no ground */
 window.covers = () => all('.ui-line-chart__dot[data-dotless]').filter((e) => getComputedStyle(e).backgroundColor !== 'rgba(0, 0, 0, 0)').length;
 const row = (from, n, now) => Array.from({ length: n }, (_, i) => ({ month: new Date(Date.UTC(2025, from - 1 + i, 1)).toISOString().slice(0, 7), value: 100 + ((i * 37) % 50), forecast: i >= now }));
@@ -126,6 +154,15 @@ async function look(look: string) {
     await ok(!found.length, `${look}: the others at ${width} ${found.slice(0, 4).join('; ')}`);
     await ok((await ask('covers()')) === 0, `${look}: nothing hides a line at ${width}`);
   }
+  for (const [width, axis] of [
+    [232, false],
+    [500, false],
+    [232, true],
+  ]) {
+    await ask(`below(${width}, ${axis})`);
+    const found = await ask<string[]>('faults()');
+    await ok(!found.length, `${look}: columns below zero at ${width} ${found.join('; ')}`);
+  }
   const lie = await ask<string[]>(`overlaps('${theme}')`);
   await ok(
     !lie.length,
@@ -136,6 +173,8 @@ await Promise.all(
   ['default', 'dark', 'neobrutalism', 'bento', 'sample', 'high contrast'].map(look),
 );
 const ask = await open();
+await ask(`show('default', 256, ${JSON.stringify(SMALL)})`);
+await ok(await ask('pointed()'), 'a dot that is pointed at is seen');
 await ok((await ask<number>("noted('chart')")) > 0, 'the words of a mark are in the chart');
 await ok((await ask<number>("noted('page')")) === 0, 'with notes="page" they are not');
 await ok(!errs.length, `page errors: ${JSON.stringify(errs)}`);

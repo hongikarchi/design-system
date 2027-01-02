@@ -72,30 +72,30 @@ export function namedColumns(
   const values = things.map((t) => t.value);
   /* the amounts that stay where not all have room: of those marked, else the greatest */
   const greatest = values.indexOf(Math.max(...values.filter((v) => v !== null)));
+  /* with a mark of the last period no amount stands in the plot, where it would read as the amount of the mark */
+  const last = things.some((t) => t.before !== undefined);
   const columns = things.map((t, i) => {
     const said = amountOf(t, unit);
-    const last = t.before === undefined ? [] : [`${beforeLabel} ${fullAmount(t.before, unit)}`];
-    const place = columnOf(t.value);
-    const before = t.before === undefined ? undefined : atOf(t.before);
-    /* how far the mark stands beyond the end of the column, where the amount is */
-    const end = place.below ? place.top + place.height : place.top;
-    const beyond = before === undefined ? -1 : place.below ? before - end : end - before;
+    const was = t.before === undefined ? [] : [`${beforeLabel} ${fullAmount(t.before, unit)}`];
+    const amount = t.value === null || scale.axis ? undefined : shortAmount(t.value);
+    const known = t.value === null ? t.known : undefined;
     return {
       name: t.name,
       /* a span of amounts or hours goes on after its sign: 1~ 6시간 */
       pieces: t.name.replaceAll('~', '\u2060~\u200b'),
       mark: !!t.mark,
       category: t.category === undefined ? undefined : String(t.category),
-      ...place,
+      ...columnOf(t.value),
       kind: t.value !== null && t.unfinished ? ('unfinished' as const) : undefined,
       unknown: t.value === null,
-      known: t.value === null ? t.known : undefined,
-      before,
-      gap: beyond < 0 ? undefined : Number(beyond.toFixed(2)),
-      amount: t.value === null || scale.axis ? undefined : shortAmount(t.value),
+      known: t.before === undefined ? known : undefined,
+      before: t.before === undefined ? undefined : atOf(t.before),
+      amount: last ? undefined : amount,
+      /* under the plot, over the name */
+      foot: last ? (amount ?? (t.before === undefined ? undefined : known)) : undefined,
       kept: marked < 0 ? i === greatest : !!t.mark,
-      words: [`${t.name} ${said}`, ...last].join(', '),
-      tip: [t.name, said, ...last].join('\n'),
+      words: [`${t.name} ${said}`, ...was].join(', '),
+      tip: [t.name, said, ...was].join('\n'),
       x: Number((((i + 0.5) / n) * 100).toFixed(2)),
       /* where not all names have room every other one from the marked one is left out, then three of four */
       room: i === Math.max(0, marked) ? 64 : (Math.max(0, marked) - i) & (i - Math.max(0, marked)),
@@ -107,11 +107,10 @@ export function namedColumns(
     zero,
     lines,
     columns,
+    feet: columns.some((c) => c.foot),
     /* what stands over the chart: the mark of the last period, and a column that still runs */
     legend: [
-      ...(things.some((t) => t.before !== undefined)
-        ? [{ kind: 'before' as const, words: beforeLabel }]
-        : []),
+      ...(last ? [{ kind: 'before' as const, words: beforeLabel }] : []),
       ...(columns.some((c) => c.kind)
         ? [{ kind: 'unfinished' as const, words: KINDS.unfinished }]
         : []),
@@ -119,9 +118,9 @@ export function namedColumns(
     /* how wide the names and the amounts are at most, in em */
     vars: {
       '--_name': `${em(columns.map((c) => inTwoLines(c.pieces.split(/(?<=[ \u200b])/))))}em`,
-      '--_amount': `${em(columns.map((c) => wideOf(c.amount ?? '')))}em`,
-      ...(columns.some((c) => c.known) && {
-        '--_known': `${em(columns.map((c) => (c.known ? inTwoLines(c.known.split(/(?<= )/)) : 0)))}em`,
+      '--_amount': `${em(columns.map((c) => (c.unknown ? 0 : wideOf(c.amount ?? c.foot ?? ''))))}em`,
+      ...(things.some((t) => t.value === null && t.known) && {
+        '--_known': `${em(things.map((t) => (t.value === null && t.known ? inTwoLines(t.known.split(/(?<= )/)) : 0)))}em`,
       }),
     },
   };

@@ -1099,6 +1099,11 @@
   border: 0;
   background: none;
 }
+/* in a small card most have none until they are pointed at or come to by the keys */
+.ui-line-chart__plot .ui-line-chart__dot[data-quiet]:not(:hover, :focus) {
+  border-color: transparent;
+  background: none;
+}
 /* only the least is known: an arrow up, for it may be more */
 .ui-line-chart__dot[data-least]::after {
   content: '';
@@ -1589,16 +1594,9 @@
   inset-inline: max(0px, 50% - 0.6875rem);
 }
 .ui-column-chart__amount {
-  --_foot-room: 0.125rem;
-  --_tall: 1.25rem;
-  /* past the mark of the last period (--_gap beyond the column, in percent) where it would stand in the words */
-  --_off: max(
-    var(--_foot-room),
-    clamp(0rem, (var(--_tall) - var(--_gap, 999) * 1%) * 999, var(--_gap, 0) * 1% + 0.2rem)
-  );
   position: absolute;
   left: 50%;
-  bottom: calc(100% - var(--_top) * 1% + var(--_off));
+  bottom: calc(100% - var(--_top) * 1% + 0.125rem);
   padding-inline: 0.0625rem;
   font-weight: var(--weight-control);
   font-variant-numeric: tabular-nums;
@@ -1608,7 +1606,7 @@
   pointer-events: none;
 }
 .ui-column-chart__amount[data-below] {
-  top: calc((var(--_top) + var(--_run)) * 1% + var(--_off));
+  top: calc((var(--_top) + var(--_run)) * 1% + 0.125rem);
   bottom: auto;
 }
 .ui-column-chart__amount[data-kept] {
@@ -1619,8 +1617,7 @@
 }
 /* what is known of an amount, over its dash */
 .ui-column-chart__amount[data-unknown] {
-  --_foot-room: 0.875rem;
-  --_tall: 2.875rem;
+  bottom: calc(100% - var(--_top) * 1% + 0.875rem);
   width: max-content;
   max-width: max(100cqi / var(--_n) - 0.25em, var(--_known));
   color: var(--color-ink-2);
@@ -1663,6 +1660,44 @@
   text-wrap: balance;
   word-break: keep-all;
 }
+/* with marks of the last period the amounts stand under the plot, each over its name: none is then beside a mark */
+.ui-column-chart[data-named]:has(> .ui-column-chart__feet) {
+  --_over: 0.5rem;
+}
+.ui-column-chart__feet {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: repeat(var(--_n), minmax(0, 1fr));
+  margin-top: var(--space-1);
+  text-align: center;
+}
+.ui-column-chart__feet > b {
+  justify-self: center;
+  padding-inline: 0.0625rem;
+  font-weight: var(--weight-control);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  translate: calc(max(0px, 50% - var(--_x) * 1cqi) + min(0px, (100 - var(--_x)) * 1cqi - 50%));
+  clip-path: inset(0 clamp(-2rem, (var(--_amount) - 100cqi / var(--_n)) * 999, 50%));
+}
+.ui-column-chart__feet > [data-kept]:not(:empty) {
+  z-index: 1;
+  clip-path: none;
+  background: var(--color-surface);
+  font-weight: var(--weight-title);
+}
+.ui-column-chart__feet > [data-unknown] {
+  width: max-content;
+  max-width: max(100cqi / var(--_n) - 0.25em, var(--_known, 0em));
+  color: var(--color-ink-2);
+  font-weight: var(--weight-body);
+  white-space: normal;
+  word-break: keep-all;
+  clip-path: inset(0 clamp(-2rem, (var(--_known, 0em) - 100cqi / var(--_n)) * 999, 50%));
+}
+.ui-column-chart__feet ~ .ui-column-chart__names {
+  margin-top: 0;
+}
 .ui-column-chart__names > span {
   --_place: calc(100cqi / var(--_n));
   justify-self: center;
@@ -1675,8 +1710,11 @@
   color: var(--color-ink);
   font-weight: var(--weight-title);
 }
-.ui-column-chart__axis ~ .ui-column-chart__names {
+.ui-column-chart__axis ~ :is(.ui-column-chart__names, .ui-column-chart__feet) {
   grid-area: 3 / 2;
+}
+.ui-column-chart__axis ~ .ui-column-chart__feet ~ .ui-column-chart__names {
+  grid-row: 4;
 }
 /* high contrast draws no grounds: a column has an edge, the current one is filled. The edge is drawn over the column, so
    that nothing in it moves */

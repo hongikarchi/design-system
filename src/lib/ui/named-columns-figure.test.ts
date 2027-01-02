@@ -45,8 +45,18 @@ test('the last period is a mark, what still runs is said, and what is known stan
     '화 진행 중 24명, 지난주 19명',
     columns[2]!.words,
   ]);
-  expect(columns[0]!.gap).toBeGreaterThan(0);
-  expect(columns[1]!.gap).toBeUndefined();
+  /* no amount in the plot, where it would read as that of a mark */
+  expect(columns.map((c) => c.amount)).toEqual([undefined, undefined, undefined]);
+  expect(columns.map((c) => c.foot)).toEqual(['18', '24', undefined]);
+  const both = namedColumns([{ name: '월', value: null, known: '3명 미만', before: 4 }], {
+    axis: true,
+  });
+  expect([both.feet, both.columns[0]!.foot, both.columns[0]!.known]).toEqual([
+    true,
+    '3명 미만',
+    undefined,
+  ]);
+  expect(namedColumns(things, { axis: true }).feet).toBe(false);
   expect(columns[2]!.known).toBe('3명 미만');
   expect(namedTable(things, '명', '지난주').heads).toEqual(['이름', '값', '지난주']);
   expect(namedColumns([{ name: '월', value: 1 }]).legend).toEqual([]);

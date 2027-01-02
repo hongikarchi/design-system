@@ -2164,7 +2164,8 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
 /* ===== limit-dots · 한도 점 그래프 =====
    Figma: Charts / Limit dots   Times=16|Many  Under=False|True  Order=False|True  Stretches=False|True
    Unknown=False|True  Height=Own|Fill  View=Chart|Table
-   Dots along the days under or over one line: the frame, the dots, their names and the words under them are dot-map's.
+   Dots along the days under or over one line: the frame, the dots, their names and the words that count them are dot-map's;
+   here those words stand over the chart.
    The words of the limit stand at the end of its line, outside the plot, where no dot can meet them. */
 .ui-limit-dots {
   --_h: 11rem;
@@ -2200,6 +2201,14 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
 }
 .ui-limit-dots__means .ui-before-after__mean {
   margin-left: var(--space-2);
+}
+/* and under them, over the chart, how many broke the limit */
+.ui-limit-dots__means ~ .ui-dot-map__sizes {
+  grid-row: 2;
+  margin-top: 0;
+}
+.ui-limit-dots__means ~ .ui-dot-map__frame {
+  grid-row: 3 / 5;
 }
 .ui-limit-dots__average {
   position: absolute;

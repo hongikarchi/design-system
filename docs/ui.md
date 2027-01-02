@@ -385,11 +385,13 @@ foot and a comment box at the screen's end stay over it.
   savings), not for a price or a score.
 - `size="s"` is the low form for a card about 130px high, its heading included, and 16 to 22rem wide: `line-chart` (one line),
   `dot-rows` up to three rows, `share-rings` up to four rings; also `heat-grid` and `step-flow`. Names, amounts and what a mark
-  says stay; the numbers of a scale are fewer or none, and the count of a ring is said on hover, focus and a tap only.
+  says stay; the numbers of a scale are fewer or none, a line has a dot only at the current month, the last one expected and one
+  alone between two gaps (the others show when pointed at), and the count of a ring is said on hover, focus and a tap only.
 - `things` of a `column-chart` are columns that are no months, in the order given: a `name` each, in up to two lines, and
   the amount over each. Where not all amounts have room only the one of `mark` stays, or the greatest; each column says its
   own. With `axis` the amounts stand beside the chart instead. Up to about twelve, one amount each. `before` is a level mark
-  at the amount of the last period, named over the chart by `beforeLabel` (지난주), as in `rank-bars`; `unfinished` is drawn as
+  at the amount of the last period, named over the chart by `beforeLabel` (지난주), as in `rank-bars`; the amounts then all
+  stand under the columns, over the names, so that none reads as the amount of a mark; `unfinished` is drawn as
   for a month.
 - `category` (1 to 12) on a part of `stacked-areas`, `share-tiles`, `split-bar` or a `series` of a `column-chart` is the hue
   it has in every chart, whatever its place in the order. A part without one keeps the hue of its place, or takes the next
@@ -533,7 +535,8 @@ foot and a comment box at the screen's end stay over it.
     it. It may stand with `even`, which is a line.
 - `limit-dots`: each time has a `date`, and a `name` only where that says more than its day. Where not every time has a `date`
   they stand evenly in the order given, by their names. Times with the same `stretch` (창구를 늘린 뒤) are one part of the
-  chart, with its average drawn and said as in `before-after`. `limit` is `{ over: 30, words: '한도' }`,
+  chart, with its average drawn and said as in `before-after`. How many broke the limit
+  is said over the chart, after the averages. `limit` is `{ over: 30, words: '한도' }`,
   or `under` for what should not fall below it; an amount equal to the limit has not broken it. Those that did are large
   and dark, up to eight with their days beside them where there is room, and stay single also where the others stand for ten. No line joins the
   dots, for nothing was measured between them.
