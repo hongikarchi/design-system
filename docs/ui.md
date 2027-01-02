@@ -457,12 +457,21 @@ foot and a comment box at the screen's end stay over it.
   little further off, with a fine line to it; on a phone one that finds none is said by its dot.
   - The lines stand at `split`, or at the middle value, and the axis says which. An amount on a line counts as over it, or
     right of it. The names of the quarters stand over and under the plot, where no dot reaches.
+  - `size` names a third amount, `size` of every dot, drawn as its area; two round amounts under the chart show the scale.
+    Smaller dots lie over larger ones. They never stand for ten, so above sixty the third amount is left out. One so small
+    that it would vanish is drawn 0.25rem wide.
+  - `unsure` is for amounts that are there but rest on too little, with the `reason` (세 건뿐): a ring with a broken edge,
+    확실하지 않음. What is not known at all stays `null`.
   - `equal` is for one unit only and is always a square; in a higher panel it stands in the middle. Its two sides are
     생각보다 많음 and 생각보다 적음, or the caller's `{ over, under }`.
   - That things crowd in one place is no proof that one amount makes the other; the title does not say so.
 - `before-after`: an average of fewer than five is a broken line and says on how many it stands (3번의 평균). The times stand
   evenly in their order, and one that is not known leaves its place empty. Under 28rem the sides stand under each other on one
   scale. No word in it speaks of a cause or a proof, and the title does not either.
+  - With a `date` on every time it runs along the days at any width: a dot stands at its day, each side is as wide as its
+    days, and the two names with their averages stand side by side over it. The side after begins at its first day.
+  - `zone` shades the amounts `under` or `over` a limit and says what they are (90명 아래: 한산한 날); so does every dot in
+    it. It may stand with `even`, which is a line.
 - `slope-chart`: the scale runs from the least amount to the greatest, not from zero, for it is read by which way a line
   goes. Names go on in the next line, stand apart where they would touch, and the chart grows with them. More than ten
   things are a `table` or `rank-bars`.

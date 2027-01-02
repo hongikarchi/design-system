@@ -9302,6 +9302,14 @@
                 "False",
                 "True"
               ],
+              "Size": [
+                "False",
+                "True"
+              ],
+              "Unsure": [
+                "False",
+                "True"
+              ],
               "Height": [
                 "Own",
                 "Fill"
@@ -9328,6 +9336,14 @@
                 "false",
                 "true"
               ],
+              "data-size": [
+                "false",
+                "true"
+              ],
+              "data-unsure": [
+                "false",
+                "true"
+              ],
               "data-height": [
                 "own",
                 "fill"
@@ -9342,6 +9358,8 @@
             "form": "quarters",
             "dots": "8",
             "unknown": "false",
+            "size": "false",
+            "unsure": "false",
             "height": "own",
             "view": "chart"
           },
@@ -9398,12 +9416,20 @@
           "figma": {
             "component": "Charts / Before and after",
             "properties": {
+              "Form": [
+                "Sides",
+                "Dates"
+              ],
               "Times": [
                 "12",
                 "Few",
                 "Many"
               ],
               "Even": [
+                "False",
+                "True"
+              ],
+              "Zone": [
                 "False",
                 "True"
               ],
@@ -9424,12 +9450,20 @@
           "html": {
             "class": "ui-before-after",
             "attributes": {
+              "data-form": [
+                "sides",
+                "dates"
+              ],
               "data-times": [
                 "12",
                 "few",
                 "many"
               ],
               "data-even": [
+                "false",
+                "true"
+              ],
+              "data-zone": [
                 "false",
                 "true"
               ],
@@ -9448,8 +9482,10 @@
             }
           },
           "defaults": {
+            "form": "sides",
             "times": "12",
             "even": "false",
+            "zone": "false",
             "unknown": "false",
             "height": "own",
             "view": "chart"
@@ -9460,6 +9496,8 @@
             "이름과 평균": "head",
             "평균 선": "average",
             "본전 선": "even",
+            "칠한 구간": "zone",
+            "날짜": "days",
             "값의 눈금": "axis"
           },
           "slots": {},
@@ -9473,6 +9511,7 @@
             "space/1",
             "space/2",
             "space/3",
+            "radius/pill",
             "line/hair",
             "line/mark"
           ]

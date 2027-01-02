@@ -11,6 +11,7 @@ import { figureTable, maskOf, noteList, noteMarks, periodRow } from '../figure-m
 import { fullAmount, moveMark } from '../figures';
 import { flowFigure, flowTable, type FlowGiven, type FlowStep } from '../flow-figure';
 import { BARE_HINT, heatFigure, type HeatGiven, type HeatRow } from '../heat-figure';
+import type { DotNote } from '../dot-figure';
 import { mapFigure, mapTable, type MapDot, type MapGiven } from '../map-figure';
 import { miniBars, miniLine, miniSquares } from '../mini-figure';
 import { slopeFigure, slopeTable, type SlopeGiven } from '../slope-figure';
@@ -355,12 +356,13 @@ type Dot = {
   dy: number;
   mark?: boolean;
   faded?: boolean;
+  unsure?: boolean;
 };
-const dotMark = (d: Dot, place: Record<string, number>) =>
-  `<li><span class="ui-dot-map__dot ui-tooltip-anchor"${d.size === 'one' ? '' : ` data-size="${d.size}"`}${flag('mark', !!d.mark)}${flag('faded', !!d.faded)} role="img" aria-label="${d.words}" tabindex="${d.stop ? 0 : -1}" style="${at({ ...place, '--_dx': d.dx, '--_dy': d.dy })}"><span class="ui-tooltip" data-side="${d.side}" role="tooltip">${d.tip}</span></span></li>`;
-const dotNotes = (sizes: { size: string; words: string }[], missing?: string) =>
+const dotMark = (d: Dot, place: Record<string, number | string>) =>
+  `<li><span class="ui-dot-map__dot ui-tooltip-anchor"${d.size === 'one' ? '' : ` data-size="${d.size}"`}${flag('mark', !!d.mark)}${flag('faded', !!d.faded)}${flag('unsure', !!d.unsure)} role="img" aria-label="${d.words}" tabindex="${d.stop ? 0 : -1}" style="${at({ ...place, '--_dx': d.dx, '--_dy': d.dy })}"><span class="ui-tooltip" data-side="${d.side}" role="tooltip">${d.tip}</span></span></li>`;
+const dotNotes = (sizes: DotNote[], missing?: string) =>
   (sizes.length
-    ? `<ul class="ui-dot-map__sizes" aria-label="점의 뜻">${sizes.map((s) => `<li><i${s.size === 'one' ? '' : ` data-size="${s.size}"`}></i>${s.words}</li>`).join('')}</ul>`
+    ? `<ul class="ui-dot-map__sizes" aria-label="점의 뜻">${sizes.map((s) => `<li>${s.size === 'name' ? '' : `<i${s.size === 'one' ? '' : ` data-size="${s.size}"`}${s.d ? ` style="--_d:${s.d}"` : ''}></i>`}${s.words}</li>`).join('')}</ul>`
     : '') + (missing ? `<p class="ui-dot-map__missing">${missing}</p>` : '');
 
 const plants: [string, number, number][] = [
@@ -385,15 +387,23 @@ const kindsOf = (many: string, unknown: boolean): MapDot[] => {
     mark: i === 4 || i === 11,
   }));
 };
+const potsLeft = [12, 30, 60, 24, 8, 45, 16, 50];
 const dotMap = (p: Props = {}) => {
   const equal = p.form === 'equal';
   const dots = equal
     ? plants.map(([name, x], i) => ({ name, x, y: x + [14, -6, 9, -21, 3, 0, 11, -12][i]! }))
-    : kindsOf(p.dots ?? '8', p.unknown === 'true');
+    : kindsOf(p.dots ?? '8', p.unknown === 'true').map((d, i) => ({
+        ...d,
+        ...(p.size === 'true' ? { size: potsLeft[i] } : {}),
+        ...(p.unsure === 'true' && (i === 0 || i === 4)
+          ? { unsure: true, reason: '두 주만 셈' }
+          : {}),
+      }));
   const given: MapGiven = {
     dots,
     x: { name: equal ? '팔릴 것으로 본 수' : '한 달에 팔린 수', unit: '개' },
     y: equal ? { name: '팔린 수', unit: '개' } : { name: '하나를 팔고 남는 돈', unit: '원' },
+    size: p.size === 'true' ? { name: '남은 수', unit: '개' } : undefined,
     quarters: equal
       ? undefined
       : {
@@ -421,7 +431,7 @@ const dotMap = (p: Props = {}) => {
       ? `<div class="ui-dot-map__corners" data-edge="${edge}"><span>${left}</span><span>${right}</span></div>`
       : '';
   return (
-    `<div ${attrs('dot-map', { ...(f.equal ? { form: 'equal' } : {}), ...fill })} data-ui="dot-map">` +
+    `<div ${attrs('dot-map', { ...(f.equal ? { form: 'equal' } : {}), ...fill, ...(f.sized ? { sized: 'true' } : {}) })} data-ui="dot-map">` +
     axisName('y', f.yName) +
     `<div class="ui-dot-map__frame" aria-hidden="true"></div>` +
     (f.corners ? corners('top', f.corners.topLeft, f.corners.topRight) : '') +
@@ -433,7 +443,7 @@ const dotMap = (p: Props = {}) => {
     (f.equal
       ? '<svg class="ui-dot-map__equal" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 100L100 0"></path></svg>'
       : '') +
-    `<ul aria-label="${label}">${f.dots.map((d) => dotMark(d, { '--_x': d.x, '--_y': d.y })).join('')}</ul>` +
+    `<ul aria-label="${label}">${f.dots.map((d) => dotMark(d, d.place)).join('')}</ul>` +
     named
       .map(
         (d) =>
@@ -453,11 +463,16 @@ const daysBefore = [84, 97, 76, 102, 88, 91, 79, 95, 110, 83, 90, 86];
 const daysAfter = [93, 118, 104, 121, 99, 126, 88, 115, 131, 108, 112, 119];
 const beforeAfter = (p: Props = {}) => {
   const many = p.times === 'many';
+  const dated = p.form === 'dates';
   const days = (values: number[], month: number, n: number) =>
-    Array.from({ length: n }, (_, i) => ({
-      name: many ? `${i + 1}번째 날` : `${month}.${i + 1}`,
-      value: values[i % values.length]! + Math.floor(i / values.length) * ((i % 3) - 1) * 3,
-    }));
+    Array.from({ length: n }, (_, i) => {
+      const day = dated ? 1 + Math.floor(i * (month === 4 ? 2.4 : 1.5)) : i + 1;
+      return {
+        name: many ? `${i + 1}번째 날` : `${month}.${day}`,
+        ...(dated ? { date: `2026-0${month}-${String(day).padStart(2, '0')}` } : {}),
+        value: values[i % values.length]! + Math.floor(i / values.length) * ((i % 3) - 1) * 3,
+      };
+    });
   const given: BeforeAfterGiven = {
     before: { name: '문을 일찍 열기 전', times: days(daysBefore, 4, many ? 72 : 12) },
     after: {
@@ -468,6 +483,7 @@ const beforeAfter = (p: Props = {}) => {
     },
     unit: '명',
     even: p.even === 'true' ? { value: 100, words: '본전' } : undefined,
+    zone: p.zone === 'true' ? { under: 90, words: '한산한 날' } : undefined,
     counted: '일',
   };
   const label = '하루에 온 손님';
@@ -480,16 +496,19 @@ const beforeAfter = (p: Props = {}) => {
     );
   const f = beforeAfterFigure(given);
   return (
-    `<div ${attrs('before-after', fill)} data-ui="before-after"><div class="ui-before-after__body">` +
+    `<div ${attrs('before-after', { ...(f.days ? { form: 'dates' } : {}), ...fill })} data-ui="before-after"><div class="ui-before-after__body"${f.days ? ` style="${at(f.days.columns)}"` : ''}>` +
     `<div class="ui-before-after__axis" aria-hidden="true">${f.lines.map((l) => `<span style="--_v:${l.v}">${l.words}</span>`).join('')}</div>` +
     f.sides
       .map(
         (s) =>
-          `<div class="ui-before-after__side" data-side="${s.kind}" style="--_n:${s.slots}"><div class="ui-before-after__head"><span>${s.name}</span>${s.average ? `<span class="ui-before-after__mean"${flag('few', s.average.few)}><i aria-hidden="true"></i>${s.average.words} <b>${s.average.amount}</b></span>` : ''}</div><div class="ui-before-after__plot">${f.lines.map((l) => `<i class="ui-before-after__rule" style="--_v:${l.v}"></i>`).join('')}${f.even ? `<i class="ui-before-after__even" style="--_v:${f.even.v}"></i>` : ''}${s.average ? `<i class="ui-before-after__average"${flag('few', s.average.few)} style="--_v:${s.average.v}"></i>` : ''}<ul aria-label="${label}, ${s.name}">${s.dots.map((d) => dotMark(d, { '--_t': d.t, '--_v': d.v })).join('')}</ul></div></div>`,
+          `<div class="ui-before-after__side" data-side="${s.kind}" style="--_n:${s.slots}"><div class="ui-before-after__head"><span>${s.name}</span>${s.average ? `<span class="ui-before-after__mean"${flag('few', s.average.few)}><i aria-hidden="true"></i>${s.average.words} <b>${s.average.amount}</b></span>` : ''}</div><div class="ui-before-after__plot">${f.zone ? `<span class="ui-before-after__zone" style="${at({ '--_from': f.zone.from, '--_to': f.zone.to })}"></span>` : ''}${f.lines.map((l) => `<i class="ui-before-after__rule" style="--_v:${l.v}"></i>`).join('')}${f.even ? `<i class="ui-before-after__even" style="--_v:${f.even.v}"></i>` : ''}${s.average ? `<i class="ui-before-after__average"${flag('few', s.average.few)} style="--_v:${s.average.v}"></i>` : ''}<ul aria-label="${label}, ${s.name}">${s.dots.map((d) => dotMark(d, { '--_t': d.t, '--_v': d.v })).join('')}</ul></div></div>`,
       )
       .join('') +
     (f.even
       ? `<div class="ui-before-after__even-words"><span style="--_v:${f.even.v}">${f.even.words}</span></div>`
+      : '') +
+    (f.days
+      ? `<div class="ui-before-after__days" aria-hidden="true">${f.days.ticks.map((t) => `<span${t.end ? ` data-end="${t.end}"` : ''} style="--_at:${t.at}">${t.words}</span>`).join('')}</div>`
       : '') +
     `</div>${dotNotes(f.sizes, f.missing)}</div>`
   );
@@ -1166,6 +1185,8 @@ export const charts: Topic = {
         '생각과 실제를 견줄 때는 equal을 준다. 두 축이 같은 자를 쓰고, 둘이 같은 자리에 선이 그어진다.',
         '60개가 넘으면 점 하나가 열 개를 뜻하고 그렇게 적힌다. 표시한 것은 따로 그린다.',
         '모르는 것은 0이 아니다. 그리지 않고 그래프 아래에 이름과 까닭을 적는다.',
+        '세 번째 값은 size로 준다. 점의 넓이가 그 값이고, 크기의 뜻이 그래프 아래에 나온다. 60개가 넘으면 쓰지 않는다.',
+        '값은 있으나 믿기에 모자란 것은 unsure로 주고 까닭을 적는다. 속이 빈 점선 동그라미가 된다.',
         '몰려 있다고 해서 하나가 다른 하나의 까닭이라고 적지 않는다.',
       ],
       diff: {
@@ -1176,6 +1197,8 @@ export const charts: Topic = {
         form: ['quarters', 'equal'],
         dots: ['8', '24', '140'],
         unknown: ['false', 'true'],
+        size: ['false', 'true'],
+        unsure: ['false', 'true'],
         height: ['own', 'fill'],
         view: ['chart', 'table'],
       },
@@ -1185,6 +1208,8 @@ export const charts: Topic = {
         equal: '생각이 맞았나',
         dots: '점의 수',
         unknown: '모르는 것',
+        size: '점의 넓이로 보는 값',
+        unsure: '확실하지 않은 것',
         height: '높이',
         own: '정해진 높이',
         fill: '놓인 자리를 채움',
@@ -1242,6 +1267,8 @@ export const charts: Topic = {
         '다섯 번이 안 되는 쪽의 평균은 점선이고 ‘3번의 평균’처럼 몇 번인지 말한다.',
         '달라진 까닭이나 증거라고 적지 않는다. 제목도 ‘일찍 연 뒤 손님이 더 왔다’까지만 쓴다.',
         '얻지도 잃지도 않는 값이 있으면 even으로 준다. 양쪽을 지나는 선과 말이 나온다.',
+        '날짜가 띄엄띄엄하거나 언제였는지가 중요하면 값마다 date를 준다. 점이 제 날짜에 서고, 두 기간의 이름과 평균이 그래프 위에 나란히 나온다.',
+        '어느 값 아래나 위가 뜻이 있으면 zone으로 준다. 그 구간을 옅게 칠하고 뜻을 그래프 아래에 적는다.',
         '모르는 날은 0이 아니다. 그 자리를 비우고 그래프 아래에 날과 까닭을 적는다.',
         '한쪽이 60번을 넘으면 양쪽 모두 점 하나가 열 번을 뜻하고 그렇게 적힌다.',
       ],
@@ -1250,17 +1277,23 @@ export const charts: Topic = {
         'slope-chart': '여러 가지가 아니라 한 가지의 여러 번',
       },
       props: {
+        form: ['sides', 'dates'],
         times: ['12', 'few', 'many'],
         even: ['false', 'true'],
+        zone: ['false', 'true'],
         unknown: ['false', 'true'],
         height: ['own', 'fill'],
         view: ['chart', 'table'],
       },
       labels: {
+        form: '모양',
+        sides: '앞과 뒤를 나란히',
+        dates: '날짜를 따라',
         times: '한쪽의 횟수',
         few: '뒤가 세 번뿐',
         many: '60번 넘음',
         even: '본전 선',
+        zone: '칠한 구간',
         unknown: '모르는 날',
         height: '높이',
         own: '정해진 높이',
@@ -1275,6 +1308,8 @@ export const charts: Topic = {
         '이름과 평균': 'head',
         '평균 선': 'average',
         '본전 선': 'even',
+        '칠한 구간': 'zone',
+        날짜: 'days',
         '값의 눈금': 'axis',
       },
       /* slots: none; the figures come from a data prop */
@@ -1290,6 +1325,7 @@ export const charts: Topic = {
         'space/1',
         'space/2',
         'space/3',
+        'radius/pill',
         'line/hair',
         'line/mark',
       ],

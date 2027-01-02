@@ -9,7 +9,7 @@ import { FigureTable } from '../table/FigureTable';
 import { DotMark, DotNotes } from './DotMark';
 
 /** 점 지도 (Dot map): where things crowd over two amounts, with the four quarters named; or, with `equal`, whether what was
-    expected came true. Up to eight dots have their names beside them, of more only those with `mark`; every dot says its
+    expected came true. `size` makes a third amount the area of each dot. Up to eight dots have their names beside them, of more only those with `mark`; every dot says its
     amounts on hover, on focus and on a tap, and the arrow keys go from dot to dot. Above sixty one dot stands for ten.
     Registry: `dot-map` in src/lib/ui/topics/charts.ts. */
 export interface DotMapProps
@@ -26,7 +26,18 @@ const styleOf = (vars: Record<string, number | string>) => vars as CSSProperties
 
 export function DotMap({ view = 'chart', ...props }: DotMapProps) {
   if (view === 'chart') return <Dots {...props} />;
-  const { label, dots, x, y, quarters: _q, split: _s, equal: _e, counted: _c, ...more } = props;
+  const {
+    label,
+    dots,
+    x,
+    y,
+    size,
+    quarters: _q,
+    split: _s,
+    equal: _e,
+    counted: _c,
+    ...more
+  } = props;
   const { height, className, ...rest } = more;
   return (
     <div
@@ -34,7 +45,7 @@ export function DotMap({ view = 'chart', ...props }: DotMapProps) {
       {...dataProps({ height: height === 'fill' ? height : undefined, view })}
       {...rest}
     >
-      <FigureTable label={label} {...mapTable({ dots, x, y })} />
+      <FigureTable label={label} {...mapTable({ dots, x, y, size })} />
     </div>
   );
 }
@@ -44,6 +55,7 @@ function Dots({
   dots,
   x,
   y,
+  size,
   quarters,
   split,
   equal,
@@ -53,7 +65,7 @@ function Dots({
   onKeyDown,
   ...rest
 }: Omit<DotMapProps, 'view'>) {
-  const figure = mapFigure({ dots, x, y, quarters, split, equal, counted });
+  const figure = mapFigure({ dots, x, y, size, quarters, split, equal, counted });
   const { corners, lines } = figure;
   const named = figure.dots
     .map((d, i) => ({ ...d, i }))
@@ -68,6 +80,7 @@ function Dots({
       {...dataProps({
         form: figure.equal ? 'equal' : undefined,
         height: height === 'fill' ? height : undefined,
+        sized: figure.sized ? 'true' : undefined,
       })}
       onKeyDown={(e) => {
         onKeyDown?.(e);
@@ -102,7 +115,7 @@ function Dots({
         )}
         <ul aria-label={label}>
           {figure.dots.map((d, i) => (
-            <DotMark key={i} dot={d} place={{ '--_x': d.x, '--_y': d.y }} />
+            <DotMark key={i} dot={d} place={d.place} />
           ))}
         </ul>
         {named.map((d) => (

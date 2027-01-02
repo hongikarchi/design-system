@@ -1439,6 +1439,7 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
 
 /* ===== dot-map · 점 지도 =====
    Figma: Charts / Dot map   Form=Quarters|Equal  Dots=8|24|140  Unknown=False|True  Height=Own|Fill  View=Chart|Table
+   Size=False|True  Unsure=False|True
    Dots over two amounts (map-figure.ts): --_x and --_y are places in the plot in percent, from the top left. The words of
    the quarters stand in bands over and under the plot, inside its frame, so that no dot and no name meets them. A name
    stands beside its dot, where a script that measures the chart says it is free (name-place.ts), and a fine line leads to
@@ -1447,6 +1448,7 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
 .ui-dot-map {
   --_h: 17rem;
   --_air: 0.75rem;
+  --_over: 0.5rem; /* from the top and the bottom line to the plot */
   container-type: inline-size;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -1511,7 +1513,7 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
   grid-area: 3 / 2;
   position: relative;
   height: var(--_h);
-  margin: 0.5rem var(--_air);
+  margin: var(--_over) var(--_air);
 }
 .ui-dot-map[data-form='equal'] > .ui-dot-map__plot {
   height: auto;
@@ -1544,7 +1546,7 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
   grid-area: 3 / 1;
   display: grid;
   grid-template: minmax(0, 1fr) / auto;
-  margin: 0.5rem var(--space-2) 0.5rem 0;
+  margin: var(--_over) var(--space-2) var(--_over) 0;
   text-align: right;
 }
 .ui-dot-map__ticks[data-axis='y'] > span {
@@ -1568,7 +1570,7 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
   position: absolute;
 }
 .ui-dot-map__split > i:first-child {
-  inset: -0.5rem auto -0.5rem calc(var(--_x) * 1%);
+  inset: calc(var(--_over) * -1) auto calc(var(--_over) * -1) calc(var(--_x) * 1%);
   border-left: max(var(--line-mark), var(--line-hair)) solid var(--color-ink-2);
 }
 .ui-dot-map__split > i:last-child {
@@ -1641,6 +1643,43 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
   color: var(--color-ink);
   font-weight: var(--weight-title);
 }
+/* a third amount is the area: all of the dot is filled and its edge lies round it. It is drawn once more at its own
+   height, the smaller over the larger, so that what it says on hover stays over them all */
+.ui-dot-map[data-sized] {
+  --_air: 1.5rem;
+  --_over: 1.5rem;
+}
+.ui-dot-map[data-sized] .ui-dot-map__dot {
+  left: calc(var(--_x) * 1% + var(--_dx) * 0.375rem - var(--_d) / 2);
+  top: calc(var(--_y) * 1% + var(--_dy) * 0.375rem - var(--_d) / 2);
+  border: 0;
+  box-shadow: 0 0 0 max(var(--line-mark), 0.0625rem) var(--_dot-edge, var(--color-surface));
+}
+.ui-dot-map[data-sized] .ui-dot-map__dot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: var(--_z);
+  border: inherit;
+  border-radius: inherit;
+  background: inherit;
+  box-shadow: inherit;
+}
+.ui-dot-map[data-sized] .ui-dot-map__dot[data-unsure]::after {
+  inset: -0.125rem;
+}
+.ui-dot-map[data-sized] .ui-tooltip {
+  z-index: 1000;
+}
+.ui-dot-map .ui-dot-map__dot[data-unsure],
+.ui-dot-map__sizes i[data-size='unsure'] {
+  border: 0.125rem dashed var(--color-ink);
+  background: var(--color-surface);
+  box-shadow: none;
+}
+.ui-dot-map .ui-dot-map__dot[data-unsure][data-faded] {
+  border-color: var(--color-ink-3);
+}
 /* over a line of the chart, where no other place was free */
 .ui-dot-map__name[data-crossed] {
   background: var(--color-surface);
@@ -1686,14 +1725,16 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
 
 /* ===== before-after · 앞뒤 점 그래프 =====
    Figma: Charts / Before and after   Times=12|Few|Many  Even=False|True  Unknown=False|True  Height=Own|Fill
-   View=Chart|Table
+   View=Chart|Table  Form=Sides|Dates  Zone=False|True
    Two sides on one scale: a dot for each time (dot-map's), the average as a line, and over each side its name and its
    average in words, where no dot can meet them. --_t is a place along the times, --_v along the amounts, in percent.
    Wide, the sides stand beside each other and the amounts go up; narrow, they stand under each other, the times go down
-   and the amounts to the right, so that the two averages are still compared on one scale. */
+   and the amounts to the right, so that the two averages are still compared on one scale.
+   Dates: one stretch of days at every width, each side as wide as its days, so the rules of a narrow place ask for the
+   container by a name that this form does not have. */
 .ui-before-after {
   --_h: 13rem;
-  container-type: inline-size;
+  container: ui-before-after / inline-size;
   display: flex;
   flex-direction: column;
   width: 100%;
@@ -1800,7 +1841,86 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
 .ui-before-after[data-height='fill'] > .ui-before-after__body {
   flex: 1 1 auto;
 }
-@container (width < 28rem) {
+.ui-before-after__zone {
+  position: absolute;
+  inset: calc((100 - var(--_to)) * 1%) 0 calc(var(--_from) * 1%);
+}
+.ui-before-after__zone,
+.ui-dot-map__sizes i[data-size='zone'] {
+  background: color-mix(in srgb, var(--color-ink) 9%, transparent);
+}
+.ui-dot-map__sizes i[data-size='zone'] {
+  --_d: 0.875rem;
+  border: var(--line-hair) solid color-mix(in srgb, var(--color-ink) 40%, transparent);
+  border-radius: 0;
+}
+.ui-before-after[data-form='dates'] {
+  container-name: none;
+}
+.ui-before-after[data-form='dates'] > .ui-before-after__body {
+  grid-template:
+    auto minmax(0, 1fr) auto / auto minmax(0, var(--_before))
+    minmax(0, var(--_after)) auto;
+  padding-bottom: 0;
+}
+.ui-before-after[data-form='dates'] .ui-before-after__side {
+  display: contents;
+}
+/* the two names and averages side by side, however few days a side has */
+.ui-before-after[data-form='dates'] .ui-before-after__head {
+  grid-area: 1 / 1 / auto / -1;
+  width: 50%;
+  padding-left: 0;
+}
+.ui-before-after[data-form='dates'] [data-side='after'] > .ui-before-after__head {
+  justify-self: end;
+  padding: 0 0 var(--space-3) var(--space-3);
+}
+.ui-before-after[data-form='dates'] .ui-before-after__head > span:first-child::before {
+  content: '';
+  display: inline-block;
+  width: 0.6875rem;
+  height: 0.6875rem;
+  margin-right: var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--_dot, var(--color-ink));
+  vertical-align: -0.0625rem;
+}
+.ui-before-after[data-form='dates']
+  [data-side='before']
+  > .ui-before-after__head
+  > span:first-child::before {
+  background: var(--_dot-faded, var(--color-ink-3));
+}
+.ui-before-after[data-form='dates'] .ui-before-after__plot {
+  grid-area: 2 / 2;
+}
+.ui-before-after[data-form='dates'] [data-side='after'] > .ui-before-after__plot {
+  grid-column: 3;
+}
+.ui-before-after__days {
+  grid-area: 3 / 2 / auto / 4;
+  position: relative;
+  height: 1rem;
+  margin-top: var(--space-2);
+  color: var(--color-ink-3);
+  white-space: nowrap;
+}
+.ui-before-after__days > span {
+  position: absolute;
+  left: calc(var(--_at) * 1%);
+  translate: -50%;
+}
+.ui-before-after__days > [data-end='first'] {
+  translate: 0;
+}
+.ui-before-after__days > [data-end='last'] {
+  translate: -100%;
+}
+@container ui-before-after (width < 28rem) {
+  .ui-before-after__zone {
+    inset: 0 calc((100 - var(--_to)) * 1%) 0 calc(var(--_from) * 1%);
+  }
   .ui-before-after__body {
     grid-template: none / minmax(0, 1fr);
     padding: 0 1rem;
@@ -2062,6 +2182,31 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
     border-color: CanvasText;
     background: Canvas;
     box-shadow: inset 0 0 0 0.0625rem CanvasText;
+  }
+  .ui-before-after__zone,
+  .ui-dot-map__sizes i[data-size='zone'] {
+    forced-color-adjust: none;
+    background: repeating-linear-gradient(45deg, GrayText 0 0.0625rem, transparent 0 0.5rem);
+  }
+  .ui-before-after[data-form='dates'] .ui-before-after__head > span:first-child::before {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+  .ui-before-after[data-form='dates']
+    [data-side='before']
+    > .ui-before-after__head
+    > span:first-child::before {
+    background: Canvas;
+    box-shadow: inset 0 0 0 0.125rem CanvasText;
+  }
+  .ui-dot-map[data-sized] .ui-dot-map__dot {
+    box-shadow: 0 0 0 0.0625rem Canvas;
+  }
+  .ui-dot-map .ui-dot-map__dot[data-unsure],
+  .ui-dot-map__sizes i[data-size='unsure'] {
+    border-color: CanvasText;
+    background: Canvas;
+    box-shadow: none;
   }
   .ui-dot-map__equal > path {
     stroke: CanvasText;

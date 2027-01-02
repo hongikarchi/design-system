@@ -32,7 +32,8 @@ const dotsOf = (count: string, unknown?: string) =>
         y: 1500 + ((i * i * 410 + i * 1730) % 19000),
         mark: i === 4 || i === 11,
       }));
-const sample = ({ form, dots = '8', unknown, ...p }: Record<string, any>) =>
+const left = [12, 30, 60, 24, 8, 45, 16, 50];
+const sample = ({ form, dots = '8', unknown, size, unsure, ...p }: Record<string, any>) =>
   form === 'equal' ? (
     <DotMap
       label="화분마다 본 것과 팔린 것"
@@ -46,7 +47,12 @@ const sample = ({ form, dots = '8', unknown, ...p }: Record<string, any>) =>
   ) : (
     <DotMap
       label="화분마다 팔린 수와 남는 돈"
-      dots={dotsOf(dots, unknown)}
+      dots={dotsOf(dots, unknown).map((d, i) => ({
+        ...d,
+        ...(size ? { size: left[i] } : {}),
+        ...(unsure && (i === 0 || i === 4) ? { unsure: true, reason: '두 주만 셈' } : {}),
+      }))}
+      size={size && { name: '남은 수', unit: '개' }}
       x={{ name: '한 달에 팔린 수', unit: '개' }}
       y={{ name: '하나를 팔고 남는 돈', unit: '원' }}
       quarters={quarters}

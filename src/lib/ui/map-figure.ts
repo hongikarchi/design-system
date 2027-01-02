@@ -2,6 +2,7 @@
    component draw from the same answers. Places are in percent of the plot, from the top left. No DOM. */
 import {
   apart,
+  areas,
   leftOut,
   MANY,
   median,
@@ -16,18 +17,23 @@ import {
   axisLines,
   fullAmount,
   shortAmount,
+  unknownNote,
   unknownWords,
   type tableFigure,
   type Unknown,
 } from './figures';
 
-/** One thing: its name and its two amounts; `null` where one is not known, with what is `known` of it and the `reason`. */
+/** One thing: its name and its two amounts, and a third with `size` of the chart; `null` where one is not known, with what is
+    `known` of it and the `reason`. */
 export interface MapDot extends Unknown {
   name: string;
   x: number | null;
   y: number | null;
+  size?: number | null;
   /** Named whatever the number of dots, and drawn stronger than the others. */
   mark?: boolean;
+  /** Its amounts are known but not to be relied on, and the `reason` says why (세 건뿐): a ring with a broken edge. */
+  unsure?: boolean;
 }
 /** What is measured along an axis. */
 export interface MapAxis {
@@ -46,6 +52,8 @@ export interface MapGiven {
   dots: MapDot[];
   x: MapAxis;
   y: MapAxis;
+  /** A third amount, `size` of every dot, as its area. Such dots never stand for ten. */
+  size?: MapAxis;
   /** The names of the four quarters. Two lines part them. */
   quarters?: MapQuarters;
   /** Where the two lines stand; without an amount, at the middle value of the dots. */
@@ -60,9 +68,20 @@ export interface MapGiven {
 /** Up to so many dots all have their names. */
 const NAMED = 8;
 type Known = MapDot & { x: number; y: number };
+const UNSURE = '확실하지 않음';
+const unsureWords = (d: MapDot) => [UNSURE, unknownNote(d)].filter(Boolean).join(', ');
 
-export function mapFigure({ dots, x, y, quarters, split, equal, counted = '개' }: MapGiven) {
-  const known = dots.filter((d): d is Known => d.x !== null && d.y !== null);
+export function mapFigure({ dots, x, y, size, quarters, split, equal, counted = '개' }: MapGiven) {
+  const whole = (d: MapDot): d is Known =>
+    d.x !== null && d.y !== null && (!size || typeof d.size === 'number');
+  const known = dots.filter(whole);
+  const area =
+    size &&
+    areas(
+      known.map((d) => d.size!),
+      size.name,
+      size.unit,
+    );
   const sides =
     equal === true ? { over: '생각보다 많음', under: '생각보다 적음' } : equal || undefined;
   const parted = !sides && !!(quarters || split);
@@ -93,18 +112,19 @@ export function mapFigure({ dots, x, y, quarters, split, equal, counted = '개' 
   const marking = known.some((d) => d.mark);
   /* tens never reach over a line: a dot says on which side all of its things are */
   const fields = [...new Set(known.map(fieldOf))];
-  const groups =
-    known.length > MANY
-      ? [
-          ...known.filter((d) => d.mark).map((d) => [d]),
-          ...fields.flatMap((f) =>
-            tens(
-              known.filter((d) => !d.mark && fieldOf(d) === f),
-              (d) => [px(d.x), py(d.y)],
-            ),
+  const inTens = known.length > MANY && !size;
+  const alone = (d: Known) => !!(d.mark || d.unsure);
+  const groups = inTens
+    ? [
+        ...known.filter(alone).map((d) => [d]),
+        ...fields.flatMap((f) =>
+          tens(
+            known.filter((d) => !alone(d) && fieldOf(d) === f),
+            (d) => [px(d.x), py(d.y)],
           ),
-        ]
-      : known.map((d) => [d]);
+        ),
+      ]
+    : known.map((d) => [d]);
   const mean = (all: number[]) => all.reduce((sum, v) => sum + v, 0) / all.length;
   const drawn = groups
     .map((group) => {
@@ -121,7 +141,9 @@ export function mapFigure({ dots, x, y, quarters, split, equal, counted = '개' 
           group.map((d) => d.y),
           y.unit ?? '',
         )}`,
+        size ? `${size.name} ${fullAmount(first.size!, size.unit)}` : '',
         sides && one && gap ? `${field} ${fullAmount(gap, y.unit)}` : field,
+        first.unsure ? unsureWords(first) : '',
       ].filter(Boolean);
       const name = one ? first.name : `${group.length}${counted}`;
       return {
@@ -130,7 +152,9 @@ export function mapFigure({ dots, x, y, quarters, split, equal, counted = '개' 
         named: one && (!!first.mark || known.length <= NAMED),
         mark: !!first.mark && one,
         faded: marking && !first.mark,
-        size: sizeOf(group.length, known.length > MANY && !first.mark),
+        unsure: !!first.unsure,
+        size: sizeOf(group.length, inTens && !alone(first)),
+        d: area?.wide(first.size!),
         x: places(mean(group.map((d) => px(d.x)))),
         y: places(mean(group.map((d) => py(d.y)))),
         words: [name, ...said].join(', '),
@@ -143,6 +167,8 @@ export function mapFigure({ dots, x, y, quarters, split, equal, counted = '개' 
     0,
     drawn.findIndex((d) => d.mark),
   );
+  /* the smaller over the larger, or it would not be seen */
+  const order = [...drawn].sort((a, b) => parseFloat(b.d ?? '') - parseFloat(a.d ?? ''));
   const line = (axis: MapAxis, v: number, given?: number) =>
     `${given === undefined ? '가운데값 ' : ''}${fullAmount(v, axis.unit)}에서 나눔`;
   return {
@@ -158,10 +184,30 @@ export function mapFigure({ dots, x, y, quarters, split, equal, counted = '개' 
         ? quarters
         : undefined,
     equal: !!sides,
-    dots: drawn.map((d, i) => ({ ...d, ...moved[i]!, side: sideOf(d.x), stop: i === stop })),
-    sizes: sizeWords(drawn, counted),
+    dots: drawn.map((d, i) => ({
+      ...d,
+      ...moved[i]!,
+      side: sideOf(d.x),
+      stop: i === stop,
+      place: {
+        '--_x': d.x,
+        '--_y': d.y,
+        ...(d.d ? { '--_d': d.d, '--_z': order.indexOf(d) + 1 } : {}),
+      } as Record<string, number | string>,
+    })),
+    sized: !!size,
+    sizes: [
+      ...sizeWords(
+        drawn.filter((d) => d.mark || !d.unsure),
+        counted,
+      ),
+      ...(area?.notes ?? []),
+      ...(drawn.some((d) => d.unsure)
+        ? [{ size: 'unsure', words: inTens ? `확실하지 않은 1${counted}` : UNSURE }]
+        : []),
+    ],
     missing: leftOut(
-      dots.filter((d) => d.x === null || d.y === null),
+      dots.filter((d) => !whole(d)),
       counted,
     ),
   };
@@ -172,16 +218,21 @@ export function mapTable({
   dots,
   x,
   y,
-}: Pick<MapGiven, 'dots' | 'x' | 'y'>): ReturnType<typeof tableFigure> {
-  const cell = (v: number | null, d: MapDot, unit?: string) =>
-    v === null
+  size,
+}: Pick<MapGiven, 'dots' | 'x' | 'y' | 'size'>): ReturnType<typeof tableFigure> {
+  const cell = (v: number | null | undefined, d: MapDot, unit?: string) =>
+    v === null || v === undefined
       ? { words: unknownWords(d), long: !!d.reason }
       : { words: fullAmount(v, unit), long: false };
   return {
-    heads: ['이름', x.name, y.name],
+    heads: ['이름', x.name, y.name, ...(size ? [size.name] : [])],
     rows: dots.map((d) => ({
-      name: d.name,
-      cells: [cell(d.x, d, x.unit), cell(d.y, d, y.unit)],
+      name: d.unsure ? `${d.name} (${unsureWords(d)})` : d.name,
+      cells: [
+        cell(d.x, d, x.unit),
+        cell(d.y, d, y.unit),
+        ...(size ? [cell(d.size, d, size.unit)] : []),
+      ],
     })),
   };
 }
