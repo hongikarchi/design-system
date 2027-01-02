@@ -4889,6 +4889,10 @@
               "Dates": [
                 "Words",
                 "Numbers"
+              ],
+              "Limits": [
+                "False",
+                "True"
               ]
             }
           },
@@ -4906,13 +4910,18 @@
               "data-dates": [
                 "words",
                 "numbers"
+              ],
+              "data-limits": [
+                "false",
+                "true"
               ]
             }
           },
           "defaults": {
             "state": "default",
             "form": "grid",
-            "dates": "words"
+            "dates": "words",
+            "limits": "false"
           },
           "parts": {
             "해": "year",
@@ -4923,6 +4932,7 @@
             "color/hover",
             "color/press",
             "color/ink",
+            "color/ink-2",
             "color/line-control",
             "color/cta",
             "color/cta-hover",

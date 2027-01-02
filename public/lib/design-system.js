@@ -12578,6 +12578,18 @@
 		d.setMonth(d.getMonth() + n);
 		return iso(d).slice(0, 7);
 	};
+	/** A month, or the first or the last one that can be chosen where it lies past it. */
+	var keepMonth = (month, min, max) => min && month < min ? min : max && month > max ? max : month;
+	/** The month `k` on, no further than the first or the last one; the same month where there is none that way. */
+	var turnMonth = (month, k, min, max) => {
+		const to = keepMonth(addMonths(month, k), min, max);
+		return to > month === k > 0 ? to : month;
+	};
+	/** The same of a year: it goes on as long as a year holds a month that can be chosen. */
+	var turnYear = (year, k, min, max) => {
+		const to = +keepMonth(`${year + k}-06`, min, max).slice(0, 4);
+		return to > year === k > 0 ? to : year;
+	};
 	/** The same day of another month, or that month's last day when it is shorter. */
 	var sameDay = (s, months) => {
 		const month = addMonths(s.slice(0, 7), months);
@@ -13080,46 +13092,53 @@
 		});
 	}
 	// src/lib/ui/behaviours/date/month-picker.ts
+	var stopped = (stop) => stop ? " aria-disabled=\"true\"" : "";
 	/** The inside of .ui-month-picker. */
-	var yearInner = (year, value, now) => `<div class="ui-month-picker__head"><button type="button" class="ui-inline-calendar__step" data-step="-1" aria-label="이전 해">${icon$32("chevron-left")}</button><b class="ui-tabular">${year}</b><button type="button" class="ui-inline-calendar__step" data-step="1" aria-label="다음 해">${icon$32("chevron-right")}</button></div><div class="ui-month-picker__grid">${Array.from({ length: 12 }, (_, i) => {
+	var yearInner = (year, value, now, min, max) => `<div class="ui-month-picker__head"><button type="button" class="ui-inline-calendar__step" data-step="-1" aria-label="이전 해"${stopped(turnYear(year, -1, min, max) === year)}>${icon$32("chevron-left")}</button><b class="ui-tabular">${year}</b><button type="button" class="ui-inline-calendar__step" data-step="1" aria-label="다음 해"${stopped(turnYear(year, 1, min, max) === year)}>${icon$32("chevron-right")}</button></div><div class="ui-month-picker__grid">${Array.from({ length: 12 }, (_, i) => {
 		const v = `${year}-${pad(i + 1)}`;
-		return `<button type="button" data-month="${v}" aria-pressed="${v === value}"${v === now ? " data-now" : ""}>${i + 1}월</button>`;
+		return `<button type="button" data-month="${v}" aria-pressed="${v === value}"${v === now ? " data-now" : ""}${keepMonth(v, min, max) === v ? "" : " disabled"}>${i + 1}월</button>`;
 	}).join("")}</div>`;
 	var monthWords = (month, dates) => dates === "numbers" ? numberDay(month) : monthTitle(month);
 	/** The inside of .ui-month-picker[data-form='row']. */
-	var monthRowInner = (month, dates) => {
-		const turn = (k) => `<button type="button" class="ui-button" data-variant="ghost" data-size="m" data-icon="only" data-state="default"${k < 0 ? " data-flush=\"start\"" : ""} data-step="${k}" aria-label="${k < 0 ? "이전 달" : "다음 달"}">${icon$32(k < 0 ? "chevron-left" : "chevron-right")}</button>`;
-		return `${turn(-1)}<b class="ui-month-picker__month" aria-live="polite">${monthWords(month, dates)}</b>${turn(1)}<button type="button" class="ui-button" data-variant="secondary" data-size="s" data-icon="none" data-state="default" data-now>이번 달</button>`;
+	var monthRowInner = (month, dates, min, max, now) => {
+		const turn = (k) => `<button type="button" class="ui-button" data-variant="ghost" data-size="m" data-icon="only" data-state="default"${k < 0 ? " data-flush=\"start\"" : ""} data-step="${k}" aria-label="${k < 0 ? "이전 달" : "다음 달"}"${stopped(turnMonth(month, k, min, max) === month)}>${icon$32(k < 0 ? "chevron-left" : "chevron-right")}</button>`;
+		return `${turn(-1)}<b class="ui-month-picker__month" aria-live="polite">${monthWords(month, dates)}</b>${turn(1)}<button type="button" class="ui-button" data-variant="secondary" data-size="s" data-icon="none" data-state="default" data-now${stopped(!!now && keepMonth(now, min, max) !== now)}>이번 달</button>`;
 	};
 	function wireMonthPicker(el, { now } = {}) {
 		const thisMonth = () => now ?? iso(/* @__PURE__ */ new Date()).slice(0, 7);
+		const limits = () => [el.dataset.min, el.dataset.max];
+		const stop = (button, off) => off ? button.setAttribute("aria-disabled", "true") : button.removeAttribute("aria-disabled");
 		const tell = (value) => el.dispatchEvent(new CustomEvent("ui-change", {
 			bubbles: true,
 			detail: { value }
 		}));
 		if (el.dataset.form === "row") {
 			firstDraw(el, () => {
-				el.dataset.value ||= thisMonth();
-				el.innerHTML = monthRowInner(el.dataset.value, el.dataset.dates);
+				el.dataset.value ||= keepMonth(thisMonth(), ...limits());
+				el.innerHTML = monthRowInner(el.dataset.value, el.dataset.dates, ...limits(), thisMonth());
 			});
 			on$31(el, "click", (e) => {
 				const button = e.target.closest("button");
-				if (!button) return;
+				if (!button || button.ariaDisabled === "true") return;
 				const { step } = button.dataset;
-				el.dataset.value = step ? addMonths(el.dataset.value, +step) : thisMonth();
+				const month = step ? turnMonth(el.dataset.value, +step, ...limits()) : keepMonth(thisMonth(), ...limits());
+				el.dataset.value = month;
+				$$$23("[data-step]", el).forEach((b) => stop(b, turnMonth(month, +b.dataset.step, ...limits()) === month));
 				$$31(".ui-month-picker__month", el).textContent = monthWords(el.dataset.value, el.dataset.dates);
 				tell(el.dataset.value);
 			});
 			return;
 		}
 		firstDraw(el, () => {
-			el.dataset.year ||= (el.dataset.value || thisMonth()).slice(0, 4);
-			el.innerHTML = yearInner(+el.dataset.year, el.dataset.value, thisMonth());
+			el.dataset.year ||= (el.dataset.value || keepMonth(thisMonth(), ...limits())).slice(0, 4);
+			el.innerHTML = yearInner(+el.dataset.year, el.dataset.value, thisMonth(), ...limits());
 		});
 		on$31(el, "click", (e) => {
 			const step = e.target.closest("[data-step]");
 			if (step) {
-				const y = +el.dataset.year + +step.dataset.step;
+				if (step.ariaDisabled === "true") return;
+				const y = turnYear(+el.dataset.year, +step.dataset.step, ...limits());
+				$$$23("[data-step]", el).forEach((b) => stop(b, turnYear(y, +b.dataset.step, ...limits()) === y));
 				el.dataset.year = y;
 				$$31(".ui-month-picker__head b", el).textContent = y;
 				$$$23("[data-month]", el).forEach((b, i) => {
@@ -13127,6 +13146,7 @@
 					b.dataset.month = v;
 					b.setAttribute("aria-pressed", String(v === el.dataset.value));
 					b.toggleAttribute("data-now", v === thisMonth());
+					b.disabled = keepMonth(v, ...limits()) !== v;
 				});
 				return;
 			}
@@ -13674,12 +13694,14 @@
 	};
 	var monthPicker = (p, value = "2026-12") => {
 		const y = +value.slice(0, 4);
+		const [min, max] = p.limits === "true" ? ["2026-04", "2026-12"] : [];
+		const limits = min ? ` data-min="${min}" data-max="${max}"` : "";
 		if (p.form === "row") return `<div ${attrs$26("month-picker", {
 			state: p.state,
 			form: "row",
 			dates: p.dates === "numbers" ? p.dates : void 0
-		})} data-ui="month-picker" data-value="${value}" role="group" aria-label="달">${monthRowInner(value, p.dates)}</div>`;
-		return `<div ${attrs$26("month-picker", { state: p.state })} data-ui="month-picker" data-year="${y}" data-value="${value}">${yearInner(y, value, TODAY.slice(0, 7))}</div>`;
+		})} data-ui="month-picker" data-value="${value}"${limits} role="group" aria-label="달">${monthRowInner(value, p.dates, min, max)}</div>`;
+		return `<div ${attrs$26("month-picker", { state: p.state })} data-ui="month-picker" data-year="${y}" data-value="${value}"${limits}>${yearInner(y, value, TODAY.slice(0, 7), min, max)}</div>`;
 	};
 	var times = Array.from({ length: 19 }, (_, i) => `${pad(9 + Math.floor(i / 2))}:${i % 2 ? "30" : "00"}`);
 	var timePicker = (p, value = "14:30") => {
@@ -13924,14 +13946,17 @@
 					"이번 달 버튼"
 				],
 				use: "날까지는 필요 없고 달만 고를 때. 한 달 치 내용(가계부, 근무표) 위에서는 한 줄(form=\"row\")로 놓고 앞뒤로 넘긴다.",
+				rules: ["아직 오지 않은 달이나 기록이 없는 달은 고르지 못하게 처음(min)과 마지막(max) 달을 준다. 그 밖의 달은 흐려지고 화살표도 거기에서 멈춘다."],
 				diff: { "date-picker": "날이 아니라 달을 고른다" },
 				needs: ["basics"],
 				props: {
 					state: ["default", "hover"],
 					form: ["grid", "row"],
-					dates: ["words", "numbers"]
+					dates: ["words", "numbers"],
+					limits: ["false", "true"]
 				},
 				labels: {
+					limits: "고를 수 있는 처음과 마지막 달",
 					form: "모양",
 					grid: "열두 달",
 					row: "한 줄",
@@ -13948,6 +13973,7 @@
 					"color/hover",
 					"color/press",
 					"color/ink",
+					"color/ink-2",
 					"color/line-control",
 					"color/cta",
 					"color/cta-hover",

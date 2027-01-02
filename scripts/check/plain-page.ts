@@ -1843,6 +1843,22 @@ for (const [name, wire, title, first, shown] of [
   );
 }
 
+/* the first and the last month that can be chosen (#836): the real month here is January 2027 */
+{
+  const limits = 'data-min="2026-11" data-max="2027-01"';
+  const grid = await put(`<div class="ui-month-picker" ${limits}></div>`, 'wireMonthPicker(el)');
+  const open = () => grid.locator('[data-month]:not(:disabled)').count();
+  const next = grid.locator('[data-step="1"]');
+  await ok(async () => (await open()) === 1 && (await next.getAttribute('aria-disabled')) === 'true', 'month picker: the months past the last one cannot be chosen, and no year after it'); // prettier-ignore
+  await grid.locator('[data-step="-1"]').focus();
+  await tab.keyboard.press('Enter');
+  await tab.keyboard.press('Enter');
+  await ok(async () => (await open()) === 2 && (await text('b')) === '2026' && (await holds('#put [data-step="-1"]')()), 'month picker: the arrow stops at the first year and keeps the focus'); // prettier-ignore
+  const row = await put(`<div class="ui-month-picker" data-form="row" ${limits}></div>`, 'wireMonthPicker(el)'); // prettier-ignore
+  for (let i = 0; i < 3; i++) await row.locator('[data-step="-1"]').click({ force: true });
+  await ok(async () => (await text('b')) === '2026년 11월' && (await row.locator('[aria-disabled]').count()) === 1, 'month picker: as a row it stops at the first month'); // prettier-ignore
+}
+
 await put(
   '<div class="ui-month-view" data-month="2027-01"></div>',
   `wireMonthView(el, { days: { '2027-01-05': { late: '<i>2</i>', due: '<i>3</i>' } } })`,

@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { dayKey, dayWords, monthDays, sameDay } from './days';
+import { dayKey, dayWords, keepMonth, monthDays, sameDay, turnMonth, turnYear } from './days';
 
 test('a month is whole weeks, four to six of them', () => {
   expect(monthDays('2026-02')).toHaveLength(28);
@@ -7,6 +7,17 @@ test('a month is whole weeks, four to six of them', () => {
   const six = monthDays('2026-08');
   expect(six).toHaveLength(42);
   expect([six[0], six[6], six.at(-1)]).toEqual(['2026-07-26', '2026-08-01', '2026-09-05']);
+});
+
+test('a month or a year turned stays between the first and the last month', () => {
+  const ends = ['2025-11', '2027-02'] as const;
+  expect(['2024-01', '2026-06', '2030-01'].map((m) => keepMonth(m, ...ends))).toEqual(['2025-11', '2026-06', '2027-02']); // prettier-ignore
+  expect(turnMonth('2027-01', 1, ...ends)).toBe('2027-02');
+  expect(turnMonth('2027-02', 1, ...ends)).toBe('2027-02');
+  expect(turnMonth('2031-05', -1, ...ends)).toBe('2027-02');
+  expect(turnMonth('2031-05', 1, ...ends)).toBe('2031-05');
+  expect([turnYear(2026, 1, ...ends), turnYear(2027, 1, ...ends), turnYear(2031, -1, ...ends)]).toEqual([2027, 2027, 2027]); // prettier-ignore
+  expect([turnYear(2026, -1, ...ends), turnYear(2025, -1, ...ends), turnYear(2027, 1)]).toEqual([2025, 2025, 2028]); // prettier-ignore
 });
 
 test('the same day of a shorter month is its last day', () => {
