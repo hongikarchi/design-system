@@ -74,9 +74,15 @@
   border-radius: var(--radius-pill);
   background: var(--color-ink);
 }
-/* at the tile's edge the dot stands within it */
+/* at the tile's edge the dot stands within it. The plot is cut to the tile's corners there, so the room over the line is
+   its own */
+.ui-mini-chart[data-height='fill'] .ui-mini-chart__plot {
+  top: 0;
+  padding-top: 0.25rem;
+}
 .ui-mini-chart[data-height='fill'] .ui-mini-chart__dot {
   left: min(var(--_x) * 1% - var(--_d) / 2, 100% - var(--_d));
+  top: calc(0.25rem + (100% - 0.25rem) * var(--_y) / 100 - var(--_d) / 2);
 }
 .ui-mini-chart__bars {
   position: absolute;

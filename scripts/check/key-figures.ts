@@ -40,6 +40,8 @@ const pages = {
     {Array.from({ length: n }, (_, i) => <StatTile key={i} size={i % 2 ? 's' : 'm'} frame={type === 'strip' ? 'none' : 'box'} label={i === 1 ? '이름이 길어서 여러 줄이 되는 숫자' : '이름'} delta={i % 3 ? 'none' : 'up'} deltaContent="+1,200" since={i ? '어제보다' : '지난해 같은 달의 같은 요일보다'} time={i % 2 ? '12.14 기준' : undefined} chart={i === 2 && line}>{i}</StatTile>)}
   </StatRow>,
   fill: (category) => <StatRow>{['line', 'bars', 'line', 'bars'].map((form, i) => <StatTile key={i} size="s" label={i ? '이름' : '이름이 길어서 여러 줄이 되는 숫자'} delta="none" chart={<MiniChart height="fill" form={form} category={category} gainLoss={i === 3} label="손님" points={points.map((p) => ({ ...p, value: p.value && p.value - 4.5 }))} />}>{i}</StatTile>)}</StatRow>,
+  timed: (n, alone) => { const all = Array.from({ length: n }, (_, i) => <StatTile key={i} label="이름" deltaContent="+1" since={i === 2 ? '지난해 같은 달의 같은 요일에 센 것을 모두 더한 수보다 조금 더' : '어제보다'} time={i === 1 ? '12.14 기준' : undefined} chart={line}>{i}</StatTile>); return alone ? <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(' + n + ', 1fr)' }}>{all}</div> : <StatRow>{all}</StatRow>; },
+  peak: () => <StatRow>{[4, 9, 1].map((last, i) => <StatTile key={i} label="이름" chart={<MiniChart height="fill" label="손님" points={[3, 5, last].map((value, k) => ({ month: '2026-0' + (k + 1), value }))} />}>1</StatTile>)}</StatRow>,
   close: () => <MiniChart label="손님" points={Array.from({ length: 60 }, (_, i) => ({ month: '2026-01-' + i, value: i }))} />,
   panels: (columns, n, height) => <PanelGrid columns={columns} height={height}>
     {Array.from({ length: n }, (_, i) => <Box key={i} content="text" heading={i === 1 ? long : '짧은 제목 ' + i} caption="지난 12달 · 명" foot={i === 0 && '모두 셋'} action={i === 2 && <button>더</button>}><i data-figure>그림</i></Box>)}
@@ -69,6 +71,11 @@ window.uneven = () => rows('.ui-stat-tile').flatMap((r) => [
 ]).filter(Boolean);
 window.across = () => rows('.ui-stat-tile').map((r) => r.length).join(' + ');
 window.hole = () => { const f = box(document.querySelector('.ui-stat-row')); return rows('.ui-stat-tile').some((r) => Math.abs(Math.max(...r.map((t) => box(t).right)) - f.right) > 1.5) || f.bottom - Math.max(...all('.ui-stat-tile').map((t) => box(t).bottom)) > 1.5; };
+window.high = () => box(document.querySelector('#app').firstElementChild).height;
+/* the changes of a row begin on one line */
+window.changes = () => level(all('.ui-stat-tile__delta b').map((e) => box(e).top));
+/* a dot is whole in what cuts it, and on the end of its line */
+window.dots = () => all('.ui-mini-chart__dot').every((d) => { const a = box(d), p = box(d.parentElement), l = d.parentElement.querySelector('.ui-mini-chart__line'), m = l.getScreenCTM(), e = l.getPointAtLength(l.getTotalLength()).matrixTransform(m); return a.top >= p.top && a.bottom <= p.bottom && a.right <= p.right + 0.1 && Math.abs((a.top + a.bottom) / 2 - e.y) < 0.6; });
 window.filled = () => all('.ui-stat-tile').map((t) => { const e = parseFloat(getComputedStyle(t).borderLeftWidth), a = box(t), c = box(t.querySelector('.ui-mini-chart')); return [c.left - a.left - e, a.right - e - c.right, a.bottom - e - c.bottom].every((d) => Math.abs(d) < 0.6) && c.height >= 39.5 && c.top >= box(t.querySelector('.ui-stat-tile__value')).bottom; });
 window.panels = () => rows('.ui-panel-grid__panels > .ui-box').map((r) => [r.length, level(r.map((b) => box(b).bottom)) && level(r.filter((b) => b.querySelector('.ui-box__head')).map((b) => box(b.querySelector('.ui-box__content')).top)) && r.every((b) => all(':scope > *', b).every((p, i, ps) => !i || Math.abs(box(p).top - box(ps[i - 1]).bottom) < 0.6)) && r.every((b) => box(b).bottom - box(b.lastElementChild).bottom < 3)]);
 window.gaps = () => { const g = all('.ui-panel-grid__panels > .ui-box').map(box); const end = box(document.querySelector('.ui-panel-grid')).bottom; const col = g.filter((b) => Math.abs(b.left - g[0].left) < 1); return [col.slice(1).map((b, i) => Math.round(b.top - col[i].bottom)), Math.round(end - Math.max(...g.map((b) => b.bottom)))]; };
@@ -190,7 +197,13 @@ for (const look of LOOKS) {
     ['auto', 6, 700, '2 + 2 + 2'],
     ['auto', 7, 358, '2 + 2 + 2 + 1'],
     ['2', 3, 900, '2 + 1'],
-    ['3', 4, 900, '3 + 1'],
+    ['2', 3, 1160, '2 + 1'],
+    ['2', 3, 358, '2 + 1'],
+    ['3', 4, 1160, '3 + 1'],
+    ['3', 4, 358, '3 + 1'],
+    ['4', 5, 1160, '4 + 1'],
+    ['4', 5, 358, '4 + 1'],
+    ['4', 3, 1160, '3'],
     ['4', 4, 358, '4'],
   ] as const)
     for (const type of ['tiles', 'strip']) {
@@ -200,10 +213,22 @@ for (const look of LOOKS) {
       if (type === 'tiles' && got !== across) faults.push(where + got);
       if (await ask<boolean>('hole()')) faults.push(`${where}a hole`);
       // rows whose last is not full, and more than six, keep the lines of a wrapping row
-      if (type === 'tiles' && n !== 7 && across !== '3 + 1')
+      if (type === 'tiles' && n !== 7 && !/[34] \+ 1/.test(across))
         faults.push(...(await ask<string[]>('uneven()')).map((f) => where + f));
     }
   await ok(!faults.length, `${look}: uneven tiles are level, nothing cut ${faults.join('; ')}`);
+  for (const n of [3, 4, 5]) {
+    await show(look, 'timed', 1160, n, true);
+    const alone = await ask<number>('high()');
+    await show(look, 'timed', 1160, n);
+    const high = await ask<number>('high()');
+    await ok(
+      held(await ask<Rows>('tiles()'), String(n)) && high <= alone + 0.6 && (await ask<boolean>('changes()')), // prettier-ignore
+      `${look}: one of ${n} tiles with a time: pictures and changes level, ${high} high, each alone ${alone}`,
+    );
+  }
+  await show(look, 'peak', 700);
+  await ok(await ask<boolean>('dots()'), `${look}: the last dot of a picture that fills is whole`);
   let least = Infinity;
   const open: string[] = [];
   for (const width of [326, 900])

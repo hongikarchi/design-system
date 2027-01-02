@@ -666,6 +666,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  align-content: start;
   gap: 0 var(--space-1);
   min-width: 0;
   margin-top: var(--space-1);
@@ -820,7 +821,8 @@
 .ui-stat-row:has(> :nth-child(6)) {
   --_n: 6;
 }
-.ui-stat-row[data-columns='2'] {
+/* twice the attribute: it wins over a count of three, which would leave a hole beside the last */
+.ui-stat-row[data-columns='2'][data-columns] {
   --_n: 2;
   --_narrow: var(--_share);
 }
@@ -915,34 +917,34 @@
   grid-area: 1 / 1;
 }
 .ui-stat-row:not([data-type='strip']) > .ui-stat-tile > .ui-stat-tile__value {
-  grid-row: 2;
+  grid-row-start: 2;
 }
 .ui-stat-row:not([data-type='strip']) > .ui-stat-tile > .ui-stat-tile__delta {
-  grid-row: 3;
+  grid-row-start: 3;
 }
 .ui-stat-row:not([data-type='strip']) > .ui-stat-tile > .ui-stat-tile__time {
-  grid-row: 4;
+  grid-row-start: 4;
 }
 .ui-stat-row:not([data-type='strip'])
   > .ui-stat-tile[data-chart]
   > .ui-stat-tile__value
   + .ui-stat-tile__time {
-  grid-row: 3;
+  grid-row-start: 3;
 }
 .ui-stat-row:not([data-type='strip']) > .ui-stat-tile > .ui-stat-tile__chart {
-  grid-row: 5;
+  grid-row-start: 5;
 }
 .ui-stat-row:not([data-type='strip'])
   > .ui-stat-tile
   > :is(.ui-stat-tile__delta, .ui-stat-tile__value + .ui-stat-tile__time)
   + .ui-stat-tile__chart {
-  grid-row: 4;
+  grid-row-start: 4;
 }
 .ui-stat-row:not([data-type='strip'])
   > .ui-stat-tile
   > .ui-stat-tile__value
   + .ui-stat-tile__chart {
-  grid-row: 3;
+  grid-row-start: 3;
 }
 /* what stands last has the lines its neighbours need and it does not */
 .ui-stat-row:not([data-type='strip']) > .ui-stat-tile > :last-child {
