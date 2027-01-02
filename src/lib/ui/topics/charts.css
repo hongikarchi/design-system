@@ -1752,13 +1752,17 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
 /* beside one with `mark` the others are paler than its face, in an edge of their grey */
 .ui-dot-map__dot[data-category][data-faded],
 [data-faded] .ui-dot-rows__dot[data-category] {
-  --_grey: var(--_dot-faded, var(--color-ink-3));
+  --_unmarked: var(--_dot-faded, var(--color-ink-3));
   --_rim: color-mix(
     in srgb,
     var(--_dot-edge, var(--color-ink-3)) calc(var(--figure-light) * 100%),
     var(--_ground-edge)
   );
-  --_quiet: color-mix(in srgb, var(--color-surface) calc(var(--figure-light) * 60%), var(--_grey));
+  --_quiet: color-mix(
+    in srgb,
+    var(--color-surface) calc(var(--figure-light) * 60%),
+    var(--_unmarked)
+  );
 }
 .ui-dot-map__dot.ui-tooltip-anchor {
   position: absolute;
@@ -3424,7 +3428,7 @@ li[data-marked] > .ui-share-tiles__tile,
   stroke-width: 0;
 }
 .ui-share-rings__ring[data-category] > svg > .ui-share-rings__rim {
-  stroke-width: calc(var(--figure-light) * 14px);
+  stroke-width: calc(var(--figure-light) * 14 * 1px);
 }
 .ui-share-rings__ring[data-category] {
   --_in: calc(
@@ -3433,7 +3437,7 @@ li[data-marked] > .ui-share-tiles__tile,
   --_end: calc(var(--_in) / 2.7 * min(1, (100 - var(--_at)) * 1000));
 }
 .ui-share-rings__ring[data-category] > svg > .ui-share-rings__value {
-  stroke-width: calc(14px - 2px * var(--_in));
+  stroke-width: calc((14 - 2 * var(--_in)) * 1px);
   stroke-dasharray: max(0px, (var(--_at) * 1.0004 - 2 * var(--_end)) * 1px) 100;
   stroke-dashoffset: calc(var(--_end) * -1px);
 }
