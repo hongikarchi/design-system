@@ -2265,6 +2265,14 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
     background: Canvas;
     box-shadow: inset 0 0 0 0.0625rem CanvasText;
   }
+  /* the legend's dots as the plot has them: a filled one there is marked, or over the limit */
+  .ui-dot-map:has(.ui-dot-map__dot[data-faded])
+    .ui-dot-map__sizes
+    i:is([data-size='ten'], [data-size='few']) {
+    border-color: CanvasText;
+    background: Canvas;
+    box-shadow: inset 0 0 0 0.0625rem CanvasText;
+  }
   .ui-before-after__zone,
   .ui-dot-map__sizes i[data-size='zone'] {
     border: 0.125rem solid CanvasText;

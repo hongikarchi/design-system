@@ -404,6 +404,14 @@ async function inHighContrast() {
     await fill('.ui-dot-map__dot[data-faded]'),
   ];
   await ok(broke !== kept, `high contrast: what is over the limit differs ${broke} ${kept}`);
+  for (const name of ['limit', 'map']) {
+    await forced.show('neobrutalism', 680, name, 'many');
+    const [legend, plot] = [
+      await fill('.ui-dot-map__sizes [data-size=ten]'),
+      await fill('.ui-dot-map__dot[data-size=ten]'),
+    ];
+    await ok(legend === plot, `high contrast: ${name}, a ten in the legend is as in the plot`);
+  }
   await forced.show('neobrutalism', 680, 'map', 'some');
   const [marked, other] = [
     await fill('.ui-dot-map__dot[data-mark]'),

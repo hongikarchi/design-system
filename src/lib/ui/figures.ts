@@ -423,6 +423,10 @@ export function tableFigure(
   const last = (words: string) => (done.length ? [{ words, long: true }] : []);
   /* how low and how high it may come: two columns more */
   const sides = !series.length && rows.some(([p]) => isRanged(p)) ? (['low', 'high'] as const) : [];
+  /* a range alone, after all that is known, is a month still to come */
+  const known = rows.map(([p]) => p!.value !== null && !p!.forecast).lastIndexOf(true);
+  const toCome = (p: LinePoint, i: number) =>
+    i > known && p.value === null && isRanged(p) && !unknownNote(p);
   return {
     heads: [
       rows.some((row) => named(row).name)
@@ -439,7 +443,7 @@ export function tableFigure(
         name: dateWords(named(row)),
         cells: [
           ...row.map((p) => ({
-            words: amountWords(p, unit),
+            words: toCome(p, i) ? '아직 없음' : amountWords(p, unit),
             long: p.value === null && !!p.reason,
           })),
           ...sides.map((side) => ({

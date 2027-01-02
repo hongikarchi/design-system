@@ -141,6 +141,27 @@ test('a range under known months, with the words of the page, zero in the scale,
   expect(table).toContain('한 번씩 더');
 });
 
+test('as a table, a month with a range alone has no amount yet; a gap before the last known one has none', () => {
+  const points = [3, null, 5, null].map((value, i) => ({
+    month: `2026-0${i + 1}`,
+    value,
+    low: 1,
+    high: 9,
+  }));
+  const said = (last: object) =>
+    [
+      ...renderToStaticMarkup(
+        <LineChart
+          label="합"
+          view="table"
+          points={[...points.slice(0, 3), { ...points[3]!, ...last }]}
+        />,
+      ).matchAll(/아직 없음|없음|모름: [^<]+/g),
+    ].map((m) => m[0]);
+  expect(said({})).toEqual(['없음', '아직 없음']);
+  expect(said({ reason: '안 셈' })).toEqual(['없음', '모름: 안 셈']);
+});
+
 test('where the last month is known, its amount stands among the ends of the range, in their order', () => {
   const known = sums.slice(0, 2); // −510만 came under the range
   const html = renderToStaticMarkup(<LineChart label="합" points={known} rangeWords={words} />);

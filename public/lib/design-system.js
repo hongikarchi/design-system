@@ -1728,6 +1728,8 @@
 			long: true
 		}] : [];
 		const sides = !series.length && rows.some(([p]) => isRanged(p)) ? ["low", "high"] : [];
+		const known = rows.map(([p]) => p.value !== null && !p.forecast).lastIndexOf(true);
+		const toCome = (p, i) => i > known && p.value === null && isRanged(p) && !unknownNote(p);
 		return {
 			heads: [
 				rows.some((row) => named(row).name) ? "때" : rows.some(([p]) => p.month.length > 7) ? "날" : "달",
@@ -1739,7 +1741,7 @@
 				name: dateWords$1(named(row)),
 				cells: [
 					...row.map((p) => ({
-						words: amountWords(p, unit),
+						words: toCome(p, i) ? "아직 없음" : amountWords(p, unit),
 						long: p.value === null && !!p.reason
 					})),
 					...sides.map((side) => ({
