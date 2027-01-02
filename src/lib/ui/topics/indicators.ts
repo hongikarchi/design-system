@@ -17,6 +17,8 @@ import {
   type MonthSeries,
 } from '../figures';
 import { groupNumber } from '../number-text';
+import { figureTable, noteList, noteMarks, periodRow } from '../figure-markup';
+import { noteFigure, type TimeNote } from '../time-notes';
 
 const { icon, attrs, $, $$, on } = UI;
 const btn = UI.button;
@@ -127,23 +129,10 @@ const daily = [12, 9, 14, 0, 7, 18, 16, 11, 13, 8, 0, 15, 19, 10].map((n, i) => 
   value: n * 1e4,
 }));
 const spans: Record<string, MonthFigure[]> = { long: longer, days: daily };
-/* the year or the month that begins, under the names */
-const periodRow = (id: string, periods: { x: number; words: string }[]) =>
-  periods.length
-    ? `<div class="ui-${id}__periods" aria-hidden="true">${periods.map((p) => `<span style="--_x:${p.x}">${p.words}</span>`).join('')}</div>`
-    : '';
-/* the same figures as a table; data-view is written only when asked for */
-const figureTable = (
-  root: string,
-  label: string,
-  { heads, rows }: ReturnType<typeof tableFigure>,
-) =>
-  `<div ${root}><div class="ui-table-wrap" data-ui="table-scroll"><table ${attrs('table', { density: 'compact', state: 'default', total: 'false', pin: 'none', 'name-width': 'fixed', scroll: 'own', frame: 'none' })} tabindex="0" aria-label="${label}"><thead><tr>${heads.map((h, i) => `<th${i ? ' data-type="num"' : ''}><span class="ui-table__label">${h}</span></th>`).join('')}</tr></thead><tbody>${rows
-    .map(
-      (r) =>
-        `<tr><th scope="row">${r.name}</th>${r.cells.map((c) => `<td data-type="num"${c.long ? ' data-wrap=""' : ''}>${c.words}</td>`).join('')}</tr>`,
-    )
-    .join('')}</tbody></table></div></div>`;
+const done: TimeNote[] = [
+  { month: '2026-04', words: '가게를 옮김' },
+  { month: '2026-08', words: '온라인 주문을 받음' },
+];
 const lineChart = (
   p: Props,
   points = spans[p.span!] ?? (p.forecast === 'true' ? expected : savings),
@@ -157,6 +146,10 @@ const lineChart = (
       tableFigure(points, '원', goal),
     );
   const { lines, path, marks, periods, end, forecast, target } = lineFigure(points, '원', goal);
+  const notes = noteFigure(
+    p.marks === 'true' ? done : [],
+    points.map((m) => m.month),
+  );
   const last = (inPlot: boolean) =>
     [end, forecast?.end]
       .map((e, i) =>
@@ -165,7 +158,7 @@ const lineChart = (
           : '',
       )
       .join('');
-  return `<div ${attrs('line-chart', { size: p.size, height: filled(p) })} style="--_n:${points.length}" data-ui="line-chart"><div class="ui-line-chart__axis" aria-hidden="true">${lines.map((l) => `<span style="--_y:${l.y}">${l.words}</span>`).join('')}</div><div class="ui-line-chart__plot">${lines.map((l) => `<i class="ui-line-chart__rule" style="--_y:${l.y}"></i>`).join('')}<svg class="ui-line-chart__line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${path}"></path>${forecast ? `<path d="${forecast.path}" data-forecast="true"></path>` : ''}</svg>${target ? `<span class="ui-line-chart__target" aria-hidden="true" data-at="${target.at}" data-side="${target.side}" style="--_y:${target.y}"><span>${target.words}</span></span>` : ''}<ul aria-label="${label}${target ? `, ${target.full}` : ''}">${marks
+  return `<div ${attrs('line-chart', { size: p.size, height: filled(p) })} style="--_n:${points.length}" data-ui="line-chart"><div class="ui-line-chart__axis" aria-hidden="true">${lines.map((l) => `<span style="--_y:${l.y}">${l.words}</span>`).join('')}</div><div class="ui-line-chart__plot">${lines.map((l) => `<i class="ui-line-chart__rule" style="--_y:${l.y}"></i>`).join('')}<svg class="ui-line-chart__line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${path}"></path>${forecast ? `<path d="${forecast.path}" data-forecast="true"></path>` : ''}</svg>${target ? `<span class="ui-line-chart__target" aria-hidden="true" data-at="${target.at}" data-side="${target.side}" style="--_y:${target.y}"><span>${target.words}</span></span>` : ''}${noteMarks(notes)}<ul aria-label="${label}${target ? `, ${target.full}` : ''}">${marks
     .map((m, i) =>
       m.y === null
         ? ''
@@ -173,7 +166,7 @@ const lineChart = (
     )
     .join(
       '',
-    )}</ul>${last(true)}</div>${last(false)}<div class="ui-line-chart__months" aria-hidden="true">${marks.map((m) => `<span${flag('now', m.now)}${flag('whole', m.whole)} style="--_x:${m.x};--_room:${m.room}">${m.name}<i>${m.suffix}</i></span>`).join('')}</div>${periodRow('line-chart', periods)}</div>`;
+    )}</ul>${last(true)}</div>${last(false)}<div class="ui-line-chart__months" aria-hidden="true">${marks.map((m) => `<span${flag('now', m.now)}${flag('whole', m.whole)} style="--_x:${m.x};--_room:${m.room}">${m.name}<i>${m.suffix}</i></span>`).join('')}</div>${periodRow('line-chart', periods)}${noteList(notes)}</div>`;
 };
 
 /* data-height is written only when asked for */
@@ -650,6 +643,7 @@ export const indicators: Topic = {
         '선은 하나만 긋는다. 둘을 견주려면 그래프를 둘로 나눈다.',
         '값이 있는 마지막 달이 이번 달이다. 그 값만 그래프에 적히고, 나머지는 가리키거나 누르면 나온다.',
         '같은 값을 판의 머리에 크게 적었으면 그 옆에 또 적지 않는다.',
+        '우리가 바꾼 일은 그 달에 번호로 표시한다(marks). 말은 번호 옆에, 자리가 모자라면 그래프 밑 목록에 적힌다.',
         '예상은 끊어진 선으로 잇고 목표는 가로선 하나로 긋는다. 눈금은 하나를 함께 쓴다.',
         '정확한 숫자가 필요한 사람을 위해 판의 머리에 세그먼트(차트, 표)를 두고 같은 숫자를 표로 바꿔 보인다(view).',
       ],
@@ -662,10 +656,12 @@ export const indicators: Topic = {
         height: ['own', 'fill'],
         forecast: ['false', 'true'],
         target: ['false', 'true'],
+        marks: ['false', 'true'],
         span: ['year', 'long', 'days'],
         view: ['chart', 'table'],
       },
       labels: {
+        marks: '번호 표시',
         view: '보기',
         chart: '그래프',
         table: '표',
@@ -689,6 +685,8 @@ export const indicators: Topic = {
         점: 'dot',
         '이번 달 값': 'end',
         '목표 선': 'target',
+        '번호 표시': 'marks',
+        '표시한 일': 'notes',
         '달 이름': 'months',
         '해 이름': 'periods',
       },
@@ -704,8 +702,10 @@ export const indicators: Topic = {
         'type/small',
         'weight/control',
         'weight/title',
+        'space/1',
         'space/2',
         'space/3',
+        'space/4',
         'radius/pill',
         'line/hair',
         'line/mark',

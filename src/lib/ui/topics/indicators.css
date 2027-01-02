@@ -584,6 +584,93 @@
 .ui-line-chart[data-size='l'] {
   --_h: 17rem;
 }
+/* What was done at a time: an upright broken line over the plot at --_x, its number in a ring over it, and the words
+   beside the number (data-beside) or, where they do not all fit, in a list under the chart (time-notes.ts). Rings that
+   would touch stand one step apart (--_place). */
+.ui-line-chart:has(> .ui-line-chart__notes) {
+  padding-top: 1.875rem;
+}
+.ui-line-chart__marks {
+  --_p: 1%;
+  --_step: 1.375rem;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.ui-line-chart__marks > span > i {
+  position: absolute;
+  inset: -0.625rem auto 0 calc(var(--_x) * 1%);
+  border-left: max(var(--line-mark), var(--line-hair)) dashed var(--color-ink-2);
+  translate: -50%;
+}
+.ui-line-chart__marks b,
+.ui-line-chart__notes b {
+  box-sizing: border-box;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: max(var(--line-mark), var(--line-hair)) solid var(--color-ink);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-weight: var(--weight-title);
+  line-height: calc(1.25rem - 2 * max(var(--line-mark), var(--line-hair)));
+  text-align: center;
+}
+.ui-line-chart__marks b {
+  position: absolute;
+  top: -1.875rem;
+  left: calc(var(--_place) - 0.625rem);
+}
+/* until it is known that they fit they take no room, and can be measured all the same */
+.ui-line-chart__marks em {
+  position: absolute;
+  top: -1.75rem;
+  width: 0;
+  overflow: hidden;
+  color: var(--color-ink-2);
+  font-style: normal;
+  white-space: nowrap;
+  visibility: hidden;
+}
+.ui-line-chart__marks em[data-side] {
+  left: calc(var(--_place) + 0.875rem);
+  width: auto;
+  visibility: visible;
+}
+.ui-line-chart__marks em[data-side='left'] {
+  left: calc(var(--_place) - 0.875rem);
+  translate: -100%;
+}
+.ui-line-chart__notes {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin-top: var(--space-3);
+  color: var(--color-ink-2);
+}
+.ui-line-chart__notes > li {
+  display: flex;
+  gap: var(--space-2);
+}
+.ui-line-chart__notes b {
+  flex: none;
+}
+.ui-line-chart__notes li > span {
+  padding-block: 0.125rem;
+}
+.ui-line-chart__notes small {
+  color: var(--color-ink-3);
+  font-size: inherit;
+  white-space: nowrap;
+}
+.ui-line-chart[data-beside] > .ui-line-chart__notes {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
 /* The same figures as a table: the chart's room and nothing of its grid. In the height of a place the table scrolls. */
 :is(.ui-line-chart, .ui-column-chart)[data-view='table'] {
   display: block;
@@ -619,6 +706,32 @@
 }
 .ui-line-chart[data-height='fill'] > .ui-line-chart__end {
   margin-bottom: -2.25rem;
+}
+.ui-line-chart[data-height='fill']:has(> .ui-line-chart__notes) {
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 11.5rem;
+}
+/* what stands over or under the plot may take several lines: the plot has what they leave, and its own height is what
+   its marks go by */
+.ui-line-chart[data-height='fill']:is(.ui-stacked-areas, :has(> .ui-line-chart__notes)):not(
+    [data-view]
+  ) {
+  > .ui-line-chart__plot {
+    height: auto;
+    container-type: size;
+  }
+  > .ui-line-chart__plot > * {
+    --_h: 100cqb;
+  }
+  > .ui-line-chart__axis > span,
+  > .ui-line-chart__end {
+    position: relative;
+    top: calc(var(--_y) * 1%);
+    margin-top: -0.5rem;
+  }
+  > .ui-line-chart__end {
+    margin-top: -0.625rem;
+  }
 }
 .ui-box__content:has(> [data-height='fill']) {
   flex: 1 1 auto;
@@ -996,7 +1109,7 @@
 /* the patterns of the charts: the shape is the mask, the colour the ground of ::before. Drawn as gradients: a page may
    refuse pictures written as data: (issue #795). The slanted lines lie 5 apart each way and are 1.5 thick, with an edge
    as soft as a drawn line has */
-:is(.ui-column-chart, .ui-split-bar) {
+:is(.ui-column-chart, .ui-split-bar, .ui-stacked-areas) {
   --_slanted: 0 0 / 0.3125rem 0.3125rem
     linear-gradient(
       135deg,

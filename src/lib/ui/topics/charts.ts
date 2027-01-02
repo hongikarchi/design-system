@@ -1,10 +1,15 @@
 /* Topic: 대시보드 그래프 (Charts). Registry; the look is in charts.css.
-   The figures of a screen made of panels. The charts by month, the ranked bars and the split bar are in indicators.ts. */
+   The figures of a screen made of panels. The charts by month, the ranked bars and the split bar are in indicators.ts;
+   stacked-areas is drawn on the plot, the axis and the names of the months of line-chart there. */
 import { UI, type Topic, type Props } from '../ui';
 import { wireHeat } from '../behaviours/charts/heat-grid';
+import { wireFigureMarks } from '../behaviours/indicators/figure-marks';
+import { figureTable, noteList, noteMarks, periodRow } from '../figure-markup';
 import { fullAmount } from '../figures';
 import { heatFigure, type HeatGiven, type HeatRow } from '../heat-figure';
 import { miniBars, miniLine, miniSquares } from '../mini-figure';
+import { stackFigure, stackTable, type StackPart } from '../stack-figure';
+import { noteFigure, type TimeNote } from '../time-notes';
 
 const { attrs } = UI;
 const flag = (name: string, set: boolean) => (set ? ` data-${name}="true"` : '');
@@ -107,6 +112,57 @@ const heatGrid = (p: Props = {}, given = heatSample(p)) => {
   return `<div ${attrs('heat-grid', { height })} data-ui="heat-grid"><div class="ui-heat-grid__frame"><table class="ui-heat-grid__table" role="grid" aria-readonly="true" aria-label="${label}" style="--_n:${columns.length}"><thead><tr><th scope="col"><span class="ui-heat-grid__name">${corner}</span></th>${heads.map((h) => `<th scope="col"${flag('now', h.now)}>${h.name}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr><th scope="row"${flag('now', r.now)}><span class="ui-heat-grid__name">${r.name}</span></th>${r.cells.map(cell).join('')}</tr>`).join('')}</tbody></table></div><div class="ui-heat-grid__legend" aria-hidden="true"><span>${legend.ends[0]}<span class="ui-heat-grid__ramp">${legend.steps.map((s) => `<i data-tone="${s.tone}">${s.words}</i>`).join('')}</span>${legend.ends[1]}</span>${legend.mark ? `<span><i></i>${legend.mark}</span>` : ''}</div></div>`;
 };
 UI.part('heat-grid', wireHeat);
+
+/* what a café sells, by month: coffee and bread as ever, and ices from the spring on */
+const sold: Record<string, number[]> = {
+  커피: [412, 405, 420, 418, 431, 436, 428, 440, 437, 445, 452, 460],
+  얼음과자: [20, 24, 38, 61, 118, 186, 254, 291, 263, 240, 262, 318],
+  빵: [180, 176, 190, 195, 188, 201, 210, 205, 214, 220, 226, 231],
+  차: [96, 92, 84, 78, 70, 66, 60, 58, 72, 84, 95, 104],
+  원두: [60, 58, 64, 70, 72, 69, 75, 80, 78, 84, 90, 96],
+  잔: [18, 15, 22, 25, 20, 24, 28, 26, 30, 29, 34, 41],
+  달력: [0, 0, 0, 0, 0, 0, 0, 0, 0, 12, 20, 28],
+  엽서: [6, 5, 7, 8, 9, 9, 10, 12, 11, 10, 12, 14],
+};
+const opened: TimeNote[] = [
+  { month: '2026-04', words: '얼음과자를 내놓음' },
+  { month: '2026-10', words: '배달을 시작함' },
+];
+const soldParts = (p: Props): StackPart[] =>
+  Object.entries(sold)
+    .slice(0, Number(p.parts ?? 4))
+    .map(([name, values], k) => ({
+      name,
+      points: values.map((n, i) => ({
+        month: `2026-${String(i + 1).padStart(2, '0')}`,
+        ...(p.unknown === 'true' && k === 0 && (i === 5 || i === 6)
+          ? { value: null, reason: '장부를 잃어버림' }
+          : { value: n * 1e4 }),
+      })),
+    }));
+const stackedAreas = (p: Props = {}, parts = soldParts(p)) => {
+  const label = '달마다 판 것';
+  const height = p.height === 'fill' ? p.height : undefined;
+  const root = (view?: string) => attrs('stacked-areas', { height, view }, 'ui-line-chart');
+  if (p.view === 'table')
+    return figureTable(root(p.view), label, stackTable({ parts, unit: '원' }));
+  const order = p.order === 'given' ? p.order : undefined;
+  const figure = stackFigure({ parts, unit: '원', order });
+  const { lines, areas, seams, whole, marks, gaps, periods, names } = figure;
+  const notes = noteFigure(
+    p.marks === 'true' ? opened : [],
+    marks.map((m) => m.key),
+  );
+  return `<div ${root()} style="--_n:${marks.length};--_k:${notes.length}" data-ui="stacked-areas"><ul class="ui-stacked-areas__names" aria-hidden="true">${names.map((n) => `<li style="--_place:${n.place}">${n.category ? `<i class="ui-stacked-areas__swatch" data-category="${n.category}"></i>` : ''}${n.name} <b>${n.words}</b></li>`).join('')}</ul><div class="ui-line-chart__axis" aria-hidden="true">${lines.map((l) => `<span style="--_y:${l.y}">${l.words}</span>`).join('')}</div><div class="ui-line-chart__plot">${lines.map((l) => `<i class="ui-line-chart__rule" style="--_y:${l.y}"></i>`).join('')}${areas.map((a) => `<i class="ui-stacked-areas__area" data-category="${a.category}" style="clip-path:polygon(${a.shape})"></i>`).join('')}<svg class="ui-line-chart__line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="ui-stacked-areas__seam" d="${seams}"></path><path class="ui-stacked-areas__edge" d="${seams}"></path><path d="${whole}"></path></svg>${gaps.map((g) => `<span class="ui-stacked-areas__gap" aria-hidden="true" style="--_from:${g.from};--_to:${g.to}"><span>${g.words}</span></span>`).join('')}${noteMarks(notes)}<ul aria-label="${label}">${marks
+    .map(
+      (m) =>
+        `<li><span class="ui-line-chart__dot ui-tooltip-anchor"${flag('now', m.now)}${flag('unknown', m.unknown)} role="img" aria-label="${m.words}" tabindex="${m.stop ? 0 : -1}" style="--_y:${m.y};--_x:${m.x}"><span class="ui-tooltip" data-side="${m.side}" role="tooltip">${m.tip}</span></span></li>`,
+    )
+    .join(
+      '',
+    )}</ul></div><div class="ui-stacked-areas__leads" aria-hidden="true">${names.map((n) => `<i style="--_y:${n.y};--_place:${n.place}"></i>`).join('')}</div><div class="ui-line-chart__months" aria-hidden="true">${marks.map((m) => `<span${flag('now', m.now)}${flag('whole', m.whole)} style="--_x:${m.x};--_room:${m.room}">${m.name}<i>${m.suffix}</i></span>`).join('')}</div>${periodRow('line-chart', periods)}${noteList(notes)}</div>`;
+};
+UI.part('stacked-areas', wireFigureMarks);
 
 export const charts: Topic = {
   id: 'charts',
@@ -264,6 +320,83 @@ export const charts: Topic = {
         const rows = two.rows.slice(1, 3).map((r) => ({ ...r, values: r.values.slice(1) }));
         return `<div class="demo-charts-heat">${heatGrid({}, { ...two, columns: two.columns.slice(1), rows })}</div>`;
       },
+    },
+    {
+      id: 'stacked-areas',
+      ko: '쌓은 면 그래프',
+      en: 'Stacked areas',
+      also: ['누적 영역 그래프', '영역 차트', '면적 그래프'],
+      keywords: [
+        '전체와 그 안의 몫이 어떻게 변했는지',
+        '층층이 쌓은 면',
+        '오른쪽 끝에 이름이 있는 층',
+        '바꾼 날에 번호를 붙인 그래프',
+      ],
+      use: '전체가 어떻게 변했고 그 안에서 저마다의 몫이 어떻게 달라졌는지, 우리가 바꾼 일 때문인지 볼 때.',
+      rules: [
+        '한 전체를 이루는 둘에서 여섯 가지만 쌓는다. 더 많으면 작은 것들이 ‘그 밖 N개’ 한 층이 된다(limit).',
+        '순서를 정하지 않으면 가장 덜 변한 것이 맨 밑, 가장 많이 변한 것이 맨 위에 온다. 늘 같은 순서여야 하면 order="given"을 준다.',
+        '한 전체의 부분이 아닌 여러 양은 쌓지 않는다. 겹친 면은 쌓은 면으로 잘못 읽히므로 선 그래프로 나눈다.',
+        '우리가 바꾼 일은 그때에 번호로 표시한다(marks). 말은 번호 옆에, 자리가 모자라면 그래프 밑 목록에 적힌다.',
+        '하나라도 모르는 때는 전체도 모르는 때다. 모든 층을 비우고 까닭을 적는다.',
+      ],
+      diff: {
+        'line-chart': '한 양의 오르내림이 아니라 전체와 그 안의 몫',
+        'column-chart': '달마다 견주는 두세 가지 양이 아니라 이어지는 전체',
+        'split-bar': '한때의 몫이 아니라 몫이 변해 온 길',
+      },
+      props: {
+        parts: ['4', '2', '6', '8'],
+        order: ['steady', 'given'],
+        marks: ['false', 'true'],
+        unknown: ['false', 'true'],
+        height: ['own', 'fill'],
+        view: ['chart', 'table'],
+      },
+      labels: {
+        parts: '몇 가지',
+        order: '쌓는 순서',
+        steady: '덜 변한 것이 밑',
+        given: '준 순서대로',
+        marks: '번호 표시',
+        unknown: '모르는 때',
+        height: '높이',
+        own: '정해진 높이',
+        fill: '놓인 자리를 채움',
+        view: '보기',
+        chart: '그래프',
+        table: '표',
+      },
+      parts: {
+        '이름과 몫': 'names',
+        층: 'area',
+        '층 사이': 'seam',
+        '층의 테두리': 'edge',
+        '이름을 잇는 선': 'leads',
+        '모르는 때': 'gap',
+        '이름의 색': 'swatch',
+      },
+      /* slots: none; the figures come from a data prop */
+      slots: {},
+      needs: ['basics', 'feedback', 'indicators'],
+      tokens: [
+        'color/surface',
+        'color/bar',
+        'color/ink',
+        'color/ink-2',
+        'color/ink-3',
+        'weight/body',
+        'weight/title',
+        'space/1',
+        'space/2',
+        'space/3',
+        'radius/meter',
+        'line/hair',
+        'line/mark',
+      ],
+      wide: true,
+      render: (p) => stackedAreas(p),
+      stage: () => `<div class="demo-charts-stack">${stackedAreas({ parts: '3' })}</div>`,
     },
   ],
 };

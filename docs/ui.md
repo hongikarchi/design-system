@@ -336,7 +336,7 @@ foot and a comment box at the screen's end stay over it.
   whole, a `meter-list` (`max={100}`, `unit="%"`, `note` the amount; without `note` the row says 한도 100%). Not for counts
   that a filter, a tab or a tile already shows.
 
-**Figures** (`line-chart`, `column-chart`, `rank-bars`, `split-bar`, `mini-chart`, `heat-grid`; which answers which question: `docs/screens.md`,
+**Figures** (`line-chart`, `column-chart`, `rank-bars`, `split-bar`, `mini-chart`, `heat-grid`, `stacked-areas`; which answers which question: `docs/screens.md`,
 "Figures")
 
 - They have no edge and no ground: put them in a `box` with `content="text"`. They are as wide as their place;
@@ -349,7 +349,7 @@ foot and a comment box at the screen's end stay over it.
 - Charts side by side take one scale: `sharedScale(a, b, c)` gives `min` and `max`. A chart has one scale, never two.
 - `target` is one line across with its words, always shown; the amount of the current month is left out where no place is
   free.
-- `view="table"` shows `line-chart`, `column-chart` and `heat-grid` as a table; the page switches with a `segmented-control` (차트, 표)
+- `view="table"` shows `line-chart`, `column-chart`, `heat-grid` and `stacked-areas` as a table; the page switches with a `segmented-control` (차트, 표)
   in the panel's head and keeps the choice.
 - Two or three amounts a month are `series` of a `column-chart`; more are a table. `axis` gives a value axis, for a panel
   whose head has no total.
@@ -366,6 +366,19 @@ foot and a comment box at the screen's end stay over it.
   known is `null` (모름) or `{ reason: '안 올림' }`: a dashed cell without colour.
 - Too narrow for its columns, a `heat-grid` scrolls sideways under the names of its rows. It does not turn into lists: it is
   read down as well as across, and its line runs through both. Keep those names short.
+- `stacked-areas` are for the parts of one whole over time, two to six. Areas are never laid over one another: they are
+  read as stacked. Several levels that are not parts of one whole (the price of three things, visitors of two places) are
+  lines: a `line-chart` each, on one scale where they are compared. Two or three amounts compared month by month are
+  `series` of a `column-chart`, the shares of one time a `split-bar`. A part under zero cannot be stacked.
+- The part that moves least lies at the foot and the one that moves most on top, because only the lowest layer and the
+  whole have a level edge to read by; `order="given"` keeps the caller's order, first at the foot, for charts side by
+  side. Colour and pattern go by the order given either way. Past `limit` (6) the smallest are one grey layer,
+  그 밖 N개. A time of which one part is not known is a gap in all layers, as the whole is not known either.
+- The names stand at the right, each at its layer with its share at the end, moved apart where layers are thin; under 28rem
+  they are a legend over the chart. Keep them short.
+- `marks` (`line-chart`, `stacked-areas`) says what was done and when: `{ month, words }`, a number over an upright line.
+  The words stand beside the numbers where all of them fit, otherwise in a list under the chart, never cut. Mark what we
+  did, not what the figures did; a mark beside a rise is no proof, so the title does not say that it caused it.
 - A panel's title may be its finding, a sentence; the `caption` under it then says of what, of when and in which unit
   (달마다 들어온 문의 · 2025.12–2026.11 · 건). `note` stays the short word after a title. A title claims only what the numbers
   carry: a few counts, values that are nearly equal and a period that is not over make no finding. Then the title is the
@@ -446,7 +459,7 @@ panels, above):
 | The window as panels         | `app-frame` `ground="panels"`; `side-nav` `look="framed"` with `choices` (the chooser and its list; `onSwitch` where the page opens its own), `searchKeys` and `foot`; `switchOpen`: is it open, `switchPopup`: what is that                                             |
 | Panels and cards             | `box` `tone="highlight"`, `category`, `face`, `note`, `caption`, `rule`; `stat-tile` `size="l"`, `frame="flush"`, `chart`                                                                                                                                                                    |
 | Fields and states            | `tag` `category`, `width="even"`; `status-tag` `look="sign"`, `"quiet"` or `"text"` (as the words of its row), `sign="pie"`; `linear-meter` and `meter-list` `bound="none"`, `status`, `category`; `gauge` `form="ring"`                                                 |
-| Figures                      | `line-chart`, `column-chart`, `rank-bars`, `split-bar`, `mini-chart`, `heat-grid`                                                                                                                                                                                                      |
+| Figures                      | `line-chart`, `column-chart`, `rank-bars`, `split-bar`, `mini-chart`, `heat-grid`, `stacked-areas`                                                                                                                                                                                                   |
 | Rows with an amount          | `list` `leading="square"` (the icon in a small square), `lines="after"` (a short `meta` after the title), `amount`                                                                                                                                                       |
 | A board                      | `kanban-board` `look="framed"` with a `status` per lane, `refuses` on a lane that takes no card; `laneWidth="least"`: lanes that stay wide enough to read, `narrow="tabs"`: on a phone one lane under tabs (in plain HTML `data-lane-width`, `data-narrow`); `task-card` |
 | A schedule and a calendar    | `schedule-bars`, with `label` for the name a row's link or button is read by; `month-view` `namesShown`, `height="fill"` in a column with a height                                                                                                                       |

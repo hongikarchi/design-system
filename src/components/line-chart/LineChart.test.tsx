@@ -23,7 +23,11 @@ const spans: Record<string, { month: string; value: number }[]> = {
     value: n * 1e4,
   })),
 };
-const sample = ({ forecast, target, span, ...p }: Record<string, any>) => (
+const done = [
+  { month: '2026-04', words: '가게를 옮김' },
+  { month: '2026-08', words: '온라인 주문을 받음' },
+];
+const sample = ({ forecast, target, span, marks, ...p }: Record<string, any>) => (
   <LineChart
     label="달마다 모은 돈"
     unit="원"
@@ -32,6 +36,7 @@ const sample = ({ forecast, target, span, ...p }: Record<string, any>) => (
       (forecast === 'true' ? points.map((m, i) => ({ ...m, forecast: i > 8 })) : points)
     }
     target={target === 'true' ? 1e7 : undefined}
+    marks={marks === 'true' ? done : undefined}
     {...p}
   />
 );

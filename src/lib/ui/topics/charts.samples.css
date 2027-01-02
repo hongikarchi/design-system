@@ -15,3 +15,12 @@
 .demo-charts-heat .ui-heat-grid__legend {
   display: none;
 }
+.demo-charts-stack {
+  width: 100%;
+}
+.demo-charts-stack > .ui-stacked-areas {
+  --_h: 3.5rem;
+}
+.demo-charts-stack .ui-stacked-areas__names {
+  display: none;
+}
