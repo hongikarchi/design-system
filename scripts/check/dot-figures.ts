@@ -1,0 +1,310 @@
+// The charts of dots (issue #796), `dot-map`, `before-after` and `slope-chart`, in five looks, alone and in rows of panels:
+//   no name touches a dot, another name or the edge; eight have their names on a PC, the marked ones always
+//   two dots at one place are seen as two; the map is a square on a phone, and with `equal` everywhere
+//   the averages stand over their sides and never on a dot; before and after stand beside each other, narrow under each other
+//   the words at the two ends of a slope stand apart, long ones in lines, and the chart grows with them
+//   one stop of the Tab key, arrows, Home and End; a dot says all it has on hover, on focus and on a tap
+//   panels of a row end on one line; high contrast keeps the dots and tells the two sides apart
+//
+// node scripts/check/dot-figures.ts        (about 10 s)
+import fs from 'node:fs';
+import path from 'node:path';
+import { ROOT, launch } from './edge.ts';
+import { bundled } from './bundled.ts';
+import { checks, settled } from './wait.ts';
+
+const file = await bundled(`
+import { flushSync } from 'react-dom';
+import { createRoot } from 'react-dom/client';
+import './src/tokens/tokens.css';
+import './src/lib/ui/behaviours';
+import { UI } from './src/lib/ui/ui';
+import { charts } from './src/lib/ui/topics/charts';
+import { Box } from './src/components/box/Box';
+import { PanelGrid } from './src/components/panel-grid/PanelGrid';
+import { BeforeAfter } from './src/components/before-after/BeforeAfter';
+import { DotMap } from './src/components/dot-map/DotMap';
+import { SlopeChart } from './src/components/slope-chart/SlopeChart';
+const LONG = '손으로 빚어 두 번 구운 작은 화분과 받침';
+const quarters = { topLeft: '적게 팔리고 많이 남음', topRight: '많이 팔리고 많이 남음', bottomLeft: '적게 팔리고 적게 남음', bottomRight: '많이 팔리고 적게 남음' };
+const axes = { x: { name: '팔린 수', unit: '개' }, y: { name: '남는 돈', unit: '원' } };
+const few = [[46, 12400], [18, 15800], [72, 3100], [58, 9200], [12, 21500], [34, 2600], [27, 7400], [64, 1900]].map(([x, y], i) => ({ name: '화분 ' + (i + 1), x, y }));
+const some = (n) => Array.from({ length: n }, (_, i) => ({ name: '화분 ' + (i + 1), x: 6 + ((i * 37) % 71), y: 1500 + ((i * i * 410 + i * 1730) % 19000), mark: i === 4 || i === 11 }));
+const maps = {
+  few: { dots: few },
+  crowd: { dots: few.map((d, i) => ({ ...d, name: i === 2 ? LONG : d.name, x: 40 + i, y: 9000 + i * 150 })) },
+  twins: { dots: few.map((d, i) => (i === 1 ? { ...d, x: 46, y: 12400 } : i === 6 ? { ...d, y: null, reason: '안 셈' } : d)) },
+  edges: { dots: few.map((d, i) => ({ ...d, x: i % 2 ? 0 : 80, y: i < 4 ? 0 : 20000 - i * 1500 })) },
+  some: { dots: some(24) },
+  many: { dots: some(140) },
+};
+const map = (name, more) => <DotMap label="화분" {...axes} quarters={quarters} {...maps[name]} {...more} />;
+const equal = (more) => <DotMap label="화분" x={{ name: '본 수', unit: '개' }} y={{ name: '팔린 수', unit: '개' }} equal dots={few.map((d, i) => ({ name: d.name, x: d.x, y: d.x + [14, -6, 9, -21, 3, 0, 11, -12][i] }))} {...more} />;
+const days = (n, from) => Array.from({ length: n }, (_, i) => ({ name: (i + 1) + '일', value: from + ((i * 29) % 41) }));
+const sides = { even: [12, 12], few: [12, 3], many: [72, 65] };
+const turn = (name, more) => <BeforeAfter label="손님" before={{ name: '문을 일찍 열기 전', times: days(sides[name][0], 70) }} after={{ name: '일찍 연 뒤', times: days(sides[name][1], 92) }} unit="명" even={{ value: 100, words: '본전' }} {...more} />;
+const near = [['몬스테라', 41, 57], ['고무나무', 32, 28], ['선인장', 20, 22], ['스투키', 39, 40], [LONG, 14, 39], ['흙과 비료', 21, 20], ['올리브나무', 40, 39.5], ['아이비', 20.5, 21], ['유칼립투스', 39.5, 40.5], ['로즈마리', 21.5, 20.5]];
+const slope = (n, more) => <SlopeChart label="판 돈" unit="원" times={['4월', '5월']} things={near.slice(0, n).map(([name, a, b], i) => ({ name, before: a * 1e4, after: b * 1e4, mark: i === 4 }))} {...more} />;
+const pages = { map, equal, turn, slope,
+  panels: () => <PanelGrid columns={2}>{[map('few', { height: 'fill' }), equal({ height: 'fill' }), turn('even', { height: 'fill' }), slope(10, { height: 'fill' }), map('twins', { height: 'fill' }), turn('many', { height: 'fill' })].map((c, i) => <Box key={i} content="text" heading="가" caption="나">{c}</Box>)}</PanelGrid>,
+};
+let root;
+window.plain = (id) => { root?.unmount(); root = undefined; const app = document.querySelector('#app'); app.innerHTML = charts.items.find((i) => i.id === id).render({}); UI.init(app); };
+window.show = (theme, width, name, ...more) => {
+  document.documentElement.dataset.theme = theme;
+  const app = document.querySelector('#app');
+  app.style.cssText = 'width:' + width + 'px;padding:80px 0 0 8px;box-sizing:content-box';
+  root?.unmount();
+  flushSync(() => (root = createRoot(app)).render(pages[name](...more)));
+};
+const all = window.all = (s, of = document) => [...of.querySelectorAll(s)];
+const box = window.box = (e) => { const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; };
+const meet = (a, b) => a.l < b.r - 0.5 && b.l < a.r - 0.5 && a.t < b.b - 0.5 && b.t < a.b - 0.5;
+const pairs = (bs) => bs.flatMap((a, i) => bs.slice(i + 1).filter((b) => meet(a, b))).length;
+const out = (bs, c) => bs.filter((a) => a.l < c.l - 1 || a.r > c.r + 1 || a.t < c.t - 1 || a.b > c.b + 1).length;
+const wide = () => document.documentElement.scrollWidth > innerWidth;
+window.mapped = (of = document) => {
+  const c = of.querySelector('.ui-dot-map'), dots = all('.ui-dot-map__dot', c).map(box);
+  const names = all('.ui-dot-map__name', c).filter((e) => getComputedStyle(e).visibility !== 'hidden');
+  const plot = box(c.querySelector('.ui-dot-map__plot'));
+  const words = names.map(box), corners = all('.ui-dot-map__corners > span', c).filter((e) => e.textContent).map(box);
+  return { dots: dots.length, names: names.length, marked: names.filter((e) => e.dataset.mark).length,
+    meet: pairs([...words, ...corners]) + words.filter((w) => dots.some((d) => meet(w, d))).length + corners.filter((w) => dots.some((d) => meet(w, d))).length,
+    out: out([...words, ...dots], box(c.querySelector('.ui-dot-map__frame'))), same: pairs(dots.map((d) => ({ l: d.l + d.w / 2 - 0.6, r: d.l + d.w / 2 + 0.6, t: d.t + d.h / 2 - 0.6, b: d.t + d.h / 2 + 0.6 }))),
+    ticks: pairs(all('.ui-dot-map__ticks[data-axis=x] > span', c).map(box)) + pairs(all('.ui-dot-map__ticks[data-axis=y] > span', c).map(box)),
+    ratio: plot.w / plot.h, wide: wide() };
+};
+window.turned = (of = document) => {
+  const c = of.querySelector('.ui-before-after'), side = all('.ui-before-after__side', c).map(box);
+  const dots = all('.ui-dot-map__dot', c).map(box), heads = all('.ui-before-after__head > span', c).map(box);
+  const words = [...heads, ...all('.ui-before-after__axis > span, .ui-before-after__even-words > span', c).map(box)];
+  return { down: side[1].t > side[0].t + 1, means: all('.ui-before-after__mean', c).map((e) => e.textContent), meet: pairs(words) + words.filter((w) => dots.some((d) => meet(w, d))).length, out: out([...dots, ...words], box(c)), wide: wide() };
+};
+window.sloped = (of = document) => {
+  const c = of.querySelector('.ui-slope-chart'), plot = box(c.querySelector('.ui-slope-chart__plot'));
+  const ends = all('.ui-slope-chart__ends', c).map((u) => [...u.children].map(box));
+  return { meet: ends.reduce((n, e) => n + pairs(e), 0) + ends.flat().filter((e) => meet(e, plot)).length, out: ends.flat().filter((e) => e.t < plot.t - 1 || e.b > plot.b + 1).length, plot: plot.w, lines: Math.max(...ends.flat().map((e) => Math.round(e.h / 16))), wide: wide() };
+};
+window.tip = () => all('.ui-tooltip').filter((t) => getComputedStyle(t).opacity > 0.9);
+`);
+
+const { ok, end } = checks();
+const b = await launch();
+const errs: string[] = [];
+const LOOKS = ['default', 'dark', 'neobrutalism', 'bento', 'sample'];
+
+async function open(width: number, height = 900, more: object = {}) {
+  const pg = await b.newPage({ viewport: { width, height }, ...more });
+  pg.on('pageerror', (e) => errs.push(`${width}: ${e.message}`));
+  await pg.route('http://page.test/**', (r) => {
+    const font = path.join(ROOT, 'public', new URL(r.request().url()).pathname);
+    if (font.includes('fonts') && fs.existsSync(font)) return r.fulfill({ path: font });
+    return r.fulfill({
+      contentType: 'text/html',
+      body: '<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><div id="app"></div>',
+    });
+  });
+  await pg.goto('http://page.test/');
+  await pg.addStyleTag({ content: file('.css') });
+  await pg.addScriptTag({ content: file('.js') });
+  const ask = <T>(what: string) => pg.evaluate(what) as Promise<T>;
+  const show = async (...args: unknown[]) => {
+    await ask(`show(...${JSON.stringify(args)})`);
+    await ask('document.fonts.ready');
+    await settled(pg);
+  };
+  return { pg, ask, show };
+}
+type Open = Awaited<ReturnType<typeof open>>;
+interface Mapped {
+  dots: number;
+  names: number;
+  marked: number;
+  meet: number;
+  out: number;
+  same: number;
+  ticks: number;
+  ratio: number;
+  wide: boolean;
+}
+interface Turned {
+  down: boolean;
+  means: string[];
+  meet: number;
+  out: number;
+  wide: boolean;
+}
+interface Sloped {
+  meet: number;
+  out: number;
+  plot: number;
+  lines: number;
+  wide: boolean;
+}
+
+/** Every chart at one width: the words whole and apart, and the form that belongs to the width. */
+async function charts(page: Open, look: string, width: number) {
+  const { ask, show } = page;
+  const phone = width < 440;
+  const wrong: string[] = [];
+  const clear = (m: Mapped) => !m.meet && !m.out && !m.same && !m.ticks && !m.wide;
+  for (const name of ['few', 'crowd', 'twins', 'edges', 'some', 'many', 'equal']) {
+    if (name === 'equal') await show(look, width, 'equal');
+    else await show(look, width, 'map', name);
+    const m = await ask<Mapped>('mapped()');
+    const square = Math.abs(m.ratio - 1) < 0.02;
+    const named =
+      name === 'some' || name === 'many'
+        ? m.names === 2 && m.marked === 2
+        : m.names >= (name === 'few' ? 8 : name === 'twins' ? 7 : phone ? 3 : 5);
+    if (!clear(m) || !named || (phone || name === 'equal') !== square)
+      wrong.push(`${name} ${JSON.stringify(m)}`);
+  }
+  for (const name of ['even', 'few', 'many']) {
+    await show(look, width, 'turn', name);
+    const t = await ask<Turned>('turned()');
+    const said = t.means[1]!.startsWith(name === 'few' ? '3번의 평균' : '평균');
+    if (t.down !== phone || !said || t.meet || t.out || t.wide)
+      wrong.push(`before-after ${name} ${JSON.stringify(t)}`);
+  }
+  for (const n of [5, 10]) {
+    await show(look, width, 'slope', n);
+    const s = await ask<Sloped>('sloped()');
+    if (s.meet || s.out || s.wide || s.plot < 80 || (phone && s.lines < 2))
+      wrong.push(`slope ${n} ${JSON.stringify(s)}`);
+  }
+  await ok(!wrong.length, `${look}, ${width}: dots and words whole and apart ${wrong}`);
+}
+
+async function inLooks(looks: string[]) {
+  const pc = await open(1440, 1100);
+  for (const look of looks) {
+    await charts(pc, look, 680);
+    await charts(pc, look, 460);
+    await pc.show(look, 1160, 'panels');
+    const row = await pc.ask<{ foot: number[]; inside: boolean }>(
+      `(() => { const p = all('.ui-box'); return { foot: p.map((e) => Math.round(box(e).b)), inside: p.every((e) => box(e.querySelector('.ui-dot-map, .ui-before-after, .ui-slope-chart')).b <= box(e).b) }; })()`,
+    );
+    await ok(
+      [0, 2, 4].every((i) => row.foot[i] === row.foot[i + 1]) && row.inside,
+      `${look}: panels of a row end on one line, and hold all of it ${JSON.stringify(row)}`,
+    );
+  }
+  await pc.pg.close();
+}
+
+async function byKeys() {
+  const { pg, ask, show } = await open(900, 900);
+  const focus = 'document.activeElement';
+  const at = () => ask<string>(`${focus}.getAttribute('aria-label') ?? ''`);
+  const said = () => ask<string[]>('tip().map((t) => t.textContent)');
+  await show('default', 680, 'map', 'few');
+  await pg.keyboard.press('Tab');
+  await ok(
+    async () => (await at()).startsWith('화분 5, 팔린 수 12개'),
+    'Tab goes to the first dot',
+  );
+  await pg.keyboard.press('ArrowRight');
+  await ok(
+    async () =>
+      (await said()).join() === '화분 2\n팔린 수 18개\n남는 돈 15,800원\n적게 팔리고 많이 남음',
+    'the next to the right says its amounts and its quarter',
+  );
+  await pg.keyboard.press('End');
+  await ok((await at()).startsWith('화분 3'), 'End to the last');
+  await pg.keyboard.press('Home');
+  await ok((await at()).startsWith('화분 5'), 'Home to the first');
+  await pg.keyboard.press('Tab');
+  await ok(await ask<boolean>(`!${focus}.closest('.ui-dot-map')`), 'Tab leaves it');
+  await show('default', 680, 'map', 'twins');
+  for (const name of ['화분 1', '화분 2']) {
+    const dot = (await pg.locator(`.ui-dot-map__dot[aria-label^="${name},"]`).boundingBox())!;
+    await pg.mouse.move(dot.x + dot.width / 2, dot.y + dot.height / 2);
+    await ok(
+      async () => (await said()).join().startsWith(name),
+      `${name}, one of two at one place, says its own on hover`,
+    );
+  }
+  await show('default', 680, 'turn', 'even');
+  await pg.keyboard.press('Tab');
+  await pg.keyboard.press('End');
+  await ok((await at()).startsWith('일찍 연 뒤, 12일'), 'the arrows go through both sides');
+  await show('default', 680, 'slope', 5);
+  await pg.keyboard.press('Tab');
+  await ok(
+    async () => (await said()).join().endsWith('250,000원 늘어남'),
+    'a slope says its change',
+  );
+  for (const [name, rows] of [
+    ['map', 9],
+    ['turn', 27],
+    ['slope', 11],
+  ] as const) {
+    const first = { map: 'few', turn: 'even', slope: 10 }[name];
+    await show('default', 360, name, first, { view: 'table' });
+    await ok((await pg.getByRole('row').count()) === rows, `${name}: as a table`);
+  }
+  for (const id of ['dot-map', 'before-after', 'slope-chart']) {
+    await ask(`plain('${id}')`);
+    await pg.keyboard.press('Tab');
+    const first = await at();
+    await pg.keyboard.press('ArrowRight');
+    await ok(!!first && first !== (await at()), `${id} in plain HTML: the arrows go too`);
+  }
+  await ask(`plain('dot-map')`);
+  await ok(async () => !(await ask<Mapped>('mapped()')).meet, 'in plain HTML names find places');
+  await pg.close();
+}
+
+async function onPhone() {
+  const phone = await open(390, 844, { hasTouch: true, isMobile: true });
+  for (const look of LOOKS) await charts(phone, look, 326);
+  for (const [name, first] of [
+    ['map', 'some'],
+    ['turn', 'even'],
+    ['slope', 10],
+  ] as const) {
+    await phone.show('default', 326, name, first);
+    const dots = phone.pg.locator('[role=img]');
+    for (const i of [0, (await dots.count()) - 1]) {
+      await dots.nth(i).tap({ timeout: 5000 });
+      await ok(
+        async () =>
+          phone.ask<boolean>(
+            `tip().length === 1 && tip().every((t) => box(t).l >= 0 && box(t).r <= innerWidth && t.parentElement === all('[role=img]')[${i}])`,
+          ),
+        `${name}, dot ${i}: said on a tap, on the screen`,
+      );
+    }
+  }
+  await phone.pg.close();
+}
+
+async function inHighContrast() {
+  const forced = await open(900, 600, { forcedColors: 'active' });
+  const fill = (of: string) =>
+    forced.ask<string>(`getComputedStyle(document.querySelector('${of}')).backgroundColor`);
+  await forced.show('neobrutalism', 680, 'turn', 'even');
+  const [before, after] = [
+    await fill('[data-side=before] .ui-dot-map__dot'),
+    await fill('[data-side=after] .ui-dot-map__dot'),
+  ];
+  await ok(before !== after, `high contrast: the two sides differ ${before} ${after}`);
+  await forced.show('neobrutalism', 680, 'map', 'some');
+  const [marked, other] = [
+    await fill('.ui-dot-map__dot[data-mark]'),
+    await fill('.ui-dot-map__dot[data-faded]'),
+  ];
+  await ok(marked !== other, `high contrast: the marked dot differs ${marked} ${other}`);
+  await forced.pg.close();
+}
+await Promise.all([
+  inLooks(LOOKS.slice(0, 3)),
+  inLooks(LOOKS.slice(3)),
+  byKeys().then(inHighContrast),
+  onPhone(),
+]);
+
+await ok(!errs.length, `page errors: ${JSON.stringify(errs)}`);
+await b.close();
+process.exitCode = end() ? 0 : 1;

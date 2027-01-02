@@ -28,6 +28,7 @@ const HEAT = 'amounts over two things, in steps of colour';
 const STACK = 'parts of a whole over time, and numbered marks';
 const STEPS = 'what comes off a whole, and what changes it most';
 const FLOW = 'the flow between steps';
+const DOTS = 'charts of dots: where, before and after, as expected';
 const LANES = 'a board of lanes, radios by keys';
 const SIZES = 'the parts of a phone, a tablet and a PC';
 const WHOLE = 'the example screens at every width';
@@ -182,6 +183,7 @@ test('several files ask for what each of them does, in the order of the plan', (
     STACK,
     STEPS,
     FLOW,
+    DOTS,
     PLACES,
     BENTO,
     WHOLE,
@@ -237,7 +239,7 @@ test.each([
   ['text-field/TextField.tsx', [...SCREENS, WIDE, BENTO, SIZES, WHOLE]],
   [
     'tooltip/Tooltip.tsx',
-    [OVERLAYS, BANNERS, CHARTS, KEYS, HEAT, STACK, STEPS, FLOW, PLACES, BENTO, WHOLE],
+    [OVERLAYS, BANNERS, CHARTS, KEYS, HEAT, STACK, STEPS, FLOW, DOTS, PLACES, BENTO, WHOLE],
   ],
   ['mini-chart/MiniChart.tsx', [KEYS, BENTO, WHOLE]],
   ['heat-grid/HeatGrid.tsx', [HEAT]],
@@ -245,6 +247,9 @@ test.each([
   ['swing-bars/SwingBars.tsx', [STEPS]],
   ['waterfall-chart/WaterfallChart.tsx', [STEPS]],
   ['step-flow/StepFlow.tsx', [FLOW]],
+  ['dot-map/DotMap.tsx', [DOTS]],
+  ['before-after/BeforeAfter.tsx', [DOTS]],
+  ['slope-chart/SlopeChart.tsx', [DOTS]],
   ['date-field/DateField.tsx', [OVERLAYS, BANNERS, PLACES, BENTO, WHOLE]],
   ['avatar/Avatar.tsx', [DENSE, PLACES, BENTO, WHOLE]],
   ['sort-control/SortControl.tsx', [BANNERS, PLACES, LISTS]],
