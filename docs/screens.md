@@ -91,7 +91,7 @@ The question picks the figure. One figure answers one question; two questions ar
 | How far must two things go until there is a profit? | `heat-grid` with `sides`: price over the columns, sales over the rows, the result in the cell, two hues around zero and a line where the sign turns |
 | What comes off what we earn, and how much is left? | `waterfall-chart`: the whole, a hanging step for each thing taken off, and the rest, which it works out itself |
 | Which one thing changes the result the most? | `swing-bars`: a row for each thing we could change, the gain and the loss from one middle line, the longest at the top |
-| At which step are people lost? | `step-flow`, two to six steps the same people go through, with `markWeakest` when the title speaks of it |
+| At which step are people lost? | `step-flow`, two to ten steps the same people go through, with `markWeakest` when the title speaks of it |
 | Where do things crowd over two amounts? | `dot-map` with `quarters`, each named by what lying there means; `mark` the few that the title speaks of |
 | Did it come out as expected? | `dot-map` with `equal`: expected across, actual up, one scale, and the line where both are equal |
 | Is it different after the day of a change? | `before-after`: a dot for each single time, the average of each side, `even` for where nothing is won or lost, `zone` for what lies under or over a limit, a `date` on every time where it matters when they were. It shows a difference, never its cause |
