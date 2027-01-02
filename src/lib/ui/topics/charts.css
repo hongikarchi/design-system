@@ -600,6 +600,16 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
 .ui-heat-grid:not([data-bare]) .ui-heat-grid__hint {
   display: none;
 }
+@media (hover: none) {
+  .ui-heat-grid__hint[data-on='hover'] {
+    display: none;
+  }
+}
+@media (hover: hover) {
+  .ui-heat-grid__hint[data-on='touch'] {
+    display: none;
+  }
+}
 .ui-heat-grid[data-height='fill'] {
   flex: 1 1 auto;
   height: 100%;

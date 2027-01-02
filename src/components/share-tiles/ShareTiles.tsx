@@ -1,7 +1,8 @@
-import { useLayoutEffect, useRef, type CSSProperties, type HTMLAttributes } from 'react';
+import { useLayoutEffect, type CSSProperties, type HTMLAttributes } from 'react';
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/charts.css';
 import { moveMark } from '../../lib/ui/figures';
+import { useOneStop } from '../../lib/ui/one-stop';
 import { cx, dataProps } from '../../lib/ui/react';
 import { placeTiles, shareFigure, type ShareGiven } from '../../lib/ui/share-figure';
 import { FigureTable } from '../table/FigureTable';
@@ -55,7 +56,7 @@ export function ShareTiles({
     digits,
     amounts,
   });
-  const root = useRef<HTMLDivElement>(null);
+  const root = useOneStop();
   useLayoutEffect(() => placeTiles(root.current!));
   const filled = height === 'fill' ? height : undefined;
   if (view === 'table')

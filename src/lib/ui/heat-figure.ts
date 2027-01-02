@@ -4,6 +4,7 @@ import {
   KINDS,
   amountIn,
   fullAmount,
+  holdStop,
   shortAmount,
   unknownNote,
   type FigureScale,
@@ -62,8 +63,16 @@ const sideStep = (step: number, depths: number): Step =>
       }
     : { tone: TWO[2 + step]! };
 
-/** What the legend says while the cells show their colour alone. */
-export const BARE_HINT = '칸이 좁아 색만 보임. 칸을 누르거나 가리키면 수가 나옴';
+/* What the legend says while the cells show their colour alone. A press on a link opens its page, so the amount of such a
+   cell is told only by pointing at it or by the keys: `on` a device that has hover, and never by a tap on one without. */
+const BARE = '칸이 좁아 색만 보임';
+const bareHints = (linked: boolean, all: boolean): { words: string; on?: 'hover' | 'touch' }[] =>
+  linked
+    ? [
+        { words: `${BARE}. 칸을 가리키거나 키보드로 옮겨 가면 수가 나옴`, on: 'hover' },
+        { words: all ? BARE : `${BARE}. 링크가 아닌 칸은 누르면 수가 나옴`, on: 'touch' },
+      ]
+    : [{ words: `${BARE}. 칸을 누르거나 가리키면 수가 나옴` }];
 
 const numberOf = (v: HeatValue | undefined) =>
   v && typeof v === 'object' && 'value' in v ? (v.value ?? v) : v;
@@ -121,6 +130,7 @@ export function heatFigure({
   };
   const shown = rows.some((r) => r.name === mark?.row) && columns.includes(mark!.column);
   const end = (v: number) => short(v) + (amountsIn ? '' : unit);
+  const links = rows.flatMap((r) => columns.map((_, k) => hrefOf(r.values[k]) !== undefined));
   return {
     heads: columns.map((name) => ({ name, now: shown && mark!.column === name })),
     rows: rows.map((r, i) => ({
@@ -160,6 +170,7 @@ export function heatFigure({
       unit: amountsIn && `단위 ${amountsIn}${unit}`,
       mark: shown ? (mark!.words ?? '지금') : undefined,
       unfinished: rows.some((r) => r.values.some(runs)) ? KINDS.unfinished : undefined,
+      bare: bareHints(links.some(Boolean), links.every(Boolean)),
     },
     /** The same figures for a table, every amount in full. */
     table: rows.map((r) => ({
@@ -239,7 +250,7 @@ export function wireHeatGrid(frame: HTMLElement): () => void {
   const onFocus = (e: FocusEvent) => {
     const cell = cellOf(e);
     if (!cell) return;
-    body.querySelectorAll('td').forEach((c) => (stopOf(c).tabIndex = c === cell ? 0 : -1));
+    holdStop([...body.querySelectorAll('td')].map(stopOf), stopOf(cell));
     show(cell);
   };
   frame.addEventListener('scroll', read, { passive: true });

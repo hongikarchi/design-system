@@ -5,7 +5,8 @@
 //   one stop of the Tab key, arrows both ways, Home and End; what has the focus is clear of the names
 //   a cell says its row, its column and the whole amount on hover, on focus and on a tap; a reader gets a grid with heads
 //   asked to fit (#819), twelve columns stand on a phone without scrolling, a number whole or all cells by colour alone,
-//   which the legend says, and then a tap says the number
+//   which the legend says, and then a tap says the number; over links it speaks of no tap, and under a finger only of
+//   the cells that are none (#844)
 //   a cell that still runs is as large as any other, its edge dashed and told from its colour, in high contrast too (#820)
 //   three and four depths a side are told apart and read (#829); a unit said once; own words whole in their cell; a low form
 //   in a place with a height the rows share it; as a table the same figures in full
@@ -38,7 +39,8 @@ const twelve = (most) => ({ ...one, label: '달마다', unit: '명', narrow: 'fi
 const open = { ...two, mark: { row: '40잔', column: '3,000원' }, rows: two.rows.map((r, i) => ({ ...r, values: r.values.map((value, k) => ((i + k) % 3 ? value : { value, unfinished: true })) })) };
 const deep = { ...two, columns: ['가', '나', '다', '라', '마', '바', '사', '아'], mark: undefined, rows: [{ name: '월', values: [-4, -3, -2, -1, 1, 2, 3, 4].map((n) => n * 91300) }, { name: '화', values: [-500, { value: 0, words: '본전' }, { value: 365200, words: '가장 많이 남음' }, null, 1, 2, 3, 4] }] };
 const linked = { ...two, rows: two.rows.map((r, y) => ({ ...r, values: r.values.map((value, x) => (x === 4 ? value : { value, href: '#' + y + '-' + x })) })) };
-const given = { linked, deep, open, ramp, small: twelve(9), large: twelve(8600), two, day, prices };
+const opens = (left) => ({ ...twelve(8600), rows: twelve(8600).rows.map((r, y) => ({ ...r, values: r.values.map((value, x) => (x < left ? value : { value, href: '#' + y + '-' + x })) })) });
+const given = { opens: opens(0), some: opens(2), linked, deep, open, ramp, small: twelve(9), large: twelve(8600), two, day, prices };
 const pages = {
   alone: (name, more) => <HeatGrid {...given[name]} {...more} />,
   place: () => <div style={{ height: 480, display: 'flex' }}><HeatGrid {...ramp} height="fill" /></div>,
@@ -62,6 +64,7 @@ const against = (a, b) => { const [x, y] = [light(a), light(b)].sort((p, q) => q
 window.tones = () => all('.ui-heat-grid__cell:not([data-tone=none])').map((e) => { const c = getComputedStyle(e); return [e.dataset.tone, against(c.color, c.backgroundColor)]; });
 window.dashed = () => all('.ui-heat-grid__cell[data-unfinished]').map((e) => { const c = getComputedStyle(e), l = getComputedStyle(e, '::after'); return l.borderTopStyle === 'dashed' ? against(l.borderTopColor, c.backgroundColor) : 0; });
 window.sizes = () => all('.ui-heat-grid__cell').map((e) => [box(e).width, box(e).height].map(Math.round).join());
+window.hint = () => all('.ui-heat-grid__hint').filter((h) => box(h).width).map((h) => h.textContent).join(' | ');
 window.frame = () => all('.ui-heat-grid__frame')[0];
 window.fits = () => { const f = frame(); return { scrolls: f.dataset.scrolls, least: Math.min(...all('tbody td', f).map((c) => box(c).width)), cut: all('.ui-heat-grid__cell, thead th', f).filter((c) => c.scrollWidth > c.clientWidth + 1).map((c) => c.textContent), wide: document.documentElement.scrollWidth > innerWidth }; };
 /* whether a cell stands between the names of the rows and the edge of the frame */
@@ -281,6 +284,19 @@ await ok(
   (await ask<string>('location.hash + window.routed')) === '#2-3#0-0',
   'a page with a router of its own takes the press at the chart',
 );
+const POINTED = '칸이 좁아 색만 보임. 칸을 가리키거나 키보드로 옮겨 가면 수가 나옴';
+for (const name of ['opens', 'some']) {
+  await show('default', 326, 'alone', name);
+  await ok(
+    async () => (await ask<string>('hint()')) === POINTED,
+    `${name}, links by colour alone: ${await ask('hint()')}`,
+  );
+}
+await pg.keyboard.press('Tab');
+await ok(
+  async () => (await ask<string[]>('tip()')).join() === '강 건너, 12월\n8,600명',
+  'and the keys do say it',
+);
 await ask('plain()');
 await pg.locator('td').nth(3).hover();
 await ok(
@@ -340,6 +356,15 @@ await ok(
   async () => (await phone.ask<string[]>('tip()')).join() === '남쪽, 5월\n3,071명',
   'a cell without its number says it on a tap',
 );
+for (const [name, words] of [
+  ['large', '칸이 좁아 색만 보임. 칸을 누르거나 가리키면 수가 나옴'],
+  ['opens', '칸이 좁아 색만 보임'],
+  ['some', '칸이 좁아 색만 보임. 링크가 아닌 칸은 누르면 수가 나옴'],
+]) {
+  await phone.show('default', 326, 'alone', name);
+  const said = await phone.ask<string>('hint()');
+  await ok(said === words, `${name}, under a finger: ${said}`);
+}
 await phone.show('default', 700, 'alone', 'large');
 await ok(
   await phone.ask<boolean>(`!document.querySelector('[data-bare]')`),

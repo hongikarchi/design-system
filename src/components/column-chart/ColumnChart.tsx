@@ -11,6 +11,7 @@ import {
   type MonthSeries,
 } from '../../lib/ui/figures';
 import { namedColumns, namedTable, type NamedFigure } from '../../lib/ui/named-columns-figure';
+import { useOneStop } from '../../lib/ui/one-stop';
 import { cx, dataProps } from '../../lib/ui/react';
 import { FigureTable } from '../table/FigureTable';
 import { Tooltip } from '../tooltip/Tooltip';
@@ -125,6 +126,7 @@ export function ColumnChart({
   onKeyDown,
   ...rest
 }: ColumnChartProps) {
+  const root = useOneStop();
   const [own, setOwn] = useState<string | null>(null);
   const [first] = useState(selected);
   const chosen = selected !== undefined ? selected : own;
@@ -153,6 +155,7 @@ export function ColumnChart({
     const named = namedColumns(things, { min, max, axis }, unit, beforeLabel);
     return (
       <div
+        ref={root}
         className={cx('ui-column-chart', className)}
         {...dataProps({ height: height === 'fill' ? height : undefined, named: 'true' })}
         style={
@@ -269,6 +272,7 @@ export function ColumnChart({
   };
   return (
     <div
+      ref={root}
       className={cx('ui-column-chart', className)}
       {...dataProps({
         height: height === 'fill' ? height : undefined,

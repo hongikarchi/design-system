@@ -1,9 +1,10 @@
-import { Fragment, useLayoutEffect, useRef, type CSSProperties, type HTMLAttributes } from 'react';
+import { Fragment, useLayoutEffect, type CSSProperties, type HTMLAttributes } from 'react';
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/charts.css';
 import { moveMark } from '../../lib/ui/figures';
 import { limitFigure, limitTable, type LimitGiven } from '../../lib/ui/limit-figure';
 import { placeNames } from '../../lib/ui/name-place';
+import { useOneStop } from '../../lib/ui/one-stop';
 import { cx, dataProps } from '../../lib/ui/react';
 import { DotMark, DotNotes } from '../dot-map/DotMark';
 import { FigureTable } from '../table/FigureTable';
@@ -39,7 +40,7 @@ export function LimitDots({
 }: LimitDotsProps) {
   const given = { times, limit, unit, counted };
   const fill = height === 'fill' ? height : undefined;
-  const chart = useRef<HTMLDivElement>(null);
+  const chart = useOneStop();
   useLayoutEffect(() => (view === 'chart' ? placeNames(chart.current!) : undefined));
   if (view === 'table')
     return (

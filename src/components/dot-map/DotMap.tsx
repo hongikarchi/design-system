@@ -1,9 +1,10 @@
-import { useLayoutEffect, useRef, type CSSProperties, type HTMLAttributes } from 'react';
+import { useLayoutEffect, type CSSProperties, type HTMLAttributes } from 'react';
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/charts.css';
 import { moveMark } from '../../lib/ui/figures';
 import { mapFigure, mapTable, type MapGiven } from '../../lib/ui/map-figure';
 import { placeNames } from '../../lib/ui/name-place';
+import { useOneStop } from '../../lib/ui/one-stop';
 import { cx, dataProps } from '../../lib/ui/react';
 import { FigureTable } from '../table/FigureTable';
 import { DotMark, DotNotes } from './DotMark';
@@ -71,7 +72,7 @@ function Dots({
     .map((d, i) => ({ ...d, i }))
     .filter((d) => d.named)
     .sort((a, b) => Number(b.mark) - Number(a.mark));
-  const root = useRef<HTMLDivElement>(null);
+  const root = useOneStop();
   useLayoutEffect(() => placeNames(root.current!));
   return (
     <div

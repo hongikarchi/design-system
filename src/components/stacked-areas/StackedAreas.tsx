@@ -1,8 +1,9 @@
-import { useLayoutEffect, useRef, type CSSProperties, type HTMLAttributes } from 'react';
+import { useLayoutEffect, type CSSProperties, type HTMLAttributes } from 'react';
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/indicators.css';
 import '../../lib/ui/topics/charts.css';
 import { moveMark } from '../../lib/ui/figures';
+import { useOneStop } from '../../lib/ui/one-stop';
 import { cx, dataProps } from '../../lib/ui/react';
 import { stackFigure, stackTable, type StackPart } from '../../lib/ui/stack-figure';
 import { noteFigure, placeNotes, type TimeNote } from '../../lib/ui/time-notes';
@@ -99,7 +100,7 @@ function Areas({
     given,
     marks.map((m) => m.key),
   );
-  const root = useRef<HTMLDivElement>(null);
+  const root = useOneStop();
   useLayoutEffect(() => placeNotes(root.current!));
   return (
     <div
