@@ -30,7 +30,8 @@ export interface Beside {
 }
 
 /** Once per opened panel, when it is shown: under its opener, or over it where there is no room, lined up with its start
-    edge, or its end edge with data-align="end". `side`: the side it keeps where neither has the room. */
+    edge, or its end edge with data-align="end". `side`: the side it keeps where neither has the room. There it moves up
+    over its opener, so that all of it is in the window; higher than the window, it scrolls. */
 export function besideOpener(
   opener: HTMLElement,
   panel: HTMLElement,
@@ -83,7 +84,9 @@ export function besideOpener(
       const first = side === 'top' || hidden(b) === 'below';
       onTop = first ? fitsAbove || !fitsBelow : !fitsBelow && (fitsAbove || side !== 'bottom');
     }
+    const neither = !keyboardUp() && !fitsAbove && !fitsBelow;
     if (seen) high = Math.min(high, Math.max(onTop ? over : under, LEAST), to - from);
+    else if (neither) high = Math.min(high, to - from);
     const cut = high < r.height;
     const top = onTop ? b.top - gap - high : below;
     const left = panel.dataset.align === 'end' ? b.right - r.width : b.left;
@@ -91,7 +94,7 @@ export function besideOpener(
       position: 'fixed',
       inset: 'auto',
       margin: '0',
-      top: `${seen ? Math.max(from, Math.min(top, to - high)) : onTop || side ? Math.max(EDGE, top) : top}px`,
+      top: `${seen || neither ? Math.max(from, Math.min(top, to - high)) : onTop || side ? Math.max(EDGE, top) : top}px`,
       left: `${Math.max(EDGE, Math.min(left, innerWidth - r.width - EDGE))}px`,
       ...(cut && { maxHeight: `${high}px`, overflowY: 'auto' }),
     });
