@@ -9447,9 +9447,17 @@
                 "False",
                 "True"
               ],
+              "Category": [
+                "False",
+                "True"
+              ],
               "Height": [
                 "Own",
                 "Fill"
+              ],
+              "Light": [
+                "False",
+                "True"
               ],
               "View": [
                 "Chart",
@@ -9481,9 +9489,17 @@
                 "false",
                 "true"
               ],
+              "data-category": [
+                "false",
+                "true"
+              ],
               "data-height": [
                 "own",
                 "fill"
+              ],
+              "data-light": [
+                "false",
+                "true"
               ],
               "data-view": [
                 "chart",
@@ -9497,7 +9513,9 @@
             "unknown": "false",
             "size": "false",
             "unsure": "false",
+            "category": "false",
             "height": "own",
+            "light": "false",
             "view": "chart"
           },
           "parts": {
@@ -10210,6 +10228,10 @@
                 "Own",
                 "Fill"
               ],
+              "Light": [
+                "False",
+                "True"
+              ],
               "View": [
                 "Chart",
                 "Table"
@@ -10235,6 +10257,10 @@
                 "own",
                 "fill"
               ],
+              "data-light": [
+                "false",
+                "true"
+              ],
               "data-view": [
                 "chart",
                 "table"
@@ -10246,6 +10272,7 @@
             "unknown": "false",
             "category": "false",
             "height": "own",
+            "light": "false",
             "view": "chart"
           },
           "parts": {
@@ -10319,6 +10346,10 @@
                 "Own",
                 "Fill"
               ],
+              "Light": [
+                "False",
+                "True"
+              ],
               "View": [
                 "Chart",
                 "Table"
@@ -10350,6 +10381,10 @@
                 "own",
                 "fill"
               ],
+              "data-light": [
+                "false",
+                "true"
+              ],
               "data-view": [
                 "chart",
                 "table"
@@ -10362,6 +10397,7 @@
             "mark": "false",
             "unknown": "false",
             "height": "own",
+            "light": "false",
             "view": "chart"
           },
           "parts": {
@@ -10435,6 +10471,10 @@
                 "Own",
                 "Fill"
               ],
+              "Light": [
+                "False",
+                "True"
+              ],
               "View": [
                 "Chart",
                 "Table"
@@ -10460,6 +10500,10 @@
                 "own",
                 "fill"
               ],
+              "data-light": [
+                "false",
+                "true"
+              ],
               "data-view": [
                 "chart",
                 "table"
@@ -10471,6 +10515,7 @@
             "unknown": "false",
             "category": "false",
             "height": "own",
+            "light": "false",
             "view": "chart"
           },
           "parts": {

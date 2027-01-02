@@ -22,6 +22,7 @@ import {
   type tableFigure,
   type Unknown,
 } from './figures';
+import type { Category } from './react';
 
 /** One thing: its name and its two amounts, and a third with `size` of the chart; `null` where one is not known, with what is
     `known` of it and the `reason`. */
@@ -34,6 +35,8 @@ export interface MapDot extends Unknown {
   mark?: boolean;
   /** Its amounts are known but not to be relied on, and the `reason` says why (세 건뿐): a ring with a broken edge. */
   unsure?: boolean;
+  /** The category it is, by its number: its dot takes the hue. What the hues are the page says, in its words. */
+  category?: Category;
 }
 /** What is measured along an axis. */
 export interface MapAxis {
@@ -110,16 +113,17 @@ export function mapFigure({ dots, x, y, size, quarters, split, equal, counted = 
     return quarters?.[`${d.y >= at.y ? 'top' : 'bottom'}${side}`] ?? '';
   };
   const marking = known.some((d) => d.mark);
-  /* tens never reach over a line: a dot says on which side all of its things are */
-  const fields = [...new Set(known.map(fieldOf))];
+  /* tens never reach over a line: a dot says on which side all of its things are; and they are of one category */
+  const kindOf = (d: Known) => `${fieldOf(d)} ${d.category ?? ''}`;
+  const kinds = [...new Set(known.map(kindOf))];
   const inTens = known.length > MANY && !size;
   const alone = (d: Known) => !!(d.mark || d.unsure);
   const groups = inTens
     ? [
         ...known.filter(alone).map((d) => [d]),
-        ...fields.flatMap((f) =>
+        ...kinds.flatMap((kind) =>
           tens(
-            known.filter((d) => !alone(d) && fieldOf(d) === f),
+            known.filter((d) => !alone(d) && kindOf(d) === kind),
             (d) => [px(d.x), py(d.y)],
           ),
         ),
@@ -153,6 +157,7 @@ export function mapFigure({ dots, x, y, size, quarters, split, equal, counted = 
         mark: !!first.mark && one,
         faded: marking && !first.mark,
         unsure: !!first.unsure,
+        category: first.category === undefined ? undefined : String(first.category),
         size: sizeOf(group.length, inTens && !alone(first)),
         d: area?.wide(first.size!),
         x: places(mean(group.map((d) => px(d.x)))),

@@ -9,6 +9,7 @@ const { attrs } = UI;
 /* light faces in a sample, as the theme, a page or one chart asks for them: a value, after what is in its style
    already */
 export const lightOf = (p: { light?: string }) => (p.light === 'true' ? ';--figure-light:1' : '');
+export const litOf = (p: { light?: string }) => lightOf(p) && ` style="${lightOf(p).slice(1)}"`;
 
 /* the pattern of a part that has a hue of its own, after what is in its style already */
 export const maskOf = (style?: Record<string, string>) =>

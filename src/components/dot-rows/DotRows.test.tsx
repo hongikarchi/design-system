@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { expect, test } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { normalizeMarkup, registryVariants } from '../../lib/catalog/markup';
@@ -10,15 +11,17 @@ const scores: [string, number][] = [
   ['아이와 함께 만드는 컵', 76],
   ['흙 고르기', 62],
 ];
-const sample = ({ line = 'target', scale, mark, unknown, ...p }: Record<string, any>) => {
+const sample = ({ line = 'target', scale, mark, unknown, light, ...p }: Record<string, any>) => {
   const hidden = unknown === true || unknown === 'true';
   return (
     <DotRows
+      style={light === 'true' ? ({ '--figure-light': 1 } as CSSProperties) : undefined}
       label="수업마다 준 점수"
       things={scores.map(([name, value], i) => ({
         name,
         mark: (mark === true || mark === 'true') && i === 4,
         atLeast: hidden && i === 3,
+        category: light === 'true' ? ([5, 2, 3, 7, 1] as const)[i] : undefined,
         ...(hidden && i === 2 ? { value: null, reason: '다섯 명만 답함' } : { value }),
       }))}
       unit="점"

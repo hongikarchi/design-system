@@ -9,7 +9,7 @@ import { Tooltip } from '../tooltip/Tooltip';
 type Dot = Pick<
   ReturnType<typeof mapFigure>['dots'][number],
   'words' | 'tip' | 'side' | 'size' | 'stop' | 'dx' | 'dy'
-> & { mark?: boolean; faded?: boolean; unsure?: boolean };
+> & { mark?: boolean; faded?: boolean; unsure?: boolean; category?: string };
 
 /** One dot of a `dot-map` or of `before-after`, with what it says; `place` is where it stands, as variables. */
 export function DotMark({ dot, place }: { dot: Dot; place: Record<string, number | string> }) {
@@ -22,6 +22,7 @@ export function DotMark({ dot, place }: { dot: Dot; place: Record<string, number
           mark: dot.mark ? 'true' : undefined,
           faded: dot.faded ? 'true' : undefined,
           unsure: dot.unsure ? 'true' : undefined,
+          category: dot.category,
         })}
         role="img"
         aria-label={dot.words}

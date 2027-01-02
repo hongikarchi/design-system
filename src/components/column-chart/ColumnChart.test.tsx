@@ -127,3 +127,16 @@ test('as a table it has a column a series, and says why a month is not known', (
     /진행 중 [\d,]+원.*예상 [\d,]+원/,
   );
 });
+
+test('a column that is no month takes the hue of its category', () => {
+  const html = renderToStaticMarkup(
+    <ColumnChart
+      label="요일마다 온 손님"
+      things={[
+        { name: '금', value: 52, category: 4 },
+        { name: '토', value: 88 },
+      ]}
+    />,
+  );
+  expect(html.match(/data-category="4"/g)).toHaveLength(1);
+});

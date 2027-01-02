@@ -386,12 +386,12 @@ foot and a comment box at the screen's end stay over it.
 - `fill="plain"` on these four leaves out the patterns, `--figure-pattern: 0` in the theme does so for a whole product.
   Then colour alone tells the parts apart, so the names stand beside them. With high contrast the patterns are always there.
 - `--figure-light: 1` fills categories with their light face (`--color-category-N-face`), each mark in an edge of ink:
-  `stacked-areas`, `share-tiles`, `split-bar`, `rank-bars`, `mini-chart` and the `series` of a `column-chart`, with the
-  swatches of their names. The theme says so for a product, an element for what is in it, `style` for one chart; no part
+  `stacked-areas`, `share-tiles`, `split-bar`, `rank-bars`, `mini-chart`, `count-dots`, `dot-rows`, `share-rings`, `dot-map`
+  and the `series` and `things` of a `column-chart`, with the swatches of their names. The theme says so for a product, an element for what is in it, `style` for one chart; no part
   has a prop for it. Two faces can be near each other in hue: the edge parts them, and the names stand beside them. What
-  says no category keeps its colours (steps of an order, gain and loss, meters), so do dots and rings (`count-dots`,
-  `dot-rows`, `share-rings`, `dot-map`), which lie on a ground and not beside one another, and high contrast draws as
-  without it.
+  says no category keeps its colours (steps of an order, gain and loss, meters), a marked column stays ink, and high contrast draws
+  as without it. What a mark says by its drawing it still says: a cross of `count-dots` is ink, a dot that is not sure keeps
+  its broken edge on the ground, a month to come its dashes.
 - A name is written whole, in more lines where it has to be: two that begin alike would read the same when cut.
 - Charts side by side take one scale: `sharedScale(a, b, c)` gives `min` and `max`. A chart has one scale, never two.
 - `target` is one line across with its words, always shown; the amount of the current month is left out where no place is
@@ -544,8 +544,9 @@ foot and a comment box at the screen's end stay over it.
 - `share-rings`: `of` is the size of the group, `value` how many of it are so. The area of a ring goes with `of`. A
   group under about a fifth of the largest has the least size in which a share can be read, and the chart names it
   (실제 크기보다 크게 그린 고리: 50대 이상). The rings wrap, and under 17rem the words stand beside them.
-- In all three `category` gives a group, a thing or a ring its hue; each is named beside what is drawn, so they have no
-  pattern. `atLeast` is an amount of which only the least is known (12명 이상).
+- In all three, for a dot of a `dot-map` and for one of the `things` of a `column-chart`, `category` gives the hue; each is
+  named beside what is drawn, so they have no pattern. Where the dots of a `dot-map` have no names the page says what the
+  hues are, and a dot that stands for ten stands for ten of one category. `atLeast` is an amount of which only the least is known (12명 이상).
 - A panel's title may be its finding, a sentence; the `caption` under it then says of what, of when and in which unit
   (달마다 들어온 문의 · 2025.12–2026.11 · 건). `note` stays the short word after a title. A title claims only what the numbers
   carry: a few counts, values that are nearly equal and a period that is not over make no finding. Then the title is the

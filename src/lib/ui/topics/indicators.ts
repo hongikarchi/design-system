@@ -24,6 +24,7 @@ import { groupNumber } from '../number-text';
 import {
   figureTable,
   lightOf,
+  litOf,
   maskOf,
   noteList,
   noteMarks,
@@ -287,14 +288,16 @@ const namedChart = (p: Props, [things, label]: [NamedFigure[], string]) => {
       namedTable(things, '명'),
     );
   const axis = p.axis === 'true';
+  if (p.category === 'true' || p.light === 'true')
+    things = things.map((t, i) => ({ ...t, category: ([4, 4, 4, 4, 4, 2, 2] as const)[i] }));
   const { zero, lines, columns, vars } = namedColumns(things, { axis }, '명');
   const styleOf = Object.entries(vars)
     .map(([k, v]) => `;${k}:${v}`)
     .join('');
-  return `<div ${attrs('column-chart', { height: filled(p), named: 'true' })} style="--_n:${things.length};--_zero:${zero}${styleOf}" data-ui="column-chart">${axis ? axisOf(lines) : ''}<ul class="ui-column-chart__plot" aria-label="${label}">${columns
+  return `<div ${attrs('column-chart', { height: filled(p), named: 'true' })} style="--_n:${things.length};--_zero:${zero}${styleOf}${lightOf(p)}" data-ui="column-chart">${axis ? axisOf(lines) : ''}<ul class="ui-column-chart__plot" aria-label="${label}">${columns
     .map(
       (c) =>
-        `<li>${markOf('ui-column-chart__column', c.words, c.stop, `--_top:${c.top};--_run:${c.height}`, c.side, flag('mark', c.mark) + columnState(c), c.tip)}${c.amount ? `<b class="ui-column-chart__amount" aria-hidden="true"${flag('below', c.below)}${flag('kept', c.kept)} style="--_top:${c.top};--_run:${c.height};--_x:${c.x}">${c.amount}</b>` : ''}</li>`,
+        `<li>${markOf('ui-column-chart__column', c.words, c.stop, `--_top:${c.top};--_run:${c.height}`, c.side, (c.category ? ` data-category="${c.category}"` : '') + flag('mark', c.mark) + columnState(c), c.tip)}${c.amount ? `<b class="ui-column-chart__amount" aria-hidden="true"${flag('below', c.below)}${flag('kept', c.kept)} style="--_top:${c.top};--_run:${c.height};--_x:${c.x}">${c.amount}</b>` : ''}</li>`,
     )
     .join(
       '',
@@ -415,7 +418,7 @@ const splitBar = (
   const shares = splitFigure(parts, Number(p.digits ?? 0));
   const hue = (s: (typeof shares)[number]) =>
     s.category ? `data-category="${s.category}"` : `data-tone="${s.tone}"`;
-  return `<div ${attrs('split-bar', { height: filled(p), amounts: p.amounts === 'own' ? undefined : p.amounts, fill: plain(p) })}${lightOf(p) && ` style="${lightOf(p).slice(1)}"`}><div class="ui-split-bar__bar" aria-hidden="true">${shares.map((s, i) => (s.share === 0 ? '' : `<span class="ui-split-bar__part ui-tooltip-anchor" ${hue(s)} style="--_run:${s.share}">${markTip(`${parts[i]!.label} ${s.words}${s.within ? `\n${s.within}` : ''}`)}</span>`)).join('')}</div><ul class="ui-split-bar__rows" aria-label="정원 예산">${parts
+  return `<div ${attrs('split-bar', { height: filled(p), amounts: p.amounts === 'own' ? undefined : p.amounts, fill: plain(p) })}${litOf(p)}><div class="ui-split-bar__bar" aria-hidden="true">${shares.map((s, i) => (s.share === 0 ? '' : `<span class="ui-split-bar__part ui-tooltip-anchor" ${hue(s)} style="--_run:${s.share}">${markTip(`${parts[i]!.label} ${s.words}${s.within ? `\n${s.within}` : ''}`)}</span>`)).join('')}</div><ul class="ui-split-bar__rows" aria-label="정원 예산">${parts
     .map((part, i) => {
       const off = p.targets !== 'false' && part.off;
       return `<li><i class="ui-split-bar__swatch" ${hue(shares[i]!)} aria-hidden="true"></i><span class="ui-split-bar__name">${part.label}${shares[i]!.within ? `<small>${shares[i]!.within}</small>` : ''}</span>${p.amounts === 'none' ? '' : `<span class="ui-split-bar__amount">${part.value === null ? '모름' : fullAmount(part.value, '원')}</span>`}<b class="ui-split-bar__share">${p.amounts === 'none' && part.value === null ? '모름' : shares[i]!.words}</b>${p.targets === 'false' ? '' : `<span class="ui-split-bar__target"${flag('off', !!off)}>목표 ${part.target}%${off ? '<span class="ui-vh"> 벗어남</span>' : ''}</span>`}</li>`;

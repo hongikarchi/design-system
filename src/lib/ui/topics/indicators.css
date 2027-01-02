@@ -1266,7 +1266,7 @@
   --_w: calc(100% / var(--_s));
   left: calc(var(--_at) * var(--_w));
 }
-:is(.ui-column-chart__part, .ui-column-chart__swatch)[data-category] {
+:is(.ui-column-chart__column, .ui-column-chart__part, .ui-column-chart__swatch)[data-category] {
   --_thick: max(var(--line-mark), var(--figure-light) * var(--line-hair));
   background: var(--_area);
 }

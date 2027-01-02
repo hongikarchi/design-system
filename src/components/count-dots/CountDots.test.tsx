@@ -1,14 +1,16 @@
+import type { CSSProperties } from 'react';
 import { expect, test } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { normalizeMarkup, registryVariants } from '../../lib/catalog/markup';
 import { CountDots } from './CountDots';
 
-const sample = ({ people, unknown, category, ...p }: Record<string, any>) => {
+const sample = ({ people, unknown, category, light, ...p }: Record<string, any>) => {
   const many = people === '430';
-  const own = category === true || category === 'true';
+  const own = category === true || category === 'true' || light === 'true';
   const hidden = unknown === true || unknown === 'true';
   return (
     <CountDots
+      style={light === 'true' ? ({ '--figure-light': 1 } as CSSProperties) : undefined}
       label="도자기 수업에 온 사람"
       groups={[
         {

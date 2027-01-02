@@ -72,6 +72,7 @@ export function ShareRings({
                 >
                   <svg viewBox="0 0 100 100" aria-hidden="true">
                     <circle className="ui-share-rings__track" cx="50" cy="50" r="43" />
+                    <path className="ui-share-rings__rim" d={RING} pathLength={100} />
                     <path className="ui-share-rings__value" d={RING} pathLength={100} />
                     <circle className="ui-share-rings__edge" cx="50" cy="50" r="50" />
                     <circle className="ui-share-rings__edge" cx="50" cy="50" r="36" />

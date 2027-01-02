@@ -24,18 +24,23 @@ const given = {
   'stacked-areas': [{ parts: '6' }],
   'share-tiles': [{ parts: '14' }],
   'split-bar': [{ category: 'true' }],
-  'column-chart': [{ series: '3' }],
+  'column-chart': [{ series: '3' }, { things: 'weekdays', category: 'true' }],
   'rank-bars': [{ category: '5' }],
+  'count-dots': [{ category: 'true' }, { category: 'true', people: '430' }],
+  'dot-rows': [{ light: 'true' }, { light: 'true', unknown: 'true' }],
+  'share-rings': [{ category: 'true' }, { category: 'true', small: 'true', unknown: 'true' }],
+  'dot-map': [{ category: 'true' }, { category: 'true', unsure: 'true' }],
 };
 /* what says no category: a switch for light faces leaves it as it is */
-const plain = { 'mini-chart': [{ form: 'bars' }], 'split-bar': [{}], 'column-chart': [{}], 'rank-bars': [{}], 'seat-squares': [{}], 'waterfall-chart': [{}], 'swing-bars': [{}] };
+const plain = { 'mini-chart': [{ form: 'bars' }], 'split-bar': [{}], 'column-chart': [{}, { things: 'weekdays' }], 'count-dots': [{}], 'dot-rows': [{}], 'share-rings': [{}], 'dot-map': [{}, { size: 'true' }], 'rank-bars': [{}], 'seat-squares': [{}], 'waterfall-chart': [{}], 'swing-bars': [{}] };
 window.show = (theme, which = 'given', own = false) => {
   document.documentElement.dataset.theme = theme;
   const app = document.querySelector('#app');
   app.innerHTML = Object.entries(which === 'given' ? given : plain).flatMap(([id, list]) => list.map((p) => {
     const item = UI.items[id] ?? UI.topics.flatMap((t) => t.items).find((i) => i.id === id);
     const first = Object.fromEntries(Object.entries(item.props).map(([k, v]) => [k, v[0]]));
-    return '<section data-of="' + id + ' ' + JSON.stringify(p).replaceAll('"', '') + '">' + item.render({ ...first, ...p, ...(own && { light: 'true' }) }) + '</section>';
+    const html = item.render({ ...first, ...p, ...(own && { light: 'true' }) });
+    return '<section data-of="' + id + ' ' + JSON.stringify(p).replaceAll('"', '') + '">' + (own ? html : html.replace(/;?--figure-light:1/, '')) + '</section>';
   })).join('');
 };
 const pen = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
@@ -43,7 +48,7 @@ const rgb = (c) => { pen.clearRect(0, 0, 1, 1); pen.fillStyle = c; pen.fillRect(
 const near = (a, b) => rgb(a).every((v, i) => Math.abs(v - rgb(b)[i]) <= 1);
 const light = (c) => { const [r, g, b] = rgb(c).map((v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
 const contrast = (a, b) => { const [x, y] = [light(a), light(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
-const MARKS = '.ui-stacked-areas__area, .ui-stacked-areas__swatch, .ui-share-tiles__tile, .ui-share-tiles__sign:not([data-marked]), .ui-split-bar__part, .ui-split-bar__swatch, .ui-column-chart__part, .ui-column-chart__swatch, .ui-rank-bars__bar, .ui-mini-chart__bars > i:not([data-now], [data-unknown]), .ui-mini-chart__squares > i[data-on]';
+const MARKS = '.ui-stacked-areas__area, .ui-stacked-areas__swatch, .ui-share-tiles__tile, .ui-share-tiles__sign:not([data-marked]), .ui-split-bar__part, .ui-split-bar__swatch, .ui-column-chart__part, .ui-column-chart__swatch, .ui-rank-bars__bar, .ui-mini-chart__bars > i:not([data-now], [data-unknown]), .ui-mini-chart__squares > i[data-on], .ui-column-chart__column[data-category]:not([data-mark]), .ui-count-dots__dots:not([data-crossed]) i, .ui-dot-rows__dot:not([data-unknown]), .ui-dot-map__dot:not([data-unsure])';
 /* a length or a colour a theme has, as the browser reckons it where the chart stands */
 const role = (name, of) => { const i = document.createElement('i'); i.style.backgroundColor = 'var(' + name + ')'; of.append(i); const c = getComputedStyle(i).backgroundColor; i.remove(); return c; };
 window.faults = () => {
@@ -51,7 +56,12 @@ window.faults = () => {
   for (const s of all('section')) {
     const surface = role('--color-surface', s), marks = all(MARKS, s).filter((e) => (e.closest('[data-category]')?.dataset.category ?? 'rest') !== 'rest');
     const say = (what) => out.push(s.dataset.of + ': ' + what);
-    if (!marks.length && !s.querySelector('.ui-mini-chart__ground')) say('nothing to see');
+    if (!marks.length && !s.querySelector('.ui-mini-chart__ground, .ui-share-rings__value')) say('nothing to see');
+    for (const e of all('.ui-share-rings__ring:not([data-unknown])', s)) {
+      const [value, rim] = ['value', 'rim'].map((n) => getComputedStyle(e.querySelector('.ui-share-rings__' + n)));
+      const face = role('--color-category-' + e.dataset.category + '-face', s), edge = (parseFloat(rim.strokeWidth) - parseFloat(value.strokeWidth)) / 200 * e.offsetWidth;
+      if (!near(value.stroke, face) || edge < 0.99 || contrast(rim.stroke, face) < 3 || contrast(rim.stroke, surface) < 3) say('a ring ' + value.stroke + ' in an edge of ' + edge);
+    }
     for (const e of marks) {
       const n = e.closest('[data-category]').dataset.category, bar = e.matches('.ui-mini-chart__bars > i');
       const c = getComputedStyle(e, bar ? '::before' : undefined), face = role('--color-category-' + n + '-face', s);
