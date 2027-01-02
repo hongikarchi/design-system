@@ -1,7 +1,9 @@
 // The charts of dots (issue #796), `dot-map`, `before-after` and `slope-chart`, in five looks, alone and in rows of panels:
 //   no name touches a dot, another name or the edge; eight have their names on a PC, the marked ones always
 //   two dots at one place are seen as two; the map is a square on a phone, and with `equal` everywhere
+//   with a third amount the areas are true, and no dot lies wholly under another (#820)
 //   the averages stand over their sides and never on a dot; before and after stand beside each other, narrow under each other
+//   with dates a dot stands at its day, at every width, the averages side by side; the shade holds the dots that say so
 //   the words at the two ends of a slope stand apart, long ones in lines, and the chart grows with them
 //   a slope from zero has its line at the foot, with its 0 inside the chart
 //   one stop of the Tab key, arrows, Home and End; a dot says all it has on hover, on focus and on a tap
@@ -36,6 +38,8 @@ const maps = {
   crowd: { dots: few.map((d, i) => ({ ...d, name: i === 2 ? LONG : d.name, x: 40 + i, y: 9000 + i * 150 })) },
   twins: { dots: few.map((d, i) => (i === 1 ? { ...d, x: 46, y: 12400 } : i === 6 ? { ...d, y: null, reason: '안 셈' } : d)) },
   edges: { dots: few.map((d, i) => ({ ...d, x: i % 2 ? 0 : 80, y: i < 4 ? 0 : 20000 - i * 1500 })) },
+  sized: { dots: few.map((d, i) => ({ ...d, size: [12, 30, 60, 24, 8, 45, 16, 50][i], unsure: i === 4, reason: '안 셈' })), size: { name: '남은 수', unit: '개' } },
+  heap: { dots: few.map((d, i) => ({ ...d, x: i % 2 ? 40 : 0, y: i % 2 ? 9000 + i * 90 : i * 2000, size: [400, 380, 300, 4, 200, 90, 100, 1][i] })), size: { name: '남은 수', unit: '개' } },
   some: { dots: some(24) },
   many: { dots: some(140) },
 };
@@ -44,10 +48,12 @@ const equal = (more) => <DotMap label="화분" x={{ name: '본 수', unit: '개'
 const days = (n, from) => Array.from({ length: n }, (_, i) => ({ name: (i + 1) + '일', value: from + ((i * 29) % 41) }));
 const sides = { even: [12, 12], few: [12, 3], many: [72, 65] };
 const turn = (name, more) => <BeforeAfter label="손님" before={{ name: '문을 일찍 열기 전', times: days(sides[name][0], 70) }} after={{ name: '일찍 연 뒤', times: days(sides[name][1], 92) }} unit="명" even={{ value: 100, words: '본전' }} {...more} />;
+const dated = (n, from, month, step) => days(n, from).map((d, i) => ({ ...d, name: month + '.' + (1 + i * step), date: '2026-0' + month + '-' + String(1 + i * step).padStart(2, '0') }));
+const along = (name, more) => { const [n, m, a, b] = { even: [12, 12, 2, 2], short: [14, 2, 2, 1], late: [1, 28, 1, 1] }[name]; return <BeforeAfter label="손님" before={{ name: '문을 일찍 열기 전', times: dated(n, 70, 4, a) }} after={{ name: '일찍 연 뒤', times: dated(m, 92, 5, b) }} unit="명" even={{ value: 100, words: '본전' }} zone={{ under: 90, words: '한산한 날' }} {...more} />; };
 const near = [['몬스테라', 41, 57], ['고무나무', 32, 28], ['선인장', 20, 22], ['스투키', 39, 40], [LONG, 14, 39], ['흙과 비료', 21, 20], ['올리브나무', 40, 39.5], ['아이비', 20.5, 21], ['유칼립투스', 39.5, 40.5], ['로즈마리', 21.5, 20.5]];
 const slope = (n, more) => <SlopeChart label="판 돈" unit="원" times={['4월', '5월']} things={near.slice(0, n).map(([name, a, b], i) => ({ name, before: a * 1e4, after: b * 1e4, mark: i === 4 }))} {...more} />;
-const pages = { map, equal, turn, slope,
-  panels: () => <PanelGrid columns={2}>{[map('few', { height: 'fill' }), equal({ height: 'fill' }), turn('even', { height: 'fill' }), slope(10, { height: 'fill' }), map('twins', { height: 'fill' }), turn('many', { height: 'fill' })].map((c, i) => <Box key={i} content="text" heading="가" caption="나">{c}</Box>)}</PanelGrid>,
+const pages = { map, equal, turn, along, slope,
+  panels: () => <PanelGrid columns={2}>{[map('few', { height: 'fill' }), equal({ height: 'fill' }), turn('even', { height: 'fill' }), along('even', { height: 'fill' }), slope(10, { height: 'fill' }), map('twins', { height: 'fill' }), turn('many', { height: 'fill' }), turn('even', { height: 'fill', zone: { over: 110, words: '붐빔' } })].map((c, i) => <Box key={i} content="text" heading="가" caption="나">{c}</Box>)}</PanelGrid>,
 };
 let root;
 window.plain = (id) => { root?.unmount(); root = undefined; const app = document.querySelector('#app'); app.innerHTML = charts.items.find((i) => i.id === id).render({}); UI.init(app); };
@@ -73,13 +79,17 @@ window.mapped = (of = document) => {
     meet: pairs([...words, ...corners]) + words.filter((w) => dots.some((d) => meet(w, d))).length + corners.filter((w) => dots.some((d) => meet(w, d))).length,
     out: out([...words, ...dots], box(c.querySelector('.ui-dot-map__frame'))), same: pairs(dots.map((d) => ({ l: d.l + d.w / 2 - 0.6, r: d.l + d.w / 2 + 0.6, t: d.t + d.h / 2 - 0.6, b: d.t + d.h / 2 + 0.6 }))),
     ticks: pairs(all('.ui-dot-map__ticks[data-axis=x] > span', c).map(box)) + pairs(all('.ui-dot-map__ticks[data-axis=y] > span', c).map(box)),
-    ratio: plot.w / plot.h, wide: wide() };
+    areas: all('.ui-dot-map__dot', c).map((e) => [parseInt(e.getAttribute('aria-label').split('남은 수 ')[1]), e.offsetWidth ** 2]), ratio: plot.w / plot.h, wide: wide() };
 };
 window.turned = (of = document) => {
-  const c = of.querySelector('.ui-before-after'), side = all('.ui-before-after__side', c).map(box);
+  const c = of.querySelector('.ui-before-after'), side = all('.ui-before-after__plot', c).map(box);
   const dots = all('.ui-dot-map__dot', c).map(box), heads = all('.ui-before-after__head > span', c).map(box);
-  const words = [...heads, ...all('.ui-before-after__axis > span, .ui-before-after__even-words > span', c).map(box)];
-  return { down: side[1].t > side[0].t + 1, means: all('.ui-before-after__mean', c).map((e) => e.textContent), meet: pairs(words) + words.filter((w) => dots.some((d) => meet(w, d))).length, out: out([...dots, ...words], box(c)), wide: wide() };
+  const words = [...heads, ...all('.ui-before-after__axis > span, .ui-before-after__even-words > span, .ui-before-after__days > span', c).map(box)];
+  const plots = all('.ui-before-after__plot', c), shade = all('.ui-before-after__zone', c).map(box);
+  const shaded = !shade.length || plots.every((p, i) => all('.ui-dot-map__dot', p).every((e) => { const d = box(e), z = shade[i], x = d.l + d.w / 2, y = d.t + d.h / 2; return /한산한 날|붐빔/.test(e.ariaLabel) === (x > z.l - 0.1 && x < z.r + 0.1 && y > z.t + 0.1 && y < z.b - 0.1); }));
+  const whole = plots.map(box), first = whole[0].l, span = whole[1].r - first;
+  const dayAt = all('.ui-dot-map__dot', c).map((e) => { const [m, d] = (e.ariaLabel.match(/, (\\d+)\\.(\\d+),/) ?? []).slice(1).map(Number), b = box(e); return [(m === 5 ? 30 : 0) + d, (b.l + b.w / 2 - first) / span]; });
+  return { shaded, dayAt: c.dataset.form ? dayAt : [], beside: heads.length === 4 && Math.abs(heads[1].t - heads[3].t) < 1 && heads[3].l > heads[1].r, down: side[1].t > side[0].t + 1, means: all('.ui-before-after__mean', c).map((e) => e.textContent), meet: pairs(words) + words.filter((w) => dots.some((d) => meet(w, d))).length, out: out([...dots, ...words], box(c)), wide: wide() };
 };
 window.sloped = (of = document) => {
   const c = of.querySelector('.ui-slope-chart'), plot = box(c.querySelector('.ui-slope-chart__plot'));
@@ -126,10 +136,14 @@ interface Mapped {
   same: number;
   ticks: number;
   ratio: number;
+  areas: [number, number][];
   wide: boolean;
 }
 interface Turned {
   down: boolean;
+  shaded: boolean;
+  dayAt: [number, number][];
+  beside: boolean;
   means: string[];
   meet: number;
   out: number;
@@ -151,7 +165,7 @@ async function charts(page: Open, look: string, width: number) {
   const phone = width < 440;
   const wrong: string[] = [];
   const clear = (m: Mapped) => !m.meet && !m.out && !m.same && !m.ticks && !m.wide;
-  for (const name of ['few', 'crowd', 'twins', 'edges', 'some', 'many', 'equal']) {
+  for (const name of ['few', 'crowd', 'twins', 'edges', 'sized', 'heap', 'some', 'many', 'equal']) {
     if (name === 'equal') await show(look, width, 'equal');
     else await show(look, width, 'map', name);
     const m = await ask<Mapped>('mapped()');
@@ -160,7 +174,15 @@ async function charts(page: Open, look: string, width: number) {
       name === 'some' || name === 'many'
         ? m.names === 2 && m.marked === 2
         : m.names >= (name === 'few' ? 8 : name === 'twins' ? 7 : phone ? 3 : 5);
-    if (!clear(m) || !named || (phone || name === 'equal') !== square)
+    const most = Math.max(...m.areas.map(([, area]) => area));
+    const top = Math.max(...m.areas.map(([n]) => n));
+    const untrue =
+      (name === 'sized' || name === 'heap') &&
+      m.areas.some(
+        ([n, area]) =>
+          Math.abs(Math.sqrt(area / most) - Math.max(1 / 9, Math.sqrt(n / top))) > 0.03,
+      );
+    if (!clear(m) || !named || untrue || (phone || name === 'equal') !== square)
       wrong.push(`${name} ${JSON.stringify(m)}`);
   }
   for (const name of ['even', 'few', 'many']) {
@@ -170,6 +192,22 @@ async function charts(page: Open, look: string, width: number) {
     if (t.down !== phone || !said || t.meet || t.out || t.wide)
       wrong.push(`before-after ${name} ${JSON.stringify(t)}`);
   }
+  for (const [name, all] of [
+    ['even', 53],
+    ['short', 32],
+    ['late', 58],
+  ] as const) {
+    await show(look, width, 'along', name);
+    const t = await ask<Turned>('turned()');
+    /* each at the middle of its day, counted from the first day to the last */
+    const first = t.dayAt[0]![0];
+    const off = t.dayAt.some(([day, at]) => Math.abs(at - (day - first + 0.5) / all) > 0.01);
+    if (t.down || off || !t.shaded || !t.beside || t.meet || t.out || t.wide)
+      wrong.push(`along ${name} ${JSON.stringify(t)}`);
+  }
+  await show(look, width, 'turn', 'even', { zone: { under: 90, words: '한산한 날' } });
+  const zoned = await ask<Turned>('turned()');
+  if (!zoned.shaded || zoned.meet || zoned.out) wrong.push(`zone ${JSON.stringify(zoned)}`);
   for (const n of [5, 10])
     for (const zero of [false, true]) {
       await show(look, width, 'slope', n, { zero });
@@ -198,7 +236,7 @@ async function inLooks(looks: string[]) {
       `(() => { const p = all('.ui-box'); return { foot: p.map((e) => Math.round(box(e).b)), inside: p.every((e) => box(e.querySelector('.ui-dot-map, .ui-before-after, .ui-slope-chart')).b <= box(e).b) }; })()`,
     );
     await ok(
-      [0, 2, 4].every((i) => row.foot[i] === row.foot[i + 1]) && row.inside,
+      [0, 2, 4, 6].every((i) => row.foot[i] === row.foot[i + 1]) && row.inside,
       `${look}: panels of a row end on one line, and hold all of it ${JSON.stringify(row)}`,
     );
   }
@@ -237,6 +275,18 @@ async function byKeys() {
       `${name}, one of two at one place, says its own on hover`,
     );
   }
+  await show('default', 680, 'map', 'heap');
+  const hidden = await ask<string[]>(
+    `all('.ui-dot-map__dot').filter((d) => { const r = box(d); for (let x = r.l + 1; x < r.r; x += 2) for (let y = r.t + 1; y < r.b; y += 2) if (document.elementFromPoint(x, y)?.closest('.ui-dot-map__dot') === d) return false; return true; }).map((d) => d.ariaLabel)`,
+  );
+  await ok(!hidden.length, `of dots over one another each can be pointed at ${hidden}`);
+  await show('default', 680, 'map', 'sized');
+  await pg.locator('.ui-dot-map__dot[data-unsure]').hover();
+  await ok(
+    async () =>
+      (await said()).join().endsWith('남은 수 8개\n적게 팔리고 많이 남음\n확실하지 않음, 안 셈'),
+    'a dot says its third amount, and that it is not sure',
+  );
   await show('default', 680, 'turn', 'even');
   await pg.keyboard.press('Tab');
   await pg.keyboard.press('End');
@@ -250,9 +300,10 @@ async function byKeys() {
   for (const [name, rows] of [
     ['map', 9],
     ['turn', 27],
+    ['along', 27],
     ['slope', 11],
   ] as const) {
-    const first = { map: 'few', turn: 'even', slope: 10 }[name];
+    const first = { map: 'few', turn: 'even', along: 'even', slope: 10 }[name];
     await show('default', 360, name, first, { view: 'table' });
     await ok((await pg.getByRole('row').count()) === rows, `${name}: as a table`);
   }
@@ -302,12 +353,25 @@ async function inHighContrast() {
     await fill('[data-side=after] .ui-dot-map__dot'),
   ];
   await ok(before !== after, `high contrast: the two sides differ ${before} ${after}`);
+  await forced.show('neobrutalism', 680, 'along', 'even');
+  await ok(
+    await forced.ask<boolean>(
+      `getComputedStyle(document.querySelector('.ui-before-after__zone')).backgroundImage !== 'none'`,
+    ),
+    'high contrast: the shade is hatched',
+  );
   await forced.show('neobrutalism', 680, 'map', 'some');
   const [marked, other] = [
     await fill('.ui-dot-map__dot[data-mark]'),
     await fill('.ui-dot-map__dot[data-faded]'),
   ];
   await ok(marked !== other, `high contrast: the marked dot differs ${marked} ${other}`);
+  await forced.show('neobrutalism', 680, 'map', 'sized');
+  const [sure, unsure] = [
+    await fill('.ui-dot-map__dot:not([data-unsure])'),
+    await fill('.ui-dot-map__dot[data-unsure]'),
+  ];
+  await ok(sure !== unsure, `high contrast: a dot not sure differs ${sure} ${unsure}`);
   await forced.pg.close();
 }
 await Promise.all([

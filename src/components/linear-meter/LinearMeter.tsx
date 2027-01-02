@@ -1,14 +1,17 @@
 import { useId, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react';
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/indicators.css';
-import { groupNumber } from '../../lib/ui/number-text';
+import { meterFigure, type MeterGiven } from '../../lib/ui/meter-figure';
 import { cx, dataProps, uiIcon, type Category } from '../../lib/ui/react';
 
 import type { WorkStatus } from '../status-tag/StatusTag';
 
 /** 가로 막대 측정기 (Linear meter): one value against a limit or a target on a straight track, the value in tabular figures and a
-    note that says the limit or target. Registry: `linear-meter` in src/lib/ui/topics/indicators.ts. */
-export interface LinearMeterProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
+    note that says the limit or target. With `sides` it grows to both sides of zero. Registry: `linear-meter` in src/lib/ui/topics/indicators.ts. */
+export interface LinearMeterProps
+  extends
+    Omit<HTMLAttributes<HTMLDivElement>, 'children'>,
+    Pick<MeterGiven, 'sides' | 'maxWords' | 'endWords'> {
   /** Stacked puts the name over the track; inline puts name, track and value on one line (a meter list's rows). */
   layout?: 'stacked' | 'inline';
   /** Whether `max` is a limit not to pass or a target to reach. `none`: there is neither, only a value on its scale (how
@@ -36,9 +39,7 @@ export interface LinearMeterProps extends Omit<HTMLAttributes<HTMLDivElement>, '
   children?: ReactNode;
 }
 
-/** The note's words, as the registry writes them: the bound and its value, and whether it is passed or reached. */
-export const meterWords = (bound: string, over: boolean, max: string): string =>
-  `${bound === 'target' ? '목표' : '한도'} ${max}${over ? (bound === 'target' ? ' 도달' : ' 초과') : ''}`;
+const on = (set: boolean) => (set ? 'true' : undefined);
 
 export function LinearMeter({
   layout = 'stacked',
@@ -47,23 +48,26 @@ export function LinearMeter({
   category,
   state,
   value,
-  max = 0,
+  max,
   scale = 100,
-  unit = '',
+  unit,
   note,
+  sides,
+  maxWords,
+  endWords,
   children,
   className,
   style,
   ...rest
 }: LinearMeterProps) {
   const id = useId();
-  const free = bound === 'none';
-  const at =
-    state ?? (!free && (bound === 'target' ? value >= max : value > max) ? 'over' : 'under');
-  const over = at === 'over';
-  const words = meterWords(bound, over, `${groupNumber(max)}${unit}`);
   const own = note != null && note !== '' ? note : undefined;
-  const said = typeof own === 'string' ? own : words;
+  const f = meterFigure(
+    { layout, bound, state, value, max, scale, unit, sides, maxWords, endWords },
+    own !== undefined,
+    typeof own === 'string' ? own : undefined,
+  );
+  const row = f.atMax ?? f.atEnd ?? f.ends;
   const named = typeof children === 'string';
   // A name the caller gives wins over the label's.
   const byRef = !named && rest['aria-label'] == null && rest['aria-labelledby'] == null;
@@ -73,25 +77,20 @@ export function LinearMeter({
       {...dataProps({
         layout,
         bound,
-        state: at,
+        state: f.state,
         status,
         category: category == null ? undefined : String(category),
+        sides: on(!!sides),
+        falls: on(f.falls),
+        words: on(!!row),
       })}
       role="meter"
-      aria-valuemin={0}
+      aria-valuemin={f.from}
       aria-valuemax={scale}
       aria-valuenow={value}
-      aria-valuetext={
-        free && !own ? `${groupNumber(value)}${unit}` : `${groupNumber(value)}${unit}, ${said}`
-      }
+      aria-valuetext={f.said}
       {...(named ? { 'aria-label': children } : byRef ? { 'aria-labelledby': id } : {})}
-      style={
-        {
-          '--_at': `${Math.min(100, (value / scale) * 100)}%`,
-          '--_max': `${(max / scale) * 100}%`,
-          ...style,
-        } as CSSProperties
-      }
+      style={{ '--_at': f.at, '--_max': f.max, ...style } as CSSProperties}
       {...rest}
     >
       <span className="ui-linear-meter__label" {...(byRef ? { id } : {})}>
@@ -99,13 +98,24 @@ export function LinearMeter({
       </span>
       <span className="ui-linear-meter__track" aria-hidden="true">
         <i className="ui-linear-meter__fill" />
-        {!free && <i className="ui-linear-meter__limit" />}
+        {f.marks.map((side) => (
+          <i key={side ?? ''} className="ui-linear-meter__limit" data-side={side} />
+        ))}
       </span>
-      <b className="ui-linear-meter__value ui-tabular">{`${groupNumber(value)}${unit}`}</b>
-      {(!free || own != null) && (
+      <b className="ui-linear-meter__value ui-tabular">{f.amount}</b>
+      {row && (
+        <span className="ui-linear-meter__words" aria-hidden="true">
+          {f.atMax && <span data-side={f.maxSide}>{f.atMax}</span>}
+          {f.atEnd && <span>{f.atEnd}</span>}
+          {f.ends?.map((words) => (
+            <span key={words}>{words}</span>
+          ))}
+        </span>
+      )}
+      {(f.words ?? own) !== undefined && (
         <small className="ui-linear-meter__note">
-          {over && uiIcon(bound === 'target' ? 'check-circle' : 'x-circle', 's')}
-          {own ?? words}
+          {f.over && uiIcon(bound === 'target' ? 'check-circle' : 'x-circle', 's')}
+          {own ?? f.words}
         </small>
       )}
     </div>

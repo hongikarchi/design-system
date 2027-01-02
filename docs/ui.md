@@ -80,7 +80,7 @@ pale grounds of a face (`avatar`, `tone` `tint-1` to `tint-6`) are mixed from th
 
 | To say | Roles | Who draws with them |
 | --- | --- | --- |
-| gain and loss | `--color-diverging-high-1`, `-2` and `--color-diverging-low-1`, `-2` | `swing-bars`, `heat-grid` with `sides`, and the flow roles below unless they are set |
+| gain and loss | `--color-diverging-high-1`, `-2` and `--color-diverging-low-1`, `-2` | `swing-bars`, `heat-grid` and `linear-meter` with `sides`, and the flow roles below unless they are set |
 | what comes in, goes out, is left, falls short | `--color-flow-whole` (the first amount), `-in`, `-out`, `-left`, `-short` | `waterfall-chart` |
 | no patterns anywhere | `--figure-pattern: 0` (1 by default) | every chart with patterns that tell its parts apart |
 | which thing it is | `category` on the part: "Figures" | the charts named there |
@@ -347,6 +347,10 @@ foot and a comment box at the screen's end stay over it.
 - Shares of a whole, best up to six and twelve at most, are a `split-bar`, or `share-tiles` where the large part is asked;
   more, or shares that need no picture of the whole, a `meter-list` (`max={100}`, `unit="%"`, `note` the amount; without
   `note` the row says 한도 100%). Not for counts that a filter, a tab or a tile already shows.
+- A `linear-meter` names its mark with `maxWords` (법으로 정한 한도 60%, the amount with it) and the end of its track with
+  `endWords` (대지 전체). The note then stands only past the limit or at the target. `sides` (모자람, 남음) puts zero in the
+  middle, the track running to `scale` both ways; a limit then counts on both sides (한도 ±300만원), a target on its own. On
+  one line (`layout="inline"`, `meter-list`) there is no room for these words: the sign and the colour say the side.
 
 **Figures** (`line-chart`, `column-chart`, `rank-bars`, `split-bar`, `mini-chart`, `heat-grid`, `stacked-areas`,
 `step-flow`, `dot-map`, `before-after`, `slope-chart`, `waterfall-chart`, `swing-bars`, `share-tiles`, `seat-squares`; which answers which question: `docs/screens.md`,
@@ -393,7 +397,9 @@ foot and a comment box at the screen's end stay over it.
   Words on a step are black or white by its lightness, also on a project's own ramp.
 - `mark` frames one cell, the one of now or the one the title speaks of, and `words` says which in the legend. What is not
   known is `null` (모름), `{ reason: '안 올림' }` or `{ known: '3명 미만' }`: a dashed cell without
-  colour. In the cell `known` stands without its reason.
+  colour. In the cell `known` stands without its reason. A word in place of a number (휴무) is such a `reason`; the
+  strongest cell is framed with `mark` and `words: '가장 많음'`. A cell whose count still runs is
+  `{ value: 12, unfinished: true }`: in the colour of what there is so far, with a dashed edge, and 진행 중 in the legend.
 - Too narrow for its columns, a `heat-grid` scrolls sideways under the names of its rows. It does not turn into lists: it is
   read down as well as across, and its line runs through both. Keep those names short. With `narrow="fit"` it shows up to
   about twelve columns at once on a phone. Where the numbers do not fit, none is cut: all cells show their colour alone, say
@@ -428,17 +434,21 @@ foot and a comment box at the screen's end stay over it.
 - A `waterfall-chart` takes the whole and the steps, never the rest: the rest is their sum. A step taken off is a negative
   amount, one that adds a positive one. What is not known is `null` with its `reason` (고지서가 아직 안 옴); the rest then
   says what it is counted without. A tiny step is drawn larger than it is, and its amount says the truth. Where a column
-  would be too narrow for its words, the columns turn into rows.
+  would be too narrow for its words, the columns turn into rows; `orientation="vertical"` asks for the rows in a wide place
+  too, for many steps or long names.
 - `swing-bars` change one thing at a time and sort themselves, the longest first; `note` says by how much (2,500원 올림). The
   side says what is done, `sides` in its words (반대로 하면, 이렇게 하면); the sign and the colour say gain or loss. `opposite`
   is `null` where the other way is not known; without any `opposite` there is one side. One amount a row is `rank-bars`.
-- `step-flow` is for the same people going through two to six steps in order. Things without an order are `rank-bars`; where
+- `step-flow` is for the same people going through two to ten steps in order; past four it runs down sooner, as each needs
+  7rem to run across. Things without an order are `rank-bars`; where
   one person stands now is a `step-indicator`.
   - Its thickness is the count, never eased. A later step too thin to be seen keeps 2 % of the room, and its count says the
     rest; zero comes to a point.
   - When every later step is under a tenth of the first, the first is broken: an open bar, a torn gap, and one true scale
     for all steps after it. Under a tenth a step is thinner than a line of its own words, and the next one a hairline. No
     other step is ever broken, and no note is needed.
+  - A step that does not follow from the one before (others are counted, or it is known from elsewhere) has `apart`: the
+    body ends, 따로 셈 stands in the gap, and the shares after it are of that step, by its name.
   - The share between two steps is of the step just before. `atLeast` makes a count a lower bound (이상): the share out of it
     is 이하, the share into it 이상, and between two such steps there is none.
   - `digits={1}` gives every share to one decimal (36.9%).
@@ -462,12 +472,21 @@ foot and a comment box at the screen's end stay over it.
   little further off, with a fine line to it; on a phone one that finds none is said by its dot.
   - The lines stand at `split`, or at the middle value, and the axis says which. An amount on a line counts as over it, or
     right of it. The names of the quarters stand over and under the plot, where no dot reaches.
+  - `size` names a third amount, `size` of every dot, drawn as its area; two round amounts under the chart show the scale.
+    Smaller dots lie over larger ones. They never stand for ten, so above sixty the third amount is left out. One so small
+    that it would vanish is drawn 0.25rem wide.
+  - `unsure` is for amounts that are there but rest on too little, with the `reason` (세 건뿐): a ring with a broken edge,
+    확실하지 않음. What is not known at all stays `null`.
   - `equal` is for one unit only and is always a square; in a higher panel it stands in the middle. Its two sides are
     생각보다 많음 and 생각보다 적음, or the caller's `{ over, under }`.
   - That things crowd in one place is no proof that one amount makes the other; the title does not say so.
 - `before-after`: an average of fewer than five is a broken line and says on how many it stands (3번의 평균). The times stand
   evenly in their order, and one that is not known leaves its place empty. Under 28rem the sides stand under each other on one
   scale. No word in it speaks of a cause or a proof, and the title does not either.
+  - With a `date` on every time it runs along the days at any width: a dot stands at its day, each side is as wide as its
+    days, and the two names with their averages stand side by side over it. The side after begins at its first day.
+  - `zone` shades the amounts `under` or `over` a limit and says what they are (90명 아래: 한산한 날); so does every dot in
+    it. It may stand with `even`, which is a line.
 - `slope-chart`: the scale runs from the least amount to the greatest, not from zero, for it is read by which way a line
   goes. With `zero` it begins at zero and has a line there, for how large the amounts are. Where the two are not an earlier
   and a later time (예상, 실제), `change` on a thing says its difference in the page's words (예상보다 12,000원 적음). Names go on in the next line, stand apart where they would touch, and the chart grows with them. More than ten
@@ -476,11 +495,15 @@ foot and a comment box at the screen's end stay over it.
   tile to another place. Colour and pattern go by the order given. A tile without room for its words has a number, one too
   small for that only its colour, and the list under the tiles says the rest. Past `limit` (12) the smallest are one grey
   tile, 그 밖 N개. `mark` frames the part the title speaks of. `null` (with its `reason`) is said under the tiles, and the
-  shares are then of what is known; 0 is named in the list. With `height="fill"` they go down to 14rem, with `low` to 6rem,
+  shares are then of what is known; 0 is named in the list. `atLeast` on a part of which only the minimum is known adds 이상
+  to it, to its share and to the sum, and 이하 to the other shares; with two such parts the shares have no such word and a note
+  says so. With `height="fill"` they go down to 14rem, with `low` to 6rem,
   where more of them are named in the list only.
 - `seat-squares` are for seats, places and tickets: `of`, `taken`, and `held` for those not paid yet. More taken than there
   are seats stand under a line and are said (2명 넘침). In a `stat-tile` they take `size="s"`: the squares alone, with
-  the counts on hover, focus and a tap. Above 40 seats the part draws none and shows the counts only.
+  the counts on hover, focus and a tap. `goal` is how many it takes: the free seats up to it have a broken edge, the taken
+  ones past it a hole, and both are said as part of the others (그중 더 필요한 자리 3); a held seat counts toward it.
+  `taken: 11.5` fills half a square. Above 40 seats the part draws none and shows the counts only.
 - A panel's title may be its finding, a sentence; the `caption` under it then says of what, of when and in which unit
   (달마다 들어온 문의 · 2025.12–2026.11 · 건). `note` stays the short word after a title. A title claims only what the numbers
   carry: a few counts, values that are nearly equal and a period that is not over make no finding. Then the title is the

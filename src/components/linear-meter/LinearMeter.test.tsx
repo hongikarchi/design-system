@@ -4,8 +4,32 @@ import { registryVariants } from '../../lib/catalog/markup';
 import { LinearMeter, type LinearMeterProps } from './LinearMeter';
 
 /** The registry's sample: 건폐율 against a limit, or this month's drawings against a target. */
-const sample = (p: Partial<LinearMeterProps>) => {
+const sample = ({ sides, words, ...p }: Partial<LinearMeterProps> & Record<string, unknown>) => {
   const over = p.state === 'over';
+  if (sides)
+    return (
+      <LinearMeter
+        value={sides === ('low' as unknown) ? -120 : 180}
+        max={300}
+        unit="만원"
+        scale={400}
+        sides={['모자람', '남음']}
+      >
+        이번 달 현금
+      </LinearMeter>
+    );
+  if (words)
+    return (
+      <LinearMeter
+        value={54}
+        max={60}
+        unit="%"
+        maxWords="법으로 정한 한도 60%"
+        endWords="대지 전체"
+      >
+        건폐율
+      </LinearMeter>
+    );
   return p.bound === 'target' ? (
     <LinearMeter value={over ? 42 : 31} max={40} unit="장" scale={50} {...p}>
       이번 달 도면

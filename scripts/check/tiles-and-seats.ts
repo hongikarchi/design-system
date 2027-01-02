@@ -4,6 +4,7 @@
 //   its colour
 //   a small change of the amounts moves no tile to another place
 //   a square a seat, all of one size, in fives; taken, held, free and too many are told apart by more than colour
+//   with a goal, the seats still needed and those past it look their own way; half a seat is half a square (#820)
 //   small, in a stat tile (#819): squares alone, as wide as the tile, a finger high, and the counts on a tap
 //   one stop of the Tab key, arrows, Home and End; the whole amount on hover, on focus and on a tap
 //   no patterns when asked, for one chart or by the theme value, but always in high contrast (#818)
@@ -35,6 +36,7 @@ const tiles = { label: '쓴 돈', unit: '원', parts: named(amounts), mark: { na
 const given = {
   tiles,
   changed: { ...tiles, parts: named(amounts.map((v, i) => (i % 2 ? v * 1.08 : v))) },
+  least: { ...tiles, parts: tiles.parts.map((p, i) => ({ ...p, atLeast: i === 1 || undefined })) },
   many: { ...tiles, parts: named([...amounts, 52000, 45000, 30000, 28000, 12000, 8000]) },
   near: { ...tiles, parts: named([412, 390, 368, 346, 324, 302, 280, 258, 236]), unit: '개' },
   gaps: { ...tiles, mark: undefined, parts: [...named([3120000, 2640000, 0, 9000]), { name: '포장 그릇', value: null, reason: '고지서가 안 옴' }] },
@@ -43,6 +45,9 @@ const given = {
   hall: { label: '자리', of: 40, taken: 22, held: 6, names: { held: '결제 기다림' } },
   unsure: { label: '자리', of: 14, taken: null },
   crowd: { label: '자리', of: 120, taken: 86, held: 4 },
+  short: { label: '자리', of: 14, taken: 5, held: 1, goal: 9 },
+  past: { label: '자리', of: 14, taken: 11, held: 1, goal: 8 },
+  half: { label: '자리', of: 14, taken: 11.5, goal: 8 },
 };
 const part = (name, more) => ('of' in given[name] ? <SeatSquares {...given[name]} {...more} /> : <ShareTiles {...given[name]} {...more} />);
 const pages = {
@@ -98,7 +103,7 @@ window.faults = () => {
 };
 window.places = () => all('.ui-share-tiles__tiles > li').map((li) => { const b = box(li), p = box(li.parentElement); return [(b.left - p.left) / p.width, (b.top - p.top) / p.height]; });
 /* how each kind of seat is drawn, apart from its colour */
-window.drawn = () => Object.fromEntries(['taken', 'held', 'free', 'over', 'unknown'].map((kind) => { const e = document.querySelector('.ui-seat-squares__block [data-kind=' + kind + ']'); if (!e) return [kind, null]; const c = getComputedStyle(e), filled = c.backgroundImage !== 'none' ? 'striped' : c.backgroundColor === c.borderTopColor ? 'full' : 'empty'; return [kind, [filled, c.borderTopStyle, parseFloat(c.borderTopWidth) >= 3 ? 'heavy' : ''].join(' ').trim()]; }));
+window.drawn = () => Object.fromEntries(['taken', 'held', 'free', 'over', 'unknown', 'needed', 'beyond'].map((kind) => { const e = document.querySelector('.ui-seat-squares__block [data-kind=' + kind + ']'); if (!e) return [kind, null]; const c = getComputedStyle(e), filled = c.backgroundImage.startsWith('radial') ? 'holed' : c.backgroundImage !== 'none' ? 'striped' : c.backgroundColor === c.borderTopColor ? 'full' : 'empty'; return [kind, [filled, c.borderTopStyle, parseFloat(c.borderTopWidth) >= 3 ? 'heavy' : parseFloat(c.borderTopWidth) >= 2 ? 'strong' : ''].join(' ').trim()]; }));
 window.stops = () => all('[tabindex="0"]').length;
 window.tip = () => all('.ui-tooltip').filter((t) => getComputedStyle(t).opacity > 0.9).map((t) => t.textContent);
 `);
@@ -107,7 +112,21 @@ const { ok, end } = checks();
 const b = await launch();
 const errs: string[] = [];
 const LOOKS = ['default', 'dark', 'neobrutalism', 'bento', 'sample'];
-const PARTS = ['tiles', 'many', 'near', 'gaps', 'seats', 'over', 'hall', 'unsure', 'crowd'];
+const PARTS = [
+  'tiles',
+  'many',
+  'least',
+  'near',
+  'gaps',
+  'seats',
+  'over',
+  'hall',
+  'unsure',
+  'crowd',
+  'short',
+  'past',
+  'half',
+];
 
 async function open(width: number, height = 900, more: object = {}) {
   const pg = await b.newPage({ viewport: { width, height }, ...more });
@@ -147,9 +166,13 @@ for (const look of LOOKS) {
   const { over } = await ask<Drawn>('drawn()');
   await show(look, 560, 'alone', 'unsure');
   const { unknown } = await ask<Drawn>('drawn()');
-  const ways = [seats.taken, seats.held, seats.free, over, unknown];
+  await show(look, 560, 'alone', 'short');
+  const { needed } = await ask<Drawn>('drawn()');
+  await show(look, 560, 'alone', 'past');
+  const { beyond } = await ask<Drawn>('drawn()');
+  const ways = [seats.taken, seats.held, seats.free, over, unknown, needed, beyond];
   await ok(
-    ways.every(Boolean) && new Set(ways).size === 5,
+    ways.every(Boolean) && new Set(ways).size === 7,
     `${look}: each kind of seat is drawn its own way: ${ways.join(', ')}`,
   );
 }
@@ -177,6 +200,15 @@ await ok(
     `all('.ui-seat-squares__block [data-kind=over]').length === 2 && document.querySelector('#app').innerText.includes('2명 넘침')`,
   ),
   'more than there are seats: seen and said',
+);
+
+// half a seat: its square is filled from its left edge to its middle, as high as the square
+await show('default', 560, 'alone', 'half');
+await ok(
+  await ask<boolean>(
+    `(([b, rest, ...more]) => { const [t, u] = [box(b), box(b.parentElement)]; return !more.length && ['left', 'top', 'width', 'height'].every((k) => t[k] === u[k]) && getComputedStyle(b).clipPath === 'inset(0px 50% 0px 0%)' && getComputedStyle(rest).clipPath === 'inset(0px 0% 0px 50%)' && document.querySelector('#app').innerText.includes('11.5'); })(all('.ui-seat-squares__block i > b'))`,
+  ),
+  'half a seat is half a square',
 );
 
 // a place with a height, a row of panels, and the same figures as a table
@@ -264,6 +296,10 @@ await pg.close();
 const phone = await open(390, 844, { hasTouch: true, isMobile: true });
 for (const [name, said] of [
   ['tiles', '포장 그릇 350,000원 (4%)\n줄여 볼 것'],
+  [
+    'short',
+    '14자리\n목표 9\n찬 자리 5 (36%)\n잡아 둔 자리 1 (7%)\n빈 자리 8 (57%)\n그중 더 필요한 자리 3 (21%)',
+  ],
   ['seats', '14자리\n찬 자리 11 (79%)\n잡아 둔 자리 1 (7%)\n빈 자리 2 (14%)'],
 ] as const) {
   await phone.show('default', 326, 'alone', name);
@@ -299,6 +335,9 @@ await ok(
 );
 await forced.show('default', 560, 'alone', 'seats');
 const kinds = await forced.ask<Drawn>('drawn()');
+await forced.show('default', 560, 'alone', 'past');
+const { beyond: holed } = await forced.ask<Drawn>('drawn()');
+await ok(holed?.startsWith('holed'), 'high contrast: past the goal keeps its hole');
 await ok(
   new Set([kinds.taken, kinds.held, kinds.free]).size === 3,
   `high contrast: taken, held and free are told apart ${JSON.stringify(kinds)}`,
