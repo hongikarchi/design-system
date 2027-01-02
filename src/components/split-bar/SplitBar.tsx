@@ -2,7 +2,7 @@ import type { CSSProperties, HTMLAttributes } from 'react';
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/indicators.css';
 import { fullAmount, splitFigure } from '../../lib/ui/figures';
-import { cx, dataProps } from '../../lib/ui/react';
+import { cx, dataProps, type Category } from '../../lib/ui/react';
 import { Tooltip } from '../tooltip/Tooltip';
 
 /** One part of the whole. */
@@ -21,6 +21,9 @@ export interface SplitPart {
   /** Its step: 1 to 4 from strong to pale, 5 white, 6 grey, 7 to 12 the same with stripes; its place in the order when
       left out. */
   tone?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
+  /** The hue it has in every chart, for parts without an order; it goes before `tone`. With one on any part, those with
+      neither get a free hue. */
+  category?: Category;
 }
 
 /** 나눔 막대 (Split bar): how a whole is split: one bar in its parts, in one hue from strong to pale, then white and grey,
@@ -32,17 +35,39 @@ export interface SplitBarProps extends Omit<HTMLAttributes<HTMLDivElement>, 'chi
   parts: SplitPart[];
   /** After the amount (원, ㎡). */
   unit?: string;
+  /** Digits after the point of a share; 0 when left out. */
+  digits?: 0 | 1;
+  /** `beside`: an amount stands in the line of its name in a narrow place too, so that a row is no higher for it. For short
+      names. When left out it goes under the name there. */
+  amounts?: 'own' | 'beside';
+  /** `plain`: no stripes, which tell the seventh part and those after it from the first six: give these a `category`. The
+      theme value `--figure-pattern: 0` says so for a whole product. High contrast keeps them. */
+  fill?: 'pattern' | 'plain';
   /** `fill` takes the height of the place it stands in, a row an even part of it, down to what can be read. */
   height?: 'own' | 'fill';
 }
 
-export function SplitBar({ label, parts, unit = '', height, className, ...rest }: SplitBarProps) {
-  const shares = splitFigure(parts);
+export function SplitBar({
+  label,
+  parts,
+  unit = '',
+  digits,
+  amounts,
+  fill,
+  height,
+  className,
+  ...rest
+}: SplitBarProps) {
+  const shares = splitFigure(parts, digits);
   const key = (i: number) => parts[i]!.id ?? String(i);
   return (
     <div
       className={cx('ui-split-bar', className)}
-      {...dataProps({ height: height === 'fill' ? height : undefined })}
+      {...dataProps({
+        height: height === 'fill' ? height : undefined,
+        amounts: amounts === 'beside' ? amounts : undefined,
+        fill: fill === 'plain' ? fill : undefined,
+      })}
       {...rest}
     >
       <div className="ui-split-bar__bar" aria-hidden="true">
@@ -52,7 +77,7 @@ export function SplitBar({ label, parts, unit = '', height, className, ...rest }
               <span
                 key={key(i)}
                 className="ui-split-bar__part ui-tooltip-anchor"
-                data-tone={s.tone}
+                {...dataProps({ tone: s.tone, category: s.category })}
                 style={{ '--_run': s.share } as CSSProperties}
               >
                 <Tooltip>{`${parts[i]!.label} ${s.words}`}</Tooltip>
@@ -63,7 +88,11 @@ export function SplitBar({ label, parts, unit = '', height, className, ...rest }
       <ul className="ui-split-bar__rows" aria-label={label}>
         {parts.map((p, i) => (
           <li key={key(i)}>
-            <i className="ui-split-bar__swatch" data-tone={shares[i]!.tone} aria-hidden="true" />
+            <i
+              className="ui-split-bar__swatch"
+              {...dataProps({ tone: shares[i]!.tone, category: shares[i]!.category })}
+              aria-hidden="true"
+            />
             <span className="ui-split-bar__name">{p.label}</span>
             <span className="ui-split-bar__amount">
               {p.value === null ? (p.known ?? '모름') : fullAmount(p.value, unit)}

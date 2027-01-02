@@ -18,6 +18,7 @@ import {
   rankFigure,
   sharedScale,
   shortAmount,
+  huesOf,
   splitFigure,
   tableFigure,
   type MonthFigure,
@@ -168,6 +169,45 @@ test('a part that is not known has no share, and the others share what is known'
     [25, '25%', '3'],
   ]);
   expect(splitFigure(Array(14).fill({ value: 1 })).at(-1)!.tone).toBe('12');
+});
+
+test('a hue is the one given, and no other part gets it by chance', () => {
+  const hues = (...given: (number | undefined)[]) =>
+    huesOf(given.map((category) => ({ category: category as 1 | undefined }))).map(
+      (h) => h.category,
+    );
+  expect(hues(undefined, undefined, undefined)).toEqual(['1', '2', '3']);
+  expect(hues(3, undefined, undefined)).toEqual(['3', '2', '1']);
+  expect(hues(undefined, 1, 3, undefined)).toEqual(['2', '1', '3', '4']);
+  expect(hues(...Array(13).fill(undefined)).at(-1)).toBe('1');
+  const many = hues(12, 1, ...Array(10).fill(undefined));
+  expect(new Set(many).size).toBe(12);
+  /* two hues may share a pattern, two places do not */
+  expect(huesOf([{ category: 2 }, { category: 8 }]).map((h) => h.style?.['--_mask'])).toEqual([
+    'var(--_whole)',
+    'var(--_slanted)',
+  ]);
+  expect(huesOf([{}])[0]!.style).toBeUndefined();
+});
+
+test('with a category on any part of a whole the others get a free hue, unless they have a step', () => {
+  const parts = splitFigure([
+    { value: 5, category: 2 },
+    { value: 3 },
+    { value: 1, tone: 6 },
+    { value: null },
+  ]);
+  expect(parts.map((p) => p.category ?? `tone ${p.tone}`)).toEqual([
+    '2',
+    '3',
+    'tone 6',
+    'tone none',
+  ]);
+});
+
+test('shares to one decimal when asked', () => {
+  const words = splitFigure([{ value: 665.6 }, { value: 334 }, { value: 0.4 }], 1);
+  expect(words.map((p) => p.words)).toEqual(['66.6%', '33.4%', '0.1% 미만']);
 });
 
 test('past twelve months the years stand under the names, with days the months', () => {

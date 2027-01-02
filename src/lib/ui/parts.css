@@ -455,6 +455,26 @@ svg:where([class^='ui-'], [class*=' ui-'], [class^='ui-'] *, [class*=' ui-'] *) 
   --_cat: var(--color-category-12);
   --_face: var(--color-category-12-face);
 }
+/* A chart without patterns: its parts are told by colour alone. High contrast has no colours and keeps them. */
+[class*='ui-'][data-fill='plain']:where(
+    [class^='ui-'],
+    [class*=' ui-'],
+    [class^='ui-'] *,
+    [class*=' ui-'] *
+  ) {
+  --figure-pattern: 0;
+}
+@media (forced-colors: active) {
+  [class*='ui-']:where([class^='ui-'], [class*=' ui-'], [class^='ui-'] *, [class*=' ui-'] *),
+  [class*='ui-'][data-fill='plain']:where(
+      [class^='ui-'],
+      [class*=' ui-'],
+      [class^='ui-'] *,
+      [class*=' ui-'] *
+    ) {
+    --figure-pattern: 1;
+  }
+}
 
 /* ---------- floating surface: anything that lifts off the page under its trigger ---------- */
 

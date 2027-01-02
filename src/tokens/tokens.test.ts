@@ -31,7 +31,7 @@ test('each role is named once, in its own system', () => {
   expect(new Set(all).size).toBe(all.length);
   expect(paths(drawing).every((p) => p.startsWith('draw/'))).toBe(true);
   expect(paths(layout).every((p) => p.startsWith('layout/'))).toBe(true);
-  expect([paths(ui).length, paths(drawing).length, paths(layout).length]).toEqual([158, 125, 72]);
+  expect([paths(ui).length, paths(drawing).length, paths(layout).length]).toEqual([164, 125, 72]);
 });
 
 // A step of half a pixel reads as a slip, not as a step (issue #667).
@@ -67,19 +67,20 @@ test('document pages repeat the chart roles of the light and dark themes', () =>
     expect(start, selector).toBeGreaterThan(-1);
     const body = css.slice(start, css.indexOf('}', start));
     return Object.fromEntries(
-      [...body.matchAll(/(--color-(?:sequential|diverging)-[\w-]+)\s*:\s*([^;]+);/g)].map((m) => [
-        m[1],
-        m[2],
-      ]),
+      [...body.matchAll(/(--color-(?:sequential|diverging|flow)-[\w-]+)\s*:\s*([^;]+);/g)].map(
+        (m) => [m[1], m[2]],
+      ),
     );
   };
   const doc = files['./layout/themes/document.css'] ?? '';
   const light = block(files['./ui/tokens.semantic.css'] ?? '', ':root');
   const dark = block(files['./ui/themes/dark.css'] ?? '', ":root[data-mode='dark']");
-  expect(Object.keys(light)).toHaveLength(10);
+  expect(Object.keys(light)).toHaveLength(15);
   expect(block(doc, '.layout-page')).toEqual(light);
   expect(block(doc, ".layout-page[data-mode='dark']")).toEqual(dark);
-  expect(Object.keys(dark).sort()).toEqual(Object.keys(light).sort());
+  /* what an amount does to a whole is made of the others, so no dark theme says it again */
+  const own = Object.keys(light).filter((role) => !role.startsWith('--color-flow-'));
+  expect(Object.keys(dark).sort()).toEqual(own.sort());
 });
 
 // Without one the browser takes a face of its own for Hangul in a code: a thin one on Windows (issue #632).

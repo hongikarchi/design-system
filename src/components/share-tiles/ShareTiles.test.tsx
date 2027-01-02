@@ -23,6 +23,7 @@ const sample = (p: Record<string, any>) => (
   <ShareTiles
     label="한 달에 쓴 돈"
     parts={paid.slice(0, Number(p.parts ?? 8)).map(([name, value], i) => {
+      if (p.category === 'true') return { name, value, category: ([5, 9, 3, 7] as const)[i] };
       if (p.unknown !== 'true') return { name, value };
       if (i === 3) return { name, value: null, reason: '고지서가 안 옴' };
       return { name, value: i === 5 ? 0 : value };
@@ -30,6 +31,8 @@ const sample = (p: Record<string, any>) => (
     unit="원"
     mark={p.mark === 'true' ? { name: '포장 그릇', words: '줄여 볼 것' } : undefined}
     height={p.height}
+    fill={p.fill}
+    low={p.low === 'true'}
     view={p.view}
   />
 );

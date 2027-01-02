@@ -148,6 +148,12 @@ export const ui: TokenGroup[] = [
       { path: 'color/diverging-mid', type: 'color', ko: '양쪽형 가운데 (중립)' },
       { path: 'color/diverging-high-1', type: 'color', ko: '양쪽형 높은 쪽' },
       { path: 'color/diverging-high-2', type: 'color', ko: '양쪽형 높은 쪽 끝' },
+      { path: 'color/flow-whole', type: 'color', ko: '처음에 있던 것' },
+      { path: 'color/flow-in', type: 'color', ko: '들어온 것' },
+      { path: 'color/flow-out', type: 'color', ko: '나간 것' },
+      { path: 'color/flow-left', type: 'color', ko: '남은 것' },
+      { path: 'color/flow-short', type: 'color', ko: '모자란 것 (0 아래)' },
+      { path: 'figure/pattern', type: 'number', ko: '차트의 무늬 (1 있음, 0 없음)' },
     ],
   },
   {

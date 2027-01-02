@@ -190,6 +190,15 @@
   --color-diverging-high-1: var(--raw-orange-82);
   --color-diverging-high-2: var(--raw-orange-46);
 
+  /* color: what an amount does to a whole: what it begins with, what comes in and goes out, what is left, and a rest
+     under zero. Document pages repeat them too: a var() resolves where it is declared */
+  --color-flow-whole: var(--color-ink);
+  --color-flow-in: var(--color-diverging-high-2);
+  --color-flow-out: var(--color-diverging-low-2);
+  --color-flow-left: var(--color-ink);
+  --color-flow-short: var(--color-ink);
+  --figure-pattern: 1; /* the patterns that tell the parts of a chart apart beside their colours: 0 for none */
+
   /* font and type */
   --font-sans: var(--raw-font-sans);
   --font-mono: var(--raw-font-mono); /* numbers, codes, terms */

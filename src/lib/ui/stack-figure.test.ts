@@ -27,6 +27,16 @@ test('past the limit the smallest are one layer, and its amount is theirs', () =
   expect(namesOf(parts, { limit: 99 })).toHaveLength(7);
 });
 
+test('a part keeps its own hue, and those gathered stay grey', () => {
+  const parts = Array.from({ length: 4 }, (_, i) => part(`${i}`, 10 * (4 - i), 10));
+  parts[0]!.category = 2;
+  parts[3]!.category = 1;
+  const hues = (limit?: number) =>
+    Object.fromEntries(stackFigure({ parts, limit }).names.map((n) => [n.name, n.category]));
+  expect(hues()).toMatchObject({ 0: '2', 1: '4', 2: '3', 3: '1' });
+  expect(hues(3)).toMatchObject({ 0: '2', 1: '1', '그 밖 2개': 'rest' });
+});
+
 test('one scale from zero, and the layers stand on one another', () => {
   const { lines, areas, whole } = stackFigure({
     parts: [part('가', 75, 75), part('나', 45, 75)],

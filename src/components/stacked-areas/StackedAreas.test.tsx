@@ -13,7 +13,7 @@ const sold: Record<string, number[]> = {
   달력: [0, 0, 0, 0, 0, 0, 0, 0, 0, 12, 20, 28],
   엽서: [6, 5, 7, 8, 9, 9, 10, 12, 11, 10, 12, 14],
 };
-const sample = ({ parts = '4', unknown, marks, ...p }: Record<string, any>) => (
+const sample = ({ parts = '4', unknown, marks, category, ...p }: Record<string, any>) => (
   <StackedAreas
     label="달마다 판 것"
     unit="원"
@@ -21,6 +21,7 @@ const sample = ({ parts = '4', unknown, marks, ...p }: Record<string, any>) => (
       .slice(0, Number(parts))
       .map(([name, values], k) => ({
         name,
+        ...(category === 'true' && { category: ([5, 9, 3, 7] as const)[k] }),
         points: values.map((n, i) => ({
           month: `2026-${String(i + 1).padStart(2, '0')}`,
           ...(unknown === 'true' && k === 0 && (i === 5 || i === 6)

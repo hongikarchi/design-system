@@ -41,6 +41,11 @@
   --color-diverging-mid: var(--raw-chart-mid-light);
   --color-diverging-high-1: var(--raw-orange-82);
   --color-diverging-high-2: var(--raw-orange-46);
+  --color-flow-whole: var(--color-ink);
+  --color-flow-in: var(--color-diverging-high-2);
+  --color-flow-out: var(--color-diverging-low-2);
+  --color-flow-left: var(--color-ink);
+  --color-flow-short: var(--color-ink);
 }
 .layout-page[data-mode='dark'] {
   color-scheme: dark;

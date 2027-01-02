@@ -76,7 +76,14 @@ pale grounds of a face (`avatar`, `tone` `tint-1` to `tint-6`) are mixed from th
 
 `--color-sequential-1` to `-5` (magnitude; step 1 is the least in both themes) and `--color-diverging-low-2` to `-high-2`
 (polarity around a neutral middle) are a role group of their own. Where the steps come from and how to use them:
-`docs/DESIGN.md`, "Chart colours".
+`docs/DESIGN.md`, "Chart colours". What a product says in its own theme:
+
+| To say | Roles | Who draws with them |
+| --- | --- | --- |
+| gain and loss | `--color-diverging-high-1`, `-2` and `--color-diverging-low-1`, `-2` | `swing-bars`, `heat-grid` with `sides`, and the flow roles below unless they are set |
+| what comes in, goes out, is left, falls short | `--color-flow-whole` (the first amount), `-in`, `-out`, `-left`, `-short` | `waterfall-chart` |
+| no patterns anywhere | `--figure-pattern: 0` (1 by default) | every chart with patterns that tell its parts apart |
+| which thing it is | `category` on the part: "Figures" | the charts named there |
 
 ### Kept different on purpose
 
@@ -354,6 +361,12 @@ foot and a comment box at the screen's end stay over it.
 - A forecast of a `line-chart` may say how low and how high each month can come (`low`, `high`): a light range that opens
   from the current month, with 높으면, 예상 and 낮으면 and their amounts at its end, and two more columns in the table. Give
   it only when the two come from something, such as how far earlier forecasts missed.
+- `category` (1 to 12) on a part of `stacked-areas`, `share-tiles`, `split-bar` or a `series` of a `column-chart` is the hue
+  it has in every chart, whatever its place in the order. A part without one keeps the hue of its place, or takes the next
+  free one where a given hue has that; 그 밖 stays grey. In `stacked-areas` and `column-chart` the
+  pattern still goes by the place, since two hues may share one.
+- `fill="plain"` on these four leaves out the patterns, `--figure-pattern: 0` in the theme does so for a whole product.
+  Then colour alone tells the parts apart, so the names stand beside them. With high contrast the patterns are always there.
 - A name is written whole, in more lines where it has to be: two that begin alike would read the same when cut.
 - Charts side by side take one scale: `sharedScale(a, b, c)` gives `min` and `max`. A chart has one scale, never two.
 - `target` is one line across with its words, always shown; the amount of the current month is left out where no place is
@@ -389,6 +402,10 @@ foot and a comment box at the screen's end stay over it.
 - `marks` (`line-chart`, `stacked-areas`) says what was done and when: `{ month, words }`, a number over an upright line.
   The words stand beside the numbers where all of them fit, otherwise in a list under the chart, never cut. Mark what we
   did, not what the figures did; a mark beside a rise is no proof, so the title does not say that it caused it.
+- A `split-bar` runs from strong to pale: an order, such as size or risk. Parts without an order take a `category` each;
+  one with a `tone` beside them keeps its step (6 is grey, for what is put aside). Without stripes the seventh part looks
+  like the first, so with `fill="plain"` these need a `category`. `digits={1}` gives the shares one decimal.
+  `amounts="beside"` keeps the amount in the line of its name in a narrow place too, so that a row is no higher for it.
 - A `waterfall-chart` takes the whole and the steps, never the rest: the rest is their sum. A step taken off is a negative
   amount, one that adds a positive one. What is not known is `null` with its `reason` (고지서가 아직 안 옴); the rest then
   says what it is counted without. A tiny step is drawn larger than it is, and its amount says the truth. Where a column
@@ -438,7 +455,8 @@ foot and a comment box at the screen's end stay over it.
   tile to another place. Colour and pattern go by the order given. A tile without room for its words has a number, one too
   small for that only its colour, and the list under the tiles says the rest. Past `limit` (12) the smallest are one grey
   tile, 그 밖 N개. `mark` frames the part the title speaks of. `null` (with its `reason`) is said under the tiles, and the
-  shares are then of what is known; 0 is named in the list.
+  shares are then of what is known; 0 is named in the list. With `height="fill"` they go down to 14rem, with `low` to 6rem,
+  where more of them are named in the list only.
 - `seat-squares` are for seats, places and tickets: `of`, `taken`, and `held` for those not paid yet. More taken than there
   are seats stand under a line and are said (2명 넘침). Squares in a `stat-tile` stay a `mini-chart`; above 40 seats the part
   draws none and shows the counts only.
@@ -570,6 +588,8 @@ Their defaults point at the older roles, so the default look does not know them 
 | `--weight-body`, `-control`, `-title`, `-display`                                                               | the four weights; a part never writes a number                                                                          |
 | `--line-edge`, `--line-mark`, `--color-line-filled`                                                             | the edge round a thing, round a small mark, round what is filled                                                        |
 | `--color-bar`                                                                                                   | a column of a chart that is not the current one                                                                         |
+| `--color-flow-whole`, `-in`, `-out`, `-left`, `-short` | what an amount does in a chart: the first one, what comes in, goes out, is left, falls short of zero; ink, gain and loss |
+| `--figure-pattern` | how strong the patterns in charts are: 1, or 0 for none |
 | `--color-off-target`                                                                                            | a share that is not what it should be (`split-bar`): the warning colour, or a stronger one                              |
 | `--shadow-drop`                                                                                                 | the shadow of the list under the head of the side menu                                                                  |
 | `--shadow-raised`, `--shadow-control`                                                                           | the shadow of a panel and of a button; none by default                                                                  |

@@ -7788,6 +7788,14 @@
                 "False",
                 "True"
               ],
+              "Category": [
+                "False",
+                "True"
+              ],
+              "Fill": [
+                "Pattern",
+                "Plain"
+              ],
               "View": [
                 "Chart",
                 "Table"
@@ -7827,6 +7835,14 @@
                 "false",
                 "true"
               ],
+              "data-category": [
+                "false",
+                "true"
+              ],
+              "data-fill": [
+                "pattern",
+                "plain"
+              ],
               "data-view": [
                 "chart",
                 "table"
@@ -7841,6 +7857,8 @@
             "span": "year",
             "unknown": "false",
             "forecast": "false",
+            "category": "false",
+            "fill": "pattern",
             "view": "chart"
           },
           "parts": {
@@ -7861,6 +7879,7 @@
             "color/ink",
             "color/ink-2",
             "color/ink-3",
+            "figure/pattern",
             "type/small",
             "space/1",
             "space/2",
@@ -8024,6 +8043,22 @@
               "Unknown": [
                 "False",
                 "True"
+              ],
+              "Category": [
+                "False",
+                "True"
+              ],
+              "Fill": [
+                "Pattern",
+                "Plain"
+              ],
+              "Digits": [
+                "0",
+                "1"
+              ],
+              "Amounts": [
+                "Own",
+                "Beside"
               ]
             }
           },
@@ -8045,6 +8080,22 @@
               "data-unknown": [
                 "false",
                 "true"
+              ],
+              "data-category": [
+                "false",
+                "true"
+              ],
+              "data-fill": [
+                "pattern",
+                "plain"
+              ],
+              "data-digits": [
+                "0",
+                "1"
+              ],
+              "data-amounts": [
+                "own",
+                "beside"
               ]
             }
           },
@@ -8052,7 +8103,11 @@
             "targets": "true",
             "height": "own",
             "many": "false",
-            "unknown": "false"
+            "unknown": "false",
+            "category": "false",
+            "fill": "pattern",
+            "digits": "0",
+            "amounts": "own"
           },
           "parts": {
             "막대": "bar",
@@ -8075,6 +8130,7 @@
             "color/sequential-3",
             "color/sequential-4",
             "color/sequential-5",
+            "figure/pattern",
             "type/label",
             "weight/title",
             "space/2",
@@ -8633,6 +8689,14 @@
                 "False",
                 "True"
               ],
+              "Category": [
+                "False",
+                "True"
+              ],
+              "Fill": [
+                "Pattern",
+                "Plain"
+              ],
               "Height": [
                 "Own",
                 "Fill"
@@ -8664,6 +8728,14 @@
                 "false",
                 "true"
               ],
+              "data-category": [
+                "false",
+                "true"
+              ],
+              "data-fill": [
+                "pattern",
+                "plain"
+              ],
               "data-height": [
                 "own",
                 "fill"
@@ -8679,6 +8751,8 @@
             "order": "steady",
             "marks": "false",
             "unknown": "false",
+            "category": "false",
+            "fill": "pattern",
             "height": "own",
             "view": "chart"
           },
@@ -8812,8 +8886,12 @@
             "color/ink",
             "color/ink-2",
             "color/ink-3",
-            "color/diverging-low-2",
-            "color/diverging-high-2",
+            "color/flow-whole",
+            "color/flow-in",
+            "color/flow-out",
+            "color/flow-left",
+            "color/flow-short",
+            "figure/pattern",
             "type/small",
             "weight/body",
             "weight/control",
@@ -9398,9 +9476,21 @@
                 "False",
                 "True"
               ],
+              "Category": [
+                "False",
+                "True"
+              ],
+              "Fill": [
+                "Pattern",
+                "Plain"
+              ],
               "Height": [
                 "Own",
                 "Fill"
+              ],
+              "Low": [
+                "False",
+                "True"
               ],
               "View": [
                 "Chart",
@@ -9424,9 +9514,21 @@
                 "false",
                 "true"
               ],
+              "data-category": [
+                "false",
+                "true"
+              ],
+              "data-fill": [
+                "pattern",
+                "plain"
+              ],
               "data-height": [
                 "own",
                 "fill"
+              ],
+              "data-low": [
+                "false",
+                "true"
               ],
               "data-view": [
                 "chart",
@@ -9438,7 +9540,10 @@
             "parts": "8",
             "mark": "false",
             "unknown": "false",
+            "category": "false",
+            "fill": "pattern",
             "height": "own",
+            "low": "false",
             "view": "chart"
           },
           "parts": {
@@ -9458,6 +9563,7 @@
             "color/bar",
             "color/ink",
             "color/ink-2",
+            "figure/pattern",
             "type/label",
             "type/small",
             "weight/control",
@@ -32567,6 +32673,60 @@
       "group": "color",
       "system": "shared",
       "ko": "양쪽형 높은 쪽 끝",
+      "derived": false
+    },
+    {
+      "path": "color/flow-whole",
+      "css": "--color-flow-whole",
+      "type": "color",
+      "group": "color",
+      "system": "shared",
+      "ko": "처음에 있던 것",
+      "derived": false
+    },
+    {
+      "path": "color/flow-in",
+      "css": "--color-flow-in",
+      "type": "color",
+      "group": "color",
+      "system": "shared",
+      "ko": "들어온 것",
+      "derived": false
+    },
+    {
+      "path": "color/flow-out",
+      "css": "--color-flow-out",
+      "type": "color",
+      "group": "color",
+      "system": "shared",
+      "ko": "나간 것",
+      "derived": false
+    },
+    {
+      "path": "color/flow-left",
+      "css": "--color-flow-left",
+      "type": "color",
+      "group": "color",
+      "system": "shared",
+      "ko": "남은 것",
+      "derived": false
+    },
+    {
+      "path": "color/flow-short",
+      "css": "--color-flow-short",
+      "type": "color",
+      "group": "color",
+      "system": "shared",
+      "ko": "모자란 것 (0 아래)",
+      "derived": false
+    },
+    {
+      "path": "figure/pattern",
+      "css": "--figure-pattern",
+      "type": "number",
+      "group": "color",
+      "system": "shared",
+      "ko": "차트의 무늬 (1 있음, 0 없음)",
       "derived": false
     },
     {
