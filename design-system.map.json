@@ -78,6 +78,7 @@
     "src/components/layout-page": "layout-page",
     "src/components/layout-page-number": "layout-page-number",
     "src/components/layout-steps": "layout-steps",
+    "src/components/limit-dots": "limit-dots",
     "src/components/line-chart": "line-chart",
     "src/components/linear-meter": "linear-meter",
     "src/components/link": "link",

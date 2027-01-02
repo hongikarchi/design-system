@@ -1996,6 +1996,56 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
   }
 }
 
+/* ===== limit-dots · 한도 점 그래프 =====
+   Figma: Charts / Limit dots   Times=16|Many  Under=False|True  Unknown=False|True  Height=Own|Fill  View=Chart|Table
+   Dots along the days under or over one line: the frame, the dots, their names and the words under them are dot-map's.
+   The words of the limit stand at the end of its line, outside the plot, where no dot can meet them. */
+.ui-limit-dots {
+  --_h: 11rem;
+}
+.ui-limit-dots:not([data-view]) {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+/* as wide as its days at every width: no square in a narrow place */
+.ui-limit-dots.ui-dot-map:not([data-form]) > .ui-dot-map__plot {
+  aspect-ratio: auto;
+  height: var(--_h);
+}
+.ui-limit-dots.ui-dot-map[data-height='fill']:not([data-form]) > .ui-dot-map__plot {
+  aspect-ratio: auto;
+  height: auto;
+  min-height: 7rem;
+}
+.ui-limit-dots .ui-dot-map__split > i:first-child {
+  inset: calc(var(--_y) * 1%) calc(var(--_air) * -1) auto;
+  border-top: max(var(--line-mark), 0.09375rem) solid var(--color-ink);
+  border-left: 0;
+  translate: 0 -50%;
+}
+.ui-limit-dots__limit {
+  grid-area: 3 / 3;
+  position: relative;
+  margin: var(--_over) 0 var(--_over) var(--space-2);
+  white-space: nowrap;
+}
+.ui-limit-dots__limit > span {
+  position: relative;
+  top: calc(var(--_y) * 1%);
+  display: block;
+  translate: 0 -50%;
+  color: var(--color-ink-2);
+}
+.ui-limit-dots__limit b {
+  display: block;
+  color: var(--color-ink);
+  font-weight: var(--weight-title);
+}
+.ui-dot-map__sizes i[data-size='over'] {
+  --_d: 0.875rem;
+  border-color: var(--_dot-edge, var(--color-surface));
+  background: var(--_dot-mark, var(--color-ink));
+}
+
 /* ===== slope-chart · 앞뒤 선 그래프 =====
    Figma: Charts / Slope chart   Mark=False|True  Zero=False|True  Unknown=False|True  Height=Own|Fill  View=Chart|Table
    A line a thing, from the time before at the left to the time after at the right, with its name and its amount at both

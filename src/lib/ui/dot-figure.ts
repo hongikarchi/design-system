@@ -1,4 +1,4 @@
-/* dot-figure.ts: what the charts of dots share (`dot-map`, `before-after`, `slope-chart`): which amount is the middle one,
+/* dot-figure.ts: what the charts of dots share (`dot-map`, `before-after`, `limit-dots`, `slope-chart`): which amount is the middle one,
    which dots lie on one another, when one dot stands for ten, and what is said of a thing that cannot be drawn. The
    registry and the React components draw from the same answers. No DOM. */
 import { fullAmount, shortAmount, unknownNote, type Unknown } from './figures';
