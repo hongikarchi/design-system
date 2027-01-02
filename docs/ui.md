@@ -336,7 +336,7 @@ foot and a comment box at the screen's end stay over it.
   whole, a `meter-list` (`max={100}`, `unit="%"`, `note` the amount; without `note` the row says 한도 100%). Not for counts
   that a filter, a tab or a tile already shows.
 
-**Figures** (`line-chart`, `column-chart`, `rank-bars`, `split-bar`, `mini-chart`; which answers which question: `docs/screens.md`,
+**Figures** (`line-chart`, `column-chart`, `rank-bars`, `split-bar`, `mini-chart`, `heat-grid`; which answers which question: `docs/screens.md`,
 "Figures")
 
 - They have no edge and no ground: put them in a `box` with `content="text"`. They are as wide as their place;
@@ -349,13 +349,23 @@ foot and a comment box at the screen's end stay over it.
 - Charts side by side take one scale: `sharedScale(a, b, c)` gives `min` and `max`. A chart has one scale, never two.
 - `target` is one line across with its words, always shown; the amount of the current month is left out where no place is
   free.
-- `view="table"` shows `line-chart` and `column-chart` as a table; the page switches with a `segmented-control` (차트, 표)
+- `view="table"` shows `line-chart`, `column-chart` and `heat-grid` as a table; the page switches with a `segmented-control` (차트, 표)
   in the panel's head and keeps the choice.
 - Two or three amounts a month are `series` of a `column-chart`; more are a table. `axis` gives a value axis, for a panel
   whose head has no total.
 - A `mini-chart` stands at the foot of a `stat-tile` (`chart`). It has no axis, so its first and last known figure are said
   on hover, focus and a tap. `value: null` is a gap in the line or an empty place, and is counted in the words. Squares go
   up to about 40; more are a `linear-meter`.
+- A `heat-grid` is for an amount that depends on two things, where the place of the many is asked before the number. One
+  thing only, such as the months of a year, is a `column-chart`; exact amounts looked up one by one, amounts of different
+  kinds side by side, or three columns and fewer are a `table`.
+- Its amounts run from zero to the greatest in five even steps; `min` and `max` give grids side by side one scale. `sides`
+  (손해, 이익) makes it two hues around zero, as deep for as far on both sides; zero is the middle and belongs to neither.
+  Words on a step are black or white by its lightness, also on a project's own ramp.
+- `mark` frames one cell, the one of now or the one the title speaks of, and `words` says which in the legend. What is not
+  known is `null` (모름) or `{ reason: '안 올림' }`: a dashed cell without colour.
+- Too narrow for its columns, a `heat-grid` scrolls sideways under the names of its rows. It does not turn into lists: it is
+  read down as well as across, and its line runs through both. Keep those names short.
 - A panel's title may be its finding, a sentence; the `caption` under it then says of what, of when and in which unit
   (달마다 들어온 문의 · 2025.12–2026.11 · 건). `note` stays the short word after a title. A title claims only what the numbers
   carry: a few counts, values that are nearly equal and a period that is not over make no finding. Then the title is the
@@ -364,7 +374,8 @@ foot and a comment box at the screen's end stay over it.
   longest title sets the height of all heads in its row, so write them about equally long, two lines at most, and give
   every panel of a row a `caption`. Charts in them take `height="fill"`; rows with another number of panels are another
   `panel-grid`.
-- The marks of a chart are one stop of the Tab key; arrows, Home and End go through them.
+- The marks of a chart are one stop of the Tab key; arrows, Home and End go through them. In a `heat-grid` the arrows go
+  both ways, Home and End along the row.
 
 **Movement.** A sample whose subject is movement sits inside `[data-demo-motion]`; it replays when pressed and does not
 loop. Under reduced motion a transition takes 1 ms, not 0, so that `transitionend` still comes: a size read right after a
@@ -435,7 +446,7 @@ panels, above):
 | The window as panels         | `app-frame` `ground="panels"`; `side-nav` `look="framed"` with `choices` (the chooser and its list; `onSwitch` where the page opens its own), `searchKeys` and `foot`; `switchOpen`: is it open, `switchPopup`: what is that                                             |
 | Panels and cards             | `box` `tone="highlight"`, `category`, `face`, `note`, `caption`, `rule`; `stat-tile` `size="l"`, `frame="flush"`, `chart`                                                                                                                                                                    |
 | Fields and states            | `tag` `category`, `width="even"`; `status-tag` `look="sign"`, `"quiet"` or `"text"` (as the words of its row), `sign="pie"`; `linear-meter` and `meter-list` `bound="none"`, `status`, `category`; `gauge` `form="ring"`                                                 |
-| Figures                      | `line-chart`, `column-chart`, `rank-bars`, `split-bar`, `mini-chart`                                                                                                                                                                                                                   |
+| Figures                      | `line-chart`, `column-chart`, `rank-bars`, `split-bar`, `mini-chart`, `heat-grid`                                                                                                                                                                                                      |
 | Rows with an amount          | `list` `leading="square"` (the icon in a small square), `lines="after"` (a short `meta` after the title), `amount`                                                                                                                                                       |
 | A board                      | `kanban-board` `look="framed"` with a `status` per lane, `refuses` on a lane that takes no card; `laneWidth="least"`: lanes that stay wide enough to read, `narrow="tabs"`: on a phone one lane under tabs (in plain HTML `data-lane-width`, `data-narrow`); `task-card` |
 | A schedule and a calendar    | `schedule-bars`, with `label` for the name a row's link or button is read by; `month-view` `namesShown`, `height="fill"` in a column with a height                                                                                                                       |

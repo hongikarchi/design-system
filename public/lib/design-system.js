@@ -1613,6 +1613,177 @@
 		marks.forEach((m) => m.tabIndex = m === next ? 0 : -1);
 		next.focus();
 	}
+	// src/lib/ui/heat-figure.ts
+	var ONE = [
+		"1",
+		"2",
+		"3",
+		"4",
+		"5"
+	];
+	var TWO = [
+		"low-2",
+		"low-1",
+		"mid",
+		"high-1",
+		"high-2"
+	];
+	var reasonOf = (v) => typeof v === "object" && v?.reason || "모름";
+	function heatFigure({ columns, rows, unit = "", sides, mark, min, max }) {
+		const known = rows.flatMap((r) => r.values).filter((v) => typeof v === "number");
+		const low = min ?? Math.min(0, ...known);
+		const high = max ?? Math.max(0, ...known);
+		const far = Math.max(Math.abs(low), Math.abs(high));
+		const plus = (v) => sides && v > 0 ? "+" : "";
+		const full = (v) => plus(v) + fullAmount(v, unit);
+		const toneOf = (v) => {
+			if (!sides) {
+				const step = Math.floor((v - low) / (high - low || 1) * 5);
+				return ONE[Math.min(4, Math.max(0, step))];
+			}
+			return TWO[2 + Math.sign(v) * (Math.abs(v) > far / 2 ? 2 : 1)];
+		};
+		const turns = (a, b) => !!sides && typeof a === "number" && typeof b === "number" && Math.sign(a) !== Math.sign(b);
+		const shown = rows.some((r) => r.name === mark?.row) && columns.includes(mark.column);
+		const end = (v) => shortAmount(v) + unit;
+		return {
+			heads: columns.map((name) => ({
+				name,
+				now: shown && mark.column === name
+			})),
+			rows: rows.map((r, i) => ({
+				name: r.name,
+				now: shown && mark.row === r.name,
+				cells: columns.map((column, k) => {
+					const v = r.values[k];
+					const now = shown && mark.row === r.name && mark.column === column;
+					const said = typeof v === "number" ? full(v) : reasonOf(v);
+					const turn = [turns(v, r.values[k + 1]) && "end", turns(v, rows[i + 1]?.values[k]) && "below"];
+					return {
+						tone: typeof v === "number" ? toneOf(v) : "none",
+						words: typeof v === "number" ? plus(v) + shortAmount(v) : said,
+						said: now ? `${said}, ${mark.words ?? "지금"}` : said,
+						tip: `${r.name}, ${column}\n${said}`,
+						turn: turn.filter(Boolean).join(" ") || void 0,
+						now,
+						stop: shown ? now : i === 0 && k === 0
+					};
+				})
+			})),
+			legend: {
+				ends: sides ?? [end(low), end(high)],
+				steps: (sides ? TWO : ONE).map((tone) => ({
+					tone,
+					words: tone === "mid" ? "0" : ""
+				})),
+				mark: shown ? mark.words ?? "지금" : void 0
+			},
+			/** The same figures for a table, every amount in full. */
+			table: rows.map((r) => ({
+				name: r.name,
+				cells: columns.map((_, k) => {
+					const v = r.values[k];
+					return typeof v === "number" ? {
+						words: full(v),
+						long: false
+					} : {
+						words: reasonOf(v),
+						long: true
+					};
+				})
+			}))
+		};
+	}
+	/** The cell a key goes to from row `y` and column `x`, as [row, column]; nothing for another key. */
+	function heatStep(key, y, x, rows, columns) {
+		const to = {
+			ArrowRight: [y, x + 1],
+			ArrowLeft: [y, x - 1],
+			ArrowDown: [y + 1, x],
+			ArrowUp: [y - 1, x],
+			Home: [y, 0],
+			End: [y, columns - 1]
+		}[key];
+		const within = (n, count) => Math.min(count - 1, Math.max(0, n));
+		return to && {
+			row: within(to[0], rows),
+			column: within(to[1], columns)
+		};
+	}
+	/** Works the grid in its frame (`.ui-heat-grid__frame`): the keys, one stop of the Tab key, the marked cell brought into
+	sight at first, and on which sides there is more to scroll to (data-scrolls). What it returns lets go of it. */
+	function wireHeatGrid(frame) {
+		const body = frame.querySelector("tbody");
+		const cellOf = (e) => e.target.closest("tbody > tr > td");
+		const show = (cell) => {
+			const names = cell.parentElement.cells[0].getBoundingClientRect();
+			const box = cell.getBoundingClientRect();
+			const cue = parseFloat(getComputedStyle(frame).scrollPaddingRight) || 0;
+			const over = box.right + cue - frame.getBoundingClientRect().right;
+			if (box.left < names.right) frame.scrollLeft += box.left - names.right;
+			else if (over > 0) frame.scrollLeft += Math.min(over, box.left - names.right);
+		};
+		const read = () => {
+			const more = [frame.scrollLeft > 1 && "start", frame.scrollLeft + frame.clientWidth < frame.scrollWidth - 1 && "end"];
+			frame.dataset.scrolls = more.filter(Boolean).join(" ");
+		};
+		const onKey = (e) => {
+			const cell = cellOf(e);
+			if (!cell || e.ctrlKey || e.metaKey || e.altKey) return;
+			const row = cell.parentElement;
+			const columns = row.cells.length - 1;
+			const to = heatStep(e.key, row.sectionRowIndex, cell.cellIndex - 1, body.rows.length, columns);
+			if (!to) return;
+			e.preventDefault();
+			body.rows[to.row].cells[to.column + 1].focus();
+		};
+		const onFocus = (e) => {
+			const cell = cellOf(e);
+			if (!cell) return;
+			body.querySelectorAll("td").forEach((c) => c.tabIndex = c === cell ? 0 : -1);
+			show(cell);
+		};
+		frame.addEventListener("scroll", read, { passive: true });
+		frame.addEventListener("keydown", onKey);
+		frame.addEventListener("focusin", onFocus);
+		const sized = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(read);
+		sized?.observe(frame);
+		sized?.observe(body);
+		const now = body.querySelector("td[data-now]");
+		if (now) show(now);
+		read();
+		return () => {
+			frame.removeEventListener("scroll", read);
+			frame.removeEventListener("keydown", onKey);
+			frame.removeEventListener("focusin", onFocus);
+			sized?.disconnect();
+		};
+	}
+	// src/lib/ui/behaviours/charts/heat-grid.ts
+	function wireHeat(el) {
+		const frame = el.querySelector(".ui-heat-grid__frame");
+		if (!frame) return;
+		wireHeatGrid(frame);
+		const lift = () => {
+			frame.querySelectorAll("td > .ui-tooltip").forEach((tip) => {
+				const cell = tip.parentElement;
+				if (!tip.showPopover || !cell.matches(":hover, :focus-within")) return tip.removeAttribute("popover");
+				const box = cell.getBoundingClientRect();
+				const zoom = tip.currentCSSZoom ?? 1;
+				const [x, y] = [(box.left + box.width / 2) / zoom, box.top / zoom];
+				tip.style.setProperty("--_at", `${y}px auto auto ${x}px`);
+				tip.popover = "manual";
+				if (!tip.matches(":popover-open")) tip.showPopover();
+			});
+		};
+		for (const kind of [
+			"pointerover",
+			"pointerout",
+			"focusin",
+			"scroll"
+		]) on$31(frame, kind, lift);
+		on$31(frame, "focusout", () => requestAnimationFrame(lift));
+	}
 	// src/lib/ui/mini-figure.ts
 	var places$2 = (n) => Number(n.toFixed(2)) || 0;
 	var isKnown = (p) => p.value !== null;
@@ -1733,6 +1904,177 @@
 		const { line, ground, dot, said } = miniLine(points, unit);
 		return whole(label, said, `<span class="ui-mini-chart__plot"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="ui-mini-chart__ground" d="${ground}"></path><path class="ui-mini-chart__line" d="${line}"></path></svg>${dot ? `<i class="ui-mini-chart__dot" style="--_x:${dot.x};--_y:${dot.y}"></i>` : ""}</span>`);
 	};
+	var HOURS = [
+		"9시",
+		"10시",
+		"11시",
+		"12시",
+		"13시",
+		"14시",
+		"15시",
+		"16시",
+		"17시",
+		"18시"
+	];
+	var cups = {
+		월: [
+			4,
+			7,
+			12,
+			21,
+			18,
+			11,
+			9,
+			8,
+			13,
+			16
+		],
+		화: [
+			3,
+			8,
+			10,
+			19,
+			17,
+			9,
+			10,
+			7,
+			12,
+			15
+		],
+		수: [
+			5,
+			6,
+			13,
+			24,
+			20,
+			12,
+			11,
+			9,
+			14,
+			18
+		],
+		목: [
+			4,
+			9,
+			11,
+			22,
+			16,
+			13,
+			9,
+			10,
+			15,
+			17
+		],
+		금: [
+			6,
+			8,
+			15,
+			26,
+			23,
+			14,
+			13,
+			12,
+			19,
+			25
+		],
+		토: [
+			9,
+			16,
+			24,
+			33,
+			38,
+			35,
+			31,
+			27,
+			22,
+			20
+		],
+		일: [
+			8,
+			14,
+			22,
+			30,
+			34,
+			32,
+			26,
+			19,
+			14,
+			10
+		]
+	};
+	var PRICES = [
+		3e3,
+		3500,
+		4e3,
+		4500,
+		5e3
+	];
+	var SOLD = [
+		40,
+		60,
+		80,
+		100,
+		120
+	];
+	/** Cups sold by weekday and hour; or what a day leaves, by price and by cups sold, when a cup costs 1,500 to make and a
+	day 200,000. */
+	var heatSample = (p = {}) => {
+		const two = p.sides === "two";
+		const rows = two ? SOLD.map((n) => ({
+			name: `${n}잔`,
+			values: PRICES.map((price) => ((price - 1500) * n - 2e5) / 1e4)
+		})) : Object.entries(cups).map(([name, values]) => ({
+			name,
+			values: [...values]
+		}));
+		if (p.unknown === "true") {
+			rows[1].values[0] = { reason: "쉼" };
+			rows[2].values[2] = null;
+		}
+		const marked = p.mark !== "false";
+		return two ? {
+			label: "값과 잔 수에 따라 하루에 남는 돈",
+			corner: "하루에",
+			columns: PRICES.map((n) => fullAmount(n, "원")),
+			rows,
+			unit: "만원",
+			sides: ["손해", "이익"],
+			mark: marked ? {
+				row: "80잔",
+				column: "4,000원"
+			} : void 0
+		} : {
+			label: "요일과 시각마다 판 잔",
+			corner: "요일",
+			columns: HOURS,
+			rows,
+			unit: "잔",
+			mark: marked ? {
+				row: "금",
+				column: "14시"
+			} : void 0
+		};
+	};
+	var heatGrid = (p = {}, given = heatSample(p)) => {
+		const { label, corner, columns } = given;
+		const { heads, rows, legend, table } = heatFigure(given);
+		const height = p.height === "fill" ? p.height : void 0;
+		if (p.view === "table") return `<div ${attrs$30("heat-grid", {
+			height,
+			view: p.view
+		})}><div class="ui-table-wrap" data-pin="first" data-ui="table-scroll"><table ${attrs$30("table", {
+			density: "compact",
+			state: "default",
+			total: "false",
+			pin: "first",
+			"name-width": "fixed",
+			scroll: "own",
+			frame: "none"
+		})} tabindex="0" aria-label="${label}"><thead><tr>${[corner, ...columns].map((h, i) => `<th${i ? " data-type=\"num\"" : ""}><span class="ui-table__label">${h}</span></th>`).join("")}</tr></thead><tbody>${table.map((r) => `<tr><th scope="row">${r.name}</th>${r.cells.map((c) => `<td data-type="num"${c.long ? " data-wrap=\"\"" : ""}>${c.words}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>`;
+		const cell = (c) => `<td class="ui-tooltip-anchor"${flag$1("now", c.now)}${c.turn ? ` data-turn="${c.turn}"` : ""} aria-label="${c.said}" tabindex="${c.stop ? 0 : -1}"><span class="ui-heat-grid__cell" data-tone="${c.tone}">${c.words}</span><span class="ui-tooltip" data-side="top" role="tooltip" aria-hidden="true">${c.tip}</span></td>`;
+		return `<div ${attrs$30("heat-grid", { height })} data-ui="heat-grid"><div class="ui-heat-grid__frame"><table class="ui-heat-grid__table" role="grid" aria-readonly="true" aria-label="${label}" style="--_n:${columns.length}"><thead><tr><th scope="col"><span class="ui-heat-grid__name">${corner}</span></th>${heads.map((h) => `<th scope="col"${flag$1("now", h.now)}>${h.name}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr><th scope="row"${flag$1("now", r.now)}><span class="ui-heat-grid__name">${r.name}</span></th>${r.cells.map(cell).join("")}</tr>`).join("")}</tbody></table></div><div class="ui-heat-grid__legend" aria-hidden="true"><span>${legend.ends[0]}<span class="ui-heat-grid__ramp">${legend.steps.map((s) => `<i data-tone="${s.tone}">${s.words}</i>`).join("")}</span>${legend.ends[1]}</span>${legend.mark ? `<span><i></i>${legend.mark}</span>` : ""}</div></div>`;
+	};
+	UI.part("heat-grid", wireHeat);
 	var charts = {
 		id: "charts",
 		ko: "대시보드 그래프",
@@ -1810,6 +2152,105 @@
 				},
 				{ form: "squares" }
 			].map((p) => miniChart(p)).join("")}</div>`
+		}, {
+			id: "heat-grid",
+			ko: "색 칸 그래프",
+			en: "Heat grid",
+			also: [
+				"히트맵",
+				"열지도",
+				"색 표"
+			],
+			keywords: [
+				"많을수록 짙은 칸",
+				"요일과 시각마다 얼마나 많은지",
+				"값과 수량에 따라 이익이 되는 곳",
+				"0을 가운데 둔 두 색"
+			],
+			use: "두 가지를 가로와 세로에 놓고 언제 어디가 많은지, 또는 어디서부터 이익인지 볼 때.",
+			rules: [
+				"많고 적음은 한 색의 짙기로, 0을 가운데 둔 값은 두 색으로 보인다(sides). 숫자는 늘 칸 안에 적는다.",
+				"두 색일 때는 부호가 바뀌는 칸 사이에 선이 그어진다. 0은 어느 쪽도 아니고 가운데 색이다.",
+				"테두리는 지금 칸이나 제목이 말하는 칸 하나에만 두른다. 그 뜻은 표시 설명에 나온다.",
+				"모르거나 한 적이 없는 것은 0이 아니다. 까닭을 적은 빈칸으로 둔다.",
+				"좁은 곳에서는 칸을 줄이지 않는다. 줄 이름은 그대로 있고 칸이 옆으로 밀린다."
+			],
+			diff: {
+				table: "정확한 수를 하나씩 읽기보다 어디가 짙은지 먼저 볼 때",
+				"column-chart": "한 가지가 아니라 두 가지(요일과 시각)에 따라 달라지는 양"
+			},
+			props: {
+				sides: ["one", "two"],
+				mark: ["true", "false"],
+				unknown: ["false", "true"],
+				height: ["own", "fill"],
+				view: ["chart", "table"]
+			},
+			labels: {
+				sides: "색",
+				one: "한 색의 짙기",
+				two: "0을 가운데 둔 두 색",
+				mark: "테두리를 두른 칸",
+				unknown: "값이 없는 칸",
+				height: "높이",
+				own: "정해진 높이",
+				fill: "놓인 자리를 채움",
+				view: "보기",
+				chart: "그래프",
+				table: "표"
+			},
+			parts: {
+				"밀리는 자리": "frame",
+				표: "table",
+				"줄 이름": "name",
+				칸: "cell",
+				"표시 설명": "legend",
+				"색의 단계": "ramp"
+			},
+			slots: {},
+			needs: ["basics", "feedback"],
+			tokens: [
+				"color/surface",
+				"color/ink",
+				"color/ink-2",
+				"color/ink-3",
+				"color/line",
+				"color/sequential-1",
+				"color/sequential-2",
+				"color/sequential-3",
+				"color/sequential-4",
+				"color/sequential-5",
+				"color/diverging-low-2",
+				"color/diverging-low-1",
+				"color/diverging-mid",
+				"color/diverging-high-1",
+				"color/diverging-high-2",
+				"type/label",
+				"type/small",
+				"weight/body",
+				"weight/title",
+				"space/1",
+				"space/2",
+				"space/3",
+				"space/4",
+				"radius/s",
+				"line/hair",
+				"line/mark"
+			],
+			wide: true,
+			render: (p) => heatGrid(p),
+			stage: () => {
+				const two = heatSample({ sides: "two" });
+				const rows = two.rows.slice(1, 3).map((r) => ({
+					...r,
+					values: r.values.slice(1)
+				}));
+				return `<div class="demo-charts-heat">${heatGrid({}, {
+					...two,
+					columns: two.columns.slice(1),
+					rows
+				})}</div>`;
+			}
 		}]
 	};
 	// src/lib/ui/topics/basics.ts

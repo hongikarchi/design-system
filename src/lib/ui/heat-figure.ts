@@ -1,0 +1,163 @@
+/* heat-figure.ts: the cells of a `heat-grid`: the step of colour each stands on, what it says, and the lines where the
+   sign turns; and its keys. The registry and the React component draw from the same answers. */
+import { fullAmount, shortAmount, type FigureScale } from './figures';
+
+/** An amount, or what stands in an empty cell: null where it is not known (모름), or the reason there is none. */
+export type HeatValue = number | null | { reason: string };
+export interface HeatRow {
+  name: string;
+  /** One for each column, in order. */
+  values: HeatValue[];
+}
+/** The cell of now, or the one the title speaks of, by the names of its row and column. */
+export interface HeatMark {
+  row: string;
+  column: string;
+  /** What its frame means, in the legend (지금). */
+  words?: string;
+}
+export interface HeatGiven extends Partial<FigureScale> {
+  columns: string[];
+  rows: HeatRow[];
+  /** After the amount in full (건, 만원). */
+  unit?: string;
+  /** What is under zero and what is over it (손해, 이익): two hues around zero in place of one. */
+  sides?: [string, string];
+  mark?: HeatMark;
+}
+
+const ONE = ['1', '2', '3', '4', '5'];
+const TWO = ['low-2', 'low-1', 'mid', 'high-1', 'high-2'];
+
+const reasonOf = (v: HeatValue | undefined) => (typeof v === 'object' && v?.reason) || '모름';
+
+export function heatFigure({ columns, rows, unit = '', sides, mark, min, max }: HeatGiven) {
+  const known = rows.flatMap((r) => r.values).filter((v) => typeof v === 'number');
+  const low = min ?? Math.min(0, ...known);
+  const high = max ?? Math.max(0, ...known);
+  const far = Math.max(Math.abs(low), Math.abs(high));
+  const plus = (v: number) => (sides && v > 0 ? '+' : '');
+  const full = (v: number) => plus(v) + fullAmount(v, unit);
+  const toneOf = (v: number) => {
+    if (!sides) {
+      const step = Math.floor(((v - low) / (high - low || 1)) * 5);
+      return ONE[Math.min(4, Math.max(0, step))]!;
+    }
+    /* as deep on both sides for as far from zero; only zero itself is the middle */
+    return TWO[2 + Math.sign(v) * (Math.abs(v) > far / 2 ? 2 : 1)]!;
+  };
+  const turns = (a: HeatValue | undefined, b: HeatValue | undefined) =>
+    !!sides && typeof a === 'number' && typeof b === 'number' && Math.sign(a) !== Math.sign(b);
+  const shown = rows.some((r) => r.name === mark?.row) && columns.includes(mark!.column);
+  const end = (v: number) => shortAmount(v) + unit;
+  return {
+    heads: columns.map((name) => ({ name, now: shown && mark!.column === name })),
+    rows: rows.map((r, i) => ({
+      name: r.name,
+      now: shown && mark!.row === r.name,
+      cells: columns.map((column, k) => {
+        const v = r.values[k];
+        const now = shown && mark!.row === r.name && mark!.column === column;
+        const said = typeof v === 'number' ? full(v) : reasonOf(v);
+        const turn = [
+          turns(v, r.values[k + 1]) && 'end',
+          turns(v, rows[i + 1]?.values[k]) && 'below',
+        ];
+        return {
+          tone: typeof v === 'number' ? toneOf(v) : 'none',
+          words: typeof v === 'number' ? plus(v) + shortAmount(v) : said,
+          said: now ? `${said}, ${mark!.words ?? '지금'}` : said,
+          tip: `${r.name}, ${column}\n${said}`,
+          turn: turn.filter(Boolean).join(' ') || undefined,
+          now,
+          /* the one stop of the Tab key */
+          stop: shown ? now : i === 0 && k === 0,
+        };
+      }),
+    })),
+    legend: {
+      ends: sides ?? [end(low), end(high)],
+      steps: (sides ? TWO : ONE).map((tone) => ({ tone, words: tone === 'mid' ? '0' : '' })),
+      mark: shown ? (mark!.words ?? '지금') : undefined,
+    },
+    /** The same figures for a table, every amount in full. */
+    table: rows.map((r) => ({
+      name: r.name,
+      cells: columns.map((_, k) => {
+        const v = r.values[k];
+        return typeof v === 'number'
+          ? { words: full(v), long: false }
+          : { words: reasonOf(v), long: true };
+      }),
+    })),
+  };
+}
+
+/** The cell a key goes to from row `y` and column `x`, as [row, column]; nothing for another key. */
+export function heatStep(key: string, y: number, x: number, rows: number, columns: number) {
+  const to = {
+    ArrowRight: [y, x + 1],
+    ArrowLeft: [y, x - 1],
+    ArrowDown: [y + 1, x],
+    ArrowUp: [y - 1, x],
+    Home: [y, 0],
+    End: [y, columns - 1],
+  }[key];
+  const within = (n: number, count: number) => Math.min(count - 1, Math.max(0, n));
+  return to && { row: within(to[0]!, rows), column: within(to[1]!, columns) };
+}
+
+/** Works the grid in its frame (`.ui-heat-grid__frame`): the keys, one stop of the Tab key, the marked cell brought into
+    sight at first, and on which sides there is more to scroll to (data-scrolls). What it returns lets go of it. */
+export function wireHeatGrid(frame: HTMLElement): () => void {
+  const body = frame.querySelector('tbody')!;
+  const cellOf = (e: Event) =>
+    (e.target as Element).closest<HTMLTableCellElement>('tbody > tr > td');
+  /* a browser counts a cell under the names that stay as in sight, so it is brought out from behind them here */
+  const show = (cell: HTMLTableCellElement) => {
+    const names = (cell.parentElement as HTMLTableRowElement).cells[0]!.getBoundingClientRect();
+    const box = cell.getBoundingClientRect();
+    const cue = parseFloat(getComputedStyle(frame).scrollPaddingRight) || 0;
+    const over = box.right + cue - frame.getBoundingClientRect().right;
+    if (box.left < names.right) frame.scrollLeft += box.left - names.right;
+    else if (over > 0) frame.scrollLeft += Math.min(over, box.left - names.right);
+  };
+  const read = () => {
+    const more = [
+      frame.scrollLeft > 1 && 'start',
+      frame.scrollLeft + frame.clientWidth < frame.scrollWidth - 1 && 'end',
+    ];
+    frame.dataset.scrolls = more.filter(Boolean).join(' ');
+  };
+  const onKey = (e: KeyboardEvent) => {
+    const cell = cellOf(e);
+    if (!cell || e.ctrlKey || e.metaKey || e.altKey) return;
+    const row = cell.parentElement as HTMLTableRowElement;
+    const columns = row.cells.length - 1;
+    const to = heatStep(e.key, row.sectionRowIndex, cell.cellIndex - 1, body.rows.length, columns);
+    if (!to) return;
+    e.preventDefault();
+    body.rows[to.row]!.cells[to.column + 1]!.focus();
+  };
+  const onFocus = (e: FocusEvent) => {
+    const cell = cellOf(e);
+    if (!cell) return;
+    body.querySelectorAll('td').forEach((c) => (c.tabIndex = c === cell ? 0 : -1));
+    show(cell);
+  };
+  frame.addEventListener('scroll', read, { passive: true });
+  frame.addEventListener('keydown', onKey);
+  frame.addEventListener('focusin', onFocus);
+  const sized = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(read);
+  sized?.observe(frame);
+  sized?.observe(body);
+  const now = body.querySelector<HTMLTableCellElement>('td[data-now]');
+  if (now) show(now);
+  read();
+  return () => {
+    frame.removeEventListener('scroll', read);
+    frame.removeEventListener('keydown', onKey);
+    frame.removeEventListener('focusin', onFocus);
+    sized?.disconnect();
+  };
+}

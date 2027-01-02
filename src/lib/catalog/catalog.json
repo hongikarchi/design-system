@@ -8454,6 +8454,123 @@
             "line/hair",
             "line/mark"
           ]
+        },
+        {
+          "id": "heat-grid",
+          "ko": "색 칸 그래프",
+          "en": "Heat grid",
+          "also": [
+            "히트맵",
+            "열지도",
+            "색 표"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "많을수록 짙은 칸",
+            "요일과 시각마다 얼마나 많은지",
+            "값과 수량에 따라 이익이 되는 곳",
+            "0을 가운데 둔 두 색"
+          ],
+          "use": "두 가지를 가로와 세로에 놓고 언제 어디가 많은지, 또는 어디서부터 이익인지 볼 때.",
+          "diff": {
+            "table": "정확한 수를 하나씩 읽기보다 어디가 짙은지 먼저 볼 때",
+            "column-chart": "한 가지가 아니라 두 가지(요일과 시각)에 따라 달라지는 양"
+          },
+          "figma": {
+            "component": "Charts / Heat grid",
+            "properties": {
+              "Sides": [
+                "One",
+                "Two"
+              ],
+              "Mark": [
+                "True",
+                "False"
+              ],
+              "Unknown": [
+                "False",
+                "True"
+              ],
+              "Height": [
+                "Own",
+                "Fill"
+              ],
+              "View": [
+                "Chart",
+                "Table"
+              ]
+            }
+          },
+          "html": {
+            "class": "ui-heat-grid",
+            "attributes": {
+              "data-sides": [
+                "one",
+                "two"
+              ],
+              "data-mark": [
+                "true",
+                "false"
+              ],
+              "data-unknown": [
+                "false",
+                "true"
+              ],
+              "data-height": [
+                "own",
+                "fill"
+              ],
+              "data-view": [
+                "chart",
+                "table"
+              ]
+            }
+          },
+          "defaults": {
+            "sides": "one",
+            "mark": "true",
+            "unknown": "false",
+            "height": "own",
+            "view": "chart"
+          },
+          "parts": {
+            "밀리는 자리": "frame",
+            "표": "table",
+            "줄 이름": "name",
+            "칸": "cell",
+            "표시 설명": "legend",
+            "색의 단계": "ramp"
+          },
+          "slots": {},
+          "tokens": [
+            "color/surface",
+            "color/ink",
+            "color/ink-2",
+            "color/ink-3",
+            "color/line",
+            "color/sequential-1",
+            "color/sequential-2",
+            "color/sequential-3",
+            "color/sequential-4",
+            "color/sequential-5",
+            "color/diverging-low-2",
+            "color/diverging-low-1",
+            "color/diverging-mid",
+            "color/diverging-high-1",
+            "color/diverging-high-2",
+            "type/label",
+            "type/small",
+            "weight/body",
+            "weight/title",
+            "space/1",
+            "space/2",
+            "space/3",
+            "space/4",
+            "radius/s",
+            "line/hair",
+            "line/mark"
+          ]
         }
       ]
     },
