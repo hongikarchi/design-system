@@ -127,7 +127,7 @@ test('a range under known months, with the words of the page, zero in the scale,
     'aria-label="2026.02 −5,100,000원, 한 번씩 더 −3,900,000원, 그대로 −4,800,000원"',
   );
   expect(html).toContain(
-    'data-bare="true" role="img" aria-label="2026.12, 한 번씩 더 12,100,000원, 그대로 8,200,000원"',
+    'data-dotless="true" role="img" aria-label="2026.12, 한 번씩 더 12,100,000원, 그대로 8,200,000원"',
   );
   expect(html.match(/data-zero="true"/g)).toHaveLength(1);
   expect(html.match(/__bound" data-known/g)).toHaveLength(2);

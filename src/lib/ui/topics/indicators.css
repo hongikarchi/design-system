@@ -905,7 +905,7 @@
     fill: none;
   }
   .ui-line-chart__rule[data-zero] {
-    border-top-width: 0.1875rem;
+    outline: 0.0625rem solid var(--color-ink); /* all lines are ink there; an outline moves nothing */
   }
 }
 /* one line across in full ink, thinner than the amounts' and whole, with its words on it. A script that measures the
@@ -954,7 +954,7 @@
   background: var(--color-surface);
 }
 /* a range alone: no dot, but what it says answers there */
-.ui-line-chart__plot .ui-line-chart__dot[data-bare] {
+.ui-line-chart__plot .ui-line-chart__dot[data-dotless] {
   border: 0;
   background: none;
 }

@@ -192,7 +192,7 @@ function Lines({
                   now: m.now ? 'true' : undefined,
                   forecast: m.forecast ? 'true' : undefined,
                   least: m.atLeast ? 'true' : undefined,
-                  bare: m.bare ? 'true' : undefined,
+                  dotless: m.bare ? 'true' : undefined,
                 })}
                 role="img"
                 aria-label={m.words}

@@ -218,7 +218,7 @@ const lineChart = (
   return `<div ${attrs('line-chart', { size: p.size, height: filled(p), marks: notes.length ? 'true' : undefined, notes: page })} style="--_n:${points.length}" data-ui="line-chart"><div class="ui-line-chart__axis" aria-hidden="true">${lines.map((l) => `<span style="--_y:${l.y}">${l.words}</span>`).join('')}</div><div class="ui-line-chart__plot">${lines.map((l) => `<i class="ui-line-chart__rule"${flag('zero', l.zero)} style="--_y:${l.y}"></i>`).join('')}<svg class="ui-line-chart__line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${range ? `<path class="ui-line-chart__range" d="${range.ground}"></path>${range.bounds.map((d) => `<path class="ui-line-chart__bound"${flag('known', range.known)} d="${d}"></path>`).join('')}` : ''}<path d="${path}"></path>${forecast ? `<path d="${forecast.path}" data-forecast="true"></path>` : ''}</svg>${target ? `<span class="ui-line-chart__target" aria-hidden="true" data-at="${target.at}" data-side="${target.side}" style="--_y:${target.y}"><span>${target.words}</span></span>` : ''}${noteMarks(notes)}<ul aria-label="${label}${target ? `, ${target.full}` : ''}">${spots
     .map(
       (m) =>
-        `<li>${markOf('ui-line-chart__dot', m.words, m.stop, `--_y:${m.y};--_x:${m.x}`, m.side, flag('now', m.now) + flag('forecast', m.forecast) + flag('least', m.atLeast) + flag('bare', m.bare), m.tip)}</li>`,
+        `<li>${markOf('ui-line-chart__dot', m.words, m.stop, `--_y:${m.y};--_x:${m.x}`, m.side, flag('now', m.now) + flag('forecast', m.forecast) + flag('least', m.atLeast) + flag('dotless', m.bare), m.tip)}</li>`,
     )
     .join(
       '',
