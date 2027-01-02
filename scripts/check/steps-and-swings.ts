@@ -181,12 +181,12 @@ for (const look of LOOKS) {
     for (const width of [400, 440, 480, 535, 600, 680, 800]) {
       await show(look, width, 'alone', name);
       const { turned, joined } = await ask<Stairs>('stairs()');
-      if ((stood && turned) || !joined || (width >= 535 && turned)) wrong.push(`${name} ${width}: ${turned ? 'rows' : 'columns'}`); // prettier-ignore
+      if ((stood && turned) || !joined || (turned && width >= (name === 'ten' ? 600 : 535))) wrong.push(`${name} ${width}: ${turned ? 'rows' : 'columns'}`); // prettier-ignore
       stood ||= !turned;
       wrong.push(...(await ask<string[]>('faults()')).map((f) => `${name} ${width}: ${f}`));
     }
   }
-  await ok(!wrong.length, `${look}: up to ten columns stand upright in 535, all words apart ${wrong.slice(0, 4).join('; ')}`); // prettier-ignore
+  await ok(!wrong.length, `${look}: up to nine columns stand upright in 535, ten from 600, all words apart ${wrong.slice(0, 4).join('; ')}`); // prettier-ignore
   await show(look, 700, 'alone', 'swings');
   const s = await ask<Swing>('swing()');
   await ok(

@@ -4109,12 +4109,11 @@
 			...steps.map((s, i) => columnOf("step", s.name, s.value, [levels[i + 1], levels[i + 2]], s.value === null ? unknownNote(s) || void 0 : void 0, s.known)),
 			columnOf("rest", rest, left, [0, left], without.length ? `${without.join(", ")} 없이 셈` : void 0)
 		];
-		const amounts = columns.map((c) => widthOf(c.words));
 		const widest = (wide) => Number(Math.max(...wide).toFixed(2));
 		return {
 			vars: {
 				"--_name": widest(columns.flatMap((c) => [inTwoLines(c.name.split(/(?<= )/)), ...(c.note ?? "").split(" ").map(wideOf)])),
-				"--_amount": widest(amounts.map((w, i) => (w + (amounts[i + 1] ?? w)) / 2))
+				"--_amount": widest(columns.map((c) => widthOf(c.words)))
 			},
 			zero: y(0),
 			hangs: columns.some((c) => c.under),

@@ -81,7 +81,6 @@ export function waterfallFigure(given: WaterfallGiven) {
     ),
     columnOf('rest', rest, left, [0, left], without.length ? `${without.join(', ')} 없이 셈` : undefined), // prettier-ignore
   ];
-  const amounts = columns.map((c) => widthOf(c.words));
   const widest = (wide: number[]) => Number(Math.max(...wide).toFixed(2));
   return {
     /* in letters, how wide the names, in two lines, and the amounts are at most: as long as a column has that room it stands */
@@ -92,7 +91,7 @@ export function waterfallFigure(given: WaterfallGiven) {
           ...(c.note ?? '').split(' ').map(wideOf),
         ]),
       ),
-      '--_amount': widest(amounts.map((w, i) => (w + (amounts[i + 1] ?? w)) / 2)),
+      '--_amount': widest(columns.map((c) => widthOf(c.words))),
     },
     zero: y(0),
     hangs: columns.some((c) => c.under),

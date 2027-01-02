@@ -446,8 +446,8 @@ foot and a comment box at the screen's end stay over it.
 - A `waterfall-chart` takes the whole and the steps, never the rest: the rest is their sum. A step taken off is a negative
   amount, one that adds a positive one. What is not known is `null` with its `reason` (고지서가 아직 안 옴); the rest then
   says what it is counted without. A tiny step is drawn larger than it is, and its amount says the truth. Where a column
-  would be too narrow for its amount and its name in two lines, or the whole for 27rem, the columns turn into rows: a
-  whole, eight steps with short names and the rest stand in about 535px. `orientation="vertical"` asks for the rows in a wide place
+  would be too narrow for its amount and its name in two lines, or the whole for 27rem, the columns turn into rows: nine
+  short names stand in about 535px. `orientation="vertical"` asks for the rows in a wide place
   too, for many steps or long names.
 - `swing-bars` change one thing at a time and sort themselves, the longest first; `note` says by how much (2,500원 올림). The
   side says what is done, `sides` in its words (반대로 하면, 이렇게 하면); the sign and the colour say gain or loss. `opposite`
