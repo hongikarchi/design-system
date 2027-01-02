@@ -4464,7 +4464,7 @@
 	}
 	var drawn$1 = /* @__PURE__ */ new WeakMap();
 	/** Cuts the tiles to the real size of their place, now and whenever it changes, and has those that are too small for
-	their words named in the list under them. In a low place the list names as many as have room there and how many more
+	their words named in the list under them, and again when a font has come, in which words are as wide as they stay. In a low place the list names as many as have room there and how many more
 	there are. Gives back what ends it. */
 	function placeTiles(root) {
 		const box = root.querySelector(".ui-share-tiles__tiles");
@@ -4527,7 +4527,11 @@
 		place();
 		const watch = new ResizeObserver(place);
 		watch.observe(root);
-		return () => watch.disconnect();
+		document.fonts?.addEventListener("loadingdone", place);
+		return () => {
+			watch.disconnect();
+			document.fonts?.removeEventListener("loadingdone", place);
+		};
 	}
 	// src/lib/ui/topics/charts.ts
 	var { attrs: attrs$30 } = UI;
