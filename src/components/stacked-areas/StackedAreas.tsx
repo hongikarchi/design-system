@@ -30,6 +30,9 @@ export interface StackedAreasProps extends Omit<HTMLAttributes<HTMLDivElement>, 
   order?: 'steady' | 'given';
   /** At most so many layers, 2 to 6: past it the smallest parts are one layer, 그 밖 N개. */
   limit?: number;
+  /** `under`: the names and their shares are a list under the chart at any width, for long names; they stand beside their
+      layers when left out. */
+  names?: 'beside' | 'under';
   /** What was done and when (새 메뉴): an upright line at its time with a number, and its words beside the number or,
       where they do not fit, in a list under the chart; the number says them too, on hover, on focus and on a tap. */
   marks?: TimeNote[];
@@ -55,6 +58,7 @@ export function StackedAreas({ view = 'chart', ...props }: StackedAreasProps) {
     unit,
     order: _o,
     limit: _l,
+    names: _s,
     marks,
     notes: _n,
     fill: _f,
@@ -79,6 +83,7 @@ function Areas({
   unit,
   order,
   limit,
+  names: placed,
   marks: given = [],
   notes: listed,
   fill,
@@ -103,6 +108,7 @@ function Areas({
       {...dataProps({
         height: height === 'fill' ? height : undefined,
         fill: fill === 'plain' ? fill : undefined,
+        names: placed === 'under' ? placed : undefined,
         marks: notes.length ? 'true' : undefined,
         notes: listed === 'page' ? listed : undefined,
       })}

@@ -741,10 +741,12 @@
   padding-top: var(--space-2);
   border-radius: inherit;
 }
-.ui-stat-tile__chart > .ui-mini-chart[data-height='fill'] {
+.ui-stat-tile__chart > .ui-mini-chart:is([data-height='fill'], [data-height='inset']) {
   align-self: stretch;
-  width: auto;
   height: auto;
+}
+.ui-stat-tile__chart > .ui-mini-chart[data-height='fill'] {
+  width: auto;
   margin: 0 calc(-1 * var(--_side)) calc(-1 * var(--_foot));
   border-radius: inherit;
   border-start-start-radius: 0;

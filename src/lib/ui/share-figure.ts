@@ -25,6 +25,10 @@ export interface ShareGiven {
   /** After the amount in full (원, 잔). */
   unit?: string;
   mark?: ShareMark;
+  /** Digits after the point of a share; 0 when left out. */
+  digits?: 0 | 1;
+  /** `none`: the values are shares already, all of the whole, so no amount stands beside a share. */
+  amounts?: 'own' | 'none';
   /** How many tiles there are at most, twelve or fewer: the smallest parts past it are one tile, 그 밖 N개. */
   limit?: number;
 }
@@ -36,16 +40,14 @@ const MOST = 12;
 /* the size the words are fitted to until the browser measures: the chart's own, in a wide panel */
 const [WIDE, HIGH] = [560, 272];
 
-const shareWords = (share: number, bound = '') =>
-  bound && share < 100
-    ? bound === ' 이하' && share < 0.5
-      ? '1% 미만'
-      : `${share < 0.5 || share > 99.5 ? Number(share.toFixed(1)) : Math.round(share)}%${bound}`
-    : share < 0.5
-      ? '1% 미만'
-      : share > 99.5 && share < 100
-        ? '99% 넘음'
-        : `${Math.round(share)}%`;
+const shareWords = (share: number, bound = '', digits = 0) => {
+  const least = 10 ** -digits;
+  const [low, high] = [share < least / 2, share > 100 - least / 2 && share < 100];
+  const words = (Math.round(share / least) * least).toFixed(digits);
+  if (bound && share < 100 && !(bound === ' 이하' && low))
+    return `${low || high ? Number(share.toFixed(digits + 1)) : words}%${bound}`;
+  return low ? `${least}% 미만` : high ? `${100 - least}% 넘음` : `${words}%`;
+};
 /** An amount as short as it can be told beside its unit: 312만원, but 12,000만원. */
 const amountIn = (v: number, unit: string) =>
   v < 1e4 || /^[천만억]/.test(unit) ? fullAmount(v, unit) : shortAmount(v) + unit;
@@ -104,7 +106,8 @@ export function tileRects(amounts: number[], aspect: number, before?: TileCuts) 
   };
 }
 
-export function shareFigure({ parts, unit = '', mark, limit = MOST }: ShareGiven) {
+export function shareFigure({ parts, unit = '', mark, limit = MOST, digits, amounts }: ShareGiven) {
+  const bare = amounts === 'none';
   const sized = parts.filter((p): p is SharePart & { value: number } => (p.value ?? 0) > 0);
   const largest = [...sized].sort((a, b) => b.value - a.value);
   const most = Math.min(MOST, Math.max(2, limit));
@@ -126,7 +129,10 @@ export function shareFigure({ parts, unit = '', mark, limit = MOST }: ShareGiven
         : least(sized.filter((p) => !own.includes(p)))
           ? ''
           : ' 이상',
+      digits,
     );
+  const sizeOf = (p: SharePart & { value: number }) =>
+    bare ? shareIn(p.value, [p]) : fullAmount(p.value, unit) + over([p]);
   const unsure = sized.filter((p) => p.atLeast).length > 1;
   const tiles = [
     ...largest.slice(0, largest.length - rest.length).map((p) => ({
@@ -144,7 +150,7 @@ export function shareFigure({ parts, unit = '', mark, limit = MOST }: ShareGiven
             value: rest.reduce((all, p) => all + p.value, 0),
             category: 'rest',
             of: rest as SharePart[],
-            holds: rest.map((p) => `${p.name} ${fullAmount(p.value, unit)}${over([p])}`),
+            holds: rest.map((p) => `${p.name} ${sizeOf(p)}`),
           },
         ]
       : []),
@@ -158,24 +164,28 @@ export function shareFigure({ parts, unit = '', mark, limit = MOST }: ShareGiven
     name: p.name,
     cells: [
       {
-        words: p.value === null ? unknownWords(p) : fullAmount(p.value, unit) + over([p]),
+        words: p.value === null ? unknownWords(p) : sizeOf({ ...p, value: p.value }),
         long: p.value === null && !!p.reason,
       },
-      { words: p.value && p.value > 0 ? shareIn(p.value, [p]) : '', long: false },
+      ...(bare
+        ? []
+        : [{ words: p.value && p.value > 0 ? shareIn(p.value, [p]) : '', long: false }]),
     ],
   });
   return {
     tiles: tiles.map((t, i) => {
       const share = shareIn(t.value, t.of);
       const marked = t.name === mark?.name;
-      const amount = amountIn(t.value, unit) + over(t.of);
+      const amount = bare ? '' : amountIn(t.value, unit) + over(t.of);
       const [w, h] = [(rects[i]!.w * WIDE) / 100 - 14, (rects[i]!.h * HIGH) / 100 - 14];
       /* words of 13px in lines of 17px, never broken inside a word */
-      const lines = Math.ceil((widthOf(t.name) * 13) / w) + 2;
-      const widest = Math.max(...[...t.name.split(' '), amount].map(widthOf)) * 13;
+      const lines = Math.ceil((widthOf(t.name) * 13) / w) + (bare ? 1 : 2);
+      const widest = Math.max(...[...t.name.split(' '), amount || share].map(widthOf)) * 13;
       const words = widest <= w && lines * 17 <= h ? 'full' : w > 4 && h > 4 ? 'number' : 'none';
       const said = [
-        `${t.name} ${fullAmount(t.value, unit)}${over(t.of)} (${share})`,
+        bare
+          ? `${t.name} ${share}`
+          : `${t.name} ${fullAmount(t.value, unit)}${over(t.of)} (${share})`,
         marked ? mark.words : '',
       ];
       return {
@@ -184,6 +194,7 @@ export function shareFigure({ parts, unit = '', mark, limit = MOST }: ShareGiven
         name: t.name,
         amount,
         share,
+        listed: bare ? share : `${amount} (${share})`,
         category: t.category,
         marked,
         part: Number(shareOf(t.value).toFixed(4)),
@@ -195,7 +206,7 @@ export function shareFigure({ parts, unit = '', mark, limit = MOST }: ShareGiven
     /* no tile, but named: nothing, or under it */
     none: parts
       .filter((p) => p.value !== null && p.value <= 0)
-      .map((p) => `${p.name} ${fullAmount(p.value!, unit)}`),
+      .map((p) => `${p.name} ${bare ? '0%' : fullAmount(p.value!, unit)}`),
     unknown:
       unknown.length || unsure
         ? [
@@ -204,14 +215,14 @@ export function shareFigure({ parts, unit = '', mark, limit = MOST }: ShareGiven
           ].join(' · ')
         : undefined,
     table: {
-      heads: ['이름', '값', '몫'],
+      heads: bare ? ['이름', '몫'] : ['이름', '값', '몫'],
       rows: [
         ...largest.map(row),
         ...parts.filter((p) => !sized.some((s) => s === p)).map(row),
         {
           name: unknown.length ? '아는 것의 합계' : '합계',
           cells: [
-            { words: fullAmount(sum, unit) + over(sized), long: false },
+            ...(bare ? [] : [{ words: fullAmount(sum, unit) + over(sized), long: false }]),
             { words: sum ? '100%' : '', long: false },
           ],
         },
@@ -224,7 +235,8 @@ export function shareFigure({ parts, unit = '', mark, limit = MOST }: ShareGiven
 const drawn = new WeakMap<HTMLElement, { width: number; cuts: TileCuts }>();
 
 /** Cuts the tiles to the real size of their place, now and whenever it changes, and has those that are too small for
-    their words named in the list under them. Gives back what ends it. */
+    their words named in the list under them. In a low place the list names as many as have room there and how many more
+    there are. Gives back what ends it. */
 export function placeTiles(root: HTMLElement): (() => void) | undefined {
   const box = root.querySelector<HTMLElement>('.ui-share-tiles__tiles');
   if (!box?.children.length || typeof ResizeObserver === 'undefined') return;
@@ -249,12 +261,26 @@ export function placeTiles(root: HTMLElement): (() => void) | undefined {
       words.offsetHeight <= tile.clientHeight
     );
   };
+  const more = root.querySelector<HTMLElement>('[data-more]');
+  const nothing = [...root.querySelectorAll<HTMLElement>('[data-none]')];
+  const shorten = () => {
+    const listed = [...nothing, ...rows.filter((r) => !r.hidden)];
+    const ends = (e: Element) => e.getBoundingClientRect().bottom;
+    /* a place of a grid grows with what is in it: then the one round it says how low it is */
+    const low = () => Math.min(ends(root), ends(root.parentElement ?? root));
+    for (let n = 1; listed.length && ends(box.parentElement!) > low() + 0.5; n++) {
+      listed.pop()!.hidden = true;
+      more!.hidden = false;
+      more!.textContent = `외 ${n}개`;
+    }
+  };
   const place = () => {
     if (!box.offsetWidth) return; // not drawn
+    if (more) for (const e of [more, ...nothing]) e.hidden = e === more;
     tiles.forEach((_, i) => say(i, 'full'));
     const small = new Set<number>();
     /* a row more in the list can leave the tiles less height: again, until no other has to go there */
-    for (let more = true; more;) {
+    for (let again = true; again;) {
       const width = box.clientWidth;
       const last = drawn.get(root);
       const { rects, cuts } = tileRects(
@@ -270,10 +296,11 @@ export function placeTiles(root: HTMLElement): (() => void) | undefined {
         small.add(i);
         say(i, 'number');
       }
-      more = late.length > 0;
-      if (!more) drawn.set(root, { width, cuts });
+      again = late.length > 0;
+      if (!again) drawn.set(root, { width, cuts });
     }
     for (const i of small) if (!fits(i, 'number')) say(i, 'none');
+    if (more) shorten();
   };
   place();
   const watch = new ResizeObserver(place);

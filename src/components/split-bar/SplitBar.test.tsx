@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { expect, test } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { normalizeMarkup, registryVariants } from '../../lib/catalog/markup';
@@ -17,15 +18,26 @@ const nine = [380, 210, 140, 90, 60, 45, 35, 25, 15].map((n, i) => ({
   value: n * 1e4,
   target: [35, 20, 15, 10, 5, 5, 5, 3, 2][i]!,
 }));
-const sample = ({ targets, many, unknown, category, digits, ...p }: Record<string, any>) => (
+const sample = ({
+  targets,
+  many,
+  unknown,
+  category,
+  digits,
+  light,
+  groups,
+  ...p
+}: Record<string, any>) => (
   <SplitBar
+    style={light === 'true' ? ({ '--figure-light': 1 } as CSSProperties) : undefined}
     label="정원 예산"
     unit="원"
     parts={(many === 'true' ? nine : parts).map((part, i) => ({
       ...part,
       ...(targets === 'false' && { target: undefined }),
       ...(unknown === 'true' && i === 2 && { value: null }),
-      ...(category === 'true' &&
+      ...(groups === 'true' && i < 5 && { group: i < 3 ? '심는 것' : '짓는 것' }),
+      ...((category === 'true' || light === 'true') &&
         (i === 5 ? { tone: 6 } : { category: ([4, 2, 9, 1, 7] as const)[i] })),
     }))}
     digits={digits === '1' ? 1 : undefined}

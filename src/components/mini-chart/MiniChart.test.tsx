@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { expect, test } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { normalizeMarkup, registryVariants } from '../../lib/catalog/markup';
@@ -16,15 +17,19 @@ const sample = ({
   'gain-loss': signs = gainLoss,
   height,
   category,
+  light,
 }: Record<string, any>) => {
   if (form === 'squares')
     return <MiniChart form={form} label="확인받은 도면" value={14} of={20} unit="장" />;
   const values = below === 'true' ? left : visits;
   return (
     <MiniChart
+      style={light === 'true' ? ({ '--figure-light': 1 } as CSSProperties) : undefined}
       form={form}
       height={height}
-      category={category === 'none' ? undefined : category}
+      category={
+        category === 'none' ? undefined : (category ?? (light === 'true' ? '1' : undefined))
+      }
       gainLoss={signs === 'true'}
       label={below === 'true' ? '달마다 남은 돈' : '달마다 온 손님'}
       unit={below === 'true' ? '만원' : '명'}

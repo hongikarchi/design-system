@@ -53,3 +53,11 @@ test('squares are never filled for more than there is', () => {
   expect(miniSquares(32, 40, '장').said).toEqual(['40장 가운데 32장']);
   expect(miniSquares(null, 40, '장').said).toEqual(['40장 가운데 모름']);
 });
+
+test("a point's own words stand in place of its time and amount, also at the ends", () => {
+  const [a, b, c] = of(312, null, 1064);
+  const given = [a!, { ...b!, words: '2월 쉼' }, { ...c!, words: '3월 1,064명, 잔치' }];
+  const { said, marks } = miniLine(given, '명');
+  expect(said).toEqual(['2026.01 312명', '3월 1,064명, 잔치', '모르는 값 1개']);
+  expect(marks.map((m) => m.words)).toEqual(['2026.01 312명', '2월 쉼', '3월 1,064명, 잔치']);
+});

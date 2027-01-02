@@ -335,7 +335,7 @@ const columnChart = (
       ? `<div class="ui-column-chart__legend" aria-hidden="true">${names.map((name, i) => `<span><i data-category="${hues[i]!.category}" class="ui-column-chart__swatch"${hues[i]!.style ? ` style="${maskOf(hues[i]!.style).slice(1)}"` : ''}></i>${name}</span>`).join('')}${kinds.map((k) => `<span><i class="ui-column-chart__swatch"${flag(k.kind, true)}></i>${k.words}</span>`).join('')}</div>`
       : '';
   const scaled = axis ? axisOf(lines) : '';
-  return `<div ${attrs('column-chart', { height: filled(p), fill: plain(p) })} style="${lightOf(p)}--_n:${marks.length}${names.length ? `;--_s:${names.length}` : ''};--_zero:${zero}" data-ui="column-chart">${legend}${scaled}<ul class="ui-column-chart__plot" aria-label="${label}">${marks
+  return `<div ${attrs('column-chart', { height: filled(p), fill: plain(p) })} style="--_n:${marks.length}${names.length ? `;--_s:${names.length}` : ''};--_zero:${zero}${lightOf(p)}" data-ui="column-chart">${legend}${scaled}<ul class="ui-column-chart__plot" aria-label="${label}">${marks
     .map((m) =>
       m.columns
         ? `<li><span class="ui-column-chart__column ui-tooltip-anchor"${flag('now', m.now)} data-group="true" role="img" aria-label="${m.words}" tabindex="${m.now ? 0 : -1}">${m.columns.map((c, k) => `<i class="ui-column-chart__part" data-category="${hues[k]!.category}"${columnState(c)} style="--_at:${k};--_top:${c.top};--_run:${c.height}${maskOf(hues[k]!.style)}"></i>`).join('')}${markTip(m.tip, m.side)}</span></li>`
@@ -407,6 +407,7 @@ const splitBar = (
   const parts = given.map((part, i) => ({
     ...part,
     ...(p.unknown === 'true' && i === 2 && { value: null }),
+    ...(p.groups === 'true' && i < 5 && { group: i < 3 ? '심는 것' : '짓는 것' }),
     /* what is put aside stays grey */
     ...((p.category === 'true' || p.light === 'true') &&
       (i === 5 ? { tone: 6 } : { category: ([4, 2, 9, 1, 7] as const)[i] })),
@@ -414,10 +415,10 @@ const splitBar = (
   const shares = splitFigure(parts, Number(p.digits ?? 0));
   const hue = (s: (typeof shares)[number]) =>
     s.category ? `data-category="${s.category}"` : `data-tone="${s.tone}"`;
-  return `<div ${attrs('split-bar', { height: filled(p), amounts: p.amounts === 'beside' ? p.amounts : undefined, fill: plain(p) })}${lightOf(p) && ` style="${lightOf(p)}"`}><div class="ui-split-bar__bar" aria-hidden="true">${shares.map((s, i) => (s.share === 0 ? '' : `<span class="ui-split-bar__part ui-tooltip-anchor" ${hue(s)} style="--_run:${s.share}">${markTip(`${parts[i]!.label} ${s.words}`)}</span>`)).join('')}</div><ul class="ui-split-bar__rows" aria-label="정원 예산">${parts
+  return `<div ${attrs('split-bar', { height: filled(p), amounts: p.amounts === 'own' ? undefined : p.amounts, fill: plain(p) })}${lightOf(p) && ` style="${lightOf(p).slice(1)}"`}><div class="ui-split-bar__bar" aria-hidden="true">${shares.map((s, i) => (s.share === 0 ? '' : `<span class="ui-split-bar__part ui-tooltip-anchor" ${hue(s)} style="--_run:${s.share}">${markTip(`${parts[i]!.label} ${s.words}${s.within ? `\n${s.within}` : ''}`)}</span>`)).join('')}</div><ul class="ui-split-bar__rows" aria-label="정원 예산">${parts
     .map((part, i) => {
       const off = p.targets !== 'false' && part.off;
-      return `<li><i class="ui-split-bar__swatch" ${hue(shares[i]!)} aria-hidden="true"></i><span class="ui-split-bar__name">${part.label}</span><span class="ui-split-bar__amount">${part.value === null ? '모름' : fullAmount(part.value, '원')}</span><b class="ui-split-bar__share">${shares[i]!.words}</b>${p.targets === 'false' ? '' : `<span class="ui-split-bar__target"${flag('off', !!off)}>목표 ${part.target}%${off ? '<span class="ui-vh"> 벗어남</span>' : ''}</span>`}</li>`;
+      return `<li><i class="ui-split-bar__swatch" ${hue(shares[i]!)} aria-hidden="true"></i><span class="ui-split-bar__name">${part.label}${shares[i]!.within ? `<small>${shares[i]!.within}</small>` : ''}</span>${p.amounts === 'none' ? '' : `<span class="ui-split-bar__amount">${part.value === null ? '모름' : fullAmount(part.value, '원')}</span>`}<b class="ui-split-bar__share">${p.amounts === 'none' && part.value === null ? '모름' : shares[i]!.words}</b>${p.targets === 'false' ? '' : `<span class="ui-split-bar__target"${flag('off', !!off)}>목표 ${part.target}%${off ? '<span class="ui-vh"> 벗어남</span>' : ''}</span>`}</li>`;
     })
     .join('')}</ul></div>`;
 };
@@ -1052,6 +1053,8 @@ export const indicators: Topic = {
         '모르는 몫은 0으로 적지 않는다. 줄에 모름이라고, 아는 만큼(known: 10만원 미만)을 주면 그 말이 나오고, 비율은 아는 몫끼리 센다.',
         '비율은 아래 줄에만 적고 막대 안에 또 적지 않는다.',
         '순서가 없는 몫에는 저마다 색을 정해 준다(category). 진한 색에서 옅은 색으로 가는 기본은 큰 순서나 위험한 순서일 때 쓴다.',
+        '값이 이미 비율이면 금액을 적지 않는다(amounts: none).',
+        '몇 몫이 한 묶음을 이루면 묶음의 이름을 준다(group). 이름 아래에 그 묶음 안에서의 비율도 적힌다.',
         '무늬를 빼면(fill: plain) 일곱째 몫부터 앞의 것과 같아 보이므로 색을 정해 준다.',
       ],
       diff: {
@@ -1067,7 +1070,8 @@ export const indicators: Topic = {
         fill: ['pattern', 'plain'],
         light: ['false', 'true'],
         digits: ['0', '1'],
-        amounts: ['own', 'beside'],
+        amounts: ['own', 'beside', 'none'],
+        groups: ['false', 'true'],
       },
       labels: {
         light: '연한 면',
@@ -1085,6 +1089,8 @@ export const indicators: Topic = {
         amounts: '좁은 곳의 금액',
         'amounts.own': '이름 아래',
         beside: '이름과 한 줄',
+        none: '적지 않음(값이 이미 비율)',
+        groups: '묶음 안에서의 비율',
       },
       parts: {
         막대: 'bar',

@@ -18,7 +18,8 @@ export interface MiniChartProps extends Omit<HTMLAttributes<HTMLDivElement>, 'ch
   /** What it shows, for a screen reader (달마다 온 손님). */
   label: string;
   /** For a line and for bars, in order: `month` is `YYYY-MM`, or `YYYY-MM-DD` for a day or a week; `value` null where it
-      is not known, never 0, with what is `known` of it (3명 미만). */
+      is not known, never 0, with what is `known` of it (3명 미만). `words` are the page's own for a point, whole
+      (3월 318명, 하루 쉼): said in place of its time and amount. */
   points?: MiniPoint[];
   /** For squares: how many, null where it is not known, */
   value?: number | null;
@@ -29,8 +30,9 @@ export interface MiniChartProps extends Omit<HTMLAttributes<HTMLDivElement>, 'ch
   /** After the amount (회, 원). */
   unit?: string;
   /** For a line and for bars: `fill` takes the height of its place, and in a `StatTile` the height that is left, out to
-      the tile's edges. */
-  height?: 'own' | 'fill';
+      the tile's edges. `inset` takes that height too but stays within the tile's padding, so that bars are clear of its
+      round corners. */
+  height?: 'own' | 'fill' | 'inset';
   /** The category it belongs to, by its number: the line, the bars or the squares take its hue; the last value stays
       in ink. */
   category?: Category;
@@ -55,7 +57,7 @@ export function MiniChart({
   const { picture, said, marks } = draw();
   const look = {
     form,
-    height: height === 'fill' && form !== 'squares' ? height : undefined,
+    height: height !== 'own' && form !== 'squares' ? height : undefined,
     category: category == null ? undefined : String(category),
     'gain-loss': gainLoss && form === 'bars' ? 'true' : undefined,
   };

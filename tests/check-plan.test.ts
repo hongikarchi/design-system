@@ -30,6 +30,7 @@ const STEPS = 'what comes off a whole, and what changes it most';
 const FLOW = 'the flow between steps';
 const DOTS = 'charts of dots: where, before and after, as expected';
 const TILES = 'what is the large part, and how many seats are taken';
+const WORDS = 'a whole, its parts and their own words';
 const LANES = 'a board of lanes, radios by keys';
 const SIZES = 'the parts of a phone, a tablet and a PC';
 const WHOLE = 'the example screens at every width';
@@ -186,6 +187,7 @@ test('several files ask for what each of them does, in the order of the plan', (
     FLOW,
     DOTS,
     TILES,
+    WORDS,
     PLACES,
     BENTO,
     WHOLE,
@@ -241,11 +243,26 @@ test.each([
   ['text-field/TextField.tsx', [...SCREENS, WIDE, BENTO, SIZES, WHOLE]],
   [
     'tooltip/Tooltip.tsx',
-    [OVERLAYS, BANNERS, CHARTS, KEYS, HEAT, STACK, STEPS, FLOW, DOTS, TILES, PLACES, BENTO, WHOLE],
+    [
+      OVERLAYS,
+      BANNERS,
+      CHARTS,
+      KEYS,
+      HEAT,
+      STACK,
+      STEPS,
+      FLOW,
+      DOTS,
+      TILES,
+      WORDS,
+      PLACES,
+      BENTO,
+      WHOLE,
+    ],
   ],
-  ['mini-chart/MiniChart.tsx', [CHARTS, KEYS, BENTO, WHOLE]],
+  ['mini-chart/MiniChart.tsx', [CHARTS, KEYS, WORDS, BENTO, WHOLE]],
   ['heat-grid/HeatGrid.tsx', [CHARTS, HEAT]],
-  ['stacked-areas/StackedAreas.tsx', [CHARTS, STACK]],
+  ['stacked-areas/StackedAreas.tsx', [CHARTS, STACK, WORDS]],
   ['swing-bars/SwingBars.tsx', [CHARTS, STEPS]],
   ['waterfall-chart/WaterfallChart.tsx', [CHARTS, STEPS]],
   ['step-flow/StepFlow.tsx', [CHARTS, FLOW]],
@@ -253,7 +270,7 @@ test.each([
   ['before-after/BeforeAfter.tsx', [CHARTS, DOTS]],
   ['limit-dots/LimitDots.tsx', [CHARTS, DOTS]],
   ['slope-chart/SlopeChart.tsx', [CHARTS, DOTS]],
-  ['share-tiles/ShareTiles.tsx', [CHARTS, TILES]],
+  ['share-tiles/ShareTiles.tsx', [CHARTS, TILES, WORDS]],
   ['seat-squares/SeatSquares.tsx', [CHARTS, TILES]],
   ['date-field/DateField.tsx', [OVERLAYS, BANNERS, PLACES, BENTO, WHOLE]],
   ['avatar/Avatar.tsx', [DENSE, PLACES, BENTO, WHOLE]],

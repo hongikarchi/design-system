@@ -1668,7 +1668,7 @@
 
 /* ===== split-bar · 나눔 막대 =====
    Figma: Indicators / Split bar   Targets=True|False  Height=Own|Fill  Many=False|True  Unknown=False|True
-   Category=False|True  Digits=0|1  Amounts=Own|Beside  Fill=Pattern|Plain
+   Category=False|True  Digits=0|1  Amounts=Own|Beside|None  Fill=Pattern|Plain  Groups=False|True  Light=False|True
    One bar in its parts, by data-tone: 1 to 4 one hue from strong to pale (the chart scale), 5 white, 6 grey, 7 to 12 the
    same six again with stripes, parted by the bar's own edge. Under it a row a part: a swatch, the name, the amount, the share in a heavier weight and the
    share it should have, which takes a colour of its own and that weight when it is off. A part that is not known has
@@ -1763,6 +1763,9 @@
   column-gap: var(--space-3);
   margin-top: var(--space-2);
 }
+.ui-split-bar[data-amounts='none'] > .ui-split-bar__rows {
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+}
 .ui-split-bar__rows > li {
   display: grid;
   grid-column: 1 / -1;
@@ -1794,6 +1797,11 @@
   text-align: right;
   white-space: nowrap;
 }
+.ui-split-bar__name > small {
+  display: block;
+  color: var(--color-ink-3);
+  font-size: var(--type-small);
+}
 .ui-split-bar__share {
   font-weight: var(--weight-title);
 }
@@ -1805,24 +1813,26 @@
   font-weight: var(--weight-title);
 }
 @container (width < 26rem) {
-  .ui-split-bar:not([data-amounts='beside']) > .ui-split-bar__rows {
+  .ui-split-bar:not([data-amounts='beside'], [data-amounts='none']) > .ui-split-bar__rows {
     grid-template-columns: auto minmax(0, 1fr) auto;
   }
-  .ui-split-bar:not([data-amounts='beside']) > .ui-split-bar__rows > li {
+  .ui-split-bar:not([data-amounts='beside'], [data-amounts='none']) > .ui-split-bar__rows > li {
     padding: var(--space-2) 0;
   }
-  .ui-split-bar[data-height='fill']:not([data-amounts='beside']) > .ui-split-bar__rows > li {
+  .ui-split-bar[data-height='fill']:not([data-amounts='beside'], [data-amounts='none'])
+    > .ui-split-bar__rows
+    > li {
     padding: 0.125rem 0;
   }
-  .ui-split-bar:not([data-amounts='beside']) .ui-split-bar__amount {
+  .ui-split-bar:not([data-amounts='beside'], [data-amounts='none']) .ui-split-bar__amount {
     grid-area: 2 / 2;
     color: var(--color-ink-3);
     text-align: left;
   }
-  .ui-split-bar:not([data-amounts='beside']) .ui-split-bar__share {
+  .ui-split-bar:not([data-amounts='beside'], [data-amounts='none']) .ui-split-bar__share {
     grid-area: 1 / 3;
   }
-  .ui-split-bar:not([data-amounts='beside']) .ui-split-bar__target {
+  .ui-split-bar:not([data-amounts='beside'], [data-amounts='none']) .ui-split-bar__target {
     grid-area: 2 / 3;
   }
 }

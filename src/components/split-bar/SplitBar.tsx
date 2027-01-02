@@ -14,6 +14,9 @@ export interface SplitPart {
   value: number | null;
   /** What is known of it where `value` is null (3명 미만): its row says this in place of 모름. */
   known?: string;
+  /** The group it belongs to (식비): under its name stands its share of that group too (식비 가운데 62%). Parts of one group
+      stand side by side in the order given. */
+  group?: string;
   /** The share it should have, in percent. */
   target?: number;
   /** It is too far from its target, as the caller judges: the target takes the colour of what is off its target. */
@@ -38,8 +41,9 @@ export interface SplitBarProps extends Omit<HTMLAttributes<HTMLDivElement>, 'chi
   /** Digits after the point of a share; 0 when left out. */
   digits?: 0 | 1;
   /** `beside`: an amount stands in the line of its name in a narrow place too, so that a row is no higher for it. For short
-      names. When left out it goes under the name there. */
-  amounts?: 'own' | 'beside';
+      names. When left out it goes under the name there. `none`: the values are shares already, all of the whole, so no
+      amount stands beside a share. */
+  amounts?: 'own' | 'beside' | 'none';
   /** `plain`: no stripes, which tell the seventh part and those after it from the first six: give these a `category`. The
       theme value `--figure-pattern: 0` says so for a whole product. High contrast keeps them. */
   fill?: 'pattern' | 'plain';
@@ -59,13 +63,14 @@ export function SplitBar({
   ...rest
 }: SplitBarProps) {
   const shares = splitFigure(parts, digits);
+  const bare = amounts === 'none';
   const key = (i: number) => parts[i]!.id ?? String(i);
   return (
     <div
       className={cx('ui-split-bar', className)}
       {...dataProps({
         height: height === 'fill' ? height : undefined,
-        amounts: amounts === 'beside' ? amounts : undefined,
+        amounts: amounts === 'own' ? undefined : amounts,
         fill: fill === 'plain' ? fill : undefined,
       })}
       {...rest}
@@ -80,7 +85,9 @@ export function SplitBar({
                 {...dataProps({ tone: s.tone, category: s.category })}
                 style={{ '--_run': s.share } as CSSProperties}
               >
-                <Tooltip>{`${parts[i]!.label} ${s.words}`}</Tooltip>
+                <Tooltip>
+                  {`${parts[i]!.label} ${s.words}${s.within ? `\n${s.within}` : ''}`}
+                </Tooltip>
               </span>
             ),
         )}
@@ -93,11 +100,18 @@ export function SplitBar({
               {...dataProps({ tone: shares[i]!.tone, category: shares[i]!.category })}
               aria-hidden="true"
             />
-            <span className="ui-split-bar__name">{p.label}</span>
-            <span className="ui-split-bar__amount">
-              {p.value === null ? (p.known ?? '모름') : fullAmount(p.value, unit)}
+            <span className="ui-split-bar__name">
+              {p.label}
+              {shares[i]!.within && <small>{shares[i]!.within}</small>}
             </span>
-            <b className="ui-split-bar__share">{shares[i]!.words}</b>
+            {!bare && (
+              <span className="ui-split-bar__amount">
+                {p.value === null ? (p.known ?? '모름') : fullAmount(p.value, unit)}
+              </span>
+            )}
+            <b className="ui-split-bar__share">
+              {bare && p.value === null ? (p.known ?? '모름') : shares[i]!.words}
+            </b>
             {p.target !== undefined && (
               <span
                 className="ui-split-bar__target"

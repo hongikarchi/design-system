@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { expect, test } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { normalizeMarkup, registryVariants } from '../../lib/catalog/markup';
@@ -13,8 +14,17 @@ const sold: Record<string, number[]> = {
   달력: [0, 0, 0, 0, 0, 0, 0, 0, 0, 12, 20, 28],
   엽서: [6, 5, 7, 8, 9, 9, 10, 12, 11, 10, 12, 14],
 };
-const sample = ({ parts = '4', unknown, marks, category, least, ...p }: Record<string, any>) => (
+const sample = ({
+  parts = '4',
+  unknown,
+  marks,
+  category,
+  least,
+  light,
+  ...p
+}: Record<string, any>) => (
   <StackedAreas
+    style={light === 'true' ? ({ '--figure-light': 1 } as CSSProperties) : undefined}
     label="달마다 판 것"
     unit="원"
     parts={Object.entries(sold)

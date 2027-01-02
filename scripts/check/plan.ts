@@ -125,6 +125,7 @@ export function plan(fast: boolean, only: System | undefined): Check[] {
     `${CHECK}/tiles-and-seats.ts`,
   ]);
   add('ui', 'light faces under an edge of ink', [...NODE, `${CHECK}/light-faces.ts`]);
+  add('ui', 'a whole, its parts and their own words', [...NODE, `${CHECK}/whole-and-parts.ts`]);
   add('ui', 'the window as panels, and a look with edges', [...NODE, `${CHECK}/panels.ts`]);
   add('ui', 'the parts where they stand', [...NODE, `${CHECK}/in-place.ts`]);
   add('ui', 'every part, its rings and its edges', [...NODE, `${CHECK}/edges-look.ts`]);
@@ -393,6 +394,10 @@ export const COVERS: [RegExp, string[] | 'all' | 'screen' | 'none'][] = [
   ],
   [/^src\/lib\/ui\/topics\/(charts|indicators)\.(css|ts)$/, ['light faces under an edge of ink']],
   [
+    /^src\/lib\/ui\/((mini|share|stack)-figure\.ts|topics\/(basics|charts|indicators)\.css)$/,
+    ['a whole, its parts and their own words'],
+  ],
+  [
     /^src\/lib\/ui\/(heat-figure\.ts|topics\/(basics|charts|layout)\.css)$/,
     ['amounts over two things, in steps of colour'],
   ],
@@ -526,6 +531,7 @@ const PAGES: Record<string, string> = {
   'the flow between steps': `${CHECK}/step-flow.ts`,
   'charts of dots: where, before and after, as expected': `${CHECK}/dot-figures.ts`,
   'what is the large part, and how many seats are taken': `${CHECK}/tiles-and-seats.ts`,
+  'a whole, its parts and their own words': `${CHECK}/whole-and-parts.ts`,
   'the window as panels, and a look with edges': `${CHECK}/panels.ts`,
   'the parts where they stand': `${CHECK}/in-place.ts`,
   'the look with edges, phone to wide': `${CHECK}/phone-wide.ts`,

@@ -445,3 +445,18 @@ test('a point with a name of its own, one of which only the least is known, and 
     ['30원', ''],
   ]);
 });
+
+test('a share within its own group, of what is known there; none for the only one of a group', () => {
+  const words = splitFigure([
+    { value: 62, group: '식비' },
+    { value: 38, group: '식비' },
+    { value: null, group: '식비' },
+    { value: 100, group: '집' },
+  ]);
+  expect(words.map((p) => p.within)).toEqual([
+    '식비 가운데 62%',
+    '식비 가운데 38%',
+    undefined,
+    undefined,
+  ]);
+});

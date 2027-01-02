@@ -12,6 +12,9 @@ import { checks } from './wait.ts';
 const file = await bundled(`
 import './src/tokens/tokens.css';
 import './src/lib/ui/ui.css';
+import './src/lib/ui/topics/basics.css';
+import './src/lib/ui/topics/indicators.css';
+import './src/lib/ui/topics/charts.css';
 import { UI } from './src/lib/ui/ui';
 import './src/lib/ui/topics';
 const all = (s, of = document) => [...of.querySelectorAll(s)];
@@ -102,7 +105,7 @@ await ask("show('default', 'given', true)");
 const own = await ask<string[]>('faults()');
 await ok(
   own.every((f) => f.startsWith('rank-bars')),
-  `asked for by one chart ${own}`,
+  'asked for by one chart',
 );
 
 await pg.emulateMedia({ forcedColors: 'active' });

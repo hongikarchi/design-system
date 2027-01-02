@@ -1,7 +1,8 @@
 /* charts.css: the look of the topic 대시보드 그래프 (charts.ts). */
 
 /* ===== mini-chart · 작은 그래프 =====
-   Figma: Charts / Mini chart   Form=Line|Bars|Squares  Below zero=False|True  Unknown=False|True  Height=Own|Fill
+   Figma: Charts / Mini chart   Form=Line|Bars|Squares  Below zero=False|True  Unknown=False|True
+   Height=Own|Fill|Inset  Light=False|True
    Category=None|1-12  Gain loss=False|True
    A picture as wide as its place and 2.5rem high, with no axis, under the figure it belongs to. All forms have one height
    and stand on its foot, so that the pictures of a row of tiles stand on one line.
@@ -11,7 +12,7 @@
    A category's hue (--_hue) is that of the line, the bars and the squares; gain and loss have the two of the theme.
    Over a line and bars lie the marks that say the points, a column each. Their own box is as wide as one point, so one
    query says whether there is room to point at it; where there is none, one mark over the whole says the ends.
-   Height=Fill: as high as its place, in a stat tile out to its edges (basics.css). */
+   Height=Fill: as high as its place, in a stat tile out to its edges (basics.css); Height=Inset: within its padding. */
 .ui-mini-chart[data-form] {
   position: relative;
   display: block;
@@ -46,7 +47,7 @@
   --_gain: var(--color-diverging-high-2);
   --_loss: var(--color-diverging-low-2);
 }
-.ui-mini-chart[data-height='fill'] {
+.ui-mini-chart:is([data-height='fill'], [data-height='inset']) {
   height: 100%;
   min-height: 2.5rem;
 }
@@ -584,10 +585,12 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
 /* ===== stacked-areas · 쌓은 면 그래프 =====
    Figma: Charts / Stacked areas   Parts=4|2|6|8  Order=Steady|Given  Marks=False|True|Page  Least=False|True
    Unknown=False|True  Height=Own|Fill  View=Chart|Table  Category=False|True  Fill=Pattern|Plain
+   Names=Beside|Under  Light=False|True
    The plot, the axis, the months and the numbered marks are line-chart's (indicators.css); its line in ink is the whole.
    Under it one area a part, in its category's colour and a pattern (column-chart has them), cut out of the plot
    (clip-path, percent), with a seam of the panel's ground between two. At the right the names, each at the middle of its layer or moved off it
-   (--_place, stack-figure.ts), and a fine line that leads to it; narrow, they are a legend over the chart. */
+   (--_place, stack-figure.ts), and a fine line that leads to it; narrow, they are a legend over the chart.
+   Names=Under: a list under the months at any width, each name whole in as many lines as it needs. */
 .ui-stacked-areas {
   --_step: 1.125rem;
   grid-template-columns: auto minmax(0, 1fr) auto minmax(0.875rem, auto);
@@ -748,6 +751,38 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
     display: inline-block;
     margin-right: var(--space-1);
   }
+}
+.ui-stacked-areas[data-names='under'] > .ui-stacked-areas__leads {
+  display: none;
+}
+.ui-stacked-areas[data-names='under'] > .ui-stacked-areas__names {
+  grid-area: 6 / 1 / auto / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin: var(--space-3) 0 0;
+}
+.ui-stacked-areas[data-names='under'] > .ui-line-chart__notes {
+  grid-row: 7;
+}
+.ui-stacked-areas[data-names='under'] .ui-stacked-areas__names > li {
+  position: static;
+  height: auto;
+  margin-top: 0;
+  white-space: normal;
+}
+.ui-stacked-areas[data-names='under'] .ui-stacked-areas__names > li + li {
+  padding-left: 1rem;
+}
+.ui-stacked-areas[data-names='under'] .ui-stacked-areas__swatch {
+  display: inline-block;
+  margin: 0 0.25rem 0 -1rem;
+}
+.ui-stacked-areas[data-names='under'][data-height='fill']:not([data-view]) {
+  grid-template-rows: auto 0.5rem minmax(8rem, 1fr);
+}
+.ui-stacked-areas[data-names='under'][data-height='fill']:not([data-view])[data-marks] {
+  grid-template-rows: auto 1.875rem minmax(8rem, 1fr);
 }
 /* high contrast draws no grounds: the patterns tell the parts apart */
 @media (forced-colors: active) {
@@ -2322,6 +2357,7 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
 /* ===== share-tiles · 몫 네모 =====
    Figma: Charts / Share tiles   Parts=8|5|14  Mark=False|True  Unknown=False|True  Height=Own|Fill  View=Chart|Table
    Category=False|True  Fill=Pattern|Plain  Low=False|True  Bound=False|True
+   Digits=0|1  Amounts=Own|None  Light=False|True
    One rectangle cut into tiles: --_x, --_y, --_w and --_h in percent (share-figure.ts), the gaps taken from the tiles on
    every side alike. A tile is in its category's colour and pattern. Its words are black or white by the lightness of the
    colour, as in heat-grid, and the pattern goes the other way, so that it never takes from their contrast. Where a tile

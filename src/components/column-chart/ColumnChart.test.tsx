@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { expect, test } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { matchRegistry, normalizeMarkup, registryVariants } from '../../lib/catalog/markup';
@@ -68,9 +69,11 @@ const sample = ({
   forecast,
   category,
   things: named,
+  light,
   ...p
 }: Record<string, any>) => (
   <ColumnChart
+    style={light === 'true' ? ({ '--figure-light': 1 } as CSSProperties) : undefined}
     things={things[named]}
     axis={axis === 'true'}
     series={
@@ -78,7 +81,9 @@ const sample = ({
         ? series.slice(0, Number(many))
         : category === 'true'
           ? series.slice(0, 2).map((s, i) => ({ ...s, category: ([5, 2] as const)[i] }))
-          : undefined
+          : light === 'true'
+            ? series.slice(0, 2)
+            : undefined
     }
     label={ofThings[named] ?? (below === 'true' ? '달마다 남은 돈' : '달마다 쓴 돈')}
     unit={things[named] ? '명' : '원'}
