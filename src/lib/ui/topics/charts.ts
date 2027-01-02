@@ -133,7 +133,7 @@ export const heatSample = (p: Props = {}): HeatGiven & { label: string; corner: 
     rows[3]!.values[1] = { known: two ? '2만원 안쪽' : '10잔 미만' };
   }
   if (p.unfinished === 'true') rows[4]!.values[4] = { value: two ? 22 : 23, unfinished: true };
-  if (words) rows[2]!.values[2] = { value: 0, words: '본전' };
+  if (words) rows[2]!.values[2] = { value: 0, words: '본전', note: '재료비와 가게 세만 나옴' };
   if (p.link === 'true')
     for (const r of rows) r.values = r.values.map((v) => ({ value: v as number, href: '#' }));
   const marked = p.mark !== 'false';
@@ -996,7 +996,7 @@ export const charts: Topic = {
         '두 색일 때는 부호가 바뀌는 칸 사이에 선이 그어진다. 0은 어느 쪽도 아니고 가운데 색이다.',
         '이익과 손해를 더 잘게 나누려면 한쪽의 단계를 셋이나 넷으로 한다(depths). 단계의 폭은 0에서 가장 큰 값까지 고르다.',
         '칸마다 9,000과 1.2만이 섞이면 amountsIn="만"으로 한 단위에 맞춘다. 단위는 표시 설명에 한 번만 적힌다.',
-        '숫자보다 뜻이 먼저인 칸(본전)에는 짧은 말(words)을 준다. 두 줄까지 쓰고, 금액은 가리키거나 표로 볼 때 나온다.',
+        '숫자보다 뜻이 먼저인 칸(본전)에는 짧은 말(words)을 준다. 두 줄까지 쓰고, 금액은 가리키거나 표로 볼 때 나온다. 그때 덧붙일 긴 말은 따로 준다(note).',
         '작은 카드에는 낮은 모양(size=s)을 쓴다.',
         '테두리는 지금 칸이나 제목이 말하는 칸 하나에만 두른다. 그 뜻은 표시 설명에 나온다.',
         '모르거나 한 적이 없는 것은 0이 아니다. 까닭(reason: 휴무)이나 아는 만큼(known: 3명 미만)을 적은 빈칸으로 둔다.',

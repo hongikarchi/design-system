@@ -443,7 +443,8 @@ foot and a comment box at the screen's end stay over it.
   known is `null` (모름), `{ reason: '안 올림' }` or `{ known: '3명 미만' }`: a dashed cell without
   colour. In the cell `known` stands without its reason. A word in place of a number (휴무) is such a `reason`; the
   strongest cell is framed with `mark` and `words: '가장 많음'`. `{ value: 0, words: '본전' }` puts the page's own words in
-  the place of an amount that is known; the amount is still said on hover and in the table. A cell whose count still runs is
+  the place of an amount that is known; the amount is still said on hover and in the table, and after it these words, or
+  `note` in their place (`{ value: 12, words: '많음', note: '비가 와서 안에 앉은 손님' }`; `words` may be left out). A cell whose count still runs is
   `{ value: 12, unfinished: true }`: in the colour of what there is so far, with a dashed edge, and 진행 중 in the legend.
 - `href` on a value (`{ value: 12, href: '/day/3' }`, also on an empty cell) makes the cell of a `heat-grid` a real link, and
   so does `href` on a part of `share-tiles`: Enter, a middle click and the browser's own menu work as on any link. The chart
