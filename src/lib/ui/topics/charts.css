@@ -741,7 +741,9 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
 }
 .ui-stacked-areas__gap::before {
   content: '';
-  width: 0.5rem; /* words that do not fit beside it go to a second line, which is not seen */
+  /* words that do not fit beside it go to a second line, which is not seen */
+  width: 0.5rem;
+  height: 100%;
 }
 .ui-stacked-areas__gap > span {
   margin-right: 0.5rem;
@@ -847,11 +849,22 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
   display: inline-block;
   margin: 0 0.25rem 0 -1rem;
 }
+/* in the height of a place the names have the lines they need and the plot what they leave, down to the least it has in a
+   line-chart; the chart is higher than its place only where that is not enough */
 .ui-stacked-areas[data-names='under'][data-height='fill']:not([data-view]) {
-  grid-template-rows: auto 0.5rem minmax(8rem, 1fr);
+  --_least: 13rem;
+  container-type: inline-size;
+  grid-template-rows: auto 0.5rem minmax(5.5rem, 1fr);
+  min-height: min-content;
 }
 .ui-stacked-areas[data-names='under'][data-height='fill']:not([data-view])[data-marks] {
-  grid-template-rows: auto 1.875rem minmax(8rem, 1fr);
+  --_least: calc(15rem + var(--_k) * 1.5rem);
+  grid-template-rows: auto 1.875rem minmax(5.5rem, 1fr);
+}
+.ui-stacked-areas[data-names='under'][data-height='fill']:not([data-view])::before {
+  content: '';
+  grid-area: 1 / 1 / 8 / 2;
+  height: var(--_least);
 }
 /* high contrast draws no grounds: the patterns tell the parts apart */
 @media (forced-colors: active) {
