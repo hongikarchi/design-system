@@ -12,6 +12,7 @@ import { swingFigure } from './swing-figure';
 import { waterfallFigure } from './waterfall-figure';
 import {
   axisLines,
+  axisWords,
   columnFigure,
   fullAmount,
   lineFigure,
@@ -65,6 +66,32 @@ test('amounts that would read the same on two lines of an axis are in full, the 
     '922만',
     '목표 900만',
   ]);
+});
+
+test('an end or a target never reads as a line that it is not on', () => {
+  const near = lineFigure(months(12340000, 12344000), '원', 12343500);
+  expect(near.lines.map((l) => l.words)).toEqual([
+    '1,234만',
+    '1,234.1만',
+    '1,234.2만',
+    '1,234.3만',
+    '1,234.4만',
+  ]);
+  expect(near.end!.words).toBe('1,234.4만');
+  expect(near.target!.words).toBe('목표 12,343,500');
+  const { amount } = axisWords([-12344000, -12342000, -12340000]);
+  expect([-12344000, -12343000, -12341999].map(amount)).toEqual([
+    '−1,234.4만',
+    '−1,234.3만',
+    '−12,341,999',
+  ]);
+  // the rounded words stay where they are on the right side of every line
+  expect(axisWords([0, 5e6, 1e7]).amount(9224000)).toBe('922만');
+  expect(axisWords([0, 5e6, 1e7]).amount(9996000)).toBe('9,996,000');
+  const sum = stackFigure({
+    parts: [{ name: '가', points: months(12340000, 9996000) }],
+  });
+  expect(sum.names[0]!.words).toBe('9,996,000');
 });
 
 test('an axis has four or five lines, 1, 2 or 5 apart, and holds every value', () => {

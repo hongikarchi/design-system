@@ -1442,14 +1442,17 @@
 		const man = inUnit(1e4, 10);
 		return signed$1(n, man >= 1e4 ? `${groupNumber(inUnit(1e8, 100))}억` : abs >= 1e4 ? `${groupNumber(man)}만` : groupNumber(tidy$1(abs)));
 	};
+	/** What an amount in short says, as a number: 12,340,000 of 1,234만. */
+	var saidBy = (words) => tidy$1(Number(words.replace("−", "-").replace(/[^\d.-]/g, "")) * (words.endsWith("억") ? 1e8 : words.endsWith("만") ? 1e4 : 1));
 	/** How the amounts on a value axis are written, and those that stand beside it: in short, and in full where two of its
-	lines would read the same in short (1.2345억 twice). */
+	lines would read the same in short (1.2345억 twice). An amount beside it never reads as a line that it is not on, or
+	beyond one: it is as short as that allows, else as fine as the lines (1,234.4만), else in full. */
 	function axisWords(lines) {
 		const step = lines[1] - lines[0];
 		const full = new Set(lines.map((v) => shortAmount(v, step))).size < lines.length;
 		return {
 			line: (v) => full ? fullAmount(v) : shortAmount(v, step),
-			amount: (v) => full ? fullAmount(v) : shortAmount(v)
+			amount: (v) => [shortAmount(v), shortAmount(v, step)].find((words) => !full && lines.every((l) => Math.sign(saidBy(words) - l) === Math.sign(tidy$1(v) - l))) ?? fullAmount(v)
 		};
 	}
 	var figuresOf = (points) => points.flatMap((p) => [p.value, p.before ?? null]).filter((v) => v !== null);

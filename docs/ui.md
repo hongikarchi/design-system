@@ -332,8 +332,8 @@ foot and a comment box at the screen's end stay over it.
 - `date-field` opens a calendar from a button in its well (HTML: the registry's `<dialog>`, wired by `wireLayers()`,
   `wireDateField` and `wireInlineCalendar`). `calendar="false"` leaves it out, for a date known by heart; a well narrower
   than 12rem shows none. In its place React's `end` takes the page's own button, with `inputMode="none"` where that opens a
-  calendar and a touch screen is to show no keyboard. `placeholders` names the empty boxes (연도, 월, 일; HTML: `placeholder`
-  on each).
+  calendar and a touch screen is to show no keyboard. In half a row on a phone `end` has room for an icon button only, not for
+  one with words. `placeholders` names the empty boxes (연도, 월, 일; HTML: `placeholder` on each).
 - `file-upload` with `folder` (HTML: `webkitdirectory` on the input) has a whole folder chosen. What is dropped on it is for
   the page's own `drop`, which alone can look into a folder.
 - `photo-attachment` `state="local"`: the photo is on the device only, and nothing is said of an upload.

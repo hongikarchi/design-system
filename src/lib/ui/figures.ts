@@ -79,14 +79,26 @@ export const shortAmount = (n: number, step?: number): string => {
   return signed(n, words);
 };
 
+/** What an amount in short says, as a number: 12,340,000 of 1,234만. */
+const saidBy = (words: string) =>
+  tidy(
+    Number(words.replace('−', '-').replace(/[^\d.-]/g, '')) *
+      (words.endsWith('억') ? 1e8 : words.endsWith('만') ? 1e4 : 1),
+  );
+
 /** How the amounts on a value axis are written, and those that stand beside it: in short, and in full where two of its
-    lines would read the same in short (1.2345억 twice). */
+    lines would read the same in short (1.2345억 twice). An amount beside it never reads as a line that it is not on, or
+    beyond one: it is as short as that allows, else as fine as the lines (1,234.4만), else in full. */
 export function axisWords(lines: number[]) {
   const step = lines[1]! - lines[0]!;
   const full = new Set(lines.map((v) => shortAmount(v, step))).size < lines.length;
   return {
     line: (v: number) => (full ? fullAmount(v) : shortAmount(v, step)),
-    amount: (v: number) => (full ? fullAmount(v) : shortAmount(v)),
+    amount: (v: number) =>
+      [shortAmount(v), shortAmount(v, step)].find(
+        (words) =>
+          !full && lines.every((l) => Math.sign(saidBy(words) - l) === Math.sign(tidy(v) - l)),
+      ) ?? fullAmount(v),
   };
 }
 
