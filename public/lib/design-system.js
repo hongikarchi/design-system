@@ -2402,9 +2402,9 @@
 	];
 	/** What the legend says while the cells show their colour alone. */
 	var BARE_HINT = "칸이 좁아 색만 보임. 칸을 누르거나 가리키면 수가 나옴";
-	var numberOf = (v) => v && typeof v === "object" && "value" in v ? v.value : v;
-	var runs = (v) => !!v && typeof v === "object" && "value" in v && !!v.unfinished;
-	var noteOf = (v) => v && typeof v === "object" && !("value" in v) && unknownNote(v) || "모름";
+	var numberOf = (v) => v && typeof v === "object" && "value" in v ? v.value ?? v : v;
+	var runs = (v) => !!v && typeof v === "object" && "value" in v && v.value !== null && !!v.unfinished;
+	var noteOf = (v) => v && typeof v === "object" && unknownNote(v) || "모름";
 	function heatFigure({ columns, rows, unit = "", sides, mark, min, max }) {
 		const known = rows.flatMap((r) => r.values.map(numberOf)).filter((v) => typeof v === "number");
 		const low = min ?? Math.min(0, ...known);
