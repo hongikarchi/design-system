@@ -430,7 +430,7 @@ td[data-now] > .ui-heat-grid__cell {
   grid-template-rows: auto 0.5rem; /* the names, when they are over it; half of the topmost amount */
   padding-top: 0;
 }
-.ui-stacked-areas:has(> .ui-line-chart__notes) {
+.ui-stacked-areas[data-marks] {
   grid-template-rows: auto 1.875rem;
   padding-top: 0;
 }
@@ -438,7 +438,7 @@ td[data-now] > .ui-heat-grid__cell {
   grid-template-rows: auto 0.5rem minmax(0, 1fr);
   min-height: 13rem;
 }
-.ui-stacked-areas[data-height='fill']:not([data-view]):has(> .ui-line-chart__notes) {
+.ui-stacked-areas[data-height='fill']:not([data-view])[data-marks] {
   grid-template-rows: auto 1.875rem minmax(0, 1fr);
   min-height: calc(15rem + var(--_k) * 1.5rem);
 }
