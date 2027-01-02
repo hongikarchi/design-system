@@ -2,6 +2,7 @@
 //   each column begins where the one before ended; the tiniest one can be seen; names and amounts of neighbours stand
 //   apart and nothing is cut, at every width; on a phone the columns are rows, with the same steps sideways
 //   an amount stands clear of the line at zero; a rest under zero is told by more than its colour
+//   asked to run down, it does so in a wide place too (#820)
 //   in a colour of a product's own it keeps the edge in ink where the look gives its marks one (#818)
 //   the bars of both sides begin at one line, and their lengths are as their amounts; the words of the sides stand over
 //   their side, at the top
@@ -160,6 +161,15 @@ for (const look of LOOKS) {
         `${look}, ${name} at ${width}: ${s.turned ? 'rows' : 'columns'}, one after the other ${JSON.stringify(s)}`,
       );
     }
+  for (const width of [326, 700, 1160]) {
+    await show(look, width, 'alone', 'under', { orientation: 'vertical' });
+    const s = await ask<Stairs>('stairs()');
+    const wrong = await ask<string[]>('faults()');
+    await ok(
+      s.turned && s.least >= 4 && s.joined && !wrong.length,
+      `${look}, upright at ${width}: rows, one after the other ${JSON.stringify(s)} ${wrong}`,
+    );
+  }
   await show(look, 700, 'alone', 'swings');
   const s = await ask<Swing>('swing()');
   await ok(

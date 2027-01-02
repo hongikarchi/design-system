@@ -18,6 +18,9 @@ export interface WaterfallChartProps
   extends Omit<HTMLAttributes<HTMLDivElement>, 'children'>, WaterfallGiven {
   /** What it shows, for a screen reader (12월에 번 돈에서 빠진 것). */
   label: string;
+  /** `auto`: columns where there is room for their words, otherwise rows from top to bottom. `vertical`: rows also in a
+      wide place, for many steps or long names. */
+  orientation?: 'auto' | 'vertical';
   /** `fill` takes the height of the place it stands in, down to what can be read. */
   height?: 'own' | 'fill';
   /** `table`: the same figures as a table, every one of them in full. A page puts a SegmentedControl (차트, 표) in the
@@ -35,6 +38,7 @@ export function WaterfallChart({
   unit,
   min,
   max,
+  orientation,
   height,
   view = 'chart',
   className,
@@ -57,7 +61,10 @@ export function WaterfallChart({
   return (
     <div
       className={cx('ui-waterfall-chart', className)}
-      {...dataProps({ height: fill })}
+      {...dataProps({
+        height: fill,
+        orientation: orientation === 'vertical' ? orientation : undefined,
+      })}
       onKeyDown={(e) => {
         onKeyDown?.(e);
         moveMark(e);

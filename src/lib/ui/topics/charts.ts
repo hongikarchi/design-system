@@ -237,7 +237,7 @@ const waterfallChart = (p: Props = {}, given = waterfallSample(p)) => {
     y === undefined
       ? ''
       : `<i class="ui-waterfall-chart__link"${flag('out', out)} style="--_y:${y}"></i>`;
-  return `<div ${attrs('waterfall-chart', { height: p.height === 'fill' ? p.height : undefined })} data-ui="waterfall-chart"><div class="ui-waterfall-chart__fit" style="--_n:${columns.length};--_zero:${zero}"><ul class="ui-waterfall-chart__columns" aria-label="${label}"${flag('hangs', hangs)}>${columns
+  return `<div ${attrs('waterfall-chart', { height: p.height === 'fill' ? p.height : undefined, orientation: p.orientation === 'vertical' ? p.orientation : undefined })} data-ui="waterfall-chart"><div class="ui-waterfall-chart__fit" style="--_n:${columns.length};--_zero:${zero}"><ul class="ui-waterfall-chart__columns" aria-label="${label}"${flag('hangs', hangs)}>${columns
     .map(
       (c, i) =>
         `<li class="ui-waterfall-chart__column" data-kind="${c.kind}"${flag('falls', c.falls)}${flag('empty', c.empty)}${flag('under', c.under)} style="--_top:${c.top};--_run:${c.run}"><span class="ui-waterfall-chart__mark ui-tooltip-anchor" role="img" aria-label="${c.said}" tabindex="${i ? -1 : 0}">${link(c.from)}${link(c.to, true)}${c.empty ? '' : '<i class="ui-waterfall-chart__bar"></i>'}${tipOf(c.said)}</span><b class="ui-waterfall-chart__amount" aria-hidden="true">${c.words}</b><span class="ui-waterfall-chart__name" aria-hidden="true">${noted(c.name, c.note)}</span></li>`,
@@ -550,6 +550,7 @@ const paid: [string, number][] = [
 const shareSample = (p: Props = {}): ShareGiven => ({
   parts: paid.slice(0, Number(p.parts ?? 8)).map(([name, value], i) => {
     if (p.category === 'true') return { name, value, category: ([5, 2, 3, 7] as const)[i] };
+    if (p.bound === 'true' && i === 1) return { name, value, atLeast: true };
     if (p.unknown !== 'true') return { name, value };
     if (i === 3) return { name, value: null, reason: '고지서가 안 옴' };
     return { name, value: i === 5 ? 0 : value };
@@ -887,7 +888,7 @@ export const charts: Topic = {
         '모르는 단계는 null과 까닭(reason), 아는 만큼(known)으로 준다. 마지막 칸이 그것 없이 셈했다고 밝힌다.',
         '색은 테마에서 정한다: 처음 값(color/flow-whole), 더해진 것(flow-in), 빠진 것(flow-out), 남은 것(flow-left), 모자란 것(flow-short).',
         '아주 작은 단계도 보이도록 가장 낮은 높이가 있다. 정확한 크기는 적힌 숫자로 읽는다.',
-        '좁은 곳에서는 줄이지 않고 위에서 아래로 가는 줄로 바뀐다.',
+        '좁은 곳에서는 줄이지 않고 위에서 아래로 가는 줄로 바뀐다. 단계가 많거나 이름이 길면 넓은 곳에서도 그렇게 세운다(orientation="vertical").',
       ],
       diff: {
         'split-bar': '몫이 아니라 빼고 더하는 차례를 보일 때',
@@ -898,6 +899,7 @@ export const charts: Topic = {
         'below-zero': ['false', 'true'],
         unknown: ['false', 'true'],
         tiny: ['false', 'true'],
+        orientation: ['auto', 'vertical'],
         height: ['own', 'fill'],
         view: ['chart', 'table'],
       },
@@ -906,6 +908,9 @@ export const charts: Topic = {
         'below-zero': '0 아래로 끝남',
         unknown: '모르는 단계',
         tiny: '아주 작은 단계',
+        orientation: '가는 쪽',
+        auto: '자리의 너비에 따라',
+        vertical: '위에서 아래로',
         height: '높이',
         own: '정해진 높이',
         fill: '놓인 자리를 채움',
@@ -1357,6 +1362,7 @@ export const charts: Topic = {
         '낮은 자리에는 low를 준다. 네모가 더 낮아지고, 말이 들어가지 않는 것은 목록에 적힌다.',
         '같은 것이 여러 그래프에 나오면 그것에 색을 정해 준다(category). 순서가 바뀌어도, 다른 그래프에서도 같은 색이다.',
         '모르는 것은 null과 까닭(reason), 아는 만큼(known)으로 준다. 네모도 0도 아니고 아래에 말로 적힌다.',
+        '적어도 그만큼인 값은 atLeast로 준다. 값과 몫과 합계에 ‘이상’이, 나머지의 몫에는 ‘이하’가 붙는다.',
         '크기가 비슷한 것을 견주지 않는다. 그때는 순위 막대(rank-bars)를 쓴다.',
       ],
       diff: {
@@ -1368,6 +1374,7 @@ export const charts: Topic = {
         parts: ['8', '5', '14'],
         mark: ['false', 'true'],
         unknown: ['false', 'true'],
+        bound: ['false', 'true'],
         category: ['false', 'true'],
         fill: ['pattern', 'plain'],
         height: ['own', 'fill'],
@@ -1378,6 +1385,7 @@ export const charts: Topic = {
         parts: '몇 가지',
         mark: '테두리를 두른 네모',
         unknown: '모르는 것과 0인 것',
+        bound: '적어도 그만큼인 값',
         category: '정한 색',
         fill: '칠',
         pattern: '무늬 있음',

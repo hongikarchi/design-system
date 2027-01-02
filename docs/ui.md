@@ -419,7 +419,8 @@ foot and a comment box at the screen's end stay over it.
 - A `waterfall-chart` takes the whole and the steps, never the rest: the rest is their sum. A step taken off is a negative
   amount, one that adds a positive one. What is not known is `null` with its `reason` (고지서가 아직 안 옴); the rest then
   says what it is counted without. A tiny step is drawn larger than it is, and its amount says the truth. Where a column
-  would be too narrow for its words, the columns turn into rows.
+  would be too narrow for its words, the columns turn into rows; `orientation="vertical"` asks for the rows in a wide place
+  too, for many steps or long names.
 - `swing-bars` change one thing at a time and sort themselves, the longest first; `note` says by how much (2,500원 올림). The
   side says what is done, `sides` in its words (반대로 하면, 이렇게 하면); the sign and the colour say gain or loss. `opposite`
   is `null` where the other way is not known; without any `opposite` there is one side. One amount a row is `rank-bars`.
@@ -466,7 +467,9 @@ foot and a comment box at the screen's end stay over it.
   tile to another place. Colour and pattern go by the order given. A tile without room for its words has a number, one too
   small for that only its colour, and the list under the tiles says the rest. Past `limit` (12) the smallest are one grey
   tile, 그 밖 N개. `mark` frames the part the title speaks of. `null` (with its `reason`) is said under the tiles, and the
-  shares are then of what is known; 0 is named in the list. With `height="fill"` they go down to 14rem, with `low` to 6rem,
+  shares are then of what is known; 0 is named in the list. `atLeast` on a part of which only the minimum is known adds 이상
+  to it, to its share and to the sum, and 이하 to the other shares; with two such parts the shares have no such word and a note
+  says so. With `height="fill"` they go down to 14rem, with `low` to 6rem,
   where more of them are named in the list only.
 - `seat-squares` are for seats, places and tickets: `of`, `taken`, and `held` for those not paid yet. More taken than there
   are seats stand under a line and are said (2명 넘침). In a `stat-tile` they take `size="s"`: the squares alone, with

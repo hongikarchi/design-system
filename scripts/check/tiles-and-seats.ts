@@ -36,6 +36,7 @@ const tiles = { label: '쓴 돈', unit: '원', parts: named(amounts), mark: { na
 const given = {
   tiles,
   changed: { ...tiles, parts: named(amounts.map((v, i) => (i % 2 ? v * 1.08 : v))) },
+  least: { ...tiles, parts: tiles.parts.map((p, i) => ({ ...p, atLeast: i === 1 || undefined })) },
   many: { ...tiles, parts: named([...amounts, 52000, 45000, 30000, 28000, 12000, 8000]) },
   near: { ...tiles, parts: named([412, 390, 368, 346, 324, 302, 280, 258, 236]), unit: '개' },
   gaps: { ...tiles, mark: undefined, parts: [...named([3120000, 2640000, 0, 9000]), { name: '포장 그릇', value: null, reason: '고지서가 안 옴' }] },
@@ -114,6 +115,7 @@ const LOOKS = ['default', 'dark', 'neobrutalism', 'bento', 'sample'];
 const PARTS = [
   'tiles',
   'many',
+  'least',
   'near',
   'gaps',
   'seats',

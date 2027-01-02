@@ -11,6 +11,8 @@ export interface SharePart extends Unknown {
   category?: Category;
   /** Null where it is not known, with what is `known` of it and the `reason`. */
   value: number | null;
+  /** Only the minimum is known: its amount and the sum say 이상, and so does its share, while the others' say 이하. */
+  atLeast?: boolean;
 }
 /** The part the title speaks of. */
 export interface ShareMark {
@@ -34,8 +36,16 @@ const MOST = 12;
 /* the size the words are fitted to until the browser measures: the chart's own, in a wide panel */
 const [WIDE, HIGH] = [560, 272];
 
-const shareWords = (share: number) =>
-  share < 0.5 ? '1% 미만' : share > 99.5 && share < 100 ? '99% 넘음' : `${Math.round(share)}%`;
+const shareWords = (share: number, bound = '') =>
+  bound && share < 100
+    ? bound === ' 이하' && share < 0.5
+      ? '1% 미만'
+      : `${share < 0.5 || share > 99.5 ? Number(share.toFixed(1)) : Math.round(share)}%${bound}`
+    : share < 0.5
+      ? '1% 미만'
+      : share > 99.5 && share < 100
+        ? '99% 넘음'
+        : `${Math.round(share)}%`;
 /** An amount as short as it can be told beside its unit: 312만원, but 12,000만원. */
 const amountIn = (v: number, unit: string) =>
   v < 1e4 || /^[천만억]/.test(unit) ? fullAmount(v, unit) : shortAmount(v) + unit;
@@ -103,12 +113,28 @@ export function shareFigure({ parts, unit = '', mark, limit = MOST }: ShareGiven
   const hues = huesOf(named);
   const sum = sized.reduce((all, p) => all + p.value, 0);
   const shareOf = (v: number) => (v / sum) * 100;
+  const least = (all: SharePart[]) => all.some((p) => p.atLeast);
+  const over = (all: SharePart[]) => (least(all) ? ' 이상' : '');
+  /* the sum can only grow: a share of it shrinks, that of the one open part grows, and of two open ones nobody can say */
+  const shareIn = (v: number, own: SharePart[]) =>
+    shareWords(
+      shareOf(v),
+      !least(own)
+        ? least(sized)
+          ? ' 이하'
+          : ''
+        : least(sized.filter((p) => !own.includes(p)))
+          ? ''
+          : ' 이상',
+    );
+  const unsure = sized.filter((p) => p.atLeast).length > 1;
   const tiles = [
     ...largest.slice(0, largest.length - rest.length).map((p) => ({
       name: p.name,
       value: p.value,
       /* by the order given: a part keeps its colour when its place changes */
       category: hues[named.indexOf(p)]!.category,
+      of: [p] as SharePart[],
       holds: [] as string[],
     })),
     ...(rest.length
@@ -117,7 +143,8 @@ export function shareFigure({ parts, unit = '', mark, limit = MOST }: ShareGiven
             name: `그 밖 ${rest.length}개`,
             value: rest.reduce((all, p) => all + p.value, 0),
             category: 'rest',
-            holds: rest.map((p) => `${p.name} ${fullAmount(p.value, unit)}`),
+            of: rest as SharePart[],
+            holds: rest.map((p) => `${p.name} ${fullAmount(p.value, unit)}${over([p])}`),
           },
         ]
       : []),
@@ -131,23 +158,26 @@ export function shareFigure({ parts, unit = '', mark, limit = MOST }: ShareGiven
     name: p.name,
     cells: [
       {
-        words: p.value === null ? unknownWords(p) : fullAmount(p.value, unit),
+        words: p.value === null ? unknownWords(p) : fullAmount(p.value, unit) + over([p]),
         long: p.value === null && !!p.reason,
       },
-      { words: p.value && p.value > 0 ? shareWords(shareOf(p.value)) : '', long: false },
+      { words: p.value && p.value > 0 ? shareIn(p.value, [p]) : '', long: false },
     ],
   });
   return {
     tiles: tiles.map((t, i) => {
-      const share = shareWords(shareOf(t.value));
+      const share = shareIn(t.value, t.of);
       const marked = t.name === mark?.name;
-      const amount = amountIn(t.value, unit);
+      const amount = amountIn(t.value, unit) + over(t.of);
       const [w, h] = [(rects[i]!.w * WIDE) / 100 - 14, (rects[i]!.h * HIGH) / 100 - 14];
       /* words of 13px in lines of 17px, never broken inside a word */
       const lines = Math.ceil((widthOf(t.name) * 13) / w) + 2;
       const widest = Math.max(...[...t.name.split(' '), amount].map(widthOf)) * 13;
       const words = widest <= w && lines * 17 <= h ? 'full' : w > 4 && h > 4 ? 'number' : 'none';
-      const said = [`${t.name} ${fullAmount(t.value, unit)} (${share})`, marked ? mark.words : ''];
+      const said = [
+        `${t.name} ${fullAmount(t.value, unit)}${over(t.of)} (${share})`,
+        marked ? mark.words : '',
+      ];
       return {
         ...rects[i]!,
         number: i + 1,
@@ -166,12 +196,13 @@ export function shareFigure({ parts, unit = '', mark, limit = MOST }: ShareGiven
     none: parts
       .filter((p) => p.value !== null && p.value <= 0)
       .map((p) => `${p.name} ${fullAmount(p.value!, unit)}`),
-    unknown: unknown.length
-      ? [
-          ...unknown.map((p) => `${p.name} ${unknownWords(p)}`),
-          ...(tiles.length ? ['몫은 아는 것만으로 셈'] : []),
-        ].join(' · ')
-      : undefined,
+    unknown:
+      unknown.length || unsure
+        ? [
+            ...unknown.map((p) => `${p.name} ${unknownWords(p)}`),
+            ...(tiles.length ? ['몫은 아는 것만으로 셈'] : []),
+          ].join(' · ')
+        : undefined,
     table: {
       heads: ['이름', '값', '몫'],
       rows: [
@@ -180,7 +211,7 @@ export function shareFigure({ parts, unit = '', mark, limit = MOST }: ShareGiven
         {
           name: unknown.length ? '아는 것의 합계' : '합계',
           cells: [
-            { words: fullAmount(sum, unit), long: false },
+            { words: fullAmount(sum, unit) + over(sized), long: false },
             { words: sum ? '100%' : '', long: false },
           ],
         },

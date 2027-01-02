@@ -8919,6 +8919,10 @@
                 "False",
                 "True"
               ],
+              "Orientation": [
+                "Auto",
+                "Vertical"
+              ],
               "Height": [
                 "Own",
                 "Fill"
@@ -8948,6 +8952,10 @@
                 "false",
                 "true"
               ],
+              "data-orientation": [
+                "auto",
+                "vertical"
+              ],
               "data-height": [
                 "own",
                 "fill"
@@ -8963,6 +8971,7 @@
             "below-zero": "false",
             "unknown": "false",
             "tiny": "false",
+            "orientation": "auto",
             "height": "own",
             "view": "chart"
           },
@@ -9581,6 +9590,10 @@
                 "False",
                 "True"
               ],
+              "Bound": [
+                "False",
+                "True"
+              ],
               "Category": [
                 "False",
                 "True"
@@ -9619,6 +9632,10 @@
                 "false",
                 "true"
               ],
+              "data-bound": [
+                "false",
+                "true"
+              ],
               "data-category": [
                 "false",
                 "true"
@@ -9645,6 +9662,7 @@
             "parts": "8",
             "mark": "false",
             "unknown": "false",
+            "bound": "false",
             "category": "false",
             "fill": "pattern",
             "height": "own",

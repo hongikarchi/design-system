@@ -86,3 +86,21 @@ test('the mark is said only where its part has a tile', () => {
   expect(figure.tiles[1]!.said).toBe('가1 4 (44%)\n줄여 볼 것');
   expect(shareFigure({ parts: parts([5, 0]), mark }).mark).toBeUndefined();
 });
+
+test('a part of which only the minimum is known says so in its amount, the shares and the sum', () => {
+  const given = (...open: number[]) => ({
+    parts: parts([300, 100, 2]).map((p, i) => ({ ...p, atLeast: open.includes(i) })),
+    unit: '원',
+  });
+  const one = shareFigure(given(1));
+  expect(one.tiles.map((t) => t.share)).toEqual(['75% 이하', '25% 이상', '1% 미만']);
+  expect(one.tiles[1]).toMatchObject({ amount: '100원 이상', said: '가1 100원 이상 (25% 이상)' });
+  expect(one.table.rows.at(-1)!.cells[0]!.words).toBe('402원 이상');
+  expect(one.unknown).toBeUndefined();
+  const two = shareFigure(given(0, 1));
+  expect(two.tiles.map((t) => t.share)).toEqual(['75%', '25%', '1% 미만']);
+  expect(two.unknown).toBe('몫은 아는 것만으로 셈');
+  const rest = shareFigure({ ...given(2), limit: 2 });
+  expect(rest.tiles[1]).toMatchObject({ amount: '102원 이상', share: '25% 이상' });
+  expect(rest.tiles[1]!.said).toContain('가2 2원 이상');
+});
