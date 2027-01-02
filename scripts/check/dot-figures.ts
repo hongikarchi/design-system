@@ -344,9 +344,9 @@ async function inHighContrast() {
   await forced.show('neobrutalism', 680, 'along', 'even');
   await ok(
     await forced.ask<boolean>(
-      `getComputedStyle(document.querySelector('.ui-before-after__zone')).backgroundImage !== 'none'`,
+      `getComputedStyle(document.querySelector('.ui-before-after__zone')).borderTopWidth === '2px'`,
     ),
-    'high contrast: the shade is hatched',
+    'high contrast: the shade has a frame',
   );
   await forced.show('neobrutalism', 680, 'map', 'some');
   const [marked, other] = [

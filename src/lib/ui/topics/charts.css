@@ -1430,7 +1430,7 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
     stroke: Canvas;
   }
   .ui-step-flow__share[data-apart] {
-    border-style: none;
+    border-color: Canvas;
   }
   .ui-step-flow__share[data-weakest] {
     outline: 0.125rem solid CanvasText;
@@ -1653,7 +1653,6 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
   left: calc(var(--_x) * 1% + var(--_dx) * 0.375rem - var(--_d) / 2);
   top: calc(var(--_y) * 1% + var(--_dy) * 0.375rem - var(--_d) / 2);
   border: 0;
-  box-shadow: 0 0 0 max(var(--line-mark), 0.0625rem) var(--_dot-edge, var(--color-surface));
 }
 .ui-dot-map[data-sized] .ui-dot-map__dot::after {
   content: '';
@@ -1663,10 +1662,11 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
   border: inherit;
   border-radius: inherit;
   background: inherit;
-  box-shadow: inherit;
+  box-shadow: 0 0 0 max(var(--line-mark), 0.0625rem) var(--_dot-edge, var(--color-surface));
 }
 .ui-dot-map[data-sized] .ui-dot-map__dot[data-unsure]::after {
   inset: -0.125rem;
+  box-shadow: none;
 }
 .ui-dot-map[data-sized] .ui-tooltip {
   z-index: 1000;
@@ -1675,7 +1675,6 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
 .ui-dot-map__sizes i[data-size='unsure'] {
   border: 0.125rem dashed var(--color-ink);
   background: var(--color-surface);
-  box-shadow: none;
 }
 .ui-dot-map .ui-dot-map__dot[data-unsure][data-faded] {
   border-color: var(--color-ink-3);
@@ -1861,7 +1860,7 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
   grid-template:
     auto minmax(0, 1fr) auto / auto minmax(0, var(--_before))
     minmax(0, var(--_after)) auto;
-  padding-bottom: 0;
+  padding: 0 0.75rem 0 0; /* the last day's dot, with the room that answers to a pointer */
 }
 .ui-before-after[data-form='dates'] .ui-before-after__side {
   display: contents;
@@ -2185,8 +2184,7 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
   }
   .ui-before-after__zone,
   .ui-dot-map__sizes i[data-size='zone'] {
-    forced-color-adjust: none;
-    background: repeating-linear-gradient(45deg, GrayText 0 0.0625rem, transparent 0 0.5rem);
+    border: 0.125rem solid CanvasText;
   }
   .ui-before-after[data-form='dates'] .ui-before-after__head > span:first-child::before {
     forced-color-adjust: none;
@@ -2199,8 +2197,11 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
     background: Canvas;
     box-shadow: inset 0 0 0 0.125rem CanvasText;
   }
-  .ui-dot-map[data-sized] .ui-dot-map__dot {
+  .ui-dot-map[data-sized] .ui-dot-map__dot:not([data-unsure])::after {
     box-shadow: 0 0 0 0.0625rem Canvas;
+  }
+  .ui-dot-map[data-sized] .ui-dot-map__dot[data-faded]:not([data-unsure])::after {
+    box-shadow: inset 0 0 0 0.0625rem CanvasText;
   }
   .ui-dot-map .ui-dot-map__dot[data-unsure],
   .ui-dot-map__sizes i[data-size='unsure'] {

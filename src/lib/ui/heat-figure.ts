@@ -14,7 +14,7 @@ import {
 export type HeatValue =
   | number
   | null
-  | { value: number; unfinished?: boolean }
+  | ({ value: number | null; unfinished?: boolean } & Unknown)
   | (Unknown & ({ known: string } | { reason: string }));
 export interface HeatRow {
   name: string;
@@ -45,11 +45,11 @@ const TWO = ['low-2', 'low-1', 'mid', 'high-1', 'high-2'];
 export const BARE_HINT = '칸이 좁아 색만 보임. 칸을 누르거나 가리키면 수가 나옴';
 
 const numberOf = (v: HeatValue | undefined) =>
-  v && typeof v === 'object' && 'value' in v ? v.value : v;
+  v && typeof v === 'object' && 'value' in v ? (v.value ?? v) : v;
 const runs = (v: HeatValue | undefined) =>
-  !!v && typeof v === 'object' && 'value' in v && !!v.unfinished;
+  !!v && typeof v === 'object' && 'value' in v && v.value !== null && !!v.unfinished;
 const noteOf = (v: HeatValue | undefined) =>
-  (v && typeof v === 'object' && !('value' in v) && unknownNote(v)) || '모름';
+  (v && typeof v === 'object' && unknownNote(v)) || '모름';
 
 export function heatFigure({ columns, rows, unit = '', sides, mark, min, max }: HeatGiven) {
   const known = rows.flatMap((r) => r.values.map(numberOf)).filter((v) => typeof v === 'number');
