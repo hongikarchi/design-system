@@ -4,7 +4,7 @@
 import type { El } from './dom';
 
 const CHARTS =
-  '.ui-before-after, .ui-column-chart, .ui-dot-map, .ui-heat-grid, .ui-line-chart, .ui-mini-chart, .ui-rank-bars, .ui-seat-squares, .ui-share-tiles, .ui-slope-chart, .ui-split-bar, .ui-stacked-areas, .ui-step-flow, .ui-swing-bars, .ui-waterfall-chart';
+  '.ui-before-after, .ui-column-chart, .ui-count-dots, .ui-dot-map, .ui-dot-rows, .ui-heat-grid, .ui-line-chart, .ui-mini-chart, .ui-rank-bars, .ui-seat-squares, .ui-share-rings, .ui-share-tiles, .ui-slope-chart, .ui-split-bar, .ui-stacked-areas, .ui-step-flow, .ui-swing-bars, .ui-waterfall-chart';
 /* narrower than this, a small picture in a tile, the words have the window's width */
 const LEAST = 160;
 /* how far the arrow stays from the corners of the box */

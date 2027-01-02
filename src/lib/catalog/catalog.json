@@ -9827,6 +9827,336 @@
             "line/hair",
             "line/mark"
           ]
+        },
+        {
+          "id": "count-dots",
+          "ko": "세는 점",
+          "en": "Count dots",
+          "also": [
+            "점 그림",
+            "픽토그램",
+            "사람 수 그림"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "몇 명이고 어떤 사람들인지",
+            "한 사람에 점 하나",
+            "처음 온 사람과 다시 온 사람",
+            "취소한 사람을 가위표로"
+          ],
+          "use": "몇 명이고 어떤 사람들인지를 하나씩 셀 수 있는 점으로 볼 때.",
+          "diff": {
+            "seat-squares": "정해진 자리 수가 없을 때. 빈 자리가 없고 온 사람만 있다",
+            "rank-bars": "많고 적음을 견주는 것이 아니라 몇 안 되는 수를 낱낱이 볼 때",
+            "split-bar": "전체의 몫이 아니라 사람의 수"
+          },
+          "figma": {
+            "component": "Charts / Count dots",
+            "properties": {
+              "People": [
+                "41",
+                "430"
+              ],
+              "Unknown": [
+                "False",
+                "True"
+              ],
+              "Category": [
+                "False",
+                "True"
+              ],
+              "Height": [
+                "Own",
+                "Fill"
+              ],
+              "View": [
+                "Chart",
+                "Table"
+              ]
+            }
+          },
+          "html": {
+            "class": "ui-count-dots",
+            "attributes": {
+              "data-people": [
+                "41",
+                "430"
+              ],
+              "data-unknown": [
+                "false",
+                "true"
+              ],
+              "data-category": [
+                "false",
+                "true"
+              ],
+              "data-height": [
+                "own",
+                "fill"
+              ],
+              "data-view": [
+                "chart",
+                "table"
+              ]
+            }
+          },
+          "defaults": {
+            "people": "41",
+            "unknown": "false",
+            "category": "false",
+            "height": "own",
+            "view": "chart"
+          },
+          "parts": {
+            "묶음 모두": "groups",
+            "이름과 수": "words",
+            "한 묶음의 점": "dots",
+            "점 하나의 뜻": "note"
+          },
+          "slots": {},
+          "tokens": [
+            "color/ink",
+            "color/ink-2",
+            "type/label",
+            "type/small",
+            "weight/body",
+            "weight/title",
+            "space/2",
+            "space/3",
+            "space/4",
+            "radius/s",
+            "radius/pill",
+            "line/mark"
+          ]
+        },
+        {
+          "id": "dot-rows",
+          "ko": "눈금 위의 점",
+          "en": "Dot rows",
+          "also": [
+            "점 줄",
+            "도트 플롯",
+            "한 눈금 비교"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "여럿이 눈금 하나에서 어디에 있는지",
+            "줄마다 점 하나",
+            "목표나 평균의 어느 쪽인지",
+            "점수 견주기"
+          ],
+          "use": "셋에서 여덟 가지가 눈금 하나 위의 어디에 있는지, 목표나 평균의 어느 쪽인지 볼 때.",
+          "diff": {
+            "rank-bars": "길이로 크기를 견주는 것이 아니라 눈금과 선을 기준으로 자리를 볼 때",
+            "slope-chart": "두 때 사이의 움직임이 아니라 한때의 자리",
+            "dot-map": "값이 둘이 아니라 하나일 때",
+            "meter-list": "저마다의 한도가 아니라 모두에게 같은 눈금"
+          },
+          "figma": {
+            "component": "Charts / Dot rows",
+            "properties": {
+              "Line": [
+                "Target",
+                "Average",
+                "Both",
+                "None"
+              ],
+              "Scale": [
+                "Zero",
+                "Own"
+              ],
+              "Mark": [
+                "False",
+                "True"
+              ],
+              "Unknown": [
+                "False",
+                "True"
+              ],
+              "Height": [
+                "Own",
+                "Fill"
+              ],
+              "View": [
+                "Chart",
+                "Table"
+              ]
+            }
+          },
+          "html": {
+            "class": "ui-dot-rows",
+            "attributes": {
+              "data-line": [
+                "target",
+                "average",
+                "both",
+                "none"
+              ],
+              "data-scale": [
+                "zero",
+                "own"
+              ],
+              "data-mark": [
+                "false",
+                "true"
+              ],
+              "data-unknown": [
+                "false",
+                "true"
+              ],
+              "data-height": [
+                "own",
+                "fill"
+              ],
+              "data-view": [
+                "chart",
+                "table"
+              ]
+            }
+          },
+          "defaults": {
+            "line": "target",
+            "scale": "zero",
+            "mark": "false",
+            "unknown": "false",
+            "height": "own",
+            "view": "chart"
+          },
+          "parts": {
+            "선의 뜻": "keys",
+            "줄과 눈금": "body",
+            "줄 모두": "rows",
+            "이름": "name",
+            "점이 서는 자리": "track",
+            "점": "dot",
+            "값": "amount",
+            "눈금의 수": "scale"
+          },
+          "slots": {},
+          "tokens": [
+            "color/surface",
+            "color/ink",
+            "color/ink-2",
+            "color/ink-3",
+            "type/label",
+            "type/small",
+            "weight/control",
+            "weight/title",
+            "space/1",
+            "space/2",
+            "space/3",
+            "space/4",
+            "radius/pill",
+            "line/hair",
+            "line/mark"
+          ]
+        },
+        {
+          "id": "share-rings",
+          "ko": "몫 고리",
+          "en": "Share rings",
+          "also": [
+            "크기가 다른 도넛",
+            "비율 고리",
+            "도넛 비교"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "크기가 다른 모임들의 비율",
+            "모임이 클수록 큰 고리",
+            "나이마다 몇 퍼센트인지",
+            "비율과 사람 수를 함께"
+          ],
+          "use": "크기가 다른 둘에서 다섯 모임의 비율을 견주면서 어느 모임이 큰지도 함께 볼 때.",
+          "diff": {
+            "gauge": "비율 하나가 아니라 크기가 다른 여러 모임의 비율",
+            "meter-list": "비율만이 아니라 모임의 크기까지 볼 때",
+            "share-tiles": "한 전체의 몫이 아니라 모임마다 따로 셈한 비율"
+          },
+          "figma": {
+            "component": "Charts / Share rings",
+            "properties": {
+              "Small": [
+                "False",
+                "True"
+              ],
+              "Unknown": [
+                "False",
+                "True"
+              ],
+              "Category": [
+                "False",
+                "True"
+              ],
+              "Height": [
+                "Own",
+                "Fill"
+              ],
+              "View": [
+                "Chart",
+                "Table"
+              ]
+            }
+          },
+          "html": {
+            "class": "ui-share-rings",
+            "attributes": {
+              "data-small": [
+                "false",
+                "true"
+              ],
+              "data-unknown": [
+                "false",
+                "true"
+              ],
+              "data-category": [
+                "false",
+                "true"
+              ],
+              "data-height": [
+                "own",
+                "fill"
+              ],
+              "data-view": [
+                "chart",
+                "table"
+              ]
+            }
+          },
+          "defaults": {
+            "small": "false",
+            "unknown": "false",
+            "category": "false",
+            "height": "own",
+            "view": "chart"
+          },
+          "parts": {
+            "고리 모두": "rings",
+            "고리 하나": "ring",
+            "고리의 바탕": "track",
+            "채운 만큼": "value",
+            "고리의 테두리": "edge",
+            "비율": "share",
+            "이름과 수": "words",
+            "크게 그린 것": "note"
+          },
+          "slots": {},
+          "tokens": [
+            "color/track",
+            "color/ink",
+            "color/ink-2",
+            "color/line",
+            "color/cta",
+            "type/label",
+            "type/small",
+            "weight/title",
+            "space/2",
+            "space/4",
+            "line/mark"
+          ]
         }
       ]
     },

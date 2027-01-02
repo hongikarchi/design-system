@@ -44,6 +44,9 @@ import { LineChart } from './src/components/line-chart/LineChart';
 import { MiniChart } from './src/components/mini-chart/MiniChart';
 import { RankBars } from './src/components/rank-bars/RankBars';
 import { SeatSquares } from './src/components/seat-squares/SeatSquares';
+import { CountDots } from './src/components/count-dots/CountDots';
+import { DotRows } from './src/components/dot-rows/DotRows';
+import { ShareRings } from './src/components/share-rings/ShareRings';
 import { ShareTiles } from './src/components/share-tiles/ShareTiles';
 import { SlopeChart } from './src/components/slope-chart/SlopeChart';
 import { SplitBar } from './src/components/split-bar/SplitBar';
@@ -81,12 +84,15 @@ const sold = [['이름이 길어서 한 줄에 다 들어가지 않는 물건', 
 const edges = {
   'before-after': <BeforeAfter label="손님" unit="명" before={{ name: '문을 일찍 열기 전', times: months(8) }} after={{ name: '일찍 연 뒤', times: months(8, 8) }} />,
   'column-chart': charts.coming({}),
+  'count-dots': <CountDots label="온 사람" groups={[{ name: '처음 온 사람', value: 14, change: '지난달보다 5명 많음' }, { name: '취소한 사람', value: 43, crossed: true }]} />,
+  'dot-rows': <DotRows label="물건마다 준 점수" unit="점" max={100} target={80} things={long.map((name, i) => ({ name, value: [100, null, 0][i], reason: '다섯 명만 답함' }))} />,
   'dot-map': <DotMap label="화분" x={{ name: '한 달에 팔린 수', unit: '개' }} y={{ name: '하나를 팔고 남는 돈', unit: '원' }} dots={sold.map((s, i) => ({ name: s.name, x: i * 20, y: s.value }))} />,
   'heat-grid': <HeatGrid label="잔" corner="요일" unit="잔" columns={['9시', '10시', '11시']} rows={['월', '화'].map((name) => ({ name, values: [1, { value: null, reason: '기계가 멈추어 세지 못함' }, 30] }))} />,
   'line-chart': charts.line({}),
   'mini-chart': <MiniChart label="달마다 온 손님" unit="명" points={months(12)} />,
   'rank-bars': charts.rankLong({}),
   'seat-squares': <SeatSquares label="자리" of={14} taken={11} held={1} />,
+  'share-rings': <ShareRings label="다시 온 사람" groups={long.map((name, i) => ({ name, of: [9, 120, 60][i], value: [7, 50, null][i], reason: '출석부를 잃어버림' }))} />,
   'share-tiles': <ShareTiles label="쓴 돈" unit="원" parts={sold} />,
   'slope-chart': <SlopeChart label="판 돈" unit="원" times={['4월', '5월']} things={sold.map((s) => ({ name: s.name, before: s.value, after: s.value * 1.2 }))} />,
   'split-bar': charts.splitLong({}),
