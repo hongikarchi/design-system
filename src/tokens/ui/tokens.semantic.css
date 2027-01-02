@@ -198,6 +198,7 @@
   --color-flow-left: var(--color-ink);
   --color-flow-short: var(--color-ink);
   --figure-pattern: 1; /* the patterns that tell the parts of a chart apart beside their colours: 0 for none */
+  --figure-light: 0; /* 1: a chart's categories have their light faces, each in an edge of ink, not their full colours */
 
   /* font and type */
   --font-sans: var(--raw-font-sans);

@@ -7,7 +7,15 @@ import { beforeAfterFigure, beforeAfterTable, type BeforeAfterGiven } from '../b
 import { wireDots } from '../behaviours/charts/dots';
 import { wireHeat } from '../behaviours/charts/heat-grid';
 import { wireFigureMarks } from '../behaviours/indicators/figure-marks';
-import { figureTable, maskOf, monthNames, noteList, noteMarks, periodRow } from '../figure-markup';
+import {
+  figureTable,
+  lightOf,
+  maskOf,
+  monthNames,
+  noteList,
+  noteMarks,
+  periodRow,
+} from '../figure-markup';
 import { fullAmount, moveMark } from '../figures';
 import { flowFigure, flowTable, type FlowGiven, type FlowStep } from '../flow-figure';
 import { BARE_HINT, heatFigure, type HeatGiven, type HeatRow } from '../heat-figure';
@@ -45,9 +53,10 @@ export const miniChart = (p: Props = {}) => {
   const look = {
     form,
     height: p.height === 'fill' && form !== 'squares' ? p.height : undefined,
-    category: p.category === 'none' ? undefined : p.category,
+    category: p.category !== 'none' ? p.category : p.light === 'true' ? '1' : undefined,
     'gain-loss': p['gain-loss'] === 'true' && form === 'bars' ? 'true' : undefined,
   };
+  const lit = lightOf(p) && ` style="${lightOf(p)}"`;
   const tip = (words: string) =>
     `<span class="ui-tooltip" data-side="bottom" role="tooltip">${words}</span>`;
   const pointed = (
@@ -56,9 +65,9 @@ export const miniChart = (p: Props = {}) => {
     marks: ReturnType<typeof miniLine>['marks'] | ReturnType<typeof miniBars>['marks'],
     picture: string,
   ) =>
-    `<div ${attrs('mini-chart', look)}>${picture}<div class="ui-mini-chart__marks" style="--_n:${marks.length}"><span class="ui-mini-chart__whole ui-tooltip-anchor" role="img" aria-label="${[label, ...said].join(', ')}" tabindex="0">${tip(said.join('\n'))}</span><ul class="ui-mini-chart__points" aria-label="${label}" data-ui="mini-chart">${marks.map((m) => `<li><span class="ui-mini-chart__mark ui-tooltip-anchor" role="img" aria-label="${m.words}" tabindex="${m.stop ? 0 : -1}"${m.at ? ` style="--_x:${m.at.x};--_y:${m.at.y}"` : ''}>${tip(m.words)}</span></li>`).join('')}</ul></div></div>`;
+    `<div ${attrs('mini-chart', look)}${lit}>${picture}<div class="ui-mini-chart__marks" style="--_n:${marks.length}"><span class="ui-mini-chart__whole ui-tooltip-anchor" role="img" aria-label="${[label, ...said].join(', ')}" tabindex="0">${tip(said.join('\n'))}</span><ul class="ui-mini-chart__points" aria-label="${label}" data-ui="mini-chart">${marks.map((m) => `<li><span class="ui-mini-chart__mark ui-tooltip-anchor" role="img" aria-label="${m.words}" tabindex="${m.stop ? 0 : -1}"${m.at ? ` style="--_x:${m.at.x};--_y:${m.at.y}"` : ''}>${tip(m.words)}</span></li>`).join('')}</ul></div></div>`;
   const whole = (label: string, said: string[], picture: string) =>
-    `<div ${attrs('mini-chart', look, 'ui-tooltip-anchor')} role="img" aria-label="${[label, ...said].join(', ')}" tabindex="0">${picture}${tip(said.join('\n'))}</div>`;
+    `<div ${attrs('mini-chart', look, 'ui-tooltip-anchor')}${lit} role="img" aria-label="${[label, ...said].join(', ')}" tabindex="0">${picture}${tip(said.join('\n'))}</div>`;
   if (form === 'squares') {
     const { columns, squares, said } = miniSquares(14, 20, '장');
     return whole(
@@ -199,7 +208,7 @@ const stackedAreas = (p: Props = {}, parts = soldParts(p)) => {
     given,
     marks.map((m) => m.key),
   );
-  return `<div ${root()}${flag('marks', !!notes.length)}${page ? ' data-notes="page"' : ''} style="--_n:${marks.length};--_k:${notes.length}" data-ui="stacked-areas"><ul class="ui-stacked-areas__names" aria-hidden="true">${names.map((n) => `<li style="--_place:${n.place}">${n.category ? `<i class="ui-stacked-areas__swatch" data-category="${n.category}"${n.style ? ` style="${maskOf(n.style).slice(1)}"` : ''}></i>` : ''}${n.name} <b>${n.words}</b></li>`).join('')}</ul><div class="ui-line-chart__axis" aria-hidden="true">${lines.map((l) => `<span style="--_y:${l.y}">${l.words}</span>`).join('')}</div><div class="ui-line-chart__plot">${lines.map((l) => `<i class="ui-line-chart__rule" style="--_y:${l.y}"></i>`).join('')}${areas.map((a) => `<i class="ui-stacked-areas__area" data-category="${a.category}" style="clip-path:polygon(${a.shape})${maskOf(a.style)}"></i>`).join('')}<svg class="ui-line-chart__line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="ui-stacked-areas__seam" d="${seams}"></path><path class="ui-stacked-areas__edge" d="${seams}"></path><path d="${whole}"></path></svg>${gaps.map((g) => `<span class="ui-stacked-areas__gap" aria-hidden="true" style="--_from:${g.from};--_to:${g.to}"><span>${g.words}</span></span>`).join('')}${noteMarks(notes)}<ul aria-label="${label}">${marks
+  return `<div ${root()}${flag('marks', !!notes.length)}${page ? ' data-notes="page"' : ''} style="${lightOf(p)}--_n:${marks.length};--_k:${notes.length}" data-ui="stacked-areas"><ul class="ui-stacked-areas__names" aria-hidden="true">${names.map((n) => `<li style="--_place:${n.place}">${n.category ? `<i class="ui-stacked-areas__swatch" data-category="${n.category}"${n.style ? ` style="${maskOf(n.style).slice(1)}"` : ''}></i>` : ''}${n.name} <b>${n.words}</b></li>`).join('')}</ul><div class="ui-line-chart__axis" aria-hidden="true">${lines.map((l) => `<span style="--_y:${l.y}">${l.words}</span>`).join('')}</div><div class="ui-line-chart__plot">${lines.map((l) => `<i class="ui-line-chart__rule" style="--_y:${l.y}"></i>`).join('')}${areas.map((a) => `<i class="ui-stacked-areas__area" data-category="${a.category}" style="clip-path:polygon(${a.shape})${maskOf(a.style)}"></i>`).join('')}<svg class="ui-line-chart__line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="ui-stacked-areas__seam" d="${seams}"></path><path class="ui-stacked-areas__edge" d="${seams}"></path><path d="${whole}"></path></svg>${gaps.map((g) => `<span class="ui-stacked-areas__gap" aria-hidden="true" style="--_from:${g.from};--_to:${g.to}"><span>${g.words}</span></span>`).join('')}${noteMarks(notes)}<ul aria-label="${label}">${marks
     .map(
       (m) =>
         `<li><span class="ui-line-chart__dot ui-tooltip-anchor"${flag('now', m.now)}${flag('unknown', m.unknown)}${flag('least', m.atLeast)} role="img" aria-label="${m.words}" tabindex="${m.stop ? 0 : -1}" style="--_y:${m.y};--_x:${m.x}"><span class="ui-tooltip" data-side="${m.side}" role="tooltip">${m.tip}</span></span></li>`,
@@ -650,7 +659,8 @@ const shareTiles = (p: Props = {}, given = shareSample(p)) => {
       ? `<li class="ui-share-tiles__row" aria-hidden="true"><i class="ui-share-tiles__sign" data-marked="true"></i>${mark}</li>`
       : '');
   const low = p.low === 'true' ? p.low : undefined;
-  return `<div ${attrs('share-tiles', { height, fill: plain(p), low })} data-ui="share-tiles"><div class="ui-share-tiles__body">${tiles.length ? `<ul class="ui-share-tiles__tiles" aria-label="${label}">${tiles.map((t, i) => `<li data-words="${t.words}"${flag('marked', t.marked)} style="--_x:${t.x};--_y:${t.y};--_w:${t.w};--_h:${t.h};--_part:${t.part}"><span class="ui-share-tiles__tile ui-tooltip-anchor" data-category="${t.category}" role="img" aria-label="${t.said.replaceAll('\n', ', ')}" tabindex="${i ? -1 : 0}"><span class="ui-share-tiles__words"><b>${t.name}</b><span>${t.amount}</span><span>${t.share}</span></span><i class="ui-share-tiles__number">${t.number}</i>${tipOf(t.said)}</span></li>`).join('')}</ul>` : ''}<ul class="ui-share-tiles__list">${list}</ul>${unknown ? `<p class="ui-share-tiles__unknown">${unknown}</p>` : ''}</div></div>`;
+  const lit = lightOf(p) && ` style="${lightOf(p)}"`;
+  return `<div ${attrs('share-tiles', { height, fill: plain(p), low })}${lit} data-ui="share-tiles"><div class="ui-share-tiles__body">${tiles.length ? `<ul class="ui-share-tiles__tiles" aria-label="${label}">${tiles.map((t, i) => `<li data-words="${t.words}"${flag('marked', t.marked)} style="--_x:${t.x};--_y:${t.y};--_w:${t.w};--_h:${t.h};--_part:${t.part}"><span class="ui-share-tiles__tile ui-tooltip-anchor" data-category="${t.category}" role="img" aria-label="${t.said.replaceAll('\n', ', ')}" tabindex="${i ? -1 : 0}"><span class="ui-share-tiles__words"><b>${t.name}</b><span>${t.amount}</span><span>${t.share}</span></span><i class="ui-share-tiles__number">${t.number}</i>${tipOf(t.said)}</span></li>`).join('')}</ul>` : ''}<ul class="ui-share-tiles__list">${list}</ul>${unknown ? `<p class="ui-share-tiles__unknown">${unknown}</p>` : ''}</div></div>`;
 };
 UI.part('share-tiles', (el) => {
   wireFigureMarks(el);
@@ -719,8 +729,10 @@ export const charts: Topic = {
         height: ['own', 'fill'],
         category: HUES,
         'gain-loss': ['false', 'true'],
+        light: ['false', 'true'],
       },
       labels: {
+        light: '연한 면',
         height: '높이',
         own: '정해진 높이',
         fill: '놓인 자리를 채움',
@@ -753,6 +765,7 @@ export const charts: Topic = {
         'color/ink-3',
         'color/diverging-low-2',
         'color/diverging-high-2',
+        'figure/light',
         'radius/s',
         'radius/pill',
         'line/hair',
@@ -897,10 +910,12 @@ export const charts: Topic = {
         unknown: ['false', 'true'],
         category: ['false', 'true'],
         fill: ['pattern', 'plain'],
+        light: ['false', 'true'],
         height: ['own', 'fill'],
         view: ['chart', 'table'],
       },
       labels: {
+        light: '연한 면',
         parts: '몇 가지',
         order: '쌓는 순서',
         steady: '덜 변한 것이 밑',
@@ -938,6 +953,7 @@ export const charts: Topic = {
         'color/ink',
         'color/ink-2',
         'color/ink-3',
+        'figure/light',
         'weight/body',
         'weight/title',
         'space/1',
@@ -1532,11 +1548,13 @@ export const charts: Topic = {
         bound: ['false', 'true'],
         category: ['false', 'true'],
         fill: ['pattern', 'plain'],
+        light: ['false', 'true'],
         height: ['own', 'fill'],
         low: ['false', 'true'],
         view: ['chart', 'table'],
       },
       labels: {
+        light: '연한 면',
         parts: '몇 가지',
         mark: '테두리를 두른 네모',
         unknown: '모르는 것과 0인 것',
@@ -1573,6 +1591,7 @@ export const charts: Topic = {
         'color/ink',
         'color/ink-2',
         'figure/pattern',
+        'figure/light',
         'type/label',
         'type/small',
         'weight/control',

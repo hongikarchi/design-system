@@ -124,6 +124,7 @@ export function plan(fast: boolean, only: System | undefined): Check[] {
     ...NODE,
     `${CHECK}/tiles-and-seats.ts`,
   ]);
+  add('ui', 'light faces under an edge of ink', [...NODE, `${CHECK}/light-faces.ts`]);
   add('ui', 'the window as panels, and a look with edges', [...NODE, `${CHECK}/panels.ts`]);
   add('ui', 'the parts where they stand', [...NODE, `${CHECK}/in-place.ts`]);
   add('ui', 'every part, its rings and its edges', [...NODE, `${CHECK}/edges-look.ts`]);
@@ -390,6 +391,7 @@ export const COVERS: [RegExp, string[] | 'all' | 'screen' | 'none'][] = [
     /^src\/lib\/ui\/((seat|share|swing)-figure\.ts|topics\/(basics|charts|layout)\.css)$/,
     ['what is the large part, and how many seats are taken'],
   ],
+  [/^src\/lib\/ui\/topics\/(charts|indicators)\.(css|ts)$/, ['light faces under an edge of ink']],
   [
     /^src\/lib\/ui\/(heat-figure\.ts|topics\/(basics|charts|layout)\.css)$/,
     ['amounts over two things, in steps of colour'],

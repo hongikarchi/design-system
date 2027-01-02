@@ -21,7 +21,15 @@ import {
 import { meterFigure } from '../meter-figure';
 import { namedColumns, namedTable, type NamedFigure } from '../named-columns-figure';
 import { groupNumber } from '../number-text';
-import { figureTable, maskOf, noteList, noteMarks, periodRow, monthNames } from '../figure-markup';
+import {
+  figureTable,
+  lightOf,
+  maskOf,
+  noteList,
+  noteMarks,
+  periodRow,
+  monthNames,
+} from '../figure-markup';
 import { noteFigure, type TimeNote } from '../time-notes';
 
 const { icon, attrs, $, $$, on } = UI;
@@ -298,14 +306,16 @@ const columnChart = (
     ? several.slice(0, Number(p.series))
     : p.category === 'true'
       ? several.slice(0, 2).map((s, i) => ({ ...s, category: ([5, 2] as const)[i] }))
-      : (spans[p.span!] ??
-        (p.unknown === 'true'
-          ? gaps
-          : p.forecast === 'true'
-            ? coming
-            : p['below-zero'] === 'true'
-              ? left
-              : spent)),
+      : p.light === 'true'
+        ? several.slice(0, 2)
+        : (spans[p.span!] ??
+          (p.unknown === 'true'
+            ? gaps
+            : p.forecast === 'true'
+              ? coming
+              : p['below-zero'] === 'true'
+                ? left
+                : spent)),
   scale: Partial<FigureScale> = {},
   label = p['below-zero'] === 'true' ? '달마다 남은 돈' : '달마다 쓴 돈',
 ) => {
@@ -325,7 +335,7 @@ const columnChart = (
       ? `<div class="ui-column-chart__legend" aria-hidden="true">${names.map((name, i) => `<span><i data-category="${hues[i]!.category}" class="ui-column-chart__swatch"${hues[i]!.style ? ` style="${maskOf(hues[i]!.style).slice(1)}"` : ''}></i>${name}</span>`).join('')}${kinds.map((k) => `<span><i class="ui-column-chart__swatch"${flag(k.kind, true)}></i>${k.words}</span>`).join('')}</div>`
       : '';
   const scaled = axis ? axisOf(lines) : '';
-  return `<div ${attrs('column-chart', { height: filled(p), fill: plain(p) })} style="--_n:${marks.length}${names.length ? `;--_s:${names.length}` : ''};--_zero:${zero}" data-ui="column-chart">${legend}${scaled}<ul class="ui-column-chart__plot" aria-label="${label}">${marks
+  return `<div ${attrs('column-chart', { height: filled(p), fill: plain(p) })} style="${lightOf(p)}--_n:${marks.length}${names.length ? `;--_s:${names.length}` : ''};--_zero:${zero}" data-ui="column-chart">${legend}${scaled}<ul class="ui-column-chart__plot" aria-label="${label}">${marks
     .map((m) =>
       m.columns
         ? `<li><span class="ui-column-chart__column ui-tooltip-anchor"${flag('now', m.now)} data-group="true" role="img" aria-label="${m.words}" tabindex="${m.now ? 0 : -1}">${m.columns.map((c, k) => `<i class="ui-column-chart__part" data-category="${hues[k]!.category}"${columnState(c)} style="--_at:${k};--_top:${c.top};--_run:${c.height}${maskOf(hues[k]!.style)}"></i>`).join('')}${markTip(m.tip, m.side)}</span></li>`
@@ -398,13 +408,13 @@ const splitBar = (
     ...part,
     ...(p.unknown === 'true' && i === 2 && { value: null }),
     /* what is put aside stays grey */
-    ...(p.category === 'true' &&
+    ...((p.category === 'true' || p.light === 'true') &&
       (i === 5 ? { tone: 6 } : { category: ([4, 2, 9, 1, 7] as const)[i] })),
   }));
   const shares = splitFigure(parts, Number(p.digits ?? 0));
   const hue = (s: (typeof shares)[number]) =>
     s.category ? `data-category="${s.category}"` : `data-tone="${s.tone}"`;
-  return `<div ${attrs('split-bar', { height: filled(p), amounts: p.amounts === 'beside' ? p.amounts : undefined, fill: plain(p) })}><div class="ui-split-bar__bar" aria-hidden="true">${shares.map((s, i) => (s.share === 0 ? '' : `<span class="ui-split-bar__part ui-tooltip-anchor" ${hue(s)} style="--_run:${s.share}">${markTip(`${parts[i]!.label} ${s.words}`)}</span>`)).join('')}</div><ul class="ui-split-bar__rows" aria-label="정원 예산">${parts
+  return `<div ${attrs('split-bar', { height: filled(p), amounts: p.amounts === 'beside' ? p.amounts : undefined, fill: plain(p) })}${lightOf(p) && ` style="${lightOf(p)}"`}><div class="ui-split-bar__bar" aria-hidden="true">${shares.map((s, i) => (s.share === 0 ? '' : `<span class="ui-split-bar__part ui-tooltip-anchor" ${hue(s)} style="--_run:${s.share}">${markTip(`${parts[i]!.label} ${s.words}`)}</span>`)).join('')}</div><ul class="ui-split-bar__rows" aria-label="정원 예산">${parts
     .map((part, i) => {
       const off = p.targets !== 'false' && part.off;
       return `<li><i class="ui-split-bar__swatch" ${hue(shares[i]!)} aria-hidden="true"></i><span class="ui-split-bar__name">${part.label}</span><span class="ui-split-bar__amount">${part.value === null ? '모름' : fullAmount(part.value, '원')}</span><b class="ui-split-bar__share">${shares[i]!.words}</b>${p.targets === 'false' ? '' : `<span class="ui-split-bar__target"${flag('off', !!off)}>목표 ${part.target}%${off ? '<span class="ui-vh"> 벗어남</span>' : ''}</span>`}</li>`;
@@ -897,9 +907,11 @@ export const indicators: Topic = {
         forecast: ['false', 'true'],
         category: ['false', 'true'],
         fill: ['pattern', 'plain'],
+        light: ['false', 'true'],
         view: ['chart', 'table'],
       },
       labels: {
+        light: '연한 면',
         view: '보기',
         chart: '그래프',
         table: '표',
@@ -945,6 +957,7 @@ export const indicators: Topic = {
         'color/ink-2',
         'color/ink-3',
         'figure/pattern',
+        'figure/light',
         'type/small',
         'weight/control',
         'weight/title',
@@ -1011,6 +1024,7 @@ export const indicators: Topic = {
         'color/ink',
         'color/ink-3',
         'color/sequential-3',
+        'figure/light',
         'type/label',
         'type/small',
         'weight/control',
@@ -1051,10 +1065,12 @@ export const indicators: Topic = {
         unknown: ['false', 'true'],
         category: ['false', 'true'],
         fill: ['pattern', 'plain'],
+        light: ['false', 'true'],
         digits: ['0', '1'],
         amounts: ['own', 'beside'],
       },
       labels: {
+        light: '연한 면',
         targets: '목표',
         height: '높이',
         own: '정해진 높이',
@@ -1093,6 +1109,7 @@ export const indicators: Topic = {
         'color/sequential-4',
         'color/sequential-5',
         'figure/pattern',
+        'figure/light',
         'type/label',
         'weight/title',
         'space/2',

@@ -83,6 +83,7 @@ pale grounds of a face (`avatar`, `tone` `tint-1` to `tint-6`) are mixed from th
 | gain and loss | `--color-diverging-high-1`, `-2` and `--color-diverging-low-1`, `-2` | `swing-bars`, `heat-grid` and `linear-meter` with `sides`, and the flow roles below unless they are set |
 | what comes in, goes out, is left, falls short | `--color-flow-whole` (the first amount), `-in`, `-out`, `-left`, `-short` | `waterfall-chart` |
 | no patterns anywhere | `--figure-pattern: 0` (1 by default) | every chart with patterns that tell its parts apart |
+| light faces under an edge of ink in place of full colours | `--figure-light: 1` (0 by default) | every chart filled by `category`: "Figures" |
 | which thing it is | `category` on the part: "Figures" | the charts named there |
 
 ### Kept different on purpose
@@ -383,6 +384,11 @@ foot and a comment box at the screen's end stay over it.
   pattern still goes by the place, since two hues may share one.
 - `fill="plain"` on these four leaves out the patterns, `--figure-pattern: 0` in the theme does so for a whole product.
   Then colour alone tells the parts apart, so the names stand beside them. With high contrast the patterns are always there.
+- `--figure-light: 1` fills categories with their light face (`--color-category-N-face`), each mark in an edge of ink:
+  `stacked-areas`, `share-tiles`, `split-bar`, `rank-bars`, `mini-chart` and the `series` of a `column-chart`, with the
+  swatches of their names. The theme says so for a product, an element for what is in it, `style` for one chart; no part
+  has a prop for it. Two faces can be near each other in hue: the edge parts them, and the names stand beside them. What
+  says no category keeps its colours (steps of an order, gain and loss, meters), and high contrast draws as without it.
 - A name is written whole, in more lines where it has to be: two that begin alike would read the same when cut.
 - Charts side by side take one scale: `sharedScale(a, b, c)` gives `min` and `max`. A chart has one scale, never two.
 - `target` is one line across with its words, always shown; the amount of the current month is left out where no place is
@@ -647,6 +653,7 @@ Their defaults point at the older roles, so the default look does not know them 
 | `--color-bar`                                                                                                   | a column of a chart that is not the current one                                                                         |
 | `--color-flow-whole`, `-in`, `-out`, `-left`, `-short` | what an amount does in a chart: the first one, what comes in, goes out, is left, falls short of zero; ink, gain and loss |
 | `--figure-pattern` | how strong the patterns in charts are: 1, or 0 for none |
+| `--figure-light` | what charts fill a category with: 0 its full colour, or 1 its light face in an edge of ink |
 | `--color-off-target`                                                                                            | a share that is not what it should be (`split-bar`): the warning colour, or a stronger one                              |
 | `--shadow-drop`                                                                                                 | the shadow of the list under the head of the side menu                                                                  |
 | `--shadow-raised`, `--shadow-control`                                                                           | the shadow of a panel and of a button; none by default                                                                  |

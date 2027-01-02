@@ -1215,7 +1215,7 @@
   width: 0.75rem;
   height: 0.75rem;
   margin-right: var(--space-1);
-  border: var(--line-mark) solid var(--color-ink);
+  border: var(--_thick, var(--line-mark)) solid var(--color-ink);
   border-radius: min(var(--radius-meter), 0.1875rem);
   vertical-align: -0.125rem;
 }
@@ -1239,14 +1239,14 @@
   top: calc(var(--_top) * 1%);
   width: var(--_w);
   height: calc(var(--_run) * 1%);
-  border: var(--line-mark) solid var(--color-ink);
+  border: var(--_thick, var(--line-mark)) solid var(--color-ink);
   border-bottom: 0; /* the line at zero closes it */
   border-radius: var(--_r) var(--_r) 0 0;
   background: var(--color-bar);
 }
 .ui-column-chart__plot :is(.ui-column-chart__column, .ui-column-chart__part)[data-below] {
   border-top: 0;
-  border-bottom: var(--line-mark) solid var(--color-ink);
+  border-bottom: var(--_thick, var(--line-mark)) solid var(--color-ink);
   border-radius: 0 0 var(--_r) var(--_r);
 }
 .ui-column-chart__plot .ui-column-chart__column:is([data-now], [data-mark]) {
@@ -1267,7 +1267,8 @@
   left: calc(var(--_at) * var(--_w));
 }
 :is(.ui-column-chart__part, .ui-column-chart__swatch)[data-category] {
-  background: var(--_cat);
+  --_thick: max(var(--line-mark), var(--figure-light) * var(--line-hair));
+  background: var(--_area);
 }
 /* the patterns of the charts: the shape is the mask, the colour the ground of ::before, --figure-pattern whether there are
    any. Drawn as gradients: a page may refuse pictures written as data: (issue #795). The slanted lines lie 5 apart each
@@ -1324,7 +1325,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: var(--color-surface);
+  background: var(--_stripe, var(--color-surface));
   mask: var(--_mask, var(--_whole));
   opacity: var(--figure-pattern);
 }
@@ -1339,8 +1340,8 @@
   --_rim: var(--color-ink-2);
 }
 .ui-column-chart .ui-column-chart__part {
-  --_of: var(--_cat);
-  --_rim: var(--_cat);
+  --_of: var(--_area);
+  --_rim: color-mix(in srgb, var(--color-ink) calc(var(--figure-light) * 100%), var(--_cat));
 }
 .ui-column-chart
   :is(.ui-column-chart__column, .ui-column-chart__part, .ui-column-chart__swatch):is(
@@ -1588,13 +1589,14 @@
   position: absolute;
   inset: 0 auto 0 calc(var(--_from, 0) * 1%);
   width: calc(var(--_run) * 1%);
-  border: var(--line-mark) solid var(--color-ink);
+  border: var(--_thick, var(--line-mark)) solid var(--color-ink);
   border-radius: min(var(--radius-meter), 0.25rem);
   background: var(--color-sequential-3);
 }
 .ui-rank-bars[data-category] .ui-rank-bars__bar,
 .ui-rank-bars__row[data-category] .ui-rank-bars__bar {
-  background: var(--_cat);
+  --_thick: max(var(--line-mark), var(--figure-light) * var(--line-hair));
+  background: var(--_area);
 }
 .ui-rank-bars[data-below] .ui-rank-bars__track::after {
   content: '';
@@ -1688,15 +1690,18 @@
   flex: none;
   display: flex;
   height: 3.125rem;
-  border: var(--line-edge) solid var(--color-line);
+  border: var(--line-edge) solid var(--_rim, var(--color-line));
   border-radius: var(--radius-m);
+}
+.ui-split-bar__bar:has(> [data-category]) {
+  --_rim: color-mix(in srgb, var(--color-ink) calc(var(--figure-light) * 100%), var(--color-line));
 }
 .ui-split-bar__part {
   flex: var(--_run) 1 0;
   min-width: 0.25rem;
 }
 .ui-split-bar__part + .ui-split-bar__part {
-  border-left: var(--line-edge) solid var(--color-line);
+  border-left: var(--line-edge) solid var(--_rim, var(--color-line));
 }
 .ui-split-bar__part:first-child {
   border-radius: calc(var(--radius-m) - var(--line-edge)) 0 0
@@ -1747,7 +1752,7 @@
   background: var(--color-surface);
 }
 .ui-split-bar [data-category] {
-  background-color: var(--_cat);
+  background-color: var(--_area);
 }
 .ui-split-bar__swatch[data-tone='none'] {
   border-style: dashed;
@@ -1775,6 +1780,13 @@
   height: 0.75rem;
   border: max(var(--line-mark), var(--line-hair)) solid var(--color-line-control);
   border-radius: min(var(--radius-meter), 0.1875rem);
+}
+.ui-split-bar__swatch[data-category] {
+  border-color: color-mix(
+    in srgb,
+    var(--color-ink) calc(var(--figure-light) * 100%),
+    var(--color-line-control)
+  );
 }
 .ui-split-bar__amount,
 .ui-split-bar__share,

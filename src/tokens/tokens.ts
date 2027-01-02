@@ -154,6 +154,7 @@ export const ui: TokenGroup[] = [
       { path: 'color/flow-left', type: 'color', ko: '남은 것' },
       { path: 'color/flow-short', type: 'color', ko: '모자란 것 (0 아래)' },
       { path: 'figure/pattern', type: 'number', ko: '차트의 무늬 (1 있음, 0 없음)' },
+      { path: 'figure/light', type: 'number', ko: '차트의 칠 (1 연한 면, 0 진한 색)' },
     ],
   },
   {

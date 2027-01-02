@@ -26,8 +26,21 @@
   inset: -0.125rem 0;
 }
 .ui-mini-chart[data-category] {
-  --_hue: var(--_cat);
-  --_thin: oklch(from var(--_cat) min(l, 0.64) c h); /* a pale hue is too faint for a fine line */
+  --_hue: var(--_area);
+  /* a pale hue is too faint for a fine line; over its light face the line is ink */
+  --_thin: color-mix(
+    in srgb,
+    var(--color-ink) calc(var(--figure-light) * 100%),
+    oklch(from var(--_cat) min(l, 0.64) c h)
+  );
+  --_shade: color-mix(
+    in srgb,
+    var(--_face) calc(var(--figure-light) * 100%),
+    color-mix(in srgb, var(--_cat) 9%, transparent)
+  );
+}
+.ui-mini-chart[data-category]:not([data-gain-loss]) {
+  --_thick: max(var(--line-mark), var(--figure-light) * var(--line-hair));
 }
 .ui-mini-chart[data-gain-loss] {
   --_gain: var(--color-diverging-high-2);
@@ -55,7 +68,7 @@
   overflow: visible;
 }
 .ui-mini-chart__ground {
-  fill: color-mix(in srgb, var(--_hue, var(--color-ink)) 9%, transparent);
+  fill: var(--_shade, color-mix(in srgb, var(--color-ink) 9%, transparent));
 }
 .ui-mini-chart__line {
   fill: none;
@@ -109,7 +122,7 @@
   position: absolute;
   inset: auto 0 calc(100% - var(--_zero) * 1%);
   height: max(0.125rem, var(--_run) * 1%);
-  border: var(--line-mark) solid var(--color-ink);
+  border: var(--_thick, var(--line-mark)) solid var(--color-ink);
   border-bottom: 0;
   border-radius: 0.0625rem 0.0625rem 0 0;
   background: var(--_sign, var(--_hue, var(--color-bar)));
@@ -120,7 +133,7 @@
 .ui-mini-chart__bars > i[data-below]::before {
   inset: calc(var(--_zero) * 1%) 0 auto;
   border-top: 0;
-  border-bottom: var(--line-mark) solid var(--color-ink);
+  border-bottom: var(--_thick, var(--line-mark)) solid var(--color-ink);
   border-radius: 0 0 0.0625rem 0.0625rem;
 }
 .ui-mini-chart__bars > i[data-now]::before {
@@ -216,6 +229,7 @@
   background: var(--color-track);
 }
 .ui-mini-chart__squares > i[data-on] {
+  border-width: var(--_thick, var(--line-mark));
   background: var(--_hue, var(--color-ink));
 }
 /* not known: an edge, and nothing said of how many */
@@ -625,12 +639,12 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
   position: relative;
   width: 0.75rem;
   height: 0.75rem;
-  border: var(--line-mark) solid var(--color-ink);
+  border: max(var(--line-mark), var(--figure-light) * var(--line-hair)) solid var(--color-ink);
   border-radius: min(var(--radius-meter), 0.1875rem);
   vertical-align: -0.125rem;
 }
 :is(.ui-stacked-areas__area, .ui-stacked-areas__swatch) {
-  background: var(--_cat, var(--color-bar));
+  background: var(--_area, var(--color-bar));
 }
 .ui-line-chart__line > .ui-stacked-areas__seam {
   stroke: var(--color-surface);
@@ -638,7 +652,7 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
   stroke-linecap: butt;
 }
 .ui-line-chart__line > .ui-stacked-areas__edge {
-  stroke-width: var(--line-mark);
+  stroke-width: max(var(--line-mark), var(--figure-light) * var(--line-hair));
   stroke-linecap: butt;
 }
 /* what is not known is empty from the last time that is to the next, with its words where they fit in one line */
@@ -2351,11 +2365,15 @@ td[data-now] > .ui-heat-grid__cell[data-unfinished]::after {
 }
 .ui-share-tiles__tile,
 .ui-share-tiles__sign {
-  --_fill: var(--_cat, var(--color-bar));
+  --_fill: var(--_area, var(--color-bar));
   --_word: oklch(from var(--_fill) clamp(0, (0.5655 - l) * 1000000, 1) 0 0);
-  --_line: oklch(from var(--_fill) clamp(0, (l - 0.5655) * 1000000, 1) 0 0 / 0.28);
+  --_line: color-mix(
+    in srgb,
+    var(--_stripe, transparent) calc(var(--figure-light) * 100%),
+    oklch(from var(--_fill) clamp(0, (l - 0.5655) * 1000000, 1) 0 0 / 0.28)
+  );
   box-sizing: border-box;
-  border: var(--line-mark) solid var(--color-ink);
+  border: max(var(--line-mark), var(--figure-light) * var(--line-hair)) solid var(--color-ink);
   border-radius: min(var(--radius-s), 0.25rem);
   background: var(--_fill);
   color: var(--_word);
@@ -2470,7 +2488,7 @@ li[data-marked] > .ui-share-tiles__tile,
   height: 1.0625rem;
   padding-inline: 0.125rem;
   font-style: normal;
-  line-height: calc(1.0625rem - 2 * var(--line-mark));
+  line-height: calc(1.0625rem - 2 * max(var(--line-mark), var(--figure-light) * var(--line-hair)));
   text-align: center;
 }
 .ui-share-tiles__sign[data-marked] {
