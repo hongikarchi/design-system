@@ -6,6 +6,7 @@
 //   a cell says its row, its column and the whole amount on hover, on focus and on a tap; a reader gets a grid with heads
 //   asked to fit (#819), twelve columns stand on a phone without scrolling, a number whole or all cells by colour alone,
 //   which the legend says, and then a tap says the number
+//   a cell that still runs is as large as any other, its edge dashed and told from its colour, in high contrast too (#820)
 //   in a place with a height the rows share it; as a table the same figures in full
 //
 // node scripts/check/heat-grid.ts        (about 10 s)
@@ -33,7 +34,8 @@ const hours = Array.from({ length: 24 }, (_, i) => i + '시');
 const day = { ...one, columns: hours, mark: { row: '수', column: '18시' }, rows: ['월', '화', '수', '목요일, 장이 서는 날'].map((name, r) => ({ name, values: hours.map((_, i) => ((i * 7 + r * 5) % 40) * 1000) })) };
 const prices = { ...two, mark: undefined, columns: [20000, 22500, 25000, 27500, 30000, 32500].map((n) => n.toLocaleString('ko-KR') + '원'), rows: two.rows.map((r) => ({ ...r, values: [...r.values, 1] })) };
 const twelve = (most) => ({ ...one, label: '달마다', unit: '명', narrow: 'fit', corner: '곳', columns: Array.from({ length: 12 }, (_, i) => i + 1 + '월'), rows: ['남쪽', '북쪽 가게', '강 건너'].map((name, r) => ({ name, values: Array.from({ length: 12 }, (_, i) => Math.round((most * (i + 1 + r)) / 14)) })), mark: { row: '강 건너', column: '12월' } });
-const given = { ramp, small: twelve(9), large: twelve(8600), two, day, prices };
+const open = { ...two, mark: { row: '40잔', column: '3,000원' }, rows: two.rows.map((r, i) => ({ ...r, values: r.values.map((value, k) => ((i + k) % 3 ? value : { value, unfinished: true })) })) };
+const given = { open, ramp, small: twelve(9), large: twelve(8600), two, day, prices };
 const pages = {
   alone: (name, more) => <HeatGrid {...given[name]} {...more} />,
   place: () => <div style={{ height: 480, display: 'flex' }}><HeatGrid {...ramp} height="fill" /></div>,
@@ -55,6 +57,8 @@ const rgb = (c) => { cv.clearRect(0, 0, 1, 1); cv.fillStyle = c; cv.fillRect(0, 
 const light = (c) => { const [r, g, b] = rgb(c).map((x) => (x / 255 <= 0.04045 ? x / 255 / 12.92 : ((x / 255 + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
 const against = (a, b) => { const [x, y] = [light(a), light(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
 window.tones = () => all('.ui-heat-grid__cell:not([data-tone=none])').map((e) => { const c = getComputedStyle(e); return [e.dataset.tone, against(c.color, c.backgroundColor)]; });
+window.dashed = () => all('.ui-heat-grid__cell[data-unfinished]').map((e) => { const c = getComputedStyle(e), l = getComputedStyle(e, '::after'); return l.borderTopStyle === 'dashed' ? against(l.borderTopColor, c.backgroundColor) : 0; });
+window.sizes = () => all('.ui-heat-grid__cell').map((e) => [box(e).width, box(e).height].map(Math.round).join());
 window.frame = () => all('.ui-heat-grid__frame')[0];
 window.fits = () => { const f = frame(); return { scrolls: f.dataset.scrolls, least: Math.min(...all('tbody td', f).map((c) => box(c).width)), cut: all('.ui-heat-grid__cell, thead th', f).filter((c) => c.scrollWidth > c.clientWidth + 1).map((c) => c.textContent), wide: document.documentElement.scrollWidth > innerWidth }; };
 /* whether a cell stands between the names of the rows and the edge of the frame */
@@ -112,6 +116,18 @@ for (const look of LOOKS) {
     tones.size === 10 && least >= 4.5,
     `${look}: words on ${tones.size} steps, the least ${least.toFixed(2)} on ${tone}`,
   );
+  for (const width of [326, 700]) {
+    await show(look, width, 'alone', 'two', { mark: { row: '40잔', column: '3,000원' } });
+    const before = await ask<string[]>('sizes()');
+    await show(look, width, 'alone', 'open');
+    const lines = await ask<number[]>('dashed()');
+    await ok(
+      lines.length === 7 &&
+        Math.min(...lines) >= 3 &&
+        before.join() === (await ask<string[]>('sizes()')).join(),
+      `${look}, ${width}: ${lines.length} cells that still run, dashed at ${Math.min(...lines).toFixed(1)}:1 and no larger`,
+    );
+  }
   await show(look, 1100, 'panels');
   const [high, low] = await ask<[number, number]>(
     `(() => { const g = all('.ui-heat-grid__legend').map((l) => box(l).bottom); return [Math.max(...g), Math.min(...g)]; })()`,
@@ -259,6 +275,11 @@ const line = await forced.ask<string[]>(
 await ok(
   line[0] !== 'rgba(0, 0, 0, 0)' && line[1] === 'solid',
   `high contrast: the line and the frame are there ${line}`,
+);
+await forced.show('default', 700, 'alone', 'open');
+await ok(
+  (await forced.ask<number[]>('dashed()')).every((n) => n >= 3),
+  'high contrast: what still runs is dashed',
 );
 await forced.pg.close();
 

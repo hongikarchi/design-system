@@ -6,10 +6,14 @@ import { SeatSquares } from './SeatSquares';
 const sample = (p: Record<string, any>) => {
   const many = p.seats === '32';
   const over = p.over === 'true' ? (many ? 9 : 4) : 0;
+  const label = '도자기 수업의 자리';
+  if (p.goal === 'needed') return <SeatSquares label={label} of={14} taken={5} held={1} goal={9} />;
+  if (p.part === 'true') return <SeatSquares label={label} of={14} taken={11.5} />;
   return (
     <SeatSquares
-      label="도자기 수업의 자리"
+      label={label}
       of={many ? 32 : 14}
+      goal={p.goal === 'beyond' ? 8 : undefined}
       taken={p.unknown === 'true' ? null : (many ? 23 : 11) + over}
       held={p.held === 'false' ? undefined : many ? 4 : 1}
       size={p.size}

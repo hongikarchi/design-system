@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { beforeAfterFigure, beforeAfterTable } from './before-after-figure';
 import { apart, average, leftOut, median, tens } from './dot-figure';
-import { mapFigure, type MapDot } from './map-figure';
+import { mapFigure, mapTable, type MapDot } from './map-figure';
 import { freeNames, stacked } from './name-place';
 import { slopeFigure, slopeTable } from './slope-figure';
 
@@ -69,6 +69,33 @@ test('expected and actual take one scale, and say how far apart they are', () =>
   expect(f.lines).toBeUndefined();
   expect(f.dots[0]!.words).toContain('생각보다 많음 30개');
   expect(f.dots[1]!.words).toMatch(/같음$/);
+});
+
+test('a third amount is the area of a dot, and the smaller stand over the larger', () => {
+  const dots = [
+    dot('가', 1, 1, { size: 400 }),
+    dot('나', 2, 9, { size: 100 }),
+    dot('다', 9, 5, { size: null, reason: '안 셈' }),
+  ];
+  const f = mapFigure({ dots, x, y, size: { name: '자리', unit: '곳' } });
+  expect(f.dots.map((d) => d.place['--_d'])).toEqual(['2.25rem', '1.13rem']);
+  expect(f.dots.map((d) => d.place['--_z'])).toEqual([1, 2]);
+  expect(f.dots[0]!.tip).toContain('자리 400곳');
+  expect(f.sizes.map((s) => s.words)).toEqual(['점의 넓이: 자리', '200곳', '40곳']);
+  expect(f.missing).toBe('값을 몰라 그리지 않은 1개: 다 (안 셈)');
+  const crowd = many(80).map((d) => ({ ...d, size: 1 }));
+  expect(mapFigure({ dots: crowd, x, y, size: x }).dots).toHaveLength(80);
+});
+
+test('a dot that is not to be relied on says so, and stays a dot of its own among tens', () => {
+  const unsure = dot('표', 5, 5, { unsure: true, reason: '세 건뿐' });
+  const f = mapFigure({ dots: [unsure, dot('가', 1, 1)], x, y });
+  expect(f.dots.find((d) => d.unsure)!.words).toMatch(/확실하지 않음, 세 건뿐$/);
+  expect(f.sizes).toEqual([{ size: 'unsure', words: '확실하지 않음' }]);
+  const tens = mapFigure({ dots: [...many(70), unsure], x, y });
+  expect(tens.dots.filter((d) => d.unsure)).toHaveLength(1);
+  expect(tens.sizes.at(-1)!.words).toBe('확실하지 않은 1개');
+  expect(mapTable({ dots: [unsure], x, y }).rows[0]!.name).toBe('표 (확실하지 않음, 세 건뿐)');
 });
 
 test('eight have their names, of more only the marked', () => {
@@ -190,4 +217,37 @@ test('names keep clear of dots, of one another and of the edge; with no place th
     expect(words.some((o, k) => k !== i && meet(w, o))).toBe(false);
   });
   expect(freeNames([{ dot: dots[0]!, size }], dots, box(0, 40, 30))).toEqual([undefined]);
+});
+
+test('with a date on every time a dot stands at its day, and the side after begins at its first', () => {
+  const on = (date: string, value: number) => ({ name: date, date, value });
+  const before = { name: '전', times: [on('2026-04-01', 10), on('2026-04-04', 20)] };
+  const after = { name: '뒤', times: [on('2026-04-11', 30), on('2026-04-20', 40)] };
+  const f = beforeAfterFigure({ before, after });
+  expect(f.days!.columns).toEqual({ '--_before': '10fr', '--_after': '10fr' });
+  expect(f.days!.ticks.map((t) => t.words)).toEqual(['4.1', '4.11', '4.20']);
+  expect(f.sides.map((s) => s.dots.map((d) => d.t))).toEqual([
+    [5, 35],
+    [5, 95],
+  ]);
+  const late = { name: '뒤', times: [on('2027-01-02', 30)] };
+  const ticks = beforeAfterFigure({ before, after: late }).days!.ticks;
+  expect(ticks.map((t) => t.words)).toEqual(['26.4.1', '27.1.2']);
+  const one = { name: '뒤', times: [{ name: '나중', value: 3 }] };
+  expect(beforeAfterFigure({ before, after: one }).days).toBeUndefined();
+});
+
+test('what lies under or over a limit is shaded and said, and the shade is always there', () => {
+  const side = (...values: number[]) => ({
+    name: '쪽',
+    times: values.map((value, i) => ({ name: `${i}`, value })),
+  });
+  const given = { before: side(80, 95), after: side(100, 120), unit: '명' };
+  const f = beforeAfterFigure({ ...given, zone: { under: 90, words: '한산함' } });
+  expect(f.sides[0]!.dots.map((d) => d.tip)).toEqual(['0\n80명\n한산함', '1\n95명']);
+  expect(f.sizes).toEqual([{ size: 'zone', words: '90명 아래: 한산함' }]);
+  const over = beforeAfterFigure({ ...given, zone: { over: 120, words: '넘침' } });
+  expect(over.zone!.from).toBeLessThan(100);
+  const rows = beforeAfterTable({ ...given, zone: { over: 110, words: '넘침' } }).rows;
+  expect(rows[3]!.cells[1]!.words).toBe('120명 (넘침)');
 });

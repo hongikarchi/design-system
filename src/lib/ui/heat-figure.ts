@@ -1,10 +1,21 @@
 /* heat-figure.ts: the cells of a `heat-grid`: the step of colour each stands on, what it says, and the lines where the
    sign turns; and its keys. The registry and the React component draw from the same answers. */
-import { fullAmount, shortAmount, unknownNote, type FigureScale, type Unknown } from './figures';
+import {
+  KINDS,
+  fullAmount,
+  shortAmount,
+  unknownNote,
+  type FigureScale,
+  type Unknown,
+} from './figures';
 
-/** An amount, or what stands in an empty cell: null where it is not known (모름), what is known of it
-    (3명 미만), or the reason there is none. */
-export type HeatValue = number | null | (Unknown & ({ known: string } | { reason: string }));
+/** An amount, one that still runs (what there is so far), or what stands in an empty cell: null where it is not known
+    (모름), what is known of it (3명 미만), or the reason there is none (휴무). */
+export type HeatValue =
+  | number
+  | null
+  | ({ value: number | null; unfinished?: boolean } & Unknown)
+  | (Unknown & ({ known: string } | { reason: string }));
 export interface HeatRow {
   name: string;
   /** One for each column, in order. */
@@ -33,16 +44,26 @@ const TWO = ['low-2', 'low-1', 'mid', 'high-1', 'high-2'];
 /** What the legend says while the cells show their colour alone. */
 export const BARE_HINT = '칸이 좁아 색만 보임. 칸을 누르거나 가리키면 수가 나옴';
 
+const numberOf = (v: HeatValue | undefined) =>
+  v && typeof v === 'object' && 'value' in v ? (v.value ?? v) : v;
+const runs = (v: HeatValue | undefined) =>
+  !!v && typeof v === 'object' && 'value' in v && v.value !== null && !!v.unfinished;
 const noteOf = (v: HeatValue | undefined) =>
-  (typeof v === 'object' && v && unknownNote(v)) || '모름';
+  (v && typeof v === 'object' && unknownNote(v)) || '모름';
 
 export function heatFigure({ columns, rows, unit = '', sides, mark, min, max }: HeatGiven) {
-  const known = rows.flatMap((r) => r.values).filter((v) => typeof v === 'number');
+  const known = rows.flatMap((r) => r.values.map(numberOf)).filter((v) => typeof v === 'number');
   const low = min ?? Math.min(0, ...known);
   const high = max ?? Math.max(0, ...known);
   const far = Math.max(Math.abs(low), Math.abs(high));
   const plus = (v: number) => (sides && v > 0 ? '+' : '');
   const full = (v: number) => plus(v) + fullAmount(v, unit);
+  const wordsOf = (given: HeatValue | undefined) => {
+    const v = numberOf(given);
+    return typeof v === 'number'
+      ? (runs(given) ? `${KINDS.unfinished} ` : '') + full(v)
+      : noteOf(given);
+  };
   const toneOf = (v: number) => {
     if (!sides) {
       const step = Math.floor(((v - low) / (high - low || 1)) * 5);
@@ -51,8 +72,12 @@ export function heatFigure({ columns, rows, unit = '', sides, mark, min, max }: 
     /* as deep on both sides for as far from zero; only zero itself is the middle */
     return TWO[2 + Math.sign(v) * (Math.abs(v) > far / 2 ? 2 : 1)]!;
   };
-  const turns = (a: HeatValue | undefined, b: HeatValue | undefined) =>
-    !!sides && typeof a === 'number' && typeof b === 'number' && Math.sign(a) !== Math.sign(b);
+  const turns = (one: HeatValue | undefined, next: HeatValue | undefined) => {
+    const [a, b] = [numberOf(one), numberOf(next)];
+    return (
+      !!sides && typeof a === 'number' && typeof b === 'number' && Math.sign(a) !== Math.sign(b)
+    );
+  };
   const shown = rows.some((r) => r.name === mark?.row) && columns.includes(mark!.column);
   const end = (v: number) => shortAmount(v) + unit;
   return {
@@ -61,12 +86,12 @@ export function heatFigure({ columns, rows, unit = '', sides, mark, min, max }: 
       name: r.name,
       now: shown && mark!.row === r.name,
       cells: columns.map((column, k) => {
-        const v = r.values[k];
+        const v = numberOf(r.values[k]);
         const now = shown && mark!.row === r.name && mark!.column === column;
-        const said = typeof v === 'number' ? full(v) : noteOf(v);
+        const said = wordsOf(r.values[k]);
         const turn = [
-          turns(v, r.values[k + 1]) && 'end',
-          turns(v, rows[i + 1]?.values[k]) && 'below',
+          turns(r.values[k], r.values[k + 1]) && 'end',
+          turns(r.values[k], rows[i + 1]?.values[k]) && 'below',
         ];
         return {
           tone: typeof v === 'number' ? toneOf(v) : 'none',
@@ -74,6 +99,7 @@ export function heatFigure({ columns, rows, unit = '', sides, mark, min, max }: 
           words: typeof v === 'number' ? plus(v) + shortAmount(v) : v?.known || said,
           said: now ? `${said}, ${mark!.words ?? '지금'}` : said,
           tip: `${r.name}, ${column}\n${said}`,
+          unfinished: runs(r.values[k]),
           turn: turn.filter(Boolean).join(' ') || undefined,
           now,
           /* the one stop of the Tab key */
@@ -85,15 +111,14 @@ export function heatFigure({ columns, rows, unit = '', sides, mark, min, max }: 
       ends: sides ?? [end(low), end(high)],
       steps: (sides ? TWO : ONE).map((tone) => ({ tone, words: tone === 'mid' ? '0' : '' })),
       mark: shown ? (mark!.words ?? '지금') : undefined,
+      unfinished: rows.some((r) => r.values.some(runs)) ? KINDS.unfinished : undefined,
     },
     /** The same figures for a table, every amount in full. */
     table: rows.map((r) => ({
       name: r.name,
       cells: columns.map((_, k) => {
-        const v = r.values[k];
-        return typeof v === 'number'
-          ? { words: full(v), long: false }
-          : { words: noteOf(v), long: !v?.known || !!v.reason };
+        const [given, v] = [r.values[k], numberOf(r.values[k])];
+        return { words: wordsOf(given), long: typeof v !== 'number' && (!v?.known || !!v.reason) };
       }),
     })),
   };

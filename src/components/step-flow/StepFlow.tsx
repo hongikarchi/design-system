@@ -7,10 +7,10 @@ import { cx, dataProps } from '../../lib/ui/react';
 import { FigureTable } from '../table/FigureTable';
 import { Tooltip } from '../tooltip/Tooltip';
 
-/** 단계 흐름 그래프 (Step flow): at which of two to six steps people are lost (applied, got a place, paid). The body is as
+/** 단계 흐름 그래프 (Step flow): at which of two to ten steps people are lost (applied, got a place, paid). The body is as
     thick as the count at each step, and the share that went on stands between two steps. A first step more than ten
     times as large as all after it is broken: a torn gap, and the true scale from there on. It runs down in a narrow
-    place and across in a wide one. Each step says its count, its share of the step before and of the first one on hover,
+    place and across in a wide one. A step with `apart` begins anew: no body and no share lead to it. Each step says its count, its share of the step before and of the first one on hover,
     on focus and on a tap; the arrow keys go through them. Registry: `step-flow` in src/lib/ui/topics/charts.ts. */
 export interface StepFlowProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'>, FlowGiven {
   /** Who goes through the steps, for a screen reader (수업을 신청해서 끝까지 들은 사람). */
@@ -69,23 +69,25 @@ export function StepFlow({
       <div className="ui-step-flow__place">
         <div className="ui-step-flow__body">
           <div className="ui-step-flow__plot" aria-hidden="true">
-            {pieces.map((b) => (
-              <svg
-                key={b.key}
-                className="ui-step-flow__piece"
-                {...dataProps({ unknown: b.unknown ? 'true' : undefined })}
-                viewBox="0 0 100 100"
-                preserveAspectRatio="none"
-                style={styleOf({ '--_i': b.key })}
-              >
-                <g>
-                  <path className="ui-step-flow__shape" d={b.shape} />
-                  <path className="ui-step-flow__edge" d={b.edges} />
-                  {b.tear && <path className="ui-step-flow__tear" d={b.tear} />}
-                  {b.tear && <path className="ui-step-flow__gap" d={b.tear} />}
-                </g>
-              </svg>
-            ))}
+            {pieces
+              .filter((b) => !b.apart)
+              .map((b) => (
+                <svg
+                  key={b.key}
+                  className="ui-step-flow__piece"
+                  {...dataProps({ unknown: b.unknown ? 'true' : undefined })}
+                  viewBox="0 0 100 100"
+                  preserveAspectRatio="none"
+                  style={styleOf({ '--_i': b.key })}
+                >
+                  <g>
+                    <path className="ui-step-flow__shape" d={b.shape} />
+                    <path className="ui-step-flow__edge" d={b.edges} />
+                    {b.tear && <path className="ui-step-flow__tear" d={b.tear} />}
+                    {b.tear && <path className="ui-step-flow__gap" d={b.tear} />}
+                  </g>
+                </svg>
+              ))}
             {drawn.map(
               (s) =>
                 s.thick !== null && (
@@ -103,7 +105,10 @@ export function StepFlow({
                   <span
                     key={b.key}
                     className="ui-step-flow__share"
-                    {...dataProps({ weakest: b.weakest ? 'true' : undefined })}
+                    {...dataProps({
+                      weakest: b.weakest ? 'true' : undefined,
+                      apart: b.apart ? 'true' : undefined,
+                    })}
                     style={styleOf({ '--_i': b.key })}
                   >
                     {b.weakest && <small>가장 낮음</small>}

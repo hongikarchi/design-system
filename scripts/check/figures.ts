@@ -24,6 +24,8 @@
 //   every chart part with words on its marks, as a component and in plain HTML, at the very edge of a phone's page and of a
 //     wide one: the page is no wider than the window, at rest and with the first and the last mark focused, and the words
 //     stay inside the chart (#796)
+//   the words under a linear meter's mark end at it and never meet those at the end, and with two sides the fill begins at
+//     the line at zero (#820)
 //   node scripts/check/figures.ts
 import { launch } from './edge.ts';
 import { bundled } from './bundled.ts';
@@ -299,6 +301,28 @@ for (const id of ['line-chart', 'column-chart']) {
   const at = await foot();
   await ok(near(at.left) && near(at.over), `${id}, plain: it fills its place`);
   await ok((await missed()) === 0, `${id}, plain: each month answers over its height`);
+}
+await page.evaluate('empty()');
+
+for (const width of [180, 358, 1100]) {
+  await page.evaluate(`still('linear-meter', 'words', 'marked', ${width})`);
+  const at = await page.evaluate<{ off: number; meet: boolean; out: boolean }>(`(() => {
+    const [mark, meter, ...words] = ['__limit', '', '__words > :first-child', '__words > :last-child'].map((s) => document.querySelector('#still .ui-linear-meter' + s).getBoundingClientRect());
+    const [a, b] = words;
+    return { off: a.right - (mark.left + mark.right) / 2, meet: a.right > b.left && a.bottom > b.top + 1, out: words.some((w) => w.left < meter.left - 0.5 || w.right > meter.right + 0.5) };
+  })()`);
+  await ok(
+    !at.meet && !at.out && (width === 180 || near(at.off)),
+    `linear-meter, ${width} wide: the words stand at the mark and at the end (${JSON.stringify(at)})`,
+  );
+  for (const side of ['low', 'high']) {
+    await page.evaluate(`still('linear-meter', 'sides', '${side}', ${width})`);
+    const off = await page.evaluate<number>(`(() => {
+      const [track, fill] = ['track', 'fill'].map((s) => document.querySelector('#still .ui-linear-meter__' + s).getBoundingClientRect());
+      return (track.left + track.right) / 2 - (${side === 'low'} ? fill.right : fill.left);
+    })()`);
+    await ok(near(off), `linear-meter, ${width} wide, ${side}: it grows from zero (${off})`);
+  }
 }
 await page.evaluate('empty()');
 

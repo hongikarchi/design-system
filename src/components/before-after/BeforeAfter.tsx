@@ -14,7 +14,8 @@ import { FigureTable } from '../table/FigureTable';
 /** 앞뒤 점 그래프 (Before and after): is it different after the day of a change? A dot for each single time on both sides of
     that day, and the average of each side as a line with its amount. An average of fewer than five says on how many it
     stands. It shows a difference, never a cause: the title says no more than that either. In a narrow place the sides
-    stand under each other, over one scale.
+    stand under each other, over one scale. With a `date` on every time it runs along the days instead, at any width,
+    the two averages in words side by side over it. `zone` shades what lies under or over a limit.
     Registry: `before-after` in src/lib/ui/topics/charts.ts. */
 export interface BeforeAfterProps
   extends
@@ -36,6 +37,7 @@ export function BeforeAfter({
   after,
   unit,
   even,
+  zone,
   counted,
   height,
   view = 'chart',
@@ -43,7 +45,7 @@ export function BeforeAfter({
   onKeyDown,
   ...rest
 }: BeforeAfterProps) {
-  const given = { before, after, unit, even, counted };
+  const given = { before, after, unit, even, zone, counted };
   const fill = height === 'fill' ? height : undefined;
   if (view === 'table')
     return (
@@ -60,14 +62,17 @@ export function BeforeAfter({
   return (
     <div
       className={cx('ui-before-after', className)}
-      {...dataProps({ height: fill })}
+      {...dataProps({ form: figure.days ? 'dates' : undefined, height: fill })}
       onKeyDown={(e) => {
         onKeyDown?.(e);
         moveMark(e);
       }}
       {...rest}
     >
-      <div className="ui-before-after__body">
+      <div
+        className="ui-before-after__body"
+        style={figure.days && (figure.days.columns as CSSProperties)}
+      >
         <div className="ui-before-after__axis" aria-hidden="true">
           {figure.lines.map((l) => (
             <span key={l.v} style={styleOf({ '--_v': l.v })}>
@@ -95,6 +100,12 @@ export function BeforeAfter({
               )}
             </div>
             <div className="ui-before-after__plot">
+              {figure.zone && (
+                <span
+                  className="ui-before-after__zone"
+                  style={styleOf({ '--_from': figure.zone.from, '--_to': figure.zone.to })}
+                />
+              )}
               {figure.lines.map((l) => (
                 <i key={l.v} className="ui-before-after__rule" style={styleOf({ '--_v': l.v })} />
               ))}
@@ -119,6 +130,19 @@ export function BeforeAfter({
         {figure.even && (
           <div className="ui-before-after__even-words">
             <span style={styleOf({ '--_v': figure.even.v })}>{figure.even.words}</span>
+          </div>
+        )}
+        {figure.days && (
+          <div className="ui-before-after__days" aria-hidden="true">
+            {figure.days.ticks.map((t) => (
+              <span
+                key={t.at}
+                {...dataProps({ end: t.end || undefined })}
+                style={styleOf({ '--_at': t.at })}
+              >
+                {t.words}
+              </span>
+            ))}
           </div>
         )}
       </div>

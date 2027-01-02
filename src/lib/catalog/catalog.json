@@ -7453,6 +7453,15 @@
                 "10",
                 "11",
                 "12"
+              ],
+              "Words": [
+                "None",
+                "Marked"
+              ],
+              "Sides": [
+                "None",
+                "High",
+                "Low"
               ]
             }
           },
@@ -7496,6 +7505,15 @@
                 "10",
                 "11",
                 "12"
+              ],
+              "data-words": [
+                "none",
+                "marked"
+              ],
+              "data-sides": [
+                "none",
+                "high",
+                "low"
               ]
             }
           },
@@ -7504,7 +7522,9 @@
             "bound": "limit",
             "state": "under",
             "status": "none",
-            "category": "none"
+            "category": "none",
+            "words": "none",
+            "sides": "none"
           },
           "parts": {
             "이름": "label",
@@ -7512,6 +7532,7 @@
             "채움": "fill",
             "눈금": "limit",
             "값": "value",
+            "눈금과 끝의 말": "words",
             "기준": "note"
           },
           "slots": {
@@ -7533,6 +7554,8 @@
             "color/info",
             "color/review",
             "color/ask",
+            "color/diverging-low-2",
+            "color/diverging-high-2",
             "type/label",
             "type/small",
             "weight/control",
@@ -8652,6 +8675,10 @@
                 "False",
                 "True"
               ],
+              "Unfinished": [
+                "False",
+                "True"
+              ],
               "Narrow": [
                 "Scroll",
                 "Fit"
@@ -8681,6 +8708,10 @@
                 "false",
                 "true"
               ],
+              "data-unfinished": [
+                "false",
+                "true"
+              ],
               "data-narrow": [
                 "scroll",
                 "fit"
@@ -8699,6 +8730,7 @@
             "sides": "one",
             "mark": "true",
             "unknown": "false",
+            "unfinished": "false",
             "narrow": "scroll",
             "height": "own",
             "view": "chart"
@@ -8931,6 +8963,10 @@
                 "False",
                 "True"
               ],
+              "Orientation": [
+                "Auto",
+                "Vertical"
+              ],
               "Height": [
                 "Own",
                 "Fill"
@@ -8960,6 +8996,10 @@
                 "false",
                 "true"
               ],
+              "data-orientation": [
+                "auto",
+                "vertical"
+              ],
               "data-height": [
                 "own",
                 "fill"
@@ -8975,6 +9015,7 @@
             "below-zero": "false",
             "unknown": "false",
             "tiny": "false",
+            "orientation": "auto",
             "height": "own",
             "view": "chart"
           },
@@ -9142,6 +9183,10 @@
                 "Even",
                 "Large"
               ],
+              "Steps": [
+                "4",
+                "8"
+              ],
               "Weakest": [
                 "False",
                 "True"
@@ -9151,6 +9196,10 @@
                 "True"
               ],
               "Unknown": [
+                "False",
+                "True"
+              ],
+              "Apart": [
                 "False",
                 "True"
               ],
@@ -9179,6 +9228,10 @@
                 "even",
                 "large"
               ],
+              "data-steps": [
+                "4",
+                "8"
+              ],
               "data-weakest": [
                 "false",
                 "true"
@@ -9188,6 +9241,10 @@
                 "true"
               ],
               "data-unknown": [
+                "false",
+                "true"
+              ],
+              "data-apart": [
                 "false",
                 "true"
               ],
@@ -9211,9 +9268,11 @@
           },
           "defaults": {
             "first": "even",
+            "steps": "4",
             "weakest": "false",
             "bound": "false",
             "unknown": "false",
+            "apart": "false",
             "digits": "0",
             "orientation": "auto",
             "height": "own",
@@ -9287,6 +9346,14 @@
                 "False",
                 "True"
               ],
+              "Size": [
+                "False",
+                "True"
+              ],
+              "Unsure": [
+                "False",
+                "True"
+              ],
               "Height": [
                 "Own",
                 "Fill"
@@ -9313,6 +9380,14 @@
                 "false",
                 "true"
               ],
+              "data-size": [
+                "false",
+                "true"
+              ],
+              "data-unsure": [
+                "false",
+                "true"
+              ],
               "data-height": [
                 "own",
                 "fill"
@@ -9327,6 +9402,8 @@
             "form": "quarters",
             "dots": "8",
             "unknown": "false",
+            "size": "false",
+            "unsure": "false",
             "height": "own",
             "view": "chart"
           },
@@ -9383,12 +9460,20 @@
           "figma": {
             "component": "Charts / Before and after",
             "properties": {
+              "Form": [
+                "Sides",
+                "Dates"
+              ],
               "Times": [
                 "12",
                 "Few",
                 "Many"
               ],
               "Even": [
+                "False",
+                "True"
+              ],
+              "Zone": [
                 "False",
                 "True"
               ],
@@ -9409,12 +9494,20 @@
           "html": {
             "class": "ui-before-after",
             "attributes": {
+              "data-form": [
+                "sides",
+                "dates"
+              ],
               "data-times": [
                 "12",
                 "few",
                 "many"
               ],
               "data-even": [
+                "false",
+                "true"
+              ],
+              "data-zone": [
                 "false",
                 "true"
               ],
@@ -9433,8 +9526,10 @@
             }
           },
           "defaults": {
+            "form": "sides",
             "times": "12",
             "even": "false",
+            "zone": "false",
             "unknown": "false",
             "height": "own",
             "view": "chart"
@@ -9445,6 +9540,8 @@
             "이름과 평균": "head",
             "평균 선": "average",
             "본전 선": "even",
+            "칠한 구간": "zone",
+            "날짜": "days",
             "값의 눈금": "axis"
           },
           "slots": {},
@@ -9458,6 +9555,7 @@
             "space/1",
             "space/2",
             "space/3",
+            "radius/pill",
             "line/hair",
             "line/mark"
           ]
@@ -9604,6 +9702,10 @@
                 "False",
                 "True"
               ],
+              "Bound": [
+                "False",
+                "True"
+              ],
               "Category": [
                 "False",
                 "True"
@@ -9642,6 +9744,10 @@
                 "false",
                 "true"
               ],
+              "data-bound": [
+                "false",
+                "true"
+              ],
               "data-category": [
                 "false",
                 "true"
@@ -9668,6 +9774,7 @@
             "parts": "8",
             "mark": "false",
             "unknown": "false",
+            "bound": "false",
             "category": "false",
             "fill": "pattern",
             "height": "own",
@@ -9741,6 +9848,15 @@
                 "False",
                 "True"
               ],
+              "Goal": [
+                "None",
+                "Needed",
+                "Beyond"
+              ],
+              "Part": [
+                "False",
+                "True"
+              ],
               "Unknown": [
                 "False",
                 "True"
@@ -9774,6 +9890,15 @@
                 "false",
                 "true"
               ],
+              "data-goal": [
+                "none",
+                "needed",
+                "beyond"
+              ],
+              "data-part": [
+                "false",
+                "true"
+              ],
               "data-unknown": [
                 "false",
                 "true"
@@ -9796,6 +9921,8 @@
             "seats": "14",
             "held": "true",
             "over": "false",
+            "goal": "none",
+            "part": "false",
             "unknown": "false",
             "size": "m",
             "height": "own",

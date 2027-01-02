@@ -20,7 +20,15 @@ const left = [
   [-5, 0, 5, 10, 15],
   [-2, 4, 10, 16, 22],
 ];
-const sample = ({ sides, unknown, mark, height, narrow, view }: Record<string, any>) => {
+const sample = ({
+  sides,
+  unknown,
+  unfinished,
+  mark,
+  height,
+  narrow,
+  view,
+}: Record<string, any>) => {
   const two = sides === 'two';
   const rows: HeatGridProps['rows'] = (two ? left : cups).map((values, i) => ({
     name: two ? `${40 + i * 20}잔` : days[i]!,
@@ -31,7 +39,9 @@ const sample = ({ sides, unknown, mark, height, narrow, view }: Record<string, a
           ? null
           : unknown === 'true' && i === 3 && k === 1
             ? { known: two ? '2만원 안쪽' : '10잔 미만' }
-            : v,
+            : unfinished === 'true' && i === 4 && k === 4
+              ? { value: v, unfinished: true }
+              : v,
     ),
   }));
   const marked = mark !== 'false';
