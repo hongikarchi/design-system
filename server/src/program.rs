@@ -31,7 +31,8 @@ pub struct Program {
     pub writes: Writes,
     pub work: Work,
     listeners: Mutex<Listeners>,
-    /// Held for as long as the projects are looked at, so that one linked meanwhile is not taken for an old one.
+    /// Held for as long as the projects are looked at, so that one linked meanwhile is not taken for an old one, and for
+    /// as long as the program writes into one. Locked before `listeners` and `written`.
     looks: Mutex<Looks>,
     /// The projects the program itself wrote into since the last look, and for whom. It wakes the watch.
     written: Mutex<HashMap<String, Source>>,
@@ -117,6 +118,12 @@ impl Program {
         }
     }
 
+    /// Keeps the watch from looking until what this returns is dropped: a write holds it from before its first file until
+    /// it is told, or a look between the two would take the write for a change made outside.
+    pub fn unwatched(&self) -> MutexGuard<'_, Looks> {
+        alone(&self.looks)
+    }
+
     fn tell_all(&self, event: &impl Serialize) {
         let event = format!("data: {}\n\n", json::text(event));
         for listener in &alone(&self.listeners).all {
@@ -146,20 +153,23 @@ impl Program {
     fn watch(&self) {
         while self.goes_on() {
             // the watch goes on, whatever one look came upon
-            let _ = catch_unwind(AssertUnwindSafe(|| {
-                let written = mem::take(&mut *alone(&self.written));
-                let after_a_write = !written.is_empty();
-                alone(&self.looks).look(&self.projects, after_a_write, |project, names| {
-                    let source = written.get(project).copied();
-                    self.tell_change(project, source.unwrap_or(Source::Outside), &names);
-                });
-            }));
+            let _ = catch_unwind(AssertUnwindSafe(|| self.look()));
             let written = alone(&self.written);
             let woken = self
                 .wrote
                 .wait_timeout_while(written, EVERY, |written| written.is_empty());
             drop(woken);
         }
+    }
+
+    fn look(&self) {
+        let mut looks = alone(&self.looks);
+        // taken once no write is under way: one that just ended is in it
+        let written = mem::take(&mut *alone(&self.written));
+        looks.look(&self.projects, !written.is_empty(), |project, names| {
+            let source = written.get(project).copied();
+            self.tell_change(project, source.unwrap_or(Source::Outside), &names);
+        });
     }
 
     /// Whether somebody still listens; if not, the next listener starts anew.
@@ -172,5 +182,79 @@ impl Program {
             looks.forget();
         }
         listeners.watched
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::fixture::Site;
+    use crate::write::writes::{Answer, Change, Plan, Request, run};
+    use serde_json::Value;
+    use std::sync::OnceLock;
+
+    const VALUES: &str = "src/tokens/tokens.css";
+
+    /// The watch looks when the files are written and nobody was told yet.
+    #[test]
+    fn a_look_in_the_middle_of_a_write_tells_who_wrote() {
+        let site = Site::new(&[(VALUES, ":root { --a: 1px; }")]);
+        let mut program = Program::new(&site.beside("settings"));
+        let added = program.projects.add("site".into(), site.root.clone());
+        added.unwrap();
+        let shared = Arc::new(OnceLock::<Arc<Program>>::new());
+        let looking = Arc::new(Mutex::new(None));
+        let (looks, looked) = (shared.clone(), looking.clone());
+        program.writes.wrote = Box::new(move || {
+            let program = looks.get().unwrap().clone();
+            *alone(&looked) = Some(thread::spawn(move || program.look()));
+            thread::sleep(Duration::from_millis(300)); // as long as a look needs, when nothing holds it
+        });
+        let program = Arc::new(program);
+        assert!(shared.set(program.clone()).is_ok());
+        // listens without the thread that looks: the test looks itself
+        let (tell, mut told) = unbounded_channel();
+        alone(&program.listeners).all.push(tell);
+        program.look();
+
+        let ask = |input: Value| {
+            let request = Request {
+                operation: "create_value",
+                project: "site",
+                root: &site.root,
+                input: &input,
+                subject: "--a".into(),
+                source: Source::Agent,
+            };
+            run(&program, &request, || {
+                Ok(Plan {
+                    changes: vec![Change {
+                        path: VALUES.into(),
+                        after: Some(":root { --a: 22px; }".into()),
+                        read: None,
+                    }],
+                    places: vec!["src/tokens".into()],
+                    ..Plan::default()
+                })
+            })
+        };
+        let Ok(Answer::Preview(shown)) = ask(json!({ "dry_run": true })) else {
+            panic!("no preview");
+        };
+        let shown = serde_json::to_value(&*shown).unwrap();
+        assert!(ask(json!({ "preview": shown["preview"] })).is_ok());
+        alone(&looking).take().unwrap().join().unwrap();
+        program.look();
+
+        let mut changes = Vec::new();
+        while let Ok(event) = told.try_recv() {
+            let event: Value = serde_json::from_str(event.trim_start_matches("data: ")).unwrap();
+            if event["kind"] == "changed" {
+                changes.push(event);
+            }
+        }
+        let change =
+            json!({ "kind": "changed", "project": "site", "source": "agent", "names": ["--a"] });
+        assert_eq!(changes, [change]);
     }
 }
